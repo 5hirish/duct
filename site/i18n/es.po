@@ -4735,9 +4735,9 @@ msgstr ""
 msgid "Every platform claims the same sale."
 msgstr "Cada plataforma reclama la misma venta."
 
-#: integrations/google-ads.html
-msgid "Fields audited Aug 29, 2026"
-msgstr "Campos auditados el 29 de agosto de 2026"
+#: integrations/google-ads.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Fields audited Nov 29, 2026"
+msgstr "Campos auditados el 29 de noviembre de 2026"
 
 #. meta twitter:description
 #: integrations/google-ads.html
@@ -4765,9 +4765,9 @@ msgid "Google Ads AI agent that waits for your Apply | Duct"
 msgstr "Agente de IA de Google Ads que espera tu Aplicar | Duct"
 
 #: integrations/google-ads.html
-msgid "Google Ads API v23 · fields audited Aug 29, 2026 · <0>read the source</0>"
+msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"Google Ads API v23 · campos auditados el 29 de agosto de 2026 · <0>lee el código fuente</0>"
+"Google Ads API v26 · campos auditados el 29 de noviembre de 2026 · <0>lee el código fuente</0>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -5548,10 +5548,6 @@ msgid ""
 msgstr ""
 "Duct lee los experimentos y resultados de GrowthBook, marca las pruebas que dejaron de asignar usuarios o que nunca alcanzaron su muestra, y verifica el resultado en Stripe. Solo lectura."
 
-#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Fields audited Aug 31, 2026"
-msgstr "Campos auditados el 31 de agosto de 2026"
-
 #: integrations/growthbook.html
 msgid ""
 "Flag flips and experiment stops are product decisions. Duct reads GrowthBook and never writes to it."
@@ -5570,9 +5566,9 @@ msgstr "Analista de IA de GrowthBook: ¿la prueba sigue en ejecución? | Duct"
 
 #: integrations/growthbook.html
 msgid ""
-"GrowthBook REST API (growthbook-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"GrowthBook REST API (growthbook-v1) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"API REST de GrowthBook (growthbook-v1) · campos auditados el 31 de agosto de 2026 · <0>leer el código fuente</0>"
+"GrowthBook REST API (growthbook-v1) · campos auditados el 29 de noviembre de 2026 · <0>lee el código fuente</0>"
 
 #: integrations/growthbook.html
 msgid "GrowthBook, <0>answered</0>"
@@ -6284,9 +6280,9 @@ msgstr "¿Puede Duct ver grabaciones de sesión?"
 
 #: integrations/microsoft-clarity.html
 msgid ""
-"Clarity Data Export API (clarity-export-data-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"Clarity Data Export API (clarity-export-data-v1) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"API de exportación de datos de Clarity (clarity-export-data-v1) · campos auditados el 31 de agosto de 2026 · <0>leer la fuente</0>"
+"Clarity Data Export API (clarity-export-data-v1) · campos auditados el 29 de noviembre de 2026 · <0>lee el código fuente</0>"
 
 #: integrations/microsoft-clarity.html
 msgid ""
@@ -6566,9 +6562,9 @@ msgstr "Analista de IA de Mixpanel: recuentos limpios, web y app | Duct"
 
 #: integrations/mixpanel.html
 msgid ""
-"Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"Mixpanel Query API (mixpanel-query-2.0) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"Mixpanel Query API (mixpanel-query-2.0) · campos auditados 31 de agosto de 2026 · <0>lee el código fuente</0>"
+"Mixpanel Query API (mixpanel-query-2.0) · campos auditados el 29 de noviembre de 2026 · <0>lee el código fuente</0>"
 
 #: integrations/mixpanel.html
 msgid "Mixpanel has no internal-traffic filter."
@@ -12945,6 +12941,31 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid "Fields audited Aug 29, 2026"
+#~ msgstr "Campos auditados el 29 de agosto de 2026"
+
+#~ msgid "Google Ads API v23 · fields audited Aug 29, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Google Ads API v23 · campos auditados el 29 de agosto de 2026 · <0>lee el código fuente</0>"
+
+#~ msgid "Fields audited Aug 31, 2026"
+#~ msgstr "Campos auditados el 31 de agosto de 2026"
+
+#~ msgid ""
+#~ "GrowthBook REST API (growthbook-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "API REST de GrowthBook (growthbook-v1) · campos auditados el 31 de agosto de 2026 · <0>leer el código fuente</0>"
+
+#~ msgid ""
+#~ "Clarity Data Export API (clarity-export-data-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "API de exportación de datos de Clarity (clarity-export-data-v1) · campos auditados el 31 de agosto de 2026 · <0>leer la fuente</0>"
+
+#~ msgid ""
+#~ "Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Mixpanel Query API (mixpanel-query-2.0) · campos auditados 31 de agosto de 2026 · <0>lee el código fuente</0>"
 
 #~ msgid "<0/>ChatGPT"
 #~ msgstr "<0/>ChatGPT"
