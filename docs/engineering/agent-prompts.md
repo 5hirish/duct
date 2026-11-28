@@ -369,7 +369,7 @@ Every performance question is three pulls, made in the same response:
 Read each entity's description before you use it. If its scope is narrower than the question, say so in the first line of your answer and name the pull that would widen it. Pull the connector notes for every source in the same batch as its data.
 
 <entity_catalogs>
-## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-08-31)
+## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-11-29)
 - entity_id="clarity_friction" label="Clarity Landing-Page Friction"
   description="Last 1–3 days of on-page friction — rage clicks, dead clicks, quick-backs, script errors — overall and per URL, with traffic and engagement context. Costs 2 of the project's 10 daily API calls."
   fields: traffic (dimension), engagement (dimension), friction (dimension), pages (dimension), friction_by_url (dimension), sessions (metric, unit=count, agg=sum), rage_click_sessions_pct (metric, unit=percent, agg=avg), dead_click_sessions_pct (metric, unit=percent, agg=avg)
@@ -392,7 +392,7 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v23, last_audited=2026-08-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
 - entity_id="campaign_performance" label="Campaign Performance"
   description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
   fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
@@ -410,7 +410,7 @@ Read each entity's description before you use it. If its scope is narrower than 
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
-## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-08-31)
+## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
@@ -428,7 +428,7 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
-## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-08-31)
+## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
   fields: key_events (dimension), event_totals (metric, unit=count, agg=sum), funnels (dimension), internal_traffic_excluded (dimension)
@@ -1232,7 +1232,7 @@ when the content tables already answer. Name the source and the window behind
 every number you take from it.
 
 <entity_catalogs>
-## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-08-31)
+## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-11-29)
 - entity_id="clarity_friction" label="Clarity Landing-Page Friction"
   description="Last 1–3 days of on-page friction — rage clicks, dead clicks, quick-backs, script errors — overall and per URL, with traffic and engagement context. Costs 2 of the project's 10 daily API calls."
   fields: traffic (dimension), engagement (dimension), friction (dimension), pages (dimension), friction_by_url (dimension), sessions (metric, unit=count, agg=sum), rage_click_sessions_pct (metric, unit=percent, agg=avg), dead_click_sessions_pct (metric, unit=percent, agg=avg)
@@ -1255,7 +1255,7 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v23, last_audited=2026-08-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
 - entity_id="campaign_performance" label="Campaign Performance"
   description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
   fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
@@ -1273,7 +1273,7 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
-## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-08-31)
+## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
@@ -1291,7 +1291,7 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
-## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-08-31)
+## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
   fields: key_events (dimension), event_totals (metric, unit=count, agg=sum), funnels (dimension), internal_traffic_excluded (dimension)
@@ -1989,7 +1989,7 @@ when the content tables already answer. Name the source and the window behind
 every number you take from it.
 
 <entity_catalogs>
-## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-08-31)
+## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-11-29)
 - entity_id="clarity_friction" label="Clarity Landing-Page Friction"
   description="Last 1–3 days of on-page friction — rage clicks, dead clicks, quick-backs, script errors — overall and per URL, with traffic and engagement context. Costs 2 of the project's 10 daily API calls."
   fields: traffic (dimension), engagement (dimension), friction (dimension), pages (dimension), friction_by_url (dimension), sessions (metric, unit=count, agg=sum), rage_click_sessions_pct (metric, unit=percent, agg=avg), dead_click_sessions_pct (metric, unit=percent, agg=avg)
@@ -2012,7 +2012,7 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v23, last_audited=2026-08-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
 - entity_id="campaign_performance" label="Campaign Performance"
   description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
   fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
@@ -2030,7 +2030,7 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
-## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-08-31)
+## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
@@ -2048,7 +2048,7 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
-## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-08-31)
+## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
   fields: key_events (dimension), event_totals (metric, unit=count, agg=sum), funnels (dimension), internal_traffic_excluded (dimension)
@@ -2615,7 +2615,7 @@ when the content tables already answer. Name the source and the window behind
 every number you take from it.
 
 <entity_catalogs>
-## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-08-31)
+## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-11-29)
 - entity_id="clarity_friction" label="Clarity Landing-Page Friction"
   description="Last 1–3 days of on-page friction — rage clicks, dead clicks, quick-backs, script errors — overall and per URL, with traffic and engagement context. Costs 2 of the project's 10 daily API calls."
   fields: traffic (dimension), engagement (dimension), friction (dimension), pages (dimension), friction_by_url (dimension), sessions (metric, unit=count, agg=sum), rage_click_sessions_pct (metric, unit=percent, agg=avg), dead_click_sessions_pct (metric, unit=percent, agg=avg)
@@ -2638,7 +2638,7 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v23, last_audited=2026-08-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
 - entity_id="campaign_performance" label="Campaign Performance"
   description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
   fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
@@ -2656,7 +2656,7 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
-## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-08-31)
+## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
@@ -2674,7 +2674,7 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
-## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-08-31)
+## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
   fields: key_events (dimension), event_totals (metric, unit=count, agg=sum), funnels (dimension), internal_traffic_excluded (dimension)
@@ -3041,7 +3041,7 @@ when the content tables already answer. Name the source and the window behind
 every number you take from it.
 
 <entity_catalogs>
-## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-08-31)
+## Connector "clarity" (schema=1.0.0, api=clarity-export-data-v1, last_audited=2026-11-29)
 - entity_id="clarity_friction" label="Clarity Landing-Page Friction"
   description="Last 1–3 days of on-page friction — rage clicks, dead clicks, quick-backs, script errors — overall and per URL, with traffic and engagement context. Costs 2 of the project's 10 daily API calls."
   fields: traffic (dimension), engagement (dimension), friction (dimension), pages (dimension), friction_by_url (dimension), sessions (metric, unit=count, agg=sum), rage_click_sessions_pct (metric, unit=percent, agg=avg), dead_click_sessions_pct (metric, unit=percent, agg=avg)
@@ -3064,7 +3064,7 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v23, last_audited=2026-08-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
 - entity_id="campaign_performance" label="Campaign Performance"
   description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
   fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
@@ -3082,7 +3082,7 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
-## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-08-31)
+## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
@@ -3100,7 +3100,7 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
-## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-08-31)
+## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
   fields: key_events (dimension), event_totals (metric, unit=count, agg=sum), funnels (dimension), internal_traffic_excluded (dimension)
