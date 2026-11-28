@@ -70,8 +70,25 @@ RANK = {
 # UNTITLED_PROJECT). Nobody chose it, so it is not content.
 UNTITLED_PROJECT = "Untitled project"
 
-# A draft fills the primary persona the project page edits, and one more.
-MAX_DRAFT_PERSONAS = 2
+# A draft fills the primary persona the project page edits, and up to two
+# more. Two dropped a real audience: a product for solo founders, small teams
+# and marketers (Duct's own, docs/personas/) lost the third on every update,
+# though every persona stored reaches the content prompts.
+MAX_DRAFT_PERSONAS = 3
+# A persona's two fields, held the same by every writer (an MCP draft, the
+# Brand tab). The description is what the pre-publish review role-plays from,
+# so it has room for who they are, what they want and the words they use.
+PERSONA_NAME_MAX = 80
+PERSONA_DESCRIPTION_MAX = 400
+# Real lines the person heard from that audience: a review, a comment, a
+# support email. A persona written as a description is the weakest thing a
+# simulation can be grounded in (Stanford's 1,052-person study scored a
+# self-written persona below its interviews and surveys), so the review speaks
+# from these first. Only the Brand tab and the MCP server's update_project (the
+# person, through their agent) write them; every other writer's rows keep the
+# ones already stored under the same name (``persona_shape``).
+MAX_PERSONA_QUOTES = 3
+PERSONA_QUOTE_MAX = 200
 
 
 @dataclass(frozen=True)
@@ -105,7 +122,9 @@ def pillar_rows(value: Any, current: Any = None) -> list[dict[str, str]]:
     description}``, from the names a draft sends or the rows the Brand tab
     sends. A name already there keeps its row: a name alone says less than
     the person wrote, and a re-sync of the same names must change nothing.
-    A row is taken as sent, so a description cleared on purpose stays clear."""
+    A row is taken as sent, so a description cleared on purpose stays clear,
+    but a row sent without an id (an agent rewriting a description) keeps
+    the stored one, because posts are filed under the id."""
     known = {
         str(row.get("name") or "").strip().lower(): row
         for row in current or []
@@ -117,16 +136,71 @@ def pillar_rows(value: Any, current: Any = None) -> list[dict[str, str]]:
         name = str((item.get("name") if sent_row else item) or "").strip()
         if not name or name.lower() in {r["name"].lower() for r in rows}:
             continue
-        row = item if sent_row else known.get(name.lower(), {})
+        stored = known.get(name.lower(), {})
+        row = item if sent_row else stored
         shaped = {
-            "id": str(row.get("id") or slugify(name, sep=PILLAR_ID_SEP)),
+            "id": str(row.get("id") or stored.get("id") or slugify(name, sep=PILLAR_ID_SEP)),
             "name": name,
             "description": str(row.get("description") or "").strip(),
         }
-        if row.get("research_hint"):
-            shaped["research_hint"] = str(row["research_hint"])
+        hint = row.get("research_hint") if "research_hint" in row else stored.get("research_hint")
+        if hint:
+            shaped["research_hint"] = str(hint)
         rows.append(shaped)
     return rows
+
+
+def persona_quotes(raw: Any) -> list[str]:
+    """A persona's quotes as stored: trimmed, non-empty, distinct, capped."""
+    out: list[str] = []
+    for line in raw if isinstance(raw, list) else []:
+        text = str(line or "").strip()[:PERSONA_QUOTE_MAX]
+        if text and text not in out:
+            out.append(text)
+    return out[:MAX_PERSONA_QUOTES]
+
+
+def persona_rows(people: Iterable[tuple[str, str] | tuple[str, str, Iterable[str]]]) -> list[dict[str, Any]]:
+    """``(name, description)`` pairs, or ``(name, description, quotes)``
+    triples, in the project's persona shape, first one primary. Every writer
+    that drafts personas (the documents, the classifier, the research pass,
+    an outside agent, the Brand tab) lands them in the same select-backed
+    field, so they are shaped here once. A pair carries no ``quotes`` key, so
+    ``persona_shape`` keeps what that persona already had."""
+    rows: list[dict[str, Any]] = []
+    for name, description, *rest in people:
+        if not name or not name.strip():
+            continue
+        row: dict[str, Any] = {
+            "name": name.strip(),
+            "description": (description or "").strip(),
+            "priority": "primary" if not rows else "secondary",
+        }
+        if rest:
+            row["quotes"] = persona_quotes(list(rest[0] or []))
+        rows.append(row)
+    return rows[:MAX_DRAFT_PERSONAS]
+
+
+def persona_shape(value: Any, current: Any = None) -> Any:
+    """Keep each persona's quotes through a writer that does not send them.
+    An agent rewriting a description through the MCP server never saw the
+    quotes the person pasted, and replacing the list must not wipe them; a
+    row that names its quotes (the Brand tab, even an empty list) wins."""
+    if not isinstance(value, list):
+        return value
+    held = {
+        str(row.get("name") or "").strip().casefold(): row.get("quotes")
+        for row in current if isinstance(row, Mapping) and row.get("quotes")
+    } if isinstance(current, list) else {}
+    shaped = []
+    for row in value:
+        if isinstance(row, Mapping) and "quotes" not in row:
+            quotes = held.get(str(row.get("name") or "").strip().casefold())
+            if quotes:
+                row = {**row, "quotes": quotes}
+        shaped.append(row)
+    return shaped
 
 
 # The fields a draft may write, named as the audit's PROJECT_DRAFT event names
@@ -139,7 +213,7 @@ FIELDS: dict[str, DraftField] = {
     "website_url": DraftField("url"),
     "industry": DraftField("industry"),
     "business_model": DraftField("business_model"),
-    "personas": DraftField("audience", "personas", list),
+    "personas": DraftField("audience", "personas", list, shape=persona_shape),
     "compare_against": DraftField("competition", "compare_against"),
     "competitors": DraftField("competition", "competitors", list),
     "brand_voice": DraftField("brand_channels", "brand_voice"),
@@ -149,7 +223,30 @@ FIELDS: dict[str, DraftField] = {
     # read, so pillars written through the MCP never reached a plan (folded
     # into this column by migration 7f3b9c1d2e4a).
     "content_pillars": DraftField("content_pillars", "items", list, shape=pillar_rows, saved=False),
+    # The Content Studio's Brand tab: what posts say and how they look. An
+    # agent reading the repo has all of it (the README's tagline, the landing
+    # copy, the CSS colours), yet only the project fields above could be
+    # drafted, so the Brand tab stayed empty after an MCP setup and the person
+    # typed again what their files already said. Not in the project page's
+    # save (the Brand tab saves them, labelled as the person's).
+    "tagline": DraftField("tagline", saved=False),
+    "description": DraftField("description", saved=False),
+    "tone": DraftField("content_brand", "tone", saved=False),
+    "value_prop": DraftField("content_brand", "value_prop", saved=False),
+    "content_goal": DraftField("content_brand", "content_goal", saved=False),
+    "do_say": DraftField("content_brand", "do_say", saved=False),
+    "do_not_say": DraftField("content_brand", "do_not_say", saved=False),
+    "content_language": DraftField("content_brand", "content_language", saved=False),
+    "primary_color": DraftField("content_visual_assets", "primary_color", saved=False),
+    "secondary_color": DraftField("content_visual_assets", "secondary_color", saved=False),
+    "visual_style": DraftField("content_visual_assets", "style", saved=False),
 }
+
+# The Brand tab's fields among them, which its save labels as the person's.
+BRAND_FIELDS = (
+    "tagline", "description", "tone", "value_prop", "content_goal", "do_say", "do_not_say", "content_language",
+    "primary_color", "secondary_color", "visual_style",
+)
 
 # A whole-project save writes these and no others.
 SAVED_FIELDS = tuple(name for name, spec in FIELDS.items() if spec.saved)
@@ -237,18 +334,6 @@ def clean_labels(raw: Mapping[str, Any] | None) -> dict[str, str] | None:
         name: label for name, label in raw.items()
         if name in FIELDS and isinstance(label, str) and label in RANK
     }
-
-
-def persona_rows(people: Iterable[tuple[str, str]]) -> list[dict[str, str]]:
-    """``(name, description)`` pairs in the project's persona shape, first one
-    primary. Every writer that drafts personas (the documents, the classifier,
-    the research pass, an outside agent) lands them in the same select-backed
-    field, so they are shaped here once."""
-    named = [(n.strip(), (d or "").strip()) for n, d in people if n and n.strip()]
-    return [
-        {"name": n, "description": d, "priority": "primary" if i == 0 else "secondary"}
-        for i, (n, d) in enumerate(named[:MAX_DRAFT_PERSONAS])
-    ]
 
 
 def merge_draft(project: Any, fields: Mapping[str, Mapping[str, Any]]) -> list[str]:

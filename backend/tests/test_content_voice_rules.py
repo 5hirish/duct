@@ -230,6 +230,98 @@ def test_pillars_saved_on_the_brand_tab_are_marked_as_the_persons(db, project, o
     assert project.provenance["content_pillars"] == "user"
 
 
+def test_personas_edited_on_the_brand_tab_are_the_projects_one_list(db, project, owner):
+    """The Brand tab edits projects.audience.personas, the list setup and an
+    MCP draft fill, labelled the person's; the older segment field is kept."""
+    project.audience = {"primary_segment": "founders", "personas": [{"name": "Old", "description": "", "priority": "primary"}]}
+    db.add(project)
+    db.commit()
+    api = _api(db, owner)
+
+    saved = api.put(f"/api/content/brand?project_id={project.id}", json={"audience_personas": [
+        {"name": "  Priya ", "description": "Solo founder, does marketing alone."},
+        {"name": "", "description": "a row left blank"},
+        {"name": "Sam", "description": "Fractional marketer, five clients."},
+    ]}).json()
+
+    assert saved["audience_personas"] == [
+        {"name": "Priya", "description": "Solo founder, does marketing alone.", "priority": "primary", "quotes": []},
+        {"name": "Sam", "description": "Fractional marketer, five clients.", "priority": "secondary", "quotes": []},
+    ]
+    db.refresh(project)
+    assert project.audience["primary_segment"] == "founders"
+    assert [p["name"] for p in project.audience["personas"]] == ["Priya", "Sam"]
+    assert project.provenance["personas"] == "user"
+    assert api.get(f"/api/content/brand?project_id={project.id}").json()["audience_personas"] == saved["audience_personas"]
+
+    # A save that leaves them out leaves them alone; an empty list clears them.
+    api.put(f"/api/content/brand?project_id={project.id}", json={"tagline": "x"})
+    db.refresh(project)
+    assert len(project.audience["personas"]) == 2
+    api.put(f"/api/content/brand?project_id={project.id}", json={"audience_personas": []})
+    db.refresh(project)
+    assert project.audience["personas"] == []
+
+
+def test_the_brand_route_holds_the_persona_caps(db, project, owner):
+    api = _api(db, owner)
+    person = {"name": "P", "description": "d"}
+
+    too_many = api.put(f"/api/content/brand?project_id={project.id}", json={"audience_personas": [person] * 4})
+    too_long = api.put(f"/api/content/brand?project_id={project.id}",
+                       json={"audience_personas": [{"name": "P", "description": "x" * 401}]})
+
+    too_many_quotes = api.put(f"/api/content/brand?project_id={project.id}",
+                              json={"audience_personas": [{"name": "P", "quotes": ["a", "b", "c", "d"]}]})
+    quote_too_long = api.put(f"/api/content/brand?project_id={project.id}",
+                             json={"audience_personas": [{"name": "P", "quotes": ["x" * 201]}]})
+
+    assert too_many.status_code == 422 and too_long.status_code == 422
+    assert too_many_quotes.status_code == 422 and quote_too_long.status_code == 422
+
+
+def test_a_personas_quotes_survive_a_writer_that_never_saw_them(db, project, owner):
+    """The Brand tab holds the real lines an audience said. An agent editing
+    the personas through the MCP server sends names and descriptions only,
+    and replacing the list must not wipe what the person pasted."""
+    from service.project_draft import edit_fields, persona_rows
+
+    api = _api(db, owner)
+    api.put(f"/api/content/brand?project_id={project.id}", json={"audience_personas": [
+        {"name": "Priya", "description": "Solo founder.", "quotes": [" Is my ad money working? ", "", "Is my ad money working?"]},
+    ]})
+    db.refresh(project)
+    assert project.audience["personas"][0]["quotes"] == ["Is my ad money working?"]
+
+    edit_fields(project, {"personas": persona_rows([("priya", "Solo founder, 4 hours a week."), ("Sam", "Marketer.")])})
+    assert [p.get("quotes") for p in project.audience["personas"]] == [["Is my ad money working?"], None]
+
+    # The Brand tab naming no quotes clears them: the person removed them.
+    db.add(project)
+    db.commit()
+    api.put(f"/api/content/brand?project_id={project.id}", json={"audience_personas": [{"name": "Priya", "quotes": []}]})
+    db.refresh(project)
+    assert project.audience["personas"][0]["quotes"] == []
+
+
+def test_brand_fields_an_agent_drafted_are_the_persons_once_saved_on_the_brand_tab(db, project, owner):
+    """An MCP draft fills the Brand tab labelled as the person's files; saving
+    the tab confirms them, so the next draft keeps what is there."""
+    project.tagline, project.provenance = "From the README", {"tagline": "document"}
+    db.add(project)
+    db.commit()
+    api = _api(db, owner)
+
+    api.put(f"/api/content/brand?project_id={project.id}", json={
+        "tagline": "My own line", "description": "", "content_brand": {"tone": "dry"},
+    })
+
+    db.refresh(project)
+    assert project.tagline == "My own line"
+    assert project.provenance["tagline"] == "user" and project.provenance["tone"] == "user"
+    assert "description" not in project.provenance, "a blank field is not something the person set"
+
+
 def test_the_brand_route_holds_the_caps(db, project, owner):
     api = _api(db, owner)
 

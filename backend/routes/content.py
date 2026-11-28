@@ -42,7 +42,7 @@ from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
 import anyio.from_thread
@@ -63,6 +63,7 @@ from agents.content.publishing import (
     ProjectPublishing,
     cancel,
     chosen_publisher,
+    cover_urls,
     is_queued_at_publisher,
     is_text_only,
     load_media,
@@ -82,6 +83,7 @@ from agents.content.publishing import (
     words_changed,
 )
 from agents.content.video import VIDEO_POST_TYPE, cut_of, take_for, video_takes
+from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from agents.content.events import ContentEvent
 from agents.content import formats as format_library
 from agents.content.styles import base_css, list_styles
@@ -139,7 +141,17 @@ from service.publishers.metrics import collect_reported_posts
 from service.publishers.registry import NO_SCHEDULER, all_specs, publisher_for, spec_for
 from service.vendor_keys import VendorNotConnected
 from service.membership import get_project_for_user, get_project_row_for_user
-from service.project_draft import edit_fields
+from service.project_draft import (
+    BRAND_FIELDS,
+    MAX_DRAFT_PERSONAS,
+    MAX_PERSONA_QUOTES,
+    PERSONA_DESCRIPTION_MAX,
+    PERSONA_NAME_MAX,
+    PERSONA_QUOTE_MAX,
+    edit_fields,
+    get_value,
+    persona_rows,
+)
 from service.provider_keys import stored_keys_for
 from utils.dates import now_iso, utcnow
 
@@ -846,10 +858,26 @@ async def close_content_session(
 _JSONB_MAX_BYTES = 256_000
 
 
+class BrandPersonaIn(BaseModel):
+    """One audience persona as the Brand tab sends it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name:        str = Field(max_length=PERSONA_NAME_MAX)
+    description: str = Field("", max_length=PERSONA_DESCRIPTION_MAX)
+    # Things this audience really said; the review speaks from them first.
+    quotes: list[Annotated[str, Field(max_length=PERSONA_QUOTE_MAX)]] = Field(
+        default_factory=list, max_length=MAX_PERSONA_QUOTES,
+    )
+
+
 class BrandContextIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     content_brand:         dict | None = None
+    # The project's audience personas (projects.audience.personas), the same
+    # list project setup and an MCP draft fill: one list, edited in two places.
+    audience_personas: list[BrandPersonaIn] | None = Field(None, max_length=MAX_DRAFT_PERSONAS)
     content_pillars:       dict | None = None
     content_visual_assets: dict | None = None
     slug:    str | None = None
@@ -863,6 +891,19 @@ class BrandContextIn(BaseModel):
     def _check_size(cls, v: dict | None) -> dict | None:
         if v is not None and len(json.dumps(v, default=str)) > _JSONB_MAX_BYTES:
             raise ValueError("Section payload too large (max 256 KB).")
+        return v
+
+    @field_validator("content_brand", mode="after")
+    @classmethod
+    def _check_language(cls, v: dict | None) -> dict | None:
+        # It goes into every content prompt as "Write all content in …", so it
+        # is a name from the list or nothing: a typo would be posts in the
+        # wrong language, and free text would be an instruction.
+        from service.project_config import CONTENT_LANGUAGES
+
+        language = (v or {}).get("content_language")
+        if language not in (None, "", *CONTENT_LANGUAGES):
+            raise ValueError(f"content_language must be one of {list(CONTENT_LANGUAGES)} or empty.")
         return v
 
     @field_validator("content_brand", mode="after")
@@ -886,6 +927,7 @@ class BrandContextOut(BaseModel):
     content_brand:         dict
     content_pillars:       dict
     content_visual_assets: dict
+    audience_personas:     list[dict]
     # The text writer's rules as they apply (content_brand.voice_rules with
     # the defaults filled in), and the defaults themselves, so the Brand tab
     # shows a project that never set them what it runs on and can go back.
@@ -904,6 +946,7 @@ def _brand_out(p: Project) -> BrandContextOut:
         content_brand=p.content_brand or {},
         content_pillars=p.content_pillars or {},
         content_visual_assets=p.content_visual_assets or {},
+        audience_personas=list(get_value(p, "personas") or []),
         voice_rules=voice_rules_of(p.content_brand).model_dump(),
         voice_rules_default=VoiceRules().model_dump(),
     )
@@ -933,6 +976,9 @@ def put_brand_context(
         # agent's draft never replaces it (service/project_draft.py rule 1).
         sent = body.content_pillars
         edit_fields(proj, {"content_pillars": (sent.get("items") if isinstance(sent, dict) else sent) or []})
+    if body.audience_personas is not None:
+        # The person's, like the pillars: a later draft never replaces them.
+        edit_fields(proj, {"personas": persona_rows((p.name, p.description, p.quotes) for p in body.audience_personas)})
     if body.content_visual_assets is not None:
         proj.content_visual_assets = body.content_visual_assets
     if body.slug is not None:
@@ -941,6 +987,10 @@ def put_brand_context(
         proj.tagline = body.tagline
     if body.description is not None:
         proj.description = body.description
+    # What the form sent, labelled as the person's: a field an outside agent
+    # drafted (service/mcp_server/tools.py) is the person's once they save it
+    # here, so a later draft never replaces it.
+    edit_fields(proj, {name: get_value(proj, name) for name in BRAND_FIELDS})
     proj.updated_at = datetime.now(timezone.utc)
     db.add(proj)
     db.commit()
@@ -1309,6 +1359,8 @@ class PostOut(BaseModel):
     status:        str
     slides:        list
     slides_html:   str
+    # Each slide's earlier states, oldest first (agents/content/slide_versions).
+    slide_versions: dict = Field(default_factory=dict)
     caption:       str
     replies:       list
     hashtags:      list
@@ -1396,6 +1448,7 @@ def _post_out(
         slide_count=p.slide_count,
         status=p.status,
         slides=p.slides or [],
+        slide_versions=p.slide_versions or {},
         slides_html=p.slides_html,
         caption=p.caption,
         replies=p.replies or [],
@@ -1458,34 +1511,13 @@ def _resolve_format_id(db: Session, project_id: UUID, format_slug: str) -> UUID 
     return row.id if row else None
 
 
-def _thumb_map(db: Session, post_ids: list[UUID]) -> dict[UUID, str]:
-    """Map post_id → first usable image asset url (generated or uploaded)."""
-    if not post_ids:
-        return {}
-    rows = db.execute(
-        select(ContentAsset.post_id, ContentAsset.url, ContentAsset.created_at)
-        .where(ContentAsset.post_id.in_(post_ids))
-        .where(ContentAsset.asset_type.in_(["generated", "upload"]))
-        .where(ContentAsset.url != "")
-        # A clip is not a thumbnail: the card draws an <img>. A video post's
-        # card shows its first frame when it has one, else the clip itself.
-        .where(~ContentAsset.mime_type.like("video/%"))
-        .order_by(ContentAsset.created_at.asc())
-    ).all()
-    out: dict[UUID, str] = {}
-    for pid, url, _created in rows:
-        if pid is not None and pid not in out and url:
-            out[pid] = url
-    return out
-
-
 def _fmt_for(post: ContentPost, by_id: dict) -> tuple[str, str] | None:
     return by_id.get(post.format_id)
 
 
 def _enrich_one(db: Session, post: ContentPost) -> PostOut:
     by_id = _format_map(db, post.project_id)
-    thumb = _thumb_map(db, [post.id]).get(post.id, "")
+    thumb = cover_urls(db, [post]).get(post.id, "")
     return _post_out(
         post, fmt=_fmt_for(post, by_id), thumbnail_url=thumb, with_assessment=True,
         video_takes=video_takes(db, post),
@@ -1667,7 +1699,7 @@ def list_posts(
     stmt = stmt.order_by(ContentPost.updated_at.desc())
     rows = db.execute(stmt).scalars().all()
     by_id = _format_map(db, project_id)
-    thumbs = _thumb_map(db, [r.id for r in rows])
+    thumbs = cover_urls(db, rows)
     reasons = _failure_reasons(db, project_id, rows)
     publishing = _publishing(db, proj)
     return [
@@ -1700,7 +1732,7 @@ def get_post(
         db.rollback()
         logger.warning("content: active-conversation lookup failed for post %s", post_id, exc_info=True)
     by_id = _format_map(db, post.project_id)
-    thumb = _thumb_map(db, [post.id]).get(post.id, "")
+    thumb = cover_urls(db, [post]).get(post.id, "")
     return _post_out(
         post,
         fmt=_fmt_for(post, by_id),
@@ -1804,10 +1836,13 @@ def patch_post(
         ]
     # format_slug is input-only — resolve to the FK rather than setting a column.
     format_slug = patch.pop("format_slug", None)
+    before_slides = list(post.slides or [])
     for k, v in patch.items():
         setattr(post, k, v)
     if format_slug is not None:
         post.format_id = _resolve_format_id(db, post.project_id, format_slug)
+    if "slides" in patch:
+        record_changes(post, before_slides, by="user")
     # When structured slides change, re-render the HTML from the template unless
     # the caller also passed an explicit slides_html (don't clobber that).
     if "slides" in patch and "slides_html" not in patch:
@@ -1819,6 +1854,32 @@ def patch_post(
         # A sync route, so a save that never touches the scheduler stays off
         # the event loop; only the queued case crosses to it for the one call.
         anyio.from_thread.run(_keep_queue_in_step, db, user, post, before_caption, before_replies)
+    post.updated_at = datetime.now(timezone.utc)
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    return _enrich_one(db, post)
+
+
+class SlideRestore(BaseModel):
+    # 1 is the state just before the current one.
+    back: int = Field(default=1, ge=1)
+
+
+@router.post("/content/posts/{post_id}/slides/{slide_id}/restore")
+def restore_slide(
+    post_id: UUID,
+    slide_id: str,
+    body: SlideRestore,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> PostOut:
+    """Put one slide back the way it was. The state it replaces is kept, so
+    the same call takes it back again."""
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    if not restore_slide_version(post, slide_id, body.back):
+        raise HTTPException(404, "That slide has no earlier version to go back to.")
+    _rerender_slides(post)
     post.updated_at = datetime.now(timezone.utc)
     db.add(post)
     db.commit()
@@ -2525,27 +2586,43 @@ class PublisherOut(BaseModel):
     connected:     bool   # the project's owner can publish through it
     own_key:       bool   # through a key the owner saved (not the local env one)
     is_owner:      bool   # the caller can connect or replace it
+    # What the scheduler says about the key, asked only with ?check=true:
+    # "ok" | "rejected" | "unchecked", or "" when not asked or not connected.
+    key_status:    str = ""
 
 
 @router.get("/content/publishers")
-def list_publishers(
+async def list_publishers(
     project_id: UUID,
+    check: bool = False,
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> list[PublisherOut]:
     """Every scheduler Duct can publish through, and whether this project's
     owner connected it. The Accounts tab draws its connectors from this, so
-    adding a scheduler adds no list to the app."""
+    adding a scheduler adds no list to the app. ``check`` asks each connected
+    scheduler whether the key still works (the Toolbox does; it costs one
+    authenticated read per scheduler)."""
     from service.vendor_keys import KEY_OWN
     proj = _project_for_user(db, user, project_id)
-    out: list[PublisherOut] = []
-    for spec in all_specs():
-        source = spec.key.source(proj.user_id, db)
-        out.append(PublisherOut(
+    specs = all_specs()
+    sources = [spec.key.source(proj.user_id, db) for spec in specs]
+    health = (
+        await asyncio.gather(*(spec.key.health(proj.user_id, db) if source else _no_health() for spec, source in zip(specs, sources)))
+        if check else [""] * len(specs)
+    )
+    return [
+        PublisherOut(
             id=spec.id, label=spec.label, dashboard_url=spec.dashboard_url,
             reports=sorted(spec.metrics), connected=source is not None, own_key=source == KEY_OWN, is_owner=proj.user_id == user.id,
-        ))
-    return out
+            key_status=status,
+        )
+        for spec, source, status in zip(specs, sources, health)
+    ]
+
+
+async def _no_health() -> str:
+    return ""
 
 
 @router.get("/content/social-accounts")
@@ -2605,6 +2682,7 @@ class VendorKeyStatusOut(BaseModel):
     connected: bool   # the project can use this vendor
     own_key:   bool   # through a key the owner saved (not the local env one)
     is_owner:  bool   # the caller can connect or replace it
+    key_status: str = ""  # as PublisherOut.key_status: asked only with ?check=true
 
 
 class VendorKeyIn(BaseModel):
@@ -2616,9 +2694,10 @@ class VendorKeyIn(BaseModel):
 
 
 @router.get("/content/vendor-keys/{vendor}")
-def vendor_key_status(
+async def vendor_key_status(
     vendor: str,
     project_id: UUID,
+    check: bool = False,
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> VendorKeyStatusOut:
@@ -2630,6 +2709,7 @@ def vendor_key_status(
         connected=source is not None,
         own_key=source == KEY_OWN,
         is_owner=proj.user_id == user.id,
+        key_status=await key.health(proj.user_id, db) if check and source else "",
     )
 
 
@@ -3188,7 +3268,7 @@ def _friendly_publisher_error(exc: PublisherError, spec: PublisherSpec | None) -
     user can do next."""
     label = spec.label if spec else "The scheduler"
     if exc.key_rejected:
-        return f"{label} didn't accept the saved API key. Paste a fresh one in Content → Accounts."
+        return f"{label} didn't accept the saved API key. Paste a fresh one in Toolbox → Publishing."
     if exc.status_code == 429:
         return "Hit the publishing rate limit — wait a minute and try again."
     if exc.status_code == 0:
@@ -3285,7 +3365,7 @@ def _apify_http_error(exc) -> HTTPException:
     Apify key, and the app signs the user out on a 401 (see _publisher_http_error)."""
     code = exc.status_code or 0
     if code in (401, 403):
-        return HTTPException(502, "Apify didn't accept the saved API key. Paste a fresh one in Content → Discover.")
+        return HTTPException(502, "Apify didn't accept the saved API key. Paste a fresh one in Toolbox → Research.")
     return HTTPException(502 if code == 0 or code >= 500 else code, exc.message)
 
 

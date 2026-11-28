@@ -59,6 +59,7 @@ from uuid import UUID
 from agents.content.artifacts import (
     ARTIFACT_PLAN,
     ARTIFACT_POST,
+    RECOVERY_NUDGE_DRAFT_CHECK,
     RECOVERY_NUDGE_PLAN,
     RECOVERY_NUDGE_POST,
     RECOVERY_NUDGE_REVIEW,
@@ -140,7 +141,7 @@ from agents.core.session import register_session
 from agents.core.web_tools import WEB_FETCH_TOOL, build_web_tools_lc
 from agents.insights.data_tools import build_data_tools_lc
 from agents.engines import Engine, resolve_fallback_models
-from agents.models import ModelName, Provider, run_model_fields
+from agents.models import ModelName, Provider, model_sees_images, run_model_fields
 from agents.registry import AgentType
 from utils.dates import utcnow
 
@@ -188,10 +189,6 @@ LIMITS = RunLimits(
 # audit and insights; the route's own inactivity pruner is the longer backstop.
 CHAT_IDLE_TIMEOUT = 1800.0
 
-# Providers whose API accepts image blocks inside a tool result. The image
-# phase is built on the model looking at what it generated; elsewhere the
-# tools return the asset URL and the prompt says so.
-VISION_PROVIDERS = frozenset({Provider.ANTHROPIC})
 
 ASK_USER_DESCRIPTION = (
     "Ask the user up to 3 questions when their answer would materially change "
@@ -355,6 +352,7 @@ def _load_brand_context(project_id: UUID) -> ContentBrandContext:
             content_goal=str(brand_blob.get("content_goal") or ""),
             do_say=str(brand_blob.get("do_say") or ""),
             do_not_say=str(brand_blob.get("do_not_say") or ""),
+            content_language=_content_language(brand_blob.get("content_language")),
             features=features,
             pillars=pillars,
             visual=visual,
@@ -582,6 +580,79 @@ async def _memory_block(session: ContentSession, *, query: str = "", emit: EmitF
 # ---------------------------------------------------------------------------
 
 
+
+def _content_language(value: Any) -> str:
+    """The brand's content language when it is one Duct offers, else "": a
+    value written before the route checked it never reaches a prompt."""
+    from service.project_config import CONTENT_LANGUAGES
+
+    return value if value in CONTENT_LANGUAGES else ""
+
+
+def _recent_posts(project_id: Any, limit: int = 5) -> list[dict]:
+    """The project's last saved posts, oldest first, for a draft's kickoff:
+    the line "Recent posts (last 5)" read "(no recent posts)" on every draft
+    because the caller passed an empty list."""
+    from sqlmodel import Session, select
+
+    from db.session import get_engine
+    from agents.content.schema import ContentStatus
+    from models.content import ContentPost
+
+    try:
+        with Session(get_engine()) as db:
+            rows = db.exec(
+                select(ContentPost)
+                .where(ContentPost.project_id == project_id, ContentPost.status != ContentStatus.PENDING)
+                .order_by(ContentPost.updated_at.desc())  # type: ignore[union-attr]
+                .limit(limit)
+            ).all()
+    except Exception:  # noqa: BLE001 — the draft runs without them, as it always did
+        logger.warning("content: recent posts unavailable", exc_info=True)
+        return []
+    return [{"topic": r.topic, "pillar": r.pillar, "hook_type": r.hook_type} for r in reversed(rows)]
+
+
+def _day_story(user_id: Any, project_id: Any, day: Any) -> Any:
+    """A day planned from shipped work, as a feed of its own sources, so its
+    writer can open what the plan read. None for any other day, or when the
+    repository is not connected for this person."""
+    from agents.content.feed import story_digest
+    from service.github.access import bound_read_credentials
+    from service.github.work import repository_visibility
+
+    sources = list(getattr(day, "sources", None) or [])
+    if not sources or user_id is None:
+        return None
+    digest = story_digest(sources)
+    if digest is None:
+        return None
+    creds = bound_read_credentials(user_id, project_id)
+    if creds is None:
+        return None
+    try:
+        digest.visibility = repository_visibility(creds)
+    except Exception:  # noqa: BLE001 — unknown reads as private, which shows less
+        logger.warning("content: repository visibility unavailable", exc_info=True)
+    return digest
+
+
+def _github_repository_facts(user_id: Any, project_id: Any) -> dict | None:
+    """Whether the bound repository is public, and its open asks for help
+    (service/github/work.py). None when either cannot be read: the feed then
+    treats the repository as private, which only ever shows less."""
+    from service.github.access import bound_read_credentials
+    from service.github.work import repository_facts
+
+    creds = bound_read_credentials(user_id, project_id)
+    if creds is None:
+        return None
+    try:
+        return repository_facts(creds)
+    except Exception:  # noqa: BLE001 — the window's events are read; this is extra
+        logger.warning("content: repository facts unavailable", exc_info=True)
+        return None
+
 class ContentRunner:
     """Content Studio as a live session: plan or draft, then chat, on any provider.
 
@@ -607,8 +678,16 @@ class ContentRunner:
 
     @property
     def vision(self) -> bool:
-        """Whether this run's provider lets the model see the images it makes."""
-        return self.provider in VISION_PROVIDERS
+        """Whether this run's model can see the images it makes and renders.
+
+        The image phase is built on the model looking at what it generated or
+        rendered and fixing it in the same turn. It was Anthropic alone until
+        2026-11-27, so on a ChatGPT plan or an OpenAI or Gemini key the agent
+        drew slides it never looked at. Anthropic takes the picture inside the
+        tool result; the others get it in a user message straight after
+        (``ToolImagesInUserTurnMiddleware``). Decided per model
+        (``MODEL_SEES_IMAGES``), because a gateway fronts both kinds."""
+        return model_sees_images(self.model)
 
     # -----------------------------------------------------------------------
     # Assembly
@@ -939,6 +1018,7 @@ class ContentRunner:
 
         from agents.content.feed import (
             GITHUB_ENTITY, FeedSource, build_digest, duct_items, feed_window, github_note, planned_refs,
+            set_aside_refs,
         )
         from agents.insights.fetchers import fetch_entity
         from db.session import get_engine
@@ -964,6 +1044,7 @@ class ContentRunner:
         window = feed_window(options, plans, today=today)
         already = planned_refs(plans)
         rows, note = None, ""
+        repo_facts: dict | None = None
         if FeedSource.GITHUB in options.sources:
             # A connector read is on someone's credentials; a run with no
             # user (a legacy stream route) reads Duct's record alone.
@@ -972,6 +1053,8 @@ class ContentRunner:
                 date_from=window[0].isoformat(), date_to=window[1].isoformat(),
             ) if user_id is not None else {"status": "not_connected", "message": "No signed-in user."}
             rows, note = github_note(fetched)
+            if rows is not None and fetched.get("status") == "ok":
+                repo_facts = await asyncio.to_thread(_github_repository_facts, user_id, project_id)
 
         def _duct() -> list:
             with Session(get_engine()) as db:
@@ -997,7 +1080,8 @@ class ContentRunner:
                 user_id, project_id, options.sources, window, already=already,
             )
         digest = build_digest(options, window, github_rows=rows, github_note_text=note, duct=duct,
-                              already=already, extra=[e for e in (extra, more) if e is not None])
+                              already=already, extra=[e for e in (extra, more) if e is not None],
+                              github_repo=repo_facts, set_aside=set_aside_refs(plans))
         await emit({
             "event": ContentEvent.STEP_FINISHED,
             "step_id": ContentStep.READ_WORK,
@@ -1037,13 +1121,19 @@ class ContentRunner:
             session.post_id = existing_post_id
         revising = session.post_id is not None
 
+        if day is not None and getattr(day, "sources", None):
+            session.story = await asyncio.to_thread(
+                _day_story, getattr(session, "user_id", None), project_id, day,
+            )
+
         async def _opening(brand: ContentBrandContext) -> str:
             if revising:
                 return build_post_revise_prompt(brand, day, channel=ch)
+            recent = await asyncio.to_thread(_recent_posts, project_id)
             return build_post_user_prompt(
                 brand, day,
                 topic=topic, pillar=pillar, format_slug=format_slug,
-                avatar=None, recent_posts=[], channel=ch,
+                avatar=None, recent_posts=recent, channel=ch,
             )
 
         await self._run_mode(
@@ -1169,7 +1259,7 @@ class ContentRunner:
 
         One structured call outside the session's thread, so the slides it
         looks at are never written into a checkpoint. The pictures ride along
-        only on a provider that takes them (``VISION_PROVIDERS``); elsewhere
+        only on a model that reads them (``model_sees_images``); elsewhere
         the model reads the caption and the counts. None when the call fails:
         the clone still runs, and its turn says the reading is inferred.
         """
@@ -1234,7 +1324,7 @@ class ContentRunner:
                 "event": ContentEvent.PIPELINE_STARTED,
                 "session_id": session.session_id,
                 "mode": session.mode,
-                **run_model_fields(self.provider, self.model),
+                **run_model_fields(self.provider, self.model, self._api_key),
                 **(started or {}),
             })
             brand = await self._load_project_step(session.project_id, emit)
@@ -1458,6 +1548,7 @@ class ContentRunner:
                 turn=opening_prompt,
                 resume=resume,
                 blocks=dict(context_blocks or {}),
+                api_key=self._api_key,
             ),
         )
 
@@ -1526,6 +1617,19 @@ class ContentRunner:
                 logger.error("content: session %s still has no %s after the nudge", session_id, "plan" if is_plan else "post")
             return pauses
 
+        async def _check_new_draft(pauses: list[dict]) -> list[dict]:
+            """A new draft is checked before the person reads it: the review
+            on its words, the audience panel and three openings. The prompt
+            asks for it; this holds it when a model forgets, once a session."""
+            if pauses or is_plan or "draft_check" in nudged or not getattr(session, "draft_check_due", False):
+                return pauses
+            nudged.add("draft_check")
+            logger.info("content: session %s saved a draft without its check, asking for it", session_id)
+            return await loop.turn(RECOVERY_NUDGE_DRAFT_CHECK)
+
+        async def _after_turn(pauses: list[dict]) -> list[dict]:
+            return await _check_new_draft(await _nudge_if_empty(pauses))
+
         async def _reprime_if_no_checkpoint(snapshot: Any) -> None:
             """A conversation recorded before the thread was durable: the
             transcript is in the DB and nowhere else, so its summary rides on
@@ -1560,7 +1664,7 @@ class ContentRunner:
             on_tool_use=_on_tool_use,
             on_tool_result=_on_tool_result,
             finish_payload=_finish_payload,
-            after_turn=_nudge_if_empty,
+            after_turn=_after_turn,
             on_resume=_on_resume,
         )
         await loop.run(opening_prompt, resume=resume, chat_idle_timeout=chat_idle_timeout)

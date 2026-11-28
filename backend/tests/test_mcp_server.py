@@ -110,7 +110,8 @@ def test_initialize_echoes_a_version_the_client_speaks_and_offers_tools(env):
     out = env.rpc(token, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                         "clientInfo": {"name": "claude-code", "version": "2"}}).json()["result"]
     assert out["protocolVersion"] == "2025-06-18"
-    assert out["capabilities"] == {"tools": {"listChanged": False}}
+    # Prompts too: the playbooks a person can run as a slash command.
+    assert out["capabilities"] == {"tools": {"listChanged": False}, "prompts": {"listChanged": False}}
     assert "draft_project" in out["instructions"]
 
     newer = env.rpc(token, "initialize", {"protocolVersion": "2099-01-01"}).json()["result"]
@@ -229,7 +230,9 @@ def test_list_projects_shows_only_what_the_person_can_reach(env):
     by_name = {p["name"]: p for p in out["projects"]}
     assert set(by_name) == {"Acme", "Shared"}
     assert (by_name["Acme"]["role"], by_name["Shared"]["role"]) == ("owner", "collaborator")
-    assert by_name["Acme"]["review_url"].endswith(f"/project/{mine.id}")
+    assert by_name["Acme"]["review_url"].split("?")[0].endswith(f"/project/{mine.id}")
+    # Tagged, so a visit from an agent's link is countable in the app's analytics.
+    assert "utm_source=mcp" in by_name["Acme"]["review_url"]
 
 
 def test_a_strangers_project_reads_exactly_like_a_made_up_one(env):
@@ -306,6 +309,35 @@ def test_a_draft_never_replaces_the_person_or_their_site(env):
     env.session.refresh(project)
     assert (project.name, project.pitch, project.industry) == ("Acme", "What I typed", "Education")
     assert project.company_name == "Acme Labs"
+
+
+def test_a_draft_fills_the_content_brand_and_never_what_the_person_wrote(env):
+    # Only the project fields could be drafted, so an MCP setup left the
+    # Content Studio's Brand tab empty: the person typed the tagline, tone and
+    # colours their own README and stylesheet already held.
+    ana = env.user("ana@acme.example")
+    project = env.project(ana, name="Acme", content_brand={"tone": "What I typed"})
+    out = env.call(env.token(ana), "draft_project", {
+        "project_id": str(project.id),
+        "fields": {
+            "tagline": "Dinners, planned.", "description": "Plans a week of dinners from what is in the fridge.",
+            "tone": "From the README", "value_prop": "Recipes from your fridge, not a store.",
+            "content_goal": "App installs", "do_say": "fridge, fifteen minutes", "do_not_say": "diet, guilt",
+            "primary_color": "#e85d2a", "visual_style": "warm, flat, hand-drawn",
+        },
+    })["structuredContent"]
+    assert "tone" not in out["changed"] and "never replaces" in {k["field"]: k["reason"] for k in out["kept"]}["tone"]
+    env.session.refresh(project)
+    assert project.tagline == "Dinners, planned."
+    assert project.content_brand == {
+        "tone": "What I typed", "value_prop": "Recipes from your fridge, not a store.",
+        "content_goal": "App installs", "do_say": "fridge, fifteen minutes", "do_not_say": "diet, guilt",
+    }
+    assert project.content_visual_assets == {"primary_color": "#E85D2A", "style": "warm, flat, hand-drawn"}
+    assert project.provenance["tagline"] == PROVENANCE_DOCUMENT
+
+    bad = env.call(env.token(ana), "draft_project", {"project_id": str(project.id), "fields": {"primary_color": "orange"}})
+    assert bad["isError"]
 
 
 def test_running_the_same_draft_again_changes_nothing(env):
@@ -396,6 +428,53 @@ def test_an_edit_reaches_only_the_callers_projects_and_needs_a_field(env):
     mine = env.project(ana)
     empty = env.call(env.token(ana), "update_project", {"project_id": str(mine.id), "fields": {}})
     assert empty["isError"]
+
+
+def test_an_edit_sets_persona_quotes_and_a_draft_cannot(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    token = env.token(ana)
+
+    def edit(persona):
+        out = env.call(token, "update_project", {"project_id": str(project.id), "fields": {"personas": [persona]}})
+        assert not out["isError"], out
+        env.session.refresh(project)
+        return project.audience["personas"][0].get("quotes")
+
+    assert edit({"name": "Maya", "quotes": [" type me ", "type me", "I hate my season's colors"]}) == [
+        "type me", "I hate my season's colors",
+    ]
+    # An agent rewriting the description never saw the quotes: they stay.
+    assert edit({"name": "Maya", "description": "Three apps, three seasons."}) == [
+        "type me", "I hate my season's colors",
+    ]
+    assert edit({"name": "Maya", "quotes": []}) == []
+
+    too_many = env.call(token, "update_project", {"project_id": str(project.id), "fields": {
+        "personas": [{"name": "Maya", "quotes": ["a", "b", "c", "d"]}]}})
+    assert too_many["isError"]
+
+    # Pillars: an edit can say what one covers, and the pillar keeps its id
+    # (posts are filed under it); a name sent alone keeps its description.
+    project.content_pillars = {"items": [
+        {"id": "no_scores", "name": "No scores", "description": "Why MaxAura never rates you."},
+        {"id": "seasons", "name": "Seasons", "description": "What a season is.", "research_hint": "r/coloranalysis"},
+    ]}
+    env.session.add(project)
+    env.session.commit()
+    out = env.call(token, "update_project", {"project_id": str(project.id), "fields": {"content_pillars": [
+        {"name": "No scores", "description": "Why Coloris never rates you."}, "Seasons"]}})
+    assert not out["isError"], out
+    env.session.refresh(project)
+    assert project.content_pillars["items"] == [
+        {"id": "no_scores", "name": "No scores", "description": "Why Coloris never rates you."},
+        {"id": "seasons", "name": "Seasons", "description": "What a season is.", "research_hint": "r/coloranalysis"},
+    ]
+
+    # A draft reads files, and a line from a README is not the audience speaking.
+    drafted = env.call(token, "draft_project", {"project_id": str(project.id), "fields": {
+        "personas": [{"name": "Maya", "quotes": ["Best app ever!"]}]}})
+    assert drafted["isError"]
 
 
 def test_undo_puts_back_the_old_values_and_labels_once(env):

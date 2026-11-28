@@ -44,6 +44,9 @@ export const CONNECTOR_NAMES = {
   growthbook: msg`GrowthBook`,
   github: msg`GitHub`,
   rss: msg`RSS and Atom feeds`,
+  zernio: msg`Zernio`,
+  post_bridge: msg`PostBridge`,
+  apify: msg`Apify`,
   anthropic: msg`Anthropic`,
   openai: msg`OpenAI`,
   gemini: msg`Google Gemini`,
@@ -53,9 +56,9 @@ export const CONNECTOR_NAMES = {
   compatible: msg`Bring your own provider`,
 };
 
-function Img({ src, alt }) {
+function Img({ src, alt, className }) {
   const { i18n } = useLingui();
-  return <img src={src} alt={i18n._(alt)} width="24" height="24" loading="lazy" decoding="async" />;
+  return <img src={src} alt={i18n._(alt)} width="24" height="24" loading="lazy" decoding="async" className={className} />;
 }
 
 export function OpenAiMark() {
@@ -82,7 +85,10 @@ export function OpenRouterMark() {
 export function GitHubMark() {
   const { t } = useLingui();
   return (
-    <svg viewBox="0 0 16 16" role="img" aria-label={t`GitHub`} fill="currentColor">
+    // A size of its own, as Img has: where a stylesheet is late or stale (the
+    // desktop dev window keeps one across hot updates), a bare SVG in a flex
+    // box drew nothing and left an empty tile.
+    <svg viewBox="0 0 16 16" width="24" height="24" role="img" aria-label={t`GitHub`} fill="currentColor">
       <path
         fillRule="evenodd"
         d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
@@ -191,6 +197,13 @@ export const LOGOS = {
   growthbook: <Img src="/icons/growthbook.svg" alt={CONNECTOR_NAMES.growthbook} />,
   github: <GitHubMark />,
   rss: <Img src="/icons/rss.svg" alt={CONNECTOR_NAMES.rss} />,
+  // Content Studio's vendors on the owner's key, each the app icon its own
+  // site serves (zernio.com, post-bridge.com, apify.com), unedited.
+  zernio: <Img src="/icons/zernio.svg" alt={CONNECTOR_NAMES.zernio} />,
+  // A one-colour black mark in a file, so it cannot follow currentColor like
+  // GitHub's; inverted on the dark theme, where black on the tile vanishes.
+  post_bridge: <Img src="/icons/post-bridge.png" alt={CONNECTOR_NAMES.post_bridge} className="dark:invert" />,
+  apify: <Img src="/icons/apify.svg" alt={CONNECTOR_NAMES.apify} />,
 
   // Model providers
   anthropic: <Img src="/icons/anthropic.svg" alt={CONNECTOR_NAMES.anthropic} />,

@@ -13,16 +13,19 @@ import {
   Quote,
   ShieldCheck,
   Trash2,
+  Users,
 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CONTENT_LANGUAGES } from "@/lib/userProfile";
 import { getBrandContext, putBrandContext } from "@/lib/contentApi";
 import { RULES_KEY, SAMPLES_KEY, cleanSamples } from "@/lib/voiceRules";
 import WritingSamples from "@/components/content/WritingSamples";
 import VoiceRulesFields from "@/components/content/VoiceRulesFields";
-import { getActiveProject } from "@/lib/projects";
+import { getActiveProject, hydrateProjectsFromBackend } from "@/lib/projects";
 import { slugify } from "@/lib/slug";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
@@ -38,9 +41,34 @@ import { Card } from "@/components/ui/card";
  *   - Audience + voice (who + how)
  *   - Value proposition + content goal
  *   - Writing samples + voice rules — the text writer's own voice (#271)
+ *   - Audience personas — the project's one persona list, which the
+ *     pre-publish review role-plays
  *   - Pillars — repeating-row editor (add/remove)
  *   - Visual identity (primary/secondary color, style)
  */
+// The project keeps up to three personas (service/project_draft.py
+// MAX_DRAFT_PERSONAS), and the route holds the same field lengths.
+const MAX_PERSONAS = 3;
+const PERSONA_NAME_MAX = 80;
+const PERSONA_DESCRIPTION_MAX = 400;
+// Lines this audience really said, one per line (MAX_PERSONA_QUOTES and
+// PERSONA_QUOTE_MAX on the server). The review speaks from these before the
+// description: a persona grounded in real words drifts less toward the model's
+// own average reader.
+const MAX_PERSONA_QUOTES = 3;
+const PERSONA_QUOTE_MAX = 200;
+const QUOTES_MAX_CHARS = MAX_PERSONA_QUOTES * (PERSONA_QUOTE_MAX + 1);
+const BLANK_PERSONA = Object.freeze({ name: "", description: "", quotes: "" });
+
+/** The quotes box as the route takes it: one per non-empty line, capped. */
+function quoteLines(text) {
+  return (text || "")
+    .split("\n")
+    .map((line) => line.trim().slice(0, PERSONA_QUOTE_MAX))
+    .filter(Boolean)
+    .slice(0, MAX_PERSONA_QUOTES);
+}
+
 export default function BrandContextForm({ projectId, onSaved }) {
   const { t, i18n } = useLingui();
   const [loaded, setLoaded] = useState(false);
@@ -60,6 +88,7 @@ export default function BrandContextForm({ projectId, onSaved }) {
   const [contentGoal, setContentGoal] = useState("");
   const [doSay, setDoSay]       = useState("");
   const [doNotSay, setDoNotSay] = useState("");
+  const [contentLanguage, setContentLanguage] = useState("");
   // Everything content_brand held when it loaded, so a save keeps the keys
   // this form has no field for (features, anything newer) instead of
   // replacing the whole object with the five it knows.
@@ -70,6 +99,8 @@ export default function BrandContextForm({ projectId, onSaved }) {
   const [rules, setRules] = useState(null);
   const [rulesDefault, setRulesDefault] = useState(null);
   const [rulesCustomised, setRulesCustomised] = useState(false);
+  // Audience personas (projects.audience.personas)
+  const [personas, setPersonas] = useState([]);
   // Pillars
   const [pillars, setPillars]   = useState([]);
   // Visual
@@ -92,11 +123,20 @@ export default function BrandContextForm({ projectId, onSaved }) {
         setContentGoal(b.content_brand?.content_goal || "");
         setDoSay(b.content_brand?.do_say || "");
         setDoNotSay(b.content_brand?.do_not_say || "");
+        setContentLanguage(b.content_brand?.content_language || "");
         setBrandBlob(b.content_brand || {});
         setSamples(Array.isArray(b.content_brand?.[SAMPLES_KEY]) ? b.content_brand[SAMPLES_KEY] : []);
         setRules(b.voice_rules || null);
         setRulesDefault(b.voice_rules_default || null);
         setRulesCustomised(Boolean(b.content_brand?.[RULES_KEY]));
+        const people = Array.isArray(b.audience_personas) ? b.audience_personas : [];
+        setPersonas(people.length
+          ? people.map((p) => ({
+            name: p.name || "",
+            description: p.description || "",
+            quotes: (Array.isArray(p.quotes) ? p.quotes : []).join("\n"),
+          }))
+          : [{ ...BLANK_PERSONA }]);
         const items = Array.isArray(b.content_pillars?.items) ? b.content_pillars.items : [];
         setPillars(items.length ? items : [{ id: "", name: "", description: "" }]);
         setPrimaryColor(b.content_visual_assets?.primary_color || "");
@@ -110,6 +150,16 @@ export default function BrandContextForm({ projectId, onSaved }) {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  function updatePersona(idx, patch) {
+    setPersonas(prev => prev.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
+  }
+  function addPersona() {
+    setPersonas(prev => [...prev, { ...BLANK_PERSONA }].slice(0, MAX_PERSONAS));
+  }
+  function removePersona(idx) {
+    setPersonas(prev => prev.filter((_, i) => i !== idx));
+  }
 
   function updatePillar(idx, patch) {
     setPillars(prev => prev.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
@@ -143,6 +193,7 @@ export default function BrandContextForm({ projectId, onSaved }) {
         content_goal: contentGoal.trim(),
         do_say:       doSay.trim(),
         do_not_say:   doNotSay.trim(),
+        content_language: contentLanguage,
         [SAMPLES_KEY]: cleanSamples(samples),
         ...(rulesCustomised && rules ? { [RULES_KEY]: rules } : {}),
       };
@@ -151,6 +202,9 @@ export default function BrandContextForm({ projectId, onSaved }) {
         description: description.trim(),
         content_brand: contentBrand,
         content_pillars:       { items: cleanedPillars },
+        audience_personas: personas
+          .filter(p => (p.name || "").trim())
+          .map(p => ({ name: p.name.trim(), description: (p.description || "").trim(), quotes: quoteLines(p.quotes) })),
         content_visual_assets: {
           primary_color:   primaryColor.trim(),
           secondary_color: secondaryColor.trim(),
@@ -160,6 +214,9 @@ export default function BrandContextForm({ projectId, onSaved }) {
       setBrandBlob(updated?.content_brand || contentBrand);
       setSavedAt(new Date());
       onSaved?.(updated);
+      // The personas live on the project, which the app caches: take the
+      // server's copy so project setup shows what was just saved here.
+      hydrateProjectsFromBackend().then(() => setProject(getActiveProject())).catch(() => {});
     } catch (e) {
       setError(e.message || t`Couldn't save. Please try again.`);
     } finally {
@@ -206,11 +263,9 @@ export default function BrandContextForm({ projectId, onSaved }) {
             </Button>
           </header>
           <dl className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
-            <ReadOnly label={t`Company`} value={project?.company?.name} />
             <ReadOnly label={t`Industry`} value={project?.company?.industry} />
             <ReadOnly label={t`Website`} value={project?.company?.website_url} />
             <ReadOnly label={t`Brand voice`} value={project?.brand_channels?.brand_voice} />
-            <ReadOnly label={t`Audience`} value={project?.audience?.primary_segment} className="@lg:col-span-2" />
           </dl>
         </div>
       </Card>
@@ -226,9 +281,25 @@ export default function BrandContextForm({ projectId, onSaved }) {
       </Section>
 
       <Section icon={Megaphone} title={t`Voice & messaging`} hint={t`How posts sound and what they must (or must not) say.`}>
-        <Field label={t`Tone`} hint={t`Brand voice is inherited; tone fine-tunes it for content.`}>
-          <Input value={tone} onChange={e => setTone(e.target.value)} placeholder={t`casual, punchy`} />
-        </Field>
+        <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
+          <Field label={t`Tone`} hint={t`Brand voice is inherited; tone fine-tunes it for content.`}>
+            <Input value={tone} onChange={e => setTone(e.target.value)} placeholder={t`casual, punchy`} />
+          </Field>
+          <Field label={t`Content language`} hint={t`Plans, briefs and every post are written in it.`}>
+            <Select value={contentLanguage || "auto"} onValueChange={(v) => setContentLanguage(v === "auto" ? "" : v)}>
+              <SelectTrigger aria-label={t`Content language`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CONTENT_LANGUAGES.map((option) => (
+                  <SelectItem key={option.value || "auto"} value={option.value || "auto"}>
+                    {i18n._(option.label)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
         <Field label={t`Value proposition`} hint={t`What you uniquely offer.`}>
           <Textarea value={valueProp} onChange={e => setValueProp(e.target.value)}
             rows={2} placeholder={t`e.g. Real-time AI analysis of YOUR actual selfie — not a static quiz.`} />
@@ -239,15 +310,17 @@ export default function BrandContextForm({ projectId, onSaved }) {
         </Field>
         <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
           <Field
+            fill
             label={<span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-success" /> <Trans>Always say</Trans></span>}
           >
-            <Textarea value={doSay} onChange={e => setDoSay(e.target.value)} rows={3}
+            <Textarea value={doSay} onChange={e => setDoSay(e.target.value)} rows={3} className="h-full"
               placeholder={t`knowledgeable friend, science-backed, real results`} />
           </Field>
           <Field
+            fill
             label={<span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-destructive" /> <Trans>Never say</Trans></span>}
           >
-            <Textarea value={doNotSay} onChange={e => setDoNotSay(e.target.value)} rows={3}
+            <Textarea value={doNotSay} onChange={e => setDoNotSay(e.target.value)} rows={3} className="h-full"
               placeholder={t`medical claims, perfect, flawless`} />
           </Field>
         </div>
@@ -275,6 +348,75 @@ export default function BrandContextForm({ projectId, onSaved }) {
           />
         </Section>
       )}
+
+      <Section
+        icon={Users}
+        title={t`Audience personas`}
+        hint={t`Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them.`}
+      >
+        <div className="space-y-3">
+          {personas.map((p, i) => (
+            <div key={i} className="rounded-xl border border-border bg-background p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-2xs font-semibold text-brand tabular-nums">
+                    {i + 1}
+                  </span>
+                  {i === 0 ? <Trans>Primary persona</Trans> : <Trans>Persona</Trans>}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 text-muted-foreground hover:text-destructive"
+                  onClick={() => removePersona(i)}
+                  title={t`Remove this persona`}
+                  aria-label={t`Remove this persona`}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+              <Input value={p.name}
+                onChange={e => updatePersona(i, { name: e.target.value })}
+                maxLength={PERSONA_NAME_MAX}
+                aria-label={t`Persona name`}
+                placeholder={t`Name and role, e.g. Priya, solo founder`} />
+              <Textarea value={p.description}
+                onChange={e => updatePersona(i, { description: e.target.value })}
+                maxLength={PERSONA_DESCRIPTION_MAX}
+                rows={3}
+                className="mt-2"
+                aria-label={t`Who this persona is`}
+                placeholder={t`Who they are, what they want, what gets in their way, and the words they use.`} />
+              <Label className="mt-3 block text-xs font-medium" htmlFor={`persona-quotes-${i}`}>
+                <Trans>In their words</Trans>{" "}
+                <span className="font-normal text-muted-foreground"><Trans>(optional)</Trans></span>
+              </Label>
+              <Textarea id={`persona-quotes-${i}`} value={p.quotes}
+                onChange={e => updatePersona(i, { quotes: e.target.value })}
+                maxLength={QUOTES_MAX_CHARS}
+                rows={2}
+                className="mt-1"
+                placeholder={t`“I just want to know if the ads are working.”`} />
+              <p className="mt-1 text-xs text-muted-foreground">
+                <Trans>Up to three things this audience really said, one per line: a review, a comment, a support email. The review speaks from these first.</Trans>
+              </p>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={addPersona}
+            disabled={personas.length >= MAX_PERSONAS}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus className="size-4" /> <Trans>Add persona</Trans>
+            <span className="text-xs text-muted-foreground">({personas.length}/{MAX_PERSONAS})</span>
+          </button>
+          <p className="text-xs text-muted-foreground">
+            <Trans>The same personas as in project setup: an edit here shows there too.</Trans>
+          </p>
+        </div>
+      </Section>
 
       <Section
         icon={Layers}
@@ -358,6 +500,7 @@ export default function BrandContextForm({ projectId, onSaved }) {
 // Form primitives
 // ---------------------------------------------------------------------------
 
+/** Who the project is for, in one line: its personas by name, primary first. */
 /** Two-column settings section: label + description on the left, fields on the right. */
 function Section({ icon: Icon, title, hint, children }) {
   return (
@@ -387,9 +530,14 @@ function ReadOnly({ label, value, className = "" }) {
   );
 }
 
-function Field({ label, hint, children }) {
+// `content-start`: beside a taller neighbour (a hint that wraps, a textarea
+// that grew) a grid stretches its rows to fill, which pushed the label down
+// and the control out of line with the field next to it. `fill` is for a
+// hintless pair of textareas: the control takes the spare height instead, so
+// both boxes end on the same line too.
+function Field({ label, hint, fill = false, children }) {
   return (
-    <div className="grid gap-2">
+    <div className={`grid gap-2 ${fill ? "grid-rows-[auto_1fr]" : "content-start"}`}>
       <Label className="text-sm font-medium">{label}</Label>
       {children}
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}

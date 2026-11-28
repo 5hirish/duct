@@ -68,6 +68,7 @@ import ConnectorDialog from "@/components/connections/ConnectorDialog";
 import ConnectorPermissions from "@/components/connections/ConnectorPermissions";
 import ConnectorTile from "@/components/connections/ConnectorTile";
 import ManualConnectorCard from "@/components/connections/ManualConnectorCard";
+import VendorKeyConnectorCard from "@/components/connections/VendorKeyConnectorCard";
 import OAuthConnectorCard from "@/components/connections/OAuthConnectorCard";
 import McpConnectDialog from "@/components/connections/McpConnectDialog";
 import McpConnectors, { useMcpConnectors } from "@/components/connections/McpConnectors";
@@ -110,6 +111,10 @@ import PlanViewport from "@/components/content/PlanViewport";
 import PlanQuickActions from "@/components/content/PlanQuickActions";
 import PostMetricsForm from "@/components/content/PostMetricsForm";
 import PostVideo from "@/components/content/PostVideo";
+import PostViewport from "@/components/content/PostViewport";
+import PublishModal from "@/components/content/PublishModal";
+import SlidesCarousel from "@/components/content/SlidesCarousel";
+import { DESIGN_SLIDES, DESIGN_SLIDE_HEAD, EARLIER_COVER } from "@/lib/__fixtures__/designSlides.mjs";
 import VendorKeyForm from "@/components/content/VendorKeyForm";
 import SynthesisPanel from "@/components/content/SynthesisPanel";
 import PublishReviewPanel from "@/components/content/PublishReviewPanel";
@@ -126,7 +131,7 @@ import StepProgress from "@/components/workspace/StepProgress";
 import { Row as ChatRow } from "@/lib/agentSession";
 import { StepStatus } from "@/lib/agentSteps";
 import VoiceSample from "@/components/profile/VoiceSample";
-import { UsageEmpty } from "@/components/models/UsagePanel";
+import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
 import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
@@ -326,15 +331,18 @@ const AGENT_TOKENS = [
     id: "a1", kind: "agent", name: "Claude Code", hint: "",
     created_at: "2026-10-30T09:00:00Z", expires_at: "2027-01-28T09:00:00Z",
     last_used_at: new Date(Date.now() - 20 * 60_000).toISOString(),
+    scopes: ["projects", "data", "memory", "reports"], project_ids: ["p-kestrel", "p-wren"],
   },
   {
     id: "a2", kind: "agent", name: "Visual Studio Code, the Kestrel rebrand workspace with its two landing pages", hint: "",
     created_at: "2026-11-01T09:00:00Z", expires_at: "2027-01-30T09:00:00Z", last_used_at: null,
+    scopes: ["projects"], project_ids: null,
   },
   {
     id: "t1", kind: "token", name: "CI on GitHub Actions", hint: "Q7mz",
     created_at: "2026-09-02T09:00:00Z", expires_at: "2027-09-02T09:00:00Z",
     last_used_at: new Date(Date.now() - 3 * 3600_000).toISOString(),
+    scopes: ["projects", "data", "reports"], project_ids: ["p-kestrel"],
   },
   {
     id: "t2", kind: "token", name: "Cursor, client laptop for the Kestrel rebrand and its two landing pages", hint: "b81X",
@@ -348,6 +356,14 @@ const AGENT_TOKENS = [
  *  browser's, so rendering it on both sides is a hydration error. */
 const NO_TOKENS = [];
 
+// The person's projects, for "Only the ones I pick". The second is long on
+// purpose: a name that has to truncate in a narrow card.
+const AGENT_PROJECTS = [
+  { id: "p-kestrel", name: "Kestrel Studio" },
+  { id: "p-wren", name: "Wren & Co, the spring relaunch of the online shop and its two landing pages" },
+  { id: "p-moor", name: "Moorland Coffee" },
+];
+
 // Built, not written out: scripts/security/audit.py reads `token: "…"` with
 // eight or more characters as a hardcoded secret, and baselining this file
 // would stop it checking every other scene here.
@@ -357,6 +373,7 @@ const previewPlaintext = (hint) => `duct_mcp_preview-only-not-a-real-token-${hin
  *  Claude Code agent signs in that long after, as the poll would find it. */
 function AgentAccessScene({
   initial = NO_TOKENS, mintedFirst = false, error = "", signInAvailable = true, deepLinks = true, signInAfterMs = 0,
+  defaultGrant = null,
 }) {
   const [tokens, setTokens] = useState(null);
   const [watching, setWatching] = useState(false);
@@ -388,11 +405,14 @@ function AgentAccessScene({
         signInAvailable={signInAvailable}
         watching={watching}
         deepLinks={deepLinks}
+        projects={AGENT_PROJECTS}
+        defaultGrant={defaultGrant}
         onWatch={setWatching}
-        onCreate={(name) => {
+        onCreate={(name, grant) => {
           const row = {
             id: `t${Date.now()}`, kind: "token", name, hint: "Zp4c", created_at: new Date().toISOString(),
             expires_at: new Date(Date.now() + 365 * 86400_000).toISOString(), last_used_at: null,
+            scopes: grant?.scopes || ["projects"], project_ids: grant?.project_ids ?? null,
           };
           setTokens((prev) => [row, ...(prev || [])]);
           setMinted({ ...row, token: previewPlaintext(row.hint) });
@@ -671,6 +691,33 @@ const REVIEW_SCORED = {
   notes: "A strong middle held back by a soft hook and one caption over a face.",
   markers: REVIEW_MARKERS,
   checks: failing({ images_fresh: ["slide-04"], hashtags_unique: ["#colouranalysis"] }),
+};
+// The project's audience personas, role-played by the reviewer: why they'd
+// scroll past first, then their words, the opening that would stop them and
+// what they'd do. The panel ranked the brand's last 8 posts close to their
+// real saves and shares, so the chips show. A persona the post is not for says no.
+const REVIEW_WITH_PERSONAS = {
+  ...REVIEW_SCORED,
+  hooks: [
+    "The grey dress wasn't the problem",
+    "Three weddings, three photos where I looked ill",
+    "Your undertone in 10 seconds, with a vein",
+  ],
+  baseline: { persona: "Anyone scrolling", scroll_past: "Looks like another colour-season ad.", reaction: "A dress, a colour wheel. I've seen this one.", pick: 1, stop: "maybe", comment: "no", save: "no", share: "no", click: "no", fix: "" },
+  personas: [
+    { persona: "Maya, guest at three weddings this year", scroll_past: "If it opens on the app, I'm gone.", reaction: "Wait, that grey dress was my undertone, not the dress? I'm keeping the vein test for Saturday.", pick: 1, stop: "yes", comment: "yes", save: "yes", share: "yes", click: "maybe", fix: "Show the before and after in one frame on slide 1." },
+    { persona: "Tess, stylist with a waiting list", scroll_past: "I tell clients this every week; nothing new for me.", reaction: "Nice for my clients, but I'd want to know the app's accuracy before I send it on.", pick: 2, stop: "yes", comment: "maybe", save: "maybe", share: "no", click: "maybe", fix: "Say how the app reads colour, in one line on slide 5." },
+    { persona: "Jo, sceptical of beauty filters", scroll_past: "Another app telling me my season.", reaction: "Another app telling me my season. Scrolling.", pick: 1, stop: "no", comment: "no", save: "no", share: "no", click: "no", fix: "Open on the $300 appointment it replaced, not the app." },
+  ],
+  panel_check: { metric: "intent", posts: 8, pairs: 28, agreed: 21, fit: "tracks" },
+};
+// The same panel with nothing to test it on yet: words only, no chips, and
+// personas that read the post exactly as anyone would.
+const REVIEW_PANEL_UNTESTED = {
+  ...REVIEW_WITH_PERSONAS,
+  baseline: { ...REVIEW_WITH_PERSONAS.baseline, pick: 0, stop: "maybe", comment: "no", save: "maybe", share: "no", click: "no" },
+  personas: REVIEW_WITH_PERSONAS.personas.slice(0, 2).map((r) => ({ ...r, pick: 0, stop: "maybe", comment: "no", save: "maybe", share: "no", click: "no" })),
+  panel_check: null,
 };
 const REVIEW_STALE = {
   ...REVIEW_SCORED, overall: 67, stale: true, checks: REVIEW_CHECKS,
@@ -1272,6 +1319,8 @@ const MODEL_CATALOGUE = {
     { id: "claude-opus-5-5", label: "Claude Opus 5.5", provider: "anthropic", engines: ["v1"] },
     { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", provider: "anthropic", engines: ["v1"] },
     { id: "claude-haiku-5-5", label: "Claude Haiku 5.5", provider: "anthropic", engines: ["v1"] },
+    { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", provider: "openai", engines: ["v1"] },
+    { id: "gpt-6-luna", label: "GPT-6 Luna", provider: "openai", engines: ["v1"] },
   ],
   tiers: [
     { id: "heavy", default_model: "gemini-3.1-pro-preview", jobs: ["analysis", "audit"] },
@@ -1312,6 +1361,23 @@ const MODEL_PROVIDERS_ON_PLAN = {
   openai: { id: "openai", label: "OpenAI", source: "subscription", reachable: true, engines: ["v1"] },
 };
 
+// One month where the conversation ran on a ChatGPT plan and the pictures on
+// a Gemini key: the plan's calls count as usage and never as spend.
+const USAGE_WITH_PLAN = {
+  window_days: 30,
+  total: { calls: 67, plan_calls: 41, input_tokens: 4_100_000, output_tokens: 132_000, cached_tokens: 3_500_000, total_tokens: 4_232_000, cost_usd: 0.42 },
+  by_agent: [{ key: "content", calls: 67, plan_calls: 41, total_tokens: 4_232_000, cached_tokens: 3_500_000, cost_usd: 0.42 }],
+  by_model: [
+    { key: "Gemini 3.8 Flash", calls: 26, plan_calls: 0, total_tokens: 1_600_000, cached_tokens: 1_200_000, cost_usd: 0.42 },
+    { key: "GPT-6.1 Sol", calls: 41, plan_calls: 41, total_tokens: 2_632_000, cached_tokens: 2_300_000, cost_usd: null },
+  ],
+  by_provider: [
+    { key: "google_genai", calls: 26, plan_calls: 0, total_tokens: 1_600_000, cached_tokens: 1_200_000, cost_usd: 0.42 },
+    { key: "openai", calls: 41, plan_calls: 41, total_tokens: 2_632_000, cached_tokens: 2_300_000, cost_usd: null },
+  ],
+  daily: [],
+};
+
 const MODEL_PICKS = {
   heavy: "gemini-3.1-pro-preview",
   standard: "gemini-3.8-flash",
@@ -1322,6 +1388,14 @@ const MODEL_PREVIEW_OK = {
   heavy: { id: "heavy", provider: "google_genai", model: "gemini-3.1-pro-preview", runnable: true },
   standard: { id: "standard", provider: "google_genai", model: "gemini-3.8-flash", runnable: true },
   light: { id: "light", provider: "google_genai", model: "gemini-3.5-flash-lite", runnable: true },
+};
+
+// The same three on OpenAI, for the ChatGPT-plan label.
+const MODEL_PICKS_OPENAI = { heavy: "gpt-6.1-sol", standard: "gpt-6.1-sol", light: "gpt-6-luna" };
+const MODEL_PREVIEW_OPENAI = {
+  heavy: { id: "heavy", provider: "openai", model: "gpt-6.1-sol", runnable: true },
+  standard: { id: "standard", provider: "openai", model: "gpt-6.1-sol", runnable: true },
+  light: { id: "light", provider: "openai", model: "gpt-6-luna", runnable: true },
 };
 
 // Heavy set to a provider with no key — the case the summary has to surface
@@ -1388,6 +1462,67 @@ const here = (path) => (typeof window === "undefined" ? path : new URL(path, win
 const CLIP = "/art/preview-clip.mp4";
 // Built after mount: the frame is rendered on the server first, where there is
 // no origin to resolve against, and hydration keeps the server's attributes.
+function DesignSlideScene() {
+  const [index, setIndex] = useState(0);
+  return (
+    <div className="max-w-sm">
+      <SlidesCarousel slides={DESIGN_SLIDES} headHtml={DESIGN_SLIDE_HEAD} index={index} onIndexChange={setIndex} />
+    </div>
+  );
+}
+
+// A post being made, in the viewport: the cover has an earlier version to
+// step back to, and the last slide still owes a picture, so the agent waits
+// on the person before making it. Then the same post with nothing owed.
+const OWED_SLIDE = { slide_id: "slide-07", kind: "photo", headline: "Save this for your appointment", image_prompt: "a stylist's hands holding a printed brief" };
+function previewPost(slides, versions = {}) {
+  return {
+    type: "post", id: "p-preview", project_id: "proj-preview", status: "draft", post_type: "slideshow",
+    topic: "Blunt bob or face-framing layers?", slides, slide_count: slides.length,
+    slides_html: DESIGN_SLIDE_HEAD, slide_versions: versions, platforms: ["tiktok"],
+    caption: "Blunt bob or face-framing layers? The difference is where the cut removes length.",
+    hashtags: ["#HaircutConsultation"],
+  };
+}
+// The publish dialog over stubbed calls: `loading` never answers the reads,
+// the rest answer at once; Post now then sends (and never answers when
+// `sending`), so the sending and done states are one click away.
+const PUBLISH_ACCOUNTS = [
+  { id: 11, platform: "tiktok", username: "hairbyjo", display_name: "Jo Hair Studio", publisher: "zernio", publisher_label: "Zernio" },
+  { id: 12, platform: "instagram", username: "hairbyjo", publisher: "zernio", publisher_label: "Zernio" },
+];
+function PublishDialogScene({ loading = false, sending = false }) {
+  const post = {
+    ...previewPost(DESIGN_SLIDES),
+    caption: "Blunt bob or face-framing layers? Here's what each cut actually changes.\n\nSlide 3 is the question to ask your stylist before the scissors come out. Save it for your next appointment.",
+    hashtags: ["#HaircutConsultation", "#BluntBob", "#FaceFramingLayers"],
+    thumbnail_url: here("/art/mosaic/salve.webp"),
+  };
+  const never = () => new Promise(() => {});
+  const api = {
+    listSocialAccounts: loading ? never : async () => PUBLISH_ACCOUNTS,
+    listLinkedAccounts: async () => [PUBLISH_ACCOUNTS[0]],
+    getPost: loading ? never : async () => ({ ...post, assessment: REVIEW_SCORED }),
+    publishPost: sending ? never : async () => ({ ...post, status: "published", published_url: "https://www.tiktok.com/@hairbyjo" }),
+  };
+  return <PublishModal open onClose={() => {}} post={post} api={api} />;
+}
+function PostProgressScene({ ready }) {
+  const slides = ready ? DESIGN_SLIDES : [...DESIGN_SLIDES, OWED_SLIDE];
+  const versions = ready ? {} : { "slide-04": [{ slide: EARLIER_COVER, at: "2026-11-27T10:00:00Z", by: "agent" }] };
+  return (
+    <div className="h-[64rem] max-w-xl overflow-hidden rounded-xl border border-border">
+      <PostViewport
+        payload={previewPost(slides, versions)}
+        idle
+        onSendMessage={() => {}}
+        canPublish
+        onPublish={() => {}}
+      />
+    </div>
+  );
+}
+
 function PostVideoScene() {
   const [takes, setTakes] = useState(null);
   useEffect(() => setTakes(videoTakes()), []);
@@ -1582,14 +1717,14 @@ const GUIDE_CHECKED = "2026-11";
 // dumped by guide_payload), so the scene shows what the agent is told rather
 // than a paraphrase that drifts. Regenerate when that table changes.
 const CHANNEL_GUIDES = {
-  tiktok: {"formats": ["Video 9:16, 15 s to 10 min uploads; 21 to 60 s finishes most often", "Photo carousel (photo mode), up to 35 photos, with a sound", "On-screen text for the sound-off viewer"], "limits": ["Caption 4,000 characters; the first 50 carry the search weight", "3 to 5 hashtags", "Links in the caption are not clickable"], "wins": ["Completion and rewatches first, then shares and saves", "A hook in the first second and a payoff that makes the loop", "Captions written as the search phrase a viewer would type; creators can set a video's search keywords", "A trending sound only when it fits the post"], "avoid": ["Watermarked reposts from other apps", "Twenty hashtags", "Undisclosed AI-made footage: it is labelled and viewers can turn it down"], "cadence": "Daily if the quality holds, three to five a week at least", "media": ["video", "slideshow", "image"]},
-  instagram: {"formats": ["Reels 9:16 up to 3 min; 15 to 90 s is the working range", "Carousel 4:5, up to 20 slides; slide 2 is shown to people who scrolled past slide 1", "Single image 4:5; Stories 9:16 for the daily touch"], "limits": ["Caption 2,200 characters, folded after about 125", "At most 5 hashtags", "No clickable link in a caption: bio or sticker"], "wins": ["Sends per reach, then watch time and saves", "Carousels with a sound also surface in Reels", "Keywords in the caption and on-screen text: Instagram search reads them", "Alt text on every image"], "avoid": ["Undisclosed AI-generated content: reach drops", "Hashtags as the first line", "Engagement bait"], "cadence": "Three to five posts a week, a Story most days", "media": ["video", "slideshow", "image"]},
-  youtube: {"formats": ["Shorts 9:16 up to 3 min; 15 to 50 s is the sweet spot", "Long-form 16:9 with chapters when the topic needs more than a minute"], "limits": ["Title 100 characters, about 60 visible", "Description 5,000 characters; the first three hashtags show above the title", "More than 60 hashtags and none count"], "wins": ["Shorts: viewed vs swiped away, then rewatches and a loop that ends where it began", "Long-form: click-through and retention; the title carries the keyword", "Captions on, because many Shorts play muted"], "avoid": ["Mass-produced or repetitive uploads: YouTube calls it inauthentic content and demonetises it", "Realistic altered or synthetic footage without the AI disclosure", "A Short that restates a long video's title and nothing else"], "cadence": "Two or three Shorts a week; one long-form a week or fortnight", "media": ["video"]},
-  facebook: {"formats": ["Reels (every video posts as one); keep it under 90 s", "Photo and carousel posts", "Text posts that ask something; link posts sparingly"], "limits": ["63,206 characters; about three lines show before 'See more'", "Hashtags optional, at most 2 or 3"], "wins": ["Watch time and shares, then comments worth reading", "Native video over links to video", "A question in the first line"], "avoid": ["A link in the post body: reach is cut, so it goes in the first comment", "Engagement bait ('tag a friend who…')", "Posting more than once a day"], "cadence": "Three to five posts a week", "media": ["video", "slideshow", "image", "text"]},
-  twitter: {"formats": ["A post of 280 characters (Premium can write longer, but the feed shows the first lines)", "A thread: a hook post and five to eight that pay it off", "Native video up to 2 min 20 s on a free account; images 16:9 or 4:5"], "limits": ["280 characters per post, every link counts as 23", "0 or 1 hashtag"], "wins": ["Replies weigh far more than likes, so write the post that gets answered", "Native media and text; an outbound link belongs in the first reply", "The first line is the whole post for most readers"], "avoid": ["A link in the post itself: reach drops hard on a free account", "Hashtag strings", "Reposting the LinkedIn version unchanged"], "cadence": "One to three a day, replies included", "media": ["text", "image", "video"]},
-  linkedin: {"formats": ["Text post; the first 210 characters are what shows before 'see more'", "Document carousel (a PDF of 8 to 12 pages) for a how-to", "Vertical video of 1 to 2 min; polls; a newsletter for the long form"], "limits": ["3,000 characters", "0 to 3 hashtags", "No outbound link in the post body"], "wins": ["Comments and dwell time, especially in the first hour", "A specific story or a number in the first two lines", "Replying to every comment the same day"], "avoid": ["Template-shaped AI prose: it is down-ranked", "A link in the post: put it in a comment", "Tagging people who will not reply"], "cadence": "Three to five posts a week, weekday mornings", "media": ["text", "slideshow", "image", "video"]},
-  blog: {"formats": ["An article of 800 to 1,500 words, as long as the answer needs and no longer", "One H1, an H2 per question the reader has, 40 to 60 words of direct answer under each", "A short FAQ at the end, and a figure or table where a comparison is made"], "limits": ["Title under 60 characters with the keyword in it", "Meta description 120 to 155 characters", "One topic per article; a second topic is a second article"], "wins": ["The answer in the first paragraph: search and AI answers both quote it", "Named sources, dates and numbers, which is what gets cited", "Internal links to the two posts a reader would want next", "An author, a date, and an update when the facts change"], "avoid": ["Thin generated prose padded to a word count", "Keyword-stuffed headings", "Publishing without a canonical URL"], "cadence": "One or two a week, and a refresh of an old post a month", "media": ["article"]},
-  wordpress: {"formats": ["An article of 800 to 1,500 words in blocks: heading, paragraph, list, image, table", "One H1 (the title), an H2 per question, 40 to 60 words of answer under each", "A featured image at 1200 by 675 with alt text"], "limits": ["Title under 60 characters; slug three to five words", "Excerpt and meta description 120 to 155 characters", "One category, three to five tags"], "wins": ["The answer in the first paragraph; FAQ and Article schema from the SEO plugin", "Internal links to related posts and a clear next step", "Scheduled publishing at a steady hour"], "avoid": ["Thin generated prose", "Uncategorised posts and empty alt text", "A second H1 inside the body"], "cadence": "One or two a week", "media": ["article"]},
+  tiktok: {"formats": ["Video 9:16, 15 s to 10 min uploads; 21 to 60 s finishes most often", "Photo carousel (photo mode), up to 35 photos, with a sound", "On-screen text for the sound-off viewer"], "limits": ["Caption 4,000 characters; the first 50 carry the search weight", "3 to 5 hashtags", "Links in the caption are not clickable"], "wins": ["Completion and rewatches first, then shares and saves", "A hook in the first second and a payoff that makes the loop", "Captions written as the search phrase a viewer would type; creators can set a video's search keywords", "A trending sound only when it fits the post"], "avoid": ["Watermarked reposts from other apps", "Twenty hashtags", "Undisclosed AI-made footage: it is labelled and viewers can turn it down"], "cadence": "Daily if the quality holds, three to five a week at least", "media": ["video", "slideshow", "image"], "opening": ["The first second and the on-screen text decide it, sound off: state the tension there, not a title card", "The caption's first line says the same thing as the phrase a viewer would search", "A carousel's slide 1 asks; slide 2 promises what the last slides pay"]},
+  instagram: {"formats": ["Reels 9:16 up to 3 min; 15 to 90 s is the working range", "Carousel 4:5, up to 20 slides; slide 2 is shown to people who scrolled past slide 1", "Single image 4:5; Stories 9:16 for the daily touch"], "limits": ["Caption 2,200 characters, folded after about 125", "At most 5 hashtags", "No clickable link in a caption: bio or sticker"], "wins": ["Sends per reach, then watch time and saves", "Carousels with a sound also surface in Reels", "Keywords in the caption and on-screen text: Instagram search reads them", "Alt text on every image"], "avoid": ["Undisclosed AI-generated content: reach drops", "Hashtags as the first line", "Engagement bait"], "cadence": "Three to five posts a week, a Story most days", "media": ["video", "slideshow", "image"], "opening": ["Slide 1 or the Reel's first second, plus the caption's first ~125 characters before the fold", "Slide 2 is an opening too: Instagram shows it to people who scrolled past slide 1", "The caption opens on the reader's question, never on hashtags or a greeting"]},
+  youtube: {"formats": ["Shorts 9:16 up to 3 min; 15 to 50 s is the sweet spot", "Long-form 16:9 with chapters when the topic needs more than a minute"], "limits": ["Title 100 characters, about 60 visible", "Description 5,000 characters; the first three hashtags show above the title", "More than 60 hashtags and none count"], "wins": ["Shorts: viewed vs swiped away, then rewatches and a loop that ends where it began", "Long-form: click-through and retention; the title carries the keyword", "Captions on, because many Shorts play muted"], "avoid": ["Mass-produced or repetitive uploads: YouTube calls it inauthentic content and demonetises it", "Realistic altered or synthetic footage without the AI disclosure", "A Short that restates a long video's title and nothing else"], "cadence": "Two or three Shorts a week; one long-form a week or fortnight", "media": ["video"], "opening": ["Shorts: the first second, on screen and spoken, and an end that loops back to it", "Long-form: the title and the first 15 seconds restate the promise that earned the click"]},
+  facebook: {"formats": ["Reels (every video posts as one); keep it under 90 s", "Photo and carousel posts", "Text posts that ask something; link posts sparingly"], "limits": ["63,206 characters; about three lines show before 'See more'", "Hashtags optional, at most 2 or 3"], "wins": ["Watch time and shares, then comments worth reading", "Native video over links to video", "A question in the first line"], "avoid": ["A link in the post body: reach is cut, so it goes in the first comment", "Engagement bait ('tag a friend who…')", "Posting more than once a day"], "cadence": "Three to five posts a week", "media": ["video", "slideshow", "image", "text"], "opening": ["The first line of the three before 'See more', or the Reel's first second", "A question the reader can answer from their own life"]},
+  twitter: {"formats": ["A post of 280 characters (Premium can write longer, but the feed shows the first lines)", "A thread: a hook post and five to eight that pay it off", "Native video up to 2 min 20 s on a free account; images 16:9 or 4:5"], "limits": ["280 characters per post, every link counts as 23", "0 or 1 hashtag"], "wins": ["Replies weigh far more than likes, so write the post that gets answered", "Native media and text; an outbound link belongs in the first reply", "The first line is the whole post for most readers"], "avoid": ["A link in the post itself: reach drops hard on a free account", "Hashtag strings", "Reposting the LinkedIn version unchanged"], "cadence": "One to three a day, replies included", "media": ["text", "image", "video"], "opening": ["The first line is the post for most readers: it stands alone and invites a reply", "In a thread, the first post makes the promise and the second starts paying it"]},
+  linkedin: {"formats": ["Text post; the first 210 characters are what shows before 'see more'", "Document carousel (a PDF of 8 to 12 pages) for a how-to", "Vertical video of 1 to 2 min; polls; a newsletter for the long form"], "limits": ["3,000 characters", "0 to 3 hashtags", "No outbound link in the post body"], "wins": ["Comments and dwell time, especially in the first hour", "A specific story or a number in the first two lines", "Replying to every comment the same day"], "avoid": ["Template-shaped AI prose: it is down-ranked", "A link in the post: put it in a comment", "Tagging people who will not reply"], "cadence": "Three to five posts a week, weekday mornings", "media": ["text", "slideshow", "image", "video"], "opening": ["The first two lines, about 210 characters, before 'see more': a claim, a number or a tension", "Line two pays or deepens line one; never a greeting, a setup or 'I'm excited to share'"]},
+  blog: {"formats": ["An article of 800 to 1,500 words, as long as the answer needs and no longer", "One H1, an H2 per question the reader has, 40 to 60 words of direct answer under each", "A short FAQ at the end, and a figure or table where a comparison is made"], "limits": ["Title under 60 characters with the keyword in it", "Meta description 120 to 155 characters", "One topic per article; a second topic is a second article"], "wins": ["The answer in the first paragraph: search and AI answers both quote it", "Named sources, dates and numbers, which is what gets cited", "Internal links to the two posts a reader would want next", "An author, a date, and an update when the facts change"], "avoid": ["Thin generated prose padded to a word count", "Keyword-stuffed headings", "Publishing without a canonical URL"], "cadence": "One or two a week, and a refresh of an old post a month", "media": ["article"], "opening": ["The title names the question; the first 40 to 60 words answer it directly", "The rest earns the scroll with the why and the how, one question per heading"]},
+  wordpress: {"formats": ["An article of 800 to 1,500 words in blocks: heading, paragraph, list, image, table", "One H1 (the title), an H2 per question, 40 to 60 words of answer under each", "A featured image at 1200 by 675 with alt text"], "limits": ["Title under 60 characters; slug three to five words", "Excerpt and meta description 120 to 155 characters", "One category, three to five tags"], "wins": ["The answer in the first paragraph; FAQ and Article schema from the SEO plugin", "Internal links to related posts and a clear next step", "Scheduled publishing at a steady hour"], "avoid": ["Thin generated prose", "Uncategorised posts and empty alt text", "A second H1 inside the body"], "cadence": "One or two a week", "media": ["article"], "opening": ["The title names the question; the first 40 to 60 words answer it directly", "The featured image and excerpt carry the same promise as the title"]},
 };
 const CHANNEL_ORDER = ["tiktok", "instagram", "youtube", "facebook", "twitter", "linkedin", "blog", "wordpress"];
 const CHANNEL_LABELS = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", twitter: "Twitter / X", linkedin: "LinkedIn", blog: "Blog", wordpress: "WordPress" };
@@ -1620,6 +1755,12 @@ const ACCOUNTS_NONE = loadsAccounts(SCHEDULERS_NONE);
 const ACCOUNTS_BOTH = loadsAccounts(
   SCHEDULERS_BOTH, SCHEDULER_ACCOUNTS, LINKED_LI,
   channelsFixture({ primary: "zernio", profiles: { linkedin: { enabled: true }, twitter: { enabled: true } }, linked: LINKED_LI }),
+);
+// Both connected and Primary never picked: the accounts exist, nothing can
+// post through them yet, and the rows say so instead of "by hand".
+const ACCOUNTS_NO_PRIMARY = loadsAccounts(
+  SCHEDULERS_BOTH, SCHEDULER_ACCOUNTS, [],
+  channelsFixture({ profiles: { linkedin: { enabled: true }, twitter: { enabled: true } } }),
 );
 const ACCOUNTS_COLLABORATOR = loadsAccounts(SCHEDULERS_NONE.map((p) => ({ ...p, is_owner: false })));
 const ACCOUNTS_BY_HAND = loadsAccounts(SCHEDULERS_NONE, [], [], channelsFixture({
@@ -2031,6 +2172,19 @@ export const SCENES = [
     render: () => <AgentAccessScene initial={AGENT_TOKENS.filter((row) => row.kind === "token")} signInAvailable={false} />,
   },
   {
+    id: "agent-access-token-grant",
+    state: "a new token for one project, working on its behalf",
+    group: "AgentAccess",
+    title: "Connect your AI agent",
+    note: "The token form offers the consent page's two choices: Help set up my projects by default, or Work alongside me with what is included and Customise. Here: data and briefs on Kestrel only, so the project line reads 1 project you picked. Every row in the lists says what that connection may do and where, on its second line (Project setup · Data, Memory, Briefs · 2 projects).",
+    render: () => (
+      <AgentAccessScene
+        initial={AGENT_TOKENS}
+        defaultGrant={{ work: true, scopes: ["data", "reports"], projectIds: ["p-kestrel"] }}
+      />
+    ),
+  },
+  {
     id: "agent-access-limit",
     state: "the server refused a new token: ten already exist",
     group: "AgentAccess",
@@ -2048,7 +2202,7 @@ export const SCENES = [
     state: "signed in, a local agent asking",
     group: "AgentConsent",
     title: "Allow an agent",
-    note: "What it can and can't do reads before the buttons, the can'ts in muted ink with an X, never red: nothing is wrong. The destination line says the sign-in goes to this computer. Allow is the filled button on the right, Cancel beside it; both stay one row down to 20rem.",
+    note: "An invitation, not a form: the two marks joined by a short channel with water running in it (still under reduced motion), a warm headline, then two choices. The agent asked for setup alone, so \"Help set up my projects\" is picked and nothing else is open. Projects read as one line with Change. One reassurance row in muted ink with a shield replaces the old X list. Not now and Allow stay one row down to 20rem, and the line under them says where the browser goes next and to allow only if you just added Duct.",
     render: () => (
       <AgentConsent
         state={CONSENT_ASK}
@@ -2062,7 +2216,7 @@ export const SCENES = [
     state: "signed in, a hosted client with a long self-chosen name",
     group: "AgentConsent",
     title: "Allow an agent",
-    note: "A website destination is named in bold, so a page calling itself Claude that sends you to an unknown host is visible. The long name wraps in the heading and in the caution line without breaking the card.",
+    note: "A website destination is named in bold in the line under the buttons, so a page calling itself Claude that sends you to an unknown host is visible. The long name wraps in the heading and in that line without breaking the card.",
     render: () => (
       <AgentConsent
         state={CONSENT_ASK}
@@ -2072,11 +2226,97 @@ export const SCENES = [
     ),
   },
   {
+    id: "agent-consent-work",
+    state: "the agent asked to work alongside: that choice is picked, Customise closed",
+    group: "AgentConsent",
+    title: "Allow an agent",
+    note: "Claude Code asked for data, briefs and proposed changes. \"Work alongside me\" is picked and tagged \"Asked for by Claude Code\"; under it, what is included as three icon words (Data, Memory, Briefs), one line saying it also asked for Proposed changes (off until turned on in Customise) and a quiet Customise. Projects still one line. Pick the first choice and Allow is project setup alone.",
+    render: () => (
+      <AgentConsent
+        state={CONSENT_ASK}
+        request={{
+          client_name: "Claude Code (duct)", destination: "device", destination_name: "127.0.0.1",
+          requested_scopes: ["projects", "data", "reports", "changes"],
+        }}
+        projects={AGENT_PROJECTS}
+        viewerEmail="ana@kestrel.studio"
+      />
+    ),
+  },
+  {
+    id: "agent-consent-customise",
+    state: "the agent also asked for an extra, and the person opened Customise",
+    group: "AgentConsent",
+    title: "Allow an agent",
+    note: "Claude Code asked for data, briefs and proposed changes. Closed, one line under the included icons says it also asked for Proposed changes and where to turn it on. This scene opens Customise: Included (Data, Memory, Briefs, ticked) and Extras, off until you turn them on (Proposed changes, Content, Images, each with the clause that is its reassurance). Proposed changes is not ticked, whatever was asked, and its line says Claude Code asked for it, in brand ink rather than a warning pill.",
+    render: () => (
+      <AgentConsent
+        state={CONSENT_ASK}
+        request={{
+          client_name: "Claude Code (duct)", destination: "device", destination_name: "127.0.0.1",
+          requested_scopes: ["projects", "data", "reports", "changes"],
+        }}
+        projects={AGENT_PROJECTS}
+        defaultCustomise
+        viewerEmail="ana@kestrel.studio"
+      />
+    ),
+  },
+  {
+    id: "agent-consent-projects",
+    state: "working on two picked projects only",
+    group: "AgentConsent",
+    title: "Allow an agent",
+    note: "The project line reads \"On: 2 projects you picked\" and is open (Done closes it): All, or only the ones I pick, with two of three ticked. The long project name truncates on one line inside the card at 20rem; the list scrolls past twelve rem rather than pushing the buttons off the page.",
+    render: () => (
+      <AgentConsent
+        state={CONSENT_ASK}
+        request={{ client_name: "Codex", destination: "device", destination_name: "127.0.0.1", requested_scopes: ["projects"] }}
+        projects={AGENT_PROJECTS}
+        defaultGrant={{ work: true, scopes: ["data", "memory", "reports", "content"], projectIds: ["p-kestrel", "p-wren"] }}
+        viewerEmail="ana@kestrel.studio"
+      />
+    ),
+  },
+  {
+    id: "agent-consent-no-projects",
+    state: "only some projects, none picked: Allow waits",
+    group: "AgentConsent",
+    title: "Allow an agent",
+    note: "Only the ones I pick with nothing ticked: the line under the list says what is missing, in the destructive ink, and Allow waits until a project is ticked or All is chosen again.",
+    render: () => (
+      <AgentConsent
+        state={CONSENT_ASK}
+        request={{ client_name: "Claude Code", destination: "device", destination_name: "127.0.0.1" }}
+        projects={AGENT_PROJECTS}
+        defaultGrant={{ work: true, scopes: ["data", "memory", "reports"], projectIds: [] }}
+        viewerEmail="ana@kestrel.studio"
+      />
+    ),
+  },
+  {
+    id: "agent-consent-refused",
+    state: "the server refused the choice (a project the person no longer has)",
+    group: "AgentConsent",
+    title: "Allow an agent",
+    note: "The server's own sentence above the buttons, under the reassurance row. The request is still open, so the person changes the selection and presses Allow again.",
+    render: () => (
+      <AgentConsent
+        state={CONSENT_ASK}
+        request={{ client_name: "Claude Code", destination: "device", destination_name: "127.0.0.1" }}
+        projects={AGENT_PROJECTS}
+        defaultGrant={{ work: true, scopes: ["data", "memory", "reports"], projectIds: ["p-moor"] }}
+        error="One of those projects is not yours to share. Pick from your projects."
+        viewerEmail="ana@kestrel.studio"
+      />
+    ),
+  },
+  {
     id: "agent-consent-sign-in",
     state: "signed out: who is asking, then sign-in",
     group: "AgentConsent",
     title: "Allow an agent",
-    note: "The agent's name shows before any sign-in, so the person knows why they are being asked. One line, then the Google button.",
+    note: "The same warm headline before any sign-in, so the person knows who is asking and that they will choose. One line, then the Google button.",
     render: () => (
       <AgentConsent
         state={CONSENT_SIGN_IN}
@@ -2344,6 +2584,38 @@ export const SCENES = [
     ),
   },
   {
+    id: "tile-vendor-keys",
+    state: "Zernio connected, PostBridge's key rejected, Apify not connected",
+    group: "ConnectorTile",
+    title: "Schedulers and Apify in the Toolbox",
+    note: "Vendors Content Studio works through on the owner's own key are connected here like every other tool: schedulers on the Publishing shelf, Apify on Research. Content Studio only links here, and keeps the choices that are its own (Accounts picks which scheduler posts go out through). The Toolbox asks each vendor whether the saved key still works: PostBridge here answers 401, so its tile says \"Key rejected\" and its dialog asks for a new key, where it used to say Connected while every call failed. Open Apify for the key field, Zernio for the platforms it reports and Disconnect. Each tile carries the vendor's own app icon, as its site serves it.",
+    render: () => (
+      <div className="conn-grid">
+        {[SCHEDULERS_NONE[1], SCHEDULERS_NONE[0]].map((p, i) => (
+          <VendorKeyConnectorCard
+            key={p.id}
+            vendor={i === 0 ? { ...p, connected: true, own_key: true, key_status: "ok" } : { ...p, connected: true, own_key: true, key_status: "rejected" }}
+            logo={LOGOS[p.id]}
+            description="Publishes approved posts to your social accounts, on schedule."
+            usage="Pick it as the scheduler a project posts through in Content Studio, under Accounts."
+            forget="Duct forgets your API key and stops publishing through this account."
+            onConnect={() => acceptKey()}
+            onDisconnect={() => acceptKey()}
+          />
+        ))}
+        <VendorKeyConnectorCard
+          vendor={{ id: "apify", label: "Apify", dashboard_url: "https://console.apify.com", connected: false, own_key: false, is_owner: true }}
+          logo={LOGOS.apify}
+          description="Searches TikTok by hashtag or a region's trending feed, on your own Apify account."
+          usage="Search TikTok in Content Studio, under Discover."
+          forget="Duct forgets your Apify token."
+          onConnect={() => refuseKey("apify")}
+          onDisconnect={() => acceptKey()}
+        />
+      </div>
+    ),
+  },
+  {
     id: "tile-monochrome-marks",
     state: "one-colour marks, connected and not",
     group: "ConnectorTile",
@@ -2394,7 +2666,7 @@ export const SCENES = [
     state: "GitHub App available, not connected and connected",
     group: "ManualConnectorCard",
     title: "A sign-in above the token form",
-    note: "Open each tile. With a GitHub App on the server the dialog leads with Connect GitHub and folds the token form behind \u201cUse a token instead\u201d. Connected, the button becomes Refresh from GitHub with the repository link beside it, and \u201cAdd another account\u201d is gone: more repositories come from GitHub\u2019s own page, not a second token. Press Connect: the preview answers the way the desktop hand-off does, so the waiting line appears under the button.",
+    note: "Open each tile. With a GitHub App on the server the dialog leads with Connect GitHub and folds the token form behind \u201cUse a token instead\u201d. Connected, the dialog reads like every other connector: the owner and how many repositories, the App\u2019s four read permissions, one Repository picker for the project (each stored row is a repository, so there is no Account picker above it), and Disconnect. More repositories come from GitHub\u2019s own page, not a second token. Press Connect: the preview answers the way the desktop hand-off does, so the waiting line appears under the button.",
     render: () => <OneClickCardScene />,
   },
   {
@@ -3101,16 +3373,17 @@ export const SCENES = [
   },
   {
     id: "transcript-dividers",
-    state: "compacted (unknown) · compacted (freed) · switched model · plain notice",
+    state: "compacted (unknown) · compacted (freed) · switched model · plan's model · plain notice",
     group: "AgentChat",
     title: "Lines across the transcript",
-    note: "A compaction and a model switch are facts about everything after them, so they are drawn as a rule across the transcript rather than a message in it. The compaction says what it freed once the next call on the thread has reported its size — before that it only says it happened. When the backend sends the summary the thread now opens with, the rule folds it behind a chevron (click the second one), set in italic so it never reads as something the agent said to the person. The model divider carries the name a person knows the model by, sent by the backend on every run start; a resumed thread that comes back on a different model gets one from its stored context rows too.",
+    note: "A compaction and a model switch are facts about everything after them, so they are drawn as a rule across the transcript rather than a message in it. The compaction says what it freed once the next call on the thread has reported its size — before that it only says it happened. When the backend sends the summary the thread now opens with, the rule folds it behind a chevron (click the second one), set in italic so it never reads as something the agent said to the person. The model divider carries the name a person knows the model by, sent by the backend on every run start; a resumed thread that comes back on a different model gets one from its stored context rows too. When a ChatGPT plan answers on a smaller model than the one picked (Go reaches GPT-6 Luna alone), the thread says so once, with what would change it.",
     render: () => (
       <div className="max-w-xl">
         <TranscriptRow msg={{ role: "assistant", text: "Let me look at the last thirty days." }} />
         <TranscriptRow msg={{ role: "notice", kind: "compacted", before: 180000, after: null }} />
         <TranscriptRow msg={{ role: "notice", kind: "compacted", before: 180000, after: 42000, summary: "**Where this started.** Sessions fell 12% after the September pricing change; the drop is entirely mobile organic.\n\n**What was checked.** GA4 landing pages for the last thirty days, Search Console queries for the pricing page, and the Ads campaign that was paused on the 4th.\n\n**Open.** Whether the mobile drop is a tracking change rather than a demand change — the tag was redeployed the same week." }} />
         <TranscriptRow msg={{ role: "notice", kind: "model", label: "GPT-6.1 Sol", model: "gpt-6.1-sol" }} />
+        <TranscriptRow msg={{ role: "notice", kind: "plan", label: "GPT-6 Luna", requested: "GPT-6.1 Sol", plan: "go" }} />
         <TranscriptRow msg={{ role: "notice", text: "Stopped here — the turn was interrupted." }} />
       </div>
     ),
@@ -3247,6 +3520,27 @@ export const SCENES = [
             { id: "v3", kind: "video", status: "error", title: "A founder speaks to camera in a sunlit studio", meta: {}, error: "This model won't animate a first frame that shows a realistic person." },
           ]}
         />
+      </div>
+    ),
+  },
+  {
+    id: "slide-design",
+    state: "a designed cover · a text card · a designed brief",
+    group: "PostViewport",
+    title: "Design slides beside a template slide",
+    note: "kind \"design\" is the agent's own HTML and CSS on the 1080×1920 canvas, with a designer's freedom: SVG gradients, grain and shapes, a dozen display and text fonts, any layout, kept to the safe zone and phone-legible type. Cleaned when stored, its ids and styles scoped to its own slide, drawn in a frame that runs no scripts, and rendered for the agent to look at before it shows you. The middle slide is a template card, with a typed \\n now read as the line break it meant.",
+    render: () => <DesignSlideScene />,
+  },
+  {
+    id: "post-progress",
+    state: "mid-build, an earlier cover version · every slide ready",
+    group: "PostViewport",
+    title: "Where a post stands, and its earlier versions",
+    note: "Under the slides: how many are ready and which needs a picture next, or, once none does, that the post is ready, with Publish beside it. A slide with earlier versions steps back through them in the carousel; nothing changes until Use this version, and the version it replaces is kept. Looks good appears only while the agent waits on that slide before making the next. The Review tab beside Post holds the review, its score on the tab; Review first opens it and says the review is under way until the score lands.",
+    render: () => (
+      <div className="grid gap-6 lg:grid-cols-2">
+        <PostProgressScene />
+        <PostProgressScene ready />
       </div>
     ),
   },
@@ -3485,6 +3779,31 @@ export const SCENES = [
     render: () => <TierSummaryScene picks={MODEL_PICKS} previewByTier={MODEL_PREVIEW_OK} />,
   },
   {
+    id: "model-setup-sources",
+    state: "ChatGPT Go (Luna only) · ChatGPT Plus · this computer's key · saved key · Duct's key",
+    group: "TierSummary",
+    title: "What the three run on, as a label",
+    note: "Whose account pays is the second thing anyone opening the Models page asks, so it is a label beside the provider rather than a muted sentence under the pickers. Green is a credential the person brought (their plan, their saved key); blue is one they did not (this computer's env file, Duct's own key). A ChatGPT plan is named by its tier, and Free or Go, which reach one model through Codex, say so in the label while the rows show the model that runs rather than the pick the plan refuses. The sentence it replaced is the label's title and accessible name.",
+    render: () => (
+      <div style={{ display: "grid", gap: 16 }}>
+        {[
+          ["go", "openai", "subscription", MODEL_PICKS_OPENAI, MODEL_PREVIEW_OPENAI, { plan_type: "go", plan_only_model: "gpt-6-luna" }],
+          ["plus", "openai", "subscription", MODEL_PICKS_OPENAI, MODEL_PREVIEW_OPENAI, { plan_type: "plus", plan_only_model: null }],
+          ["env", "google_genai", "env", MODEL_PICKS, MODEL_PREVIEW_OK, {}],
+          ["stored", "google_genai", "stored", MODEL_PICKS, MODEL_PREVIEW_OK, {}],
+          ["cloud", "google_genai", "cloud", MODEL_PICKS, MODEL_PREVIEW_OK, {}],
+        ].map(([key, provider, source, picks, preview, extra]) => (
+          <TierSummaryScene
+            key={key}
+            picks={picks}
+            previewByTier={preview}
+            providersById={{ ...MODEL_PROVIDERS, [provider]: { ...MODEL_PROVIDERS[provider], source, reachable: true, ...extra } }}
+          />
+        ))}
+      </div>
+    ),
+  },
+  {
     id: "model-setup-blocked",
     state: "Heavy has no key",
     group: "TierSummary",
@@ -3635,6 +3954,14 @@ export const SCENES = [
       </div>
     ),
   },
+  {
+    id: "usage-chatgpt-plan",
+    state: "some calls on a key · some on the ChatGPT plan",
+    group: "UsagePanel",
+    title: "Usage when part of it ran on a ChatGPT plan",
+    note: "Calls on the ChatGPT plan are usage, never spend: they add calls and tokens, and Spent says how many ran on the plan instead of pricing them. A row served wholly on the plan names it where the dollar figure goes; a mixed row adds how many of its calls the plan covered.",
+    render: () => <UsageReport usage={USAGE_WITH_PLAN} modelName={(key) => key} />,
+  },
 
   // ------------------------------------------------------------------ Shots
   // One customer's week, the same in every frame: these four scenes are what
@@ -3725,10 +4052,34 @@ export const SCENES = [
     state: "scored 56, needs work · one hard and one soft failure · fixes under every marker",
     group: "PublishReviewPanel",
     title: "Pre-publish review, in the post pane",
-    note: "What the post pane shows once the agent has scored the post. The score is the server's: the six markers at its own weights, less a penalty per failed check, so fixing the caption here raises the number without another model call. Check that hard failures (red) list before soft ones (amber), that a long fix wraps under its bar rather than widening the row, and that Review again is there only because a session is open.",
+    note: "The post pane's Review tab once the agent has scored the post, built to be scanned: the score as a ring, the two fixes worth doing first (Fix this sends one instruction to the agent and goes back to the post), the failed checks as chips, and the six markers as tiles that open to their verdict and fix. The score is the server's: the six markers at its own weights, less a penalty per failed check. Check that hard failures (red) come before soft ones (amber), that a tile opens to its fix, and that the buttons are there only because a session is open.",
     render: () => (
       <div style={{ maxWidth: 672, padding: 20 }}>
-        <PublishReviewPanel assessment={REVIEW_SCORED} onReview={() => {}} />
+        <PublishReviewPanel assessment={REVIEW_SCORED} onReview={() => {}} onFix={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "publish-review-personas",
+    state: "scored · three audience personas react · one would scroll past",
+    group: "PublishReviewPanel",
+    title: "How the audience reacts",
+    note: "The reviewer role-plays each persona saved in Brand settings beside someone matching none of them. The openings show their votes as dots, the audience's pick marked and one tap from slide 1. Once the panel has beaten a coin on the brand's past posts, a grid shows who would stop, comment, save, share and visit the profile, a dot each. Each persona is a face and a name; their reaction, why they'd scroll past and what would win them open on a tap. Check that the pick stands out, that an empty dot reads as quiet rather than an error, and that a long name truncates.",
+    render: () => (
+      <div style={{ maxWidth: 672, padding: 20 }}>
+        <PublishReviewPanel assessment={REVIEW_WITH_PERSONAS} onReview={() => {}} onFix={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "publish-review-panel-untested",
+    state: "scored · panel not tested on past posts · personas react like anyone",
+    group: "PublishReviewPanel",
+    title: "An audience panel with nothing to test it on",
+    note: "A brand with fewer than five measured posts: the panel is words only, no yes/maybe/no chips, and the heading says to read it as a guess. These personas also react exactly as Anyone scrolling does, so the warning asks for lines the audience really said. Check that the warning reads as advice, not an error.",
+    render: () => (
+      <div style={{ maxWidth: 672, padding: 20 }}>
+        <PublishReviewPanel assessment={REVIEW_PANEL_UNTESTED} onReview={() => {}} />
       </div>
     ),
   },
@@ -3745,11 +4096,35 @@ export const SCENES = [
     ),
   },
   {
+    id: "publish-dialog",
+    state: "form · what goes out, the review's cut, accounts, when",
+    group: "PublishModal",
+    title: "Publish a post",
+    note: "Opens on what goes out: the cover, the caption as it will read (folded at four lines with a way to read it all), the hashtags and the slide count. Then the review's cut, the accounts as rows with their platform and scheduler, and when. Post now sends and shows the sending state; it never closes itself.",
+    render: () => <PublishDialogScene />,
+  },
+  {
+    id: "publish-dialog-loading",
+    state: "loading · accounts and the fresh post",
+    group: "PublishModal",
+    title: "While the accounts load",
+    note: "The form's shape as skeletons: the cover and caption, an account row, the when choices. A grey sentence used to stand in for all of it.",
+    render: () => <PublishDialogScene loading />,
+  },
+  {
+    id: "publish-dialog-sending",
+    state: "sending · click Post now",
+    group: "PublishModal",
+    title: "While it sends",
+    note: "Press Post now: the cover under a spinner, who it is going to, and what is being sent. The dialog cannot be dismissed until the scheduler answers. The done state is the publish-dialog scene after the same click: where it went, a link once live, and Done.",
+    render: () => <PublishDialogScene sending />,
+  },
+  {
     id: "publish-review-dialog",
-    state: "compact cut · the two weakest fixes",
+    state: "compact cut · score and checks",
     group: "PublishReviewPanel",
     title: "In the publish dialog",
-    note: "The last look before posting: score, failed checks, the two biggest fixes. Nothing here disables the publish button below it, and the subtitle says so.",
+    note: "The last look before posting: the score and the failed checks. The fixes live on the Review tab; in the dialog they buried the Post button. Nothing here disables publishing, and the subtitle says so.",
     render: () => (
       <div style={{ maxWidth: 512, padding: 20 }}>
         <PublishReviewPanel assessment={REVIEW_SCORED} compact />
@@ -4014,7 +4389,7 @@ export const SCENES = [
     note: "The first screen of Content Studio for a new project, and the usual case after the audit: the voice and pillars it drafted, neither connector's key saved. It used to be a dashed \"No plan yet\" box. Now it says what a plan is, reads back what Duct will plan from, takes the PostBridge and Apify keys right in their rows, asks how far ahead to plan (the month in progress, or 1 week, 2 weeks, 30 days, each naming its dates), and shows a sample week in the same list the plan workspace uses. Paste anything into a key field and press Enter: the preview refuses it the way a wrong key is refused. What to check: the button is the heaviest thing on the screen; the checklist sits beside the sample from @3xl and above it below that; the sample is dimmed, labelled and cannot be tabbed into.",
     render: () => (
       <div className="p-5">
-        <PlanDayOne brand={PLAN_BRAND_READY} accounts={[]} scheduler={NO_SCHEDULER} vendors={PLAN_VENDORS_MISSING} onStart={() => {}} onOpenTab={() => {}} onConnectVendor={refuseKey} />
+        <PlanDayOne brand={PLAN_BRAND_READY} accounts={[]} scheduler={NO_SCHEDULER} vendors={PLAN_VENDORS_MISSING} onStart={() => {}} onOpenTab={() => {}} />
       </div>
     ),
   },
@@ -4023,10 +4398,10 @@ export const SCENES = [
     state: "nothing set yet",
     group: "PlanDayOne",
     title: "A project with no brand context",
-    note: "Every source missing. Voice and pillars say what Duct does about them (it asks) and offer the tab that fixes them; the two connectors take their key in place. The button still works: the agent asks for what is missing before it plans. A pasted key is accepted after a beat here and the field stays busy, since the preview has no state to turn the row over with.",
+    note: "Every source missing. Voice and pillars say what Duct does about them (it asks) and offer the tab that fixes them; the scheduler and Apify rows link to the Toolbox shelf that connects them. The button still works: the agent asks for what is missing before it plans.",
     render: () => (
       <div className="p-5">
-        <PlanDayOne brand={PLAN_BRAND_EMPTY} accounts={[]} scheduler={NO_SCHEDULER} vendors={PLAN_VENDORS_MISSING} onStart={() => {}} onOpenTab={() => {}} onConnectVendor={acceptKey} />
+        <PlanDayOne brand={PLAN_BRAND_EMPTY} accounts={[]} scheduler={NO_SCHEDULER} vendors={PLAN_VENDORS_MISSING} onStart={() => {}} onOpenTab={() => {}} />
       </div>
     ),
   },
@@ -4038,7 +4413,7 @@ export const SCENES = [
     note: "Voice, four pillars, two linked accounts and Apify connected. The plan learns from those accounts' own results, which is what the strategy band on a finished plan reports; the research row points at Discover, because only posts saved there reach the plan.",
     render: () => (
       <div className="p-5">
-        <PlanDayOne brand={PLAN_BRAND_READY} accounts={PLAN_ACCOUNTS} scheduler={A_SCHEDULER} vendors={PLAN_VENDORS_CONNECTED} onStart={() => {}} onOpenTab={() => {}} onConnectVendor={acceptKey} />
+        <PlanDayOne brand={PLAN_BRAND_READY} accounts={PLAN_ACCOUNTS} scheduler={A_SCHEDULER} vendors={PLAN_VENDORS_CONNECTED} onStart={() => {}} onOpenTab={() => {}} />
       </div>
     ),
   },
@@ -4050,7 +4425,7 @@ export const SCENES = [
     note: "A project spends its owner's PostBridge and Apify keys, so a collaborator gets no field, only who to ask.",
     render: () => (
       <div className="p-5">
-        <PlanDayOne brand={PLAN_BRAND_READY} accounts={[]} scheduler={NO_SCHEDULER} vendors={PLAN_VENDORS_COLLABORATOR} onStart={() => {}} onOpenTab={() => {}} onConnectVendor={acceptKey} />
+        <PlanDayOne brand={PLAN_BRAND_READY} accounts={[]} scheduler={NO_SCHEDULER} vendors={PLAN_VENDORS_COLLABORATOR} onStart={() => {}} onOpenTab={() => {}} />
       </div>
     ),
   },
@@ -4109,9 +4484,9 @@ export const SCENES = [
     state: "no scheduler connected",
     group: "ConnectorGate",
     title: "Analytics, before any scheduler",
-    note: "What the tab does, what unlocks it, and the stat row it fills in, drawn by the real cards over invented numbers. The schedulers are the server's list, at most three.",
+    note: "What the tab does, what unlocks it, and the stat row it fills in, drawn by the real cards over invented numbers. Its one button opens the Toolbox on Publishing, where schedulers are connected.",
     render: () => (
-      <div className="p-5"><AnalyticsGate publishers={SCHEDULERS_NONE} onConnect={acceptKey} /></div>
+      <div className="p-5"><AnalyticsGate publishers={SCHEDULERS_NONE} /></div>
     ),
   },
   {
@@ -4141,9 +4516,9 @@ export const SCENES = [
     state: "Apify not connected",
     group: "ConnectorGate",
     title: "Discover, before Apify",
-    note: "One connector, so one card; who pays for the scraping is said under it. The example is two real result cards over invented posts.",
+    note: "One button, to the Toolbox's Research shelf where Apify is connected; who pays for the scraping is said under it. The example is two real result cards over invented posts.",
     render: () => (
-      <div className="p-5"><DiscoverGate isOwner onConnect={acceptKey} /></div>
+      <div className="p-5"><DiscoverGate isOwner /></div>
     ),
   },
   {
@@ -4151,9 +4526,9 @@ export const SCENES = [
     state: "a collaborator, owner hasn't connected Apify",
     group: "ConnectorGate",
     title: "Discover, when the key is the owner's",
-    note: "No Connect button: the project spends its owner's key, so anyone else is told who connects it.",
+    note: "No Toolbox button: the project spends its owner's key, so anyone else is told who connects it.",
     render: () => (
-      <div className="p-5"><DiscoverGate isOwner={false} onConnect={acceptKey} /></div>
+      <div className="p-5"><DiscoverGate isOwner={false} /></div>
     ),
   },
   {
@@ -4161,7 +4536,7 @@ export const SCENES = [
     state: "nothing connected, every channel off",
     group: "AccountsTab",
     title: "Accounts, before any scheduler",
-    note: "The schedulers section opens on its pitch: what the tab does once one is connected, each scheduler with the platforms it reports numbers for, and the accounts list it fills in. The channels list stays usable under it, because a channel can be on with no scheduler at all.",
+    note: "The schedulers section opens on its pitch: what the tab does once one is connected, and the accounts list it fills in. Its one button opens the Toolbox on Publishing, where schedulers are connected. The channels list stays usable under it, because a channel can be on with no scheduler at all.",
     render: () => (
       <div className="p-5"><AccountsTab projectId="preview" load={ACCOUNTS_NONE} save={PREVIEW_SAVE} /></div>
     ),
@@ -4171,9 +4546,19 @@ export const SCENES = [
     state: "both connected, Zernio primary, one account linked",
     group: "AccountsTab",
     title: "Accounts at two schedulers",
-    note: "Two schedulers can be connected; the Primary radio says which one posts go out through, and the linked count counts only its accounts. Each channel row says in one line how it is posted: via the primary scheduler, by hand, or off.",
+    note: "Two schedulers can be connected (in the Toolbox); the picker says which one posts go out through, and the linked count counts only its accounts. Each channel row says in one line how it is posted: via the primary scheduler, by hand, or off. X is on with one account at Zernio and none linked, so the tab links it as it opens (a channel switched on is \"post here\"): watch its row turn from \"In Zernio, not linked yet\" to \"1 account via Zernio\".",
     render: () => (
       <div className="p-5"><AccountsTab projectId="preview" load={ACCOUNTS_BOTH} save={PREVIEW_SAVE} /></div>
+    ),
+  },
+  {
+    id: "accounts-no-primary",
+    state: "both connected, no Primary picked, nothing linked",
+    group: "AccountsTab",
+    title: "Accounts waiting on a Primary",
+    note: "LinkedIn and X are on and the schedulers hold accounts for both, but no Primary is picked, so nothing can post through them yet. The rows name the scheduler holding the account and the header says what to do; \"by hand\" is kept for a channel with no account anywhere.",
+    render: () => (
+      <div className="p-5"><AccountsTab projectId="preview" load={ACCOUNTS_NO_PRIMARY} save={PREVIEW_SAVE} /></div>
     ),
   },
   {
@@ -4181,7 +4566,7 @@ export const SCENES = [
     state: "a collaborator, owner hasn't connected one",
     group: "AccountsTab",
     title: "When the scheduler is the owner's to connect",
-    note: "A project publishes through its owner's scheduler, so Connect tells anyone else who sets it up rather than offering a key that would never be used.",
+    note: "A project publishes through its owner's scheduler, so the gate tells anyone else who sets it up rather than sending them to a Toolbox shelf whose key would never be used here.",
     render: () => (
       <div className="p-5"><AccountsTab projectId="preview" load={ACCOUNTS_COLLABORATOR} save={PREVIEW_SAVE} /></div>
     ),
@@ -4234,7 +4619,7 @@ export const SCENES = [
     note: "The checklist is left out rather than reporting every source as missing: a failed read and an empty brand are different facts. The same goes for one connector whose status could not be read: its row and its share of the count drop out.",
     render: () => (
       <div className="p-5">
-        <PlanDayOne brand={null} accounts={null} vendors={{}} onStart={() => {}} onOpenTab={() => {}} onConnectVendor={acceptKey} />
+        <PlanDayOne brand={null} accounts={null} vendors={{}} onStart={() => {}} onOpenTab={() => {}} />
       </div>
     ),
   },
@@ -4250,24 +4635,24 @@ export const SCENES = [
     id: "feed-plan-dialog",
     state: "GitHub connected, the defaults",
     group: "FeedPlanDialog",
-    title: "Plan from what you shipped: the setup sheet",
-    note: "Opened from the plan board's \"From your work\" button. What Duct reads, how far back, how far ahead, how many days it may change and how much of a private repository it may talk about. What to check: every answer row stays on one line in a phone-width dialog; the hint under the disclosure row changes with the pick; unticking both sources disables Find stories and says why.",
+    title: "Plan from your work: the setup sheet",
+    note: "Opened from the plan board's \"From your work\" button (the first-run screen says the same). The defaults are the answer, so the sheet is the sources as rows and one Options line that says what the rest is set to. Source code is one row whatever hosts the code; the host is named in its line, and a picker appears only once a second host exists. What to check: Find stories is the heaviest thing; the GitHub mark shows on its pale stone in both themes and in WebKit; every row is one target; unticking everything disables Find stories and says why.",
     render: () => <FeedDialogScene />,
   },
   {
-    id: "feed-plan-dialog-long",
-    state: "30 days back, 2 weeks ahead, 4 days",
+    id: "feed-plan-dialog-options",
+    state: "Options open, 30 days back, 2 weeks ahead, 4 posts",
     group: "FeedPlanDialog",
-    title: "The setup sheet at its widest window",
-    note: "The drawing at its densest: 30 day cells read, 14 planned, four lit. What to check: every cell keeps the same width on both sides of today, the Today label stays under its bar, and the cells never shrink below a visible stone at phone width.",
-    render: () => <FeedDialogScene initial={{ ...DEFAULT_FEED, lookBack: 30, horizon: 14, maxDays: 4, disclosure: "releases" }} />,
+    title: "The setup sheet with its options open",
+    note: "The four tuning questions behind Options, each a segmented row. The private-code row only shows while source code is ticked, and its hint changes with the pick. What to check: every row stays on one line at phone width; the summary line truncates rather than wraps.",
+    render: () => <FeedDialogScene showOptions initial={{ ...DEFAULT_FEED, lookBack: 30, horizon: 14, maxDays: 4, disclosure: "releases" }} />,
   },
   {
     id: "feed-plan-dialog-linear-notion",
     state: "Linear and Notion connected, Notion ticked without a database",
     group: "FeedPlanDialog",
     title: "The setup sheet with Linear and Notion",
-    note: "Linear and Notion appear as sources only when the person has them connected. Ticking Notion asks for the one database to read, and Find stories waits until there is one. What to check: four tiles sit two by two from @md; the database field and its error sit under the tiles, not between them.",
+    note: "Linear and Notion appear as rows only when the person has them connected. Ticking Notion asks for the one database to read, and Find stories waits until there is one. What to check: the database field sits under the rows, with its guidance under it.",
     render: () => <FeedDialogScene connected={["linear", "notion"]}
       initial={{ ...DEFAULT_FEED, sources: ["github", "linear", "notion"] }} />,
   },
@@ -4275,8 +4660,8 @@ export const SCENES = [
     id: "feed-plan-dialog-no-github",
     state: "no repository connected",
     group: "FeedPlanDialog",
-    title: "The setup sheet without GitHub",
-    note: "GitHub is unticked and disabled, with the way to the Toolbox under it; Duct's own record stays ticked, so the sheet still starts.",
+    title: "The setup sheet without source code",
+    note: "Source code has no checkbox and its line is the way to the Toolbox; Duct's own record stays ticked, so the sheet still starts. The private-code option is not offered.",
     render: () => <FeedDialogScene githubConnected={false} />,
   },
   {
@@ -4320,7 +4705,7 @@ export const SCENES = [
     state: "two days planned from shipped work",
     group: "PlanList",
     title: "Feed days in the agenda",
-    note: "A day from shipped work carries its sources under its title, at most two chips and +N. The other days are unchanged.",
+    note: "A day from shipped work carries the idea it teaches and its sources under its title, at most two chips and +N. The other days are unchanged.",
     render: () => (
       <div style={{ height: 520, display: "flex" }} className="bg-background">
         <PlanList plan={PLAN_WITH_FEED_DAYS} onReviseDay={() => {}} />
@@ -4455,6 +4840,22 @@ export const SCENES = [
     title: "A change to a week",
     note: "Four days at once: a hook moved, a channel moved, a series and objective set on a day whose topic stayed (no Was line), and a topic long enough to wrap. Field names are translated; values the agent wrote (hooks) lose their underscores.",
     render: () => <PlanViewportScene status="proposed" replaces change="week" />,
+  },
+  {
+    id: "plan-viewport-rework",
+    state: "proposed · three days reworked, most tags moved",
+    group: "PlanViewport",
+    title: "A rework of several days",
+    note: "The case that buried the decision: every day's idea moved and with it most of the planner's tags, so a list of before → after rows ran twenty lines for three days. Each day is a card now: the date as a calendar leaf, the new idea over the one it replaces (struck through), the type only when it moved, the new pillar and series as chips, and the planner's other tags folded under \"N more changes\" with their names, so they are one line until someone wants them.",
+    render: () => <PlanViewportScene status="proposed" replaces change="rework" />,
+  },
+  {
+    id: "plan-viewport-rework-accepted",
+    state: "a rework of three days, accepted",
+    group: "PlanViewport",
+    title: "After Accept: which days changed",
+    note: "Once a change to some days is saved, the pane goes back to the whole plan, where those days used to vanish among the rest. The bar says how many days were updated, an \"Updated\" filter is offered and opens first so the list starts on what moved, and each of those rows is tinted and says Updated in words. All is one tap away.",
+    render: () => <PlanViewportScene status="accepted" replaces change="rework" />,
   },
   {
     id: "plan-viewport-day-change-rejected",
@@ -4664,19 +5065,21 @@ const FEED_QUIET = {
 const PLAN_WITH_FEED_DAYS = {
   ...PLAN_MONTH,
   days: PLAN_MONTH.days.slice(0, 7).map((d, i) =>
-    i === 1 ? { ...d, topic: "Invoices in two clicks, from the job card", sources: FEED_ITEMS.slice(0, 3) }
+    i === 1 ? { ...d, topic: "Invoices in two clicks, from the job card", sources: FEED_ITEMS.slice(0, 3),
+      brief: { idea: "Send the invoice before you leave the driveway, not on Sunday night.",
+        evidence: ["invoices go out from the job card [gh:pr-412]"] } }
       : i === 4 ? { ...d, topic: "What the invoice launch did to signups", sources: [FEED_ITEMS[3]] }
         : d,
   ),
 };
 
-function FeedDialogScene({ githubConnected = true, initial, connected }) {
+function FeedDialogScene({ githubConnected = true, initial, connected, showOptions = false }) {
   const [open, setOpen] = useState(true);
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open the setup sheet</Button>
       <FeedPlanDialog open={open} onOpenChange={setOpen} onStart={() => setOpen(false)} onRepeat={() => setOpen(false)}
-        githubConnected={githubConnected} connected={connected} {...(initial ? { initial } : {})} />
+        githubConnected={githubConnected} connected={connected} showOptions={showOptions} {...(initial ? { initial } : {})} />
     </>
   );
 }
@@ -4792,6 +5195,14 @@ function OneClickCardScene() {
       hint: "Choose \u201cOnly select repositories\u201d, then read-only access to Contents, Pull requests, Issues and Metadata.",
     },
   ];
+  // The rows as GET /api/user/connectors answers them for an App grant: one
+  // per repository, grouped by owner, each granted the App's four permissions.
+  const APP_SCOPES = [
+    ["github:contents:read", "Code and commits", "Reads commits and changed docs, to see what shipped. Read-only."],
+    ["github:issues:read", "Issues", "Reads closed issues, for what got fixed. Read-only."],
+    ["github:metadata:read", "Repository details", "Names, descriptions and visibility, which GitHub grants every app."],
+    ["github:pull_requests:read", "Pull requests", "Reads merged pull requests, the main record of shipped work. Read-only."],
+  ].map(([scope, label, why]) => ({ scope, label, why, access: "read", required: true, granted: true }));
   const row = (id, name) => ({
     id,
     connector_type: "github",
@@ -4799,6 +5210,13 @@ function OneClickCardScene() {
     account_name: name,
     storage: "cloud",
     residency: "server",
+    entity_noun: "repository",
+    entity_noun_plural: "repositories",
+    entity_per_row: true,
+    entity_group: name.split("/")[0],
+    scopes: APP_SCOPES,
+    scope_status: "complete",
+    missing_scopes: [],
   });
   const common = {
     type: "github",
@@ -4813,6 +5231,9 @@ function OneClickCardScene() {
     oneClick,
     onSaved: async () => {},
     onRemoveRow: async () => {},
+    onDisconnect: async () => {},
+    projectName: "Solo",
+    onEntityChange: () => {},
   };
   return (
     <div className="conn-grid">
@@ -4820,6 +5241,7 @@ function OneClickCardScene() {
       <ManualConnectorCard
         {...common}
         serverRowList={[row("r1", "acme/app"), row("r2", "acme/site")]}
+        binding={{ connector_credential_id: "r1", entity_id: "acme/app", entity_name: "acme/app" }}
       />
     </div>
   );
@@ -4863,6 +5285,15 @@ function OAuthCardScene() {
         scopes={scopes}
         scopeStatus="partial"
         rows={[row]}
+      />
+      {/* Google refused the stored sign-in on its last read (needs_reconnect). */}
+      <OAuthConnectorCard
+        {...common}
+        connected={false}
+        oauthConnected
+        tone="partial"
+        status="Reconnect"
+        rows={[{ ...row, scope_status: "complete", missing_scopes: [], needs_reconnect: true }]}
       />
     </div>
   );

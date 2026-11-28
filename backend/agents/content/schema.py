@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from agents.core.session import BaseAgentSession
 
 from agents.content.channels import Platform
-from agents.content.feed import DaySource, FeedOptions
+from agents.content.feed import DayBrief, DaySource, FeedOptions, SetAside
 from agents.content.plan_period import MAX_PLAN_DAYS
 from agents.content.voice_rules import VoiceRules
 from agents.models import AspectRatio, ImageModel, Provider
@@ -88,6 +88,12 @@ class Day(BaseModel):
     sources: list[DaySource] = Field(
         default_factory=list,
         description="Plans from shipped work only: the feed refs this day's story stands on. Empty otherwise.",
+    )
+    # What the draft run gets of the story: the plan read the pull requests,
+    # the writer cannot, so the day carries what was read (feed.DayBrief).
+    brief: DayBrief = Field(
+        default_factory=DayBrief,
+        description="Plans from shipped work only: the story its writer needs. Empty otherwise.",
     )
 
 
@@ -165,6 +171,9 @@ class ContentBrandContext(BaseModel):
     content_goal: str = ""
     do_say: str = ""
     do_not_say: str = ""
+    # The language every plan, brief and post is written in (Brand tab); empty
+    # follows the language of the brand's own description, as before.
+    content_language: str = ""
     features: list[AppFeature] = Field(default_factory=list)
     pillars: list[ContentPillar] = Field(default_factory=list)
     visual: ContentVisualAssets = Field(default_factory=ContentVisualAssets)
@@ -266,6 +275,11 @@ class ContentSession(BaseAgentSession):
     # direction was given: a turn that ends without a plan is then correct,
     # and the recovery nudge asks for a direction instead of a plan.
     review_opening: bool = False
+    # A new draft waiting for its check: set when submit_post_draft writes a
+    # post no review has scored, cleared by submit_assessment. A turn that
+    # ends with it still set gets one nudge to check the draft before the
+    # person sees it (agents/content/v1/runner.py).
+    draft_check_due: bool = False
     # The dates a plan run manages (agents/content/plan_period.py): set by the
     # runner before the opening turn, from the plan itself when the session is
     # bound to one. submit_plan holds every plan to it; 0 days means no run
@@ -276,6 +290,9 @@ class ContentSession(BaseAgentSession):
     # submit_plan and revise_plan_days hold every cited ref to it. None for a
     # plan from goals, and on a resumed session, which then cites nothing new.
     feed: Any = None
+    # A draft of a day planned from shipped work: that day's own sources as a
+    # feed (feed.story_digest), so read_shipped_work opens what the plan read.
+    story: Any = None
     # A run the scheduler started (service/schedules.py): nobody is watching,
     # so the agent mounts no question tool and decides what a person would.
     unattended: bool = False
@@ -498,6 +515,7 @@ class ContentTool(StrEnum):
     REVISE_PLAN_DAYS            = "revise_plan_days"
     SUBMIT_POST_DRAFT           = "submit_post_draft"
     EDIT_SLIDE                  = "edit_slide"
+    RESTORE_SLIDE               = "restore_slide"
     FETCH_BRAND_CONTEXT         = "fetch_brand_context"
     FETCH_TOPIC_BANK            = "fetch_topic_bank"
     FETCH_FORMAT_LIBRARY        = "fetch_format_library"
@@ -507,7 +525,9 @@ class ContentTool(StrEnum):
     FETCH_CONTENT_ASSETS        = "fetch_content_assets"
     FETCH_DISCOVERED_REFERENCES = "fetch_discovered_references"
     FETCH_POST                  = "fetch_post"
+    FETCH_PANEL_POSTS           = "fetch_panel_posts"
     FETCH_SLIDE_CONTEXT         = "fetch_slide_context"
+    READ_SHIPPED_WORK           = "read_shipped_work"
     RENDER_SLIDE                = "render_slide"
     GENERATE_IMAGE              = "generate_image"
     EDIT_IMAGE                  = "edit_image"
@@ -523,13 +543,24 @@ class ContentTool(StrEnum):
 #   collage               — 2×2 grid; one image per `items` cell
 #   before-after          — do/don't split; two `items` cells (marker do/dont)
 #   editorial             — single image on an ivory matte, serif typography
-SlideKind = Literal["photo", "text", "collage", "before-after", "editorial"]
+SlideKind = Literal["photo", "text", "collage", "before-after", "editorial", "design"]
 
 # Caption style keys — must match a `key` in agents/content/styles.py STYLES
 # (plus "hook" for the slide-1 headline). The renderer maps these to classes.
 CaptionStyle = Literal[
     "hook", "cap-stroke", "cap-pill", "cap-raw", "cap-whisper", "body-neutral"
 ]
+
+
+def literal_line_breaks(text: str) -> str:
+    """Slide copy with an escaped line break made a real one.
+
+    A model that writes JSON arguments by hand sometimes sends the two
+    characters backslash and n where it meant a new line, and the slide then
+    showed "\\n" to the reader (2026-11-27). Copy on a slide never wants
+    those two characters, so they are read as the break they were meant as.
+    """
+    return text.replace("\\r\\n", "\n").replace("\\n", "\n") if isinstance(text, str) else text
 
 
 class SlideItem(BaseModel):
@@ -541,6 +572,11 @@ class SlideItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     label: str = ""                                # serif cell label / short caption
+
+    @field_validator("label")
+    @classmethod
+    def _real_breaks(cls, v: str) -> str:
+        return literal_line_breaks(v)
     # before-after: ❌ (dont) / ✅ (do); "" everywhere else. A plain str with a
     # validator rather than Literal["", "dont", "do"]: the writers expose this
     # model as their argument schema and Gemini rejects an enum with an empty
@@ -592,6 +628,32 @@ class Slide(BaseModel):
     # Multi-image slides (collage / before-after) use cells instead. collage
     # aims for 4 cells; before-after uses 2 (first marker="dont", second "do").
     items: list[SlideItem] = Field(default_factory=list)
+    # kind "design": the slide laid out by the agent (agents/content/design.py).
+    # Cleaned on the way in; the image fields still work, so a design slide
+    # can place its own generated picture by its image_url.
+    html: str = Field(default="", description=(
+        "kind 'design' only: the slide's markup, inside a 1080×1920 canvas. No scripts."))
+    css: str = Field(default="", description=(
+        "kind 'design' only: the slide's stylesheet, scoped to this slide."))
+
+    @field_validator("html")
+    @classmethod
+    def _clean_html(cls, v: str) -> str:
+        from agents.content.design import clean_design_html
+
+        return clean_design_html(v)
+
+    @field_validator("css")
+    @classmethod
+    def _clean_css(cls, v: str) -> str:
+        from agents.content.design import clean_design_css
+
+        return clean_design_css(v)
+
+    @field_validator("headline", "subtext")
+    @classmethod
+    def _real_breaks(cls, v: str) -> str:
+        return literal_line_breaks(v)
 
     def is_image_stale(self) -> bool:
         """True when a generated image no longer matches the current prompt."""
@@ -798,6 +860,10 @@ class PlanDraft(BaseModel):
         max_length=MAX_PLAN_DAYS,
         description="The posts, in order, one per day of the plan's period; each needs a topic and a pillar.",
     )
+    set_aside: list[SetAside] = Field(
+        default_factory=list,
+        description="Plans from shipped work only: the items you looked at and left out, each with why.",
+    )
 
     @field_validator("days")
     @classmethod
@@ -837,6 +903,7 @@ class PlanDayChange(BaseModel):
     series: str | None = None
     experiment: str | None = None
     sources: list[DaySource] | None = None
+    brief: DayBrief | None = None
 
     def fields(self) -> dict[str, Any]:
         """What this change sets, as stored: the fields sent, without the date."""
@@ -916,6 +983,98 @@ class ContentMarker(MarkerScore):
     weight: float = 0.0
 
 
+# The project's audience personas the reviewer role-plays: as many as the
+# project keeps (service.project_draft.MAX_DRAFT_PERSONAS).
+MAX_PERSONA_REACTIONS = 3
+# The openings the panel chooses between: the draft's own, then two rewrites.
+# A twin ranks options far better than it predicts a level (Columbia's 2026
+# mega-study: twins "sort people" but miss the average on 64% of outcomes), so
+# the panel picks an opening rather than only saying yes or no to one.
+MAX_HOOK_OPTIONS = 3
+HOOK_MAX = 200
+
+
+class PersonaVerdict(StrEnum):
+    """What a persona says it would do. Three words, not a number: a model
+    asked for a score hedges toward the middle, and these are read off the
+    persona's own reaction rather than asked for cold."""
+
+    YES   = "yes"
+    MAYBE = "maybe"
+    NO    = "no"
+
+
+class PersonaReaction(BaseModel):
+    """One audience persona's reaction to the post, in its own words.
+
+    The reaction comes first and is the evidence; the five actions are the
+    persona's own reading of it, in the order a feed meets a post: stop,
+    comment (start a conversation), save, share (send it to someone in their
+    circle), click (visit the profile, curious for more). Advisory only: it
+    never moves the overall, which stays the six markers and the checks.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    persona: str = Field(min_length=1, max_length=80, description="The persona's name, as the brand context lists it.")
+    # Asked before anything kind: a model playing a person is more positive
+    # than the person (the mega-study's twins were "pro-human" and
+    # "pro-technology"), so the case against the post is written first.
+    scroll_past: str = Field("", max_length=240, description="First, the honest reason they would scroll past it.")
+    reaction: str = Field(min_length=1, max_length=400, description="First person, in the persona's own words: what they think seeing this in their feed. One or two sentences.")
+    pick: int | None = Field(None, ge=0, lt=MAX_HOOK_OPTIONS, description="Which opening in the review's hooks would stop them, by index; 0 is the draft's own.")
+    stop: PersonaVerdict = Field(description="Would they stop scrolling for it?")
+    # Comment and share joined on 2026-11-27, so a review stored before reads
+    # None for them, and a reply that leaves them out still saves the scores.
+    comment: PersonaVerdict | None = Field(None, description="Would they comment: answer it, argue, ask, tag someone?")
+    save: PersonaVerdict = Field(description="Would they save it to come back to?")
+    share: PersonaVerdict | None = Field(None, description="Would they send it to someone in their circle?")
+    click: PersonaVerdict = Field(description="Would they visit the profile, curious for more?")
+    fix: str = Field("", max_length=240, description="The one change that would win this persona.")
+
+    # The panel is advice beside the scores, so its newest fields never cost
+    # the review: an over-long reason is cut, and a pick naming no opening is
+    # dropped rather than refusing the six markers that came with it.
+    @field_validator("scroll_past", mode="before")
+    @classmethod
+    def _cut_reason(cls, value: Any) -> Any:
+        return value[:240] if isinstance(value, str) else value
+
+    @field_validator("pick", mode="before")
+    @classmethod
+    def _drop_stray_pick(cls, value: Any) -> Any:
+        if isinstance(value, str) and value.strip().isdigit():
+            value = int(value)
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < MAX_HOOK_OPTIONS:
+            return None
+        return value
+
+
+class PanelFit(StrEnum):
+    """How closely the panel's order of the brand's past posts matched the
+    order their real numbers put them in, as a share of the pairs it got the
+    right way round. Half is what a coin gets."""
+
+    TRACKS = "tracks"
+    LOOSE  = "loose"
+    CHANCE = "chance"
+
+
+class PanelCheck(BaseModel):
+    """The panel tested on posts whose results are known. The reviewer ranks
+    their openings without the numbers; the server holds the numbers and
+    scores the ranking (``agents.content.panel``), so the check cannot be
+    talked into passing."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    metric: str = Field(description="The goal measure the posts were ranked on (performance.INTENT, ENGAGEMENT or REACHED).")
+    posts: int = Field(ge=0)
+    pairs: int = Field(ge=0, description="Pairs of posts whose numbers differ; ties tell nothing.")
+    agreed: int = Field(ge=0, description="Of those, the pairs the panel put the right way round.")
+    fit: PanelFit
+
+
 class SanityCheck(BaseModel):
     """One deterministic check. Advisory: a failure is shown and costs points;
     it never disables Publish. ``offenders`` names what failed — slide ids,
@@ -947,6 +1106,17 @@ class PublishAssessment(BaseModel):
     markers: list[ContentMarker] = Field(default_factory=list)
     checks: list[SanityCheck] = Field(default_factory=list)
     notes: str = ""
+    # The audience personas' reactions, when the project has personas.
+    # They go stale with the markers: both are judgements of the same post.
+    personas: list[PersonaReaction] = Field(default_factory=list)
+    # The same reading by someone who matches none of the personas. Personas
+    # that react exactly as it does are the model's default, not the audience.
+    baseline: PersonaReaction | None = None
+    # The openings the panel chose between, the draft's own first.
+    hooks: list[str] = Field(default_factory=list)
+    # The panel against the brand's own results; None when it has too few
+    # measured posts to be checked, or the review predates the check.
+    panel_check: PanelCheck | None = None
     scored_at: str = ""
     # Digest of the slides, caption and hashtags that were scored.
     fingerprint: str = ""

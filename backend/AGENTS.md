@@ -127,10 +127,14 @@ The web app owns HTML rendering. The backend produces JSON payloads only — it 
 
   Two consequences, stated rather than discovered later. **Content on Claude now
   needs an API key** — `routes/content.py` refuses the subscription credential with
-  the same 402 the browser already handles. And **the model only sees the images it
-  generates on Anthropic**: image blocks inside a tool result are accepted there and
-  rejected by the OpenAI chat API, so `VISION_PROVIDERS` decides whether the tools
-  return pictures or URLs, and the system prompt says which. Where it does see
+  the same 402 the browser already handles. And **the model sees the images it
+  generates and renders whenever the model reads images**, decided per model by
+  `MODEL_SEES_IMAGES` in `agents/models.py` (every catalogue model is classified;
+  an unknown id is blind), never per provider, because a gateway fronts both
+  kinds. Anthropic takes image blocks inside a tool result; the OpenAI chat API
+  rejects them, so elsewhere `ToolImagesInUserTurnMiddleware` moves them into a
+  user message after the tool results. On a blind model the tools return URLs
+  and the system prompt says so. Where it does see
   them, `SeenImagePruneMiddleware` (`agents/core/lc.py`) swaps the base64 for a
   note after the model call that looked at it: the thread is durable and the
   Postgres saver writes the whole `messages` channel per superstep, so a
@@ -164,7 +168,19 @@ The web app owns HTML rendering. The backend produces JSON payloads only — it 
   reads it from `/api/providers/status` to hide the sign-in, and
   `get_user_provider_keys` drops a plan token it is still sent, so a shell that
   signed in earlier cannot keep using it — the Codex backend is undocumented
-  and the path can stop working without notice.
+  and the path can stop working without notice. Two things a session on a
+  plan needs that an API key does not: **the token is renewed per message**
+  (a plan token lasts an hour and a session can sit on a question card for
+  longer, so `POST …/messages` takes the plan headers and
+  `renew_subscription_credential` swaps the fresh token into every model the
+  run built, held to the ChatGPT account it started on), and **the request is
+  shaped for the cache** (`cache_friendly_payload`: the system prompt leads
+  `input` as a `developer` item, because GPT-6.2 does not cache
+  `instructions`, and the thread's cache key rides as the `session-id` and
+  `thread-id` headers the ChatGPT backend routes its cache on, as the Codex
+  CLI sends them). OpenAI's official "Sign in with ChatGPT" program
+  (developers.openai.com/siwc) is the documented successor; hosted Duct needs
+  OpenAI's approval for it, so this path stays until then.
 
   So a shared change is made once. Claude remains a first-class *model* through
   V1, which is why retiring its SDK cost no model coverage.
@@ -507,8 +523,8 @@ Postgres `DATABASE_URL` names.
   A post the project already saved is reused, else it goes through
   `service/discovery.py`'s ingest and capture. The clone itself is
   `ContentRunner.run_clone`: draft_post's system prompt, one structured call on
-  the run's own model for why the reference worked (the slides attached only on
-  `VISION_PROVIDERS`), and the FIT × PROOF discipline in the USER turn.
+  the run's own model for why the reference worked (the slides attached only on a
+  model that reads images, `model_sees_images`), and the FIT × PROOF discipline in the USER turn.
   `submit_post_draft` writes `content_posts.clone_source` from the session's
   link plus the model's verdict; the approach is derived, never typed.
 - `agents/audit/draft.py` — the project drafted from the crawl, in layers
@@ -542,10 +558,44 @@ Postgres `DATABASE_URL` names.
   there through `pillar_rows`. Drafts used to write
   `brand_channels.content_pillars`, which nothing read, so MCP-written pillars
   never reached a plan; a save drops that key if an old device sends it.
+  Personas are one list too, `projects.audience.personas` (at most
+  `MAX_DRAFT_PERSONAS`, shaped by `persona_rows`): project setup and the
+  Brand tab (`audience_personas` on `PUT /content/brand`, labelled `user`)
+  edit the same rows, and the review_post sub-agent role-plays each one into
+  `last_assessment.personas`, advice that never moves the overall score. A
+  persona may carry `quotes`, lines that audience really said; only the
+  Brand tab and MCP `update_project` (the person, through their agent) write
+  them, a draft never does, and `persona_shape` keeps them through any writer
+  that sends a persona without the key. The panel is built against what the
+  2026 digital-twin studies (Columbia's mega-study, Stanford's 1,052
+  interviews) found twins get wrong: the reason to scroll past comes first
+  (they lean kind), a no-persona `baseline` sits beside them (they collapse
+  onto the model's average reader), they pick between three openings
+  (`hooks`) rather than only rate one (they rank better than they predict),
+  and `agents/content/panel.py` tests them on the brand's own published
+  posts: `fetch_panel_posts` shows openings and short ids, never numbers,
+  and `submit_assessment` scores the returned order against the goal
+  measure (`panel_check`). The app shows the yes/maybe/no chips only when
+  that check beat a coin. The same review is the **draft check**: a new
+  draft is reviewed on its words before the person reads it, with the
+  writer's three openings as the panel's choice, and goes back once when
+  `assessment.draft_verdict` says so (content score under `DRAFT_BAR`, most
+  personas taking no part, or another opening winning outright).
+  `ContentSession.draft_check_due` holds it: set by `submit_post_draft` on a
+  post no review scored, cleared by `submit_assessment`, and a turn that ends
+  with it set gets one nudge. Putting the winning opening on slide 1 keeps
+  the review current (`opening_kept_fresh`).
+  Every writer and the review hold a post to one bar for its opening and
+  its momentum, `agents/content/craft.py` (the carousel sub-agent, the
+  orchestrator's draft mode, the text writer and review_post all read it,
+  with the evidence it rests on), and each channel's guide says where the
+  opening lands there (`PlatformGuide.opening`). Until 2026-11-27 the
+  orchestrator drafted with no hook or momentum rules at all and was then
+  scored against the sub-agent's.
 - `routes/mcp_server.py` + `service/mcp_server/` — Duct as an MCP server at
   `POST /mcp`, for the person's own agent (Claude Code, Codex, Cursor,
-  OpenCode). Stateless JSON-RPC with no SDK: five methods, no sessions, no
-  event stream. Its one credential is an MCP token (`service/mcp_tokens.py`),
+  OpenCode). Stateless JSON-RPC with no SDK: seven methods (tools and
+  prompts), no stored sessions, no event stream. Its one credential is an MCP token (`service/mcp_tokens.py`),
   accepted on `/mcp` only and never by `get_current_user`, and there are two
   ways to get one. **Browser sign-in** (issue #197, `routes/mcp_oauth.py` +
   `service/mcp_server/oauth.py`): Duct is the OAuth authorization server, so
@@ -562,16 +612,75 @@ Postgres `DATABASE_URL` names.
   its address changes every launch and its app is `tauri://`). A
   **personal token**, minted at `/api/user/mcp-tokens` by a signed-in
   session, is the way in for an agent with no browser. Both are rows in
-  `mcp_tokens`, listed together with a `kind`, and DELETE ends either. Four tools, and adding a
-  fifth is a scope decision, not a refactor: `list_projects`,
+  `mcp_tokens`, listed together with a `kind`, and DELETE ends either.
+  **What a connection may do is two tiers and a project list**
+  (`service/mcp_server/scopes.py`, issue #594): "Set up your project"
+  (`projects`) is the floor, "Work on your behalf" is opt-in per capability
+  (`data`, `memory`, `reports`, `changes`, `content`, `media`), and
+  `mcp_tokens.project_ids` names the projects it reaches (null is every
+  project; a null `scopes` is a row from before tiers and means `projects`).
+  The person's ticks are the grant, never what the agent asked for, and both
+  doors (consent and the token form) go through `grants.check_grant`. A tool
+  outside the grant is absent from `tools/list` and refused by name; every
+  project-scoped tool reaches its project through `common.member_project`, so
+  a project outside the grant reads like a made-up id, and a limited
+  connection cannot create one. Tools live by capability
+  (`tools.py` for setup, `tools_data.py`, `tools_reports.py`, `tools_work.py`)
+  and meet only in `common.py`; a new tool declares its `scope`, `read_only`
+  and `open_world`, and a write leaves `common.record_write`'s activity row.
+  Adding a tool is still a scope decision, not a refactor. The project tools: `list_projects`,
   `get_project`, `draft_project`, `update_project`. A draft goes through
   `service/project_writes.apply_draft`, labelled `document` (or `inferred`
   for what the agent guessed), so it never replaces the person or their
-  site. An edit (`update_project`, #512) is the person asking in so many
+  site. The draftable fields cover the Content Studio's Brand tab too
+  (tagline, description, tone, value proposition, content goal, words to use
+  and avoid, colours, visual style; `project_draft.BRAND_FIELDS`), so an MCP
+  setup fills it; saving the Brand tab labels them the person's. An edit
+  (`update_project`, #512) is the person asking in so many
   words: it can replace anything, carries `destructiveHint` so the client
   confirms it, and is undoable from the activity feed. Each write leaves an
-  `activity_logs` row (`category="project"`). No tool calls a model on
-  Duct's side, and none approves, applies, connects or touches credentials.
+  `activity_logs` row (`category="project"`). The rest, by scope:
+  `data` reads sources through `fetch_entity` (`fetch_data` answers Duct's
+  totals and rates by default, rows only on request and capped, third-party
+  text named in `untrusted_fields`); `memory` searches and proposes memories
+  through `remember()`, refusing `rule` and `goal`, which an injected
+  instruction would otherwise persist into every later run; `reports` lists
+  and saves briefs, and `start_run` (plus the `insights_brief` MCP prompt)
+  hands the agent Duct's insights prompt with a tool-name map and the
+  project's context fenced as data (`playbook.py`); `changes` proposes with
+  `source="mcp"`, which policy never auto-applies, and a rollback is a
+  request the person clicks; `content` saves text drafts held to the
+  channel's rules and banned words; `media` generates images on the
+  caller's own saved key. **No tool calls a chat model on Duct's side** (the
+  person's own agent does the reasoning on its own plan), the one spend is
+  `generate_image` on the caller's key, and **none approves, applies,
+  publishes, connects or touches credentials**, whatever is granted.
+  `MCP_WRITE_TOOLS_ENABLED=false` hides every write tool at once, and
+  `MCP_GOOGLE_DATA_ENABLED` (off) keeps Google sources out of outside agents
+  until the Limited Use question is settled; the gate reads the connector
+  registry (`tools_data.is_google_source`), so it fails closed.
+  **The address has a hostname of its own** on the hosted service,
+  `https://mcp.getduct.ai/mcp` (`MCP_PUBLIC_URL`), served by the same
+  Railway service as the API; sign-in stays on `api.getduct.ai`. Both hosts
+  answer `/mcp` forever, and each names itself in its discovery document and
+  401 (`oauth._origin_for`), because a client checks that the metadata names
+  the address it called (RFC 9728 §3.3) and one told the other host
+  abandons the sign-in. The app asks `GET /api/user/mcp-tokens/server` for
+  the address to show, except on a desktop sidecar, whose port only
+  `BASE` knows.
+  **Every call is reported** (`service/mcp_server/telemetry.py`) as PostHog
+  MCP Analytics' own events, `$mcp_initialize` and `$mcp_tool_call` (tool,
+  duration, error class, client, the model's one-line `context` reason),
+  through `analytics.capture_mcp`, so PostHog's MCP dashboards work with no
+  query of ours. Arguments and results never leave (the AI callback's
+  privacy rule), the reason is redacted, and reporting runs after the reply
+  inside a `try`, so analytics can drop an event but never fail a call. A
+  tool's failure is a class, not a message: `validation`, a `ToolError`'s
+  `code` (`not_found`, `rate_limited`, `refused`), or `internal`, which is
+  also the error report through `logger.exception`. `initialize` hands out an
+  `Mcp-Session-Id` that is a label and not a session (hashed, never stored,
+  never required). Tool links carry `utm_source=mcp`, so the app counts the
+  visits an agent sends.
 - `agents/engines.resolve_job_run` — provider and model over the keys *this
   caller* can spend, so a user holding only an OpenAI key runs on OpenAI
   instead of a 402 for the instance default. All three agents route through
@@ -911,6 +1020,27 @@ agents/
     │                     trusted presets, read by code like GitHub (ln: and nt: refs):
     │                     no stable tool contract exists, so it sends only the arguments
     │                     a tool's schema declares and judges the window in code.
+    │                     Ranked, not newest-first: what a change taught beats when it
+    │                     merged (significance), the first MAX_ITEMS get their detail and
+    │                     the next MAX_MORE stay citable by title. A pull request's detail
+    │                     is its why plus its Launch line (service/github/prose.py); one
+    │                     whose Launch line says to wait is shown [launch held] and a day
+    │                     may not cite it. Commits a merge brought in are dropped beside
+    │                     their pull request (fetch.mark_branch_commits). A public
+    │                     repository adds its changelog's new entries and its open "help
+    │                     wanted" issues (service/github/work.repository_facts); a private
+    │                     one's paths and diffs never reach the prompt. read_shipped_work
+    │                     (feed_read.py) opens one item of this run's feed whole, a pull
+    │                     request's changed file too in a public repository, at most
+    │                     MAX_READS a run. A day citing the feed must carry a DayBrief
+    │                     (reader, idea, evidence with refs, quotable line, ask): the draft
+    │                     runs later in its own session and reads the story from
+    │                     prompts._story_stanza; runner._day_story rebuilds the day's
+    │                     sources as session.story (feed.story_digest) so read_shipped_work
+    │                     opens them again. What a plan left out rides on
+    │                     strategy.feed.set_aside and comes back marked [set aside before]
+    │                     (feed.set_aside_refs). A day renamed outside a feed run drops its
+    │                     sources and brief (feed.story_moved).
     │                     feed_more.py adds the project's own feeds (RSS, rs: refs, through
     │                     FetchData's rss_items) and milestones.py the moments no commit
     │                     records (#564): a round GitHub star count crossed in the window,
@@ -1438,6 +1568,17 @@ don't fit.
   `ConnectorMeta.settings_keys` is the opposite list: non-secret keys the user
   may change on a stored row (`PATCH /api/user/connectors/{id}`), today only
   the Ads `login_customer_id`, shown back as `settings` on the row.
+- `service/connector_health.py` — whether a stored sign-in still works, as
+  the last read found it. A row existing is not the same as a sign-in
+  Google honours: a read that meets `invalid_grant` or `unauthorized_client`
+  sets `connector_credentials.needs_reconnect_at`, the next read that works
+  clears it, and so does any fresh credential write (`upsert_credential`).
+  The Toolbox card reads it as Reconnect, the agent as `needs_reconnect` on
+  its data source. Only those two refusals count: `invalid_client` and the
+  network are the server's problem, and sending someone to reconnect for them
+  is a loop. A reader that reaches a provider reports through `record_read`
+  about the row it spent (`connector_access.read_credential_row`); the
+  entities route and `fetch_entity` do.
 - `service/content_metrics.py` — a content post's `perf`, read and written one
   way. `METRIC_ALIASES` reconciles the three key conventions in the column
   (PostBridge's `view_count`, migrated `avgWatchTime`, hand-entered `saves`;

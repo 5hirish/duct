@@ -290,6 +290,22 @@ export async function patchPost(postId, patch) {
   return out;
 }
 
+/** Put one slide back as it was `back` versions ago (1 = just before the
+ * current). The state it replaces is kept, so the same call undoes it. */
+export async function restoreSlideVersion(postId, slideId, back = 1) {
+  const res = await fetch(
+    `${BASE}/api/content/posts/${encodeURIComponent(postId)}/slides/${encodeURIComponent(slideId)}/restore`,
+    {
+      method: "POST",
+      headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ back }),
+    },
+  );
+  const out = await jsonOrThrow(res);
+  invalidatePosts();
+  return out;
+}
+
 /** Make one of a video post's takes the clip it publishes. Returns the post. */
 export async function selectPostVideo(postId, assetId) {
   const res = await fetch(
@@ -477,16 +493,20 @@ export const VENDOR_HOME = Object.freeze({
  * connected it: [{ id, label, dashboard_url, reports, connected, own_key,
  * is_owner }]. Nothing is a default; with none connected nothing publishes.
  */
-export async function listPublishers(projectId) {
+export async function listPublishers(projectId, { check = false } = {}) {
   const url = new URL(`${BASE}/api/content/publishers`);
   url.searchParams.set("project_id", projectId);
+  // `check` asks each scheduler whether the stored key still works
+  // (`key_status`); one vendor call each, so only the Toolbox asks.
+  if (check) url.searchParams.set("check", "true");
   const res = await fetch(url.toString(), { headers: backendAuthedHeaders() });
   return jsonOrThrow(res);
 }
 
-export async function getVendorKeyStatus(vendor, projectId) {
+export async function getVendorKeyStatus(vendor, projectId, { check = false } = {}) {
   const url = new URL(`${BASE}/api/content/vendor-keys/${vendor}`);
   url.searchParams.set("project_id", projectId);
+  if (check) url.searchParams.set("check", "true");
   const res = await fetch(url.toString(), { headers: backendAuthedHeaders() });
   return jsonOrThrow(res);
 }
