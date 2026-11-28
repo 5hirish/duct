@@ -4569,9 +4569,9 @@ msgstr ""
 msgid "Every platform claims the same sale."
 msgstr "すべてのプラットフォームが同じ売上を主張します。"
 
-#: integrations/google-ads.html
-msgid "Fields audited Aug 29, 2026"
-msgstr "監査済みフィールド 2026年8月29日"
+#: integrations/google-ads.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Fields audited Nov 29, 2026"
+msgstr "監査済みフィールド 2026年11月29日"
 
 #. meta twitter:description
 #: integrations/google-ads.html
@@ -4598,8 +4598,8 @@ msgid "Google Ads AI agent that waits for your Apply | Duct"
 msgstr "お客様の適用を待つGoogle Ads AIエージェント | Duct"
 
 #: integrations/google-ads.html
-msgid "Google Ads API v23 · fields audited Aug 29, 2026 · <0>read the source</0>"
-msgstr "Google Ads API v23 · 監査済みフィールド 2026年8月29日 · <0>ソースを読む</0>"
+msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
+msgstr "Google Ads API v26 · 監査済みフィールド 2026年11月29日 · <0>ソースを読む</0>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -5353,10 +5353,6 @@ msgid ""
 msgstr ""
 "DuctはGrowthBookの実験と結果を読み込み、バケット分けを停止した、またはサンプルに達しなかったテストにフラグを立て、Stripeで結果を確認します。読み取り専用です。"
 
-#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Fields audited Aug 31, 2026"
-msgstr "2026年8月31日監査済みフィールド"
-
 #: integrations/growthbook.html
 msgid ""
 "Flag flips and experiment stops are product decisions. Duct reads GrowthBook and never writes to it."
@@ -5374,8 +5370,8 @@ msgstr "GrowthBook AIアナリスト：テストはまだ実行中ですか？ |
 
 #: integrations/growthbook.html
 msgid ""
-"GrowthBook REST API (growthbook-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
-msgstr "GrowthBook REST API (growthbook-v1) · 2026年8月31日監査済みフィールド · <0>ソースを読む</0>"
+"GrowthBook REST API (growthbook-v1) · fields audited Nov 29, 2026 · <0>read the source</0>"
+msgstr "GrowthBook REST API (growthbook-v1) · 監査済みフィールド 2026年11月29日 · <0>ソースを読む</0>"
 
 #: integrations/growthbook.html
 msgid "GrowthBook, <0>answered</0>"
@@ -6064,9 +6060,9 @@ msgstr "Ductはセッション録画を見ることができますか？"
 
 #: integrations/microsoft-clarity.html
 msgid ""
-"Clarity Data Export API (clarity-export-data-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"Clarity Data Export API (clarity-export-data-v1) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"Clarity Data Export API (clarity-export-data-v1) · 監査済みフィールド 2026年8月31日 · <0>ソースを読む</0>"
+"Clarity Data Export API (clarity-export-data-v1) · 監査済みフィールド 2026年11月29日 · <0>ソースを読む</0>"
 
 #: integrations/microsoft-clarity.html
 msgid ""
@@ -6331,9 +6327,9 @@ msgstr "Mixpanel AIアナリスト: クリーンなカウント、ウェブと�
 
 #: integrations/mixpanel.html
 msgid ""
-"Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"Mixpanel Query API (mixpanel-query-2.0) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"Mixpanel Query API (mixpanel-query-2.0) · 2026年8月31日監査済みフィールド · <0>ソースを読む</0>"
+"Mixpanel Query API (mixpanel-query-2.0) · 監査済みフィールド 2026年11月29日 · <0>ソースを読む</0>"
 
 #: integrations/mixpanel.html
 msgid "Mixpanel has no internal-traffic filter."
@@ -12406,6 +12402,29 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "Fields audited Aug 29, 2026"
+#~ msgstr "監査済みフィールド 2026年8月29日"
+
+#~ msgid "Google Ads API v23 · fields audited Aug 29, 2026 · <0>read the source</0>"
+#~ msgstr "Google Ads API v23 · 監査済みフィールド 2026年8月29日 · <0>ソースを読む</0>"
+
+#~ msgid "Fields audited Aug 31, 2026"
+#~ msgstr "2026年8月31日監査済みフィールド"
+
+#~ msgid ""
+#~ "GrowthBook REST API (growthbook-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr "GrowthBook REST API (growthbook-v1) · 2026年8月31日監査済みフィールド · <0>ソースを読む</0>"
+
+#~ msgid ""
+#~ "Clarity Data Export API (clarity-export-data-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Clarity Data Export API (clarity-export-data-v1) · 監査済みフィールド 2026年8月31日 · <0>ソースを読む</0>"
+
+#~ msgid ""
+#~ "Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Mixpanel Query API (mixpanel-query-2.0) · 2026年8月31日監査済みフィールド · <0>ソースを読む</0>"
 
 #~ msgid "<0/>ChatGPT"
 #~ msgstr "<0/>ChatGPT"

@@ -4487,9 +4487,9 @@ msgstr ""
 msgid "Every platform claims the same sale."
 msgstr "每个平台都声称是同一个销售。"
 
-#: integrations/google-ads.html
-msgid "Fields audited Aug 29, 2026"
-msgstr "字段审计日期：2026 年 8 月 29 日"
+#: integrations/google-ads.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Fields audited Nov 29, 2026"
+msgstr "字段审计日期：2026 年 11 月 29 日"
 
 #. meta twitter:description
 #: integrations/google-ads.html
@@ -4516,8 +4516,8 @@ msgid "Google Ads AI agent that waits for your Apply | Duct"
 msgstr "等待你应用的 Google Ads AI 智能体 | Duct"
 
 #: integrations/google-ads.html
-msgid "Google Ads API v23 · fields audited Aug 29, 2026 · <0>read the source</0>"
-msgstr "Google Ads API v23 · 字段审计日期：2026 年 8 月 29 日 · <0>阅读源代码</0>"
+msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
+msgstr "Google Ads API v26 · 字段审计日期：2026 年 11 月 29 日 · <0>阅读源代码</0>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -5245,10 +5245,6 @@ msgid ""
 "Duct reads GrowthBook experiments and results, flags tests that stopped bucketing or never reached their sample, and checks the outcome in Stripe. Read-only."
 msgstr "Duct 读取 GrowthBook 实验和结果，标记停止分桶或未达到样本的测试，并检查 Stripe 中的结果。只读。"
 
-#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Fields audited Aug 31, 2026"
-msgstr "字段审计日期：2026 年 8 月 31 日"
-
 #: integrations/growthbook.html
 msgid ""
 "Flag flips and experiment stops are product decisions. Duct reads GrowthBook and never writes to it."
@@ -5266,8 +5262,8 @@ msgstr "GrowthBook AI 分析师：测试还在运行吗？| Duct"
 
 #: integrations/growthbook.html
 msgid ""
-"GrowthBook REST API (growthbook-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
-msgstr "GrowthBook REST API (growthbook-v1) · 字段审计日期：2026 年 8 月 31 日 · <0>阅读源代码</0>"
+"GrowthBook REST API (growthbook-v1) · fields audited Nov 29, 2026 · <0>read the source</0>"
+msgstr "GrowthBook REST API (growthbook-v1) · 字段审计日期：2026 年 11 月 29 日 · <0>阅读源代码</0>"
 
 #: integrations/growthbook.html
 msgid "GrowthBook, <0>answered</0>"
@@ -5936,9 +5932,9 @@ msgstr "Duct 能查看会话录像吗？"
 
 #: integrations/microsoft-clarity.html
 msgid ""
-"Clarity Data Export API (clarity-export-data-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"Clarity Data Export API (clarity-export-data-v1) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"Clarity 数据导出 API (clarity-export-data-v1) · 字段审计于 2026 年 8 月 31 日 · <0>阅读源代码</0>"
+"Clarity Data Export API (clarity-export-data-v1) · 字段审计日期：2026 年 11 月 29 日 · <0>阅读源代码</0>"
 
 #: integrations/microsoft-clarity.html
 msgid ""
@@ -6195,9 +6191,9 @@ msgstr "Mixpanel AI 分析师：清理计数，涵盖网页和应用 | Duct"
 
 #: integrations/mixpanel.html
 msgid ""
-"Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
+"Mixpanel Query API (mixpanel-query-2.0) · fields audited Nov 29, 2026 · <0>read the source</0>"
 msgstr ""
-"Mixpanel Query API (mixpanel-query-2.0) · 字段审计于 2026 年 8 月 31 日 · <0>阅读源代码</0>"
+"Mixpanel Query API (mixpanel-query-2.0) · 字段审计日期：2026 年 11 月 29 日 · <0>阅读源代码</0>"
 
 #: integrations/mixpanel.html
 msgid "Mixpanel has no internal-traffic filter."
@@ -12158,6 +12154,29 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "Fields audited Aug 29, 2026"
+#~ msgstr "字段审计日期：2026 年 8 月 29 日"
+
+#~ msgid "Google Ads API v23 · fields audited Aug 29, 2026 · <0>read the source</0>"
+#~ msgstr "Google Ads API v23 · 字段审计日期：2026 年 8 月 29 日 · <0>阅读源代码</0>"
+
+#~ msgid "Fields audited Aug 31, 2026"
+#~ msgstr "字段审计日期：2026 年 8 月 31 日"
+
+#~ msgid ""
+#~ "GrowthBook REST API (growthbook-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr "GrowthBook REST API (growthbook-v1) · 字段审计日期：2026 年 8 月 31 日 · <0>阅读源代码</0>"
+
+#~ msgid ""
+#~ "Clarity Data Export API (clarity-export-data-v1) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Clarity 数据导出 API (clarity-export-data-v1) · 字段审计于 2026 年 8 月 31 日 · <0>阅读源代码</0>"
+
+#~ msgid ""
+#~ "Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Mixpanel Query API (mixpanel-query-2.0) · 字段审计于 2026 年 8 月 31 日 · <0>阅读源代码</0>"
 
 #~ msgid "<0/>ChatGPT"
 #~ msgstr "<0/>ChatGPT"
