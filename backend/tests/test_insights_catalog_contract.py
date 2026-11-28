@@ -119,3 +119,13 @@ def test_the_fields_a_rate_is_built_from_are_emitted(connector):
             named = list(meta.get("ratio") or []) + ([meta["weight"]] if meta.get("weight") else [])
             missing = sorted(set(named) - emitted)
             assert not missing, f"{connector}/{entity['entity_id']}.{name} totals from {missing}"
+
+
+def test_google_ads_api_version_is_the_one_the_client_calls():
+    """No version is pinned at the call site, so `get_service()` uses the
+    google-ads library's default, and a major bump moves it without a line of
+    ours changing. The catalog said v23 for three versions (#490 went to v26)
+    until the 90-day re-audit caught it; this catches it on the bump instead."""
+    from google.ads.googleads.client import _DEFAULT_VERSION
+
+    assert get_catalog_for_connector("google_ads")["api_version"] == _DEFAULT_VERSION
