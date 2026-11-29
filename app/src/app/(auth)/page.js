@@ -1,5 +1,28 @@
 "use client";
 
+/**
+ * The front door: the free audit (`FrontDoor`, the wide half) and sign-in for
+ * someone who already has an account (the narrow dark half). It passes a
+ * guest's link code to the authorize URL so the account keeps their work,
+ * and `sources=onboarding` only when `lib/signInSources.js` has armed it.
+ *
+ * The sign-in half is one heading, one button and one line of legal, and each
+ * thing missing was removed on purpose: the "Already using Duct?" kicker and
+ * the "Continue with your Google account" sub-line (back only for an expired
+ * session, which carries something the button cannot), and four of the five
+ * notices that could stack under the button, now one slot (`signInNotice()`).
+ * "Keep me signed in for 30 days" was removed on the same argument and put
+ * back on request: a deliberate keep, so leave it.
+ *
+ * Turnstile renders `appearance: "interaction-only"`, so the box exists only
+ * for a visitor actually challenged, and the button is never disabled waiting
+ * for a token (`awaitTurnstileToken` holds the click): a disabled sign-in
+ * button on first paint is indistinguishable from a broken one. Its ink is
+ * semantic tokens only; the ground is `--start-ground`, which flips with the
+ * theme, and the fixed `--navy` hexes it used to paint with measured 1.05:1 on
+ * it in dark.
+ */
+
 import { Suspense, useEffect, useState, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";

@@ -8,7 +8,9 @@
  * ordinary session token: `AuthGuard`, the project store and every agent
  * route treat a guest like anyone else. The only thing that knows the
  * difference is the `guest` claim, which is how the app says "save your
- * work" instead of showing an account nobody asked for.
+ * work" instead of showing an account nobody asked for. Only the sidebar
+ * footer and the sign-in page read it; Google sign-in later links or merges
+ * the guest into the real account.
  *
  * The install id is a uuid kept in storage. On the desktop the webview's
  * storage persists across launches, so a relaunch resumes the same guest and
