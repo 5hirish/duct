@@ -1,73 +1,170 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
-import Link from "next/link";
+/**
+ * SEO Audit: a free score first, the full audit when it is wanted.
+ *
+ * The page opens on one field. "Check my site" reads the homepage the way
+ * the prefetch does for onboarding (`/api/audit/prefetch`, Duct's bandwidth,
+ * no model) and draws twelve checks as they settle, then the score. The full
+ * audit is offered under it by what the score could not see, and it reuses
+ * the same crawl (`crawl_id`), so the three minutes start from where the ten
+ * seconds ended. Someone with no model connected connects one in that card:
+ * the key is asked for when it is needed, not before anything has been shown.
+ *
+ * Three phases, one at a time: `idle` (the centred field), `scanning` (the
+ * stones filling in) and `result`.
+ *
+ * `/start`'s "Skip for now" lands here too (`seoCheckPath`): `?crawl=` is the
+ * crawl onboarding already made, so the scan plays without fetching the site
+ * again, and `?session=` is the onboarding audit it parked, which the
+ * full-audit card runs as stored (project draft, documents and all) once a
+ * model is connected.
+ */
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { msg } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { Page, PageHeader } from "@/components/ui/page";
+import AuditSettingsFold from "@/components/audit/AuditSettingsFold";
+import PreviousAudits from "@/components/audit/PreviousAudits";
+import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
 import { loadPreferences } from "@/lib/userPreferences";
 import { getActiveProject } from "@/lib/projects";
 import { ReportMode, DEFAULT_AUDIT_TEMPLATE_ID } from "@/lib/audit";
 import { archiveAgentConversation, listAgentConversations } from "@/lib/api";
 import { hasAuthToken } from "@/lib/authFetch";
-import { startAuditResume } from "@/lib/auditResume";
-import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
-import { Page, PageHeader, Section } from "@/components/ui/page";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronDown } from "lucide-react";
-import { relativeTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { SEO_CHECK_CRAWL_PARAM, SEO_CHECK_SESSION_PARAM, openAuditSession, readAuditSession } from "@/lib/auditSession";
+import { fetchProviderStatus } from "@/lib/modelTiers";
+import { prefetchSite, prefetchStatus } from "@/lib/onboardingApi";
+import { pagesListed, siteHost } from "@/lib/quickCheck";
+import { pollWhileVisible } from "@/lib/visibility";
 
-const CONTENT_TYPES = [
-  { value: "blog", label: msg`Blog / Articles` },
-  { value: "landing_pages", label: msg`Landing Pages` },
-  { value: "product_pages", label: msg`Product Pages` },
-  { value: "docs", label: msg`Docs / Help` },
-];
+const Phase = Object.freeze({ IDLE: "idle", SCANNING: "scanning", RESULT: "result" });
 
-const EFFORT_OPTIONS = [
-  { value: "low",    label: msg`Low`,    hint: msg`Faster, lighter` },
-  { value: "medium", label: msg`Medium`, hint: msg`Balanced` },
-  { value: "high",   label: msg`High`,   hint: msg`Deeper analysis` },
-];
+// One stone a beat: slow enough to read as twelve separate checks, quick
+// enough that the whole scan is about three seconds once the page is read.
+const STONE_MS = 260;
+const CHECKS = 12;
+// The sitemap and robots.txt arrive with the crawl plan, seconds behind the
+// homepage. Ask this often while they are outstanding.
+const POLL_MS = 1000;
+// Past this, the score shows with those two still reading rather than hold
+// the screen on a site whose sitemap is slow; they fill in where they stand.
+const SCAN_WAIT_MS = 9000;
 
-/** What a past audit's run is doing, from the list route — so one stuck on a
- *  question or a failure says so before it is opened. Idle says nothing. */
-function auditBadge(conv) {
-  switch (conv.run_status) {
-    case "running": return { label: msg`Working…`, className: "text-brand" };
-    case "paused": return { label: msg`Needs you`, className: "text-warning" };
-    case "failed": return { label: msg`Failed`, className: "text-destructive" };
-    case "cancelled": return { label: msg`Stopped`, className: "text-muted-foreground" };
-    default: return null;
+const EMPTY_CONTEXT = Object.freeze({
+  businessName: "",
+  description: "",
+  goals: "",
+  keywords: "",
+  competitors: "",
+  contentType: "",
+  effort: "medium",
+  adaptiveThinking: true,
+  // "Don't remember this session": the one-off counterpart to the standing
+  // pause switch on /project/[id]/memory.
+  remember: true,
+});
+
+// The durable competitor field users actually fill in project context is
+// `compare_against` (a comma-joined string). `competitors` is a richer
+// [{ name, differentiator }] list with no editor yet, so fall back to its
+// names only when present — never join the raw objects (that prints
+// "[object Object]").
+function projectCompetitors(project) {
+  const competition = project.competition || {};
+  if (typeof competition.compare_against === "string" && competition.compare_against.trim()) {
+    return competition.compare_against.trim();
   }
+  return (Array.isArray(competition.competitors) ? competition.competitors : [])
+    .map((entry) => (typeof entry === "string" ? entry : entry?.name || ""))
+    .filter(Boolean)
+    .join(", ");
 }
 
-export default function SeoAuditSetupPage() {
-  const { t, i18n } = useLingui();
+// Pre-fill the business-context fields from the saved project profile. Only
+// fields with a genuine project equivalent: there is no target-keywords field
+// in the profile, so keywords stay empty rather than borrowing the unrelated
+// competitor list.
+function contextFromProject(project) {
+  return {
+    ...EMPTY_CONTEXT,
+    businessName: project.company?.name || "",
+    description: project.company?.pitch || "",
+    goals: project.targets?.north_star_metric || "",
+    competitors: projectCompetitors(project),
+  };
+}
+
+const splitList = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
+
+export default function SeoAuditPage() {
+  const { t } = useLingui();
   const router = useRouter();
-  const [url, setUrl]                   = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [description, setDescription]   = useState("");
-  const [goals, setGoals]               = useState("");
-  const [keywords, setKeywords]         = useState("");
-  const [competitors, setCompetitors]   = useState("");
-  const [contentType, setContentType]   = useState("");
-  const [effort, setEffort]             = useState("medium");
-  const [adaptiveThinking, setAdaptiveThinking] = useState(true);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [loading, setLoading]           = useState(false);
-  const [error, setError]               = useState("");
+  const [phase, setPhase] = useState(Phase.IDLE);
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [crawl, setCrawl] = useState(null);
+  const [revealed, setRevealed] = useState(0);
+  const [starting, setStarting] = useState(false);
+  // null until the server answers; until then the card offers the audit
+  // itself, which is what anyone with a model will see anyway.
+  const [hasModel, setHasModel] = useState(null);
   const [activeProject, setActiveProject] = useState(null);
-  const [useProjectContext, setUseProjectContext] = useState(true);
-  // "Don't remember this session" — the one-off counterpart to the standing
-  // pause switch on /project/[id]/memory.
-  const [remember, setRemember] = useState(true);
+  const [useProject, setUseProject] = useState(true);
+  const [context, setContext] = useState(EMPTY_CONTEXT);
   const [prevAudits, setPrevAudits] = useState([]);
+  // The audit onboarding parked (see the header): run as stored.
+  const [parkedSession, setParkedSession] = useState(null);
+  const scanStartedAt = useRef(0);
+
+  useEffect(() => {
+    const project = getActiveProject();
+    if (!project) return;
+    setActiveProject(project);
+    setUrl(project.company?.website_url || "");
+    setContext(contextFromProject(project));
+  }, []);
+
+  // Arriving from /start's skip: read the crawl it made and play the scan.
+  // Read from the address in an effect, not during render, because the
+  // first render has to match the server's (LocalBackendGate).
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const crawlParam = query.get(SEO_CHECK_CRAWL_PARAM);
+    const sessionParam = query.get(SEO_CHECK_SESSION_PARAM);
+    if (sessionParam && readAuditSession(sessionParam)) setParkedSession(sessionParam);
+    if (!crawlParam) return undefined;
+    let live = true;
+    setBusy(true);
+    prefetchStatus(crawlParam)
+      .then((next) => {
+        if (!live || !next?.quick_check) return;
+        setUrl(next.site?.url || "");
+        setCrawl(next);
+        setRevealed(0);
+        scanStartedAt.current = Date.now();
+        setPhase(Phase.SCANNING);
+      })
+      .catch(() => {
+        // Expired (fifteen minutes) or not this person's: the field is there.
+      })
+      .finally(() => { if (live) setBusy(false); });
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    fetchProviderStatus().then((status) => {
+      if (live) setHasModel(status.providers.some((p) => p.reachable));
+    });
+    return () => { live = false; };
+  }, []);
 
   // Previous audits for this project (persisted conversations) — signed-in only.
   const loadPrevAudits = useCallback(() => {
@@ -77,9 +174,7 @@ export default function SeoAuditSetupPage() {
       .catch(() => {});
   }, [activeProject]);
 
-  useEffect(() => {
-    loadPrevAudits();
-  }, [loadPrevAudits]);
+  useEffect(() => { loadPrevAudits(); }, [loadPrevAudits]);
 
   // Archive a past audit conversation: it leaves this list (and resume), but
   // its report artifacts stay in the library untouched.
@@ -92,349 +187,225 @@ export default function SeoAuditSetupPage() {
     }
   }
 
+  const result = crawl?.quick_check || null;
+  const checks = result?.checks || [];
+
+  // The stones, one a beat, then the score once every stone has had its turn
+  // and the crawl plan has answered (or kept us long enough).
   useEffect(() => {
-    const project = getActiveProject();
-    if (!project) return;
-    setActiveProject(project);
-    applyProjectContext(project);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // The durable competitor field users actually fill in project context is
-  // `compare_against` (a comma-joined string). `competitors` is a richer
-  // [{ name, differentiator }] list with no editor yet, so fall back to its
-  // names only when present — never join the raw objects (that prints
-  // "[object Object]").
-  function projectCompetitors(project) {
-    const competition = project.competition || {};
-    if (typeof competition.compare_against === "string" && competition.compare_against.trim()) {
-      return competition.compare_against.trim();
+    if (phase !== Phase.SCANNING || !result) return undefined;
+    if (revealed < CHECKS) {
+      const timer = setTimeout(() => setRevealed((n) => n + 1), STONE_MS);
+      return () => clearTimeout(timer);
     }
-    return (Array.isArray(competition.competitors) ? competition.competitors : [])
-      .map((entry) => (typeof entry === "string" ? entry : entry?.name || ""))
-      .filter(Boolean)
-      .join(", ");
-  }
-
-  // Pre-fill the business-context fields from the saved project profile. Only
-  // maps fields with a genuine project equivalent — there's no target-keywords
-  // field in the profile, so keywords stay empty rather than borrowing the
-  // unrelated competitor list.
-  function applyProjectContext(project) {
-    setUrl(project.company?.website_url || "");
-    setBusinessName(project.company?.name || "");
-    setDescription(project.company?.pitch || "");
-    setGoals(project.targets?.north_star_metric || "");
-    setCompetitors(projectCompetitors(project));
-  }
-
-  function toggleProjectContext(next) {
-    setUseProjectContext(next);
-    if (next && activeProject) {
-      applyProjectContext(activeProject);
-    } else {
-      // Auditing a different business / competitor — drop everything sourced
-      // from our own project (including our own site URL) so only what the user
-      // types is used.
-      setUrl("");
-      setBusinessName("");
-      setDescription("");
-      setGoals("");
-      setCompetitors("");
+    const waited = Date.now() - scanStartedAt.current;
+    if (result.complete || waited >= SCAN_WAIT_MS) {
+      const timer = setTimeout(() => setPhase(Phase.RESULT), STONE_MS * 2);
+      return () => clearTimeout(timer);
     }
-  }
+    // Still reading robots.txt or the sitemap: a poll landing re-runs this;
+    // if none does in time, the score shows with those two marked waiting.
+    const timer = setTimeout(() => setPhase(Phase.RESULT), SCAN_WAIT_MS - waited);
+    return () => clearTimeout(timer);
+  }, [phase, result, revealed]);
 
-  async function handleSubmit(e) {
+  // Keep asking while robots.txt and the sitemap are still being read.
+  const crawlId = crawl?.crawl_id;
+  const waiting = Boolean(crawlId) && result != null && !result.complete && crawl?.state === "running";
+  useEffect(() => {
+    if (!waiting) return undefined;
+    return pollWhileVisible(async () => {
+      try {
+        setCrawl(await prefetchStatus(crawlId));
+      } catch {
+        // Expired or gone: the score stands on what it has.
+      }
+    }, POLL_MS);
+  }, [waiting, crawlId]);
+
+  async function check(e) {
     e.preventDefault();
     setError("");
-    if (!url.trim()) { setError(t`Website URL is required.`); return; }
-    setLoading(true);
+    const address = url.trim();
+    if (!address) {
+      setError(t`Enter a website address.`);
+      return;
+    }
+    setBusy(true);
     try {
-      const params = {
-        url: url.trim(),
-        // Project scoping: report versions persist to the artifact library when
-        // the audit belongs to the active project and the user is signed in.
-        project_id: useProjectContext && activeProject?.id ? activeProject.id : null,
-        business_context: {
-          business_name:         businessName.trim(),
-          business_description:  description.trim(),
-          business_goals:        goals.trim(),
-          target_keywords:       keywords.split(",").map(k => k.trim()).filter(Boolean),
-          competitors:           competitors.split(",").map(c => c.trim()).filter(Boolean),
-          primary_content_type:  contentType,
-          // Richer fields from the saved project profile — only appended when the
-          // audit is for this project. Skipped when auditing another business so
-          // we don't leak our own context into someone else's report.
-          ...(useProjectContext && activeProject ? {
-            industry:              activeProject.company?.industry || "",
-            business_model:        activeProject.company?.business_model || "",
-            positioning_statement: activeProject.competition?.positioning_statement || "",
-            audience_segment:      activeProject.audience?.primary_segment || "",
-            brand_voice:           activeProject.brand_channels?.brand_voice || "",
-            growth_stage:          activeProject.targets?.growth_stage_milestone || "",
-          } : {}),
-        },
-        effort,
-        adaptive_thinking: adaptiveThinking,
-        remember,
-        user_preferences: loadPreferences(),
-        // Structured template report (matches the lead-magnet flow): the agent
-        // calls SubmitAuditReport instead of streaming freeform <duct_artifact>
-        // HTML. Backend default is "freehand"; this opts the app audit into the
-        // same template the public audit uses.
-        report_mode: ReportMode.TEMPLATE,
-        template_id: DEFAULT_AUDIT_TEMPLATE_ID,
-      };
-      const sessionId = crypto.randomUUID();
-      sessionStorage.setItem(`audit_session_${sessionId}`, JSON.stringify(params));
-      router.push(`/audit/seo/${sessionId}`);
+      const next = await prefetchSite(address);
+      if (!next.quick_check) {
+        // A bot wall or a login answered instead of the site: grading that
+        // page would grade the wall.
+        setError(t`That site turned Duct's reader away, so there is nothing fair to score. The full audit can still try.`);
+        setCrawl(next);
+        return;
+      }
+      setCrawl(next);
+      setRevealed(0);
+      scanStartedAt.current = Date.now();
+      setPhase(Phase.SCANNING);
     } catch (err) {
-      setError(err.message || t`The audit didn't start. Check the address and try again.`);
-      setLoading(false);
+      setError(err.message || t`Duct couldn't read that site. Check the address and try again.`);
+    } finally {
+      setBusy(false);
     }
   }
 
-  const projectName = activeProject?.name || t`this project`;
+  function reset() {
+    // Another site is not the one onboarding parked an audit for.
+    setParkedSession(null);
+    setPhase(Phase.IDLE);
+    setCrawl(null);
+    setRevealed(0);
+    setError("");
+  }
 
-  const field = "flex flex-col gap-2";
-  const label = "text-sm font-medium";
+  function toggleProject(next) {
+    setUseProject(next);
+    // Auditing a different business or a competitor: drop everything sourced
+    // from our own project so only what the user types is used.
+    setContext(next && activeProject ? contextFromProject(activeProject) : EMPTY_CONTEXT);
+  }
 
-  return (
-    <Page width="narrow">
-      <PageHeader
-        title={<Trans>SEO Audit</Trans>}
-        status={<Trans>Duct reads your site the way a search engine does, in about three minutes.</Trans>}
-      />
+  function runFullAudit() {
+    if (parkedSession) {
+      setStarting(true);
+      router.push(`/audit/seo/${parkedSession}`);
+      return;
+    }
+    const siteUrl = crawl?.site?.url || url.trim();
+    if (!siteUrl) return;
+    setStarting(true);
+    const forProject = useProject && activeProject;
+    const request = {
+      url: siteUrl,
+      // Project scoping: report versions persist to the artifact library when
+      // the audit belongs to the active project and the user is signed in.
+      project_id: forProject ? activeProject.id : null,
+      business_context: {
+        business_name: context.businessName.trim(),
+        business_description: context.description.trim(),
+        business_goals: context.goals.trim(),
+        target_keywords: splitList(context.keywords),
+        competitors: splitList(context.competitors),
+        primary_content_type: context.contentType,
+        // Richer fields from the saved project profile — only appended when the
+        // audit is for this project. Skipped when auditing another business so
+        // we don't leak our own context into someone else's report.
+        ...(forProject ? {
+          industry: activeProject.company?.industry || "",
+          business_model: activeProject.company?.business_model || "",
+          positioning_statement: activeProject.competition?.positioning_statement || "",
+          audience_segment: activeProject.audience?.primary_segment || "",
+          brand_voice: activeProject.brand_channels?.brand_voice || "",
+          growth_stage: activeProject.targets?.growth_stage_milestone || "",
+        } : {}),
+      },
+      effort: context.effort,
+      adaptive_thinking: context.adaptiveThinking,
+      remember: context.remember,
+      user_preferences: loadPreferences(),
+      // Structured template report (matches the lead-magnet flow): the agent
+      // calls SubmitAuditReport instead of streaming freeform HTML.
+      report_mode: ReportMode.TEMPLATE,
+      template_id: DEFAULT_AUDIT_TEMPLATE_ID,
+      // The crawl the score already started: the pipeline takes it instead of
+      // fetching the site a second time.
+      ...(crawlId ? { crawl_id: crawlId } : {}),
+    };
+    const sessionId = openAuditSession(request);
+    router.push(`/audit/seo/${sessionId}`);
+  }
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {/* The field and its button are one row, like the front door: a
-            single-field form over a full-width button reads as two steps. */}
-        <Card size="lg" className="gap-3">
-          <label className={label} htmlFor="url">
-            <Trans>Site to audit</Trans>
-          </label>
-          <div className="flex flex-col gap-2 @md:flex-row">
-            <Input
-              id="url" type="url" placeholder={t`https://yoursite.com`}
-              value={url} onChange={e => setUrl(e.target.value)} required
-              className="h-10"
-            />
-            <Button type="submit" size="lg" disabled={loading} className="shrink-0">
-              {loading ? <Trans>Starting…</Trans> : <Trans>Run audit</Trans>}
+  const host = siteHost(crawl?.site?.url || url);
+  const competitors = splitList(context.competitors);
+
+  if (phase === Phase.RESULT && result) {
+    return (
+      <Page width="focus">
+        <PageHeader
+          title={<Trans>SEO Audit</Trans>}
+          status={<Trans>{host} · homepage, checked just now</Trans>}
+          actions={
+            <Button type="button" variant="ghost" onClick={reset}>
+              <RotateCcw aria-hidden /> <Trans>Check another site</Trans>
             </Button>
-          </div>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        </Card>
+          }
+        />
+        <div className="flex flex-col gap-3">
+          <QuickCheckScore result={result} host={host} />
+          <DeepAuditCard
+            pages={pagesListed(checks)}
+            competitors={competitors}
+            hasModel={hasModel !== false}
+            onRun={runFullAudit}
+            starting={starting}
+            onConnected={() => setHasModel(true)}
+          />
+          {/* Onboarding's audit carries its own context (the project it drafted). */}
+          {!parkedSession && <AuditSettingsFold
+            context={context}
+            onChange={(name, value) => setContext((c) => ({ ...c, [name]: value }))}
+            activeProject={activeProject}
+            useProject={useProject}
+            onUseProject={toggleProject}
+          />}
+        </div>
+        <QuickCheckGroups checks={checks} />
+        <PreviousAudits audits={prevAudits} onArchive={archivePrevAudit} />
+      </Page>
+    );
+  }
 
-        {/* Everything else is optional, so it waits behind one disclosure
-            (NN/g: progressive disclosure, one level). It was seven fields,
-            two switches and an "Advanced" fold, all open above the button. */}
-        <Card variant="quiet" size="sm" className="gap-0">
-          <button
-            type="button"
-            onClick={() => setAdvancedOpen(o => !o)}
-            aria-expanded={advancedOpen}
-            className="flex w-full items-center justify-between gap-3 rounded-md text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-          >
-            <span>
-              <Trans>Context and settings</Trans>
-              <span className="ml-2 font-normal text-muted-foreground">
-                {activeProject && useProjectContext
-                  ? <Trans>Using {projectName}</Trans>
-                  : <Trans>Optional</Trans>}
-              </span>
-            </span>
-            <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", advancedOpen && "rotate-180")} aria-hidden />
-          </button>
+  const scanning = phase === Phase.SCANNING;
+  return (
+    <Page width="focus">
+      <div className="flex flex-col items-center gap-8 pt-6 @2xl:pt-12">
+        <PageHeader
+          size="hero"
+          align="center"
+          eyebrow={<Trans>SEO Audit</Trans>}
+          title={scanning ? <Trans>Reading {host}</Trans> : <Trans>How does Google see your site?</Trans>}
+          status={scanning
+            ? <Trans>Twelve checks, the way a search engine makes them.</Trans>
+            : <Trans>A free score in about ten seconds. No AI needed.</Trans>}
+          className="w-full"
+        />
 
-          {advancedOpen && (
-            <div className="mt-5 flex flex-col gap-5">
-              {activeProject && (
-                <label className="flex items-start justify-between gap-4">
-                  <span className="flex flex-col gap-0.5">
-                    <span className={label}><Trans>Use {projectName}&apos;s context</Trans></span>
-                    <span className="text-sm text-muted-foreground">
-                      <Trans>Off to audit a competitor or another business.</Trans>
-                    </span>
-                  </span>
-                  <Switch
-                    className="mt-0.5 shrink-0"
-                    checked={useProjectContext}
-                    onCheckedChange={(next) => toggleProjectContext(next)}
-                  />
-                </label>
-              )}
-
-              {activeProject && useProjectContext && (
-                <label className="flex items-start justify-between gap-4">
-                  <span className="flex flex-col gap-0.5">
-                    <span className={label}><Trans>Remember this audit</Trans></span>
-                    <span className="text-sm text-muted-foreground">
-                      {remember
-                        ? <Trans>Reads project memory and writes back what it learns.</Trans>
-                        : <Trans>A one-off. The report is still saved.</Trans>}
-                    </span>
-                  </span>
-                  <Switch
-                    className="mt-0.5 shrink-0"
-                    checked={remember}
-                    aria-label={t`Remember this audit`}
-                    onCheckedChange={(next) => setRemember(next)}
-                  />
-                </label>
-              )}
-
-              <div className="grid grid-cols-1 gap-5 @md:grid-cols-2">
-                <div className={field}>
-                  <label className={label} htmlFor="biz-name"><Trans>Business name</Trans></label>
-                  <Input id="biz-name" type="text" placeholder={activeProject?.name || t`Your business`} value={businessName}
-                    onChange={e => setBusinessName(e.target.value)} />
-                </div>
-                <div className={field}>
-                  <label className={label} htmlFor="content-type"><Trans>Primary content type</Trans></label>
-                  <Select value={contentType || undefined} onValueChange={setContentType}>
-                    <SelectTrigger id="content-type" className="w-full">
-                      <SelectValue placeholder={t`Choose one`} />
-                    </SelectTrigger>
-                    <SelectContent position="popper">
-                      {CONTENT_TYPES.map(ct => (
-                        <SelectItem key={ct.value} value={ct.value}>{i18n._(ct.label)}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className={field}>
-                <label className={label} htmlFor="description"><Trans>What the business does</Trans></label>
-                <Input id="description" type="text" placeholder={t`One sentence`}
-                  value={description} onChange={e => setDescription(e.target.value)} />
-              </div>
-
-              <div className={field}>
-                <label className={label} htmlFor="keywords"><Trans>Target keywords</Trans></label>
-                <Input id="keywords" type="text"
-                  placeholder={t`Comma-separated`}
-                  value={keywords} onChange={e => setKeywords(e.target.value)} />
-              </div>
-
-              <div className={field}>
-                <label className={label} htmlFor="competitors"><Trans>Competitors</Trans></label>
-                <Input id="competitors" type="text"
-                  placeholder={t`rival.com, other.com`}
-                  value={competitors} onChange={e => setCompetitors(e.target.value)} />
-              </div>
-
-              <div className={field}>
-                <label className={label} htmlFor="goals"><Trans>Primary SEO goal</Trans></label>
-                <Textarea id="goals" rows={2} placeholder={t`e.g. More trial signups from organic search`}
-                  value={goals} onChange={e => setGoals(e.target.value)} />
-              </div>
-
-              <div className={field}>
-                <p className={label}><Trans>Analysis effort</Trans></p>
-                <div role="radiogroup" aria-label={t`Analysis effort`} className="grid grid-cols-3 gap-2">
-                  {EFFORT_OPTIONS.map(opt => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={effort === opt.value}
-                      onClick={() => setEffort(opt.value)}
-                      className={cn(
-                        "rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
-                        effort === opt.value
-                          ? "border-primary bg-primary/5 text-foreground"
-                          : "border-border bg-card text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <span className="block text-sm font-medium">{i18n._(opt.label)}</span>
-                      <span className="mt-0.5 block text-xs text-muted-foreground">{i18n._(opt.hint)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <label className="flex items-start justify-between gap-4">
-                <span className="flex flex-col gap-0.5">
-                  <span className={label}><Trans>Adaptive thinking</Trans></span>
-                  <span className="text-sm text-muted-foreground">
-                    <Trans>Reasons before answering. Better on complex sites.</Trans>
-                  </span>
-                </span>
-                <Switch
-                  className="mt-0.5 shrink-0"
-                  checked={adaptiveThinking}
-                  aria-label={t`Adaptive thinking`}
-                  onCheckedChange={setAdaptiveThinking}
+        {scanning ? (
+          <QuickCheckScan checks={checks} revealed={revealed} />
+        ) : (
+          <>
+            <form onSubmit={check} className="flex w-full max-w-xl flex-col gap-2">
+              {/* The field and its button are one row, like the front door: a
+                  single-field form over a full-width button reads as two steps. */}
+              <div className="flex flex-col gap-2 @md:flex-row">
+                <label className="sr-only" htmlFor="url"><Trans>Website address</Trans></label>
+                <Input
+                  id="url" type="text" inputMode="url" autoComplete="url"
+                  placeholder={t`yoursite.com`}
+                  value={url} onChange={(e) => setUrl(e.target.value)}
+                  className="h-11 text-base"
                 />
-              </label>
-            </div>
-          )}
-        </Card>
-      </form>
-
-      {prevAudits.length > 0 && (
-        <Section title={<Trans>Previous audits</Trans>} count={prevAudits.length}>
-          <Card className="gap-0 overflow-hidden p-0">
-            {prevAudits.slice(0, 5).map((conv) => {
-              const badge = auditBadge(conv);
-              const eventCount = conv.last_seq;
-              return (
-              <div
-                key={conv.id}
-                className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 last:border-0"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {conv.title || t`SEO audit`}
-                    {badge && (
-                      <span className={`ml-2 text-2xs font-medium ${badge.className}`}>{i18n._(badge.label)}</span>
-                    )}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {conv.last_active_at ? relativeTime(conv.last_active_at, { fallbackAfterDays: 7, locale: i18n.locale }) : ""}
-                    {eventCount ? <> · <Plural value={eventCount} one="# event" other="# events" /></> : ""}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button asChild type="button" size="sm" variant="ghost">
-                    {/* Everything this chat did — proposals, auto-applies,
-                        rollbacks, artifact versions — as one timeline. */}
-                    <Link href={`/activity?conversation_id=${conv.id}`}><Trans>Activity</Trans></Link>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="text-muted-foreground"
-                    title={t`Archive this conversation (its report artifacts stay in the library)`}
-                    onClick={() => archivePrevAudit(conv.id)}
-                  >
-                    <Trans>Archive</Trans>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      startAuditResume(router, {
-                        conversationId: conv.id,
-                        projectId: conv.project_id,
-                        url: conv.meta?.url || "",
-                        reportMode: conv.mode || "",
-                      })
-                    }
-                  >
-                    <Trans>Continue chat</Trans>
-                  </Button>
-                </div>
+                <Button type="submit" size="lg" disabled={busy} className="h-11 shrink-0 px-5">
+                  {busy ? <Spinner className="size-4" /> : null}
+                  {busy ? <Trans>Reading…</Trans> : <Trans>Check my site</Trans>}
+                  {!busy && <ArrowRight aria-hidden />}
+                </Button>
               </div>
-              );
-            })}
-          </Card>
-        </Section>
-      )}
+              {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
+            </form>
+            {error && crawl?.site?.blocked && hasModel !== false && (
+              <Button type="button" variant="outline" onClick={runFullAudit}>
+                <Trans>Try the full audit anyway</Trans>
+              </Button>
+            )}
+            <QuickCheckQuestions />
+          </>
+        )}
+      </div>
+      {!scanning && <PreviousAudits audits={prevAudits} onArchive={archivePrevAudit} />}
     </Page>
   );
 }

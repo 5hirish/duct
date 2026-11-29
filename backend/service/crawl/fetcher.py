@@ -85,6 +85,10 @@ class FetchResult:
     headers: dict[str, str] = field(default_factory=dict)
     redirect_chain: list[dict] = field(default_factory=list)  # [{"url": ..., "status": ...}]
     ttfb_ms: float = 0.0
+    # Where the request ended up. ``redirect_chain`` holds only the hops that
+    # redirected, so its last entry is the last address that sent us on, not
+    # the page that answered.
+    final_url: str = ""
 
 
 class SSRFError(ValueError):
@@ -336,6 +340,7 @@ async def fetch(client: httpx.AsyncClient, url: str) -> FetchResult:
                 headers=_extract_headers(resp),
                 redirect_chain=_build_redirect_chain(resp),
                 ttfb_ms=round(ttfb_ms, 1),
+                final_url=str(resp.url),
             )
     except Exception as exc:
         logger.debug("fetch %s failed: %s", url, exc)

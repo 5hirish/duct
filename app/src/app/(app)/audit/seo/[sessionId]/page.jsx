@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Trans } from "@lingui/react/macro";
 import AuditWorkspace from "../../../../../components/audit/AuditWorkspace";
-import ProviderRequiredCard from "../../../../../components/onboarding/ProviderRequiredCard";
 import { readAuditSession, writeAuditSession } from "../../../../../lib/auditSession";
 
 export default function AuditSessionPage() {
@@ -34,22 +33,6 @@ export default function AuditSessionPage() {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-sm text-muted-foreground"><Trans>Loading audit session…</Trans></p>
-      </div>
-    );
-  }
-
-  if (client.pendingProvider) {
-    return (
-      <div className="h-full overflow-auto">
-        <ProviderRequiredCard
-          siteUrl={params.url}
-          onConnected={() => {
-            // A reload after this must not show the card again.
-            const next = { ...client, pendingProvider: false };
-            writeAuditSession(sessionId, params, next);
-            setClient(next);
-          }}
-        />
       </div>
     );
   }

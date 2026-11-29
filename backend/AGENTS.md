@@ -494,7 +494,11 @@ Postgres `DATABASE_URL` names.
 - `routes/audit_prefetch.py` — the crawl onboarding starts the moment a URL
   validates (`agents/audit/prefetch.py`): root page now, the rest in the
   background, handed to `run_pipeline` by `crawl_id`. Duct's bandwidth only;
-  inference never runs here. `POST /api/audit/documents` beside it reads up
+  inference never runs here. Its status also carries the SEO page's free
+  score (`agents/audit/quick_check.py`): twelve checks off the root page,
+  plus robots.txt and the sitemap once the crawl has planned (`run_crawl`'s
+  `on_plan` hands those over seconds before the pages), codes and facts only,
+  `null` for a site that turned the crawler away. `POST /api/audit/documents` beside it reads up
   to five files the user adds on the "Found it" card, keeps their text for
   the prefetch's TTL (`agents/audit/documents.py`) and answers one result per
   file; the run names them in `document_ids`. It parses the form itself,

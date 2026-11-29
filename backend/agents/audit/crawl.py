@@ -20,7 +20,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from agents.audit.schema import AuditReport, AuditSession, CrawlResult
+from agents.audit.schema import AuditReport, AuditSession, CrawlPlan, CrawlResult
 from agents.core.session import register_session
 from service.crawl.extractor import extract_signals
 from service.crawl.fetcher import SiteUnreachableError, fetch, fetch_text, make_client
@@ -76,7 +76,11 @@ async def run_crawl(
     max_blog_posts: int = 5,
     light: bool = False,
     emit: EmitFn | None = None,
+    on_plan: Callable[[CrawlPlan, str], None] | None = None,
 ) -> CrawlResult:
+    """Crawl the site. ``on_plan`` hears the plan and robots.txt as soon as they
+    are read, seconds before the pages are: the SEO page's free score needs
+    only those two to finish its checks."""
     async with make_client() as client:
         plan = await fetch_crawl_plan(client, root_url, max_blog_posts=max_blog_posts, light=light)
 
@@ -88,6 +92,8 @@ async def run_crawl(
         llms_coro = fetch_text(client, plan.llms_txt_url)
         (robots_text, _), (llms_raw, _) = await asyncio.gather(robots_coro, llms_coro)
         llms_text = "" if _is_html_body(llms_raw) else llms_raw
+        if on_plan is not None:
+            on_plan(plan, robots_text)
 
         all_urls = (
             [(url, "landing_page") for url in plan.landing_pages]

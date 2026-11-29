@@ -30,7 +30,10 @@ Four route groups under `app/` (the fourth, `(public)/lead/seo-audit`, is the to
   background via `/api/audit/prefetch`) → a model (an API key verified by
   spending it, or on desktop "Continue with ChatGPT", or skipped) → the
   session at `/audit/seo/[sessionId]` with `crawl_id` and `draft_project`
-  set. The "Found it" card also offers documents
+  set. Skipped, it lands on the SEO page's free score of the same crawl
+  instead (`seoCheckPath` in `lib/auditSession.js`), with the session parked
+  behind the full-audit card, which asks for the model and then runs it as
+  stored; skipping still gets an answer, and the key is asked for under it. The "Found it" card also offers documents
   (`components/onboarding/DocumentPicker.jsx`): files read on upload by
   `/api/audit/documents`, their ids sent as `document_ids`. It lives on that
   card and not beside the URL field because the landing page's hand-off
@@ -96,7 +99,17 @@ Four route groups under `app/` (the fourth, `(public)/lead/seo-audit`, is the to
   - `insights/organic-growth/` + `[slug]/` + `generate/` — the Desk, stored
     insights, generate entry; `insights/session/` — the insights agent
     workspace
-  - `audit/seo/` + `audit/seo/[sessionId]/` — SEO audit hub and live workspace
+  - `audit/seo/` + `audit/seo/[sessionId]/` — SEO audit hub and live workspace.
+    The hub opens on a free score, not a form: one centred field ("Check my
+    site", `Page width="focus"` with a centred hero) reads the homepage through
+    the onboarding prefetch and draws twelve checks as stones, then the score
+    (`components/audit/QuickCheck.jsx`, arithmetic in `lib/quickCheck.js`,
+    the checks themselves in `backend/agents/audit/quick_check.py`). No model
+    runs. The full audit is offered under it by what the score could not see
+    (the sitemap's page count), reuses the score's crawl (`crawl_id`), and
+    with no model connected its card opens `/start`'s `ProviderStep` in
+    place, so a key is asked for when it is needed. The context fold and the
+    previous audits are `AuditSettingsFold.jsx` and `PreviousAudits.jsx`
   - `content/` — Content Studio hub; `content/plan/` the planner board on
     its own full-bleed route;
     `content/posts/[postId]`, `posts/new`, `sessions/new` — the content agent
@@ -307,8 +320,8 @@ it is a claim about the code, not a way to quiet the check.
   question for the user and not a thing to guess at.
 - `lib/auditSession.js` — the `sessionStorage` hand-off into
   `/audit/seo/[sessionId]`. The request goes to the backend verbatim (an
-  unknown field is a 422), so client-only state — the "connect a model"
-  card, a kickoff message, which project this run writes to — is nested
+  unknown field is a 422), so client-only state — a kickoff message, which
+  project this run writes to — is nested
   under one `client` key rather than stripped by name on arrival.
 - `lib/membersApi.js` — project members + invitations (server-only; no localStorage mirror, unlike `lib/projects.js`)
 - `lib/modelSettings.js` — the tier map and the fallback switch, on the server.
