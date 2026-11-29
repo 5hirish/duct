@@ -802,6 +802,24 @@ Postgres `DATABASE_URL` names.
     call that asks first pauses on `TOOL_APPROVAL_REQUIRED`. Interactive
     insights and content sessions only, and only when the user has a server,
     so every other prompt keeps its cached prefix.
+- `agents/core/device.py` + `agents/core/device_backend.py` — folders on the
+  person's computer, attached to a chat (#603). The agent's own file tools
+  (`ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep`) reach them at
+  `/folders/<name>/`, mounted by `build_deep_session_agent(device=…)` with
+  `CompositeBackend` beside the scratch space; insights mounts it for a live
+  chat only. Each operation is one `device_call` event the desktop page answers
+  over `POST …/sessions/{id}/device-calls/{call_id}`, on the in-process Future
+  `render_slide` uses, never a LangGraph interrupt (a pause marks the run
+  "paused" on every read). Four rules, held by `tests/test_device_bridge.py`:
+  **the cloud never holds a path on the disk** (a chat knows a mount name and
+  the shell's grant id; `PUT …/folders` refuses anything else); **a path is
+  refused before it leaves** if it could climb out (`..`, a backslash, a
+  drive, NUL), and the shell checks again against the real directory;
+  **there is no delete and no shell** (`DeviceBackend` is not a
+  `SandboxBackendProtocol`, and a delete is the person's call on a card);
+  **a failure is a code**, and the shell's own words never reach the model.
+  A desktop app that does not answer is `desktop_required`/`timeout`, a
+  sentence the agent relays, after `DEVICE_CALL_TIMEOUT`.
 - `service/rss/fetch.py` — RSS and Atom feeds as a manual connector (#564):
   one credential row holds every feed URL a project reads (one per line, at
   most ten) and one binding carries them all, so the one-binding-per-type

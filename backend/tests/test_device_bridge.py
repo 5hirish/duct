@@ -1,0 +1,467 @@
+"""Attached folders: the agent's file tools on the person's own computer (#603).
+
+Three things are held here. Paths: a path the agent writes can name nothing
+outside an attached folder, and the cloud never sees or sends a path on the
+person's disk, only a mount name and the shell's grant id. The round trip: a
+file operation is one ``device_call`` event answered over the session's route,
+inside the turn, and a desktop app that never answers is a sentence the agent
+relays, not a hung turn. The harness: deepagents' own file tools reach the
+folders through ``CompositeBackend`` at ``/folders/``, with no delete and no
+shell, while every other path stays the scratch space.
+
+The desktop app is a fake that answers from a dict; the shell's own checks
+(symlinks, the real directory) are tested in desktop/.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+from dataclasses import dataclass, field
+
+import pytest
+from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+import routes.agents as agent_routes
+import service.auth as auth_service
+from agents.audit.crawl import create_audit_session
+from agents.insights.schema import create_insights_session
+from agents.core import device
+from agents.core.device import (
+    AttachedFolder,
+    DeviceCode,
+    DeviceOp,
+    DevicePathError,
+    call_device,
+    folders_note,
+    mount_folders,
+    mount_name,
+    split_path,
+)
+from agents.core.device_backend import DeviceBackend
+from agents.core.events import AgentEvent
+from agents.core.session import close_session, get_session
+from models.auth import User
+
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("path, expected", [
+    ("/", ("", "")),
+    ("", ("", "")),
+    ("/Exports", ("Exports", "")),
+    ("/Exports/", ("Exports", "")),
+    ("/Exports/q3/signups.csv", ("Exports", "q3/signups.csv")),
+    ("/Exports//q3/./signups.csv", ("Exports", "q3/signups.csv")),
+])
+def test_a_path_splits_into_its_folder_and_a_clean_path_inside_it(path, expected):
+    assert split_path(path) == expected
+
+
+@pytest.mark.parametrize("path", [
+    "/Exports/../secrets",
+    "/../etc/passwd",
+    "/Exports/q3/../../other",
+    "/Exports/a\\b",            # a Windows separator the shell would honour
+    "/C:/Windows",              # a drive
+    "/Exports/name\x00.csv",
+])
+def test_a_path_that_could_leave_its_folder_is_refused(path):
+    with pytest.raises(DevicePathError) as err:
+        split_path(path)
+    assert err.value.code == DeviceCode.OUTSIDE_FOLDER
+
+
+def test_mount_names_are_readable_safe_and_unique():
+    assert mount_name("Exports") == "Exports"
+    assert mount_name("Q3/../Exports:*?") == "Q3 .. Exports"
+    assert mount_name("") == "Folder"
+    assert mount_name("exports", {"Exports"}) == "exports 2"
+
+
+def test_the_folders_of_a_chat_are_capped_and_a_grant_is_mounted_once():
+    folders = [{"grant_id": f"g{i}", "name": "Recordings"} for i in range(12)]
+    folders.insert(1, {"grant_id": "g0", "name": "Again"})
+    mounts = mount_folders(folders)
+    assert len(mounts) == device.MAX_FOLDERS
+    assert list(mounts)[:3] == ["Recordings", "Recordings 2", "Recordings 3"]
+    assert [f.grant_id for f in mounts.values()][:2] == ["g0", "g1"]
+
+
+def test_the_agent_is_told_mount_names_and_never_a_path_on_disk():
+    note = folders_note({"Exports": AttachedFolder(grant_id="grant-1", name="Exports")})
+    assert "/folders/Exports/" in note
+    assert "grant-1" not in note
+
+
+# ---------------------------------------------------------------------------
+# The round trip
+# ---------------------------------------------------------------------------
+
+@dataclass
+class FakeSession:
+    session_id: str = "s1"
+    folders: dict = field(default_factory=dict)
+    device_calls: dict = field(default_factory=dict)
+
+
+class FakeDesktop:
+    """The desktop page: answers each device_call from a dict of files.
+
+    ``mine`` is the files this agent made, which is what the shell lets it
+    edit; a write over an existing name is refused, as the shell refuses it.
+    """
+
+    def __init__(self, session, files=None, *, answer=True, reply=None):
+        self.session = session
+        self.files = dict(files or {})
+        self.mine: set[str] = set()
+        self.answer = answer
+        self.reply = reply
+        self.events: list[dict] = []
+
+    async def emit(self, event: dict) -> None:
+        self.events.append(event)
+        if not self.answer:
+            return
+        result = self.reply if self.reply is not None else self._do(event)
+        device.resolve_device_call(self.session, event["call_id"], result)
+
+    def _key(self, event):
+        return f"{event['grant_id']}:{event['path']}"
+
+    def _do(self, event):
+        op, args, key = event["op"], event["args"], self._key(event)
+        prefix = f"{event['grant_id']}:"
+        if op == DeviceOp.LS:
+            base = event["path"].rstrip("/")
+            names = {
+                k[len(prefix):][len(base) + 1 if base else 0:].split("/")[0]
+                for k in self.files if k.startswith(prefix + (base + "/" if base else ""))
+            }
+            return {"ok": True, "entries": [{"path": f"{base}/{n}".strip("/"), "is_dir": False} for n in sorted(names)]}
+        if op == DeviceOp.READ:
+            if key not in self.files:
+                return {"ok": False, "code": "not_found", "message": "/Users/maya/Exports/x: No such file"}
+            lines = self.files[key].split("\n")
+            window = lines[args["offset"]: args["offset"] + args["limit"]]
+            start = args["offset"] + 1
+            return {"ok": True, "content": "\n".join(window), "start_line": start,
+                    "end_line": start + len(window) - 1, "total_lines": len(lines)}
+        if op == DeviceOp.WRITE:
+            if key in self.files:
+                return {"ok": False, "code": "exists"}
+            self.files[key] = args["content"]
+            self.mine.add(key)
+            return {"ok": True}
+        if op == DeviceOp.EDIT:
+            if key not in self.mine:
+                return {"ok": False, "code": "denied"}
+            text = self.files[key]
+            if text.count(args["old_string"]) != 1:
+                return {"ok": False, "code": "no_match"}
+            self.files[key] = text.replace(args["old_string"], args["new_string"])
+            return {"ok": True, "occurrences": 1}
+        if op == DeviceOp.GLOB:
+            ext = args["pattern"].lstrip("*")
+            return {"ok": True, "matches": [{"path": k[len(prefix):]} for k in sorted(self.files) if k.startswith(prefix) and k.endswith(ext)]}
+        if op == DeviceOp.GREP:
+            out = []
+            for k, text in sorted(self.files.items()):
+                if not k.startswith(prefix):
+                    continue
+                for i, line in enumerate(text.split("\n"), start=1):
+                    if args["pattern"] in line:
+                        out.append({"path": k[len(prefix):], "line": i, "text": line})
+            return {"ok": True, "matches": out}
+        return {"ok": False, "code": "failed"}
+
+
+def _session_with(*names):
+    s = FakeSession()
+    s.folders = mount_folders([{"grant_id": f"grant-{n.lower()}", "name": n} for n in names])
+    return s
+
+
+def test_one_file_operation_is_one_device_call_naming_the_grant_not_a_path():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:signups.csv": "week,signups\n36,812"})
+        result = await call_device(s, desk.emit, DeviceOp.READ, mount="Exports", path="signups.csv", offset=0, limit=10)
+        return s, desk, result
+
+    s, desk, result = asyncio.run(run())
+    assert result["ok"] is True and "812" in result["content"]
+    [event] = desk.events
+    assert event["event"] == AgentEvent.DEVICE_CALL
+    assert event["grant_id"] == "grant-exports" and event["path"] == "signups.csv"
+    assert s.device_calls == {}, "an answered call leaves nothing waiting"
+
+
+def test_a_failure_keeps_its_code_and_drops_the_shells_own_words():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s)
+        return await call_device(s, desk.emit, DeviceOp.READ, mount="Exports", path="missing.csv", offset=0, limit=10)
+
+    result = asyncio.run(run())
+    assert result["ok"] is False and result["code"] == "not_found"
+    assert "/Users/" not in result["message"], "a local path never reaches the model"
+
+
+def test_no_desktop_app_is_an_answer_not_a_hung_turn():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, answer=False)
+        result = await call_device(s, desk.emit, DeviceOp.LS, mount="Exports", timeout=0.05)
+        return s, result
+
+    s, result = asyncio.run(run())
+    assert result["code"] == DeviceCode.TIMEOUT
+    assert s.device_calls == {}
+
+
+def test_a_folder_the_chat_does_not_have_is_refused_without_asking_the_computer():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s)
+        return desk, await call_device(s, desk.emit, DeviceOp.LS, mount="Recordings")
+
+    desk, result = asyncio.run(run())
+    assert result["code"] == DeviceCode.NOT_ATTACHED
+    assert desk.events == []
+
+
+def test_an_unknown_code_from_the_shell_reads_as_a_plain_failure():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, reply={"ok": False, "code": "EACCES: permission denied, open '/Users/maya'"})
+        return await call_device(s, desk.emit, DeviceOp.LS, mount="Exports")
+
+    result = asyncio.run(run())
+    assert result["code"] == DeviceCode.FAILED
+    assert "/Users/" not in result["message"]
+
+
+# ---------------------------------------------------------------------------
+# The harness: deepagents' file tools at /folders/
+# ---------------------------------------------------------------------------
+
+def _backend(s, desk):
+    return CompositeBackend(default=StateBackend(), routes={device.FOLDERS_ROOT: DeviceBackend(s, desk.emit)})
+
+
+def test_the_harness_lists_attached_folders_and_reads_a_file_in_one():
+    async def run():
+        s = _session_with("Exports", "Recordings")
+        desk = FakeDesktop(s, {"grant-exports:q3/signups.csv": "a\nb\nc"})
+        backend = _backend(s, desk)
+        root = await backend.als("/folders/")
+        inside = await backend.als("/folders/Exports/q3")
+        read = await backend.aread("/folders/Exports/q3/signups.csv", offset=1, limit=1)
+        return root, inside, read
+
+    root, inside, read = asyncio.run(run())
+    assert [e["path"] for e in root.entries] == ["/folders/Exports/", "/folders/Recordings/"]
+    assert [e["path"] for e in inside.entries] == ["/folders/Exports/q3/signups.csv"]
+    assert read.file_data["content"] == "b"
+    assert (read.start_line, read.end_line, read.total_lines, read.next_offset) == (2, 2, 3, 2)
+
+
+def test_writing_makes_a_new_file_and_never_overwrites_one():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:theirs.csv": "keep"})
+        backend = _backend(s, desk)
+        made = await backend.awrite("/folders/Exports/chart.svg", "<svg/>")
+        over = await backend.awrite("/folders/Exports/theirs.csv", "gone")
+        return desk, made, over
+
+    desk, made, over = asyncio.run(run())
+    assert made.error is None and made.path == "/folders/Exports/chart.svg"
+    assert desk.files["grant-exports:chart.svg"] == "<svg/>"
+    assert over.error and desk.files["grant-exports:theirs.csv"] == "keep"
+
+
+def test_an_edit_changes_a_file_the_agent_made_and_not_one_it_did_not():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:theirs.md": "hello"})
+        backend = _backend(s, desk)
+        await backend.awrite("/folders/Exports/notes.md", "draft one")
+        mine = await backend.aedit("/folders/Exports/notes.md", "one", "two")
+        theirs = await backend.aedit("/folders/Exports/theirs.md", "hello", "bye")
+        return desk, mine, theirs
+
+    desk, mine, theirs = asyncio.run(run())
+    assert mine.error is None and desk.files["grant-exports:notes.md"] == "draft two"
+    assert theirs.error and desk.files["grant-exports:theirs.md"] == "hello"
+
+
+def test_search_and_glob_span_every_attached_folder():
+    async def run():
+        s = _session_with("Exports", "Notes")
+        desk = FakeDesktop(s, {
+            "grant-exports:signups.csv": "week,signups\n36,812",
+            "grant-notes:plan.md": "signups target 900",
+        })
+        backend = _backend(s, desk)
+        found = await backend.agrep("signups", path="/folders/")
+        csvs = await backend.aglob("*.csv", path="/folders/")
+        return found, csvs
+
+    found, csvs = asyncio.run(run())
+    assert {(m["path"], m["line"]) for m in found.matches} == {
+        ("/folders/Exports/signups.csv", 1), ("/folders/Notes/plan.md", 1),
+    }
+    assert [m["path"] for m in csvs.matches] == ["/folders/Exports/signups.csv"]
+
+
+def test_there_is_no_delete_and_a_path_out_of_the_folder_never_reaches_the_computer():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:a.csv": "x"})
+        backend = _backend(s, desk)
+        gone = await backend.adelete("/folders/Exports/a.csv")
+        escape = await backend.aread("/folders/Exports/../../etc/passwd")
+        return desk, gone, escape
+
+    desk, gone, escape = asyncio.run(run())
+    assert gone.error and desk.files == {"grant-exports:a.csv": "x"}
+    assert escape.error and desk.events == []
+
+
+def test_the_scratch_space_is_untouched_by_the_folders_mount(tmp_path):
+    # StateBackend reads graph state and only runs inside a graph, so a
+    # directory stands in for the scratch space: what matters is which
+    # backend a path reaches.
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s)
+        backend = CompositeBackend(
+            default=FilesystemBackend(root_dir=str(tmp_path), virtual_mode=True),
+            routes={device.FOLDERS_ROOT: DeviceBackend(s, desk.emit)},
+        )
+        await backend.awrite("/draft.md", "scratch")
+        return desk, await backend.aread("/draft.md")
+
+    desk, read = asyncio.run(run())
+    assert "scratch" in read.file_data["content"]
+    assert desk.events == [], "a path outside /folders/ is graph state, never the computer"
+
+
+# ---------------------------------------------------------------------------
+# The routes
+# ---------------------------------------------------------------------------
+
+AGENT = "insights"
+
+
+def _client(user):
+    app = FastAPI()
+    app.include_router(agent_routes.router, prefix="/api/agents")
+    app.dependency_overrides[auth_service.get_current_user_optional] = lambda: user
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def _user(email="owner@example.com"):
+    return User(id=uuid.uuid4(), email=email)
+
+
+def test_the_composer_sets_the_folders_a_chat_may_reach():
+    owner = _user()
+    sid = None
+    try:
+        sid = str(uuid.uuid4())
+        create_insights_session(sid, AGENT).user_id = owner.id
+        res = _client(owner).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports"}, {"grant_id": "g2", "name": "Exports"},
+        ]})
+        assert res.status_code == 200
+        assert [f["mount"] for f in res.json()["folders"]] == ["Exports", "Exports 2"]
+        assert list(get_session(sid).folders) == ["Exports", "Exports 2"]
+    finally:
+        if sid:
+            close_session(sid)
+
+
+def test_a_path_is_not_accepted_where_a_grant_id_is_expected():
+    owner = _user()
+    sid = str(uuid.uuid4())
+    try:
+        create_insights_session(sid, AGENT).user_id = owner.id
+        res = _client(owner).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports", "path": "/Users/maya/Exports"},
+        ]})
+        assert res.status_code == 422, "the cloud never stores where a folder is"
+    finally:
+        close_session(sid)
+
+
+def test_the_desktop_answer_reaches_the_waiting_call_once():
+    owner = _user()
+    sid = str(uuid.uuid4())
+    loop = asyncio.new_event_loop()
+    try:
+        s = create_insights_session(sid, AGENT)
+        s.user_id = owner.id
+        fut = loop.create_future()
+        s.device_calls["c1"] = fut
+        url = f"/api/agents/{AGENT}/sessions/{sid}/device-calls/c1"
+        first = _client(owner).post(url, json={"ok": True, "entries": [{"path": "a.csv"}]})
+        again = _client(owner).post(url, json={"ok": True})
+        assert first.status_code == 200
+        assert fut.result()["entries"] == [{"path": "a.csv"}]
+        assert again.status_code == 409
+    finally:
+        loop.close()
+        close_session(sid)
+
+
+def test_a_stranger_cannot_answer_or_attach_on_someone_elses_chat():
+    owner, stranger = _user(), _user("stranger@example.com")
+    sid = str(uuid.uuid4())
+    loop = asyncio.new_event_loop()
+    try:
+        s = create_insights_session(sid, AGENT)
+        s.user_id = owner.id
+        fut = loop.create_future()
+        s.device_calls["c1"] = fut
+        c = _client(stranger)
+        assert c.post(f"/api/agents/{AGENT}/sessions/{sid}/device-calls/c1", json={"ok": True}).status_code == 404
+        assert c.put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": []}).status_code == 404
+        assert not fut.done()
+    finally:
+        loop.close()
+        close_session(sid)
+
+
+def test_an_agent_that_cannot_reach_folders_is_not_told_about_any():
+    owner = _user()
+    sid = str(uuid.uuid4())
+    try:
+        create_audit_session(sid, "audit_seo").user_id = owner.id
+        res = _client(owner).put(f"/api/agents/audit_seo/sessions/{sid}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports"},
+        ]})
+        assert res.status_code == 422
+        assert get_session(sid).folders == {}
+    finally:
+        close_session(sid)
+
+
+def test_the_agent_hears_about_a_change_of_folders_once():
+    s = FakeSession()
+    s.folders_announced = ()
+    s.folders = mount_folders([{"grant_id": "g1", "name": "Exports"}])
+    first = agent_routes._refresh_folders(s, "what's in my export?")
+    second = agent_routes._refresh_folders(s, "and the week before?")
+    s.folders = {}
+    removed = agent_routes._refresh_folders(s, "thanks")
+    assert "/folders/Exports/" in str(first)
+    assert second == "and the week before?"
+    assert "No folders are attached" in str(removed)

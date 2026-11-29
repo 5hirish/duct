@@ -72,6 +72,8 @@ UNGATED: dict[str, str] = {
     "GET /api/agents/{agent_type}/sessions/{session_id}": "optional user; ownership checked downstream",
     "DELETE /api/agents/{agent_type}/sessions/{session_id}": "optional user; ownership checked downstream",
     "POST /api/agents/{agent_type}/sessions/{session_id}/messages": "optional user; ownership checked downstream",
+    "PUT /api/agents/{agent_type}/sessions/{session_id}/folders": "optional user; ownership checked downstream (_owned_session), like /messages",
+    "POST /api/agents/{agent_type}/sessions/{session_id}/device-calls/{call_id}": "optional user; ownership checked downstream (_owned_session), like /messages",
     "GET /api/agents/{agent_type}/sessions/{session_id}/stream": "optional user; ownership checked downstream",
     # Invitation preview. The recipient has not signed in yet, and the token in
     # the URL is the secret. Accepting an invitation (POST) does require a JWT.

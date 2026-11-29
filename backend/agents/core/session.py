@@ -97,6 +97,15 @@ class BaseAgentSession:
     # reads it to know whether the turn it joined ends with the run's finish
     # event (the opening) or only with the turn's own stop (a follow-up).
     opened: bool = False
+    # Folders on the person's computer attached to this chat, by mount name
+    # (agents/core/device.py), and the device calls waiting on the desktop
+    # app's answer, by call id. Names and grant ids only: the cloud never
+    # holds a path on the person's disk.
+    folders: dict = field(default_factory=dict)
+    device_calls: dict = field(default_factory=dict)
+    # The folders the agent was last told about, so a turn announces a change
+    # once rather than on every message.
+    folders_announced: tuple = ()
 
 
 CLIENT_MESSAGE_ID = "client_message_id"

@@ -1,0 +1,273 @@
+"""The device bridge: an agent's file work, done on the person's own computer.
+
+A folder attached to a chat lives on the person's disk, and the run lives
+here. Every operation on it is one ``device_call``: this module emits the
+event, the desktop page runs the shell command and posts the result to
+``POST /api/agents/{type}/sessions/{id}/device-calls/{call_id}``, and the tool
+gets it back, all inside the turn (issue #603).
+
+The transport is an in-process Future, the one ``render_slide`` uses
+(``agents/content/tools.py``), and deliberately not a LangGraph interrupt: a
+pause ends the streamed turn and marks the run "paused" on every call, which
+is right for a question to a person and wrong for a file read that takes
+milliseconds. A delete, or an edit to a file the agent did not make, is the
+person's decision and goes through the approval card, never through here.
+
+Framework-free on purpose (``tests/test_harness_boundaries.py``): this holds
+the contract (what is asked, what may come back, how a path is named) and
+``agents/core/device_backend.py`` binds it to the harness's file tools.
+
+What the cloud never holds: an absolute path. The agent names a file as
+``/folders/<mount>/<path inside it>``; the session knows each mount by a
+display name and the grant id the shell issued, and the shell alone maps a
+grant to a directory. A path is normalised here and refused if it climbs out
+of its folder, and the shell checks again against the real directory,
+symlinks resolved, because a check made in the cloud cannot see the disk.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Awaitable, Callable
+from uuid import uuid4
+
+from agents.core.events import AgentEvent
+
+logger = logging.getLogger(__name__)
+
+EmitFn = Callable[[dict], Awaitable[None]]
+
+# Where attached folders appear to the agent. Everything else in its file
+# tools stays the virtual scratch space (graph state), as before.
+FOLDERS_ROOT = "/folders/"
+
+# A file operation on a local disk answers in milliseconds; reading a large
+# export or searching a deep tree takes seconds. Past this the desktop app is
+# not answering (closed, asleep, a browser tab), and the tool says so rather
+# than holding the turn.
+DEVICE_CALL_TIMEOUT = 30.0
+
+# A chat that needs more folders than this is a project, not a chat.
+MAX_FOLDERS = 8
+# What a mount name may be, after cleaning: the folder's own name, made safe
+# to sit in a path the model writes.
+_MOUNT_MAX = 48
+_UNSAFE = re.compile(r"[^\w .,()+&'-]+", re.UNICODE)
+
+
+class DeviceOp(StrEnum):
+    """What the shell is asked to do. Each is one fixed command; there is no
+    way to ask it to run anything else (no shell, issue #603)."""
+
+    LS = "ls"
+    READ = "read"
+    WRITE = "write"
+    EDIT = "edit"
+    GLOB = "glob"
+    GREP = "grep"
+
+
+class DeviceCode(StrEnum):
+    """Why a device call did not do what was asked. A code, never a message:
+    the agent reads a sentence built from it, and the shell's own wording (a
+    path, an OS error) never reaches the model unfiltered."""
+
+    DESKTOP_REQUIRED = "desktop_required"   # no desktop app answered
+    TIMEOUT = "timeout"                     # it answered too late
+    NOT_ATTACHED = "not_attached"           # no such folder on this chat
+    OUTSIDE_FOLDER = "outside_folder"       # the path leaves its folder
+    NOT_FOUND = "not_found"
+    IS_DIRECTORY = "is_directory"
+    NOT_TEXT = "not_text"                   # binary; the reader cannot show it as text
+    TOO_LARGE = "too_large"
+    EXISTS = "exists"                       # write refused: the file is already there
+    NO_MATCH = "no_match"                   # edit: old text not found, or found more than once
+    REVOKED = "revoked"                     # the person took the folder away
+    FAILED = "failed"                       # anything else the shell reports
+
+
+# The sentence the agent reads for each code. The person sees the chat, not
+# these, so they are written for the model: what happened and what to do.
+CODE_WORDS: dict[str, str] = {
+    DeviceCode.DESKTOP_REQUIRED: (
+        "The person's computer is not connected: attached folders are reached through "
+        "the Duct desktop app, and it did not answer. Tell them to open Duct for desktop "
+        "to continue with this folder; do not guess at its contents."
+    ),
+    DeviceCode.TIMEOUT: "The desktop app did not answer in time. Try once more, then tell the person.",
+    DeviceCode.NOT_ATTACHED: "No folder by that name is attached to this chat. List /folders/ to see the ones that are.",
+    DeviceCode.OUTSIDE_FOLDER: "That path leaves the attached folder. Only files inside it can be reached.",
+    DeviceCode.NOT_FOUND: "No such file or folder.",
+    DeviceCode.IS_DIRECTORY: "That is a folder, not a file. List it instead.",
+    DeviceCode.NOT_TEXT: "That file is not text, so it cannot be read this way.",
+    DeviceCode.TOO_LARGE: "That file is too large to read whole. Read it in parts with offset and limit, or search it.",
+    DeviceCode.EXISTS: "A file already has that name. Choose another name; files you did not make are not overwritten.",
+    DeviceCode.NO_MATCH: "The text to replace was not found exactly once. Read the file again and copy the text exactly.",
+    DeviceCode.REVOKED: "The person removed this folder from Duct. Do not use it again in this chat.",
+    DeviceCode.FAILED: "The computer could not do that.",
+}
+
+
+class DevicePathError(ValueError):
+    """A path the agent wrote that names no place inside an attached folder."""
+
+    def __init__(self, code: DeviceCode) -> None:
+        super().__init__(code.value)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class AttachedFolder:
+    """One folder on one chat, as the cloud knows it: a name to show and the
+    shell's grant id. Never a path."""
+
+    grant_id: str
+    name: str
+
+
+def mount_name(name: str, taken: set[str] | frozenset[str] = frozenset()) -> str:
+    """The folder's name as it appears under ``/folders/``: readable, safe in a
+    path, and unique on this chat ("Exports", then "Exports 2")."""
+    base = _UNSAFE.sub(" ", str(name or "")).strip(" .") or "Folder"
+    base = re.sub(r"\s+", " ", base)[:_MOUNT_MAX].strip(" .") or "Folder"
+    candidate, n = base, 2
+    while candidate.casefold() in {t.casefold() for t in taken}:
+        candidate = f"{base} {n}"
+        n += 1
+    return candidate
+
+
+def mount_folders(folders: list[dict] | list[AttachedFolder]) -> dict[str, AttachedFolder]:
+    """The chat's folders keyed by mount name, in the order given, at most
+    ``MAX_FOLDERS``. A grant listed twice is mounted once."""
+    mounts: dict[str, AttachedFolder] = {}
+    seen: set[str] = set()
+    for raw in folders:
+        folder = raw if isinstance(raw, AttachedFolder) else AttachedFolder(
+            grant_id=str((raw or {}).get("grant_id") or "").strip(),
+            name=str((raw or {}).get("name") or ""),
+        )
+        if not folder.grant_id or folder.grant_id in seen:
+            continue
+        seen.add(folder.grant_id)
+        mounts[mount_name(folder.name, set(mounts))] = folder
+        if len(mounts) >= MAX_FOLDERS:
+            break
+    return mounts
+
+
+def split_path(path: str) -> tuple[str, str]:
+    """``/<mount>/<rest>`` (as the harness hands it, the ``/folders`` prefix
+    already stripped) to ``(mount, rest)``, ``rest`` relative and normalised
+    with ``/`` separators. ``("", "")`` is the folders root itself.
+
+    Refuses what could name a place outside the folder before it reaches the
+    shell: ``..`` anywhere, a NUL, a backslash (a Windows separator the shell
+    would honour), and a drive or UNC prefix. ``.`` segments and doubled
+    slashes are dropped.
+    """
+    text = str(path or "")
+    if "\x00" in text or "\\" in text:
+        raise DevicePathError(DeviceCode.OUTSIDE_FOLDER)
+    parts = [p for p in text.split("/") if p not in ("", ".")]
+    if any(p == ".." for p in parts):
+        raise DevicePathError(DeviceCode.OUTSIDE_FOLDER)
+    if parts and re.fullmatch(r"[A-Za-z]:", parts[0]):
+        raise DevicePathError(DeviceCode.OUTSIDE_FOLDER)
+    if not parts:
+        return "", ""
+    return parts[0], "/".join(parts[1:])
+
+
+def folders_note(mounts: dict[str, AttachedFolder]) -> str:
+    """What the agent is told about this chat's folders, in its user turn.
+    Names only: the agent never needs to know where a folder is on disk."""
+    if not mounts:
+        return ""
+    lines = "\n".join(f"- {FOLDERS_ROOT}{name}/" for name in mounts)
+    return (
+        "<attached_folders>\n"
+        "Folders on the person's computer, attached to this chat. Read and search them "
+        "with your file tools at these paths; write what you make into them. Nothing "
+        "outside them can be reached.\n"
+        f"{lines}\n"
+        "</attached_folders>"
+    )
+
+
+def device_error(code: str, detail: str = "") -> dict:
+    """A failed result, in the one shape every caller reads."""
+    known = code if code in CODE_WORDS else DeviceCode.FAILED.value
+    return {"ok": False, "code": known, "message": CODE_WORDS[known] + (f" ({detail})" if detail else "")}
+
+
+async def call_device(
+    session: Any,
+    emit: EmitFn,
+    op: DeviceOp,
+    *,
+    mount: str,
+    path: str = "",
+    timeout: float = DEVICE_CALL_TIMEOUT,
+    **args: Any,
+) -> dict:
+    """Ask the person's computer to do one thing in one attached folder.
+
+    Returns the shell's result (``{"ok": True, ...}``) or a failure from
+    ``device_error``. Never raises for anything the person or the computer
+    did: a missing desktop app is an answer the agent relays, not a crash.
+    """
+    mounts: dict[str, AttachedFolder] = getattr(session, "folders", None) or {}
+    folder = mounts.get(mount)
+    if folder is None:
+        return device_error(DeviceCode.NOT_ATTACHED)
+    futures: dict = getattr(session, "device_calls", None)
+    if futures is None:
+        return device_error(DeviceCode.DESKTOP_REQUIRED)
+
+    call_id = uuid4().hex
+    fut: asyncio.Future = asyncio.get_running_loop().create_future()
+    futures[call_id] = fut
+    try:
+        await emit({
+            "event": AgentEvent.DEVICE_CALL,
+            "session_id": getattr(session, "session_id", ""),
+            "call_id": call_id,
+            "op": str(op),
+            "grant_id": folder.grant_id,
+            "path": path,
+            "args": args,
+        })
+        result = await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
+    except asyncio.TimeoutError:
+        logger.info("device: %s on %s timed out", op, mount)
+        return device_error(DeviceCode.TIMEOUT)
+    finally:
+        futures.pop(call_id, None)
+    return normalise_result(result)
+
+
+def normalise_result(result: Any) -> dict:
+    """What the page posted, held to the result shape. A failure keeps only its
+    code: the shell's own message names local paths and OS errors, which are
+    not the model's business and not the cloud's."""
+    if not isinstance(result, dict):
+        return device_error(DeviceCode.FAILED)
+    if result.get("ok") is True:
+        return {k: v for k, v in result.items() if k != "message"}
+    return device_error(str(result.get("code") or DeviceCode.FAILED))
+
+
+def resolve_device_call(session: Any, call_id: str, result: dict) -> bool:
+    """Hand the page's answer to the waiting call. False when nothing is
+    waiting for that id (it timed out, or it was answered already)."""
+    futures: dict = getattr(session, "device_calls", None) or {}
+    fut = futures.get(call_id)
+    if fut is None or fut.done():
+        return False
+    fut.set_result(result)
+    return True

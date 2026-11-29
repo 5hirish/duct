@@ -870,6 +870,15 @@ Rules that follow:
   (`sniffPaste`: JSON, HTML, CSV, Markdown, else plain text). What cannot
   be read — a binary, a file over `ATTACH_MAX_BYTES` — says so under the
   tiles rather than vanishing.
+- **A folder on the person's computer is answered by the hook, not a
+  workspace.** `useAgentSession` hands every `device_call` event to
+  `lib/deviceBridge.js`, which runs it through the shell's one
+  `device_call` command and posts the result back (`postDeviceCallResult`).
+  In a browser it answers `desktop_required` at once, so the agent says to
+  open the desktop app instead of the turn timing out; a call id runs once
+  per tab, because a reattached stream can replay a write. The page names a
+  grant id and a path inside the folder, never a directory
+  (`setSessionFolders`); the shell owns where a grant points (#603).
 - **Stop hands a queued message back.** A user row still marked queued when
   the run is stopped never reached the model: the reducer takes it out of the
   transcript and puts its text in `draft`, which `ChatInput` applies once per

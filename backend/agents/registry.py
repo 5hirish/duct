@@ -42,6 +42,7 @@ class AgentCapability(StrEnum):
     CHAT = "chat"                             # session stays alive for follow-up Q&A
     DATA_CONNECTORS = "data_connectors"       # requires OAuth data source connections
     FILE_UPLOAD = "file_upload"               # accepts image/file attachments in chat
+    ATTACHED_FOLDERS = "attached_folders"     # works in folders on the person's computer (#603, agents/core/device.py)
 
 
 class AgentSpec(BaseModel):
@@ -112,6 +113,8 @@ def _insights_spec() -> AgentSpec:
             AgentCapability.DATA_CONNECTORS,
             AgentCapability.VERSIONED_OUTPUT,
             AgentCapability.CHAT,
+            # Its live chats mount DeviceBackend (agents/insights/v1/runner.py).
+            AgentCapability.ATTACHED_FOLDERS,
         ],
         config_schema=InsightsRequest.model_json_schema(),
         active=True,

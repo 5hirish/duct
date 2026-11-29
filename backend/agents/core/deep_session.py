@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from deepagents import FilesystemMiddleware, create_deep_agent
-from deepagents.backends import StateBackend
+from deepagents.backends import CompositeBackend, StateBackend
 from langchain.agents import create_agent
 from langchain.agents.middleware import (
     AgentMiddleware,
@@ -54,6 +54,7 @@ from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
 from agents.core.checkpoint import get_checkpointer
+from agents.core.device import FOLDERS_ROOT
 from agents.core.errors import ErrorCode, classify_error, error_payload, is_retryable, safe_excerpt
 from agents.core.events import AgentEvent, AgentStep, StepStatus
 from agents.core.tool_calls import executing_tool_call
@@ -302,6 +303,7 @@ def build_deep_session_agent(
     planning: bool = True,
     identity: str = "",
     provider: Provider | None = None,
+    device: Any = None,
 ) -> Any:
     """One deep agent, assembled the way every Duct session needs it.
 
@@ -330,7 +332,12 @@ def build_deep_session_agent(
     # summarization middleware offloads evicted history to. Passing one makes
     # the offloaded transcript (`/conversation_history/*.md`) reachable by the
     # `read_file` tool this agent mounts. Still virtual: state, not disk.
-    backend = StateBackend()
+    backend: Any = StateBackend()
+    # ``device`` is the person's attached folders (agents/core/device_backend.py),
+    # mounted under /folders/ beside the scratch space. Same tools, same
+    # verbs: a path decides whether a read is graph state or their disk.
+    if device is not None:
+        backend = CompositeBackend(default=backend, routes={FOLDERS_ROOT: device})
     return create_deep_agent(
         model=llm,
         tools=tools,

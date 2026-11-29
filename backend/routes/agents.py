@@ -35,7 +35,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlmodel import Session
 from starlette.status import HTTP_429_TOO_MANY_REQUESTS
 
@@ -67,6 +67,7 @@ from agents.insights.setup import (
     memory_blocks as insights_memory_blocks,
     resolve_run as resolve_insights_run,
 )
+from agents.core import device
 from agents.core import session as _core_session
 from agents.core.context import format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
@@ -75,7 +76,7 @@ from agents.core.events import AgentEvent, StepStatus
 from agents.core.errors import error_payload
 from agents.core.session import CLIENT_MESSAGE_ID
 from db.session import get_session as db_session
-from agents.registry import AgentType, get_spec, list_specs
+from agents.registry import AgentCapability, AgentType, get_spec, list_specs
 from agents.core.prompts import xml_block
 from models.auth import User
 from models.project import Project
@@ -744,6 +745,7 @@ async def send_message(
     # brief format lives in the same place and gets the same treatment.
     content = _refresh_autonomy(session, content)
     content = _refresh_format(session, content, msg.artifact_format)
+    content = _refresh_folders(session, content)
     if memory:
         content = _prepend_context(content, memory)
     if decisions:
@@ -765,6 +767,108 @@ async def send_message(
         return {"status": "queued", "type": "chat", "delivery": "steer"}
     await session.chat_queue.put(item)  # type: ignore[attr-defined]
     return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn"}
+
+
+def _refresh_folders(session: Any, content: str | list) -> str | list:
+    """Tell the agent when this chat's attached folders changed (issue #603).
+
+    Folders are attached from the composer while a chat is open, so the turn
+    after a change carries the list; the turns after that do not repeat it.
+    Names only, never a path on the person's disk.
+    """
+    mounts = getattr(session, "folders", None) or {}
+    current = tuple(sorted(mounts))
+    if current == tuple(getattr(session, "folders_announced", ()) or ()):
+        return content
+    session.folders_announced = current
+    note = device.folders_note(mounts) or (
+        "<attached_folders>\nNo folders are attached to this chat any more. Do not use /folders/ paths.\n</attached_folders>"
+    )
+    return _prepend_context(content, note)
+
+
+class AttachedFolderIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # The id the desktop shell issued for its grant on this folder, opaque
+    # here; the shell alone knows which directory it names.
+    grant_id: str = Field(min_length=1, max_length=128)
+    name: str = Field(default="", max_length=255)
+
+
+class SessionFolders(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    folders: list[AttachedFolderIn] = Field(default_factory=list, max_length=device.MAX_FOLDERS)
+
+
+@router.put("/{agent_type}/sessions/{session_id}/folders")
+async def set_session_folders(
+    agent_type: str,
+    session_id: str,
+    body: SessionFolders,
+    user: User | None = Depends(get_current_user_optional),
+) -> dict:
+    """The folders on the person's computer this chat may work in.
+
+    Replaces the list: attaching and removing are both a PUT of what the
+    composer now shows. Takes effect on the agent's next file call; the agent
+    is told on the next message (``_refresh_folders``).
+    """
+    session = _owned_session(session_id, agent_type, user)
+    spec = get_spec(agent_type)
+    if spec is None or AgentCapability.ATTACHED_FOLDERS not in spec.capabilities:
+        # Told about folders its file tools cannot reach, an agent would try
+        # them and report a missing desktop app that is not missing.
+        raise HTTPException(422, f"Agent {agent_type!r} does not work in attached folders.")
+    _core_session.touch_session(session)
+    session.folders = device.mount_folders([f.model_dump() for f in body.folders])
+    return {"folders": [{"mount": name, "grant_id": f.grant_id, "name": f.name} for name, f in session.folders.items()]}
+
+
+# A device call's answer is a page of a file or a list of matches. Past this
+# the shell cut it short already; a body this large is not an answer.
+MAX_DEVICE_RESULT_BYTES = 1_000_000
+
+
+class DeviceCallResult(BaseModel):
+    """What the desktop page posts back for one ``device_call``. ``ok`` and, on
+    failure, a ``code``; the rest is the operation's own fields
+    (``agents/core/device.py`` holds them to shape)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    ok: bool
+    code: str | None = Field(default=None, max_length=64)
+
+
+@router.post("/{agent_type}/sessions/{session_id}/device-calls/{call_id}")
+async def answer_device_call(
+    agent_type: str,
+    session_id: str,
+    call_id: str,
+    request: Request,
+    user: User | None = Depends(get_current_user_optional),
+) -> dict:
+    """Hand the desktop app's result to the tool waiting on it.
+
+    404 for a session this caller does not own, the same as every session
+    route; 409 when nothing waits on that id any more (it timed out, or it was
+    answered already), so a late answer is visible rather than silently lost.
+    """
+    session = _owned_session(session_id, agent_type, user)
+    raw = await request.body()
+    if len(raw) > MAX_DEVICE_RESULT_BYTES:
+        result: dict = {"ok": False, "code": device.DeviceCode.TOO_LARGE.value}
+    else:
+        try:
+            result = DeviceCallResult.model_validate_json(raw).model_dump()
+        except ValidationError as exc:
+            raise HTTPException(422, "Not a device call result.") from exc
+    _core_session.touch_session(session)
+    if not device.resolve_device_call(session, call_id, result):
+        raise HTTPException(409, "Nothing is waiting for that call.")
+    return {"status": "ok"}
 
 
 def _configured_autonomy(project_id: UUID) -> str:

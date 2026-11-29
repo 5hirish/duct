@@ -54,9 +54,16 @@ ADAPTERS: dict[str, str] = {
     #    consumer (insights), per the ports rule.
     "agents/core/lc.py":                    "LangChain adapter: resolve_chat_model + stream_agent",
     # -- The deepagents session: assembly + loop, extracted from the insights
-    #    runner on the second consumer (content). The only place deepagents is
-    #    load-bearing.
+    #    runner on the second consumer (content). Load-bearing for deepagents
+    #    with one other file: the device backend below, which deep_session
+    #    mounts.
     "agents/core/deep_session.py":          "deepagents adapter: the session runners' shared assembly + loop",
+    # -- Attached folders (#603): deepagents' file tools reach the person's
+    #    computer through a BackendProtocol, which is a deepagents type by
+    #    definition. The contract (ops, codes, paths, the Future round trip)
+    #    stays framework-free in agents/core/device.py; this file only maps
+    #    the harness's result types onto it.
+    "agents/core/device_backend.py":        "deepagents binder: DeviceBackend (BackendProtocol over device_call)",
 
     # -- The ChatGPT-on-subscription adapter: a ChatOpenAI subclass pointed at
     #    the Codex backend, so v1's OpenAI slot can run on a subscription.
