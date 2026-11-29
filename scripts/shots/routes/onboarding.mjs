@@ -1,5 +1,8 @@
 // /start after the URL: the root page read back (agents/audit/prefetch.py
-// Prefetch.status, with draft from agents/audit/draft.py crawl_draft).
+// Prefetch.status, with draft from agents/audit/draft.py crawl_draft, and the
+// SEO page's free score from agents/audit/quick_check.py).
+import { SOLO_QUICK_CHECK } from "../../../app/src/lib/__fixtures__/quickCheck.mjs";
+
 export function routes(story) {
   const { STORY } = story;
   const url = `https://${STORY.company.site}/`;
@@ -18,6 +21,7 @@ export function routes(story) {
       is_spa_suspected: false,
       blocked: false,
     },
+    quick_check: SOLO_QUICK_CHECK,
     draft: {
       layer: "crawl",
       fields: {

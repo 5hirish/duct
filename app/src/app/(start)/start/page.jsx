@@ -6,7 +6,10 @@
 //                    crawl continuing in the background while the user moves on
 //   II   Your model  a key verified by spending it, or the ChatGPT plan they
 //                    already pay for — or skipped
-//   III  The audit   the session, inside the real app, crawl already done
+//   III  The audit   the session, inside the real app, crawl already done;
+//                    skipped, the SEO page's free score of the same crawl,
+//                    whose full-audit card asks for the model and then runs
+//                    this same session
 //
 // The first submit mints a guest (lib/guest.js); there is no "start" click
 // that does nothing visible. Design in docs/engineering/2026-09-08-smart-onboarding-plan.md.
@@ -28,7 +31,7 @@ import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { DEFAULT_AUDIT_TEMPLATE_ID, ReportMode } from "@/lib/audit";
 import { loadPreferences } from "@/lib/userPreferences";
 import { modelPayload } from "@/lib/modelTiers";
-import { PROJECT_EXISTING, PROJECT_NEW, openAuditSession } from "@/lib/auditSession";
+import { PROJECT_EXISTING, PROJECT_NEW, openAuditSession, seoCheckPath } from "@/lib/auditSession";
 import { hydrateProjectsFromBackend, projectsForSite } from "@/lib/projects";
 import { ensureGuest, isSignedInUser } from "../../../lib/guest";
 import {
@@ -290,7 +293,6 @@ function StartPageContent() {
       // is adding to a project that already existed — which is the thing the
       // workspace has to tell the user about while they read the report.
       const sessionId = openAuditSession(params, {
-        pendingProvider: skipped,
         projectMode: committedMode,
         projectName: project?.name || "",
       });
@@ -298,7 +300,11 @@ function StartPageContent() {
         [AnalyticsParam.Ok]: skipped ? "false" : "true",
         [AnalyticsParam.Documents]: String(documentIds.length),
       });
-      router.push(`/audit/seo/${sessionId}`);
+      // No model: the free score of the crawl already made, which costs
+      // nothing, and the session parked behind its full-audit card. The
+      // person who skipped still gets an answer, and the key is asked for
+      // under it rather than on a card that only waits for one.
+      router.push(skipped ? seoCheckPath({ crawlId: crawl.crawl_id, sessionId }) : `/audit/seo/${sessionId}`);
     },
     [committedMode, crawl, documentIds, project, router],
   );

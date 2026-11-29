@@ -37,6 +37,22 @@ msgstr "· {fans} ファン"
 #~ msgid "· set to <0>{configured}</0>, stepped down for this model"
 #~ msgstr "· <0>{configured}</0> に設定、このモデルでは段階的に引き下げられました"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}”"
+msgstr "“{text}”"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}” · {length} characters"
+msgstr "“{text}” · {length}文字"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}” · {length} characters, Google cuts it near 60"
+msgstr "“{text}” · {length}文字。Googleでは60文字前後で切れます"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}” · {length} characters, too short to say much"
+msgstr "“{text}” · {length}文字。短すぎて内容が伝わりません"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "“I just want to know if the ads are working.”"
 msgstr "「広告が機能しているか知りたいだけです。」"
@@ -360,6 +376,10 @@ msgstr "{count, plural, one {GitHubに接続しました: リポジトリ # 件�
 msgid "{count} {noun}"
 msgstr "{count} {noun}"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{count} main headings on the page"
+msgstr "ページに主見出しが{count}個あります"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{count} of {voters} would stop"
 msgstr "{voters}人中{count}人がスクロールを止める"
@@ -392,6 +412,10 @@ msgstr "{destructiveCount, plural, other {# 破壊的な変更}} — {destructiv
 #~ msgid "{dialName} {dialDefault} · whatever this model does anyway"
 #~ msgstr "{dialName} {dialDefault} · いずれにせよ、このモデルが行うこと"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{done} of 12 checks done"
+msgstr "12件中{done}件のチェックが完了"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "{done} of 3 done"
 #~ msgstr "3件中 {done}件完了"
@@ -420,7 +444,7 @@ msgstr "{effortWord} 労力"
 msgid "{engRate}% eng"
 msgstr "{engRate}% エンゲージメント"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "{eventCount, plural, one {# event} other {# events}}"
 msgstr "{eventCount, plural, other {# イベント}}"
 
@@ -439,6 +463,10 @@ msgstr "上限を{extra}文字超過"
 #: src/components/audit/AuditReportV1.jsx
 msgid "{failCount, plural, one {# Error} other {# Errors}}"
 msgstr "{failCount, plural, other {# エラー}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{fails, plural, one {One needs fixing now.} other {# need fixing now.}}"
+msgstr "{fails, plural, one {すぐに直したい項目が1件あります。} other {すぐに直したい項目が#件あります。}}"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
@@ -459,6 +487,26 @@ msgstr "{granted} / {total} 許可済み"
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
 msgstr "{hidden, plural, other {#文字が「もっと見る」の後ろに隠れます。}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{hops, plural, one {One hop on the way in} other {# hops on the way in}}"
+msgstr "{hops, plural, one {転送が1回あります} other {転送が#回あります}}"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "{host} · homepage, checked just now"
+msgstr "{host} · トップページ、たった今チェックしました"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{host} is slow to answer, and that costs visitors."
+msgstr "{host}は応答が遅く、訪問者を逃しています。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{host} looks plain when someone shares it."
+msgstr "{host}は共有されたとき、地味な見た目になっています。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{host} passes every check Duct can run from here."
+msgstr "{host}は、Ductがここから実行できるチェックをすべてクリアしました。"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
@@ -589,6 +637,18 @@ msgstr "残り{left}文字"
 msgid "{left} to go"
 msgstr "残り{left}件"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{length} characters"
+msgstr "{length}文字"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{length} characters, Google cuts it near 155"
+msgstr "{length}文字。Googleでは155文字前後で切れます"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{length} characters, room to say more"
+msgstr "{length}文字。まだ書き足せます"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "{linkedCount, plural, one {# linked style} other {# linked styles}}"
 #~ msgstr "{linkedCount, plural, other {# リンクされたスタイル}}"
@@ -617,9 +677,17 @@ msgstr "{missed, plural, other {# 件の未投稿}}"
 msgid "{missing, plural, one {Connected · # permission missing} other {Connected · # permissions missing}}"
 msgstr "{missing, plural, other {接続済み · # 権限が不足}}"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{missing} of {images} images have no description"
+msgstr "{images}枚中{missing}枚の画像に説明がありません"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{modelCount} models at {foundAt}"
 msgstr "{foundAt} に {modelCount} 個のモデル"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{ms} ms to the first byte"
+msgstr "最初のバイトまで{ms}ミリ秒"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -721,6 +789,10 @@ msgstr "{opportunities, plural, other {# 機会}}"
 #~ msgid "{output} out"
 #~ msgstr "{output} 出力"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{pages, plural, one {# page listed} other {# pages listed}}"
+msgstr "{pages, plural, one {#ページが掲載されています} other {#ページが掲載されています}}"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "{pages, plural, one {# page} other {# pages}}"
@@ -729,6 +801,14 @@ msgstr "{pages, plural, other {# ページ}}"
 #: src/app/(start)/start/page.jsx
 msgid "{pages, plural, one {Read # page} other {Read # pages}}"
 msgstr "{pages, plural, other {# ページを読み込み}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{pass} of {total}"
+msgstr "{total}件中{pass}件"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{pass} of {total} pass"
+msgstr "{total}件中{pass}件が合格"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "{passCount, plural, one {# check passing} other {# checks passing}}"
@@ -741,6 +821,10 @@ msgstr "{passCount} 合格"
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "{passed} of {total} checks pass"
 #~ msgstr "{total} 件中 {passed} 件のチェックが合格"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{passing} of {answered} checks pass."
+msgstr "{answered}件のチェックのうち{passing}件が合格しました。"
 
 #: src/components/content/PostViewport.jsx
 msgid "{pending, plural, one {Approve & generate # image — one by one} other {Approve & generate # images — one by one}}"
@@ -1075,6 +1159,10 @@ msgstr "{warnCount, plural, one {# 警告} other {# 警告}}"
 msgid "{warnings, plural, one {# warning} other {# warnings}}"
 msgstr "{warnings, plural, one {# 警告} other {# 警告}}"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
+msgstr "{warns, plural, one {ほかに確認したい項目が1件あります。} other {ほかに確認したい項目が#件あります。}}"
+
 #: src/components/GoogleAdsReport.js
 msgid "{windowCurrent} vs {windowPrevious}"
 msgstr "{windowCurrent} 対 {windowPrevious}"
@@ -1086,6 +1174,10 @@ msgstr "{windowCurrent} 対 前回 (インデックス済み)"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{wordCount} words"
 msgstr "{wordCount} 語"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{words} words in the first response"
+msgstr "最初のレスポンスに{words}語"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "# My Format\n"
@@ -1248,6 +1340,10 @@ msgstr "✓ レポート準備完了 — 指摘事項について何でもお尋
 msgid "✦ Reasoned"
 msgstr "✦ 推論済み"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "1 checked · {waiting} waiting"
+msgstr "1件チェック済み · {waiting}件待機中"
+
 #: src/components/content/FeedPlanDialog.jsx
 #: src/components/content/PlanPeriodPicker.jsx
 msgid "1 week"
@@ -1348,6 +1444,14 @@ msgstr "エージェントがビジュアルに適用するいくつかのキー
 msgid "A finding, written for you"
 msgstr "あなたのために書かれた指摘事項"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "A fix list ranked by impact, with the change written for you"
+msgstr "影響の大きい順に並べた修正リスト。変更内容も書き起こします"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "A free score in about ten seconds. No AI needed."
+msgstr "約10秒で無料スコアを表示します。AIは不要です。"
+
 #: src/components/content/DraftsQueue.jsx
 msgid "A good default for {channelLabel} until five posts have numbers."
 msgstr "{channelLabel} の良いデフォルトです。5 件の投稿に数値がつくまで。"
@@ -1376,9 +1480,13 @@ msgstr "Ductの新しいバージョンが利用可能です"
 #~ msgid "A one-off: project memory is neither read nor written. The report is still saved."
 #~ msgstr "一度限り: プロジェクトメモリは読み書きされません。レポートは保存されます。"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "A one-off. The report is still saved."
 msgstr "一度限り。レポートは保存されたままです。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "A picture shows when the link is shared"
+msgstr "リンクを共有すると画像が表示されます"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "A problem Duct found"
@@ -1467,6 +1575,10 @@ msgstr "概要"
 #: src/components/content/AnalyticsReport.jsx
 msgid "About the growth report"
 msgstr "成長レポートについて"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "About three minutes"
+msgstr "約3分"
 
 #: src/lib/memoryApi.js
 msgid "About you"
@@ -1560,7 +1672,7 @@ msgid "Active"
 msgstr "アクティブ"
 
 #: src/app/(app)/activity/page.jsx
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
@@ -1574,7 +1686,7 @@ msgstr "広告アカウントID"
 msgid "Adapted"
 msgstr "調整済み"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Adaptive thinking"
 msgstr "適応思考"
 
@@ -1635,6 +1747,10 @@ msgstr "思考を追加 — 次のステップで反映されます"
 msgid "Add an MCP server"
 msgstr "MCPサーバーを追加"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Add an og:image at 1200 × 630 so shared links carry a picture."
+msgstr "共有リンクに画像が付くよう、1200 × 630のog:imageを追加しましょう。"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Add another account"
 msgstr "別のアカウントを追加"
@@ -1674,6 +1790,10 @@ msgstr "一度追加すれば、すべてのリポジトリで使えます。読
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Add one or more names, separated by commas."
 msgstr "1つ以上の名前をコンマで区切って追加してください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Add Organization markup so results can show your name and logo."
+msgstr "検索結果に名前とロゴが表示されるよう、Organizationマークアップを追加しましょう。"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Add persona"
@@ -1900,6 +2020,10 @@ msgstr "すべてのソース"
 msgid "All statuses"
 msgstr "すべてのステータス"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "All twelve checks"
+msgstr "12項目すべてのチェック"
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "All your projects"
 msgstr "すべてのプロジェクト"
@@ -1981,7 +2105,7 @@ msgstr "保存する価値のある回答はここでアーティファクトと
 msgid "Analysing internal linking patterns…"
 msgstr "内部リンクパターンを分析中…"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Analysis effort"
 msgstr "分析の労力"
 
@@ -2203,11 +2327,11 @@ msgstr "承認済み — 適用準備完了"
 #~ msgid "Approved, waiting to run"
 #~ msgstr "承認済み、実行待ち"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Archive"
 msgstr "アーカイブ"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Archive this conversation (its report artifacts stay in the library)"
 msgstr "この会話をアーカイブします（レポートのアーティファクトはライブラリに残ります）"
 
@@ -2340,6 +2464,10 @@ msgstr "要求済み"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Asked for by {agent}"
 msgstr "{agent}が要求"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Asking whether search engines are welcome…"
+msgstr "検索エンジンを歓迎しているか確認しています…"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Asks freely · nothing applies without you"
@@ -2505,7 +2633,7 @@ msgstr "プロジェクトに戻る"
 msgid "Back to site"
 msgstr "サイトに戻る"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
 msgstr "バランス"
 
@@ -2581,7 +2709,7 @@ msgstr "ブロック: {blockedOps}"
 #~ msgid "Blog"
 #~ msgstr "ブログ"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Blog / Articles"
 msgstr "ブログ / 記事"
 
@@ -2658,6 +2786,10 @@ msgstr "レポートを作成中"
 msgid "Building slide HTML"
 msgstr "スライドHTMLを作成中"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Building the share preview…"
+msgstr "共有プレビューを作成しています…"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Building your plan"
 msgstr "プランを作成中"
@@ -2694,7 +2826,7 @@ msgstr "ビジネスコンテキスト"
 msgid "Business model"
 msgstr "ビジネスモデル"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Business name"
 msgstr "会社名"
 
@@ -2730,6 +2862,10 @@ msgstr "プロバイダー別"
 #~ msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 #~ msgstr "サインインすることにより、お客様は当社の<0>利用規約</0>および<1>プライバシーポリシー</1>に同意するものとします"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Cache the homepage or serve it from a CDN so the first byte arrives sooner."
+msgstr "トップページをキャッシュするかCDNから配信して、最初のバイトが早く届くようにしましょう。"
+
 #: src/components/models/UsagePanel.jsx
 msgid "Cached input"
 msgstr "キャッシュされた入力"
@@ -2753,6 +2889,10 @@ msgstr "キャンペーンの内訳"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can change"
 msgstr "変更可能"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Can Google find it?"
+msgstr "Googleに見つけてもらえますか？"
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
@@ -2839,6 +2979,10 @@ msgstr "変更 {n}"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "変更を破棄しました。プランは元のままです。代わりにDuctに変更内容を指示してください。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Change robots.txt so it stops blocking the whole site."
+msgstr "サイト全体をブロックしないよう、robots.txtを変更しましょう。"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "change set {id}"
 msgstr "変更セット {id}"
@@ -2902,11 +3046,19 @@ msgstr "ChatGPTプラン"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "このアカウントでは現在ChatGPTへのサインインは利用できません"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Check"
+msgstr "チェック"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/InstanceProviderCard.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Check again"
 msgstr "再確認"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Check another site"
+msgstr "別のサイトをチェック"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Check connection"
@@ -2915,6 +3067,10 @@ msgstr "接続を確認"
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Check connections"
 #~ msgstr "接続を確認"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Check my site"
+msgstr "サイトをチェック"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Check the connection. Behind a corporate proxy, Duct respects HTTPS_PROXY."
@@ -2944,9 +3100,17 @@ msgstr "接続済みツールを確認しました"
 msgid "Checked the numbers"
 msgstr "数値を確認しました"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Checking image descriptions…"
+msgstr "画像の説明を確認しています…"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Checking structured data coverage…"
 msgstr "構造化データのカバレッジを確認中…"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Checking the address is secure…"
+msgstr "アドレスが安全か確認しています…"
 
 #: src/components/workspace/ActivityRow.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -2990,7 +3154,7 @@ msgstr "モデルを選択"
 msgid "Choose an account in the Toolbox first"
 msgstr "まずツールボックスでアカウントを選択してください"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
 msgstr "いずれかを選択"
 
@@ -3084,7 +3248,7 @@ msgstr "画像とスライドに適用される色とスタイル。"
 #~ msgid "Coming soon"
 #~ msgstr "近日公開"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Comma-separated"
 msgstr "カンマ区切り"
 
@@ -3187,7 +3351,7 @@ msgstr "競合環境"
 #~ msgid "competitor1.com, competitor2.com (comma-separated)"
 #~ msgstr "competitor1.com, competitor2.com (カンマ区切り)"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Competitors"
 msgstr "競合他社"
 
@@ -3242,9 +3406,12 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "監視するリリースがあるように、GitHub リポジトリを接続してください。"
 
 #: src/app/(start)/start/page.jsx
-#: src/components/onboarding/ProviderRequiredCard.jsx
 msgid "Connect a model"
 msgstr "モデルを接続"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Connect a model to go deeper"
+msgstr "モデルを接続してさらに詳しく"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "Connect a repository"
@@ -3414,6 +3581,10 @@ msgstr "{host} に接続済み"
 msgid "Connected. Its models are in the tier pickers now, ready to run any Duct agent."
 msgstr "接続しました。モデルがティアの選択肢に追加され、Duct のどのエージェントでも使えます。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Connected. The full audit is ready to run."
+msgstr "接続しました。フル監査を実行できます。"
+
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Connecting…"
@@ -3495,7 +3666,7 @@ msgstr "Content Studio"
 msgid "Context"
 msgstr "コンテキスト"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Context and settings"
 msgstr "コンテキストと設定"
 
@@ -3539,7 +3710,7 @@ msgstr "監査を続行"
 #~ msgid "Continue audit →"
 #~ msgstr "監査を続行 →"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Continue chat"
 msgstr "チャットを続行"
 
@@ -3738,6 +3909,10 @@ msgstr "サーバーに到達できませんでした。インターネット接
 msgid "Couldn't read that site."
 msgstr "そのサイトを読み取れませんでした。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Couldn't read this one; the full audit tries again"
+msgstr "これは読み取れませんでした。フル監査で再度試します"
+
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
 msgstr "Googleアカウントを読み取れませんでした"
@@ -3761,6 +3936,10 @@ msgstr "レポートを開始できませんでした。"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't use {name}"
 msgstr "{name} を使用できませんでした"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Counting main headings…"
+msgstr "主見出しを数えています…"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Covers {range}, one post a day. You can revise any day after."
@@ -3831,6 +4010,7 @@ msgid "Credentials verified, but no accounts are reachable with them."
 msgstr "認証情報は確認されましたが、それらでアクセスできるアカウントはありません。"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Critical"
 msgstr "重大"
 
@@ -3966,7 +4146,7 @@ msgstr "拒否する"
 msgid "Declined"
 msgstr "拒否されました"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Deeper analysis"
 msgstr "詳細な分析"
 
@@ -4068,6 +4248,10 @@ msgstr "削除中…"
 #: src/lib/contentFeedLabels.js
 msgid "Dependency bumps"
 msgstr "依存関係の更新"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Describe each image in a few words. Screen readers and image search read them."
+msgstr "各画像に短い説明を付けましょう。スクリーンリーダーや画像検索が読み取ります。"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Describe your brand"
@@ -4256,7 +4440,7 @@ msgstr "表示名"
 #~ msgid "Docs"
 #~ msgstr ""
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Docs / Help"
 msgstr "ドキュメント / ヘルプ"
 
@@ -4281,6 +4465,14 @@ msgstr "ドキュメントプレビュー"
 #: src/lib/navigation.js
 msgid "Documents"
 msgstr "ドキュメント"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Does Google understand it?"
+msgstr "Googleは内容を理解していますか？"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Does it look good when shared?"
+msgstr "共有したときの見た目は良いですか？"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
@@ -4442,6 +4634,10 @@ msgstr "Duct クラウド"
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr "Ductはサインインを完了するためにブラウザを開けませんでした。デフォルトブラウザが設定されていることを確認し、もう一度お試しください。"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Duct couldn't read that site. Check the address and try again."
+msgstr "Ductはそのサイトを読み取れませんでした。アドレスを確認して、もう一度お試しください。"
+
 #: src/lib/agentSession.js
 msgid "Duct couldn't read that TikTok. Check it opens in a browser without signing in, or try another post."
 msgstr "DuctはそのTikTokを読み取れませんでした。サインインせずにブラウザで開けるか確認するか、別の投稿をお試しください。"
@@ -4597,8 +4793,8 @@ msgid "Duct reads your brand, your pillars and what has already worked, then lay
 msgstr "Duct はあなたのブランド、ピラー、そしてこれまでに効果があったものを読み取り、今後の数週間分の投稿を1日1件ずつ、それぞれの理由とともに計画します。あなたはそれらを1つずつ下書きし、あなたの承認なしに公開されることはありません。"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Duct reads your site the way a search engine does, in about three minutes."
-msgstr "Duct は検索エンジンと同じように、約3分であなたのサイトを読み取ります。"
+#~ msgid "Duct reads your site the way a search engine does, in about three minutes."
+#~ msgstr "Duct は検索エンジンと同じように、約3分であなたのサイトを読み取ります。"
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Duct reads your site the way a search engine does, then tells you what to fix first."
@@ -4619,6 +4815,10 @@ msgstr "Ductはブランド設定のペルソナをロールプレイします�
 #: src/app/(start)/start/page.jsx
 msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
 msgstr "Ductはお客様自身のアカウントで実行されるため、監査にかかる費用はわずかです。また、Ductがお客様のデータを二度見ることはありません。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
+msgstr "Ductはあなた自身のアカウントで動くため、監査にかかる費用は数円程度です。同じモデルが、後でブリーフや投稿も書きます。"
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
@@ -4720,7 +4920,7 @@ msgstr "例：Ductがマーケティングデータを読み込み、何が変�
 msgid "e.g. Limited sales capacity, high onboarding drop-off, or long implementation cycles."
 msgstr "例：限られた販売能力、高いオンボーディング離脱率、または長い実装サイクル。"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "e.g. More trial signups from organic search"
 msgstr "例：オーガニック検索からのトライアル登録数の増加"
 
@@ -4885,6 +5085,10 @@ msgstr "エンゲージメント"
 msgid "English"
 msgstr "英語"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Enter a website address."
+msgstr "ウェブサイトのアドレスを入力してください。"
+
 #: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "Enter your website address."
@@ -4950,6 +5154,10 @@ msgstr "すべてのエントリには実行者が記載されるため、アカ
 msgid "Every hour"
 msgstr "1 時間ごと"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Every image is described"
+msgstr "すべての画像に説明があります"
+
 #: src/lib/userProfile.js
 msgid "Every measurement, the method, notes for whoever builds the fix"
 msgstr "すべての測定値、方法、修正を構築する人へのメモ"
@@ -4961,6 +5169,10 @@ msgstr "毎週月曜"
 #: src/app/(app)/scheduled/page.jsx
 msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you to accept."
 msgstr "毎週月曜、Duct がリリースした内容を読み、承認待ちのプランを用意します。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Every page checked, not only the homepage"
+msgstr "トップページだけでなく、全ページをチェック"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -5102,8 +5314,8 @@ msgstr "失敗"
 msgid "failed"
 msgstr "失敗"
 
-#: src/app/(app)/audit/seo/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
@@ -5121,11 +5333,15 @@ msgstr "送信に失敗しました"
 #~ msgid "Fairly sure"
 #~ msgstr "ほぼ確実"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Fast"
+msgstr "高速"
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Fast and cheaper. Headings, text and tables; pastes into a doc"
 #~ msgstr "高速で安価。見出し、テキスト、テーブル。ドキュメントに貼り付けられます"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Faster, lighter"
 msgstr "より速く、より軽く"
 
@@ -5253,6 +5469,10 @@ msgstr "最初の行はフックです。2〜3文にしてください。"
 msgid "First prompt"
 msgstr "最初のプロンプト"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "First response"
+msgstr "最初のレスポンス"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr "優先して修正"
@@ -5265,6 +5485,7 @@ msgstr "まずこれらを修正"
 msgid "Fix this"
 msgstr "これを修正"
 
+#: src/components/audit/QuickCheck.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix:"
 msgstr "修正:"
@@ -5276,6 +5497,10 @@ msgstr "固定。あなたのコピーが組み込みの代わりになります
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "監査または会話からの修正は、あなたの承認のためにここに表示されます。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Following redirects…"
+msgstr "リダイレクトをたどっています…"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Follows"
@@ -5323,9 +5548,17 @@ msgstr "フォーマット"
 msgid "found"
 msgstr "見つかりました"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Found"
+msgstr "検出"
+
 #: src/app/(start)/start/page.jsx
 msgid "Found it."
 msgstr "見つけました。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Found, but it lists no pages"
+msgstr "見つかりましたが、ページが1つも載っていません"
 
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
@@ -5541,6 +5774,10 @@ msgstr "このサーバーではGitHubが設定されていません"
 msgid "Give me the number first, then the why. Never recommend a change I cannot roll back."
 msgstr "まず数値を、次に理由を教えてください。ロールバックできない変更は推奨しないでください。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Give the page one H1 that names what you do."
+msgstr "事業内容が伝わるH1を、ページに1つだけ置きましょう。"
+
 #: src/lib/contentEnums.js
 msgid "Gives too much away"
 msgstr "情報漏洩が多すぎる"
@@ -5590,6 +5827,7 @@ msgid "Goals"
 msgstr "目標"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 #: src/lib/contentReview.js
 msgid "Good"
 msgstr "良好"
@@ -5639,6 +5877,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "Googleは接続を承認しましたが、ここではDuctにサインインしていないため保存されませんでした。サインインしてから、もう一度接続してください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can reach {host}, but can't quite read it yet."
+msgstr "Googleは{host}にアクセスできますが、まだ十分に読み取れていません。"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google declined the exchange, which is almost always temporary. Try again from the app."
@@ -5768,6 +6010,7 @@ msgid "Header for any agent"
 msgstr "任意のエージェント用ヘッダー"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
 msgstr "健全"
 
@@ -5859,7 +6102,7 @@ msgstr "キーを非表示にする"
 msgid "Hide the token form"
 msgstr "トークン入力欄を隠す"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "High"
 msgstr "高"
 
@@ -5910,6 +6153,10 @@ msgstr "毎時"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "ハウスルール、実際に重視する指標、議論の仕方。これは上記のどの設定と矛盾しても優先されます。"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "How does Google see your site?"
+msgstr "Googleにはあなたのサイトがどう見えていますか？"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "How Duct writes"
@@ -5972,8 +6219,8 @@ msgid "https://www.tiktok.com/@creator/video/…"
 msgstr "https://www.tiktok.com/@creator/video/…"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "https://yoursite.com"
-msgstr "https://yoursite.com"
+#~ msgid "https://yoursite.com"
+#~ msgstr "https://yoursite.com"
 
 #: src/components/connections/logos.jsx
 msgid "HubSpot"
@@ -6004,12 +6251,12 @@ msgid "I’ve connected it"
 msgstr "接続しました"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
-msgid "I've read {host} and drafted your project from what I found. Connect a model and I'll start the audit."
-msgstr "{host}を読み込み、見つかった情報からプロジェクトの下書きを作成しました。モデルを接続すると、監査を開始します。"
+#~ msgid "I've read {host} and drafted your project from what I found. Connect a model and I'll start the audit."
+#~ msgstr "{host}を読み込み、見つかった情報からプロジェクトの下書きを作成しました。モデルを接続すると、監査を開始します。"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
-msgid "I've read {pagesRead, plural, one {# page} other {# pages}} of {host} and drafted your project from what I found. Connect a model and I'll start the audit."
-msgstr "{host}の{pagesRead, plural, one {# ページ} other {# ページ}}を読み込み、見つかった情報からプロジェクトの下書きを作成しました。モデルを接続すると、監査を開始します。"
+#~ msgid "I've read {pagesRead, plural, one {# page} other {# pages}} of {host} and drafted your project from what I found. Connect a model and I'll start the audit."
+#~ msgstr "{host}の{pagesRead, plural, one {# ページ} other {# ページ}}を読み込み、見つかった情報からプロジェクトの下書きを作成しました。モデルを接続すると、監査を開始します。"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "id — auto-slugged from name"
@@ -6039,6 +6286,10 @@ msgstr "代理操作も許可する場合、チェックを入れた項目のみ
 #: src/lib/contentEnums.js
 msgid "Image"
 msgstr "画像"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Image descriptions"
+msgstr "画像の説明"
 
 #: src/lib/agentSession.js
 msgid "Image generation isn't connected yet. Ask your admin to finish setup."
@@ -6208,6 +6459,10 @@ msgstr "請求"
 msgid "Is Duct earning its keep?"
 msgstr "Ductは役に立っていますか？"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Is it fast?"
+msgstr "表示は速いですか？"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Issue distribution across all findings"
 msgstr "すべての指摘事項における問題の分布"
@@ -6370,6 +6625,10 @@ msgstr "分離したままにする — 代わりに新しいプロジェクト�
 msgid "Keep me signed in for 30 days"
 msgstr "30日間サインインしたままにする"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Keep one H1 that names what you do and make the others H2."
+msgstr "事業内容が伝わるH1を1つ残し、ほかはH2にしましょう。"
+
 #: src/components/content/PostViewport.jsx
 msgid "Keep this post — adds it to your board"
 msgstr "この投稿を保持 — ボードに追加します"
@@ -6426,7 +6685,7 @@ msgstr "KPIストリップ"
 msgid "Label only — the token already selects the project."
 msgstr "ラベルのみ — トークンはすでにプロジェクトを選択しています。"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Landing Pages"
 msgstr "ランディングページ"
 
@@ -6579,6 +6838,10 @@ msgstr "リンク"
 msgid "Link an account"
 msgstr "アカウントをリンク"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Link straight to the final address so visitors skip the extra hops."
+msgstr "最終的なアドレスに直接リンクして、訪問者が余分な転送を経由しないようにしましょう。"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Linked"
 msgstr "リンク済み"
@@ -6610,6 +6873,10 @@ msgstr "リンク"
 #: src/components/content/PlanBoard.jsx
 msgid "List"
 msgstr "リスト"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "List your pages in the sitemap, and name it in robots.txt."
+msgstr "サイトマップにページを載せ、robots.txtに記載しましょう。"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Listed this thread's documents"
@@ -6826,6 +7093,14 @@ msgstr "Ductがビジネスに関して保持するメモリを確認し、追�
 msgid "Look up issues and projects, or file a new issue."
 msgstr "課題とプロジェクトを検索、または新しい課題を登録。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Looking for structured data…"
+msgstr "構造化データを探しています…"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Looking for the snippet under your link…"
+msgstr "リンクの下に表示されるスニペットを探しています…"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Looking up where {providerName}'s key comes from."
 msgstr "{providerName}のキーの取得元を検索中。"
@@ -6850,7 +7125,7 @@ msgstr "問題ありません。スライド{nextN}を作成してください"
 msgid "Looks right"
 msgstr "問題ありません"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Low"
 msgstr "低"
 
@@ -7002,7 +7277,7 @@ msgstr "メディア"
 msgid "medical claims, perfect, flawless"
 msgstr "医療請求、完璧、申し分なし"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Medium"
 msgstr "中"
 
@@ -7130,6 +7405,10 @@ msgstr "不足"
 msgid "Missing title tags are a direct ranking signal failure."
 msgstr "タイトルタグの欠落は、直接的なランキングシグナルの失敗です。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Missing, so Google writes its own"
+msgstr "未設定のため、Googleが自動で作成します"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Missing: {names}"
 msgstr "不足: {names}"
@@ -7225,6 +7504,10 @@ msgstr "{label}への投稿について"
 #~ msgid "More sources"
 #~ msgstr "その他のソース"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Most of the page appears only after scripts run"
+msgstr "ページの大半は、スクリプトの実行後にしか表示されません"
+
 #: src/lib/modelTiers.js
 msgid "Most of what runs"
 msgstr "実行されるもののほとんど"
@@ -7310,6 +7593,7 @@ msgstr "注意が必要です · {reason}"
 msgid "Needs signing in again"
 msgstr "再度サインインが必要です"
 
+#: src/components/audit/QuickCheck.jsx
 #: src/lib/contentReview.js
 msgid "Needs work"
 msgstr "要修正"
@@ -7318,7 +7602,7 @@ msgstr "要修正"
 msgid "Needs Work"
 msgstr "要改善"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
@@ -7590,6 +7874,10 @@ msgstr "{at} に見出しなし"
 msgid "No image on {at}"
 msgstr "{at} に画像なし"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "No images on the page"
+msgstr "ページに画像がありません"
+
 #: src/components/models/ModelPicker.jsx
 msgid "no key"
 msgstr "キーなし"
@@ -7621,6 +7909,10 @@ msgstr "キーが設定されていません"
 #: src/lib/modelTiers.js
 msgid "No key set for these models yet."
 msgstr "これらのモデルにはまだキーが設定されていません。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "No main heading"
+msgstr "主見出しがありません"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "no meta desc"
@@ -7727,6 +8019,10 @@ msgstr "独自のパブリッシャーによって運営されているサーバ
 #~ msgid "No sign-in"
 #~ msgstr "サインインなし"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "No sitemap found"
+msgstr "サイトマップが見つかりません"
+
 #: src/components/content/SlidesCarousel.jsx
 msgid "No slides yet"
 msgstr "まだスライドがありません"
@@ -7748,6 +8044,7 @@ msgstr "これらのバージョン間にテキストの変更はありません
 #~ msgstr "まだスレッドがありません。以下で何か質問すると、スレッドが開始されます。"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "No title"
 msgstr "タイトルなし"
 
@@ -7787,6 +8084,10 @@ msgstr "非営利団体"
 msgid "none"
 msgstr "なし"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "None found"
+msgstr "見つかりません"
+
 #: src/components/content/PlanBoard.jsx
 msgid "None of its {total} posts went out. The ideas are still below if you want them."
 msgstr "{total} 件の投稿はどれも公開されませんでした。必要であれば、アイデアはまだ以下にあります。"
@@ -7794,6 +8095,10 @@ msgstr "{total} 件の投稿はどれも公開されませんでした。必要�
 #: src/app/(start)/start/page.jsx
 msgid "None of these — start a new one"
 msgstr "これら以外 — 新しいものを開始する"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "None on the way in"
+msgstr "転送はありません"
 
 #: src/components/content/AccountsTab.jsx
 msgid "None on yet. Switch on where this brand posts."
@@ -8145,9 +8450,17 @@ msgstr "この期間に何も実行されていません。"
 msgid "Nothing scheduled yet"
 msgstr "まだスケジュールはありません"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Nothing set, so each site guesses what to show"
+msgstr "未設定のため、各サイトが表示内容を推測します"
+
 #: src/lib/credentialStorage.js
 msgid "Nothing stored yet."
 msgstr "まだ何も保存されていません。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Nothing tells search engines to stay away"
+msgstr "検索エンジンを拒否する設定はありません"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Nothing to preview yet."
@@ -8249,7 +8562,7 @@ msgstr "オフ"
 msgid "Off by default — Duct runs its backend here, and nothing leaves unless you say so."
 msgstr "デフォルトではオフです。Ductはここでバックエンドを実行し、お客様が許可しない限りデータは外部に出ません。"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Off to audit a competitor or another business."
 msgstr "競合他社や他のビジネスの監査に向かいます。"
 
@@ -8338,6 +8651,10 @@ msgstr "1つのキーで、数百のモデル"
 msgid "One line, with its number or date if it has one."
 msgstr "番号または日付がある場合は、それらを含む1行。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "One main heading"
+msgstr "主見出しは1つ"
+
 #: src/components/content/BrandContextForm.jsx
 #~ msgid "One memorable line"
 #~ msgstr "印象的な一行"
@@ -8371,7 +8688,7 @@ msgstr "1行に1つ、最大10個まで: ブログ、Substack(/feed)、YouTube�
 msgid "One planned post was missed. Fit its topic into the days ahead if it is still worth making, without crowding any channel or moving the days I've drafted."
 msgstr "1 件の計画された投稿が見逃されました。まだ作成する価値がある場合は、そのトピックを今後の日程に組み込み、どのチャネルも混雑させず、私が下書きした日程は変更しないでください。"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "One sentence"
 msgstr "1文"
 
@@ -8391,9 +8708,17 @@ msgstr "一行の説明 — この柱がカバーする内容。"
 #~ msgid "One-sentence description of what you do"
 #~ msgstr "あなたの業務内容を一行で説明"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "One-time setup"
+msgstr "最初の1回だけの設定"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Ongoing"
 msgstr "進行中"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Only {words} words in the first response"
+msgstr "最初のレスポンスはわずか{words}語です"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "Only a sample of your sitemap was scanned."
@@ -8596,6 +8921,10 @@ msgstr "ツールボックスを開く →"
 msgid "Open TikTok on {to} to post it yourself."
 msgstr "{to}でTikTokを開き、ご自身で投稿してください。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Open to search engines"
+msgstr "検索エンジンに公開"
+
 #: src/components/connections/McpConnectors.jsx
 msgid "Open to try again"
 msgstr "再試行するために開く"
@@ -8693,7 +9022,7 @@ msgstr "機会"
 msgid "optional"
 msgstr "任意"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Optional"
 msgstr "オプション"
 
@@ -8762,6 +9091,10 @@ msgstr "組織設定 → サービスアカウント → 追加。Ductが読み�
 msgid "Other"
 msgstr "その他"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "out of 100"
+msgstr "/ 100点"
+
 #: src/components/AutoFallbackCard.jsx
 msgid "Out of quota, the job runs on the next model down — {chain} — and Duct says which. Your scheduled brief still arrives."
 msgstr "クォータを超過すると、ジョブは次の下位モデル（{chain}）で実行され、Ductがその旨を伝えます。スケジュールされたブリーフは引き続き届きます。"
@@ -8801,6 +9134,10 @@ msgstr "所有者:"
 #: src/app/not-found.js
 msgid "Page not found"
 msgstr "ページが見つかりません"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Page title"
+msgstr "ページタイトル"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "pages crawled"
@@ -8998,6 +9335,10 @@ msgstr "「ティア」タブで、そのモデルのひとつをティアに選
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Pick the account to use:"
 msgstr "使用するアカウントを選択してください:"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Pick the AI that does the reading"
+msgstr "読み取りを行うAIを選択"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Pick the one posts go out through."
@@ -9271,7 +9612,7 @@ msgstr "プレビュー"
 msgid "Preview failed: {previewError}"
 msgstr "プレビューに失敗しました: {previewError}"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Previous audits"
 msgstr "以前の監査"
 
@@ -9295,7 +9636,7 @@ msgstr "前週"
 msgid "Primary color"
 msgstr "プライマリカラー"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Primary content type"
 msgstr "主要なコンテンツタイプ"
 
@@ -9319,7 +9660,7 @@ msgstr "プライマリ スケジューラ"
 msgid "Primary segment"
 msgstr "主要なセグメント"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Primary SEO goal"
 msgstr "主要なSEO目標"
 
@@ -9343,7 +9684,7 @@ msgstr "プロダクト"
 msgid "Product Manager"
 msgstr "プロダクトマネージャー"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Product Pages"
 msgstr "プロダクトページ"
 
@@ -9481,6 +9822,10 @@ msgstr "公開"
 msgid "Publish a post or send anything in your name"
 msgstr "あなたに代わって投稿を公開したり送信したりします"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Publish a sitemap.xml and name it in robots.txt."
+msgstr "sitemap.xmlを公開し、robots.txtに記載しましょう。"
+
 #: src/components/content/PublishModal.jsx
 msgid "Publish post"
 msgstr "投稿を公開"
@@ -9536,6 +9881,10 @@ msgstr "ツールを呼び出せるモデルを取得してください（例：
 #: src/lib/contentFeedLabels.js
 #~ msgid "Pull requests"
 #~ msgstr ""
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Put the main text in the page itself, so crawlers see it without running scripts."
+msgstr "クローラーがスクリプトなしで読めるよう、本文をページ自体に含めましょう。"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Putting it together"
@@ -9674,13 +10023,25 @@ msgstr "ブランド、計画、投稿を読み取り、確認用の投稿の下
 msgid "Read your briefs, write a new one with Duct's method, and save it in Duct"
 msgstr "ブリーフを読み取り、Ductの手法で新しいブリーフを作成してDuctに保存します"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Readable without scripts"
+msgstr "スクリプトなしで読める"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Reading"
 msgstr "読み込み中"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Reading {host}"
+msgstr "{host}を読み取り中"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Reading and parsing your pages"
 msgstr "ページを読み込み、解析しています"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Reading the page the way a crawler does…"
+msgstr "クローラーと同じ方法でページを読み取っています…"
 
 #: src/app/(start)/start/page.jsx
 msgid "Reading the rest of the site…"
@@ -9702,6 +10063,15 @@ msgstr "これまでの発信内容を確認しています…"
 msgid "Reading your documents"
 msgstr "ドキュメントを読み込み中"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Reading your sitemap…"
+msgstr "サイトマップを読み取っています…"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Reading your title…"
+msgstr "タイトルを読み取っています…"
+
+#: src/app/(app)/audit/seo/page.jsx
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Reading…"
@@ -9723,7 +10093,7 @@ msgstr "プロジェクトの詳細を読み取り、下書きを作成します
 msgid "Reads it, drafts the profile"
 msgstr "読み込んでプロフィールを下書き"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Reads project memory and writes back what it learns."
 msgstr "プロジェクトのメモリを読み込み、学習した内容を書き戻します。"
 
@@ -9742,8 +10112,8 @@ msgid "Ready"
 msgstr "準備完了"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
-msgid "Ready when you are"
-msgstr "準備ができました"
+#~ msgid "Ready when you are"
+#~ msgstr "準備ができました"
 
 #. placeholder {0}: check.model
 #: src/components/connections/InstanceProviderCard.jsx
@@ -9776,7 +10146,7 @@ msgstr "実際のサインアップ数：118件、164件ではありません。
 msgid "Reasoning"
 msgstr "推論中"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Reasons before answering. Better on complex sites."
 msgstr "回答前の理由。複雑なサイトでより効果的です。"
 
@@ -9860,6 +10230,7 @@ msgid "Recurring hashtags"
 msgstr "繰り返し使われているハッシュタグ"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Redirects"
 msgstr "リダイレクト"
 
@@ -9963,7 +10334,7 @@ msgstr "Ductに暗号化して記憶します。これにより、更新後も�
 msgid "Remember selection"
 msgstr "選択を記憶"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Remember this audit"
 msgstr "この監査を記憶する"
 
@@ -10038,6 +10409,10 @@ msgstr "投稿 {n}を削除"
 #: src/components/content/TextPostEditor.jsx
 msgid "Remove reply {n}"
 msgstr "返信{n}を削除"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Remove the noindex tag if this page should show up in search."
+msgstr "このページを検索に表示したい場合は、noindexタグを削除しましょう。"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Remove this persona"
@@ -10396,7 +10771,7 @@ msgstr "{invitee}への招待を取り消す"
 msgid "Risk"
 msgstr "リスク"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "rival.com, other.com"
 msgstr "rival.com、other.com"
 
@@ -10407,6 +10782,10 @@ msgstr "キャンペーン別ROAS"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "robots.txt"
 msgstr "robots.txt"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "robots.txt shuts every crawler out"
+msgstr "robots.txtがすべてのクローラーを締め出しています"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
@@ -10472,8 +10851,8 @@ msgid "Run an SEO audit"
 msgstr "SEO監査を実行"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Run audit"
-msgstr "監査を実行"
+#~ msgid "Run audit"
+#~ msgstr "監査を実行"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Run now"
@@ -10482,6 +10861,10 @@ msgstr "今すぐ実行"
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Run SEO Audit →"
 #~ msgstr "SEO監査を実行 →"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Run the full audit"
+msgstr "フル監査を実行"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Run these in your terminal. The second one opens your browser."
@@ -10902,6 +11285,10 @@ msgstr "Search Consoleが最も簡単な開始方法です。最初のブリー�
 msgid "Search Console, Analytics or Google Ads. Duct can’t check a number it can’t see."
 msgstr "Search Console、Analytics、またはGoogle Ads。Ductは、見えない数値をチェックできません。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Search engines may struggle to reach {host}."
+msgstr "検索エンジンが{host}にアクセスしにくい可能性があります。"
+
 #: src/components/connections/BringAnyTool.jsx
 msgid "Search for a tool"
 msgstr "ツールを検索"
@@ -10917,6 +11304,10 @@ msgstr "メモリを検索…"
 #: src/app/(app)/connections/page.jsx
 msgid "Search queries, clicks, impressions and average position."
 msgstr "クエリ、クリック数、表示回数、平均掲載順位を検索します。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Search snippet"
+msgstr "検索スニペット"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Search sources"
@@ -10958,6 +11349,10 @@ msgstr "検索はあなた自身の Apify アカウントで実行されるた�
 msgid "Searches TikTok by hashtag or a region's trending feed, on your own Apify account."
 msgstr "ご自身のApifyアカウントを使用して、ハッシュタグや地域のトレンドフィードからTikTokを検索します。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Searches you could win, and the page to write for each"
+msgstr "上位を狙える検索と、それぞれに書くべきページ"
+
 #: src/components/connections/McpConnectors.jsx
 msgid "Searching the MCP Registry"
 msgstr "MCP Registryを検索中"
@@ -10969,6 +11364,10 @@ msgstr "サブカラー"
 #: src/app/(app)/connections/page.jsx
 msgid "Secret API key (V2)"
 msgstr "シークレットAPIキー (V2)"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Secure address"
+msgstr "安全なアドレス"
 
 #: src/app/(auth)/page.js
 #~ msgid "Security check failed to load. Please refresh and try again."
@@ -11120,7 +11519,7 @@ msgstr "各リクエストとともに送信されます。お客様が要求し
 msgid "SEO / Content Lead"
 msgstr "SEO / コンテンツリード"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "SEO audit"
 msgstr "SEO監査"
 
@@ -11151,6 +11550,18 @@ msgstr "投稿の順序付け中…"
 #: src/components/content/PlanChanges.jsx
 msgid "Series"
 msgstr "シリーズ"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Serve the site over HTTPS and send plain HTTP there."
+msgstr "サイトをHTTPSで配信し、HTTPのアクセスはHTTPSに転送しましょう。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Served over HTTPS"
+msgstr "HTTPSで配信されています"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Served without HTTPS"
+msgstr "HTTPSで配信されていません"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
@@ -11249,6 +11660,10 @@ msgstr "共有"
 msgid "Share of posts, and the median engagement each earns"
 msgstr "投稿の割合と、それぞれの投稿が獲得するエンゲージメントの中央値"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Share preview"
+msgstr "共有プレビュー"
+
 #: src/components/audit/ShareReport.jsx
 msgid "Share this report"
 msgstr "このレポートを共有"
@@ -11256,6 +11671,10 @@ msgstr "このレポートを共有"
 #: src/lib/contentReview.js
 msgid "Shareability"
 msgstr "シェアしやすさ"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Shared"
+msgstr "共有時"
 
 #: src/app/(app)/projects/page.jsx
 msgid "Shared by {owner}"
@@ -11271,6 +11690,10 @@ msgstr "{name}の全員と共有されています。"
 #: src/lib/contentReview.js
 msgid "Shares"
 msgstr "共有"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Shares as a plain card with no picture"
+msgstr "画像なしの簡素なカードとして共有されます"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Sharing is by membership, and a member needs a name. Sign in with Google and this project, the report and the conversation come with you — nothing is lost."
@@ -11571,10 +11994,11 @@ msgid "Since last time"
 msgstr "前回から"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Site to audit"
-msgstr "監査対象サイト"
+#~ msgid "Site to audit"
+#~ msgstr "監査対象サイト"
 
 #: src/components/audit/AuditStepProgress.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Sitemap"
 msgstr "サイトマップ"
 
@@ -11856,7 +12280,7 @@ msgstr "Ductを起動しています…"
 msgid "Starting session…"
 msgstr "セッションを開始しています…"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/QuickCheck.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Starting…"
 msgstr "開始中…"
@@ -11886,6 +12310,10 @@ msgstr "セッションに接続中です。しばらくしてからもう一度
 msgid "Still open"
 msgstr "未解決"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Still reading…"
+msgstr "まだ読み取り中です…"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -11894,7 +12322,7 @@ msgstr "停止"
 msgid "stopped"
 msgstr "停止しました"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Stopped"
 msgstr "停止済み"
@@ -11954,6 +12382,10 @@ msgstr "強力"
 #: src/lib/contentEnums.js
 msgid "Structure only"
 msgstr "構造のみ"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Structured data"
+msgstr "構造化データ"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Studying what's worked before…"
@@ -12102,6 +12534,10 @@ msgstr "要点:"
 msgid "Takes"
 msgstr "テイク"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Takes a minute · most audits cost about a cent"
+msgstr "所要時間は約1分 · 多くの監査は1円ほど"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Target contains"
 msgstr "ターゲットに含まれる"
@@ -12114,7 +12550,7 @@ msgstr "ターゲットに「{targetContains}」が含まれる"
 msgid "Target contains (optional)"
 msgstr "ターゲットに含まれる（任意）"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Target keywords"
 msgstr "ターゲットキーワード"
 
@@ -12281,6 +12717,10 @@ msgstr "そのモデルはこのプロバイダーでは利用できません。
 msgid "That sign-in expired before it came back. Connect the server again."
 msgstr "そのサインインは戻る前に期限切れになりました。サーバーをもう一度接続してください。"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "That site turned Duct's reader away, so there is nothing fair to score. The full audit can still try."
+msgstr "そのサイトがDuctの読み取りを拒否したため、公平なスコアを付けられません。フル監査なら試せる場合があります。"
+
 #: src/components/content/PostVideo.jsx
 msgid "That take couldn't be chosen. Try again."
 msgstr "そのテイクは選択できませんでした。もう一度お試しください。"
@@ -12300,6 +12740,18 @@ msgstr "そのターンは失敗しました。もう一度お試しください
 #: src/components/content/PostViewport.jsx
 msgid "That version didn't come back. Try again."
 msgstr "そのバージョンを復元できませんでした。もう一度お試しください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "That was 1 page. Duct is still counting the rest."
+msgstr "ここまでで1ページです。Ductが残りのページを数えています。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "That was 1 page. Your sitemap lists {listed}."
+msgstr "ここまでで1ページです。サイトマップには{listed}ページ掲載されています。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "That was your homepage. The full audit follows its links to the rest."
+msgstr "チェックしたのはトップページです。フル監査はリンクをたどって残りのページも調べます。"
 
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "That's a share link. Open it, then copy the full address from your browser."
@@ -12354,8 +12806,8 @@ msgid "The audit"
 msgstr "監査"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "The audit didn't start. Check the address and try again."
-msgstr "監査が開始されませんでした。アドレスを確認して、もう一度お試しください。"
+#~ msgid "The audit didn't start. Check the address and try again."
+#~ msgstr "監査が開始されませんでした。アドレスを確認して、もう一度お試しください。"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
@@ -12400,6 +12852,14 @@ msgstr "実行キュー"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "最初の1行がフックです。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit"
+msgstr "フル監査"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+msgstr "フル監査はすべてのページを読み取り、トラフィックへの効果が大きい順に修正を提示します。"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "The full recipe — slide structure, image prompt rules, failure modes. GFM tables supported."
@@ -12456,6 +12916,14 @@ msgstr "次のプランは、あなた自身の好成績の投稿と投稿時間
 #: src/components/content/AccountsTab.jsx
 msgid "The opening"
 msgstr "冒頭"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The page asks search engines not to list it"
+msgstr "このページは検索エンジンに掲載しないよう求めています"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The page is empty until scripts run"
+msgstr "スクリプトが実行されるまでページは空です"
 
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
@@ -12824,8 +13292,8 @@ msgstr "この投稿"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
-#: src/app/(app)/audit/seo/page.jsx
 #: src/app/(app)/connections/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 #: src/components/memory/MemoryPage.jsx
 msgid "this project"
 msgstr "このプロジェクト"
@@ -12978,6 +13446,10 @@ msgstr "最初のバイトまでの時間。Googleは再クロールにおいて
 msgid "Time window"
 msgstr "時間枠"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Timing the first response…"
+msgstr "最初のレスポンスの時間を計測しています…"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Title"
 msgstr "タイトル"
@@ -13082,6 +13554,10 @@ msgstr "試行"
 msgid "Try again"
 msgstr "再試行"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Try the full audit anyway"
+msgstr "それでもフル監査を試す"
+
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Trying again won't help — Duct doesn't recognise the connector this link names."
 msgstr "再試行しても解決しません — Ductはこのリンクが指定するコネクタを認識しません。"
@@ -13106,6 +13582,10 @@ msgstr "もう一度試しても解決しません。代わりにGitHubカード
 msgid "Turn on notifications"
 msgstr "通知をオンにする"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Twelve checks, the way a search engine makes them."
+msgstr "検索エンジンと同じ視点で行う、12項目のチェックです。"
+
 #: src/components/content/PlanChanges.jsx
 msgid "Type"
 msgstr "タイプ"
@@ -13129,6 +13609,10 @@ msgstr "利用不可"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Undated"
 msgstr "日付なし"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Understood"
+msgstr "わかりました"
 
 #: src/app/(app)/activity/page.jsx
 #: src/components/workspace/MemoryRows.jsx
@@ -13249,7 +13733,7 @@ msgstr "使用状況"
 #~ msgid "Use {projectName}'s business context"
 #~ msgstr "{projectName}のビジネスコンテキストを使用"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "{projectName}のコンテキストを使用する"
 
@@ -13321,7 +13805,7 @@ msgstr "{tool}を使用しました"
 msgid "Used {used}"
 msgstr "使用済み {used}"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Using {projectName}"
 msgstr "{projectName}を使用中"
 
@@ -13642,12 +14126,16 @@ msgid "Website <0>(optional)</0>"
 msgstr "ウェブサイト <0>(任意)</0>"
 
 #: src/app/(app)/audit/seo/page.jsx
+msgid "Website address"
+msgstr "ウェブサイトのアドレス"
+
+#: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Website URL <0>*</0>"
 #~ msgstr "ウェブサイトURL <0>*</0>"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Website URL is required."
-msgstr "ウェブサイトURLは必須です。"
+#~ msgid "Website URL is required."
+#~ msgstr "ウェブサイトURLは必須です。"
 
 #: src/components/content/PlanBoard.jsx
 msgid "Week"
@@ -13805,9 +14293,13 @@ msgstr "Ductはあなたを何と呼ぶべきですか？"
 msgid "What the {label} feed shows before “see more”"
 msgstr "{label}のフィードで「もっと見る」の前に表示される部分"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "What the business does"
 msgstr "ビジネスの内容"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "What the check answers"
+msgstr "チェックでわかること"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
@@ -13913,6 +14405,14 @@ msgstr "投稿先"
 #: src/app/(app)/connections/page.jsx
 msgid "Where visitors come from and what they do next."
 msgstr "訪問者の流入元とその後の行動。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Where you stand against {rivals}"
+msgstr "{rivals}と比べたあなたの位置"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Where you stand against your competitors"
+msgstr "競合他社と比べたあなたの位置"
 
 #: src/components/insights/AccountSelect.jsx
 msgid "Which {label} account should Duct use?"
@@ -14104,8 +14604,8 @@ msgstr "成功理由を分析中"
 msgid "working…"
 msgstr "作業中…"
 
-#: src/app/(app)/audit/seo/page.jsx
 #: src/components/AppSidebar.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Working…"
@@ -14127,6 +14627,14 @@ msgstr "素通りするペルソナ: {0}"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Would win them:"
 msgstr "心に響くポイント:"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Write a title of 30 to 60 characters that names what you offer."
+msgstr "提供内容が伝わる30〜60文字のタイトルを書きましょう。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Write one sentence of 120 to 155 characters that says who it's for."
+msgstr "誰向けかが伝わる120〜155文字の説明文を1文で書きましょう。"
 
 #: src/components/content/AnalyticsReport.jsx
 msgid "Write the report"
@@ -14372,7 +14880,7 @@ msgstr "あなたの依頼"
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "{channelLabel}での最高の時間、{posts}件の数字付き投稿から。"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Your business"
 msgstr "あなたのビジネス"
 
@@ -14622,6 +15130,10 @@ msgstr "あなたのウェブサイトがあれば開始できます。Ductは�
 #: src/components/connections/BringAnyTool.jsx
 msgid "Yours"
 msgstr "自分のツール"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "yoursite.com"
+msgstr "yoursite.com"
 
 #: src/components/connections/logos.jsx
 msgid "Zernio"

@@ -7,9 +7,8 @@
  * carry a whole request body. Two kinds of thing live in there and they must
  * not mix: the **request**, which goes to the backend verbatim and where an
  * unknown field is a 422, and the **client** state, which only the session
- * page reads — whether to show the "connect a model" card first, whether the
- * conversation should open with a message, which project this run is writing
- * to.
+ * page reads — whether the conversation should open with a message, which
+ * project this run is writing to.
  *
  * That separation used to be three ad-hoc keys stripped by name on arrival,
  * and each new one meant editing the strip list in a file that had no other
@@ -61,4 +60,22 @@ export function readAuditSession(sessionId) {
   } catch {
     return null;
   }
+}
+
+/**
+ * The SEO page opened on a crawl someone else already started: its free score
+ * read from `crawlId` (no second fetch of the site), and, when `sessionId` is
+ * given, that stored audit run by its full-audit card in place of one the
+ * page builds. `/start`'s skip is the caller: its session carries the project
+ * draft and the documents, which the SEO page's own request would drop.
+ */
+export const SEO_CHECK_CRAWL_PARAM = "crawl";
+export const SEO_CHECK_SESSION_PARAM = "session";
+
+export function seoCheckPath({ crawlId, sessionId } = {}) {
+  const query = new URLSearchParams();
+  if (crawlId) query.set(SEO_CHECK_CRAWL_PARAM, crawlId);
+  if (sessionId) query.set(SEO_CHECK_SESSION_PARAM, sessionId);
+  const qs = query.toString();
+  return qs ? `/audit/seo?${qs}` : "/audit/seo";
 }

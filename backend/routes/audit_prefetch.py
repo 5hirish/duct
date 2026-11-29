@@ -5,7 +5,10 @@
 in the background while the user connects a provider. ``GET
 /api/audit/prefetch/{id}`` is what the tray polls. The session that follows
 passes ``crawl_id`` and ``run_pipeline`` picks the crawl up instead of
-fetching it again (``agents/audit/prefetch.py``).
+fetching it again (``agents/audit/prefetch.py``). The status also carries the
+SEO page's free score (``agents/audit/quick_check.py``): twelve checks off the
+root page, plus robots.txt and the sitemap once the crawl has planned, codes
+and facts only, ``null`` for a site that turned the crawler away.
 
 ``POST /api/audit/documents`` is the same idea for the files the user adds
 on the "Found it" card: the text is read now, the session names the ids it

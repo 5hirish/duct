@@ -29,7 +29,10 @@ One field, then a model, then the live audit:
    on desktop, or skipped. `ProviderStep.jsx` is a radio-card list, OpenAI
    first.
 3. **The session** at `/audit/seo/[sessionId]`, with `crawl_id` and
-   `draft_project` set.
+   `draft_project` set. Skipped, it lands on the SEO page's free score of the
+   same crawl instead (`seoCheckPath` in `lib/auditSession.js`), with the
+   session parked behind the full-audit card, which asks for the model and
+   then runs it as stored: skipping still gets an answer.
 
 **Documents ride on the "Found it" card** (`components/onboarding/DocumentPicker.jsx`):
 files are read on upload by `/api/audit/documents` and their ids sent as
@@ -73,7 +76,7 @@ stay identity-only.
 |---|---|
 | `insights/organic-growth/` + `[slug]/` + `generate/` | The Desk, stored insights, the generate entry |
 | `insights/session/` | The insights agent workspace |
-| `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace |
+| `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace. The hub opens on a free, no-model score: one centred field (`Page width="focus"`) reads the homepage through the onboarding prefetch, twelve checks fill in, then the score (`components/audit/QuickCheck.jsx`, the checks in `backend/agents/audit/quick_check.py`). The full audit is offered under it, reuses its `crawl_id`, and with no model connected its card opens `ProviderStep` in place |
 | `content/` | Content Studio hub; `content/plan/` is the planner board on its own full-bleed route |
 | `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
 | `execute/` | Change-set review queue: diffs, approve, apply, roll back |
