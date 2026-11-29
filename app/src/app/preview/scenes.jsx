@@ -744,6 +744,7 @@ const MCP_PRESETS = [
   { id: "posthog", label: "PostHog", url: "https://mcp.posthog.com/mcp", home: "https://posthog.com", publisher: "PostHog", key_url: "https://app.posthog.com/settings/user-api-keys", trust_read_only: true },
   { id: "railway", label: "Railway", url: "https://mcp.railway.com", home: "https://railway.com", publisher: "Railway", key_url: "", trust_read_only: false },
   { id: "cloudflare", label: "Cloudflare", url: "https://mcp.cloudflare.com/mcp", home: "https://www.cloudflare.com", publisher: "Cloudflare", key_url: "", trust_read_only: false },
+  { id: "hubspot", label: "HubSpot", url: "https://mcp.hubspot.com", home: "https://www.hubspot.com", publisher: "HubSpot", key_url: "", trust_read_only: false, pre_registered: true },
 ];
 
 const mcpServer = (id, fields) => ({
@@ -2951,7 +2952,7 @@ export const SCENES = [
     state: "nothing connected yet",
     group: "McpConnectors",
     title: "MCP connectors, before the first connect",
-    note: "The MCP tiles join the native ones in the Toolbox's one grid, two native tiles ahead of them here. Every tile says its kind and publisher under its name: Native · by Duct, or MCP · by the company that runs the server. A tile per preset plus one for any server by address, each opening the connect dialog. Open OpenSEO and press Connect: this stub answers the way a sign-in does on the desktop shell, so the dialog waits on your browser. Open Notion's dialog: no key path, because Notion issues none. Open Railway's: it asks before every call, read-only or not, because its reads return secrets. The two notes at the dialog's foot are the facts worth knowing before connecting one.",
+    note: "The MCP tiles join the native ones in the Toolbox's one grid, two native tiles ahead of them here. Every tile says its kind and publisher under its name: Native · by Duct, or MCP · by the company that runs the server. A tile per preset plus one for any server by address, each opening the connect dialog. Open OpenSEO and press Connect: this stub answers the way a sign-in does on the desktop shell, so the dialog waits on your browser. Open Notion's dialog: no key path, because Notion issues none. Open Railway's: it asks before every call, read-only or not, because its reads return secrets. Open HubSpot's: it asks before every call too, because a View-only sign-in still lists its tools that write. The two notes at the dialog's foot are the facts worth knowing before connecting one.",
     render: () => <McpScene servers={MCP_NONE} answer="authorize" />,
   },
   {

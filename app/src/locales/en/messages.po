@@ -517,6 +517,10 @@ msgid "{label} API key"
 msgstr "{label} API key"
 
 #: src/components/connections/McpConnectDialog.jsx
+msgid "{label} can change your data as well as read it, so Duct asks you before every call to it."
+msgstr "{label} can change your data as well as read it, so Duct asks you before every call to it."
+
+#: src/components/connections/McpConnectDialog.jsx
 msgid "{label} can reach your account’s secrets, so Duct asks you before every call to it."
 msgstr "{label} can reach your account’s secrets, so Duct asks you before every call to it."
 
@@ -4393,6 +4397,10 @@ msgstr "Duct {version} is available"
 #: src/components/connections/McpServers.jsx
 #~ msgid "Duct asks before it runs a tool its server doesn’t mark as read-only, and before every call to a server you added by address."
 #~ msgstr "Duct asks before it runs a tool its server doesn’t mark as read-only, and before every call to a server you added by address."
+
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Duct asks you before every call to {label}."
+msgstr "Duct asks you before every call to {label}."
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Duct asks you before every call to a server added by address."

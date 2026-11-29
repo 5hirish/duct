@@ -32,6 +32,31 @@ const PHASE_BROWSER = "browser";
 // The shape of an address, not a sentence: the same in every language.
 const EXAMPLE_SERVER_URL = "https://mcp.example.com/mcp";
 
+// Why a preset whose "read-only" Duct does not believe asks before every call
+// (backend/service/mcp/presets.py, trust_read_only). Infrastructure reads hand
+// back secrets; an application's View-only consent still lists its write
+// tools, so the card is what stops a write. A preset missing here gets the
+// plain sentence, never a guessed reason: HubSpot was once told it could reach
+// the account's secrets because that was the only sentence there was.
+const ASK_SECRETS = "secrets";
+const ASK_WRITES = "writes";
+const ASKS_FIRST_BECAUSE = {
+  railway: ASK_SECRETS,
+  cloudflare: ASK_SECRETS,
+  hubspot: ASK_WRITES,
+};
+
+function AsksFirstNote({ preset, label }) {
+  const because = ASKS_FIRST_BECAUSE[preset.id];
+  if (because === ASK_SECRETS) {
+    return <Trans>{label} can reach your account&rsquo;s secrets, so Duct asks you before every call to it.</Trans>;
+  }
+  if (because === ASK_WRITES) {
+    return <Trans>{label} can change your data as well as read it, so Duct asks you before every call to it.</Trans>;
+  }
+  return <Trans>Duct asks you before every call to {label}.</Trans>;
+}
+
 /**
  * @param preset  `{ id, label, key_url }` for a server offered by name, or
  *   null for one added by its address.
@@ -386,9 +411,7 @@ export default function McpConnectDialog({
                   A tool {label} marks read-only runs straight away. Anything else asks you first, every time.
                 </Trans>
               ) : preset ? (
-                <Trans>
-                  {label} can reach your account&rsquo;s secrets, so Duct asks you before every call to it.
-                </Trans>
+                <AsksFirstNote preset={preset} label={label} />
               ) : listing ? (
                 <Trans>Duct asks you before every call to a server from the MCP Registry.</Trans>
               ) : (

@@ -517,6 +517,10 @@ msgid "{label} API key"
 msgstr "{label} APIキー"
 
 #: src/components/connections/McpConnectDialog.jsx
+msgid "{label} can change your data as well as read it, so Duct asks you before every call to it."
+msgstr "{label} はデータの読み取りだけでなく変更もできるため、Duct はそれへの呼び出しごとに確認します。"
+
+#: src/components/connections/McpConnectDialog.jsx
 msgid "{label} can reach your account’s secrets, so Duct asks you before every call to it."
 msgstr "{label} はアカウントの機密情報にアクセスできるため、Duct はそれへの呼び出しごとに確認します。"
 
@@ -3447,7 +3451,7 @@ msgstr "消費者"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Contacts, deals and pipeline stages from your HubSpot account. Grant read-only permissions during sign-in. Until Duct's connector is listed, HubSpot will ask you to type \"I accept the risk\" to continue."
-msgstr ""
+msgstr "HubSpot アカウントのコンタクト、取引、パイプラインのステージ。サインイン時は読み取り専用の権限を許可してください。Duct のコネクターが掲載されるまでは、続行するために HubSpot から「I accept the risk」と入力するよう求められます。"
 
 #: src/lib/agentScopes.js
 msgid "Content"
@@ -4393,6 +4397,10 @@ msgstr "Duct {version} が利用可能です"
 #: src/components/connections/McpServers.jsx
 #~ msgid "Duct asks before it runs a tool its server doesn’t mark as read-only, and before every call to a server you added by address."
 #~ msgstr "Ductは、サーバーが読み取り専用としてマークしていないツールを実行する前、およびアドレスで追加したサーバーへのすべての呼び出しの前に確認します。"
+
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Duct asks you before every call to {label}."
+msgstr "Duct は {label} へのすべての呼び出しの前に確認します。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Duct asks you before every call to a server added by address."
