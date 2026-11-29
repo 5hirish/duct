@@ -501,7 +501,10 @@ function ChannelRow({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{label}</span>
-            <span className="block truncate text-xs text-muted-foreground">
+            {/* Wraps, never truncates: on a phone the chevron and the switch
+                left this sentence four words before its ellipsis, and it is
+                the line that says what to do. It is Duct's own short copy. */}
+            <span className="block text-xs text-muted-foreground">
               {/* "By hand" only when there is truly no account to post through.
                   An account the scheduler holds but this project has not
                   linked said "Posting by hand" too, which read as Duct not
@@ -755,12 +758,14 @@ function AccountCard({ account, linked, busy, onToggle, noAvatar = false, muted 
 
       <div className="min-w-0 flex-1">
         <p className={cn("truncate text-sm font-semibold", muted && "text-muted-foreground")}>@{account.username}</p>
-        <p className="truncate text-xs text-muted-foreground">
+        {/* Wraps rather than truncates: beside the Link button a phone cut
+            "via Zernio" to "via Zer…", and the scheduler is the point. */}
+        <p className="line-clamp-2 text-xs text-muted-foreground">
           {muted ? <Trans>At {scheduler}</Trans>
             : scheduler ? <Trans>{platform} · via {scheduler}</Trans> : platform}
         </p>
         {account.needs_reconnect && (
-          <p className="truncate text-xs text-warning"><Trans>Reconnect it in {scheduler}</Trans></p>
+          <p className="line-clamp-2 text-xs text-warning"><Trans>Reconnect it in {scheduler}</Trans></p>
         )}
       </div>
 

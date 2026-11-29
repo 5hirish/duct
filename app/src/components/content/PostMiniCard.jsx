@@ -114,16 +114,47 @@ export default function PostMiniCard({ day, post, schedule, onRevise, variant = 
     const typeLabel = POST_TYPE_LABELS[postType];
     const objective = day?.objective || "";
     const badge = schedule?.kind === "scheduled" ? SCHEDULED_META : sMeta;
+    const typeName = typeLabel ? i18n._(typeLabel) : titleCase(postType);
+    // Rendered twice, one copy hidden by width: at the side from @md, on the
+    // meta line below it. A narrow row (a phone, a squeezed pane) that kept
+    // its side column left the title three words a line.
+    const statusEl = schedule?.missed ? (
+      <Badge variant="warning"><Trans>Missed</Trans></Badge>
+    ) : status === PostStatus.PENDING ? (
+      (postId || onRevise) && (
+        <span className="flex items-center gap-0.5 text-xs text-muted-foreground group-hover/row:text-foreground group-focus-visible/row:text-foreground">
+          <span className="hidden opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 @md:inline">
+            {postId ? <Trans>Open post</Trans> : <Trans>Draft post</Trans>}
+          </span>
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      )
+    ) : (
+      <Badge variant={badge.badgeVariant}>{i18n._(badge.label)}</Badge>
+    );
+    // On the narrow meta line a scheduled post's pill carries its time
+    // (clock, time, the Scheduled blue) instead of the word: the two said one
+    // thing twice and left the pillar a letter.
+    const timeInPill = Boolean(
+      !schedule?.missed && status !== PostStatus.PENDING && schedule?.kind === "scheduled" && schedule?.time
+    );
+    const narrowStatus = timeInPill ? (
+      <Badge variant={SCHEDULED_META.badgeVariant}>
+        <Clock className="size-2.5" aria-hidden />
+        {schedule.time}
+        <span className="sr-only">{i18n._(SCHEDULED_META.label)}</span>
+      </Badge>
+    ) : statusEl;
     inner = (
       <div
         className={cn(
-          "flex items-center gap-3 rounded-lg px-2 py-2 transition-colors group-hover/row:bg-muted/60",
+          "flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors group-hover/row:bg-muted/60 @md:items-center @md:gap-3",
           updated && "bg-primary/5"
         )}
       >
         {/* The agenda's spine: weekday over day number, the way a calendar's
             schedule view reads. The week header above carries the month. */}
-        <div className="w-9 shrink-0 text-center leading-none">
+        <div className="w-9 shrink-0 pt-0.5 text-center leading-none @md:pt-0">
           {date && (
             <>
               <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -134,8 +165,9 @@ export default function PostMiniCard({ day, post, schedule, onRevise, variant = 
           )}
         </div>
 
-        {/* The cover once there is one; the post type until then. */}
-        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-muted/40 text-muted-foreground">
+        {/* The cover once there is one; the post type until then. Below @md
+            the title needs the room more, and the type moves into the meta. */}
+        <div className="hidden size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-muted/40 text-muted-foreground @md:flex">
           {thumb ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumb} alt="" className="size-full object-cover" />
@@ -146,37 +178,50 @@ export default function PostMiniCard({ day, post, schedule, onRevise, variant = 
 
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-medium leading-snug">{title}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground">
+          {/* One line below @md, where the words that can be long (pillar,
+              goal) truncate and the status closes the line; wrapping there
+              stacked one fact per line with a dot dangling off each. */}
+          <div className="mt-1 flex min-w-0 items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-2xs text-muted-foreground @md:mt-0.5 @md:flex-wrap @md:overflow-visible @md:whitespace-normal">
             {/* Said in words as well as the tint, so it survives greyscale
                 and a screen reader. */}
             {updated && (
               <>
-                <span className="inline-flex items-center gap-1 font-semibold text-brand">
+                {/* The word below @md is the icon alone (and still read
+                    aloud): on a crowded phone line it took the pillar's room. */}
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand" title={t`Updated`}>
                   <RefreshCw className="size-2.5" aria-hidden />
-                  <Trans>Updated</Trans>
+                  <span className="sr-only @md:not-sr-only"><Trans>Updated</Trans></span>
                 </span>
                 <span aria-hidden>·</span>
               </>
             )}
-            <span>{typeLabel ? i18n._(typeLabel) : titleCase(postType)}</span>
-            {pillar && <><span aria-hidden>·</span><span>{titleCase(pillar)}</span></>}
+            <span className="shrink-0" title={typeName}>
+              <TypeIcon className="size-3 @md:hidden" aria-hidden />
+              <span className="sr-only @md:not-sr-only">{typeName}</span>
+            </span>
+            {pillar && <><span aria-hidden className="hidden @md:inline">·</span><span className="min-w-0 truncate">{titleCase(pillar)}</span></>}
             {objective && (
               <>
                 <span aria-hidden>·</span>
-                <span className="inline-flex items-center gap-1">
-                  <Target className="size-2.5" aria-hidden />
+                {/* A goal is a word or two, so the pillar gives way first
+                    and the goal after it, before the status is pushed out. */}
+                <span className="inline-flex min-w-0 shrink-[0.25] items-center gap-1">
+                  <Target className="size-2.5 shrink-0" aria-hidden />
                   <span className="sr-only"><Trans>Goal:</Trans></span>
-                  {titleCase(objective)}
+                  <span className="truncate">{titleCase(objective)}</span>
                 </span>
               </>
             )}
             {schedule?.time && (
               <>
-                <span aria-hidden>·</span>
-                <span className="inline-flex items-center gap-1"><Clock className="size-2.5" aria-hidden />{schedule.time}</span>
+                <span aria-hidden className={cn(timeInPill && "hidden @md:inline")}>·</span>
+                <span className={cn("inline-flex shrink-0 items-center gap-1", timeInPill && "hidden @md:inline-flex")}>
+                  <Clock className="size-2.5" aria-hidden />{schedule.time}
+                </span>
               </>
             )}
-          </p>
+            {narrowStatus && <span className="ml-auto shrink-0 pl-1 @md:hidden">{narrowStatus}</span>}
+          </div>
           {/* A day planned from shipped work says what it teaches and what it stands on. */}
           {dayIdea(day) && (
             <p className="mt-0.5 line-clamp-2 text-2xs leading-snug text-muted-foreground">{dayIdea(day)}</p>
@@ -184,25 +229,10 @@ export default function PostMiniCard({ day, post, schedule, onRevise, variant = 
           <SourceChips day={day} size="xs" max={2} className="mt-1" />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Platforms only where there is room; the title outranks them. */}
-          {platformBadges.length > 0 && (
-            <span className="hidden items-center gap-1 @md:flex">{platformBadges}</span>
-          )}
-          {schedule?.missed ? (
-            <Badge variant="warning"><Trans>Missed</Trans></Badge>
-          ) : status === PostStatus.PENDING ? (
-            (postId || onRevise) && (
-              <span className="flex items-center gap-0.5 text-xs text-muted-foreground group-hover/row:text-foreground group-focus-visible/row:text-foreground">
-                <span className="opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100">
-                  {postId ? <Trans>Open post</Trans> : <Trans>Draft post</Trans>}
-                </span>
-                <ChevronRight className="size-4" aria-hidden />
-              </span>
-            )
-          ) : (
-            <Badge variant={badge.badgeVariant}>{i18n._(badge.label)}</Badge>
-          )}
+        {/* Platforms only where there is room; the title outranks them. */}
+        <div className="hidden shrink-0 items-center gap-2 @md:flex">
+          {platformBadges.length > 0 && <span className="flex items-center gap-1">{platformBadges}</span>}
+          {statusEl}
         </div>
       </div>
     );

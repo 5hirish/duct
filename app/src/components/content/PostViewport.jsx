@@ -299,10 +299,12 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
   return (
     <div className="flex h-full flex-col overflow-hidden">
       {/* Unified header */}
-      <header className="shrink-0 border-b border-border/60 px-5 py-3">
-        <div className="flex items-start justify-between gap-4">
+      {/* @container: the actions sit beside the title from @lg and under it
+          below that. Beside it on a phone they cut the title to two words. */}
+      <header className="@container shrink-0 border-b border-border/60 px-5 py-3">
+        <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start @lg:justify-between @lg:gap-4">
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold leading-tight">
+            <h1 className="line-clamp-2 text-base font-semibold leading-tight">
               {post.topic || post.post_dir_slug || t`Untitled post`}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
