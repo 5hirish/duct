@@ -23,6 +23,31 @@ What lives here and what does not:
 Everything agent-specific stays in the runner — what the prompt says, which
 tools are bound, what an artifact payload means. This module knows only how to
 talk to LangChain.
+
+Three runners use it now (audit, insights, content). A V1 runner never talks to
+``init_chat_model`` or drives ``astream`` itself. Also here:
+
+* ``build_ask_user_tool``, the LangChain half of the human-in-the-loop port.
+* ``structured_output`` for a one-shot typed answer, never
+  ``with_structured_output``: it asks Claude for its own JSON-schema output,
+  since the integration's default forces a tool call that Fable 5.1 refuses.
+* ``compact_thread``, the one emergency compaction on a real ``context_window``
+  overflow: LangChain's ``SummarizationMiddleware`` forced by a one-message
+  trigger, keeping the last ``COMPACT_KEEP_TOKENS``, written back as the tools
+  node so the graph's next step is the request that failed; deepagents' own
+  summarisation event is cleared in the same write. Both summarisers put the
+  summary text on ``context_compacted``, which the recorder stores as an
+  ``EventKind.COMPACTED`` row. deepagents summarises inside the ``model`` node,
+  so ``is_summarization_call`` and ``compaction_summary`` read the
+  ``lc_source: summarization`` tag rather than a node name.
+* The image middleware. Whether a model reads images is ``MODEL_SEES_IMAGES``
+  (``agents/models.py``), per model, never per provider. Anthropic takes image
+  blocks inside a tool result; the OpenAI chat API refuses them, so
+  ``ToolImagesInUserTurnMiddleware`` moves them into a user message.
+  ``SeenImagePruneMiddleware`` swaps the base64 for a note after the call that
+  looked at it, because the Postgres saver writes the whole ``messages``
+  channel per superstep and a picture left in state would be copied into every
+  later checkpoint.
 """
 
 from __future__ import annotations

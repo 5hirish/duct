@@ -33,6 +33,11 @@ the system prompt into the turn. Put the memory digest first instead and the
 match ends at the first block, because memory moved in between. Hence
 :data:`BLOCK_ORDER`, which is the whole point of the module and the one thing
 not to "tidy" into declaration order.
+
+An agent with a block of its own may set an unlisted tag: it renders after the
+ordered blocks and before the request. Anything a *second* agent starts using
+belongs in ``BLOCK_ORDER``, where its cache position is a decision somebody
+made on purpose.
 """
 
 from __future__ import annotations

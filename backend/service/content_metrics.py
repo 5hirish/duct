@@ -13,6 +13,10 @@ the other does not is a number that shows in one place and not the other.
 Writing has one rule: **a number a person entered is never overwritten by a
 sync.** ``merge_manual_metrics`` records which metrics were typed in under
 ``manual_keys``; ``merge_synced_metrics`` skips every alias of those.
+
+Zernio's adapter writes the canonical names and leaves out a metric it reports
+as 0 where the platform reports none, because unknown is not zero. Read through
+``metric_value``, never ``perf.get(...)``.
 """
 
 from __future__ import annotations

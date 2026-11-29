@@ -29,6 +29,12 @@ cooldown. That is cheaper than a database write on the hot path of every rate
 limit, and it keeps the desktop sidecar identical to the server. The API is two
 functions rather than an exposed dict precisely so a Redis or table-backed
 implementation can replace the storage without touching either caller.
+
+The identity is ``HMAC-SHA256(process salt, key)[:16]``. Recorded in
+``ReportedRetryMiddleware._give_up``, consumed by
+``agents/tiers.resolve_tier_model``'s ``cooling`` set, reported to the browser as
+``tier_skipped`` on ``PIPELINE_STARTED``. The design record is
+``docs/engineering/2026-09-08-quota-aware-tier-ladder.md``.
 """
 
 from __future__ import annotations

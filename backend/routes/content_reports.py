@@ -18,6 +18,29 @@ In process, one API worker: a live run is a task in ``_runs``; a second
 request for the same project and template while it runs joins it rather
 than starting another. A failure stays on the entry until the next start,
 so the tab can say what went wrong after the page it happened on is gone.
+
+Three things worth knowing before changing it:
+
+* **The templates are data** (``agents/insights/report_templates.py``): a
+  question, the sources that can answer it, and the blocks to fill, each naming
+  the sources that can fill it. A block none of the chosen sources can fill is
+  left out of the plan the model gets (``report_plan_block``), never left for a
+  guess. A source is a connector with an insights catalog, the project's
+  schedulers (one source), or an MCP preset whose read-only tools Duct trusts
+  (OpenSEO, PostHog). A report run mounts the MCP tools with no pause, so
+  anything that would ask first answers ``needs_approval`` instead.
+* **The schedulers are a FetchData entity** (``social_post_metrics``,
+  ``agents/insights/catalog/publishers.py``), read through
+  ``service/publishers/metrics.collect_reported_posts``, the same fan-out the
+  per-post table uses, so the agent and the table cannot disagree about a
+  post's numbers. They are a vendor key on the owner, not a connector on the
+  user, so ``fetchers.fetch_entity`` branches to ``fetch_publishers`` before
+  resolving connector credentials, and ``setup.data_sources_block`` adds their
+  line by hand.
+* **A refused payload gets a repair turn, never a silent loss.** ``run_report``
+  parses the closing tag against ``GrowthReport``; counts over the limits are
+  clamped, anything else goes back to the model as problems, up to
+  ``REPORT_REPAIR_TURNS``.
 """
 
 from __future__ import annotations

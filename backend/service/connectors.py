@@ -1,4 +1,32 @@
-"""Connector registry, auth context, and adapter protocol."""
+"""Connector registry, auth context, and adapter protocol.
+
+A ``list_accounts`` row has a canonical half the browser reads and a native
+half it never does: ``account_id`` / ``account_name`` name the thing being
+**picked** (the GA4 property, the GTM container, not its parent account, which
+several rows share), and the optional ``entity_url`` / ``entity_detail`` /
+``entity_meta`` (built with ``entity_facts``) are what the picker renders as a
+favicon, a disambiguating line and short chips. Vocabulary is server-side too
+(``ConnectorMeta.entity_noun``), so adding a connector stays one registration,
+not a registration plus a frontend table edit.
+
+``ConnectorMeta.server_only_keys`` names credential keys **no request may
+write**, and both routes that take credentials from a body refuse them. It
+exists for the GitHub App (``service/github/app.py``): Duct's private key mints
+a token for any installation id it is handed, so an id a browser could store
+is someone else's repository. The four Google connectors' ``refresh_token`` is
+server-only for the same reason (issue #456): ``POST
+/api/user/connectors/connect-link`` names the user, the OAuth callback parks
+the grant, and ``POST /api/user/connectors/claim`` stores it merged over the
+row (``service/connector_store.store_oauth_grant``, so a reconnect keeps the
+MCC id). **No Google token reaches a client**, in a redirect, a response or
+browser storage, and every reader resolves from stored rows.
+``ConnectorMeta.settings_keys`` is the opposite list: non-secret keys the user
+may change on a stored row (``PATCH /api/user/connectors/{id}``), today only
+the Ads ``login_customer_id``.
+
+A new reporting connector is an ``Endpoint`` and an ``ApiError`` subclass over
+``service/rest.py``, with a request-shape test (``tests/fakes.py``).
+"""
 
 from __future__ import annotations
 

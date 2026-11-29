@@ -12,6 +12,47 @@ calls. These accept it and ignore the schema, so a canned response can carry
 ``FakeMessagesListChatModel`` *cycles* its responses rather than exhausting
 them: a two-turn test needs two entries, and a turn that must fail needs
 ``RaisingFake`` or ``FlakyFake`` rather than an empty list.
+
+Why the offline suite is shaped the way it is:
+
+* **The real harness runs, only the model is canned.** Drive the V1 loop with
+  these fakes plus the ``emitted`` fixture (``conftest.py``) and assert on
+  events, tool names and payloads, never on prompt prose: a wording test fails
+  on every copy edit and catches nothing an eval would not.
+* **The suite cannot open a socket.** ``conftest.py``'s autouse ``no_network``
+  raises on ``socket.connect`` for anything not marked ``live``, loopback
+  included, because an agent sandbox or a corporate runner exports
+  ``HTTPS_PROXY=http://localhost:<port>``: a guard that waves loopback through
+  waves the whole internet through. A ``skipif`` on a key is not a gate either,
+  since ``get_configs()`` reads ``backend/.env.local``.
+* **Fake at the seam the vendor gives you.** For the sync reporting connectors
+  that is the vendor's own ``api()`` wrapper, and for the retry loop under them
+  ``service/rest.py`` (``tests/test_rest_transport.py``: five connectors share
+  it). ``FakeAdsClient`` keeps the Google Ads library's local machinery
+  (``get_type``, ``enums``, ``copy_from``, the GAPIC path helpers) and replaces
+  only ``get_service``: a stub of attribute bags passes while a field is
+  misspelled and an enum is not a member, the bug class worth catching in code
+  that changes what a customer spends. A real ``GoogleAdsClient`` refreshes
+  OAuth at construction, so this is also the only offline way into those
+  executors. ``FakeDiscoveryService`` does the same for GA4, whose
+  ``discovery.build()`` fetches a document first, answering by dotted call
+  path. The GTM fake in ``test_execution_policy.py`` stays there on purpose:
+  it keeps container state so a read can follow a write.
+* **A fetcher's test fakes the transport, not the client.** Client fakes never
+  run the code that builds a read request, which is where GA4 landing pages
+  broke for six weeks with every test green. ``FakeWire`` replaces
+  ``httpx.request`` beneath ``service/rest.py`` so a whole Meta, Apple, Stripe,
+  RevenueCat or GitHub pull runs with the vendor's encoding and pagination real
+  (``test_rest_connector_requests.py``); ``RecordingHttp`` plus
+  ``discovery_build_offline`` let ``googleapiclient`` build Search Console and
+  the GA4 admin API from its shipped discovery documents
+  (``test_gsc_fetchers.py``); the GA4 Data API test fakes only
+  ``BetaAnalyticsDataClient``; ``FakeAdsClient.search_stream`` answers the Ads
+  read fetchers with real ``GoogleAdsRow`` protos and logs the GAQL in
+  ``queries`` (``test_google_ads_fetchers.py``). A new fetcher adds one of these:
+  assert on the request that would have gone over the wire, then on the parsed
+  rows. ``test_vendor_contracts.py`` checks every lazily imported SDK name and
+  GAQL field still exists in the installed package.
 """
 
 from __future__ import annotations

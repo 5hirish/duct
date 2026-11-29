@@ -32,6 +32,9 @@ changes what compression means.
 A missing dependency is not an error. Self-host builds and the PyInstaller
 sidecar may ship without the Rust extension, and a compressor that cannot load
 must degrade to the payload we would have sent anyway rather than fail a fetch.
+
+Reached from a ``UserPreferences`` flag (``context_compression``, default on),
+threaded through the runner the way ``artifact_format`` is.
 """
 
 from __future__ import annotations

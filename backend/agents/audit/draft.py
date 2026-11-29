@@ -26,6 +26,11 @@ The event shape is ``{"layer": ..., "fields": {name: {"value", "provenance"}}}``
 The app merges it into the project at once (``lib/projectDraft.js``) and sends
 it to ``POST /api/user/projects/{id}/draft``, where the same rules run against
 what the server holds (``service/project_draft.py``).
+
+The documents are read in the ``READ_DOCUMENTS`` step, before competitor
+research, and reach the rest of the run only as the business context they
+seed: their text never rides in the audit's own turn. Emitted as
+``PROJECT_DRAFT`` only when the run sets ``draft_project``.
 """
 
 from __future__ import annotations

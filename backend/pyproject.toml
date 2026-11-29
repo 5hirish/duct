@@ -159,7 +159,21 @@ filterwarnings = [
 # rules (bandit, flake8-datetimez, pylint, refurb, pyupgrade, ...), which
 # would turn every future ruff bump into a repo-wide lint sweep rather than
 # a version bump. Pin to the baseline this codebase has always run under.
-select = ["E4", "E7", "E9", "F"]
+select = ["E4", "E7", "E9", "F", "DTZ003", "DTZ005", "TID251"]
+# Beyond the baseline, three rules that were prose in backend/AGENTS.md:
+# DTZ003/DTZ005: never a naive datetime.now() / utcnow(). Every persisted
+# timestamp is UTC-aware (utils/dates.utcnow); naive ones compare and serialise
+# differently on SQLite (desktop) and Postgres (Railway).
+# TID251: raw JSONB fails to compile on SQLite, so JSON columns use
+# models/columns.json_column(), whose variant still renders JSONB on Postgres.
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"sqlalchemy.dialects.postgresql.JSONB".msg = "Use models.columns.json_column(): raw JSONB fails to compile on SQLite (the desktop sidecar)."
+
+[tool.ruff.lint.per-file-ignores]
+# The variant itself, and the test that teaches SQLite to compile JSONB.
+"models/columns.py" = ["TID251"]
+"tests/test_project_invitations.py" = ["TID251"]
 
 [build-system]
 requires = ["poetry-core>=2.0"]
