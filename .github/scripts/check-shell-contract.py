@@ -43,6 +43,18 @@ So this checks:
    three languages that must agree, so they are pinned here — a deliberate edit
    means updating this list and saying why in the PR.
 
+4. Every Tauri config that declares `app.windows` gives `main` the same five
+   settings. Tauri *replaces* the array when it merges a `--config` overlay, so
+   a setting made only in the base config silently vanishes from dev, local
+   and self-host builds (`local` once lacked `visible: false` and opened a
+   blank window beside the splash). See WINDOW_SETTINGS for why each matters.
+
+5. The capability files grant identical permission lists, so no build shape is
+   ever the one that reaches further than the others.
+
+6. `desktop/src/salve.webp` is byte-identical to the app's copy. It is
+   duplicated only because `frontendDist` bundles `desktop/src/` alone.
+
 Usage: check-shell-contract.py [base-ref]   # base-ref defaults to origin/main
 """
 
@@ -74,6 +86,28 @@ CREDENTIAL_STORES = {
     (CHATGPT_RS, "KEYCHAIN_SERVICE"): "ai.getduct.desktop.chatgpt",
     (APPDIRS_PY, "APP_IDENTIFIER"): "ai.getduct.desktop",
 }
+
+# What every config's `main` window must say, and why. See point 4 above.
+WINDOW_SETTINGS = {
+    "create": (
+        False,
+        "the shell builds `main` itself (open_main_window) so it can attach the\n"
+        "    navigation guard, which Tauri only allows while a window is being built",
+    ),
+    "visible": (
+        False,
+        "`main` starts hidden behind the splash; on_page_load (or SPLASH_DEADLINE)\n"
+        "    reveals it. Visible, it opens as a blank frame beside the splash",
+    ),
+    "dragDropEnabled": (
+        False,
+        "Tauri's native file-drop handler answers every drag itself on macOS, so\n"
+        "    WKWebView never sees dragenter or drop and file drops do nothing in the app",
+    ),
+    "center": (True, "at 1200x800 the window otherwise runs under the taskbar on small screens"),
+    "preventOverflow": (True, "same reason as center: the window must fit the screen it opens on"),
+}
+SALVE_COPIES = ("desktop/src/salve.webp", "app/public/art/mosaic/salve.webp")
 
 
 def read_base(ref: str, path: str) -> str | None:
@@ -183,9 +217,74 @@ def credential_identity() -> list[str]:
     return problems
 
 
+def window_configs() -> list[str]:
+    """`main` carries WINDOW_SETTINGS in every config that declares windows."""
+    problems: list[str] = []
+    configs = sorted(SRC_TAURI.glob("tauri*.json"))
+    if not any(c.name == "tauri.conf.json" for c in configs):
+        return [f"{TAURI_CONF} not found"]
+    for conf in configs:
+        windows = json.loads(conf.read_text(encoding="utf-8")).get("app", {}).get("windows")
+        if windows is None:
+            if conf.name == "tauri.conf.json":
+                problems.append(f"{TAURI_CONF} declares no app.windows")
+            continue  # an overlay without windows inherits the base's
+        main = next((w for w in windows if w.get("label") == "main"), None)
+        if main is None:
+            problems.append(f"desktop/src-tauri/{conf.name}: app.windows has no `main` entry")
+            continue
+        for key, (expected, why) in WINDOW_SETTINGS.items():
+            if main.get(key) is not expected:
+                problems.append(
+                    f"desktop/src-tauri/{conf.name}: main.{key} is {main.get(key)!r},"
+                    f" expected {json.dumps(expected)}.\n    Why: {why}."
+                )
+    return problems
+
+
+def capability_parity() -> list[str]:
+    """Every capability file grants the same permissions."""
+    lists = {
+        p.name: sorted(json.loads(p.read_text(encoding="utf-8")).get("permissions", []), key=str)
+        for p in sorted(CAPABILITIES.glob("*.json"))
+    }
+    if len(set(map(json.dumps, lists.values()))) <= 1:
+        return []
+    union = set().union(*(set(map(str, v)) for v in lists.values()))
+    diffs = [
+        f"{name} lacks {sorted(union - set(map(str, perms)))}"
+        for name, perms in lists.items()
+        if union - set(map(str, perms))
+    ]
+    return [
+        "capabilities/*.json grant different permission lists: " + "; ".join(diffs) + ".\n"
+        "    They must match exactly, so no build shape reaches further than another."
+    ]
+
+
+def salve_copy() -> list[str]:
+    """The splash's first-run panel is the app's panel, byte for byte."""
+    paths = [REPO_ROOT / p for p in SALVE_COPIES]
+    missing = [str(p.relative_to(REPO_ROOT)) for p in paths if not p.exists()]
+    if missing:
+        return [f"missing {', '.join(missing)}"]
+    if paths[0].read_bytes() != paths[1].read_bytes():
+        return [
+            f"{SALVE_COPIES[0]} differs from {SALVE_COPIES[1]}.\n"
+            f"    The panel was regenerated: copy it over (frontendDist bundles desktop/src/ alone)."
+        ]
+    return []
+
+
 def main() -> int:
     base = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
-    errors: list[str] = command_registrations() + credential_identity()
+    errors: list[str] = (
+        command_registrations()
+        + credential_identity()
+        + window_configs()
+        + capability_parity()
+        + salve_copy()
+    )
 
     head_conf = (REPO_ROOT / TAURI_CONF).read_text(encoding="utf-8")
     head_cargo = (REPO_ROOT / CARGO_TOML).read_text(encoding="utf-8")

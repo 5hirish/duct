@@ -1,7 +1,7 @@
 # Duct app — design & UX guide
 
 [`AGENTS.md`](AGENTS.md) holds the mechanical UI rules — container sizing,
-units, CSS file layout, accessibility basics. This file holds what the app
+units, CSS file layout. This file holds what the app
 should **look, feel, and sound like**: the design system as actually built,
 one canonical pattern per job, and the principles that keep new screens from
 reading as generated defaults. The deep reasoning behind the layout system

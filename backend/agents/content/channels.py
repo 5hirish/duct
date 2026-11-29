@@ -18,6 +18,10 @@ A post's *primary channel* (platforms[0]) picks the playbook the agent drafts
 with. Three have one: TikTok (visual), and X and LinkedIn (text). Any other
 channel falls back to the TikTok playbook with ``supported=False`` so the UI
 and the prompt can say no dedicated agent exists yet.
+
+``RULES`` holds each platform's limit, fold, replies that publish, media and
+metrics support; the writer, both publish paths, the review and the app (via
+``post.channel``) all read it. A new channel is a row there, never a column.
 """
 
 from __future__ import annotations

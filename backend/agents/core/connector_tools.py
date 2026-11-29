@@ -39,6 +39,15 @@ Domain logic is plain Python; ``build_connector_tools_lc`` is the thin binder,
 the same split as ``agents/core/memory_tools.py``. Only a LangChain binder
 exists because only V1 mounts these — write the SDK one if V3 ever needs it,
 not before.
+
+The audit mounts ``ListDataSources`` always, and ``SelectAccount`` and
+``RequestConnection`` when the run has a project; its system prompt holds the
+rule (Search Console only, after the report, once) and the onboarding audit's
+user turn (``draft_project``) is the trigger, so the cached prefix is identical
+across every other audit. The content agents mount all three plus ``FetchData``
+and ``ReadConnectorNotes`` (issue #552), and their cached prompt carries the same
+entity catalog as insights (``agents/content/prompts.project_data_section``), so
+an entity id means one thing to both.
 """
 
 from __future__ import annotations

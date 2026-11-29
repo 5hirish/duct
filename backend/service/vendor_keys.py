@@ -13,6 +13,13 @@ A project spends its owner's key, the way it spends its owner's connectors, so
 only the owner connects one. The routes are generic over ``VENDOR_KEYS`` in
 ``routes/content.py``; each vendor declares one ``VendorKey`` beside its client
 with a ``check``: the cheapest authenticated read that proves a pasted key works.
+
+A new user-facing vendor declares one ``VendorKey`` beside its client (with a
+``check``: the cheapest read that proves a pasted key works) and joins
+``_vendor_key`` in ``routes/content.py``; the routes, the app's ``VendorKeyForm``
+and the tests are already generic. Never read the vendor's ``Configs`` key
+directly. A vendor's 401 is about that key, so it never reaches the browser as
+a 401: the app signs the user out on one.
 """
 
 from __future__ import annotations

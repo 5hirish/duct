@@ -35,6 +35,27 @@ this run was not shown (``source_problems``). The refs are the reflection
 branch's (#270), kept so the two read the same way.
 
 No agent framework here: the runner calls these off the event loop.
+
+Ranked, not newest-first: what a change taught beats when it merged
+(``significance``); the first ``MAX_ITEMS`` get their detail and the next
+``MAX_MORE`` stay citable by title. A pull request's detail is its why plus its
+Launch line (``service/github/prose.py``); one whose Launch line says to wait is
+shown ``[launch held]`` and a day may not cite it. Commits a merge brought in
+are dropped beside their pull request (``fetch.mark_branch_commits``). A public
+repository adds its changelog's new entries and open "help wanted" issues
+(``service/github/work.repository_facts``). More sources: ``feed_mcp.py``
+(Linear and Notion, #565), ``feed_more.py`` (the project's RSS feeds) and
+``milestones.py`` (star counts, GA4's best week); ``feed_read.py`` is
+``read_shipped_work``, which opens one item whole.
+
+A day citing the feed carries a ``DayBrief`` (reader, idea, evidence with refs,
+quotable line, ask): the draft runs later in its own session and reads the
+story from ``prompts._story_stanza``, and the runner's ``_day_story`` rebuilds
+the day's sources as ``session.story`` (``story_digest``) so
+``read_shipped_work`` opens them again. What a plan left out rides on
+``strategy.feed.set_aside`` and comes back marked ``[set aside before]``
+(``set_aside_refs``). A day renamed outside a feed run drops its sources and
+brief (``story_moved``).
 """
 
 from __future__ import annotations

@@ -36,6 +36,15 @@ Both tools return plain strings and hold no session, key or write path, so
 an injected instruction has nothing to reach — the same posture the SDK
 enrichment sub-agents took with ``tools=[WebSearch, WebFetch]`` and nothing
 else.
+
+Anthropic's built-in search is versioned per model (Opus 5.5 and Sonnet 5.5
+take ``web_search_20260209``, the rest the basic variant). Every other provider
+gets Duct's own ``WebSearch``, a function tool over an isolated grounded Gemini
+call (``service/google/gemini/search.py``), because Gemini refuses
+``google_search`` beside function declarations on 2.5 outright and on 3.x
+without a ``tool_config`` flag langchain-google-genai drops whenever
+``tool_choice`` is set. ``tests/test_web_search.py`` holds that matrix, measured,
+as ``live`` tests.
 """
 
 from __future__ import annotations

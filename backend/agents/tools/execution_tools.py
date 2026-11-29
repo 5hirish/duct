@@ -12,11 +12,12 @@ property rather than a limitation:
   construction (service/execution/policy.py). An agent cannot talk itself past
   the review gate at any autonomy level.
 
-Two binders, one set of tool bodies: ``build_execution_tools_lc`` for the V1
-(LangChain/deepagents) runners and ``build_execution_mcp_server`` for the V3
-Claude Agent SDK runners, which mount it as the in-process ``duct_execute``
-MCP server. The domain functions below are plain — the ports rule is that a
-second harness costs a binder, never a second implementation.
+One binder, ``build_execution_tools_lc``, over shared descriptions, argument
+schemas and plain domain functions — the ports rule is that a second harness
+costs a binder, never a second implementation. Autonomy (``ask | assisted |
+auto``) changes how often an agent interrupts, never what may auto-apply:
+``service/execution/policy.py`` is the one place that decides, and it does not
+consult the model.
 
 DB access runs in ``asyncio.to_thread`` (sync SQLModel sessions) so tool calls
 never block the SSE event loop; executor previews/applies do network I/O and

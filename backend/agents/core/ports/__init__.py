@@ -93,6 +93,15 @@ Enforcement
 ``tests/test_harness_boundaries.py`` fails if an agent-framework import appears
 outside the adapter allowlist. That is what makes "modular" a property of the
 codebase rather than an intention in a document.
+
+The human-in-the-loop port is the worked example of writing the adapter on the
+second implementation: ``PauseFn`` (``agents/core/session.py``) was declared
+only once the LangGraph ``interrupt()`` implementation
+(``agents/core/lc.interrupt_pause``) existed beside the Future bridge. A tool
+body takes a ``PauseFn``; the binder that mounts it decides which one: the
+Future for an agent with no checkpointer (audit, the slide-render bridge), the
+interrupt for one with durable threads (insights, content). Same events, same
+route, and the frontend cannot tell them apart.
 """
 
 from __future__ import annotations

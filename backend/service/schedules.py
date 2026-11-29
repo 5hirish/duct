@@ -32,6 +32,12 @@ The rules, each a way the obvious version goes wrong:
 
 No agent framework and no route imports here: the jobs are handed in by the
 caller (``server.py``'s lifespan), so this module stays the clock alone.
+
+One loop in ``lifespan``, the same in the cloud and the desktop sidecar, over
+one table (``agent_schedules``); each rule above is held by
+``tests/test_schedules.py``. ``SCHEDULER_ENABLED`` turns the loop off on a web
+process once a worker service runs it instead. The jobs themselves, and what a
+scheduled run may do, are in ``routes/schedule_jobs.py``.
 """
 
 from __future__ import annotations

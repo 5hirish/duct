@@ -9,7 +9,11 @@
  * `X-OpenAI-Account-Id` — so the backend never learns how to mint another.
  *
  * Gated on the `chatgptAuth` capability, never on the shell version: an older
- * shell reports no flag and the API-key path is all it shows.
+ * shell reports no flag and the API-key path is all it shows. A surface that
+ * offers the plan also checks `chatgpt_auth_enabled` from
+ * `/api/providers/status`: both gates, always. A message into a running
+ * session carries `planCredentialHeaders()` (lib/providerKeys.js), because
+ * the session outlives the hour its starting token was good for.
  */
 
 // Extension included on purpose: the parity checks in `app/scripts/` import

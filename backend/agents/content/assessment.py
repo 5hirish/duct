@@ -22,6 +22,17 @@ video checks and its English labels — the app words every check and marker
 from its id, so the panel is translated. A video post (issue #284) has no
 slides, so its review is the caption and hashtag checks; publishing is what
 refuses a video post with no clip (agents/content/video.publish_asset).
+
+The same review is the **draft check** (``draft_verdict``): a new draft is
+reviewed on its words before the person reads it, with the writer's three
+openings as the panel's choice, and goes back once when its content score is
+under ``DRAFT_BAR``, most personas take no part, or another opening wins
+outright. ``ContentSession.draft_check_due`` holds it: set by
+``submit_post_draft`` on a post no review scored, cleared by
+``submit_assessment``, and a turn that ends with it set gets one nudge. Putting
+the winning opening on slide 1 keeps the review current (``opening_kept_fresh``).
+Every writer and the review share one bar for opening and momentum,
+``agents/content/craft.py``.
 """
 
 from __future__ import annotations

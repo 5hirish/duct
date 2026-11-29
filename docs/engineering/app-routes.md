@@ -1,0 +1,267 @@
+# App routes: what each screen does and why it is shaped that way
+
+**Author:** Shirish Kadam · **Updated:** 2026-11-29
+
+Every route in `app/src/app/`, with the decisions a change to it must keep.
+The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
+the detail behind each row. A screen whose own file explains it is named here
+and not repeated.
+
+**At a glance**
+
+- Four route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
+  the signed-in shell, `(public)` the token-gated lead-magnet audit.
+- Three signed-out entry points sit outside every group: `invite/`,
+  `authorize/`, `open/audit/`.
+- Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
+- Nothing onboarding drafts is written to a project until the person confirms
+  which project it is.
+
+## Onboarding is the audit (`(start)/start`)
+
+One field, then a model, then the live audit:
+
+1. **The URL.** The root page is read back in a second; the crawl keeps going
+   in the background through `/api/audit/prefetch`. Submitting mints a guest
+   (`lib/guest.js`), so everything the audit makes has an owner before anyone
+   signs in.
+2. **A model.** An API key verified by spending it, "Continue with ChatGPT"
+   on desktop, or skipped. `ProviderStep.jsx` is a radio-card list, OpenAI
+   first.
+3. **The session** at `/audit/seo/[sessionId]`, with `crawl_id` and
+   `draft_project` set. Skipped, it lands on the SEO page's free score of the
+   same crawl instead (`seoCheckPath` in `lib/auditSession.js`), with the
+   session parked behind the full-audit card, which asks for the model and
+   then runs it as stored: skipping still gets an answer.
+
+**Documents ride on the "Found it" card** (`components/onboarding/DocumentPicker.jsx`):
+files are read on upload by `/api/audit/documents` and their ids sent as
+`document_ids`. They sit on that card, not beside the URL field, because the
+landing page's hand-off skips the field. A file being read is the only thing
+that blocks "continue".
+
+**Nothing is written until the site card is confirmed.** For someone already
+signed in, the crawl's draft would otherwise land in whichever project was
+active and overwrite it. The card says which project this becomes, offers a
+separate one, and asks when two projects share the site. The audit says so
+again from the workspace, because that write happens while the person reads
+the report.
+
+**The layout is the threshold split**, with no `AuthGuard` and none of the app
+shell: the `salve` mosaic and the aqueduct strip
+(`components/onboarding/Aqueduct.jsx`) on the left, the step on the right.
+The aqueduct is the progress indicator: water reaches an arch when that step's
+data does. Blue is water and nothing else on the page is blue. The six-stone
+palette is the `--tessera-*` tokens in `styles/onboarding.css`, and the one
+celebration (`TesseraBurst`) is made of them. Design and phases:
+[2026-09-08-smart-onboarding-plan.md](2026-09-08-smart-onboarding-plan.md).
+
+## The front door (`(auth)/`)
+
+A landing page before it is a login page. The decisions, including what was
+cut on purpose, are in the headers of `components/onboarding/FrontDoor.jsx`
+(the offer half) and `app/(auth)/page.js` (the sign-in half);
+`styles/signin.css` explains the one-row field. `(auth)/desktop-auth` relays
+the desktop app's browser OAuth codes back to the shell.
+
+The onboarding sign-in bundle (`sources=onboarding`: Search Console and
+Analytics read scopes in the same consent) is armed only by the connector
+prompt on the onboarding audit, and the arming expires
+(`lib/signInSources.js`). The Share dialog, an invitation and a plain visit
+stay identity-only.
+
+## The app shell (`(app)/`)
+
+| Route | What it is |
+|---|---|
+| `insights/organic-growth/` + `[slug]/` + `generate/` | The Desk, stored insights, the generate entry |
+| `insights/session/` | The insights agent workspace |
+| `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace. The hub opens on a free, no-model score: one centred field (`Page width="focus"`) reads the homepage through the onboarding prefetch, twelve checks fill in, then the score (`components/audit/QuickCheck.jsx`, the checks in `backend/agents/audit/quick_check.py`). The full audit is offered under it, reuses its `crawl_id`, and with no model connected its card opens `ProviderStep` in place |
+| `content/` | Content Studio hub; `content/plan/` is the planner board on its own full-bleed route |
+| `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
+| `execute/` | Change-set review queue: diffs, approve, apply, roll back |
+| `scheduled/` | Runs nobody starts by hand |
+| `connections/` | The Toolbox |
+| `artifacts/` + `[artifactId]/`, `activity/`, `usage/`, `memory/` | Library, cross-agent feed, usage, memory |
+| `settings/models/`, `settings/profile/`, `settings/agents/` | Tiers, providers and usage; profile; connect your AI agent |
+| `projects/`, `project/[projectId]/` (+ `members/`, `memory/`) | Project list; Project context; members and invitations; project memory |
+| `generate/` | The retired wizard: a bare redirect to `/insights/session` |
+
+### Content Studio plans
+
+The hub's **Plans** tab (`?tab=plans`; links to the old `?tab=plan` still land
+there) is the board: list, Kanban and calendar, titled by the plan picker
+(`components/content/PlanPicker.jsx`). The picker is a menu of every plan as a
+rich row (state, dates, progress, channels): current first, then upcoming,
+then ended (`orderPlans`).
+
+**A plan session is the plan manager for one period.** Three ways in:
+
+| Way in | URL | From |
+|---|---|---|
+| Revise a plan | `?plan=<id>` | the board's Revise plan |
+| Plan a period | `?start=<day>&days=<n>` | New plan and Plan ahead, through `PlanPeriodPicker.jsx` (the month, 1 or 2 weeks, 30 days) |
+| From your work (#561) | `?source=work&…` | `FeedPlanDialog.jsx` |
+
+Neither of the first two manages the plan covering today, or makes one for the
+month in progress. A plan session's pane shows the plan being made with no day
+actions; drafting from a day is the board's. A proposal that changes some days
+(`only_days`) shows those days alone, before and after (`PlanChanges.jsx`,
+`planChanges`).
+
+**From your work** asks what to read and, folded behind one Options line that
+states the defaults, how far back, how far ahead, how many posts and how much
+of private code a post may mention. Source code is one row whatever hosts it
+(`SOURCE_CODE_HOSTS`), with a host picker only once there are two. Milestones
+is no longer offered (the backend still reads it for a schedule saved with
+it). Linear and Notion appear only when connected (`offeredSources`, from the
+MCP server rows' `preset`); Notion needs the one database to read
+(`feedBlocker`). `lib/contentFeed.js` holds the values only and its words are
+`contentFeedLabels.js`, because `contentApi.js` imports the values under plain
+Node. The run is always fresh, never a resume of the covering plan's
+conversation. Its read step is `FeedSummary.jsx`, above the plan or, when
+nothing was worth a post, the whole pane; a reopened thread reads it back from
+the stored `feed` row. A day it planned carries `sources`, drawn by
+`SourceChips.jsx` on the agenda row, the Kanban card and the changed-day view.
+
+**Dates come from `lib/contentSchedule.js`**, which mirrors
+`backend/agents/content/plan_period.py` and must keep agreeing with it.
+
+### Content Studio posts and brand
+
+- **The Posts tab opens on its Waiting chip while any draft is unanswered.**
+  That view is the drafts queue (#266, `components/content/DraftsQueue.jsx`),
+  read from `status=draft` rather than a route of its own. Approve opens
+  `PublishModal` on the channel's best slot (`suggestedAt`); Skip takes a
+  `SkipReason` that the content agent's next draft reads as a feedback memory.
+- **One notice a day**: `components/content/DailyDraftsReminder.jsx`, mounted
+  once in the app layout inside `AuthGuard`. Its time and switch are per
+  device (`lib/dailyReminder.js`).
+- **The Brand tab's Writing samples and Voice rules** (#271,
+  `WritingSamples.jsx`, `VoiceRulesFields.jsx`, caps in `lib/voiceRules.js`)
+  save into `content_brand`. The rules are stored only once changed, so an
+  untouched project keeps following Duct's defaults.
+
+### Scheduled runs (`scheduled/`, #562)
+
+One `components/schedules/ScheduleCard.jsx` per schedule of the active
+project: what and when, the host, the state, the last run with its cost and a
+link into the conversation it left, Run now, Pause/Resume, Delete, and the
+history with every skip's reason. It runs over `lib/schedulesApi.js` and the
+codes in `lib/schedules.js`.
+
+- **No local mirror.** Only the server knows whether a run is going, and the
+  page polls only while one is.
+- **A schedule is made from the plan board's From your work sheet** (Repeat:
+  every Monday at 09:00 in the reader's zone, or on each GitHub release, #563).
+  `/content?tab=plans&from=work` opens that sheet, and the empty page's button
+  lands there.
+- **The card leads with a calendar leaf** for the next run and a strip of the
+  last eight runs as stones (the list route's `recent`), each with a glyph
+  beside its colour. An on-release schedule's leaf is a release tag, checked
+  hourly.
+- **An unanswered proposal is the server's `waiting`**, the sidebar's one
+  count in brand ink (`hooks/useScheduledWaiting.js`, asked on focus, a project
+  switch and a route change, never polled).
+- This page and the feed surfaces share `styles/feed.css`: a source is a stone
+  in its kind's mosaic colour (`FeedKind.jsx`), and a read is a sieve of kept
+  against left-out stones.
+
+### The Toolbox (`connections/`)
+
+One searchable catalogue of native connectors and MCP servers
+(`components/connections/ConnectorBrowser.jsx` over `lib/connectorCatalog.js`).
+It was called Connections until November 2026, and the route kept the name
+because every OAuth callback and the desktop shell's deep link land on
+`/connections`; a rename would break connects already in flight.
+
+- **A new native connector needs a category in `NATIVE_CATEGORY`, a new MCP
+  preset one in `MCP_CATEGORY`**; without it the source is filed under Other.
+- **A search also asks the MCP Registry**, whose results are a section of
+  their own under the catalogue's (`useMcpConnectors`' `registry`, through
+  `ConnectorBrowser`'s `moreResults`), never entries in it: they are not ours
+  to file or rank. A search runs out in that order, then to adding by address.
+- **While browsing the whole list, `BringAnyTool` is the way in**, beside the
+  starters: the same offer as the last tile in the list went unseen.
+- **RSS and Atom feeds are a native card** (#564): one multiline field of feed
+  URLs, saved as one row, read by the From your work sheet's "Your feeds"
+  source and by FetchData (`rss_items`).
+- **A connected server that needs attention says why on its tile**, from the
+  `problem` the server recorded (`lib/mcpServers.js`, `PROBLEM_SHORT`).
+
+### Library, feed and memory
+
+- **An agent's edit to the project carries Undo in the activity feed** (MCP
+  `update_project`, #512). That button is what the consent page's "every edit
+  can be undone in Duct" stands on, so it stays wherever that promise is made.
+- **Both memory routes are one page** (`components/memory/MemoryPage.jsx`) with
+  a Project / Only you tab: `project/[projectId]/memory` opens on the shared
+  tab, `/memory` on the private one with the active project beside it. Kinds
+  are filtered as the groups in `lib/memoryApi.js` (Goals, Facts, Numbers…),
+  never as the backend's raw kinds.
+- Members and invitations (owner/collaborator) are server-only
+  (`lib/membersApi.js`).
+
+### Connect your AI agent (`settings/agents/`)
+
+**The why comes first:** a drawing of repo → agent → Duct project, what that
+profile feeds, and the can / can-never lists from `components/settings/AgentAbilities.jsx`.
+The consent page says the same promise in fewer words (two choices in
+`AgentGrantPicker`, one reassurance row). Both take their words from
+`lib/agentScopes.js`, so the two cannot promise different things; change them
+when the MCP server gains a tool.
+
+**Then the agent, by its logo** (`AGENT_LOGOS` in `connections/logos.jsx`), and
+three tracked steps:
+
+1. The line to paste into Claude Code, Codex or OpenCode, or a one-click
+   install link for Cursor and VS Code (hidden in the desktop shell, which
+   opens only http(s) links outside itself). Every setup line is global,
+   because the page says one setup works in every repo.
+2. The browser sign-in. The page watches for it by polling the agent list
+   while visible, from the first copy until an agent it did not know about
+   appears (ten minutes at most).
+3. The first prompt.
+
+No secret in any step. Below: the agents that signed in, and personal tokens
+for one that cannot (`components/settings/AgentAccess.jsx`,
+`lib/mcpTokensApi.js`). A new token's plaintext lives in page state only.
+
+### Project context (`project/[projectId]/`)
+
+The editor for one project: the old wizard's five sections, minus creation (a
+project starts at `/start`; there is no `/onboarding` route, and "new project"
+everywhere means `/start`). Drafted fields carry a provenance chip ("From your
+site" / "Duct's guess") with a one-click confirm, and typing confirms too
+(`own()`, explained in the page). Deep-link a section with `#about`,
+`#targets`, `#audience`, `#competition` or `#brand`.
+
+## Signed-out entry points outside every group
+
+Their visitor is usually signed out, and the app shell's guard would lose
+where they were going.
+
+| Route | What it does |
+|---|---|
+| `invite/[token]/` | The invitation landing page |
+| `authorize/` | Where an agent's browser sign-in asks the person (`components/settings/AgentConsent.jsx`). The backend has checked the agent and parked the request; the page sends the browser back to the agent with the answer |
+| `open/audit/[conversationId]/` | The share link for a report: parks the destination, sends through sign-in, then resumes the conversation. The backend hands it only to project members |
+
+`?kickoff=sources` on the share link makes the resumed workspace open by
+asking the agent to check what the bundled sign-in connected and bind the
+property (`KICKOFF_MESSAGES` in `AuditWorkspace.jsx`). It rides the session's
+`client` bag (`lib/auditSession.js`) and is spent once.
+
+## Every segment waits for its backend
+
+The desktop shell bundles its own backend and learns its port at runtime, so
+`LocalBackendGate` holds hydration (not the HTML) until `lib/localBackend.js`
+has it. A gated page's first render has to match the server's, so browser
+state is read in an effect; the front door's Turnstile flag is the worked
+example. A member opening `/` must not see the front door the server drew for
+everyone, so `lib/sessionHint.js` marks `<html data-session="member">` before
+paint and the page clears it if it stays. Why an ungated segment signs people
+out: `scripts/check-backend-gate.mjs`.
+
+The one rule to take away: confirm before a draft writes, and gate every
+segment that reaches a backend.

@@ -12,7 +12,18 @@
  *
  * Nothing was deleted from the model: the tiers are still real, still three,
  * still resolved by the server. This is the same state, read rather than
- * operated.
+ * operated. Two rules the page had already lost once: say the credential
+ * answer once (`sourcesAgree` decides whether this summary says it or each
+ * card does), and state the fall-through rule once, in the drawn chain.
+ *
+ * The Images and Videos rows are pickers, not reports, and share one divider
+ * because neither is a rung of the tier ladder. `image_model` / `video_model`
+ * on `user_model_settings` is a preference: `resolve_image_run` /
+ * `resolve_video_run` fall through to `IMAGE_PROVIDER_ORDER` /
+ * `VIDEO_PROVIDER_ORDER` when the pick is unknown or its provider has no
+ * spendable key. `/providers/status` takes the same argument and must keep
+ * giving the same answer, because the row is a promise about what the run
+ * will do.
  */
 
 import { BadgeCheck, KeyRound, Server } from "lucide-react";

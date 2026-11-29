@@ -9,6 +9,11 @@ mean this module needed its own copy of the catalogue.
 Every read is best-effort. A settings row that cannot be loaded must degrade to
 the shipped defaults rather than fail a run: the map is a preference, and no
 preference is worth turning a brief into an error page.
+
+The tier map and the fallback switch used to live in ``localStorage`` and ride
+on each request, so the scheduled brief, the run whose owner is not watching,
+could not read the preference its owner set. The browser's copy is now a cache
+of this row, and on disagreement the server wins.
 """
 
 from __future__ import annotations

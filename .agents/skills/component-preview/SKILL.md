@@ -36,9 +36,14 @@ Dev only (`notFound()` in production), no auth, no backend.
                 &inspect=outline|spacing|grid
                 &vision=protanopia|deuteranopia|tritanopia|greyscale
                 &text=100|125|150|200
+                &lang=<locale>|pseudo
   ```
 
   Set the browser viewport to the device you care about and go straight there.
+  A frame is English whatever the browser's Accept-Language or the app's
+  cookie say; `?lang=` is the only thing that changes it, so a scene's
+  language is in its URL like every other lens. The `pseudo` locale (dev
+  only) stretches every string, so clipping shows without a German speaker.
 
 - **`/preview`** — the human chooser. Embeds frames as iframes in a
   device × theme matrix, with a "copy frame URL" button on each scene.
@@ -109,9 +114,16 @@ theme and lens:
 
 - Pattern rules are **parsed** from DESIGN.md. Never restate one in the route.
 - A canon row with no example shows as a **gap**, and the header counts them.
-- Frames mount lazily. Every entry on every device, loaded at once, is
-  `ERR_INSUFFICIENT_RESOURCES`, not slowness — each frame is a whole Next
-  document.
+  Close a gap with an example or leave it visible; never delete the row to
+  make the count look better.
+- Frames mount lazily and the catalogue crops each to its specimen. Every
+  entry on every device, loaded at once, is `ERR_INSUFFICIENT_RESOURCES`, not
+  slowness — each frame is a whole Next document. Keep the lazy mount if you
+  touch `Frame`.
+- The preview chrome is built from `ui/*` like anything else. It shipped once
+  with native `<select>`s, which draw their option list in the OS: a
+  system-font, system-light menu over a dark app. A harness for judging our
+  components must not be the one screen that does not use them.
 
 Use it two ways: to answer "what is the pattern for X" before building, and to
 audit the system as one thing — sweeping `contrast`, `typeScale` and
@@ -149,6 +161,8 @@ lifted coral at 2.89:1, where its three neighbours sat at 7.8–9.9.
    the 24×24 floor, rows that must stay on one line, contrast, and a type
    ladder of three sizes rather than six.
 4. Check the states that are not the happy one, and at least one narrow device.
+   Widths are container widths, not devices: frames drag-resize, so sweep the
+   448–720 band the `@`-scale branches in rather than sampling it.
 5. **If it still looks wrong and you cannot say why**, open the reference build
    beside it. `app/DESIGN.md` → "Go and look" lists them (shadcn's components,
    blocks, charts and typeset pages — the reference implementation of the
@@ -188,7 +202,8 @@ a fix it did not need. A replica is a copy, and copies drift.
 
 ## Related
 
-- `app/AGENTS.md` — "Look at it before you call it done", plus the container
-  sizing and accessibility rules the scenes are checked against.
+- `app/AGENTS.md` — "Look at it before you call it done", the rule that a new
+  component ships with a preview entry, and the container sizing rules the
+  scenes are checked against.
 - `app/DESIGN.md` — the canon each component is supposed to match, and the
   review checklist to run before calling a screen done.

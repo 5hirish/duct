@@ -241,6 +241,67 @@ const RULES = [
       ["app/not-found.js", "a bare page with no app shell around it"],
     ]),
   },
+  // ── Rules that lived as sentences in app/AGENTS.md (moved here 2026-11-29) ──
+  {
+    id: "no-static-heavy-import",
+    why: "Charts, Mermaid and the syntax highlighter are for one kind of surface. A static import in a module common screens reach ships them everywhere: one in ArtifactRenderer put ~110 KB of charts on every screen that drew a markdown card, and one Prism theme imported from the styles index shipped all ~45 (docs/engineering/2026-10-28-performance-review.md).",
+    fix: "lazy(() => import(\"./TheChartPart\")) behind a placeholder of the same size, and import a package's single file by path. A new file that is itself only reached lazily goes on this allow list with the lazy() that reaches it.",
+    re: /\bfrom\s*["'](?:recharts|@nivo\/[\w-]+|mermaid|react-syntax-highlighter(?!\/dist\/esm\/styles\/prism\/)[^"']*)["']/g,
+    allow: new Map([
+      ["components/artifacts/ChartSpecView.jsx", "reached only through lazy() in ArtifactRenderer"],
+      ["components/content/report/GrowthReportView.jsx", "lazy() in ArtifactRenderer; statically only from AnalyticsReport, a chart surface"],
+      ["components/audit/AuditReportV1.jsx", "lazy() in ArtifactRenderer and AuditReport"],
+      ["components/content/AnalyticsView.jsx", "lazy() in app/(app)/content/page.jsx"],
+      ["components/workspace/HighlightedCode.jsx", "lazy() in workspace/CodeBlock"],
+      ["components/insight-blocks", "InsightBlock → InsightDashboard → the stored insight page, a chart surface"],
+      ["app/preview", "the preview harness, dev only"],
+    ]),
+  },
+  {
+    id: "no-hardcoded-token-key",
+    why: "The session token's key differs per shell (the desktop app stores it under its own name), and lib/authFetch.js owns that choice. A hardcoded key reads or clears the wrong session.",
+    fix: "authToken(), setAuthToken(), clearAuthToken() or AUTH_TOKEN_KEY from lib/authFetch.js.",
+    re: /["'`]duct_auth_token(?:__desktop)?["'`]/g,
+    allow: new Map([
+      ["lib/authFetch.js", "the one home of the key"],
+      ["lib/sessionHint.js", "inlined before paint with no imports; sessionHint.test.js holds it equal to authFetch"],
+    ]),
+  },
+  {
+    id: "no-raw-post-metric",
+    why: "A post's numbers arrive under three sets of names (PostBridge's sync, migrated plans, manual entry). Reading one key directly shows nothing for the other two.",
+    fix: "metricValue(perf, name) or metricsOf(perf) from lib/contentMetrics.js.",
+    re: /\bperf\??\.[A-Za-z_]\w*/g,
+    allow: new Map([["lib/contentMetrics.js", "walks METRIC_ALIASES, the one reader"]]),
+  },
+  {
+    id: "no-local-formatter",
+    why: "Every list, card and badge had grown its own fmtDate, fmtNum and prettify, and the copies drifted apart before they were consolidated into lib/format.js.",
+    fix: "formatDate, formatTime, relativeTime, formatNumber, compactNumber, titleCase and the rest from lib/format.js.",
+    re: /\b(?:function\s+|(?:const|let|var)\s+)(?:fmtDate|fmtNum|fmtNumber|prettify)\b/g,
+    allow: new Map([
+      ["lib/contentSchedule.js", "a local alias that binds lib/format's formatDate to the locale, not a copy"],
+    ]),
+  },
+  {
+    id: "no-hand-rolled-backdrop",
+    why: "ui/dialog and ui/lightbox (Radix) bring the portal, focus trap, Escape and scroll lock. A hand-made `fixed inset-0` backdrop has none of them, and a `container-type` ancestor shrinks it to the container.",
+    fix: "Dialog from components/ui/dialog, or Lightbox from components/ui/lightbox.",
+    re: /\bfixed\b(?=[^"'`]*\binset-0\b)|\binset-0\b(?=[^"'`]*\bfixed\b)/g,
+    allow: new Map([
+      ["components/ui/dialog.tsx", "the primitive's own overlay"],
+      ["components/ui/sheet.tsx", "the primitive's own overlay"],
+      ["components/ui/alert-dialog.tsx", "the primitive's own overlay"],
+      ["app/preview/system.jsx", "a scene note naming the anti-pattern"],
+    ]),
+  },
+  {
+    id: "no-direct-notification",
+    why: "lib/notify.js picks the transport: the shell's notify command where getShellInfo() reports it (no desktop webview has the Notification constructor), the browser's otherwise, and only while the window is not focused.",
+    fix: "Name the workspace with notifyAs and let hooks/useAgentNotifications.js call lib/notify.js.",
+    re: /\bnew\s+(?:window\.)?Notification\s*\(/g,
+    allow: new Map([["lib/notify.js", "the one transport"]]),
+  },
 ];
 
 /** `md:text-sm` is the iOS zoom guard, which every chat input needs. */
