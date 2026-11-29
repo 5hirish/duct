@@ -19,6 +19,10 @@ Two sources, one shape:
 
 No YAML dependency: the header grammar is ``key: value``, ``key: [a, b]`` and
 ``key:`` followed by ``- item`` lines, which is all a format header needs.
+
+The agent reads the library through ``fetch_format_library(media, channel)``
+and follows ``spec_markdown``. The renderer inlines the whole caption-style
+registry, so a format declares no CSS.
 """
 
 from __future__ import annotations

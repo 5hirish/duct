@@ -132,10 +132,18 @@ try {
             fail(where, "no PageHeader");
             continue;
           }
-          if (Math.abs(m.header.left - m.page.left) > PX) {
+          if (m.header.centred) {
+            // A single-action page centres its hero (Page width="focus" with
+            // PageHeader align="center"), so it is held to the middle of its
+            // page instead of the shared edge, and kept out of the edge set.
+            if (!m.page.focus) fail(where, "a centred title on a page that is not width=\"focus\"");
+            if (Math.abs(m.header.centre - m.page.centre) > PX) {
+              fail(where, `centred title's middle is at ${m.header.centre}px, its page's at ${m.page.centre}px`);
+            }
+          } else if (Math.abs(m.header.left - m.page.left) > PX) {
             fail(where, `title starts at ${m.header.left}px, its page at ${m.page.left}px`);
           }
-          titles.push({ route, ...m.header });
+          if (!m.header.centred) titles.push({ route, ...m.header });
           if (m.overflow > PX) fail(where, `page is ${m.overflow}px wider than the window`);
           // One line of state on a desktop; a phone may take two.
           const maxLines = viewport.width < 640 ? 2 : 1;
@@ -286,8 +294,11 @@ function measure() {
   let statusLines = 0;
   if (headerEl && pageEl) {
     const h1 = headerEl.querySelector("h1");
+    const box = h1.getBoundingClientRect();
     header = {
-      left: Math.round(h1.getBoundingClientRect().left * 10) / 10,
+      left: Math.round(box.left * 10) / 10,
+      centre: Math.round((box.left + box.width / 2) * 10) / 10,
+      centred: headerEl.dataset.align === "center",
       fontSize: getComputedStyle(h1).fontSize,
       size: headerEl.dataset.size,
       // A tool surface (.app-main-wide, Content Studio's board) fills the
@@ -369,7 +380,13 @@ function measure() {
     squeezed,
     h1Count: h1s.length,
     header,
-    page: pageEl ? { left: Math.round(pageEl.getBoundingClientRect().left * 10) / 10 } : null,
+    page: pageEl
+      ? {
+          left: Math.round(pageEl.getBoundingClientRect().left * 10) / 10,
+          centre: Math.round((pageEl.getBoundingClientRect().left + pageEl.getBoundingClientRect().width / 2) * 10) / 10,
+          focus: pageEl.dataset.width === "focus",
+        }
+      : null,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     statusLines,
     misalignedRows,

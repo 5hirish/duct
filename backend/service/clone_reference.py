@@ -20,6 +20,13 @@ A post the project already saved (Discover's save, or an earlier clone) is
 reused: no second run, no second copy of its pictures. Otherwise the scraped
 post goes through ``ingest_reference`` and ``capture_reference_media``, the
 same two steps a Discover save runs.
+
+The clone itself is ``ContentRunner.run_clone``: draft_post's system prompt,
+one structured call on the run's own model for why the reference worked (the
+slides attached only on a model that reads images, ``model_sees_images``), and
+the FIT x PROOF discipline in the USER turn. ``submit_post_draft`` writes
+``content_posts.clone_source`` from the session's link plus the model's
+verdict; the approach is derived, never typed.
 """
 
 from __future__ import annotations

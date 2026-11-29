@@ -1,7 +1,7 @@
 # Duct app — design & UX guide
 
 [`AGENTS.md`](AGENTS.md) holds the mechanical UI rules — container sizing,
-units, CSS file layout, accessibility basics. This file holds what the app
+units, CSS file layout. This file holds what the app
 should **look, feel, and sound like**: the design system as actually built,
 one canonical pattern per job, and the principles that keep new screens from
 reading as generated defaults. The deep reasoning behind the layout system
@@ -69,7 +69,7 @@ radii.
 
 | Part | What it decides | Use it for |
 |---|---|---|
-| `Page` (`ui/page`) | the vertical rhythm (40px between groups) and, for `width="narrow"` forms, a 42rem cap that stays left-aligned | the root of every routed screen |
+| `Page` (`ui/page`) | the vertical rhythm (40px between groups) and, for `width="narrow"` forms, a 42rem cap that stays left-aligned; `width="focus"` is the one centred column, for a page that opens on a single action (the SEO Audit's free check), and only there may `PageHeader align="center"` centre a hero title, which check:layout holds | the root of every routed screen |
 | `PageHeader` | the one `<h1>`: 24px semibold (36px display serif for `size="hero"`, the home screen only), one line of `status`, `actions` on the right, `help` behind a "?", `back` (the parent, drawn in the top bar) only for nested pages | every title. There is no description slot, on purpose |
 | `Section` | an `<h2>` at body size in semibold, a muted count, actions on the right, 16px to its content | each titled group on a page |
 | `Card` (`ui/card`) | radius, border, 24px padding (16 at `sm`), and a `CardFooter` pinned to the bottom so a row of cards shares a baseline. Variants carry weight: `default`, `interactive` (stretch the title with `cardLinkClass`), `hero` (the one brand-tinted card a screen may have), `quiet` | every bordered group; a list is rows inside one Card (`p-0`, `divide`) |

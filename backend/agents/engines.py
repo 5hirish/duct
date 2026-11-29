@@ -1,28 +1,44 @@
-"""Engine enum with per-engine defaults and supported model mappings.
+"""Engine, provider, model and key: which model a run uses, on whose key.
 
-Mirrors agents/models.py for the engine dimension. Setting GENERATE_ENGINE
-is sufficient — provider and model default from the engine definition here,
-so GENERATE_PROVIDER and GENERATE_MODEL become optional overrides.
+One harness: every agent runs on V1 (LangChain 1.x / ``deepagents``). The enum
+survives because stored preferences and requests still carry the string, and
+``resolve_engine`` folds any other value (a stored "v2" or "v3") back to V1.
+Setting GENERATE_ENGINE is sufficient: provider and model default from the
+tables below, so GENERATE_PROVIDER and GENERATE_MODEL are optional overrides.
 
-Engine → default provider → default model:
-  v1  (LangChain)          → google_genai → gemini-2.5-flash
-  v3  (Claude Agent SDK)   → anthropic    → claude-sonnet-5
+Two engines were removed. V2 (Google ADK) went because nothing dispatched its
+runner: the UI offered it while silently serving V1, and its defaults were
+identical, so the fold changed no behaviour. V3 (the Claude Agent SDK) went
+because customers bring their own model and the SDK is Anthropic-only by design
+(anthropics/claude-agent-sdk-python#410, closed ``not planned``). Its four
+capabilities were ported first: the chat loop and ``run_resume`` (both
+``DeepSession``'s), the artifact library (``agents/core/artifact_tools.py``) and
+competitor research (``agents/audit/enrichment.py``). One capability went with
+it on purpose: a Claude *subscription* authenticates only through the CLI, so
+Claude needs an API key everywhere (``agents/content/persistence.py`` says so
+once). Claude remains a first-class *model* through V1.
 
-Supported providers per engine:
-  v1  OpenAI, Google, Anthropic + OpenRouter — all four native in LangChain,
-      OpenRouter via `langchain-openrouter` (one key, 400+ models). A gateway
-      with no package of its own is still reachable as the OpenAI shape at its
-      own base URL; see GATEWAY_BASE_URL in agents/models.py
-  v3  anthropic only (Claude Agent SDK does not support other providers natively)
+The resolvers, each the one copy of its rule (a second copy is the copy that
+eventually spends the wrong key):
 
-A v2 (Google ADK) engine existed until it was removed: nothing dispatched its
-runner, and the UI offered it while silently serving v1. Its defaults were
-identical to v1's, so `resolve_engine` folding a stored "v2" back to V1 changes
-no behaviour.
+* ``resolve_job_run``: provider and model over the keys *this caller* can
+  spend, so a user holding only an OpenAI key runs on OpenAI instead of a 402
+  for the instance default. The audit route calls it directly
+  (``routes/agents.py``), insights through
+  ``agents/insights/setup.resolve_run`` (the live session and the scheduled
+  brief), content through ``routes/content._resolve_run_model``.
+* ``resolve_run_model``: engine, provider, model, key for a caller with no job
+  to name, including the rule that a lone bring-your-own key chooses its own
+  provider.
+* ``resolve_image_run`` / ``resolve_video_run``: the media provider inside a
+  content run, from the image- or video-capable keys the user brought
+  (``service/images``, ``service/videos``).
 
-Only v1 gets OpenRouter, and that asymmetry is the point: v3's harness is
-provider-locked by design (anthropics/claude-agent-sdk-python#410, closed
-`not planned`), which is why v1 is the target harness for bring-your-own-model.
+Supported providers: OpenAI, Google, Anthropic, xAI and OpenRouter
+(``langchain-openrouter``, one key, hundreds of models), the instance's Ollama
+server, and any OpenAI-compatible endpoint a user brings. A gateway with no
+package of its own is reachable as the OpenAI shape at its own base URL (see
+GATEWAY_BASE_URL in agents/models.py).
 """
 
 from __future__ import annotations

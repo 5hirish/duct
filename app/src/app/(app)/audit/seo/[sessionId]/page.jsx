@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Trans } from "@lingui/react/macro";
 import AuditWorkspace from "../../../../../components/audit/AuditWorkspace";
-import ProviderRequiredCard from "../../../../../components/onboarding/ProviderRequiredCard";
-import { readAuditSession, writeAuditSession } from "../../../../../lib/auditSession";
+import { readAuditSession, seoCheckPath, writeAuditSession } from "../../../../../lib/auditSession";
 
 export default function AuditSessionPage() {
   const { sessionId } = useParams();
@@ -21,6 +20,15 @@ export default function AuditSessionPage() {
       router.replace("/audit/seo");
       return;
     }
+    if (stored.client.pendingProvider) {
+      // Parked by an onboarding from before the free score, waiting for a
+      // model: the score page is where one is connected now, and it runs this
+      // session from its full-audit card. Cleared first, so that run lands
+      // here instead of bouncing back.
+      writeAuditSession(sessionId, stored.request, { ...stored.client, pendingProvider: false });
+      router.replace(seoCheckPath({ crawlId: stored.request.crawl_id, sessionId }));
+      return;
+    }
     setClient(stored.client);
     setParams(stored.request);
     if (stored.client.kickoff) {
@@ -34,22 +42,6 @@ export default function AuditSessionPage() {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-sm text-muted-foreground"><Trans>Loading audit session…</Trans></p>
-      </div>
-    );
-  }
-
-  if (client.pendingProvider) {
-    return (
-      <div className="h-full overflow-auto">
-        <ProviderRequiredCard
-          siteUrl={params.url}
-          onConnected={() => {
-            // A reload after this must not show the card again.
-            const next = { ...client, pendingProvider: false };
-            writeAuditSession(sessionId, params, next);
-            setClient(next);
-          }}
-        />
       </div>
     );
   }

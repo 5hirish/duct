@@ -155,6 +155,19 @@ export const SCREENS = [
   },
   { id: "seo-audit", group: "Work", title: "SEO Audit", route: "/audit/seo", open: framed("/audit/seo") },
   {
+    // The free score after "Check my site": the story's prefetch answer
+    // carries it (scripts/shots/routes/onboarding.mjs).
+    id: "seo-audit-score", group: "Work", title: "SEO Audit · the free score", route: "/audit/seo",
+    open: async ({ page, app, story }) => {
+      await framed("/audit/seo")({ page, app, story });
+      const field = page.locator("#url");
+      if (!(await field.inputValue())) await field.fill(story.company.site);
+      await page.getByRole("button", { name: "Check my site" }).click();
+      await page.getByText("out of 100").waitFor({ timeout: 20000 });
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
     id: "audit-workspace", group: "Work", title: "SEO Audit workspace · a report", route: "/audit/seo/session", workspace: true,
     open: async ({ page, app, story }) => {
       const id = "11111111-2222-4333-8444-555555555555";

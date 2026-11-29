@@ -1,8 +1,8 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-27
+**Author:** Shirish Kadam · **Updated:** 2026-11-29
 
-Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 36 rules,
+Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 37 rules,
 each naming its primitive and its enforcing test, plus 12 ranked open gaps.
 Read it before adding an agent or changing a prompt, tool, model default,
 middleware or pin.
@@ -141,8 +141,8 @@ are relative to `backend/`.
 
 | Rule | Primitive | Enforced by |
 |---|---|---|
-| Lowest rung that works: one structured call, then a fixed workflow, then `create_agent`, then `deepagents` only for what it adds (sub-agents, scratch filesystem, planning). Say in the runner docstring which of those the agent spends, and re-justify when one is switched off. | `init_chat_model`, `create_agent` (1.x, semver-stable), `create_deep_agent` (0.x, pinned exactly) | review; [`backend/AGENTS.md`](../../backend/AGENTS.md), "Pick the lowest rung that works" under "Agent ports" |
-| **Build every session graph in one place.** The rung is chosen; the middleware is not. | `build_session_agent` / `build_deep_session_agent` | `tests/test_agent_assembly.py` (a graph built elsewhere fails) |
+| Lowest rung that works: one structured call, then a fixed workflow, then `create_agent`, then `deepagents` only for what it adds (sub-agents, scratch filesystem, planning). Say in the runner docstring which of those the agent spends, and re-justify when one is switched off. | `init_chat_model`, `create_agent` (1.x, semver-stable), `create_deep_agent` (0.x, pinned exactly) | review; each runner's docstring; [`backend/AGENTS.md`](../../backend/AGENTS.md), "Agent ports" |
+| **Build every session graph in one place.** The rung is chosen; the middleware is not. | `build_session_agent` / `build_deep_session_agent` | `tests/test_agent_assembly.py` (a graph built elsewhere fails; the audit ran a bare `create_agent` from 2026-08-16 to 09-27 with its `RunLimits` unenforced and no prompt caching, all tests green) |
 | A sub-agent exists to isolate context for a bounded side job. Name its tools; never let `deepagents` default them. The auto-added `general-purpose` sub-agent gets **every** parent tool unless one by that name is supplied. | `SubAgent` dicts with explicit `tools` | `test_agent_assembly.py::test_no_sub_agent_of_either_runner_carries_a_writer`; content: `test_sub_agents_never_get_the_writer_tools` |
 
 ### Tools
@@ -173,8 +173,9 @@ are relative to `backend/`.
 |---|---|---|
 | Every agent declares `RunLimits`: model and tool calls per run and per thread. Recursion is derived, never picked. | `ModelCallLimitMiddleware`, `ToolCallLimitMiddleware` | `RunLimits.__post_init__`, `tests/test_deep_session.py` |
 | Retry in exactly one layer, the one that reports each attempt and honours `Retry-After`. Provider SDKs retry underneath by default (Gemini up to 6 times), invisibly. | `ReportedRetryMiddleware`; SDK `max_retries=0` | gap 2 |
+| A retry says how long, and the provider's `Retry-After` wins. `MODEL_RETRYING` carries `retry_in`, a duration the client anchors to its own clock; a provider asking longer than `MODEL_RETRY_HEADER_MAX_DELAY` is not retried, because the coded failure now beats a countdown that fails anyway. Summariser calls are billed `scope: compaction`: they count toward the total and never drive the gauge. | `retry_delay` (`lc.py`), `retry_after_seconds` (`errors.py`) | `tests/test_insights_session.py`; `tests/test_stream_translation.py` |
 | Fall back only on transient failures. `ModelFallbackMiddleware` falls back on every exception, auth and overflow included. | `ClassifiedFallbackMiddleware` in `deep_session.py` | `tests/test_deep_session.py` (rejected key stays rejected; a 429 falls back) |
-| Input typed mid-turn is steered or queued, never refused. | `SteerMiddleware` + the session's `steer_queue` | `tests/test_insights_session.py`; `tests/test_stream_translation.py` |
+| Input typed mid-turn is steered or queued, never refused (no 409 for a busy session). The route decides; the runner reports `user_input_consumed` when it dequeues, so the client drops the "queued" mark. | `SteerMiddleware` + the session's `steer_queue`, else `chat_queue` | `tests/test_insights_session.py`; `tests/test_stream_translation.py` |
 | What the person sent is what the model receives, on every way in: the idle follow-up, a message steered mid-turn, one that missed the turn's last call, the first message of a resumed thread. A turn takes the content blocks, never a text projection; a new entry path gets a row. From 2026-09-05 to 11-27 an idle follow-up lost its pictures and every suite was green. | `chat_message_content`, `_turn_input`, `steer_messages` | `tests/test_model_input_contract.py` (posts through the real route into a real loop and reads what the fake model was sent) |
 | A tool the provider runs inside its own call (Anthropic's `web_search`) is reported through the same hooks as Duct's, so its card, its transcript row and a session audit look the same on every provider. | `_server_tool_traffic` in `_dispatch_updates` | `tests/test_stream_translation.py::test_a_provider_side_web_search_is_reported_like_ours` |
 | A pause is a checkpointed `interrupt()` and survives a redeploy. Work before the interrupt is idempotent, because the node reruns on resume. | `langgraph.types.interrupt`, `Command(resume=…)` | `tests/test_deepagents_harness.py` |
@@ -204,7 +205,7 @@ are relative to `backend/`.
 |---|---|---|
 | Offline tests drive the real harness with a canned model and assert events, tool names and payloads, never prompt prose. | `ToolCallingFake`, `emitted` | `make test` |
 | What is *sent* to the model is tested too: byte-stable prefix across calls, history and reasoning kept, effort passed. The Claude Code regressions of April 2026 were exactly these. | `RecordingFake` (`tests/fakes.py`); the "Model defaults" section of [`make dump-prompts`](agent-prompts.md) | `tests/test_request_invariants.py` (both rungs and the insights runner); `prompts.yml` fails a default changed without the dump |
-| A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged. | `tests/eval/gate.py`, `tests/eval/cases/`, `make agent-eval` (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging) | `agent-eval.yml` on harness PRs, in shadow until an A/A window; `tests/test_eval_gate.py` holds the gate's own logic. One provider today; the per-provider matrix is tier 2 |
+| A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged. | `tests/eval/gate.py`, `tests/eval/cases/`, `make agent-eval` (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging) | `agent-eval.yml` on harness PRs (it runs on every push to a ready PR, so open agent PRs as drafts while iterating), in shadow until an A/A window; `tests/test_eval_gate.py` holds the gate's own logic. One provider today; the per-provider matrix is tier 2 |
 | One span per model call and one per tool call, at one choke point. | `ReportedRetryMiddleware` (model); `awrap_tool_call` middleware (tool) | five binders span their own tools today (gap, runner-up) |
 
 ### Maintenance
@@ -212,6 +213,9 @@ are relative to `backend/`.
 | Rule | Enforced by |
 |---|---|
 | Bump the LangChain stack by hand and alone; Dependabot proposes no version of it (`.github/dependabot.yml`), only security fixes. `poetry install --with dev` locally the same day, or local tests run other versions than CI. | `tests/test_deepagents_harness.py`, `tests/test_agent_assembly.py` |
+| A model has a price or it has no cost. `PRICING` mirrors `CONTEXT_WINDOW`, `cost_usd()` takes cached tokens out of the input figure, and an unpriced model reports `cost_usd: None`, never a guess: on BYO keys the figure is what the user pays. | `tests/test_stream_translation.py` |
+| A model that leaves the catalogue leaves a row behind. `RETIRED_MODELS` maps a replaced id to its successor, never a step up in price, and keeps the old model's own price and window, so a thread it served still reads what it cost; `resolve_engine_model` would otherwise send an unknown id to the provider default (a Heavy pick of Opus 5 would have run on Sonnet without a word). An OpenRouter slug whose only successor costs more gets none and keeps running as picked. | `tests/test_model_transport.py`; `tests/test_stream_translation.py` |
+| A model's request contract is data, not a check at a call site. `CLAUDE_BOUND_THINKING`: a forced `tool_choice` is a 400, so a typed answer after a tool loop goes through `agents/core/research.research_answer`, never a bare `ToolStrategy`; a thinking block replayed after an earlier turn changed is a 400 for newer accounts, so `resolve_chat_model` asks the API to drop it. `takes_temperature` drops the temperature the Claude 5 family and GPT-6 refuse while they reason. Classify a new model in both tables when it joins. | `tests/test_research_answer.py`; review |
 | A new model is a table migration: `PRICING`, `CONTEXT_WINDOW`, `MODEL_FALLBACK`, tiers, thinking, and a check of the LangChain profile and `deepagents` harness profiles for that id. | `tests/test_stream_translation.py` (`PRICING` and `CONTEXT_WINDOW` cover the same ids) |
 | Every harness component names the failure it compensates for, and is re-measured when the model changes. `planning=False` on insights is the worked example: two of five turns were checklist rewrites. | [`STYLE.md`](../../STYLE.md) (comments carry reasoning) |
 

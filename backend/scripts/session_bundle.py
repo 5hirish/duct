@@ -24,6 +24,12 @@ trusted with the session.
 The bundle is customer data. It belongs in the private audit home the skill
 names, never in this repository — ``.audits/`` here is gitignored for the
 case where the private checkout is not beside this one.
+
+The pull is only as good as what the recorder wrote: ``EventKind.CONTEXT`` (one
+row per ``run_session``, written by the runner that composed the turn) holds the
+composed opening turn, its blocks and the system prompt's fingerprint, because
+the USER row is only the sentence the person typed. A runner that assembles
+its own turn without a CONTEXT row cannot be audited against what its model saw.
 """
 
 from __future__ import annotations

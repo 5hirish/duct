@@ -304,8 +304,8 @@ The vocabulary is small and consistent — keep it that way:
 - Post titles are Title Case; everything else sentence case. The index
   cards are generated from each post's front matter, so an excerpt cannot
   drift from its post again (it did once, when they were typed by hand).
-- The index groups posts by their one category (Engineering, Design,
-  Growth, Announcement, Story) with filter chips above the grid; tags are
+- The index groups posts by their one category (`CATEGORIES` in
+  `scripts/build_blog.py`) with filter chips above the grid; tags are
   shown under each post. Don't add a category for a single post; that is
   what tags are for.
 - Card art is the post's own Open Graph card, drawn by

@@ -27,6 +27,13 @@ Two rules the arithmetic keeps:
 Framework-free: ``fetchers.fetch_entity`` calls :func:`summarise` on every
 ``ok`` pull. docs/engineering/2026-09-27-insights-code-execution-design.md
 (phase 1).
+
+Per-dimension ``subtotals`` ride beside the totals, and ``totals_cover`` says
+whether they are the window's or a floor, and whether the source flagged the
+report itself: a fetcher puts a source's own caveats in ``data_quality`` as
+sentences (GA4's thresholding, sampling, "(other)" roll-up, date truncation).
+A new averaged catalog field declares ``ratio`` or ``weight``, or
+``tests/test_insights_totals.py`` fails.
 """
 
 from __future__ import annotations

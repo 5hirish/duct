@@ -30,6 +30,16 @@ refresh and the agent's ``log_metrics`` alike.
 Nothing here opens a connection of its own: rows come through the session a
 caller passes, the scheduler through the publisher it opens, and media bytes
 through ``service.storage``, which serves R2 and local disk alike.
+
+``pick_media`` chooses the files (a video's cut, each slide's composed render),
+``load_media`` reads them through ``service.storage`` and ``send_post`` uploads
+and creates. The post listing runs ``settle`` (throttled per project), so a
+post reads posted or failed, the reason on an ``activity_logs`` row.
+
+**The agent's ``publish_post`` sends nothing without the person's yes** on the
+approval card (``publish_card``, ``why: publishes``): it reads pages and
+strangers' captions, and a post in front of people is the one thing it cannot
+take back. The Publish button is that yes.
 """
 
 from __future__ import annotations

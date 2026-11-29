@@ -17,6 +17,13 @@ ingests it the same way. A capture that never ran (a restart ate the background
 task) or failed is found again by ``references_missing_media``.
 
 No table of its own: the media record rides on the asset row it describes.
+
+The Discover save runs capture after the response; ``/content/discover/recapture``
+is the backfill, called when Discover opens. Every media fetch goes through
+``service/url_safety.py``: https only, a host allowlist (``MEDIA_DOMAINS``),
+redirects re-checked hop by hop, a size cap and an image content type. The URLs
+arrive in the request body, so without that guard a save is a request the
+caller aims at our network.
 """
 
 from __future__ import annotations

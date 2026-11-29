@@ -189,7 +189,7 @@ def _build_research_prompt(
     feature_lines = "\n".join(f"  - {f.name}: {f.description}" for f in brand.features) or "  (none listed)"
     channels = ", ".join(brand.active_channels) or "TikTok"
     competitor_lines = "\n".join(f"  - {c}" for c in (competitors or [])) or "  (none named; find 2-3 accounts this audience follows)"
-    month = datetime.now().strftime("%B %Y")
+    month = datetime.now().astimezone().strftime("%B %Y")
     return f"""\
 You're scouting what is working right now for a brand's short-form content, so
 its next plan is built on this month's evidence rather than last year's habits.

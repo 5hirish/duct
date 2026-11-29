@@ -37,6 +37,22 @@ msgstr "· {fans} Fans"
 #~ msgid "· set to <0>{configured}</0>, stepped down for this model"
 #~ msgstr "· eingestellt auf <0>{configured}</0>, für dieses Modell heruntergestuft"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}”"
+msgstr "“{text}”"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}” · {length} characters"
+msgstr "“{text}” · {length} Zeichen"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}” · {length} characters, Google cuts it near 60"
+msgstr "“{text}” · {length} Zeichen, Google kürzt bei etwa 60"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "“{text}” · {length} characters, too short to say much"
+msgstr "“{text}” · {length} Zeichen, zu kurz, um viel zu sagen"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "“I just want to know if the ads are working.”"
 msgstr "„Ich will einfach nur wissen, ob die Ads funktionieren.“"
@@ -137,7 +153,7 @@ msgstr "{0, plural, one {# Quelle} other {# Quellen}}"
 #. placeholder {0}: today.count
 #: src/app/(app)/activity/page.jsx
 msgid "{0, plural, one {# thing today} other {# things today}}"
-msgstr "{0, plural, one {# Sache heute} other {# Sachen heute}}"
+msgstr "{0, plural, one {# Ding heute} other {# Dinge heute}}"
 
 #. placeholder {0}: action.missed
 #: src/components/content/PlanQuickActions.jsx
@@ -202,7 +218,7 @@ msgstr "{0, plural, one {Das hast du # Mal gefragt} other {Das hast du # Male ge
 #. placeholder {0}: today.count
 #: src/app/(app)/activity/page.jsx
 msgid "{0, plural, other {#+ things today}}"
-msgstr "{0, plural, other {#+ Sachen heute}}"
+msgstr "{0, plural, other {#+ Dinge heute}}"
 
 #. placeholder {0}: dial.dial
 #. placeholder {1}: dial.default_native
@@ -353,11 +369,11 @@ msgstr "{cost} zum Erstellen"
 
 #: src/components/activity/WaitingChanges.jsx
 msgid "{count, plural, one {# change waits for your yes} other {# changes wait for your yes}}"
-msgstr "{count, plural, one {# Änderung wartet auf dein Ja} other {# Änderungen warten auf dein Ja}}"
+msgstr "{count, plural, one {# Änderung wartet auf deine Freigabe} other {# Änderungen warten auf deine Freigabe}}"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "{count, plural, one {# change} other {# changes}} on {connector}"
-msgstr "{count, plural, one {# Änderung} other {# Änderungen}} auf {connector}"
+msgstr "{count, plural, one {# Änderung} other {# Änderungen}} bei {connector}"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
@@ -385,11 +401,15 @@ msgstr "{count, plural, one {GitHub verbunden: # Repository.} other {GitHub verb
 
 #: src/components/activity/WaitingChanges.jsx
 msgid "{count, plural, one {Review it} other {Review # changes}}"
-msgstr "{count, plural, one {Prüfen} other {# Änderungen prüfen}}"
+msgstr "{count, plural, one {Überprüfen} other {# Änderungen überprüfen}}"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{count} {noun}"
 msgstr "{count} {noun}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{count} main headings on the page"
+msgstr "{count} Hauptüberschriften auf der Seite"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{count} of {voters} would stop"
@@ -423,6 +443,10 @@ msgstr "{destructiveCount, plural, one {# destruktive Änderung} other {# destru
 #~ msgid "{dialName} {dialDefault} · whatever this model does anyway"
 #~ msgstr "{dialName} {dialDefault} · was dieses Modell sowieso macht"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{done} of 12 checks done"
+msgstr "{done} von 12 Prüfungen erledigt"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "{done} of 3 done"
 #~ msgstr "{done} von 3 erledigt"
@@ -451,7 +475,7 @@ msgstr "{effortWord} Aufwand"
 msgid "{engRate}% eng"
 msgstr "{engRate}% Eng"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "{eventCount, plural, one {# event} other {# events}}"
 msgstr "{eventCount, plural, one {# Ereignis} other {# Ereignisse}}"
 
@@ -470,6 +494,10 @@ msgstr "{extra} über dem Limit"
 #: src/components/audit/AuditReportV1.jsx
 msgid "{failCount, plural, one {# Error} other {# Errors}}"
 msgstr "{failCount, plural, one {# Fehler} other {# Fehler}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{fails, plural, one {One needs fixing now.} other {# need fixing now.}}"
+msgstr "{fails, plural, one {Eine muss jetzt behoben werden.} other {# müssen jetzt behoben werden.}}"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
@@ -495,6 +523,26 @@ msgstr "{held, plural, one {# von deinen Leitplanken zurückgehalten} other {# v
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
 msgstr "{hidden, plural, one {# Zeichen steht hinter „mehr anzeigen“.} other {# Zeichen stehen hinter „mehr anzeigen“.}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{hops, plural, one {One hop on the way in} other {# hops on the way in}}"
+msgstr "{hops, plural, one {Eine Weiterleitung auf dem Weg} other {# Weiterleitungen auf dem Weg}}"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "{host} · homepage, checked just now"
+msgstr "{host} · Startseite, gerade geprüft"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{host} is slow to answer, and that costs visitors."
+msgstr "{host} antwortet langsam, und das kostet Besucher."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{host} looks plain when someone shares it."
+msgstr "{host} sieht schlicht aus, wenn jemand die Seite teilt."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{host} passes every check Duct can run from here."
+msgstr "{host} besteht jede Prüfung, die Duct von hier aus durchführen kann."
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
@@ -625,6 +673,18 @@ msgstr "Noch {left}"
 msgid "{left} to go"
 msgstr "{left} übrig"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{length} characters"
+msgstr "{length} Zeichen"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{length} characters, Google cuts it near 155"
+msgstr "{length} Zeichen, Google kürzt bei etwa 155"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{length} characters, room to say more"
+msgstr "{length} Zeichen, Platz für mehr"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "{linkedCount, plural, one {# linked style} other {# linked styles}}"
 #~ msgstr "{linkedCount, plural, one {# verknüpfter Stil} other {# verknüpfte Stile}}"
@@ -653,6 +713,10 @@ msgstr "{missed, plural, one {# verpasst} other {# verpasst}}"
 msgid "{missing, plural, one {Connected · # permission missing} other {Connected · # permissions missing}}"
 msgstr "{missing, plural, one {Verbunden · # Berechtigung fehlt} other {Verbunden · # Berechtigungen fehlen}}"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{missing} of {images} images have no description"
+msgstr "{missing} von {images} Bildern haben keine Beschreibung"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{modelCount} models at {foundAt}"
 msgstr "{modelCount} Modelle unter {foundAt}"
@@ -660,6 +724,10 @@ msgstr "{modelCount} Modelle unter {foundAt}"
 #: src/components/activity/WaitingChanges.jsx
 msgid "{more, plural, one {And # more on the Changes page} other {And # more on the Changes page}}"
 msgstr "{more, plural, one {Und # weitere auf der Seite „Änderungen“} other {Und # weitere auf der Seite „Änderungen“}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{ms} ms to the first byte"
+msgstr "{ms} ms bis zum ersten Byte"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -761,6 +829,10 @@ msgstr "{opportunities, plural, one {# Chance} other {# Chancen}}"
 #~ msgid "{output} out"
 #~ msgstr "{output} raus"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{pages, plural, one {# page listed} other {# pages listed}}"
+msgstr "{pages, plural, one {# Seite aufgeführt} other {# Seiten aufgeführt}}"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "{pages, plural, one {# page} other {# pages}}"
@@ -769,6 +841,14 @@ msgstr "{pages, plural, one {# Seite} other {# Seiten}}"
 #: src/app/(start)/start/page.jsx
 msgid "{pages, plural, one {Read # page} other {Read # pages}}"
 msgstr "{pages, plural, one {Lese # Seite} other {Lese # Seiten}}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{pass} of {total}"
+msgstr "{pass} von {total}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{pass} of {total} pass"
+msgstr "{pass} von {total} bestanden"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "{passCount, plural, one {# check passing} other {# checks passing}}"
@@ -781,6 +861,10 @@ msgstr "{passCount} bestanden"
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "{passed} of {total} checks pass"
 #~ msgstr "{passed} von {total} Prüfungen bestanden"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{passing} of {answered} checks pass."
+msgstr "{passing} von {answered} Prüfungen bestanden."
 
 #: src/components/content/PostViewport.jsx
 msgid "{pending, plural, one {Approve & generate # image — one by one} other {Approve & generate # images — one by one}}"
@@ -1135,6 +1219,10 @@ msgstr "{warnCount, plural, one {# Warnung} other {# Warnungen}}"
 msgid "{warnings, plural, one {# warning} other {# warnings}}"
 msgstr "{warnings, plural, one {# Warnung} other {# Warnungen}}"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
+msgstr "{warns, plural, one {Eine weitere lohnt einen Blick.} other {# weitere lohnen einen Blick.}}"
+
 #: src/components/GoogleAdsReport.js
 msgid "{windowCurrent} vs {windowPrevious}"
 msgstr "{windowCurrent} vs {windowPrevious}"
@@ -1146,6 +1234,10 @@ msgstr "{windowCurrent} vs vorherige (indiziert)"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{wordCount} words"
 msgstr "{wordCount} Wörter"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "{words} words in the first response"
+msgstr "{words} Wörter in der ersten Antwort"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "# My Format\n"
@@ -1214,7 +1306,7 @@ msgstr "< 1 Std."
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "<0/> didn't publish at its scheduled time"
-msgstr "<0/> wurde nicht zur geplanten Zeit veröffentlicht"
+msgstr "<0/> wurde nicht zum geplanten Zeitpunkt veröffentlicht"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "<0>{actor}</0> applied {thing}"
@@ -1352,6 +1444,10 @@ msgstr "✓ Bericht bereit — frag mich alles zu den Befunden."
 msgid "✦ Reasoned"
 msgstr "✦ Begründet"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "1 checked · {waiting} waiting"
+msgstr "1 geprüft · {waiting} warten"
+
 #: src/components/content/FeedPlanDialog.jsx
 #: src/components/content/PlanPeriodPicker.jsx
 msgid "1 week"
@@ -1456,6 +1552,14 @@ msgstr "Ein paar Worte, die der Agent auf visuelle Elemente anwendet."
 msgid "A finding, written for you"
 msgstr "Ein Befund, für dich geschrieben"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "A fix list ranked by impact, with the change written for you"
+msgstr "Eine Liste mit Korrekturen, nach Wirkung sortiert, inklusive fertig formulierter Änderung"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "A free score in about ten seconds. No AI needed."
+msgstr "Ein kostenloser Score in etwa zehn Sekunden. Ohne KI."
+
 #: src/components/content/DraftsQueue.jsx
 msgid "A good default for {channelLabel} until five posts have numbers."
 msgstr "Ein guter Standard für {channelLabel}, bis fünf Beiträge Zahlen haben."
@@ -1484,9 +1588,13 @@ msgstr "Eine neue Version von Duct ist bereit"
 #~ msgid "A one-off: project memory is neither read nor written. The report is still saved."
 #~ msgstr "Einmalig: Das Projekt-Gedächtnis wird weder gelesen noch geschrieben. Der Bericht wird trotzdem gespeichert."
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "A one-off. The report is still saved."
 msgstr "Einmalig. Der Bericht ist weiterhin gespeichert."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "A picture shows when the link is shared"
+msgstr "Beim Teilen des Links erscheint ein Bild"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "A problem Duct found"
@@ -1600,6 +1708,10 @@ msgstr "Über"
 msgid "About the growth report"
 msgstr "Über den Wachstumsbericht"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "About three minutes"
+msgstr "Etwa drei Minuten"
+
 #: src/lib/memoryApi.js
 msgid "About you"
 msgstr "Über dich"
@@ -1692,7 +1804,7 @@ msgid "Active"
 msgstr "Aktiv"
 
 #: src/app/(app)/activity/page.jsx
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
@@ -1706,7 +1818,7 @@ msgstr "Anzeigenkonto-ID"
 msgid "Adapted"
 msgstr "Angepasst"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Adaptive thinking"
 msgstr "Adaptives Denken"
 
@@ -1767,6 +1879,10 @@ msgstr "Gedanken hinzufügen – er wird im nächsten Schritt berücksichtigt"
 msgid "Add an MCP server"
 msgstr "Einen MCP-Server hinzufügen"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Add an og:image at 1200 × 630 so shared links carry a picture."
+msgstr "Füge ein og:image mit 1200 × 630 hinzu, damit geteilte Links ein Bild zeigen."
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Add another account"
 msgstr "Weiteres Konto hinzufügen"
@@ -1806,6 +1922,10 @@ msgstr "Einmal hinzufügen, und es funktioniert in jedem Repo. Dein Agent liest 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Add one or more names, separated by commas."
 msgstr "Einen oder mehrere Namen hinzufügen, durch Kommas getrennt."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Add Organization markup so results can show your name and logo."
+msgstr "Füge Organization-Markup hinzu, damit Suchergebnisse deinen Namen und dein Logo zeigen können."
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Add persona"
@@ -2031,6 +2151,10 @@ msgstr "Alle Quellen"
 msgid "All statuses"
 msgstr "Alle Status"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "All twelve checks"
+msgstr "Alle zwölf Prüfungen"
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "All your projects"
 msgstr "Alle deine Projekte"
@@ -2116,7 +2240,7 @@ msgstr "Eine aufbewahrenswerte Antwort wird hier zu einem Artefakt, und Versione
 msgid "Analysing internal linking patterns…"
 msgstr "Interne Verlinkungsmuster werden analysiert…"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Analysis effort"
 msgstr "Analyseaufwand"
 
@@ -2344,11 +2468,11 @@ msgstr "Freigegeben – bereit zum Anwenden"
 #~ msgid "Approved, waiting to run"
 #~ msgstr "Freigegeben, wartet auf Ausführung"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Archive"
 msgstr "Archivieren"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Archive this conversation (its report artifacts stay in the library)"
 msgstr "Diese Unterhaltung archivieren (ihre Berichts-Artefakte bleiben in der Bibliothek)"
 
@@ -2481,6 +2605,10 @@ msgstr "Angefordert"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Asked for by {agent}"
 msgstr "Angefordert von {agent}"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Asking whether search engines are welcome…"
+msgstr "Wir fragen, ob Suchmaschinen willkommen sind …"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Asks freely · nothing applies without you"
@@ -2646,7 +2774,7 @@ msgstr "Zurück zu Projekten"
 msgid "Back to site"
 msgstr "Zurück zur Website"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
 msgstr "Ausgewogen"
 
@@ -2722,7 +2850,7 @@ msgstr "Blöcke: {blockedOps}"
 #~ msgid "Blog"
 #~ msgstr "Blog"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Blog / Articles"
 msgstr "Blog / Artikel"
 
@@ -2800,6 +2928,10 @@ msgstr "Bericht wird erstellt"
 msgid "Building slide HTML"
 msgstr "Slide-HTML wird erstellt"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Building the share preview…"
+msgstr "Die Vorschau beim Teilen wird erstellt …"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Building your plan"
 msgstr "Dein Plan wird erstellt"
@@ -2836,7 +2968,7 @@ msgstr "Geschäftskontext"
 msgid "Business model"
 msgstr "Geschäftsmodell"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Business name"
 msgstr "Firmenname"
 
@@ -2880,6 +3012,10 @@ msgstr "Nach Anbieter"
 msgid "by you"
 msgstr "von dir"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Cache the homepage or serve it from a CDN so the first byte arrives sooner."
+msgstr "Cache die Startseite oder liefere sie über ein CDN aus, damit das erste Byte früher ankommt."
+
 #: src/components/models/UsagePanel.jsx
 msgid "Cached input"
 msgstr "Gecachter Input"
@@ -2903,6 +3039,10 @@ msgstr "Kampagnenaufschlüsselung"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can change"
 msgstr "Kann ändern"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Can Google find it?"
+msgstr "Kann Google sie finden?"
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
@@ -2989,6 +3129,10 @@ msgstr "Änderung {n}"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "Änderung verworfen. Dein Plan bleibt wie er war; sag Duct, was stattdessen geändert werden soll."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Change robots.txt so it stops blocking the whole site."
+msgstr "Ändere die robots.txt so, dass sie nicht mehr die ganze Website sperrt."
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "change set {id}"
 msgstr "Änderungssatz {id}"
@@ -3053,11 +3197,19 @@ msgstr "ChatGPT-Plan"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "ChatGPT-Anmeldung ist für dieses Konto derzeit nicht verfügbar"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Check"
+msgstr "Prüfen"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/InstanceProviderCard.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Check again"
 msgstr "Erneut prüfen"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Check another site"
+msgstr "Andere Website prüfen"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Check connection"
@@ -3066,6 +3218,10 @@ msgstr "Verbindung prüfen"
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Check connections"
 #~ msgstr "Verbindungen prüfen"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Check my site"
+msgstr "Meine Website prüfen"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Check the connection. Behind a corporate proxy, Duct respects HTTPS_PROXY."
@@ -3095,9 +3251,17 @@ msgstr "Verbundene Tools geprüft"
 msgid "Checked the numbers"
 msgstr "Die Zahlen geprüft"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Checking image descriptions…"
+msgstr "Bildbeschreibungen werden geprüft …"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Checking structured data coverage…"
 msgstr "Abdeckung strukturierter Daten wird geprüft…"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Checking the address is secure…"
+msgstr "Wir prüfen, ob die Adresse sicher ist …"
 
 #: src/components/workspace/ActivityRow.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -3141,7 +3305,7 @@ msgstr "Ein Modell auswählen"
 msgid "Choose an account in the Toolbox first"
 msgstr "Wähle zuerst ein Konto im Werkzeugkasten"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
 msgstr "Wähle eine"
 
@@ -3235,7 +3399,7 @@ msgstr "Farben und Stil, angewendet auf Bilder und Folien."
 #~ msgid "Coming soon"
 #~ msgstr "Demnächst verfügbar"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Comma-separated"
 msgstr "Kommagetrennt"
 
@@ -3338,7 +3502,7 @@ msgstr "Wettbewerbslandschaft"
 #~ msgid "competitor1.com, competitor2.com (comma-separated)"
 #~ msgstr "konkurrent1.com, konkurrent2.com (kommagetrennt)"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Competitors"
 msgstr "Konkurrenten"
 
@@ -3393,9 +3557,12 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "Verbinde ein GitHub-Repository, damit es Releases zu beobachten gibt."
 
 #: src/app/(start)/start/page.jsx
-#: src/components/onboarding/ProviderRequiredCard.jsx
 msgid "Connect a model"
 msgstr "Ein Modell verbinden"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Connect a model to go deeper"
+msgstr "Verbinde ein Modell, um tiefer zu gehen"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "Connect a repository"
@@ -3565,6 +3732,10 @@ msgstr "Verbunden mit {host}"
 msgid "Connected. Its models are in the tier pickers now, ready to run any Duct agent."
 msgstr "Verbunden. Die Modelle stehen jetzt in der Stufenauswahl und können jeden Duct-Agenten ausführen."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Connected. The full audit is ready to run."
+msgstr "Verbunden. Das vollständige Audit kann starten."
+
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Connecting…"
@@ -3646,7 +3817,7 @@ msgstr "Content Studio"
 msgid "Context"
 msgstr "Kontext"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Context and settings"
 msgstr "Kontext und Einstellungen"
 
@@ -3690,7 +3861,7 @@ msgstr "Audit fortsetzen"
 #~ msgid "Continue audit →"
 #~ msgstr "Audit fortsetzen →"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Continue chat"
 msgstr "Chat fortsetzen"
 
@@ -3889,6 +4060,10 @@ msgstr "Server konnte nicht erreicht werden. Überprüfe deine Internetverbindun
 msgid "Couldn't read that site."
 msgstr "Konnte diese Website nicht lesen."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Couldn't read this one; the full audit tries again"
+msgstr "Diese ließ sich nicht lesen; das vollständige Audit versucht es erneut"
+
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
 msgstr "Konnte dein Google-Konto nicht lesen"
@@ -3912,6 +4087,10 @@ msgstr "Bericht konnte nicht gestartet werden."
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't use {name}"
 msgstr "Konnte {name} nicht verwenden"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Counting main headings…"
+msgstr "Hauptüberschriften werden gezählt …"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Covers {range}, one post a day. You can revise any day after."
@@ -3982,6 +4161,7 @@ msgid "Credentials verified, but no accounts are reachable with them."
 msgstr "Anmeldedaten verifiziert, aber keine Konten sind damit erreichbar."
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Critical"
 msgstr "Kritisch"
 
@@ -4117,7 +4297,7 @@ msgstr "Ablehnen"
 msgid "Declined"
 msgstr "Abgelehnt"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Deeper analysis"
 msgstr "Tiefere Analyse"
 
@@ -4220,6 +4400,10 @@ msgstr "Wird gelöscht…"
 msgid "Dependency bumps"
 msgstr "Abhängigkeits-Updates"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Describe each image in a few words. Screen readers and image search read them."
+msgstr "Beschreibe jedes Bild in wenigen Worten. Screenreader und die Bildersuche lesen sie."
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Describe your brand"
 msgstr "Beschreibe deine Marke"
@@ -4287,7 +4471,7 @@ msgstr "Etwas getan"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Didn't go through"
-msgstr "Nicht durchgegangen"
+msgstr "Ging nicht durch"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Didn't publish the post"
@@ -4411,7 +4595,7 @@ msgstr "Anzeigename"
 #~ msgid "Docs"
 #~ msgstr ""
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Docs / Help"
 msgstr "Dokumentation / Hilfe"
 
@@ -4438,6 +4622,14 @@ msgstr "Dokumentenvorschau"
 #: src/lib/navigation.js
 msgid "Documents"
 msgstr "Dokumente"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Does Google understand it?"
+msgstr "Versteht Google sie?"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Does it look good when shared?"
+msgstr "Sieht sie beim Teilen gut aus?"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
@@ -4599,6 +4791,10 @@ msgstr "Duct-Cloud"
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr "Duct konnte deinen Browser nicht öffnen, um die Anmeldung abzuschließen. Überprüfe, ob ein Standardbrowser festgelegt ist, und versuche es dann erneut."
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Duct couldn't read that site. Check the address and try again."
+msgstr "Duct konnte diese Website nicht lesen. Prüfe die Adresse und versuche es erneut."
+
 #: src/lib/agentSession.js
 msgid "Duct couldn't read that TikTok. Check it opens in a browser without signing in, or try another post."
 msgstr "Duct konnte diesen TikTok nicht lesen. Überprüfe, ob er sich im Browser ohne Anmeldung öffnen lässt, oder versuche es mit einem anderen Beitrag."
@@ -4754,8 +4950,8 @@ msgid "Duct reads your brand, your pillars and what has already worked, then lay
 msgstr "Duct liest deine Marke, deine Säulen und was bereits funktioniert hat, dann legt es die kommenden Wochen fest, einen Beitrag pro Tag, mit einem Grund für jeden. Du entwirfst sie einzeln, und nichts geht ohne dein Ja raus."
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Duct reads your site the way a search engine does, in about three minutes."
-msgstr "Duct liest deine Website so, wie es eine Suchmaschine tut, in etwa drei Minuten."
+#~ msgid "Duct reads your site the way a search engine does, in about three minutes."
+#~ msgstr "Duct liest deine Website so, wie es eine Suchmaschine tut, in etwa drei Minuten."
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Duct reads your site the way a search engine does, then tells you what to fix first."
@@ -4776,6 +4972,10 @@ msgstr "Duct schlüpft in die Rollen der Personas aus deinen Markeneinstellungen
 #: src/app/(start)/start/page.jsx
 msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
 msgstr "Duct läuft auf deinem eigenen Konto, daher kostet dich ein Audit nur Cents — und Duct sieht deine Daten nie zweimal."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
+msgstr "Duct läuft über dein eigenes Konto, ein Audit kostet dich also nur Cent-Beträge. Dasselbe Modell schreibt später deine Briefings und Beiträge."
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
@@ -4877,7 +5077,7 @@ msgstr "z.B. Duct liest deine Marketingdaten und sagt, was sich geändert hat."
 msgid "e.g. Limited sales capacity, high onboarding drop-off, or long implementation cycles."
 msgstr "z.B. Begrenzte Vertriebskapazität, hohe Abbrecherquote beim Onboarding oder lange Implementierungszyklen."
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "e.g. More trial signups from organic search"
 msgstr "z.B. Mehr Testanmeldungen aus der organischen Suche"
 
@@ -5046,6 +5246,10 @@ msgstr "Engagement"
 msgid "English"
 msgstr "Englisch"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Enter a website address."
+msgstr "Gib eine Website-Adresse ein."
+
 #: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "Enter your website address."
@@ -5111,6 +5315,10 @@ msgstr "Jeder Eintrag nennt den Urheber, der Verlauf beginnt also, sobald ein Ko
 msgid "Every hour"
 msgstr "Jede Stunde"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Every image is described"
+msgstr "Jedes Bild ist beschrieben"
+
 #: src/lib/userProfile.js
 msgid "Every measurement, the method, notes for whoever builds the fix"
 msgstr "Jede Messung, die Methode, Notizen für denjenigen, der die Korrektur erstellt"
@@ -5122,6 +5330,10 @@ msgstr "Jeden Montag"
 #: src/app/(app)/scheduled/page.jsx
 msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you to accept."
 msgstr "Jeden Montag liest Duct, was du ausgeliefert hast, und legt dir einen Plan zur Freigabe bereit."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Every page checked, not only the homepage"
+msgstr "Jede Seite wird geprüft, nicht nur die Startseite"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -5264,8 +5476,8 @@ msgstr "FEHLGESCHLAGEN"
 msgid "failed"
 msgstr "fehlgeschlagen"
 
-#: src/app/(app)/audit/seo/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
@@ -5283,11 +5495,15 @@ msgstr "Senden fehlgeschlagen"
 #~ msgid "Fairly sure"
 #~ msgstr "Ziemlich sicher"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Fast"
+msgstr "Schnell"
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Fast and cheaper. Headings, text and tables; pastes into a doc"
 #~ msgstr "Schnell und günstiger. Überschriften, Text und Tabellen; lässt sich in ein Dokument einfügen"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Faster, lighter"
 msgstr "Schneller, leichter"
 
@@ -5415,6 +5631,10 @@ msgstr "Erste Zeile ist der Aufhänger. Halte sie 2–3 Sätze lang."
 msgid "First prompt"
 msgstr "Erster Prompt"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "First response"
+msgstr "Erste Antwort"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr "Zuerst beheben"
@@ -5427,6 +5647,7 @@ msgstr "Diese zuerst beheben"
 msgid "Fix this"
 msgstr "Das beheben"
 
+#: src/components/audit/QuickCheck.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix:"
 msgstr "Beheben:"
@@ -5438,6 +5659,10 @@ msgstr "Festgelegt, deine Kopie ersetzt das integrierte."
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "Korrekturen aus einem Audit oder einer Unterhaltung landen hier zur Freigabe."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Following redirects…"
+msgstr "Weiterleitungen werden verfolgt …"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Follows"
@@ -5485,9 +5710,17 @@ msgstr "Formate"
 msgid "found"
 msgstr "gefunden"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Found"
+msgstr "Gefunden"
+
 #: src/app/(start)/start/page.jsx
 msgid "Found it."
 msgstr "Gefunden."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Found, but it lists no pages"
+msgstr "Gefunden, aber sie listet keine Seiten"
 
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
@@ -5703,6 +5936,10 @@ msgstr "GitHub ist auf diesem Server nicht eingerichtet"
 msgid "Give me the number first, then the why. Never recommend a change I cannot roll back."
 msgstr "Gib mir zuerst die Zahl, dann das Warum. Empfiehl niemals eine Änderung, die ich nicht zurücknehmen kann."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Give the page one H1 that names what you do."
+msgstr "Gib der Seite eine H1, die benennt, was du tust."
+
 #: src/lib/contentEnums.js
 msgid "Gives too much away"
 msgstr "Gibt zu viel preis"
@@ -5752,6 +5989,7 @@ msgid "Goals"
 msgstr "Ziele"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 #: src/lib/contentReview.js
 msgid "Good"
 msgstr "Gut"
@@ -5801,6 +6039,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "Google hat die Verbindung bestätigt, aber du bist hier nicht bei Duct angemeldet, deshalb wurde sie nicht gespeichert. Melde dich an und verbinde erneut."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can reach {host}, but can't quite read it yet."
+msgstr "Google kann {host} erreichen, aber noch nicht richtig lesen."
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google declined the exchange, which is almost always temporary. Try again from the app."
@@ -5931,6 +6173,7 @@ msgid "Header for any agent"
 msgstr "Header für jeden Agenten"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
 msgstr "Gesund"
 
@@ -6022,7 +6265,7 @@ msgstr "Schlüssel ausblenden"
 msgid "Hide the token form"
 msgstr "Token-Formular ausblenden"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "High"
 msgstr "Hoch"
 
@@ -6073,6 +6316,10 @@ msgstr "stündlich"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "Hausregeln, die Metrik, die dir wirklich wichtig ist, wie du argumentiert werden möchtest. Dies hat Vorrang, wenn es mit der obigen Einstellung nicht übereinstimmt."
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "How does Google see your site?"
+msgstr "Wie sieht Google deine Website?"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "How Duct writes"
@@ -6135,8 +6382,8 @@ msgid "https://www.tiktok.com/@creator/video/…"
 msgstr "https://www.tiktok.com/@creator/video/…"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "https://yoursite.com"
-msgstr "https://yoursite.com"
+#~ msgid "https://yoursite.com"
+#~ msgstr "https://yoursite.com"
 
 #: src/components/connections/logos.jsx
 msgid "HubSpot"
@@ -6167,12 +6414,12 @@ msgid "I’ve connected it"
 msgstr "Ich habe es verbunden"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
-msgid "I've read {host} and drafted your project from what I found. Connect a model and I'll start the audit."
-msgstr "Ich habe {host} gelesen und dein Projekt aus meinen Erkenntnissen entworfen. Verbinde ein Modell, und ich starte das Audit."
+#~ msgid "I've read {host} and drafted your project from what I found. Connect a model and I'll start the audit."
+#~ msgstr "Ich habe {host} gelesen und dein Projekt aus meinen Erkenntnissen entworfen. Verbinde ein Modell, und ich starte das Audit."
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
-msgid "I've read {pagesRead, plural, one {# page} other {# pages}} of {host} and drafted your project from what I found. Connect a model and I'll start the audit."
-msgstr "Ich habe {pagesRead, plural, one {# Seite} other {# Seiten}} von {host} gelesen und dein Projekt aus dem, was ich gefunden habe, entworfen. Verbinde ein Modell und ich starte das Audit."
+#~ msgid "I've read {pagesRead, plural, one {# page} other {# pages}} of {host} and drafted your project from what I found. Connect a model and I'll start the audit."
+#~ msgstr "Ich habe {pagesRead, plural, one {# Seite} other {# Seiten}} von {host} gelesen und dein Projekt aus dem, was ich gefunden habe, entworfen. Verbinde ein Modell und ich starte das Audit."
 
 #: src/components/content/BrandContextForm.jsx
 msgid "id — auto-slugged from name"
@@ -6202,6 +6449,10 @@ msgstr "Wenn du es auch in deinem Namen handeln lässt: nur was du anhakst"
 #: src/lib/contentEnums.js
 msgid "Image"
 msgstr "Bild"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Image descriptions"
+msgstr "Bildbeschreibungen"
 
 #: src/lib/agentSession.js
 msgid "Image generation isn't connected yet. Ask your admin to finish setup."
@@ -6371,6 +6622,10 @@ msgstr "Rechnungsstellung"
 msgid "Is Duct earning its keep?"
 msgstr "Rentiert sich Duct?"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Is it fast?"
+msgstr "Ist sie schnell?"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Issue distribution across all findings"
 msgstr "Problemverteilung über alle Befunde"
@@ -6533,6 +6788,10 @@ msgstr "Halte es getrennt — starte stattdessen ein neues Projekt"
 msgid "Keep me signed in for 30 days"
 msgstr "Angemeldet bleiben für 30 Tage"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Keep one H1 that names what you do and make the others H2."
+msgstr "Behalte eine H1, die benennt, was du tust, und mache die übrigen zu H2."
+
 #: src/components/content/PostViewport.jsx
 msgid "Keep this post — adds it to your board"
 msgstr "Beitrag behalten — fügt ihn zu deinem Board hinzu"
@@ -6589,7 +6848,7 @@ msgstr "KPI-Leiste"
 msgid "Label only — the token already selects the project."
 msgstr "Nur Bezeichnung — der Token wählt das Projekt bereits aus."
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Landing Pages"
 msgstr "Landingpages"
 
@@ -6742,6 +7001,10 @@ msgstr "Verknüpfen"
 msgid "Link an account"
 msgstr "Konto verknüpfen"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Link straight to the final address so visitors skip the extra hops."
+msgstr "Verlinke direkt auf die endgültige Adresse, damit Besucher die Umwege überspringen."
+
 #: src/components/content/AccountsTab.jsx
 msgid "Linked"
 msgstr "Verknüpft"
@@ -6773,6 +7036,10 @@ msgstr "Links"
 #: src/components/content/PlanBoard.jsx
 msgid "List"
 msgstr "Liste"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "List your pages in the sitemap, and name it in robots.txt."
+msgstr "Führe deine Seiten in der Sitemap auf und nenne sie in der robots.txt."
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Listed this thread's documents"
@@ -6989,6 +7256,14 @@ msgstr "Ansehen, was sich Duct über dein Unternehmen merkt, und ergänzen"
 msgid "Look up issues and projects, or file a new issue."
 msgstr "Probleme und Projekte nachschlagen oder ein neues Problem melden."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Looking for structured data…"
+msgstr "Wir suchen nach strukturierten Daten …"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Looking for the snippet under your link…"
+msgstr "Wir suchen den Snippet unter deinem Link …"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Looking up where {providerName}'s key comes from."
 msgstr "Es wird nachgeschlagen, woher der Schlüssel von {providerName} stammt."
@@ -7013,7 +7288,7 @@ msgstr "Sieht gut aus, Folie {nextN} erstellen"
 msgid "Looks right"
 msgstr "Sieht richtig aus"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Low"
 msgstr "Niedrig"
 
@@ -7165,7 +7440,7 @@ msgstr "Medien"
 msgid "medical claims, perfect, flawless"
 msgstr "medizinische Ansprüche, perfekt, makellos"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Medium"
 msgstr "Mittel"
 
@@ -7293,6 +7568,10 @@ msgstr "fehlt"
 msgid "Missing title tags are a direct ranking signal failure."
 msgstr "Fehlende Title-Tags sind ein direkter Fehler im Ranking-Signal."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Missing, so Google writes its own"
+msgstr "Fehlt, also schreibt Google selbst eine"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Missing: {names}"
 msgstr "Fehlend: {names}"
@@ -7388,6 +7667,10 @@ msgstr "Mehr zum Posten auf {label}"
 #~ msgid "More sources"
 #~ msgstr "Weitere Quellen"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Most of the page appears only after scripts run"
+msgstr "Der Großteil der Seite erscheint erst, wenn Skripte laufen"
+
 #: src/lib/modelTiers.js
 msgid "Most of what runs"
 msgstr "Das meiste, was läuft"
@@ -7473,6 +7756,7 @@ msgstr "Benötigt Aufmerksamkeit · {reason}"
 msgid "Needs signing in again"
 msgstr "Erneute Anmeldung nötig"
 
+#: src/components/audit/QuickCheck.jsx
 #: src/lib/contentReview.js
 msgid "Needs work"
 msgstr "Überarbeitungsbedürftig"
@@ -7481,7 +7765,7 @@ msgstr "Überarbeitungsbedürftig"
 msgid "Needs Work"
 msgstr "Überarbeitungsbedürftig"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
@@ -7753,6 +8037,10 @@ msgstr "Keine Überschrift vom {at}"
 msgid "No image on {at}"
 msgstr "Kein Bild vom {at}"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "No images on the page"
+msgstr "Keine Bilder auf der Seite"
+
 #: src/components/models/ModelPicker.jsx
 msgid "no key"
 msgstr "kein Schlüssel"
@@ -7784,6 +8072,10 @@ msgstr "Kein Schlüssel gesetzt"
 #: src/lib/modelTiers.js
 msgid "No key set for these models yet."
 msgstr "Noch kein Schlüssel für diese Modelle gesetzt."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "No main heading"
+msgstr "Keine Hauptüberschrift"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "no meta desc"
@@ -7889,6 +8181,10 @@ msgstr "Kein Server, der von seinem eigenen Publisher betrieben wird, entspricht
 #~ msgid "No sign-in"
 #~ msgstr "Keine Anmeldung"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "No sitemap found"
+msgstr "Keine Sitemap gefunden"
+
 #: src/components/content/SlidesCarousel.jsx
 msgid "No slides yet"
 msgstr "Noch keine Folien"
@@ -7910,6 +8206,7 @@ msgstr "Keine textuellen Änderungen zwischen diesen Versionen."
 #~ msgstr "Noch keine Threads. Stelle unten eine Frage und einer startet."
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "No title"
 msgstr "Kein Titel"
 
@@ -7949,6 +8246,10 @@ msgstr "Gemeinnützig"
 msgid "none"
 msgstr "keine"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "None found"
+msgstr "Keine gefunden"
+
 #: src/components/content/PlanBoard.jsx
 msgid "None of its {total} posts went out. The ideas are still below if you want them."
 msgstr "Keiner seiner {total} Beiträge wurde veröffentlicht. Die Ideen sind immer noch unten, falls du sie möchtest."
@@ -7956,6 +8257,10 @@ msgstr "Keiner seiner {total} Beiträge wurde veröffentlicht. Die Ideen sind im
 #: src/app/(start)/start/page.jsx
 msgid "None of these — start a new one"
 msgstr "Keines davon — starte ein neues"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "None on the way in"
+msgstr "Keine auf dem Weg"
 
 #: src/components/content/AccountsTab.jsx
 msgid "None on yet. Switch on where this brand posts."
@@ -8297,7 +8602,7 @@ msgstr "Nichts wurde in diesem Zeitraum ausgeführt."
 
 #: src/components/activity/WaitingChanges.jsx
 msgid "Nothing reaches your tools until you approve it"
-msgstr "Nichts gelangt in deine Werkzeuge, bis du es freigibst"
+msgstr "Nichts gelangt in deine Tools, bis du es freigibst"
 
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #~ msgid "Nothing remembered yet. Run an audit, apply a change, or set your targets in project settings — everything an agent concludes lands here with its evidence."
@@ -8311,9 +8616,17 @@ msgstr "Nichts gelangt in deine Werkzeuge, bis du es freigibst"
 msgid "Nothing scheduled yet"
 msgstr "Noch nichts geplant"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Nothing set, so each site guesses what to show"
+msgstr "Nichts festgelegt, also raten die Plattformen, was sie zeigen"
+
 #: src/lib/credentialStorage.js
 msgid "Nothing stored yet."
 msgstr "Noch nichts gespeichert."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Nothing tells search engines to stay away"
+msgstr "Nichts hält Suchmaschinen fern"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Nothing to preview yet."
@@ -8419,7 +8732,7 @@ msgstr "Aus"
 msgid "Off by default — Duct runs its backend here, and nothing leaves unless you say so."
 msgstr "Standardmäßig aus – Duct betreibt sein Backend hier, und nichts verlässt es, es sei denn, du sagst es."
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Off to audit a competitor or another business."
 msgstr "Bereit für ein Audit eines Mitbewerbers oder eines anderen Unternehmens."
 
@@ -8512,6 +8825,10 @@ msgstr "Ein Schlüssel, Hunderte von Modellen"
 msgid "One line, with its number or date if it has one."
 msgstr "Eine Zeile, mit ihrer Nummer oder ihrem Datum, falls vorhanden."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "One main heading"
+msgstr "Eine Hauptüberschrift"
+
 #: src/components/content/BrandContextForm.jsx
 #~ msgid "One memorable line"
 #~ msgstr "Eine einprägsame Zeile"
@@ -8545,7 +8862,7 @@ msgstr "Eine pro Zeile, bis zu zehn: ein Blog, ein Substack (/feed), ein YouTube
 msgid "One planned post was missed. Fit its topic into the days ahead if it is still worth making, without crowding any channel or moving the days I've drafted."
 msgstr "Ein geplanter Beitrag wurde verpasst. Füge das Thema in die kommenden Tage ein, wenn es sich noch lohnt, ohne einen Kanal zu überladen oder die von mir entworfenen Tage zu verschieben."
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "One sentence"
 msgstr "Ein Satz"
 
@@ -8565,9 +8882,17 @@ msgstr "Einzeilige Beschreibung – was dieser Pfeiler abdeckt."
 #~ msgid "One-sentence description of what you do"
 #~ msgstr "Ein Satz Beschreibung dessen, was du tust"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "One-time setup"
+msgstr "Einmalige Einrichtung"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Ongoing"
 msgstr "Laufend"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Only {words} words in the first response"
+msgstr "Nur {words} Wörter in der ersten Antwort"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "Only a sample of your sitemap was scanned."
@@ -8770,6 +9095,10 @@ msgstr "Öffne den Werkzeugkasten →"
 msgid "Open TikTok on {to} to post it yourself."
 msgstr "Öffne TikTok auf {to}, um ihn selbst zu veröffentlichen."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Open to search engines"
+msgstr "Offen für Suchmaschinen"
+
 #: src/components/connections/McpConnectors.jsx
 msgid "Open to try again"
 msgstr "Öffnen, um es erneut zu versuchen"
@@ -8867,7 +9196,7 @@ msgstr "Chance"
 msgid "optional"
 msgstr "optional"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Optional"
 msgstr "Optional"
 
@@ -8936,6 +9265,10 @@ msgstr "Organisationseinstellungen → Dienstkonten → Hinzufügen. Erteile ihm
 msgid "Other"
 msgstr "Sonstige"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "out of 100"
+msgstr "von 100"
+
 #: src/components/AutoFallbackCard.jsx
 msgid "Out of quota, the job runs on the next model down — {chain} — and Duct says which. Your scheduled brief still arrives."
 msgstr "Bei Quota-Überschreitung läuft der Job mit dem nächstniedrigeren Modell — {chain} — und Duct gibt an, welches. Dein geplantes Briefing kommt trotzdem an."
@@ -8975,6 +9308,10 @@ msgstr "Inhaber:"
 #: src/app/not-found.js
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Page title"
+msgstr "Seitentitel"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "pages crawled"
@@ -9172,6 +9509,10 @@ msgstr "Wähle im Tab „Stufen“ eines seiner Modelle für eine Stufe. Aufgef�
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Pick the account to use:"
 msgstr "Wähle das zu verwendende Konto aus:"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Pick the AI that does the reading"
+msgstr "Wähle die KI, die das Lesen übernimmt"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Pick the one posts go out through."
@@ -9445,7 +9786,7 @@ msgstr "Vorschau"
 msgid "Preview failed: {previewError}"
 msgstr "Vorschau fehlgeschlagen: {previewError}"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "Previous audits"
 msgstr "Vorherige Audits"
 
@@ -9469,7 +9810,7 @@ msgstr "Vorwoche"
 msgid "Primary color"
 msgstr "Primärfarbe"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Primary content type"
 msgstr "Primärer Inhaltstyp"
 
@@ -9493,7 +9834,7 @@ msgstr "Primärer Planer"
 msgid "Primary segment"
 msgstr "Primäres Segment"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Primary SEO goal"
 msgstr "Primäres SEO-Ziel"
 
@@ -9517,7 +9858,7 @@ msgstr "Produkt"
 msgid "Product Manager"
 msgstr "Produktmanager"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Product Pages"
 msgstr "Produktseiten"
 
@@ -9659,6 +10000,10 @@ msgstr "Veröffentlichen"
 msgid "Publish a post or send anything in your name"
 msgstr "Einen Beitrag veröffentlichen oder etwas in deinem Namen senden"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Publish a sitemap.xml and name it in robots.txt."
+msgstr "Veröffentliche eine sitemap.xml und nenne sie in der robots.txt."
+
 #: src/components/content/PublishModal.jsx
 msgid "Publish post"
 msgstr "Beitrag veröffentlichen"
@@ -9722,6 +10067,10 @@ msgstr "Lade ein Modell, das Tools aufrufen kann, zum Beispiel <0>ollama pull qw
 #: src/components/activity/ActivityEntry.jsx
 msgid "Put Tag Manager version {version} back live"
 msgstr "Tag Manager-Version {version} wieder live geschaltet"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Put the main text in the page itself, so crawlers see it without running scripts."
+msgstr "Setze den Haupttext direkt in die Seite, damit Crawler ihn sehen, ohne Skripte auszuführen."
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Putting it together"
@@ -9860,13 +10209,25 @@ msgstr "Deine Marke, Pläne und Beiträge lesen und Beitragsentwürfe zur Überp
 msgid "Read your briefs, write a new one with Duct's method, and save it in Duct"
 msgstr "Deine Briefings lesen, ein neues mit der Methode von Duct schreiben und in Duct speichern"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Readable without scripts"
+msgstr "Ohne Skripte lesbar"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Reading"
 msgstr "Lesen"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Reading {host}"
+msgstr "{host} wird gelesen"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Reading and parsing your pages"
 msgstr "Deine Seiten lesen und parsen"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Reading the page the way a crawler does…"
+msgstr "Die Seite wird gelesen wie von einem Crawler …"
 
 #: src/app/(start)/start/page.jsx
 msgid "Reading the rest of the site…"
@@ -9888,6 +10249,15 @@ msgstr "Lese, was du schon gesagt hast…"
 msgid "Reading your documents"
 msgstr "Deine Dokumente lesen"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Reading your sitemap…"
+msgstr "Deine Sitemap wird gelesen …"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Reading your title…"
+msgstr "Dein Titel wird gelesen …"
+
+#: src/app/(app)/audit/seo/page.jsx
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Reading…"
@@ -9909,7 +10279,7 @@ msgstr "Liest und entwirft Details deiner Projekte."
 msgid "Reads it, drafts the profile"
 msgstr "Liest es, entwirft das Profil"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Reads project memory and writes back what it learns."
 msgstr "Liest das Projekt-Gedächtnis und schreibt zurück, was es lernt."
 
@@ -9928,8 +10298,8 @@ msgid "Ready"
 msgstr "Bereit"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
-msgid "Ready when you are"
-msgstr "Bereit, wenn du es bist"
+#~ msgid "Ready when you are"
+#~ msgstr "Bereit, wenn du es bist"
 
 #. placeholder {0}: check.model
 #: src/components/connections/InstanceProviderCard.jsx
@@ -9962,7 +10332,7 @@ msgstr "Echte Anmeldungen: 118, nicht 164."
 msgid "Reasoning"
 msgstr "Schlussfolgern"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Reasons before answering. Better on complex sites."
 msgstr "Begründungen vor der Antwort. Besser bei komplexen Websites."
 
@@ -10046,6 +10416,7 @@ msgid "Recurring hashtags"
 msgstr "Wiederkehrende Hashtags"
 
 #: src/components/audit/AuditReportV1.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Redirects"
 msgstr "Weiterleitungen"
 
@@ -10149,7 +10520,7 @@ msgstr "Merke es dir auf Duct, verschlüsselt, damit es einen Refresh übersteht
 msgid "Remember selection"
 msgstr "Auswahl merken"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Remember this audit"
 msgstr "Dieses Audit merken"
 
@@ -10224,6 +10595,10 @@ msgstr "Beitrag {n} entfernen"
 #: src/components/content/TextPostEditor.jsx
 msgid "Remove reply {n}"
 msgstr "Antwort {n} entfernen"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Remove the noindex tag if this page should show up in search."
+msgstr "Entferne das noindex-Tag, wenn diese Seite in der Suche erscheinen soll."
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Remove this persona"
@@ -10583,7 +10958,7 @@ msgstr "Einladung an {invitee} widerrufen"
 msgid "Risk"
 msgstr "Risiko"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "rival.com, other.com"
 msgstr "rival.com, other.com"
 
@@ -10594,6 +10969,10 @@ msgstr "ROAS nach Kampagne"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "robots.txt"
 msgstr "robots.txt"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "robots.txt shuts every crawler out"
+msgstr "Die robots.txt sperrt jeden Crawler aus"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
@@ -10668,8 +11047,8 @@ msgid "Run an SEO audit"
 msgstr "Ein SEO-Audit ausführen"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Run audit"
-msgstr "Audit ausführen"
+#~ msgid "Run audit"
+#~ msgstr "Audit ausführen"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Run now"
@@ -10678,6 +11057,10 @@ msgstr "Jetzt ausführen"
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Run SEO Audit →"
 #~ msgstr "SEO-Audit ausführen →"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Run the full audit"
+msgstr "Vollständiges Audit starten"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Run these in your terminal. The second one opens your browser."
@@ -11102,6 +11485,10 @@ msgstr "Search Console ist der einfachste Start. Dein erstes Briefing dauert etw
 msgid "Search Console, Analytics or Google Ads. Duct can’t check a number it can’t see."
 msgstr "Search Console, Analytics oder Google Ads. Duct kann keine Zahl prüfen, die es nicht sehen kann."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Search engines may struggle to reach {host}."
+msgstr "Suchmaschinen könnten Probleme haben, {host} zu erreichen."
+
 #: src/components/connections/BringAnyTool.jsx
 msgid "Search for a tool"
 msgstr "Nach einem Tool suchen"
@@ -11117,6 +11504,10 @@ msgstr "Gedächtnis durchsuchen…"
 #: src/app/(app)/connections/page.jsx
 msgid "Search queries, clicks, impressions and average position."
 msgstr "Suchanfragen, Klicks, Impressionen und durchschnittliche Position suchen."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Search snippet"
+msgstr "Such-Snippet"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Search sources"
@@ -11158,6 +11549,10 @@ msgstr "Suchen laufen über dein eigenes Apify-Konto, das Scraping wird also dir
 msgid "Searches TikTok by hashtag or a region's trending feed, on your own Apify account."
 msgstr "Durchsucht TikTok nach Hashtags oder dem Trend-Feed einer Region über dein eigenes Apify-Konto."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Searches you could win, and the page to write for each"
+msgstr "Suchanfragen, bei denen du gewinnen kannst, und die Seite, die du jeweils dafür schreibst"
+
 #: src/components/connections/McpConnectors.jsx
 msgid "Searching the MCP Registry"
 msgstr "MCP Registry wird durchsucht"
@@ -11169,6 +11564,10 @@ msgstr "Sekundärfarbe"
 #: src/app/(app)/connections/page.jsx
 msgid "Secret API key (V2)"
 msgstr "Geheimer API-Schlüssel (V2)"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Secure address"
+msgstr "Sichere Adresse"
 
 #: src/app/(auth)/page.js
 #~ msgid "Security check failed to load. Please refresh and try again."
@@ -11320,7 +11719,7 @@ msgstr "Mit jeder Anfrage gesendet, nie von Duct gespeichert, es sei denn, du fr
 msgid "SEO / Content Lead"
 msgstr "SEO / Content-Leiter"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 msgid "SEO audit"
 msgstr "SEO-Audit"
 
@@ -11351,6 +11750,18 @@ msgstr "Abfolge der Beitragsfrequenz…"
 #: src/components/content/PlanChanges.jsx
 msgid "Series"
 msgstr "Serie"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Serve the site over HTTPS and send plain HTTP there."
+msgstr "Liefere die Website über HTTPS aus und leite einfaches HTTP dorthin um."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Served over HTTPS"
+msgstr "Über HTTPS ausgeliefert"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Served without HTTPS"
+msgstr "Ohne HTTPS ausgeliefert"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
@@ -11449,6 +11860,10 @@ msgstr "Teilen"
 msgid "Share of posts, and the median engagement each earns"
 msgstr "Anteil der Beiträge und das Median-Engagement, das jeder erzielt"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Share preview"
+msgstr "Vorschau beim Teilen"
+
 #: src/components/audit/ShareReport.jsx
 msgid "Share this report"
 msgstr "Diesen Bericht teilen"
@@ -11456,6 +11871,10 @@ msgstr "Diesen Bericht teilen"
 #: src/lib/contentReview.js
 msgid "Shareability"
 msgstr "Teilbarkeit"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Shared"
+msgstr "Geteilt"
 
 #: src/app/(app)/projects/page.jsx
 msgid "Shared by {owner}"
@@ -11471,6 +11890,10 @@ msgstr "Mit allen auf {name} geteilt."
 #: src/lib/contentReview.js
 msgid "Shares"
 msgstr "Teilungen"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Shares as a plain card with no picture"
+msgstr "Wird als schlichte Karte ohne Bild geteilt"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Sharing is by membership, and a member needs a name. Sign in with Google and this project, the report and the conversation come with you — nothing is lost."
@@ -11775,10 +12198,11 @@ msgid "Since last time"
 msgstr "Seit dem letzten Mal"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Site to audit"
-msgstr "Zu prüfende Website"
+#~ msgid "Site to audit"
+#~ msgstr "Zu prüfende Website"
 
 #: src/components/audit/AuditStepProgress.jsx
+#: src/components/audit/QuickCheck.jsx
 msgid "Sitemap"
 msgstr "Sitemap"
 
@@ -12060,7 +12484,7 @@ msgstr "Duct wird gestartet…"
 msgid "Starting session…"
 msgstr "Sitzung wird gestartet…"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/QuickCheck.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Starting…"
 msgstr "Wird gestartet…"
@@ -12090,6 +12514,10 @@ msgstr "Verbinde mich noch mit der Sitzung – versuche es gleich noch einmal."
 msgid "Still open"
 msgstr "Noch offen"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Still reading…"
+msgstr "Wird noch gelesen …"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stopp"
@@ -12098,7 +12526,7 @@ msgstr "Stopp"
 msgid "stopped"
 msgstr "gestoppt"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Stopped"
 msgstr "Gestoppt"
@@ -12158,6 +12586,10 @@ msgstr "Stark"
 #: src/lib/contentEnums.js
 msgid "Structure only"
 msgstr "Nur Struktur"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Structured data"
+msgstr "Strukturierte Daten"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Studying what's worked before…"
@@ -12306,6 +12738,10 @@ msgstr "Fazit:"
 msgid "Takes"
 msgstr "Takes"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Takes a minute · most audits cost about a cent"
+msgstr "Dauert eine Minute · die meisten Audits kosten etwa einen Cent"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Target contains"
 msgstr "Ziel enthält"
@@ -12318,7 +12754,7 @@ msgstr "Ziel enthält „{targetContains}“"
 msgid "Target contains (optional)"
 msgstr "Ziel enthält (optional)"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Target keywords"
 msgstr "Ziel-Keywords"
 
@@ -12485,6 +12921,10 @@ msgstr "Dieses Modell ist bei diesem Anbieter nicht verfügbar. Wähle ein ander
 msgid "That sign-in expired before it came back. Connect the server again."
 msgstr "Diese Anmeldung ist abgelaufen, bevor sie zurückkam. Verbinde den Server erneut."
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "That site turned Duct's reader away, so there is nothing fair to score. The full audit can still try."
+msgstr "Diese Website hat Ducts Lesezugriff abgewiesen, daher gibt es nichts, was sich fair bewerten ließe. Das vollständige Audit kann es trotzdem versuchen."
+
 #: src/components/content/PostVideo.jsx
 msgid "That take couldn't be chosen. Try again."
 msgstr "Dieser Take konnte nicht ausgewählt werden. Versuche es erneut."
@@ -12504,6 +12944,18 @@ msgstr "Dieser Zug ist fehlgeschlagen. Versuche es erneut."
 #: src/components/content/PostViewport.jsx
 msgid "That version didn't come back. Try again."
 msgstr "Diese Version konnte nicht wiederhergestellt werden. Versuche es erneut."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "That was 1 page. Duct is still counting the rest."
+msgstr "Das war 1 Seite. Duct zählt den Rest noch."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "That was 1 page. Your sitemap lists {listed}."
+msgstr "Das war 1 Seite. Deine Sitemap führt {listed} auf."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "That was your homepage. The full audit follows its links to the rest."
+msgstr "Das war deine Startseite. Das vollständige Audit folgt ihren Links zum Rest."
 
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "That's a share link. Open it, then copy the full address from your browser."
@@ -12558,8 +13010,8 @@ msgid "The audit"
 msgstr "Das Audit"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "The audit didn't start. Check the address and try again."
-msgstr "Das Audit ist nicht gestartet. Prüfe die Adresse und versuche es erneut."
+#~ msgid "The audit didn't start. Check the address and try again."
+#~ msgstr "Das Audit ist nicht gestartet. Prüfe die Adresse und versuche es erneut."
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
@@ -12604,6 +13056,14 @@ msgstr "die Ausführungswarteschlange"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "Die erste Zeile ist der Aufhänger."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit"
+msgstr "Das vollständige Audit"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+msgstr "Das vollständige Audit liest jede Seite und liefert dir die Korrekturen in der Reihenfolge, in der sie Traffic bewegen."
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "The full recipe — slide structure, image prompt rules, failure modes. GFM tables supported."
@@ -12660,6 +13120,14 @@ msgstr "Der nächste Plan stützt sich auf deine eigenen besten Beiträge und Po
 #: src/components/content/AccountsTab.jsx
 msgid "The opening"
 msgstr "Der Einstieg"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The page asks search engines not to list it"
+msgstr "Die Seite bittet Suchmaschinen, sie nicht aufzulisten"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The page is empty until scripts run"
+msgstr "Die Seite ist leer, bis Skripte laufen"
 
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
@@ -13027,8 +13495,8 @@ msgid "this post"
 msgstr "dieser Beitrag"
 
 #: src/app/(app)/artifacts/page.jsx
-#: src/app/(app)/audit/seo/page.jsx
 #: src/app/(app)/connections/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 #: src/components/memory/MemoryPage.jsx
 msgid "this project"
 msgstr "dieses Projekt"
@@ -13181,6 +13649,10 @@ msgstr "Zeit bis zum ersten Byte. Google de-priorisiert langsame Websites für e
 msgid "Time window"
 msgstr "Zeitfenster"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Timing the first response…"
+msgstr "Die erste Antwort wird gemessen …"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Title"
 msgstr "Titel"
@@ -13285,6 +13757,10 @@ msgstr "Versucht"
 msgid "Try again"
 msgstr "Erneut versuchen"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Try the full audit anyway"
+msgstr "Trotzdem das vollständige Audit versuchen"
+
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Trying again won't help — Duct doesn't recognise the connector this link names."
 msgstr "Erneut versuchen hilft nicht — Duct erkennt den Connector nicht, den dieser Link benennt."
@@ -13313,6 +13789,10 @@ msgstr "Benachrichtigungen aktivieren"
 msgid "Turned down"
 msgstr "Abgelehnt"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Twelve checks, the way a search engine makes them."
+msgstr "Zwölf Prüfungen, so wie eine Suchmaschine sie macht."
+
 #: src/components/content/PlanChanges.jsx
 msgid "Type"
 msgstr "Typ"
@@ -13336,6 +13816,10 @@ msgstr "Nicht verfügbar"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Undated"
 msgstr "Ohne Datum"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Understood"
+msgstr "Verstanden"
 
 #: src/components/activity/UndoEdit.jsx
 #: src/components/workspace/MemoryRows.jsx
@@ -13456,7 +13940,7 @@ msgstr "Nutzung"
 #~ msgid "Use {projectName}'s business context"
 #~ msgstr "Geschäftskontext von {projectName} verwenden"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "Nutze den Kontext von {projectName}"
 
@@ -13528,7 +14012,7 @@ msgstr "{tool} verwendet"
 msgid "Used {used}"
 msgstr "Genutzt {used}"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Using {projectName}"
 msgstr "Nutze {projectName}"
 
@@ -13854,12 +14338,16 @@ msgid "Website <0>(optional)</0>"
 msgstr "Website <0>(optional)</0>"
 
 #: src/app/(app)/audit/seo/page.jsx
+msgid "Website address"
+msgstr "Website-Adresse"
+
+#: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Website URL <0>*</0>"
 #~ msgstr "Website-URL <0>*</0>"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "Website URL is required."
-msgstr "Website-URL ist erforderlich."
+#~ msgid "Website URL is required."
+#~ msgstr "Website-URL ist erforderlich."
 
 #: src/components/content/PlanBoard.jsx
 msgid "Week"
@@ -14017,9 +14505,13 @@ msgstr "Wie soll Duct dich nennen?"
 msgid "What the {label} feed shows before “see more”"
 msgstr "Was der {label}-Feed vor „mehr anzeigen“ zeigt"
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "What the business does"
 msgstr "Was das Unternehmen tut"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "What the check answers"
+msgstr "Was die Prüfung beantwortet"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
@@ -14125,6 +14617,14 @@ msgstr "Wo posten"
 #: src/app/(app)/connections/page.jsx
 msgid "Where visitors come from and what they do next."
 msgstr "Woher Besucher kommen und was sie als Nächstes tun."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Where you stand against {rivals}"
+msgstr "So stehst du im Vergleich zu {rivals} da"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Where you stand against your competitors"
+msgstr "So stehst du im Vergleich zu deinen Mitbewerbern da"
 
 #: src/components/insights/AccountSelect.jsx
 msgid "Which {label} account should Duct use?"
@@ -14316,8 +14816,8 @@ msgstr "Es wird analysiert, warum es funktioniert hat"
 msgid "working…"
 msgstr "arbeitet…"
 
-#: src/app/(app)/audit/seo/page.jsx
 #: src/components/AppSidebar.jsx
+#: src/components/audit/PreviousAudits.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Working…"
@@ -14339,6 +14839,14 @@ msgstr "Würden weiterscrollen: {0}"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Would win them:"
 msgstr "Würde sie überzeugen:"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Write a title of 30 to 60 characters that names what you offer."
+msgstr "Schreibe einen Titel mit 30 bis 60 Zeichen, der benennt, was du anbietest."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Write one sentence of 120 to 155 characters that says who it's for."
+msgstr "Schreibe einen Satz mit 120 bis 155 Zeichen, der sagt, für wen es ist."
 
 #: src/components/content/AnalyticsReport.jsx
 msgid "Write the report"
@@ -14521,7 +15029,7 @@ msgstr "Du hast {thing} abgelehnt"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You undid an edit to the project"
-msgstr "Du hast eine Bearbeitung am Projekt rückgängig gemacht"
+msgstr "Du hast eine Änderung am Projekt rückgängig gemacht"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You unlinked {connector} from this project"
@@ -14640,7 +15148,7 @@ msgstr "deine Anfrage"
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "Deine beste Stunde auf {channelLabel}, aus {posts} Beiträgen mit Zahlen."
 
-#: src/app/(app)/audit/seo/page.jsx
+#: src/components/audit/AuditSettingsFold.jsx
 msgid "Your business"
 msgstr "Dein Unternehmen"
 
@@ -14890,6 +15398,10 @@ msgstr "Deine Website reicht für den Anfang. Duct liest sie jetzt und liest wei
 #: src/components/connections/BringAnyTool.jsx
 msgid "Yours"
 msgstr "Deins"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "yoursite.com"
+msgstr "deineseite.de"
 
 #: src/components/connections/logos.jsx
 msgid "Zernio"

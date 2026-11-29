@@ -11,6 +11,15 @@ rather than a Turnstile the desktop shell cannot render.
 In-process on purpose. A multi-replica deployment gets one window per
 replica, which is a looser limit, not a wrong one; the moment the miss rate
 says so this moves to the database, and not before.
+
+Key an address with ``client_address(request)``, never ``request.client.host``,
+which on the hosted API is the proxy in front of it. A guest is a user anyone
+can mint, so a route that spends on a per-user limit carries a per-address one
+beside it. Session starts also cap live sessions per user
+(``agents/core/session.live_session_count``), and the teaser, the one run on
+Duct's key, is held to its lead token, its address and a follow-up budget
+(``routes/agents.py``). ``tests/conftest.py::fresh_rate_limits`` empties every
+window between tests.
 """
 
 from __future__ import annotations

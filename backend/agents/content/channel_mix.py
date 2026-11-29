@@ -21,6 +21,12 @@ changed, all here in code, so the plan prompt only reads the answers:
 
 No network and no model call, like ``performance.py``: the runner calls
 :func:`load_channel_mix` off the event loop.
+
+The plan turn's ``<account_performance>`` block is this, rendered, and the plan
+keeps its per-channel facts as ``strategy.mix`` (``mix_snapshot``) so the board
+says what each channel leans on without a sentence. ``submit_plan`` refuses a
+hook its channel has not proven on more than a quarter of that channel's days
+(``overreaching_hooks``).
 """
 
 from __future__ import annotations

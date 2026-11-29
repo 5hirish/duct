@@ -1,6 +1,6 @@
 ---
 name: add-blog-post
-description: Research, write, illustrate and publish a post on the Duct blog that ranks in search and gets cited by answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude). Runs a research arm first (demand, the pages answer engines cite today, primary sources, Duct's first-hand evidence), then writes for extraction, draws the hero, renders, lists and verifies the post, and keeps the publishing cadence. Use for "write a blog post", "next post", "blog about <topic or URL>", or a blog content calendar.
+description: Write and publish a Duct blog post. Use for "write a blog post", "next post", "blog about <topic or URL>", or the blog content calendar. Researches first (demand, the pages answer engines cite, primary sources, Duct's own evidence), then writes to rank and be cited by ChatGPT, Perplexity and AI Overviews, draws the hero, renders, lists and verifies.
 argument-hint: "<topic, question or source URL> [Engineering|Design|Growth|Guide|Announcement|Story]"
 metadata:
   internal: "true"
@@ -64,18 +64,11 @@ cadence's supply line.
 
 ### Category and tags
 
-Every post has **one category**, from a fixed set the generator enforces
-(`CATEGORIES` in `scripts/build_blog.py`), and **1–6 tags**. The category is
-the shelf the post sits on; tags are what it is about.
-
-| Category | For | Default closer |
-|---|---|---|
-| `Engineering` | how Duct's agent and product are built, with the code | builders |
-| `Design` | interface and product design decisions, and why | builders |
-| `Growth` | practical guides for running growth without a data team | growth |
-| `Guide` | evergreen explainers: one agent concept, in a marketer's terms (below) | growth |
-| `Announcement` | launches and releases worth more than a changelog line | growth |
-| `Story` | why Duct exists, what building it in public taught us | growth |
+Every post has **one category**, from a fixed set the generator enforces,
+and **1–6 tags**. The category is the shelf the post sits on; tags are what it
+is about. `CATEGORIES` in `scripts/build_blog.py` lists the six, what each is
+for, and the closer each defaults to (`builders` or `growth`, the clusters
+above). `Guide` has its own rules below.
 
 Tags are lowercase topics as a reader would search them (`harness engineering`,
 `agent memory`, `search console`), reused across posts rather than invented per
@@ -207,6 +200,10 @@ usually "what is X" or "how do I X"), 4–8 **secondary questions** (they become
 H2s and the FAQ), and the **comparisons** people search ("X vs Y"; each gets a
 table row or an H2).
 
+**Done when:** `research.py` has run, the ranking pages and Reddit threads are
+read, and you have one primary question, 4–8 secondary questions and every
+comparison people search, each in the words people type.
+
 ### 1b. The citation gap: who answer engines cite now
 
 Ask the primary question and two secondary ones the way a reader would: in
@@ -216,6 +213,9 @@ cited. Then answer: **what do all of them say, and what does none of them
 say?** The post must contain the second thing, or it has no reason to be cited
 over pages that already are.
 
+**Done when:** the primary question and two secondary ones each have their
+cited pages recorded, and one line says what none of those pages say.
+
 ### 1c. Primary sources
 
 Open every source you will cite. Record the exact title, author or
@@ -223,6 +223,10 @@ organisation, date, and one verbatim quote under 25 words that you saw on the
 page. A number goes in the post only with its source; an unverified claim is
 cut, not softened. Prefer the original (the lab's post, the paper, the spec)
 over a summary of it, and cite the summary only for what it added.
+
+**Done when:** every source you will cite has its exact title, author or
+organisation, date and a verbatim quote under 25 words seen on the page, and
+every number you plan to use has one of those sources.
 
 ### 1d. First-hand evidence: the part only Duct has
 
@@ -236,6 +240,10 @@ This is what makes a post worth citing. Look for it in this order:
 
 Link code on GitHub (`https://github.com/5hirish/duct/blob/main/<path>`), not
 a local path: it is the reader's proof and a link to the repo.
+
+**Done when:** you have at least one piece of first-hand evidence no other
+page has (a record, a file, a test, a real run's number, an analytics figure or
+a shot), and every code item is a GitHub `blob/main` link.
 
 ### 1e. The brief
 
@@ -252,6 +260,10 @@ a local path: it is the reader's proof and a link to the repo.
 - Where it will be mentioned after publishing: <thread, list, repo, community>
 - Slug, title (Title Case), seoTitle (≤60), description (140–160)
 ```
+
+**Done when:** every line of the brief is filled, the value line names both
+what the reader can do and what they learn nowhere else, or, if it cannot, you
+have stopped and said the post is not written.
 
 ## Phase 2: structure for extraction
 
@@ -280,6 +292,11 @@ lifted alone still answers something.
   post runs 1,500–2,500 words; a narrow how-to 800–1,200. Past 8 minutes the
   generator adds a contents list.
 
+**Done when:** the draft opens with a 40–60 word direct answer, every H2 is a
+question as people ask it, every section answers in its first two sentences,
+everything compared or mapped is a table, and `## FAQ` has 3–5 `###` questions
+with standalone 40–60 word answers.
+
 ## Phase 3: write
 
 The house voice is in [`site/DESIGN.md`](../../../site/DESIGN.md) (Voice,
@@ -290,12 +307,10 @@ Blog). For posts specifically:
 - **Short paragraphs** (1–3 sentences), one bolded phrase at most per paragraph.
 - **An informed opinion, stated.** Posts take positions ("do this, not that,
   because…") and say where Duct's own choice differs from the source.
-- **No em dashes** in post prose: readers take them as the mark of generated
-  text. Commas, colons, parentheses, full stops.
-- **American spelling**, sentence case in headings, Title Case in the title.
-- **No pitch.** The generator closes every post with the bridge for its
-  audience. Duct appears in the body only as evidence (the file, the test,
-  the shot), never as a sales line.
+- **Spelling, case and pitch** follow `site/DESIGN.md` (Voice, Blog): Duct
+  appears in the body only as evidence, and the generator's closer does the
+  rest. A post ends where its argument ends: no pitch or download line in the
+  Markdown, since the closer carries the actions and changes in one place.
 
 ### Links
 
@@ -306,6 +321,10 @@ Blog). For posts specifically:
   (`/for-organic-growth`, `/open-source`, `/doctrine`), the repo.
 - **Link out generously to primary sources.** A page that cites well is a page
   worth citing; outbound links cost nothing.
+
+**Done when:** the prose has no em dash or `GENERATED_TELLS` word, spelling and
+case follow `site/DESIGN.md`, Duct appears only as evidence, every outside
+source is cited inline under its own name, and the post has 2–3 internal links.
 
 ## Phase 4: illustrate
 
@@ -356,6 +375,11 @@ the caption says what to take from it. Convert a generated image to WebP at
 Budget: hero under 300 KB, a variant under 120 KB; mosaic tiles are
 high-frequency detail and do not compress much below that.
 
+**Done when:** the post has a hero, every major idea has the form the table
+gives it, every SVG has `<title>`, `<desc>` and labels of 19px or more, every
+image has alt text written after looking at it, and each generated image is a
+1320px WebP under 300 KB with a `-768` variant under 120 KB.
+
 ## Phase 5: files
 
 ### Front matter
@@ -382,18 +406,7 @@ readTime: 12
 ### Markdown the generator accepts
 
 The full list is in the docstring of `scripts/build_blog.py`; anything outside
-it raises. Beyond paragraphs, lists, bold, *italics*, `code` and links:
-
-```markdown
-## Question-shaped heading          (h2; ### for h3; each gets an anchor id)
-![Alt text](assets/<slug>/diagram.svg "Caption")
-| Column | Column |
-|---|---|
-| cell | cell |
-> The quoted words, verbatim.
-> -- [Author, Title](https://source)
-[!github](https://github.com/owner/repo "What the repository is, one line")
-```
+it raises.
 
 The `[!github]` card is drawn at build time: no widget, no request to GitHub
 from the reader's browser. `[!youtube](https://www.youtube.com/watch?v=ID "Title,
@@ -424,6 +437,11 @@ hand-kept listings; `build_blog.py` fails until all three have it:
 2. `site/blog/feed.xml`: an `<item>` with an RFC 822 `pubDate` and the category as `<category>`; bump `lastBuildDate`
 3. `site/llms.txt`: a line under "Blog posts", `- [Title](url): one sentence on what it answers`
 
+**Done when:** the front matter has every key in the example (`updated` and
+`audience` only if they apply), `seoTitle` is 60 characters or fewer,
+`description` is 140–160, `build_blog.py` runs without error, and `git status`
+shows no OG card the post did not touch.
+
 ## Phase 6: verify
 
 ```bash
@@ -442,6 +460,10 @@ Attack the post as a reviewer would: every number has a source, every quote
 was seen on its page, the answer-first paragraph survives being read alone,
 and nothing in it is false about the product (`site/AGENTS.md`, "What the
 desktop app actually is").
+
+**Done when:** all three commands exit 0, every item in the look-list was seen
+at 1280 and 390 wide, the JSON-LD matches the page, and every number and quote
+in the post has a source you opened.
 
 ## Phase 7: distribute and measure
 
@@ -466,20 +488,18 @@ from `chatgpt.com`, `perplexity.ai`, `gemini.google.com`, `claude.ai` and
 is now cited. Record the result on the post's issue; it is what the next
 refresh starts from.
 
+**Done when:** every venue on the brief's "where it will be mentioned" list has
+a full draft the maintainer has seen, nothing was sent without a yes, and each
+30- and 90-day measurement is recorded on the post's issue.
+
 ## Done means
 
-- [ ] Brief written; it names the value, the gap the cited pages leave, and Duct's evidence
-- [ ] Every claim about Duct checked against the code; category from the six; 1–6 tags
-- [ ] Answer-first paragraph; question-shaped H2s; each section opens with its answer
-- [ ] Every number and quote sourced and seen; outbound links to primary sources
-- [ ] At least one table where anything is compared or mapped; FAQ of 3–5
-- [ ] Hero, plus the visual each major idea calls for (Phase 4's table), legible at 652px
-- [ ] Front matter complete; `seoTitle` ≤60; `description` 140–160
+The phases' Done-when lines, plus what no phase checks:
+
+- [ ] Every claim about Duct checked against the code
 - [ ] `madeWith` says, specifically, what the agent did and what the author checked
 - [ ] The maintainer has read every number, link, quote and the metadata before merge, and the PR says so
-- [ ] Card drawn, page and index rendered, three listings added, `--check` green
-- [ ] Looked at in a browser at desktop and phone width
-- [ ] Distribution list drafted for the maintainer; issue updated with the brief and the publish date
+- [ ] The post's issue has the brief and the publish date
 
 ## Related
 
