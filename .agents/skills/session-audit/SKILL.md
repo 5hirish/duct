@@ -54,6 +54,10 @@ Records, the ledger and bundles live outside this repository:
 
 ## Phase 0. Pull
 
+Read `ledger.md` in the audit home first. A finding already in it is a
+repeat: reference the proposal id instead of writing a new one, and raise
+its weight.
+
 ```bash
 make session-bundle ID=list                       # recent sessions, newest first
 make session-bundle ID=<conversation-id> OUT=<audit home>/bundles/<short id>
@@ -75,14 +79,15 @@ The script's last line is the **prompt check**: whether the system prompt
 the session ran on matches this checkout. If it has changed, read
 `docs/engineering/agent-prompts.md` at the session's commit
 (`git show <sha>:docs/engineering/agent-prompts.md`) before proposing prompt
-edits. A session that predates `CONTEXT` rows (before 2026-09-19) has no
-fingerprint and no stored opening turn; grade it, but mark every
-prompt-level finding as unverified.
+edits. A session that predates `CONTEXT` rows (insights before 2026-09-19,
+audit and content before 2026-09-23) has no fingerprint and no stored
+opening turn; grade it, but mark every prompt-level finding as unverified.
 
-**Done when:** the bundle directory holds `transcript.md`, `bundle.json` and
-`tools/`, and the prompt check has an outcome: it matches, or the session's
-`agent-prompts.md` has been read at its commit, or the session has no
-fingerprint and the record marks every prompt-level finding unverified.
+**Done when:** the ledger has been read, the bundle directory holds
+`transcript.md`, `bundle.json` and `tools/`, and the prompt check has an
+outcome: it matches, or the session's `agent-prompts.md` has been read at
+its commit, or the session has no fingerprint and the record marks every
+prompt-level finding unverified.
 
 ## Phase 1. Understand the request
 
@@ -120,38 +125,6 @@ harness so two independent attempts are comparable.
 **Done when:** `attempt.md` and your chat reply exist beside the record, in the
 context block's `artifact_format`, every missing pull is named with what you
 would have fetched, and the harness and model are noted for the ledger.
-
-## Phase 2b. Replay (when the question is a prompt or a model)
-
-The audit's proposals are about the prompt, the tools, the harness or the
-model. Before any of them ships, run the same question over the same pulls
-with the change in place and read what comes out:
-
-```bash
-make session-replay BUNDLE=<audit home>/bundles/<short id>                 # today's prompt, the user's model
-make session-replay BUNDLE=... ARGS="--tier heavy"                         # same, one tier up
-make session-replay BUNDLE=... ARGS="--provider anthropic --model claude-opus-5-5"
-make session-replay BUNDLE=... ARGS="--prompt 'the question, asked better'"
-```
-
-`FetchData` is served from the bundle and the connectors are closed, so a
-pull the original never made comes back `not_in_replay` and nothing reaches
-a provider; no recorder, no artifact persister, no memory writes, no pausing
-tools. Output lands in `bundles/<short id>/replays/<timestamp>-<model>/`:
-the brief, the reply, every stream event, and `replay.json` with the seed
-coverage and `reconstructed` (true for a session without a CONTEXT row,
-whose priming was rebuilt from the database today). It spends a real model
-call at the user's settings, so say so in the record with the cost from the
-stream's usage events.
-
-Grade a replay with the same rubric as a third column. A proposal is
-`verified` when the replay moves the dimension it targeted; a replay that
-moves nothing is the cheapest possible way to learn a proposal was a guess.
-
-**Done when:** every proposal about to ship has a replay in `replays/`, graded
-with the rubric as a third column and marked `verified` or not, and the
-record states each replay's cost from the stream's usage events; or the
-record says no proposal is about the prompt or the model.
 
 ## Phase 3. Grade
 
@@ -232,9 +205,9 @@ points gets a cause from one class, with the file it points at:
 | Class | Means | Points at |
 |---|---|---|
 | `prompt` | The system prompt or turn blocks told it the wrong thing, or did not tell it. | `backend/agents/<agent>/prompts/`, `agents/core/turn.py` |
-| `tool` | A fetcher, a window default, a description that misled, compaction that lost the signal. | `agents/insights/data_tools.py`, `fetchers.py`, `connector_tools.py` |
+| `tool` | A fetcher, a window default, a description that misled, compaction that lost the signal. | `agents/insights/data_tools.py`, `agents/insights/fetchers.py`, `agents/core/connector_tools.py` |
 | `harness` | The loop: verifier, planning, retries, idle timeouts, how a pause is surfaced. | `agents/core/deep_session.py`, `agents/core/lc.py`, the runner |
-| `model` | The tier or model chosen could not do it; a stronger one would. | `agents/tiers.py`, `settings/models` |
+| `model` | The tier or model chosen could not do it; a stronger one would. | `agents/tiers.py`, `service/model_settings.py` |
 | `product` | The UI set the wrong expectation, or the person could not give what was needed. | `app/` |
 
 Where Duct did **better** than the attempt, say why: that is what the
@@ -262,6 +235,38 @@ evidence, target dimension and re-audit check; every prompt proposal is the
 new wording ending in `make dump-prompts`; and each is either made here with
 its test and offered for commit, or an issue through `prioritize`.
 
+## Phase 5b. Replay (when a proposal is about the prompt or the model)
+
+The audit's proposals are about the prompt, the tools, the harness or the
+model. Before any of them ships, run the same question over the same pulls
+with the change in place and read what comes out:
+
+```bash
+make session-replay BUNDLE=<audit home>/bundles/<short id>                 # today's prompt, the user's model
+make session-replay BUNDLE=... ARGS="--tier heavy"                         # same, one tier up
+make session-replay BUNDLE=... ARGS="--provider anthropic --model claude-opus-5-5"
+make session-replay BUNDLE=... ARGS="--prompt 'the question, asked better'"
+```
+
+`FetchData` is served from the bundle and the connectors are closed, so a
+pull the original never made comes back `not_in_replay` and nothing reaches
+a provider; no recorder, no artifact persister, no memory writes, no pausing
+tools. Output lands in `bundles/<short id>/replays/<timestamp>-<model>/`:
+the brief, the reply, every stream event, and `replay.json` with the seed
+coverage and `reconstructed` (true for a session without a CONTEXT row,
+whose priming was rebuilt from the database today). It spends a real model
+call at the user's settings, so say so in the record with the cost from the
+stream's usage events.
+
+Grade a replay with the same rubric as a third column. A proposal is
+`verified` when the replay moves the dimension it targeted; a replay that
+moves nothing is the cheapest possible way to learn a proposal was a guess.
+
+**Done when:** every proposal about to ship has a replay in `replays/`, graded
+with the rubric as a third column and marked `verified` or not, and the
+record states each replay's cost from the stream's usage events; or the
+record says no proposal is about the prompt or the model.
+
 ## Phase 6. Record
 
 Write `<audit home>/YYYY-MM-DD-<agent>-<short id>.md` from
@@ -276,9 +281,6 @@ each `proposed` or `filed #N`.
 
 ## The loop that makes this compound
 
-- **Read the ledger before auditing.** A finding already in it is a repeat:
-  reference the proposal id instead of writing a new one, and raise its
-  weight.
 - **Re-audit after a proposal ships.** Pick a fresh session of the same
   agent, run the full skill, and write the delta on the proposal's row
   (`verified` or `regressed`). A proposal that never gets a delta is a
@@ -302,11 +304,11 @@ non-interactively, from inside the bundle directory, and record the harness
 and model in the ledger:
 
 ```bash
+PROMPT="$(git rev-parse --show-toplevel)/.agents/skills/session-audit/attempt-prompt.md"   # run in the duct checkout
 cd <audit home>/bundles/<short id>
 sed -n '/Context the model read/,/^## \[/p' transcript.md > context.md   # the priming, without the answer
-claude -p "$(cat ../../../../duct/.agents/skills/session-audit/attempt-prompt.md)" \
-  --allowedTools "Read,Glob,Grep,Write" --model opus
-codex exec --sandbox workspace-write "$(cat .../attempt-prompt.md)"
+claude -p "$(cat "$PROMPT")" --allowedTools "Read,Glob,Grep,Write" --model opus
+codex exec --sandbox workspace-write "$(cat "$PROMPT")"
 ```
 
 Both write `attempt.md` into the bundle directory; move it beside the
@@ -338,11 +340,9 @@ nobody has time to read.
 
 ## Known gaps
 
-- Sessions before 2026-09-19 have no `CONTEXT` row: no stored opening turn,
-  no memory digest, no prompt fingerprint. The audit and content agents do
-  not write one yet; the insights runner does. Give a runner a
-  `recorder.record_context(run_context(...))` call before relying on this
-  skill for that agent (see `backend/AGENTS.md`).
+- Sessions from before an agent wrote `CONTEXT` rows (insights 2026-09-19,
+  audit and content 2026-09-23) have none: no stored opening turn, no memory
+  digest, no prompt fingerprint.
 - A replay is a fresh checkpoint thread: it cannot replay a paused session
   past its pause, and a session that asked the user a question gets the
   unattended shape (no question, stated assumption) instead.

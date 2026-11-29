@@ -157,7 +157,9 @@ release.
 
 ## Phase 3: Publish it
 
-Five files, every time. A missed one is invisible until it is embarrassing.
+Four files: the page (entry and JSON-LD), the feed, the sitemap, and
+`llms.txt` when the page's shape changes. A missed one is invisible until it is
+embarrassing.
 
 ### 3a. `site/changelog/index.html` — the entry
 
@@ -193,6 +195,10 @@ Insert as the **first** `<article>` inside `.cl-wrap`, above the previous newest
   apostrophes, matching the existing entries.
 - The year strip is a `<div role="navigation">`, not a `<nav>` — the bare `nav`
   rule in `duct.css` is the fixed site header and will hijack a second one.
+- The entry is written as HTML, never rendered from Markdown at runtime: a
+  runtime `fetch` is not crawlable, and this page's job is to be quotable.
+- Styles go in the `── CHANGELOG ──` block of `site/assets/duct.css` (`.cl-*`),
+  never inline: each year archive is a copy of the index and must not fork it.
 
 **Done when:** the new `<article>` is the first inside `.cl-wrap`, its `id` is
 the release's ISO date and no other entry uses it, and its version line is the

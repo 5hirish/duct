@@ -7,7 +7,7 @@ metadata:
   internal: "true"
 ---
 
-# Local Security Audit Skill + Hooks
+# Local security audit
 
 Performs a local-first security audit focused on `backend/` and `app/` to reduce the chance of database compromise, secret leakage, and user-data/privacy regressions.
 
@@ -24,7 +24,7 @@ Performs a local-first security audit focused on `backend/` and `app/` to reduce
 
 ## Scanner Stack (Open Source)
 
-- `gitleaks` for secrets
+- `scripts/security/leak_scan.py` (betterleaks) for secrets in tracked files; it is also the pre-commit hook
 - `semgrep` for code-level security patterns
 - `pip-audit` for Python dependency vulnerabilities
 - `npm audit` for Node dependency vulnerabilities
@@ -48,25 +48,19 @@ changed files under `backend/` and `app/`, or all of them for `deep`.
 
 ## Phase 2: Run Security Scans
 
-Run through the local runner:
+Run both scripts. `audit.py` no longer scans for secrets; `leak_scan.py` does.
 
 ```bash
-python3 scripts/security/audit.py --mode changed
-python3 scripts/security/audit.py --mode deep
+python3 scripts/security/audit.py --mode changed   # or --mode deep
+python3 scripts/security/leak_scan.py --all
 ```
 
-The runner executes:
+`make check-security` runs `leak_scan.py --all` and the `deep` audit together.
+Run `deep` before a PR update. What `audit.py` checks is in the script; its
+flags are in `--help`.
 
-1. Baseline static pattern checks (always-on, local fallback)
-2. PostgreSQL model-focused checks for backend SQLModel/SQLAlchemy usage
-3. PostgreSQL migration hardening checks (RLS/privilege-drift heuristics)
-4. Secrets scanning (`gitleaks`)
-5. SAST checks (`semgrep`, optional `bandit`)
-6. Dependency risk checks (`pip-audit`, `npm audit`, optional `osv-scanner`)
-7. Optional checks (`trivy`, `checkov`) if installed and target files exist
-
-**Done when:** `scripts/security/audit.py` has exited for the chosen mode, and
-for `deep` before a PR update, and you hold every finding it printed.
+**Done when:** both scripts have exited, `audit.py` in the chosen mode, and you
+hold every finding they printed.
 
 ## Phase 3: Triage by Severity
 
@@ -130,15 +124,5 @@ python3 scripts/security/audit.py --mode deep --write-baseline
 
 ## CI Trigger Guidance
 
-Use GitHub Actions for PR-time enforcement and keep local runs manual:
-
-1. CI PR gate on `.github/workflows/security-audit.yml` for PRs targeting `main`
-2. Manual local run before opening/updating PR:
-   - `python3 scripts/security/audit.py --mode deep`
-
-## Completion Checklist
-
-- [ ] `scripts/security/audit.py --mode changed` executed
-- [ ] `scripts/security/audit.py --mode deep` executed (before PR updates)
-- [ ] No `Critical` findings remain
-- [ ] High/Medium findings reviewed and tracked
+`.github/workflows/security-audit.yml` runs the same two scripts on every PR
+to `main` (`leak_scan.py --all --require`, then `audit.py --mode deep`).

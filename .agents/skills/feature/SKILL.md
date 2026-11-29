@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Start a new branch safely from main. Handles uncommitted changes, stashing, unfinished merges, and branch naming conventions automatically.
+description: Start a new branch from origin/main. Checks for uncommitted changes and unfinished merges or rebases first, asks before touching them, and names the branch with the repo's type prefixes.
 argument-hint: "<description of work>"
 disable-model-invocation: true
 metadata:
@@ -8,8 +8,6 @@ metadata:
 ---
 
 # Start New Branch
-
-Safely creates a new branch from main, handling all edge cases automatically. Uses proper branch naming conventions based on the type of work.
 
 ## Step 1: Get Work Description
 
@@ -25,7 +23,7 @@ Run these commands to understand current state:
 ```bash
 git status
 git branch --show-current
-git fetch origin main
+git fetch origin
 git rev-list --count origin/main..HEAD 2>/dev/null || echo "0"
 ```
 
@@ -36,123 +34,108 @@ Check for:
 4. Current branch name
 5. Commits ahead of origin/main (the count from rev-list)
 
-**Done when:** all four commands have run and you know each of the five above.
+**Done when:** all four commands have run, the fetch succeeded, and you know each of the five above.
 
-## Step 3: Handle Edge Cases (All Automatic)
+## Step 3: Name the Branch
 
-### If unfinished merge detected:
-```bash
-git merge --abort
-```
-Tell user: "Aborted unfinished merge to start fresh."
+The prefixes are the ones root `AGENTS.md` lists under "Git practice in a shared repository" (`feat/`, `fix/`, `chore/`, `docs/`, `ci/`, `test/`). Pick one by the first row whose keywords appear as whole words in the description:
 
-### If unfinished rebase detected:
-```bash
-git rebase --abort
-```
-Tell user: "Aborted unfinished rebase to start fresh."
-
-### If uncommitted changes exist:
-```bash
-git stash push -m "WIP: before {prefix}/{branch-name}"
-```
-Remember to restore these at the end. Tell user: "Stashed your uncommitted changes."
-
-**Done when:** no merge or rebase is in progress, `git status` shows a clean tree, and the user has a message for each thing you did.
-
-## Step 4: Determine Branch Type and Generate Name
-
-First, determine the branch type based on keywords in the description:
-
-| Keywords | Branch Prefix |
-|----------|---------------|
-| fix, bug, issue, error, broken, crash, patch | `bugfix/` |
-| hotfix, urgent, critical, emergency | `hotfix/` |
+| Keywords | Prefix |
+|----------|--------|
+| fix, bug, issue, error, broken, crash, patch, hotfix, urgent, critical, emergency | `fix/` |
 | docs, documentation, readme, comment | `docs/` |
-| refactor, cleanup, restructure, reorganize | `refactor/` |
-| test, testing, spec, coverage | `test/` |
-| chore, config, ci, build, dependency, deps | `chore/` |
-| (default - new functionality) | `feat/` |
+| test, tests, testing, spec, coverage | `test/` |
+| ci, pipeline, workflow | `ci/` |
+| chore, config, build, dependency, deps, refactor, cleanup, restructure, reorganize | `chore/` |
+| (none of the above: new functionality) | `feat/` |
 
-Then convert the description to a branch name:
+Then convert the whole description, every word kept:
 - Lowercase everything
 - Replace spaces with hyphens
 - Remove special characters (keep letters, numbers, hyphens)
-- Apply the appropriate prefix
+- Put the prefix in front
 
 Examples:
 - "add user authentication" → `feat/add-user-authentication`
-- "fix the login bug" → `bugfix/fix-the-login-bug`
-- "hotfix payment crash" → `hotfix/payment-crash`
+- "fix the login bug" → `fix/fix-the-login-bug`
+- "hotfix payment crash" → `fix/hotfix-payment-crash`
 - "update API docs" → `docs/update-api-docs`
-- "refactor database layer" → `refactor/database-layer`
+- "refactor database layer" → `chore/refactor-database-layer`
 - "add unit tests for auth" → `test/add-unit-tests-for-auth`
-- "update CI pipeline" → `chore/update-ci-pipeline`
+- "update CI pipeline" → `ci/update-ci-pipeline`
 
-**Done when:** you have one branch name: a prefix from the table, then only lowercase letters, numbers and hyphens.
+**Done when:** you have one branch name: a prefix from root's list, then only lowercase letters, numbers and hyphens.
 
-## Step 5: Create Branch Based on Situation
+## Step 4: Clear What Is in the Way (Ask First)
+
+Root `AGENTS.md` treats changes you did not make as a stop sign. So for each case below, show the user what is there (the relevant `git status` lines) and ask before acting. If they say no, stop and leave everything as it is.
+
+### If an unfinished merge is in progress:
+Ask: "A merge is in progress on `{current-branch}`. Abort it to start fresh? (y/n)". On yes:
+```bash
+git merge --abort
+```
+
+### If an unfinished rebase is in progress:
+Ask: "A rebase is in progress on `{current-branch}`. Abort it to start fresh? (y/n)". On yes:
+```bash
+git rebase --abort
+```
+
+### If uncommitted changes exist:
+If every changed file is one you changed in this session, stash without asking. Otherwise list the files and ask: "These uncommitted changes are on `{current-branch}`. Stash them and bring them to the new branch? (y/n)". On yes, or for your own changes:
+```bash
+git stash push -m "WIP: before {prefix}/{branch-name}"
+```
+Remember to restore these in Step 6. Tell user: "Stashed your uncommitted changes."
+
+**Done when:** no merge or rebase is in progress and `git status` shows a clean tree, each with the user's yes (or the changes were yours), or the user said no and you stopped.
+
+## Step 5: Create the Branch from origin/main
 
 ### Situation A: On main with commits ahead of origin/main
 
-This means user accidentally committed to main. Move those commits to the new branch:
+The commits were made on main by accident. Move them to the new branch, then point local main back at origin/main:
 
 ```bash
-# Create branch from current HEAD (keeps the commits)
-git checkout -b {prefix}/{branch-name}
+# Create the branch from current HEAD (keeps the commits)
+git switch -c {prefix}/{branch-name}
 
-# Now reset main back to origin/main so it's clean
-git checkout main
-git reset --hard origin/main
-
-# Switch back to the feature branch
-git checkout {prefix}/{branch-name}
+# Point local main back at origin/main without checking it out
+git branch -f main origin/main
 ```
 
-Tell user: "Moved your commits from main to `{prefix}/{branch-name}`. Main is now clean."
+Tell user: "Moved your commits from main to `{prefix}/{branch-name}`. Main now matches origin/main."
 
-### Situation B: On a different branch (not main)
+### Situation B: Anywhere else (another branch, or main with nothing ahead)
 
-First, check if the previous branch has unpushed commits:
+If you are on another branch, first check whether it has unpushed commits:
 ```bash
-git log origin/{previous-branch}..HEAD --oneline 2>/dev/null | wc -l
+git log origin/{previous-branch}..{previous-branch} --oneline 2>/dev/null | wc -l
 ```
 
-- If branch has unpushed commits: Do NOT offer to delete. Inform user the branch is preserved.
-- If branch is fully pushed (or remote doesn't exist): Ask user "You're currently on `{previous-branch}`. Do you want to delete this branch after switching? (y/n)"
+- If it has unpushed commits: Keep it, and tell the user it is preserved.
+- If it is fully pushed (or has no remote): Ask "You're currently on `{previous-branch}`. Do you want to delete this branch after switching? (y/n)"
 
 ```bash
-# Switch to main and pull latest
-git checkout main
-git pull origin main
+# Branch straight off the fetched origin/main, never local main
+git switch --no-track -c {prefix}/{branch-name} origin/main
 
-# Create the new branch
-git checkout -b {prefix}/{branch-name}
-
-# If user chose to delete AND branch had no unpushed commits
+# Only if the user chose to delete AND the branch had no unpushed commits
 git branch -D {previous-branch}
 ```
 
 Tell user:
-- If deleted: "Created `{prefix}/{branch-name}` from latest main. Deleted `{previous-branch}`."
-- If preserved (unpushed): "Created `{prefix}/{branch-name}` from latest main. Preserved `{previous-branch}` (has unpushed commits)."
-- If preserved (user choice): "Created `{prefix}/{branch-name}` from latest main. (You were on `{previous-branch}`)."
+- If on main: "Created `{prefix}/{branch-name}` from origin/main."
+- If deleted: "Created `{prefix}/{branch-name}` from origin/main. Deleted `{previous-branch}`."
+- If preserved (unpushed): "Created `{prefix}/{branch-name}` from origin/main. Preserved `{previous-branch}` (has unpushed commits)."
+- If preserved (user choice): "Created `{prefix}/{branch-name}` from origin/main. (You were on `{previous-branch}`)."
 
-### Situation C: On main, clean and up-to-date
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b {prefix}/{branch-name}
-```
-
-Tell user: "Created `{prefix}/{branch-name}` from latest main."
-
-**Done when:** `git branch --show-current` prints the new branch, the user has the message for your situation, in Situation A `main` matches `origin/main`, and no branch with unpushed commits was deleted.
+**Done when:** `git branch --show-current` prints the new branch, the user has the message for your situation, in Situation A `main` matches `origin/main`, in Situation B the new branch starts at `origin/main`, and no branch with unpushed commits was deleted.
 
 ## Step 6: Restore Stashed Changes
 
-If changes were stashed in Step 3:
+If changes were stashed in Step 4:
 ```bash
 git stash pop
 ```
@@ -164,7 +147,7 @@ git stash show -p
 ```
 Tell user: "Your stashed changes had conflicts. Run `git stash show -p` to see them, then `git stash drop` after manually applying."
 
-**Done when:** nothing was stashed, or the Step 3 stash is popped, or the user has the conflict message.
+**Done when:** nothing was stashed, or the Step 4 stash is popped, or the user has the conflict message.
 
 ## Step 7: Confirm Success
 

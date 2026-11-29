@@ -203,6 +203,9 @@ suddenly shows the whole diff of another branch as staged, that is this, not a
 broken repository. `git symbolic-ref HEAD refs/heads/<branch>` finishes the
 switch, and those few paths need restoring from outside the sandbox.
 
+`gh` fails TLS certificate verification inside the agent sandbox
+(`x509: OSStatus -26276`), so run `gh` commands unsandboxed.
+
 ## Git practice in a shared repository
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) holds the conventions themselves: branch

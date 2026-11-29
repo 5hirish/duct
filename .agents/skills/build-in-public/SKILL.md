@@ -55,9 +55,8 @@ gh release list --limit 10                     # then gh release view <tag> for 
 git diff "$(git rev-list -1 --before=$SINCE origin/main)" origin/main -- CHANGELOG.md
 ```
 
-`gh` fails with a certificate error inside the agent sandbox; that is the
-sandbox, so rerun it outside. Then read what already turned the work into
-words, because it is the best first draft:
+Then read what already turned the work into words, because it is the best
+first draft:
 
 - the **whole body** of every PR you might keep, not its title: the why, the
   before/after table, the numbers, and its **`Launch:` line**. That line is
@@ -272,14 +271,6 @@ named above.
 
 ## Before handing over
 
-- [ ] Window read from `origin/main`; every kept item is deployed today
 - [ ] Every post passes the one rule: worth reading with Duct deleted
-- [ ] Every product claim names its proof, opened today; no client figure
 - [ ] At most one contributor post in three, each naming one issue
-- [ ] X and LinkedIn versions written separately, on different days
-- [ ] One visual per post, looked at, alt text written after looking; no
-      words or numbers from the image model
-- [ ] One ask per post; every link has its UTM
-- [ ] `founder-voice` check passed; no em dash anywhere
-- [ ] Batch written to the private GTM repository, with the schedule and the
-      "not posted, because" list
+- [ ] No em dash anywhere

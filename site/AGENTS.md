@@ -138,12 +138,10 @@ Product images are the README shots in `assets/media/`, re-made by
 `scripts/shots/shoot.mjs` from one story fixture. Never screenshot the app by
 hand for the site; if a shot is missing, add a scenario there. The `.shot`
 frame shows one under a hero, the `.job` cards show three with *When / Today /
-With Duct* copy (home, download and the `for-*` pages share both). Each
-`for-*` hero gets the session shot asked from its audience's side
-(`product-session`, `paid-session`, the content `content-session`), not the
-same image with a different caption. Job cards take a focused shot, never a
-whole window: at card size a window is a grey smear, an `answer-*` card is a
-question and its answer. The SEO audit page shows the report itself
+With Duct* copy (home, download and the `for-*` pages share both). A `for-*`
+hero's session shot is in the `new-page` skill. Job cards take a focused shot,
+never a whole window: at card size a window is a grey smear, an `answer-*` card
+is a question and its answer. The SEO audit page shows the report itself
 (`audit-report`, its top; `audit-report-full`, all of it), captured from the
 story's `AUDIT_REPORT_HTML`: a document in the same language as the briefs
 on every other page, with what it read, what it recalled and a verdict
@@ -324,17 +322,8 @@ a marketing capture — it is deliberately untouched.
 
 ## New landing page
 
-The `new-page` skill (`.agents/skills/new-page/`) holds the recipe. The shape
-every `for-*` page keeps: hero with Download and Star on GitHub, one product
-shot, the tool strip, the problem with its disconnected-tools diagram, three
-`.job` cards, *Connect / Ask / Approve*, who it is for, FAQ with a `FAQPage`
-block rebuilt from the page's own `<details>`, the shared CTA. Then add the page
-to `site/sitemap.xml`.
-
-The pages used to carry an interactive walkthrough demo (pick tools, pick a
-goal, watch a mock brief render). It was removed in September 2026: it sold a
-brief service the product no longer is, cost ~1,400 lines of CSS and JS, and
-lost to a real screenshot every time. Do not bring it back as a "quick win".
+Run `/new-page`: the `new-page` skill (`.agents/skills/new-page/`) holds the
+page's sequence, its shots and its done list.
 
 ## Free tools (`tools/`)
 
@@ -406,27 +395,9 @@ and a page per pair is the thin, scaled content search engines discount. No
 
 ## New changelog entry
 
-Run `/add-changelog-entry`. It reads the git range since the last published
-release, keeps only what a user can see, and updates the entry, the JSON-LD
-`ItemList`, `changelog/feed.xml` and the sitemap `lastmod` together.
-
-`CHANGELOG.md` at the repo root stays the engineering record and the source of
-truth for version numbers; this page is its human rendering. A version badge
-names a *released* version — a bump in `tauri.conf.json` with no tag and no
-GitHub release is not one.
-
-Two things that are easy to get wrong by hand:
-
-- Entries are **written into `changelog/index.html` as HTML**, not rendered from
-  Markdown at runtime — for the same reason posts are pre-rendered: a runtime
-  `fetch` is not crawlable, and this page's whole job is to be quotable.
-- The year strip is a `<div role="navigation">`, not a `<nav>`. The bare `nav`
-  rule in `duct.css` is the fixed site header, and a second `<nav>` on the page
-  parks itself on top of the real one.
-
-Layout lives in the `── CHANGELOG ──` block of `assets/duct.css` (`.cl-*`)
-rather than inline, because each year archive is a copy of the index and must
-not fork it.
+Run `/add-changelog-entry`. The `add-changelog-entry` skill holds the whole
+recipe: the git range, what counts as user-visible, version badges, the HTML,
+JSON-LD, feed and sitemap edits, and the year archive.
 
 ## New blog post
 

@@ -65,13 +65,12 @@ No "powerful", "seamless", "all-in-one". Button copy is `Download Duct ↓` at t
 top and the bottom, always `href="/download" data-duct-download`. Footnote:
 `Free · No credit card · For [role] at [size] companies`, honest on both.
 
-**Shot.** The hero shot is a session asked from this audience's side. Three
-exist: `product-session` (why did activation drop), `paid-session` (where is
-the budget leaking), `insights-session` (why are signups down); each ends on
-its brief in the artifact pane, with the sidebar closed so the canvas is the
-picture. A new audience gets a new one: its answer in `ANSWERS`, its brief
-through `brief()` in the story, its stream in `scripts/shots/fixtures.mjs`, a
-scenario in `scenarios.mjs`, then shoot it.
+**Shot.** The hero shot is a session asked from this audience's side. The
+existing ones are the `*-session` scenarios in `scripts/shots/scenarios.mjs`;
+an insight session ends on its brief in the artifact pane, with the sidebar
+closed so the canvas is the picture. A new audience gets a new one: its answer
+in `ANSWERS`, its brief through `brief()` in the story, its stream in
+`scripts/shots/fixtures.mjs`, a scenario in `scenarios.mjs`, then shoot it.
 The job cards take focused shots, never a whole window: `answer-<audience>`
 (one question, the sources read, the answer; a new audience adds its entry to
 `ANSWERS` in the story and gets the card for free), `review-card`,

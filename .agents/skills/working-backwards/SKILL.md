@@ -329,22 +329,7 @@ the verified claims.
 
 ## Done means
 
-**Draft**
-- [ ] Press release under one page; the headline is the reader's job; the quote is marked hypothetical
-- [ ] Customer FAQ of 5 to 8, each answer 40 to 60 words and standalone; cost and data answered plainly
-- [ ] Internal FAQ holds only unit cost, the metric, search demand and the riskiest assumption
-- [ ] Every claim true of the product as `site/AGENTS.md` describes it; nothing private in a public issue
-- [ ] On the issue body; or the feature stopped at `prioritize`'s first question, and that is recorded
-
-**Ship**
-- [ ] Every sentence checked against the merged code; `## Launch: what shipped` posted; draft left as written
-- [ ] Outlet chosen from the table, at most one beyond the changelog, and the `Launch:` line recorded on the issue and the PR
-- [ ] The download is a counted key event, and the project context's goals and research log were read
-- [ ] For a post: the three tests pass, the `post:` issue is filed with the brief filled, and `add-blog-post` takes it from 1b
-
-**Backfill**
-- [ ] Every user-visible change in the range is in one changelog entry, or already was
-- [ ] One table of feature, outlet and reason with its number; the posts filed in cadence order after one approval
+- [ ] Every claim in the draft is true of the product as `site/AGENTS.md` describes it, and nothing private is in a public issue
 
 ## Related
 
