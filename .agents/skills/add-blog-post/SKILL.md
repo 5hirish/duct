@@ -309,7 +309,8 @@ Blog). For posts specifically:
   because…") and say where Duct's own choice differs from the source.
 - **Spelling, case and pitch** follow `site/DESIGN.md` (Voice, Blog): Duct
   appears in the body only as evidence, and the generator's closer does the
-  rest.
+  rest. A post ends where its argument ends: no pitch or download line in the
+  Markdown, since the closer carries the actions and changes in one place.
 
 ### Links
 
