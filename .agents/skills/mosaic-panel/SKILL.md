@@ -19,11 +19,8 @@ error state does. That is why the form fits, and it is also the placement rule:
 
 ## Before generating anything
 
-**Does this state need a panel at all?** Most do not. `app/DESIGN.md` holds the
-placement rules — the short version is that panels are for rare, high-emotion
-arrivals (first run, a break, a dead end) and small frequent empty states get a
-lucide icon instead. `DeskDayOne` is the model of an empty state that is better
-off with information than art.
+**Does this state need a panel at all?** Most do not; placement is in
+`app/DESIGN.md` (Illustration).
 
 **Does the state map to a real thing in a Roman water system?** A dry channel, a
 broken span, sinter choking a pipe, an empty basin, a milestone, a threshold. If
@@ -96,10 +93,8 @@ shaft, a basin face) and stay under a tenth of the panel height; a foot band is
 legal only for two-word inscriptions like `CAVE·CANEM`, which is the authentic
 Pompeii layout. One word, two at most.
 
-The Latin never carries meaning. It cannot be translated, a screen reader gets
-nothing from it, and it does not scale with browser text settings — so the panel
-is always `aria-hidden` and the real heading is real HTML text. `CDIV` above,
-"That page doesn't exist" below.
+The Latin never carries meaning; how the panel sits beside real text is in
+`app/DESIGN.md` (Illustration).
 
 **Flat, side-on, orthographic.** No perspective, no gradients, no drop shadows.
 One exception: **a vessel may open** — you cannot show *empty* from the side, so
@@ -182,6 +177,10 @@ carries explicit width/height so the panel still sizes correctly in
 `global-error.js`, which replaces the root layout and may render without the
 app's CSS.
 
+**Done when:** `app/art-src/mosaic/<slug>.jpg` is the 1024px master,
+`python3 scripts/build_mosaic_assets.py --check` passes, and the surface renders
+the panel through `MosaicPanel.jsx`.
+
 ## Verifying before you call it done
 
 1. Squint at it at 240px. Border, subject and inscription all still legible?
@@ -189,5 +188,9 @@ app's CSS.
 3. Count the orange. Over 8% means it competes with the CTA beside it.
 4. Anything blue that is not water? Fix it — the water rule is load-bearing
    across the whole set.
-5. Rendered on the real surface via the `component-preview` skill, not just
-   viewed as a file.
+5. Rendered at `/preview` in its surface (page or dialog) via the
+   `component-preview` skill, not just viewed as a file.
+
+**Done when:** all five checks pass: legible at 240px, the state reads with the
+inscription covered, orange under 8% of tiles, no blue but water, and you have
+seen it at `/preview` in its surface through `component-preview`.

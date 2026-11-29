@@ -37,6 +37,31 @@ Two kinds of write reach a project, and they get different rules:
   only carried along, its copy of an earlier draft, may fill a blank or beat a
   lower source, but never replace an equal one and never blank a field: an
   equal one is most likely the newer draft that client has not seen yet.
+
+**Every new writer of project fields goes through ``merge_draft``** (the MCP
+server, a GitHub re-sync), never a direct column write: a writer the rules do
+not know is how a guess overwrites what someone typed. A draft cannot claim
+``user``. The MCP ``update_project`` edit records what it replaced in its
+``activity_logs`` row, so ``POST /api/user/projects/{id}/edits/{activity_id}/undo``
+puts it back, skipping any field changed since (issue #512). A test holds the
+ranks and field names equal to ``app/src/lib/projectDraft.js``.
+
+Pillars are one list, ``projects.content_pillars.items``: the planner reads it,
+the Brand tab edits it (labelled ``user``), and a draft's names land there
+through ``pillar_rows``. Drafts used to write ``brand_channels.content_pillars``,
+which nothing read; a save drops that key if an old device sends it.
+
+Personas are one list too, ``projects.audience.personas`` (at most
+``MAX_DRAFT_PERSONAS``, shaped by ``persona_rows``): project setup and the Brand
+tab edit the same rows, and the review_post sub-agent role-plays each one into
+``last_assessment.personas`` (``agents/content/panel.py``). A persona may carry
+``quotes``, lines that audience really said; only the Brand tab and MCP
+``update_project`` write them, a draft never does, and ``persona_shape`` keeps
+them through any writer that sends a persona without the key.
+
+The draftable fields cover the Content Studio's Brand tab too
+(``BRAND_FIELDS``), so an MCP setup fills it; saving the Brand tab labels them
+the person's.
 """
 
 from __future__ import annotations

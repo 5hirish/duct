@@ -1,12 +1,12 @@
 ---
 name: add-connector
-description: Research-first evaluation of a third-party data source for Duct (OAuth, scopes, quotas, APIs) using official docs via web search, then map findings to repo structure—no step-by-step coding walkthrough.
+description: Research-first evaluation of a third-party data source for Duct (OAuth, scopes, quotas, APIs) using official docs via web search, then map findings to repo structure.
 argument-hint: "<VendorOrProduct> [optional slug for saved memo]"
 metadata:
   internal: "true"
 ---
 
-Evaluate and scaffold a new **Duct connector** in two layers: (1) a **Connector research memo** backed by **current official documentation**, discovered through **heavy use of web search** (and fetching doc pages when snippets are thin); (2) a **compact map** of where wiring lives in this monorepo. **Do not** treat this skill as a line-by-line implementation guide—implementation starts only after the memo is reviewed.
+Evaluate and scaffold a new **Duct connector** in two layers: (1) a **Connector research memo** backed by **current official documentation**, discovered through **heavy use of web search** (and fetching doc pages when snippets are thin); (2) a **compact map** of where wiring lives in this monorepo. Stop there: implementation starts only after the memo is reviewed.
 
 ## When to use
 
@@ -40,15 +40,17 @@ Complete this **before** filling the memo. Prefer **primary sources** over blogs
 4. **Conflicts:** If sources disagree, **vendor documentation wins** over Stack Overflow or generic tutorials.
 5. **Deep pages:** When search results are vague, open or fetch the exact doc URL (overview + auth + reference) until specifics (URLs, scope strings, limits) are confirmed.
 
-Use **web search and official documentation** tools available in the environment repeatedly until each memo subsection has support (or a stated “not documented / N/A”).
-
 **Citations:** Where possible, every subsection (A1–A7) should reference **at least one official doc URL**. Use full URLs in the memo.
+
+**Done when:** every memo subsection A1–A7 has an official doc page that
+supports it, or a stated "not documented / N/A", and every conflict between
+sources is settled in favor of the vendor's docs.
 
 ---
 
 ## Phase A — Connector research memo (main deliverable)
 
-Produce markdown with these sections. Use **today’s** docs; note the API/product version if the vendor names one.
+Produce markdown with these sections. Use **today’s** docs; note the API/product version if the vendor names one. A finished memo in this shape: `docs/engineering/2026-09-28-github-connector-research.md`.
 
 ### A1. Product fit for Duct
 
@@ -59,7 +61,7 @@ Produce markdown with these sections. Use **today’s** docs; note the API/produ
 
 - **Mechanism:** OAuth 2.0 (authorization code + PKCE?), API keys, service accounts, signed JWTs, partner tokens, etc.
 - **User-vs-server:** Suitable for **browser OAuth** (user connects, refresh token to app) like current Google Ads, or **server secrets only**?
-- **Token lifetime:** Access vs refresh, rotation, revocation—note implications for client `sessionStorage` vs future server-side token storage (describe current Duct pattern briefly: OAuth callback can redirect with tokens for the web app—see `backend/routes/auth.py`—without mandating architecture changes).
+- **Token lifetime:** Access vs refresh, rotation, revocation—note what Duct must store and refresh. Duct keeps every token server-side in `connector_credentials` (`backend/service/connector_store.py`), and none reaches the client; `backend/AGENTS.md` (`service/connectors.py`) explains the grant-then-claim flow.
 
 ### A3. OAuth specifics (if applicable)
 
@@ -97,23 +99,31 @@ From the **official API reference**, list:
 - Doc gaps, deprecations, sunset dates.
 - **Sandbox/test** behavior vs production.
 
+**Done when:** the memo has all of A1–A7 (A3 may say the product does not use
+OAuth), each with at least one full official doc URL where one exists, scopes
+as full strings, and the API or product version named when the vendor names
+one.
+
 ---
 
 ## Phase B — Duct repo structure (template only)
 
-After the memo, add a **short** section for implementers: **what layers exist**, not how to code them. **Google Ads** is the reference implementation in-tree.
+After the memo, add a **short** section for implementers: **what layers exist**, not how to code them. The registered connectors in `_ADAPTER_MODULES` (`backend/service/connectors.py`) are the in-tree references: Google Ads, GA4 and GitHub for OAuth, Stripe or Mixpanel for a pasted key.
 
 | Concern | Purpose | Typical locations |
 | --- | --- | --- |
-| Connector registry | `ConnectorMeta` + adapter registration | `backend/service/connectors.py`; implementation under `backend/service/...`; ensure registration import in `backend/server.py` |
-| OAuth entrypoints | Browser authorize/callback | `backend/routes/auth.py` (currently connector-specific branches for Google Ads) |
-| Account listing API | `GET /api/connectors/{id}/accounts` when `CAP_ACCOUNTS` is set | `backend/routes/connectors.py` |
-| Generate pipeline | Fetch, normalize, `UnifiedReport.briefs` | `backend/routes/generate.py`; pattern under `backend/service/google/` |
+| Connector registry | `ConnectorMeta` + adapter registration | `backend/service/connectors.py` (add the module to `_ADAPTER_MODULES`); the adapter under `backend/service/<vendor>/`; HTTP through `backend/service/rest.py` |
+| OAuth entrypoints | Browser authorize/callback | `backend/routes/auth.py`, `/auth/connectors/{id}/oauth/...` (branches for the Google connectors and GitHub today) |
+| Account listing API | The adapter's `list_accounts`, when `CAP_ACCOUNTS` is set: `POST /api/connectors/{id}/accounts` for pasted keys, `GET /api/user/connectors/{row_id}/entities` for a stored connection | `backend/routes/connectors.py`, `backend/routes/user_connectors.py` |
+| Agent data | Entities the insights agent reads through `FetchData` | `backend/agents/insights/catalog/<connector>.py` (each entity names its `fetch_fn`), registered in `catalog/base.py`; fetch functions in `backend/agents/insights/fetchers.py` |
 | Typed brief contract | JSON shape consumed by the app | e.g. `backend/service/google/schema.py` for Ads |
-| App surfaces | Connections UI, generate flow, report icons | `app/src/app/(app)/connections/page.jsx`, `app/src/app/(app)/generate/page.jsx`, `app/src/lib/api.js`, `app/src/components/ReportsList.jsx` |
+| App surfaces | Connections UI, connector logos | `app/src/app/(app)/connections/page.jsx`, `app/src/lib/connectorCatalog.js`, `app/src/components/connections/logos.jsx`, `app/src/lib/api.js` |
 | Site listing | Hub card on getduct.ai/integrations, and a page once its copy is written | `scripts/integrations/connectors.py`; `scripts/build_integrations.py --check` fails in CI until the connector is listed |
 
-**Template rule:** The research memo drives whether you reuse a Google-family OAuth stack, implement `list_accounts`, add a new `briefs.<connector_id>` shape, and extend `/api/generate`. **No code changes** are implied until Phase A is approved.
+**Template rule:** The research memo drives whether you reuse a Google-family OAuth stack, implement `list_accounts`, and which catalog entities the agent gets.
+
+**Done when:** a short implementers' section follows the memo with every row
+of the table above, and no code has changed.
 
 ---
 
@@ -125,9 +135,14 @@ Close with:
 2. **Suggested `connector_id` slug** (lowercase, snake_case, stable) if implementation proceeds.
 3. **Open questions** requiring product or security review.
 
+**Done when:** the memo closes with a recommendation (one of the three, tied to
+memo sections), a snake_case `connector_id` if it proceeds, and the open
+questions; and it is in chat, or saved under `docs/engineering/` with the
+author and date line when the user asked for a file.
+
 ---
 
 ## Notes
 
 - Detailed backend conventions: `backend/AGENTS.md`.
-- Google Ads remains the only fully wired connector; use it as the **on-repo shape**, not as a requirement that every connector use OAuth.
+- Pick the in-tree connector closest in auth model as the **on-repo shape**; OAuth is one option, not a requirement.

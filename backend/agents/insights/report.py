@@ -3,8 +3,8 @@
 A brief is prose the person re-reads (``agents/insights/brief.py``). A report
 is the Analytics tab: the same agent, the same data tools, but the output is
 blocks the app draws — a KPI strip, a time series, a ranked bar chart, a
-table, signals and actions — each carrying its own rows. The app renders;
-the backend never writes HTML (``backend/AGENTS.md``, "Code design rules").
+table, signals and actions — each carrying its own rows. The app renders
+the blocks; the backend sends only the data they draw.
 
 Why inline rows rather than a ``data_source`` reference: the legacy
 ``dashboard_spec`` named a source table and the browser looked the rows up
@@ -19,6 +19,12 @@ the schema refuses, comes back as problems the runner can hand the model for
 one repair turn (``AutonomousInsightsRunner.run_report``); a count over a
 limit is clamped, not refused, because losing a report over its thirteenth
 block is the one outcome worse than a long report. Framework-free.
+
+The system prompt ends with ``ARTIFACT_CONTRACT`` (prose) or ``REPORT_CONTRACT``
+(blocks), two cached prefixes rather than one per project; the template and
+sources ride in the user turn as ``<report_plan>``. ``VIZ_PROTOCOL`` (which
+chart answers which question) reaches both, because the HTML brief draws charts
+too and once drew a pie of twenty queries.
 """
 
 from __future__ import annotations

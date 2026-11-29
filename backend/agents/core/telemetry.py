@@ -46,6 +46,13 @@ Dependency note
 via ``google-adk``; declaring it is what let the v2/ADK engine be removed without
 silently stopping the spans. The import is still guarded and every entry point
 degrades to a no-op, because telemetry must never be the reason a run fails.
+
+Locally that is Jaeger (Apache-2.0; it replaced Phoenix, whose Elastic licence
+is not open source): the editor's "+ Jaeger" launch compounds start it and point
+the API at ``http://localhost:4318``. Spans list under the ``duct-backend``
+service, every FetchData and verifier dispatch is a span with its own latency,
+and Jaeger's MCP server (``.mcp.json``, ``/api/ai/mcp/`` on the UI port 16686)
+lets an agent read a slow run's traces instead of querying the transcript table.
 """
 
 from __future__ import annotations

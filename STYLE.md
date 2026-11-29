@@ -249,7 +249,7 @@ display only, never a trust decision. */`
 
 **When you delete code, record the consequence that is no longer obvious**,
 not the fact of removal — git already has that. The engine removals in
-`backend/AGENTS.md` are the model.
+`backend/agents/engines.py`'s docstring are the model.
 
 ---
 

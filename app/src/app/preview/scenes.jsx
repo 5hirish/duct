@@ -134,6 +134,8 @@ import VoiceSample from "@/components/profile/VoiceSample";
 import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
+import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
+import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
@@ -4943,6 +4945,70 @@ export const SCENES = [
         })}
       />
     ),
+  },
+  {
+    id: "quick-check-questions",
+    group: "Audit",
+    title: "The free score: what it answers",
+    state: "idle — under the field, before anything is checked",
+    note: "Four questions, not twelve check names: a solo founder knows what 'can Google find it' means and not what a canonical is. Centred under the field on the SEO page.",
+    render: () => <QuickCheckQuestions />,
+  },
+  {
+    id: "quick-check-scan",
+    group: "Audit",
+    title: "The free score, reading",
+    state: "scanning — seven stones in, the sitemap still out",
+    note: "One stone a beat. A stone whose check waits on the crawl plan (robots.txt, the sitemap) stays the breathing outline until it answers. Each settled stone carries a glyph as well as its tint (WCAG 1.4.1); check it under vision=deuteranopia.",
+    render: () => <QuickCheckScan checks={SOLO_QUICK_CHECK_WAITING.checks} revealed={7} />,
+  },
+  {
+    id: "quick-check-score",
+    group: "Audit",
+    title: "The free score",
+    state: "result — 71, good, the share card the weakest question",
+    note: "The ring counts up once. The headline comes from the weakest question (lib/quickCheck.js headlineCode), never from a model, so it cannot claim more than the checks found. Below the @xl container width the ring stacks above the words.",
+    render: () => <QuickCheckScore result={SOLO_QUICK_CHECK} host="solobudget.app" />,
+  },
+  {
+    id: "quick-check-groups",
+    group: "Audit",
+    title: "The free score: every check",
+    state: "result — what each found, and the fix where it fell short",
+    note: "One card per question. A warning or a failure gets one sentence that fixes it; a pass gets only what was found. Two columns from the @2xl container width.",
+    render: () => <QuickCheckGroups checks={SOLO_QUICK_CHECK.checks} />,
+  },
+  {
+    id: "quick-check-groups-waiting",
+    group: "Audit",
+    title: "The free score: every check, sitemap still reading",
+    state: "partial — the score shown before the crawl plan answered",
+    note: "After nine seconds the score shows anyway; the two checks still reading keep a spinner and fill in where they stand.",
+    render: () => <QuickCheckGroups checks={SOLO_QUICK_CHECK_WAITING.checks} />,
+  },
+  {
+    id: "quick-check-deep",
+    group: "Audit",
+    title: "The way on to the full audit",
+    state: "a model connected — the audit one click away",
+    note: "Sold by what the score could not see: one page lit among the ones the sitemap lists. The competitors are the project's own.",
+    render: () => <DeepAuditCard pages={48} competitors={["Ledgerly", "Tallyo"]} hasModel onRun={() => {}} />,
+  },
+  {
+    id: "quick-check-deep-connect",
+    group: "Audit",
+    title: "The way on, no model yet",
+    state: "no model — the provider list opened in the card",
+    note: "The key is asked for here, after the score, not before anything was shown. The list is /start's ProviderStep; in the desktop app it leads with Continue with ChatGPT.",
+    render: () => <DeepAuditCard pages={48} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
+  },
+  {
+    id: "quick-check-deep-no-sitemap",
+    group: "Audit",
+    title: "The way on, a site with no sitemap",
+    state: "edge — nothing to count",
+    note: "No sitemap, so no number to promise: the headline says the audit follows the homepage's links instead.",
+    render: () => <DeepAuditCard pages={0} hasModel onRun={() => {}} />,
   },
   {
     id: "audit-report-v1",

@@ -7,6 +7,19 @@ Mirrors ``service/images``: the request and result shapes, the capability
 table and the error live here because none of them belongs to one provider.
 Clips are persisted like generated images (``service/generated_media``), as
 ``content_assets`` rows with a ``video/*`` type.
+
+``VideoAPIError`` carries a *code* (a filter refusal, a refused realistic face,
+a timeout, no credit), because each asks the agent for something different.
+``caps.py`` fits every request to what its model makes and says so in sentences
+the agent relays. A ``video_model`` saved pick steers the choice.
+
+**A clip takes minutes and costs dollars**, so ``generate_video`` holds no DB
+connection while it waits, bills each clip as a ``media``-scope
+``TOKEN_USAGE`` (Veo from ``VIDEO_PRICE_PER_SECOND``, Seedance from the cost
+OpenRouter reports), and the content runner caps it at three per run
+(``RunLimits.per_tool_run_limits``). ``content_posts.video`` names the take that
+publishes (``agents/content/video.py``), and publishing a video post sends that
+file alone.
 """
 
 from service.videos.caps import VIDEO_CAPS, VideoCaps, caps_for, fit_request

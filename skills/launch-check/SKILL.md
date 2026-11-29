@@ -51,6 +51,9 @@ example: `Checking https://tinyqueue.dev; the action is "Download for macOS".`
 No repository open: say the check will be page-only and the measurement area
 will be mostly UNVERIFIED, then continue.
 
+**Done when:** you have printed the one line naming the URL and the action, or asked
+once for a URL and stopped.
+
 ## Step 2: read the live site
 
 **With Node 20 or later, let the CLI do it.** It runs every live check in the
@@ -104,6 +107,9 @@ And a tag added at the edge (a CDN's tag gateway, a host's analytics toggle)
 may not appear in the HTML at all: absent from both the page and the repo is
 UNVERIFIED when the project's own docs or privacy policy say it exists.
 
+**Done when:** every live check in the checklist has a status and its evidence, from the
+CLI's JSON or your own fetches, and no more than ten HTML pages were read.
+
 ## Step 3: read the repository
 
 This is the part a page audit cannot do. Spend most of your judgement here.
@@ -149,6 +155,10 @@ if the email helper throws; check that it does. A conversion you confirmed in
 code is a result too: it goes under "Working well" with its `path:line`,
 because no page audit can say it.
 
+**Done when:** each of the six questions has its answer with a `path:line`, or "not
+found" said outright: the web code, the tag, the conversion event, the source of each
+head problem, any drift, and every claim marked true, false or UNVERIFIED.
+
 ## Step 4: score
 
 Each check in the checklist belongs to one area and ends as PASS, WARN, FAIL or
@@ -171,6 +181,9 @@ list the pages.
   your number differs; trust its number and correct the file.
 - Bands: **85-100 Ready** · **70-84 Ready after fixes** · **55-69 Needs work**
   · **below 55 Not ready**.
+
+**Done when:** every check in the checklist is PASS, WARN, FAIL or UNVERIFIED, each
+area has its score, and the overall score has its band.
 
 ## Step 5: rank three fixes
 
@@ -197,6 +210,9 @@ If none of the three is `repository` or `both`, go back over M3 to M7, K1 to K4,
 C2 in the checklist once before writing. Do not invent one: three `live site`
 fixes is a true result. Each fix gets the exact change: a diff for a repo
 file, or the setting and the value for anything outside it.
+
+**Done when:** up to three fixes are ranked, each with impact, effort, Found by and its
+exact change, and the repository checks were re-read if none was found there.
 
 ## Step 6: write the report, the result and the card
 
@@ -269,6 +285,10 @@ hashtags, no hype, ending with the repository link above. Example: `Ran a launch
 before posting: 64/100. My download button sent no event and the social card
 was a 404. Both fixed in ten minutes.`
 
+**Done when:** `getduct card` has accepted the result and written the card (or Node is
+missing and the report says so), the report is written, or, when the user asked for no
+files, the report is in chat.
+
 ## Step 7: offer the fixes
 
 In chat, give the score, the three fixes and the paths of the report and the
@@ -277,6 +297,9 @@ fix at a time: show the unified diff, ask `Apply fix 1? (yes / no / skip all)`,
 apply only on yes, and say how to verify it (the URL to reload, the event to
 look for in the analytics live view). Fixes outside the repository (a DNS
 record, a dashboard setting) are instructions, never actions.
+
+**Done when:** every repository fix has a yes, no or skip, and each applied fix has its
+way to verify it.
 
 ## Step 8: close
 

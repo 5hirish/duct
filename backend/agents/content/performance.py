@@ -26,6 +26,11 @@ over the posts that carry the metric, with that count beside it.
 Plain Python on purpose. ``channel_mix.py`` reads the posts and runs
 :func:`summarise` once per channel, on the ladder the brand's goal picks; the
 prompt builder renders the result into the plan run's user turn.
+
+The graded bets cover the pillar too. Proven is three measured posts that
+earned something: fewer is a hint (unproven), and enough that earned nothing is
+flat, tested at the floor and never scaled. A goal measure that sums metrics
+(saves + shares) sums only the ones recorded.
 """
 
 from __future__ import annotations

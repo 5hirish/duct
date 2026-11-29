@@ -14,6 +14,13 @@ openings, the ranking comes back as ids, and ``panel_check`` scores it here.
 A reviewer cannot argue its way to "tracks".
 
 No database and no model call: the tools pass rows in.
+
+The panel is built against what those studies found twins get wrong: the
+reason to scroll past comes first (they lean kind), a no-persona ``baseline``
+sits beside them (they collapse onto the model's average reader), and they pick
+between three openings (``hooks``) rather than only rate one (they rank better
+than they predict). Persona reactions are advice and never move the overall
+score; the app shows the yes/maybe/no chips only when this check beat a coin.
 """
 
 from __future__ import annotations

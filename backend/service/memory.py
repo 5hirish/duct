@@ -23,6 +23,70 @@ Design invariants (docs/engineering/2026-08-28-agent-memory-research.md §07), e
 
 Short ids (``m_a1b2c3d4``) are what the model cites and the UI renders as chips;
 :func:`resolve_short_id` turns one back into a row within a single project.
+
+**One write, one read.** ``remember()`` is the ONLY write path: it redacts
+secrets, drops raw ids from titles, dedupes, honours the pause switch, and
+closes the previous value of a state key. ``search()`` is the only read path
+(Postgres FTS, SQLite LIKE). Never write the table directly and never re-render
+the digest locally. ``service/memory_consolidation.py`` owns the post-session
+extraction pass, and its model output is a proposal that still goes through
+``remember()``. The tools are ``agents/core/memory_tools.py``; the shared prompt
+stanza is ``agents/core/prompts.MEMORY_DISCIPLINE``.
+
+``search(time_aware=True, rank=True)`` is the question-shaped read: it reads a
+date range out of the words, treats a named kind as a filter, matches on ANY
+term and then tightens (all terms, two, one), and ranks by relevance, recency,
+importance and recall. Leave both off for a filter form like the timeline,
+whose inputs are the user's explicit instructions. Retrieval makes no model
+calls. ``tests/eval/memory_recall.py`` holds the 50-question set
+(``pytest tests/test_memory_retrieval.py -s`` prints the per-axis report); it
+caught the AND-everything bug that made questions retrieve nothing, so extend
+it before tuning retrieval by feel.
+
+**Private memory is private whatever the role, and the rule is here, not in
+the routes.** ``remember()`` stores a ``PERSONAL_KINDS`` entry as user scope
+even when the caller said project; ``feedback`` is left out on purpose. A
+private row may be bound to one project (``private_to_project=True``), so it
+carries that project's id, which is why **every project read goes through
+``shared_rows()``, never ``project_id ==`` alone**. A bound row is read only on
+runs for its project, never replaces the general one, and keys its state to its
+person. ``search()`` never returns the keys the profile owns
+(``_PROFILE_OWNED_KEYS``). Held by ``tests/test_memory.py``.
+
+The kinds are twelve project and four personal (``models/memory.py``). ``rule``
+is a standing policy keyed ``rule:<topic>``, and every rule in force leads the
+digest's Pinned section; ``outcome`` is what a change did, keyed by the change
+and the window. Merged kinds (``LEGACY_KINDS``) are mapped on write and in
+``search()``; add to that map rather than deleting a kind.
+
+When memory is read and written, held by ``tests/test_memory_context.py``,
+``tests/test_memory_phase2.py`` and ``tests/test_memory_retrieval.py``:
+
+* ``build_memory_context()`` returns its blocks in ``MEMORY_BLOCKS`` order and
+  applies the agent's ``ContextSpec`` itself; a block the spec switches off is
+  never queried. The digest budget is whole entries (``DIGEST_MAX_CHARS``,
+  ``DIGEST_MAX_ENTRIES``), spent in section order: pinned, open, relevant,
+  recent, artifacts. An entry that does not fit is not reported as recalled.
+* **Recalled means cited or opened, never shown.** ``ConversationRecorder``
+  credits the ``m_...`` ids a reply cites (``touch_cited``) and GetMemory what it
+  opens. Counting the digest fed its own ranking.
+* **Consolidation does not depend on a close.** The sweep in
+  ``service/memory_consolidation.py`` (every five minutes, for conversations
+  quiet for 30) guarantees the pass after a deploy, crash or quit app, on
+  ``Job.MEMORY``, the owner's Light tier. "Don't remember this" is stored on the
+  conversation (``record_remember_choice``). The sweep spends only saved keys,
+  or keys the owner lends (``LentKeys``: a closing session lends its caller's
+  header keys, and the app calls ``POST /api/user/memory/catch-up`` on open and
+  every 30 minutes). Lent keys stay in memory and are spent only on projects
+  the lender owns; plan tokens are never lent.
+* **A thread re-reads memory at most hourly, and only when something changed**
+  (``memory_refresh``, comparing ``memory_primed_at`` with the newest row other
+  than the thread's own writes).
+* **A state outside Duct is shown with its age, never as "present"**:
+  ``seen <date> · Nd``, and past its shelf life (``FRESHNESS_TTL_DAYS``)
+  ``verify``, which ``MEMORY_DISCIPLINE`` turns into a re-read. Remembering the
+  same fact again stamps ``meta.verified_at``; a consolidation pass does not.
+  Derived at read time (``volatility()``, ``freshness()``), so no column.
 """
 
 from __future__ import annotations

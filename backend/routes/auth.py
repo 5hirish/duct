@@ -1,4 +1,10 @@
-"""OAuth entrypoints keyed by connector_id (browser flow; no API key on these routes)."""
+"""OAuth entrypoints keyed by connector_id (browser flow; no API key on these routes).
+
+Every connect starts with a ``?link=`` naming the signed-in user and ends with
+that user's page claiming the grant; both clients come home on
+``/connections?connector=&auth_code=`` (the desktop one through
+``/desktop-auth`` and the shell's deep link).
+"""
 
 from __future__ import annotations
 

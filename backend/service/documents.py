@@ -13,6 +13,9 @@ Every limit here is a defence as much as a budget. A PDF is a program for a
 parser and an OOXML file is a zip archive, so a hostile upload can ask for
 unbounded pages, memory or decompression; each reader stops at a cap and says
 so (``truncated``) rather than reading to the end.
+
+A file that gives no text raises ``DocumentError`` with an ``Unreadable`` code,
+which the app words; never a message.
 """
 
 from __future__ import annotations

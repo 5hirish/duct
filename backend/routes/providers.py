@@ -14,6 +14,12 @@ list. The current Engine dialog does exactly that and it is already wrong:
 ``engines.js`` advertises ``defaultModel: "Gemini 2.5 Flash"`` for v1 as a
 literal string, which stopped being true the moment the catalogue moved on.
 Serving the list from ``ModelName`` makes that class of drift impossible.
+
+``POST /api/providers/{id}/verify`` is the only endpoint that can tell a pasted
+key from a working one: one real completion on the provider's Light model,
+classified into ``invalid_key`` / ``no_billing`` / ``model_access`` /
+``rate_limited`` / ``unreachable``, or for a ChatGPT credential
+``subscription_quota`` / ``subscription_revoked`` / ``subscription_blocked``.
 """
 
 from __future__ import annotations

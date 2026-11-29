@@ -111,3 +111,21 @@ async def test_a_small_page_is_returned_whole(public_dns):
     assert result.status == 200
     assert result.text == "<html>fine</html>"
     assert result.headers["x-robots-tag"] == "all"
+
+
+async def test_time_to_first_byte_is_the_final_pages_not_the_redirects(public_dns):
+    # A slow hop in front of a fast page: the hop is counted as a redirect,
+    # not again as a slow server.
+    async def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "acme.example":
+            await asyncio.sleep(0.4)
+            return httpx.Response(301, headers={"location": "https://www.acme.example/"})
+        return httpx.Response(200, text="<html><title>Acme</title></html>")
+
+    async with _client_with(httpx.MockTransport(answer)) as client:
+        result = await fetch(client, "https://acme.example/")
+
+    assert result.status == 200 and len(result.redirect_chain) == 1
+    assert result.final_url == "https://www.acme.example/"
+    assert result.ttfb_ms < 300
+

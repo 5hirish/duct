@@ -49,7 +49,7 @@ check: check-backend check-app check-site check-desktop check-security check-doc
 	@echo "\n✅ all checks passed"
 
 check-backend: ## Ruff + pytest + rendered prompts (mirrors backend.yml and prompts.yml)
-	cd backend && poetry run ruff check server.py agents routes service tests utils
+	cd backend && poetry run ruff check server.py agents models routes service tests utils
 	cd backend && poetry run pytest -q -m "not live" tests
 	# Mirrors prompts.yml. Unlike check-migrations this needs nothing a laptop
 	# lacks, so it belongs in the local gate rather than beside it.
@@ -142,7 +142,7 @@ i18n: ## Extract, translate what is missing, compile and render (app + site)
 	python3 scripts/build_site_i18n.py
 
 fmt: ## Auto-fix what ruff can fix
-	cd backend && poetry run ruff check --fix server.py agents routes service tests utils
+	cd backend && poetry run ruff check --fix server.py agents models routes service tests utils
 
 # Reload on source edits only, and calmly. A branch switch or a merge rewrites
 # hundreds of files at once; uvicorn checks every BACKEND_RELOAD_DELAY seconds

@@ -5,7 +5,12 @@
 // boot (lib/localBackend.js), so callers must never copy them into constants.
 //
 // This module also owns what a 401 *means*, so that answer lives in one place
-// rather than being re-decided per page. See `endSession`.
+// rather than being re-decided per page. See `endSession`. A new user-scoped
+// client goes through `authedRequest` / `authedFetch`, or calls
+// `throwForStatus` / `endSessionIfUnauthorized` if it parses errors itself:
+// one that hand-rolls `if (!res.ok) throw` puts the backend's 401 prose on the
+// page and leaves the app believing it is signed in. The token's key lives
+// only here (`check:design`'s `no-hardcoded-token-key`).
 
 import { BASE, backendApiKey, backendIdentity } from "./api.js";
 import { isDesktopShell } from "./shell.js";
