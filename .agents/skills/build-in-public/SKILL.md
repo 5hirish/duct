@@ -1,6 +1,6 @@
 ---
 name: build-in-public
-description: Turn what Duct shipped in the last N days into X and LinkedIn posts in Shirish's name that teach a marketing idea, prove it with the shipped work, and bring marketers and small teams to try Duct or developers to contribute. Reads merged PRs, issues and launch notes, keeps the few items worth a post, writes a platform-native draft per network, makes the visuals (mosaic concept art from the image model, rendered diagram cards and LinkedIn carousels, real product shots), and hands over one batch file to paste, with how each post is measured. Use for "what should I post this week", "social posts from the last N days", "build in public", "a LinkedIn post about <feature>", "an X thread for <PR>".
+description: Build-in-public X and LinkedIn posts in Shirish's name from what Duct shipped, each a marketing lesson the shipped work proves, with its visual, asking marketers and small teams to try Duct or developers to contribute, handed over as one batch to paste. Use for "what should I post this week" (or the last N days), "build in public", or a LinkedIn post or X thread about one feature or PR.
 argument-hint: "[days, default 7] [x|linkedin|both] [users|contributors|both]"
 metadata:
   internal: "true"
@@ -55,9 +55,8 @@ gh release list --limit 10                     # then gh release view <tag> for 
 git diff "$(git rev-list -1 --before=$SINCE origin/main)" origin/main -- CHANGELOG.md
 ```
 
-`gh` fails with a certificate error inside the agent sandbox; that is the
-sandbox, so rerun it outside. Then read what already turned the work into
-words, because it is the best first draft:
+Then read what already turned the work into words, because it is the best
+first draft:
 
 - the **whole body** of every PR you might keep, not its title: the why, the
   before/after table, the numbers, and its **`Launch:` line**. That line is
@@ -88,6 +87,10 @@ story, fixes to bugs nobody experienced, anything not deployed yet (a post
 sends people to a thing that must work today), and any security fix (no
 detail, ever, in public).
 
+**Done when:** the commands have run against a fetched `origin/main`, every
+source above is read for the candidates (the whole body and `Launch:` line of
+each PR you might keep), and every candidate is kept or cut by these rules.
+
 ## Phase 2: the gate, one line each
 
 For every survivor, write five lines. A blank line is a cut.
@@ -116,6 +119,10 @@ Then choose **three to five** for the window, and pick an angle for each:
 
 A thin window gives one post or none. Say so; a padded week teaches
 followers to scroll past.
+
+**Done when:** every survivor has all five lines or is cut, and three to five
+are chosen (fewer only for a thin window, said so), each with an angle from
+the table.
 
 ## Phase 3: write one idea as two native posts
 
@@ -165,6 +172,10 @@ differently. The evidence behind each rule is in
 - Stagger the pair: the LinkedIn and X versions of an idea go out on
   different days.
 
+**Done when:** every chosen idea has its own X post and LinkedIn post, each
+following its network's rules and the "Both" rules, with one ask, a UTM on
+every link, the link's place noted, and the pair on different days.
+
 ## Phase 4: make the media
 
 Pick the form by what the idea is, as `add-blog-post` Phase 4 does. Every
@@ -195,6 +206,10 @@ copy.
 
 Look at every image before it goes in the batch, and write its alt text
 after looking: one sentence a listener could picture, never the prompt.
+
+**Done when:** every post has exactly one visual in the batch's `media/`,
+each one looked at with alt text written after, every card within the size
+rules, and no words or numbers from the image model.
 
 ## Phase 5: hand over the batch
 
@@ -227,6 +242,11 @@ He reads every post and posts it himself. Nothing goes out from an agent, and
 no tool posts in his name. Run the `founder-voice` pre-publish check on every
 draft before handing over; a "no" is a rewrite, not a note.
 
+**Done when:** `posts.md` and `media/` are in the dated GTM folder (or the
+scratchpad, said so), `posts.md` has the window, the shipped list, every post
+in the template, the schedule and the "not posted, because" list, and every
+draft passed the `founder-voice` check.
+
 ## Phase 6: learn
 
 At 48 hours and 7 days, ask him for the numbers (or read GA4 and PostHog for
@@ -244,16 +264,13 @@ dropped, and the reason is written down:
 - a change in what a network ranks goes in `references/platforms.md`, dated,
   with its source.
 
+**Done when:** every post has its 48-hour and 7-day numbers in the batch and
+is marked as working or not against the median bar, and after four batches
+every angle or format that missed twice is dropped, its reason in the file
+named above.
+
 ## Before handing over
 
-- [ ] Window read from `origin/main`; every kept item is deployed today
 - [ ] Every post passes the one rule: worth reading with Duct deleted
-- [ ] Every product claim names its proof, opened today; no client figure
 - [ ] At most one contributor post in three, each naming one issue
-- [ ] X and LinkedIn versions written separately, on different days
-- [ ] One visual per post, looked at, alt text written after looking; no
-      words or numbers from the image model
-- [ ] One ask per post; every link has its UTM
-- [ ] `founder-voice` check passed; no em dash anywhere
-- [ ] Batch written to the private GTM repository, with the schedule and the
-      "not posted, because" list
+- [ ] No em dash anywhere

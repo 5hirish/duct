@@ -25,7 +25,11 @@
  *   who has never seen the page should not be on it every visit.
  * - **One left edge.** The header and every section share the page's edge; a
  *   narrow page (`width="narrow"`, forms and settings) caps its width but stays
- *   left-aligned, so moving between screens never moves the title.
+ *   left-aligned, so moving between screens never moves the title. The one
+ *   exception is `width="focus"` with `align="center"`: a page that opens on a
+ *   single action (the SEO Audit's free check) puts that action in the middle
+ *   of the screen, title included. check:layout knows the pair by name, so a
+ *   centred title anywhere else still fails it.
  * - **One rhythm, on the 8px grid.** Header to content and section to
  *   section are the page's gap (40px); a section's heading to its content is
  *   16px; inside a card 16px; between cards 12px. Space between groups is
@@ -50,11 +54,14 @@ const WIDTHS = {
   narrow: "max-w-2xl",
   // A page that is mostly prose.
   reading: "max-w-3xl",
+  // A page that leads with one action: its column sits in the middle of the
+  // window, so the hero above it can be centred too.
+  focus: "mx-auto w-full max-w-4xl",
 };
 
 export function Page({ width = "default", className, children, ...props }) {
   return (
-    <div data-slot="page" className={cn("flex min-w-0 flex-col gap-10", WIDTHS[width], className)} {...props}>
+    <div data-slot="page" data-width={width} className={cn("flex min-w-0 flex-col gap-10", WIDTHS[width], className)} {...props}>
       {children}
     </div>
   );
@@ -77,6 +84,8 @@ const STATUS_WORDS = 14;
  * @param size    "default" | "hero". Hero is the home screen's greeting, in
  *                the display serif. One screen uses it.
  * @param eyebrow A short label above a hero title ("Good morning, Maya").
+ * @param align   "start" | "center". Center is for a hero on a `focus` page
+ *                only: the first screen of a single-action page.
  */
 export function PageHeader({
   title,
@@ -86,6 +95,7 @@ export function PageHeader({
   back,
   size = "default",
   eyebrow,
+  align = "start",
   className,
 }) {
   if (process.env.NODE_ENV !== "production" && typeof status === "string") {
@@ -98,6 +108,7 @@ export function PageHeader({
     }
   }
   const hero = size === "hero";
+  const centred = align === "center";
   const titleRef = useRef(null);
 
   // The top bar shows this title only once it has scrolled under the bar
@@ -131,13 +142,18 @@ export function PageHeader({
     <header
       data-slot="page-header"
       data-size={size}
-      className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-4", className)}
+      data-align={align}
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-x-6 gap-y-4",
+        centred && "justify-center text-center",
+        className
+      )}
     >
       {/* basis-72: the title column wraps under the actions before it is
           squeezed, instead of being crushed to a sliver beside them. */}
       <div className="min-w-0 flex-1 basis-72">
         {eyebrow && <p className="mb-2 text-sm font-medium text-muted-foreground">{eyebrow}</p>}
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", centred && "justify-center")}>
           <h1
             ref={titleRef}
             className={cn(

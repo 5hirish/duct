@@ -29,13 +29,16 @@ HTML = """<html><head><title>Meal plans | Acme</title>
 
 @dataclass
 class _Fetched:
-    """The shape of ``service.crawl.fetcher.FetchResult`` — status, not
-    status_code, and the final address only via the redirect chain."""
+    """The shape of ``service.crawl.fetcher.FetchResult``: status, not
+    status_code; the hops that redirected in the chain, and the page that
+    answered in ``final_url``."""
 
     status: int = 200
     text: str = HTML
     headers: dict = field(default_factory=dict)
-    redirect_chain: list = field(default_factory=lambda: [{"url": ROOT, "status": 200}])
+    redirect_chain: list = field(default_factory=list)
+    ttfb_ms: float = 120.0
+    final_url: str = ROOT
 
 
 class _Client:
@@ -152,3 +155,49 @@ async def test_a_prefetch_the_pipeline_stopped_waiting_for_is_cancelled(offline,
     assert entry.task.cancelled() or entry.task.done()
     assert entry.status()["state"] == prefetch.STATE_FAILED
     assert await prefetch.take_crawl(entry.crawl_id, owner_id="guest-1", wait=0.01) is None
+
+
+async def test_the_address_that_answered_is_the_sites_not_the_last_hop(offline):
+    # http://acme.example → https://acme.example/: history holds the http hop,
+    # and reading it as the site's address made a secure site look insecure.
+    offline["fetched"]["result"] = _Fetched(
+        redirect_chain=[{"url": "http://acme.example", "status": 301}], final_url=ROOT,
+    )
+    entry = await prefetch.start_prefetch("http://acme.example", owner_id="guest-1")
+    assert entry.url == ROOT
+    checks = {c["id"]: c for c in entry.status()["quick_check"]["checks"]}
+    assert checks["https"]["status"] == "pass"
+    assert checks["redirects"]["facts"] == {"hops": 1}
+
+
+async def test_the_free_score_waits_for_the_plan_and_then_finishes(offline, monkeypatch):
+    planned = asyncio.Event()
+    release = asyncio.Event()
+
+    async def crawl(url, on_plan=None, **_kwargs):
+        plan = CrawlPlan(root_url=url, sitemap_url=url + "sitemap.xml", total_sitemap_urls=48)
+        on_plan(plan, "User-agent: *\nDisallow: /admin\n")
+        planned.set()
+        await release.wait()
+        return CrawlResult(plan=plan, pages=[PageSignals(url=url)])
+
+    monkeypatch.setattr(audit_crawl, "run_crawl", crawl)
+    entry = await prefetch.start_prefetch(ROOT, owner_id="guest-1")
+
+    first = entry.status()["quick_check"]
+    assert first["complete"] is False, "robots.txt and the sitemap are still being read"
+    assert {c["id"] for c in first["checks"] if c["status"] == "pending"} == {"indexable", "sitemap"}
+
+    await planned.wait()
+    second = entry.status()["quick_check"]
+    assert second["complete"] is True, "the plan is enough; the pages are not needed"
+    sitemap = next(c for c in second["checks"] if c["id"] == "sitemap")
+    assert sitemap == {"id": "sitemap", "group": "found", "status": "pass", "facts": {"pages": 48}}
+    release.set()
+    await entry.task
+
+
+async def test_a_site_that_turned_the_crawler_away_gets_no_score(offline):
+    offline["fetched"]["result"] = _Fetched(status=403, text="<html><title>Just a moment...</title></html>")
+    entry = await prefetch.start_prefetch(ROOT, owner_id="guest-1")
+    assert entry.status()["quick_check"] is None

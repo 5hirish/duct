@@ -49,16 +49,23 @@ nobody reads.
 
 1. **Does it already exist?** `gh issue list --state all --search "<terms>"`.
    Add a comment to the existing issue rather than opening a near-duplicate.
+   **Done when:** the search has run on the candidate's terms, and any match
+   has your comment in place of a new issue.
 2. **Is the ticket more expensive than the fix?** In a repo where an agent
    does the work, a typo, a broken link, a missing label, a one-line copy fix
    is *cheaper to fix than to describe*. Fix it, mention it in the summary,
    let the changelog carry it. File only what needs a decision, needs
    sequencing, or needs to survive being forgotten.
+   **Done when:** every cheap fix is made and named in the summary, and only
+   what needs a decision, sequencing or a record goes on to be filed.
 3. **Is this one thing or five?** Split when the pieces ship independently
    and one could be dropped without the others (each gets its own
    done-means). Bundle when they only make sense delivered together —
    five sub-tasks nobody would ship alone are one issue with a checklist,
    not five tickets that all close on the same afternoon.
+   **Done when:** every piece that ships alone is its own candidate with its
+   own done-means, and pieces that only ship together are one issue with a
+   checklist.
 
 ## The bar (new work only — a bug skips this)
 
@@ -74,22 +81,30 @@ by severity.
    synthesis a single dashboard can't do. If you can't name who is blocked by
    its absence *today*, it doesn't belong in the current milestone, whatever
    else is true about it.
+   **Done when:** the persona id and the pain from its page are named, or the
+   item is kept out of the current milestone.
 2. **What does it cost forever, not once?** A new connector, setting, or UI
    surface is a permanent line in `.env.example`, a permanent test, a
    permanent thing STYLE.md's review pass has to hold up against everything
    else. Agents make the first build free. They do not make the tenth year of
    maintaining it free.
+   **Done when:** every permanent thing it adds (an `.env.example` line, a
+   test, a setting or UI surface) is named.
 3. **Is there a cheaper way to test the same hypothesis?** A `site/for-*.html`
    landing page validates demand before a feature does — see the `new-page`
    skill and [`site/AGENTS.md`](../../../site/AGENTS.md)'s "what's the
    hypothesis being tested?" rule. Prefer the version that answers the
    question fastest, not the one that's most complete.
+   **Done when:** the cheapest version that tests the same hypothesis is
+   named, and it is the version proposed.
 4. **Does it match what Duct actually is?** Reads across tools, executes
    behind an approval gate, brings your own model. A well-argued feature that
    turns Duct into a bespoke single-tool dashboard for one user is scope creep
    even when every individual argument for it is sound — the failure mode
    [`CLAUDE.md`](../../../CLAUDE.md) names: changes that each argue for
    themselves while nothing argues for the whole.
+   **Done when:** it reads across tools, keeps execution behind the approval
+   gate and leaves the model to the user, or it stops here as scope creep.
 
 ## Type
 
@@ -183,6 +198,9 @@ more than gets read.
 5. Remaining `Ready` `P1` items in the nearest milestone, **lowest issue
    number first** — the one that has waited longest goes next, which is
    the rule that keeps "later" from meaning "never".
+
+**Done when:** the current sprint holds ten items, or fewer because every
+open item in tiers 1 to 5 is already in it, and none of them is `Backlog`.
 
 `Backlog` items never enter a sprint. Moving one in means first deciding it
 is `Ready` (spec complete, milestone set), which is the maintainer's call
@@ -322,6 +340,10 @@ progress` **and into the current sprint if it wasn't already**, PR opened →
 `In review`, and the rest handles itself. It's
 mechanical: move it and say so, don't ask.
 
+**Done when:** the issue exists with its labels, assignee and milestone (or
+none), `item-add` has returned its item id, and its Priority and Status are
+set on the board.
+
 **If it doesn't clear the bar** (features and ideas only — bugs are
 deprioritized, never declined), say so in writing rather than leaving it
 ambiguous: `gh issue close <n> --reason "not planned" --comment "…"`, naming
@@ -393,6 +415,10 @@ Stranded branches deserve particular suspicion: a branch far ahead of `main`
 is either value that never shipped or work already superseded, and both are
 decisions, not backlog. Say which you think it is.
 
+**Done when:** every command above has run, each security finding is fixed or
+sent through `SECURITY.md`, every stranded branch is named as unshipped value
+or superseded work, and the rest is one table of candidates for approval.
+
 ## The readout
 
 When asked where things stand — and unprompted when a milestone's due date
@@ -406,6 +432,9 @@ is near — answer in this shape, five lines, no preamble:
 - **Blocked** — anything stalled, and the specific thing that would unstall it.
 - **Needs you** — the decisions only the maintainer can make. If there are
   none, say so in three words rather than manufacturing one.
+
+**Done when:** the answer has every line above, each filled, and nothing
+before it.
 
 ## Release timelines
 

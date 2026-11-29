@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from agents.audit.draft import crawl_draft
+from agents.audit.quick_check import quick_check
 from agents.audit.schema import CrawlPlan, CrawlResult, PageSignals
 from service.crawl.extractor import extract_signals
 from service.crawl.fetcher import SiteUnreachableError, assert_public_url, fetch, make_client
@@ -54,6 +55,10 @@ class Prefetch:
     result: CrawlResult | None = None
     error: str = ""
     task: asyncio.Task | None = None
+    # Read seconds into the crawl, long before its pages: the free score's
+    # robots.txt and sitemap checks wait on these and nothing else.
+    plan: CrawlPlan | None = None
+    robots_txt: str = ""
 
     @property
     def expired(self) -> bool:
@@ -81,6 +86,19 @@ class Prefetch:
         crawl = self.result or _single_page_result(self.url, self.root)
         return crawl_draft(crawl)
 
+    def score(self) -> dict[str, Any] | None:
+        """The SEO page's free score. None for a site that turned the crawler
+        away: checks read off a bot wall would grade the wall."""
+        if self.blocked:
+            return None
+        return quick_check(
+            self.root,
+            final_url=self.root.url,
+            plan=self.plan,
+            robots_txt=self.robots_txt,
+            crawl_failed=self.state == STATE_FAILED,
+        )
+
     def status(self) -> dict[str, Any]:
         return {
             "crawl_id": self.crawl_id,
@@ -89,6 +107,7 @@ class Prefetch:
             "error": self.error,
             "site": self.site(),
             "draft": self.draft(),
+            "quick_check": self.score(),
         }
 
 
@@ -126,9 +145,11 @@ async def start_prefetch(url: str, *, owner_id: str, light: bool = False) -> Pre
         raise SiteUnreachableError(url)
     # The address after redirects is the site's real one ("acme.com" →
     # "https://www.acme.com/"); it is what the project and the crawl use.
-    final_url = fetched.redirect_chain[-1].get("url") if fetched.redirect_chain else url
-    root = extract_signals(fetched.text, final_url or url, "landing_page", response_headers=fetched.headers)
+    final_url = fetched.final_url or url
+    root = extract_signals(fetched.text, final_url, "landing_page", response_headers=fetched.headers)
     root.http_status = fetched.status
+    root.ttfb_ms = fetched.ttfb_ms
+    root.redirect_chain = fetched.redirect_chain
 
     entry = Prefetch(crawl_id=secrets.token_urlsafe(16), url=root.url or url, owner_id=owner_id, root=root)
     _entries[entry.crawl_id] = entry
@@ -140,7 +161,14 @@ async def _crawl(entry: Prefetch, light: bool) -> None:
     from agents.audit.crawl import run_crawl
 
     try:
-        entry.result = await run_crawl(entry.url, light=light)
+        def planned(plan: CrawlPlan, robots_txt: str) -> None:
+            entry.plan, entry.robots_txt = plan, robots_txt
+
+        entry.result = await run_crawl(entry.url, light=light, on_plan=planned)
+        # A crawl that never called back (a stub, an older caller) still
+        # finishes the score from what it returns.
+        entry.plan = entry.plan or entry.result.plan
+        entry.robots_txt = entry.robots_txt or entry.result.robots_txt
         entry.state = STATE_DONE
     except asyncio.CancelledError:
         raise

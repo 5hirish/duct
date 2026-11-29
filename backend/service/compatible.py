@@ -29,6 +29,17 @@ local dev, or a self-hosted server that set ``PRIVATE_MODEL_ENDPOINTS``.
 
 Framework-free: the tool-call check that proves a model can run an agent is
 LangChain's, and lives in ``routes/providers.py``.
+
+Ids are ``compat:<the server's id>``, checked before the "/" test (a vLLM model
+is named by its Hugging Face repo). ``app/src/lib/endpointCredential.js`` packs
+the same ``oaic1.`` bytes, and a shared fixture holds the two equal. Rules held
+by ``tests/test_compatible_provider.py``: the address is judged on entry
+(``canonical_base_url``) and every request pinned (``_PinnedTransport``, real
+hostname kept for TLS), with discovery read under a size and time cap;
+**connecting proves a tool call** (``POST /providers/openai_compatible/probe``),
+because a model that answers in words cannot run an agent; a typed answer asks
+for a JSON schema first and falls back to a tool call; and the price is unknown
+(``None``), since a hosted endpoint bills and Duct cannot say what.
 """
 
 from __future__ import annotations

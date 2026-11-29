@@ -14,6 +14,12 @@ slot, so the person knows which kind they are looking at.
 Times are the reader's own: the history's hours are read in their timezone,
 and the slot is a wall-clock hour there. No DB here; the route passes the
 posts in.
+
+The account's own best hour counts once ``MIN_POSTS`` posts on that channel
+have numbers; before that the channel's default. Never on top of a post
+already scheduled there. Its route sits beside ``POST
+/content/posts/{id}/skip``, whose reason becomes a feedback memory the next
+draft reads.
 """
 
 from __future__ import annotations

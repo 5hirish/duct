@@ -9,6 +9,28 @@ is the copy that eventually spends the wrong key or loses the transcript.
 A scheduled run leaves a conversation behind, with its proposal held on it,
 so the person reopens it later and accepts or rejects there: the same
 proposal, the same buttons, nothing written until they say so.
+
+What a scheduled run may do:
+
+* A scheduled content run sets ``ContentSession.unattended``: no question tool,
+  no approval-carded tool, and the feed turn tells the agent to pick the
+  stories itself. It mounts a trusted preset's read-only MCP tools and nothing
+  else. ``/content/sessions/new?conversation=<id>`` reopens its proposal with
+  Accept and Reject.
+* It spends its creator's saved keys, else the keys their open app lent
+  (``service/lent_keys.py``); a missing key retries once before it says "Needs
+  you", because a laptop's loop can wake before the app lends. A run killed
+  mid-way has its conversation closed as cancelled, from the id the schedule
+  noted when the run began.
+* **An event cadence checks, then runs** (#563): ``on_release`` wakes hourly
+  and asks a probe (``PROBES``, one GitHub request for the newest release)
+  whether its event happened. A check that finds nothing writes no history row
+  and spends nothing from the cap; its first check only records the tag in
+  ``cursor``, so a new schedule never plans from an old release, and Run now
+  sets ``forced`` to skip the check once.
+* **One open proposal**: when a run proposes, the run before it, if still
+  unanswered, is released with a ``superseded`` plan decision on its thread,
+  and the list route's ``waiting`` says whether the newest proposal is held.
 """
 
 from __future__ import annotations

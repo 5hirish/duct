@@ -7,7 +7,7 @@ metadata:
   internal: "true"
 ---
 
-# Local Security Audit Skill + Hooks
+# Local security audit
 
 Performs a local-first security audit focused on `backend/` and `app/` to reduce the chance of database compromise, secret leakage, and user-data/privacy regressions.
 
@@ -24,7 +24,7 @@ Performs a local-first security audit focused on `backend/` and `app/` to reduce
 
 ## Scanner Stack (Open Source)
 
-- `gitleaks` for secrets
+- `scripts/security/leak_scan.py` (betterleaks) for secrets in tracked files; it is also the pre-commit hook
 - `semgrep` for code-level security patterns
 - `pip-audit` for Python dependency vulnerabilities
 - `npm audit` for Node dependency vulnerabilities
@@ -42,24 +42,25 @@ Performs a local-first security audit focused on `backend/` and `app/` to reduce
    - `changed`: staged/modified files under `backend/` and `app/`
    - `deep`: all files under `backend/` and `app/`
 
+**Done when:** `git status` has been read and the tree is clean enough to
+audit, the mode is `changed` (no argument) or `deep`, and the targets are the
+changed files under `backend/` and `app/`, or all of them for `deep`.
+
 ## Phase 2: Run Security Scans
 
-Run through the local runner:
+Run both scripts. `audit.py` no longer scans for secrets; `leak_scan.py` does.
 
 ```bash
-python3 scripts/security/audit.py --mode changed
-python3 scripts/security/audit.py --mode deep
+python3 scripts/security/audit.py --mode changed   # or --mode deep
+python3 scripts/security/leak_scan.py --all
 ```
 
-The runner executes:
+`make check-security` runs `leak_scan.py --all` and the `deep` audit together.
+Run `deep` before a PR update. What `audit.py` checks is in the script; its
+flags are in `--help`.
 
-1. Baseline static pattern checks (always-on, local fallback)
-2. PostgreSQL model-focused checks for backend SQLModel/SQLAlchemy usage
-3. PostgreSQL migration hardening checks (RLS/privilege-drift heuristics)
-4. Secrets scanning (`gitleaks`)
-5. SAST checks (`semgrep`, optional `bandit`)
-6. Dependency risk checks (`pip-audit`, `npm audit`, optional `osv-scanner`)
-7. Optional checks (`trivy`, `checkov`) if installed and target files exist
+**Done when:** both scripts have exited, `audit.py` in the chosen mode, and you
+hold every finding they printed.
 
 ## Phase 3: Triage by Severity
 
@@ -78,6 +79,8 @@ Classify findings into:
   - missing hardening headers/policies
   - weak privacy hygiene in non-critical flows
 
+**Done when:** every finding is classed `Critical`, `High` or `Medium`.
+
 ## Phase 4: Remediation Guidance
 
 For each finding, include:
@@ -87,6 +90,9 @@ For each finding, include:
 3. Quick fix recommendation
 4. Follow-up test suggestion
 
+**Done when:** every finding has its file path and rule or tool, why it is
+risky, a quick fix and a follow-up test.
+
 ## Phase 5: Decision Rubric
 
 1. If any `Critical` findings exist:
@@ -95,6 +101,10 @@ For each finding, include:
    - Continue with warning summary and create follow-up tasks
 3. If no findings:
    - Mark audit as passed
+
+**Done when:** the audit has one outcome: failed and stopped before the PR
+update (any `Critical`), passed with a warning summary and a follow-up task
+per `High` or `Medium`, or passed (no findings).
 
 ## Baseline Workflow (Noise Control)
 
@@ -114,15 +124,5 @@ python3 scripts/security/audit.py --mode deep --write-baseline
 
 ## CI Trigger Guidance
 
-Use GitHub Actions for PR-time enforcement and keep local runs manual:
-
-1. CI PR gate on `.github/workflows/security-audit.yml` for PRs targeting `main`
-2. Manual local run before opening/updating PR:
-   - `python3 scripts/security/audit.py --mode deep`
-
-## Completion Checklist
-
-- [ ] `scripts/security/audit.py --mode changed` executed
-- [ ] `scripts/security/audit.py --mode deep` executed (before PR updates)
-- [ ] No `Critical` findings remain
-- [ ] High/Medium findings reviewed and tracked
+`.github/workflows/security-audit.yml` runs the same two scripts on every PR
+to `main` (`leak_scan.py --all --require`, then `audit.py --mode deep`).

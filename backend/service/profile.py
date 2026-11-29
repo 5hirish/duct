@@ -18,6 +18,11 @@ Three rules worth knowing before changing anything here:
    carries ``communication_style`` and ``report_depth`` and several prompts read
    both. The page asks once and this derives the pair, so the prompt contract
    did not have to change when the control did.
+
+Rendered for a run by ``agents/core/voice.user_context_block`` into the
+``<user_context>`` block, in the USER turn, never the system prompt:
+``build_insights_system_prompt`` is cache-stable, and one per-customer string in
+it costs the cached prefix on every call.
 """
 
 from __future__ import annotations

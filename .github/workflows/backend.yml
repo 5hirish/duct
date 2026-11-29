@@ -58,7 +58,7 @@ jobs:
         run: poetry install --with dev
 
       - name: Ruff
-        run: poetry run ruff check server.py agents routes service tests utils
+        run: poetry run ruff check server.py agents models routes service tests utils
 
       - name: Pytest
         # `live` tests are already deselected by addopts in pyproject.toml; the

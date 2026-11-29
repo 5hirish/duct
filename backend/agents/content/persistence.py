@@ -5,11 +5,27 @@ The runner already calls ``emit()`` for every SSE event, so we persist by
 scattering DB writes through the runner. One assistant + one thinking event is
 written per turn (flushed on MESSAGE_STOP), never per streamed chunk.
 
-On resume we don't replay the SDK transcript (it's deleted on cleanup); instead
-we rebuild a fresh SDK session re-primed from the DB — `build_reprime_block`
+A resume continues the durable LangGraph thread, which is keyed on the
+conversation. The DB re-prime remains for a session with no thread to continue
+(conversations recorded before the thread was durable): `build_reprime_block`
 produces the `<conversation_summary>` + `<recent_turns>` block, and
 `summarize_conversation` folds the tail into a running summary so reopened
-chats start lean (the compaction step).
+chats start lean.
+
+**Run status is derived from the stream, here and only here.** The recorder
+sees every event, so it writes `agent_conversations.run_status` (`RunStatus`
+in `agents/core/events.py`) and `run_error`, and appends a `failure` event
+where a turn died; a reload shows the failure where it happened, with the same
+code. Never set the status from a runner: a second writer is how two agents end
+up disagreeing about one column. A session closed mid-turn is recorded as
+cancelled by `recorder.close()`. A process that stops writes nothing, so every
+run still `running` at the next boot is cancelled by `cancel_orphaned_runs`
+from the lifespan. That assumes one API process; a second replica would need a
+lease or heartbeat instead.
+
+A Claude subscription token (`sk-ant-oat…`) authenticates only through the
+Claude CLI and the Messages API rejects it, so this module detects the prefix
+and says so once rather than failing a call per turn.
 
 Design: see models/content/conversation.py. The artifact link is polymorphic
 (`ARTIFACT_REGISTRY` maps (agent_type, artifact_type) → table).

@@ -60,6 +60,18 @@ session-affinity headers.
 session can sit on a question card for longer. Each message brings the
 shell's current token and ``renew_subscription_credential`` swaps it into the
 running models (``_TokenCell``).
+
+A plan credential is ``ProviderKey.source == "subscription"``: the user's own
+plan, never billed to Duct. Background jobs (no request, no header) still need
+an API key. ``CHATGPT_AUTH_ENABLED=false`` is the kill switch: the app reads it
+from ``/api/providers/status`` to hide the sign-in, and ``service/auth.py``
+drops a plan token it is still sent, because the Codex backend is undocumented
+and can stop working without notice. The renewal is held to the ChatGPT
+account the run started on, and the thread's cache key rides as the
+``session-id`` and ``thread-id`` headers the backend routes its cache on (GPT-6.2
+does not cache ``instructions``). OpenAI's "Sign in with ChatGPT" program
+(developers.openai.com/siwc) is the documented successor; hosted Duct needs
+OpenAI's approval for it, so this path stays until then.
 """
 
 from __future__ import annotations

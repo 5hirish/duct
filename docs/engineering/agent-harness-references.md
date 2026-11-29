@@ -1,6 +1,6 @@
 # Agent harnesses we learn from
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-10
+**Author:** Shirish Kadam · **Updated:** 2026-11-29
 
 Three coding-agent harnesses are built in the open by teams who hit every problem our agent shell hits, a year ahead of us and with more users. Reading them is cheaper than rediscovering their answers.
 
@@ -64,7 +64,7 @@ Small gaps closed within a day of each reading.
 
 | Harness | What we took | Where it landed | Still open |
 |---|---|---|---|
-| Codex | Typed error codes mapped to copy and an action. Elapsed clock and activity label. Tables held until the block closes. Usage, context left, visible compaction. Mid-turn follow-ups steered or queued. Run status on the list. | `app/src/lib/agentSession.js`; rules in [backend/AGENTS.md](../../backend/AGENTS.md) and [app/AGENTS.md](../../app/AGENTS.md) | Pause-resolved event. Reject with feedback. Thinking folded by default. One writer per conversation. Interrupted marker. One item lifecycle. Non-blocking questions. Step durations. |
+| Codex | Typed error codes mapped to copy and an action. Elapsed clock and activity label. Tables held until the block closes. Usage, context left, visible compaction. Mid-turn follow-ups steered or queued. Run status on the list. | `app/src/lib/agentSession.js`; rules in [agent-engineering.md](agent-engineering.md) and [app/AGENTS.md](../../app/AGENTS.md) | Pause-resolved event. Reject with feedback. Thinking folded by default. One writer per conversation. Interrupted marker. One item lifecycle. Non-blocking questions. Step durations. |
 | OpenCode | Retry as a status with a deadline and an action, `Retry-After` honoured. Failure stored on the thread with a code. Healed streaming tail. Notifications from phase transitions. Cost beside tokens. Pending pauses and status for every conversation. | `ReportedRetryMiddleware` and `ConversationRecorder` in `backend/`; the contract in [agent-ports-and-events.md](agent-ports-and-events.md) | None. |
 | pi | Stop hands queued messages back. A `Retry-After` past the cap fails at once. Gauge unknown after compaction. Cache-hit share. Compact once and retry on overflow. | `compact_thread` in `backend/agents/core/lc.py`; `ContextRing.jsx` in `app/` | An "after this turn" send. Cache-miss attribution in dollars. Session trees. |
 | awesome-harness-engineering | The rulebook, four research records, two bugs found by comparison (above). | [agent-engineering.md](agent-engineering.md) | Its own "Open gaps" section. |

@@ -1,7 +1,8 @@
-"""Audit synthesis on the LangChain 1.x agent stack (V1 engine).
+"""Audit synthesis on the LangChain 1.x agent stack (V1, the only engine).
 
-Runs alongside `agents/audit/v3/runner.py`, which stays the production path
-until V1 earns confidence (`backend/CLAUDE.md`). Nothing here modifies V3.
+On the ``create_agent`` rung, built through ``build_session_agent``
+(``agents/core/deep_session.py``) and driven by the shared ``DeepSession``: the
+audit is a tool loop with no planning, sub-agents or scratch space to spend.
 
 What is reused rather than reimplemented — the reason this file is short:
 
@@ -13,13 +14,13 @@ What is reused rather than reimplemented — the reason this file is short:
   it emits QUESTIONS_REQUIRED and awaits an asyncio.Future resolved by the
   messages route. A LangChain tool can await that directly, so mid-run questions
   need **no** new plumbing and the SSE contract is unchanged.
-* ``agents/core/events.py::AgentEvent`` — the frontend contract. V1 emits exactly
-  the values V3 emits, so the UI cannot tell which engine served a run.
+* ``agents/core/events.py::AgentEvent`` — the frontend contract, shared by every
+  runner, so the UI cannot tell which runner served a run.
 * ``agents/audit/v1/tools.py`` — the crawl and report tools.
 
 Why the ask-user bridge instead of LangGraph ``interrupt()``: the bridge keeps a
-live coroutine and needs no checkpointer, which matches V3's behaviour exactly
-and keeps the messages route untouched. ``interrupt()`` is the upgrade path when
+live coroutine and needs no checkpointer, and keeps the messages route
+untouched. ``interrupt()`` is the upgrade path when
 a run must survive a process restart or move between instances — the primitives
 are already proven in ``tests/test_deepagents_harness.py``.
 """

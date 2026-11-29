@@ -23,6 +23,12 @@ disabled while a run is in flight, which is what makes that a non-case.
 
 This sits above ``ApifyClient`` rather than inside it: the client is a thin
 transport, and "should this run happen at all" is a product decision.
+
+The content agents' search, ``discover_tiktok`` (``agents/content/discover.py``),
+goes through the same policy and cache on the owner's key, and pauses on the
+approval card (``why: spends_credits``) before every run because it spends
+their credits. It saves nothing: a reference is still the person's save in
+Discover.
 """
 
 from __future__ import annotations
