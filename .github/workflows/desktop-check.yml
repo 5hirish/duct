@@ -36,6 +36,7 @@ on:
       - '!desktop/**.md'
       - '.github/workflows/desktop-check.yml'
       - '.github/scripts/check-shell-contract.py'
+      - 'app/public/art/mosaic/salve.webp'
       - 'scripts/check_changelog_sync.py'
   workflow_dispatch:
 
