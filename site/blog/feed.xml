@@ -19,7 +19,17 @@
       <author>hello@getduct.ai (Shirish Kadam)</author>
       <category>Guide</category>
       <description>53 marketing skills in one repo, 26 SEO skills in another. Sorted by the one thing listicles skip: what each skill can actually read.</description>
-      </item>
+    </item>
+
+    <item>
+      <title>AI Agents vs Agentic AI: The Difference, in a Marketer&#x27;s Terms</title>
+      <link>https://getduct.ai/blog/ai-agents-vs-agentic-ai</link>
+      <guid isPermaLink="true">https://getduct.ai/blog/ai-agents-vs-agentic-ai</guid>
+      <pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>
+      <author>hello@getduct.ai (Shirish Kadam)</author>
+      <category>Guide</category>
+      <description>One agent does a task. An agentic system adds a planner and a checker. Here is the day I found a second agent in Duct that I had not meant to ship, and what it taught me about the word.</description>
+    </item>
 
     <item>
       <title>Local AI Agents: What Stays on Your Machine, What Leaves It</title>
