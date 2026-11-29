@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 24 Nov 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Posts that open stronger</title>
+      <link>https://getduct.ai/changelog/#2026-11-29</link>
+      <guid isPermaLink="false">duct-changelog-2026-11-29</guid>
+      <pubDate>Sun, 29 Nov 2026 09:00:00 GMT</pubDate>
+      <description>Content Studio now writes openings that give a reader a reason to keep going, checks each draft before you see it, and adds a Review tab with an audience panel that picks between openings and is tested on your own past posts. Slides can be undone, and the publish dialog shows the cover, caption and slides going out. Claude Code, Codex, Cursor, Claude or ChatGPT can now work in Duct on the plan you already pay for, with access you grant per project. Desktop 0.7.6 takes files dropped on the window and keeps a ChatGPT plan sign-in signed in.</description>
+    </item>
     <item>
       <title>Plans that read your work</title>
       <link>https://getduct.ai/changelog/#2026-11-24</link>
