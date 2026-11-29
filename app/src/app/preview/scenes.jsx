@@ -105,6 +105,7 @@ import GrowthReportView from "@/components/content/report/GrowthReportView";
 import { GROWTH_REPORT, reportPayload } from "@/lib/__fixtures__/growthReport.mjs";
 import { DiscoverGate } from "@/components/content/DiscoverPage";
 import PlanList from "@/components/content/PlanList";
+import PostMiniCard from "@/components/content/PostMiniCard";
 import { PlanPeriodMenu, PlanPeriodToggle } from "@/components/content/PlanPeriodPicker";
 import { planPeriodOptions } from "@/lib/contentSchedule";
 import PlanViewport from "@/components/content/PlanViewport";
@@ -4753,6 +4754,24 @@ export const SCENES = [
         <PlanList plan={STORY_PLAN} postsById={STORY_POSTS} onReviseDay={() => {}} />
       </div>
     ),
+  },
+  {
+    id: "plan-row-dense",
+    state: "every part of a row filled, at a phone's width",
+    group: "PlanList",
+    title: "The fullest agenda row",
+    note: "One row with everything on it: just updated, a long pillar, a goal, a time and a Scheduled status, then the same with a long title. In a column this narrow the cover tile goes, the type is an icon, and the meta stays one line: the pillar gives way first, then the goal, and the status stays whole at the end. What to check: no row is wider than the frame, and Scheduled is never cut.",
+    render: () => {
+      const date = new Date(2026, 11, 3);
+      const schedule = { kind: "scheduled", date, time: "10:00 AM" };
+      const day = (topic) => ({ topic, pillar: "Freelance money habits that stick", objective: "Engagement", post_type: "slideshow", status: "draft", platforms: ["tiktok", "instagram"] });
+      return (
+        <ul className="@container w-[22rem] max-w-full rounded-lg border bg-background">
+          <li><PostMiniCard variant="row" day={day("Net 30 is a choice")} schedule={schedule} updated /></li>
+          <li><PostMiniCard variant="row" day={day("A quick guide to choosing what to charge a client who wants it yesterday")} schedule={schedule} updated /></li>
+        </ul>
+      );
+    },
   },
   {
     id: "plan-strategy",
