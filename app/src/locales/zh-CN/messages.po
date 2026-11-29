@@ -114,6 +114,11 @@ msgstr "{0, plural, other {# 次拉取}}"
 msgid "{0, plural, one {# source} other {# sources}}"
 msgstr "{0, plural, other {# 个来源}}"
 
+#. placeholder {0}: today.count
+#: src/app/(app)/activity/page.jsx
+msgid "{0, plural, one {# thing today} other {# things today}}"
+msgstr "{0, plural, one {今天 # 项} other {今天 # 项}}"
+
 #. placeholder {0}: action.missed
 #: src/components/content/PlanQuickActions.jsx
 msgid "{0, plural, one {Catch up on # missed post} other {Catch up on # missed posts}}"
@@ -128,6 +133,11 @@ msgstr "{0, plural, other {Duct 已归档 # 个旧项目。}}"
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{0, plural, one {Duct noted this # time} other {Duct noted this # times}}"
 msgstr "{0, plural, other {Duct 已记录此项 # 次}}"
+
+#. placeholder {0}: entry.count
+#: src/components/activity/ActivityEntry.jsx
+msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
+msgstr "{0, plural, one {当天运行 1 次} other {当天运行了 # 次}}"
 
 #. placeholder {0}: view.total
 #: src/components/connections/ConnectorBrowser.jsx
@@ -168,6 +178,11 @@ msgstr "{0, plural, other {正在工作。# 个工具已准备好进行洞察对
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{0, plural, one {You asked this # time} other {You asked this # times}}"
 msgstr "{0, plural, other {你已询问此项 # 次}}"
+
+#. placeholder {0}: today.count
+#: src/app/(app)/activity/page.jsx
+msgid "{0, plural, other {#+ things today}}"
+msgstr "{0, plural, other {今天 #+ 项}}"
 
 #. placeholder {0}: formatDate(when, { locale: i18n.locale, withYear: false })
 #. placeholder {1}: formatTime(when, { locale: i18n.locale })
@@ -235,6 +250,10 @@ msgstr "{agent} 已连接"
 msgid "{agent} wasn't connected"
 msgstr "{agent} 未连接"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "{applied} applied, {failed} didn't"
+msgstr "{applied} 个已应用，{failed} 个未应用"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "过去 {back} 天"
@@ -284,6 +303,14 @@ msgstr "{contentGaps, plural, other {# 差距}}"
 msgid "{cost} to make"
 msgstr "{cost} 制作成本"
 
+#: src/components/activity/WaitingChanges.jsx
+msgid "{count, plural, one {# change waits for your yes} other {# changes wait for your yes}}"
+msgstr "{count, plural, one {# 项变更等待你批准} other {# 项变更等待你批准}}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{count, plural, one {# change} other {# changes}} on {connector}"
+msgstr "{connector} 上的 {count, plural, one {# 项变更} other {# 项变更}}"
+
 #: src/components/audit/ExecutionOffer.jsx
 msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
 msgstr "{count, plural, other {# 我们可以生成的修复}}"
@@ -307,6 +334,10 @@ msgstr "{count, plural, other {# 个你选择的项目}}"
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
 msgstr "{count, plural, other {GitHub 已连接：# 个仓库。}}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{count, plural, one {Review it} other {Review # changes}}"
+msgstr "{count, plural, one {审核此变更} other {审核 # 项变更}}"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{count} {noun}"
@@ -387,6 +418,11 @@ msgstr "{fieldLabel} （可选）"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{granted} of {total} granted"
 msgstr "{granted}/{total} 已授予"
+
+#: src/components/activity/ActivityEntry.jsx
+#: src/components/activity/WaitingChanges.jsx
+msgid "{held, plural, one {# held by your guardrails} other {# held by your guardrails}}"
+msgstr "{held, plural, one {# 项被你的护栏拦截} other {# 项被你的护栏拦截}}"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
@@ -536,6 +572,10 @@ msgstr "{missing, plural, other {已连接 · # 个权限缺失}}"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{modelCount} models at {foundAt}"
 msgstr "{modelCount} 个模型位于 {foundAt}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{more, plural, one {And # more on the Changes page} other {And # more on the Changes page}}"
+msgstr "{more, plural, one {变更页面上还有 # 项} other {变更页面上还有 # 项}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -843,6 +883,22 @@ msgstr "{summary} 操作员总结：{takeaway}"
 msgid "{theme} · Generated {generatedAt} · Saved in this browser"
 msgstr "{theme} · 生成于 {generatedAt} · 已保存到此浏览器"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} didn't go through"
+msgstr "{thing} 未成功应用"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} was rolled back"
+msgstr "{thing} 已回滚"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} was rolled back in part"
+msgstr "{thing} 已部分回滚"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} went through in part"
+msgstr "{thing} 已部分应用"
+
 #: src/components/models/TierSummary.jsx
 msgid "{tierName} has no key and nothing below it can run either."
 msgstr "{tierName} 没有密钥，其下方的任何内容也无法运行。"
@@ -874,6 +930,10 @@ msgstr "{tokensIn} 入 · {tokensOut} 出"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
 msgstr "{toReview, plural, other {# 待审阅}}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{total, plural, one {# change} other {# changes}}"
+msgstr "{total, plural, one {# 项变更} other {# 项变更}}"
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{total, plural, one {Granted} other {All # granted}}"
@@ -991,6 +1051,46 @@ msgstr "×{n}"
 msgid "< 1 hr"
 msgstr "< 1 小时"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0/> didn't publish at its scheduled time"
+msgstr "<0/> 未在预定时间发布"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> applied {thing}"
+msgstr "<0>{actor}</0> 应用了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> changed the project"
+msgstr "<0>{actor}</0> 修改了项目"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> changed the project's {fields}"
+msgstr "<0>{actor}</0> 修改了项目的 {fields}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> filled in the project"
+msgstr "<0>{actor}</0> 完善了项目信息"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> filled in the project's {fields}"
+msgstr "<0>{actor}</0> 填写了项目的 {fields}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> proposed {thing}"
+msgstr "<0>{actor}</0> 提出了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> started this project"
+msgstr "<0>{actor}</0> 创建了此项目"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> updated {thing}"
+msgstr "<0>{actor}</0> 更新了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> wrote {thing}"
+msgstr "<0>{actor}</0> 撰写了 {thing}"
+
 #: src/components/settings/AgentConsent.jsx
 #~ msgid "<0>{agent}</0> wants to use your Duct account"
 #~ msgstr "<0>{agent}</0> 希望使用你的 Duct 账户"
@@ -1031,6 +1131,10 @@ msgstr "<0>差异化因素：</0> {differentiators}"
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Digest:</0> {digest}"
 msgstr "<0>摘要：</0> {digest}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>Duct</0> applied {thing} on its own"
+msgstr "<0>Duct</0> 自动应用了 {thing}"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "<0>Fix: </0>{recommendation}"
@@ -1122,6 +1226,10 @@ msgstr "7 天"
 #: src/lib/usageApi.js
 msgid "90 days"
 msgstr "90 天"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A change"
+msgstr "一项变更"
 
 #: src/app/(app)/execute/page.jsx
 msgid "A change that matches a guardrail arrives blocked and can never apply on its own. Agents see the rules and propose around them. A rule with no matcher is guidance only."
@@ -1218,6 +1326,30 @@ msgstr "保存的帖子会保留其幻灯片和数字，以便你在规划时使
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "计划会在设定的时间运行一个智能体，并把结果留给你来接受。它在创建它的后端上运行：Duct 云端，或在应用打开时的这台电脑。休眠过的笔记本电脑会在唤醒时补跑一次。"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run failed"
+msgstr "定时运行失败"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run found nothing new"
+msgstr "定时运行未发现新内容"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run proposed a plan"
+msgstr "定时运行提出了一个计划"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run read your work and proposed nothing"
+msgstr "定时运行读取了你的工作，未提出建议"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run was cut short"
+msgstr "定时运行中途中断"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run was skipped"
+msgstr "定时运行已跳过"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
@@ -1527,8 +1659,8 @@ msgstr "仅供参考，无论如何都发布"
 #~ msgstr "允许后，你的浏览器会打开 <0>{name}</0> 应用。"
 
 #: src/app/(app)/activity/page.jsx
-msgid "agent"
-msgstr "智能体"
+#~ msgid "agent"
+#~ msgstr "智能体"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Agent"
@@ -1567,7 +1699,6 @@ msgstr "AI 就绪的修复"
 msgid "all"
 msgstr "全部"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanBoard.jsx
@@ -1691,6 +1822,10 @@ msgstr "alt ×{missingAlt}"
 msgid "Always say"
 msgstr "总是说"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "An agent"
+msgstr "智能体"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "An AI agent"
 msgstr "一个 AI 智能体"
@@ -1813,6 +1948,7 @@ msgid "Apple's API access guide"
 msgstr "Apple 的 API 访问指南"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied"
 msgstr "已应用"
@@ -1821,6 +1957,10 @@ msgstr "已应用"
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied automatically"
 msgstr "已自动应用"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Applied in part"
+msgstr "部分应用"
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "Applies from your next message"
@@ -1898,6 +2038,7 @@ msgid "Approve, edit or skip them on Content Studio's Posts tab."
 msgstr "在 Content Studio 的帖子选项卡上批准、编辑或跳过它们。"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 msgid "Approved"
 msgstr "已批准"
 
@@ -1935,8 +2076,8 @@ msgid "Artifact version"
 msgstr "成果文档版本"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Artifacts"
-msgstr "成果文档"
+#~ msgid "Artifacts"
+#~ msgstr "成果文档"
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "as of {date}"
@@ -2098,8 +2239,8 @@ msgid "Audits it in about three minutes"
 msgstr "在大约三分钟内审计它"
 
 #: src/app/(app)/activity/page.jsx
-msgid "auto"
-msgstr "自动"
+#~ msgid "auto"
+#~ msgstr "自动"
 
 #: src/components/workspace/ComposerDials.jsx
 #: src/lib/projectsApi.js
@@ -2265,6 +2406,7 @@ msgstr "品牌声音"
 msgid "Brand voice is inherited; tone fine-tunes it for content."
 msgstr "品牌声音是继承的；语调为内容进行微调。"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Brief"
 msgstr "简报"
@@ -2355,6 +2497,10 @@ msgstr "按智能体"
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "继续即表示你同意<0>条款</0>和<1>隐私政策</1>。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "by Duct"
+msgstr "由 Duct"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "By hashtag"
 msgstr "按话题标签"
@@ -2366,6 +2512,10 @@ msgstr "按模型"
 #: src/components/models/UsagePanel.jsx
 msgid "By provider"
 msgstr "按提供商"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "by you"
+msgstr "由你"
 
 #: src/components/models/UsagePanel.jsx
 msgid "Cached input"
@@ -2476,6 +2626,7 @@ msgstr "变更集 {id}"
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "在你批准后，账户中发生了更改，因此未应用。请请求新的提案。"
 
+#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
@@ -3570,8 +3721,8 @@ msgid "Destructive work always waits for you: Tag Manager publishes, archives, u
 msgstr "破坏性工作总是需要你确认：Tag Manager 发布、归档、取消关联，任何涉及预算或状态的操作，以及新关键词。辅助和自动模式只能应用否定关键词、Analytics 关键事件和受众，以及 Tag Manager 工作区编辑。"
 
 #: src/app/(app)/activity/page.jsx
-msgid "details"
-msgstr "详情"
+#~ msgid "details"
+#~ msgstr "详情"
 
 #: src/lib/userProfile.js
 msgid "Deutsch"
@@ -3592,6 +3743,10 @@ msgstr "图表渲染失败 ({error})——源码如下。"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Did something"
 msgstr "执行了操作"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Didn't go through"
+msgstr "未成功"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Didn't publish the post"
@@ -3712,6 +3867,7 @@ msgid "document"
 msgstr "文档"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Document"
@@ -3721,6 +3877,7 @@ msgstr "文档"
 msgid "Document preview"
 msgstr "文档预览"
 
+#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/insights/desk/DeskLists.jsx
@@ -4167,6 +4324,10 @@ msgstr "Duct 读取的每个来源都会在此处显示，并附带其涵盖的�
 msgid "Earlier"
 msgstr "更早"
 
+#: src/components/activity/ActivityDays.jsx
+msgid "Earlier in {month}"
+msgstr "{month} 早些时候"
+
 #: src/components/content/PostViewport.jsx
 msgid "Earlier version"
 msgstr "较早版本"
@@ -4365,6 +4526,7 @@ msgstr "它的每个版本都随之而去。此操作无法撤消。"
 msgid "Everyone on {name} shares its reports, audits and content."
 msgstr "{name} 上的每个人都共享其报告、审计和内容。"
 
+#: src/app/(app)/activity/page.jsx
 #: src/lib/contentFeedLabels.js
 msgid "Everything"
 msgstr "全部"
@@ -4392,8 +4554,8 @@ msgid "Example month"
 msgstr "示例月份"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Execution"
-msgstr "执行"
+#~ msgid "Execution"
+#~ msgstr "执行"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Execution autonomy"
@@ -4999,6 +5161,7 @@ msgstr "增长简报"
 msgid "Growth Manager"
 msgstr "增长经理"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr "增长报告"
@@ -5825,8 +5988,8 @@ msgid "llms.txt"
 msgstr "llms.txt"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Load older activity"
-msgstr "加载更早的活动"
+#~ msgid "Load older activity"
+#~ msgstr "加载更早的活动"
 
 #: src/app/(app)/content/page.jsx
 #: src/app/(app)/loading.jsx
@@ -7168,6 +7331,10 @@ msgstr "过去 {windowDays} 天内未运行任何内容"
 msgid "Nothing ran in this window."
 msgstr "此窗口中未运行任何内容。"
 
+#: src/components/activity/WaitingChanges.jsx
+msgid "Nothing reaches your tools until you approve it"
+msgstr "在你批准前，没有任何内容会应用到你的工具"
+
 #: src/app/(app)/scheduled/page.jsx
 msgid "Nothing scheduled yet"
 msgstr "还没有任何计划"
@@ -7187,6 +7354,10 @@ msgstr "尚未有可报告的内容。"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Nothing written yet"
 msgstr "尚未撰写任何内容"
+
+#: src/app/(app)/activity/page.jsx
+msgid "Nothing yet today"
+msgstr "今天暂无动态"
 
 #: src/components/insights/desk/DeskActivity.jsx
 msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
@@ -7295,6 +7466,10 @@ msgstr "每次 GitHub 发布版本时"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "On every project"
 msgstr "在每个项目上"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "on its own"
+msgstr "单独"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "On request"
@@ -8322,6 +8497,10 @@ msgstr "项目"
 msgid "Proposals, approvals and rollbacks land here."
 msgstr "提案、批准和回滚会显示在此处。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Proposed"
+msgstr "已提议"
+
 #: src/components/schedules/ScheduleCard.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Proposed a plan"
@@ -8383,6 +8562,10 @@ msgstr "已发布"
 msgid "Published {publishedOn}"
 msgstr "已发布 {publishedOn}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Published Tag Manager version {version}"
+msgstr "已发布 Tag Manager 版本 {version}"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Published the post"
 msgstr "发布了帖子"
@@ -8418,6 +8601,10 @@ msgstr "拉取一个调用工具的模型，例如 <0>ollama pull qwen3</0>。"
 #: src/lib/contentFeedLabels.js
 #~ msgid "Pull requests"
 #~ msgstr ""
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Put Tag Manager version {version} back live"
+msgstr "已重新上线 Tag Manager 版本 {version}"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Putting it together"
@@ -8930,6 +9117,7 @@ msgstr "回复 {n}"
 msgid "reply {r}"
 msgstr "回复 {r}"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/LocalInsightDetail.jsx
@@ -9240,6 +9428,10 @@ msgstr "回滚"
 msgid "Roll back {count, plural, one {# applied change} other {# applied changes}}?"
 msgstr "{count, plural, other {回滚 {count} 个已应用的变更？}}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Rollback asked for"
+msgstr "已请求回滚"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Rollback failed: {rollbackError}"
 msgstr "回滚失败：{rollbackError}"
@@ -9249,9 +9441,14 @@ msgid "Rollback result"
 msgstr "回滚结果"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back"
 msgstr "已回滚"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Rolled back in part"
+msgstr "已部分回滚"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -9379,6 +9576,10 @@ msgstr "在你的 ChatGPT Plus 或 Pro 计划上运行。Duct 绝不会看到你
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Runs whether you are here or not"
 msgstr "无论你是否在此，都可运行"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "Safe to apply on its own"
+msgstr "可单独应用"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Sales-led"
@@ -10101,6 +10302,10 @@ msgstr "显示更多"
 #: src/components/GoogleAdsReport.js
 msgid "Show more signals"
 msgstr "显示更多信号"
+
+#: src/app/(app)/activity/page.jsx
+msgid "Show older"
+msgstr "显示更早"
 
 #: src/components/content/PublishModal.jsx
 msgid "Show the whole caption"
@@ -10854,9 +11059,9 @@ msgstr "未连接成功。请稍后重试。"
 msgid "That didn't disconnect. Try again."
 msgstr "未断开连接。请重试。"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "That didn't go through. Try again in a moment."
 msgstr "未成功。请稍后重试。"
 
@@ -11425,7 +11630,6 @@ msgstr "此计划没有开始日期，因此尚无法放置在日历上。"
 msgid "this post"
 msgstr "此帖子"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/app/(app)/audit/seo/page.jsx
 #: src/app/(app)/connections/page.jsx
@@ -11581,9 +11785,9 @@ msgstr "至"
 msgid "To date"
 msgstr "迄今为止"
 
-#: src/components/content/FeedPlanDialog.jsx
-#~ msgid "Today"
-#~ msgstr "今天"
+#: src/components/activity/ActivityDays.jsx
+msgid "Today"
+msgstr "今天"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Token name"
@@ -11685,6 +11889,10 @@ msgstr "再试一次也无济于事。请改用 GitHub 卡片中的细粒度令�
 msgid "Turn on notifications"
 msgstr "开启通知"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Turned down"
+msgstr "已拒绝"
+
 #: src/components/content/PlanChanges.jsx
 msgid "Type"
 msgstr "类型"
@@ -11701,20 +11909,20 @@ msgstr "不可用"
 msgid "Undated"
 msgstr "未注明日期"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Undo"
 msgstr "撤消"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undoing…"
 msgstr "正在撤消…"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undone"
 msgstr "已撤消"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undone, except {skipped}, which changed again since"
 msgstr "已撤消，但 {skipped} 除外，因为它已再次更改"
 
@@ -11977,6 +12185,10 @@ msgstr "版本"
 msgid "Version {showing} of {total}"
 msgstr "版本 {showing} / {total}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "version {version}"
+msgstr "版本 {version}"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Version {version}"
 msgstr "版本 {version}"
@@ -12080,6 +12292,7 @@ msgstr "等待 {name} 登录…"
 msgid "Waiting for agent…"
 msgstr "等待智能体…"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
@@ -12201,8 +12414,8 @@ msgid "What autonomy allows"
 msgstr "自主性带来的可能"
 
 #: src/app/(app)/activity/page.jsx
-msgid "What changed on {projectName}, and who did it"
-msgstr "{projectName} 上发生了什么变化，以及是谁做的"
+#~ msgid "What changed on {projectName}, and who did it"
+#~ msgstr "{projectName} 上发生了什么变化，以及是谁做的"
 
 #: src/components/insights/desk/DeskCards.jsx
 msgid "What changed since {since}?"
@@ -12678,9 +12891,13 @@ msgstr "是"
 msgid "Yes"
 msgstr "是"
 
+#: src/components/activity/ActivityDays.jsx
+msgid "Yesterday"
+msgstr "昨天"
+
 #: src/app/(app)/activity/page.jsx
-msgid "you"
-msgstr "你"
+#~ msgid "you"
+#~ msgstr "你"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
@@ -12690,9 +12907,21 @@ msgstr "你"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "你通过地址添加了 {serverName}，因此 Duct 在每次调用前都会询问。跳过，智能体会继续运行，但不使用它。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You applied {thing}"
+msgstr "你应用了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You approved {thing}"
+msgstr "你批准了 {thing}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You approved this"
 msgstr "你批准了此项"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You asked to roll back {thing}"
+msgstr "你请求回滚 {thing}"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "You build in public: drafts may show exactly how it works."
@@ -12722,13 +12951,53 @@ msgstr "此站点你有多个项目。此审计应更新哪个项目？"
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "你目前尚无项目。选择“全部”，它可以协助设置你的第一个项目。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You linked {connector} to <0>{entity}</0>"
+msgstr "你将 {connector} 关联到 <0>{entity}</0>"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You linked {connector} to this project"
+msgstr "你将 {connector} 关联到此项目"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You proposed {thing}"
+msgstr "你提议了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You put back the project's {restored}"
+msgstr "你恢复了项目的 {restored}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You rejected this"
 msgstr "你拒绝了此项"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You rolled back {thing}"
+msgstr "你回滚了 {thing}"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "你已退出登录 ChatGPT 或从中移除了 Duct。请再次登录，Duct 会从上次中断的地方继续。"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You turned down {thing}"
+msgstr "你拒绝了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You undid an edit to the project"
+msgstr "你撤销了对项目的一项修改"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You unlinked {connector} from this project"
+msgstr "你从此项目取消关联了 {connector}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You updated {thing}"
+msgstr "你更新了 {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You wrote {thing}"
+msgstr "你撰写了 {thing}"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "You'd pick this back up here"

@@ -125,7 +125,11 @@ import ReminderSetting from "@/components/content/ReminderSetting";
 import WritingSamples from "@/components/content/WritingSamples";
 import VoiceRulesFields from "@/components/content/VoiceRulesFields";
 import { PROJECT_KIND_GROUPS, USER_KIND_GROUPS } from "@/lib/memoryApi";
-import { ANSWERS as STORY_ANSWERS, AUDIT_REPORT as STORY_AUDIT, CHANGE_SET as STORY_CHANGE_SET, CONNECTORS as STORY_CONNECTORS, MEMORIES as STORY_MEMORIES, PLAN as STORY_PLAN, POSTS as STORY_POSTS } from "@/lib/__fixtures__/solo-story.mjs";
+import { ANSWERS as STORY_ANSWERS, AUDIT_REPORT as STORY_AUDIT, CHANGE_SET as STORY_CHANGE_SET, CONNECTORS as STORY_CONNECTORS, MEMORIES as STORY_MEMORIES, PLAN as STORY_PLAN, PRODUCT_CHANGE_SET as STORY_PRODUCT_CHANGE_SET, POSTS as STORY_POSTS } from "@/lib/__fixtures__/solo-story.mjs";
+import ActivityDays from "@/components/activity/ActivityDays";
+import WaitingChanges from "@/components/activity/WaitingChanges";
+import UndoEdit from "@/components/activity/UndoEdit";
+import { toEntries } from "@/lib/activityFeed";
 import { TranscriptRow, WorkingIndicator } from "@/components/workspace/AgentChat";
 import StepProgress from "@/components/workspace/StepProgress";
 import { Row as ChatRow } from "@/lib/agentSession";
@@ -2075,7 +2079,126 @@ function FormatDetailScene({ format }) {
   );
 }
 
+
+// The Activity page's trail, shaped as routes/activity.py _serialize writes it,
+// every summary the one its call site formats. Ages are relative to the
+// moment the scene renders, so the day groups are the ones a person sees.
+function agoIso(minutes) {
+  return new Date(Date.now() - minutes * 60_000).toISOString();
+}
+const DAY = 24 * 60;
+function activityRow(n, over) {
+  return {
+    id: `ac-${n}`, category: "artifact", action: "artifact.created", source: "agent", summary: "",
+    agent_type: "insights", connector_type: "", account_id: "", target_type: "", target_id: "",
+    conversation_id: null, data: {}, created_at: agoIso(n), ...over,
+  };
+}
+function changeRow(minutes, cs, action, source, summary, data) {
+  return activityRow(minutes, {
+    id: `ac-${cs.id}-${action}`, category: "execution", action, source, summary, data,
+    connector_type: cs.connector_type, target_type: "change_set", target_id: cs.id,
+  });
+}
+const NEGATIVES = { id: "cs-negatives", connector_type: "google_ads", title: "Add negatives from last week's search terms" };
+const BUDGETS = { id: "cs-budgets", connector_type: "meta_ads", title: "Move €300 from Advantage+ to the retargeting set" };
+// The rows are built after mount: their ages come from this client's clock,
+// and a server render a second earlier would disagree with every timestamp.
+function ActivityTrailScene() {
+  const [state, setState] = useState(null);
+  useEffect(() => setState({ entries: toEntries(activityRows()), now: new Date() }), []);
+  return state ? <ActivityDays entries={state.entries} now={state.now} /> : null;
+}
+const activityRows = () => [
+  activityRow(5, {
+    category: "project", action: "project.edited", agent_type: "mcp", target_type: "project", target_id: "solo",
+    summary: "Edited pitch through “Claude Code (duct)”",
+    data: {
+      fields: ["pitch"],
+      before: { pitch: "Budgeting for freelancers" },
+      after: { pitch: "Budgeting for freelancers with irregular income: sets aside tax from every payment that lands." },
+      token_id: "t1",
+    },
+  }),
+  activityRow(17, { target_type: "artifact", target_id: "a1", summary: "Created artifact “Quarterly tax estimate guide · outline” (document)", data: { kind: "document", version: 1 } }),
+  activityRow(42, { target_type: "artifact", target_id: "a2", summary: "Created artifact “Spend brief · 8–14 Sep 2026” (brief)", data: { kind: "brief", version: 1 } }),
+  activityRow(60, { action: "artifact.version_added", target_type: "artifact", target_id: "a3", summary: "New version v2 of “Organic is up a fifth; paid is buying churn” — Version 2", data: { kind: "growth-report", version: 2 } }),
+  activityRow(95, {
+    category: "schedule", action: "run", source: "auto", target_type: "schedule", target_id: "s1",
+    data: { outcome: "nothing_new", job: "content.plan_from_work" },
+  }),
+  activityRow(155, {
+    category: "schedule", action: "run", source: "auto", target_type: "schedule", target_id: "s1",
+    data: { outcome: "nothing_new", job: "content.plan_from_work" },
+  }),
+  changeRow(DAY + 30, STORY_PRODUCT_CHANGE_SET, "change_set.proposed", "agent",
+    "Proposed “Track the permission dead end” — 2 change(s) on ga4 · eligible for auto-apply", { change_count: 2, blocked: 0 }),
+  activityRow(DAY + 90, {
+    category: "content", action: "content_post.failed", source: "auto", target_type: "content_post", target_id: "p1",
+    summary: "Zernio didn't publish “Three envelopes, one paycheck” at its scheduled time.",
+    data: { reason: "The LinkedIn token expired. Reconnect LinkedIn in Zernio and schedule it again." },
+  }),
+  changeRow(2 * DAY + 40, STORY_CHANGE_SET, "change_set.proposed", "agent",
+    "Proposed “Pause Performance Max, keep brand search” — 3 change(s) on google_ads, 1 blocked by guardrails", { change_count: 3, blocked: 1 }),
+  changeRow(3 * DAY, BUDGETS, "change_set.partially_applied", "user",
+    "Applied “Move €300 from Advantage+ to the retargeting set” — 1 applied, 1 failed", { applied: 1, failed: 1, held: 0 }),
+  changeRow(3 * DAY + 2, BUDGETS, "change_set.approved", "user", "Approved “Move €300 from Advantage+ to the retargeting set” — 2 change(s)", { approved: 2 }),
+  changeRow(3 * DAY + 60, BUDGETS, "change_set.proposed", "agent",
+    "Proposed “Move €300 from Advantage+ to the retargeting set” — 2 change(s) on meta_ads", { change_count: 2, blocked: 0 }),
+  changeRow(8 * DAY, NEGATIVES, "change_set.applied", "user", "Applied “Add negatives from last week's search terms” — 1 applied, 0 failed", { applied: 1, failed: 0, held: 0 }),
+  changeRow(8 * DAY + 1, NEGATIVES, "change_set.approved", "user", "Approved “Add negatives from last week's search terms” — 1 change(s)", { approved: 1 }),
+  changeRow(8 * DAY + 90, NEGATIVES, "change_set.proposed", "agent",
+    "Proposed “Add negatives from last week's search terms” — 1 change(s) on google_ads", { change_count: 1, blocked: 0 }),
+  activityRow(9 * DAY, {
+    category: "connector", action: "project_connector.bound", source: "user", connector_type: "clarity",
+    target_type: "project_connector", target_id: "b1", summary: "Mapped clarity to Solo Android for this project",
+  }),
+  activityRow(10 * DAY, {
+    category: "project", action: "project.edit_undone", source: "user", agent_type: "", target_type: "project", target_id: "solo",
+    summary: "Undid an agent's edit to industry", data: { restored: ["industry"], skipped: [] },
+  }),
+  activityRow(40 * DAY, { target_type: "artifact", target_id: "a9", summary: "Created artifact “SEO audit — solobudget.app” (report)", data: { kind: "report", version: 1 } }),
+];
+
 export const SCENES = [
+  {
+    id: "activity-page-trail",
+    state: "every kind of line: an outside agent's edit with Undo, documents, folded scheduled runs, proposals, a failed post, a partial apply, applied changes with their trail, a linked tool, an undone edit, an older month",
+    group: "Activity",
+    title: "The Activity trail, by day",
+    note: "One card per day, headed Today / Yesterday / weekday / Earlier in <month> / <month>. A change set's transitions are one line: the partial apply three days back and the negatives eight days back each carry Proposed · Approved · Applied as ticks, where the log holds three rows. The two scheduled runs fold into one line that says it ran twice. Check: the actor is the sentence's subject in bold (Duct, Claude Code (duct), or You), never a pill; the time column is relative today, a clock time this week, a date before that; the failed post's reason is the scheduler's own sentence, clamped to two lines; the pitch edit shows what it replaced, struck through, with Undo under it.",
+    render: () => (
+      <div style={{ maxWidth: 768, padding: 24 }}>
+        <ActivityTrailScene />
+      </div>
+    ),
+  },
+  {
+    id: "activity-page-waiting",
+    state: "two proposals waiting: one with a change a guardrail held, one safe to apply on its own",
+    group: "Activity",
+    title: "What waits for your yes, above the trail",
+    note: "The page's one hero card and its one primary button. It decides nothing: every row and the button go to the Changes page, where a change is approved. The held change is the warning ink with a shield beside it, so it reads without colour too.",
+    render: () => (
+      <div style={{ maxWidth: 768, padding: 24 }}>
+        <WaitingChanges sets={[STORY_PRODUCT_CHANGE_SET, STORY_CHANGE_SET]} />
+      </div>
+    ),
+  },
+  {
+    id: "activity-page-undo",
+    state: "Undo: ready, undone with a field skipped, and failed",
+    group: "Activity",
+    title: "Undo on an outside agent's edit",
+    note: "The button the consent page's \"every edit can be undone in Duct\" stands on. Click each: the first undoes cleanly, the second reports the field that changed again since and was left alone, the third shows the error beside the button.",
+    render: () => (
+      <div style={{ display: "grid", gap: 16, padding: 24 }}>
+        <UndoEdit row={{ id: "e1", target_id: "solo", data: {} }} undo={async () => ({ restored: ["pitch"], skipped: [] })} />
+        <UndoEdit row={{ id: "e2", target_id: "solo", data: {} }} undo={async () => ({ restored: ["pitch"], skipped: ["name"] })} />
+        <UndoEdit row={{ id: "e3", target_id: "solo", data: {} }} undo={async () => { throw new Error("The project changed while this was open. Reload and try again."); }} />
+      </div>
+    ),
+  },
   {
     id: "discover-synthesis",
     state: "mixed formats, recurring tags, three hooks",

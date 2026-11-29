@@ -188,6 +188,17 @@ Four route groups under `app/` (the fourth, `(public)/lead/seo-audit`, is the to
     edit to the project (MCP `update_project`, #512) carries Undo in the
     feed: that button is what the consent page's "every edit can be undone
     in Duct" stands on, so it stays wherever that promise is made
+    (`components/activity/UndoEdit.jsx`). The Activity page reads the log
+    through `lib/activityFeed.js` (codes only, no words): a change set's
+    transitions fold into one line with its trail, repeated scheduled runs
+    fold per day and outcome, and lines group by day. The change set's and
+    the artifact's names come out of the backend's `summary` (between curly
+    quotes), so a change to those f-strings shows up in
+    `activityFeed.test.js`. Its one hero is `WaitingChanges`, read from the
+    review queue (`/api/execute`), not the log: only the change set knows it
+    is still unanswered. `components/activity/ActivityEntry.jsx` writes each
+    line's sentence twice, "You …" and "<actor> …", because most languages
+    conjugate for the person; a new kind of row falls back to `summary`
   - `settings/models/` + `settings/profile/` — tiers, providers, usage; profile
   - `settings/agents/` — Connect your AI agent. The why comes first: a
     drawing of repo → agent → Duct project, what that profile feeds, and

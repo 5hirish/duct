@@ -134,6 +134,11 @@ msgstr "{0, plural, one {# extracción} other {# extracciones}}"
 msgid "{0, plural, one {# source} other {# sources}}"
 msgstr "{0, plural, one {# fuente} other {# fuentes}}"
 
+#. placeholder {0}: today.count
+#: src/app/(app)/activity/page.jsx
+msgid "{0, plural, one {# thing today} other {# things today}}"
+msgstr "{0, plural, one {# cosa hoy} other {# cosas hoy}}"
+
 #. placeholder {0}: action.missed
 #: src/components/content/PlanQuickActions.jsx
 msgid "{0, plural, one {Catch up on # missed post} other {Catch up on # missed posts}}"
@@ -148,6 +153,11 @@ msgstr "{0, plural, one {Duct archivó # elemento antiguo.} other {Duct archivó
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{0, plural, one {Duct noted this # time} other {Duct noted this # times}}"
 msgstr "{0, plural, one {Duct lo notó # vez} other {Duct lo notó # veces}}"
+
+#. placeholder {0}: entry.count
+#: src/components/activity/ActivityEntry.jsx
+msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
+msgstr "{0, plural, one {Se ejecutó una vez} other {Se ejecutó # veces ese día}}"
 
 #. placeholder {0}: view.total
 #: src/components/connections/ConnectorBrowser.jsx
@@ -188,6 +198,11 @@ msgstr "{0, plural, one {Funcionando. # herramienta está lista para el chat de 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{0, plural, one {You asked this # time} other {You asked this # times}}"
 msgstr "{0, plural, one {Preguntaste esto # vez} other {Preguntaste esto # veces}}"
+
+#. placeholder {0}: today.count
+#: src/app/(app)/activity/page.jsx
+msgid "{0, plural, other {#+ things today}}"
+msgstr "{0, plural, other {#+ cosas hoy}}"
 
 #. placeholder {0}: dial.dial
 #. placeholder {1}: dial.default_native
@@ -267,6 +282,10 @@ msgstr "{agent} está conectado"
 msgid "{agent} wasn't connected"
 msgstr "{agent} no estaba conectado"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "{applied} applied, {failed} didn't"
+msgstr "{applied} aplicados, {failed} no"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "{back} días atrás"
@@ -332,6 +351,14 @@ msgstr "{cost} para hacer"
 #~ msgid "{count, plural, one {# change to approve} other {# changes to approve}}"
 #~ msgstr "{count, plural, one {# cambio para aprobar} other {# cambios para aprobar}}"
 
+#: src/components/activity/WaitingChanges.jsx
+msgid "{count, plural, one {# change waits for your yes} other {# changes wait for your yes}}"
+msgstr "{count, plural, one {# cambio espera tu aprobación} other {# cambios esperan tu aprobación}}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{count, plural, one {# change} other {# changes}} on {connector}"
+msgstr "{count, plural, one {# cambio} other {# cambios}} en {connector}"
+
 #: src/components/audit/ExecutionOffer.jsx
 msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
 msgstr "{count, plural, one {# solución que podemos generar} other {# soluciones que podemos generar}}"
@@ -355,6 +382,10 @@ msgstr "{count, plural, one {# proyecto que elegiste} other {# proyectos que ele
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
 msgstr "{count, plural, one {GitHub conectado: # repositorio.} other {GitHub conectado: # repositorios.}}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{count, plural, one {Review it} other {Review # changes}}"
+msgstr "{count, plural, one {Revísalo} other {Revisa # cambios}}"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{count} {noun}"
@@ -455,6 +486,11 @@ msgstr "{fieldLabel} (opcional)"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{granted} of {total} granted"
 msgstr "{granted} de {total} otorgados"
+
+#: src/components/activity/ActivityEntry.jsx
+#: src/components/activity/WaitingChanges.jsx
+msgid "{held, plural, one {# held by your guardrails} other {# held by your guardrails}}"
+msgstr "{held, plural, one {# retenido por tus guardarraíles} other {# retenidos por tus guardarraíles}}"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
@@ -620,6 +656,10 @@ msgstr "{missing, plural, one {Conectado · # permiso faltante} other {Conectado
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{modelCount} models at {foundAt}"
 msgstr "{modelCount} modelos en {foundAt}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{more, plural, one {And # more on the Changes page} other {And # more on the Changes page}}"
+msgstr "{more, plural, one {Y # más en la página Cambios} other {Y # más en la página Cambios}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -971,6 +1011,22 @@ msgstr "{theme} · Generado {generatedAt} · Guardado en este navegador"
 #~ msgid "{theme} · Generated: {generatedAt}"
 #~ msgstr "{theme} · Generado: {generatedAt}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} didn't go through"
+msgstr "{thing} no se procesó"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} was rolled back"
+msgstr "{thing} se revirtió"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} was rolled back in part"
+msgstr "{thing} se revirtió en parte"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} went through in part"
+msgstr "{thing} se procesó en parte"
+
 #: src/components/models/TierSummary.jsx
 msgid "{tierName} has no key and nothing below it can run either."
 msgstr "{tierName} no tiene clave y nada por debajo puede ejecutarse tampoco."
@@ -1002,6 +1058,10 @@ msgstr "{tokensIn} entrada · {tokensOut} salida"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
 msgstr "{toReview, plural, one {# por revisar} other {# por revisar}}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{total, plural, one {# change} other {# changes}}"
+msgstr "{total, plural, one {# cambio} other {# cambios}}"
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{total, plural, one {Granted} other {All # granted}}"
@@ -1152,6 +1212,46 @@ msgstr "×{n}"
 msgid "< 1 hr"
 msgstr "< 1 h"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0/> didn't publish at its scheduled time"
+msgstr "<0/> no se publicó a la hora programada"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> applied {thing}"
+msgstr "<0>{actor}</0> aplicó {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> changed the project"
+msgstr "<0>{actor}</0> cambió el proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> changed the project's {fields}"
+msgstr "<0>{actor}</0> cambió los {fields} del proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> filled in the project"
+msgstr "<0>{actor}</0> completó el proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> filled in the project's {fields}"
+msgstr "<0>{actor}</0> completó los {fields} del proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> proposed {thing}"
+msgstr "<0>{actor}</0> propuso {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> started this project"
+msgstr "<0>{actor}</0> inició este proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> updated {thing}"
+msgstr "<0>{actor}</0> actualizó {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> wrote {thing}"
+msgstr "<0>{actor}</0> escribió {thing}"
+
 #: src/components/settings/AgentConsent.jsx
 #~ msgid "<0>{agent}</0> wants to use your Duct account"
 #~ msgstr "<0>{agent}</0> quiere usar tu cuenta de Duct"
@@ -1192,6 +1292,10 @@ msgstr "<0>Diferenciadores:</0> {differentiators}"
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Digest:</0> {digest}"
 msgstr "<0>Resumen:</0> {digest}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>Duct</0> applied {thing} on its own"
+msgstr "<0>Duct</0> aplicó {thing} por su cuenta"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "<0>Fix: </0>{recommendation}"
@@ -1303,6 +1407,10 @@ msgstr "7 días"
 #: src/lib/usageApi.js
 msgid "90 days"
 msgstr "90 días"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A change"
+msgstr "Un cambio"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "A change that matches a guardrail arrives <0>blocked</0> and can never auto-apply; agents see the rules and propose around them. A rule with no matcher is guidance only."
@@ -1423,6 +1531,30 @@ msgstr "Una publicación guardada conserva sus diapositivas y cifras, así que e
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "Una programación ejecuta un agente a una hora fija y te deja el resultado para que lo aceptes. Se ejecuta en el backend que la creó: la nube de Duct, o este ordenador mientras la app esté abierta. Un portátil que estuvo en reposo se pone al día una vez al despertar."
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run failed"
+msgstr "Falló una ejecución programada"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run found nothing new"
+msgstr "Una ejecución programada no encontró nada nuevo"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run proposed a plan"
+msgstr "Una ejecución programada propuso un plan"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run read your work and proposed nothing"
+msgstr "Una ejecución programada leyó tu trabajo y no propuso nada"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run was cut short"
+msgstr "Una ejecución programada se interrumpió"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run was skipped"
+msgstr "Se omitió una ejecución programada"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
@@ -1776,8 +1908,8 @@ msgstr "Solo asesoramiento, publica de todos modos"
 #~ msgstr "Después de que lo permitas, tu navegador abre la app <0>{name}</0>."
 
 #: src/app/(app)/activity/page.jsx
-msgid "agent"
-msgstr "agente"
+#~ msgid "agent"
+#~ msgstr "agente"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Agent"
@@ -1832,7 +1964,6 @@ msgstr "Soluciones listas para IA"
 msgid "all"
 msgstr "todo"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanBoard.jsx
@@ -1969,6 +2100,10 @@ msgstr "Siempre di"
 #~ msgid "An A/B test live 74 days with nobody in it."
 #~ msgstr "Una prueba A/B activa durante 74 días sin nadie en ella."
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "An agent"
+msgstr "Un agente"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "An AI agent"
 msgstr "Un agente de IA"
@@ -2099,6 +2234,7 @@ msgid "Apple's API access guide"
 msgstr "Guía de acceso a la API de Apple"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied"
 msgstr "Aplicado"
@@ -2107,6 +2243,10 @@ msgstr "Aplicado"
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied automatically"
 msgstr "Aplicado automáticamente"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Applied in part"
+msgstr "Aplicado en parte"
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "Applies from your next message"
@@ -2192,6 +2332,7 @@ msgid "Approve, edit or skip them on Content Studio's Posts tab."
 msgstr "Apruébalos, edítalos u omítelos en la pestaña Publicaciones de Content Studio."
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 msgid "Approved"
 msgstr "Aprobado"
 
@@ -2237,8 +2378,8 @@ msgid "Artifact version"
 msgstr "Versión del artefacto"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Artifacts"
-msgstr "Artefactos"
+#~ msgid "Artifacts"
+#~ msgstr "Artefactos"
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "as of {date}"
@@ -2420,8 +2561,8 @@ msgid "Audits it in about three minutes"
 msgstr "Lo audita en unos tres minutos"
 
 #: src/app/(app)/activity/page.jsx
-msgid "auto"
-msgstr "automático"
+#~ msgid "auto"
+#~ msgstr "automático"
 
 #: src/components/workspace/ComposerDials.jsx
 #: src/lib/projectsApi.js
@@ -2616,6 +2757,7 @@ msgstr "Voz de marca"
 msgid "Brand voice is inherited; tone fine-tunes it for content."
 msgstr "La voz de marca se hereda; el tono la afina para el contenido."
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Brief"
 msgstr "Informe"
@@ -2714,6 +2856,10 @@ msgstr "Por agente"
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "Al continuar, aceptas los <0>Términos</0> y la <1>Política de Privacidad</1>."
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "by Duct"
+msgstr "por Duct"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "By hashtag"
 msgstr "Por hashtag"
@@ -2729,6 +2875,10 @@ msgstr "Por proveedor"
 #: src/app/(auth)/page.js
 #~ msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 #~ msgstr "Al iniciar sesión, aceptas nuestros <0>Términos de servicio</0> y <1>Política de privacidad</1>"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "by you"
+msgstr "por ti"
 
 #: src/components/models/UsagePanel.jsx
 msgid "Cached input"
@@ -2847,6 +2997,7 @@ msgstr "conjunto de cambios {id}"
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "Cambió en la cuenta después de que lo aprobaste, por lo que no se aplicó. Pide una nueva propuesta."
 
+#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
@@ -4103,8 +4254,8 @@ msgstr "El trabajo destructivo siempre te espera: Tag Manager publica, archiva, 
 #~ msgstr "El trabajo destructivo espera aquí en cada nivel — GTM publica, archiva, desvincula, cualquier cosa que afecte el presupuesto o el estado. Asistido y Automático comparten una lista de permitidos limitada: palabras clave, eventos clave y audiencias de GA4, ediciones del espacio de trabajo de GTM."
 
 #: src/app/(app)/activity/page.jsx
-msgid "details"
-msgstr "detalles"
+#~ msgid "details"
+#~ msgstr "detalles"
 
 #: src/lib/userProfile.js
 msgid "Deutsch"
@@ -4133,6 +4284,10 @@ msgstr "Hizo algo"
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Did the revenue actually arrive?"
 #~ msgstr "¿Los ingresos realmente llegaron?"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Didn't go through"
+msgstr "No se procesó"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Didn't publish the post"
@@ -4265,6 +4420,7 @@ msgid "document"
 msgstr "documento"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Document"
@@ -4274,6 +4430,7 @@ msgstr "Documento"
 msgid "Document preview"
 msgstr "Vista previa del documento"
 
+#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/insights/desk/DeskLists.jsx
@@ -4780,6 +4937,10 @@ msgstr "Cada fuente que Duct lee aparece aquí con el período que cubre, y las 
 msgid "Earlier"
 msgstr "Anterior"
 
+#: src/components/activity/ActivityDays.jsx
+msgid "Earlier in {month}"
+msgstr "A principios de {month}"
+
 #: src/components/content/PostViewport.jsx
 msgid "Earlier version"
 msgstr "Versión anterior"
@@ -4994,6 +5155,7 @@ msgstr "Cada versión va con él. Esto no se puede deshacer."
 msgid "Everyone on {name} shares its reports, audits and content."
 msgstr "Todos en {name} comparten sus informes, auditorías y contenido."
 
+#: src/app/(app)/activity/page.jsx
 #: src/lib/contentFeedLabels.js
 msgid "Everything"
 msgstr "Todo"
@@ -5033,8 +5195,8 @@ msgstr "Mes de ejemplo"
 #~ msgstr "Ejecutar"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Execution"
-msgstr "Ejecución"
+#~ msgid "Execution"
+#~ msgstr "Ejecución"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Execution autonomy"
@@ -5714,6 +5876,7 @@ msgstr "Informe de crecimiento"
 msgid "Growth Manager"
 msgstr "Gerente de Crecimiento"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr "Informe de crecimiento"
@@ -6636,8 +6799,8 @@ msgid "llms.txt"
 msgstr "llms.txt"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Load older activity"
-msgstr "Cargar actividad anterior"
+#~ msgid "Load older activity"
+#~ msgstr "Cargar actividad anterior"
 
 #: src/app/(app)/content/page.jsx
 #: src/app/(app)/loading.jsx
@@ -8132,6 +8295,10 @@ msgstr "Nada se ejecutó en los últimos {windowDays} días"
 msgid "Nothing ran in this window."
 msgstr "Nada se ejecutó en esta ventana."
 
+#: src/components/activity/WaitingChanges.jsx
+msgid "Nothing reaches your tools until you approve it"
+msgstr "Nada llega a tus herramientas hasta que lo apruebes"
+
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #~ msgid "Nothing remembered yet. Run an audit, apply a change, or set your targets in project settings — everything an agent concludes lands here with its evidence."
 #~ msgstr "Nada recordado aún. Ejecuta una auditoría, aplica un cambio o establece tus objetivos en la configuración del proyecto; todo lo que un agente concluye aparece aquí con su evidencia."
@@ -8167,6 +8334,10 @@ msgstr "Nada escrito aún"
 #: src/components/insights/desk/DeskLists.jsx
 #~ msgid "Nothing written yet. Artifacts a thread produces collect here."
 #~ msgstr "Nada escrito aún. Los artefactos que produce un hilo se recogen aquí."
+
+#: src/app/(app)/activity/page.jsx
+msgid "Nothing yet today"
+msgstr "Nada aún hoy"
 
 #: src/components/insights/desk/DeskActivity.jsx
 msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
@@ -8287,6 +8458,10 @@ msgstr "En cada versión de GitHub"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "On every project"
 msgstr "En cada proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "on its own"
+msgstr "por sí solo"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "On request"
@@ -9435,6 +9610,10 @@ msgstr "Las propuestas, aprobaciones y reversiones llegan aquí."
 #~ msgid "Proposals, approvals, rollbacks and artifact versions land here, each with who did it."
 #~ msgstr "Las propuestas, aprobaciones, reversiones y versiones de artefactos llegan aquí, cada una con quién lo hizo."
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Proposed"
+msgstr "Propuesto"
+
 #: src/components/schedules/ScheduleCard.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Proposed a plan"
@@ -9496,6 +9675,10 @@ msgstr "Publicado"
 msgid "Published {publishedOn}"
 msgstr "Publicado el {publishedOn}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Published Tag Manager version {version}"
+msgstr "Se publicó la versión {version} de Tag Manager"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Published the post"
 msgstr "Publicó la publicación"
@@ -9535,6 +9718,10 @@ msgstr "Descarga un modelo que llame a herramientas, por ejemplo <0>ollama pull 
 #: src/lib/contentFeedLabels.js
 #~ msgid "Pull requests"
 #~ msgstr ""
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Put Tag Manager version {version} back live"
+msgstr "Se volvió a publicar la versión {version} de Tag Manager"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Putting it together"
@@ -10094,6 +10281,7 @@ msgstr "Respuesta {n}"
 msgid "reply {r}"
 msgstr "la respuesta {r}"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/LocalInsightDetail.jsx
@@ -10416,6 +10604,10 @@ msgstr "Revertir"
 msgid "Roll back {count, plural, one {# applied change} other {# applied changes}}?"
 msgstr "¿Revertir {count, plural, one {# cambio aplicado} other {# cambios aplicados}}?"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Rollback asked for"
+msgstr "Reversión solicitada"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Rollback failed: {rollbackError}"
 msgstr "Fallo al revertir: {rollbackError}"
@@ -10425,9 +10617,14 @@ msgid "Rollback result"
 msgstr "Resultado de la reversión"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back"
 msgstr "Revertido"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Rolled back in part"
+msgstr "Revertido en parte"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -10571,6 +10768,10 @@ msgstr "Se ejecuta con tu plan ChatGPT Plus o Pro. Duct nunca ve tu contraseña 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Runs whether you are here or not"
 msgstr "Se ejecuta estés aquí o no"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "Safe to apply on its own"
+msgstr "Seguro para aplicar por sí solo"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Sales-led"
@@ -11357,6 +11558,10 @@ msgstr "Mostrar más"
 #: src/components/GoogleAdsReport.js
 msgid "Show more signals"
 msgstr "Mostrar más señales"
+
+#: src/app/(app)/activity/page.jsx
+msgid "Show older"
+msgstr "Mostrar anteriores"
 
 #: src/components/workspace/AgentChat.jsx
 #~ msgid "Show reasoning"
@@ -12214,9 +12419,9 @@ msgstr "Eso no se conectó. Intenta de nuevo en un momento."
 msgid "That didn't disconnect. Try again."
 msgstr "No se pudo desconectar. Inténtalo de nuevo."
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "That didn't go through. Try again in a moment."
 msgstr "No se pudo completar. Inténtalo de nuevo en un momento."
 
@@ -12821,7 +13026,6 @@ msgstr "Este plan no tiene fecha de inicio, por lo que aún no se puede colocar 
 msgid "this post"
 msgstr "esta publicación"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/app/(app)/audit/seo/page.jsx
 #: src/app/(app)/connections/page.jsx
@@ -12989,9 +13193,9 @@ msgstr "a"
 msgid "To date"
 msgstr "Hasta la fecha"
 
-#: src/components/content/FeedPlanDialog.jsx
-#~ msgid "Today"
-#~ msgstr "Hoy"
+#: src/components/activity/ActivityDays.jsx
+msgid "Today"
+msgstr "Hoy"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Token name"
@@ -13105,6 +13309,10 @@ msgstr "Volver a intentarlo no servirá. Conecta GitHub con un token fine-graine
 msgid "Turn on notifications"
 msgstr "Activar notificaciones"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Turned down"
+msgstr "Rechazado"
+
 #: src/components/content/PlanChanges.jsx
 msgid "Type"
 msgstr "Tipo"
@@ -13129,20 +13337,20 @@ msgstr "No disponible"
 msgid "Undated"
 msgstr "Sin fecha"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Undo"
 msgstr "Deshacer"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undoing…"
 msgstr "Deshaciendo…"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undone"
 msgstr "Deshecho"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undone, except {skipped}, which changed again since"
 msgstr "Deshecho, excepto {skipped}, que ha vuelto a cambiar desde entonces"
 
@@ -13433,6 +13641,10 @@ msgstr "Versión"
 msgid "Version {showing} of {total}"
 msgstr "Versión {showing} de {total}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "version {version}"
+msgstr "versión {version}"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Version {version}"
 msgstr "Versión {version}"
@@ -13536,6 +13748,7 @@ msgstr "Esperando a que {name} inicie sesión…"
 msgid "Waiting for agent…"
 msgstr "Esperando al agente…"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
@@ -13681,8 +13894,8 @@ msgid "What autonomy allows"
 msgstr "Lo que la autonomía permite"
 
 #: src/app/(app)/activity/page.jsx
-msgid "What changed on {projectName}, and who did it"
-msgstr "Qué cambió en {projectName} y quién lo hizo"
+#~ msgid "What changed on {projectName}, and who did it"
+#~ msgstr "Qué cambió en {projectName} y quién lo hizo"
 
 #: src/components/insights/desk/DeskCards.jsx
 msgid "What changed since {since}?"
@@ -14206,9 +14419,13 @@ msgstr "sí"
 msgid "Yes"
 msgstr "Sí"
 
+#: src/components/activity/ActivityDays.jsx
+msgid "Yesterday"
+msgstr "Ayer"
+
 #: src/app/(app)/activity/page.jsx
-msgid "you"
-msgstr "tú"
+#~ msgid "you"
+#~ msgstr "tú"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
@@ -14218,9 +14435,21 @@ msgstr "Tú"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "Añadiste {serverName} por dirección, así que Duct pregunta antes de cada llamada. Omite y el agente continúa sin él."
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You applied {thing}"
+msgstr "Aplicaste {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You approved {thing}"
+msgstr "Aprobaste {thing}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You approved this"
 msgstr "Aprobaste esto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You asked to roll back {thing}"
+msgstr "Solicitaste revertir {thing}"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "You build in public: drafts may show exactly how it works."
@@ -14258,13 +14487,53 @@ msgstr "Tienes más de un proyecto para este sitio. ¿Cuál debería actualizar 
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "Aún no tienes proyectos. Elige Todos y podrá configurar el primero."
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You linked {connector} to <0>{entity}</0>"
+msgstr "Vinculaste {connector} a <0>{entity}</0>"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You linked {connector} to this project"
+msgstr "Vinculaste {connector} a este proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You proposed {thing}"
+msgstr "Propusiste {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You put back the project's {restored}"
+msgstr "Restableciste {restored} del proyecto"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You rejected this"
 msgstr "Rechazaste esto"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You rolled back {thing}"
+msgstr "Revertiste {thing}"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "Cerraste sesión en ChatGPT o eliminaste Duct de él. Inicia sesión de nuevo y Duct continuará donde lo dejaste."
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You turned down {thing}"
+msgstr "Rechazaste {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You undid an edit to the project"
+msgstr "Deshiciste una edición en el proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You unlinked {connector} from this project"
+msgstr "Desvinculaste {connector} de este proyecto"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You updated {thing}"
+msgstr "Actualizaste {thing}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You wrote {thing}"
+msgstr "Escribiste {thing}"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "You'd pick this back up here"
