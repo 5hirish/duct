@@ -26,6 +26,10 @@ design, CSS and structure; only the copy and the shots change.
 And the one `AGENTS.md` asks first: **what is the hypothesis?** It goes in the
 `<!-- EXPERIMENT: -->` comment after the GTM noscript.
 
+**Done when:** the job, the pain, the tools and the hypothesis each have a
+one-sentence answer in the audience's terms, and the hypothesis is in the
+page's `<!-- EXPERIMENT: -->` comment.
+
 ## The page, in order
 
 Copy `site/for-product-intelligence.html`. Every `for-*` page keeps this

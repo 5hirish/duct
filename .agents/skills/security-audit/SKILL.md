@@ -42,6 +42,10 @@ Performs a local-first security audit focused on `backend/` and `app/` to reduce
    - `changed`: staged/modified files under `backend/` and `app/`
    - `deep`: all files under `backend/` and `app/`
 
+**Done when:** `git status` has been read and the tree is clean enough to
+audit, the mode is `changed` (no argument) or `deep`, and the targets are the
+changed files under `backend/` and `app/`, or all of them for `deep`.
+
 ## Phase 2: Run Security Scans
 
 Run through the local runner:
@@ -61,6 +65,9 @@ The runner executes:
 6. Dependency risk checks (`pip-audit`, `npm audit`, optional `osv-scanner`)
 7. Optional checks (`trivy`, `checkov`) if installed and target files exist
 
+**Done when:** `scripts/security/audit.py` has exited for the chosen mode, and
+for `deep` before a PR update, and you hold every finding it printed.
+
 ## Phase 3: Triage by Severity
 
 Classify findings into:
@@ -78,6 +85,8 @@ Classify findings into:
   - missing hardening headers/policies
   - weak privacy hygiene in non-critical flows
 
+**Done when:** every finding is classed `Critical`, `High` or `Medium`.
+
 ## Phase 4: Remediation Guidance
 
 For each finding, include:
@@ -87,6 +96,9 @@ For each finding, include:
 3. Quick fix recommendation
 4. Follow-up test suggestion
 
+**Done when:** every finding has its file path and rule or tool, why it is
+risky, a quick fix and a follow-up test.
+
 ## Phase 5: Decision Rubric
 
 1. If any `Critical` findings exist:
@@ -95,6 +107,10 @@ For each finding, include:
    - Continue with warning summary and create follow-up tasks
 3. If no findings:
    - Mark audit as passed
+
+**Done when:** the audit has one outcome: failed and stopped before the PR
+update (any `Critical`), passed with a warning summary and a follow-up task
+per `High` or `Medium`, or passed (no findings).
 
 ## Baseline Workflow (Noise Control)
 

@@ -161,6 +161,13 @@ lifted coral at 2.89:1, where its three neighbours sat at 7.8–9.9.
    part that matters. Put that screenshot next to your frame of the same
    component. Copy structure, spacing and behaviour; never their tokens.
 
+**Done when:** every state you changed is a scene in `scenes.jsx` that imports
+the real component; each scene's frame, its non-happy states included, has
+been opened at the target viewport and at least one narrow device; every
+guide the change touches has a `__preview` measurement rather than a look;
+and anything that still looks wrong has a reference-build screenshot beside
+your frame.
+
 ## Data without a backend
 
 A component that fetches takes an injectable loader with a real default — see

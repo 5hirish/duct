@@ -53,6 +53,10 @@ For every audit:
 
 If the target is a template page (for example `site/blog/post.html`), call out template-level risks separately from content-specific risks.
 
+**Done when:** every item under "For every audit" has an observed fact with
+the file or section it came from, and for a template page the template-level
+risks are listed apart from the content-specific ones.
+
 ---
 
 ## Phase 2 - Score with this rubric
@@ -74,6 +78,9 @@ Verdict mapping:
 - Go: no Red categories and overall >= 7.5
 - Conditional Go: overall 5.5-7.4 with clear mitigation path
 - Hold: any category below 4.0 or overall < 5.5
+
+**Done when:** each of the four categories has a 0-10 score and its status,
+the overall is the weighted score, and the verdict follows the mapping above.
 
 ---
 

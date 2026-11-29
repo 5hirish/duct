@@ -44,6 +44,10 @@ Use **web search and official documentation** tools available in the environment
 
 **Citations:** Where possible, every subsection (A1–A7) should reference **at least one official doc URL**. Use full URLs in the memo.
 
+**Done when:** every memo subsection A1–A7 has an official doc page that
+supports it, or a stated "not documented / N/A", and every conflict between
+sources is settled in favor of the vendor's docs.
+
 ---
 
 ## Phase A — Connector research memo (main deliverable)
@@ -97,6 +101,11 @@ From the **official API reference**, list:
 - Doc gaps, deprecations, sunset dates.
 - **Sandbox/test** behavior vs production.
 
+**Done when:** the memo has all of A1–A7 (A3 may say the product does not use
+OAuth), each with at least one full official doc URL where one exists, scopes
+as full strings, and the API or product version named when the vendor names
+one.
+
 ---
 
 ## Phase B — Duct repo structure (template only)
@@ -115,6 +124,9 @@ After the memo, add a **short** section for implementers: **what layers exist**,
 
 **Template rule:** The research memo drives whether you reuse a Google-family OAuth stack, implement `list_accounts`, add a new `briefs.<connector_id>` shape, and extend `/api/generate`. **No code changes** are implied until Phase A is approved.
 
+**Done when:** a short implementers' section follows the memo with every row
+of the table above, and no code has changed.
+
 ---
 
 ## Phase C — Handoff
@@ -124,6 +136,11 @@ Close with:
 1. **Recommendation:** feasible for Duct MVP, feasible with conditions, or not recommended—with reasons tied to memo sections.
 2. **Suggested `connector_id` slug** (lowercase, snake_case, stable) if implementation proceeds.
 3. **Open questions** requiring product or security review.
+
+**Done when:** the memo closes with a recommendation (one of the three, tied to
+memo sections), a snake_case `connector_id` if it proceeds, and the open
+questions; and it is in chat, or saved under `docs/engineering/` with the
+author and date line when the user asked for a file.
 
 ---
 

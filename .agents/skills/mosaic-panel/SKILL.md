@@ -182,6 +182,10 @@ carries explicit width/height so the panel still sizes correctly in
 `global-error.js`, which replaces the root layout and may render without the
 app's CSS.
 
+**Done when:** `app/art-src/mosaic/<slug>.jpg` is the 1024px master,
+`python3 scripts/build_mosaic_assets.py --check` passes, and the surface renders
+the panel through `MosaicPanel.jsx`.
+
 ## Verifying before you call it done
 
 1. Squint at it at 240px. Border, subject and inscription all still legible?
@@ -191,3 +195,7 @@ app's CSS.
    across the whole set.
 5. Rendered on the real surface via the `component-preview` skill, not just
    viewed as a file.
+
+**Done when:** all five checks pass: legible at 240px, the state reads with the
+inscription covered, orange under 8% of tiles, no blue but water, and you have
+seen it on its surface through `component-preview`.

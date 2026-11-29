@@ -70,6 +70,9 @@ Read the bodies, not just the subjects. This repo's commit messages explain
 *why* — that reasoning is usually the sentence a reader wants, one translation
 away.
 
+**Done when:** you have the newest entry's date and the `git log` output since
+it, with every commit body read.
+
 ### 1b. Cut everything that is not user-visible
 
 Delete from the candidate list:
@@ -81,12 +84,19 @@ Delete from the candidate list:
 A dependency bump earns a line only when it closed a vulnerability that affected
 users, and then the line is about the fix, not the version number.
 
+**Done when:** every commit in the range is either cut or on the candidate list,
+and nothing on the list falls in a category above (a bump stays only for a
+user-facing vulnerability fix).
+
 ### 1c. Verify each survivor
 
 Every bullet you write must trace to a commit in the range. **Never write a line
 because it would round out a section.** If a group has one bullet, ship one
 bullet. If a release has nothing user-visible in it, say so and stop — a skipped
 week is honest; a padded entry teaches readers to stop reading.
+
+**Done when:** every candidate names the commit it traces to, or you have said
+the release has nothing user-visible and stopped.
 
 ---
 
@@ -137,6 +147,12 @@ Rules:
   state bug"*.
 - Do not promise anything not in the release. No roadmap, no "coming soon".
 
+**Done when:** the entry has a 2–5 word sentence-case name with no version
+number, a lede of one or two sentences, at most 4 groups from the list in its
+order with at most 5 bullets each, and every bullet opens with a bold lead
+phrase and has no hash, PR number, path, module name or promise past the
+release.
+
 ---
 
 ## Phase 3: Publish it
@@ -178,6 +194,10 @@ Insert as the **first** `<article>` inside `.cl-wrap`, above the previous newest
 - The year strip is a `<div role="navigation">`, not a `<nav>` — the bare `nav`
   rule in `duct.css` is the fixed site header and will hijack a second one.
 
+**Done when:** the new `<article>` is the first inside `.cl-wrap`, its `id` is
+the release's ISO date and no other entry uses it, and its version line is the
+linked `cl-version` form or absent.
+
 ### 3b. `site/changelog/index.html` — the structured data
 
 In the `application/ld+json` block:
@@ -185,6 +205,9 @@ In the `application/ld+json` block:
   and `https://getduct.ai/changelog/#YYYY-MM-DD`, then renumber `position` on
   every item (1 = newest).
 - Update `about.softwareVersion` when a version shipped.
+
+**Done when:** the new `ListItem` is first, `position` runs 1..N, and
+`about.softwareVersion` names the shipped version if one shipped.
 
 ### 3c. `site/changelog/feed.xml`
 
@@ -203,16 +226,25 @@ Prepend an `<item>` above the current newest and update `<lastBuildDate>`:
 `pubDate` is RFC 822 (`Wed, 02 Sep 2026 09:00:00 GMT`) — a feed reader will
 reject anything else. Validate with `xmllint --noout site/changelog/feed.xml`.
 
+**Done when:** the new `<item>` is first, `<lastBuildDate>` is updated, and
+`xmllint --noout site/changelog/feed.xml` prints nothing.
+
 ### 3d. `site/sitemap.xml`
 
 Update `<lastmod>` on the `https://getduct.ai/changelog/` entry to the release
 date in `YYYY-MM-DD`. The entry already exists — do not add a second one, and do
 not give release anchors their own URLs.
 
+**Done when:** the changelog entry's `<lastmod>` is the release date and
+`site/sitemap.xml` still has exactly one changelog URL.
+
 ### 3e. `site/llms.txt`
 
 Only when the shape of the page changes — a new archive year, a new feed. The
 per-release lines do not belong there.
+
+**Done when:** `site/llms.txt` changed only if the page gained an archive year
+or a feed, and it has no per-release line.
 
 Nothing here is generated: `scripts/build_blog.py` renders posts, not releases,
 so there is no `--check` to run and no build output to commit.
@@ -249,6 +281,12 @@ year:
 4. Add the archive URL to `site/sitemap.xml` (`priority` 0.5, `changefreq`
    yearly) and to the `## Core pages` list in `site/llms.txt`.
 5. Leave the feed alone — it carries recent items, not history.
+
+**Done when:** `<lastyear>.html` holds only that year's entries, with its own
+`<title>`, `<h1>`, canonical, `og:url`, current chip and `ItemList`;
+`index.html` holds none of them; both year strips list the year, newest first;
+the archive URL is in `site/sitemap.xml` and `site/llms.txt`; and `feed.xml` is
+unchanged.
 
 Every entry keeps its `#YYYY-MM-DD` anchor, so an old link still resolves once
 the reader lands on the archive page.

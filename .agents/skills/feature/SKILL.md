@@ -16,6 +16,8 @@ Safely creates a new branch from main, handling all edge cases automatically. Us
 If no argument was provided, ask the user:
 - "What are you working on? (e.g., 'add user authentication', 'fix login bug', 'update docs')"
 
+**Done when:** you have a work description, from the argument or the user's answer.
+
 ## Step 2: Check Git State
 
 Run these commands to understand current state:
@@ -33,6 +35,8 @@ Check for:
 3. Uncommitted changes: Look for "Changes not staged" or "Changes to be committed"
 4. Current branch name
 5. Commits ahead of origin/main (the count from rev-list)
+
+**Done when:** all four commands have run and you know each of the five above.
 
 ## Step 3: Handle Edge Cases (All Automatic)
 
@@ -53,6 +57,8 @@ Tell user: "Aborted unfinished rebase to start fresh."
 git stash push -m "WIP: before {prefix}/{branch-name}"
 ```
 Remember to restore these at the end. Tell user: "Stashed your uncommitted changes."
+
+**Done when:** no merge or rebase is in progress, `git status` shows a clean tree, and the user has a message for each thing you did.
 
 ## Step 4: Determine Branch Type and Generate Name
 
@@ -82,6 +88,8 @@ Examples:
 - "refactor database layer" → `refactor/database-layer`
 - "add unit tests for auth" → `test/add-unit-tests-for-auth`
 - "update CI pipeline" → `chore/update-ci-pipeline`
+
+**Done when:** you have one branch name: a prefix from the table, then only lowercase letters, numbers and hyphens.
 
 ## Step 5: Create Branch Based on Situation
 
@@ -140,6 +148,8 @@ git checkout -b {prefix}/{branch-name}
 
 Tell user: "Created `{prefix}/{branch-name}` from latest main."
 
+**Done when:** `git branch --show-current` prints the new branch, the user has the message for your situation, in Situation A `main` matches `origin/main`, and no branch with unpushed commits was deleted.
+
 ## Step 6: Restore Stashed Changes
 
 If changes were stashed in Step 3:
@@ -153,6 +163,8 @@ If stash pop fails due to conflicts:
 git stash show -p
 ```
 Tell user: "Your stashed changes had conflicts. Run `git stash show -p` to see them, then `git stash drop` after manually applying."
+
+**Done when:** nothing was stashed, or the Step 3 stash is popped, or the user has the conflict message.
 
 ## Step 7: Confirm Success
 
@@ -168,3 +180,5 @@ Summary for user:
 - [If applicable] Restored uncommitted changes
 - [If applicable] Aborted unfinished merge/rebase
 - Ready to start working!
+
+**Done when:** the output of both commands is shown and the summary lists every item that applied.

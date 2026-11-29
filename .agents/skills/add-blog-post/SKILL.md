@@ -1,6 +1,6 @@
 ---
 name: add-blog-post
-description: Research, write, illustrate and publish a post on the Duct blog that ranks in search and gets cited by answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude). Runs a research arm first (demand, the pages answer engines cite today, primary sources, Duct's first-hand evidence), then writes for extraction, draws the hero, renders, lists and verifies the post, and keeps the publishing cadence. Use for "write a blog post", "next post", "blog about <topic or URL>", or a blog content calendar.
+description: Write and publish a Duct blog post. Use for "write a blog post", "next post", "blog about <topic or URL>", or the blog content calendar. Researches first (demand, the pages answer engines cite, primary sources, Duct's own evidence), then writes to rank and be cited by ChatGPT, Perplexity and AI Overviews, draws the hero, renders, lists and verifies.
 argument-hint: "<topic, question or source URL> [Engineering|Design|Growth|Guide|Announcement|Story]"
 metadata:
   internal: "true"
@@ -207,6 +207,10 @@ usually "what is X" or "how do I X"), 4–8 **secondary questions** (they become
 H2s and the FAQ), and the **comparisons** people search ("X vs Y"; each gets a
 table row or an H2).
 
+**Done when:** `research.py` has run, the ranking pages and Reddit threads are
+read, and you have one primary question, 4–8 secondary questions and every
+comparison people search, each in the words people type.
+
 ### 1b. The citation gap: who answer engines cite now
 
 Ask the primary question and two secondary ones the way a reader would: in
@@ -216,6 +220,9 @@ cited. Then answer: **what do all of them say, and what does none of them
 say?** The post must contain the second thing, or it has no reason to be cited
 over pages that already are.
 
+**Done when:** the primary question and two secondary ones each have their
+cited pages recorded, and one line says what none of those pages say.
+
 ### 1c. Primary sources
 
 Open every source you will cite. Record the exact title, author or
@@ -223,6 +230,10 @@ organisation, date, and one verbatim quote under 25 words that you saw on the
 page. A number goes in the post only with its source; an unverified claim is
 cut, not softened. Prefer the original (the lab's post, the paper, the spec)
 over a summary of it, and cite the summary only for what it added.
+
+**Done when:** every source you will cite has its exact title, author or
+organisation, date and a verbatim quote under 25 words seen on the page, and
+every number you plan to use has one of those sources.
 
 ### 1d. First-hand evidence: the part only Duct has
 
@@ -236,6 +247,10 @@ This is what makes a post worth citing. Look for it in this order:
 
 Link code on GitHub (`https://github.com/5hirish/duct/blob/main/<path>`), not
 a local path: it is the reader's proof and a link to the repo.
+
+**Done when:** you have at least one piece of first-hand evidence no other
+page has (a record, a file, a test, a real run's number, an analytics figure or
+a shot), and every code item is a GitHub `blob/main` link.
 
 ### 1e. The brief
 
@@ -252,6 +267,10 @@ a local path: it is the reader's proof and a link to the repo.
 - Where it will be mentioned after publishing: <thread, list, repo, community>
 - Slug, title (Title Case), seoTitle (≤60), description (140–160)
 ```
+
+**Done when:** every line of the brief is filled, the value line names both
+what the reader can do and what they learn nowhere else, or, if it cannot, you
+have stopped and said the post is not written.
 
 ## Phase 2: structure for extraction
 
@@ -280,6 +299,11 @@ lifted alone still answers something.
   post runs 1,500–2,500 words; a narrow how-to 800–1,200. Past 8 minutes the
   generator adds a contents list.
 
+**Done when:** the draft opens with a 40–60 word direct answer, every H2 is a
+question as people ask it, every section answers in its first two sentences,
+everything compared or mapped is a table, and `## FAQ` has 3–5 `###` questions
+with standalone 40–60 word answers.
+
 ## Phase 3: write
 
 The house voice is in [`site/DESIGN.md`](../../../site/DESIGN.md) (Voice,
@@ -306,6 +330,10 @@ Blog). For posts specifically:
   (`/for-organic-growth`, `/open-source`, `/doctrine`), the repo.
 - **Link out generously to primary sources.** A page that cites well is a page
   worth citing; outbound links cost nothing.
+
+**Done when:** the prose has no em dash, American spelling, sentence-case
+headings and a Title Case title; Duct appears only as evidence; every outside
+source is cited inline under its own name; and the post has 2–3 internal links.
 
 ## Phase 4: illustrate
 
@@ -355,6 +383,11 @@ the caption says what to take from it. Convert a generated image to WebP at
 `app/node_modules` (`scripts/build_og_images.mjs` shows how to require it).
 Budget: hero under 300 KB, a variant under 120 KB; mosaic tiles are
 high-frequency detail and do not compress much below that.
+
+**Done when:** the post has a hero, every major idea has the form the table
+gives it, every SVG has `<title>`, `<desc>` and labels of 19px or more, every
+image has alt text written after looking at it, and each generated image is a
+1320px WebP under 300 KB with a `-768` variant under 120 KB.
 
 ## Phase 5: files
 
@@ -424,6 +457,11 @@ hand-kept listings; `build_blog.py` fails until all three have it:
 2. `site/blog/feed.xml`: an `<item>` with an RFC 822 `pubDate` and the category as `<category>`; bump `lastBuildDate`
 3. `site/llms.txt`: a line under "Blog posts", `- [Title](url): one sentence on what it answers`
 
+**Done when:** the front matter has every key in the example (`updated` and
+`audience` only if they apply), `seoTitle` is 60 characters or fewer,
+`description` is 140–160, `build_blog.py` runs without error, and `git status`
+shows no OG card the post did not touch.
+
 ## Phase 6: verify
 
 ```bash
@@ -442,6 +480,10 @@ Attack the post as a reviewer would: every number has a source, every quote
 was seen on its page, the answer-first paragraph survives being read alone,
 and nothing in it is false about the product (`site/AGENTS.md`, "What the
 desktop app actually is").
+
+**Done when:** all three commands exit 0, every item in the look-list was seen
+at 1280 and 390 wide, the JSON-LD matches the page, and every number and quote
+in the post has a source you opened.
 
 ## Phase 7: distribute and measure
 
@@ -465,6 +507,10 @@ from `chatgpt.com`, `perplexity.ai`, `gemini.google.com`, `claude.ai` and
 `copilot.microsoft.com`, and the 1b questions re-asked to see whether the post
 is now cited. Record the result on the post's issue; it is what the next
 refresh starts from.
+
+**Done when:** every venue on the brief's "where it will be mentioned" list has
+a full draft the maintainer has seen, nothing was sent without a yes, and each
+30- and 90-day measurement is recorded on the post's issue.
 
 ## Done means
 

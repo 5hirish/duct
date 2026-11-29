@@ -1,6 +1,6 @@
 ---
 name: working-backwards
-description: Amazon-style PR/FAQ for a user-facing Duct feature. A customer press release and FAQ written on the issue before any code, revised against what actually shipped at merge, then a launch triage that picks the outlet (a changelog line, a blog post through add-blog-post, an integration page, a landing page section) or records why there is none. A backfill mode runs the same triage over a window of merged work. Use for "write the PR/FAQ", "working backwards on #N", "launch this feature", "should this feature get a blog post", "what should the last four weeks become".
+description: PR/FAQ, working backwards, for a user-facing Duct feature. A press release and FAQ on the issue before code; at merge, checked against what shipped and a launch triage that picks the outlet or records why none. Backfill triages a window of merged work. Use for "write the PR/FAQ for #N", "launch this feature", "does it get a blog post", "what should the last four weeks become".
 argument-hint: "<issue number> | ship <issue or PR number> | backfill [since YYYY-MM-DD]"
 metadata:
   internal: "true"
@@ -97,6 +97,9 @@ Rules, all checkable:
   fail review on sight: seamless, powerful, leverage, unlock, revolutionize,
   AI-powered, game-changing, excited to announce.
 
+**Done when:** the press release follows the template, runs 300 to 400 words
+dated the milestone's due date, and passes every rule above.
+
 ### Customer FAQ
 
 Five to eight questions a person would ask before trying it, each answered
@@ -110,6 +113,9 @@ without a rewrite. Always answer the ones that apply:
 - Where does my data go? (The downloaded app talks to Duct's cloud; say so.)
 - How is this different from what <the third-party tool> does on its own?
 - What does it not do yet?
+
+**Done when:** there are five to eight questions, each answered in 40 to 60
+words that stand alone, and every question above that applies is among them.
 
 ### Internal FAQ: only what the spec does not already say
 
@@ -130,6 +136,10 @@ FAQ adds the questions that spec format skips:
 The repository is public and so are its issues. No revenue, no customer
 names without consent, nothing from the private GTM plan.
 
+**Done when:** each of the four is answered (the cost with its arithmetic, the
+metric with its event, the `research.py` result, the assumption with its
+test), nothing restates the spec, and nothing private is in it.
+
 ### The draft is a test
 
 The customer in the press release is one of the three personas in
@@ -144,11 +154,18 @@ the issue under `prioritize`'s rules. That is the PR/FAQ doing its job, not
 failing at it: Amazon writes these before building precisely so that some of
 them stop the build.
 
+**Done when:** the customer is a persona named by id, the problem paragraph
+uses its words, its role-play brief has run over the draft, and a draft that
+names nobody with the problem today has its issue closed or parked.
+
 ### Where it goes
 
 On the issue, in its body: `## Press release` and `## Customer FAQ` above the
 spec sections, `## Internal FAQ` below them. `gh issue edit <n> --body-file
 <file>`, or the GitHub MCP `issue_write` tool where `gh` is not available.
+
+**Done when:** the issue body holds `## Press release` and `## Customer FAQ`
+above the spec sections and `## Internal FAQ` below them.
 
 ## Mode 2: ship (at merge)
 
@@ -167,6 +184,10 @@ Post the revised press release and FAQ as a comment on the issue, headed
 `## Launch: what shipped`. Leave the draft in the body as it was written: the
 distance between what was promised and what shipped is worth seeing later,
 and an edited draft hides it.
+
+**Done when:** every press release sentence and FAQ answer is marked true,
+changed or cut against the merged diff, the `## Launch: what shipped` comment
+is posted, and the issue body is unchanged.
 
 ### 2b. Before choosing: can the outcome be measured, and what is the quarter for?
 
@@ -187,6 +208,10 @@ the first backfill run nearly planned four posts nobody could have measured.
   shipped *before* the window counts when it serves one: the first backfill
   found its best post (the ChatGPT Ads measurement guide) in a connector
   older than the window it was reviewing.
+
+**Done when:** you know whether `download_started` arrived in the last 30 days
+(and the maintainer has heard first if it did not), and you have read the
+project context's goal, keyword clusters and research log.
 
 ### 2c. Pick the outlet
 
@@ -230,6 +255,10 @@ Launch: changelog only | post #<n> | integration page | for-<page> section, beca
 its job yet" is a finished outcome, the same kind of artifact as a published
 post.
 
+**Done when:** the changelog line is planned through `add-changelog-entry`,
+at most one other outlet is picked (a post only when all three tests hold),
+and the `Launch:` line is on the issue and in the PR's Launch section.
+
 ### 2d. Hand a post to add-blog-post
 
 The PR/FAQ is the brief's first draft, not a replacement for the research.
@@ -256,6 +285,9 @@ which changes a few of `add-blog-post`'s defaults:
   rule still holds as no superlatives and no "excited to announce": say what
   the reader can now do, show it, and say what it cannot do yet.
 
+**Done when:** the `post:` issue is open with every brief field in the table
+filled, and `add-blog-post` is running from Phase 1b.
+
 ## Mode 3: backfill (a window of merged work)
 
 Run it when features shipped without Mode 2, or on a regular review
@@ -267,19 +299,28 @@ decision per merge.
    `site/changelog/index.html`, `git log origin/main --since=<date>
    --no-merges`, minus dependency bumps. Read the bodies of the
    non-merge commits: a squash's merge commit often has none.
+   **Done when:** you have every non-merge commit since the newest changelog
+   date, minus dependency bumps, and have read each one's body.
 2. **Changelog debt first.** Everything user-visible in the range and in
    neither `site/changelog/` nor `CHANGELOG.md`'s `[Unreleased]` becomes
    one entry through `add-changelog-entry`, dated when the last of it
    merged. That entry is the launch for most of the range.
+   **Done when:** every user-visible change in the range is in that one entry,
+   or was already in `site/changelog/` or `[Unreleased]`.
 3. **2b once, for the whole window**, then the outlet table per feature,
    in one table: feature, outlet, and the reason with its number (search
    volume and difficulty from `get_keyword_metrics`, one batched call; the
    live results page from `get_serp_results` only for the candidates that
    survive).
+   **Done when:** 2b has run once, and one table gives every feature its
+   outlet and a reason with its number.
 4. **The plan.** The surviving posts, in cadence order, alternating
    clusters, each filed as a `post:` issue with the brief filled per 2d
    (`prioritize`'s mechanics). Propose the table and the order to the
    maintainer once; approval on the table is approval to file the set.
+   **Done when:** the maintainer has approved the table and order once, and
+   every surviving post is a `post:` issue with its brief filled, in cadence
+   order.
 
 A PR/FAQ is not written retroactively for a feature already shipped:
 there is no build decision left for it to test. The issue comment from 2a
