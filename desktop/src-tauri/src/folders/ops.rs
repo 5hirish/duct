@@ -13,6 +13,10 @@
 //! directory: entries listed, files visited, bytes read and matches returned
 //! all stop at a cap and say `truncated`. Symlinks are not followed while
 //! walking, so a search never leaves the folder through one.
+//! Walks go in name order, so the same folder answers the same way twice:
+//! the disk's own order differs between file systems (it did between this
+//! laptop and CI), and an agent comparing two searches should not see a
+//! difference that is only the disk's.
 
 use std::io::Read;
 use std::path::Path;
@@ -194,7 +198,7 @@ pub fn glob(root: &Path, rel: &str, pattern: &str) -> Value {
     let options = glob::MatchOptions { case_sensitive: true, require_literal_separator: false, require_literal_leading_dot: false };
     let mut matches = Vec::new();
     let mut truncated = false;
-    for (visited, entry) in WalkDir::new(&base).follow_links(false).into_iter().flatten().enumerate() {
+    for (visited, entry) in WalkDir::new(&base).follow_links(false).sort_by_file_name().into_iter().flatten().enumerate() {
         if visited >= MAX_VISITED || matches.len() >= MAX_ENTRIES {
             truncated = true;
             break;
@@ -225,7 +229,7 @@ pub fn grep(root: &Path, rel: &str, pattern: &str, glob_filter: Option<&str>, ma
     let cap = max_count.unwrap_or(MAX_MATCHES).min(MAX_MATCHES);
     let mut matches = Vec::new();
     let mut truncated = false;
-    'walk: for (visited, entry) in WalkDir::new(&base).follow_links(false).into_iter().flatten().enumerate() {
+    'walk: for (visited, entry) in WalkDir::new(&base).follow_links(false).sort_by_file_name().into_iter().flatten().enumerate() {
         if visited >= MAX_VISITED {
             truncated = true;
             break;
