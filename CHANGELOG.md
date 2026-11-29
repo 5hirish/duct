@@ -24,6 +24,62 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.7.6] — 2026-11-29
+
+Content Studio writes posts that open stronger and checks them before you
+read them: a Review tab, an audience panel that ranks openings, slide undo and
+a publish dialog that shows what goes out. Your own coding agent or chat app
+can now run Duct through its MCP server, and a ChatGPT plan sign-in stays
+signed in. 0.7.5 was bumped in-tree and never released; its changes are here.
+
+### Added
+
+- **Use Duct from your own agent.** Duct's MCP server grows from four project
+  tools into a way to work in Duct from Claude Code, Codex, Cursor, Gemini
+  CLI, Claude or ChatGPT on the plan you already pay for: read connected
+  sources and Duct's totals, search and add to memory, write a brief, propose
+  a change, draft a post. Access comes in two tiers with per-project grants,
+  and an outside agent can never approve or apply a change, publish, connect
+  a tool or touch credentials. Served at `mcp.getduct.ai` as well (#598).
+- **Audience personas, and a panel that ranks openings.** Personas live on the
+  Brand tab with real lines their audience said. The post review writes two
+  other openings beside the post's own and each persona picks one, the reason
+  to scroll past first, beside an "Anyone scrolling" baseline. The panel is
+  scored against the brand's own measured posts, and its verdicts show only
+  when that beat a coin (#588, #593).
+- **A Review tab on every post.** A score ring, the fixes to make first, the
+  opening votes and the persona grid. A review that never arrives stops
+  waiting and offers Try again (#605).
+- **Slide undo.** Every slide change keeps the state it replaced, so "undo
+  that" in chat or the slide's history steps back (#605).
+
+### Changed
+
+- **Stronger first drafts.** The agent that writes a draft now gets the same
+  opening and momentum rules the review judges it against, writes three
+  openings on three mechanisms and revises once when its own check says so.
+  Each channel's guide says where its opening lands (#605).
+- **The publish dialog shows what goes out.** The cover, the caption,
+  hashtags and slide count, with loading, sending and done states. A card's
+  cover on the board is what the post publishes first (#605).
+- **ChatGPT plan calls count as usage, never as spend.** Spent on the Usage
+  tab is what your own keys were charged; calls served on a ChatGPT plan are
+  counted beside it. A Free or Go plan is served GPT-6 Luna from the first
+  call instead of failing over (#605).
+- **The SEO audit reads your pages whole**, with the signals it judges intact,
+  and keeps the thinking level you picked (#605).
+- **The project's name reads the same everywhere**, and side-by-side Brand
+  fields stay in line (#605).
+
+### Fixed
+
+- **Dropping a file on the desktop window reaches the page.** The composer and
+  the document picker took drops in a browser but not in the app (#605).
+- **ChatGPT plan sign-in survives refreshes, long sessions, busy ports and
+  sign-out.** Two refreshes at once no longer sign you out; a session answered
+  after an hour renews its token; a Codex CLI or OpenCode login holding the
+  sign-in port no longer blocks it (#600).
+
 ## [0.7.4] — 2026-11-24
 
 Content Studio plans the way a strategist would: it reviews what went out

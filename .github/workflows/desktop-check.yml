@@ -36,6 +36,7 @@ on:
       - '!desktop/**.md'
       - '.github/workflows/desktop-check.yml'
       - '.github/scripts/check-shell-contract.py'
+      - 'scripts/check_changelog_sync.py'
   workflow_dispatch:
 
 permissions:
@@ -61,6 +62,26 @@ env:
   RUST_TOOLCHAIN: "1.97.1"
 
 jobs:
+  # The release's own preflight, asked on the PR. A version bump merged without
+  # its CHANGELOG.md section fails `desktop-release.yml` on main, and Railway
+  # waits on every check suite of a commit, so that red release also skipped
+  # the backend deploy: #600 and #605 both merged green and neither reached
+  # production (2026-11-27). On a PR the same question is a red check with the
+  # fix in its message, before anything ships. A PR that does not bump the
+  # version passes, because the version it names already has its section.
+  release-notes:
+    name: release notes exist
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Refuse a version bump with no changelog section
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          python3 scripts/check_changelog_sync.py --version "$VERSION"
+
   check:
     name: cargo check
     runs-on: ubuntu-22.04
