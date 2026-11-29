@@ -7,8 +7,7 @@ metadata:
 ---
 
 Look at a component on its own, in the real app's CSS, before calling a UI
-change done. **Do not** reconstruct its markup in a scratch HTML file, and do
-not load the real screen just to see one card.
+change done.
 
 ## When to use
 
@@ -52,14 +51,10 @@ rulers are correct at once.
 | File | Holds |
 |---|---|
 | `app/src/app/preview/scenes.jsx` | **the scenes — this is what you edit** |
-| `app/src/app/preview/surfaces.jsx` | in place · dialog · sheet · drawer · alert · notification · page · toolbar |
-| `app/src/app/preview/devices.js` | phone · iPad ↕↔ · desktop-min · desktop · wide |
-| `app/src/app/preview/lenses.jsx` | colour-vision filters · text scales · overlays |
-| `app/src/app/preview/canon.js` | parses DESIGN.md's canon table — **never retype a rule** |
 | `app/src/app/preview/catalogue.jsx` | **one live example per canon row** — add missing ones here |
-| `app/src/app/preview/TokenSheet.jsx` | the `tokens` scene — the palette, live |
-| `app/src/app/preview/inspect.js` | the `window.__preview` API below |
-| `app/src/app/preview/PreviewShell.jsx` · `PreviewFrame.jsx` · `page.jsx` | shell, frame, production guard |
+
+The rest of `app/src/app/preview/` is the route itself: surfaces, devices,
+lenses, the canon parser, the token sheet and the `window.__preview` API.
 
 ## The inspection API
 
@@ -114,7 +109,7 @@ theme and lens:
 
 - Pattern rules are **parsed** from DESIGN.md. Never restate one in the route.
 - A canon row with no example shows as a **gap**, and the header counts them.
-- Frames mount lazily. 27 entries × 2 devices eagerly loaded is
+- Frames mount lazily. Every entry on every device, loaded at once, is
   `ERR_INSUFFICIENT_RESOURCES`, not slowness — each frame is a whole Next
   document.
 
@@ -124,8 +119,9 @@ audit the system as one thing — sweeping `contrast`, `typeScale` and
 That sweep found `DeskDayOne` carrying 18 arbitrary `text-[13.5px]`-style sizes,
 which `check:type` cannot see because it only scans `.css`.
 
-**Scroll before you sweep.** Lazy mounting means an unscrolled page has ~6 of
-54 frames; a sweep run too early reports on whatever happened to be loaded.
+**Scroll before you sweep.** Lazy mounting means an unscrolled page holds
+only the first few frames; a sweep run too early reports on whatever happened
+to be loaded.
 
 ## The token sheet
 
@@ -143,7 +139,7 @@ lifted coral at 2.89:1, where its three neighbours sat at 7.8–9.9.
 
 1. **Add scenes** to `scenes.jsx` for the states you changed —
    `{ id, group, title, state, note, render }`. Import the real component and
-   pass real props; never rebuild its markup.
+   pass real props.
 2. Start the dev server if needed (`npm run dev` in `app/`). On `EMFILE: too
    many open files`, run `ulimit -n 4096` first — the soft limit sits above
    `kern.maxfilesperproc`, which Turbopack's watcher trips. Never run
@@ -160,6 +156,13 @@ lifted coral at 2.89:1, where its three neighbours sat at 7.8–9.9.
    pages are made to be looked at, and the markdown a fetcher returns drops the
    part that matters. Put that screenshot next to your frame of the same
    component. Copy structure, spacing and behaviour; never their tokens.
+
+**Done when:** every state you changed is a scene in `scenes.jsx` that imports
+the real component; each scene's frame, its non-happy states included, has
+been opened at the target viewport and at least one narrow device; every
+guide the change touches has a `__preview` measurement rather than a look;
+and anything that still looks wrong has a reference-build screenshot beside
+your frame.
 
 ## Data without a backend
 

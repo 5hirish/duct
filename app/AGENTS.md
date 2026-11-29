@@ -956,9 +956,9 @@ anyone the layout is broken — or fixed.
 
 **Use `/preview`.** `src/app/preview/` is a dev-only route (404s in production,
 no auth, no backend) that mounts one component at a time in the real app's CSS.
-Add scenes to `preview/scenes.jsx`; pick a **surface** (in place, dialog, sheet,
-drawer, alert, notification, page, toolbar) and a **device** (phone, iPad either
-way up, desktop-min, desktop, wide), in light, dark, or both at once.
+Add scenes to `preview/scenes.jsx`. The surfaces, devices, lenses and the
+inspection API are in the `component-preview` skill
+(`.agents/skills/component-preview/SKILL.md`).
 
 **A new component gets a preview entry in the same change, not a follow-up.**
 This project is open source, so `/preview` is not only a working tool — it is
