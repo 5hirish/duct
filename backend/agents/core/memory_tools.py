@@ -1,14 +1,11 @@
 """Memory tools every agent gets — RememberFact / SearchMemory / GetMemory.
 
 Cross-agent by design (like ``agents/core/context.py``): the audit, content and
-insights agents all remember the same project. One implementation of the tool
-*behaviour* lives here, with a thin adapter per harness:
-
-* :func:`build_memory_tools_sdk` — Claude Agent SDK in-process MCP tools (V3,
-  still the production path for audit and content).
-* :func:`build_memory_tools_lc` — LangChain ``StructuredTool``s (V1, the target
-  harness). Same names, same descriptions, so behaviour is identical across
-  engines; only the argument transport differs.
+insights agents all remember the same project. This is the reference shape of
+the ports rule: ``_remember_sync`` / ``_search_sync`` / ``_get_sync`` hold the
+logic as plain Python, and :func:`build_memory_tools_lc` is the thin LangChain
+binder (``StructuredTool``s). A second harness would cost a second binder over
+the same bodies, never a second implementation.
 
 Both are scoped to one membership-checked project — ``routes/agents.py`` stamps
 ``artifact_project_id`` on the session only after verifying the caller belongs

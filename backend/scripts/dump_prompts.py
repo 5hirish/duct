@@ -25,6 +25,15 @@ no check. The fixtures below are constants for the same reason.
 Usage:
     python scripts/dump_prompts.py            # write the file
     python scripts/dump_prompts.py --check    # fail if it would change
+
+``prompts.yml`` runs ``--check`` on a pull request that touched a prompt, and
+``make check-backend`` runs it locally. We looked at the prompt file formats
+(Prompty, dotprompt, POML, BAML) and did not adopt one: they solve
+prompts-as-swappable-config, and Duct's prompts are composed (branches,
+interpolations, a scoring table built from ``agents/audit/scoring.py``), so a
+template language would move real logic somewhere with no types and no tests.
+The reviewability problem was never the storage format; it was that nobody
+could read the assembled result.
 """
 
 from __future__ import annotations

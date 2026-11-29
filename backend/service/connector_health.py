@@ -15,6 +15,12 @@ desktop app's or production's, which a sign-in from this deployment replaces.
 Everything else, ``invalid_client`` included, is the server's configuration or
 the network, and telling the user to reconnect would send them round a loop
 that cannot fix it.
+
+The flag is ``connector_credentials.needs_reconnect_at``: a read that meets
+``invalid_grant`` or ``unauthorized_client`` sets it, the next read that works
+clears it, and so does any fresh credential write (``upsert_credential``). A
+reader that reaches a provider reports through ``record_read`` about the row it
+spent (``connector_access.read_credential_row``).
 """
 
 from __future__ import annotations

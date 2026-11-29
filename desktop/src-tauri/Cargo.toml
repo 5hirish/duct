@@ -116,7 +116,7 @@ debug = false
 # number of indirect symbols loses the padding before its string table, macOS
 # 27's loader refuses it, and rustc reports that only as E0463 "can't find crate
 # for `tauri_macros`". The count moves with the code, so any version bump could
-# break any macro crate. `desktop/AGENTS.md` has the one-line diagnosis.
+# break any macro crate. `docs/engineering/desktop-debugging.md` has the diagnosis.
 strip = "none"
 # Dependencies compile once and then run on every launch; `desktop_lib` is the
 # opposite. Optimising them costs a single rebuild and makes a debug build

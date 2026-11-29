@@ -15,6 +15,16 @@ every other REST connector (``tests/fakes.FakeWire``).
 Cached for a minute per server: the catalogue route, the run resolver and
 the transport all ask, and a model pulled or removed shows up on the next
 minute without anyone restarting Duct.
+
+The server is the credential (``ProviderKey.source == "instance"``). Ids are
+``ollama:<tag>``, checked before ``provider_of``'s "/" test because a Hugging
+Face tag has one. Three rules, held by ``tests/test_ollama_provider.py``: the
+pickers list what the server holds (``/api/tags``, filtered on ``/api/show``'s
+``tools`` capability), never a catalogue; every call sends ``num_ctx``
+(``OLLAMA_CONTEXT_LENGTH``, held to the model's trained length), because
+Ollama's own 4,096-token default silently cuts the system prompt and tools; and
+``reasoning`` goes only to a model that thinks. A local model is priced at zero,
+not unknown.
 """
 
 from __future__ import annotations

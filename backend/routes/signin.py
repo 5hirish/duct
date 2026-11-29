@@ -1,4 +1,19 @@
-"""User sign-in via Google OAuth (identity, not data-source access)."""
+"""User sign-in via Google OAuth (identity, not data-source access).
+
+It also mints the **guest**: ``POST /auth/guest`` creates a real ``users`` row
+keyed on an install id, so an audit can run before anyone signs in.
+``/auth/guest/link-code`` plus ``?link=`` on authorize lets the Google callback
+link the account to that guest, or merge the guest into an existing one
+(``service/user_store.absorb_guest``, which walks the schema for owner columns
+rather than keeping a list). Never make an owner column nullable for this: a
+guest is why they need not be.
+
+``?sources=onboarding`` on authorize is the onboarding bundle
+(``service/signin_sources.py``): the same sign-in also asks for the Search
+Console and Analytics read scopes. Never add a write scope to it; a connector
+asks for those itself, with its justification on screen
+(``service/connector_scopes.py``).
+"""
 
 from __future__ import annotations
 

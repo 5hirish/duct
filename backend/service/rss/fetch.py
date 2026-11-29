@@ -18,6 +18,9 @@ Every URL is user input aimed at the network, so three rules:
 * **Parsed from bytes Duct fetched.** ``feedparser`` is never handed a URL,
   so it never makes a request of its own. Its XML parser is expat, whose
   entity-expansion limits stop the billion-laughs shape.
+
+Saving reads each feed once (``list_accounts``), so a page pasted instead of its
+feed is refused on the card.
 """
 
 from __future__ import annotations

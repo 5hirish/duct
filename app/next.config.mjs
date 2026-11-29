@@ -83,6 +83,12 @@ const nextConfig = {
     // Expands the Lingui macros (<Trans>, t``, msg``) at compile time, so a
     // message's id is derived from its English text and no key is ever
     // invented by hand. Reads lingui.config.mjs for the locale list.
+    // `@lingui/swc-plugin` is pinned exact and moves with Next as a pair (its
+    // `swc_core` must fall in the range Next's runtime accepts; a mismatch is
+    // "failed to run Wasm plugin"). 6.7.0 broke against Next 16.3.5, and Next
+    // 16.4 broke against 6.6.0, so the pair is Next 16.4 with 6.7.1 (#336).
+    // A Next bump re-tests the plugin; the gate is `npm --prefix app run
+    // build` completing. .github/dependabot.yml holds the rest of the why.
     swcPlugins: [linguiMacroSwcPlugin()],
   },
   async headers() {

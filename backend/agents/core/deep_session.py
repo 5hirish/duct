@@ -26,6 +26,20 @@ Two pieces, kept separate because they answer different questions:
 Deliberately not an ``AgentHarness`` interface (``agents/core/ports``): both
 runners are on the same harness, so this is a shared implementation, not an
 abstraction over harnesses. The harness stays harness-shaped in here.
+
+**The rung is chosen; the middleware is not.** Both builders mount the same
+``session_middleware`` list plus provider prompt caching. The audit was a bare
+``create_agent`` from 2026-08-16 to 2026-09-27: its ``RunLimits`` were declared
+and never enforced and Anthropic never cached its prefix, all tests green.
+``tests/test_agent_assembly.py`` now fails a graph built anywhere else; a
+bounded one-shot pass (the two enrichment modules) is listed there and must
+still pass ``prompt_caching_middleware()``.
+
+Input typed during a turn is steered or queued, never refused: a harness that
+can hand the model a message at its next call sets ``steer_queue`` (insights
+and content, via ``SteerMiddleware``); the rest fall back to ``chat_queue``. The
+route decides; the runner reports ``user_input_consumed`` when it dequeues so
+the client can drop the "queued" mark. There is no 409 for a busy session.
 """
 
 from __future__ import annotations

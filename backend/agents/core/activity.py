@@ -29,6 +29,23 @@ The payload is deliberately small. It is the *notice* that a tool ran, not
 its output: the full input and result are already recorded for the transcript
 (``persistence.record_tool_use``), and a card that carried a page of fetched
 JSON would put attacker-authored text in the UI and in every client's memory.
+
+The allowlist is nearly everything. The only calls left off are the ones with
+a better row of their own: ``RememberFact`` (the "Remembered" note, with undo),
+the pause tools (the cards), the artifact writers (the artifact card),
+``write_todos`` (the strip), the execution proposal (the change-set card) and the
+audit's report builders (its step ladder). A new tool goes on the list unless
+it has one of those rows; say which, in the comment above ``ACTIVITY_TOOLS``.
+Add a mapper, never a bespoke per-tool STEP event.
+
+The run's own context is a row too: ``announce_context`` records the CONTEXT
+row and emits the "Read project context" notice in one call, so a runner cannot
+do one without the other; a resume records the row and draws no notice.
+Memory's two events are stored (``EventKind.MEMORY_RECALLED`` /
+``MEMORY_WRITTEN``), so what a run recalled survives a reload.
+``tests/test_tool_activity.py`` fails a runner that opens a ``DeepSession``
+without ``activity_hooks``: the audit runner passed no hooks for months and
+nothing failed.
 """
 
 from __future__ import annotations

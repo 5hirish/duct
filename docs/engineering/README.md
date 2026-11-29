@@ -1,6 +1,6 @@
 # Engineering
 
-**Author:** Shirish Kadam · **Updated:** 2026-10-25
+**Author:** Shirish Kadam · **Updated:** 2026-11-29
 
 How Duct is built, by what you want to do. References are kept current;
 dated records are frozen on the day they were written (the rule is in
@@ -24,6 +24,11 @@ dated records are frozen on the day they were written (the rule is in
 | Know where every secret lives, what protects it, and exactly when macOS prompts | [Credential storage](credential-storage.md) |
 | Run the local security gate: audit skill, leak scanner, policy | [Local security audit](security-audit-skill-and-hooks.md) |
 | Run Claude Code in the cloud against this repo | [Claude Code on the web](claude-code-on-the-web.md) |
+| Add a skill or plugin, edit an MCP or editor config, or debug the local stack | [Agent setup](agent-setup.md) |
+| Ship a desktop release, or change release CI: signing, updater, installer names | [Desktop release](desktop-release.md) |
+| Debug the desktop shell: crash reports, E0463, the sidecar build | [Desktop debugging](desktop-debugging.md) |
+| Change an app route: what each one does and why | [App routes](app-routes.md) |
+| Change an agent workspace in the app: protocol, composer, document pane, transcript | [App agent workspace](app-agent-workspace.md) |
 
 Deployment (Cloudflare and Railway) and the retired TestFlight channel's
 Apple-account notes are runbooks in a separate private repository.

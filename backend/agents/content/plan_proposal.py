@@ -34,6 +34,9 @@ the person thinks they made.
 
 No DB session is opened here: the merge is plain data so it can be previewed
 and tested without one, and the writers below take the caller's session.
+
+The accept and reject routes append a ``plan_decision`` event, which memory
+consolidation reads, so a plan only proposed is never remembered as made.
 """
 
 from __future__ import annotations

@@ -18,6 +18,11 @@ not import LangChain or a provider SDK (tests/test_harness_boundaries.py).
 Exceptions are recognised by the class names in their MRO and the attributes
 provider SDKs agree on (``status_code``), which also means a provider we have
 not met yet degrades to a sensible code instead of an import error.
+
+Never emit ``str(exc)`` to a client, and never add a regex on message text in
+the frontend: add a code, or a class name to the classifier's table.
+``retry_after_seconds(exc)`` reads the provider's ``Retry-After``, which wins
+over the jittered schedule (``agents/core/lc.retry_delay``).
 """
 
 from __future__ import annotations

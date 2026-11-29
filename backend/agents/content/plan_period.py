@@ -18,6 +18,10 @@ mirrors these rules in ``app/src/lib/contentSchedule.js`` so its buttons can
 name the dates before the run starts.
 
 No DB here.
+
+``submit_plan`` updates the plan in place and keeps days that already have a
+drafted post. It used to insert every time, so each refinement in chat left a
+second plan beside the first.
 """
 
 from __future__ import annotations
