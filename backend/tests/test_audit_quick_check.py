@@ -7,7 +7,7 @@ check still waiting, a robots.txt rule misread.
 
 from __future__ import annotations
 
-from agents.audit.quick_check import Status, _blocks_everyone, quick_check
+from agents.audit.quick_check import DESCRIPTION_MAX, TITLE_MAX, Status, _blocks_everyone, quick_check
 from agents.audit.schema import CrawlPlan, PageSignals
 
 URL = "https://acme.example/"
@@ -17,7 +17,10 @@ def healthy(**overrides) -> PageSignals:
     page = PageSignals(
         url=URL,
         title="Meal plans for busy weeknights | Acme",
-        meta_description="Weeknight dinners planned in five minutes, with a shopping list that sorts itself by aisle.",
+        meta_description=(
+            "Weeknight dinners planned in five minutes, with a shopping list that sorts "
+            "itself by aisle and recipes your kids will actually eat."
+        ),
         h1s=["Dinner, planned"],
         has_schema_org=True,
         schema_types=["Organization"],
@@ -81,7 +84,7 @@ def test_the_score_counts_a_warning_as_half():
 def test_facts_carry_what_the_page_words():
     page = healthy(title="Acme", images_missing_alt=3, ttfb_ms=2100.0)
     checks = {c["id"]: c for c in quick_check(page, final_url="http://acme.example/", plan=PLAN)["checks"]}
-    assert checks["title"] == {"id": "title", "group": "understood", "status": "warn", "facts": {"text": "Acme", "length": 4}}
+    assert checks["title"] == {"id": "title", "group": "understood", "status": "warn", "facts": {"text": "Acme", "length": 4, "bound": "short"}}
     assert checks["alt"]["status"] == "fail" and checks["alt"]["facts"] == {"images": 4, "missing": 3}
     assert checks["speed"]["status"] == Status.FAIL and checks["speed"]["facts"] == {"ms": 2100}
     assert checks["https"]["status"] == "fail"
@@ -91,6 +94,29 @@ def test_no_sitemap_is_a_warning_with_no_pages():
     result = quick_check(healthy(), final_url=URL, plan=CrawlPlan(root_url=URL))
     sitemap = next(c for c in result["checks"] if c["id"] == "sitemap")
     assert sitemap["status"] == "warn" and sitemap["facts"] == {"pages": 0}
+
+
+def test_a_title_or_snippet_past_the_advice_warns_as_long():
+    # The fix the app shows says 30 to 60 and 120 to 155: a length it would
+    # change must not pass.
+    page = healthy(title="t" * (TITLE_MAX + 1), meta_description="d" * (DESCRIPTION_MAX + 1))
+    checks = {c["id"]: c for c in quick_check(page, final_url=URL, plan=PLAN)["checks"]}
+    assert checks["title"]["status"] == "warn" and checks["title"]["facts"]["bound"] == "long"
+    assert checks["description"]["status"] == "warn" and checks["description"]["facts"]["bound"] == "long"
+
+
+def test_a_sitemap_that_lists_nothing_warns_instead_of_passing():
+    # A single-page app answers /sitemap.xml with its HTML: found, zero entries.
+    empty = CrawlPlan(root_url=URL, sitemap_url=URL + "sitemap.xml", total_sitemap_urls=0)
+    sitemap = next(c for c in quick_check(healthy(), final_url=URL, plan=empty)["checks"] if c["id"] == "sitemap")
+    assert sitemap["status"] == "warn" and sitemap["facts"] == {"pages": 0, "empty": True}
+
+
+def test_robots_txt_that_lets_google_in_is_not_blocking_everyone():
+    # Google obeys its own group over the * one (RFC 9309).
+    assert not _blocks_everyone("User-agent: Googlebot\nAllow: /\n\nUser-agent: *\nDisallow: /\n")
+    assert not _blocks_everyone("User-agent: Googlebot\nDisallow: /private\n\nUser-agent: *\nDisallow: /\n")
+    assert _blocks_everyone("User-agent: Googlebot\nDisallow: /\n\nUser-agent: *\nAllow: /\n")
 
 
 def test_robots_txt_blocks_everyone_only_on_a_star_group_disallowing_root():

@@ -5556,6 +5556,10 @@ msgstr "検出"
 msgid "Found it."
 msgstr "見つけました。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "Found, but it lists no pages"
+msgstr "見つかりましたが、ページが1つも載っていません"
+
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
 msgstr "創業者 / CEO"
@@ -6869,6 +6873,10 @@ msgstr "リンク"
 #: src/components/content/PlanBoard.jsx
 msgid "List"
 msgstr "リスト"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "List your pages in the sitemap, and name it in robots.txt."
+msgstr "サイトマップにページを載せ、robots.txtに記載しましょう。"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Listed this thread's documents"

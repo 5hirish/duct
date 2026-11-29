@@ -268,7 +268,8 @@ function useFoundWords() {
         return s === CheckStatus.PASS ? t`Served over HTTPS` : t`Served without HTTPS`;
       case "sitemap": {
         const pages = f.pages ?? 0;
-        return s === CheckStatus.PASS ? plural(pages, { one: "# page listed", other: "# pages listed" }) : t`No sitemap found`;
+        if (s === CheckStatus.PASS) return plural(pages, { one: "# page listed", other: "# pages listed" });
+        return f.empty ? t`Found, but it lists no pages` : t`No sitemap found`;
       }
       case "rendered": {
         const words = formatNumber(f.words ?? 0, { locale: i18n.locale });
@@ -281,14 +282,14 @@ function useFoundWords() {
         const length = f.length ?? 0;
         const text = f.text || "";
         if (!length) return t`No title`;
-        if (s === CheckStatus.WARN && length < 30) return t`“${text}” · ${length} characters, too short to say much`;
+        if (s === CheckStatus.WARN && f.bound === "short") return t`“${text}” · ${length} characters, too short to say much`;
         if (s === CheckStatus.WARN) return t`“${text}” · ${length} characters, Google cuts it near 60`;
         return t`“${text}” · ${length} characters`;
       }
       case "description": {
         const length = f.length ?? 0;
         if (!length) return t`Missing, so Google writes its own`;
-        if (s === CheckStatus.WARN && length < 70) return t`${length} characters, room to say more`;
+        if (s === CheckStatus.WARN && f.bound === "short") return t`${length} characters, room to say more`;
         if (s === CheckStatus.WARN) return t`${length} characters, Google cuts it near 155`;
         return t`${length} characters`;
       }
@@ -341,7 +342,10 @@ function useFixWords() {
           ? t`Change robots.txt so it stops blocking the whole site.`
           : t`Remove the noindex tag if this page should show up in search.`;
       case "https": return t`Serve the site over HTTPS and send plain HTTP there.`;
-      case "sitemap": return t`Publish a sitemap.xml and name it in robots.txt.`;
+      case "sitemap":
+        return f.empty
+          ? t`List your pages in the sitemap, and name it in robots.txt.`
+          : t`Publish a sitemap.xml and name it in robots.txt.`;
       case "rendered": return t`Put the main text in the page itself, so crawlers see it without running scripts.`;
       case "title": return t`Write a title of 30 to 60 characters that names what you offer.`;
       case "description": return t`Write one sentence of 120 to 155 characters that says who it's for.`;
@@ -421,7 +425,9 @@ export function DeepAuditCard({ pages, competitors = [], hasModel, onRun, starti
   const rivals = competitors.slice(0, 2).join(", ");
   const listed = pages ?? 0;
   const waiting = Math.max(0, listed - 1);
-  const ready = hasModel || connected;
+  const ready = hasModel !== false || connected;
+  // Still asking whether a model is connected: the button shows, but waits.
+  const checking = hasModel == null && !connected;
 
   return (
     <Card variant="hero" size="lg" className="@container">
@@ -429,12 +435,12 @@ export function DeepAuditCard({ pages, competitors = [], hasModel, onRun, starti
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand"><Trans>The full audit</Trans></p>
           <h2 className="text-balance text-xl font-semibold leading-snug tracking-tight">
-            {pages > 1 ? (
-              <Trans>That was 1 page. Your sitemap lists {listed}.</Trans>
-            ) : pages === 0 ? (
-              <Trans>That was your homepage. The full audit follows its links to the rest.</Trans>
-            ) : (
+            {pages == null ? (
               <Trans>That was 1 page. Duct is still counting the rest.</Trans>
+            ) : pages > 1 ? (
+              <Trans>That was 1 page. Your sitemap lists {listed}.</Trans>
+            ) : (
+              <Trans>That was your homepage. The full audit follows its links to the rest.</Trans>
             )}
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -451,7 +457,7 @@ export function DeepAuditCard({ pages, competitors = [], hasModel, onRun, starti
           </ul>
           {ready ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Button type="button" size="lg" onClick={onRun} disabled={starting}>
+              <Button type="button" size="lg" onClick={onRun} disabled={starting || checking}>
                 {starting ? <Spinner className="size-4" /> : null}
                 {starting ? <Trans>Starting…</Trans> : <Trans>Run the full audit</Trans>}
                 {!starting && <ArrowRight aria-hidden />}

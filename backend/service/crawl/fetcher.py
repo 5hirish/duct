@@ -280,7 +280,7 @@ def make_client() -> httpx.AsyncClient:
         follow_redirects=True,
         max_redirects=5,
         trust_env=False,
-        event_hooks={"request": [_guard_request]},
+        event_hooks={"request": [_guard_request, _stamp_sent], "response": [_stamp_first_byte]},
     )
 
 
@@ -291,6 +291,27 @@ def _extract_headers(resp: httpx.Response) -> dict[str, str]:
         for k, v in resp.headers.items()
         if k.lower() in _CAPTURE_HEADERS
     }
+
+
+# Where the hooks below leave their clock readings, per request and response.
+_SENT_AT = "duct_sent_at"
+_TTFB_MS = "duct_ttfb_ms"
+
+
+async def _stamp_sent(request: httpx.Request) -> None:
+    request.extensions[_SENT_AT] = time.monotonic()
+
+
+async def _stamp_first_byte(response: httpx.Response) -> None:
+    """Each hop's own time to first byte, taken as its headers arrive.
+
+    The clock around ``client.stream`` runs across every redirect, so a chain
+    was counted twice: once as redirects, once as a slow server. httpx calls
+    this hook for every hop, before the body is read.
+    """
+    sent = response.request.extensions.get(_SENT_AT)
+    if sent is not None:
+        response.extensions[_TTFB_MS] = (time.monotonic() - sent) * 1000
 
 
 def _build_redirect_chain(resp: httpx.Response) -> list[dict]:
@@ -332,7 +353,9 @@ async def fetch(client: httpx.AsyncClient, url: str) -> FetchResult:
     try:
         t0 = time.monotonic()
         async with asyncio.timeout(_TOTAL_DEADLINE), client.stream("GET", url) as resp:
-            ttfb_ms = (time.monotonic() - t0) * 1000
+            # The final page's own, without the redirects in front of it; the
+            # whole span only for a client built without the hooks.
+            ttfb_ms = resp.extensions.get(_TTFB_MS, (time.monotonic() - t0) * 1000)
             body = await _read_capped(resp, url)
             return FetchResult(
                 text=body.decode("utf-8", errors="replace"),

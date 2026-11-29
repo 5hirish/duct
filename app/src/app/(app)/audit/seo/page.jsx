@@ -55,6 +55,10 @@ const POLL_MS = 1000;
 // Past this, the score shows with those two still reading rather than hold
 // the screen on a site whose sitemap is slow; they fill in where they stand.
 const SCAN_WAIT_MS = 9000;
+// Polls that fail in a row before the crawl counts as gone (expired after
+// fifteen minutes, or answered by a replica that never held it). One miss can
+// be the network; three is the entry.
+const POLL_MISSES = 3;
 
 const EMPTY_CONTEXT = Object.freeze({
   businessName: "",
@@ -100,6 +104,10 @@ function contextFromProject(project) {
   };
 }
 
+// The fields the project fills in. The "use project context" switch swaps
+// only these: effort, thinking and remember are the user's own choices.
+const BUSINESS_FIELDS = ["businessName", "description", "goals", "competitors"];
+
 const splitList = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 
 export default function SeoAuditPage() {
@@ -112,8 +120,9 @@ export default function SeoAuditPage() {
   const [crawl, setCrawl] = useState(null);
   const [revealed, setRevealed] = useState(0);
   const [starting, setStarting] = useState(false);
-  // null until the server answers; until then the card offers the audit
-  // itself, which is what anyone with a model will see anyway.
+  // null until the server answers. The card shows its Run button meanwhile
+  // (what anyone with a model will see) but holds it until the answer is in,
+  // so a fast click cannot start an audit with no model behind it.
   const [hasModel, setHasModel] = useState(null);
   const [activeProject, setActiveProject] = useState(null);
   const [useProject, setUseProject] = useState(true);
@@ -122,6 +131,19 @@ export default function SeoAuditPage() {
   // The audit onboarding parked (see the header): run as stored.
   const [parkedSession, setParkedSession] = useState(null);
   const scanStartedAt = useRef(0);
+  // The crawl on screen, read by poll answers that may land after the user
+  // moved on: one for a site they left must not come back.
+  const crawlIdRef = useRef(null);
+
+  const showCrawl = useCallback((next) => {
+    crawlIdRef.current = next?.crawl_id || null;
+    setCrawl(next);
+  }, []);
+
+  const blockedMessage = () =>
+    // A bot wall or a login answered instead of the site: grading that page
+    // would grade the wall.
+    t`That site turned Duct's reader away, so there is nothing fair to score. The full audit can still try.`;
 
   useEffect(() => {
     const project = getActiveProject();
@@ -144,9 +166,15 @@ export default function SeoAuditPage() {
     setBusy(true);
     prefetchStatus(crawlParam)
       .then((next) => {
-        if (!live || !next?.quick_check) return;
+        if (!live || !next) return;
         setUrl(next.site?.url || "");
-        setCrawl(next);
+        showCrawl(next);
+        if (!next.quick_check) {
+          // Blocked: say so, and keep "Try the full audit anyway" in reach of
+          // the audit onboarding parked, rather than an empty field.
+          setError(blockedMessage());
+          return;
+        }
         setRevealed(0);
         scanStartedAt.current = Date.now();
         setPhase(Phase.SCANNING);
@@ -156,6 +184,8 @@ export default function SeoAuditPage() {
       })
       .finally(() => { if (live) setBusy(false); });
     return () => { live = false; };
+    // Once, on arrival: the address is read a single time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -214,11 +244,19 @@ export default function SeoAuditPage() {
   const waiting = Boolean(crawlId) && result != null && !result.complete && crawl?.state === "running";
   useEffect(() => {
     if (!waiting) return undefined;
+    let misses = 0;
     return pollWhileVisible(async () => {
       try {
-        setCrawl(await prefetchStatus(crawlId));
+        const next = await prefetchStatus(crawlId);
+        misses = 0;
+        if (crawlIdRef.current === crawlId) setCrawl(next);
       } catch {
-        // Expired or gone: the score stands on what it has.
+        // Expired or gone: the score stands on what it has. Stop asking, or a
+        // tab left open asks once a second for as long as it stays open.
+        misses += 1;
+        if (misses >= POLL_MISSES && crawlIdRef.current === crawlId) {
+          setCrawl((current) => (current?.crawl_id === crawlId ? { ...current, state: "gone" } : current));
+        }
       }
     }, POLL_MS);
   }, [waiting, crawlId]);
@@ -234,14 +272,11 @@ export default function SeoAuditPage() {
     setBusy(true);
     try {
       const next = await prefetchSite(address);
+      showCrawl(next);
       if (!next.quick_check) {
-        // A bot wall or a login answered instead of the site: grading that
-        // page would grade the wall.
-        setError(t`That site turned Duct's reader away, so there is nothing fair to score. The full audit can still try.`);
-        setCrawl(next);
+        setError(blockedMessage());
         return;
       }
-      setCrawl(next);
       setRevealed(0);
       scanStartedAt.current = Date.now();
       setPhase(Phase.SCANNING);
@@ -256,7 +291,7 @@ export default function SeoAuditPage() {
     // Another site is not the one onboarding parked an audit for.
     setParkedSession(null);
     setPhase(Phase.IDLE);
-    setCrawl(null);
+    showCrawl(null);
     setRevealed(0);
     setError("");
   }
@@ -264,11 +299,14 @@ export default function SeoAuditPage() {
   function toggleProject(next) {
     setUseProject(next);
     // Auditing a different business or a competitor: drop everything sourced
-    // from our own project so only what the user types is used.
-    setContext(next && activeProject ? contextFromProject(activeProject) : EMPTY_CONTEXT);
+    // from our own project so only what the user types is used. The settings
+    // (effort, thinking, remember) are not the project's and stay as set.
+    const source = next && activeProject ? contextFromProject(activeProject) : EMPTY_CONTEXT;
+    setContext((current) => ({ ...current, ...Object.fromEntries(BUSINESS_FIELDS.map((key) => [key, source[key]])) }));
   }
 
   function runFullAudit() {
+    if (!hasModel) return; // unknown or none: the card asks for one first
     if (parkedSession) {
       setStarting(true);
       router.push(`/audit/seo/${parkedSession}`);
@@ -338,7 +376,7 @@ export default function SeoAuditPage() {
           <DeepAuditCard
             pages={pagesListed(checks)}
             competitors={competitors}
-            hasModel={hasModel !== false}
+            hasModel={hasModel}
             onRun={runFullAudit}
             starting={starting}
             onConnected={() => setHasModel(true)}
@@ -396,7 +434,7 @@ export default function SeoAuditPage() {
               </div>
               {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
             </form>
-            {error && crawl?.site?.blocked && hasModel !== false && (
+            {error && crawl?.site?.blocked && hasModel && (
               <Button type="button" variant="outline" onClick={runFullAudit}>
                 <Trans>Try the full audit anyway</Trans>
               </Button>

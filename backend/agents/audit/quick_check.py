@@ -49,9 +49,11 @@ class Group(StrEnum):
 POINTS = {Status.PASS: 1.0, Status.WARN: 0.5, Status.FAIL: 0.0}
 
 # Thresholds, from what search engines show rather than what they rank on:
-# Google cuts a title near 60 characters and a snippet near 155.
-TITLE_MIN, TITLE_MAX = 30, 65
-DESCRIPTION_MIN, DESCRIPTION_MAX = 70, 160
+# Google cuts a title near 60 characters and a snippet near 155. The fix the
+# app shows quotes these same ranges ("30 to 60", "120 to 155"), so a length
+# the advice would change never passes.
+TITLE_MIN, TITLE_MAX = 30, 60
+DESCRIPTION_MIN, DESCRIPTION_MAX = 120, 155
 # Time to first byte. Under 0.8 s is Google's "good" for TTFB; past 1.8 s it
 # calls it poor.
 TTFB_GOOD_MS, TTFB_POOR_MS = 800, 1800
@@ -74,15 +76,16 @@ class Check:
         return {"id": self.id, "group": self.group.value, "status": self.status.value, "facts": self.facts}
 
 
-def _blocks_everyone(robots_txt: str) -> bool:
-    """True when robots.txt shuts every crawler out of the whole site.
+# The crawler the score speaks for. A group naming it replaces the ``*`` group
+# for it (RFC 9309 §2.2.1), so "everyone out, Google in" is open to Google.
+SEARCH_BOT = "googlebot"
 
-    Only the one rule that matters for a homepage score: a ``User-agent: *``
-    group with ``Disallow: /``. Anything subtler (one bot, one folder) is the
-    full audit's to read.
-    """
-    agents: list[str] = []
-    in_rules = False
+
+def _robots_groups(robots_txt: str) -> list[tuple[set[str], list[tuple[str, str]]]]:
+    """robots.txt as (user agents, [(allow|disallow, path)]) groups."""
+    groups: list[tuple[set[str], list[tuple[str, str]]]] = []
+    agents: set[str] = set()
+    rules: list[tuple[str, str]] = []
     for raw in robots_txt.splitlines():
         line = raw.split("#", 1)[0].strip()
         if ":" not in line:
@@ -90,14 +93,30 @@ def _blocks_everyone(robots_txt: str) -> bool:
         key, value = (part.strip() for part in line.split(":", 1))
         key = key.lower()
         if key == "user-agent":
-            if in_rules:
-                agents, in_rules = [], False
-            agents.append(value)
-        elif key in ("disallow", "allow"):
-            in_rules = True
-            if key == "disallow" and value == "/" and "*" in agents:
-                return True
-    return False
+            if rules:
+                groups.append((agents, rules))
+                agents, rules = set(), []
+            agents.add(value.lower())
+        elif key in ("disallow", "allow") and agents:
+            rules.append((key, value))
+    if agents:
+        groups.append((agents, rules))
+    return groups
+
+
+def _blocks_everyone(robots_txt: str) -> bool:
+    """True when robots.txt shuts Google out of the whole site.
+
+    Only the one rule that matters for a homepage score: the group Google
+    obeys (its own if there is one, else ``*``) has ``Disallow: /`` and no
+    ``Allow: /``. Anything subtler (one folder, another bot) is the full
+    audit's to read.
+    """
+    groups = _robots_groups(robots_txt)
+    own = [rules for agents, rules in groups if SEARCH_BOT in agents]
+    applies = own or [rules for agents, rules in groups if "*" in agents]
+    rules = [rule for group in applies for rule in group]
+    return ("disallow", "/") in rules and ("allow", "/") not in rules
 
 
 def _indexable(root: PageSignals, plan: CrawlPlan | None, robots_txt: str | None, crawl_failed: bool) -> Check:
@@ -121,6 +140,10 @@ def _sitemap(plan: CrawlPlan | None, crawl_failed: bool) -> Check:
         return Check("sitemap", Group.FOUND, Status.UNKNOWN if crawl_failed else Status.PENDING)
     if not plan.sitemap_url:
         return Check("sitemap", Group.FOUND, Status.WARN, {"pages": 0})
+    if not plan.total_sitemap_urls:
+        # The address answered but listed nothing: an empty file, or a
+        # single-page app serving its HTML for every path, /sitemap.xml too.
+        return Check("sitemap", Group.FOUND, Status.WARN, {"pages": 0, "empty": True})
     return Check("sitemap", Group.FOUND, Status.PASS, {"pages": plan.total_sitemap_urls})
 
 
@@ -137,16 +160,28 @@ def _title(root: PageSignals) -> Check:
     text = (root.title or "").strip()
     if not text:
         return Check("title", Group.UNDERSTOOD, Status.FAIL, {"length": 0})
-    ok = TITLE_MIN <= len(text) <= TITLE_MAX
-    return Check("title", Group.UNDERSTOOD, Status.PASS if ok else Status.WARN, {"text": text, "length": len(text)})
+    return _length_check("title", text, TITLE_MIN, TITLE_MAX)
 
 
 def _description(root: PageSignals) -> Check:
     text = (root.meta_description or "").strip()
     if not text:
         return Check("description", Group.UNDERSTOOD, Status.FAIL, {"length": 0})
-    ok = DESCRIPTION_MIN <= len(text) <= DESCRIPTION_MAX
-    return Check("description", Group.UNDERSTOOD, Status.PASS if ok else Status.WARN, {"text": text, "length": len(text)})
+    return _length_check("description", text, DESCRIPTION_MIN, DESCRIPTION_MAX)
+
+
+def _length_check(check_id: str, text: str, low: int, high: int) -> Check:
+    """Pass inside [low, high]; otherwise warn, naming the side it fell off.
+
+    The app words "too short" and "cut off" from ``bound`` rather than from
+    its own copy of the thresholds, which drifted from these once already.
+    """
+    length = len(text)
+    facts: dict[str, Any] = {"text": text, "length": length}
+    if low <= length <= high:
+        return Check(check_id, Group.UNDERSTOOD, Status.PASS, facts)
+    facts["bound"] = "short" if length < low else "long"
+    return Check(check_id, Group.UNDERSTOOD, Status.WARN, facts)
 
 
 def _heading(root: PageSignals) -> Check:
