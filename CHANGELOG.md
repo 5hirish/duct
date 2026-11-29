@@ -90,6 +90,10 @@ the desktop app on ARM64 Linux.
   makes can be undone from Activity in Duct. A project draft from your
   repository now fills the Brand tab too: tagline, tone, value proposition,
   words to use and avoid, and colours.
+- **HubSpot MCP preset.** It connects the HubSpot MCP server with one shared
+  OAuth client, held in settings, so rotating it does not orphan existing
+  connections. The tile is hidden until both `HUBSPOT_MCP_CLIENT_ID` and
+  `HUBSPOT_MCP_CLIENT_SECRET` are set.
 
 ### Changed
 
