@@ -517,6 +517,10 @@ msgid "{label} API key"
 msgstr "{label} API-Schlüssel"
 
 #: src/components/connections/McpConnectDialog.jsx
+msgid "{label} can change your data as well as read it, so Duct asks you before every call to it."
+msgstr "{label} kann deine Daten nicht nur lesen, sondern auch ändern, daher fragt Duct dich vor jedem Aufruf."
+
+#: src/components/connections/McpConnectDialog.jsx
 msgid "{label} can reach your account’s secrets, so Duct asks you before every call to it."
 msgstr "{label} kann auf die Geheimnisse deines Kontos zugreifen, daher fragt Duct dich vor jedem Aufruf."
 
@@ -3447,7 +3451,7 @@ msgstr "Verbraucher"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Contacts, deals and pipeline stages from your HubSpot account. Grant read-only permissions during sign-in. Until Duct's connector is listed, HubSpot will ask you to type \"I accept the risk\" to continue."
-msgstr ""
+msgstr "Kontakte, Deals und Pipeline-Phasen aus deinem HubSpot-Konto. Erteile bei der Anmeldung nur Leserechte. Solange der Connector von Duct nicht gelistet ist, bittet HubSpot dich, „I accept the risk“ einzugeben, um fortzufahren."
 
 #: src/lib/agentScopes.js
 msgid "Content"
@@ -4393,6 +4397,10 @@ msgstr "Duct {version} ist verfügbar"
 #: src/components/connections/McpServers.jsx
 #~ msgid "Duct asks before it runs a tool its server doesn’t mark as read-only, and before every call to a server you added by address."
 #~ msgstr "Duct fragt, bevor es ein Tool ausführt, das sein Server nicht als schreibgeschützt markiert, und vor jedem Aufruf an einen Server, den du nach Adresse hinzugefügt hast."
+
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Duct asks you before every call to {label}."
+msgstr "Duct fragt dich vor jedem Aufruf an {label}."
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Duct asks you before every call to a server added by address."

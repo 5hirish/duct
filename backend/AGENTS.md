@@ -752,12 +752,13 @@ Postgres `DATABASE_URL` names.
     off by default). On a server added by address every call shows the
     approval card: a stranger's "read-only" still carries the agent's
     arguments to the stranger. Infrastructure presets (Railway, Cloudflare)
-    stay untrusted too, because their reads return secrets. Infrastructure
-    presets (Railway, Cloudflare) stay untrusted too, because their reads
-    return secrets. An application preset whose tool list is not narrowed by
-    the consent scope (HubSpot) stays untrusted as well, because a View-only
-    install still lists every tool and the card (not the grant) is what stops
-    a write. The card gets the arguments whole; a call too long to show
+    stay untrusted too, because their reads return secrets. An application
+    preset whose tool list is not narrowed by the consent scope (HubSpot)
+    stays untrusted as well, because a View-only install still lists every
+    tool and the card (not the grant) is what stops a write. The connect
+    dialog says which of those reasons applies (`ASKS_FIRST_BECAUSE` in
+    `McpConnectDialog.jsx`), so a new untrusted preset adds its id there. The
+    card gets the arguments whole; a call too long to show
     (`APPROVAL_ARGUMENT_CHARS`) is refused, never cut.
   - **Sign-in is GitHub's shape.** Start (signed in) parks the flow under the
     OAuth `state`; the callback parks the tokens as a grant; only the user who

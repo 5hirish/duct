@@ -441,6 +441,10 @@ msgid "{label} API key"
 msgstr "{label} API 密钥"
 
 #: src/components/connections/McpConnectDialog.jsx
+msgid "{label} can change your data as well as read it, so Duct asks you before every call to it."
+msgstr "{label} 不仅能读取你的数据，还能修改它，因此 Duct 在每次调用前都会征求你的同意。"
+
+#: src/components/connections/McpConnectDialog.jsx
 msgid "{label} can reach your account’s secrets, so Duct asks you before every call to it."
 msgstr "{label} 可以访问你账户的敏感信息，因此 Duct 在每次调用前都会征求你的同意。"
 
@@ -3002,7 +3006,7 @@ msgstr "消费者"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Contacts, deals and pipeline stages from your HubSpot account. Grant read-only permissions during sign-in. Until Duct's connector is listed, HubSpot will ask you to type \"I accept the risk\" to continue."
-msgstr ""
+msgstr "来自你 HubSpot 账户的联系人、交易和销售管道阶段。登录时请只授予只读权限。在 Duct 的连接器上架之前，HubSpot 会要求你输入“I accept the risk”才能继续。"
 
 #: src/lib/agentScopes.js
 msgid "Content"
@@ -3828,6 +3832,10 @@ msgstr "Duct"
 #: src/components/UpdateToast.jsx
 msgid "Duct {version} is available"
 msgstr "Duct {version} 可用"
+
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Duct asks you before every call to {label}."
+msgstr "Duct 在每次调用 {label} 前都会询问你。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Duct asks you before every call to a server added by address."
