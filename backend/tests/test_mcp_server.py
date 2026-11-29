@@ -1,9 +1,12 @@
-"""Duct's MCP server: the transport, the token, and the three setup tools.
+"""Duct's MCP server: the transport, the token, and the four project tools.
 
 What these pin, in the order a reviewer would worry about them:
 
-  * an outside agent's write is always a draft: it never replaces what the
-    person typed or confirmed, and never outranks their live site;
+  * an outside agent's draft never replaces what the person typed or
+    confirmed, and never outranks their live site;
+  * an edit the person asks for (update_project) can replace anything, is
+    recorded with what it replaced, and one undo puts that back without
+    wiping out a later change;
   * a token reaches only its owner's projects, and a stranger's project reads
     exactly like a made-up id;
   * a token works on /mcp and nowhere else, and a sign-in JWT does not work on
@@ -32,7 +35,7 @@ from models.activity import ActivityLog
 from models.auth import McpToken, User
 from models.membership import ProjectMember
 from models.project import Project
-from routes import mcp_server, mcp_tokens
+from routes import mcp_server, mcp_tokens, user_projects
 from service.auth import get_current_user
 from service.mcp_server.protocol import PROTOCOL_VERSIONS
 from service.mcp_tokens import MAX_ACTIVE_TOKENS, TOKEN_PREFIX, mint
@@ -87,6 +90,7 @@ def env():
     app = FastAPI()
     app.include_router(mcp_server.router)
     app.include_router(mcp_tokens.router, prefix="/api/user/mcp-tokens")
+    app.include_router(user_projects.router, prefix="/api/user/projects")
     state = _Env(session, TestClient(app, raise_server_exceptions=False))
 
     def _session():
@@ -106,7 +110,8 @@ def test_initialize_echoes_a_version_the_client_speaks_and_offers_tools(env):
     out = env.rpc(token, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                         "clientInfo": {"name": "claude-code", "version": "2"}}).json()["result"]
     assert out["protocolVersion"] == "2025-06-18"
-    assert out["capabilities"] == {"tools": {"listChanged": False}}
+    # Prompts too: the playbooks a person can run as a slash command.
+    assert out["capabilities"] == {"tools": {"listChanged": False}, "prompts": {"listChanged": False}}
     assert "draft_project" in out["instructions"]
 
     newer = env.rpc(token, "initialize", {"protocolVersion": "2099-01-01"}).json()["result"]
@@ -119,13 +124,15 @@ def test_a_notification_is_acknowledged_with_an_empty_202(env):
     assert (res.status_code, res.content) == (202, b"")
 
 
-def test_the_tool_list_is_the_three_setup_tools_with_flat_schemas(env):
+def test_the_tool_list_is_the_four_project_tools_with_flat_schemas(env):
     token = env.token(env.user("ana@acme.example"))
     tools = {t["name"]: t for t in env.rpc(token, "tools/list").json()["result"]["tools"]}
-    assert set(tools) == {"list_projects", "get_project", "draft_project"}
+    assert set(tools) == {"list_projects", "get_project", "draft_project", "update_project"}
     assert tools["get_project"]["annotations"]["readOnlyHint"] is True
     assert tools["draft_project"]["annotations"]["readOnlyHint"] is False
-    assert all(t["annotations"]["destructiveHint"] is False for t in tools.values())
+    # Only the edit replaces what the person set, so only it asks a client to
+    # confirm the call with them first.
+    assert {n for n, t in tools.items() if t["annotations"]["destructiveHint"]} == {"update_project"}
     # Several clients resolve no $ref; tool_schema inlines them.
     assert "$ref" not in str(tools["draft_project"]["inputSchema"])
     fields = tools["draft_project"]["inputSchema"]["properties"]["fields"]["properties"]
@@ -223,7 +230,9 @@ def test_list_projects_shows_only_what_the_person_can_reach(env):
     by_name = {p["name"]: p for p in out["projects"]}
     assert set(by_name) == {"Acme", "Shared"}
     assert (by_name["Acme"]["role"], by_name["Shared"]["role"]) == ("owner", "collaborator")
-    assert by_name["Acme"]["review_url"].endswith(f"/project/{mine.id}")
+    assert by_name["Acme"]["review_url"].split("?")[0].endswith(f"/project/{mine.id}")
+    # Tagged, so a visit from an agent's link is countable in the app's analytics.
+    assert "utm_source=mcp" in by_name["Acme"]["review_url"]
 
 
 def test_a_strangers_project_reads_exactly_like_a_made_up_one(env):
@@ -302,6 +311,35 @@ def test_a_draft_never_replaces_the_person_or_their_site(env):
     assert project.company_name == "Acme Labs"
 
 
+def test_a_draft_fills_the_content_brand_and_never_what_the_person_wrote(env):
+    # Only the project fields could be drafted, so an MCP setup left the
+    # Content Studio's Brand tab empty: the person typed the tagline, tone and
+    # colours their own README and stylesheet already held.
+    ana = env.user("ana@acme.example")
+    project = env.project(ana, name="Acme", content_brand={"tone": "What I typed"})
+    out = env.call(env.token(ana), "draft_project", {
+        "project_id": str(project.id),
+        "fields": {
+            "tagline": "Dinners, planned.", "description": "Plans a week of dinners from what is in the fridge.",
+            "tone": "From the README", "value_prop": "Recipes from your fridge, not a store.",
+            "content_goal": "App installs", "do_say": "fridge, fifteen minutes", "do_not_say": "diet, guilt",
+            "primary_color": "#e85d2a", "visual_style": "warm, flat, hand-drawn",
+        },
+    })["structuredContent"]
+    assert "tone" not in out["changed"] and "never replaces" in {k["field"]: k["reason"] for k in out["kept"]}["tone"]
+    env.session.refresh(project)
+    assert project.tagline == "Dinners, planned."
+    assert project.content_brand == {
+        "tone": "What I typed", "value_prop": "Recipes from your fridge, not a store.",
+        "content_goal": "App installs", "do_say": "fridge, fifteen minutes", "do_not_say": "diet, guilt",
+    }
+    assert project.content_visual_assets == {"primary_color": "#E85D2A", "style": "warm, flat, hand-drawn"}
+    assert project.provenance["tagline"] == PROVENANCE_DOCUMENT
+
+    bad = env.call(env.token(ana), "draft_project", {"project_id": str(project.id), "fields": {"primary_color": "orange"}})
+    assert bad["isError"]
+
+
 def test_running_the_same_draft_again_changes_nothing(env):
     ana = env.user("ana@acme.example")
     token = env.token(ana)
@@ -338,6 +376,158 @@ def test_a_bad_draft_is_an_error_the_model_can_read_and_writes_nothing(env, argu
     assert out["isError"]
     assert out["structuredContent"]["error"]
     assert env.session.execute(select(Project)).scalars().all() == []
+
+
+# -- update_project and its undo ------------------------------------------------
+
+def _edit_rows(env, project_id):
+    return env.session.execute(
+        select(ActivityLog).where(ActivityLog.project_id == project_id, ActivityLog.action == "project.edited")
+    ).scalars().all()
+
+
+def test_an_edit_replaces_what_the_person_set_and_records_what_it_replaced(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana, pitch="Glow up with AI", industry="Education",
+                          provenance={"pitch": PROVENANCE_USER, "industry": PROVENANCE_CRAWL})
+    out = env.call(env.token(ana), "update_project", {
+        "project_id": str(project.id),
+        "fields": {"pitch": "Stop second-guessing what you wear.", "industry": "Education"},
+    })
+    assert not out["isError"], out
+    result = out["structuredContent"]
+    assert result["changed"] == ["pitch", "industry"]
+    assert "/activity" in result["undo"]
+    env.session.refresh(project)
+    assert project.pitch == "Stop second-guessing what you wear."
+    assert project.provenance == {"pitch": PROVENANCE_USER, "industry": PROVENANCE_USER}
+
+    [log] = _edit_rows(env, project.id)
+    assert log.source == "agent"
+    assert log.data["before"] == {"pitch": "Glow up with AI", "industry": "Education"}
+    assert log.data["before_labels"] == {"pitch": PROVENANCE_USER, "industry": PROVENANCE_CRAWL}
+
+
+def test_an_edit_that_changes_nothing_records_nothing(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana, pitch="Same", provenance={"pitch": PROVENANCE_USER})
+    out = env.call(env.token(ana), "update_project",
+                   {"project_id": str(project.id), "fields": {"pitch": "Same"}})["structuredContent"]
+    assert (out["changed"], out["unchanged"]) == ([], ["pitch"])
+    assert _edit_rows(env, project.id) == []
+
+
+def test_an_edit_reaches_only_the_callers_projects_and_needs_a_field(env):
+    ana, bo = env.user("ana@acme.example"), env.user("bo@other.example")
+    theirs = env.project(bo, pitch="Bo's pitch")
+    out = env.call(env.token(ana), "update_project", {"project_id": str(theirs.id), "fields": {"pitch": "Mine now"}})
+    assert out["isError"] and "list_projects" in out["structuredContent"]["error"]
+    env.session.refresh(theirs)
+    assert theirs.pitch == "Bo's pitch"
+
+    mine = env.project(ana)
+    empty = env.call(env.token(ana), "update_project", {"project_id": str(mine.id), "fields": {}})
+    assert empty["isError"]
+
+
+def test_an_edit_sets_persona_quotes_and_a_draft_cannot(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    token = env.token(ana)
+
+    def edit(persona):
+        out = env.call(token, "update_project", {"project_id": str(project.id), "fields": {"personas": [persona]}})
+        assert not out["isError"], out
+        env.session.refresh(project)
+        return project.audience["personas"][0].get("quotes")
+
+    assert edit({"name": "Maya", "quotes": [" type me ", "type me", "I hate my season's colors"]}) == [
+        "type me", "I hate my season's colors",
+    ]
+    # An agent rewriting the description never saw the quotes: they stay.
+    assert edit({"name": "Maya", "description": "Three apps, three seasons."}) == [
+        "type me", "I hate my season's colors",
+    ]
+    assert edit({"name": "Maya", "quotes": []}) == []
+
+    too_many = env.call(token, "update_project", {"project_id": str(project.id), "fields": {
+        "personas": [{"name": "Maya", "quotes": ["a", "b", "c", "d"]}]}})
+    assert too_many["isError"]
+
+    # Pillars: an edit can say what one covers, and the pillar keeps its id
+    # (posts are filed under it); a name sent alone keeps its description.
+    project.content_pillars = {"items": [
+        {"id": "no_scores", "name": "No scores", "description": "Why MaxAura never rates you."},
+        {"id": "seasons", "name": "Seasons", "description": "What a season is.", "research_hint": "r/coloranalysis"},
+    ]}
+    env.session.add(project)
+    env.session.commit()
+    out = env.call(token, "update_project", {"project_id": str(project.id), "fields": {"content_pillars": [
+        {"name": "No scores", "description": "Why Coloris never rates you."}, "Seasons"]}})
+    assert not out["isError"], out
+    env.session.refresh(project)
+    assert project.content_pillars["items"] == [
+        {"id": "no_scores", "name": "No scores", "description": "Why Coloris never rates you."},
+        {"id": "seasons", "name": "Seasons", "description": "What a season is.", "research_hint": "r/coloranalysis"},
+    ]
+
+    # A draft reads files, and a line from a README is not the audience speaking.
+    drafted = env.call(token, "draft_project", {"project_id": str(project.id), "fields": {
+        "personas": [{"name": "Maya", "quotes": ["Best app ever!"]}]}})
+    assert drafted["isError"]
+
+
+def test_undo_puts_back_the_old_values_and_labels_once(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana, pitch="Old pitch", industry="Education", provenance={"pitch": PROVENANCE_USER})
+    env.call(env.token(ana), "update_project", {
+        "project_id": str(project.id), "fields": {"pitch": "New pitch", "industry": "SaaS & Software"},
+    })
+    [edit] = _edit_rows(env, project.id)
+    env.signed_in = ana
+    url = f"/api/user/projects/{project.id}/edits/{edit.id}/undo"
+
+    res = env.client.post(url)
+    assert res.status_code == 200, res.text
+    assert sorted(res.json()["restored"]) == ["industry", "pitch"]
+    env.session.expire_all()
+    project = env.session.get(Project, project.id)
+    assert (project.pitch, project.industry) == ("Old pitch", "Education")
+    assert project.provenance.get("pitch") == PROVENANCE_USER
+    assert "industry" not in project.provenance, "an unlabelled field goes back to unlabelled"
+
+    assert env.client.post(url).status_code == 409
+
+
+def test_undo_never_wipes_out_a_later_change(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana, pitch="Old pitch", company_name="Acme", provenance={})
+    token = env.token(ana)
+    env.call(token, "update_project", {"project_id": str(project.id),
+                                       "fields": {"pitch": "Agent pitch", "company_name": "Acme Labs"}})
+    [edit] = _edit_rows(env, project.id)
+    project.pitch = "Typed after the agent"
+    env.session.add(project)
+    env.session.commit()
+
+    env.signed_in = ana
+    out = env.client.post(f"/api/user/projects/{project.id}/edits/{edit.id}/undo").json()
+    assert (out["restored"], out["skipped"]) == (["company_name"], ["pitch"])
+    env.session.expire_all()
+    project = env.session.get(Project, project.id)
+    assert (project.pitch, project.company_name) == ("Typed after the agent", "Acme")
+
+
+def test_a_stranger_cannot_undo_or_even_find_an_edit(env):
+    ana, bo = env.user("ana@acme.example"), env.user("bo@other.example")
+    project = env.project(ana, pitch="Old")
+    env.call(env.token(ana), "update_project", {"project_id": str(project.id), "fields": {"pitch": "New"}})
+    [edit] = _edit_rows(env, project.id)
+    env.signed_in = bo
+    assert env.client.post(f"/api/user/projects/{project.id}/edits/{edit.id}/undo").status_code == 404
+    env.signed_in = ana
+    other = env.project(ana)
+    assert env.client.post(f"/api/user/projects/{other.id}/edits/{edit.id}/undo").status_code == 404
 
 
 # -- the token routes ------------------------------------------------------------

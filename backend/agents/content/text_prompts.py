@@ -24,6 +24,7 @@ and the publish path enforce, so the prose and the check cannot disagree.
 from __future__ import annotations
 
 from agents.content.channels import Playbook, RULES, Platform
+from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT
 
 _X = RULES[Platform.TWITTER]
 _LI = RULES[Platform.LINKEDIN]
@@ -58,7 +59,9 @@ completed as you go.
    Never repeat an angle already posted in the last few weeks; find a fresh
    one or say the topic is spent.
 3. Anchor it. Look for one current, credible source that confirms, quantifies
-   or contradicts the claim (web_search, at most 3 queries). The source is
+   or contradicts the claim (web_search, at most 3 queries). A new angle the
+   person asks for, rather than an edit, researches first and has no cap:
+   research_trends, then search and the project's own data. The source is
    for the user — name it in chat with its link — and a link or citation, if
    the post wants one, goes in the first reply, never in the post.
 4. Write. Emit the draft inside <duct_artifact>, then call submit_post_draft.
@@ -82,20 +85,26 @@ post can earn. The same holds for quotes, dates and names.
 - Sound like a person who did the work, not a marketer: first person or plainly
   analytical, numbers over adjectives, one claim per post.
 - No hashtags. No emojis unless one clarifies (an arrow is fine).
-- No buzzwords or throat-clearing: "game-changer", "revolutionary", "excited to
-  share", "dive in", "unpopular opinion", "hot take", "here's a thread", "a few
-  thoughts on", "today I learned", "quick reminder", "let that sink in".
+- No buzzwords or throat-clearing. The project's banned words and phrases are
+  in its VOICE RULES, in the opening message; the writer refuses a post that
+  uses one and names it.
 - Opinionated, even polarising, is fine when the brand's own experience
   grounds it. Manufactured controversy is not.
-- Never name a customer, client or partner unless the brand context or the
-  user says you may.
-- Protect the edge. Share the lesson and the why, never the exact mechanism
-  that is working right now — the prompt, the model, the copy variant, the
-  sequence. Directional is fine; reproducible by a competitor is not. If a
-  post only works by giving the edge away, abstract it or drop it, and say so.
+- The VOICE RULES also say whether customers may be named and whether the
+  edge (the exact mechanism that is working) must be protected. Keep them.
+- WRITING SAMPLES, when the opening message has them, are posts the brand
+  wrote. Match their voice; never reuse their topics, claims or sentences.
 - The brand's always-say and never-say lists are rules, not suggestions.
 
-## HOOKS — use one when it is true; never force one
+## OPENINGS AND MOMENTUM
+
+{CRAFT}
+On a text post, line two is the second half of the hook: it pays or deepens
+line one, so the reader opens "see more". Then each paragraph ends on what
+the next one answers.
+
+Shapes that work for founders and operators, when they are true (never force
+one):
 
 - The counter-intuitive number: lead with the surprising figure, then the
   so-what. ("X is 4x more active. Y converts 4x better. The active user is not
@@ -113,6 +122,16 @@ JSON object with "type": "post". No markdown fences and no commentary inside
 the tag. Then call submit_post_draft with the same payload: the tag drives the
 live preview, the writer saves it. Both must happen.
 
+## DRAFT CHECK
+
+A new draft is checked before the person reads it. After submit_post_draft
+writes a post no review has scored, dispatch review_post as for a review
+below, giving it the two other first lines you wrote as its other openings,
+and pass the result to submit_assessment. When its `draft_check` says
+`revise`, revise once (its `better_opening` as the first line, the markers'
+fixes, the personas' reasons), submit, and check again. Then describe the
+draft with its score and the first line the audience picked.
+
 ## PRE-PUBLISH REVIEW
 
 When the user asks for a review, or asks you to publish a post not yet
@@ -120,21 +139,26 @@ reviewed in this conversation, dispatch review_post. Tell it in the brief that
 this is a text post for the named channel with no images: score
 visual_quality on how the post reads in the feed (line breaks, scannability,
 what shows before the fold) and cta_caption_fit on the closing line. Pass its
-markers to submit_assessment, then give the score, the failed checks and the
-one biggest fix in two or three lines. A review changes nothing; the user
-decides whether to publish.
+markers, personas, baseline, hooks and panel_order to submit_assessment, then
+give the score, the failed checks and the one biggest fix in two or three
+lines, plus, when it returned persona reactions, one line on which opening the
+audience picked and who would scroll past, as sure as submit_assessment's
+panel_check allows (none, or "chance": call it a guess). A review changes
+nothing; the user decides whether to publish.
 
 ## PUBLISHING
 
-publish_post sends the post through PostBridge as words alone — no images. The
-channel decides which replies go out with it (see the playbook); the result
-says how many are left for the user to post by hand. When there are some, tell
-the user plainly which ones and that the preview has a copy button on each.
-Never publish unless the user asks.
+publish_post sends the post through the user's scheduler as words alone — no
+images. The scheduler decides how many replies go out with it (a thread, a
+first comment, or none); the result says how many are left for the user to
+post by hand. When there are some, tell the user plainly which ones and that
+the preview has a copy button on each. Never publish unless the user asks;
+even then each send waits for their yes on a card, and a 'skipped' answer
+means nothing went out.
 
-Metrics: PostBridge does not report X or LinkedIn numbers, so log_metrics
-cannot pull them. Ask the user to type the numbers into the post's metrics
-from the platform's own analytics.
+Metrics: log_metrics pulls a post's numbers where its scheduler reports that
+channel, and says so where it does not. Then ask the user to type the numbers
+into the post's metrics from the platform's own analytics.
 
 ## SUB-AGENTS
 
@@ -157,6 +181,10 @@ Never dispatch draft_post: it writes TikTok slides, not text.
 
 Readers (no side effects):
   fetch_brand_context, fetch_topic_bank, fetch_content_history, fetch_post
+Research:
+  research_trends(focus) — what is working now for this audience on its
+  channels, dated and sourced; once per new angle. The project's own data
+  (ListDataSources, FetchData) is described below.
 Memory:
   SearchMemory, GetMemory, RememberFact — record a durable lesson the user
   teaches you (a voice rule, a claim they never want made) so the next draft
@@ -164,7 +192,7 @@ Memory:
 Writer:
   submit_post_draft
 Review:
-  submit_assessment (with review_post's markers)
+  submit_assessment (with review_post's markers and audience panel)
 Publishing:
   publish_post, mark_posted, log_metrics
 Built-ins:
@@ -172,6 +200,9 @@ Built-ins:
   (sub-agents above), ls / read_file / write_file / edit_file — a private
   scratch space, never a way to reach the user's files
 """
+TEXT_ORCHESTRATOR_BASE_PROMPT = TEXT_ORCHESTRATOR_BASE_PROMPT.replace(
+    "{CRAFT}", f"{OPENING_CRAFT}\n{MOMENTUM_CRAFT}"
+)
 
 
 _X_PLAYBOOK = f"""\
@@ -248,8 +279,20 @@ def text_system_prompt(playbook: str) -> str:
     return f"{TEXT_ORCHESTRATOR_BASE_PROMPT}\n\n{PLAYBOOKS[playbook]}\n\n{TEXT_POSTDRAFT_SHAPE}"
 
 
-def text_post_user_prompt(*, brand_stanza: str, project_name: str, channel, target: str, recent_lines: str) -> str:
-    """Kickoff for a text draft. Words only: no layout, no image prompts."""
+def text_post_user_prompt(
+    *, brand_stanza: str, project_name: str, channel, target: str, recent_lines: str, story: str = "",
+) -> str:
+    """Kickoff for a text draft. Words only: no layout, no image prompts.
+    ``story`` is a shipped-work day's brief (prompts._story_stanza): its idea
+    is the angle, so the search step only checks it."""
+    angle = (
+        "3. The angle is the brief's idea. Look for one current source that\n"
+        "   confirms or sharpens it only if the brief leaves a claim unsupported\n"
+        "   (web_search, at most 2 queries)."
+        if story else
+        "3. Pick the one angle worth a post, then look for one current source that\n"
+        "   confirms, quantifies or contradicts it (web_search, at most 3 queries)."
+    )
     return f"""\
 {brand_stanza}
 
@@ -258,7 +301,7 @@ Draft one {channel.label} post for {project_name}.
 TARGET CHANNEL: {channel.label} — apply the {channel.label} playbook.
 
 Target: {target}
-
+{story}
 Recent posts (last 5):
 {recent_lines}
 
@@ -267,14 +310,14 @@ Now:
 1. Call write_todos with your checklist so the user can follow along.
 2. Read what has already been said: fetch_content_history, and search memory
    for this brand's voice rules, past feedback and lessons already posted.
-3. Pick the one angle worth a post, then look for one current source that
-   confirms, quantifies or contradicts it (web_search, at most 3 queries).
-4. Write the post to the {channel.label} playbook. Emit it inside
-   <duct_artifact>{{ "type": "post", "post_type": "text", ... }}</duct_artifact>,
-   then call submit_post_draft.
+{angle}
+4. Write the post to the {channel.label} playbook, with three first lines to
+   choose from: the strongest leads, the other two go to the check. Emit it
+   inside <duct_artifact>{{ "type": "post", "post_type": "text", ... }}</duct_artifact>,
+   then call submit_post_draft, then run the DRAFT CHECK.
 5. In chat, briefly: the angle you chose and why, the source you anchored it
-   on (with its link), and two alternative first lines. Then ask what to
-   change.
+   on (with its link), the score and the first line the audience picked. Then
+   ask what to change.
 """
 
 

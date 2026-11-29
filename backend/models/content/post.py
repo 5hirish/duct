@@ -62,6 +62,13 @@ class ContentPost(SQLModel, table=True):
         sa_column=Column(json_column(), nullable=False, server_default="[]"),
     )
     slides_html: str = Field(default="", sa_column=Column(Text, nullable=False, server_default=""))
+    # Each slide's earlier states, keyed by slide_id, oldest first and capped
+    # (agents/content/slide_versions.py), so "go back to the last one" is a
+    # restore and not a regeneration. Not shown to the agent.
+    slide_versions: dict = Field(
+        default_factory=dict,
+        sa_column=Column(json_column(), nullable=False, server_default="{}"),
+    )
     # The post's words on every platform: a TikTok caption, the tweet, the
     # LinkedIn post. A text post (post_type "text") is this, with no slides.
     # Its limit is the channel's, in agents/content/channels.RULES.
@@ -110,8 +117,14 @@ class ContentPost(SQLModel, table=True):
     # flow or a migrated MaxAura plan); "" / "external" when it appeared on the
     # account from elsewhere (TikTok Studio, PostBridge dashboard).
     published_via: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
-    post_bridge_post_id: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
-    post_bridge_result_id: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
+    # The scheduler that holds the post once Duct sent it (PublisherSpec.id:
+    # "post_bridge", "zernio"), and its ids there: the post's, and the handle
+    # its numbers are read by. Only that scheduler can change, cancel or
+    # report on the post, so it is stored with it rather than read off
+    # whichever scheduler the project uses now.
+    publisher: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
+    publisher_post_id: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
+    publisher_metrics_id: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
 
     perf: dict = Field(
         default_factory=dict,

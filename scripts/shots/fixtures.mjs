@@ -4,7 +4,13 @@
 // hatches the mock understands — `{ __answer__ }` answers the pending
 // question, `{ __send__ }` is the user typing the next message.
 import { readFileSync } from "node:fs";
-import { ANSWERS, BRIEF_HTML, CHANGE_SET, CHANGE_SET_HISTORY, CONNECTOR_SESSIONS, DRAFT_POST, MEMORIES, PAID_BRIEF_HTML, PLAN, PRODUCT_BRIEF_HTML, PRODUCT_CHANGE_SET, STORY } from "../../app/src/lib/__fixtures__/solo-story.mjs";
+import * as story from "../../app/src/lib/__fixtures__/solo-story.mjs";
+import * as content from "./routes/content.mjs";
+import * as library from "./routes/library.mjs";
+import * as onboarding from "./routes/onboarding.mjs";
+import * as settings from "./routes/settings.mjs";
+import * as toolbox from "./routes/toolbox.mjs";
+import { ANSWERS, AUDIT_REPORT, BRIEF_HTML, CHANGE_SET, CHANGE_SET_HISTORY, CONNECTOR_SESSIONS, DRAFT_POST, MEMORIES, PAID_BRIEF_HTML, PLAN, PRODUCT_BRIEF_HTML, PRODUCT_CHANGE_SET, STORY } from "../../app/src/lib/__fixtures__/solo-story.mjs";
 
 // The backend's slide CSS, rendered once from agents/content/templates.py
 // (see assets/slides-head.html for how). The live slide preview reads its
@@ -241,7 +247,8 @@ export function contentFrames() {
     say(`Day 3, *${day.topic}*. Six slides: the rule, why 12%, the one account that makes it stick, and a save prompt for the 25th.`),
     { event: "post_draft_updated", payload: { ...withoutImage, slides_html: slidesHtml() } },
     ...step("generate_image:slide-01", "Image · slide 1 of 6"),
-    { event: "post_draft_updated", payload: { ...DRAFT_POST, slides_html: slidesHtml() } },
+    // The image landing on slide 1 is where the preview goes (PostViewport's _focus).
+    { event: "post_draft_updated", payload: { ...DRAFT_POST, slides_html: slidesHtml() }, inline_preview: { slide_id: "slide-01" } },
     say(" Slide 1 is in so you can see the look. Three more images to go: say the word, or change the hook first."),
     { event: "message_stop" },
     usage(23800, 3400),
@@ -249,9 +256,75 @@ export function contentFrames() {
   ];
 }
 
+// A recorded run's frames, from app/src/lib/__fixtures__.
+const recorded = (name) => JSON.parse(readFileSync(new URL(`../../app/src/lib/__fixtures__/${name}`, import.meta.url), "utf8"));
+
+// The recorded audit run with the story's report as its first version, in
+// the shape the backend emits (agents/audit/v1/runner.py: AuditReport's
+// model_dump). The recording's version carries only the URL, so without the
+// swap the report pane says "Working on your report" forever.
 export function auditFrames() {
-  // Not captured today; the mock still wants a file for the audit agent.
-  return [{ event: "pipeline_started", status: "running" }, { event: "pipeline_finished", status: "success" }];
+  const report = {
+    url: AUDIT_REPORT.url,
+    generated_at: AUDIT_REPORT.generated_at,
+    update_label: "Initial audit",
+    executive_summary: AUDIT_REPORT.key_signals.join(" · "),
+    report_mode: "template",
+    structured_data: AUDIT_REPORT,
+  };
+  return recorded("audit-run.json").map((frame) => (frame.event === "artifact_version" ? { ...frame, payload: report } : frame));
+}
+
+// A plan session (mode plan_month) over the story's plan: the recorded run,
+// whose plan_generated carries an empty September, with the plan the board
+// shows in its place, so the session and the board are the same week.
+export function planFrames() {
+  const plan = content.routes(story)[`GET /api/content/plans/${PLAN.id}`];
+  return recorded("content-plan.json").map((frame) => (frame.event === "plan_generated" ? { ...frame, payload: plan } : frame));
+}
+
+// The same session after "rethink the rest of the week": revise_plan_days
+// proposes new ideas for the two days nothing has been drafted for, and most
+// of the planner's tags move with them. Only those days are drawn, before and
+// after; Accept writes them and nothing else.
+const REWORKED_DAYS = {
+  3: {
+    topic: "Your client pays in 60 days. Your rent is due in 30.",
+    hook_text: "Your client pays in 60 days. Your rent is due in 30.",
+    pillar: "Money habits", hook_type: "contrast", hook_emotion: "recognition",
+    post_type: "video", format_slug: "talking-head", platforms: ["tiktok", "youtube"],
+    funnel_stage: "awareness", objective: "shares",
+  },
+  4: {
+    topic: "Three invoices, three months: plan on what you have, not what you're owed",
+    hook_text: "Plan on what you have, not what you're owed",
+    pillar: "Tax without fear", hook_type: "checklist", hook_emotion: "relief",
+    funnel_stage: "consideration", objective: "saves", series: "Cash flow, 1/3",
+    experiment: "a checklist slideshow against the account's talking-head average on saves",
+  },
+};
+
+// The plan as Accept saves it: the story's week with the reworked days in.
+export function reworkedPlan() {
+  const plan = content.routes(story)[`GET /api/content/plans/${PLAN.id}`];
+  return { ...plan, days: plan.days.map((d, i) => (REWORKED_DAYS[i] ? { ...d, ...REWORKED_DAYS[i] } : d)) };
+}
+
+export function planChangeFrames() {
+  const plan = content.routes(story)[`GET /api/content/plans/${PLAN.id}`];
+  const indexes = Object.keys(REWORKED_DAYS).map(Number);
+  const proposal = {
+    ...plan,
+    id: null,
+    status: "proposed",
+    proposal_id: "proposal-rework",
+    replaces_plan_id: plan.id,
+    only_days: true,
+    changed_days: indexes,
+    previous_days: indexes.map((i) => plan.days[i]),
+    days: plan.days.map((d, i) => (REWORKED_DAYS[i] ? { ...d, ...REWORKED_DAYS[i] } : d)),
+  };
+  return recorded("content-plan.json").map((frame) => (frame.event === "plan_generated" ? { ...frame, payload: proposal } : frame));
 }
 
 // A change set as GET /api/execute/{id} returns it. ChangeSetCard re-reads
@@ -267,10 +340,38 @@ const apiRow = (cs) => ({
 });
 const PROPOSED = [CHANGE_SET, PRODUCT_CHANGE_SET, ...CONNECTOR_SESSIONS.map((s) => s.change_set).filter(Boolean)];
 
-// What the app asks the backend for around a session, answered from the
-// story so the shell around the workspace is not empty.
+// GET …/memory as the backend answers it: newest first, the kinds present.
+function memoryList(rows) {
+  const items = [...rows].sort((a, b) => (a.observed_at < b.observed_at ? 1 : -1));
+  return { items, kinds: [...new Set(items.map((m) => m.kind))], memory_paused: false };
+}
+
+// The project as the app keeps it in localStorage (lib/projects.js), every
+// section filled; a signed-in capture stores this, or Project context draws
+// empty fields.
+export function project() {
+  return settings.projectProfile(story);
+}
+
+// Ids the story does not name but a screen opens: the design canvas's
+// document and post pages (design/tools/screens.mjs).
+export const SHOWCASE = Object.freeze({
+  artifactId: library.SHOWCASE_ARTIFACT_ID,
+  // Posted, with synced numbers and a review score (routes/content.mjs).
+  postedPostId: "post_1",
+});
+
+// What the app asks the backend for, answered from the story so every screen
+// draws Solo's week rather than an empty state. Each area's routes live in
+// routes/<area>.mjs with the backend handler each shape follows; the few
+// below are the ones the session screenshots needed first.
 export function routes() {
   return {
+    ...content.routes(story),
+    ...library.routes(story),
+    ...onboarding.routes(story),
+    ...settings.routes(story),
+    ...toolbox.routes(story),
     ...Object.fromEntries(PROPOSED.map((cs) => [`GET /api/execute/${cs.id}`, apiRow(cs)])),
     "GET /api/providers/status": {
       chatgpt_auth_enabled: true,
@@ -282,14 +383,22 @@ export function routes() {
     "GET /api/user/projects": [
       { id: STORY.project.id, name: STORY.project.name, url: `https://${STORY.company.site}`, profile: { company: { name: STORY.company.name, industry: STORY.company.industry } } },
     ],
+    // The inventory's vocabulary (lib/dataSources.js): "bound" is a source this
+    // project reads. "connected" is not a status, and read as none connected.
     [`GET /api/user/projects/${STORY.project.id}/data-sources`]: [
-      { connector_type: "google_ads", status: "connected", account_name: STORY.ads.accountName },
-      { connector_type: "ga4", status: "connected", account_name: "Solo web + app" },
-      { connector_type: "search_console", status: "connected", account_name: STORY.company.site },
-      { connector_type: "stripe", status: "connected", account_name: "Solo" },
-      { connector_type: "clarity", status: "connected", account_name: "Solo Android" },
+      { connector_id: "google_ads", connector_type: "google_ads", status: "bound", account_name: STORY.ads.accountName },
+      { connector_id: "ga4", connector_type: "ga4", status: "bound", account_name: "Solo web + app" },
+      { connector_id: "gsc", connector_type: "gsc", status: "bound", account_name: STORY.company.site },
+      { connector_id: "stripe", connector_type: "stripe", status: "bound", account_name: "Solo" },
+      { connector_id: "clarity", connector_type: "clarity", status: "bound", account_name: "Solo Android" },
     ],
     "GET /api/content/plans": [{ id: PLAN.id, name: PLAN.name, start_date: PLAN.start_date }],
+    // Both memory tabs, so check:layout measures them with rows on screen.
+    [`GET /api/user/projects/${STORY.project.id}/memory`]: memoryList(MEMORIES),
+    "GET /api/user/memory": memoryList([
+      { id: "pm-1", kind: "communication", status: "confirmed", title: "Give me the number first, then the why", body: "", source_type: "user", recorded_at: "2026-09-12T09:00:00Z", observed_at: "2026-09-12", source_refs: [] },
+      { id: "pm-2", kind: "tooling", status: "proposed", title: "Trusts GA4 over the Ads conversion count", body: "", source_type: "agent", recorded_at: "2026-09-10T09:00:00Z", observed_at: "2026-09-10", source_refs: [] },
+    ]),
     // The Executions page: this week's proposal on top of what already went through.
     "GET /api/execute": [CHANGE_SET, ...CHANGE_SET_HISTORY],
     "GET /api/execute/ops": [

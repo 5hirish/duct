@@ -27,8 +27,18 @@ from models.auth import User
 from models.connector import ConnectorCredential
 from service.mcp import oauth
 from service.mcp.client import CODE_REAUTH, CODE_UNREACHABLE, McpCallError
-from service.mcp.store import ACCESS_TOKEN, API_KEY, AUTH, MCP_CONNECTOR_TYPE, servers_for_user
+from service.mcp.store import (
+    ACCESS_TOKEN,
+    API_KEY,
+    AUTH,
+    MCP_CONNECTOR_TYPE,
+    CLIENT_SECRET,
+    CLIENT_ID,
+    AUTH_METHOD,
+    servers_for_user,
+)
 from tests.conftest import make_sqlite_engine
+from tests.fakes import FakeMcpServer
 
 API = "https://api.duct.test"
 APP = "https://app.duct.test"
@@ -45,16 +55,31 @@ PLAN = oauth.AuthPlan(
 )
 
 
-@pytest.fixture
-def cfg(monkeypatch):
+def _install_config(monkeypatch, **overrides):
+    """Point the routes, oath, and credentials modules at one Configs object, with optional overrides."""
     config = Configs(
         api_public_url=API,
         frontend_origin=APP,
         credentials_encryption_key=Fernet.generate_key().decode(),
+        **overrides,
     )
     for module in (mcp_routes, oauth, credentials_service):
         monkeypatch.setattr(module, "get_configs", lambda: config)
     return config
+
+
+@pytest.fixture
+def cfg(monkeypatch):
+    return _install_config(monkeypatch)
+
+
+@pytest.fixture
+def hubspot_cfg(monkeypatch):
+    return _install_config(
+        monkeypatch,
+        hubspot_mcp_client_id="hubspot-client",
+        hubspot_mcp_client_secret="hubspot-secret",
+    )
 
 
 @pytest.fixture
@@ -85,7 +110,7 @@ def mallory(db):
 def vendor(monkeypatch):
     """The vendor's side, stubbed at the service seam: what discovery found,
     what the code exchanged for, and which credentials a probe accepted."""
-    state = {"plan": PLAN, "probed": [], "refuse": False, "down": False}
+    state = {"plan": PLAN, "probed": [], "refuse": False, "down": False, "registered": []}
 
     async def discover(url):
         if isinstance(state["plan"], Exception):
@@ -93,7 +118,12 @@ def vendor(monkeypatch):
         return state["plan"]
 
     async def register(plan):
-        return oauth.ClientRegistration(client_id="dcr-client")
+        state["registered"].append(plan)
+        return oauth.ClientRegistration(
+            client_id="dcr-client",
+            client_secret="dcr-secret",
+            auth_method="client_secret_basic",
+        )
 
     async def exchange_code(**kwargs):
         state["exchanged"] = kwargs
@@ -142,9 +172,10 @@ def _rows(db) -> list[ConnectorCredential]:
     return list(db.execute(select(ConnectorCredential)).scalars())
 
 
-def _signed_in(browser, user, *, client: str = "") -> str:
-    """Start a sign-in as ``user`` and come back from the vendor; returns the grant code."""
-    started = browser.as_(user).post("/api/user/mcp/servers", json={"preset": "openseo", "client": client}).json()
+def _signed_in(browser, user, *, preset: str = "openseo", client: str = "") -> str:
+    """Start a sign-in for ``preset`` and come back from the vendor; returns
+    the location the callback redirected to."""
+    started = browser.as_(user).post("/api/user/mcp/servers", json={"preset": preset, "client": client}).json()
     assert started["status"] == "authorize"
     state = _query(started["authorize_url"])["state"]
     back = browser.http.get(f"/auth/mcp/callback?code=the-code&state={state}")
@@ -189,6 +220,9 @@ def test_a_sign_in_is_kept_when_the_server_blips_on_the_first_listing(browser, d
     assert claimed.status_code == 200
     (row,) = _rows(db)
     assert row.last_validated_at is None
+    # Kept, and the card says why it may not work yet.
+    assert claimed.json()["server"]["status"] == "failing"
+    assert claimed.json()["server"]["problem"] == "unreachable"
 
 
 def test_a_token_refused_straight_after_sign_in_is_not_kept(browser, db, alice, vendor):
@@ -270,6 +304,79 @@ def test_an_open_server_connects_without_a_sign_in(browser, db, alice, vendor):
     assert answer.json()["server"]["name"] == "Docs"
 
 
+def test_connect_hubspot_uses_the_shared_client_and_skips_registration(browser, db, alice, hubspot_cfg, vendor):
+    answer = browser.as_(alice).post("/api/user/mcp/servers", json={"preset": "hubspot", "name": "HubSpot"})
+    assert answer.json()["status"] == "authorize"
+    assert "client_id=hubspot-client" in answer.json()["authorize_url"]
+    assert vendor["registered"] == []  # DCR was not attempted
+
+
+@pytest.mark.parametrize("client_id, client_secret", [
+    ("", ""),
+    ("hubspot-client", ""),
+    ("", "hubspot-secret"),
+])
+def test_connect_hubspot_with_incomplete_settings_is_unavailable(browser, monkeypatch, alice, client_id, client_secret):
+    _install_config(
+        monkeypatch,
+        hubspot_mcp_client_id=client_id,
+        hubspot_mcp_client_secret=client_secret,
+    )
+    refused = browser.as_(alice).post("/api/user/mcp/servers", json={"preset": "hubspot"})
+    assert refused.status_code == 503
+
+
+def test_a_dcr_preset_still_registers_a_client(browser, db, alice, cfg, vendor):
+    started = browser.as_(alice).post("/api/user/mcp/servers", json={"preset": "openseo"}).json()
+    assert started["status"] == "authorize"
+    assert len(vendor["registered"]) == 1
+
+
+@pytest.mark.parametrize("client_id, client_secret", [
+    ("", ""),
+    ("hubspot-client", ""),
+    ("", "hubspot-secret"),
+])
+def test_a_shared_client_preset_needs_both_settings(browser, monkeypatch, alice, client_id, client_secret):
+    _install_config(
+        monkeypatch,
+        hubspot_mcp_client_id=client_id,
+        hubspot_mcp_client_secret=client_secret,
+    )
+    listed = browser.as_(alice).get("/api/user/mcp/presets").json()["presets"]
+    assert "hubspot" not in {p["id"] for p in listed}
+
+
+def test_a_configured_shared_client_preset_is_offered(browser, alice, hubspot_cfg):
+    listed = browser.as_(alice).get("/api/user/mcp/presets").json()["presets"]
+    assert "hubspot" in {p["id"] for p in listed}
+
+
+def test_a_hubspot_sign_in_stores_no_client_secret(browser, db, alice, hubspot_cfg, vendor):
+    location = _signed_in(browser, alice, preset="hubspot")
+    code = _query(location)["auth_code"]
+
+    claimed = browser.as_(alice).post("/api/user/mcp/claim", json={"code": code})
+    assert claimed.status_code == 200
+
+    (row,) = _rows(db)
+    stored = credentials_service.decrypt_credentials(row.credentials_enc)
+    assert stored[CLIENT_SECRET] == ""
+    assert stored[CLIENT_ID] == "hubspot-client"
+    assert stored[AUTH_METHOD] == "client_secret_post"
+
+
+def test_a_dcr_sign_in_stores_its_per_registration_secret(browser, db, alice, cfg, vendor):
+    location = _signed_in(browser, alice, preset="openseo")
+    code = _query(location)["auth_code"]
+    browser.as_(alice).post("/api/user/mcp/claim", json={"code": code})
+
+    (row,) = _rows(db)
+    stored = credentials_service.decrypt_credentials(row.credentials_enc)
+    assert stored[CLIENT_SECRET] == "dcr-secret"
+    assert stored[AUTH_METHOD] == "client_secret_basic"
+
+
 @pytest.mark.parametrize("url", ["http://mcp.vendor.test/mcp", "https://localhost/mcp", "https://10.0.0.4/mcp"])
 def test_an_unsafe_address_is_refused_before_anything_is_called(browser, alice, vendor, url):
     vendor["plan"] = AssertionError("discovery must not run")
@@ -307,3 +414,54 @@ def test_the_client_metadata_document_is_public_and_names_itself(browser):
     assert document.status_code == 200
     assert document.json()["client_id"] == f"{API}{oauth.CLIENT_METADATA_PATH}"
     assert document.json()["redirect_uris"] == [f"{API}{oauth.CALLBACK_PATH}"]
+
+
+def _key_server(browser, user) -> str:
+    browser.as_(user).post("/api/user/mcp/servers", json={"url": SERVER, "api_key": "k-1"})
+    return browser.as_(user).get("/api/user/mcp/servers").json()["servers"][0]["id"]
+
+
+def _tools_server(token: str) -> FakeMcpServer:
+    server = FakeMcpServer(token=token)
+
+    @server.mcp.tool()
+    def lookup(term: str) -> str:
+        """Look a term up."""
+        return term
+
+    return server
+
+
+async def _check(browser, user, server_id: str, server: FakeMcpServer, monkeypatch) -> dict:
+    """POST the check while ``server`` runs: on one loop, since the route
+    awaits the client and the fake server's session manager lives on it."""
+    import httpx
+
+    browser.user = user
+    async with server.running(monkeypatch):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=browser.http.app), base_url=API) as http:
+            answer = await http.post(f"/api/user/mcp/servers/{server_id}/check")
+    assert answer.status_code == 200
+    return answer.json()
+
+
+async def test_a_check_records_a_refused_key_and_clears_it_once_the_key_works(browser, db, alice, vendor, monkeypatch):
+    server_id = _key_server(browser, alice)
+
+    refused = await _check(browser, alice, server_id, _tools_server(token="rotated"), monkeypatch)
+    assert refused["tools"] is None
+    assert refused["server"]["status"] == "needs_reauth"
+    assert refused["server"]["problem"] == "key_refused" and refused["server"]["problem_at"]
+    # The listing says the same without calling anyone.
+    assert browser.as_(alice).get("/api/user/mcp/servers").json()["servers"][0]["problem"] == "key_refused"
+
+    working = await _check(browser, alice, server_id, _tools_server(token="k-1"), monkeypatch)
+    assert working["tools"] == 1
+    assert working["server"]["status"] == "connected" and working["server"]["problem"] == ""
+    (row,) = _rows(db)
+    assert row.last_validated_at is not None
+
+
+def test_someone_elses_server_cannot_be_checked(browser, alice, mallory, vendor):
+    server_id = _key_server(browser, alice)
+    assert browser.as_(mallory).post(f"/api/user/mcp/servers/{server_id}/check").status_code == 404

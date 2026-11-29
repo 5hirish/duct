@@ -28,6 +28,7 @@ talk to LangChain.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import random
 import re
@@ -66,8 +67,14 @@ from agents.models import (
     ModelName,
     Provider,
     binds_thinking_to_conversation,
+    compatible_model_id,
+    compatible_served_id,
     get_api_key_kwargs,
+    is_compatible_model,
+    is_ollama_model,
     langchain_provider,
+    ollama_model_id,
+    ollama_tag,
     takes_temperature,
 )
 from agents.thinking import thinking_kwargs
@@ -90,7 +97,12 @@ class AskUserArgs(BaseModel):
         description=(
             "Clarifying questions for the user. Each item: "
             '{"question": str, "header": str, "options": [{"label": str, "description": str}], '
-            '"multiSelect": bool}.'
+            '"multiSelect": bool}. The options are drawn as a list of rows the '
+            "person picks from, so write them to scan: `label` is the choice itself "
+            "in two to five words; `description` is optional, one clause under "
+            "twelve words saying what sets this option apart, never the label again "
+            "and never the argument for it. An 'Other' row with free text is added "
+            "for you; do not write one."
         )
     )
 
@@ -111,8 +123,20 @@ async def interrupt_pause(event: str, payload: dict, *, timeout: float | None = 
     ignored: a checkpointed pause waits as long as the thread exists.
     """
     del timeout  # the whole point: no clock on a parked thread
-    answer = interrupt({"event": event, **payload})
+    # A plain string, not the AgentEvent member: the checkpointer serialises
+    # the payload with msgpack and warns on (soon refuses) an unregistered type.
+    answer = interrupt({"event": str(event), **payload})
     return answer if isinstance(answer, dict) else {}
+
+
+def bind_tool_lc(coroutine: Any, *, name: str, description: str, args_schema: type) -> StructuredTool:
+    """One async function as a LangChain tool. The binder a domain module
+    reaches for instead of importing the framework itself: the content
+    runner's ``research_trends`` is a closure over the run, and the only
+    framework-shaped thing about it is this call."""
+    return StructuredTool.from_function(
+        coroutine=coroutine, name=name, description=description, args_schema=args_schema
+    )
 
 
 def build_ask_user_tool(
@@ -173,10 +197,59 @@ def default_base_url(provider: Provider) -> str:
     install-wide setting, not a per-request one — and because agents/models.py
     stays a config-free leaf module. Direct vendors never consult it.
     """
+    from config import get_configs
+    if provider is Provider.OLLAMA:
+        return get_configs().ollama_base_url or ""
     if provider not in GATEWAY_BASE_URL:
         return ""
-    from config import get_configs
     return getattr(get_configs(), "openrouter_base_url", "") or ""
+
+
+def _ollama_context_length(model: ModelName | str) -> int:
+    """The context Duct asks Ollama to load for this model, and budgets in.
+
+    The configured length (``OLLAMA_CONTEXT_LENGTH``), held to the length the
+    model was trained on when the server says what that is.
+    """
+    from config import get_configs
+    from service.ollama import model_or_none
+
+    wanted = get_configs().ollama_context_length
+    info = model_or_none(ollama_tag(model))
+    trained = info.context_length if info is not None else 0
+    return min(wanted, trained) if trained else wanted
+
+
+def duct_window(model: ModelName | str) -> int:
+    """The window Duct budgets this model's threads in."""
+    if is_ollama_model(model):
+        return _ollama_context_length(model)
+    if is_compatible_model(model):
+        from service.compatible import window_for
+
+        return window_for(str(getattr(model, "value", model)))
+    return context_window_for(model)
+
+
+def _ollama_kwargs(model: ModelName | str, thinking: str) -> dict:
+    """What ChatOllama needs that no other provider's class takes.
+
+    ``num_ctx`` is the one that matters. Without it Ollama loads the model at
+    its own default, 4,096 tokens on a machine without a large GPU, and drops
+    what does not fit, Duct's system prompt and tool schemas included, without
+    an error: the run just goes wrong. ``reasoning`` keeps a thinking model's
+    reasoning out of its answer (it arrives as ``reasoning_content``, which the
+    stream already shows as thinking); sent only to a model the server says
+    thinks, because Ollama refuses it from one that cannot. A "quick" run asks
+    for none, the way the other providers' dials go to their lowest rung.
+    """
+    from service.ollama import model_or_none
+
+    kwargs: dict[str, Any] = {"num_ctx": _ollama_context_length(model)}
+    info = model_or_none(ollama_tag(model))
+    if info is not None and info.thinks:
+        kwargs["reasoning"] = thinking != "quick"
+    return kwargs
 
 
 def _thinking_kwargs_for(provider: Provider, model, thinking: str) -> dict:
@@ -288,6 +361,17 @@ def resolve_chat_model(
             **cache,
             **_retry_kwargs(provider),
         )
+    elif provider is Provider.OPENAI_COMPATIBLE:
+        return _compatible_chat(model, api_key, temperature)
+    elif provider is Provider.OLLAMA:
+        # Ollama knows the model by its tag, not by Duct's namespaced id.
+        llm = init_chat_model(
+            model=ollama_tag(model),
+            model_provider=langchain_provider(provider),
+            temperature=temperature,
+            **_ollama_kwargs(model, thinking),
+            **get_api_key_kwargs(provider, api_key, base_url=base_url or default_base_url(provider)),
+        )
     else:
         llm = init_chat_model(
             model=getattr(model, "value", model),
@@ -298,7 +382,47 @@ def resolve_chat_model(
             **_retry_kwargs(provider),
             **get_api_key_kwargs(provider, api_key, base_url=base_url or default_base_url(provider)),
         )
+        llm = _bound_reply(llm, provider)
     return _within_ducts_window(llm, model)
+
+
+# Marks a chat model as the user's own endpoint for readers that hold only the
+# model object (``structured_output``): it is a ChatOpenAI like OpenAI's own.
+DUCT_PROVIDER_METADATA = "duct_provider"
+
+
+def _compatible_chat(model: ModelName | str, credential: str, temperature: float | None) -> Any:
+    """ChatOpenAI at the user's own endpoint, on one of the models they chose.
+
+    The credential carries the address, the key and the chosen models with
+    their context lengths, so nothing here asks the server anything. A model
+    id that is not one of theirs (a run that resolved here with no tier
+    naming this provider) takes the first they chose. No thinking dial and no
+    cache key: neither is part of the shape every server accepts, and an
+    unknown field is a 400 on some of them. Off a private network every
+    request is held to a public address (``guarded_http_clients``).
+    """
+    from service import compatible
+
+    endpoint = compatible.unpack(credential)
+    if endpoint is None:
+        raise ValueError("That isn't an OpenAI-compatible endpoint Duct can read. Connect it again in Settings.")
+    served = compatible_served_id(model) if is_compatible_model(model) else endpoint.models[0].id
+    known = endpoint.model(served)
+    window = known.window if known else compatible.DEFAULT_CONTEXT_LENGTH
+    model_id = compatible_model_id(served)
+    compatible.remember_window(model_id, window)
+    llm = init_chat_model(
+        model=served,
+        model_provider=langchain_provider(Provider.OPENAI_COMPATIBLE),
+        temperature=temperature,
+        stream_usage=True,
+        metadata={DUCT_PROVIDER_METADATA: Provider.OPENAI_COMPATIBLE.value},
+        **_retry_kwargs(Provider.OPENAI_COMPATIBLE),
+        **get_api_key_kwargs(Provider.OPENAI_COMPATIBLE, endpoint.api_key, base_url=endpoint.base_url),
+        **compatible.guarded_http_clients(private_ok=compatible.private_allowed()),
+    )
+    return _within_ducts_window(llm, model_id)
 
 
 def _within_ducts_window(llm: Any, model: ModelName | str) -> Any:
@@ -315,7 +439,7 @@ def _within_ducts_window(llm: Any, model: ModelName | str) -> Any:
     fraction of the budget. Rulebook gap 3. The rest of the profile is kept;
     the integrations read other keys from it (output limits, modalities).
     """
-    window = context_window_for(model)
+    window = duct_window(model)
     profile = dict(getattr(llm, "profile", None) or {})
     if profile.get("max_input_tokens") != window:
         profile["max_input_tokens"] = window
@@ -338,7 +462,8 @@ def structured_output(llm: Any, schema: type[BaseModel], **kwargs: Any) -> Any:
     ``json_schema`` is Claude's own structured output, constrained decoding on
     every Claude in the catalogue.
 
-    Everyone else keeps their default. OpenAI (the ChatGPT plan included)
+    A user's own OpenAI-compatible endpoint asks for a JSON schema and falls
+    back to a tool call (below). Everyone else keeps their default. OpenAI (the ChatGPT plan included)
     and Gemini already default to ``json_schema``. OpenRouter and xAI default
     to tool calling, and OpenRouter fronts open-weight models whose hosts do
     not all accept a JSON-schema response format — moving them is a change
@@ -346,6 +471,16 @@ def structured_output(llm: Any, schema: type[BaseModel], **kwargs: Any) -> Any:
     """
     if isinstance(llm, ChatAnthropic):
         kwargs.setdefault("method", "json_schema")
+    elif (getattr(llm, "metadata", None) or {}).get(DUCT_PROVIDER_METADATA) == Provider.OPENAI_COMPATIBLE.value:
+        # Constrained decoding first: vLLM, llama.cpp, LM Studio, Ollama and
+        # the open-weight hosts implement a JSON-schema response format, and a
+        # small model held to the schema answers where it would reply in words
+        # to a forced tool call (measured on qwen3 0.6B: 3/3 against 0/3). A
+        # server that refuses the format, or a reply that does not parse, falls
+        # back to a tool call, the one thing connecting the endpoint proved.
+        if "method" not in kwargs:
+            primary = llm.with_structured_output(schema, method="json_schema", **kwargs)
+            return primary.with_fallbacks([llm.with_structured_output(schema, method="function_calling", **kwargs)])
     return llm.with_structured_output(schema, **kwargs)
 
 
@@ -367,6 +502,37 @@ SDK_RETRIES_GEMINI = 1
 
 def _retry_kwargs(provider: Provider) -> dict:
     return {"max_retries": SDK_RETRIES_GEMINI if provider is Provider.GOOGLE_GENAI else SDK_RETRIES}
+
+
+#: The most a single OpenRouter reply may run to, reasoning included. A brief
+#: call writes about 4,000 tokens; this leaves room for deep reasoning and a
+#: long report. Claude Code's default reply limit is the same figure.
+OPENROUTER_REPLY_TOKENS = 32_000
+
+
+def _bound_reply(llm: Any, provider: Provider) -> Any:
+    """A reply limit for OpenRouter, which reserves credit against it.
+
+    ChatOpenRouter sends no ``max_tokens`` unless told, and OpenRouter then
+    holds the account's balance against the model's whole output limit before
+    the call starts: 131,072 tokens on DeepSeek V4 Flash. On 2026-11-10 every
+    eval trial died on that reservation (``PaymentRequiredResponseError``,
+    "can only afford 96603") while a trial actually writes about 4,100. A
+    customer on a small OpenRouter balance hits the same wall on every call,
+    and on an expensive model the reservation alone can exceed a few dollars.
+    A model whose profile lists a lower output limit gets that instead, since
+    asking for more than a model can write is a 400 on some hosts. Other
+    providers bill what was written and are left alone.
+    """
+    if provider is not Provider.OPENROUTER or getattr(llm, "max_tokens", None):
+        return llm
+    own = (getattr(llm, "profile", None) or {}).get("max_output_tokens")
+    limit = min(OPENROUTER_REPLY_TOKENS, own) if isinstance(own, int) and own > 0 else OPENROUTER_REPLY_TOKENS
+    try:
+        llm.max_tokens = limit
+    except (AttributeError, TypeError, ValueError):  # a model class that refuses assignment
+        logger.debug("lc: could not set a reply limit on %s", type(llm).__name__, exc_info=True)
+    return llm
 
 
 def _cache_kwargs(provider: Provider, cache_key: str) -> dict:
@@ -506,6 +672,22 @@ def _states(delta: Any) -> list[dict]:
     return [d for d in (delta if isinstance(delta, list) else [delta]) if isinstance(d, dict)]
 
 
+def _served_model_id(name: Any, configured: Any) -> str:
+    """The id a call is priced and windowed by: the model that answered when
+    the response names one, else the thread's.
+
+    Ollama names its bare tag, which would read as a model Duct does not know
+    (no price, a 200k window it never had); it gets the namespace back.
+    """
+    if not name:
+        return str(getattr(configured, "value", configured) or "")
+    if is_ollama_model(configured) and not is_ollama_model(name):
+        return ollama_model_id(str(name))
+    if is_compatible_model(configured) and not is_compatible_model(name):
+        return compatible_model_id(str(name))
+    return str(name)
+
+
 class UsageTracker:
     """Turn the per-chunk ``usage_metadata`` of a stream into one TOKEN_USAGE
     per model call.
@@ -541,8 +723,11 @@ class UsageTracker:
             self._pending["cache_read_tokens"] += int(details.get("cache_read") or 0)
             self._pending["cache_creation_tokens"] += int(details.get("cache_creation") or 0)
         if response.get("model_name") and self._pending is not None:
-            self._pending["model"] = str(response["model_name"])
-        if self._pending is not None and (response.get("stop_reason") or response.get("finish_reason")):
+            self._pending["model"] = _served_model_id(response["model_name"], self.model)
+        # Ollama names the end of a call `done_reason`.
+        if self._pending is not None and (
+            response.get("stop_reason") or response.get("finish_reason") or response.get("done_reason")
+        ):
             return self.flush()
         return None
 
@@ -556,7 +741,7 @@ class UsageTracker:
             **usage,
             "model": str(model),
             "total_tokens": usage["input_tokens"] + usage["output_tokens"],
-            "context_window": context_window_for(model),
+            "context_window": duct_window(model),
             # None for a model the price table does not know: the tooltip then
             # shows tokens without a dollar figure rather than a made-up one.
             "cost_usd": cost_usd(
@@ -603,7 +788,7 @@ def usage_from_messages(messages: list, model: Any) -> dict:
         details = usage.get("input_token_details") or {}
         # The message may name the model that actually answered (a fallback);
         # price by that when it does, else by the thread's configured model.
-        served = (getattr(message, "response_metadata", None) or {}).get("model_name") or model
+        served = _served_model_id((getattr(message, "response_metadata", None) or {}).get("model_name"), model)
         last = {
             "input_tokens": int(usage.get("input_tokens") or 0),
             "output_tokens": int(usage.get("output_tokens") or 0),
@@ -625,9 +810,51 @@ def usage_from_messages(messages: list, model: Any) -> dict:
     return {
         "last": last,
         "total": total,
-        "context_window": context_window_for(model),
+        "context_window": duct_window(model),
         "model": str(getattr(model, "value", model) or ""),
     }
+
+
+# A search the provider runs inside its own model call (Anthropic's
+# ``web_search``) is reported under the name of Duct's own search tool, so the
+# card, the transcript and a session audit read it the same on every provider.
+_SERVER_TOOL_NAMES = {"web_search": "WebSearch"}
+
+
+def _server_tool_traffic(msg: Any) -> list[tuple[str, dict, str, Any, bool]]:
+    """(tool, args, id, result, is_error) for each provider-side tool call in a
+    reply. These arrive as content blocks, never as ``tool_calls``, so nothing
+    else in the stream would see them."""
+    content = getattr(msg, "content", None)
+    if not isinstance(content, list):
+        return []
+    uses = {
+        b.get("id"): b for b in content
+        if isinstance(b, dict) and b.get("type") == "server_tool_use" and b.get("name") in _SERVER_TOOL_NAMES
+    }
+    out = []
+    for block in content:
+        if not isinstance(block, dict) or not str(block.get("type", "")).endswith("_tool_result"):
+            continue
+        use = uses.get(block.get("tool_use_id"))
+        if use is None:
+            continue
+        args = use.get("input") if isinstance(use.get("input"), dict) else {}
+        found = block.get("content")
+        is_error = not isinstance(found, list)
+        sources = [
+            {"title": r.get("title", ""), "url": r.get("url", "")}
+            for r in (found if isinstance(found, list) else [])
+            if isinstance(r, dict) and r.get("url")
+        ]
+        result = json.dumps({
+            "status": "error" if is_error else "ok",
+            "query": args.get("query", ""),
+            "sources": sources,
+            "message": "" if not is_error else str((found or {}).get("error_code", "search failed")),
+        })
+        out.append((_SERVER_TOOL_NAMES[use["name"]], args, use.get("id") or "", result, is_error))
+    return out
 
 
 async def _dispatch_updates(
@@ -675,6 +902,11 @@ async def _dispatch_updates(
             if todos and on_todo is not None:
                 await on_todo(list(todos))
             for msg in state.get("messages") or []:
+                for name, args, call_id, result, is_error in _server_tool_traffic(msg):
+                    if on_tool_use is not None:
+                        await on_tool_use(name, args, call_id)
+                    if on_tool_result is not None:
+                        await on_tool_result(name, result, call_id, is_error)
                 for call in getattr(msg, "tool_calls", None) or []:
                     if on_tool_use is not None and isinstance(call, dict):
                         await on_tool_use(
@@ -689,15 +921,16 @@ async def _dispatch_updates(
                     )
 
 
-def _turn_input(prompt: str | Command | None) -> Any:
+def _turn_input(prompt: str | list | Command | None) -> Any:
     """What ``astream`` is fed for one turn.
 
-    A string is a fresh user message. ``None`` continues whatever the thread was
+    A string (or a block list, when the message carries attachments) is a
+    fresh user message. ``None`` continues whatever the thread was
     doing — an unfinished run picks up from its last checkpoint, and a parked
     one re-raises its live pauses (which is how a resumed session shows the
     question it is still waiting on). A ``Command`` is a resume with answers.
     """
-    if isinstance(prompt, str):
+    if isinstance(prompt, (str, list)):  # a list is text plus attachments
         return {"messages": [{"role": "user", "content": prompt}]}
     return prompt
 
@@ -828,6 +1061,47 @@ def chat_message_text(chat_msg: Any) -> str:
     return str(chat_msg or "")
 
 
+def _standard_block(block: Any) -> Any:
+    """An attachment block in LangChain's provider-neutral shape.
+
+    The app sends an image the Messages API way (``source.data``); LangChain
+    translates that for OpenAI but not for every adapter, while its own
+    ``base64`` + ``mime_type`` shape is the one every adapter reads."""
+    if not isinstance(block, dict) or block.get("type") != "image":
+        return block
+    source = block.get("source")
+    if not isinstance(source, dict) or source.get("type") != "base64":
+        return block
+    return {"type": "image", "base64": source.get("data", ""), "mime_type": source.get("media_type") or "image/png"}
+
+
+def chat_message_content(chat_msg: Any) -> str | list:
+    """A queued chat message as what the model should be handed: a string
+    stays a string, a block list stays a block list (images normalised).
+
+    ``chat_message_text`` is for prompt slots and memory search. A turn must
+    not use it: flattening dropped every attachment on a follow-up, so the
+    model answered "I can't see the image" about a picture the person had
+    just sent, on a vision model.
+    """
+    content = chat_msg.get("content", "") if isinstance(chat_msg, dict) else chat_msg
+    if isinstance(content, list):
+        return [_standard_block(b) for b in content if isinstance(b, dict)]
+    return chat_message_text(chat_msg)
+
+
+def merge_chat_contents(contents: list[str | list]) -> str | list:
+    """Several queued messages as one turn: joined text, or one block list
+    when any of them carries an attachment."""
+    contents = [c for c in contents if c]
+    if all(isinstance(c, str) for c in contents):
+        return "\n\n".join(contents)
+    blocks: list = []
+    for c in contents:
+        blocks.extend(c if isinstance(c, list) else [{"type": "text", "text": c}])
+    return blocks
+
+
 def drain_steers(queue: Any) -> list[tuple[Any, str]]:
     """Everything waiting on a steer queue, as (message, client id), without
     blocking. Empty when there is no queue."""
@@ -846,8 +1120,8 @@ def steer_messages(items: list[tuple[Any, str]]) -> list[HumanMessage]:
     """User messages for steered items; each consumed one is reported."""
     messages: list[HumanMessage] = []
     for item, client_id in items:
-        content = item.get("content") if isinstance(item, dict) else item
-        if content is None or content == "":
+        content = chat_message_content(item)
+        if not content:
             continue
         messages.append(HumanMessage(content=content))
         if client_id:
@@ -954,6 +1228,65 @@ class SeenImagePruneMiddleware(AgentMiddleware):
 
 def _is_image_block(block: Any) -> bool:
     return isinstance(block, dict) and block.get("type") == "image" and bool(block.get("base64"))
+
+
+# Providers whose API takes an image inside a tool result. Everywhere else a
+# picture a tool returns is handed over in a user message straight after the
+# results (``ToolImagesInUserTurnMiddleware``), which every vision API takes.
+TOOL_RESULT_IMAGE_PROVIDERS = frozenset({"anthropic"})
+
+TOOL_IMAGE_NOTE = "[image: shown in the next message]"
+TOOL_IMAGES_LEAD = "The pictures the tool calls above returned, in order:"
+
+
+def images_out_of_tool_results(messages: list) -> list:
+    """The request's messages with tool-result images moved into one user
+    message after each run of tool results.
+
+    OpenAI's chat API refuses an image in a ``tool`` message and other
+    gateways vary, so a content run there used to get a URL instead of the
+    slide it rendered and could not check its own work, which the old engine
+    always could. Only the request changes: the thread keeps the tool result
+    as written, and ``SeenImagePruneMiddleware`` still drops the bytes from
+    state once the model has looked.
+    """
+    out: list = []
+    pending: list = []
+
+    def flush() -> None:
+        if pending:
+            out.append(HumanMessage(content=[{"type": "text", "text": TOOL_IMAGES_LEAD}, *pending]))
+            pending.clear()
+
+    for message in messages:
+        is_tool = getattr(message, "type", "") == "tool"
+        if not is_tool:
+            flush()
+        if is_tool and isinstance(message.content, list) and any(_is_image_block(b) for b in message.content):
+            pending.extend(b for b in message.content if _is_image_block(b))
+            content = [{"type": "text", "text": TOOL_IMAGE_NOTE} if _is_image_block(b) else b for b in message.content]
+            message = message.model_copy(update={"content": content})
+        out.append(message)
+    flush()
+    return out
+
+
+class ToolImagesInUserTurnMiddleware(AgentMiddleware):
+    """Show the model the pictures its tools returned, on any vision provider.
+
+    Mounted where the provider takes images but not inside tool results
+    (``TOOL_RESULT_IMAGE_PROVIDERS``); see ``images_out_of_tool_results``.
+    """
+
+    def _moved(self, request):
+        messages = images_out_of_tool_results(list(request.messages))
+        return request.override(messages=messages) if messages != list(request.messages) else request
+
+    async def awrap_model_call(self, request, handler):  # type: ignore[override]
+        return await handler(self._moved(request))
+
+    def wrap_model_call(self, request, handler):  # type: ignore[override]
+        return handler(self._moved(request))
 
 
 class SteerMiddleware(AgentMiddleware):
@@ -1141,7 +1474,7 @@ class TurnClock:
 
 async def stream_agent(
     agent: Any,
-    prompt: str | Command | None,
+    prompt: str | list | Command | None,
     emit: Callable,
     *,
     on_artifact_chunk_event: str = AgentEvent.ARTIFACT_CHUNK,
@@ -1151,6 +1484,7 @@ async def stream_agent(
     provider: Provider | None = None,
     model: ModelName | str = "",
     conversation_id: str = "",
+    user_id: str = "",
     on_todo: Callable[[list], Awaitable[None]] | None = None,
     on_tool_use: Callable[[str, Any, str], Awaitable[None]] | None = None,
     on_tool_result: Callable[[str, Any, str, bool], Awaitable[None]] | None = None,
@@ -1222,6 +1556,17 @@ async def stream_agent(
         if on_tool_result is not None:
             await on_tool_result(name, result, tool_use_id, is_error)
 
+    turn_config = dict(config or {})
+    if conversation_id:
+        from service.analytics import langchain_callback
+
+        callback = langchain_callback(
+            session_id=conversation_id,
+            distinct_id=user_id,
+        )
+        if callback is not None:
+            turn_config["callbacks"] = [*(turn_config.get("callbacks") or []), callback]
+
     with model_span(
         provider=(provider or Provider.ANTHROPIC).value,
         model=getattr(model, "value", model) or "unknown",
@@ -1233,7 +1578,7 @@ async def stream_agent(
         foreign_interrupts = 0
         async for mode, chunk in agent.astream(
             _turn_input(prompt),
-            config or {},
+            turn_config,
             stream_mode=["messages", "updates", "custom"],
         ):
             if mode == "custom":

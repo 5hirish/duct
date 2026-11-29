@@ -5,7 +5,7 @@ from __future__ import annotations
 ENTITY_CATALOG = {
     "connector_id": "growthbook",
     "schema_version": "1.0.0",
-    "last_audited": "2026-08-31",
+    "last_audited": "2026-11-29",
     "api_version": "growthbook-v1",
     "audit_notes": "Aligned with service/growthbook/fetch.py experiment/result rows.",
     "entities": [

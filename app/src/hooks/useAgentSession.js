@@ -63,6 +63,7 @@ import {
 } from "../lib/agentSession";
 import { clearSessionHandle, readSessionHandle, writeSessionHandle } from "../lib/agentSessionHandle";
 import { forgetDetachedRun, rememberDetachedRun } from "../lib/liveRuns";
+import { RunMoment, announceRun, runMoment } from "../lib/starAsk";
 import { consumeSseStream } from "../lib/sse";
 import { useAgentNotifications } from "./useAgentNotifications";
 
@@ -132,6 +133,11 @@ export function useAgentSession({
   // lands — and a resumed session replays both. Activation is "the product made
   // something", once, so identity is remembered for the life of the hook.
   const countedArtifacts = useRef(new Set());
+  // Whether the run in progress made something, by the same count: the star
+  // ask's moment (lib/starAsk.js) is a run that made something and ended well.
+  // Spent at the run's end, not reset at its start, because a fast stream can
+  // deliver its artifact in the same batch as the phase change that started it.
+  const madeThisRun = useRef(false);
 
   const trackArtifact = useCallback(
     (event) => {
@@ -160,10 +166,22 @@ export function useAgentSession({
 
       if (!identity || countedArtifacts.current.has(identity)) return;
       countedArtifacts.current.add(identity);
+      madeThisRun.current = true;
       trackEvent(AnalyticsEvent.ArtifactGenerated, { agent, kind });
     },
     [agentType],
   );
+  // Runs starting and ending, for whoever listens (the star ask). Read off
+  // the phase, as notifications are, so no workspace has to remember to say.
+  const lastPhase = useRef(state.phase);
+  useEffect(() => {
+    const moment = runMoment(lastPhase.current, state.phase, madeThisRun.current);
+    lastPhase.current = state.phase;
+    if (!moment) return;
+    if (moment !== RunMoment.STARTED) madeThisRun.current = false;
+    announceRun(moment);
+  }, [state.phase]);
+
   const stateRef = useRef(state);
   stateRef.current = state;
   const bodyRef = useRef(body);
@@ -227,12 +245,12 @@ export function useAgentSession({
       // History first, so the order is stored turns then live ones. Non-fatal:
       // the server still resumes; the UI just lacks the transcript.
       try {
-        const { events } = await getAgentConversation(agentType, cid);
+        const { events, conversation } = await getAgentConversation(agentType, cid);
         if (dead()) return;
         hydratedThrough = hydratedThroughSegment(events, liveSessionId);
         const messages = mapEventsToMessages(events);
         dispatch({ type: Action.HYDRATE, messages, suppressThinking: true });
-        onHydrateRef.current?.(events || []);
+        onHydrateRef.current?.(events || [], conversation || null);
       } catch {
         /* see above */
       }
@@ -287,11 +305,14 @@ export function useAgentSession({
       forgetDetachedRun(sid);  // this page is watching it again
       // The stream only carries what happens from now on. A card the run is
       // already parked on was delivered before the drop, so it is put back
-      // from the session's state rather than waited for. Not awaited: the
+      // from the session's state rather than waited for, and so is whether a
+      // turn is running at all. Not awaited: the
       // stream must start draining now, and the card can land a beat later.
       getAgentSessionState(agentType, sid)
         .then((state) => {
-          if (!dead() && state?.pending?.length) dispatch({ type: Action.PAUSES, pauses: state.pending });
+          if (dead()) return;
+          if (state?.pending?.length) dispatch({ type: Action.PAUSES, pauses: state.pending });
+          else dispatch({ type: Action.ATTACHED, running: Boolean(state?.running), opened: Boolean(state?.opened) });
         })
         .catch(() => { /* an older backend without the field — the next event will tell */ });
       return stream;

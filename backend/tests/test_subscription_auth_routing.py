@@ -91,7 +91,9 @@ def test_a_subscription_is_recognised_and_an_api_key_still_wins(monkeypatch):
     assert codex.should_use_codex("sk-proj-x") is False
 
     # And the client a subscription calls for is the Codex one, not ChatOpenAI.
-    assert type(codex.build_codex_chat(model="gpt-5-mini")).__name__ == "_ChatOpenAICodex"
+    from langchain_openai.chat_models.codex import _ChatOpenAICodex
+
+    assert isinstance(codex.build_codex_chat(model="gpt-5-mini"), _ChatOpenAICodex)
     assert _llm_for("sk-proj-x", Provider.OPENAI, ModelName.GPT_5_MINI) == "ChatOpenAI"
 
 
@@ -179,7 +181,11 @@ def test_a_stray_plan_token_is_not_a_key_for_anyone_else():
 
 
 def test_an_ordinary_api_key_is_usable_everywhere():
+    # Except the OpenAI-compatible slot, which holds a packed endpoint, never a
+    # bare key (tests/test_compatible_provider.py).
     for provider in Provider:
+        if provider is Provider.OPENAI_COMPATIBLE:
+            continue
         assert codex.is_usable_credential(provider, "sk-whatever-123") is True
         assert codex.is_usable_credential(provider, "  ") is False
 

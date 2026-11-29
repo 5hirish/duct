@@ -2,8 +2,9 @@
 
 What these hold: a server's own ``readOnlyHint`` is the only thing that makes
 a tool read-only; a refused token becomes ``reauth_required`` (dug out of the
-SDK's exception groups); and a refused token with a refresh token behind it
-is refreshed once, persisted, and retried before anyone is told to reconnect.
+SDK's exception groups); a refused token with a refresh token behind it
+is refreshed once, persisted, and retried before anyone is told to reconnect;
+and a listing that fails records why, once, until a call works again.
 """
 
 from __future__ import annotations
@@ -13,19 +14,38 @@ import time
 import pytest
 from mcp.types import ToolAnnotations
 
+from config import Configs
 from service.mcp import client as mcp_client
 from service.mcp import oauth
 from service.mcp.store import (
     ACCESS_TOKEN,
     NEEDS_REAUTH,
+    PROBLEM,
+    PROBLEM_AT,
+    PROBLEM_AUTH_REQUIRED,
+    PROBLEM_KEY_REFUSED,
+    PROBLEM_SIGNED_OUT,
+    PROBLEM_UNREACHABLE,
     ServerAccess,
     key_credentials,
     no_credentials,
     oauth_credentials,
+    problem_of,
 )
 from tests.fakes import FakeMcpServer
 
 URL = "https://mcp.vendor.test/mcp"
+HUBSPOT = "https://mcp.hubspot.com"
+
+
+@pytest.fixture
+def cfg(monkeypatch):
+    config = Configs(
+        hubspot_mcp_client_id="hubspot-client",
+        hubspot_mcp_client_secret="hubspot-secret",
+    )
+    monkeypatch.setattr("service.mcp.store.get_configs", lambda: config)
+    return config
 
 
 def _server(token: str | None = None) -> FakeMcpServer:
@@ -60,6 +80,27 @@ def _oauth(access_token: str, *, refresh_token: str = "rt", expires_at: float | 
         token_endpoint="https://auth.vendor.test/token",
         resource=URL,
         issuer="https://auth.vendor.test",
+    )
+
+
+def _hubspot_access(access_token: str, *, expires_at: float | None = None) -> ServerAccess:
+    return ServerAccess(
+        row_id=None,
+        key="hubspot",
+        url=HUBSPOT,
+        name="HubSpot",
+        credentials=oauth_credentials(
+            tokens=oauth.Tokens(access_token=access_token, refresh_token="rt", expires_at=expires_at),
+            registration=oauth.ClientRegistration(
+                client_id="hubspot-client",
+                client_secret="",
+                auth_method="client_secret_post",
+            ),
+            token_endpoint="https://api.hubapi.com/oauth/v3/token",
+            resource=HUBSPOT,
+            issuer="https://api.hubapi.com",
+            store_client_secret=False,
+        ),
     )
 
 
@@ -151,6 +192,46 @@ async def test_a_refused_refresh_flags_the_server_for_reconnecting(monkeypatch):
     assert saved and saved[-1][NEEDS_REAUTH] is True
 
 
+async def test_a_hubspot_refresh_uses_the_setting_not_the_stored_blob(cfg, monkeypatch):
+    captured: list[oauth.ClientRegistration] = []
+
+    async def fake_refresh(**kwargs):
+        captured.append(kwargs["registration"])
+        return oauth.Tokens(access_token="fresh", refresh_token="rt", expires_at=None)
+
+    monkeypatch.setattr(mcp_client.oauth, "refresh", fake_refresh)
+    await mcp_client._refresh(_hubspot_access("stale"), None)
+
+    assert captured[0].client_secret == "hubspot-secret"
+    assert captured[0].client_id == "hubspot-client"
+    assert captured[0].auth_method == "client_secret_post"
+
+
+async def test_a_dcr_refresh_still_reads_the_stored_secret(monkeypatch):
+    captured: list[oauth.ClientRegistration] = []
+
+    async def fake_refresh(**kwargs):
+        captured.append(kwargs["registration"])
+        return oauth.Tokens(access_token="fresh", refresh_token="rt", expires_at=None)
+
+    monkeypatch.setattr(mcp_client.oauth, "refresh", fake_refresh)
+    access = _access(oauth_credentials(
+        tokens=oauth.Tokens(access_token="stale", refresh_token="rt"),
+        registration=oauth.ClientRegistration(
+            client_id="dcr-client",
+            client_secret="per-reg-secret",
+            auth_method="client_secret_basic"
+        ),
+        token_endpoint="https://auth.vendor.test/token",
+        resource=URL,
+        issuer="https://auth.vendor.test"
+    ))
+    await mcp_client._refresh(access, None)
+
+    assert captured[0].client_secret == "per-reg-secret"
+    assert captured[0].auth_method == "client_secret_basic"
+
+
 async def test_a_server_flagged_for_reconnecting_is_not_called_at_all(monkeypatch):
     server = _server()
     async with server.running(monkeypatch):
@@ -159,3 +240,79 @@ async def test_a_server_flagged_for_reconnecting_is_not_called_at_all(monkeypatc
 
     assert caught.value.code == mcp_client.CODE_REAUTH
     assert server.authorizations == []
+
+
+# ---------------------------------------------------------------------------
+# Why a server needs its owner: recorded by a listing, cleared by any success
+# ---------------------------------------------------------------------------
+
+
+def _recording() -> tuple[list[dict], object]:
+    saved: list[dict] = []
+
+    async def sink(credentials: dict) -> None:
+        saved.append(dict(credentials))
+
+    return saved, sink
+
+
+async def test_a_refused_key_is_recorded_and_a_working_call_clears_it(monkeypatch):
+    saved, sink = _recording()
+    access = _access(key_credentials("a-wrong-key"))
+    async with _server(token="the-real-key").running(monkeypatch):
+        with pytest.raises(mcp_client.McpCallError):
+            await mcp_client.list_tools(access, sink)
+    assert saved[-1][PROBLEM] == PROBLEM_KEY_REFUSED
+    assert problem_of(saved[-1]) == PROBLEM_KEY_REFUSED
+
+    # The person fixes the key at the vendor; the next call works and says so.
+    async with _server(token="a-wrong-key").running(monkeypatch):
+        await mcp_client.call_tool(access, "keyword_volume", {"keyword": "seo"}, sink)
+    assert PROBLEM not in saved[-1]
+
+
+async def test_an_open_server_that_starts_wanting_a_sign_in_says_so(monkeypatch):
+    saved, sink = _recording()
+    async with _server(token="now-required").running(monkeypatch):
+        with pytest.raises(mcp_client.McpCallError):
+            await mcp_client.list_tools(_access(no_credentials()), sink)
+    assert saved[-1][PROBLEM] == PROBLEM_AUTH_REQUIRED
+
+
+async def test_a_refused_refresh_is_recorded_as_signed_out(monkeypatch):
+    async def refused(**kwargs):
+        raise oauth.OAuthFailed("invalid_grant")
+
+    monkeypatch.setattr(mcp_client.oauth, "refresh", refused)
+    saved, sink = _recording()
+    async with _server(token="never").running(monkeypatch):
+        with pytest.raises(mcp_client.McpCallError):
+            await mcp_client.list_tools(_access(_oauth("dead")), sink)
+    # One write: the listing's own note sees the reason already recorded.
+    assert len(saved) == 1
+    assert saved[0][NEEDS_REAUTH] is True and saved[0][PROBLEM] == PROBLEM_SIGNED_OUT
+
+
+async def test_a_server_that_stays_down_is_recorded_once_with_the_first_date(monkeypatch):
+    async def down(access, sink, work):
+        raise mcp_client.McpCallError(mcp_client.CODE_UNREACHABLE, "Vendor did not answer in time.")
+
+    monkeypatch.setattr(mcp_client, "_with_session", down)
+    saved, sink = _recording()
+    access = _access(no_credentials())
+    for _ in range(3):
+        with pytest.raises(mcp_client.McpCallError):
+            await mcp_client.list_tools(access, sink)
+    assert len(saved) == 1
+    assert saved[0][PROBLEM] == PROBLEM_UNREACHABLE and saved[0][PROBLEM_AT]
+
+
+async def test_a_failed_tool_call_records_nothing(monkeypatch):
+    async def slow(access, sink, work):
+        raise mcp_client.McpCallError(mcp_client.CODE_UNREACHABLE, "Vendor did not answer in time.")
+
+    monkeypatch.setattr(mcp_client, "_with_session", slow)
+    saved, sink = _recording()
+    with pytest.raises(mcp_client.McpCallError):
+        await mcp_client.call_tool(_access(no_credentials()), "crawl_site", {}, sink)
+    assert saved == []

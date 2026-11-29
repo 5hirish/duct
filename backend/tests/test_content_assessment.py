@@ -35,6 +35,9 @@ from agents.content.assessment import (
 from agents.content.schema import (
     CheckSeverity,
     MarkerScore,
+    PanelFit,
+    PersonaReaction,
+    PersonaVerdict,
     ReviewBand,
     ReviewMarker,
     SanityCheckId,
@@ -107,6 +110,13 @@ def test_a_collage_cell_without_an_image_names_its_slide():
         ],
     }]
     assert _by_id(compute_sanity(slides, "cap", ["#x"]))[SanityCheckId.SLIDES_HAVE_IMAGES].offenders == ["slide-04"]
+
+
+def test_a_design_slide_needs_no_image():
+    slides, caption, tags = _complete_post()
+    slides.append({"slide_id": "slide-03", "kind": "design", "headline": "Your brief",
+                   "html": "<ol><li>Texture</li></ol>"})
+    assert _by_id(reassess(slides, caption, tags, None).checks)[SanityCheckId.SLIDES_HAVE_IMAGES].passed
 
 
 def test_a_text_slide_needs_no_image():
@@ -282,6 +292,145 @@ def test_the_tool_stores_the_review_and_shows_it(engine, emitted):
     assert event["payload"]["assessment"]["overall"] == 70
 
 
+def _reaction(name, stop="yes", save="maybe", click="no"):
+    return {"persona": name, "reaction": f"I'm {name}; this is my Monday argument.", "stop": stop, "save": save, "click": click,
+            "fix": "Name the tool in the first line."}
+
+
+def test_persona_reactions_ride_with_the_review_and_never_move_the_score(engine, emitted):
+    row = _post(engine)
+    session = make_session("s", row.project_id, "draft_post")
+    session.post_id = row.id
+    four = [_reaction(n) for n in ("Priya", "Northside", "Sam", "Extra")]
+
+    result = _submit(session, emitted, {"markers": _wire(_scores(70)), "personas": four[:3]})
+
+    assert result["overall"] == 70          # the same post without personas scores 70 too
+    assert [r["persona"] for r in result["personas"]] == ["Priya", "Northside", "Sam"]
+    assert result["personas"][0] == {"persona": "Priya", "pick": None, "stop": "yes", "comment": None,
+                                     "save": "maybe", "share": None, "click": "no",
+                                     "fix": "Name the tool in the first line."}
+    assert result["panel_check"] is None    # no published posts to check the panel on
+    with Session(engine) as db:
+        stored = db.get(ContentPost, row.id).last_assessment
+    assert [r["persona"] for r in stored["personas"]] == ["Priya", "Northside", "Sam"]
+
+    # Read back: kept, and stale with the markers once the post changes.
+    slides, caption, tags = _complete_post()
+    again = reassess(slides, "", tags, stored)
+    assert [r.persona for r in again.personas] == ["Priya", "Northside", "Sam"] and again.stale is True
+
+
+def test_a_persona_says_whether_it_would_comment_and_share(engine, emitted):
+    """Conversation and circle: the two actions the panel left out until
+    2026-11-27. A review stored before them still reads, with None."""
+    row = _post(engine)
+    session = make_session("s", row.project_id, "draft_post")
+    session.post_id = row.id
+    talker = {**_reaction("Priya"), "comment": "yes", "share": "no"}
+
+    result = _submit(session, emitted, {"markers": _wire(_scores(70)), "personas": [talker]})
+
+    (priya,) = result["personas"]
+    assert (priya["comment"], priya["share"]) == ("yes", "no")
+    with Session(engine) as db:
+        stored = db.get(ContentPost, row.id).last_assessment
+    assert stored["personas"][0]["comment"] == "yes"
+
+
+def test_more_reactions_than_a_project_keeps_personas_are_cut_not_refused(engine, emitted):
+    row = _post(engine)
+    session = make_session("s", row.project_id, "draft_post")
+    session.post_id = row.id
+
+    result = _submit(session, emitted, {"markers": _wire(_scores(70)),
+                                        "personas": [_reaction(n) for n in ("A", "B", "C", "D")]})
+
+    assert result["status"] == "ok" and [r["persona"] for r in result["personas"]] == ["A", "B", "C"]
+
+
+def test_the_panel_picks_an_opening_and_a_pick_with_no_opening_is_dropped(engine, emitted):
+    row = _post(engine)
+    session = make_session("s", row.project_id, "draft_post")
+    session.post_id = row.id
+    picked = {**_reaction("Priya"), "scroll_past": "Another tools rant.", "pick": 1}
+    stray = {**_reaction("Sam"), "pick": 2}
+
+    _submit(session, emitted, {
+        "markers": _wire(_scores(70)), "personas": [picked, stray],
+        "baseline": {**_reaction("Anyone scrolling"), "pick": 0},
+        "hooks": [" I did everything right and still failed ", "Your colours lie on every screen"],
+    })
+
+    with Session(engine) as db:
+        stored = db.get(ContentPost, row.id).last_assessment
+    assert stored["hooks"] == ["I did everything right and still failed", "Your colours lie on every screen"]
+    assert [r["pick"] for r in stored["personas"]] == [1, None]   # only two openings: index 2 names nothing
+    assert stored["personas"][0]["scroll_past"] == "Another tools rant."
+    slides, caption, tags = _complete_post()
+    again = reassess(slides, caption, tags, stored)
+    assert again.baseline.persona == "Anyone scrolling" and again.hooks == stored["hooks"]
+
+
+def _published(engine, project_id, n, saves):
+    from datetime import timedelta
+
+    from utils.dates import utcnow
+
+    rows = []
+    with Session(engine) as db:
+        for i in range(n):
+            r = ContentPost(project_id=project_id, post_dir_slug=f"p{i}", topic=f"t{i}",
+                            slides=[{"slide_id": "slide-01", "headline": f"Opening number {i}"}],
+                            caption="c", hashtags=[], status="posted", platforms=["tiktok"],
+                            posted_at=utcnow() - timedelta(days=i + 1), perf={"saves": saves[i], "shares": 0})
+            db.add(r)
+            rows.append(r)
+        db.commit()
+        for r in rows:
+            db.refresh(r)
+    return rows
+
+
+def test_the_server_scores_the_panel_on_numbers_the_model_never_sees(engine, emitted):
+    """fetch_panel_posts shows openings and short ids, never a number; the
+    order that comes back is scored against what the posts earned."""
+    from agents.content.panel import short_id
+    from agents.content.tools import build_content_tools_lc
+    from models.project import Project
+
+    with Session(engine) as db:
+        project = Project(user_id=uuid4(), name="Brand", content_brand={"content_goal": "more signups"})
+        db.add(project)
+        db.commit()
+        db.refresh(project)
+    past = _published(engine, project.id, 6, saves=[60, 50, 40, 30, 20, 10])
+    row = _post(engine, project_id=project.id, platforms=["tiktok"])
+    session = make_session("s", project.id, "draft_post")
+    session.post_id = row.id
+
+    tools = {t.name: t for t in build_content_tools_lc(session.project_id, emitted, session)}
+    shown = json.loads(asyncio.run(tools["fetch_panel_posts"].ainvoke({})))
+    assert sorted(p["id"] for p in shown["posts"]) == sorted(short_id(r.id) for r in past)
+    assert all(set(p) == {"id", "opening"} for p in shown["posts"])
+
+    best_first = [short_id(r.id) for r in past]
+    right = _submit(session, emitted, {"markers": _wire(_scores(70)), "panel_order": best_first})
+    wrong = _submit(session, emitted, {"markers": _wire(_scores(70)), "panel_order": best_first[::-1]})
+
+    assert right["panel_check"] == {"metric": "intent", "posts": 6, "pairs": 15, "agreed": 15, "fit": "tracks"}
+    assert (wrong["panel_check"]["agreed"], wrong["panel_check"]["fit"]) == (0, "chance")
+    assert right["overall"] == wrong["overall"] == 70   # advice: never the score
+
+
+def test_an_unreadable_stored_reaction_costs_only_itself():
+    slides, caption, tags = _complete_post()
+    stored = assess(slides, caption, tags, _scores(80)).model_dump(mode="json")
+    stored["personas"] = [_reaction("Priya"), {"persona": "Sam", "stop": "sure"}]
+
+    assert [r.persona for r in reassess(slides, caption, tags, stored).personas] == ["Priya"]
+
+
 def test_the_tool_wants_all_six_markers(engine, emitted):
     row = _post(engine)
     session = make_session("s", row.project_id, "draft_post")
@@ -321,7 +470,9 @@ def test_the_tool_schema_has_no_weight_and_nothing_gemini_refuses(emitted):
             for value in node:
                 yield from enums(value)
 
-    assert sorted(next(enums(schema))) == sorted(m.value for m in ReviewMarker)
+    found = [sorted(e) for e in enums(schema)]
+    assert sorted(m.value for m in ReviewMarker) in found
+    assert sorted(v.value for v in PersonaVerdict) in found
     assert all("" not in e and None not in e for e in enums(schema))
     assert '"weight"' not in json.dumps(schema)
 
@@ -389,7 +540,7 @@ def test_the_board_listing_carries_no_review(engine, member_client):
 APP_MIRROR = Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "contentReview.js"
 
 
-@pytest.mark.parametrize("enum", [ReviewMarker, SanityCheckId, ReviewBand])
+@pytest.mark.parametrize("enum", [ReviewMarker, SanityCheckId, ReviewBand, PersonaVerdict, PanelFit])
 def test_the_app_words_every_id_the_backend_sends(enum):
     """The backend sends ids and the app owns the words, so an id on one side
     only is a check the panel prints raw, or a label nothing ever shows."""
@@ -397,3 +548,78 @@ def test_the_app_words_every_id_the_backend_sends(enum):
     block = re.search(rf"export const {enum.__name__} = Object\.freeze\(\{{(.*?)\}}\);", source, re.S)
     assert block, f"{enum.__name__} not found in contentReview.js"
     assert set(re.findall(r':\s*"([^"]+)"', block.group(1))) == {m.value for m in enum}
+
+
+# ---------------------------------------------------------------------------
+# The draft check: what a review of a new draft says to do next
+# ---------------------------------------------------------------------------
+
+def _review(score: int, personas=(), baseline=None, hooks=("Mine", "Theirs", "Other")):
+    from agents.content.assessment import assess
+
+    slides, caption, tags = _complete_post()
+    return assess(slides, caption, tags, _scores(score), personas=list(personas), baseline=baseline, hooks=list(hooks))
+
+
+def _persona(name, pick=0, stop="maybe", **acts):
+    return PersonaReaction.model_validate({**_reaction(name, stop=stop, save=acts.get("save", "no"), click="no"),
+                                           "pick": pick, "comment": acts.get("comment"), "share": acts.get("share")})
+
+
+def test_a_strong_draft_the_audience_wants_goes_out_as_written():
+    from agents.content.assessment import draft_verdict
+
+    people = [_persona("Priya", save="yes"), _persona("Sam", stop="yes"), _persona("Jo", share="yes")]
+    verdict = draft_verdict(_review(80, people, _persona("Anyone scrolling")))
+    assert verdict["revise"] is False and verdict["better_opening"] is None
+
+
+def test_a_draft_no_persona_would_act_on_goes_back_whatever_its_score():
+    """The 2026-11-27 post: every persona 'not my question', which reads as
+    no stop, no comment, no save, no share."""
+    from agents.content.assessment import draft_verdict
+
+    people = [_persona(n) for n in ("Maya", "Ama", "Denise")]
+    verdict = draft_verdict(_review(80, people))
+    assert verdict["audience_miss"] is True and verdict["revise"] is True
+
+
+def test_a_low_score_goes_back_and_the_panels_opening_wins_only_outright():
+    from agents.content.assessment import draft_verdict
+
+    people = [_persona("Priya", pick=1, save="yes"), _persona("Sam", pick=1, save="yes"), _persona("Jo", pick=0, save="yes")]
+    verdict = draft_verdict(_review(55, people, _persona("Anyone scrolling", pick=2)))
+    assert verdict["below_bar"] is True
+    assert verdict["better_opening"] == {"index": 1, "text": "Theirs", "votes": 2, "of": 4}
+
+    tied = [_persona("Priya", pick=1, save="yes"), _persona("Jo", pick=0, save="yes")]
+    assert draft_verdict(_review(80, tied))["better_opening"] is None
+
+
+def test_taking_the_panels_opening_keeps_the_review_current():
+    from agents.content.assessment import fingerprint, opening_kept_fresh
+
+    slides, caption, tags = _complete_post()
+    stored = {"fingerprint": fingerprint(slides, caption, tags), "hooks": [slides[0]["headline"], "Your colours, not your cut"]}
+    swapped = [{**slides[0], "headline": "Your colours, not your cut"}, slides[1]]
+    kept = opening_kept_fresh(stored, slides, swapped, caption, tags)
+    assert kept["fingerprint"] == fingerprint(swapped, caption, tags)
+
+    invented = [{**slides[0], "headline": "A line no review compared"}, slides[1]]
+    assert opening_kept_fresh(stored, slides, invented, caption, tags) is None
+    more = [{**slides[0], "headline": "Your colours, not your cut"}, {**slides[1], "headline": "Changed too"}]
+    assert opening_kept_fresh(stored, slides, more, caption, tags) is None
+
+
+def test_only_the_first_review_of_a_new_draft_can_send_it_back(engine, emitted):
+    """The check holds itself to one revision: the review after it reports."""
+    row = _post(engine)
+    session = make_session("s", row.project_id, "draft_post")
+    session.post_id = row.id
+    session.draft_check_due = True           # submit_post_draft on an unscored post
+
+    first = _submit(session, emitted, {"markers": _wire(_scores(55))})
+    assert first["draft_check"]["revise"] is True and session.draft_check_due is False
+
+    second = _submit(session, emitted, {"markers": _wire(_scores(55))})
+    assert "draft_check" not in second

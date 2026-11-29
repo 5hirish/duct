@@ -15,6 +15,11 @@ The connect is GitHub's shape (``routes/auth.py``) for a server the user names:
    to the signed-in session is what stops a stranger's sign-in landing in
    your account, or yours in theirs.
 
+Around it: ``GET /registry`` finds a server by name in the MCP Registry
+(``service/mcp/registry.py``), whose address step 1 then takes like a typed
+one, and ``POST /servers/{id}/check`` lists a saved server's tools with what
+is saved, so the page can say whether it works and clear or record why not.
+
 The client metadata document is public: an authorization server fetches it,
 with no key, when our ``client_id`` is its URL.
 """
@@ -29,7 +34,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel
 from sqlmodel import Session
-from starlette.status import HTTP_404_NOT_FOUND, HTTP_502_BAD_GATEWAY
+from starlette.status import HTTP_404_NOT_FOUND, HTTP_502_BAD_GATEWAY, HTTP_503_SERVICE_UNAVAILABLE
 
 from config import get_configs
 from db.session import get_session
@@ -42,10 +47,10 @@ from service.auth_exchange import (
     store_mcp_grant,
 )
 from service.mcp import client as mcp_client
-from service.mcp import oauth
+from service.mcp import oauth, registry
 from service.mcp import store as mcp_store
 from service.mcp.http import UnsafeServerUrl, canonical_url
-from service.mcp.presets import PRESETS, preset
+from service.mcp.presets import PRESETS, preset, is_shared_client, McpPreset
 from service.ratelimit import RateLimit, client_address
 
 logger = logging.getLogger(__name__)
@@ -70,6 +75,9 @@ STATUS_NEEDS_KEY = "needs_key"
 # like every route that spends before the caller has proven much.
 _CONNECT_LIMIT_USER = RateLimit(limit=20, window_seconds=600.0)
 _CONNECT_LIMIT_ADDRESS = RateLimit(limit=40, window_seconds=600.0)
+# Searches are typed, debounced in the app and cached here, so this only
+# stops a loop from making Duct hammer someone else's free service.
+_REGISTRY_LIMIT = RateLimit(limit=60, window_seconds=60.0)
 
 
 class ServerIn(BaseModel):
@@ -117,14 +125,43 @@ def _save(db: Session, user: User, *, url: str, name: str, credentials: dict, va
 
 
 async def _probe(*, url: str, name: str, credentials: dict) -> None:
-    """List the server's tools with these credentials, or raise ``McpCallError``."""
-    access = mcp_store.ServerAccess(row_id=None, key="", url=url, name=name, credentials=credentials)
+    """List the server's tools with these credentials, or raise ``McpCallError``.
+    A copy, because a failed listing notes its reason on the credentials in
+    place, and what is saved here is the caller's decision."""
+    access = mcp_store.ServerAccess(row_id=None, key="", url=url, name=name, credentials=dict(credentials))
     await mcp_client.probe(access)
+
+
+def _visible_presets() -> tuple[McpPreset, ...]:
+    config = get_configs()
+    out = []
+    for p in PRESETS:
+        if p.pre_registered and not (config.hubspot_mcp_client_id and config.hubspot_mcp_client_secret):
+            continue
+        out.append(p)
+    return tuple(out)
 
 
 @router.get("/presets")
 def list_presets(user: User = Depends(get_current_user)) -> dict:
-    return {"presets": [p.as_dict() for p in PRESETS]}
+    return {"presets": [p.as_dict() for p in _visible_presets()]}
+
+
+@router.get("/registry")
+async def search_registry(
+    q: str = Query(default="", max_length=100),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Servers in the MCP Registry matching ``q``. ``available`` is false when
+    this instance turned the search off, and the page then hides it."""
+    if not registry.enabled():
+        return {"available": False, "servers": []}
+    _REGISTRY_LIMIT.enforce(str(user.id), "Too many searches. Try again in a minute.")
+    try:
+        found = await registry.search(q)
+    except registry.RegistryUnavailable as exc:
+        raise HTTPException(status_code=HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    return {"available": True, "servers": [listing.as_dict() for listing in found]}
 
 
 @router.get("/servers")
@@ -144,6 +181,7 @@ async def connect_server(
 ) -> dict:
     _limit(request, user)
     url, name = _resolve_url(body)
+    shared = is_shared_client(url)
 
     if body.api_key.strip():
         credentials = mcp_store.key_credentials(body.api_key.strip())
@@ -155,6 +193,15 @@ async def connect_server(
             raise HTTPException(status_code=HTTP_502_BAD_GATEWAY, detail=exc.message) from exc
         server = _save(db, user, url=url, name=name, credentials=credentials, validated=True)
         return {"status": STATUS_CONNECTED, "server": server}
+
+    if shared:
+        config = get_configs()
+        if not (config.hubspot_mcp_client_id and config.hubspot_mcp_client_secret):
+            raise HTTPException(
+                status_code=HTTP_503_SERVICE_UNAVAILABLE,
+                detail="This server's shared client is not configured on this deployment "
+                       "(HUBSPOT_MCP_CLIENT_ID and HUBSPOT_MCP_CLIENT_SECRET).",
+            )
 
     try:
         plan = await oauth.discover(url)
@@ -170,7 +217,16 @@ async def connect_server(
                 raise HTTPException(status_code=HTTP_502_BAD_GATEWAY, detail=exc.message) from exc
             server = _save(db, user, url=url, name=name, credentials=credentials, validated=True)
             return {"status": STATUS_CONNECTED, "server": server}
-        registration = await oauth.register(plan)
+
+        if shared:
+            config = get_configs()
+            registration = oauth.ClientRegistration(
+                client_id=config.hubspot_mcp_client_id,
+                client_secret=config.hubspot_mcp_client_secret,
+                auth_method="client_secret_post",
+            )
+        else:
+            registration = await oauth.register(plan)
     except oauth.OAuthUnavailable as exc:
         logger.info("mcp connect: %s needs a key (%s)", url, exc)
         return {"status": STATUS_NEEDS_KEY, "message": str(exc)}
@@ -185,7 +241,7 @@ async def connect_server(
         "desktop": body.client == CLIENT_DESKTOP,
         "verifier": verifier,
         "client_id": registration.client_id,
-        "client_secret": registration.client_secret,
+        "client_secret": "" if shared else registration.client_secret,
         "auth_method": registration.auth_method,
         "token_endpoint": plan.token_endpoint,
         "resource": plan.resource,
@@ -227,7 +283,37 @@ async def claim_grant(
             raise HTTPException(status_code=422, detail=f"{name} refused the sign-in. Connect again.") from exc
         logger.warning("mcp claim: %s did not answer the first listing: %s", url, exc.message)
         validated = False
+        # Kept, and said: the card reads "Needs attention" until a call works.
+        credentials = mcp_store.with_problem(credentials, mcp_client.problem_for(exc.code, credentials.get(mcp_store.AUTH, "")))
     return {"server": _save(db, user, url=url, name=name, credentials=credentials, validated=validated)}
+
+
+@router.post("/servers/{server_id}/check")
+async def check_server(
+    server_id: UUID,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+) -> dict:
+    """List the server's tools with what is saved. A failure is an answer, not
+    an error: the server comes back with the reason recorded, and ``tools`` is
+    null. Someone else's server answers as one that does not exist."""
+    access = mcp_store.server_for_user(db, user.id, server_id)
+    if access is None:
+        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="No such server.")
+    _limit(request, user)
+
+    async def sink(credentials: dict) -> None:
+        mcp_store.store_credentials(db, server_id, credentials)
+
+    tools: int | None = None
+    try:
+        tools = len(await mcp_client.list_tools(access, sink))
+        mcp_store.mark_validated(db, server_id)
+    except mcp_client.McpCallError as exc:
+        logger.info("mcp check: %s failed: %s", access.url, exc.message)
+    db.commit()
+    return {"server": _server_out(db, user.id, server_id), "tools": tools}
 
 
 @router.delete("/servers/{server_id}", status_code=204)
@@ -285,10 +371,15 @@ async def oauth_callback(
         logger.warning("mcp callback: issuer mismatch for %s", flow.get("url"))
         return _fail(ERROR_EXCHANGE, desktop=desktop)
 
-    registration = oauth.ClientRegistration(
-        client_id=flow["client_id"],
-        client_secret=flow.get("client_secret") or "",
-        auth_method=flow.get("auth_method") or "none",
+    url = flow.get("url", "")
+    shared = is_shared_client(url)
+    registration = mcp_store.registration_for(
+        url,
+        oauth.ClientRegistration(
+            client_id=flow["client_id"],
+            client_secret=flow.get("client_secret") or "",
+            auth_method=flow.get("auth_method") or "none",
+        ),
     )
     try:
         tokens = await oauth.exchange_code(
@@ -313,6 +404,7 @@ async def oauth_callback(
                 token_endpoint=flow["token_endpoint"],
                 resource=flow["resource"],
                 issuer=flow.get("issuer") or "",
+                store_client_secret=not shared,
             ),
         },
     )

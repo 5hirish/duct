@@ -46,6 +46,7 @@
 @import "./styles/generate.css";
 @import "./styles/signin.css";
 @import "./styles/onboarding.css";
+@import "./styles/agent-consent.css";
 @import "./styles/project.css";
 @import "./styles/typography.css";
 @import "./styles/theme.css";
@@ -54,3 +55,5 @@
 @import "./styles/model-tiers.css";
 @import "./styles/profile.css";
 @import "./styles/usage.css";
+@import "./styles/spec-editor.css";
+@import "./styles/feed.css";

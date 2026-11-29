@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="/assets/apple-icon.svg"/>
+<title>Skills de marketing para Claude Code: launch-check, por Duct</title>
+<link rel="canonical" href="https://getduct.ai/pt-br/skills"/>
+<!-- hreflang:start -->
+<link rel="alternate" hreflang="x-default" href="https://getduct.ai/skills"/>
+<link rel="alternate" hreflang="en" href="https://getduct.ai/skills"/>
+<link rel="alternate" hreflang="es" href="https://getduct.ai/es/skills"/>
+<link rel="alternate" hreflang="pt-BR" href="https://getduct.ai/pt-br/skills"/>
+<link rel="alternate" hreflang="de" href="https://getduct.ai/de/skills"/>
+<link rel="alternate" hreflang="ja" href="https://getduct.ai/ja/skills"/>
+<link rel="alternate" hreflang="zh-CN" href="https://getduct.ai/zh-cn/skills"/>
+<meta property="og:locale" content="pt_BR"/>
+<meta property="og:locale:alternate" content="en_US"/>
+<meta property="og:locale:alternate" content="es_ES"/>
+<meta property="og:locale:alternate" content="de_DE"/>
+<meta property="og:locale:alternate" content="ja_JP"/>
+<meta property="og:locale:alternate" content="zh_CN"/>
+<!-- hreflang:end -->
+<meta name="description" content="Skills de marketing em código aberto para Claude Code, Codex e Cursor. O launch-check lê seu site no ar e seu repositório, pontua o lançamento e classifica três correções."/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://getduct.ai/pt-br/skills"/>
+<meta property="og:title" content="Skills de marketing para Claude Code: launch-check, por Duct"/>
+<meta property="og:description" content="Um comando oferece ao seu agente de código uma verificação de lançamento: ele lê a página e o código, pontua seis áreas e só corrige com um sim."/>
+<meta property="og:image" content="https://getduct.ai/assets/og/skills.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Skills de marketing para Claude Code: launch-check, por Duct"/>
+<meta name="twitter:description" content="Seu site está pronto para o lançamento? Pergunte ao seu agente. Ele compara o que a página promete com o que o código faz. Sem conta, MIT."/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/skills.jpg"/>
+<link rel="alternate" type="application/rss+xml" title="Blog do Duct" href="/blog/feed.xml"/>
+<link rel="stylesheet" href="/assets/duct.css"/>
+<!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"Cookies, honestamente","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"Usamos o PostHog para ver quais páginas geram um cadastro e onde o Duct atrapalha você, incluindo replays de visitas com tudo o que você digita oculto. Recusar desativa o PostHog, e o Duct funciona exatamente da mesma forma. O Google Analytics também conta as visitas e define os próprios cookies, seja qual for a sua escolha. Nada é vendido.","Privacy Policy":"Política de Privacidade","Decline":"Recusar","Accept":"Aceitar","{n} stars on GitHub":"{n} estrelas no GitHub","UTM Builder":"Construtor de UTM","SaaS Metrics Benchmark Calculator":"Calculadora de Benchmark de Métricas SaaS","Weekly Marketing Brief Generator":"Gerador de Resumo Semanal de Marketing","CAC / LTV Calculator":"Calculadora de CAC / LTV","MRR Growth Rate Calculator":"Calculadora de Taxa de Crescimento de MRR","Engagement Rate Calculator":"Calculadora de Taxa de Engajamento","CTR Calculator":"Calculadora de CTR","CPM Calculator":"Calculadora de CPM","CPC Calculator":"Calculadora de CPC","CPA Calculator":"Calculadora de CPA","Marketing ROI Calculator":"Calculadora de ROI de Marketing","ROAS Calculator":"Calculadora de ROAS","Open navigation menu":"Abrir menu de navegação","Close navigation menu":"Fechar menu de navegação","Menu":"Menu","Free Tools":"Ferramentas gratuitas","Solutions":"Soluções","Download Duct ↓":"Baixar Duct ↓","Language":"Idioma","Enlarged screenshot":"Captura de tela ampliada","Close":"Fechar","Fit to screen":"Ajustar à tela","Zoom in":"Ampliar","Enlarge":"Ampliar","Universal · Apple silicon and Intel":"Universal · Apple silicon e Intel","Windows 10 and later":"Windows 10 e posterior","Runs on any distribution":"Funciona em qualquer distribuição","Debian and Ubuntu":"Debian e Ubuntu","Download ↓":"Baixar ↓","Download for {label} ↓":"Baixar para {label} ↓","Example numbers. Change any field and calculate again for yours.":"Números de exemplo. Altere qualquer campo e calcule novamente para os seus."};</script>
+<script src="/assets/config.js" defer></script>
+<!-- The FAQPage is the page's own <details>, word for word: the i18n generator translates these
+     strings through the same catalogue entries as the visible text. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Skills de marketing para Claude Code: launch-check, por Duct","url":"https://getduct.ai/pt-br/skills","description":"Skills de marketing em código aberto para Claude Code, Codex e Cursor. O launch-check lê seu site no ar e seu repositório, pontua o lançamento e classifica três correções.","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"pt-BR","mainEntity":[{"@type":"Question","name":"Com quais agentes funciona?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed e qualquer agente que leia o SKILL.md."}},{"@type":"Question","name":"Ele envia meu site ou meu código para o Duct?","acceptedAnswer":{"@type":"Answer","text":"Não. Seu agente lê usando suas próprias ferramentas. Não há servidor, conta ou chave de API do Duct no processo."}},{"@type":"Question","name":"Como a pontuação é calculada?","acceptedAnswer":{"@type":"Answer","text":"Cada área começa em 100: uma falha custa 25 pontos, um aviso 10. 85 ou mais é Pronto, 70 a 84 é Pronto após correções, 55 a 69 Precisa de ajustes, abaixo de 55 Não está pronto. O que ela não consegue verificar é marcado como não verificado e não custa nada."}},{"@type":"Question","name":"Preciso de um repositório aberto?","acceptedAnswer":{"@type":"Answer","text":"Não, mas as melhores constatações vêm do código. Sem ele, ele verifica as páginas no ar e marca o restante como não verificado."}},{"@type":"Question","name":"Quanto custa?","acceptedAnswer":{"@type":"Answer","text":"Nada. Tem licença MIT e roda no próprio modelo do seu agente, lendo no máximo dez páginas em cerca de dez minutos."}},{"@type":"Question","name":"Como atualizo ou removo?","acceptedAnswer":{"@type":"Answer","text":"npx skills update o atualiza e npx skills remove launch-check o remove. O instalador conta as instalações anonimamente; defina DO_NOT_TRACK=1 para parar."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"pt-BR","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://getduct.ai/pt-br/"},{"@type":"ListItem","position":2,"name":"Agent skills","item":"https://getduct.ai/pt-br/skills"}]}
+</script>
+<style>
+/* ── SKILLS-ONLY STYLES ──
+   The page is for one action, the install command. The hero puts it beside the result it buys
+   (the score card, the page's one heavy element); every section after it is one idea in one
+   or two lines. Rewritten 2026-11-24 from a 1,000-word version that explained everything. */
+.sk-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; max-width: calc(1160px + 104px); margin: 0 auto; padding: 128px 52px 88px; }
+.sk-hero h1 { font-size: clamp(38px, 4.6vw, 62px); max-width: 14ch; text-wrap: balance; margin-bottom: 20px; }
+.sk-hero .hero-sub { max-width: 44ch; margin: 0 0 32px; font-weight: 400; color: var(--navy-2); }
+.sk-after { margin: 12px 0 0 4px; font-size: 15px; line-height: 1.6; color: var(--navy-2); }
+.sk-link { color: var(--navy); font-weight: 500; text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.sk-sec code, .faq-a code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; padding: 1px 6px; background: var(--off); border: 1px solid var(--border); border-radius: 6px; overflow-wrap: anywhere; }
+
+/* The install command. The command is in a <pre>, which the i18n generator never translates. */
+.cmd { max-width: 520px; animation: fadeUp .5s .24s ease both; }
+.code { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 20px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 18px 48px rgba(13,15,26,.08); text-align: left; }
+.code pre { flex: 1; min-width: 0; margin: 0; padding: 5px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 17px; line-height: 1.5; color: var(--navy); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code pre::before { content: '$ '; color: var(--navy-3); }
+.copy { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 18px; border-radius: var(--pill); border: none; background: var(--navy); color: #fff; font-family: var(--sans); font-size: 14px; font-weight: 500; line-height: 1; cursor: pointer; transition: background .2s; }
+.copy:hover { background: var(--navy-2); }
+.copy:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.copy .ic { font-size: 14px; }
+.copy.is-done { background: #1a7f37; }
+
+/* The plugin route: the same skill from Duct's own catalogue. Folded, because npx skills add
+   already covers both agents and two more commands in view made the first screen a manual. */
+.sk-more { margin-top: 18px; }
+.sk-more summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--navy-2); list-style: none; }
+.sk-more summary::-webkit-details-marker { display: none; }
+.sk-more summary::after { content: '+'; font-size: 18px; font-weight: 300; color: var(--navy-3); transition: transform .2s ease; }
+.sk-more[open] summary::after { transform: rotate(45deg); }
+.sk-more summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+.sk-more .code { margin-top: 8px; }
+.code.is-alt { flex-wrap: wrap; gap: 4px 10px; padding: 8px 8px 8px 16px; border-width: 1px; box-shadow: none; }
+.code.is-alt pre { font-size: 13.5px; padding: 0; }
+.code-tag { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--navy-3); }
+.code.is-alt .copy { padding: 6px 14px; font-size: 13px; }
+
+/* The score card: a real run's total, and the six areas drawn by weight */
+.score { padding: 28px 30px 24px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 24px 64px rgba(13,15,26,.10); animation: fadeUp .5s .2s ease both; }
+.score-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.score-n { display: flex; align-items: baseline; gap: 6px; }
+.score-n strong { font-family: var(--serif); font-size: 84px; font-weight: 400; line-height: .9; letter-spacing: -2px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.score-n span { font-size: 18px; color: var(--navy-3); }
+.score-band { padding: 5px 12px; border-radius: var(--pill); background: #e6f4ea; color: #1a6b32; font-size: 13px; font-weight: 600; }
+.score-site { margin-top: 12px; font-size: 14px; color: var(--navy-3); }
+.areas { list-style: none; margin-top: 22px; border-top: 1px solid var(--border); }
+.areas li { display: grid; grid-template-columns: 1.25rem minmax(0, 9rem) minmax(0, 1fr) 2rem; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.areas .ic { font-size: 18px; color: var(--navy-3); }
+.area-name { font-size: 15px; font-weight: 500; color: var(--navy); }
+.area-bar { height: 8px; border-radius: 4px; background: var(--off); overflow: hidden; }
+.area-bar i { display: block; height: 100%; background: var(--orange); border-radius: 4px; }
+.area-w { text-align: right; font-size: 15px; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; }
+.score figcaption { margin-top: 12px; font-size: 13px; color: var(--navy-3); }
+
+/* How it works: the shared navy band, each step ending on a small picture of that moment */
+.how .step { display: flex; flex-direction: column; }
+.how .step-title { font-weight: 400; }
+.how .step-body { font-size: 16px; font-weight: 400; color: rgba(255,255,255,.78); max-width: 30ch; }
+.step-mini { margin-top: auto; padding-top: 26px; }
+.mini-cmd { margin: 0; padding: 12px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.7; color: rgba(255,255,255,.85); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mini-cmd .dim { color: rgba(255,255,255,.6); }
+.mini-score { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; background: var(--white); border-radius: var(--r); box-shadow: 0 18px 40px rgba(0,0,0,.28); }
+.mini-score strong { font-family: var(--serif); font-size: 40px; font-weight: 400; line-height: 1; color: var(--navy); }
+.mini-score span { font-size: 14px; color: var(--navy-3); }
+.mini-score em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 600; color: #9a5b00; }
+.mini-chat { display: grid; gap: 10px; }
+.mini-q { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.85); }
+.mini-yes { justify-self: end; padding: 7px 16px; background: var(--white); color: var(--navy); border-radius: 14px 14px 4px 14px; font-size: 14px; }
+
+/* Section shells, as on /connect-agent */
+.sk-sec { padding: 96px 52px; }
+.sk-sec.is-off { background: var(--off); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.sk-inner { max-width: 1160px; margin: 0 auto; }
+.sk-head { max-width: 780px; }
+.sk-head h2 { margin-bottom: 14px; }
+.sk-head .sub { max-width: 44ch; font-size: 17px; line-height: 1.65; color: var(--navy-2); }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.split h2 { font-size: clamp(30px, 3.2vw, 42px); }
+
+/* The real run: the report as a document */
+.report { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 24px 64px rgba(13,15,26,.08); overflow: hidden; }
+.report-bar { display: flex; align-items: center; gap: 7px; padding: 10px 16px; background: var(--off); border-bottom: 1px solid var(--border); }
+.report-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.report-file { margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--navy-3); }
+.report-body { padding: 28px 32px 32px; }
+.report h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.2; color: var(--navy); }
+.report-score { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--navy-2); }
+.report-score strong { color: var(--navy); }
+.report h4 { margin-top: 26px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--navy-3); }
+.fixes { list-style: none; counter-reset: fix; margin-top: 22px; display: grid; gap: 22px; }
+.fixes > li { counter-increment: fix; position: relative; padding-left: 42px; }
+.fixes > li::before { content: counter(fix); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; font-weight: 600; line-height: 27px; text-align: center; }
+.fix-title { font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--navy); }
+.fix-why { margin-top: 4px; font-size: 15px; line-height: 1.65; color: var(--navy-2); max-width: 60ch; }
+.fix-meta { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--navy-3); }
+.diff { margin: 10px 0 0; padding: 12px 14px; background: var(--navy); border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.7; color: rgba(255,255,255,.7); white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff .del { color: #ffb4ab; }
+.diff .add { color: #a6ecc2; }
+.diff .ask { color: #fff; }
+.post-this { margin-top: 10px; padding: 14px 18px; border-left: 3px solid var(--orange); background: var(--off); border-radius: 0 var(--r) var(--r) 0; font-size: 15px; line-height: 1.65; color: var(--navy); }
+.again { margin-top: 28px; max-width: 440px; }
+.again .code, .sk-close .code { box-shadow: none; }
+.again .code pre { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Works in: the agents' own marks, one muted ink, so the strip reads as a list and not as ads */
+.agents { margin-top: 22px; }
+.agents-label { margin: 0 0 8px 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--navy-3); }
+.agents ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.agents li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid var(--border); border-radius: var(--pill); background: var(--white); font-size: 14px; font-weight: 500; color: var(--navy); }
+.agents li img { width: 18px; height: 18px; opacity: .82; }
+
+/* The Duct cards lead with what Duct shows: a real answer, and the agent-to-Duct link */
+.card.is-shot { padding: 0; overflow: hidden; }
+.card.is-shot .job-shot { width: 100%; aspect-ratio: 16 / 9; }
+.card.is-shot .job-shot img { object-position: center top; }
+.card-body { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding: 24px 28px 28px; }
+.link-art { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; aspect-ratio: 16 / 9; background: var(--off); border-bottom: 1px solid var(--border); }
+.link-logo { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px; background: var(--white); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(13,15,26,.06); }
+.link-logo img { width: 36px; height: 36px; }
+.link-logo.is-duct { width: auto; padding: 0 18px; border-color: var(--orange); }
+.link-logo .logo { font-size: 24px; pointer-events: none; }
+.link-wire { width: 72px; height: 2px; background: repeating-linear-gradient(90deg, var(--orange) 0 8px, transparent 8px 14px); }
+
+/* The close: the threshold panel beside the last ask, as on /download */
+.sk-close-inner { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; align-items: center; max-width: 880px; margin: 0 auto; text-align: left; }
+.sk-panel { width: 240px; height: 240px; border-radius: 6px; }
+
+/* After launch day: two cards */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+.card { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r-lg); }
+.card > .ic { font-size: 24px; color: var(--orange); margin-bottom: 16px; }
+.card h3 { font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.25; letter-spacing: -.2px; color: var(--navy); margin-bottom: 8px; }
+.card p { margin-bottom: 20px; font-size: 16px; line-height: 1.65; color: var(--navy-2); max-width: 46ch; }
+.card .sk-link, .card .btn { margin-top: auto; }
+.card .sk-link { display: inline-block; padding: 10px 0; }
+
+.sk-sec .faq-list { max-width: 820px; margin-top: 36px; }
+.sk-sec .faq-a { max-width: 62ch; font-weight: 400; color: var(--navy-2); }
+
+/* The close: the page's one action again */
+.sk-close { padding: 96px 52px 112px; background: var(--off); border-top: 1px solid var(--border); }
+.sk-close h2 { margin: 0 0 24px; font-size: clamp(30px, 3.4vw, 44px); }
+.sk-close .code { max-width: 460px; }
+.sk-close p { margin-top: 22px; font-size: 15px; color: var(--navy-2); }
+
+@media (max-width: 960px) {
+  .sk-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 104px 24px 64px; }
+  .sk-hero h1 { max-width: 18ch; }
+  /* The hero column is ~350px here: the button drops its word so the whole command fits, never an ellipsis over the repo name */
+  .sk-hero .code pre { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sk-hero .code:not(.is-alt) .copy { padding: 8px 12px; }
+  .sk-hero .code:not(.is-alt) .copy span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  .score { max-width: 520px; }
+  .sk-sec { padding: 64px 24px; }
+  .sk-close { padding: 64px 24px 80px; }
+  .split, .pair { grid-template-columns: 1fr; }
+  .sk-close-inner { grid-template-columns: 1fr; gap: 28px; justify-items: start; }
+  .split { gap: 32px; }
+  .card { padding: 22px; }
+}
+/* 761-960px (a tablet, a narrow window) keeps the result beside the action: stacked, the
+   hero left half the screen empty beside a 520px column. */
+@media (max-width: 760px) {
+  .sk-hero { grid-template-columns: 1fr; gap: 48px; }
+}
+/* Phones: the command keeps its line, the copy button drops its word */
+@media (max-width: 600px) {
+  .code { padding: 8px 8px 8px 16px; }
+  /* One line or it reads as two commands: 14px fits the install line in a 390px phone's box */
+  .code pre { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .code.is-alt pre { white-space: pre-wrap; }
+  .copy { padding: 8px 12px; }
+  .copy span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  .score { padding: 22px 20px 18px; }
+  .score-n strong { font-size: 68px; }
+  .areas li { grid-template-columns: 1.1rem minmax(0, 8rem) minmax(0, 1fr) 1.75rem; gap: 10px; }
+  .report-body { padding: 22px 18px 24px; }
+  .fixes > li { padding-left: 38px; }
+  .diff { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Pular para o conteúdo</a>
+
+<!-- EXPERIMENT: the shelf for Duct's own Agent Skills, starting with launch-check. Hypothesis:
+     developers and marketers who already run a coding agent (Claude Code, Codex, Cursor) install a
+     skill from this page when the install is one command and the page shows a real run, and the
+     ones who install meet Duct where they already work. Measured by copy-command clicks
+     (ductTrack skill_install_copied, by block) and by skills.sh installs of 5hirish/duct. Owns
+     the query "claude code marketing skills" (90/mo, KD 3) by answering it, not by repeating it. -->
+
+<!-- NAV (shared: site/partials/nav-simple.html) -->
+<div data-duct-partial="/pt-br/partials/nav-simple.html"></div>
+
+<main id="main-content">
+
+<!-- HERO: the command on the left, what it gives you on the right. The score card is the page's
+     one heavy element, so a visitor sees the result before reading a word about how. -->
+<section class="sk-hero">
+<div class="sk-hero-text">
+<h1>Seu lançamento tem apenas um dia. <em>Verifique no dia anterior.</em></h1>
+<p class="hero-sub">Seu agente de código lê seu site e o código dele, avalia o lançamento de 0 a 100 e corrige até três coisas com o seu sim.</p>
+<div class="cmd">
+<div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="hero" aria-label="Copiar o comando de instalação"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copiar</span></button></div>
+<p class="sk-after">Depois pergunte ao seu agente: “Meu site está pronto para o lançamento?” Gratuito e com licença MIT. Sem conta, nada enviado ao Duct, nenhuma alteração sem o seu sim.</p>
+<div class="agents"><p class="agents-label">Funciona em</p><ul><li><img src="/assets/icons/claude.svg" width="18" height="18" alt=""/>Claude Code</li><li><img src="/assets/icons/openai-ads.svg" width="18" height="18" alt=""/>Codex</li><li><img src="/assets/icons/cursor.svg" width="18" height="18" alt=""/>Cursor</li><li><img src="/assets/icons/gemini.svg" width="18" height="18" alt=""/>Gemini CLI</li><li><img src="/assets/icons/github-copilot.svg" width="18" height="18" alt=""/>Copilot</li><li><img src="/assets/icons/windsurf.svg" width="18" height="18" alt=""/>Windsurf</li><li><img src="/assets/icons/zed.svg" width="18" height="18" alt=""/>Zed</li></ul></div>
+<details class="sk-more">
+<summary>Plugin do Claude Code ou Codex em vez disso</summary>
+<div class="code is-alt"><span class="code-tag">Claude Code</span><pre>claude plugin marketplace add 5hirish/duct &amp;&amp; claude plugin install duct@duct</pre><button type="button" class="copy" data-copy="claude-plugin" aria-label="Copiar o comando do plugin do Claude Code"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copiar</span></button></div>
+<div class="code is-alt"><span class="code-tag">Codex</span><pre>codex plugin marketplace add 5hirish/duct &amp;&amp; codex plugin add duct@duct</pre><button type="button" class="copy" data-copy="codex-plugin" aria-label="Copiar o comando do plugin do Codex"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copiar</span></button></div>
+</details>
+</div>
+</div>
+
+<figure class="score" aria-label="O getduct.ai pontuou 96 de 100. As barras mostram o peso de cada uma das seis áreas nesse total.">
+<div class="score-top">
+<p class="score-n"><strong>96</strong><span>/100</span></p>
+<p class="score-band">Pronto</p>
+</div>
+<p class="score-site">getduct.ai, lido de 10 páginas e do seu repositório</p>
+<ol class="areas">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-line"/></svg><span class="area-name">Métricas</span><span class="area-bar" aria-hidden="true"><i style="width:100%"></i></span><span class="area-w">25</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#scale"/></svg><span class="area-name">Alegações</span><span class="area-bar" aria-hidden="true"><i style="width:80%"></i></span><span class="area-w">20</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg><span class="area-name">Busca</span><span class="area-bar" aria-hidden="true"><i style="width:80%"></i></span><span class="area-w">20</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#share-2"/></svg><span class="area-name">Card social</span><span class="area-bar" aria-hidden="true"><i style="width:60%"></i></span><span class="area-w">15</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square"/></svg><span class="area-name">Motores de resposta</span><span class="area-bar" aria-hidden="true"><i style="width:40%"></i></span><span class="area-w">10</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg><span class="area-name">Primeira impressão</span><span class="area-bar" aria-hidden="true"><i style="width:40%"></i></span><span class="area-w">10</span></li>
+</ol>
+<figcaption>O peso de cada área nos 100, de acordo com o que um lançamento perde</figcaption>
+</figure>
+</section>
+
+<!-- HOW IT WORKS: one line per step, the picture carries the rest -->
+<section class="how" id="launch-check">
+<div class="how-inner">
+<p class="tag">Como o launch-check funciona</p>
+<h2>Ele lê a página e, depois, o código por trás dela.</h2>
+<div class="steps">
+<div class="step reveal">
+<span class="step-num">01</span>
+<h3 class="step-title">Lê o site e o repositório</h3>
+<p class="step-body">Dez páginas no ar, e depois a tag de analytics e o evento de cadastro atrás delas.</p>
+<div class="step-mini" aria-hidden="true"><pre class="mini-cmd">$ curl -sSL yoursite.com
+<span class="dim">  10 pages · sitemap · llms.txt</span>
+$ grep -rn "capture(" src/
+<span class="dim">  no event on the signup form</span></pre></div>
+</div>
+<div class="step reveal" style="transition-delay:.1s">
+<span class="step-num">02</span>
+<h3 class="step-title">Pontua seis áreas</h3>
+<p class="step-body">Cada constatação indica a página ou a linha de código de onde veio.</p>
+<div class="step-mini" aria-hidden="true">
+<div class="mini-score"><strong>64</strong><span>/100</span><em>Precisa melhorar</em></div>
+</div>
+</div>
+<div class="step reveal" style="transition-delay:.2s">
+<span class="step-num">03</span>
+<h3 class="step-title">Até três correções, com o seu sim</h3>
+<p class="step-body">Cada correção é um diff exibido primeiro. Ele nunca faz commit nem deploy.</p>
+<div class="step-mini" aria-hidden="true">
+<div class="mini-chat">
+<p class="mini-q">Aplicar a correção 1? (sim / não / pular todas)</p>
+<p class="mini-yes">sim</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- A REAL RUN: Duct's own site, so no third party is named -->
+<section class="sk-sec" id="sample">
+<div class="sk-inner split">
+<div class="sk-head reveal">
+<p class="tag">Uma execução real</p>
+<h2>A principal correção estava apenas no código.</h2>
+<p class="sub">No getduct.ai, os downloads de europeus que nunca clicam no banner de cookies não teriam sido contados. Nenhuma auditoria de página consegue ver isso.</p>
+<div class="again">
+<div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="sample" aria-label="Copiar o comando de instalação"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copiar</span></button></div>
+</div>
+</div>
+<article class="report reveal" style="transition-delay:.08s" aria-label="Exemplo de relatório: verificação de lançamento do getduct.ai">
+<div class="report-bar"><span class="report-dot" aria-hidden="true"></span><span class="report-dot" aria-hidden="true"></span><span class="report-dot" aria-hidden="true"></span><span class="report-file">duct-launch-check.md</span></div>
+<div class="report-body">
+<h3>Verificação de lançamento: getduct.ai</h3>
+<p class="report-score"><strong>96/100, Pronto.</strong> Leu 10 páginas e o repositório 5hirish/duct. Apenas duas constatações atingiram o critério para uma correção.</p>
+<ol class="fixes">
+<li>
+<p class="fix-title">Conte os downloads que o consentimento nunca vê.</p>
+<p class="fix-why">Na Europa, o <code>download_started</code> espera por um Aceitar de cookies que a maioria dos visitantes nunca clica.</p>
+<p class="fix-meta">Encontrado no repositório, em <code>site/assets/duct.js:364</code></p>
+</li>
+<li>
+<p class="fix-title">Pare de dizer a todos os visitantes que o download é para macOS.</p>
+<pre class="diff"><span class="del">- Download for macOS ↓</span>
+<span class="add">+ Download Duct ↓</span>
+<span class="ask">Apply fix 2? (yes / no / skip all)</span></pre>
+</li>
+</ol>
+<h4>Publicar isso</h4>
+<p class="post-this">Rodei uma verificação de lançamento no getduct.ai com meu agente de código: 96/100. Ele descobriu que os downloads da Europa seriam subcontados atrás do banner de cookies.</p>
+</div>
+</article>
+</div>
+</section>
+
+
+<!-- WHERE DUCT COMES IN -->
+<section class="sk-sec is-off" id="duct">
+<div class="sk-inner">
+<div class="sk-head reveal">
+<p class="tag">Depois do dia do lançamento</p>
+<h2>A verificação é de um dia. O Duct lê as semanas seguintes.</h2>
+</div>
+<div class="pair">
+<div class="card is-shot reveal">
+<div class="job-shot"><img src="/assets/media/answer-product.webp" srcset="/assets/media/answer-product-768.webp 768w, /assets/media/answer-product.webp 1392w" sizes="(max-width: 960px) calc(100vw - 48px), 560px" width="1392" height="920" loading="lazy" decoding="async" alt="Duct respondendo por que a ativação caiu após uma versão para Android, com dados do GA4, Clarity e Stripe"/></div>
+<div class="card-body">
+<h3>Veja o resultado do lançamento</h3>
+<p>O Duct lê GA4, Search Console, seus anúncios e Stripe juntos, e diz por que os cadastros mudaram.</p>
+<a class="btn btn-orange" href="/pt-br/download" data-duct-download>Baixar Duct ↓</a>
+</div>
+</div>
+<div class="card is-shot reveal" style="transition-delay:.08s">
+<div class="link-art" aria-hidden="true"><span class="link-logo"><img src="/assets/icons/claude.svg" width="40" height="40" alt=""/></span><span class="link-logo"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/></span><span class="link-wire"></span><span class="link-logo is-duct"><span class="logo">duct <span class="logo-mark"></span></span></span></div>
+<div class="card-body">
+<h3>Ou peça pelo mesmo agente</h3>
+<p>Conecte o Duct ao Claude Code ou Codex com um endereço e um Permitir.</p>
+<a class="sk-link" href="/pt-br/connect-agent">Use o Duct no seu agente →</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section class="sk-sec" id="faq">
+<div class="sk-inner">
+<div class="sk-head reveal">
+<h2>Antes de instalar</h2>
+</div>
+<div class="faq-list reveal">
+<details class="faq-item">
+<summary class="faq-q">Com quais agentes funciona?</summary>
+<p class="faq-a">Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed e qualquer agente que leia o SKILL.md.</p>
+</details>
+<details class="faq-item">
+<summary class="faq-q">Ele envia meu site ou meu código para o Duct?</summary>
+<p class="faq-a">Não. Seu agente lê usando suas próprias ferramentas. Não há servidor, conta ou chave de API do Duct no processo.</p>
+</details>
+<details class="faq-item">
+<summary class="faq-q">Como a pontuação é calculada?</summary>
+<p class="faq-a">Cada área começa em 100: uma falha custa 25 pontos, um aviso 10. 85 ou mais é Pronto, 70 a 84 é Pronto após correções, 55 a 69 Precisa de ajustes, abaixo de 55 Não está pronto. O que ela não consegue verificar é marcado como não verificado e não custa nada.</p>
+</details>
+<details class="faq-item">
+<summary class="faq-q">Preciso de um repositório aberto?</summary>
+<p class="faq-a">Não, mas as melhores constatações vêm do código. Sem ele, ele verifica as páginas no ar e marca o restante como não verificado.</p>
+</details>
+<details class="faq-item">
+<summary class="faq-q">Quanto custa?</summary>
+<p class="faq-a">Nada. Tem licença MIT e roda no próprio modelo do seu agente, lendo no máximo dez páginas em cerca de dez minutos.</p>
+</details>
+<details class="faq-item">
+<summary class="faq-q">Como atualizo ou removo?</summary>
+<p class="faq-a"><code>npx skills update</code> o atualiza e <code>npx skills remove launch-check</code> o remove. O instalador conta as instalações anonimamente; defina <code>DO_NOT_TRACK=1</code> para parar.</p>
+</details>
+</div>
+</div>
+</section>
+
+<!-- CLOSE: the page's one action again, not the home page's download band -->
+<section class="sk-close">
+<div class="sk-close-inner">
+<img class="sk-panel" src="/assets/art/proba.webp" width="640" height="640" loading="lazy" decoding="async" alt="" aria-hidden="true"/>
+<div>
+<h2>Execute antes de publicar o lançamento.</h2>
+<div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="close" aria-label="Copiar o comando de instalação"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copiar</span></button></div>
+<p>Quer uma skill para outra tarefa de marketing? <a class="sk-link" href="https://github.com/5hirish/duct/discussions" rel="noopener">Pergunte no GitHub Discussions</a>.</p>
+</div>
+</div>
+</section>
+
+<!-- The copy buttons' confirmation. Written here rather than in the script so the i18n generator
+     translates it: it never reads an inline <script>. -->
+<p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+<p hidden data-copy-done>Copiado</p>
+
+</main>
+
+<!-- FOOTER (shared: site/partials/footer-expanded.html) -->
+<div data-duct-partial="/pt-br/partials/footer-expanded.html"><div class="legal-fallback"><a href="/pt-br/">Duct</a><a href="/pt-br/about">Sobre</a><a href="/pt-br/privacy">Política de privacidade</a><a href="/pt-br/terms">Termos de serviço</a></div></div>
+
+<script>
+// Copy buttons: the text is the <pre> beside the button. The second inline copy of
+// /connect-agent's script; a third page that needs one moves it into duct.js instead.
+(function () {
+  var doneEl = document.querySelector('[data-copy-done]');
+  var doneText = doneEl ? doneEl.textContent : 'Copied';
+  var status = document.querySelector('[data-copy-status]');
+
+  function copyText(text, ok, fail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fail);
+      return;
+    }
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+    document.body.removeChild(area);
+    if (copied) ok(); else fail();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (button) {
+    var pre = button.parentNode.querySelector('pre');
+    var label = button.querySelector('span');
+    var icon = button.querySelector('use');
+    var sprite = icon.getAttribute('href').split('#')[0];
+    var idle = label.textContent;
+    var timer = null;
+
+    button.addEventListener('click', function () {
+      // Tracked on the click, not on success: a refused clipboard still means someone meant to
+      // install, and the fallback below selects the command for them.
+      if (window.ductTrack) window.ductTrack('skill_install_copied', { skill: 'launch-check', block: button.getAttribute('data-copy') });
+      copyText(pre.textContent, function () {
+        label.textContent = doneText;
+        icon.setAttribute('href', sprite + '#check');
+        button.classList.add('is-done');
+        if (status) status.textContent = doneText;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          label.textContent = idle;
+          icon.setAttribute('href', sprite + '#copy');
+          button.classList.remove('is-done');
+          if (status) status.textContent = '';
+        }, 2000);
+      }, function () {
+        var range = document.createRange();
+        range.selectNodeContents(pre);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      });
+    });
+  });
+})();
+</script>
+<script src="/assets/duct-partials.js"></script>
+<script src="/assets/duct.js" defer></script>
+<script src="/assets/duct-download.js" defer></script>
+</body>
+</html>

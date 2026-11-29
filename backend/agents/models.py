@@ -33,6 +33,21 @@ class Provider(str, Enum):
     # shape at api.x.ai too, but the native package carries reasoning_effort
     # and xAI's server-side search as real fields rather than passthrough.
     XAI = "xai"
+    # Open models on an Ollama server the instance points at (OLLAMA_BASE_URL),
+    # through ``langchain-ollama`` → ``ChatOllama``: Ollama's own API rather
+    # than its OpenAI-compatible one, which would drop the reasoning text.
+    # No key — the server is the credential — and no catalogue: a model id is
+    # whatever tag the server holds, written ``ollama:<tag>`` (see
+    # ``OLLAMA_MODEL_PREFIX``).
+    OLLAMA = "ollama"
+    # Any server that speaks OpenAI's chat-completions API, at an address the
+    # user brings: vLLM, llama.cpp, LM Studio, SGLang, or a host of open-weight
+    # models (Together, Fireworks, Groq, DeepInfra). ChatOpenAI at that base
+    # URL. The credential is the address, an optional key and the models the
+    # user chose, packed into one string (``service/compatible.py``) so it
+    # travels and is stored exactly like a key. Model ids are
+    # ``compat:<the server's id>`` (``COMPATIBLE_MODEL_PREFIX``).
+    OPENAI_COMPATIBLE = "openai_compatible"
 
 
 class ModelName(str, Enum):
@@ -591,10 +606,18 @@ def _model_key(model: "ModelName | str | None") -> "ModelName | None":
         return None
 
 
+# A model on the instance's own Ollama server costs nothing per token: the
+# price is the hardware, which nobody bills by the call. Zero, not ``None``,
+# because zero is the true answer and a blank would read as "unknown".
+LOCAL_MODEL_PRICE = ModelPrice(0.0, 0.0)
+
+
 def price_for(model: "ModelName | str | None") -> ModelPrice | None:
     """The price list for a model id, by enum member or raw string; ``None``
     for a model the table does not know. A retired id is priced as itself,
     since a thread it served was billed at its own rate."""
+    if is_ollama_model(model):
+        return LOCAL_MODEL_PRICE
     key = _model_key(model)
     if key is not None:
         return PRICING.get(key)
@@ -668,6 +691,8 @@ def langchain_provider(provider: Provider) -> str:
     """
     if provider in GATEWAY_BASE_URL and provider not in NATIVE_GATEWAY_PROVIDERS:
         return Provider.OPENAI.value
+    if provider is Provider.OPENAI_COMPATIBLE:
+        return Provider.OPENAI.value
     return provider.value
 
 
@@ -700,7 +725,19 @@ def get_api_key_kwargs(
         return {"anthropic_api_key": api_key}
     if provider == Provider.XAI:
         return {"xai_api_key": api_key}
+    if provider == Provider.OLLAMA:
+        # The server is the credential; there is no key to send.
+        return {"base_url": base_url}
+    if provider == Provider.OPENAI_COMPATIBLE:
+        # ``api_key`` here is already the endpoint's own key, unpacked by
+        # ``resolve_chat_model``. The OpenAI SDK refuses to build a client with
+        # none, and a server that checks no key ignores whatever it is sent.
+        return {"api_key": api_key or NO_ENDPOINT_KEY, "base_url": base_url}
     return {}
+
+
+# What a key-less OpenAI-compatible server is sent in its key's place.
+NO_ENDPOINT_KEY = "no-key"
 
 
 def resolve_provider(name: str | None) -> Provider:
@@ -749,6 +786,46 @@ _PROVIDER_PREFIXES: tuple[tuple[str, Provider], ...] = (
 )
 
 
+# An Ollama model is namespaced because its tag has no shape of its own:
+# `qwen3:8b` matches no vendor prefix, and `hf.co/org/repo:Q4_K_M` contains a
+# "/" and would be read as an OpenRouter slug, spending the wrong credential.
+# A bare ":" is no test either — OpenRouter slugs end in `:free` and `:nitro`.
+OLLAMA_MODEL_PREFIX = "ollama:"
+
+
+def is_ollama_model(model: "ModelName | str | None") -> bool:
+    return str(getattr(model, "value", model) or "").strip().startswith(OLLAMA_MODEL_PREFIX)
+
+
+def ollama_model_id(tag: str) -> str:
+    """The id Duct stores for an Ollama tag."""
+    return f"{OLLAMA_MODEL_PREFIX}{tag.strip()}"
+
+
+def ollama_tag(model: "ModelName | str") -> str:
+    """The tag Ollama knows a model by: the id without Duct's namespace."""
+    return str(getattr(model, "value", model) or "").strip().removeprefix(OLLAMA_MODEL_PREFIX)
+
+
+# Namespaced for the same reason as Ollama's, more so: a vLLM model is named by
+# its Hugging Face repo (`Qwen/Qwen3-32B`), which reads as an OpenRouter slug.
+COMPATIBLE_MODEL_PREFIX = "compat:"
+
+
+def is_compatible_model(model: "ModelName | str | None") -> bool:
+    return str(getattr(model, "value", model) or "").strip().startswith(COMPATIBLE_MODEL_PREFIX)
+
+
+def compatible_model_id(served: str) -> str:
+    """The id Duct stores for a model an OpenAI-compatible server lists."""
+    return f"{COMPATIBLE_MODEL_PREFIX}{served.strip()}"
+
+
+def compatible_served_id(model: "ModelName | str") -> str:
+    """The id the server knows a model by: Duct's id without the namespace."""
+    return str(getattr(model, "value", model) or "").strip().removeprefix(COMPATIBLE_MODEL_PREFIX)
+
+
 def provider_of(model: "ModelName | str") -> Provider | None:
     """The provider that serves this model id, or None when unrecognisable.
 
@@ -760,6 +837,11 @@ def provider_of(model: "ModelName | str") -> Provider | None:
     name = str(getattr(model, "value", model) or "").strip().lower()
     if not name:
         return None
+    # Before the "/" test: an Ollama tag pulled from Hugging Face has one.
+    if name.startswith(OLLAMA_MODEL_PREFIX):
+        return Provider.OLLAMA
+    if name.startswith(COMPATIBLE_MODEL_PREFIX):
+        return Provider.OPENAI_COMPATIBLE
     if "/" in name:
         return Provider.OPENROUTER
     for prefix, provider in _PROVIDER_PREFIXES:
@@ -841,14 +923,12 @@ def takes_temperature(model: "ModelName | str | None") -> bool:
 
 
 class Modality(StrEnum):
-    """What a model can *emit*. Input modality is deliberately not modelled.
+    """What a model can *emit*. What it can read is ``MODEL_SEES_IMAGES``.
 
-    The distinction is the whole reason this exists. Every chat model in the
-    catalogue *accepts* images — that is how file upload already works — so an
-    input table would be a column of True and would answer the wrong question.
-    What the settings page needs to know is whether a chosen model can produce
-    an image, because that decides whether the user has to pick a separate
-    image model at all.
+    Two tables because they answer two questions. The settings page needs to
+    know whether a chosen model can produce an image, because that decides
+    whether the user has to pick a separate image model at all. The content
+    agent needs to know whether its model can look at the slides it renders.
     """
 
     TEXT = "text"
@@ -874,6 +954,52 @@ def model_emits(model: "ModelName | str", modality: Modality) -> bool:
     """True when this model can produce ``modality`` itself."""
     name = str(getattr(model, "value", model) or "").strip()
     return modality in MODEL_EMITS.get(name, frozenset({Modality.TEXT}))
+
+
+# Whether each catalogue model reads an image it is handed. The content agent
+# draws slides and looks at them before it shows them, so on a model that
+# cannot see, the tools return URLs and the prompt says so; a text-only model
+# handed a picture refuses the whole request. Per model, not per provider: a
+# gateway fronts both kinds (DeepSeek V4.1 Flash reads images, V4 Pro does
+# not). Checked against OpenRouter's /api/v1/models `input_modalities` on
+# 2026-11-27, which lists the first-party models too.
+#
+# Every ``ModelName`` is classified (``tests/test_model_transport.py``), so a
+# new model joins this table when it joins the catalogue. An id it does not
+# know (a pass-through OpenRouter slug, an Ollama tag, an OpenAI-compatible
+# endpoint's model) is treated as blind: guessing wrong that way costs the
+# agent its look, guessing wrong the other way costs the run.
+MODEL_SEES_IMAGES: dict[str, bool] = {
+    ModelName.GPT_6_ASTRA.value: True,
+    ModelName.GPT_6_1_SOL.value: True,
+    ModelName.GPT_6_LUNA.value: True,
+    ModelName.GPT_5_MINI.value: True,
+    ModelName.GPT_4O.value: True,
+    ModelName.GPT_4O_MINI.value: True,
+    ModelName.GEMINI_3_1_PRO_PREVIEW.value: True,
+    ModelName.GEMINI_3_8_FLASH.value: True,
+    ModelName.GEMINI_3_5_FLASH_LITE.value: True,
+    ModelName.GEMINI_2_5_FLASH.value: True,
+    ModelName.CLAUDE_FABLE.value: True,
+    ModelName.CLAUDE_OPUS.value: True,
+    ModelName.CLAUDE_SONNET.value: True,
+    ModelName.CLAUDE_HAIKU.value: True,
+    ModelName.GROK_4_7.value: True,
+    ModelName.OR_DEEPSEEK_V4_1_FLASH.value: True,
+    ModelName.OR_DEEPSEEK_V4_PRO.value: False,  # text only
+    ModelName.OR_QWEN3_8_FLASH.value: True,
+    ModelName.OR_KIMI_K3.value: True,
+    ModelName.OR_GLM_5_3_FLASH.value: True,
+    ModelName.OR_CLAUDE_OPUS.value: True,
+    ModelName.OR_CLAUDE_SONNET.value: True,
+    ModelName.OR_GPT_6_LUNA.value: True,
+}
+
+
+def model_sees_images(model: "ModelName | str | None") -> bool:
+    """True when this model reads images in its input."""
+    name = current_model_id(str(getattr(model, "value", model) or ""))
+    return MODEL_SEES_IMAGES.get(name, False)
 
 
 # The name a person would say out loud, keyed by model id.
@@ -939,16 +1065,45 @@ def model_label(model: Any) -> str:
     return MODEL_LABELS.get(value, value)
 
 
-def run_model_fields(provider: Any, model: Any) -> dict[str, str]:
+def served_model(provider: Any, model: Any, api_key: str = "") -> tuple[str, str]:
+    """``(the model that answers, the ChatGPT plan when one decided it)``.
+
+    A ChatGPT plan can serve a different model than the one picked: Free and
+    Go reach GPT-6 Luna alone (agents/core/codex.PLAN_ONLY_MODEL). Every other
+    credential is answered by the model it asked for, and the plan is "".
+    """
+    name = str(getattr(model, "value", model) or "")
+    if str(getattr(provider, "value", provider) or "") != Provider.OPENAI.value or not api_key:
+        return name, ""
+    from agents.core.codex import is_subscription_credential, model_on_plan, plan_type_of
+
+    if not is_subscription_credential(api_key):
+        return name, ""
+    plan = plan_type_of(api_key)
+    return model_on_plan(name, plan), plan
+
+
+def run_model_fields(provider: Any, model: Any, api_key: str = "") -> dict[str, str]:
     """What a run-start event says about the model it runs on.
 
     On every PIPELINE_STARTED, from one helper, so the transcript can say
     "Switched to Claude Sonnet 5.5" when a resumed thread comes back on a
     different model — a fact the reader could not otherwise learn, and one
     that explains a change of voice or a different verdict on the same data.
+
+    ``model`` is the model that answers. When a ChatGPT plan answers with
+    another than the one picked, ``requested_model`` names the pick and
+    ``plan`` the plan, so the transcript can say why: a Go plan drafted on
+    GPT-6 Luna under a GPT-6.1 Sol pick, and only the server log knew
+    (2026-11-27).
     """
-    return {
+    requested = str(getattr(model, "value", model) or "")
+    served, plan = served_model(provider, model, api_key)
+    fields = {
         "provider": str(getattr(provider, "value", provider) or ""),
-        "model": str(getattr(model, "value", model) or ""),
-        "model_label": model_label(model),
+        "model": served or requested,
+        "model_label": model_label(served or requested),
     }
+    if served and served != requested:
+        fields.update(requested_model=requested, requested_label=model_label(requested), plan=plan)
+    return fields
