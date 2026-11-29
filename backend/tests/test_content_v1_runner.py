@@ -92,6 +92,19 @@ def test_the_orchestrator_gets_every_content_tool_and_the_scaffolding(plan_sessi
     assert {"task", "write_todos", "AskUserQuestion", "WebFetch"} <= names
 
 
+@pytest.mark.parametrize("mode", ["plan_month", "draft_post"])
+def test_both_agents_research_search_tiktok_and_read_the_projects_data(mode, plan_session, draft_session, emitted):
+    """Until 2026-11-11 only the planner could research, neither agent could
+    search TikTok, and neither could read the project's connected sources."""
+    session = plan_session if mode == "plan_month" else draft_session
+    session.user_id = uuid.uuid4()
+
+    names = tool_names(_agent(session, emitted))
+
+    assert {"research_trends", "discover_tiktok"} <= names
+    assert {"ListDataSources", "SelectAccount", "RequestConnection", "FetchData", "ReadConnectorNotes"} <= names
+
+
 def test_filesystem_is_virtual_and_there_is_no_shell(plan_session, emitted):
     names = tool_names(_agent(plan_session, emitted))
 
@@ -102,7 +115,7 @@ def test_filesystem_is_virtual_and_there_is_no_shell(plan_session, emitted):
 def test_sub_agents_never_get_the_writer_tools():
     """Enforced by which tools are on their lists, not by the prompt — the
     harness's general-purpose default (every tool of the parent) included."""
-    writers = {ContentTool.SUBMIT_PLAN, ContentTool.SUBMIT_POST_DRAFT, ContentTool.EDIT_SLIDE,
+    writers = {ContentTool.SUBMIT_PLAN, ContentTool.REVISE_PLAN_DAYS, ContentTool.SUBMIT_POST_DRAFT, ContentTool.EDIT_SLIDE,
                ContentTool.GENERATE_IMAGE, ContentTool.EDIT_IMAGE, ContentTool.PUBLISH_POST,
                ContentTool.MARK_POSTED, ContentTool.RENDER_SLIDE, ContentTool.SUBMIT_ASSESSMENT}
 
@@ -133,13 +146,21 @@ def test_native_web_search_rides_only_on_a_verified_provider():
     assert provider_web_search_tool(None) is None
 
 
-def test_vision_follows_the_provider():
-    """Only a provider whose API takes image blocks in a tool result can run
-    the look-and-critique loop; the prompt says so for the others."""
+def test_vision_follows_the_model():
+    """The look-and-critique loop runs on a model that reads images, whoever
+    serves it; a gateway carries both kinds, and an id nobody classified is
+    treated as blind, because a text-only model refuses a picture outright."""
     from agents.content.prompts import NO_VISION_DIRECTIVE, build_orchestrator_system_prompt
 
-    assert ContentRunner(api_key="", provider=Provider.ANTHROPIC).vision is True
-    assert ContentRunner(api_key="", provider=Provider.OPENAI, model=ModelName.GPT_5_MINI).vision is False
+    def sees(provider, model):
+        return ContentRunner(api_key="", provider=provider, model=model).vision
+
+    assert sees(Provider.ANTHROPIC, ModelName.CLAUDE_SONNET) is True
+    assert sees(Provider.OPENAI, ModelName.GPT_5_MINI) is True
+    assert sees(Provider.OPENROUTER, ModelName.OR_DEEPSEEK_V4_1_FLASH) is True
+    assert sees(Provider.OPENROUTER, ModelName.OR_DEEPSEEK_V4_PRO) is False
+    assert sees(Provider.OPENROUTER, "some-lab/unlisted-model") is False
+    assert sees(Provider.OLLAMA, "ollama:llama3.3") is False
     assert NO_VISION_DIRECTIVE in build_orchestrator_system_prompt(None, "draft_post", vision=False)
     assert NO_VISION_DIRECTIVE not in build_orchestrator_system_prompt(None, "draft_post", vision=True)
 
@@ -209,6 +230,24 @@ async def test_an_opening_turn_with_nothing_persisted_gets_exactly_one_nudge(pla
     assert stops == 2, "opening turn + one nudge, no more"
     finished = next(e for e in emitted.events if e["event"] == AgentEvent.PIPELINE_FINISHED)
     assert finished["mode"] == "plan_month" and finished["plan_id"] is None
+
+
+async def test_a_new_draft_nobody_checked_gets_one_turn_to_check_it(draft_session, emitted):
+    """A draft goes to the person checked: the review on its words and the
+    audience panel. A model that saves the draft and stops is asked once."""
+    draft_session.post_id = uuid.uuid4()       # what submit_post_draft stashes
+    draft_session.draft_check_due = True       # ...for a post no review scored
+    await _drive(draft_session, emitted, fake_llm("Here is the draft.", "Checked it.", "never sent"))
+
+    assert _kinds(emitted).count(AgentEvent.MESSAGE_STOP) == 2, "the draft turn + one check, no more"
+
+
+async def test_a_checked_draft_is_not_asked_again(draft_session, emitted):
+    draft_session.post_id = uuid.uuid4()
+    draft_session.draft_check_due = False
+    await _drive(draft_session, emitted, fake_llm("Here is the draft, scored 78.", "never sent"))
+
+    assert _kinds(emitted).count(AgentEvent.MESSAGE_STOP) == 1
 
 
 async def test_a_persisted_plan_is_not_nudged_and_rides_on_the_finish_event(plan_session, emitted):
@@ -323,6 +362,35 @@ async def test_resume_of_an_idle_thread_is_silent_and_ready(plan_session, emitte
     kinds = _kinds(emitted)
     assert kinds == [AgentEvent.PIPELINE_FINISHED]
     assert emitted.events[0]["resumed"] is True
+
+
+async def test_resume_shows_the_proposal_its_conversation_held(plan_session, emitted, monkeypatch):
+    """A deploy between the agent proposing and the person deciding lost the
+    plan: the board kept the old one and the chat said a new one was made.
+    The conversation holds it now, and a resumed session shows it again, but
+    only over the plan it was made against."""
+    from datetime import date
+
+    import agents.content.v1.runner as content_runner
+    from agents.content.events import ContentEvent
+    from agents.content.plan_proposal import build_proposal
+
+    held = build_proposal(
+        project_id=PROJECT, draft_name="November", character={}, strategy={}, new_days=[{"topic": "t"}],
+        live_days=None, live_plan_id=None, period=None, today=date(2031, 10, 1),
+    )
+    monkeypatch.setattr(content_runner, "_held_proposal_sync", lambda _session: held)
+    plan_session.conversation_id = uuid.uuid4()
+    await _drive(plan_session, emitted, fake_llm("x"), resume=True)
+
+    (shown,) = [e for e in emitted.events if e["event"] == ContentEvent.PLAN_GENERATED]
+    assert shown["replay"] is True and shown["payload"]["proposal_id"] == held.proposal_id
+    assert plan_session.proposal is held
+
+    plan_session.proposal, plan_session.plan_id = None, uuid.uuid4()
+    emitted.events.clear()
+    await _drive(plan_session, emitted, fake_llm("x"), resume=True)
+    assert plan_session.proposal is None, "a proposal for a new plan never lands on an existing one"
 
 
 async def test_resume_of_a_pre_checkpoint_conversation_primes_the_first_message(plan_session, emitted, monkeypatch):

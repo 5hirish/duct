@@ -5,7 +5,7 @@ from __future__ import annotations
 ENTITY_CATALOG = {
     "connector_id": "mixpanel",
     "schema_version": "1.0.0",
-    "last_audited": "2026-08-31",
+    "last_audited": "2026-11-29",
     "api_version": "mixpanel-query-2.0",
     "audit_notes": "Aligned with service/mixpanel/fetch.py summary/data fields.",
     "entities": [

@@ -37,6 +37,8 @@ from uuid import UUID
 
 from agents.core.errors import ErrorCode, classify_error, safe_excerpt
 from agents.insights.catalog.base import _CATALOGS
+from agents.insights.catalog.publishers import PUBLISHERS_SOURCE
+from service.connector_health import is_refused_grant, record_read
 from utils.dates import last_n_days
 
 logger = logging.getLogger(__name__)
@@ -210,7 +212,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         fetch_geo_performance,
         fetch_search_terms,
     )
-    from service.google.ga4 import fetch_ga4_conversion_paths, fetch_ga4_landing_pages
+    from service.google.ga4 import fetch_ga4_conversion_paths, fetch_ga4_landing_pages, fetch_ga4_weekly_users
     from service.google.gsc import (
         fetch_gsc_page_performance,
         fetch_gsc_query_page,
@@ -220,6 +222,7 @@ def _build_specs() -> dict[str, FetchSpec]:
     from service.github.fetch import fetch_github
     from service.growthbook.fetch import fetch_growthbook
     from service.mixpanel.fetch import fetch_mixpanel
+    from service.rss.fetch import fetch_rss
 
     by_tool: dict[str, Callable[[str, str, str, dict], dict]] = {
         "fetch_campaign_performance": _campaigns,
@@ -229,6 +232,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         "fetch_ad_group_performance": _google_ads(fetch_ad_group_performance),
         "fetch_ga4_landing_pages": _google_oauth(fetch_ga4_landing_pages),
         "fetch_ga4_conversion_paths": _google_oauth(fetch_ga4_conversion_paths),
+        "fetch_ga4_weekly_users": _google_oauth(fetch_ga4_weekly_users),
         "fetch_gsc_query_performance": _google_oauth(fetch_gsc_query_performance),
         "fetch_gsc_page_performance": _google_oauth(fetch_gsc_page_performance),
         "fetch_gsc_query_page": _google_oauth(fetch_gsc_query_page),
@@ -236,6 +240,8 @@ def _build_specs() -> dict[str, FetchSpec]:
         "fetch_clarity": _manual(fetch_clarity),
         "fetch_growthbook": _manual(fetch_growthbook, "project_id"),
         "fetch_github": _manual_dated(fetch_github, "repo"),
+        "fetch_rss": _manual_dated(fetch_rss, "account_id"),
+        "fetch_social_post_metrics": _publishers_unreachable,
     }
 
     specs: dict[str, FetchSpec] = {}
@@ -289,6 +295,16 @@ def resolve_window(date_from: str, date_to: str) -> tuple[str, str]:
     return last_n_days(DEFAULT_WINDOW_DAYS)
 
 
+def _record_read(row_id: UUID, *, refused: bool) -> None:
+    from db.session import get_session as db_session
+
+    try:
+        with next(db_session()) as db:
+            record_read(db, row_id, refused=refused)
+    except Exception:  # noqa: BLE001 - fetch_entity never raises
+        logger.warning("insights: could not record a read on %s", row_id, exc_info=True)
+
+
 def fetch_entity(
     entity_id: str,
     *,
@@ -315,8 +331,14 @@ def fetch_entity(
     from service.connector_access import (
         STATUS_BOUND,
         get_data_source,
+        read_credential_row,
         resolve_read_credentials,
     )
+
+    # The schedulers are a vendor key on the project's owner, not a connector
+    # credential on the user, so they resolve their own way.
+    if spec.connector_id == PUBLISHERS_SOURCE:
+        return fetch_publishers(spec, project_id=project_id, date_from=date_from, date_to=date_to)
 
     with next(db_session()) as db:
         source = get_data_source(db, spec.connector_id, user_id=user_id, project_id=project_id)
@@ -330,6 +352,16 @@ def fetch_entity(
             connector_type=spec.connector_id,
             account_id=account_id,
         )
+        # Which sign-in this read spends, so the Toolbox card can follow what
+        # Google said about it (service/connector_health.py). Bookkeeping:
+        # failing to find the row costs the card a colour, never the read.
+        try:
+            cred_row = read_credential_row(db, user_id, spec.connector_id, account_id, project_id)
+        except Exception:  # noqa: BLE001
+            logger.warning("insights: no credential row for %s", spec.connector_id, exc_info=True)
+            cred_row = None
+        cred_row_id = cred_row.id if cred_row is not None else None
+        cred_flagged = bool(cred_row and cred_row.needs_reconnect_at)
 
     # Google-shaped connectors need a refresh token; manual-credential
     # connectors hand back their own blob, so "anything stored" is the test.
@@ -365,6 +397,8 @@ def fetch_entity(
         }
     except Exception as exc:  # noqa: BLE001 — reported to the agent, never raised
         logger.warning("insights: fetch %s failed", entity_id, exc_info=True)
+        if cred_row_id is not None and is_refused_grant(exc):
+            _record_read(cred_row_id, refused=True)
         if classify_error(exc) is ErrorCode.CONNECTOR_EXPIRED:
             # A revoked or expired grant is not a fetch that failed; it is a
             # source that is gone until a human reconnects it. Said as such,
@@ -378,7 +412,7 @@ def fetch_entity(
                 "message": (
                     f"{spec.connector_id} rejected its stored credential (expired or "
                     "revoked). Nothing from this source can be fetched until the user "
-                    "reconnects it on the Connections page — call RequestConnection "
+                    "reconnects it in the Toolbox — call RequestConnection "
                     "if the analysis needs it, and do not fetch from it again this session."
                 ),
             }
@@ -394,6 +428,9 @@ def fetch_entity(
                 "same call — say what you could not fetch and carry on."
             ),
         }
+
+    if cred_flagged:
+        _record_read(cred_row_id, refused=False)
 
     from agents.insights.totals import summarise
 
@@ -443,4 +480,95 @@ def _not_ready(spec: FetchSpec, source: Any) -> dict[str, Any]:
             f"{spec.connector_id} is connected but this project has not chosen an "
             "account. Call SelectAccount first, then fetch again."
         ),
+    }
+
+
+# ---------------------------------------------------------------------------
+# The schedulers: social post metrics
+# ---------------------------------------------------------------------------
+
+def _publishers_unreachable(account_id: str, date_from: str, date_to: str, creds: dict) -> dict:
+    """Never called: ``fetch_entity`` branches to :func:`fetch_publishers`
+    before resolving connector credentials. Exists so the catalog's entity has
+    a dispatch entry and the catalog contract test can see it."""
+    raise RuntimeError("social_post_metrics is fetched through service/publishers, not a connector")
+
+
+def _in_window(posted_at: str, date_from: str, date_to: str) -> bool:
+    day = (posted_at or "")[:10]
+    return bool(day) and date_from <= day <= date_to
+
+
+def fetch_publishers(
+    spec: FetchSpec, *, project_id: UUID | None, date_from: str = "", date_to: str = ""
+) -> dict[str, Any]:
+    """Every post the project's schedulers report, inside the window by
+    posting date. Never raises; the statuses mirror a connector's so the
+    agent reacts the same way ("not_connected" names Toolbox → Publishing)."""
+    import asyncio
+
+    from db.session import get_session as db_session
+    from models.project import Project
+    from service.publishers.metrics import as_rows, collect_reported_posts, owner_has_scheduler
+
+    window_from, window_to = resolve_window(date_from, date_to)
+    not_connected = {
+        "status": "not_connected",
+        "entity_id": spec.entity_id,
+        "connector_id": spec.connector_id,
+        "message": (
+            "No scheduler is connected to this project. The owner connects PostBridge or "
+            "Zernio in Toolbox → Publishing; until then there are no post numbers to read."
+        ),
+    }
+    with next(db_session()) as db:
+        proj = db.get(Project, project_id) if project_id is not None else None
+        if proj is None or not owner_has_scheduler(db, proj.user_id):
+            return not_connected
+        # fetch_entity runs on a worker thread with no loop of its own, so the
+        # async adapters get one here; the DB reads inside happen first.
+        collected = asyncio.run(collect_reported_posts(db, proj))
+
+    if collected.all_failed:
+        spec_failed, exc = collected.failures[0]
+        return {
+            "status": "fetch_failed",
+            "entity_id": spec.entity_id,
+            "connector_id": spec.connector_id,
+            "date_from": window_from,
+            "date_to": window_to,
+            "message": (
+                f"{spec_failed.label} returned an error: {safe_excerpt(exc)}. Do not retry the "
+                "same call — say the post numbers could not be read and carry on."
+            ),
+        }
+
+    every = as_rows(collected)
+    rows = [r for r in every if _in_window(r["posted_at"], window_from, window_to)]
+    undated = sum(1 for r in every if not r["posted_at"])
+    data: dict[str, Any] = {
+        "rows": sorted(rows, key=lambda r: r["views"], reverse=True),
+        "rows_available": len(every),
+        "schedulers": [s.id for s in collected.asked],
+        "platforms": sorted({r["platform"] for r in rows if r["platform"]}),
+        "notices": [
+            f"{s.label} did not answer: {safe_excerpt(exc)}" for s, exc in collected.failures
+        ],
+    }
+    if undated:
+        data["undated_rows"] = undated
+        data["data_quality"] = [
+            f"{undated} posts carry no posting date at the scheduler and are left out of the window."
+        ]
+
+    from agents.insights.totals import summarise
+
+    return {
+        "status": "ok",
+        "entity_id": spec.entity_id,
+        "connector_id": spec.connector_id,
+        "date_from": window_from,
+        "date_to": window_to,
+        **summarise(spec.entity_id, data),
+        "data": data,
     }

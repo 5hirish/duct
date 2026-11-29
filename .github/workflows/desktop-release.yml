@@ -37,13 +37,19 @@ name: desktop — release (macOS, Windows, Linux)
 #   All platforms (self-update)
 #     TAURI_SIGNING_PRIVATE_KEY    contents of the minisign private key
 #     TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-#   All platforms (crash reporting)
-#     SENTRY_DSN                   same DSN the backend uses. Compiled into the
-#                                  shell by `option_env!`, so like the OAuth
-#                                  secret below it must be on every step that
-#                                  runs `tauri build`. Absent is fine: the shell
-#                                  simply never reports, and the settings toggle
-#                                  hides itself.
+#   All platforms (crash reporting): repository VARIABLES, not secrets
+#     POSTHOG_PROJECT_TOKEN        the project's `phc_` token, the same one
+#                                  posthog-js ships in every page. It writes
+#                                  events and reads nothing back, so it is a
+#                                  `vars.` entry and shows in logs, which is
+#                                  fine.
+#                                  Compiled into the shell by `option_env!`, so
+#                                  like the OAuth secret below it must be on
+#                                  every step that runs `tauri build`. Absent is
+#                                  fine: the shell simply never reports, and the
+#                                  settings toggle hides itself.
+#     POSTHOG_HOST                 optional: the EU cloud or a self-hosted
+#                                  PostHog. Unset means https://us.i.posthog.com.
 #   All platforms (sign-in)
 #     GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET
 #                                  secret of the Google *Desktop app* OAuth client
@@ -158,7 +164,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
 
@@ -172,7 +178,7 @@ jobs:
           # Added to the pinned toolchain, not to `stable`.
           targets: aarch64-apple-darwin,x86_64-apple-darwin
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: desktop/src-tauri
 
@@ -254,9 +260,11 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # Variables, not secrets: the token is public by design (see the header).
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
           # Ships crash reporting on by default. Set only here, so a
-          # self-host build stays opt-in — see src-tauri/src/telemetry.rs.
+          # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
         run: npm run tauri -- build --features crash-reporting --target universal-apple-darwin --bundles app,dmg,updater
 
@@ -277,7 +285,7 @@ jobs:
           xcrun stapler validate "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bundle-macos
           path: |
@@ -291,18 +299,35 @@ jobs:
         run: security delete-keychain "$RUNNER_TEMP/devid-signing.keychain-db" || true
 
   # ---------------------------------------------------------------------------
-  # Linux — deb + AppImage
+  # Linux — deb + AppImage, x86_64 and aarch64
   # ---------------------------------------------------------------------------
+  #
+  # aarch64 builds natively on GitHub's ARM runner rather than cross-compiling:
+  # linuxdeploy, which Tauri's AppImage bundler runs, cannot produce an ARM
+  # AppImage from an x86 host. It reaches ARM laptops, Asahi Macs, Raspberry Pi
+  # and Linux VMs on Apple silicon, none of which can start the x86_64 build.
+  #
+  # Tauri names the outputs per arch — `_amd64`/`_aarch64` for the AppImage,
+  # `_amd64`/`_arm64` for the .deb — and the publish job and both manifest
+  # scripts key on those suffixes, so the two legs cannot overwrite each other.
   linux:
-    name: Linux (deb + AppImage)
-    # Pinned, not `-latest`: the glibc the runner links against sets the oldest
-    # distro the AppImage will start on, so moving up silently drops users.
+    name: Linux ${{ matrix.arch }} (deb + AppImage)
     needs: preflight
-    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        include:
+          # Both pinned, not `-latest`: the glibc the runner links against sets
+          # the oldest distro the AppImage will start on, so moving up silently
+          # drops users.
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
 
@@ -310,9 +335,12 @@ jobs:
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: desktop/src-tauri
+          # Both legs share this job's id; without the arch in the key, one
+          # restores the other's target dir and rebuilds it from scratch.
+          key: ${{ matrix.arch }}
 
       # libwebkit2gtk-4.1 is Tauri v2's webview. libsoup-3.0 comes with it.
       # libdbus-1 is what the `keyring` crate's secret-service backend talks to,
@@ -344,15 +372,17 @@ jobs:
           # way around it; installing `fuse` is not enough.
           APPIMAGE_EXTRACT_AND_RUN: '1'
           GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # Variables, not secrets: the token is public by design (see the header).
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
           # Ships crash reporting on by default. Set only here, so a
-          # self-host build stays opt-in — see src-tauri/src/telemetry.rs.
+          # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
         run: npm run tauri -- build --features crash-reporting --bundles deb,appimage,updater
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: bundle-linux
+          name: bundle-linux-${{ matrix.arch }}
           path: |
             desktop/src-tauri/target/release/bundle/deb/*.deb
             desktop/src-tauri/target/release/bundle/appimage/*.AppImage
@@ -373,7 +403,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
 
@@ -381,7 +411,7 @@ jobs:
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: desktop/src-tauri
 
@@ -395,9 +425,11 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # Variables, not secrets: the token is public by design (see the header).
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
           # Ships crash reporting on by default. Set only here, so a
-          # self-host build stays opt-in — see src-tauri/src/telemetry.rs.
+          # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
         run: npm run tauri -- build --features crash-reporting --bundles nsis,updater
 
@@ -419,7 +451,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bundle-windows
           path: |
@@ -444,7 +476,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: artifacts
 
@@ -536,7 +568,7 @@ jobs:
       # release calls <name> — but only if the name is stable, and Tauri puts the
       # version in every filename. So each installer is published a second time
       # under a version-independent name, and getduct.ai/download can hardcode
-      # four permanent URLs: no JavaScript, no API call, no rate limit, and
+      # one permanent URL per installer: no JavaScript, no API call, no rate limit, and
       # nothing to change when a version ships.
       #
       # Copies rather than renames: the versioned name is what someone who has
@@ -557,10 +589,14 @@ jobs:
             cp "$src" "stable/$dest"
             echo "  $dest  <-  $(basename "$src")"
           }
-          copy_one '*_universal.dmg'  'Duct-macOS-universal.dmg'
-          copy_one '*-setup.exe'      'Duct-Windows-x64-setup.exe'
-          copy_one '*.AppImage'       'Duct-Linux-x86_64.AppImage'
-          copy_one '*.deb'            'Duct-Linux-amd64.deb'
+          # Linux patterns name the arch: a bare `*.AppImage` now matches both
+          # builds, and `head -1` would pick one by directory order.
+          copy_one '*_universal.dmg'    'Duct-macOS-universal.dmg'
+          copy_one '*-setup.exe'        'Duct-Windows-x64-setup.exe'
+          copy_one '*_amd64.AppImage'   'Duct-Linux-x86_64.AppImage'
+          copy_one '*_amd64.deb'        'Duct-Linux-amd64.deb'
+          copy_one '*_aarch64.AppImage' 'Duct-Linux-aarch64.AppImage'
+          copy_one '*_arm64.deb'        'Duct-Linux-arm64.deb'
 
       - name: Create or update the release
         env:

@@ -3,7 +3,7 @@
 # The point of this file is that `make check` and the pull-request workflows run
 # the same commands. If they drift, CI is right and this is wrong — fix it here.
 #
-#   make check        everything CI runs on a PR (backend, app, site, desktop, security)
+#   make check        everything CI runs on a PR (backend, app, site, desktop, cli, security)
 #   make check-<area> just that area, while you are working in it
 #   make setup        install dependencies for every area
 #
@@ -12,7 +12,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-backend setup-app setup-site setup-desktop \
-        check check-backend check-app check-site check-desktop check-security check-docs \
+        check check-backend check-app check-site check-desktop check-security check-docs check-cli \
         i18n fmt test dump-prompts agent-eval serve-backend serve-app serve-app-api serve-site serve-desktop serve-desktop-local serve-desktop-api clean clean-deep clean-prune
 
 # ---------------------------------------------------------------------------
@@ -45,7 +45,7 @@ setup-desktop: ## Install desktop dependencies (npm + Cargo)
 # Checks — these mirror .github/workflows/*.yml
 # ---------------------------------------------------------------------------
 
-check: check-backend check-app check-site check-desktop check-security check-docs ## Run every check CI runs
+check: check-backend check-app check-site check-desktop check-security check-docs check-cli ## Run every check CI runs
 	@echo "\n✅ all checks passed"
 
 check-backend: ## Ruff + pytest + rendered prompts (mirrors backend.yml and prompts.yml)
@@ -100,6 +100,9 @@ check-security: ## Secret scan + deep audit (mirrors security-audit.yml)
 	python3 scripts/security/leak_scan.py --all
 	python3 scripts/security/audit.py --mode deep
 
+check-cli: ## getduct CLI tests, offline against fixtures (mirrors cli.yml)
+	cd cli && npm test
+
 check-docs: ## Every doc is a dated record or a reference with a current Updated: line (mirrors docs.yml)
 	python3 scripts/check_docs.py
 
@@ -141,8 +144,20 @@ i18n: ## Extract, translate what is missing, compile and render (app + site)
 fmt: ## Auto-fix what ruff can fix
 	cd backend && poetry run ruff check --fix server.py agents routes service tests utils
 
-serve-backend: ## FastAPI on :8002
-	cd backend && poetry run uvicorn server:app --reload --port 8002
+# Reload on source edits only, and calmly. A branch switch or a merge rewrites
+# hundreds of files at once; uvicorn checks every BACKEND_RELOAD_DELAY seconds
+# and restarts once for the whole batch rather than once per file. Tests,
+# migrations, scripts, data and build output never change what is served, so
+# saving one does not drop in-flight requests.
+BACKEND_RELOAD_DELAY ?= 3
+BACKEND_RELOAD = --reload --reload-delay $(BACKEND_RELOAD_DELAY) \
+	--reload-exclude .venv --reload-exclude data --reload-exclude alembic \
+	--reload-exclude tests --reload-exclude scripts --reload-exclude dist \
+	--reload-exclude build
+
+serve-backend: ## FastAPI on :8002, reloading on source edits (BACKEND_RELOAD= to turn off)
+	cd backend && poetry run uvicorn server:app $(BACKEND_RELOAD) \
+		--timeout-graceful-shutdown 10 --host 127.0.0.1 --port 8002
 
 serve-app: ## Next.js on :3003
 	cd app && npm run dev

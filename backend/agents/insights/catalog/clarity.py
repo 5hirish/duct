@@ -5,7 +5,7 @@ from __future__ import annotations
 ENTITY_CATALOG = {
     "connector_id": "clarity",
     "schema_version": "1.0.0",
-    "last_audited": "2026-08-31",
+    "last_audited": "2026-11-29",
     "api_version": "clarity-export-data-v1",
     "audit_notes": "Aligned with service/clarity/fetch.py normalised blocks.",
     "entities": [

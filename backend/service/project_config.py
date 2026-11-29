@@ -34,6 +34,15 @@ BUSINESS_MODEL_OPTIONS: tuple[ConfigOption, ...] = (
     ConfigOption(value="Hybrid", label="Hybrid"),
 )
 
+# The languages a project's content can be written in, by the English name a
+# model reads ("Write in Spanish"). A list, not free text: a typo here is a
+# post in the wrong language that nobody notices until it is published. The
+# app's picker (app/src/lib/userProfile.js LANGUAGES) offers the same names.
+CONTENT_LANGUAGES: tuple[str, ...] = (
+    "English", "Spanish", "French", "German", "Portuguese", "Italian", "Dutch",
+    "Hindi", "Japanese", "Simplified Chinese",
+)
+
 NORTH_STAR_OPTIONS: tuple[ConfigOption, ...] = (
     ConfigOption(value="Weekly active users", label="Weekly active users"),
     ConfigOption(value="Monthly active customers", label="Monthly active customers"),
@@ -80,6 +89,12 @@ def _option_values(options: tuple[ConfigOption, ...]) -> set[str]:
 
 ALL_NORTH_STAR_VALUES = _option_values(NORTH_STAR_OPTIONS)
 ALL_GROWTH_STAGE_VALUES = _option_values(GROWTH_STAGE_OPTIONS)
+
+#: Profile field -> {stored code: label}, for the fields whose code is not
+#: already words. Project memory titles read these (service/memory.py).
+PROFILE_OPTION_LABELS: dict[str, dict[str, str]] = {
+    "growth_stage_milestone": {o.value: o.label for o in GROWTH_STAGE_OPTIONS},
+}
 
 
 def _build_option_subset(

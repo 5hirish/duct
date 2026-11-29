@@ -55,6 +55,7 @@ from agents.content.persistence import (
     last_user_turn_at,
     list_conversations,
     load_events,
+    plan_decisions_since,
     resolve_or_create_conversation,
 )
 from agents.content.schema import DraftPostRequest, PlanRequest
@@ -68,7 +69,8 @@ from agents.insights.setup import (
 )
 from agents.core import session as _core_session
 from agents.core.context import format_business_context
-from agents.models import run_model_fields
+from agents.core.codex import is_plan_credential, renew_subscription_credential
+from agents.models import Provider, run_model_fields
 from agents.core.events import AgentEvent, StepStatus
 from agents.core.errors import error_payload
 from agents.core.session import CLIENT_MESSAGE_ID
@@ -305,7 +307,7 @@ def _owned_session(session_id: str, agent_type: str, user: User | None):
       anyone, and there is no signed-in caller to compare against.
 
     Session ids are unguessable, but unguessable is not a permission: an id
-    reaches a log, a shared URL, a Sentry breadcrumb. It should not also be
+    reaches a log, a shared URL, an error report. It should not also be
     the only thing standing between a stranger and someone else's live agent.
     """
     session = get_session(session_id)
@@ -348,8 +350,8 @@ def _require_caller(agent_type: str, body: dict, user: User | None) -> str | Non
 
     The token is consumed here and removed from the body: nothing downstream
     needs it, ``AuditRequest`` forbids unknown fields, and a credential that
-    stops travelling is one fewer thing to keep out of a log or a Sentry
-    breadcrumb.
+    stops travelling is one fewer thing to keep out of a log or an error
+    report.
 
     Returns the token when the run is the teaser, because the teaser runs on
     Duct's key (``duct_pays=req.lead_magnet``) and the token is what its limits
@@ -506,6 +508,13 @@ async def create_session(
             user_id=session.user_id,
             project_id=getattr(session, "artifact_project_id", None) or getattr(session, "project_id", None),
             agent_type=agent_type,
+            # A header credential wins over a saved key for its provider
+            # (providers.status ranks them the same way), so a plan sent here
+            # is what this run's calls to that provider are served on.
+            plan_providers=frozenset(
+                getattr(p, "value", str(p)) for p, key in (user_keys or {}).items()
+                if is_plan_credential(p, key or "")
+            ),
         )
 
     async def emit_fn(event_body: dict[str, Any]) -> None:
@@ -602,7 +611,9 @@ class AgentMessage(BaseModel):
     #   questions_required          -> {"<question>": "<answer>", ...}
     #   connection_required         -> {"connected": true} | {"skipped": true}
     #   account_selection_required  -> {"account_id": "...", "account_name": "..."}
-    #   tool_approval_required      -> {"approved": true} | {"approved": false}
+    #   tool_approval_required      -> {"approved": true} | {"approved": false},
+    #                                  plus the card's "fingerprint" when it had one
+    #                                  (a publish: agents/content/publishing.publish_card)
     # Values are Any rather than str because three of those carry booleans.
     answers: dict[str, Any] | None = None
     # Which pause this answers, when the run is parked on a checkpointed
@@ -620,12 +631,31 @@ class AgentMessage(BaseModel):
     artifact_format: str | None = None
 
 
+def _renew_plan_credential(session: Any, user_keys: dict) -> None:
+    """Hand a running session the fresh ChatGPT token this message carried.
+
+    A plan token is good for an hour and a session is not: a question card
+    answered later, or a follow-up after a break, would otherwise run on the
+    token the session started with and fail as ``subscription_revoked``. Only
+    the session's owner reaches here (``_owned_session``), and the swap holds
+    the run to the ChatGPT account it started on.
+    """
+    lent = getattr(session, "lent_keys", None)
+    held = (lent or {}).get(Provider.OPENAI)
+    fresh = (user_keys or {}).get(Provider.OPENAI)
+    if not held or not fresh or fresh == held:
+        return
+    if renew_subscription_credential(held, fresh):
+        lent[Provider.OPENAI] = fresh
+
+
 @router.post("/{agent_type}/sessions/{session_id}/messages")
 async def send_message(
     agent_type: str,
     session_id: str,
     msg: AgentMessage,
     user: User | None = Depends(get_current_user_optional),
+    user_keys: dict = Depends(get_user_provider_keys),
 ) -> dict:
     """Send a message into an active session.
 
@@ -641,6 +671,7 @@ async def send_message(
     # A user message (chat or answer) is unambiguous activity — keep the session
     # off the stale list while a human is interacting with it.
     _core_session.touch_session(session)
+    _renew_plan_credential(session, user_keys)
 
     recorder = getattr(session, "recorder", None)
     pending = getattr(session, "pending_pauses", None) or {}
@@ -900,18 +931,35 @@ def _decisions_block(session: Any) -> str:
 
     try:
         with next(db_session()) as db:
-            rows = user_decisions_since(db, conversation_id, last_user_turn_at(db, conversation_id))
+            since = last_user_turn_at(db, conversation_id)
+            rows = user_decisions_since(db, conversation_id, since)
+            plans = plan_decisions_since(db, conversation_id, since)
     except Exception:  # noqa: BLE001 — a missing reminder must never block a message
         logger.warning("agents: change-set decisions unavailable", exc_info=True)
         return ""
-    if not rows:
-        return ""
-    lines = "\n".join(f"- {r.created_at:%Y-%m-%d %H:%M} UTC: {r.summary}" for r in rows)
-    return xml_block(
-        "change_set_decisions",
-        "The user acted on your proposed change sets since their last message. "
-        "Take these as settled; call GetChangeSetStatus for per-change detail.\n" + lines,
-    ) + "\n\n"
+    out = ""
+    if rows:
+        lines = "\n".join(f"- {r.created_at:%Y-%m-%d %H:%M} UTC: {r.summary}" for r in rows)
+        out += xml_block(
+            "change_set_decisions",
+            "The user acted on your proposed change sets since their last message. "
+            "Take these as settled; call GetChangeSetStatus for per-change detail.\n" + lines,
+        ) + "\n\n"
+    if plans:
+        # Accept sends no message (it used to send "Carry on", and the agent
+        # went on to draft posts in the plan's pane), so this is how it hears.
+        lines = "\n".join(
+            f"- {r.created_at:%Y-%m-%d %H:%M} UTC: {(r.data or {}).get('decision', '')} "
+            f"\"{(r.data or {}).get('name', '')}\""
+            for r in plans
+        )
+        out += xml_block(
+            "plan_decisions",
+            "The user decided on the plan you proposed since their last message. Take it as "
+            "settled: an accepted plan is saved and on their board, so do not propose it again "
+            "or start drafting its posts unless they ask.\n" + lines,
+        ) + "\n\n"
+    return out
 
 
 def _inject_working_context(session: Any, content: str | list, version_id: int | None) -> str | list:
@@ -1051,6 +1099,9 @@ async def get_session_state(
         # A turn in flight. A tab that left a run behind polls this to keep
         # its sidebar badge honest without reopening the stream.
         "running": bool(getattr(session, "turn_active", False)),
+        # Whether that turn is the opening run or a follow-up: the client
+        # waits for a different end event for each.
+        "opened": bool(getattr(session, "opened", False)),
         # The pauses the run is parked on, whichever way it parked — what a
         # client that reattaches needs in order to put the card back on screen.
         "pending": pending,
@@ -1471,7 +1522,7 @@ async def _start_tiktok_studio(
     plan/draft workers so the DB logic (Day resolution, post_id linkback) stays
     in one place."""
     # Imported lazily to avoid a route-module import cycle.
-    from routes.content import _run_draft_worker, _run_plan_worker
+    from routes.content import _requested_period, _run_draft_worker, _run_plan_worker
 
     mode = body.get("mode", "plan_month")
     # `mode` is a dispatch discriminator, and the conversation/resume fields are
@@ -1497,7 +1548,9 @@ async def _start_tiktok_studio(
             req = PlanRequest.model_validate(config)
         except Exception as exc:
             raise HTTPException(422, f"Invalid plan_month config: {exc}") from exc
-        coro = _run_plan_worker(session_id, req.project_id, emit_fn, user_keys)
+        coro = _run_plan_worker(
+            session_id, req.project_id, emit_fn, user_keys, period=_requested_period(req), feed=req.feed,
+        )
     else:
         raise HTTPException(422, f"mode must be 'plan_month' or 'draft_post', got {mode!r}")
 
@@ -1560,6 +1613,8 @@ async def _start_seo_audit(
             user_keys, stored_keys_for(owner_id),
             billed_to_duct=run.source in ("cloud", "subscription"),
         ),
+        # The saved dial, else the form's effort; nothing when neither was set.
+        thinking=req.thinking_level(),
     )
     # The artifact digest runs on the caller's own provider now, so the key no
     # longer has to be zeroed for anyone. It used to be Anthropic-only (the
@@ -1958,7 +2013,7 @@ async def _start_insights(
                 "status": StepStatus.RUNNING,
                 "autonomy": run.autonomy,
                 "autonomy_configured": run.configured_autonomy,
-                **run_model_fields(provider, model),
+                **run_model_fields(provider, model, run.api_key),
                 # A tier step-down is the same shape of fact and gets the same
                 # treatment. It is true for the whole run and for the artifact
                 # the run produced, so it cannot be a transient toast — and the

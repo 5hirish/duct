@@ -174,7 +174,11 @@ def test_the_pruner_leaves_a_running_turn_alone(monkeypatch):
     busy = _session("busy-for-ages", turn_active=True)
     try:
         idle.last_activity = busy.last_activity = 0.0
-        assert agents_routes._stale_session_ids(now=100.0) == ["idle-for-ages"]
+        # The registry is process-wide and other tests leave sessions in it, so
+        # judge only the two made here: comparing the whole list failed on CI
+        # whenever an earlier test's session also read as idle.
+        stale = agents_routes._stale_session_ids(now=100.0)
+        assert [s for s in stale if s in {"idle-for-ages", "busy-for-ages"}] == ["idle-for-ages"]
     finally:
         close_session("idle-for-ages")
         close_session("busy-for-ages")
@@ -188,5 +192,9 @@ async def test_the_session_state_says_whether_a_turn_is_in_flight():
         session.turn_active = False
         state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
         assert state["running"] is False
+        assert state["opened"] is False
+        session.opened = True
+        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        assert state["opened"] is True
     finally:
         close_session("anonymous-run")

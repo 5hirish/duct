@@ -21,6 +21,7 @@ class GenerateImageResult(BaseModel):
     asset_urls: list[str]
     model: str
     attached_to: str | None = None  # slide_id the image was attached to, or null
+    note: str | None = None         # what attaching changed beyond the image, for the reply
 
 
 class GenerateVideoResult(BaseModel):
@@ -55,9 +56,23 @@ class EditSlideResult(BaseModel):
     updated: list[str]  # the patched field names
 
 
+class RestoreSlideResult(BaseModel):
+    post_id: str
+    slide_id: str
+    # Earlier versions still kept for this slide, the one just replaced among them.
+    versions: int
+
+
 class SubmitPlanResult(BaseModel):
-    plan_id: str
+    # "proposed" until the person accepts it in the viewport; plan_id is then
+    # the live plan's and "" before, because a proposal is not a row.
+    status: str = "proposed"
+    plan_id: str = ""
+    replaces_plan_id: str = ""
     days: int
+    # Day indexes left as they were because a post was already drafted for
+    # them; the plan's chat says so rather than claiming the change landed.
+    kept_days: list[int] = []
 
 
 class SubmitPostResult(BaseModel):

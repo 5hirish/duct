@@ -28,7 +28,7 @@ from sqlalchemy import update
 from sqlmodel import Session, select
 
 from agents.core.errors import DESCRIPTIONS, ErrorCode
-from agents.core.events import AgentEvent, EventKind, RunStatus
+from agents.core.events import AgentEvent, AgentStep, EventKind, RunStatus
 from agents.models import ModelName, Provider
 from db.session import get_session as db_session
 from models.content import AgentConversation, AgentEvent as AgentEventRow, ContentPlan, ContentPost
@@ -172,6 +172,20 @@ def last_user_turn_at(db: Session, conversation_id: UUID):
     ).first()
 
 
+def plan_decisions_since(db: Session, conversation_id: UUID, since) -> list[AgentEventRow]:
+    """The person's Accept or Reject on a proposed plan after ``since``. A
+    click on the pane is no message, so the agent hears of it only through
+    these rows (routes/agents.py, the next turn's decisions block)."""
+    stmt = (
+        select(AgentEventRow)
+        .where(AgentEventRow.conversation_id == conversation_id)
+        .where(AgentEventRow.kind == EventKind.PLAN_DECISION)
+    )
+    if since is not None:
+        stmt = stmt.where(AgentEventRow.created_at > since)
+    return list(db.exec(stmt.order_by(AgentEventRow.seq)))
+
+
 def get_conversation(db: Session, conversation_id: UUID) -> AgentConversation | None:
     return db.get(AgentConversation, conversation_id)
 
@@ -224,7 +238,9 @@ def find_active_conversation(
     )
     if project_id is not None:
         query = query.where(AgentConversation.project_id == project_id)
-    return db.exec(query).first()
+    # A post can carry more than one chat (drafted in one, revised in
+    # another); the one worked in last is the one to reopen.
+    return db.exec(query.order_by(AgentConversation.last_active_at.desc())).first()
 
 
 def archive_conversation(db: Session, conversation_id: UUID) -> None:
@@ -474,6 +490,7 @@ class ConversationRecorder:
         self._usage_user_id: UUID | None = None
         self._usage_project_id: UUID | None = None
         self._usage_agent_type: str = ""
+        self._usage_plan_providers: frozenset[str] = frozenset()
 
     def set_usage_context(
         self,
@@ -481,8 +498,13 @@ class ConversationRecorder:
         user_id: UUID | None,
         project_id: UUID | None = None,
         agent_type: str = "",
+        plan_providers: frozenset[str] = frozenset(),
     ) -> None:
         """Attribute this conversation's model calls to a user.
+
+        ``plan_providers`` names the providers this run reaches on the
+        person's own plan rather than a key (today, OpenAI on a ChatGPT
+        sign-in): their calls are usage, not spend.
 
         Called from the one place that creates a session for every agent type,
         so a new agent is covered by existing code rather than by remembering
@@ -491,6 +513,7 @@ class ConversationRecorder:
         self._usage_user_id = user_id
         self._usage_project_id = project_id
         self._usage_agent_type = agent_type
+        self._usage_plan_providers = frozenset(plan_providers)
 
     async def _record_usage(self, body: dict) -> None:
         """Store one model call's tokens and cost.
@@ -511,6 +534,7 @@ class ConversationRecorder:
         from service.usage import record_usage_event
 
         provider = provider_of(str(body.get("model") or ""))
+        provider_id = getattr(provider, "value", "") if provider else ""
         await asyncio.to_thread(
             record_usage_event,
             body,
@@ -518,7 +542,10 @@ class ConversationRecorder:
             project_id=self._usage_project_id,
             conversation_id=self.conversation_id,
             agent_type=self._usage_agent_type,
-            provider=getattr(provider, "value", "") if provider else "",
+            provider=provider_id,
+            # Per call, from the model that answered: a fallback to another
+            # provider inside a plan run is billed to that provider's key.
+            on_plan=provider_id in self._usage_plan_providers,
         )
 
     def wrap_emit(self, emit_fn):
@@ -559,6 +586,9 @@ class ConversationRecorder:
             await self._append(EventKind.MEMORY_RECALLED, {"memories": list(body["memories"])})
         elif event == AgentEvent.MEMORY_WRITTEN and body.get("memory"):
             await self._append(EventKind.MEMORY_WRITTEN, {"memory": body["memory"]})
+        elif (event == AgentEvent.STEP_FINISHED and body.get("step_id") == AgentStep.READ_WORK
+              and isinstance(body.get("payload"), dict)):
+            await self._append(EventKind.FEED, body["payload"])
         await self._track(event, body)
 
     # -- run status ---------------------------------------------------------

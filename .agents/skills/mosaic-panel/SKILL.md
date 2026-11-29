@@ -2,6 +2,8 @@
 name: mosaic-panel
 description: Generate a Roman mosaic threshold panel for an empty state, error state, 404 or onboarding screen, and ship it as a WebP the app can load. Use when a surface needs illustration rather than another icon.
 argument-hint: "<state the panel is for, e.g. 'connector rate-limited'>"
+metadata:
+  internal: "true"
 ---
 
 Duct's illustrations are square Roman mosaic panels — the kind set into a
@@ -42,6 +44,7 @@ in `app/public/art/mosaic/`.
 | `cdiv` | 404 | road ends at a milestone | `CDIV` |
 | `cave-canem` | 403, no access | the Pompeii guard dog | `CAVE·CANEM` |
 | `otium` | all caught up | water running full, pigeon asleep | `OTIVM` |
+| `proba` | a check before something goes live (the site's launch-check page) | water held behind a closed sluice gate, a levelling table with plumb lines on the dry channel ahead, a pigeon on the gate | `PROBA` |
 
 `fons` and `salve` are both arrival panels because the arrival has two steps:
 the front door is the spring, `/start` is the threshold you cross a click later.
@@ -105,7 +108,7 @@ tip the bowl toward the viewer. The Capitoline Doves mosaic does the same.
 ## Generating one
 
 Use `mcp__gemini-image-generation__generate_image` with
-`model: gemini-3-pro-image-preview`, `aspect_ratio: 1:1`, `image_size: 2K`.
+`model: gemini-3-pro-image`, `aspect_ratio: 1:1`, `image_size: 2K`.
 These models take no seed, so a regenerated panel is a *different* panel — which
 is why masters are committed rather than regenerated.
 

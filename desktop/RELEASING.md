@@ -82,8 +82,8 @@ Both differences come from the size of a frozen Python tree.
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
-| Runner | `macos-latest`, universal | `windows-latest` | `ubuntu-22.04`: its glibc sets the oldest distro the AppImage runs on |
-| Bundles | `.app`, DMG, updater archive | NSIS `-setup.exe` | `.deb`, AppImage |
+| Runner | `macos-latest`, universal | `windows-latest` | `ubuntu-22.04` (x86_64) and `ubuntu-22.04-arm` (aarch64): their glibc sets the oldest distro the AppImage runs on |
+| Bundles | `.app`, DMG, updater archive | NSIS `-setup.exe` | `.deb`, AppImage, one of each per arch |
 | Signing | Developer ID + notarization | None: Authenticode needed | Unsigned by convention |
 | Build flags | `--features crash-reporting --target universal-apple-darwin --bundles app,dmg,updater` | `--features crash-reporting --bundles nsis,updater` | `--features crash-reporting --bundles deb,appimage,updater` |
 
@@ -95,7 +95,7 @@ Both differences come from the size of a frozen Python tree.
 | `DUCT_DEVID_CERT_P12`, `DUCT_DEVID_CERT_PASSWORD`, `DUCT_DEVID_IDENTITY`, `DUCT_APPLE_TEAM_ID` | CI secrets | Developer ID signing |
 | `DUCT_ASC_API_KEY_ID`, `DUCT_ASC_API_ISSUER_ID`, `DUCT_ASC_API_KEY_P8` | CI secrets | Notarization, through the App Store Connect API key |
 | `DUCT_TELEMETRY_DEFAULT_ON=1` | Release workflow only | Crash reports on unless the user opts out |
-| `SENTRY_DSN` | Builds with `--features crash-reporting` | Crash-report destination, compiled in; absent means the app never reports |
+| `POSTHOG_PROJECT_TOKEN`, `POSTHOG_HOST` | CI variables, not secrets: the token is public | Crash-report destination for `--features crash-reporting` builds, compiled in; no token means the app never reports. Host defaults to PostHog's US cloud |
 | `GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET` | CI secret | Second half of the Google sign-in client; the id has a default in the shell |
 
 ### Go deeper
