@@ -465,3 +465,15 @@ def test_the_agent_hears_about_a_change_of_folders_once():
     assert "/folders/Exports/" in str(first)
     assert second == "and the week before?"
     assert "No folders are attached" in str(removed)
+
+
+def test_the_shell_and_the_backend_name_failures_the_same_way():
+    """desktop/src-tauri/src/folders/mod.rs answers with these strings; a code
+    only one side knows would reach the model as a plain failure."""
+    import re
+    from pathlib import Path
+
+    rust = (Path(__file__).resolve().parents[2] / "desktop/src-tauri/src/folders/mod.rs").read_text()
+    shell_codes = set(re.findall(r'Code::\w+ => "(\w+)"', rust))
+    assert shell_codes, "the shell's code table moved; update this test"
+    assert shell_codes <= {c.value for c in DeviceCode}

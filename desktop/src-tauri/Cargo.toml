@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "0.7.6"
+version = "0.8.0"
 description = "Duct desktop shell"
 authors = ["Duct"]
 edition = "2021"
@@ -49,6 +49,10 @@ crash-reporting = ["reqwest/blocking"]
 # how you get a menu item that does nothing.
 devtools = ["tauri/devtools"]
 
+[dev-dependencies]
+# Real directories for the attached-folder tests (src/folders/).
+tempfile = "3"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
@@ -86,6 +90,12 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 # there is, now that the Mac App Store one (the only place self-update is
 # grounds for rejection) has been retired.
 tauri-plugin-updater = { version = "2", optional = true }
+# Attached folders (src/folders/, issue #603). The folder is chosen in the
+# system's own dialog, so the page never names a directory; walkdir and glob
+# walk and match inside a granted folder (both were already in the tree).
+tauri-plugin-dialog = "2"
+walkdir = "2"
+glob = "0.3"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # macOS routes a deep link to the already-running app; Windows and Linux instead

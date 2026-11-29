@@ -372,6 +372,32 @@ carries all the code.
   GNOME, KDE and the rest have no shared page. The command takes no URL, unlike
   `open_external`: a page that could name the settings URL could name any
   URL-scheme handler on the machine.
+- **Attached folders** (`src-tauri/src/folders/`, `capabilities.attachedFolders`,
+  issue #603). The agent runs in the cloud and the folder is here, so the web
+  app hands each of its file operations to `device_call`
+  (`app/src/lib/deviceBridge.js`), which does it in one granted folder and
+  answers with JSON the backend reads (`backend/agents/core/device.py`). Four
+  rules, each with a test in the module:
+  - **A folder is granted only in the system's own dialog** (`folder_pick`,
+    `tauri-plugin-dialog` reached from Rust, so no `dialog:*` permission). The
+    page names a grant id, 128 random bits, never a directory, and
+    `folder_grants` lists names, never paths, because that list reaches a web
+    page. Grants live in `folders.json` in the per-user data dir, `0600`.
+  - **Every path is resolved against the disk**: symlinks followed, and the
+    result must sit inside the folder's canonical root, so a link the folder
+    holds to `~/.ssh` is refused like any other way out (`guard.rs`). The
+    backend's spelling check is the first gate; this is the one that counts.
+    Walks never follow links.
+  - **No delete, no program, no overwrite.** The op comes from a fixed list.
+    A write uses `create_new`; an edit touches only a file Duct made in that
+    folder (`made` on the grant), and anything else answers `not_yours`.
+    Deleting will be the person's call on an approval card.
+  - **Everything is bounded**: read size, line length, entries listed, files
+    visited, matches returned, all with `truncated`, because a folder can be
+    someone's whole home directory. Search is literal text, never a regex.
+  A failure is a code from the same list as the backend's `DeviceCode`
+  (`test_device_bridge.py` holds the two equal); the backend never passes a
+  message from here to the model.
 - **The application menu is built, not defaulted** (`install_app_menu`).
   `Menu::default` is only a starting point, and two of its choices bite:
   - Its Help submenu holds a single About item marked
