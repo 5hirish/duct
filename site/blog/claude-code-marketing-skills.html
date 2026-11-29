@@ -498,7 +498,7 @@
 </ol>
 <h2 id="where-launch-check-fits-and-where-it-does-not">Where launch-check fits, and where it does not</h2>
 <p>We make launch-check, so read this section with that in mind. It does one job: before you launch, it reads up to ten live pages and the repository behind them, scores six areas out of 100 (measurement 25, claims 20, search 20, social card 15, answer engines 10, first impression 10), and ranks three fixes, each applied only after you say yes (the same <a href="/blog/human-in-the-loop-ai-agents">person-approves rule</a> we hold Duct's own agent to). Where Node.js is installed it runs our open-source <a href="https://github.com/5hirish/duct/tree/main/cli">getduct</a> command for the live checks, and does them by hand where it is not; by the first vetting rule above, read that code too. It needs no account and sends nothing to us. The install line, what it checks and a full sample run are on <a href="/skills">getduct.ai/skills</a>.</p>
-<p>It does not write copy, plan campaigns or audit a whole site for rankings. For those, the collections above are better, and claude-seo goes deeper on search than our six checks do. Install it next to them, not instead of them. And when the job is bigger than any one skill (reading three tools every Monday and saying what moved), that is an agent's work, which our guide to AI agents for marketing walks through.</p>
+<p>It does not write copy, plan campaigns or audit a whole site for rankings. For those, the collections above are better, and claude-seo goes deeper on search than our six checks do. Install it next to them, not instead of them. And when the job is bigger than any one skill (reading three tools every Monday and saying what moved), that is an agent's work, which our guide to <a href="/blog/ai-agents-for-marketing">AI agents for marketing</a> walks through.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="do-claude-code-skills-work-in-codex-and-cursor">Do Claude Code skills work in Codex and Cursor?</h3>
 <p>Yes, if they follow the Agent Skills format, which every collection in this post does except the Claude Code plugin installs. The skills CLI installs the same folder for Claude Code, Codex, Cursor, OpenCode and dozens more, each in the folder that agent reads. Plugins installed with <code>/plugin</code> stay inside Claude Code.</p>
@@ -528,7 +528,7 @@
 </aside>
 
 <nav class="article-nav" aria-label="More articles">
-<a class="article-nav-prev" href="/blog/ai-agents-vs-agentic-ai">← AI Agents vs Agentic AI: The Difference, in a Marketer&#x27;s Terms</a>
+<a class="article-nav-prev" href="/blog/ai-agents-for-marketing">← AI Agents for Marketing: What They Do, What They Don&#x27;t, How to Run One</a>
 <a class="article-nav-all" href="/blog/">All posts</a>
 </nav>
 </main>
