@@ -41,6 +41,18 @@ describe("withFramePolicy", () => {
     expect(FRAME_POLICY).not.toContain('"');
   });
 
+  it("stays fast on a page that opens with many comments and no doctype", () => {
+    const html = `<!--${"--><!--".repeat(5000)}`;
+    const start = Date.now();
+    expect(withFramePolicy(html)).toBe(`${META}${html}`);
+    expect(Date.now() - start).toBeLessThan(200);
+  });
+
+  it("treats an unclosed comment or doctype as no doctype", () => {
+    expect(withFramePolicy("<!-- open <!doctype html>")).toBe(`${META}<!-- open <!doctype html>`);
+    expect(withFramePolicy("<!doctype html")).toBe(`${META}<!doctype html`);
+  });
+
   it("returns anything that is not a string as it came", () => {
     expect(withFramePolicy(undefined)).toBe(undefined);
     expect(withFramePolicy(null)).toBe(null);
