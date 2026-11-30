@@ -312,3 +312,7 @@ designing a lifecycle feature (pauses, errors, steering, compaction), read
   BUNDLE=<dir>` re-runs it on its own data with today's prompt (a real model
   call). The bundle is customer data: it goes in the private audit home, never
   here.
+- **To count wrong figures over a replay set**, `scripts/derived_figures.py`
+  sorts every figure of each brief into quoted, derived, near-miss and
+  unexplained, and writes the last two to a grading sheet in the audit home;
+  its docstring is #543's measurement procedure.
