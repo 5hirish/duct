@@ -371,7 +371,7 @@ export function elapsed(iso, { now = Date.now(), locale } = {}) {
  * plain Node against generated content (`lib/__fixtures__/deskScenarios.mjs`).
  *
  * Returns `{ state, lead, rows, more, filed, notes, notesTotal, working,
- * waiting, lookedAt, hasRun, sourceCount }`. `lead` is an item or null;
+ * waiting, lookedAt, hasRun, readSource, sourceCount }`. `lead` is an item or null;
  * `rows` are at most QUEUE_LIMIT; `more` is the rest of the queue, `filed`
  * the waiting items too old to show. `waiting` counts what the headline says
  * needs you: shown and counted, never filed.
@@ -421,6 +421,11 @@ export function arrangeDesk(
     if (!Number.isNaN(t) && (!lookedAt || t > Date.parse(lookedAt))) lookedAt = s;
   }
   const hasRun = activity.length > 0 || Boolean(lookedAt);
+  // Whether Duct has ever read a connected source: a finding that names the
+  // connector it came from. The connect card says "Reconnect" only then.
+  // `hasRun` is not the test, because a site audit is a run that reads no
+  // source, and it told every new person to reconnect what they never had.
+  const readSource = memories.some((m) => Array.isArray(m?.source_refs) && m.source_refs.some((r) => r?.connector));
 
   const state =
     sourceCount === 0
@@ -454,6 +459,7 @@ export function arrangeDesk(
     waiting: queue.length,
     lookedAt,
     hasRun,
+    readSource,
     sourceCount,
   };
 }

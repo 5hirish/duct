@@ -17,7 +17,7 @@
 // scene covers, so "did anyone look at the error case" is answerable by
 // reading the list.
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
@@ -61,6 +61,7 @@ import { saveText } from "@/lib/download";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
 import { DESK_SCENARIOS, deskScenario } from "@/lib/__fixtures__/deskScenarios.mjs";
+import { HOME_CONFIG, HOME_PROJECT, HOME_SCENARIOS, homeScenario } from "@/lib/__fixtures__/homeReports.mjs";
 import { KANBAN_SCENARIO_IDS, PLAN_PICKER_SCENARIOS, PLAN_SCENARIOS, planChangeScenario, planPickerScenario, planScenario } from "@/lib/__fixtures__/planScenarios.mjs";
 import { PlanBoardView, PlanView } from "@/components/content/PlanBoard";
 import { startOfDay } from "@/lib/contentSchedule";
@@ -1300,6 +1301,36 @@ function PlanViewportScene({ scenario, status, replaces = false, change = null }
 function DeskScenario({ id }) {
   const load = useMemo(() => stubLoader(deskScenario(id)), [id]);
   return <Desk projectIdOverride="preview" loadDeskFn={load} />;
+}
+
+/**
+ * Home's report row (#619) in one situation: the desk and the row each get
+ * the payload the scenario holds, and Build it answers "writing" after a
+ * beat, as the backend does.
+ */
+function HomeReportsScenario({ id }) {
+  const scenario = useMemo(() => homeScenario(id), [id]);
+  const project = useMemo(
+    () => ({ ...HOME_PROJECT, targets: { ...HOME_PROJECT.targets, north_star_metric: scenario.goal } }),
+    [scenario],
+  );
+  const loadDeskFn = useMemo(() => stubLoader(scenario.desk), [scenario]);
+  const loadReportsFn = useMemo(() => stubLoader(scenario.reports), [scenario]);
+  const loadConfigFn = useMemo(() => stubLoader(HOME_CONFIG), []);
+  const buildReportFn = useCallback(async (projectId, template) => {
+    await new Promise((r) => setTimeout(r, 400));
+    return { ...scenario.reports.states[template], generating: true };
+  }, [scenario]);
+  return (
+    <Desk
+      projectIdOverride="preview"
+      projectOverride={project}
+      loadDeskFn={loadDeskFn}
+      loadReportsFn={loadReportsFn}
+      loadConfigFn={loadConfigFn}
+      buildReportFn={buildReportFn}
+    />
+  );
 }
 
 function DeskRaceScene() {
@@ -3265,6 +3296,15 @@ export const SCENES = [
   // The desk in every situation it has to survive, generated from
   // lib/__fixtures__/deskScenarios.mjs: the same payloads the unit tests hold
   // the arrangement to. Each note is what the scenario holds the page to.
+  // Home's report row (#619), from lib/__fixtures__/homeReports.mjs.
+  ...HOME_SCENARIOS.map((scenario) => ({
+    id: `home-reports-${scenario.id}`,
+    state: scenario.title,
+    group: "Home reports",
+    title: `Home — ${scenario.title}`,
+    note: `${scenario.expect} Pick a goal: the two reports beside the audit change. The composer's hint cycles through the three reports' questions (still under reduced motion).`,
+    render: () => <HomeReportsScenario id={scenario.id} />,
+  })),
   ...DESK_SCENARIOS.map((scenario) => ({
     id: `desk-scenario-${scenario.id}`,
     state: scenario.title,
