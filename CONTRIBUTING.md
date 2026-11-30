@@ -129,6 +129,10 @@ that carry reasoning, and the self-review pass before you open the PR.
 ## Pull requests
 
 - Branch from `main`. One concern per PR.
+- Open a draft when it is not ready for review, and say why on the template's
+  `Draft because:` line: a PR it stacks on, a check that is red on purpose, a
+  decision it is waiting for. Mark it ready once that is resolved. A draft
+  skips the agent eval unless it carries the `run-evals` label.
 - Commit subjects are lowercase, imperative, and scoped:
   `fix(connectors): a saved provider key is not a data source`.
 - Explain *why* in the body. The codebase's comments carry reasoning rather

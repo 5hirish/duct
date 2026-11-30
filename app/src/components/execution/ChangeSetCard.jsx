@@ -193,7 +193,13 @@ export default function ChangeSetCard({ changeSet: initial }) {
     run("rollback", () => rollbackChangeSet(cs.change_set_id));
 
   return (
-    <div className="my-2 max-w-md overflow-hidden rounded-xl border border-border bg-card">
+    // @container: the card sits in a chat column, so its own width decides.
+    // Below @sm (a phone) each badge moves off the side of its words: the
+    // status above the title, "destructive" under its change. Beside them
+    // they left the title three words a line. The columns stretch, so the
+    // words take the card's width and a long one-line `where` truncates
+    // instead of widening its block past the card's edge.
+    <div className="@container my-2 max-w-md overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-start gap-3 p-4">
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-brand"
@@ -201,11 +207,13 @@ export default function ChangeSetCard({ changeSet: initial }) {
         >
           <Zap className="size-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-snug">{cs.title}</p>
-          {where && <p className="mt-0.5 truncate text-xs text-muted-foreground">{where}</p>}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 @sm:flex-row @sm:gap-3">
+          <div className="min-w-0 @sm:flex-1">
+            <p className="text-sm font-semibold leading-snug">{cs.title}</p>
+            {where && <p className="mt-0.5 truncate text-xs text-muted-foreground">{where}</p>}
+          </div>
+          <Badge className={`order-first shrink-0 self-start @sm:order-none ${setStatus.className}`}>{setStatus.label}</Badge>
         </div>
-        <Badge className={`shrink-0 ${setStatus.className}`}>{setStatus.label}</Badge>
       </div>
 
       {cs.context && (
@@ -219,7 +227,8 @@ export default function ChangeSetCard({ changeSet: initial }) {
           return (
             <li key={c.id} className="flex items-start gap-3 px-4 py-3">
               <StatusMark status={c.status} failed={!!c.preview_error} />
-              <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5 @sm:flex-row @sm:gap-3">
+              <div className="min-w-0 @sm:flex-1">
                 <p className={`text-sm leading-snug ${held ? "text-muted-foreground" : ""}`}>
                   {c.diff || c.summary || c.op_type}
                 </p>
@@ -239,10 +248,11 @@ export default function ChangeSetCard({ changeSet: initial }) {
                 )}
               </div>
               {c.destructive && (
-                <Badge variant="outline" className="shrink-0 text-muted-foreground">
+                <Badge variant="outline" className="shrink-0 self-start text-muted-foreground">
                   <Trans>destructive</Trans>
                 </Badge>
               )}
+              </div>
             </li>
           );
         })}

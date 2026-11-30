@@ -71,6 +71,7 @@ from agents.core.deep_session import (
     recorder_tool_hooks,
     subagent_step_hooks,
 )
+from agents.core import device
 from agents.core.device_backend import DeviceBackend
 from agents.core.events import AgentEvent, StepStatus, run_context
 from agents.core.lc import (
@@ -598,6 +599,12 @@ class AutonomousInsightsRunner:
             artifact_format=artifact_format,
             autonomy=autonomy,
         )
+        # A reopened chat comes back with its folders (#603). An opening with
+        # no words is no turn at all, so then the first message says it.
+        if isinstance(opening, str) and opening.strip() and session is not None:
+            note = device.folders_change_note(session)
+            if note:
+                opening = f"{note}\n\n{opening}"
         # The transcript's USER row is the sentence the person typed. The
         # model read this whole turn, built from blocks the route resolved
         # (memory digest, connector list, profile), under a system prompt that

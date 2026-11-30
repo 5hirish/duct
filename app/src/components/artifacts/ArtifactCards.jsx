@@ -24,6 +24,7 @@ import { FileText } from "lucide-react";
 import { MarkdownView, svgDataUrl } from "@/components/artifacts/ArtifactRenderer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getArtifactContent } from "@/lib/artifactsApi";
+import { withFramePolicy } from "@/lib/framePolicy";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { relativeTime } from "@/lib/format";
 import { useLingui } from "@lingui/react/macro";
@@ -74,7 +75,7 @@ export function DocumentThumbnail({ content, html = false, svg = false, classNam
         {html ? (
           <iframe
             title={t`Document preview`}
-            srcDoc={content}
+            srcDoc={withFramePolicy(content)}
             sandbox=""
             tabIndex={-1}
             className="block h-[60rem] w-full border-0 bg-white"
@@ -147,14 +148,16 @@ export function ArtifactCard({ doc, onOpen, loadContent = getArtifactContent, la
       <div className="flex min-w-0 flex-col gap-0.5 px-3 py-2.5">
         {/* The whole card is the target: the button carries the name and
             stretches over the thumbnail, so there is one tab stop and no
-            <div onClick>. */}
+            <div onClick>. Two lines: a phone's two-column grid cut a
+            name to two words on one. The clamp is on a span, because
+            WebKit ignores -webkit-box on a <button>. */}
         <button
           type="button"
           onClick={() => onOpen(doc)}
-          className="truncate text-left text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:content-['']"
+          className="text-left text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:content-['']"
           title={title}
         >
-          {title}
+          <span className="line-clamp-2">{title}</span>
         </button>
         <span className="flex items-center gap-2 text-2xs text-muted-foreground">
           {label && (

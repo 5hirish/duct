@@ -204,6 +204,45 @@ def folders_note(mounts: dict[str, AttachedFolder]) -> str:
     )
 
 
+# The note for a chat whose folders were all taken away, so an agent told
+# about one earlier stops reaching for it.
+NO_FOLDERS_NOTE = (
+    "<attached_folders>\nNo folders are attached to this chat any more. "
+    "Do not use /folders/ paths.\n</attached_folders>"
+)
+
+# Where a conversation keeps the folders it was given (``AgentConversation.meta``),
+# so a reopened chat comes back with them and a browser can show which folders
+# it worked in. Names and grant ids, never a path.
+META_KEY = "folders"
+
+
+def folders_change_note(session: Any) -> str:
+    """The note this turn should carry about the chat's folders, or "" when the
+    agent already knows the current list. Marks the list as told, so the next
+    turn does not repeat it."""
+    mounts = getattr(session, "folders", None) or {}
+    current = tuple(sorted(mounts))
+    if current == tuple(getattr(session, "folders_announced", ()) or ()):
+        return ""
+    session.folders_announced = current
+    return folders_note(mounts) or NO_FOLDERS_NOTE
+
+
+def folders_to_meta(mounts: dict[str, AttachedFolder]) -> list[dict]:
+    """The chat's folders as a conversation stores them, in mount order."""
+    return [{"grant_id": f.grant_id, "name": f.name} for f in mounts.values()]
+
+
+def folders_from_meta(meta: Any) -> dict[str, AttachedFolder]:
+    """The folders a stored conversation was given, mounted again. Anything
+    malformed in ``meta`` is skipped rather than trusted."""
+    raw = (meta or {}).get(META_KEY) if isinstance(meta, dict) else None
+    if not isinstance(raw, list):
+        return {}
+    return mount_folders([r for r in raw if isinstance(r, dict)])
+
+
 def device_error(code: str, detail: str = "") -> dict:
     """A failed result, in the one shape every caller reads."""
     known = code if code in CODE_WORDS else DeviceCode.FAILED.value

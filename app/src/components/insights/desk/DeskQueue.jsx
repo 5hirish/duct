@@ -220,6 +220,16 @@ function Row({ item, quiet = false, verb = true, note = false }) {
   const ago = useRelativeTime();
   const title = titleOf(item);
   const unsure = note && (item.detailCode === "unconfirmed" || item.detailCode === "low");
+  const hasVerb = verb && VERB[item.verb];
+  // Rendered twice, one copy hidden by width: at the row's end from @md, on
+  // the verb's line below it, the way a mail list puts the time by the sender.
+  const trail = (
+    <>
+      {unsure && <CircleDashed className="size-3.5" aria-label={t`Not confirmed yet`} role="img" />}
+      <Copies n={item.copies} />
+      <span className="tabular-nums">{ago(item.at)}</span>
+    </>
+  );
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -227,26 +237,31 @@ function Row({ item, quiet = false, verb = true, note = false }) {
           href={itemHref(item)}
           data-desk="row"
           className={cn(
-            "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50",
+            // Below @md the verb, the copies and the age took a phone's row
+            // and left the title two words before its ellipsis; there the
+            // title gets a line of its own, two lines deep.
+            "grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 @md:grid-cols-[2rem_minmax(0,1fr)_auto] @md:items-center",
             quiet && "text-muted-foreground"
           )}
         >
           <ItemMark item={item} />
-          <span className="flex min-w-0 items-baseline gap-2">
-            {verb && VERB[item.verb] && (
-              <span className="shrink-0 text-xs font-medium text-brand">{i18n._(VERB[item.verb])}</span>
-            )}
-            <span className={cn(clampClass(1), "min-w-0 text-sm")}>
+          <span className="flex min-w-0 flex-col gap-0.5 @md:flex-row @md:items-baseline @md:gap-2">
+            {hasVerb ? (
+              <span className="flex items-baseline gap-2">
+                <span className="shrink-0 text-xs font-medium text-brand">{i18n._(VERB[item.verb])}</span>
+                <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground @md:hidden">{trail}</span>
+              </span>
+            ) : null}
+            <span className={cn(clampClass(2), "min-w-0 text-sm @md:line-clamp-1")}>
               <TitleText item={item} text={title} />
             </span>
-          </span>
-          <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Figure figure={item.figure} className="hidden @md:inline-flex" />
-            {unsure && (
-              <CircleDashed className="size-3.5" aria-label={t`Not confirmed yet`} role="img" />
+            {!hasVerb && (
+              <span className="flex items-center gap-2 text-xs text-muted-foreground @md:hidden">{trail}</span>
             )}
-            <Copies n={item.copies} />
-            <span className="tabular-nums">{ago(item.at)}</span>
+          </span>
+          <span className="hidden items-center gap-2 text-xs text-muted-foreground @md:flex">
+            <Figure figure={item.figure} className="inline-flex" />
+            {trail}
           </span>
         </Link>
       </TooltipTrigger>

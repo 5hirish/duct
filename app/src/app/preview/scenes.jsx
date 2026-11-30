@@ -17,7 +17,7 @@
 // scene covers, so "did anyone look at the error case" is answerable by
 // reading the list.
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
@@ -61,6 +61,7 @@ import { saveText } from "@/lib/download";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
 import { DESK_SCENARIOS, deskScenario } from "@/lib/__fixtures__/deskScenarios.mjs";
+import { HOME_CONFIG, HOME_PROJECT, HOME_SCENARIOS, homeScenario } from "@/lib/__fixtures__/homeReports.mjs";
 import { KANBAN_SCENARIO_IDS, PLAN_PICKER_SCENARIOS, PLAN_SCENARIOS, planChangeScenario, planPickerScenario, planScenario } from "@/lib/__fixtures__/planScenarios.mjs";
 import { PlanBoardView, PlanView } from "@/components/content/PlanBoard";
 import { startOfDay } from "@/lib/contentSchedule";
@@ -74,7 +75,9 @@ import McpConnectDialog from "@/components/connections/McpConnectDialog";
 import McpConnectors, { useMcpConnectors } from "@/components/connections/McpConnectors";
 import { NATIVE_SOURCE, mcpSource } from "@/lib/connectorSource";
 import BringAnyTool from "@/components/connections/BringAnyTool";
-import ConnectorBrowser, { NO_FILTERS, StatusTabs } from "@/components/connections/ConnectorBrowser";
+import ConnectorBrowser, { NO_FILTERS } from "@/components/connections/ConnectorBrowser";
+import { FolderTile, folderTiles } from "@/components/connections/FolderTiles";
+import ToolboxHero from "@/components/connections/ToolboxHero";
 import { CATALOG_SCENARIOS, STARTERS as CATALOG_STARTERS, catalogScenario } from "@/lib/__fixtures__/connectorCatalogs.mjs";
 import { FIGMA_LISTINGS, GATEWAY_ONLY_LISTINGS, STRIPE_LISTINGS } from "@/lib/__fixtures__/mcpRegistry.mjs";
 import PauseCard from "@/components/workspace/PauseCard";
@@ -105,6 +108,7 @@ import GrowthReportView from "@/components/content/report/GrowthReportView";
 import { GROWTH_REPORT, reportPayload } from "@/lib/__fixtures__/growthReport.mjs";
 import { DiscoverGate } from "@/components/content/DiscoverPage";
 import PlanList from "@/components/content/PlanList";
+import PostMiniCard from "@/components/content/PostMiniCard";
 import { PlanPeriodMenu, PlanPeriodToggle } from "@/components/content/PlanPeriodPicker";
 import { planPeriodOptions } from "@/lib/contentSchedule";
 import PlanViewport from "@/components/content/PlanViewport";
@@ -125,7 +129,11 @@ import ReminderSetting from "@/components/content/ReminderSetting";
 import WritingSamples from "@/components/content/WritingSamples";
 import VoiceRulesFields from "@/components/content/VoiceRulesFields";
 import { PROJECT_KIND_GROUPS, USER_KIND_GROUPS } from "@/lib/memoryApi";
-import { ANSWERS as STORY_ANSWERS, AUDIT_REPORT as STORY_AUDIT, CHANGE_SET as STORY_CHANGE_SET, CONNECTORS as STORY_CONNECTORS, MEMORIES as STORY_MEMORIES, PLAN as STORY_PLAN, POSTS as STORY_POSTS } from "@/lib/__fixtures__/solo-story.mjs";
+import { ANSWERS as STORY_ANSWERS, AUDIT_REPORT as STORY_AUDIT, CHANGE_SET as STORY_CHANGE_SET, CONNECTORS as STORY_CONNECTORS, MEMORIES as STORY_MEMORIES, PLAN as STORY_PLAN, PRODUCT_CHANGE_SET as STORY_PRODUCT_CHANGE_SET, POSTS as STORY_POSTS } from "@/lib/__fixtures__/solo-story.mjs";
+import ActivityDays from "@/components/activity/ActivityDays";
+import WaitingChanges from "@/components/activity/WaitingChanges";
+import UndoEdit from "@/components/activity/UndoEdit";
+import { toEntries } from "@/lib/activityFeed";
 import { TranscriptRow, WorkingIndicator } from "@/components/workspace/AgentChat";
 import StepProgress from "@/components/workspace/StepProgress";
 import { Row as ChatRow } from "@/lib/agentSession";
@@ -1076,27 +1084,47 @@ function catalogTile(entry, extra = {}) {
   );
 }
 
-/** One generated catalogue through the real browser, search and filters live. */
-function CatalogScenario({ id, initialFilters }) {
+// Folders a desktop app has granted, for the Toolbox scenes: two found, one
+// moved since. `last_used` is seconds, as the shell sends it.
+const SCENE_FOLDERS = {
+  supported: true,
+  grants: [
+    { grant_id: "g1", name: "Q3 exports", available: true, last_used: 1764400000 },
+    { grant_id: "g2", name: "Board decks and recordings from the offsite", available: true, last_used: 1763000000 },
+    { grant_id: "g3", name: "Old campaign", available: false, last_used: 1760000000 },
+  ],
+  revoke: async () => true,
+  add: async () => null,
+};
+
+/** One generated catalogue through the real browser, search and filters live.
+ *  `folders` adds the desktop app's folders among what is yours. */
+function CatalogScenario({ id, initialFilters, folders = null, desktop = false }) {
   const entries = useMemo(
     () => catalogScenario(id).map((e) => ({ ...e, render: () => catalogTile(e) })),
     [id],
   );
   const byId = useMemo(() => Object.fromEntries(entries.map((e) => [e.id, e])), [entries]);
   const [filters, setFilters] = useState({ ...NO_FILTERS, ...initialFilters });
+  const anyConnected = entries.some((e) => e.status !== "available") || Boolean(folders?.grants?.length);
   return (
     <div className="flex flex-col gap-10">
-      {/* The tabs sit in the page header's actions on the real page. */}
-      <div className="flex justify-end">
-        <StatusTabs entries={entries} filters={filters} onFiltersChange={setFilters} />
-      </div>
       <ConnectorBrowser
         entries={entries}
         filters={filters}
         onFiltersChange={setFilters}
         featured={CATALOG_STARTERS}
         renderFeatured={(fid) => catalogTile(byId[fid], { featured: true, benefit: byId[fid].description })}
-        hero={(searchFor) => <BringAnyTool onAdd={() => {}} onSearch={searchFor} />}
+        hero={(searchFor) => (
+          <ToolboxHero
+            anyConnected={anyConnected}
+            onAddServer={() => {}}
+            onSearch={searchFor}
+            folders={folders || { supported: desktop }}
+            onAddFolder={() => {}}
+          />
+        )}
+        extras={folderTiles(folders)}
         trailing={
           <ConnectorTile
             key="add"
@@ -1295,6 +1323,36 @@ function PlanViewportScene({ scenario, status, replaces = false, change = null }
 function DeskScenario({ id }) {
   const load = useMemo(() => stubLoader(deskScenario(id)), [id]);
   return <Desk projectIdOverride="preview" loadDeskFn={load} />;
+}
+
+/**
+ * Home's report row (#619) in one situation: the desk and the row each get
+ * the payload the scenario holds, and Build it answers "writing" after a
+ * beat, as the backend does.
+ */
+function HomeReportsScenario({ id }) {
+  const scenario = useMemo(() => homeScenario(id), [id]);
+  const project = useMemo(
+    () => ({ ...HOME_PROJECT, targets: { ...HOME_PROJECT.targets, north_star_metric: scenario.goal } }),
+    [scenario],
+  );
+  const loadDeskFn = useMemo(() => stubLoader(scenario.desk), [scenario]);
+  const loadReportsFn = useMemo(() => stubLoader(scenario.reports), [scenario]);
+  const loadConfigFn = useMemo(() => stubLoader(HOME_CONFIG), []);
+  const buildReportFn = useCallback(async (projectId, template) => {
+    await new Promise((r) => setTimeout(r, 400));
+    return { ...scenario.reports.states[template], generating: true };
+  }, [scenario]);
+  return (
+    <Desk
+      projectIdOverride="preview"
+      projectOverride={project}
+      loadDeskFn={loadDeskFn}
+      loadReportsFn={loadReportsFn}
+      loadConfigFn={loadConfigFn}
+      buildReportFn={buildReportFn}
+    />
+  );
 }
 
 function DeskRaceScene() {
@@ -2077,7 +2135,126 @@ function FormatDetailScene({ format }) {
   );
 }
 
+
+// The Activity page's trail, shaped as routes/activity.py _serialize writes it,
+// every summary the one its call site formats. Ages are relative to the
+// moment the scene renders, so the day groups are the ones a person sees.
+function agoIso(minutes) {
+  return new Date(Date.now() - minutes * 60_000).toISOString();
+}
+const DAY = 24 * 60;
+function activityRow(n, over) {
+  return {
+    id: `ac-${n}`, category: "artifact", action: "artifact.created", source: "agent", summary: "",
+    agent_type: "insights", connector_type: "", account_id: "", target_type: "", target_id: "",
+    conversation_id: null, data: {}, created_at: agoIso(n), ...over,
+  };
+}
+function changeRow(minutes, cs, action, source, summary, data) {
+  return activityRow(minutes, {
+    id: `ac-${cs.id}-${action}`, category: "execution", action, source, summary, data,
+    connector_type: cs.connector_type, target_type: "change_set", target_id: cs.id,
+  });
+}
+const NEGATIVES = { id: "cs-negatives", connector_type: "google_ads", title: "Add negatives from last week's search terms" };
+const BUDGETS = { id: "cs-budgets", connector_type: "meta_ads", title: "Move €300 from Advantage+ to the retargeting set" };
+// The rows are built after mount: their ages come from this client's clock,
+// and a server render a second earlier would disagree with every timestamp.
+function ActivityTrailScene() {
+  const [state, setState] = useState(null);
+  useEffect(() => setState({ entries: toEntries(activityRows()), now: new Date() }), []);
+  return state ? <ActivityDays entries={state.entries} now={state.now} /> : null;
+}
+const activityRows = () => [
+  activityRow(5, {
+    category: "project", action: "project.edited", agent_type: "mcp", target_type: "project", target_id: "solo",
+    summary: "Edited pitch through “Claude Code (duct)”",
+    data: {
+      fields: ["pitch"],
+      before: { pitch: "Budgeting for freelancers" },
+      after: { pitch: "Budgeting for freelancers with irregular income: sets aside tax from every payment that lands." },
+      token_id: "t1",
+    },
+  }),
+  activityRow(17, { target_type: "artifact", target_id: "a1", summary: "Created artifact “Quarterly tax estimate guide · outline” (document)", data: { kind: "document", version: 1 } }),
+  activityRow(42, { target_type: "artifact", target_id: "a2", summary: "Created artifact “Spend brief · 8–14 Sep 2026” (brief)", data: { kind: "brief", version: 1 } }),
+  activityRow(60, { action: "artifact.version_added", target_type: "artifact", target_id: "a3", summary: "New version v2 of “Organic is up a fifth; paid is buying churn” — Version 2", data: { kind: "growth-report", version: 2 } }),
+  activityRow(95, {
+    category: "schedule", action: "run", source: "auto", target_type: "schedule", target_id: "s1",
+    data: { outcome: "nothing_new", job: "content.plan_from_work" },
+  }),
+  activityRow(155, {
+    category: "schedule", action: "run", source: "auto", target_type: "schedule", target_id: "s1",
+    data: { outcome: "nothing_new", job: "content.plan_from_work" },
+  }),
+  changeRow(DAY + 30, STORY_PRODUCT_CHANGE_SET, "change_set.proposed", "agent",
+    "Proposed “Track the permission dead end” — 2 change(s) on ga4 · eligible for auto-apply", { change_count: 2, blocked: 0 }),
+  activityRow(DAY + 90, {
+    category: "content", action: "content_post.failed", source: "auto", target_type: "content_post", target_id: "p1",
+    summary: "Zernio didn't publish “Three envelopes, one paycheck” at its scheduled time.",
+    data: { reason: "The LinkedIn token expired. Reconnect LinkedIn in Zernio and schedule it again." },
+  }),
+  changeRow(2 * DAY + 40, STORY_CHANGE_SET, "change_set.proposed", "agent",
+    "Proposed “Pause Performance Max, keep brand search” — 3 change(s) on google_ads, 1 blocked by guardrails", { change_count: 3, blocked: 1 }),
+  changeRow(3 * DAY, BUDGETS, "change_set.partially_applied", "user",
+    "Applied “Move €300 from Advantage+ to the retargeting set” — 1 applied, 1 failed", { applied: 1, failed: 1, held: 0 }),
+  changeRow(3 * DAY + 2, BUDGETS, "change_set.approved", "user", "Approved “Move €300 from Advantage+ to the retargeting set” — 2 change(s)", { approved: 2 }),
+  changeRow(3 * DAY + 60, BUDGETS, "change_set.proposed", "agent",
+    "Proposed “Move €300 from Advantage+ to the retargeting set” — 2 change(s) on meta_ads", { change_count: 2, blocked: 0 }),
+  changeRow(8 * DAY, NEGATIVES, "change_set.applied", "user", "Applied “Add negatives from last week's search terms” — 1 applied, 0 failed", { applied: 1, failed: 0, held: 0 }),
+  changeRow(8 * DAY + 1, NEGATIVES, "change_set.approved", "user", "Approved “Add negatives from last week's search terms” — 1 change(s)", { approved: 1 }),
+  changeRow(8 * DAY + 90, NEGATIVES, "change_set.proposed", "agent",
+    "Proposed “Add negatives from last week's search terms” — 1 change(s) on google_ads", { change_count: 1, blocked: 0 }),
+  activityRow(9 * DAY, {
+    category: "connector", action: "project_connector.bound", source: "user", connector_type: "clarity",
+    target_type: "project_connector", target_id: "b1", summary: "Mapped clarity to Solo Android for this project",
+  }),
+  activityRow(10 * DAY, {
+    category: "project", action: "project.edit_undone", source: "user", agent_type: "", target_type: "project", target_id: "solo",
+    summary: "Undid an agent's edit to industry", data: { restored: ["industry"], skipped: [] },
+  }),
+  activityRow(40 * DAY, { target_type: "artifact", target_id: "a9", summary: "Created artifact “SEO audit — solobudget.app” (report)", data: { kind: "report", version: 1 } }),
+];
+
 export const SCENES = [
+  {
+    id: "activity-page-trail",
+    state: "every kind of line: an outside agent's edit with Undo, documents, folded scheduled runs, proposals, a failed post, a partial apply, applied changes with their trail, a linked tool, an undone edit, an older month",
+    group: "Activity",
+    title: "The Activity trail, by day",
+    note: "One card per day, headed Today / Yesterday / weekday / Earlier in <month> / <month>. A change set's transitions are one line: the partial apply three days back and the negatives eight days back each carry Proposed · Approved · Applied as ticks, where the log holds three rows. The two scheduled runs fold into one line that says it ran twice. Check: the actor is the sentence's subject in bold (Duct, Claude Code (duct), or You), never a pill; the time column is relative today, a clock time this week, a date before that; the failed post's reason is the scheduler's own sentence, clamped to two lines; the pitch edit shows what it replaced, struck through, with Undo under it.",
+    render: () => (
+      <div style={{ maxWidth: 768, padding: 24 }}>
+        <ActivityTrailScene />
+      </div>
+    ),
+  },
+  {
+    id: "activity-page-waiting",
+    state: "two proposals waiting: one with a change a guardrail held, one safe to apply on its own",
+    group: "Activity",
+    title: "What waits for your yes, above the trail",
+    note: "The page's one hero card and its one primary button. It decides nothing: every row and the button go to the Changes page, where a change is approved. The held change is the warning ink with a shield beside it, so it reads without colour too.",
+    render: () => (
+      <div style={{ maxWidth: 768, padding: 24 }}>
+        <WaitingChanges sets={[STORY_PRODUCT_CHANGE_SET, STORY_CHANGE_SET]} />
+      </div>
+    ),
+  },
+  {
+    id: "activity-page-undo",
+    state: "Undo: ready, undone with a field skipped, and failed",
+    group: "Activity",
+    title: "Undo on an outside agent's edit",
+    note: "The button the consent page's \"every edit can be undone in Duct\" stands on. Click each: the first undoes cleanly, the second reports the field that changed again since and was left alone, the third shows the error beside the button.",
+    render: () => (
+      <div style={{ display: "grid", gap: 16, padding: 24 }}>
+        <UndoEdit row={{ id: "e1", target_id: "solo", data: {} }} undo={async () => ({ restored: ["pitch"], skipped: [] })} />
+        <UndoEdit row={{ id: "e2", target_id: "solo", data: {} }} undo={async () => ({ restored: ["pitch"], skipped: ["name"] })} />
+        <UndoEdit row={{ id: "e3", target_id: "solo", data: {} }} undo={async () => { throw new Error("The project changed while this was open. Reload and try again."); }} />
+      </div>
+    ),
+  },
   {
     id: "discover-synthesis",
     state: "mixed formats, recurring tags, three hooks",
@@ -2426,6 +2603,50 @@ export const SCENES = [
     ),
   },
   {
+    id: "composer-folders",
+    state: "desktop with a folder not on this computer · the browser · too many",
+    group: "DeskComposer",
+    title: "Folders on the composer",
+    note: "Folders attached to a chat (issue 603) sit above the text box as chips, beside the file tiles and never mixed with them: a file is read once, a folder is where the agent works. Top: the desktop app, where the paperclip is a menu (Files, Folder, Recent folders) and each chip has its ×. The second chip's folder is not on this computer (another machine, or moved), so it is dashed and says so instead of letting the agent's reads fail without warning. Middle: the same chat reopened in a browser, where there is nothing to remove and one line says where the folders can be reached. Bottom: the warning when a ninth folder is attempted. Open the paperclip on the top composer to see the menu. Check that a long folder name truncates inside its chip, and the chips wrap rather than scroll.",
+    render: () => {
+      const desktop = {
+        supported: true,
+        canAttach: true,
+        canRemove: true,
+        busy: false,
+        error: "",
+        attached: [
+          { grant_id: "g1", name: "Q3 exports" },
+          { grant_id: "g2", name: "Board decks and recordings from the offsite" },
+        ],
+        grants: [
+          { grant_id: "g1", name: "Q3 exports", available: true, last_used: 1764400000 },
+          { grant_id: "g3", name: "Campaign images", available: true, last_used: 1764300000 },
+          { grant_id: "g4", name: "Downloads", available: true, last_used: 1764200000 },
+        ],
+        attach: () => {},
+        pick: () => {},
+        remove: () => {},
+        refreshGrants: () => {},
+      };
+      return (
+        <div className="max-w-[720px] space-y-6">
+          <ChatInput onSend={() => {}} placeholder="Ask about your growth data…" folders={desktop} />
+          <ChatInput
+            onSend={() => {}}
+            placeholder="Ask about your growth data…"
+            folders={{ ...desktop, supported: false, canAttach: false, canRemove: false, grants: null }}
+          />
+          <ChatInput
+            onSend={() => {}}
+            placeholder="Ask about your growth data…"
+            folders={{ ...desktop, attached: desktop.attached.slice(0, 1), error: "too_many" }}
+          />
+        </div>
+      );
+    },
+  },
+  {
     id: "project-drafted-notice",
     state: "an audit added to a project that already existed",
     group: "AuditWorkspace",
@@ -2527,7 +2748,7 @@ export const SCENES = [
     state: "all states",
     group: "ConnectorTile",
     title: "Every state",
-    note: "Connected, partial grant, not-yours, session-only, not connected, and disabled. Amber and blue are different claims: partial means degraded, info means it works but the key is Duct's or the machine's, not one the reader added. The foot is the part that breaks: state left, storage right.",
+    note: "Connected, partial grant, not-yours, session-only, not connected, and disabled. Amber and blue are different claims: partial means degraded, info means it works but the key is Duct's or the machine's, not one the reader added. Connected tiles are cards with the state dot on the mark's corner and a problem in amber words at the right (cut short, the whole of it is the hover title); a tile still to add is quiet, no border, and disabled is quieter still. Where a key is stored is said in the dialog, not on the tile.",
     render: () => (
       <div className="conn-grid">
         <ConnectorTile
@@ -3141,6 +3362,15 @@ export const SCENES = [
   // The desk in every situation it has to survive, generated from
   // lib/__fixtures__/deskScenarios.mjs: the same payloads the unit tests hold
   // the arrangement to. Each note is what the scenario holds the page to.
+  // Home's report row (#619), from lib/__fixtures__/homeReports.mjs.
+  ...HOME_SCENARIOS.map((scenario) => ({
+    id: `home-reports-${scenario.id}`,
+    state: scenario.title,
+    group: "Home reports",
+    title: `Home — ${scenario.title}`,
+    note: `${scenario.expect} Pick a goal: the two reports beside the audit change. The composer's hint cycles through the three reports' questions (still under reduced motion).`,
+    render: () => <HomeReportsScenario id={scenario.id} />,
+  })),
   ...DESK_SCENARIOS.map((scenario) => ({
     id: `desk-scenario-${scenario.id}`,
     state: scenario.title,
@@ -3197,23 +3427,37 @@ export const SCENES = [
     render: () => <CatalogScenario id={scenario.id} />,
   })),
   {
-    id: "catalog-connected-tab",
-    state: "Connected tab",
+    id: "catalog-with-folders",
+    state: "desktop app, two folders and one moved",
     group: "Toolbox catalogue",
-    title: "Toolbox — the Connected tab",
-    note: "Only what this account has, the source needing attention first, with the amber dot on the tab saying so. No starters and no Any MCP server tile here.",
-    render: () => <CatalogScenario id="hundreds" initialFilters={{ status: "connected" }} />,
+    title: "Toolbox — yours, with folders",
+    note: "The desktop app (0.8.0 and later): the folders this computer has granted sit among the connected sources, the same card, Folder · this computer under the name. Old campaign was moved since it was attached, so its dot is amber and it says Not found; open it for Revoke. The hero carries both ways in, Bring any tool and Work in a folder, in one card. Check that a long folder name truncates in its card and the amber words never push the name off.",
+    render: () => <CatalogScenario id="today" folders={SCENE_FOLDERS} desktop />,
   },
   {
     id: "bring-any-tool",
     state: "with names to try · search turned off",
     group: "Toolbox catalogue",
     title: "Bring any tool",
-    note: "The one brand-tinted card on Toolbox, drawn with the starters while browsing everything. It replaced the Any MCP server tile at the end of the list. The tiles are the picture and the controls: a name runs that search and each returned its vendor's own server when written, Yours opens the add dialog, and pointing at one lights its channel. A Duct that turned the registry off keeps the picture but its names stop being buttons, since they would find nothing. Sweep the width: the drawing sits beside the words from @2xl, under them below that, and gives way to wrapped tiles below @xs.",
+    note: "The Toolbox's hero, alone. The tiles are the picture and the controls: a name runs that search and each returned its vendor's own server when written, Yours opens the add dialog, and pointing at one lights its channel. A Duct that turned the registry off keeps the picture but its names stop being buttons, since they would find nothing. Sweep the width: the drawing sits beside the words from @2xl, under them below that, and gives way to wrapped tiles below @xs.",
     render: () => (
       <div className="flex flex-col gap-6">
         <BringAnyTool onAdd={() => {}} onSearch={() => {}} />
         <BringAnyTool onAdd={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "toolbox-hero",
+    state: "nothing connected: the carousel · something connected: both ways in · in a browser",
+    group: "Toolbox catalogue",
+    title: "The Toolbox hero",
+    note: "Top: nothing connected yet, so the hero welcomes with a carousel of the two ways in, Bring any tool and Work in a folder. It never turns on its own; the next slide shows at the edge, and the arrows and dots move it (reduced motion jumps instead of sliding). Middle: once anything is connected, one card with both ways side by side, so the page has one hero. Bottom: the same in a browser, where Work in a folder asks for the desktop app. Sweep the width: the two ways stack under @5xl.",
+    render: () => (
+      <div className="flex flex-col gap-8">
+        <ToolboxHero anyConnected={false} onAddServer={() => {}} onSearch={() => {}} folders={{ supported: true }} onAddFolder={() => {}} />
+        <ToolboxHero anyConnected onAddServer={() => {}} onSearch={() => {}} folders={{ supported: true }} onAddFolder={() => {}} />
+        <ToolboxHero anyConnected onAddServer={() => {}} onSearch={() => {}} folders={{ supported: false }} onAddFolder={() => {}} />
       </div>
     ),
   },
@@ -3894,6 +4138,20 @@ export const SCENES = [
       <div style={{ display: "grid", gap: 16, maxWidth: 520 }}>
         <TelemetryPanel enabled defaultOn onToggle={() => {}} />
         <TelemetryPanel enabled={false} defaultOn={false} onToggle={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "folder-tiles",
+    state: "found and used · found, never used · moved since",
+    group: "Toolbox catalogue",
+    title: "Folder tiles",
+    note: "A folder this computer has granted (issue 603), as the Toolbox draws it among the connected sources. Click one: the panel says what Duct does there and holds Revoke, which asks first and then takes the folder from every chat at once. A folder that was moved says Not found in amber, and its panel says to revoke it and add it again from its new place.",
+    render: () => (
+      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(22rem, 100%), 1fr))" }}>
+        <FolderTile grant={SCENE_FOLDERS.grants[0]} onRevoke={async () => true} />
+        <FolderTile grant={{ grant_id: "g4", name: "Campaign images", available: true, last_used: 0 }} onRevoke={async () => true} />
+        <FolderTile grant={SCENE_FOLDERS.grants[2]} onRevoke={async () => true} />
       </div>
     ),
   },
@@ -4753,6 +5011,24 @@ export const SCENES = [
         <PlanList plan={STORY_PLAN} postsById={STORY_POSTS} onReviseDay={() => {}} />
       </div>
     ),
+  },
+  {
+    id: "plan-row-dense",
+    state: "every part of a row filled, at a phone's width",
+    group: "PlanList",
+    title: "The fullest agenda row",
+    note: "One row with everything on it: just updated, a long pillar, a goal, a time and a Scheduled status, then the same with a long title. In a column this narrow the cover tile goes, the type is an icon, and the meta stays one line: the pillar gives way first, then the goal, and the status stays whole at the end. What to check: no row is wider than the frame, and Scheduled is never cut.",
+    render: () => {
+      const date = new Date(2026, 11, 3);
+      const schedule = { kind: "scheduled", date, time: "10:00 AM" };
+      const day = (topic) => ({ topic, pillar: "Freelance money habits that stick", objective: "Engagement", post_type: "slideshow", status: "draft", platforms: ["tiktok", "instagram"] });
+      return (
+        <ul className="@container w-[22rem] max-w-full rounded-lg border bg-background">
+          <li><PostMiniCard variant="row" day={day("Net 30 is a choice")} schedule={schedule} updated /></li>
+          <li><PostMiniCard variant="row" day={day("A quick guide to choosing what to charge a client who wants it yesterday")} schedule={schedule} updated /></li>
+        </ul>
+      );
+    },
   },
   {
     id: "plan-strategy",

@@ -3,6 +3,12 @@ Keep this short. The commit messages carry the detail; this is the summary a
 reviewer reads first. Delete any section that does not apply.
 -->
 
+<!-- A draft only: what has to happen before it is ready for review, e.g.
+     "stacked on #612", "release notes wait for PR C", "a prototype to judge,
+     not to merge". Delete the line when the PR is ready, or if it never was a
+     draft. A draft with no reason looks exactly like a finished one. -->
+Draft because:
+
 ## What and why
 
 <!-- What changes, and the reason it is worth changing. The "why" matters more

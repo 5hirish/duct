@@ -220,7 +220,8 @@ Each is a one-line rule; the module named carries the detail.
 - **Folders on the person's computer:** the cloud never holds a path on the
   disk, only a mount name and the shell's grant id; each file operation is one
   `device_call` on an in-process Future, never an interrupt; there is no delete
-  and no shell, and a failure reaches the model as a code
+  and no shell, and a failure reaches the model as a code. A chat's folders
+  are kept in its conversation's `meta`, so a reopened chat has them again
   (`agents/core/device.py`, `tests/test_device_bridge.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
