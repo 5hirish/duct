@@ -24,6 +24,23 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Added
+
+- **Home opens on three reports of your site.** Right after the site audit,
+  Home shows the audit first, then two reports chosen by what you are
+  growing, each naming the one tool it needs and building on your own model
+  when you press Build it. A report not yet written is drawn in grey and
+  marked Example. "Reconnect a source" now appears only to someone who had a
+  source before (#619, #624).
+
+### Security
+
+- **A page a model wrote sends nothing out.** Briefs, HTML artifacts, their
+  thumbnails and the freehand audit report run under a content policy that
+  blocks every request the page could make, and the app's header stops such a
+  page navigating itself to another site. Checked in Chromium and WebKit on
+  every pull request (#622, #627).
+
 ## [0.7.6] — 2026-11-29
 
 Content Studio writes posts that open stronger and checks them before you
