@@ -39,7 +39,9 @@ const SCRIPT_SOURCES = [
  * which that inheritance also enforces inside the frames: a model-authored
  * page cannot pull a script from anywhere. Every `srcDoc` iframe (briefs, the
  * audit report, slides) inherits the policy, which is half of why object-src
- * and base-uri are set.
+ * and base-uri are set. Inheritance stops scripts, not requests: this policy
+ * sets no img-src or connect-src, so the frames that hold a model's page add
+ * their own, stricter one (`lib/framePolicy.js`).
  *
  * `/_next/static` and `public/` never reach the worker (Workers Static Assets
  * serves them), so `public/_headers` carries their nosniff instead.
