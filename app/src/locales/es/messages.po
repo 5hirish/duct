@@ -110,6 +110,11 @@ msgstr "{0, plural, one {# borrador esperándote} other {# borradores esperándo
 msgid "{0, plural, one {# fewer than last plan} other {# fewer than last plan}}"
 msgstr "{0, plural, one {# menos que el plan anterior} other {# menos que el plan anterior}}"
 
+#. placeholder {0}: audit.findings
+#: src/components/insights/desk/DeskReports.jsx
+msgid "{0, plural, one {# finding} other {# findings}}"
+msgstr "{0, plural, one {# hallazgo} other {# hallazgos}}"
+
 #. placeholder {0}: items.length
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{0, plural, one {# match} other {# matches}}"
@@ -964,6 +969,10 @@ msgstr "{posted} publicadas · {left} restantes"
 msgid "{posts, plural, one {# post} other {# posts}}"
 msgstr "{posts, plural, one {# publicación} other {# publicaciones}}"
 
+#: src/components/insights/Desk.jsx
+msgid "{problems, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+msgstr ""
+
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #~ msgid "{projectName} · Memory"
 #~ msgstr "{projectName} · Memoria"
@@ -1055,6 +1064,10 @@ msgstr "{scheduler} no ha informado una publicación para {names} aún."
 #: src/components/audit/AuditReportV1.jsx
 msgid "{score}/100 — {label}. Weighted average across all 9 SEO categories."
 msgstr "{score}/100 — {label}. Promedio ponderado en las 9 categorías SEO."
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "{score}<0> out of 100</0>"
+msgstr "{score}<0> de 100</0>"
 
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
@@ -1228,6 +1241,10 @@ msgstr "{views, plural, one {# vista} other {# vistas}}"
 #: src/app/(app)/execute/page.jsx
 msgid "{waiting, plural, one {# change set waiting for you} other {# change sets waiting for you}}"
 msgstr "{waiting, plural, one {# conjunto de cambios esperando por ti} other {# conjuntos de cambios esperando por ti}}"
+
+#: src/components/insights/Desk.jsx
+#~ msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgstr "{waiting, plural, one {# problema encontrado} other {# problemas encontrados}} · {sourceCount, plural, one {# fuente conectada} other {# fuentes conectadas}}"
 
 #: src/components/insights/Desk.jsx
 msgid "{waiting, plural, one {One thing needs you.} other {# things need you.}}"
@@ -1705,6 +1722,10 @@ msgstr "Una ejecución programada se omitió"
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "Una solicitud de inicio de sesión dura diez minutos. Vuelve a empezar desde tu agente."
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "a source"
+msgstr "una fuente"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "A styled page with its own charts and sortable tables. Costs more to write, reads better, forwards as one file"
@@ -2971,6 +2992,10 @@ msgstr "Trae tu propio proveedor"
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
 msgstr "El inicio de sesión con navegador funciona con el servicio alojado de Duct. Este Duct se ejecuta en tu ordenador, así que conecta tu agente con un token a continuación."
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Build it"
+msgstr "Generarlo"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Building report"
@@ -3357,6 +3382,7 @@ msgstr "Elige {entity}"
 msgid "Choose {entity} for {projectName}"
 msgstr "Elige {entity} para {projectName}"
 
+#: src/components/insights/desk/DeskReports.jsx
 #: src/components/models/ModelPicker.jsx
 msgid "Choose a model"
 msgstr "Elige un modelo"
@@ -3416,6 +3442,10 @@ msgstr "Borrar filtros"
 #: src/components/content/PlanDayOne.jsx
 msgid "Clicks"
 msgstr "Clics"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Clicks by day, the queries and pages behind the change, and what to fix."
+msgstr "Clics por día, las consultas y páginas detrás del cambio y qué corregir."
 
 #: src/app/(app)/connections/page.jsx
 msgid "Client ID"
@@ -3605,6 +3635,7 @@ msgid "Connect"
 msgstr "Conectar"
 
 #: src/components/insights/ConnectionRequest.jsx
+#: src/components/insights/desk/DeskReports.jsx
 msgid "Connect {label}"
 msgstr "Conectar {label}"
 
@@ -4144,6 +4175,7 @@ msgid "Couldn't search the MCP Registry."
 msgstr "No se pudo buscar el Registro MCP."
 
 #: src/components/content/AnalyticsReport.jsx
+#: src/components/insights/Desk.jsx
 msgid "Couldn't start the report."
 msgstr "No se pudo iniciar el informe."
 
@@ -5032,6 +5064,10 @@ msgstr "Duct lo lee como un motor de búsqueda."
 msgid "Duct reads your brand, your pillars and what has already worked, then lays out the weeks ahead, a post a day, with a reason for each one. You draft them one at a time, and nothing goes out without your yes."
 msgstr "Duct lee tu marca, tus pilares y lo que ya ha funcionado, luego establece las semanas siguientes, una publicación al día, con una razón para cada una. Tú las redactas una a una, y nada se publica sin tu aprobación."
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Duct reads your site and lists what is holding it back in search, worst first."
+msgstr "Duct lee tu sitio y enumera lo que lo frena en las búsquedas, de peor a mejor."
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Duct reads your site the way a search engine does, in about three minutes."
 #~ msgstr "Duct lee tu sitio como lo hace un motor de búsqueda, en unos tres minutos."
@@ -5482,6 +5518,7 @@ msgstr "Evidencia: {evidence}"
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
+#: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
 msgstr "Ejemplo"
 
@@ -6237,6 +6274,10 @@ msgstr "Informe de crecimiento"
 msgid "Growth Manager"
 msgstr "Gerente de Crecimiento"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Growth overview"
+msgstr "Resumen de crecimiento"
+
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
@@ -6456,6 +6497,10 @@ msgstr "Con qué libertad puede actuar Duct"
 #~ msgid "How hard the model should think"
 #~ msgstr "Cuánto debe pensar el modelo"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "How is growth going this month?"
+msgstr "¿Cómo va el crecimiento este mes?"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "How MCP connectors work"
 msgstr "Cómo funcionan los conectores MCP"
@@ -6479,6 +6524,10 @@ msgstr "Cómo se calculó esto"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "How your audience reacts"
 msgstr "Cómo reacciona tu audiencia"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "How your posts did on each platform, and who they sent to your site."
+msgstr "Cómo le fue a tus publicaciones en cada plataforma y a quién enviaron a tu sitio."
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Hreflang"
@@ -8444,6 +8493,10 @@ msgstr "No responde"
 msgid "Not asked"
 msgstr "No consultado"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Not available right now."
+msgstr "No disponible en este momento."
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Not confirmed"
 #~ msgstr "No confirmado"
@@ -9224,6 +9277,10 @@ msgstr "Abrir publicación"
 #: src/components/content/PostBridgeKeyForm.jsx
 #~ msgid "Open PostBridge"
 #~ msgstr "Abrir PostBridge"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Open report"
+msgstr "Abrir informe"
 
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
@@ -10329,6 +10386,10 @@ msgstr "Leer en pantalla completa"
 msgid "Read my site"
 msgstr "Lee mi sitio"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Read only"
+msgstr "Solo lectura"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read past posts to test the audience panel"
 msgstr "Leer publicaciones anteriores para probar el panel de audiencia"
@@ -11262,6 +11323,10 @@ msgstr "Ejecutar ahora"
 #~ msgid "Run SEO Audit →"
 #~ msgstr "Ejecutar auditoría SEO →"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Run the audit"
+msgstr "Ejecutar la auditoría"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Run the full audit"
 msgstr "Ejecutar la auditoría completa"
@@ -11697,6 +11762,10 @@ msgstr "Puede que a los buscadores les cueste llegar a {host}."
 msgid "Search for a tool"
 msgstr "Busca una herramienta"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Search growth"
+msgstr "Crecimiento en búsquedas"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Search memory"
 msgstr "Buscar memoria"
@@ -11728,6 +11797,10 @@ msgstr "¿Buscar en TikTok con {serverName}?"
 #: src/components/content/DiscoverPage.jsx
 msgid "Search your niche"
 msgstr "Busca en tu nicho"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Search, traffic, posts and signups on one page, with what moved and what to do."
+msgstr "Búsquedas, tráfico, publicaciones y registros en una sola página, con lo que cambió y qué hacer."
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched memory"
@@ -12400,6 +12473,14 @@ msgstr "Iniciar sesión con Google es todo lo que Duct necesita. Si tus cuentas 
 msgid "Signing in..."
 msgstr "Iniciando sesión..."
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Signups and activation"
+msgstr "Registros y activación"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Signups, activation and retention, and where new people get stuck."
+msgstr "Registros, activación y retención, y dónde se atascan los nuevos usuarios."
+
 #: src/app/(app)/connections/page.jsx
 msgid "Signups, logins and upgrades, one name across web and app."
 msgstr "Registros, inicios de sesión y actualizaciones, un solo nombre en la web y la app."
@@ -12534,6 +12615,10 @@ msgstr "El slug debe contener solo letras minúsculas, números y guiones."
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
 msgstr "SMB"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Social posts"
+msgstr "Publicaciones en redes sociales"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Some accounts need verification or a higher usage tier first. Try another provider, or come back once the account is verified."
@@ -12675,6 +12760,10 @@ msgstr "Empezar de nuevo"
 #~ msgid "Start with a question"
 #~ msgstr "Empieza con una pregunta"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Start with a report"
+msgstr "Empezar con un informe"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Start with a title, then the structure as a table, then the rules…"
 msgstr "Empieza con un título, luego la estructura como tabla, luego las reglas…"
@@ -12682,6 +12771,10 @@ msgstr "Empieza con un título, luego la estructura como tabla, luego las reglas
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Start with these"
 msgstr "Empieza con estos"
+
+#: src/components/insights/Desk.jsx
+msgid "Start with your site audit."
+msgstr "Empieza con la auditoría de tu sitio."
 
 #: src/app/(start)/start/page.jsx
 msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
@@ -14611,6 +14704,10 @@ msgstr "Lo que realmente cuesta el septiembre de un freelancer"
 msgid "What an X or LinkedIn draft never does. Duct's defaults until you change them."
 msgstr "Lo que un borrador de X o LinkedIn nunca hace. Los valores predeterminados de Duct hasta que los cambies."
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "What are you growing?"
+msgstr "¿Qué estás haciendo crecer?"
+
 #: src/app/(app)/execute/page.jsx
 msgid "What autonomy allows"
 msgstr "Lo que la autonomía permite"
@@ -14687,6 +14784,10 @@ msgstr "Qué sucede a continuación"
 msgid "What I found"
 msgstr "Lo que encontré"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "What is holding the site back in search, in the order to fix it."
+msgstr "Lo que frena al sitio en las búsquedas, en el orden para corregirlo."
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "What is my site actually about?"
 msgstr "¿De qué trata realmente mi sitio?"
@@ -14734,6 +14835,10 @@ msgstr "¿Qué debería cambiar?"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "What should Duct call you?"
 msgstr "¿Cómo debería llamarte Duct?"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "What should I fix on my site first?"
+msgstr "¿Qué debería corregir primero en mi sitio?"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
@@ -14824,6 +14929,10 @@ msgstr "Cuándo publicar"
 msgid "Where do competitors beat me?"
 msgstr "¿Dónde me superan los competidores?"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Where do new signups get stuck?"
+msgstr "¿Dónde se atascan los nuevos registros?"
+
 #: src/app/(start)/start/page.jsx
 msgid "Where does the data come from?"
 msgstr "¿De dónde provienen los datos?"
@@ -14884,6 +14993,10 @@ msgstr "Qué nivel de modelo ejecuta esto"
 msgid "Which model tier runs this, and how hard it thinks"
 msgstr "Qué nivel de modelo ejecuta esto y cuánto piensa"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Which of my posts sent people to my site?"
+msgstr "¿Cuáles de mis publicaciones enviaron gente a mi sitio?"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Which opening stops them"
 msgstr "Qué inicio hace que se detengan"
@@ -14927,6 +15040,10 @@ msgstr "Quién es esta persona"
 #: src/components/content/BrandContextForm.jsx
 msgid "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 msgstr "A quién van dirigidas tus publicaciones. La revisión previa a la publicación interpreta a cada una, dice por qué pasarían de largo y qué apertura las detendría."
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Why did my search clicks change this month?"
+msgstr "¿Por qué cambiaron mis clics de búsqueda este mes?"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
@@ -15097,6 +15214,10 @@ msgstr "Escríbeme en"
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "Escribe informes con el método de Duct y los guarda"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Writing it now…"
+msgstr "Escribiéndolo ahora…"
 
 #: src/lib/contentEvents.js
 msgid "Writing post metadata"
@@ -15382,6 +15503,10 @@ msgstr "tus artefactos"
 msgid "your ask"
 msgstr "tu solicitud"
 
+#: src/components/insights/Desk.jsx
+msgid "Your audit is ready."
+msgstr "Tu auditoría está lista."
+
 #: src/components/content/DraftsQueue.jsx
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "Tu mejor hora en {channelLabel}, de {posts} publicaciones con números."
@@ -15603,6 +15728,10 @@ msgstr "Tu sesión ha terminado. Inicia sesión de nuevo y te llevaremos de vuel
 #: src/app/(start)/start/page.jsx
 msgid "Your site"
 msgstr "Tu sitio"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Your site audit"
+msgstr "Auditoría de tu sitio"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
