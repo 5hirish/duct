@@ -100,6 +100,11 @@ msgstr "{0, plural, other {# 份草稿正等你处理}}"
 msgid "{0, plural, one {# fewer than last plan} other {# fewer than last plan}}"
 msgstr "{0, plural, other {比上个计划少 #}}"
 
+#. placeholder {0}: audit.findings
+#: src/components/insights/desk/DeskReports.jsx
+msgid "{0, plural, one {# finding} other {# findings}}"
+msgstr "{0, plural, one {# 项发现} other {# 项发现}}"
+
 #. placeholder {0}: items.length
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{0, plural, one {# match} other {# matches}}"
@@ -834,6 +839,10 @@ msgstr "{posted} 篇已发布 · {left} 篇待发布"
 msgid "{posts, plural, one {# post} other {# posts}}"
 msgstr "{posts, plural, other {# 篇帖子}}"
 
+#: src/components/insights/Desk.jsx
+msgid "{problems, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+msgstr ""
+
 #: src/components/settings/AgentAccess.jsx
 msgid "{projects, plural, one {# project} other {# projects}}"
 msgstr "{projects, plural, other {# 个项目}}"
@@ -905,6 +914,10 @@ msgstr "{scheduler} 尚未报告 {names} 的帖子发布情况。"
 #: src/components/audit/AuditReportV1.jsx
 msgid "{score}/100 — {label}. Weighted average across all 9 SEO categories."
 msgstr "{score}/100——{label}。9 个 SEO 类别中的加权平均值。"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "{score}<0> out of 100</0>"
+msgstr "{score}<0> / 100</0>"
 
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
@@ -1062,6 +1075,10 @@ msgstr "{views, plural, other {# 次查看}}"
 #: src/app/(app)/execute/page.jsx
 msgid "{waiting, plural, one {# change set waiting for you} other {# change sets waiting for you}}"
 msgstr "{waiting, plural, other {# 个变更集待你处理}}"
+
+#: src/components/insights/Desk.jsx
+#~ msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgstr "{waiting, plural, one {发现 # 个问题} other {发现 # 个问题}} · {sourceCount, plural, one {已连接 # 个数据源} other {已连接 # 个数据源}}"
 
 #: src/components/insights/Desk.jsx
 msgid "{waiting, plural, one {One thing needs you.} other {# things need you.}}"
@@ -1462,6 +1479,10 @@ msgstr "计划运行已跳过"
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "登录请求有效期为十分钟。请从你的智能体重新开始。"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "a source"
+msgstr "数据源"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "A swipe-through lesson, one idea per slide. Use when the post teaches or lists; not for a personal story."
@@ -2564,6 +2585,10 @@ msgstr "自带提供商"
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
 msgstr "浏览器登录适用于 Duct 的托管服务。此 Duct 在你的计算机上运行，请使用下方令牌连接你的智能体。"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Build it"
+msgstr "生成"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Building report"
@@ -2918,6 +2943,7 @@ msgstr "选择 {entity}"
 msgid "Choose {entity} for {projectName}"
 msgstr "为 {projectName} 选择 {entity}"
 
+#: src/components/insights/desk/DeskReports.jsx
 #: src/components/models/ModelPicker.jsx
 msgid "Choose a model"
 msgstr "选择模型"
@@ -2969,6 +2995,10 @@ msgstr "清除筛选器"
 #: src/components/content/PlanDayOne.jsx
 msgid "Clicks"
 msgstr "点击量"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Clicks by day, the queries and pages behind the change, and what to fix."
+msgstr "按日划分的点击量、变化背后的查询与页面，以及修复建议。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Client ID"
@@ -3134,6 +3164,7 @@ msgid "Connect"
 msgstr "连接"
 
 #: src/components/insights/ConnectionRequest.jsx
+#: src/components/insights/desk/DeskReports.jsx
 msgid "Connect {label}"
 msgstr "连接 {label}"
 
@@ -3600,6 +3631,7 @@ msgid "Couldn't search the MCP Registry."
 msgstr "无法搜索 MCP 注册表。"
 
 #: src/components/content/AnalyticsReport.jsx
+#: src/components/insights/Desk.jsx
 msgid "Couldn't start the report."
 msgstr "无法开始报告。"
 
@@ -4360,6 +4392,10 @@ msgstr "Duct 以搜索引擎的方式读取它。"
 msgid "Duct reads your brand, your pillars and what has already worked, then lays out the weeks ahead, a post a day, with a reason for each one. You draft them one at a time, and nothing goes out without your yes."
 msgstr "Duct 读取你的品牌、核心支柱和已奏效的内容，然后规划未来几周，每天一个帖子，并说明每个帖子的理由。你一次草拟一个，未经你同意，任何内容都不会发布。"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Duct reads your site and lists what is holding it back in search, worst first."
+msgstr "Duct 会分析你的网站并列出阻碍搜索表现的问题，按严重程度排序。"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Duct reads your site the way a search engine does, in about three minutes."
 #~ msgstr "Duct 像搜索引擎一样读取你的网站，大约三分钟内完成。"
@@ -4758,6 +4794,7 @@ msgstr "证据：{evidence}"
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
+#: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
 msgstr "示例"
 
@@ -5403,6 +5440,10 @@ msgstr "增长简报"
 msgid "Growth Manager"
 msgstr "增长经理"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Growth overview"
+msgstr "增长概览"
+
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
@@ -5602,6 +5643,10 @@ msgstr "提前多久？"
 msgid "How freely Duct may act"
 msgstr "Duct 的行动自由度"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "How is growth going this month?"
+msgstr "本月增长情况如何？"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "How MCP connectors work"
 msgstr "MCP 连接器的工作方式"
@@ -5617,6 +5662,10 @@ msgstr "计算方式"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "How your audience reacts"
 msgstr "受众的反应"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "How your posts did on each platform, and who they sent to your site."
+msgstr "你的帖子在各平台上的表现，以及它们引流到网站的人数。"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Hreflang"
@@ -7367,6 +7416,10 @@ msgstr "无响应"
 msgid "Not asked"
 msgstr "未询问"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Not available right now."
+msgstr "暂不可用。"
+
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Not confirmed yet"
 msgstr "尚未确认"
@@ -8003,6 +8056,10 @@ msgstr "打开计划看板 →"
 #: src/components/content/PostMiniCard.jsx
 msgid "Open post"
 msgstr "打开帖子"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Open report"
+msgstr "打开报告"
 
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
@@ -9032,6 +9089,10 @@ msgstr "全屏阅读"
 msgid "Read my site"
 msgstr "阅读我的网站"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Read only"
+msgstr "只读"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read past posts to test the audience panel"
 msgstr "读取以往帖子以测试受众面板"
@@ -9866,6 +9927,10 @@ msgstr "运行 SEO 审计"
 msgid "Run now"
 msgstr "立即运行"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Run the audit"
+msgstr "运行审计"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Run the full audit"
 msgstr "运行完整审计"
@@ -10289,6 +10354,10 @@ msgstr "搜索引擎可能很难访问 {host}。"
 msgid "Search for a tool"
 msgstr "搜索工具"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Search growth"
+msgstr "搜索增长"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Search memory"
 msgstr "搜索记忆"
@@ -10320,6 +10389,10 @@ msgstr "使用 {serverName} 搜索 TikTok？"
 #: src/components/content/DiscoverPage.jsx
 msgid "Search your niche"
 msgstr "搜索你的利基市场"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Search, traffic, posts and signups on one page, with what moved and what to do."
+msgstr "集中展示搜索、流量、帖子与注册量，包含数据变化与应对措施。"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched memory"
@@ -10889,6 +10962,14 @@ msgstr "Duct 只需要通过 Google 登录。如果你的账户位于一个经�
 msgid "Signing in..."
 msgstr "正在登录..."
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Signups and activation"
+msgstr "注册与激活"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Signups, activation and retention, and where new people get stuck."
+msgstr "注册、激活与留存数据，以及新用户卡在哪一步。"
+
 #: src/app/(app)/connections/page.jsx
 msgid "Signups, logins and upgrades, one name across web and app."
 msgstr "注册、登录和升级，在网页和应用中保持一致的名称。"
@@ -11011,6 +11092,10 @@ msgstr "别名必须是小写字母、数字和连字符的组合。"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
 msgstr "中小企业"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Social posts"
+msgstr "社交媒体帖子"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Some accounts need verification or a higher usage tier first. Try another provider, or come back once the account is verified."
@@ -11136,6 +11221,10 @@ msgstr "在你设置 Ollama 的机器上启动它（<0>下载</0>）。"
 msgid "Start over"
 msgstr "重新开始"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Start with a report"
+msgstr "从报告开始"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Start with a title, then the structure as a table, then the rules…"
 msgstr "从标题开始，然后是表格结构，接着是规则……"
@@ -11143,6 +11232,10 @@ msgstr "从标题开始，然后是表格结构，接着是规则……"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Start with these"
 msgstr "从这些开始"
+
+#: src/components/insights/Desk.jsx
+msgid "Start with your site audit."
+msgstr "从网站审计开始。"
 
 #: src/app/(start)/start/page.jsx
 msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
@@ -12897,6 +12990,10 @@ msgstr "自由职业者九月的实际开销"
 msgid "What an X or LinkedIn draft never does. Duct's defaults until you change them."
 msgstr "X 或 LinkedIn 草稿从未做到的。Duct 的默认设置，直到你更改它们。"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "What are you growing?"
+msgstr "你正在推动什么增长？"
+
 #: src/app/(app)/execute/page.jsx
 msgid "What autonomy allows"
 msgstr "自主性带来的可能"
@@ -12961,6 +13058,10 @@ msgstr "接下来会发生什么"
 msgid "What I found"
 msgstr "我的发现"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "What is holding the site back in search, in the order to fix it."
+msgstr "按修复顺序排列的阻碍网站搜索表现的问题。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "What is my site actually about?"
 msgstr "我的网站究竟是关于什么的？"
@@ -13004,6 +13105,10 @@ msgstr "应该改变什么？"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "What should Duct call you?"
 msgstr "Duct 应该如何称呼你？"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "What should I fix on my site first?"
+msgstr "我应该优先修复网站上的什么问题？"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
@@ -13086,6 +13191,10 @@ msgstr "发布时间"
 msgid "Where do competitors beat me?"
 msgstr "竞争对手在哪里胜过我？"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Where do new signups get stuck?"
+msgstr "新注册用户卡在哪里？"
+
 #: src/app/(start)/start/page.jsx
 msgid "Where does the data come from?"
 msgstr "数据来源？"
@@ -13146,6 +13255,10 @@ msgstr "哪个模型层级运行此项"
 msgid "Which model tier runs this, and how hard it thinks"
 msgstr "哪个模型层级运行此项，以及它思考的深度"
 
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Which of my posts sent people to my site?"
+msgstr "我的哪些帖子引流到了网站？"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Which opening stops them"
 msgstr "哪个开头能让他们停下阅读"
@@ -13189,6 +13302,10 @@ msgstr "此受众画像是谁"
 #: src/components/content/BrandContextForm.jsx
 msgid "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 msgstr "你的帖子面向的受众。发布前审查会模拟每个用户角色，说明他们为何会划过，以及哪个开头能让他们停留。"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Why did my search clicks change this month?"
+msgstr "为什么本月我的搜索点击量发生了变化？"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
@@ -13331,6 +13448,10 @@ msgstr "用以下语言给我写信"
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "以 Duct 的方法撰写简报并保存"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Writing it now…"
+msgstr "正在撰写…"
 
 #: src/lib/contentEvents.js
 msgid "Writing post metadata"
@@ -13588,6 +13709,10 @@ msgstr "你的成果文档"
 msgid "your ask"
 msgstr "你的请求"
 
+#: src/components/insights/Desk.jsx
+msgid "Your audit is ready."
+msgstr "你的审计已就绪。"
+
 #: src/components/content/DraftsQueue.jsx
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "你在 {channelLabel} 上的最佳时段，来自 {posts} 篇带数据的帖子。"
@@ -13789,6 +13914,10 @@ msgstr "你的会话已结束。请重新登录，我们会带你回到之前的
 #: src/app/(start)/start/page.jsx
 msgid "Your site"
 msgstr "你的网站"
+
+#: src/components/insights/desk/DeskReports.jsx
+msgid "Your site audit"
+msgstr "你的网站审计"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
