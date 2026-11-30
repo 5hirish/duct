@@ -61,6 +61,7 @@ import { saveText } from "@/lib/download";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
 import { DESK_SCENARIOS, deskScenario } from "@/lib/__fixtures__/deskScenarios.mjs";
+import { PackHomeScene, PackReportScene } from "./prototypes/packs";
 import { KANBAN_SCENARIO_IDS, PLAN_PICKER_SCENARIOS, PLAN_SCENARIOS, planChangeScenario, planPickerScenario, planScenario } from "@/lib/__fixtures__/planScenarios.mjs";
 import { PlanBoardView, PlanView } from "@/components/content/PlanBoard";
 import { startOfDay } from "@/lib/contentSchedule";
@@ -2079,6 +2080,31 @@ function FormatDetailScene({ format }) {
 }
 
 export const SCENES = [
+  // PROTOTYPE (report packs): see ./prototypes/packs.jsx for what is under test.
+  {
+    id: "proto-home-reports",
+    state: "after the audit, nothing connected",
+    group: "Prototype: report packs",
+    title: "Home opens on three reports",
+    note: "The audit tile is real; the other two show example data and carry the connect ask for the source they need. Pick a goal: the two example tiles change. The composer's hint cycles through what the three reports answer (still under reduced motion).",
+    render: () => <PackHomeScene connected={[]} />,
+  },
+  {
+    id: "proto-home-reports-connected",
+    state: "after the audit, Search Console and Analytics connected",
+    group: "Prototype: report packs",
+    title: "Home opens on three reports, buildable",
+    note: "Same screen once the sign-in bundle has connected Search Console and Analytics: reports the project can build say Build it; a pack that needs Ads and Stripe still asks for them.",
+    render: () => <PackHomeScene connected={["gsc", "ga4"]} />,
+  },
+  {
+    id: "proto-pack-report",
+    state: "example data",
+    group: "Prototype: report packs",
+    title: "A report pack, opened",
+    note: "One applet block (the animated flow, in a sandboxed frame with no network; the numbers and labels above it are the host's) followed by built-in blocks drawn by GrowthReportView. The last card is what a store listing would state about the pack.",
+    render: () => <PackReportScene />,
+  },
   {
     id: "discover-synthesis",
     state: "mixed formats, recurring tags, three hooks",
