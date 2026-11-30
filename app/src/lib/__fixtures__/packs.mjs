@@ -27,8 +27,8 @@
  *
  * Two tiers, one list. A built-in block is data only: the app draws it, it
  * cannot run code, and it is safe from any author. An `applet` block carries
- * its own picture (HTML that runs in a sandboxed frame with no network) and a
- * data contract; the host still owns every word around it (title, labels,
+ * its own picture (HTML that runs in a sandboxed frame, under a policy the
+ * host writes into it that blocks its requests) and a data contract; the host still owns every word around it (title, labels,
  * note), so text stays translated, clamped and readable by a screen reader.
  */
 

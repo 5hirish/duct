@@ -13,7 +13,7 @@
 //   3. An applet block: a picture that runs in a sandboxed frame from a data
 //      contract, while the host keeps every word around it.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,9 +34,19 @@ const NAMES = { gsc: "Search Console", ga4: "Analytics", google_ads: "Google Ads
 // --- The applet tier ---------------------------------------------------------
 //
 // What a pack author would ship as `applet.html`: a page that draws one
-// picture from `DATA` and nothing else. It gets no network, no storage and no
-// reach into the app (sandbox without same-origin, and the app's CSP allows
-// no outside script). The host passes the data and the theme's colours in.
+// picture from `DATA` and nothing else. It gets no storage and no reach into
+// the app (sandbox without same-origin). The host passes the data and the
+// theme's colours in.
+//
+// The host also writes FRAME_POLICY into every applet page, first thing in
+// <head>, so an applet cannot leave it out: the page may run its own inline
+// script and style and nothing else, and it may not request anything.
+// Checked inside both applets: inline script, WebGL and canvas readback work
+// under it. What the page that holds the frame must add before an applet from
+// anyone but Duct is shown to a signed-in person is a decision for the spec.
+const FRAME_POLICY =
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ` +
+  `script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">`;
 
 const FLOW_APPLET = `<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style>
@@ -127,23 +137,56 @@ const APPLETS = { flow: FLOW_APPLET };
 /**
  * One applet, framed. The host reads the theme's colours and hands them in
  * with the data, because a sandboxed page cannot see the app's CSS.
+ *
+ * `source` is the applet's page when it is not one of the built-ins.
+ * `onEvent` receives what the applet posts back (`{ duct: "applet", type,
+ * ... }`): the one channel out of the frame, and it carries data, never
+ * markup. A message from any other window is dropped.
  */
-export function PackApplet({ applet, data, title, className }) {
+export function PackApplet({ applet, source, data, title, className, onEvent }) {
   const [doc, setDoc] = useState("");
+  const frame = useRef(null);
+  // The theme is a class on <html> that can change under a mounted applet
+  // (the theme switch, or a parent's effect that runs after this one, which
+  // drew a light picture on a dark page). Counting the changes re-reads the
+  // colours and rebuilds the page, since the frame cannot see them itself.
+  const [theme, setTheme] = useState(0);
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme((n) => n + 1));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const css = getComputedStyle(document.documentElement);
     const token = (name) => css.getPropertyValue(name).trim();
     const payload = {
       ...data,
-      colors: { water: token("--info"), ink: token("--foreground"), mute: token("--muted-foreground") },
+      colors: {
+        water: token("--info"),
+        ink: token("--foreground"),
+        mute: token("--muted-foreground"),
+        card: token("--card"),
+        series: [1, 2, 3, 4, 5].map((n) => token(`--chart-${n}`)),
+      },
     };
     // "<" escaped so no value can close the script element it is written into.
     const json = JSON.stringify(payload).replace(/</g, "\\u003c");
-    setDoc(APPLETS[applet].replace("__DATA__", json));
-  }, [applet, data]);
+    // The policy goes first in <head>: it governs only what comes after it.
+    setDoc((source || APPLETS[applet]).replace("<head>", `<head>${FRAME_POLICY}`).replace("__DATA__", json));
+  }, [applet, source, data, theme]);
+  useEffect(() => {
+    if (!onEvent) return undefined;
+    const onMessage = (e) => {
+      if (e.source !== frame.current?.contentWindow) return;
+      if (e.data?.duct === "applet" && typeof e.data.type === "string") onEvent(e.data);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [onEvent]);
   if (!doc) return <div className={className} aria-hidden />;
   return (
     <iframe
+      ref={frame}
       title={title}
       srcDoc={doc}
       sandbox="allow-scripts"
@@ -400,7 +443,7 @@ const REPORT = {
 function FlowBlock({ stages }) {
   return (
     <Card>
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <CardTitle>Where search visitors drop out</CardTitle>
         <span className="text-xs text-muted-foreground">Search Console · Analytics · 1–30 Oct 2026</span>
       </div>
@@ -456,7 +499,7 @@ export function PackReportScene() {
           <dt className="text-muted-foreground">Report</dt>
           <dd>One applet block and three built-in blocks</dd>
           <dt className="text-muted-foreground">Sends data</dt>
-          <dd>Nowhere. The applet runs with no network.</dd>
+          <dd>Nowhere. The frame it runs in blocks requests.</dd>
         </dl>
       </Card>
     </Page>

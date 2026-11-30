@@ -62,6 +62,7 @@ import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
 import { DESK_SCENARIOS, deskScenario } from "@/lib/__fixtures__/deskScenarios.mjs";
 import { PackHomeScene, PackReportScene } from "./prototypes/packs";
+import { PackTerrainScene } from "./prototypes/terrain";
 import { KANBAN_SCENARIO_IDS, PLAN_PICKER_SCENARIOS, PLAN_SCENARIOS, planChangeScenario, planPickerScenario, planScenario } from "@/lib/__fixtures__/planScenarios.mjs";
 import { PlanBoardView, PlanView } from "@/components/content/PlanBoard";
 import { startOfDay } from "@/lib/contentSchedule";
@@ -2104,6 +2105,14 @@ export const SCENES = [
     title: "A report pack, opened",
     note: "One applet block (the animated flow, in a sandboxed frame with no network; the numbers and labels above it are the host's) followed by built-in blocks drawn by GrowthReportView. The last card is what a store listing would state about the pack.",
     render: () => <PackReportScene />,
+  },
+  {
+    id: "proto-applet-terrain",
+    state: "WebGL, pointer, events to the host",
+    group: "Prototype: report packs",
+    title: "A richer applet: sessions by channel as a landscape",
+    note: "Raw WebGL with no library, in the same sandboxed frame as the flow. Move across the picture: it turns, and the day under the pointer is posted to the host, which prints that day's numbers in its own type. With no pointer it sweeps the month by itself; under reduced motion it stands still on the last day and still answers the pointer.",
+    render: () => <PackTerrainScene />,
   },
   {
     id: "discover-synthesis",
