@@ -26,6 +26,12 @@ on:
       # the pages is caught by the same check in backend.yml instead.
       - 'scripts/build_integrations.py'
       - 'scripts/integrations/**'
+      # The docs pages are rendered from docs/ by build_docs.py, which borrows
+      # build_blog.py's helpers, so a PR that edits a published fact sheet or
+      # either script without regenerating has to reach the check below.
+      - 'docs/**'
+      - 'scripts/build_docs.py'
+      - 'scripts/build_blog.py'
   push:
     branches:
       - main
@@ -43,6 +49,11 @@ jobs:
 
       - name: "📝 Check generated blog pages are current"
         run: python3 scripts/build_blog.py --check
+
+      # site/docs/ is rendered from docs/ (docs/factsheets.json names which); a
+      # stale copy ships last month's fact sheet under this month's date.
+      - name: "📚 Check generated docs pages are current"
+        run: python3 scripts/build_docs.py --check
 
       # Before the i18n check: the English integrations pages are its input.
       - name: "🔌 Check the integrations pages match the backend"

@@ -7969,6 +7969,10 @@ msgid "Discussions"
 msgstr "Diskussionen"
 
 #: partials/footer-expanded.html
+msgid "Docs"
+msgstr "Dokumentation"
+
+#: partials/footer-expanded.html
 msgid "Download for Desktop"
 msgstr "Für Desktop herunterladen"
 

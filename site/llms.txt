@@ -35,6 +35,7 @@ Duct is built and maintained by Shirish Kadam in Spain. It answers questions a s
 - [About](https://getduct.ai/about): Who builds it and why it went open source. Duct is Latin ductus, "a leading", the word inside aquaeductus.
 - [Changelog](https://getduct.ai/changelog/): Release notes, newest first. RSS at https://getduct.ai/changelog/feed.xml.
 - [Blog](https://getduct.ai/blog/): Articles on growth, SEO and product intelligence. RSS at https://getduct.ai/blog/feed.xml.
+- [Docs](https://getduct.ai/docs/): The engineering fact sheets, generated from the repository's docs/ folder.
 
 ## Languages
 
@@ -79,6 +80,18 @@ Calculators and generators that run in the browser, no account: [SaaS metrics be
 ## Integrations
 
 What Duct reads in each connected tool, what it can change there, and how each one connects, generated from the source code: https://getduct.ai/integrations/. One page per connector, each with a mid-run session showing the question it answers. Ads: [Google Ads](https://getduct.ai/integrations/google-ads) (eight kinds of change; by default each waits for approval), [Meta Ads](https://getduct.ai/integrations/meta-ads) (read-only; purchases counted once, on the attribution window you choose, and checked against Stripe), [Apple Search Ads](https://getduct.ai/integrations/apple-search-ads) (read-only; Apple reports installs, so Duct checks them against RevenueCat), [ChatGPT Ads](https://getduct.ai/integrations/chatgpt-ads) (the OpenAI Ads API reports no conversions, so Duct measures the channel against Stripe). Analytics: [GA4](https://getduct.ai/integrations/ga4) (key events, audiences and the Google Ads link, with approval), [Search Console](https://getduct.ai/integrations/google-search-console) (read-only; query by page, up to 50,000 rows, joined to GA4), [Tag Manager](https://getduct.ai/integrations/google-tag-manager) (fixes staged in a workspace; a publish always waits for approval and rolls back to the prior live version). Product: [Mixpanel](https://getduct.ai/integrations/mixpanel) (counts with internal accounts removed; timeline annotations and Lexicon clean-up), [Microsoft Clarity](https://getduct.ai/integrations/microsoft-clarity) (read-only; the last three days of friction per page), [GrowthBook](https://getduct.ai/integrations/growthbook) (read-only; flags tests that stopped bucketing or sit under their minimum sample). Revenue: [Stripe](https://getduct.ai/integrations/stripe) (read-only, the revenue every ad platform is checked against), [RevenueCat](https://getduct.ai/integrations/revenuecat) (read-only; app MRR beside Stripe's web MRR).
+
+## Documentation
+
+Fact sheets rendered from the repository's `docs/` folder; the file named on each page is the source, and the page follows it.
+
+- [Duct architecture](https://getduct.ai/docs/architecture): An interactive map of the Duct monorepo: the backend, app, desktop shell and site, how they talk to each other, and which file to open first for each job.
+- [Data model](https://getduct.ai/docs/data-model): Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories.
+- [Agent ports and the event contract](https://getduct.ai/docs/agent-ports-and-events): The harness boundary of Duct's agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each.
+- [Building and changing agents](https://getduct.ai/docs/agent-engineering): How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists.
+- [Agent output QA](https://getduct.ai/docs/agent-evaluation): How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.
+- [Credential storage](https://getduct.ai/docs/credential-storage): Where every secret Duct holds actually lives, on the desktop and on a server: the local API key, provider keys and OAuth tokens, and what protects each of them.
+- [Local Security Audit Skill](https://getduct.ai/docs/security-audit-skill-and-hooks): The local security gate for Duct's backend and app: the audit skill, the leak scanner, the pre-commit hook and the policy they enforce before a change ships.
 
 ## Blog posts
 

@@ -7498,6 +7498,10 @@ msgid "Discussions"
 msgstr "讨论"
 
 #: partials/footer-expanded.html
+msgid "Docs"
+msgstr "文档"
+
+#: partials/footer-expanded.html
 msgid "Download for Desktop"
 msgstr "下载桌面应用"
 

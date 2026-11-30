@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="../assets/apple-icon.svg"/>
+<title>Agent output QA — Duct docs</title>
+<link rel="canonical" href="https://getduct.ai/docs/agent-evaluation"/>
+<meta name="description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="article"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:url" content="https://getduct.ai/docs/agent-evaluation"/>
+<meta property="og:title" content="Agent output QA — Duct docs"/>
+<meta property="og:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
+<meta property="og:image" content="https://getduct.ai/assets/og/docs-agent-evaluation.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta property="article:modified_time" content="2026-11-10T00:00:00+00:00"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Agent output QA — Duct docs"/>
+<meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/docs-agent-evaluation.jpg"/>
+<link rel="stylesheet" href="../assets/duct.css"/>
+<script src="../assets/config.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "inLanguage": "en",
+  "headline": "Agent output QA",
+  "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
+  "url": "https://getduct.ai/docs/agent-evaluation",
+  "dateModified": "2026-11-10T00:00:00+00:00",
+  "author": {
+    "@type": "Person",
+    "name": "Shirish Kadam",
+    "url": "https://shirishkadam.com",
+    "sameAs": [
+      "https://github.com/5hirish",
+      "https://x.com/5hirish",
+      "https://youtube.com/@5hirish"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Duct",
+    "url": "https://getduct.ai"
+  },
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "name": "Documentation",
+    "url": "https://getduct.ai/docs/"
+  },
+  "license": "https://github.com/5hirish/duct/blob/main/LICENSE"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "inLanguage": "en",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://getduct.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://getduct.ai/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Agent output QA",
+      "item": "https://getduct.ai/docs/agent-evaluation"
+    }
+  ]
+}
+</script>
+<style>
+.doc-header { max-width: 760px; margin: 0 auto; padding: 72px 24px 0; }
+.doc-header .tag { margin-bottom: 18px; }
+.doc-header h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 42px); line-height: 1.15; color: var(--navy); margin-bottom: 16px; letter-spacing: -.5px; }
+.doc-meta { font-size: 13px; color: var(--navy-3); display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+.doc-meta a { color: var(--navy-2); text-decoration: none; border-bottom: 1px solid var(--border); }
+.doc-meta a:hover { border-color: var(--navy); }
+.doc-lede { max-width: 760px; margin: 0 auto; padding: 0 24px; font-size: 16px; font-weight: 300; line-height: 1.7; color: var(--navy-3); }
+.doc-toc { max-width: 760px; margin: 28px auto 0; padding: 20px 24px; }
+.doc-toc-inner { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 22px; background: var(--off); }
+.doc-toc-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--navy-3); margin-bottom: 10px; }
+.doc-toc ol, .doc-toc ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.doc-toc ul { list-style: none; padding-left: 0; }
+.doc-toc li { font-size: 14px; line-height: 1.6; margin: 0 0 4px; break-inside: avoid; }
+.doc-toc a { color: var(--navy-2); text-decoration: none; }
+.doc-toc a:hover { color: var(--orange); }
+.prose { max-width: 760px; padding-top: 24px; }
+.prose h2, .prose h3 { scroll-margin-top: 88px; }
+.prose h2 code, .prose h3 code { font-size: .8em; }
+.table-wrap { overflow-x: auto; margin: 0 0 28px; -webkit-overflow-scrolling: touch; width: min(1040px, 100vw - 48px); position: relative; left: 50%; transform: translateX(-50%); }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.55; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--navy-3); font-weight: 300; }
+.prose th { font-weight: 600; color: var(--navy); border-bottom: 2px solid var(--border); white-space: nowrap; }
+.prose th code { white-space: nowrap; }
+.prose tbody tr:hover td { background: var(--off); }
+.doc-nav { display: flex; justify-content: space-between; gap: 24px; max-width: 760px; margin: 0 auto; padding: 8px 24px 72px; }
+.doc-nav a { font-size: 14px; font-weight: 500; color: var(--navy-3); text-decoration: none; max-width: 46%; }
+.doc-nav a:hover { color: var(--navy); }
+.doc-nav-next { margin-left: auto; text-align: right; }
+.doc-frame-wrap { max-width: 1240px; margin: 28px auto 0; padding: 0 24px 24px; }
+.doc-frame { display: block; width: 100%; height: max(640px, min(1400px, calc(100vh - 96px))); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--off); }
+.doc-frame-actions { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; }
+.doc-frame-actions a { color: var(--navy-2); text-decoration: none; border-bottom: 1px solid var(--border); }
+.doc-frame-actions a:hover { border-color: var(--navy); }
+.doc-list { max-width: 760px; margin: 0 auto; padding: 40px 24px 96px; }
+.doc-item { display: block; text-decoration: none; color: inherit; padding: 26px 0; border-bottom: 1px solid var(--border); }
+.doc-item:first-child { border-top: 1px solid var(--border); }
+.doc-item .tag { font-size: 11px; margin-bottom: 8px; }
+.doc-item h2 { font-family: var(--serif); font-size: 22px; line-height: 1.25; color: var(--navy); margin: 0 0 8px; transition: color .15s; }
+.doc-item:hover h2 { color: var(--orange); }
+.doc-item p { font-size: 15px; font-weight: 300; line-height: 1.65; color: var(--navy-3); margin: 0 0 10px; }
+.doc-item-meta { font-size: 12px; color: var(--navy-3); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+@media (max-width: 640px) {
+  .doc-toc ol, .doc-toc ul { columns: 1; }
+  .doc-nav { flex-direction: column; gap: 12px; }
+  .doc-nav a { max-width: 100%; }
+  .doc-nav-next { margin-left: 0; text-align: left; }
+  .doc-frame { height: max(560px, calc(100vh - 120px)); }
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<!-- GENERATED FILE — edit docs/engineering/agent-evaluation.md and run scripts/build_docs.py -->
+<nav id="nav" aria-label="Main navigation">
+<div style="display:flex;align-items:center;gap:10px">
+<a href="/" class="logo">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<span style="font-size:12px;font-weight:500;color:var(--navy-3);letter-spacing:.02em">docs</span>
+</div>
+<div class="nav-links">
+<div class="nav-dropdown">
+  <a href="/#use-cases" class="nav-link">Solutions</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/for-product-intelligence" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-column"/></svg></span>
+      <span class="dm-text"><strong>PMs &amp; growth teams</strong><span>Why did signups drop? Read across analytics, ads and revenue</span></span>
+    </a>
+    <a href="/for-organic-growth" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sprout"/></svg></span>
+      <span class="dm-text"><strong>SEO &amp; content teams</strong><span>Search Console, GA4 and the audit, in one place</span></span>
+    </a>
+    <a href="/for-paid-ads" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#megaphone"/></svg></span>
+      <span class="dm-text"><strong>Performance marketers</strong><span>Spend against retention and revenue, not ROAS alone</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg></span>
+      <span class="dm-text"><strong>Sales / RevOps</strong><span>Pipeline &amp; revenue intelligence</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart"/></svg></span>
+      <span class="dm-text"><strong>E-commerce / DTC</strong><span>ROAS, LTV &amp; retention synthesis</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#handshake"/></svg></span>
+      <span class="dm-text"><strong>Customer Success</strong><span>Early churn &amp; health score signals</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+  </div>
+  </div>
+</div>
+<div class="nav-dropdown">
+  <a href="/tools/" class="nav-link">Free Tools</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/tools/utm-builder" class="dm-item">
+      <span class="dm-text"><strong>UTM Builder</strong><span>Build GA4-compliant UTM links with live preview</span></span>
+    </a>
+    <a href="/tools/ctr-calculator" class="dm-item">
+      <span class="dm-text"><strong>CTR Calculator</strong><span>Click-through rate from impressions and clicks</span></span>
+    </a>
+    <a href="/tools/cpc-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPC Calculator</strong><span>Cost per click from spend and volume</span></span>
+    </a>
+    <a href="/tools/cpm-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPM Calculator</strong><span>Cost per 1,000 impressions</span></span>
+    </a>
+    <a href="/tools/engagement-rate-calculator" class="dm-item">
+      <span class="dm-text"><strong>Engagement Rate Calculator</strong><span>Engagement vs followers, reach, or impressions</span></span>
+    </a>
+    <a href="/tools/roas-calculator" class="dm-item">
+      <span class="dm-text"><strong>ROAS Calculator</strong><span>Return on ad spend from revenue and spend</span></span>
+    </a>
+    <a href="/tools/marketing-roi-calculator" class="dm-item">
+      <span class="dm-text"><strong>Marketing ROI Calculator</strong><span>ROI and profit from campaign spend vs revenue</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <a href="/tools/" class="dm-item">
+      <span class="dm-text"><strong>See all tools</strong><span>SaaS metrics, CAC/LTV, CPA, weekly brief, and more</span></span>
+    </a>
+  </div>
+  </div>
+</div>
+<a href="/integrations/" class="nav-link">Integrations</a>
+<a href="/#how" class="nav-link">How it works</a>
+<a href="/blog/" class="nav-link">Blog</a>
+<a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
+<a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
+<div class="nav-lang" data-duct-lang-menu>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list" aria-label="Language"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<div class="nav-lang-menu" id="nav-lang-list">
+<div class="dropdown-menu-inner">
+<a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
+<a class="nav-lang-item" href="/es/" hreflang="es" lang="es" data-duct-lang-link="es" data-code="ES">Español</a>
+<a class="nav-lang-item" href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-duct-lang-link="pt-br" data-code="PT">Português (Brasil)</a>
+<a class="nav-lang-item" href="/de/" hreflang="de" lang="de" data-duct-lang-link="de" data-code="DE">Deutsch</a>
+<a class="nav-lang-item" href="/ja/" hreflang="ja" lang="ja" data-duct-lang-link="ja" data-code="JA">日本語</a>
+<a class="nav-lang-item" href="/zh-cn/" hreflang="zh-CN" lang="zh-CN" data-duct-lang-link="zh-cn" data-code="ZH">简体中文</a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<main id="main-content">
+<header class="doc-header">
+<p class="tag">Docs · Guide</p>
+<h1>Agent output QA</h1>
+<div class="doc-meta">
+<span>Updated 2026-11-10</span>
+<span>Shirish Kadam, Claude</span>
+<a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
+<a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
+</div>
+</header>
+<nav class="doc-toc" aria-label="On this page">
+<div class="doc-toc-inner">
+<p class="doc-toc-title">On this page</p>
+<ol>
+<li><a href="#at-a-glance">At a glance</a></li>
+<li><a href="#three-tiers-two-built">Three tiers, two built</a></li>
+<li><a href="#a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</a></li>
+<li><a href="#verdicts-are-relative-to-a-baseline">Verdicts are relative to a baseline</a></li>
+<li><a href="#judge-biases-we-design-around">Judge biases we design around</a></li>
+<li><a href="#add-a-case">Add a case</a></li>
+<li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</div>
+</nav>
+
+<article class="prose">
+<p>Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<ul>
+<li><strong>A judge grades, our code decides.</strong> A second model reads each deliverable against a rubric; we turn its answers into pass or fail.</li>
+<li><strong>Only yes/no checks gate.</strong> Quoted totals, entities read, binary rubric markers; the judge's 1 to 5 scores are logged, never gated.</li>
+<li><strong>Pass means as often as before.</strong> Each case is held to a recorded baseline on the same model.</li>
+<li><strong>Every case is synthetic.</strong> A fictional business with a planted story; customer sessions never enter a public repository.</li>
+</ul>
+<h2 id="three-tiers-two-built">Three tiers, two built</h2>
+<div class="table-wrap" role="region" aria-label="Table: Tier, Runs, Checks, Lives in" tabindex="0"><table>
+<thead><tr><th scope="col">Tier</th><th scope="col">Runs</th><th scope="col">Checks</th><th scope="col">Lives in</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Every PR, offline, free</td><td>The request sent: system prompt and tool schemas byte-stable across calls, history append-only; the gate's own arithmetic; model, tier, effort and run limits in the prompt dump</td><td><code>tests/test_request_invariants.py</code>, <code>tests/test_eval_gate.py</code>, <code>make dump-prompts</code></td></tr>
+<tr><td>1</td><td>PRs touching agent code, memory, profile or the lock, and merges to main that do. Shadow (reports, never blocks) until an A/A window on main shows no false FAIL</td><td>Each case on a synthetic account: three trials on a PR, six on main, a verdict against its baseline</td><td><code>make agent-eval</code>, <code>agent-eval.yml</code></td></tr>
+<tr><td>2</td><td>Nightly and weekly</td><td>Provider matrix, harder capability cases, private replays</td><td>Not built; see the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md#design">design record</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</h2>
+<p>A case is a question, a fictional business and a simulated account that answers any date window from daily series, installed under the real data fetch. Solo's world plants one story: the freelance tax guide slipped in Search Console.</p>
+<blockquote><p><strong>Rule:</strong> no customer session becomes a case; this repository is public. A real bug becomes a case once it reproduces on a synthetic account, else it stays a private replay (<a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/cases/__init__.py">the registry</a>).</p></blockquote>
+<p>A trial is one real agent session on the case. It passes when every deterministic check holds (a brief, no error event, the named entities read, a total quoted exactly as Duct computed it) and every binary judge marker does.</p>
+<p>The judge's 1 to 5 scores are logged, never gated: a blended score once hid a failure a yes/no rubric exposed, and yes/no answers resist a judge favouring its own kind.</p>
+<h2 id="verdicts-are-relative-to-a-baseline">Verdicts are relative to a baseline</h2>
+<p>A baseline is a recorded run of the unchanged agent: pass rate, median cost and calls, on a named model.</p>
+<div class="table-wrap" role="region" aria-label="Table: Verdict, Means, Then" tabindex="0"><table>
+<thead><tr><th scope="col">Verdict</th><th scope="col">Means</th><th scope="col">Then</th></tr></thead>
+<tbody>
+<tr><td>PASS</td><td>Passed as often as the baseline</td><td>Merge</td></tr>
+<tr><td>INCONCLUSIVE</td><td>One trial short; or median cost or model calls moved over 30% either way (an effort downgrade shows first as a cost drop); or the baseline is from another model</td><td>Three more trials once, locally; on a PR, one line saying why it is acceptable</td></tr>
+<tr><td>FAIL</td><td>Two or more trials short</td><td>The change broke the case</td></tr>
+</tbody>
+</table></div>
+<blockquote><p><strong>Rule:</strong> never raise the trial count, lower a threshold or drop a case to turn a run green. Loosening the gate is its own PR, with the numbers.</p></blockquote>
+<h2 id="judge-biases-we-design-around">Judge biases we design around</h2>
+<p>Text (the brief, the audit report) goes to GLM 5.3 Flash on OpenRouter through Duct's own model transport; images (the post's slides) to one Gemini call that reads the pixels. The judge returns scores and rationale; we compute the overall, floors and marker gates, so thresholds stay auditable.</p>
+<p>The text judge also learns which sources the project had connected; "cites a source it never had" cannot be judged otherwise.</p>
+<div class="table-wrap" role="region" aria-label="Table: Bias, Our answer" tabindex="0"><table>
+<thead><tr><th scope="col">Bias</th><th scope="col">Our answer</th></tr></thead>
+<tbody>
+<tr><td>Verbosity: long, fluent, formatted answers win</td><td>The judge prompt forbids rewarding length, formatting or fluency; the rubric scores substance</td></tr>
+<tr><td>Self-preference: a model favours its own output</td><td>GLM judges DeepSeek text. Gemini judges Gemini-made slides (the copy is Claude-made): humans spot-check images; a second-provider image judge is the later option</td></tr>
+<tr><td>Position: order sways a pairwise verdict</td><td>We score pointwise. If A/B regression comes, randomise order and average both</td></tr>
+<tr><td>Noise: same input, different verdict</td><td>Low temperature, structured output, our own threshold math</td></tr>
+<tr><td>Miscalibration: scores drift from human judgment</td><td>Thresholds and weights stay provisional until judge scores correlate with human ratings on a sample</td></tr>
+</tbody>
+</table></div>
+<blockquote><p><strong>Gotcha:</strong> a persona (the judge "masking as the user", say a sound-off scroller judging a hook) is a cheap proxy: simulated users over-ask, are over-polite and diverge systematically. Catch regressions with it; trust absolute numbers only against real retention, saves and shares.</p></blockquote>
+<h2 id="add-a-case">Add a case</h2>
+<ol>
+<li><strong>Write or reuse a rubric</strong> under <code>tests/eval/rubrics/</code>: dimensions, binary markers, pass threshold, persona. Its renderer must show the judge the whole deliverable.</li>
+<li><strong>Build the world.</strong> Extend Solo's accounts or add a synthetic business; plant the story a good answer must find.</li>
+<li><strong>Define the case</strong> in <code>tests/eval/cases/</code>: question, context, world, entities to read, totals to quote, markers, caps; register it in <code>CASES</code>, a new agent also in <code>AGENT_PATHS</code>.</li>
+<li><strong>Check the check.</strong> The case fails on the commit that produced the bad session and passes on the fix.</li>
+<li><strong>Record a baseline</strong>; a content or audit case also lifts its exclusion in <code>agent-eval.yml</code>.</li>
+</ol>
+<h2 id="re-record-a-baseline">Re-record a baseline</h2>
+<p>Only in its own ratchet PR, after a change you mean to keep.</p>
+<ol>
+<li><strong>Run enough trials.</strong> Three six-trial runs of one agent spread from 3 to 5 passes, so the current baseline pools 18.</li>
+<li><strong>Write it.</strong> <code>make agent-eval ARGS="-k 18 --write-baseline"</code> records pass rate, medians, model and date in <code>tests/eval/baselines.json</code>.</li>
+<li><strong>Put the numbers in the PR body,</strong> and nothing else in the diff.</li>
+</ol>
+<blockquote><p><strong>Remember:</strong> yes/no checks gate, scores inform, and a case passes when it passes as often as before.</p></blockquote>
+<h2 id="reference">Reference</h2>
+<p>Files in <code>backend/</code>:</p>
+<div class="table-wrap" role="region" aria-label="Table: File, Holds" tabindex="0"><table>
+<thead><tr><th scope="col">File</th><th scope="col">Holds</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/gate.py"><code>tests/eval/gate.py</code></a></td><td><code>Case</code>, <code>Trial</code>, the verdict rules, caps, figure tracing, the report</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/cases/__init__.py"><code>tests/eval/cases/</code></a></td><td>The registry (<code>CASES</code>, <code>AGENT_PATHS</code>), Solo's accounts (<code>solo_world.py</code>), the insights cases. The account is installed under the real <code>fetch_entity</code>, so envelopes, totals and the payload cut are production code</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/rubric.py"><code>tests/eval/rubric.py</code></a></td><td><code>Rubric</code>, <code>Dimension</code> (weighted 1 to 5, with a <code>min_score</code> floor), <code>Marker</code> (required or forbidden), <code>pass_threshold</code>, <code>persona</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/verdict.py"><code>tests/eval/verdict.py</code></a></td><td><code>JudgeVerdict</code>, the judge's structured output; <code>Scorecard</code>, what we compute from it</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/judge.py"><code>tests/eval/judge.py</code></a></td><td><code>evaluate()</code>: the text judge (Duct's own <code>resolve_chat_model</code>, structured output, cheap enough for every agent PR) and the Gemini vision judge (one call: rubric, text and images in, typed JSON out, so legibility and composition are graded on the pixels)</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/prompts.py"><code>tests/eval/prompts.py</code></a></td><td>The judge's system prompt and persona framing, in one place</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/client.py"><code>tests/eval/client.py</code></a></td><td>Judge credentials, <code>TEXT_JUDGE_ROUTING</code>, <code>TEXT_JUDGE_REASONING</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/assertions.py"><code>tests/eval/assertions.py</code></a></td><td><code>assert_scorecard</code> for pytest</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/tree/main/backend/tests/eval/rubrics/"><code>tests/eval/rubrics/</code></a></td><td><code>insights_brief.py</code> (binary markers gate), <code>content_post.py</code>, <code>audit_report.py</code>. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/baselines.json"><code>tests/eval/baselines.json</code></a></td><td>One entry per case: pass rate, medians, trials, provider, model, date</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/memory_recall.py"><code>tests/eval/memory_recall.py</code></a></td><td>The judge-free memory retrieval eval (50 questions, five axes), run by <code>tests/test_memory_retrieval.py</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/agent_eval.py"><code>scripts/agent_eval.py</code></a></td><td>The CLI behind <code>make agent-eval</code>; points <code>DATABASE_URL</code> at a throwaway SQLite, never a real database</td></tr>
+</tbody>
+</table></div>
+<p>Consumers of the harness:</p>
+<div class="table-wrap" role="region" aria-label="Table: Consumer, Runs, Judge, Trigger" tabindex="0"><table>
+<thead><tr><th scope="col">Consumer</th><th scope="col">Runs</th><th scope="col">Judge</th><th scope="col">Trigger</th></tr></thead>
+<tbody>
+<tr><td>The eval gate (<code>agent-eval.yml</code>, <code>make agent-eval</code>)</td><td>The insights case on Solo's accounts</td><td>Text judge</td><td>Agent PRs and merges to main; triggers below</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_content_post_e2e.py"><code>tests/test_content_post_e2e.py</code></a></td><td>The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land</td><td>Gemini vision judge</td><td><code>content-eval.yml</code>, manual, a Claude leg and a Gemini leg (<code>DUCT_EVAL_PROVIDER</code>, Claude by default)</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_audit_eval.py"><code>tests/test_audit_eval.py</code></a></td><td>A real audit of a site you own, per candidate model</td><td>Text judge, or Gemini without an OpenRouter key</td><td>By hand, <code>-m live</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_eval_framework.py"><code>tests/test_eval_framework.py</code></a></td><td>Scoring logic, rubric rendering, credential resolution</td><td>None</td><td>Every PR</td></tr>
+</tbody>
+</table></div>
+<p>Tier 1 triggers (<code>.github/workflows/agent-eval.yml</code>):</p>
+<div class="table-wrap" role="region" aria-label="Table: Setting, Value" tabindex="0"><table>
+<thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td>Paths</td><td><code>backend/agents/**</code> minus <code>content/</code> and <code>audit/</code> (no case covers them yet); <code>service/memory.py</code>; <code>service/profile.py</code>; <code>poetry.lock</code>; <code>tests/eval/**</code>; <code>scripts/agent_eval.py</code>; the workflow itself</td></tr>
+<tr><td>Draft PRs</td><td>Run only with the <code>run-evals</code> label</td></tr>
+<tr><td>Depth</td><td>PR: <code>--no-rerun</code> (on 2026-09-30 an unchanged agent came back INCONCLUSIVE at 3/6 and 4/6, so a re-run doubled the price of a noisy read); main: <code>-k 6</code></td></tr>
+<tr><td>Secret</td><td><code>OPENROUTER_API_KEY</code>; without it the job says so and passes</td></tr>
+<tr><td>Shadow</td><td><code>continue-on-error</code> until an A/A window on unchanged main shows no false FAIL; making the check required is the owner's decision, in its own PR</td></tr>
+</tbody>
+</table></div>
+<p>Where a failed trial's evidence is:</p>
+<div class="table-wrap" role="region" aria-label="Table: Evidence, Where" tabindex="0"><table>
+<thead><tr><th scope="col">Evidence</th><th scope="col">Where</th></tr></thead>
+<tbody>
+<tr><td>Each failing trial's reasons</td><td>The step summary</td></tr>
+<tr><td>A trial that wrote no brief</td><td>The step summary adds the last thing the agent said in chat and any file it wrote to its scratch filesystem instead</td></tr>
+<tr><td>Every trial's brief, chat reply, tool calls, scratch files, pulls and judge card</td><td><code>eval-results.jsonl</code>, the run's artifact</td></tr>
+<tr><td>Provenance: the share of figures with three or more significant digits that trace to a pull</td><td>The report's Figures traced column; a metric, never a gate</td></tr>
+<tr><td>What a good brief costs, and how sure the pass rate is (#532)</td><td>The report's Pass rate, 95% (a Wilson interval: 3/3 is 44% to 100%), Cost per pass (everything spent, failed trials included, over the passes), median tokens in and out, and Cache read (cached share of input) columns; token counts per trial in <code>eval-results.jsonl</code>. Metrics, never gates</td></tr>
+<tr><td>A judge verdict that leaves markers out</td><td>Asked for again, then counted as a judge outage: the trial is judged on its deterministic checks alone, never failed for it</td></tr>
+</tbody>
+</table></div>
+<p>CLI flags and settings (<code>scripts/agent_eval.py</code>):</p>
+<div class="table-wrap" role="region" aria-label="Table: Flag or setting, Default, Does" tabindex="0"><table>
+<thead><tr><th scope="col">Flag or setting</th><th scope="col">Default</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code>--provider</code>, <code>--model</code> (<code>DUCT_EVAL_PROVIDER</code>, <code>DUCT_EVAL_MODEL</code>)</td><td><code>openrouter</code>, <code>deepseek/deepseek-v4-flash</code></td><td>The agent under test</td></tr>
+<tr><td><code>DUCT_JUDGE_PROVIDER</code>, <code>DUCT_JUDGE_MODEL</code></td><td><code>openrouter</code>, <code>z-ai/glm-5.3-flash</code></td><td>The text judge</td></tr>
+<tr><td><code>TEXT_JUDGE_ROUTING</code></td><td>fp8 or better, hosts that take every parameter</td><td>Of 33 OpenRouter hosts, seven cannot make the verdict's tool call and five run fp4</td></tr>
+<tr><td><code>TEXT_JUDGE_REASONING</code></td><td>low</td><td>At default depth GLM thought 11 to 20k tokens per brief, ran past five minutes, and sometimes answered in prose with no verdict</td></tr>
+<tr><td><code>-k</code></td><td>3</td><td>Trials per case</td></tr>
+<tr><td><code>--no-rerun</code></td><td>off</td><td>No three more trials after INCONCLUSIVE</td></tr>
+<tr><td><code>--write-baseline</code></td><td>off</td><td>Record this run in <code>baselines.json</code></td></tr>
+<tr><td><code>--no-judge</code></td><td>off</td><td>Deterministic checks only</td></tr>
+<tr><td><code>--budget</code> (<code>DUCT_EVAL_BUDGET_USD</code>)</td><td>$3</td><td>Run budget, checked before each batch; judge calls (about a cent) are not counted</td></tr>
+<tr><td><code>--out</code></td><td><code>eval-results.jsonl</code></td><td>One JSON line per trial</td></tr>
+<tr><td><code>--agent</code>, <code>--case</code></td><td>all</td><td>Which cases run</td></tr>
+<tr><td>Per-case caps</td><td>$1, 40 model calls, 15 minutes (the Solo case: $0.60)</td><td>Stop a runaway trial. A case's trials run at once, each on its own thread, so a run takes about as long as its slowest trial; one that will not stop is abandoned (a stalled OpenRouter stream once held a run for three hours). The judge gets 5 minutes</td></tr>
+</tbody>
+</table></div>
+<p>Model history:</p>
+<div class="table-wrap" role="region" aria-label="Table: Date, Agent, Judge, Why" tabindex="0"><table>
+<thead><tr><th scope="col">Date</th><th scope="col">Agent</th><th scope="col">Judge</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>2026-09-28</td><td>DeepSeek V4 Pro</td><td>DeepSeek V4 Pro</td><td>First gate. A trial cost $0.03 to 0.11, a PR run of 3 to 6 trials about $0.25</td></tr>
+<tr><td>2026-09-29</td><td></td><td></td><td>Every push to a busy PR ran it; the CI key's credits emptied in two days</td></tr>
+<tr><td>2026-09-30</td><td>DeepSeek V4 Flash, about a sixth of the cost per trial</td><td>GLM 5.3 Flash: a different family, above V4 Pro on Artificial Analysis's Intelligence Index (42 against 36) at a fifth of the price</td><td>Cost, and no judge grading its own kind. Re-grading 43 stored briefs, GLM agreed with Pro on 96% of checks; every difference was GLM failing a brief Pro had passed, and on the briefs read by hand GLM was right: Pro passed briefs that never said the tax guide fell</td></tr>
+</tbody>
+</table></div>
+<p>The baseline today:</p>
+<div class="table-wrap" role="region" aria-label="Table: Case, Model, Trials, Passed, Median cost, Median calls, Recorded" tabindex="0"><table>
+<thead><tr><th scope="col">Case</th><th scope="col">Model</th><th scope="col">Trials</th><th scope="col">Passed</th><th scope="col">Median cost</th><th scope="col">Median calls</th><th scope="col">Recorded</th></tr></thead>
+<tbody>
+<tr><td><code>insights/solo-organic-slip</code></td><td><code>deepseek/deepseek-v4-flash</code></td><td>18</td><td>14 (0.778)</td><td>$0.0052</td><td>4</td><td>2026-09-30</td></tr>
+</tbody>
+</table></div>
+<p>Directions not yet built:</p>
+<div class="table-wrap" role="region" aria-label="Table: Direction, What it adds" tabindex="0"><table>
+<thead><tr><th scope="col">Direction</th><th scope="col">What it adds</th></tr></thead>
+<tbody>
+<tr><td>Tier 2</td><td>A nightly regression set, a weekly provider matrix (the model admission list), harder capability cases, private replays</td></tr>
+<tr><td>Trajectory checks</td><td>Grade the process from emitted events, not only the outcome: right tools called, banned ones avoided, turn and budget limits kept</td></tr>
+<tr><td>A/B regression</td><td>Pairwise-judge old against new on a fixed topic set, order randomised, to catch drift between prompt or model changes</td></tr>
+<tr><td>Human calibration</td><td>Hand-score a sample periodically; adjust thresholds and weights from the judge-to-human correlation</td></tr>
+<tr><td>Multi-judge</td><td>Average independent judges on high-stakes dimensions. Naive panels amplify shared biases, so keep them independent</td></tr>
+<tr><td>Scorecard trends</td><td>Keep scorecards where trends and regressions show, in an open-source tool chosen once there are enough to trend</td></tr>
+</tbody>
+</table></div>
+<p>Landscape, 2025 to 2026:</p>
+<div class="table-wrap" role="region" aria-label="Table: Tier, Tools, Where we sit" tabindex="0"><table>
+<thead><tr><th scope="col">Tier</th><th scope="col">Tools</th><th scope="col">Where we sit</th></tr></thead>
+<tbody>
+<tr><td>CI gating, lightweight, code-defined</td><td>Promptfoo (now part of OpenAI; strong red-teaming), DeepEval, RAGAS</td><td>Our harness</td></tr>
+<tr><td>Platforms: tracing, human annotation, regression, dashboards</td><td>Braintrust, LangSmith, Arize Phoenix, Helicone</td><td>The recommended pairing: a light framework for CI plus a platform for annotation and trends</td></tr>
+</tbody>
+</table></div>
+<p>Sources:</p>
+<div class="table-wrap" role="region" aria-label="Table: Source, Supports" tabindex="0"><table>
+<thead><tr><th scope="col">Source</th><th scope="col">Supports</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.emergentmind.com/topics/llm-as-a-judge-evaluations">LLM-as-a-Judge overview</a></td><td>The pattern</td></tr>
+<tr><td><a href="https://llm-judge-bias.github.io/">Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge</a></td><td>The bias table</td></tr>
+<tr><td><a href="https://aclanthology.org/2025.ijcnlp-long.18/">Position Bias in LLM-as-a-Judge (ACL 2025)</a></td><td>Position bias</td></tr>
+<tr><td><a href="https://arxiv.org/pdf/2410.21819">Self-Preference Bias in LLM-as-a-Judge</a></td><td>Self-preference</td></tr>
+<tr><td><a href="https://arxiv.org/html/2601.17087">Lost in Simulation: LLM-Simulated Users are Unreliable Proxies</a></td><td>The persona gotcha</td></tr>
+<tr><td><a href="https://aclanthology.org/2025.emnlp-industry.16/">Persona-driven user simulation for evaluating conversational agents (EMNLP 2025)</a></td><td>Persona judging</td></tr>
+<tr><td><a href="https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/">Evaluating AI agents: lessons from Amazon</a></td><td>Trajectory checks</td></tr>
+<tr><td><a href="https://arize.com/llm-evaluation-platforms-top-frameworks/">LLM evaluation platforms comparison (Arize)</a></td><td>The landscape</td></tr>
+</tbody>
+</table></div>
+</article>
+<nav class="doc-nav" aria-label="More documentation">
+<a class="doc-nav-prev" href="/docs/agent-engineering">← Building and changing agents</a>
+<a class="doc-nav-all" href="/docs/">All docs</a>
+<a class="doc-nav-next" href="/docs/credential-storage">Credential storage →</a>
+</nav>
+</main>
+
+<footer class="footer-expanded">
+<div class="footer-top">
+<div class="footer-brand">
+<a href="/" class="logo" style="font-size:20px">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<p>An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. MIT licensed.</p>
+</div>
+<div class="footer-cols" role="navigation" aria-label="Footer navigation">
+<div class="footer-col">
+<h4>Use Cases</h4>
+<a href="/for-product-intelligence">Product Intelligence</a>
+<a href="/for-organic-growth">Organic Growth</a>
+<a href="/for-paid-ads">Paid Ads Intelligence</a>
+</div>
+<div class="footer-col">
+<h4>Free Tools</h4>
+<a href="/tools/utm-builder">UTM Builder</a>
+<a href="/tools/ctr-calculator">CTR Calculator</a>
+<a href="/tools/cpc-calculator">CPC Calculator</a>
+<a href="/tools/cpm-calculator">CPM Calculator</a>
+<a href="/tools/engagement-rate-calculator">Engagement Rate Calculator</a>
+<a href="/tools/roas-calculator">ROAS Calculator</a>
+<a href="/tools/marketing-roi-calculator">Marketing ROI Calculator</a>
+<a href="/tools/">See all free tools →</a>
+</div>
+<div class="footer-col">
+<h4>Product</h4>
+<a href="/download">Download for Desktop</a>
+<a href="/seo-audit">Free SEO Audit</a>
+<a href="/integrations/">Integrations</a>
+<a href="/connect-agent">Use Duct from your agent</a>
+<a href="/skills">Agent skills</a>
+<a href="/mcp">Your MCP servers in Duct</a>
+<a href="/compare">Compare</a>
+<a href="/changelog/">Changelog</a>
+</div>
+<div class="footer-col">
+<h4>Resources</h4>
+<a href="/blog/">Blog</a>
+<a href="/docs/">Docs</a>
+<a href="/doctrine">Doctrine</a>
+<a href="/open-source">Open source</a>
+<a href="/about">About</a>
+</div>
+<div class="footer-col">
+<h4>Community</h4>
+<a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
+<a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
+<a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+<a href="https://youtube.com/@5hirish" rel="noopener">Ship with AI (YouTube)</a>
+<a href="https://x.com/5hirish" rel="noopener">X / Twitter</a>
+</div>
+</div>
+<div class="footer-bottom-row">
+<span>© 2026 Alleviate Lab · Spain · Built in the open by <a href="https://github.com/5hirish" rel="noopener" style="color:inherit">Shirish Kadam</a>.</span>
+<nav class="footer-legal" aria-label="Legal">
+<a href="https://github.com/5hirish/duct/blob/main/LICENSE" rel="noopener">Licence (MIT)</a>
+<a href="/privacy">Privacy Policy</a>
+<a href="/terms">Terms of Service</a>
+<a href="#" data-consent-settings>Cookie settings</a>
+</nav>
+<nav class="footer-lang" aria-label="Language">
+<a href="/" hreflang="en" data-duct-lang-link="en">English</a>
+<a href="/es/" hreflang="es" data-duct-lang-link="es">Español</a>
+<a href="/pt-br/" hreflang="pt-BR" data-duct-lang-link="pt-br">Português</a>
+<a href="/de/" hreflang="de" data-duct-lang-link="de">Deutsch</a>
+<a href="/ja/" hreflang="ja" data-duct-lang-link="ja">日本語</a>
+<a href="/zh-cn/" hreflang="zh-CN" data-duct-lang-link="zh-cn">简体中文</a>
+</nav>
+</div>
+</footer>
+
+<script src="../assets/duct.js" defer></script>
+<script src="../assets/duct-download.js" defer></script>
+
+</body>
+</html>
