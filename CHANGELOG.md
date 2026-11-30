@@ -24,6 +24,54 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-01
+
+Attach a folder to any chat in the desktop app and Duct works in it: it reads
+your exports, decks and recordings where they are and saves what it makes
+beside them, without uploading them. The Toolbox now opens on what is yours,
+Home on three reports of your site, and the SEO Audit on a free score.
+
+### Added
+
+- **Attach a folder to a chat.** The paperclip in the desktop app is a menu:
+  Files, Folder (your system's own folder picker) and your recent folders, one
+  click each. Duct reads and searches the files there with its own tools and
+  saves what it makes into the folder. It cannot reach anything outside the
+  folders you attach, it never deletes a file, and it only changes files it
+  made itself. Nothing is uploaded: a file Duct reads goes to your own model
+  with the question, as a chat message does.
+- **Your folders in the Toolbox.** Every folder this computer has given Duct is
+  a tile among your connected tools, with Revoke, which takes it from every
+  chat at once. Add a folder from the Toolbox and it is one click away in every
+  chat. A reopened chat keeps its folders; in a browser it shows which folders
+  it worked in and asks you to open the desktop app.
+- **A free SEO score first.** The SEO Audit page opens on one field: Check my
+  site scores twelve checks on your homepage in about ten seconds, with no
+  model connected. The full audit is offered under the score, by what the
+  score could not see.
+- **Home opens on three reports of your site.** The site audit comes first,
+  then two reports chosen by your project's North Star. Each says what it
+  needs: open it, build it, or connect a source.
+
+### Changed
+
+- **The Toolbox opens on what is yours.** Your connected tools come first, with
+  a problem said in words on the card ("Sign-in expired"), then everything you
+  can still add. The All / Connected / Not connected tabs and the Built by menu
+  are gone: browsing, the pills are Folders, MCP and Needs attention, and the
+  categories appear once you search.
+- **Activity opens on what waits for your yes**, then the trail by day, each
+  change on one line from proposed to applied.
+- **Titles keep their width on a phone.** Rows and cards with a status or
+  buttons beside the title put them above or below it at phone width instead
+  of cutting the title short.
+
+### Security
+
+- **A page a model wrote loads nothing from outside.** Briefs, HTML documents
+  and the audit report are shown with a policy that lets them run their own
+  layout and nothing else: no outside images, stylesheets or requests.
+
 ## [0.7.6] — 2026-11-29
 
 Content Studio writes posts that open stronger and checks them before you
