@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-11-30
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
