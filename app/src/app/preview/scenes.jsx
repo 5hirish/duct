@@ -92,6 +92,7 @@ import TierSummary from "@/components/models/TierSummary";
 import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
+import { FoldersPanel } from "@/components/FoldersCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import AuditReportV1 from "@/components/audit/AuditReportV1";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
@@ -2426,6 +2427,49 @@ export const SCENES = [
     ),
   },
   {
+    id: "composer-folders",
+    state: "desktop with a folder not on this computer · the browser · too many",
+    group: "DeskComposer",
+    title: "Folders on the composer",
+    note: "Folders attached to a chat (issue 603) sit above the text box as chips, beside the file tiles and never mixed with them: a file is read once, a folder is where the agent works. Top: the desktop app, where the paperclip is a menu (Files, Folder, Recent folders) and each chip has its ×. The second chip's folder is not on this computer (another machine, or moved), so it is dashed and says so instead of letting the agent's reads fail without warning. Middle: the same chat reopened in a browser, where there is nothing to remove and one line says where the folders can be reached. Bottom: the warning when a ninth folder is attempted. Open the paperclip on the top composer to see the menu. Check that a long folder name truncates inside its chip, and the chips wrap rather than scroll.",
+    render: () => {
+      const desktop = {
+        supported: true,
+        canAttach: true,
+        busy: false,
+        error: "",
+        attached: [
+          { grant_id: "g1", name: "Q3 exports" },
+          { grant_id: "g2", name: "Board decks and recordings from the offsite" },
+        ],
+        grants: [
+          { grant_id: "g1", name: "Q3 exports", available: true, last_used: 1764400000 },
+          { grant_id: "g3", name: "Campaign images", available: true, last_used: 1764300000 },
+          { grant_id: "g4", name: "Downloads", available: true, last_used: 1764200000 },
+        ],
+        attach: () => {},
+        pick: () => {},
+        remove: () => {},
+        refreshGrants: () => {},
+      };
+      return (
+        <div className="max-w-[720px] space-y-6">
+          <ChatInput onSend={() => {}} placeholder="Ask about your growth data…" folders={desktop} />
+          <ChatInput
+            onSend={() => {}}
+            placeholder="Ask about your growth data…"
+            folders={{ ...desktop, supported: false, canAttach: false, grants: null }}
+          />
+          <ChatInput
+            onSend={() => {}}
+            placeholder="Ask about your growth data…"
+            folders={{ ...desktop, attached: desktop.attached.slice(0, 1), error: "too_many" }}
+          />
+        </div>
+      );
+    },
+  },
+  {
     id: "project-drafted-notice",
     state: "an audit added to a project that already existed",
     group: "AuditWorkspace",
@@ -3896,6 +3940,27 @@ export const SCENES = [
         <TelemetryPanel enabled={false} defaultOn={false} onToggle={() => {}} />
       </div>
     ),
+  },
+  {
+    id: "folders-card",
+    state: "three folders, one moved · revoking · none yet",
+    group: "FoldersCard",
+    title: "Folders on this computer",
+    note: "Settings → Models, under the telemetry switch: the folders this computer has granted to chats (issue 603), each with Revoke, which takes effect in every chat at its next file call. Renders nothing outside the desktop app 0.8.0 and later, which is why the panel is exported apart from the card that asks the shell. Check that a folder that has since been moved says so in place of its date, that the Revoke buttons line up down the right edge at phone width, and that the empty state says where folders come from.",
+    render: () => {
+      const grants = [
+        { grant_id: "g1", name: "Q3 exports", available: true, last_used: 1764400000 },
+        { grant_id: "g2", name: "Board decks and recordings from the offsite", available: true, last_used: 1763000000 },
+        { grant_id: "g3", name: "Old campaign", available: false, last_used: 1760000000 },
+      ];
+      return (
+        <div style={{ display: "grid", gap: 16, maxWidth: 520 }}>
+          <FoldersPanel grants={grants} onRevoke={() => {}} />
+          <FoldersPanel grants={grants.slice(0, 2)} revoking="g1" onRevoke={() => {}} />
+          <FoldersPanel grants={[]} onRevoke={() => {}} />
+        </div>
+      );
+    },
   },
   {
     id: "model-images",

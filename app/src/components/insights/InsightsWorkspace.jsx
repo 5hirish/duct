@@ -49,6 +49,7 @@ import { Row } from "../../lib/agentSession";
 import { dataSourceRollup } from "../../lib/toolActivity";
 import { loadPreferences } from "../../lib/userPreferences";
 import { saveText } from "../../lib/download";
+import { useChatFolders } from "../../hooks/useChatFolders";
 
 const AGENT_TYPE = "insights";
 // `openedGroup` for the brief being written in this session, which has no
@@ -166,6 +167,12 @@ export default function InsightsWorkspace({
   // in the same tab is a different run, and a reload of this one is this
   // one — with the draft it had.
   const handleKey = `${AGENT_TYPE}:${projectId || ""}:${conversationId || `q:${initialPrompt}`}`;
+  // A reopened thread comes back with the folders it was given (#603); the
+  // stored conversation names them, and the chips show them from the start.
+  const seedFolders = useRef(null);
+  const onHydrate = useCallback((_events, conversation) => {
+    seedFolders.current?.(conversation?.meta);
+  }, []);
   const agent = useAgentSession({
     agentType: AGENT_TYPE,
     notifyAs: t`Insights`,
@@ -173,7 +180,10 @@ export default function InsightsWorkspace({
     handleKey,
     hydrateThreadState: true,
     onEvent,
+    onHydrate,
   });
+  const folders = useChatFolders({ agentType: AGENT_TYPE, sessionId: agent.sessionId });
+  seedFolders.current = folders.seed;
 
   // The Data tab is the transcript's own rows, rolled up: every source this
   // thread read, grouped by connector. It fills from the same activity rows
@@ -364,6 +374,7 @@ export default function InsightsWorkspace({
         <ComposerDials projectId={projectId} autonomy={autonomy} onAutonomyChange={setAutonomy} deferred />
       }
       composerAside={<TierDial deferred />}
+      composerFolders={folders}
       inputPlaceholder={t`Ask about your growth data…`}
       inputAriaLabel={t`Message the insights agent`}
       startingLabel={t`Opening the session…`}

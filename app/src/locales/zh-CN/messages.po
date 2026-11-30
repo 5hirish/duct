@@ -629,6 +629,10 @@ msgstr "{name} 已连接。洞察聊天现在可以使用其工具了。"
 msgid "{name} is done"
 msgstr "{name} 已完成"
 
+#: src/components/workspace/Folders.jsx
+msgid "{name} is not on this computer"
+msgstr "{name} 不在此电脑上"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} 需要你的输入"
@@ -1226,6 +1230,10 @@ msgstr "与护栏匹配的变更会被阻止，无法自行应用。智能体了
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "一个更新日志或发布说明数据库。Duct 每次运行只读取它的行一次，不读取工作区中的其他内容。"
+
+#: src/components/workspace/Folders.jsx
+msgid "A chat can work in up to 8 folders. Remove one to add another."
+msgstr "对话最多可在 8 个文件夹中工作。移除一个即可添加另一个。"
 
 #: src/lib/agentSession.js
 msgid "A connected account doesn't have access to that data. Check its permissions in the Toolbox."
@@ -2182,6 +2190,10 @@ msgstr "附加文件——或拖放到此处"
 #: src/components/workspace/ChatInput.jsx
 msgid "Attach files"
 msgstr "附加文件"
+
+#: src/components/workspace/Folders.jsx
+msgid "Attach files or a folder"
+msgstr "附加文件或文件夹"
 
 #: src/components/workspace/Attachments.jsx
 msgid "Attachment"
@@ -4045,6 +4057,10 @@ msgstr "Duct 构建并维护内置来源，它们为简报、提醒和聊天提�
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr "Duct 无法再读取其保存的登录信息。请重新连接以再次使用。"
 
+#: src/components/FoldersCard.jsx
+msgid "Duct can work only in the folders you attached to a chat. The files stay here; revoking one takes effect at once, in every chat."
+msgstr "Duct 仅能在你附加到对话的文件夹中工作。文件保留在此处；撤销某个文件夹将立即在所有对话中生效。"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct can’t call that address."
 msgstr "Duct 无法调用该地址。"
@@ -4178,6 +4194,10 @@ msgstr "Duct 通过操作系统发布——打开系统设置以开启或关闭�
 #: src/components/content/PlanViewport.jsx
 msgid "Duct proposes this plan."
 msgstr "Duct 提出了这个计划。"
+
+#: src/components/workspace/Folders.jsx
+msgid "Duct reaches only the folders on this chat."
+msgstr "Duct 仅能访问此对话中的文件夹。"
 
 #: src/components/content/FeedSummary.jsx
 #~ msgid "Duct read {span} and found nothing a reader would notice, so it made no model call and changed nothing."
@@ -4715,6 +4735,10 @@ msgstr "正在获取站点地图"
 msgid "Fewer videos in week two, and start with the before-and-after…"
 msgstr "第二周减少视频数量，并从对比视频开始…"
 
+#: src/components/workspace/Folders.jsx
+msgid "Files…"
+msgstr "文件…"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Fill-In"
 msgstr "填写"
@@ -4835,6 +4859,18 @@ msgstr "已修复，你的文案将替代内置文案"
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "审计或对话中的修复会在这里显示，供你批准。"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folder…"
+msgstr "文件夹…"
+
+#: src/components/FoldersCard.jsx
+msgid "Folders on this computer"
+msgstr "此电脑上的文件夹"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folders this chat works in"
+msgstr "此对话使用的文件夹"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Following redirects…"
@@ -5946,6 +5982,10 @@ msgstr "上次调用"
 msgid "Last checked {lastChecked} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
 msgstr "上次检查时间 {lastChecked} · {sourceCount, plural, other {# 个连接的来源}}"
 
+#: src/components/FoldersCard.jsx
+msgid "Last used {used}"
+msgstr "上次使用于 {used}"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Late-paying client? Say this, word for word."
 msgstr "迟付款的客户？请逐字说出以下内容。"
@@ -6644,6 +6684,10 @@ msgstr "最新"
 msgid "Most saved"
 msgstr "最多收藏"
 
+#: src/components/FoldersCard.jsx
+msgid "Moved or deleted since it was attached"
+msgstr "自附加以来已被移动或删除"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "我的时区"
@@ -7183,6 +7227,10 @@ msgstr "尚未开启。请开启此品牌发布帖子的平台。"
 msgid "None yet. An agent shows up here once you allow it."
 msgstr "暂无。一旦你允许，智能体就会显示在此处。"
 
+#: src/components/FoldersCard.jsx
+msgid "None yet. Attach one from the paperclip in a chat."
+msgstr "暂无。通过对话中的回形针图标附加。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "None yet. Duct asks what you want to be known for."
 msgstr "暂无。Duct 会询问你希望以何种形象示人。"
@@ -7260,6 +7308,10 @@ msgstr "暂不"
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
 msgstr "不在 {engine} 上"
+
+#: src/components/workspace/Folders.jsx
+msgid "not on this computer"
+msgstr "不在此电脑上"
 
 #: src/components/models/TierCard.jsx
 msgid "Not on this engine"
@@ -7811,6 +7863,10 @@ msgstr "打开发现"
 #: src/app/(start)/start/page.jsx
 msgid "Open Duct"
 msgstr "打开 Duct"
+
+#: src/components/workspace/Folders.jsx
+msgid "Open Duct for desktop to keep working in these folders."
+msgstr "打开 Duct 桌面应用以继续在这些文件夹中工作。"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings"
@@ -9018,6 +9074,10 @@ msgstr "在回答前进行推理。在复杂网站上表现更好。"
 msgid "Recent"
 msgstr "最近"
 
+#: src/components/workspace/Folders.jsx
+msgid "Recent folders"
+msgstr "最近的文件夹"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
 msgstr "起草智能体遵循的配方。每个配方都说明了它适用于哪些媒体和渠道；内置项可以自定义。"
@@ -9228,6 +9288,10 @@ msgstr "移除 {memberEmail}"
 #: src/components/workspace/Attachments.jsx
 msgid "Remove {name}"
 msgstr "移除 {name}"
+
+#: src/components/workspace/Folders.jsx
+msgid "Remove {name} from this chat"
+msgstr "从此对话中移除 {name}"
 
 #: src/components/ProjectMembers.jsx
 msgid "Remove {removalTarget}?"
@@ -9573,6 +9637,7 @@ msgstr "用 Duct 修订"
 msgid "Revise with Duct and ask for a review to get one."
 msgstr "使用 Duct 进行修改并请求评审。"
 
+#: src/components/FoldersCard.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke"
 msgstr "撤销"
@@ -9581,6 +9646,10 @@ msgstr "撤销"
 msgid "Revoke “{rowName}”?"
 msgstr "撤销“{rowName}”？"
 
+#: src/components/FoldersCard.jsx
+msgid "Revoke {name}"
+msgstr "撤销 {name}"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke {rowName}"
 msgstr "撤销 {rowName}"
@@ -9588,6 +9657,10 @@ msgstr "撤销 {rowName}"
 #: src/components/ProjectMembers.jsx
 msgid "Revoke invitation to {invitee}"
 msgstr "撤销对 {invitee} 的邀请"
+
+#: src/components/FoldersCard.jsx
+msgid "Revoking…"
+msgstr "正在撤销…"
 
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
@@ -11316,6 +11389,10 @@ msgstr "未成功。"
 msgid "That doesn't look like a link."
 msgstr "这看起来不像一个链接。"
 
+#: src/components/FoldersCard.jsx
+msgid "That folder could not be revoked. Try again."
+msgstr "无法撤销该文件夹。请重试。"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "That format could not be deleted — it is still in the library."
 msgstr "该格式无法删除——它仍在库中。"
@@ -11479,6 +11556,14 @@ msgstr "执行队列"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "第一行是钩子。"
+
+#: src/components/workspace/Folders.jsx
+msgid "The folder picker did not open. Try again."
+msgstr "文件夹选择器未能打开。请重试。"
+
+#: src/components/workspace/Folders.jsx
+msgid "The folders did not save. Try again."
+msgstr "文件夹未能保存。请重试。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"

@@ -717,6 +717,10 @@ msgstr "{name} は接続済みです。インサイトチャットはそのツ�
 msgid "{name} is done"
 msgstr "{name} が完了しました"
 
+#: src/components/workspace/Folders.jsx
+msgid "{name} is not on this computer"
+msgstr "{name} はこのコンピューター上にありません"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} に入力が必要です"
@@ -1411,6 +1415,10 @@ msgstr "ガードレールに一致する変更はブロックされ、単独で
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "変更履歴やリリースノートのデータベース。Duct は実行ごとにその行を一度読むだけで、ワークスペースのほかの部分は読みません。"
+
+#: src/components/workspace/Folders.jsx
+msgid "A chat can work in up to 8 folders. Remove one to add another."
+msgstr "チャットで指定できるフォルダは最大8つです。追加するには1つ削除してください。"
 
 #: src/components/content/ContentWorkspace.jsx
 #~ msgid "A clearer brief produces sharper content. Skip if you'd rather Duct decide."
@@ -2496,6 +2504,10 @@ msgstr "ファイルを添付 — またはここにドロップ"
 #: src/components/workspace/ChatInput.jsx
 msgid "Attach files"
 msgstr "ファイルを添付"
+
+#: src/components/workspace/Folders.jsx
+msgid "Attach files or a folder"
+msgstr "ファイルまたはフォルダを添付"
 
 #: src/components/workspace/ChatInput.jsx
 #~ msgid "Attach image"
@@ -4610,6 +4622,10 @@ msgstr "Duct は組み込みソースを構築・維持し、ブリーフ、ア�
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr "Ductは保存されたサインインを読み取れなくなりました。再度使用するには再接続してください。"
 
+#: src/components/FoldersCard.jsx
+msgid "Duct can work only in the folders you attached to a chat. The files stay here; revoking one takes effect at once, in every chat."
+msgstr "Duct がアクセスできるのはチャットに添付したフォルダのみです。ファイルはここに残ります。アクセス権を取り消すと、すべてのチャットに即座に反映されます。"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct can’t call that address."
 msgstr "Duct はそのアドレスを呼び出せません。"
@@ -4763,6 +4779,10 @@ msgstr "Ductはこのプランを提案します。"
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Duct publishes through these, with your own accounts, and reads each post's numbers back from them."
 #~ msgstr "Duct はこれらを通じてあなた自身のアカウントで投稿し、各投稿の数値をそこから読み取ります。"
+
+#: src/components/workspace/Folders.jsx
+msgid "Duct reaches only the folders on this chat."
+msgstr "Duct がアクセスできるのはこのチャットのフォルダのみです。"
 
 #: src/components/content/FeedSummary.jsx
 #~ msgid "Duct read {span} and found nothing a reader would notice, so it made no model call and changed nothing."
@@ -5373,6 +5393,10 @@ msgstr "サイトマップを取得中"
 msgid "Fewer videos in week two, and start with the before-and-after…"
 msgstr "2週目の動画を減らして、ビフォーアフターから始めてください…"
 
+#: src/components/workspace/Folders.jsx
+msgid "Files…"
+msgstr "ファイル…"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Fill-In"
 msgstr "記入"
@@ -5497,6 +5521,18 @@ msgstr "固定。あなたのコピーが組み込みの代わりになります
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "監査または会話からの修正は、あなたの承認のためにここに表示されます。"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folder…"
+msgstr "フォルダ…"
+
+#: src/components/FoldersCard.jsx
+msgid "Folders on this computer"
+msgstr "このコンピューター上のフォルダ"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folders this chat works in"
+msgstr "このチャットで操作するフォルダ"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Following redirects…"
@@ -6721,6 +6757,10 @@ msgstr "最終確認 {lastChecked} · {sourceCount, plural, other {#つのソー
 #~ msgid "Last checked {lastChecked}. {sourceCount, plural, one {# source connected.} other {# sources connected.}}"
 #~ msgstr "最終確認 {lastChecked}。{sourceCount, plural, one {# ソースが接続済みです} other {# ソースが接続済みです}}"
 
+#: src/components/FoldersCard.jsx
+msgid "Last used {used}"
+msgstr "最終使用: {used}"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Late-paying client? Say this, word for word."
 msgstr "支払い遅延のクライアント？この言葉をそのまま"
@@ -7524,6 +7564,10 @@ msgstr "最新"
 msgid "Most saved"
 msgstr "最も保存されたもの"
 
+#: src/components/FoldersCard.jsx
+msgid "Moved or deleted since it was attached"
+msgstr "添付後に移動または削除されました"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "自分のタイムゾーン"
@@ -8108,6 +8152,10 @@ msgstr "まだ何もオンになっていません。このブランドが投稿
 msgid "None yet. An agent shows up here once you allow it."
 msgstr "まだありません。エージェントは許可するとここに表示されます。"
 
+#: src/components/FoldersCard.jsx
+msgid "None yet. Attach one from the paperclip in a chat."
+msgstr "まだありません。チャットのペーパークリップアイコンから添付してください。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "None yet. Duct asks what you want to be known for."
 msgstr "まだありません。Ductはあなたが何で知られたいかを尋ねます。"
@@ -8189,6 +8237,10 @@ msgstr "今はしない"
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
 msgstr "{engine}では利用できません"
+
+#: src/components/workspace/Folders.jsx
+msgid "not on this computer"
+msgstr "このコンピューター上にありません"
 
 #: src/components/models/TierCard.jsx
 msgid "Not on this engine"
@@ -8849,6 +8901,10 @@ msgstr "Discoverを開く"
 #: src/app/(start)/start/page.jsx
 msgid "Open Duct"
 msgstr "Ductを開く"
+
+#: src/components/workspace/Folders.jsx
+msgid "Open Duct for desktop to keep working in these folders."
+msgstr "これらのフォルダで作業を続けるには Duct デスクトップアプリを開いてください。"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings"
@@ -10158,6 +10214,10 @@ msgstr "回答前の理由。複雑なサイトでより効果的です。"
 msgid "Recent"
 msgstr "最近"
 
+#: src/components/workspace/Folders.jsx
+msgid "Recent folders"
+msgstr "最近使用したフォルダ"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
 msgstr "ドラフトエージェントが従うレシピ。それぞれがどのメディアとチャネル向けかを示し、組み込みはカスタマイズ可能です。"
@@ -10393,6 +10453,10 @@ msgstr "{memberEmail}を削除"
 #: src/components/workspace/Attachments.jsx
 msgid "Remove {name}"
 msgstr "{name}を削除"
+
+#: src/components/workspace/Folders.jsx
+msgid "Remove {name} from this chat"
+msgstr "このチャットから {name} を削除"
 
 #: src/components/ProjectMembers.jsx
 msgid "Remove {removalTarget}?"
@@ -10742,6 +10806,7 @@ msgstr "Ductで修正"
 msgid "Revise with Duct and ask for a review to get one."
 msgstr "Ductで改稿し、レビューをリクエストしてください。"
 
+#: src/components/FoldersCard.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke"
 msgstr "取り消す"
@@ -10754,6 +10819,10 @@ msgstr "「{rowName}」を取り消しますか？"
 #~ msgid "Revoke “{tokenName}”?"
 #~ msgstr "「{tokenName}」を取り消しますか？"
 
+#: src/components/FoldersCard.jsx
+msgid "Revoke {name}"
+msgstr "{name} のアクセス権を取り消す"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke {rowName}"
 msgstr "{rowName} を取り消す"
@@ -10765,6 +10834,10 @@ msgstr "{rowName} を取り消す"
 #: src/components/ProjectMembers.jsx
 msgid "Revoke invitation to {invitee}"
 msgstr "{invitee}への招待を取り消す"
+
+#: src/components/FoldersCard.jsx
+msgid "Revoking…"
+msgstr "取り消し中…"
 
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
@@ -12677,6 +12750,10 @@ msgstr "うまくいきませんでした。"
 msgid "That doesn't look like a link."
 msgstr "リンクのようには見えません。"
 
+#: src/components/FoldersCard.jsx
+msgid "That folder could not be revoked. Try again."
+msgstr "フォルダのアクセス権を取り消せませんでした。もう一度お試しください。"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "That format could not be deleted — it is still in the library."
 msgstr "その形式は削除できませんでした。ライブラリに残っています。"
@@ -12852,6 +12929,14 @@ msgstr "実行キュー"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "最初の1行がフックです。"
+
+#: src/components/workspace/Folders.jsx
+msgid "The folder picker did not open. Try again."
+msgstr "フォルダ選択ツールを開けませんでした。もう一度お試しください。"
+
+#: src/components/workspace/Folders.jsx
+msgid "The folders did not save. Try again."
+msgstr "フォルダを保存できませんでした。もう一度お試しください。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"

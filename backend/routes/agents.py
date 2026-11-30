@@ -776,15 +776,29 @@ def _refresh_folders(session: Any, content: str | list) -> str | list:
     after a change carries the list; the turns after that do not repeat it.
     Names only, never a path on the person's disk.
     """
-    mounts = getattr(session, "folders", None) or {}
-    current = tuple(sorted(mounts))
-    if current == tuple(getattr(session, "folders_announced", ()) or ()):
-        return content
-    session.folders_announced = current
-    note = device.folders_note(mounts) or (
-        "<attached_folders>\nNo folders are attached to this chat any more. Do not use /folders/ paths.\n</attached_folders>"
-    )
-    return _prepend_context(content, note)
+    note = device.folders_change_note(session)
+    return _prepend_context(content, note) if note else content
+
+
+def _save_folders(conversation_id: Any, mounts: dict) -> None:
+    """Keep a chat's folders on its conversation, so reopening it (here or in
+    a browser) brings them back. Best effort: a chat whose folders could not be
+    saved still works in them now."""
+    if conversation_id is None:
+        return
+    try:
+        with next(db_session()) as db:
+            conv = get_conversation(db, conversation_id)
+            if conv is None:
+                return
+            meta = {k: v for k, v in (conv.meta or {}).items() if k != device.META_KEY}
+            if mounts:
+                meta[device.META_KEY] = device.folders_to_meta(mounts)
+            conv.meta = meta
+            db.add(conv)
+            db.commit()
+    except Exception:
+        logger.warning("agents: folders not saved on %s", conversation_id, exc_info=True)
 
 
 class AttachedFolderIn(BaseModel):
@@ -823,6 +837,7 @@ async def set_session_folders(
         raise HTTPException(422, f"Agent {agent_type!r} does not work in attached folders.")
     _core_session.touch_session(session)
     session.folders = device.mount_folders([f.model_dump() for f in body.folders])
+    _save_folders(getattr(session, "conversation_id", None), session.folders)
     return {"folders": [{"mount": name, "grant_id": f.grant_id, "name": f.name} for name, f in session.folders.items()]}
 
 
@@ -1586,6 +1601,10 @@ def _create_insights_session_with_conversation(agent_type: str, session_id: str,
             session.conversation_id = conv.id
             session.recorder = ConversationRecorder(conv.id, session_id=session_id)
             session.resume = is_resume
+            # A reopened chat works in the folders it was given (#603); the
+            # agent is told in its opening turn, or at the first message. A
+            # new conversation has none to give.
+            session.folders = device.folders_from_meta(conv.meta)
     except Exception:
         logger.warning(
             "agents: conversation persistence unavailable for insights %s — "

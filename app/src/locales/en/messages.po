@@ -717,6 +717,10 @@ msgstr "{name} is connected. The insights chat can use its tools now."
 msgid "{name} is done"
 msgstr "{name} is done"
 
+#: src/components/workspace/Folders.jsx
+msgid "{name} is not on this computer"
+msgstr "{name} is not on this computer"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} needs your input"
@@ -1411,6 +1415,10 @@ msgstr "A change that matches a guardrail arrives blocked and can never apply on
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
+
+#: src/components/workspace/Folders.jsx
+msgid "A chat can work in up to 8 folders. Remove one to add another."
+msgstr "A chat can work in up to 8 folders. Remove one to add another."
 
 #: src/components/content/ContentWorkspace.jsx
 #~ msgid "A clearer brief produces sharper content. Skip if you'd rather Duct decide."
@@ -2496,6 +2504,10 @@ msgstr "Attach a file — or drop one here"
 #: src/components/workspace/ChatInput.jsx
 msgid "Attach files"
 msgstr "Attach files"
+
+#: src/components/workspace/Folders.jsx
+msgid "Attach files or a folder"
+msgstr "Attach files or a folder"
 
 #: src/components/workspace/ChatInput.jsx
 #~ msgid "Attach image"
@@ -4610,6 +4622,10 @@ msgstr "Duct builds and maintains the built-in sources, and they feed briefs, al
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr "Duct can no longer read its saved sign-in. Reconnect to use it again."
 
+#: src/components/FoldersCard.jsx
+msgid "Duct can work only in the folders you attached to a chat. The files stay here; revoking one takes effect at once, in every chat."
+msgstr "Duct can work only in the folders you attached to a chat. The files stay here; revoking one takes effect at once, in every chat."
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct can’t call that address."
 msgstr "Duct can’t call that address."
@@ -4763,6 +4779,10 @@ msgstr "Duct proposes this plan."
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Duct publishes through these, with your own accounts, and reads each post's numbers back from them."
 #~ msgstr "Duct publishes through these, with your own accounts, and reads each post's numbers back from them."
+
+#: src/components/workspace/Folders.jsx
+msgid "Duct reaches only the folders on this chat."
+msgstr "Duct reaches only the folders on this chat."
 
 #: src/components/content/FeedSummary.jsx
 #~ msgid "Duct read {span} and found nothing a reader would notice, so it made no model call and changed nothing."
@@ -5373,6 +5393,10 @@ msgstr "Fetching sitemap"
 msgid "Fewer videos in week two, and start with the before-and-after…"
 msgstr "Fewer videos in week two, and start with the before-and-after…"
 
+#: src/components/workspace/Folders.jsx
+msgid "Files…"
+msgstr "Files…"
+
 #: src/components/audit/AuditReportV1.jsx
 msgid "Fill-In"
 msgstr "Fill-In"
@@ -5497,6 +5521,18 @@ msgstr "Fixed, so your copy stands in for the built-in"
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "Fixes from an audit or a conversation land here for you to approve."
+
+#: src/components/workspace/Folders.jsx
+msgid "Folder…"
+msgstr "Folder…"
+
+#: src/components/FoldersCard.jsx
+msgid "Folders on this computer"
+msgstr "Folders on this computer"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folders this chat works in"
+msgstr "Folders this chat works in"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Following redirects…"
@@ -6721,6 +6757,10 @@ msgstr "Last checked {lastChecked} · {sourceCount, plural, one {# source connec
 #~ msgid "Last checked {lastChecked}. {sourceCount, plural, one {# source connected.} other {# sources connected.}}"
 #~ msgstr "Last checked {lastChecked}. {sourceCount, plural, one {# source connected.} other {# sources connected.}}"
 
+#: src/components/FoldersCard.jsx
+msgid "Last used {used}"
+msgstr "Last used {used}"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Late-paying client? Say this, word for word."
 msgstr "Late-paying client? Say this, word for word."
@@ -7524,6 +7564,10 @@ msgstr "Most recent"
 msgid "Most saved"
 msgstr "Most saved"
 
+#: src/components/FoldersCard.jsx
+msgid "Moved or deleted since it was attached"
+msgstr "Moved or deleted since it was attached"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "My timezone"
@@ -8108,6 +8152,10 @@ msgstr "None on yet. Switch on where this brand posts."
 msgid "None yet. An agent shows up here once you allow it."
 msgstr "None yet. An agent shows up here once you allow it."
 
+#: src/components/FoldersCard.jsx
+msgid "None yet. Attach one from the paperclip in a chat."
+msgstr "None yet. Attach one from the paperclip in a chat."
+
 #: src/components/content/PlanDayOne.jsx
 msgid "None yet. Duct asks what you want to be known for."
 msgstr "None yet. Duct asks what you want to be known for."
@@ -8189,6 +8237,10 @@ msgstr "Not now"
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
 msgstr "not on {engine}"
+
+#: src/components/workspace/Folders.jsx
+msgid "not on this computer"
+msgstr "not on this computer"
 
 #: src/components/models/TierCard.jsx
 msgid "Not on this engine"
@@ -8849,6 +8901,10 @@ msgstr "Open Discover"
 #: src/app/(start)/start/page.jsx
 msgid "Open Duct"
 msgstr "Open Duct"
+
+#: src/components/workspace/Folders.jsx
+msgid "Open Duct for desktop to keep working in these folders."
+msgstr "Open Duct for desktop to keep working in these folders."
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings"
@@ -10158,6 +10214,10 @@ msgstr "Reasons before answering. Better on complex sites."
 msgid "Recent"
 msgstr "Recent"
 
+#: src/components/workspace/Folders.jsx
+msgid "Recent folders"
+msgstr "Recent folders"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
 msgstr "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
@@ -10393,6 +10453,10 @@ msgstr "Remove {memberEmail}"
 #: src/components/workspace/Attachments.jsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
+
+#: src/components/workspace/Folders.jsx
+msgid "Remove {name} from this chat"
+msgstr "Remove {name} from this chat"
 
 #: src/components/ProjectMembers.jsx
 msgid "Remove {removalTarget}?"
@@ -10742,6 +10806,7 @@ msgstr "Revise with Duct"
 msgid "Revise with Duct and ask for a review to get one."
 msgstr "Revise with Duct and ask for a review to get one."
 
+#: src/components/FoldersCard.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke"
 msgstr "Revoke"
@@ -10754,6 +10819,10 @@ msgstr "Revoke “{rowName}”?"
 #~ msgid "Revoke “{tokenName}”?"
 #~ msgstr "Revoke “{tokenName}”?"
 
+#: src/components/FoldersCard.jsx
+msgid "Revoke {name}"
+msgstr "Revoke {name}"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke {rowName}"
 msgstr "Revoke {rowName}"
@@ -10765,6 +10834,10 @@ msgstr "Revoke {rowName}"
 #: src/components/ProjectMembers.jsx
 msgid "Revoke invitation to {invitee}"
 msgstr "Revoke invitation to {invitee}"
+
+#: src/components/FoldersCard.jsx
+msgid "Revoking…"
+msgstr "Revoking…"
 
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
@@ -12677,6 +12750,10 @@ msgstr "That didn’t work."
 msgid "That doesn't look like a link."
 msgstr "That doesn't look like a link."
 
+#: src/components/FoldersCard.jsx
+msgid "That folder could not be revoked. Try again."
+msgstr "That folder could not be revoked. Try again."
+
 #: src/components/content/FormatLibrary.jsx
 msgid "That format could not be deleted — it is still in the library."
 msgstr "That format could not be deleted — it is still in the library."
@@ -12852,6 +12929,14 @@ msgstr "the execution queue"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "The first line is the hook."
+
+#: src/components/workspace/Folders.jsx
+msgid "The folder picker did not open. Try again."
+msgstr "The folder picker did not open. Try again."
+
+#: src/components/workspace/Folders.jsx
+msgid "The folders did not save. Try again."
+msgstr "The folders did not save. Try again."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
