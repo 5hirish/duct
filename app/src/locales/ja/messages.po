@@ -180,7 +180,7 @@ msgstr "{0, plural, other {Duct はこれを # 回記録しました}}"
 msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
 msgstr "{0, plural, other {その日に#回実行}}"
 
-#. placeholder {0}: view.total
+#. placeholder {0}: catalog.total
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "{0, plural, one {Search # source} other {Search # sources}}"
 msgstr "{0, plural, other {# ソースを検索}}"
@@ -257,6 +257,12 @@ msgstr "{0}件の一致"
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "{0} models at {1}"
 #~ msgstr ""
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: slides.length
+#: src/components/connections/ToolboxHero.jsx
+msgid "{0} of {1}"
+msgstr "{0} / {1}"
 
 #. placeholder {0}: action.missed
 #: src/components/content/PlanQuickActions.jsx
@@ -349,8 +355,12 @@ msgid "{competitors, plural, one {# competitor} other {# competitors}}"
 msgstr "{competitors, plural, other {# 競合}}"
 
 #: src/app/(app)/connections/page.jsx
-msgid "{connectedCount, plural, one {# source connected} other {# sources connected}}"
-msgstr "{connectedCount, plural, other {# ソースが接続済み}}"
+#~ msgid "{connectedCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgstr "{connectedCount, plural, other {# ソースが接続済み}}"
+
+#: src/app/(app)/connections/page.jsx
+msgid "{connectedWords} · {needsWords}"
+msgstr "{connectedWords} · {needsWords}"
 
 #: src/components/AppSidebar.jsx
 #~ msgid "{connectionCount, plural, one {Connections · # active} other {Connections · # active}}"
@@ -715,8 +725,12 @@ msgid "{missed, plural, one {# missed} other {# missed}}"
 msgstr "{missed, plural, other {# 件の未投稿}}"
 
 #: src/app/(app)/connections/page.jsx
-msgid "{missing, plural, one {Connected · # permission missing} other {Connected · # permissions missing}}"
-msgstr "{missing, plural, other {接続済み · # 権限が不足}}"
+msgid "{missing, plural, one {# permission missing} other {# permissions missing}}"
+msgstr "{missing, plural, other {#件の権限が不足}}"
+
+#: src/app/(app)/connections/page.jsx
+#~ msgid "{missing, plural, one {Connected · # permission missing} other {Connected · # permissions missing}}"
+#~ msgstr "{missing, plural, other {接続済み · # 権限が不足}}"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{missing} of {images} images have no description"
@@ -762,6 +776,10 @@ msgstr "{name} は接続済みです。インサイトチャットはそのツ�
 msgid "{name} is done"
 msgstr "{name} が完了しました"
 
+#: src/components/workspace/Folders.jsx
+msgid "{name} is not on this computer"
+msgstr "{name} はこのコンピューター上にありません"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} に入力が必要です"
@@ -793,6 +811,10 @@ msgstr "{name}は添付されませんでした — 画像、PDF、またはテ�
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — the limit is {max} MB per file."
 msgstr "{name}は添付されませんでした — ファイルあたりの上限は{max}MBです。"
+
+#: src/app/(app)/connections/page.jsx
+msgid "{needsYou, plural, one {# needs you} other {# need you}}"
+msgstr "{needsYou, plural, other {#件の対応が必要}}"
 
 #: src/components/insights/Desk.jsx
 #~ msgid "{needsYou, plural, one {# thing needs you.} other {# things need you.}}"
@@ -962,6 +984,14 @@ msgstr "{projects, plural, one {# プロジェクト} other {# プロジェク�
 #: src/components/workspace/AgentChat.jsx
 msgid "{ranTier} · {requestedTier} is rate limited"
 msgstr "{ranTier} · {requestedTier} はレート制限されています"
+
+#: src/app/(app)/connections/page.jsx
+msgid "{reachable, plural, one {# connected} other {# connected}}"
+msgstr "{reachable, plural, other {#件接続済み}}"
+
+#: src/app/(app)/connections/page.jsx
+msgid "{reachable, plural, one {# source connected} other {# sources connected}}"
+msgstr "{reachable, plural, other {#個のソースが接続済み}}"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "{read}, partly read"
@@ -1537,6 +1567,10 @@ msgstr "ガードレールに一致する変更はブロックされ、単独で
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "変更履歴やリリースノートのデータベース。Duct は実行ごとにその行を一度読むだけで、ワークスペースのほかの部分は読みません。"
 
+#: src/components/workspace/Folders.jsx
+msgid "A chat can work in up to 8 folders. Remove one to add another."
+msgstr "チャットで指定できるフォルダは最大8つです。追加するには1つ削除してください。"
+
 #: src/components/content/ContentWorkspace.jsx
 #~ msgid "A clearer brief produces sharper content. Skip if you'd rather Duct decide."
 #~ msgstr "より明確なブリーフは、よりシャープなコンテンツを生み出します。Ductに任せる場合はスキップしてください。"
@@ -1572,6 +1606,10 @@ msgstr "あなたのために書かれた指摘事項"
 #: src/components/audit/QuickCheck.jsx
 msgid "A fix list ranked by impact, with the change written for you"
 msgstr "影響の大きい順に並べた修正リスト。変更内容も書き起こします"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "A folder on this computer. In a chat it is attached to, Duct reads the files here and saves what it makes beside them. Nothing uploads, and nothing outside this folder can be reached."
+msgstr "このコンピュータ上のフォルダです。添付されたチャット内で、Ductはここにあるファイルを読み込み、作成したものを同じ場所に保存します。アップロードは一切行われず、このフォルダ外にはアクセスできません。"
 
 #: src/app/(app)/audit/seo/page.jsx
 msgid "A free score in about ten seconds. No AI needed."
@@ -1851,6 +1889,10 @@ msgstr "追加"
 msgid "Add a first comment"
 msgstr "最初のコメントを追加"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Add a folder"
+msgstr "フォルダを追加"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Add a guardrail"
 msgstr "ガードレールを追加"
@@ -1940,6 +1982,10 @@ msgstr "ガードレールを追加"
 msgid "Add it once and it works in every repo. Your agent does the reading on its own subscription, so Duct spends none of your model keys on it. What it reads only fills gaps; it changes what you set only when you ask, and you can undo any edit from Activity."
 msgstr "一度追加すれば、すべてのリポジトリで使えます。読み込みはエージェント自身のサブスクリプションで行うため、Duct があなたのモデルキーを消費することはありません。読み込んだ内容は空欄を埋めるだけで、あなたが設定した内容は頼んだときだけ変更します。どの変更もアクティビティから元に戻せます。"
 
+#: src/components/connections/FolderTiles.jsx
+msgid "Add it to any chat from the paperclip, under Recent folders."
+msgstr "クリップアイコンの「最近のフォルダ」から任意のチャットに追加できます。"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Add one or more names, separated by commas."
 msgstr "1つ以上の名前をコンマで区切って追加してください。"
@@ -1989,8 +2035,8 @@ msgid "Add yours"
 msgstr "自分のツールを追加"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Added by you"
-msgstr "あなたが追加しました"
+#~ msgid "Added by you"
+#~ msgstr "あなたが追加しました"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Added to your {draftedName} project"
@@ -2659,6 +2705,10 @@ msgstr "ファイルを添付 — またはここにドロップ"
 msgid "Attach files"
 msgstr "ファイルを添付"
 
+#: src/components/workspace/Folders.jsx
+msgid "Attach files or a folder"
+msgstr "ファイルまたはフォルダを添付"
+
 #: src/components/workspace/ChatInput.jsx
 #~ msgid "Attach image"
 #~ msgstr "画像を添付"
@@ -2916,6 +2966,7 @@ msgstr "ブリーフ"
 #~ msgstr "ブリーフ: {label}"
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/connections/ToolboxHero.jsx
 #: src/lib/agentScopes.js
 msgid "Briefs"
 msgstr "ブリーフ"
@@ -2929,6 +2980,7 @@ msgstr "ブリーフ"
 #~ msgstr "ブリーフ、承認した変更とその効果"
 
 #: src/components/connections/BringAnyTool.jsx
+#: src/components/connections/ToolboxHero.jsx
 msgid "Bring any tool"
 msgstr "任意のツールを連携"
 
@@ -2962,16 +3014,16 @@ msgid "Building your plan"
 msgstr "プランを作成中"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Built by"
-msgstr "作成者"
+#~ msgid "Built by"
+#~ msgstr "作成者"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Built by anyone"
-msgstr "誰でも構築可能"
+#~ msgid "Built by anyone"
+#~ msgstr "誰でも構築可能"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Built by Duct"
-msgstr "Ductが作成"
+#~ msgid "Built by Duct"
+#~ msgstr "Ductが作成"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Built-in"
@@ -3121,6 +3173,10 @@ msgstr "キャプション"
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
 msgstr "有料、オーガニック、プロダクトインテリジェンスのユースケース全体に適用される、永続的なビジネスコンテキストをキャプチャします。"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "carousel"
+msgstr "カルーセル"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Casting your narrator…"
 msgstr "ナレーターを選定中…"
@@ -3208,6 +3264,10 @@ msgstr "料金の一部で請求される"
 #: src/components/models/UsagePanel.jsx
 msgid "Charges on your own provider key. Duct never bills them."
 msgstr "ご自身のプロバイダーキーで課金されます。Duct が請求することはありません。"
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Charts"
+msgstr "チャート"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
@@ -3394,6 +3454,10 @@ msgstr "クライアントID"
 #: src/components/audit/AuditReportV1.jsx
 msgid "Client-rendered pages — Google Wave 1 may see empty content."
 msgstr "クライアントレンダリングされたページ — Google Wave 1ではコンテンツが空になる場合があります。"
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Clips"
+msgstr "クリップ"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/content/CloneFromUrlDialog.jsx
@@ -3706,7 +3770,6 @@ msgstr "最初のソースを接続"
 
 #: src/app/(app)/connections/page.jsx
 #: src/app/(auth)/desktop-auth/page.js
-#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/ManualConnectorCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
@@ -4321,6 +4384,10 @@ msgstr "日 {dayNumber}"
 msgid "Decisions"
 msgstr "決定事項"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Decks"
+msgstr "スライド資料"
+
 #: src/components/CookieConsent.jsx
 msgid "Decline"
 msgstr "拒否する"
@@ -4799,6 +4866,14 @@ msgstr "Duct は組み込みソースを構築・維持し、ブリーフ、ア�
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr "Ductは保存されたサインインを読み取れなくなりました。再度使用するには再接続してください。"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Duct can read and save files in a folder on your computer. A browser cannot reach your folders, so this needs the desktop app."
+msgstr "Ductはコンピュータ上のフォルダ内にあるファイルを読み書きできます。ブラウザからはアクセスできないため、デスクトップアプリが必要です。"
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Duct can work only in the folders you attached to a chat. The files stay here; revoking one takes effect at once, in every chat."
+#~ msgstr "Duct がアクセスできるのはチャットに添付したフォルダのみです。ファイルはここに残ります。アクセス権を取り消すと、すべてのチャットに即座に反映されます。"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct can’t call that address."
 msgstr "Duct はそのアドレスを呼び出せません。"
@@ -4810,6 +4885,10 @@ msgstr "現在、Duct は何も読み取ることができません。以前に�
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Duct can't read this type yet"
 msgstr "Ductはこのタイプをまだ読み取れません"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Duct cannot find it where it was. Revoke it, then add the folder again from its new place."
+msgstr "Ductが元の場所でフォルダを見つけられません。取り消してから、新しい場所からフォルダを再度追加してください。"
 
 #: src/app/(start)/start/page.jsx
 msgid "Duct checks a number before it trusts it."
@@ -4952,6 +5031,10 @@ msgstr "Ductはこのプランを提案します。"
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Duct publishes through these, with your own accounts, and reads each post's numbers back from them."
 #~ msgstr "Duct はこれらを通じてあなた自身のアカウントで投稿し、各投稿の数値をそこから読み取ります。"
+
+#: src/components/workspace/Folders.jsx
+#~ msgid "Duct reaches only the folders on this chat."
+#~ msgstr "Duct がアクセスできるのはこのチャットのフォルダのみです。"
 
 #: src/components/content/FeedSummary.jsx
 #~ msgid "Duct read {span} and found nothing a reader would notice, so it made no model call and changed nothing."
@@ -5339,6 +5422,10 @@ msgstr "すべてのエージェントがすべてのプロジェクトでこれ
 msgid "Every channel"
 msgstr "すべてのチャネル"
 
+#: src/components/connections/FolderTiles.jsx
+msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
+msgstr "このフォルダを使用しているすべてのチャットから解除されます。ファイルはそのまま残り、Ductがコピーを保持することはありません。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Every dashboard called it healthy"
 #~ msgstr "すべてのダッシュボードが健全だと示していました"
@@ -5488,6 +5575,10 @@ msgstr "有効期限 {expires}"
 msgid "Export {format}"
 msgstr "{format}をエクスポート"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Exports"
+msgstr "エクスポート"
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Extras, off until you turn them on"
 msgstr "オンにするまで無効な追加機能"
@@ -5571,6 +5662,10 @@ msgstr "サイトマップを取得中"
 #: src/components/content/PlanViewport.jsx
 msgid "Fewer videos in week two, and start with the before-and-after…"
 msgstr "2週目の動画を減らして、ビフォーアフターから始めてください…"
+
+#: src/components/workspace/Folders.jsx
+msgid "Files…"
+msgstr "ファイル…"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "Fill-In"
@@ -5696,6 +5791,26 @@ msgstr "固定。あなたのコピーが組み込みの代わりになります
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "監査または会話からの修正は、あなたの承認のためにここに表示されます。"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Folder · this computer"
+msgstr "フォルダ · このコンピュータ"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folder…"
+msgstr "フォルダ…"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Folders"
+msgstr "フォルダ"
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Folders on this computer"
+#~ msgstr "このコンピューター上のフォルダ"
+
+#: src/components/workspace/Folders.jsx
+msgid "Folders this chat works in"
+msgstr "このチャットで操作するフォルダ"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Following redirects…"
@@ -5919,6 +6034,10 @@ msgstr "{providerName}からキーを取得 →"
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Get a new free audit →"
 msgstr "新しい無料監査を取得 →"
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Get Duct for desktop"
+msgstr "デスクトップ版Ductを入手"
 
 #: src/lib/breadcrumbs.js
 msgid "Get started"
@@ -6933,6 +7052,18 @@ msgstr "最終確認 {lastChecked} · {sourceCount, plural, other {#つのソー
 #~ msgid "Last checked {lastChecked}. {sourceCount, plural, one {# source connected.} other {# sources connected.}}"
 #~ msgstr "最終確認 {lastChecked}。{sourceCount, plural, one {# ソースが接続済みです} other {# ソースが接続済みです}}"
 
+#: src/components/FoldersCard.jsx
+#~ msgid "Last used {used}"
+#~ msgstr "最終使用: {used}"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Last used {used}."
+msgstr "最終使用: {used}。"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Last used {used}. Add it to any chat from the paperclip, under Recent folders."
+msgstr "最終使用: {used}。クリップアイコンの「最近のフォルダ」から任意のチャットに追加できます。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Late-paying client? Say this, word for word."
 msgstr "支払い遅延のクライアント？この言葉をそのまま"
@@ -7451,6 +7582,7 @@ msgstr "ブランドの説明と同じ"
 msgid "Maybe"
 msgstr "どちらとも言えない"
 
+#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/ConnectorSource.jsx
 #: src/components/connections/ConnectorTile.jsx
 msgid "MCP"
@@ -7716,6 +7848,10 @@ msgstr "{label}への投稿について"
 #~ msgid "More sources"
 #~ msgstr "その他のソース"
 
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "More tools"
+msgstr "その他のツール"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Most of the page appears only after scripts run"
 msgstr "ページの大半は、スクリプトの実行後にしか表示されません"
@@ -7735,6 +7871,14 @@ msgstr "最新"
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
 msgstr "最も保存されたもの"
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Moved or deleted since it was attached"
+#~ msgstr "添付後に移動または削除されました"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Moved or deleted since it was attached, so chats that had it cannot reach it."
+msgstr "添付後に移動または削除されたため、使用していたチャットからアクセスできません。"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
@@ -7788,13 +7932,14 @@ msgstr "トークンにbusiness_managementがない場合（アカウント検�
 msgid "Needs an update"
 msgstr "アップデートが必要です"
 
+#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Needs attention"
 msgstr "注意が必要です"
 
 #: src/components/connections/McpConnectors.jsx
-msgid "Needs attention · {reason}"
-msgstr "注意が必要です · {reason}"
+#~ msgid "Needs attention · {reason}"
+#~ msgstr "注意が必要です · {reason}"
 
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
@@ -7891,6 +8036,10 @@ msgstr "新しいスレッド"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "New: {newFindings}"
 msgstr "新規: {newFindings}"
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Next"
+msgstr "次へ"
 
 #: src/components/content/PlanCalendar.jsx
 msgid "Next month"
@@ -8320,6 +8469,10 @@ msgstr "まだ何もオンになっていません。このブランドが投稿
 msgid "None yet. An agent shows up here once you allow it."
 msgstr "まだありません。エージェントは許可するとここに表示されます。"
 
+#: src/components/FoldersCard.jsx
+#~ msgid "None yet. Attach one from the paperclip in a chat."
+#~ msgstr "まだありません。チャットのペーパークリップアイコンから添付してください。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "None yet. Duct asks what you want to be known for."
 msgstr "まだありません。Ductはあなたが何で知られたいかを尋ねます。"
@@ -8354,7 +8507,6 @@ msgid "Not confirmed yet"
 msgstr "未確認"
 
 #: src/app/(app)/connections/page.jsx
-#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/ManualConnectorCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
@@ -8374,6 +8526,10 @@ msgstr "トレンドをグラフ化するのに十分な日付付き投稿がま
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "not found"
+msgstr "見つかりません"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Not found"
 msgstr "見つかりません"
 
 #: src/components/connections/ConnectorPermissions.jsx
@@ -8405,6 +8561,10 @@ msgstr "今はしない"
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
 msgstr "{engine}では利用できません"
+
+#: src/components/workspace/Folders.jsx
+msgid "not on this computer"
+msgstr "このコンピューター上にありません"
 
 #: src/components/models/TierCard.jsx
 msgid "Not on this engine"
@@ -8569,6 +8729,10 @@ msgstr "これらのフィルターでは何も見つかりません。"
 #: src/components/content/PlanKanban.jsx
 #~ msgid "Nothing here yet."
 #~ msgstr "ここにはまだ何もありません。"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Nothing here."
+msgstr "ここには何もありません。"
 
 #: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
@@ -8839,6 +9003,14 @@ msgstr "リクエストに応じて"
 msgid "On slide {0}"
 msgstr "スライド {0} に"
 
+#: src/components/connections/FolderTiles.jsx
+msgid "On this computer"
+msgstr "このコンピュータ上"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "On this computer. Attach it to a chat from the paperclip."
+msgstr "このコンピュータ上。クリップアイコンからチャットに添付します。"
+
 #: src/lib/credentialStorage.js
 msgid "On this device"
 msgstr "このデバイスで"
@@ -9077,6 +9249,10 @@ msgstr "Discoverを開く"
 #: src/app/(start)/start/page.jsx
 msgid "Open Duct"
 msgstr "Ductを開く"
+
+#: src/components/workspace/Folders.jsx
+msgid "Open Duct for desktop to keep working in these folders."
+msgstr "これらのフォルダで作業を続けるには Duct デスクトップアプリを開いてください。"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings"
@@ -9844,6 +10020,10 @@ msgstr "プレビュー"
 msgid "Preview failed: {previewError}"
 msgstr "プレビューに失敗しました: {previewError}"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Previous"
+msgstr "前へ"
+
 #: src/components/audit/PreviousAudits.jsx
 msgid "Previous audits"
 msgstr "以前の監査"
@@ -10406,6 +10586,10 @@ msgstr "回答前の理由。複雑なサイトでより効果的です。"
 msgid "Recent"
 msgstr "最近"
 
+#: src/components/workspace/Folders.jsx
+msgid "Recent folders"
+msgstr "最近使用したフォルダ"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
 msgstr "ドラフトエージェントが従うレシピ。それぞれがどのメディアとチャネル向けかを示し、組み込みはカスタマイズ可能です。"
@@ -10422,7 +10606,6 @@ msgstr "推奨されるアクション"
 #~ msgid "recomputed at the next call"
 #~ msgstr "次回の呼び出し時に再計算されます"
 
-#: src/app/(app)/connections/page.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -10472,6 +10655,10 @@ msgstr "記録済み"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "記録済み {recordedAgo}"
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Recordings"
+msgstr "録音"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Recurring hashtags"
@@ -10641,6 +10828,10 @@ msgstr "{memberEmail}を削除"
 #: src/components/workspace/Attachments.jsx
 msgid "Remove {name}"
 msgstr "{name}を削除"
+
+#: src/components/workspace/Folders.jsx
+msgid "Remove {name} from this chat"
+msgstr "このチャットから {name} を削除"
 
 #: src/components/ProjectMembers.jsx
 msgid "Remove {removalTarget}?"
@@ -10991,6 +11182,7 @@ msgstr "Ductで修正"
 msgid "Revise with Duct and ask for a review to get one."
 msgstr "Ductで改稿し、レビューをリクエストしてください。"
 
+#: src/components/connections/FolderTiles.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke"
 msgstr "取り消す"
@@ -11003,6 +11195,14 @@ msgstr "「{rowName}」を取り消しますか？"
 #~ msgid "Revoke “{tokenName}”?"
 #~ msgstr "「{tokenName}」を取り消しますか？"
 
+#: src/components/FoldersCard.jsx
+#~ msgid "Revoke {name}"
+#~ msgstr "{name} のアクセス権を取り消す"
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Revoke {name}?"
+msgstr "{name}を取り消しますか？"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke {rowName}"
 msgstr "{rowName} を取り消す"
@@ -11014,6 +11214,10 @@ msgstr "{rowName} を取り消す"
 #: src/components/ProjectMembers.jsx
 msgid "Revoke invitation to {invitee}"
 msgstr "{invitee}への招待を取り消す"
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Revoking…"
+#~ msgstr "取り消し中…"
 
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
@@ -11994,6 +12198,7 @@ msgid "Short description"
 msgstr "短い説明"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanList.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Show"
@@ -12063,6 +12268,11 @@ msgstr "過去の履歴を表示"
 #: src/components/workspace/AgentChat.jsx
 #~ msgid "Show reasoning"
 #~ msgstr "理由を表示"
+
+#. placeholder {0}: i + 1
+#: src/components/connections/ToolboxHero.jsx
+msgid "Show slide {0}"
+msgstr "スライド {0} を表示"
 
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "Show superseded"
@@ -12209,6 +12419,7 @@ msgstr "サインイン後、できることを選択します。"
 #~ msgid "Sign-in command for OpenCode"
 #~ msgstr "OpenCode のサインインコマンド"
 
+#: src/app/(app)/connections/page.jsx
 #: src/lib/mcpServers.js
 msgid "Sign-in expired"
 msgstr "サインインの有効期限が切れました"
@@ -12334,6 +12545,10 @@ msgstr "TikTok検索をスキップしました"
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "スキップしても問題ありません — Ductは確認できなかったことを伝えます。"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "slide"
+msgstr "スライド"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "slide {n}"
 msgstr "スライド {n}"
@@ -12439,8 +12654,8 @@ msgid "Something missing? <0>Tell us</0>"
 msgstr "何か足りませんか？ <0>教えてください</0>"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Something needs attention"
-msgstr "対応が必要です"
+#~ msgid "Something needs attention"
+#~ msgstr "対応が必要です"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
@@ -12584,7 +12799,6 @@ msgid "Starting…"
 msgstr "開始中…"
 
 #: src/app/(app)/execute/page.jsx
-#: src/components/connections/ConnectorBrowser.jsx
 msgid "Status"
 msgstr "ステータス"
 
@@ -12975,6 +13189,10 @@ msgstr "うまくいきませんでした。"
 msgid "That doesn't look like a link."
 msgstr "リンクのようには見えません。"
 
+#: src/components/FoldersCard.jsx
+#~ msgid "That folder could not be revoked. Try again."
+#~ msgstr "フォルダのアクセス権を取り消せませんでした。もう一度お試しください。"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "That format could not be deleted — it is still in the library."
 msgstr "その形式は削除できませんでした。ライブラリに残っています。"
@@ -13150,6 +13368,14 @@ msgstr "実行キュー"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "最初の1行がフックです。"
+
+#: src/components/workspace/Folders.jsx
+msgid "The folder picker did not open. Try again."
+msgstr "フォルダ選択ツールを開けませんでした。もう一度お試しください。"
+
+#: src/components/workspace/Folders.jsx
+msgid "The folders did not save. Try again."
+msgstr "フォルダを保存できませんでした。もう一度お試しください。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
@@ -13376,8 +13602,8 @@ msgid "The turn the model read was composed from these, on top of your message �
 msgstr "モデルが読み込んだターンは、これらの情報とあなたのメッセージに基づいて構成されました。これは、このプロジェクトのすべての実行が開始される方法と同じです。"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "The vendor's MCP server"
-msgstr "ベンダーのMCPサーバー"
+#~ msgid "The vendor's MCP server"
+#~ msgstr "ベンダーのMCPサーバー"
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -13418,6 +13644,10 @@ msgstr "次に、Claude Codeで、<0>/mcp</0>を実行し、Ductを選択して�
 #: src/components/content/PublishModal.jsx
 msgid "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
 msgstr "投稿に使うアカウントがまだありません。「アカウント」タブでスケジューラーを接続し、投稿したいアカウントをリンクしてください。"
+
+#: src/components/workspace/Folders.jsx
+msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+msgstr "これらのフォルダは現在動作しますが、このチャットには保存されませんでした。後で再開した際、保持されません。"
 
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
@@ -14391,6 +14621,10 @@ msgstr "視聴"
 msgid "Watched to the end (%)"
 msgstr "最後まで視聴 (%)"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Ways to start"
+msgstr "開始方法"
+
 #: src/components/LoadError.jsx
 msgid "We couldn’t load {what}."
 msgstr "{what}を読み込めませんでした。"
@@ -14905,6 +15139,10 @@ msgstr "作業"
 msgid "Work alongside me"
 msgstr "一緒に作業"
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Work in a folder"
+msgstr "フォルダで作業"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Work still moving — mine or yours. Nothing here waits on you."
 #~ msgstr "作業は進行中 — あなたのものでも私のものでも。ここでは何もあなたを待ちません。"
@@ -14942,8 +15180,8 @@ msgid "Working…"
 msgstr "作業中…"
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Worth adding next"
-msgstr "次に追加すべきもの"
+#~ msgid "Worth adding next"
+#~ msgstr "次に追加すべきもの"
 
 #. placeholder {0}: r.scroll_past
 #: src/components/content/PublishReviewPanel.jsx
@@ -15350,6 +15588,10 @@ msgstr "あなたの編集はまだここにありますが、保存されませ
 #: src/components/audit/ExecutionOffer.jsx
 msgid "your email"
 msgstr "メールアドレス"
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."
+msgstr "エクスポート、スライド資料、録音はフォルダ内に保存されます。Ductはこのコンピュータ上でそれらを読み込み、作成したものを同じ場所に保存します。アップロードは一切行われません。"
 
 #: src/lib/contentFeedLabels.js
 msgid "Your feeds"

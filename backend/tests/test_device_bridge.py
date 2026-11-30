@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import pytest
 from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend
 from fastapi import FastAPI
+from langchain_core.messages import AIMessage
 from fastapi.testclient import TestClient
 
 import routes.agents as agent_routes
@@ -465,3 +466,139 @@ def test_the_agent_hears_about_a_change_of_folders_once():
     assert "/folders/Exports/" in str(first)
     assert second == "and the week before?"
     assert "No folders are attached" in str(removed)
+
+
+# ---------------------------------------------------------------------------
+# A chat keeps its folders: saved on the conversation, back when it reopens
+# ---------------------------------------------------------------------------
+
+def test_stored_folders_are_mounted_again_and_anything_malformed_is_skipped():
+    assert device.folders_from_meta(None) == {}
+    assert device.folders_from_meta({"folders": "Exports"}) == {}
+    mounts = device.folders_from_meta({"folders": [
+        1, {"name": "No grant"}, {"grant_id": "g1", "name": "Exports"},
+    ]})
+    assert list(mounts) == ["Exports"]
+    assert device.folders_to_meta(mounts) == [{"grant_id": "g1", "name": "Exports"}]
+
+
+@pytest.fixture
+def stored(monkeypatch):
+    """A project and one insights conversation in a throwaway database the
+    routes read through ``db_session``."""
+    from sqlmodel import Session as DbSession
+
+    from models.content.conversation import AgentConversation
+    from models.project import Project
+    from tests.conftest import make_sqlite_engine
+
+    eng = make_sqlite_engine()
+    monkeypatch.setattr(agent_routes, "db_session", lambda: iter([DbSession(eng)]))
+    with DbSession(eng) as db:
+        owner = User(email="folders-owner@example.com")
+        db.add(owner)
+        db.commit()
+        db.refresh(owner)
+        project = Project(user_id=owner.id, name="Folders")
+        db.add(project)
+        db.commit()
+        db.refresh(project)
+        conv = AgentConversation(agent_type=AGENT, project_id=project.id, mode="insights")
+        db.add(conv)
+        db.commit()
+        db.refresh(conv)
+        ids = {"user": User(id=owner.id, email=owner.email), "project_id": project.id,
+               "conversation_id": conv.id}
+
+    def meta():
+        with DbSession(eng) as db:
+            return db.get(AgentConversation, ids["conversation_id"]).meta
+
+    ids["meta"] = meta
+    return ids
+
+
+def test_a_chats_folders_are_kept_on_its_conversation_by_name_and_grant(stored):
+    sid = str(uuid.uuid4())
+    try:
+        s = create_insights_session(sid, AGENT)
+        s.user_id = stored["user"].id
+        s.conversation_id = stored["conversation_id"]
+        res = _client(stored["user"]).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports"},
+        ]})
+        assert res.status_code == 200
+        assert res.json()["saved"] is True
+        assert stored["meta"]()["folders"] == [{"grant_id": "g1", "name": "Exports"}]
+
+        _client(stored["user"]).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": []})
+        assert "folders" not in stored["meta"](), "removing the last folder leaves nothing behind"
+    finally:
+        close_session(sid)
+
+
+def test_a_reopened_chat_comes_back_with_its_folders(stored):
+    first, again = str(uuid.uuid4()), str(uuid.uuid4())
+    try:
+        s = create_insights_session(first, AGENT)
+        s.user_id = stored["user"].id
+        s.conversation_id = stored["conversation_id"]
+        _client(stored["user"]).put(f"/api/agents/{AGENT}/sessions/{first}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports"},
+        ]})
+        body = {"project_id": str(stored["project_id"]),
+                "conversation_id": str(stored["conversation_id"]), "resume": True}
+        reopened = agent_routes._create_insights_session_with_conversation(AGENT, again, body)
+        assert reopened.conversation_id == stored["conversation_id"]
+        assert {n: f.grant_id for n, f in reopened.folders.items()} == {"Exports": "g1"}
+
+        fresh = agent_routes._create_insights_session_with_conversation(
+            AGENT, str(uuid.uuid4()), {"project_id": str(stored["project_id"]), "start_fresh": True},
+        )
+        assert fresh.folders == {}, "a new chat starts with no folders"
+        close_session(fresh.session_id)
+    finally:
+        close_session(first)
+        close_session(again)
+
+
+async def test_the_opening_turn_names_the_folders_a_chat_already_has(emitted):
+    from agents.insights.v1.runner import AutonomousInsightsRunner
+    from tests.fakes import RecordingFake
+
+    s = create_insights_session(str(uuid.uuid4()), AGENT)
+    s.folders = mount_folders([{"grant_id": "g1", "name": "Exports"}])
+    llm = RecordingFake(responses=[AIMessage(content="Reading it now.")])
+    try:
+        await AutonomousInsightsRunner(api_key="unused-no-network").run_session(
+            s.session_id, emitted, llm=llm, session=s, prompt="what's in my export?",
+            chat_idle_timeout=0.01,
+        )
+        opening = [m for m in llm.requests[0]["messages"] if m.type == "human"][-1]
+        assert "/folders/Exports/" in str(opening.content)
+        assert "what's in my export?" in str(opening.content)
+        assert s.folders_announced == ("Exports",), "the first message does not repeat it"
+    finally:
+        close_session(s.session_id)
+
+
+def test_a_save_that_fails_still_mounts_and_says_so(stored, monkeypatch):
+    sid = str(uuid.uuid4())
+    try:
+        s = create_insights_session(sid, AGENT)
+        s.user_id = stored["user"].id
+        s.conversation_id = stored["conversation_id"]
+
+        def broken():
+            raise RuntimeError("database went away")
+            yield  # pragma: no cover
+
+        monkeypatch.setattr(agent_routes, "db_session", broken)
+        res = _client(stored["user"]).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports"},
+        ]})
+        assert res.status_code == 200
+        assert res.json()["saved"] is False, "the composer says a reopened chat will not have them"
+        assert list(get_session(sid).folders) == ["Exports"], "the chat works in them now all the same"
+    finally:
+        close_session(sid)

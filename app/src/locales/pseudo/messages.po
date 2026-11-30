@@ -180,7 +180,7 @@ msgstr ""
 msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
 msgstr ""
 
-#. placeholder {0}: view.total
+#. placeholder {0}: catalog.total
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "{0, plural, one {Search # source} other {Search # sources}}"
 msgstr ""
@@ -257,6 +257,12 @@ msgstr ""
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "{0} models at {1}"
 #~ msgstr ""
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: slides.length
+#: src/components/connections/ToolboxHero.jsx
+msgid "{0} of {1}"
+msgstr ""
 
 #. placeholder {0}: action.missed
 #: src/components/content/PlanQuickActions.jsx
@@ -349,7 +355,11 @@ msgid "{competitors, plural, one {# competitor} other {# competitors}}"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
-msgid "{connectedCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgid "{connectedCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgstr ""
+
+#: src/app/(app)/connections/page.jsx
+msgid "{connectedWords} · {needsWords}"
 msgstr ""
 
 #: src/components/AppSidebar.jsx
@@ -715,8 +725,12 @@ msgid "{missed, plural, one {# missed} other {# missed}}"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
-msgid "{missing, plural, one {Connected · # permission missing} other {Connected · # permissions missing}}"
+msgid "{missing, plural, one {# permission missing} other {# permissions missing}}"
 msgstr ""
+
+#: src/app/(app)/connections/page.jsx
+#~ msgid "{missing, plural, one {Connected · # permission missing} other {Connected · # permissions missing}}"
+#~ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{missing} of {images} images have no description"
@@ -762,6 +776,10 @@ msgstr ""
 msgid "{name} is done"
 msgstr ""
 
+#: src/components/workspace/Folders.jsx
+msgid "{name} is not on this computer"
+msgstr ""
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr ""
@@ -792,6 +810,10 @@ msgstr ""
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — the limit is {max} MB per file."
+msgstr ""
+
+#: src/app/(app)/connections/page.jsx
+msgid "{needsYou, plural, one {# needs you} other {# need you}}"
 msgstr ""
 
 #: src/components/insights/Desk.jsx
@@ -961,6 +983,14 @@ msgstr ""
 
 #: src/components/workspace/AgentChat.jsx
 msgid "{ranTier} · {requestedTier} is rate limited"
+msgstr ""
+
+#: src/app/(app)/connections/page.jsx
+msgid "{reachable, plural, one {# connected} other {# connected}}"
+msgstr ""
+
+#: src/app/(app)/connections/page.jsx
+msgid "{reachable, plural, one {# source connected} other {# sources connected}}"
 msgstr ""
 
 #: src/components/onboarding/DocumentPicker.jsx
@@ -1531,6 +1561,10 @@ msgstr ""
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr ""
 
+#: src/components/workspace/Folders.jsx
+msgid "A chat can work in up to 8 folders. Remove one to add another."
+msgstr ""
+
 #: src/components/content/ContentWorkspace.jsx
 #~ msgid "A clearer brief produces sharper content. Skip if you'd rather Duct decide."
 #~ msgstr ""
@@ -1565,6 +1599,10 @@ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "A fix list ranked by impact, with the change written for you"
+msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "A folder on this computer. In a chat it is attached to, Duct reads the files here and saves what it makes beside them. Nothing uploads, and nothing outside this folder can be reached."
 msgstr ""
 
 #: src/app/(app)/audit/seo/page.jsx
@@ -1845,6 +1883,10 @@ msgstr ""
 msgid "Add a first comment"
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Add a folder"
+msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 msgid "Add a guardrail"
 msgstr ""
@@ -1934,6 +1976,10 @@ msgstr ""
 msgid "Add it once and it works in every repo. Your agent does the reading on its own subscription, so Duct spends none of your model keys on it. What it reads only fills gaps; it changes what you set only when you ask, and you can undo any edit from Activity."
 msgstr ""
 
+#: src/components/connections/FolderTiles.jsx
+msgid "Add it to any chat from the paperclip, under Recent folders."
+msgstr ""
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Add one or more names, separated by commas."
 msgstr ""
@@ -1983,8 +2029,8 @@ msgid "Add yours"
 msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Added by you"
-msgstr ""
+#~ msgid "Added by you"
+#~ msgstr ""
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Added to your {draftedName} project"
@@ -2653,6 +2699,10 @@ msgstr ""
 msgid "Attach files"
 msgstr ""
 
+#: src/components/workspace/Folders.jsx
+msgid "Attach files or a folder"
+msgstr ""
+
 #: src/components/workspace/ChatInput.jsx
 #~ msgid "Attach image"
 #~ msgstr ""
@@ -2910,6 +2960,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/connections/ToolboxHero.jsx
 #: src/lib/agentScopes.js
 msgid "Briefs"
 msgstr ""
@@ -2923,6 +2974,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/connections/BringAnyTool.jsx
+#: src/components/connections/ToolboxHero.jsx
 msgid "Bring any tool"
 msgstr ""
 
@@ -2956,16 +3008,16 @@ msgid "Building your plan"
 msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Built by"
-msgstr ""
+#~ msgid "Built by"
+#~ msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Built by anyone"
-msgstr ""
+#~ msgid "Built by anyone"
+#~ msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Built by Duct"
-msgstr ""
+#~ msgid "Built by Duct"
+#~ msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Built-in"
@@ -3115,6 +3167,10 @@ msgstr ""
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "carousel"
+msgstr ""
+
 #: src/components/content/PlanViewport.jsx
 msgid "Casting your narrator…"
 msgstr ""
@@ -3201,6 +3257,10 @@ msgstr ""
 
 #: src/components/models/UsagePanel.jsx
 msgid "Charges on your own provider key. Duct never bills them."
+msgstr ""
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Charts"
 msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
@@ -3387,6 +3447,10 @@ msgstr ""
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "Client-rendered pages — Google Wave 1 may see empty content."
+msgstr ""
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Clips"
 msgstr ""
 
 #: src/app/(app)/content/page.jsx
@@ -3700,7 +3764,6 @@ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 #: src/app/(auth)/desktop-auth/page.js
-#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/ManualConnectorCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
@@ -4315,6 +4378,10 @@ msgstr ""
 msgid "Decisions"
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Decks"
+msgstr ""
+
 #: src/components/CookieConsent.jsx
 msgid "Decline"
 msgstr ""
@@ -4793,6 +4860,14 @@ msgstr ""
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Duct can read and save files in a folder on your computer. A browser cannot reach your folders, so this needs the desktop app."
+msgstr ""
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Duct can work only in the folders you attached to a chat. The files stay here; revoking one takes effect at once, in every chat."
+#~ msgstr ""
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct can’t call that address."
 msgstr ""
@@ -4803,6 +4878,10 @@ msgstr ""
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Duct can't read this type yet"
+msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Duct cannot find it where it was. Revoke it, then add the folder again from its new place."
 msgstr ""
 
 #: src/app/(start)/start/page.jsx
@@ -4945,6 +5024,10 @@ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Duct publishes through these, with your own accounts, and reads each post's numbers back from them."
+#~ msgstr ""
+
+#: src/components/workspace/Folders.jsx
+#~ msgid "Duct reaches only the folders on this chat."
 #~ msgstr ""
 
 #: src/components/content/FeedSummary.jsx
@@ -5333,6 +5416,10 @@ msgstr ""
 msgid "Every channel"
 msgstr ""
 
+#: src/components/connections/FolderTiles.jsx
+msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Every dashboard called it healthy"
 #~ msgstr ""
@@ -5482,6 +5569,10 @@ msgstr ""
 msgid "Export {format}"
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Exports"
+msgstr ""
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Extras, off until you turn them on"
 msgstr ""
@@ -5564,6 +5655,10 @@ msgstr ""
 
 #: src/components/content/PlanViewport.jsx
 msgid "Fewer videos in week two, and start with the before-and-after…"
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "Files…"
 msgstr ""
 
 #: src/components/audit/AuditReportV1.jsx
@@ -5689,6 +5784,26 @@ msgstr ""
 
 #: src/app/(app)/execute/page.jsx
 msgid "Fixes from an audit or a conversation land here for you to approve."
+msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Folder · this computer"
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "Folder…"
+msgstr ""
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Folders"
+msgstr ""
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Folders on this computer"
+#~ msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "Folders this chat works in"
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
@@ -5912,6 +6027,10 @@ msgstr ""
 
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Get a new free audit →"
+msgstr ""
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Get Duct for desktop"
 msgstr ""
 
 #: src/lib/breadcrumbs.js
@@ -6927,6 +7046,18 @@ msgstr ""
 #~ msgid "Last checked {lastChecked}. {sourceCount, plural, one {# source connected.} other {# sources connected.}}"
 #~ msgstr ""
 
+#: src/components/FoldersCard.jsx
+#~ msgid "Last used {used}"
+#~ msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Last used {used}."
+msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Last used {used}. Add it to any chat from the paperclip, under Recent folders."
+msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Late-paying client? Say this, word for word."
 msgstr ""
@@ -7445,6 +7576,7 @@ msgstr ""
 msgid "Maybe"
 msgstr ""
 
+#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/ConnectorSource.jsx
 #: src/components/connections/ConnectorTile.jsx
 msgid "MCP"
@@ -7710,6 +7842,10 @@ msgstr ""
 #~ msgid "More sources"
 #~ msgstr ""
 
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "More tools"
+msgstr ""
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Most of the page appears only after scripts run"
 msgstr ""
@@ -7728,6 +7864,14 @@ msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
+msgstr ""
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Moved or deleted since it was attached"
+#~ msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Moved or deleted since it was attached, so chats that had it cannot reach it."
 msgstr ""
 
 #: src/app/(app)/settings/profile/page.jsx
@@ -7782,13 +7926,14 @@ msgstr ""
 msgid "Needs an update"
 msgstr ""
 
+#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Needs attention"
 msgstr ""
 
 #: src/components/connections/McpConnectors.jsx
-msgid "Needs attention · {reason}"
-msgstr ""
+#~ msgid "Needs attention · {reason}"
+#~ msgstr ""
 
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
@@ -7884,6 +8029,10 @@ msgstr ""
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "New: {newFindings}"
+msgstr ""
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Next"
 msgstr ""
 
 #: src/components/content/PlanCalendar.jsx
@@ -8314,6 +8463,10 @@ msgstr ""
 msgid "None yet. An agent shows up here once you allow it."
 msgstr ""
 
+#: src/components/FoldersCard.jsx
+#~ msgid "None yet. Attach one from the paperclip in a chat."
+#~ msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 msgid "None yet. Duct asks what you want to be known for."
 msgstr ""
@@ -8348,7 +8501,6 @@ msgid "Not confirmed yet"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
-#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/ManualConnectorCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
@@ -8368,6 +8520,10 @@ msgstr ""
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "not found"
+msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Not found"
 msgstr ""
 
 #: src/components/connections/ConnectorPermissions.jsx
@@ -8398,6 +8554,10 @@ msgstr ""
 
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "not on this computer"
 msgstr ""
 
 #: src/components/models/TierCard.jsx
@@ -8563,6 +8723,10 @@ msgstr ""
 #: src/components/content/PlanKanban.jsx
 #~ msgid "Nothing here yet."
 #~ msgstr ""
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Nothing here."
+msgstr ""
 
 #: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
@@ -8833,6 +8997,14 @@ msgstr ""
 msgid "On slide {0}"
 msgstr ""
 
+#: src/components/connections/FolderTiles.jsx
+msgid "On this computer"
+msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "On this computer. Attach it to a chat from the paperclip."
+msgstr ""
+
 #: src/lib/credentialStorage.js
 msgid "On this device"
 msgstr ""
@@ -9070,6 +9242,10 @@ msgstr ""
 #: src/app/(auth)/desktop-auth/page.js
 #: src/app/(start)/start/page.jsx
 msgid "Open Duct"
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "Open Duct for desktop to keep working in these folders."
 msgstr ""
 
 #: src/components/workspace/AgentChat.jsx
@@ -9838,6 +10014,10 @@ msgstr ""
 msgid "Preview failed: {previewError}"
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Previous"
+msgstr ""
+
 #: src/components/audit/PreviousAudits.jsx
 msgid "Previous audits"
 msgstr ""
@@ -10400,6 +10580,10 @@ msgstr ""
 msgid "Recent"
 msgstr ""
 
+#: src/components/workspace/Folders.jsx
+msgid "Recent folders"
+msgstr ""
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
 msgstr ""
@@ -10416,7 +10600,6 @@ msgstr ""
 #~ msgid "recomputed at the next call"
 #~ msgstr ""
 
-#: src/app/(app)/connections/page.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -10465,6 +10648,10 @@ msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
+msgstr ""
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Recordings"
 msgstr ""
 
 #: src/components/content/SynthesisPanel.jsx
@@ -10634,6 +10821,10 @@ msgstr ""
 #: src/components/onboarding/DocumentPicker.jsx
 #: src/components/workspace/Attachments.jsx
 msgid "Remove {name}"
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "Remove {name} from this chat"
 msgstr ""
 
 #: src/components/ProjectMembers.jsx
@@ -10985,6 +11176,7 @@ msgstr ""
 msgid "Revise with Duct and ask for a review to get one."
 msgstr ""
 
+#: src/components/connections/FolderTiles.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke"
 msgstr ""
@@ -10997,6 +11189,14 @@ msgstr ""
 #~ msgid "Revoke “{tokenName}”?"
 #~ msgstr ""
 
+#: src/components/FoldersCard.jsx
+#~ msgid "Revoke {name}"
+#~ msgstr ""
+
+#: src/components/connections/FolderTiles.jsx
+msgid "Revoke {name}?"
+msgstr ""
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Revoke {rowName}"
 msgstr ""
@@ -11008,6 +11208,10 @@ msgstr ""
 #: src/components/ProjectMembers.jsx
 msgid "Revoke invitation to {invitee}"
 msgstr ""
+
+#: src/components/FoldersCard.jsx
+#~ msgid "Revoking…"
+#~ msgstr ""
 
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
@@ -11988,6 +12192,7 @@ msgid "Short description"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanList.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Show"
@@ -12057,6 +12262,11 @@ msgstr ""
 #: src/components/workspace/AgentChat.jsx
 #~ msgid "Show reasoning"
 #~ msgstr ""
+
+#. placeholder {0}: i + 1
+#: src/components/connections/ToolboxHero.jsx
+msgid "Show slide {0}"
+msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "Show superseded"
@@ -12203,6 +12413,7 @@ msgstr ""
 #~ msgid "Sign-in command for OpenCode"
 #~ msgstr ""
 
+#: src/app/(app)/connections/page.jsx
 #: src/lib/mcpServers.js
 msgid "Sign-in expired"
 msgstr ""
@@ -12328,6 +12539,10 @@ msgstr ""
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "slide"
+msgstr ""
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "slide {n}"
 msgstr ""
@@ -12433,8 +12648,8 @@ msgid "Something missing? <0>Tell us</0>"
 msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Something needs attention"
-msgstr ""
+#~ msgid "Something needs attention"
+#~ msgstr ""
 
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
@@ -12578,7 +12793,6 @@ msgid "Starting…"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
-#: src/components/connections/ConnectorBrowser.jsx
 msgid "Status"
 msgstr ""
 
@@ -12969,6 +13183,10 @@ msgstr ""
 msgid "That doesn't look like a link."
 msgstr ""
 
+#: src/components/FoldersCard.jsx
+#~ msgid "That folder could not be revoked. Try again."
+#~ msgstr ""
+
 #: src/components/content/FormatLibrary.jsx
 msgid "That format could not be deleted — it is still in the library."
 msgstr ""
@@ -13143,6 +13361,14 @@ msgstr ""
 
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "The folder picker did not open. Try again."
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "The folders did not save. Try again."
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
@@ -13370,8 +13596,8 @@ msgid "The turn the model read was composed from these, on top of your message �
 msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "The vendor's MCP server"
-msgstr ""
+#~ msgid "The vendor's MCP server"
+#~ msgstr ""
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -13411,6 +13637,10 @@ msgstr ""
 
 #: src/components/content/PublishModal.jsx
 msgid "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
+msgstr ""
+
+#: src/components/workspace/Folders.jsx
+msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
 msgstr ""
 
 #: src/components/ProjectMembers.jsx
@@ -14385,6 +14615,10 @@ msgstr ""
 msgid "Watched to the end (%)"
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Ways to start"
+msgstr ""
+
 #: src/components/LoadError.jsx
 msgid "We couldn’t load {what}."
 msgstr ""
@@ -14899,6 +15133,10 @@ msgstr ""
 msgid "Work alongside me"
 msgstr ""
 
+#: src/components/connections/ToolboxHero.jsx
+msgid "Work in a folder"
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Work still moving — mine or yours. Nothing here waits on you."
 #~ msgstr ""
@@ -14936,8 +15174,8 @@ msgid "Working…"
 msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
-msgid "Worth adding next"
-msgstr ""
+#~ msgid "Worth adding next"
+#~ msgstr ""
 
 #. placeholder {0}: r.scroll_past
 #: src/components/content/PublishReviewPanel.jsx
@@ -15343,6 +15581,10 @@ msgstr ""
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "your email"
+msgstr ""
+
+#: src/components/connections/ToolboxHero.jsx
+msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."
 msgstr ""
 
 #: src/lib/contentFeedLabels.js

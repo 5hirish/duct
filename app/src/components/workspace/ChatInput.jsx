@@ -18,6 +18,7 @@ import {
 import { clearDraft, readDraft, writeDraft } from "@/lib/composerDraft";
 import { matchesCombo, isComposing } from "@/lib/shortcuts";
 import { AttachmentStrip, DropHint } from "./Attachments";
+import { AttachMenu, FolderChips } from "./Folders";
 
 /**
  * The chat composer every agent shell uses: text, attached files, Enter to
@@ -80,6 +81,9 @@ export default function ChatInput({
   status = null,
   // Tiles already on the card when it mounts — the preview gallery's seed.
   initialAttachments = [],
+  // The chat's folders (`hooks/useChatFolders`), for an agent that works in
+  // folders on the person's computer. Null keeps the plain paperclip.
+  folders = null,
 }) {
   const { t } = useLingui();
   const placeholderText = placeholder ?? t`Ask a follow-up question…`;
@@ -253,6 +257,7 @@ export default function ChatInput({
       >
         {dragging && <DropHint />}
 
+        <FolderChips folders={folders} className="px-3 pt-2.5" />
         <AttachmentStrip attachments={attachments} onRemove={removeAttachment} className="px-2 pt-2" />
         {notice && (
           <p role="status" className="px-4 pt-2 text-2xs text-warning">
@@ -279,18 +284,22 @@ export default function ChatInput({
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2.5 pb-2.5">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => fileRef.current?.click()}
-              disabled={disabled}
-              aria-label={t`Attach a file`}
-              title={t`Attach a file — or drop one here`}
-              className="text-muted-foreground"
-            >
-              <Paperclip aria-hidden />
-            </Button>
+            {folders?.supported ? (
+              <AttachMenu folders={folders} onFiles={() => fileRef.current?.click()} disabled={disabled} />
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => fileRef.current?.click()}
+                disabled={disabled}
+                aria-label={t`Attach a file`}
+                title={t`Attach a file — or drop one here`}
+                className="text-muted-foreground"
+              >
+                <Paperclip aria-hidden />
+              </Button>
+            )}
             <input
               ref={fileRef}
               type="file"

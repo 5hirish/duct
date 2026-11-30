@@ -633,6 +633,10 @@ export default function AgentChat({
   // neither.
   composerTools = null,
   composerAside = null,
+  // The chat's folders on the person's computer (`hooks/useChatFolders`):
+  // chips in the composer and Folder in the paperclip menu. Null for an
+  // agent that does not work in folders.
+  composerFolders = null,
   inputPlaceholder,
   inputAriaLabel,
   inputAccept,
@@ -919,6 +923,7 @@ export default function AgentChat({
         ariaLabel={inputAriaLabel}
         accept={inputAccept}
         tools={composerTools}
+        folders={composerFolders}
         // The ring lives beside Send, where the desk composer has it, and is
         // there from the first moment: an empty ring says "new thread" where
         // no ring said nothing.

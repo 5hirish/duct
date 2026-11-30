@@ -382,7 +382,7 @@ export function useMcpConnectors({ signedIn, search = "", api = MCP_API, onMessa
     const reason = problem ? i18n._(PROBLEM_SHORT[problem]) : "";
     return {
       tone: !server ? "off" : problem ? "partial" : "on",
-      status: !server ? t`Not connected` : problem ? t`Needs attention · ${reason}` : t`Connected`,
+      status: !server ? t`Not connected` : problem ? reason : t`Connected`,
       storage: server ? rowStorage(server, { localSidecar }) : STORAGE_NONE,
     };
   }

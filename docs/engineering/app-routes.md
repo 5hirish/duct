@@ -181,13 +181,32 @@ because every OAuth callback and the desktop shell's deep link land on
   their own under the catalogue's (`useMcpConnectors`' `registry`, through
   `ConnectorBrowser`'s `moreResults`), never entries in it: they are not ours
   to file or rank. A search runs out in that order, then to adding by address.
-- **While browsing the whole list, `BringAnyTool` is the way in**, beside the
-  starters: the same offer as the last tile in the list went unseen.
+- **The page opens on what is yours, then what can be added** (#625).
+  Connected sources, what needs attention first, are cards with their state
+  dot on the mark and a problem in words; the rest are quiet tiles under
+  "More tools". This replaced three status tabs and a "Built by" menu: four
+  ways to filter twenty-odd tiles, while a returning person's own tools sat
+  behind a tab. The starters show only while nothing is connected.
+- **One row of pills, and it depends on the question.** Browsing, the views
+  of the person's toolbox: Folders, MCP, Needs attention (`View` in
+  `lib/connectorCatalog.js`), each only when it would show something. Once a
+  search is typed, or a link opens the page on a category, the categories.
+- **One hero above the search, `ToolboxHero`.** With nothing connected, a
+  carousel of the two ways in, Bring any tool and Work in a folder, that never
+  turns on its own; after that, one card with both side by side.
+- **Folders on this computer are tiles among the person's own** (#603,
+  `FolderTiles.jsx`, desktop 0.8.0 and later): the same card, Folder · this
+  computer, and a panel with Revoke. Add a folder in the hero grants one
+  without a chat, so it is one click away in every chat's paperclip.
+- **One tile, three looks** (`ConnectorTile.jsx`): a connected card, a quiet
+  tile to add, a starter. One target each; reconnecting, disconnecting and
+  where a key is kept live in the dialog it opens.
 - **RSS and Atom feeds are a native card** (#564): one multiline field of feed
   URLs, saved as one row, read by the From your work sheet's "Your feeds"
   source and by FetchData (`rss_items`).
-- **A connected server that needs attention says why on its tile**, from the
-  `problem` the server recorded (`lib/mcpServers.js`, `PROBLEM_SHORT`).
+- **A connected server that needs attention says why on its tile**, in amber
+  and without a "Needs attention" prefix, from the `problem` the server
+  recorded (`lib/mcpServers.js`, `PROBLEM_SHORT`).
 
 ### Library, feed and memory
 
