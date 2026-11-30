@@ -127,6 +127,12 @@ agents commit to it, and `main` deploys.
   to the maintainer (CONTRIBUTING, "How a contribution is reviewed").
 - **Branches are short-lived and typed** (`feat/`, `fix/`, `chore/`, `docs/`,
   `ci/`, `test/`); delete the branch and its worktree the day it merges.
+- **A draft PR says why it is a draft**, on a `Draft because:` line at the top
+  of its body: what has to happen before it is ready (a PR it stacks on, a
+  check that is red on purpose, a decision it exists to get). Cloud sessions
+  open every PR as a draft, so a draft with no reason is indistinguishable
+  from a finished one. A draft also skips the agent eval unless it carries
+  the `run-evals` label. When the reason is gone, mark it ready.
 
 ## Setup and verification
 
