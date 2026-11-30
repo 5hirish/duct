@@ -11,6 +11,7 @@ import remarkGfm from "remark-gfm";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { withFramePolicy } from "@/lib/framePolicy";
 
 // Both pull in Recharts, and this module is imported for `MarkdownView` and
 // `svgDataUrl` by screens that never draw a chart or a report. Loaded when an
@@ -285,11 +286,12 @@ export default function ArtifactRenderer({ artifact, content }) {
     return (
       <iframe
         title={artifact.title || t`Artifact`}
-        srcDoc={content}
+        srcDoc={withFramePolicy(content)}
         // Scripts run so a brief's chart or sortable table works; same-origin
         // is withheld so the page runs in an opaque origin with no reach into
         // the app, its cookies or its storage. The old pair (same-origin, no
-        // scripts) was the inert version of the unsafe combination.
+        // scripts) was the inert version of the unsafe combination. The frame
+        // policy stops the page loading or sending anything (lib/framePolicy).
         sandbox="allow-scripts allow-modals"
         className="block h-[74vh] w-full rounded-lg border border-border bg-card"
       />
