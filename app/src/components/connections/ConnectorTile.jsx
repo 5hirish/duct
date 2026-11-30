@@ -1,41 +1,46 @@
 "use client";
 
-// The one card shape on the Connections page, built on `ui/card`.
+// The one tile on the Toolbox (and the model providers), in three looks:
 //
-// Logo, name, one line of what it's for, and its live state. Setup happens in a
-// dialog (`ConnectorDialog`), never inline, so the grid stays scannable no
-// matter how many fields a connector needs.
+//   connected  a card: the mark on a warm square with its state dot on the
+//              corner (green working, amber needs you), the name, what kind
+//              of source it is, and, only when something is wrong, what is
+//              wrong in words at the right. Then what it does, two lines.
+//   to add     quiet: no border, no box, a mark, the name, one line of what
+//              it does and its kind. A list to scan, under the person's own.
+//   featured   the large starter tile for the first day: what the source
+//              will let Duct answer, and a real Connect button.
 //
-// The card is a container, not a button: the storage glyph in the footer is a
-// tooltip trigger (itself a button), and a button cannot hold a button. The
-// title is the button and stretches over the card (`cardLinkClass`), so there
-// is one tab stop with a readable name and the footer's own controls sit above
-// it. The footer is the Card's, pinned to the bottom, so the state lines of a
-// row of tiles share one baseline however long each description runs.
-//
-// `featured` is the large tile for the few sources worth connecting first: it
-// says what the source will let Duct answer (`benefit`) and shows the action
-// as a real button, because on day one the action is the point of the tile.
+// A tile is one target: the name is the button and stretches over it
+// (`cardLinkClass`), so there is one tab stop with a readable name, and
+// everything that acts on a connection (reconnect, disconnect, where its key
+// is kept) lives in its dialog. The old tile also carried a chevron, a
+// "Needs attention ·" prefix, a storage glyph and an MCP badge beside the
+// name: seven things a card, no two tiles the same shape, so a row never
+// lined up.
 
-import { ChevronRight } from "lucide-react";
+import { useContext } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, cardLinkClass } from "@/components/ui/card";
 import { ConnectorKind } from "@/lib/connectorSource";
 import { cn } from "@/lib/utils";
 import ConnectorDot from "./ConnectorDot";
-import StorageBadge from "./StorageBadge";
+import { TileKind } from "./tileKind";
 
 /**
- * @param tag  Optional short capability label beside the title ("Works with
- *   ChatGPT"). A fact about what the tile accepts, not a state.
- * @param source  `{ kind, publisher }` (lib/connectorSource.js). Only an MCP
- *   source is labelled: native is the default, and a "Native" badge on fourteen
- *   of fifteen tiles told nobody anything.
- * @param tone  "on" | "info" | "partial" | "off" — the status dot's colour.
- * @param status  Short state line, e.g. "Connected".
- * @param storage  STORAGE_* constant — where the credential lives.
- * @param featured  Large tile with `benefit` and a visible Connect button.
+ * @param tag  Optional short capability label ("Works with ChatGPT"), said
+ *   in the kind line.
+ * @param source  `{ kind, publisher }` (lib/connectorSource.js). An MCP
+ *   source says so in the kind line; native is the default and says nothing.
+ * @param tone  "on" | "info" | "partial" | "off": the state dot's colour, and
+ *   which look the tile takes (off is a source still to add).
+ * @param status  The state in words. Shown on the tile only when something is
+ *   wrong ("Sign-in expired"); otherwise it is the dot's accessible name.
+ * @param storage  Kept for the dialogs; where a key lives is said there.
+ * @param kind  The line under the name, when the page does not set it through
+ *   `TileKind` (the category, on the Toolbox).
+ * @param featured  Large starter tile with `benefit` and a Connect button.
  */
 export default function ConnectorTile({
   logo,
@@ -46,87 +51,132 @@ export default function ConnectorTile({
   source,
   tone = "off",
   status,
-  storage,
+  kind,
   onClick,
   disabled = false,
   featured = false,
 }) {
   const { t } = useLingui();
+  const category = useContext(TileKind);
   const mcp = source?.kind === ConnectorKind.MCP;
-  // "Notion  MCP · Notion" says the name twice; the publisher is worth a word
+  // "Notion · MCP · Notion" says the name twice; the publisher is worth a word
   // only when it is not the product (a vendor's server for someone else's).
   const publisher =
     source?.publisher && source.publisher.toLowerCase() !== String(title || "").toLowerCase() ? source.publisher : "";
+  const kindLine = [mcp ? (publisher ? t`MCP · ${publisher}` : t`MCP`) : "", kind ?? category, tag]
+    .filter(Boolean)
+    .join(" · ");
   const connected = tone === "on" || tone === "info" || tone === "partial";
-  return (
-    <Card
-      variant={disabled ? "quiet" : "interactive"}
-      size={featured ? "default" : "sm"}
-      className={cn(disabled && "opacity-60")}
+  const problem = tone === "partial";
+
+  // The visible text is the title, so the accessible name contains it
+  // verbatim (WCAG 2.5.3): "Configure X", not "Open settings".
+  const name = disabled ? (
+    <span className="block truncate text-sm font-semibold">{title}</span>
+  ) : (
+    <button
+      type="button"
+      data-card-link
+      onClick={onClick}
+      aria-label={t`Configure ${title}`}
+      className={cn("block min-w-0 max-w-full truncate text-left text-sm font-semibold", cardLinkClass)}
     >
-      <div className="flex items-start gap-3">
-        <span
-          className={cn(
-            "flex shrink-0 items-center justify-center rounded-lg border bg-background [&_img]:size-6 [&_svg]:size-6",
-            featured ? "size-12 [&_img]:size-7 [&_svg]:size-7" : "size-10"
-          )}
-          aria-hidden="true"
-        >
-          {logo}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            {disabled ? (
-              <span className="truncate text-sm font-semibold">{title}</span>
-            ) : (
-              // The visible text is the title, so the accessible name contains
-              // it verbatim (WCAG 2.5.3): "Configure X", not "Open settings".
-              <button
-                type="button"
-                data-card-link
-                onClick={onClick}
-                aria-label={t`Configure ${title}`}
-                className={cn("min-w-0 truncate text-left text-sm font-semibold", cardLinkClass)}
-              >
-                {title}
-              </button>
-            )}
-            {/* Capped and truncating: a long publisher once took the whole row,
-                pushed past the card and left the title no room at all. */}
-            {mcp && (
-              <span className="min-w-0 max-w-[50%] shrink truncate rounded-full border px-1.5 text-2xs font-medium leading-4 text-muted-foreground">
-                {publisher ? <Trans>MCP · {publisher}</Trans> : t`MCP`}
-              </span>
-            )}
-            {tag && (
-              <span className="shrink-0 rounded-full bg-muted px-1.5 text-2xs font-medium leading-4 text-muted-foreground">
-                {tag}
-              </span>
-            )}
+      {title}
+    </button>
+  );
+
+  if (featured) {
+    return (
+      <Card variant={disabled ? "quiet" : "interactive"} className={cn(disabled && "opacity-60")}>
+        <div className="flex items-start gap-3">
+          <Mark logo={logo} size="lg" />
+          <div className="min-w-0 flex-1">
+            {name}
+            <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">{benefit || description}</p>
           </div>
-          <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">
-            {featured && benefit ? benefit : description}
-          </p>
         </div>
-        {!disabled && !featured && (
-          <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        )}
-      </div>
-      <CardFooter className="min-h-6 text-xs text-muted-foreground">
-        <ConnectorDot tone={tone} />
-        {/* The word stays beside the dot: colour is never the only channel
-            (WCAG 1.4.1), and under deuteranopia green and amber converge. */}
-        <span className={cn("truncate", tone === "on" && "font-medium text-foreground")}>{status}</span>
-        <span className="ml-auto flex items-center gap-2">
-          <StorageBadge storage={storage} />
-          {featured && !disabled && !connected && (
+        <CardFooter className="min-h-6 text-xs text-muted-foreground">
+          <span className="truncate">{kindLine}</span>
+          {!disabled && !connected && (
             // Above the stretched title link, so it is its own target.
-            <Button size="sm" className="relative z-10" onClick={onClick} tabIndex={-1}>
+            <Button size="sm" className="relative z-10 ml-auto" onClick={onClick} tabIndex={-1}>
               <Trans>Connect</Trans>
             </Button>
           )}
-        </span>
-      </CardFooter>
+        </CardFooter>
+      </Card>
+    );
+  }
+
+  if (!connected) {
+    return (
+      <div
+        data-slot="tile"
+        className={cn(
+          "group/tile relative flex min-w-0 items-start gap-3 rounded-xl p-3 text-sm transition-colors",
+          disabled ? "opacity-60" : "hover:bg-muted/60 has-[[data-card-link]:focus-visible]:ring-3 has-[[data-card-link]:focus-visible]:ring-ring/40"
+        )}
+      >
+        <Mark logo={logo} size="sm" />
+        <div className="min-w-0 flex-1">
+          {name}
+          {description && (
+            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">{description}</p>
+          )}
+          {kindLine && <p className="mt-1 truncate text-xs text-muted-foreground">{kindLine}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Card variant={disabled ? "quiet" : "interactive"} size="sm" className={cn("shadow-xs", disabled && "opacity-60")}>
+      <div className="flex min-w-0 items-center gap-3">
+        <Mark
+          logo={logo}
+          size="md"
+          dot={
+            <span className="tile-mark-dot">
+              {/* Named only when no words say it: a problem is spelled out at the right. */}
+              <ConnectorDot tone={tone} label={problem ? undefined : status} />
+            </span>
+          }
+        />
+        <div className="min-w-0 flex-1">
+          {name}
+          {kindLine && <p className="truncate text-xs text-muted-foreground">{kindLine}</p>}
+        </div>
+        {problem && status && (
+          // The word stays beside the dot: colour is never the only channel
+          // (WCAG 1.4.1), and under deuteranopia green and amber converge.
+          <span className="max-w-[45%] shrink-0 truncate text-xs font-medium text-warning" title={status}>
+            {status}
+          </span>
+        )}
+      </div>
+      {description && <p className="line-clamp-2 min-h-[2.6em] text-sm leading-snug text-muted-foreground">{description}</p>}
     </Card>
+  );
+}
+
+const MARK_SIZE = {
+  sm: "size-8 [&_img]:size-5 [&_svg]:size-4",
+  md: "size-10 [&_img]:size-6 [&_svg]:size-5",
+  lg: "size-12 [&_img]:size-7 [&_svg]:size-6",
+};
+
+/** The mark on a warm square, the same frame for a logo, a favicon, a
+ *  letter or an icon, so a row of them reads as one set. */
+function Mark({ logo, size, dot = null }) {
+  return (
+    <span
+      className={cn("tile-mark relative flex shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground", MARK_SIZE[size])}
+      aria-hidden={dot ? undefined : "true"}
+    >
+      <span aria-hidden="true" className="contents">
+        {logo}
+      </span>
+      {dot}
+    </span>
   );
 }

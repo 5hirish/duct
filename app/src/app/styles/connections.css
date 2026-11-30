@@ -277,6 +277,26 @@
   line-height: 1;
 }
 
+/* On a tile the mark sits on its own warm square, so a letter standing in
+   for a logo is set a step quieter than the name beside it: at 16px semibold
+   in a bordered box the placeholder outweighed the tool's own name. */
+.tile-mark .conn-favicon {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* The state dot on the mark's corner, cut out of the card by a ring of the
+   card's own colour, so it reads as a badge on the mark and not a speck. */
+.tile-mark-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: flex;
+  padding: 2px;
+  border-radius: 9999px;
+  background: var(--card);
+}
+
 .mcp-add-icon {
   color: var(--muted-foreground);
 }
@@ -334,4 +354,48 @@
   line-height: 1.5;
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
+}
+
+/* --- The Toolbox's hero carousel (components/connections/ToolboxHero.jsx) --
+   Shown only while nothing is connected. A track moved by transform, the
+   next slide showing at the edge so it reads as more; no timer and no
+   scrollbar to hide. Each slide is a hero card at its full height. */
+.hero-carousel {
+  overflow: hidden;
+}
+
+.hero-carousel-track {
+  display: flex;
+  gap: 0.75rem;
+  transform: translateX(calc(var(--hero-index, 0) * (-88% - 0.75rem)));
+  transition: transform 300ms ease;
+}
+
+.hero-carousel-slide {
+  flex: 0 0 88%;
+  min-width: 0;
+}
+
+.hero-carousel-slide > * {
+  height: 100%;
+}
+
+.hero-carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border);
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.hero-carousel-dot.is-current {
+  width: 18px;
+  background: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel-track,
+  .hero-carousel-dot {
+    transition: none;
+  }
 }

@@ -31,8 +31,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Page, PageHeader } from "@/components/ui/page";
-import BringAnyTool from "../../../components/connections/BringAnyTool";
-import ConnectorBrowser, { NO_FILTERS, StatusTabs } from "../../../components/connections/ConnectorBrowser";
+import ConnectorBrowser, { NO_FILTERS } from "../../../components/connections/ConnectorBrowser";
+import { folderTiles } from "../../../components/connections/FolderTiles";
+import ToolboxHero from "../../../components/connections/ToolboxHero";
+import { useFolderGrants } from "../../../hooks/useFolderGrants";
 import ManualConnectorCard from "../../../components/connections/ManualConnectorCard";
 import { McpPhase, useMcpConnectors } from "../../../components/connections/McpConnectors";
 import FirstSourceCelebration from "../../../components/connections/FirstSourceCelebration";
@@ -41,12 +43,12 @@ import VendorKeyConnectorCard, { KEY_REJECTED } from "../../../components/connec
 import { DEFAULT_VALUE } from "../../../components/connections/ProjectAccountSelect";
 import { LOGOS } from "../../../components/connections/logos";
 import {
-  ALL,
   Category,
   ConnectionStatus,
   NATIVE_CATEGORY,
   NATIVE_KEYWORDS,
   Origin,
+  connectedSummary,
 } from "../../../lib/connectorCatalog";
 import { DUCT_PUBLISHER } from "../../../lib/connectorSource";
 
@@ -86,9 +88,12 @@ export default function ConnectionsPage() {
   const [project, setProject] = useState(null);
   const [bindings, setBindings] = useState({}); // connector_type -> binding row
   const [mappingBusy, setMappingBusy] = useState("");
-  // The catalogue's search and filters. Held here because the status tabs sit
-  // in the page header and the rest under it.
+  // The catalogue's search and category. Held here so a link can open the
+  // Toolbox on one category.
   const [filters, setFilters] = useState(NO_FILTERS);
+  // Folders this computer has granted (issue #603): tiles among the person's
+  // own sources, and the hero's Add a folder. Desktop app only.
+  const folders = useFolderGrants();
   // `?category=publishing` opens the catalogue on one shelf: the Content
   // Studio links here to connect a scheduler.
   useEffect(() => {
@@ -465,12 +470,13 @@ export default function ConnectionsPage() {
 
   function connectionStatusFor(authorized, type) {
     if (!authorized) return t`Not connected`;
-    if (needsReconnect(type)) return t`Reconnect`;
+    // The tile's amber dot says something is wrong; these words say what.
+    if (needsReconnect(type)) return t`Sign-in expired`;
     const missing = serverRows[type]?.missing_scopes?.length || 0;
     if (!missing) return t`Connected`;
     return plural(missing, {
-      one: "Connected · # permission missing",
-      other: "Connected · # permissions missing",
+      one: "# permission missing",
+      other: "# permissions missing",
     });
   }
 
@@ -483,7 +489,7 @@ export default function ConnectionsPage() {
   }, []);
   // The registry is asked only where its servers could answer the question:
   // none is connected yet, and none is Duct's, a vendor's preset or yours.
-  const registryAsked = filters.status !== ConnectionStatus.CONNECTED && filters.origin === ALL;
+  const registryAsked = true;
   const mcp = useMcpConnectors({ signedIn, search: registryAsked ? filters.query : "", onMessage: showMcpMessage });
 
   // Every native connector, by type. A function per connector so the page can
@@ -978,16 +984,25 @@ export default function ConnectionsPage() {
     ...mcp.entries,
   ];
 
+  // The header's one line: how much is connected, and how much of it needs
+  // the person. Folders count as sources here, as they do on the page.
+  const summary = connectedSummary(catalog);
+  const folderGrants = folders.supported && Array.isArray(folders.grants) ? folders.grants : [];
+  const reachable = summary.connected + folderGrants.length;
+  const needsYou = summary.attention + folderGrants.filter((g) => g.available === false).length;
+  const connectedWords = plural(reachable, { one: "# connected", other: "# connected" });
+  const needsWords = plural(needsYou, { one: "# needs you", other: "# need you" });
+  const toolboxStatus = !reachable
+    ? t`Connect a source and Duct starts reading it the same minute.`
+    : needsYou
+      ? t`${connectedWords} · ${needsWords}`
+      : plural(reachable, { one: "# source connected", other: "# sources connected" });
+
   return (
     <Page>
       <PageHeader
         title={<Trans>Toolbox</Trans>}
-        status={
-          connectedCount
-            ? plural(connectedCount, { one: "# source connected", other: "# sources connected" })
-            : t`Connect a source and Duct starts reading it the same minute.`
-        }
-        actions={<StatusTabs entries={catalog} filters={filters} onFiltersChange={setFilters} />}
+        status={toolboxStatus}
         help={
           <div className="flex flex-col gap-2">
             <p>
@@ -1035,10 +1050,17 @@ export default function ConnectionsPage() {
         hero={
           mcp.phase === McpPhase.READY
             ? (searchFor) => (
-                <BringAnyTool onAdd={mcp.addServer} onSearch={mcp.registryAvailable ? searchFor : null} />
+                <ToolboxHero
+                  anyConnected={reachable > 0}
+                  onAddServer={mcp.addServer}
+                  onSearch={mcp.registryAvailable ? searchFor : null}
+                  folders={folders}
+                  onAddFolder={folders.add}
+                />
               )
             : null
         }
+        extras={folderTiles(folders)}
         trailing={mcp.phase === McpPhase.READY ? mcp.addTile() : mcp.placeholder}
         moreResults={mcp.registry}
         searchPlaceholder={registryAsked && mcp.registryAvailable ? t`Search any tool or MCP server` : ""}

@@ -259,7 +259,8 @@ of the whole list, and the chips show what the backend says it mounted. The
 conversation keeps the list in `meta.folders`, so a reopened thread seeds the
 chips from it, and in a browser they still show which folders the chat used,
 with a line saying to open the desktop app. The folders a computer has granted,
-with Revoke, are `FoldersCard` in Settings → Models.
+with Revoke, are tiles among their own sources on the Toolbox
+(`components/connections/FolderTiles.jsx`).
 
 ## Notifications and streaming markdown
 

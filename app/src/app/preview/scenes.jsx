@@ -74,7 +74,9 @@ import McpConnectDialog from "@/components/connections/McpConnectDialog";
 import McpConnectors, { useMcpConnectors } from "@/components/connections/McpConnectors";
 import { NATIVE_SOURCE, mcpSource } from "@/lib/connectorSource";
 import BringAnyTool from "@/components/connections/BringAnyTool";
-import ConnectorBrowser, { NO_FILTERS, StatusTabs } from "@/components/connections/ConnectorBrowser";
+import ConnectorBrowser, { NO_FILTERS } from "@/components/connections/ConnectorBrowser";
+import { FolderTile, folderTiles } from "@/components/connections/FolderTiles";
+import ToolboxHero from "@/components/connections/ToolboxHero";
 import { CATALOG_SCENARIOS, STARTERS as CATALOG_STARTERS, catalogScenario } from "@/lib/__fixtures__/connectorCatalogs.mjs";
 import { FIGMA_LISTINGS, GATEWAY_ONLY_LISTINGS, STRIPE_LISTINGS } from "@/lib/__fixtures__/mcpRegistry.mjs";
 import PauseCard from "@/components/workspace/PauseCard";
@@ -92,7 +94,6 @@ import TierSummary from "@/components/models/TierSummary";
 import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
-import { FoldersPanel } from "@/components/FoldersCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import AuditReportV1 from "@/components/audit/AuditReportV1";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
@@ -1082,27 +1083,47 @@ function catalogTile(entry, extra = {}) {
   );
 }
 
-/** One generated catalogue through the real browser, search and filters live. */
-function CatalogScenario({ id, initialFilters }) {
+// Folders a desktop app has granted, for the Toolbox scenes: two found, one
+// moved since. `last_used` is seconds, as the shell sends it.
+const SCENE_FOLDERS = {
+  supported: true,
+  grants: [
+    { grant_id: "g1", name: "Q3 exports", available: true, last_used: 1764400000 },
+    { grant_id: "g2", name: "Board decks and recordings from the offsite", available: true, last_used: 1763000000 },
+    { grant_id: "g3", name: "Old campaign", available: false, last_used: 1760000000 },
+  ],
+  revoke: async () => true,
+  add: async () => null,
+};
+
+/** One generated catalogue through the real browser, search and filters live.
+ *  `folders` adds the desktop app's folders among what is yours. */
+function CatalogScenario({ id, initialFilters, folders = null, desktop = false }) {
   const entries = useMemo(
     () => catalogScenario(id).map((e) => ({ ...e, render: () => catalogTile(e) })),
     [id],
   );
   const byId = useMemo(() => Object.fromEntries(entries.map((e) => [e.id, e])), [entries]);
   const [filters, setFilters] = useState({ ...NO_FILTERS, ...initialFilters });
+  const anyConnected = entries.some((e) => e.status !== "available") || Boolean(folders?.grants?.length);
   return (
     <div className="flex flex-col gap-10">
-      {/* The tabs sit in the page header's actions on the real page. */}
-      <div className="flex justify-end">
-        <StatusTabs entries={entries} filters={filters} onFiltersChange={setFilters} />
-      </div>
       <ConnectorBrowser
         entries={entries}
         filters={filters}
         onFiltersChange={setFilters}
         featured={CATALOG_STARTERS}
         renderFeatured={(fid) => catalogTile(byId[fid], { featured: true, benefit: byId[fid].description })}
-        hero={(searchFor) => <BringAnyTool onAdd={() => {}} onSearch={searchFor} />}
+        hero={(searchFor) => (
+          <ToolboxHero
+            anyConnected={anyConnected}
+            onAddServer={() => {}}
+            onSearch={searchFor}
+            folders={folders || { supported: desktop }}
+            onAddFolder={() => {}}
+          />
+        )}
+        extras={folderTiles(folders)}
         trailing={
           <ConnectorTile
             key="add"
@@ -2696,7 +2717,7 @@ export const SCENES = [
     state: "all states",
     group: "ConnectorTile",
     title: "Every state",
-    note: "Connected, partial grant, not-yours, session-only, not connected, and disabled. Amber and blue are different claims: partial means degraded, info means it works but the key is Duct's or the machine's, not one the reader added. The foot is the part that breaks: state left, storage right.",
+    note: "Connected, partial grant, not-yours, session-only, not connected, and disabled. Amber and blue are different claims: partial means degraded, info means it works but the key is Duct's or the machine's, not one the reader added. Connected tiles are cards with the state dot on the mark's corner and a problem in amber words at the right (cut short, the whole of it is the hover title); a tile still to add is quiet, no border, and disabled is quieter still. Where a key is stored is said in the dialog, not on the tile.",
     render: () => (
       <div className="conn-grid">
         <ConnectorTile
@@ -3366,23 +3387,37 @@ export const SCENES = [
     render: () => <CatalogScenario id={scenario.id} />,
   })),
   {
-    id: "catalog-connected-tab",
-    state: "Connected tab",
+    id: "catalog-with-folders",
+    state: "desktop app, two folders and one moved",
     group: "Toolbox catalogue",
-    title: "Toolbox — the Connected tab",
-    note: "Only what this account has, the source needing attention first, with the amber dot on the tab saying so. No starters and no Any MCP server tile here.",
-    render: () => <CatalogScenario id="hundreds" initialFilters={{ status: "connected" }} />,
+    title: "Toolbox — yours, with folders",
+    note: "The desktop app (0.8.0 and later): the folders this computer has granted sit among the connected sources, the same card, Folder · this computer under the name. Old campaign was moved since it was attached, so its dot is amber and it says Not found; open it for Revoke. The hero carries both ways in, Bring any tool and Work in a folder, in one card. Check that a long folder name truncates in its card and the amber words never push the name off.",
+    render: () => <CatalogScenario id="today" folders={SCENE_FOLDERS} desktop />,
   },
   {
     id: "bring-any-tool",
     state: "with names to try · search turned off",
     group: "Toolbox catalogue",
     title: "Bring any tool",
-    note: "The one brand-tinted card on Toolbox, drawn with the starters while browsing everything. It replaced the Any MCP server tile at the end of the list. The tiles are the picture and the controls: a name runs that search and each returned its vendor's own server when written, Yours opens the add dialog, and pointing at one lights its channel. A Duct that turned the registry off keeps the picture but its names stop being buttons, since they would find nothing. Sweep the width: the drawing sits beside the words from @2xl, under them below that, and gives way to wrapped tiles below @xs.",
+    note: "The Toolbox's hero, alone. The tiles are the picture and the controls: a name runs that search and each returned its vendor's own server when written, Yours opens the add dialog, and pointing at one lights its channel. A Duct that turned the registry off keeps the picture but its names stop being buttons, since they would find nothing. Sweep the width: the drawing sits beside the words from @2xl, under them below that, and gives way to wrapped tiles below @xs.",
     render: () => (
       <div className="flex flex-col gap-6">
         <BringAnyTool onAdd={() => {}} onSearch={() => {}} />
         <BringAnyTool onAdd={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "toolbox-hero",
+    state: "nothing connected: the carousel · something connected: both ways in · in a browser",
+    group: "Toolbox catalogue",
+    title: "The Toolbox hero",
+    note: "Top: nothing connected yet, so the hero welcomes with a carousel of the two ways in, Bring any tool and Work in a folder. It never turns on its own; the next slide shows at the edge, and the arrows and dots move it (reduced motion jumps instead of sliding). Middle: once anything is connected, one card with both ways side by side, so the page has one hero. Bottom: the same in a browser, where Work in a folder asks for the desktop app. Sweep the width: the two ways stack under @5xl.",
+    render: () => (
+      <div className="flex flex-col gap-8">
+        <ToolboxHero anyConnected={false} onAddServer={() => {}} onSearch={() => {}} folders={{ supported: true }} onAddFolder={() => {}} />
+        <ToolboxHero anyConnected onAddServer={() => {}} onSearch={() => {}} folders={{ supported: true }} onAddFolder={() => {}} />
+        <ToolboxHero anyConnected onAddServer={() => {}} onSearch={() => {}} folders={{ supported: false }} onAddFolder={() => {}} />
       </div>
     ),
   },
@@ -4067,25 +4102,18 @@ export const SCENES = [
     ),
   },
   {
-    id: "folders-card",
-    state: "three folders, one moved · revoking · none yet",
-    group: "FoldersCard",
-    title: "Folders on this computer",
-    note: "Settings → Models, under the telemetry switch: the folders this computer has granted to chats (issue 603), each with Revoke, which takes effect in every chat at its next file call. Renders nothing outside the desktop app 0.8.0 and later, which is why the panel is exported apart from the card that asks the shell. Check that a folder that has since been moved says so in place of its date, that the Revoke buttons line up down the right edge at phone width, and that the empty state says where folders come from.",
-    render: () => {
-      const grants = [
-        { grant_id: "g1", name: "Q3 exports", available: true, last_used: 1764400000 },
-        { grant_id: "g2", name: "Board decks and recordings from the offsite", available: true, last_used: 1763000000 },
-        { grant_id: "g3", name: "Old campaign", available: false, last_used: 1760000000 },
-      ];
-      return (
-        <div style={{ display: "grid", gap: 16, maxWidth: 520 }}>
-          <FoldersPanel grants={grants} onRevoke={() => {}} />
-          <FoldersPanel grants={grants.slice(0, 2)} revoking="g1" onRevoke={() => {}} />
-          <FoldersPanel grants={[]} onRevoke={() => {}} />
-        </div>
-      );
-    },
+    id: "folder-tiles",
+    state: "found and used · found, never used · moved since",
+    group: "Toolbox catalogue",
+    title: "Folder tiles",
+    note: "A folder this computer has granted (issue 603), as the Toolbox draws it among the connected sources. Click one: the panel says what Duct does there and holds Revoke, which asks first and then takes the folder from every chat at once. A folder that was moved says Not found in amber, and its panel says to revoke it and add it again from its new place.",
+    render: () => (
+      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(22rem, 100%), 1fr))" }}>
+        <FolderTile grant={SCENE_FOLDERS.grants[0]} onRevoke={async () => true} />
+        <FolderTile grant={{ grant_id: "g4", name: "Campaign images", available: true, last_used: 0 }} onRevoke={async () => true} />
+        <FolderTile grant={SCENE_FOLDERS.grants[2]} onRevoke={async () => true} />
+      </div>
+    ),
   },
   {
     id: "model-images",

@@ -53,7 +53,6 @@ import ProviderCard from "@/components/connections/ProviderCard";
 import InstanceProviderCard from "@/components/connections/InstanceProviderCard";
 import EndpointProviderCard from "@/components/connections/EndpointProviderCard";
 import TelemetryCard from "@/components/TelemetryCard.jsx";
-import FoldersCard from "@/components/FoldersCard.jsx";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import TierCard from "@/components/models/TierCard";
 import TierSummary from "@/components/models/TierSummary";
@@ -468,9 +467,6 @@ function ModelSettings() {
                 renders nothing otherwise. It belongs on this page because this
                 is where the other "what leaves my machine" decisions are made. */}
             <TelemetryCard />
-            {/* The folders this computer has granted to chats (#603), with
-                Revoke. Desktop 0.8.0 and later; nothing anywhere else. */}
-            <FoldersCard />
           </div>
         </TabsContent>
 
