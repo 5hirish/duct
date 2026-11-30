@@ -56,6 +56,11 @@ const { KANBAN_SCENARIO_IDS, PLAN_SCENARIOS } = await import(join(REPO, "app/src
 // PlanKanban's `max-w-sm`. An ended plan once put thirty cards in one lane two
 // thirds of the window wide, and nothing here measured a lane.
 const LANE_MAX_REM = 24;
+// A desk row: one line of text plus its padding is ~57px and a second line
+// ~77, so one line is held under 64. Stacked (a phone-narrow row), the verb's
+// line plus a two-line title is ~83, so that is held under 92.
+const ROW_MAX = 64;
+const ROW_MAX_NARROW = 92;
 
 const APP = process.env.APP || "http://localhost:3003";
 const API = process.env.API || "http://localhost:8002";
@@ -195,7 +200,15 @@ try {
             // column is a phone's width whatever the window is.
             if (d.h1Lines > (viewport.width < 640 || d.columnRem < 32 ? 2 : 1)) fail(where, `the headline runs to ${d.h1Lines} lines`);
             if (d.overflow > PX) fail(where, `page is ${d.overflow}px wider than the window`);
-            for (const h of d.tallRows) fail(where, `a row is ${h}px tall: its title is not held to one line`);
+            // A row is one line where it has room. Where its own container
+            // is phone-narrow the verb and age take a line above the title and
+            // the title gets two: on one line beside them a phone cut it two
+            // words in, an ellipsis mid-sentence (DESIGN.md's desk rule 7).
+            // Each row says which layout it drew (its grid's column count),
+            // so the limit follows the row's breakpoint, not the window's.
+            for (const r of d.rows.filter((x) => x.h > (x.stacked ? ROW_MAX_NARROW : ROW_MAX))) {
+              fail(where, `a row is ${r.h}px tall: its title is not held to ${r.stacked ? "two lines under its verb" : "one line"}`);
+            }
             if (d.leadTitleLines > 2) fail(where, `the lead's title runs to ${d.leadTitleLines} lines`);
           }
           // The content plan board, in every generated plan as the agenda and in
@@ -270,10 +283,12 @@ function measureDesk() {
     columnRem: h1 ? h1.closest('[data-slot="page-header"]').getBoundingClientRect().width / parseFloat(getComputedStyle(document.documentElement).fontSize) : 0,
     leadTitleLines: lines(lead?.querySelector("h2")),
     overflow: document.documentElement.scrollWidth - window.innerWidth,
-    // One line of text plus the row's padding is ~57px; a second line is ~77.
-    tallRows: [...document.querySelectorAll('[data-desk="row"]')]
-      .map((r) => Math.round(r.getBoundingClientRect().height))
-      .filter((h) => h > 64),
+    // A stacked row (below its @md) has two grid columns, mark and words;
+    // the one-line row has a third, for the number and age.
+    rows: [...document.querySelectorAll('[data-desk="row"]')].map((r) => ({
+      h: Math.round(r.getBoundingClientRect().height),
+      stacked: getComputedStyle(r).gridTemplateColumns.trim().split(/\s+/).length < 3,
+    })),
   };
 }
 

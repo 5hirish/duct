@@ -509,8 +509,10 @@ function FindingCard({ finding }) {
       <div style={{ height: 3, background: cfg.accent }} />
 
       {/* Colored header row: badge + title */}
-      <div className={`flex items-start gap-3 px-3 @xl:px-5 pt-3 pb-3 ${cfg.headerCls}`}>
-        <span className={`text-2xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-md shrink-0 mt-0.5 ${cfg.pill}`}>
+      {/* The pill sits above the title below @xl: beside it, "OPPORTUNITY"
+          took a third of a phone's width from the title. */}
+      <div className={`flex flex-col gap-2 px-3 @xl:flex-row @xl:gap-3 @xl:px-5 pt-3 pb-3 ${cfg.headerCls}`}>
+        <span className={`self-start text-2xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-md shrink-0 @xl:mt-0.5 ${cfg.pill}`}>
           {i18n._(cfg.label)}
         </span>
         <p className="text-base font-semibold leading-snug text-foreground flex-1 min-w-0">
@@ -529,14 +531,21 @@ function FindingCard({ finding }) {
 
         {finding.affected_urls?.length > 0 && (
           <div className="rounded-lg overflow-hidden" style={{ border: '1px solid var(--border)' }}>
-            <div className="flex px-4 py-2 bg-muted/40 border-b border-border/60">
+            {/* Two columns from @xl. Below it the fixed 12rem value column
+                left a URL about 2rem, one letter a line, so each row stacks:
+                the URL, then what was measured on it. */}
+            <div className="hidden px-4 py-2 bg-muted/40 border-b border-border/60 @xl:flex">
               <span className="flex-1 text-2xs font-bold uppercase tracking-widest text-muted-foreground">URL</span>
               <span className="w-48 shrink-0 text-2xs font-bold uppercase tracking-widest text-muted-foreground"><Trans>Measured</Trans></span>
             </div>
             {finding.affected_urls.map((u, i) => (
-              <div key={i} className={`flex items-start px-4 py-2.5 bg-card${i > 0 ? ' border-t border-border/40' : ''}`}>
-                <code className="flex-1 text-xs font-mono text-muted-foreground break-all pr-3">{u.url}</code>
-                <span className="w-48 shrink-0 text-sm font-semibold text-foreground/80">{u.issue_value}</span>
+              <div key={i} className={`flex flex-col gap-0.5 px-4 py-2.5 bg-card @xl:flex-row @xl:items-start @xl:gap-0${i > 0 ? ' border-t border-border/40' : ''}`}>
+                <code className="min-w-0 text-xs font-mono text-muted-foreground break-all @xl:flex-1 @xl:pr-3">{u.url}</code>
+                <span className="text-sm font-semibold text-foreground/80 @xl:w-48 @xl:shrink-0">
+                  {/* The column header is hidden below @xl, so the value says what it is. */}
+                  <span className="mr-1.5 text-2xs font-bold uppercase tracking-widest text-muted-foreground @xl:hidden"><Trans>Measured</Trans></span>
+                  {u.issue_value}
+                </span>
               </div>
             ))}
           </div>
@@ -664,10 +673,13 @@ function PriorityCard({ priority }) {
           style={{ background: s.rankBg, color: s.rankColor }}>
           {String(priority.rank).padStart(2, '0')}
         </div>
-        <p className="flex-1 min-w-0 text-base font-semibold leading-snug text-foreground">
+        {/* Badges under the title below @xl, beside it above: at a phone's
+            width they left the title three words a line. */}
+        <div className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-3">
+        <p className="min-w-0 text-base font-semibold leading-snug text-foreground @xl:flex-1">
           {priority.title}
         </p>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 @xl:shrink-0">
           <span className={`text-2xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-md ${s.badgeCls}`}>
             {i18n._(s.label)}
           </span>
@@ -677,6 +689,7 @@ function PriorityCard({ priority }) {
               {effortLabel}
             </span>
           )}
+        </div>
         </div>
       </div>
     </div>

@@ -128,19 +128,24 @@ export default function ScheduleCard({ schedule: s, onRunNow, onToggle, onDelete
 
   return (
     <Card className={cn("@container flex flex-col gap-4", waiting && "border-primary/40")}>
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 @md:gap-4">
         <NextRunLeaf schedule={s} state={state} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-start justify-between gap-3">
+          {/* The state rides above the name below @md: beside it, with the
+              leaf on the left, the name had three words a line on a phone.
+              Stretched, so a long unbroken name wraps at the card's width. */}
+          <div className="flex flex-col gap-1.5 @md:flex-row @md:justify-between @md:gap-3">
             <p className="min-w-0 text-sm font-semibold break-words">{s.name || t`Plan from your work`}</p>
-            <Badge variant={meta.variant} className="shrink-0">
+            <Badge variant={meta.variant} className="order-first shrink-0 self-start @md:order-none">
               {state === ScheduleState.RUNNING && <Spinner className="size-3" />}
               {i18n._(meta.label)}
             </Badge>
           </div>
-          <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+          {/* Below @md the host wraps under the trigger, and a dot there
+              would dangle at the end of the line; its icon separates them. */}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground @md:gap-x-1.5">
             <span>{trigger}</span>
-            <span aria-hidden>·</span>
+            <span aria-hidden className="hidden @md:inline">·</span>
             <span className="inline-flex items-center gap-1">
               <HostIcon className="size-3" aria-hidden />
               {s.host === "local" ? <Trans>This computer</Trans> : <Trans>Duct cloud</Trans>}
