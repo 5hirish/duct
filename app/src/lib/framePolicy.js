@@ -17,6 +17,11 @@
 // inside it: the insights and audit prompts forbid outside assets and allow
 // inline style and inline script for charts.
 //
+// One request a frame's own policy cannot stop is the frame navigating
+// itself to another site. That is the app's `frame-src` (next.config.mjs).
+// scripts/check-frame-policy.mjs holds the two together, in Chromium and in
+// WebKit, against the header the running app actually sends.
+//
 // Plain module, no imports: `npm test` exercises it under Node.
 
 export const FRAME_POLICY = [

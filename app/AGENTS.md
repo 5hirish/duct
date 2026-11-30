@@ -53,8 +53,8 @@ which the marketing site uses too.
   CI: the `deploy` job in `.github/workflows/app.yml` on merge to main.
   `npm run deploy:cf` exists for the toolchain; never run it by hand.
 - PRs run `app-checks` (typecheck, `check:i18n`, the glossary check, vitest,
-  `check:parity`, build) and `app-layout` (`check:layout` and the agent smoke
-  test).
+  `check:parity`, build) and `app-layout` (`check:layout`,
+  `check:frame-policy` and the agent smoke test).
 - **Security headers and the CSP** are `SECURITY_HEADERS` and
   `SCRIPT_SOURCES` in `next.config.mjs`, whose comments carry the why. A
   script from a new host means adding the host there. Every `srcDoc` iframe
@@ -62,7 +62,11 @@ which the marketing site uses too.
   added there also governs model-authored HTML. A frame that holds a page a
   model wrote also passes it through `withFramePolicy` (`lib/framePolicy.js`),
   which blocks every request the page could make; a new frame like that does
-  the same. Static assets get theirs from `public/_headers`.
+  the same. The header's `frame-src` stops such a page navigating itself to
+  another site, so a frame from a new host means adding it to
+  `FRAME_SOURCES`. `npm run check:frame-policy` (in the `app-layout` job)
+  holds both in Chromium and WebKit. Static assets get theirs from
+  `public/_headers`.
 
 ## Routes
 

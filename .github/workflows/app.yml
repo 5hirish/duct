@@ -158,6 +158,13 @@ jobs:
           done
           npm run check:layout
 
+      # A page a model wrote sends nothing out, in Chromium and in WebKit (the
+      # desktop app's engine): the policy written into each such frame, and
+      # the frame-src in the header this build actually sends. The app is
+      # still running from the step above.
+      - name: Check the frame policy in both engines
+        run: npm run check:frame-policy
+
       # The three agent workspaces driven end to end against the fixture
       # backend: pause, reload and reattach, answer, queued follow-up, a
       # dropped picture reaching the posted message, a reload of an idle run,
