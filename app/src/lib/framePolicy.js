@@ -30,8 +30,26 @@ export const FRAME_POLICY = [
 
 const META = `<meta http-equiv="Content-Security-Policy" content="${FRAME_POLICY}">`;
 
-// A doctype, and any comments before it, at the very start of the document.
-const LEADING_DOCTYPE = /^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i;
+/**
+ * Where the leading doctype ends, or 0 when the document does not open with
+ * one (after any whitespace and comments). A scan, not a regular expression:
+ * the page is a model's, and the one-line pattern for "comments, then a
+ * doctype" backtracks exponentially on a page that opens with many comments
+ * and no doctype (CodeQL js/redos; 30 of them took seven seconds).
+ */
+function doctypeEnd(html) {
+  let at = 0;
+  for (;;) {
+    while (at < html.length && /\s/.test(html[at])) at += 1;
+    if (!html.startsWith("<!--", at)) break;
+    const close = html.indexOf("-->", at + 4);
+    if (close === -1) return 0;
+    at = close + 3;
+  }
+  if (html.slice(at, at + 9).toLowerCase() !== "<!doctype") return 0;
+  const end = html.indexOf(">", at);
+  return end === -1 ? 0 : end + 1;
+}
 
 /**
  * `html` with FRAME_POLICY as its first element.
@@ -44,8 +62,6 @@ const LEADING_DOCTYPE = /^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i;
  */
 export function withFramePolicy(html) {
   if (typeof html !== "string") return html;
-  const doctype = html.match(LEADING_DOCTYPE);
-  if (!doctype) return META + html;
-  const at = doctype[0].length;
+  const at = doctypeEnd(html);
   return html.slice(0, at) + META + html.slice(at);
 }
