@@ -615,7 +615,7 @@ export function routes(story) {
   };
   out[`GET /api/user/activity?project_id=${projectId}`] = page(activity);
   out[`GET /api/user/activity?project_id=${projectId}&limit=12`] = page(activity, 12);
-  // The page's two category tabs (app/(app)/activity/page.jsx CATEGORY_TABS).
+  // The page's two category filters (FILTERS in app/src/lib/activityFeed.js).
   for (const category of ["execution", "artifact"]) {
     out[`GET /api/user/activity?project_id=${projectId}&category=${category}`] = page(activity.filter((r) => r.category === category));
   }

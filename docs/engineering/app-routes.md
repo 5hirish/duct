@@ -193,7 +193,19 @@ because every OAuth callback and the desktop shell's deep link land on
 
 - **An agent's edit to the project carries Undo in the activity feed** (MCP
   `update_project`, #512). That button is what the consent page's "every edit
-  can be undone in Duct" stands on, so it stays wherever that promise is made.
+  can be undone in Duct" stands on, so it stays wherever that promise is made
+  (`components/activity/UndoEdit.jsx`).
+- **Activity answers what waits first, then what happened, by day.** The page
+  reads the log through `lib/activityFeed.js` (codes only, no words): a change
+  set's transitions fold into one line with its trail, repeated scheduled runs
+  fold per day and outcome, and lines group by day. Its one hero is
+  `WaitingChanges`, read from the review queue (`/api/execute`), not the log,
+  because only the change set knows it is still unanswered. The change set's
+  and the artifact's names come out of the backend's `summary` (between curly
+  quotes), so a change to those f-strings shows up in `activityFeed.test.js`.
+  `components/activity/ActivityEntry.jsx` writes each sentence twice, "You …"
+  and "<actor> …", because most languages conjugate for the person; a new
+  kind of row falls back to `summary`.
 - **Both memory routes are one page** (`components/memory/MemoryPage.jsx`) with
   a Project / Only you tab: `project/[projectId]/memory` opens on the shared
   tab, `/memory` on the private one with the active project beside it. Kinds

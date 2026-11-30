@@ -150,6 +150,11 @@ msgstr "{0, plural, other {# プル}}"
 msgid "{0, plural, one {# source} other {# sources}}"
 msgstr "{0, plural, other {# ソース}}"
 
+#. placeholder {0}: today.count
+#: src/app/(app)/activity/page.jsx
+msgid "{0, plural, one {# thing today} other {# things today}}"
+msgstr "{0, plural, other {本日 #件}}"
+
 #. placeholder {0}: action.missed
 #: src/components/content/PlanQuickActions.jsx
 msgid "{0, plural, one {Catch up on # missed post} other {Catch up on # missed posts}}"
@@ -164,6 +169,11 @@ msgstr "{0, plural, other {Duct は # 件の古い項目を整理しました。
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{0, plural, one {Duct noted this # time} other {Duct noted this # times}}"
 msgstr "{0, plural, other {Duct はこれを # 回記録しました}}"
+
+#. placeholder {0}: entry.count
+#: src/components/activity/ActivityEntry.jsx
+msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
+msgstr "{0, plural, other {その日に#回実行}}"
 
 #. placeholder {0}: view.total
 #: src/components/connections/ConnectorBrowser.jsx
@@ -204,6 +214,11 @@ msgstr "{0, plural, one {動作中。#個のツールがインサイトチャッ
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{0, plural, one {You asked this # time} other {You asked this # times}}"
 msgstr "{0, plural, one {これを # 回尋ねました} other {これを # 回尋ねました}}"
+
+#. placeholder {0}: today.count
+#: src/app/(app)/activity/page.jsx
+msgid "{0, plural, other {#+ things today}}"
+msgstr "{0, plural, other {本日 #+件}}"
 
 #. placeholder {0}: dial.dial
 #. placeholder {1}: dial.default_native
@@ -283,6 +298,10 @@ msgstr "{agent} は接続済みです"
 msgid "{agent} wasn't connected"
 msgstr "{agent} は接続されませんでした"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "{applied} applied, {failed} didn't"
+msgstr "{applied}件適用、{failed}件失敗"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "{back} 日前まで"
@@ -348,6 +367,14 @@ msgstr "{cost} で作成"
 #~ msgid "{count, plural, one {# change to approve} other {# changes to approve}}"
 #~ msgstr "{count, plural, other {# 承認が必要な変更}}"
 
+#: src/components/activity/WaitingChanges.jsx
+msgid "{count, plural, one {# change waits for your yes} other {# changes wait for your yes}}"
+msgstr "{count, plural, other {#件の変更が承認待ちです}}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{count, plural, one {# change} other {# changes}} on {connector}"
+msgstr "{connector} の{count, plural, one {# 件の変更} other {# 件の変更}}"
+
 #: src/components/audit/ExecutionOffer.jsx
 msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
 msgstr "{count, plural, other {# 生成可能な修正}}"
@@ -371,6 +398,10 @@ msgstr "{count, plural, other {選択した#件のプロジェクト}}"
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
 msgstr "{count, plural, one {GitHubに接続しました: リポジトリ # 件。} other {GitHubに接続しました: リポジトリ # 件。}}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{count, plural, one {Review it} other {Review # changes}}"
+msgstr "{count, plural, other {#件の変更を確認する}}"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{count} {noun}"
@@ -483,6 +514,11 @@ msgstr "{fieldLabel} (任意)"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{granted} of {total} granted"
 msgstr "{granted} / {total} 許可済み"
+
+#: src/components/activity/ActivityEntry.jsx
+#: src/components/activity/WaitingChanges.jsx
+msgid "{held, plural, one {# held by your guardrails} other {# held by your guardrails}}"
+msgstr "{held, plural, other {#件がガードレールで保留中}}"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
@@ -684,6 +720,10 @@ msgstr "{images}枚中{missing}枚の画像に説明がありません"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{modelCount} models at {foundAt}"
 msgstr "{foundAt} に {modelCount} 個のモデル"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{more, plural, one {And # more on the Changes page} other {And # more on the Changes page}}"
+msgstr "{more, plural, other {変更ページに他#件あり}}"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
@@ -1055,6 +1095,22 @@ msgstr "{theme} · 生成日時 {generatedAt} · このブラウザに保存済�
 #~ msgid "{theme} · Generated: {generatedAt}"
 #~ msgstr "{theme} · 生成日時: {generatedAt}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} didn't go through"
+msgstr "{thing}が反映されませんでした"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} was rolled back"
+msgstr "{thing}がロールバックされました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} was rolled back in part"
+msgstr "{thing}の一部がロールバックされました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "{thing} went through in part"
+msgstr "{thing}の一部が適用されました"
+
 #: src/components/models/TierSummary.jsx
 msgid "{tierName} has no key and nothing below it can run either."
 msgstr "{tierName} にはキーがありません。そのため、それ以下のものは実行できません。"
@@ -1086,6 +1142,10 @@ msgstr "{tokensIn} 入力 · {tokensOut} 出力"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
 msgstr "{toReview, plural, other {# 件レビュー待ち}}"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "{total, plural, one {# change} other {# changes}}"
+msgstr "{total, plural, other {#件の変更}}"
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{total, plural, one {Granted} other {All # granted}}"
@@ -1244,6 +1304,46 @@ msgstr "×{n}"
 msgid "< 1 hr"
 msgstr "1時間未満"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0/> didn't publish at its scheduled time"
+msgstr "<0/>は予定時刻に投稿されませんでした"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> applied {thing}"
+msgstr "<0>{actor}</0>が{thing}を適用しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> changed the project"
+msgstr "<0>{actor}</0>がプロジェクトを変更しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> changed the project's {fields}"
+msgstr "<0>{actor}</0>がプロジェクトの{fields}を変更しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> filled in the project"
+msgstr "<0>{actor}</0>がプロジェクト情報を入力しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> filled in the project's {fields}"
+msgstr "<0>{actor}</0>がプロジェクトの{fields}を入力しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> proposed {thing}"
+msgstr "<0>{actor}</0>が{thing}を提案しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> started this project"
+msgstr "<0>{actor}</0>がこのプロジェクトを開始しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> updated {thing}"
+msgstr "<0>{actor}</0>が{thing}を更新しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>{actor}</0> wrote {thing}"
+msgstr "<0>{actor}</0>が{thing}を作成しました"
+
 #: src/components/settings/AgentConsent.jsx
 #~ msgid "<0>{agent}</0> wants to use your Duct account"
 #~ msgstr "<0>{agent}</0> があなたの Duct アカウントの使用を要求しています"
@@ -1284,6 +1384,10 @@ msgstr "<0>差別化要因:</0> {differentiators}"
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Digest:</0> {digest}"
 msgstr "<0>ダイジェスト:</0> {digest}"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "<0>Duct</0> applied {thing} on its own"
+msgstr "<0>Duct</0>が自動で{thing}を適用しました"
 
 #: src/components/audit/AuditReportV1.jsx
 msgid "<0>Fix: </0>{recommendation}"
@@ -1399,6 +1503,10 @@ msgstr "7日間"
 #: src/lib/usageApi.js
 msgid "90 days"
 msgstr "90日間"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A change"
+msgstr "変更"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "A change that matches a guardrail arrives <0>blocked</0> and can never auto-apply; agents see the rules and propose around them. A rule with no matcher is guidance only."
@@ -1531,6 +1639,30 @@ msgstr "保存した投稿はスライドと数値を保持するので、プラ
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "スケジュールは決まった時刻にエージェントを実行し、結果をあなたの承認待ちとして残します。作成したバックエンドで実行されます。Duct クラウド、またはアプリを開いている間のこのコンピュータです。スリープしていたノート PC は、起動したときに一度だけ追いつきます。"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run failed"
+msgstr "スケジュール実行が失敗しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run found nothing new"
+msgstr "スケジュール実行で新しい項目は見つかりませんでした"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run proposed a plan"
+msgstr "スケジュール実行でプランが提案されました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run read your work and proposed nothing"
+msgstr "スケジュール実行で作業内容が確認されましたが提案はありませんでした"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run was cut short"
+msgstr "スケジュール実行が途中で中断されました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run was skipped"
+msgstr "スケジュール実行がスキップされました"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
@@ -1896,8 +2028,8 @@ msgstr "アドバイスのみ、どちらの方法でも公開"
 #~ msgstr "許可すると、ブラウザで <0>{name}</0> アプリが開きます。"
 
 #: src/app/(app)/activity/page.jsx
-msgid "agent"
-msgstr "エージェント"
+#~ msgid "agent"
+#~ msgstr "エージェント"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Agent"
@@ -1952,7 +2084,6 @@ msgstr "AI対応の修正"
 msgid "all"
 msgstr "すべて"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanBoard.jsx
@@ -2093,6 +2224,10 @@ msgstr "常に言う"
 #~ msgid "An A/B test live 74 days with nobody in it."
 #~ msgstr "誰も参加していないA/Bテストが74日間実施されています。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "An agent"
+msgstr "エージェント"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "An AI agent"
 msgstr "AIエージェント"
@@ -2223,6 +2358,7 @@ msgid "Apple's API access guide"
 msgstr "AppleのAPIアクセスガイド"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied"
 msgstr "適用済み"
@@ -2231,6 +2367,10 @@ msgstr "適用済み"
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied automatically"
 msgstr "自動的に適用済み"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Applied in part"
+msgstr "一部適用済み"
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "Applies from your next message"
@@ -2316,6 +2456,7 @@ msgid "Approve, edit or skip them on Content Studio's Posts tab."
 msgstr "Content Studio の「投稿」タブで、承認、編集、またはスキップしてください。"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 msgid "Approved"
 msgstr "承認済み"
 
@@ -2361,8 +2502,8 @@ msgid "Artifact version"
 msgstr "アーティファクトのバージョン"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Artifacts"
-msgstr "アーティファクト"
+#~ msgid "Artifacts"
+#~ msgstr "アーティファクト"
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "as of {date}"
@@ -2548,8 +2689,8 @@ msgid "Audits it in about three minutes"
 msgstr "約3分で監査します"
 
 #: src/app/(app)/activity/page.jsx
-msgid "auto"
-msgstr "自動"
+#~ msgid "auto"
+#~ msgstr "自動"
 
 #: src/components/workspace/ComposerDials.jsx
 #: src/lib/projectsApi.js
@@ -2744,6 +2885,7 @@ msgstr "ブランドボイス"
 msgid "Brand voice is inherited; tone fine-tunes it for content."
 msgstr "ブランドボイスは継承されます。トーンはコンテンツに合わせて調整されます。"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Brief"
 msgstr "ブリーフ"
@@ -2846,6 +2988,10 @@ msgstr "エージェント別"
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "続行することで、<0>利用規約</0>と<1>プライバシーポリシー</1>に同意するものとします。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "by Duct"
+msgstr "Ductによる"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "By hashtag"
 msgstr "ハッシュタグ別"
@@ -2861,6 +3007,10 @@ msgstr "プロバイダー別"
 #: src/app/(auth)/page.js
 #~ msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 #~ msgstr "サインインすることにより、お客様は当社の<0>利用規約</0>および<1>プライバシーポリシー</1>に同意するものとします"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "by you"
+msgstr "あなたによる"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Cache the homepage or serve it from a CDN so the first byte arrives sooner."
@@ -2991,6 +3141,7 @@ msgstr "変更セット {id}"
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
 
+#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
@@ -4287,8 +4438,8 @@ msgstr "破壊的な作業は常にあなたの承認を待ちます：Tag Manag
 #~ msgstr "破壊的な作業は、GTMの公開、アーカイブ、リンク解除、予算やステータスに影響するあらゆるものなど、あらゆるレベルでここで待機します。アシストと自動は、キーワード、GA4の主要イベントとオーディエンス、GTMワークスペースの編集という狭い許可リストを共有します。"
 
 #: src/app/(app)/activity/page.jsx
-msgid "details"
-msgstr "詳細"
+#~ msgid "details"
+#~ msgstr "詳細"
 
 #: src/lib/userProfile.js
 msgid "Deutsch"
@@ -4317,6 +4468,10 @@ msgstr "何かを行いました"
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Did the revenue actually arrive?"
 #~ msgstr "収益は実際に発生しましたか？"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Didn't go through"
+msgstr "反映されませんでした"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Didn't publish the post"
@@ -4449,6 +4604,7 @@ msgid "document"
 msgstr "ドキュメント"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Document"
@@ -4458,6 +4614,7 @@ msgstr "ドキュメント"
 msgid "Document preview"
 msgstr "ドキュメントプレビュー"
 
+#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/insights/desk/DeskLists.jsx
@@ -4980,6 +5137,10 @@ msgstr "Ductが読み取る各ソースは、対象期間とともにここに�
 msgid "Earlier"
 msgstr "以前"
 
+#: src/components/activity/ActivityDays.jsx
+msgid "Earlier in {month}"
+msgstr "{month}の前半"
+
 #: src/components/content/PostViewport.jsx
 msgid "Earlier version"
 msgstr "前のバージョン"
@@ -5206,6 +5367,7 @@ msgstr "すべてのバージョンがこれに付随します。これは元に
 msgid "Everyone on {name} shares its reports, audits and content."
 msgstr "{name} のすべてのメンバーは、そのレポート、監査、コンテンツを共有します。"
 
+#: src/app/(app)/activity/page.jsx
 #: src/lib/contentFeedLabels.js
 msgid "Everything"
 msgstr "すべて"
@@ -5245,8 +5407,8 @@ msgstr "例月"
 #~ msgstr "実行"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Execution"
-msgstr "実行"
+#~ msgid "Execution"
+#~ msgstr "実行"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Execution autonomy"
@@ -5956,6 +6118,7 @@ msgstr "グロースブリーフ"
 msgid "Growth Manager"
 msgstr "グロースマネージャー"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr "成長レポート"
@@ -6903,8 +7066,8 @@ msgid "llms.txt"
 msgstr "llms.txt"
 
 #: src/app/(app)/activity/page.jsx
-msgid "Load older activity"
-msgstr "古いアクティビティを読み込む"
+#~ msgid "Load older activity"
+#~ msgstr "古いアクティビティを読み込む"
 
 #: src/app/(app)/content/page.jsx
 #: src/app/(app)/loading.jsx
@@ -8438,6 +8601,10 @@ msgstr "過去{windowDays}日間で何も実行されていません"
 msgid "Nothing ran in this window."
 msgstr "この期間に何も実行されていません。"
 
+#: src/components/activity/WaitingChanges.jsx
+msgid "Nothing reaches your tools until you approve it"
+msgstr "承認するまでツールには反映されません"
+
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #~ msgid "Nothing remembered yet. Run an audit, apply a change, or set your targets in project settings — everything an agent concludes lands here with its evidence."
 #~ msgstr "まだ何も記憶されていません。監査を実行するか、変更を適用するか、プロジェクト設定で目標を設定してください — エージェントが結論付けたすべてが、その証拠とともにここに表示されます。"
@@ -8481,6 +8648,10 @@ msgstr "まだ何も書かれていません"
 #: src/components/insights/desk/DeskLists.jsx
 #~ msgid "Nothing written yet. Artifacts a thread produces collect here."
 #~ msgstr "まだ何も書かれていません。スレッドが生成したアーティファクトはここに集まります。"
+
+#: src/app/(app)/activity/page.jsx
+msgid "Nothing yet today"
+msgstr "本日はまだありません"
 
 #: src/components/insights/desk/DeskActivity.jsx
 msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
@@ -8601,6 +8772,10 @@ msgstr "GitHub のリリースごと"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "On every project"
 msgstr "すべてのプロジェクトで"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "on its own"
+msgstr "単独で"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "On request"
@@ -9777,6 +9952,10 @@ msgstr "提案、承認、ロールバックがここに表示されます。"
 #~ msgid "Proposals, approvals, rollbacks and artifact versions land here, each with who did it."
 #~ msgstr "提案、承認、ロールバック、アーティファクトのバージョンが、それぞれ実行者とともにここに表示されます。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Proposed"
+msgstr "提案済み"
+
 #: src/components/schedules/ScheduleCard.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Proposed a plan"
@@ -9842,6 +10021,10 @@ msgstr "公開済み"
 msgid "Published {publishedOn}"
 msgstr "公開済み {publishedOn}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Published Tag Manager version {version}"
+msgstr "Tag Manager バージョン {version} を公開しました"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Published the post"
 msgstr "投稿を公開しました"
@@ -9881,6 +10064,10 @@ msgstr "ツールを呼び出せるモデルを取得してください（例：
 #: src/lib/contentFeedLabels.js
 #~ msgid "Pull requests"
 #~ msgstr ""
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Put Tag Manager version {version} back live"
+msgstr "Tag Manager バージョン {version} を再公開しました"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Put the main text in the page itself, so crawlers see it without running scripts."
@@ -10470,6 +10657,7 @@ msgstr "返信{n}"
 msgid "reply {r}"
 msgstr "返信{r}"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/LocalInsightDetail.jsx
@@ -10796,6 +10984,10 @@ msgstr "ロールバック"
 msgid "Roll back {count, plural, one {# applied change} other {# applied changes}}?"
 msgstr "{count, plural, one {# 適用済みの変更} other {# 適用済みの変更}}をロールバックしますか？"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Rollback asked for"
+msgstr "ロールバック要求済み"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Rollback failed: {rollbackError}"
 msgstr "ロールバックに失敗しました: {rollbackError}"
@@ -10805,9 +10997,14 @@ msgid "Rollback result"
 msgstr "ロールバック結果"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back"
 msgstr "ロールバック済み"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "Rolled back in part"
+msgstr "一部ロールバック済み"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -10955,6 +11152,10 @@ msgstr "ChatGPT PlusまたはProプランで実行します。DuctがChatGPTの�
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Runs whether you are here or not"
 msgstr "お客様がここにいてもいなくても実行されます"
+
+#: src/components/activity/WaitingChanges.jsx
+msgid "Safe to apply on its own"
+msgstr "単独で適用可能"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Sales-led"
@@ -11781,6 +11982,10 @@ msgstr "多く表示"
 #: src/components/GoogleAdsReport.js
 msgid "Show more signals"
 msgstr "信号を多く表示"
+
+#: src/app/(app)/activity/page.jsx
+msgid "Show older"
+msgstr "過去の履歴を表示"
 
 #: src/components/workspace/AgentChat.jsx
 #~ msgid "Show reasoning"
@@ -12651,9 +12856,9 @@ msgstr "接続できませんでした。しばらくしてからもう一度お
 msgid "That didn't disconnect. Try again."
 msgstr "接続を解除できませんでした。もう一度お試しください。"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "That didn't go through. Try again in a moment."
 msgstr "処理できませんでした。しばらくしてからもう一度お試しください。"
 
@@ -13290,7 +13495,6 @@ msgstr "このプランには開始日がないため、まだカレンダーに
 msgid "this post"
 msgstr "この投稿"
 
-#: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/app/(app)/connections/page.jsx
 #: src/components/audit/AuditSettingsFold.jsx
@@ -13462,9 +13666,9 @@ msgstr "へ"
 msgid "To date"
 msgstr "現在まで"
 
-#: src/components/content/FeedPlanDialog.jsx
-#~ msgid "Today"
-#~ msgstr "現状"
+#: src/components/activity/ActivityDays.jsx
+msgid "Today"
+msgstr "現状"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Token name"
@@ -13582,6 +13786,10 @@ msgstr "もう一度試しても解決しません。代わりにGitHubカード
 msgid "Turn on notifications"
 msgstr "通知をオンにする"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "Turned down"
+msgstr "却下済み"
+
 #: src/app/(app)/audit/seo/page.jsx
 msgid "Twelve checks, the way a search engine makes them."
 msgstr "検索エンジンと同じ視点で行う、12項目のチェックです。"
@@ -13614,20 +13822,20 @@ msgstr "日付なし"
 msgid "Understood"
 msgstr "わかりました"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Undo"
 msgstr "元に戻す"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undoing…"
 msgstr "元に戻しています…"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undone"
 msgstr "元に戻しました"
 
-#: src/app/(app)/activity/page.jsx
+#: src/components/activity/UndoEdit.jsx
 msgid "Undone, except {skipped}, which changed again since"
 msgstr "元に戻しました（{skipped} はその後また変更されたため除きます）"
 
@@ -13918,6 +14126,10 @@ msgstr "バージョン"
 msgid "Version {showing} of {total}"
 msgstr "バージョン {showing} / {total}"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "version {version}"
+msgstr "バージョン {version}"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Version {version}"
 msgstr "バージョン {version}"
@@ -14021,6 +14233,7 @@ msgstr "{name} のサインインを待っています…"
 msgid "Waiting for agent…"
 msgstr "エージェントを待機中…"
 
+#: src/components/activity/ActivityEntry.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
@@ -14170,8 +14383,8 @@ msgid "What autonomy allows"
 msgstr "自律性が可能にすること"
 
 #: src/app/(app)/activity/page.jsx
-msgid "What changed on {projectName}, and who did it"
-msgstr "{projectName}で何が変更され、誰が変更したか"
+#~ msgid "What changed on {projectName}, and who did it"
+#~ msgstr "{projectName}で何が変更され、誰が変更したか"
 
 #: src/components/insights/desk/DeskCards.jsx
 msgid "What changed since {since}?"
@@ -14715,9 +14928,13 @@ msgstr "はい"
 msgid "Yes"
 msgstr "はい"
 
+#: src/components/activity/ActivityDays.jsx
+msgid "Yesterday"
+msgstr "昨日"
+
 #: src/app/(app)/activity/page.jsx
-msgid "you"
-msgstr "あなた"
+#~ msgid "you"
+#~ msgstr "あなた"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
@@ -14727,9 +14944,21 @@ msgstr "あなた"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "あなたは{serverName}をアドレスで追加したため、Ductはそれへの呼び出しごとに尋ねます。スキップすると、エージェントはそれなしで続行します。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You applied {thing}"
+msgstr "{thing} を適用しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You approved {thing}"
+msgstr "{thing} を承認しました"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You approved this"
 msgstr "これを承認しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You asked to roll back {thing}"
+msgstr "{thing} のロールバックを要求しました"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "You build in public: drafts may show exactly how it works."
@@ -14767,13 +14996,53 @@ msgstr "このサイトには複数のプロジェクトがあります。この
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "プロジェクトがまだありません。「すべて」を選択すると、最初のプロジェクトをセットアップできます。"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You linked {connector} to <0>{entity}</0>"
+msgstr "{connector} を <0>{entity}</0> に連携しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You linked {connector} to this project"
+msgstr "{connector} をこのプロジェクトに連携しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You proposed {thing}"
+msgstr "{thing} を提案しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You put back the project's {restored}"
+msgstr "プロジェクトの {restored} を元に戻しました"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You rejected this"
 msgstr "これを却下しました"
 
+#: src/components/activity/ActivityEntry.jsx
+msgid "You rolled back {thing}"
+msgstr "{thing} をロールバックしました"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "ChatGPTからサインアウトしたか、Ductを削除しました。再度サインインすると、Ductは中断したところから再開します。"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You turned down {thing}"
+msgstr "{thing} を却下しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You undid an edit to the project"
+msgstr "プロジェクトへの編集を取り消しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You unlinked {connector} from this project"
+msgstr "このプロジェクトから {connector} の連携を解除しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You updated {thing}"
+msgstr "{thing} を更新しました"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "You wrote {thing}"
+msgstr "{thing} を作成しました"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "You'd pick this back up here"
