@@ -59,8 +59,10 @@ which the marketing site uses too.
   `SCRIPT_SOURCES` in `next.config.mjs`, whose comments carry the why. A
   script from a new host means adding the host there. Every `srcDoc` iframe
   (briefs, the audit report, slides) inherits the policy, so a directive
-  added there also governs model-authored HTML. Static assets get theirs
-  from `public/_headers`.
+  added there also governs model-authored HTML. A frame that holds a page a
+  model wrote also passes it through `withFramePolicy` (`lib/framePolicy.js`),
+  which blocks every request the page could make; a new frame like that does
+  the same. Static assets get theirs from `public/_headers`.
 
 ## Routes
 

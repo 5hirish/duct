@@ -10,6 +10,7 @@ import { errorText } from "../../lib/agentSession";
 import { saveText } from "../../lib/download";
 import PipelineProgress from "../PipelineProgress";
 import { SkeletonDocument } from "@/components/ui/skeleton";
+import { withFramePolicy } from "@/lib/framePolicy";
 
 // Recharts comes with it, and the workspace spends its first minutes on the
 // progress ladder; the template report is fetched when a run produces one.
@@ -342,7 +343,9 @@ export default function AuditReport({
             ) : (
               <iframe
                 ref={iframeRef}
-                srcDoc={finalHtml}
+                // No scripts, but an image or stylesheet in the page would
+                // still load: the frame policy stops that (lib/framePolicy).
+                srcDoc={withFramePolicy(finalHtml)}
                 sandbox="allow-modals allow-same-origin"
                 title={t`SEO Audit Report`}
                 className="w-full h-full border-0"

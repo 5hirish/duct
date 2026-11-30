@@ -38,6 +38,7 @@ import { SkeletonDocument } from "@/components/ui/skeleton";
 import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AUTONOMY_ASK, AUTONOMY_OPTIONS } from "@/lib/projectsApi";
+import { withFramePolicy } from "@/lib/framePolicy";
 import { getProjectById } from "@/lib/projects";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
@@ -670,8 +671,8 @@ export function BriefPane({ brief, writing, empty, loading }) {
     return (
       <iframe
         title={title}
-        srcDoc={brief.content}
-        // See ArtifactRenderer: scripts on, same-origin off.
+        srcDoc={withFramePolicy(brief.content)}
+        // See ArtifactRenderer: scripts on, same-origin off, requests blocked.
         sandbox="allow-scripts allow-modals"
         className="h-full w-full border-0 bg-white"
       />
