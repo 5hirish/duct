@@ -371,6 +371,44 @@ export async function sendAgentMessage(agentType, sessionId, message) {
   return res.json();
 }
 
+/**
+ * Hand the desktop app's answer to one `device_call` back to the waiting tool
+ * (backend `POST …/device-calls/{call_id}`). 409 means nothing waits any more:
+ * the call timed out, or a reattached stream replayed it. Neither is worth an
+ * error on the page, so the status is returned rather than thrown.
+ */
+export async function postDeviceCallResult(agentType, sessionId, callId, result) {
+  const res = await fetch(
+    `${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions/${encodeURIComponent(sessionId)}/device-calls/${encodeURIComponent(callId)}`,
+    {
+      method: "POST",
+      headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(result),
+      signal: controlCallSignal(),
+    }
+  );
+  return res.status;
+}
+
+/**
+ * The folders on this computer a chat may work in: `[{ grant_id, name }]`,
+ * the grant id the shell issued and the folder's name. Replaces the list.
+ * Never a path: the shell alone knows where a grant points.
+ */
+export async function setSessionFolders(agentType, sessionId, folders) {
+  const res = await fetch(
+    `${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions/${encodeURIComponent(sessionId)}/folders`,
+    {
+      method: "PUT",
+      headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ folders }),
+      signal: controlCallSignal(),
+    }
+  );
+  if (!res.ok) throw new Error(`Folders failed: ${res.status}`);
+  return res.json();
+}
+
 /** A live session's state: { pending: [...pauses], has_pending_question, report_versions }.
  * Read after reattaching to a session whose stream had already delivered the
  * pause — the card has to be put back from somewhere. */

@@ -26,6 +26,9 @@ export const AgentEvent = Object.freeze({
   // read-only. Answered `{ approved: true }` to run it, anything else skips.
   TOOL_APPROVAL_REQUIRED:     "tool_approval_required",
   SLIDE_RENDER_REQUESTED:     "slide_render_requested",
+  // The agent asks the desktop app to do one thing in a folder attached to
+  // the chat (backend agents/core/device.py; answered by lib/deviceBridge.js).
+  DEVICE_CALL:                "device_call",
 
   TODO_UPDATE:         "todo_update",
 

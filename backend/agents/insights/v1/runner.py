@@ -71,6 +71,7 @@ from agents.core.deep_session import (
     recorder_tool_hooks,
     subagent_step_hooks,
 )
+from agents.core.device_backend import DeviceBackend
 from agents.core.events import AgentEvent, StepStatus, run_context
 from agents.core.lc import (
     build_ask_user_tool,
@@ -460,6 +461,14 @@ class AutonomousInsightsRunner:
             # there is nobody to cool down when the provider says no.
             identity="" if injected_llm else credential_identity(self._api_key),
             provider=None if injected_llm else self.provider,
+            # Folders the person attached (issue #603): only a live chat has a
+            # desktop app on the other end to answer, and a replay reaches
+            # nothing outside its bundle.
+            device=(
+                DeviceBackend(session, emit)
+                if interactive and session is not None and emit is not None and replay is None
+                else None
+            ),
         )
 
     # -----------------------------------------------------------------------

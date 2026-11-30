@@ -217,6 +217,11 @@ Each is a one-line rule; the module named carries the detail.
   (`service/mcp_server/__init__.py`).
 - **MCP client:** two fixed agent tools, never one per server tool, and only a
   trusted preset's `readOnlyHint` is believed (`service/mcp/__init__.py`).
+- **Folders on the person's computer:** the cloud never holds a path on the
+  disk, only a mount name and the shell's grant id; each file operation is one
+  `device_call` on an in-process Future, never an interrupt; there is no delete
+  and no shell, and a failure reaches the model as a code
+  (`agents/core/device.py`, `tests/test_device_bridge.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
   `service/connectors.py`; no Google token reaches a client.

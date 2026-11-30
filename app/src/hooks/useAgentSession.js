@@ -62,6 +62,7 @@ import {
   reduceAgentSession,
 } from "../lib/agentSession";
 import { clearSessionHandle, readSessionHandle, writeSessionHandle } from "../lib/agentSessionHandle";
+import { answerDeviceCall } from "../lib/deviceBridge";
 import { forgetDetachedRun, rememberDetachedRun } from "../lib/liveRuns";
 import { RunMoment, announceRun, runMoment } from "../lib/starAsk";
 import { consumeSseStream } from "../lib/sse";
@@ -238,6 +239,14 @@ export function useAgentSession({
       // to it, never to the server's clock.
       dispatch({ type: Action.EVENT, event, at: Date.now() });
       trackArtifact(event);
+      // A file operation in an attached folder: answered here for every
+      // agent, never by a workspace (lib/deviceBridge.js).
+      if (event.event === AgentEvent.DEVICE_CALL) {
+        void answerDeviceCall(event, {
+          agentType: event.agent_type || agentType,
+          sessionId: event.session_id || sessionIdRef.current,
+        });
+      }
       onEventRef.current?.(event, { appendMessage, sessionId: sessionIdRef.current, dispatch });
     }
 

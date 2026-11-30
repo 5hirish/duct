@@ -241,6 +241,16 @@ image from the clipboard, or text past `PASTE_ATTACH_LINES` /
 read (a binary, a file over `ATTACH_MAX_BYTES`) says so under the tiles rather
 than vanishing.
 
+A folder on the person's computer is answered by the hook, not a workspace.
+`useAgentSession` hands every `device_call` event to `lib/deviceBridge.js`,
+which runs it through the shell's one `device_call` command and posts the
+result back (`postDeviceCallResult`). In a browser it answers
+`desktop_required` at once, so the agent says to open the desktop app instead
+of the turn timing out; a call id runs once per tab, because a reattached
+stream can replay a write. The page names a grant id and a path inside the
+folder, never a directory (`setSessionFolders`); the shell owns where a grant
+points (#603).
+
 ## Notifications and streaming markdown
 
 - **Notifications come from phase transitions.** A workspace names itself
