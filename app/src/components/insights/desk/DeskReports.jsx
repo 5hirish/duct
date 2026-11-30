@@ -153,6 +153,11 @@ function ReportCover({ cover }) {
   );
 }
 
+/** A written report with no number or series to draw: its verdict, in words. */
+function VerdictCover({ text }) {
+  return <p className="line-clamp-4 px-5 pt-4 text-sm leading-relaxed">{text}</p>;
+}
+
 function ExampleCover({ template }) {
   const { t } = useLingui();
   return (
@@ -282,6 +287,8 @@ function ReportTile({ template, state, building, error, onOpen, onBuild }) {
           <Skeleton className="h-full w-full rounded-none" />
         ) : cover ? (
           <ReportCover cover={cover} />
+        ) : action.code === "open" ? (
+          <VerdictCover text={state.report.report?.verdict || state.report.title || ""} />
         ) : (
           <ExampleCover template={template} />
         )

@@ -137,6 +137,7 @@ export function auditSummary(artifact) {
     artifactId: artifact.id,
     score: Number.isFinite(score) ? Math.max(0, Math.min(100, Math.round(score))) : null,
     findings: Number.isFinite(findings) ? findings : null,
+    createdAt: artifact.created_at || "",
   };
 }
 

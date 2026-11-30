@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { DESK_STATE, arrangeDesk, elapsed } from "@/lib/desk";
+import { DESK_STATE, STALE_AFTER_DAYS, ageDays, arrangeDesk, elapsed } from "@/lib/desk";
 import { buildHomeReport, loadDesk, loadHomeReports, pinArtifact, pinConversation } from "@/lib/deskApi";
 import { GOALS, auditSummary, pickTemplates } from "@/lib/homeReports";
 import { fetchProjectConfig, getFallbackProjectConfig } from "@/lib/projectConfig";
@@ -222,10 +222,10 @@ export default function Desk({
   const working = data.conversations.some((c) => c.run_status === "running");
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        refresh();
-        refreshReports();
-      }
+      // The report row is not re-read here: while a report is being written
+      // its own poller (pollWhileVisible) ticks on return, and otherwise four
+      // report reads would come back with nothing new.
+      if (document.visibilityState === "visible") refresh();
     };
     document.addEventListener("visibilitychange", onVisible);
     // The visibility listener above already refreshes on return, so a hidden
@@ -239,7 +239,7 @@ export default function Desk({
       document.removeEventListener("visibilitychange", onVisible);
       if (timer) clearInterval(timer);
     };
-  }, [refresh, refreshReports, working]);
+  }, [refresh, working]);
 
   const desk = useMemo(() => arrangeDesk(data), [data]);
   const { state } = desk;
@@ -261,9 +261,15 @@ export default function Desk({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [project, Boolean(audit), templates.join(","), i18n],
   );
-  const hint = useRotatingHint(hints);
-  // A project with no insights work yet: the reports lead the page.
-  const fresh = !loading && Boolean(project) && data.conversations.length === 0 && data.artifacts.length === 0;
+  // A project with no insights work yet, whose audit is recent (or which has
+  // none and nothing else either): the reports lead the page. An old audit is
+  // not news, and an old project keeps its own headline and lead.
+  const auditRecent = audit ? ageDays(audit.createdAt, Date.now()) <= STALE_AFTER_DAYS : !desk.hasRun;
+  const fresh =
+    !loading && Boolean(project) && data.conversations.length === 0 && data.artifacts.length === 0 && auditRecent;
+  // What the audit found that waits on the person: its incidents, not the
+  // approvals or paused threads that share the queue.
+  const problems = [desk.lead, ...desk.rows, ...desk.more].filter((item) => item?.type === "memory").length;
 
   // Day one is "this project has produced nothing yet" — not "the fetch was
   // slow" and not "there is no project".
@@ -283,10 +289,17 @@ export default function Desk({
 
   function pickGoal(value) {
     if (!project || value === goal) return;
-    const next = saveProject({ ...project, targets: { ...project.targets, north_star_metric: value } });
+    trackEvent("home_goal_picked", { goal: value });
+    const changed = { ...project, targets: { ...project.targets, north_star_metric: value } };
+    // A project handed in from outside (/preview) is not the stored one:
+    // saving it would leave a project behind for every other scene.
+    if (projectOverride) {
+      setProject(changed);
+      return;
+    }
+    const next = saveProject(changed);
     setProject(next);
     pushProjectToBackend(next);
-    trackEvent("home_goal_picked", { goal: value });
   }
 
   async function buildReport(template) {
@@ -365,14 +378,15 @@ export default function Desk({
   // passed review as sticky, and scrolled away like any other block.
   const composer = (
     <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-background from-60% pb-4 pt-8">
-      <DeskComposer
+      <HintedComposer
+        hints={hints}
         project={project}
         autonomy={autonomy}
         onAutonomyChange={setAutonomy}
         // Not the top finding's title: that is model-written and any length,
         // and a placeholder clips it mid-thought. The reports' questions are
         // Duct's own words, short, and say what is worth asking.
-        placeholder={hint || t`Ask me anything about your site`}
+        fallback={t`Ask me anything about your site`}
       />
     </div>
   );
@@ -431,9 +445,9 @@ export default function Desk({
                 eyebrow={greeting}
                 title={audit ? <Trans>Your audit is ready.</Trans> : <Trans>Start with your site audit.</Trans>}
                 status={
-                  audit && waiting ? (
+                  audit && problems ? (
                     <Trans>
-                      <Plural value={waiting} one="# problem found" other="# problems found" /> ·{" "}
+                      <Plural value={problems} one="# problem found" other="# problems found" /> ·{" "}
                       <Plural value={sourceCount} one="# source connected" other="# sources connected" />
                     </Trans>
                   ) : sourceCount ? (
@@ -470,7 +484,11 @@ export default function Desk({
             {/* A new project leads with its reports, and its connect asks are
                 on them; otherwise one lead a page, whichever state supplies it. */}
             {fresh && reportRow}
-            {!fresh && state === DESK_STATE.CONNECT && <DeskConnectFirst returning={desk.readSource} />}
+            {!fresh && state === DESK_STATE.CONNECT && (
+              // Findings an agent remembers name their thread, not their source,
+              // so threads and documents count as having had one too.
+              <DeskConnectFirst returning={desk.readSource || data.conversations.length > 0 || data.artifacts.length > 0} />
+            )}
             {!fresh && state === DESK_STATE.STALE && <DeskFreshLook lookedAt={desk.lookedAt} onAsk={ask} />}
             {!fresh && desk.lead && <DeskLead item={desk.lead} />}
 
@@ -517,6 +535,15 @@ export default function Desk({
       </div>
     </Reveal>
   );
+}
+
+/**
+ * The composer, with its hint moving through `hints`. The rotation's state
+ * lives here, so a tick re-renders the composer and not the whole desk.
+ */
+function HintedComposer({ hints, fallback, ...props }) {
+  const hint = useRotatingHint(hints);
+  return <DeskComposer {...props} placeholder={hint || fallback} />;
 }
 
 /**

@@ -99,11 +99,11 @@ describe("coverFrom", () => {
 
 describe("auditSummary", () => {
   it("reads the score and the findings from the stored report's metadata", () => {
-    expect(auditSummary({ id: "r1", meta: { overall_score: 61.6, findings: 9 } })).toEqual({ artifactId: "r1", score: 62, findings: 9 });
+    expect(auditSummary({ id: "r1", created_at: "2026-11-30T10:00:00Z", meta: { overall_score: 61.6, findings: 9 } })).toEqual({ artifactId: "r1", score: 62, findings: 9, createdAt: "2026-11-30T10:00:00Z" });
   });
 
   it("keeps a freehand report that has no score", () => {
-    expect(auditSummary({ id: "r1", meta: { report_mode: "freehand" } })).toEqual({ artifactId: "r1", score: null, findings: null });
+    expect(auditSummary({ id: "r1", meta: { report_mode: "freehand" } })).toEqual({ artifactId: "r1", score: null, findings: null, createdAt: "" });
     expect(auditSummary(null)).toBeNull();
   });
 });

@@ -26,6 +26,7 @@ export const HOME_CONFIG = {
 };
 
 export const HOME_AUDIT = {
+  created_at: new Date(Date.now() - 0.01 * DAY).toISOString(),
   id: "audit-1", group_id: "audit-g", slug: "seo-audit", version: 1, project_id: "preview",
   agent_type: "audit_seo", kind: "report", content_type: "application/vnd.duct.report+json",
   title: "SEO audit · brightloom.co", has_content: true, pinned: false,

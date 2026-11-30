@@ -278,7 +278,7 @@ const SURE = { checked: 2, fair: 1, low: 0, unconfirmed: 0 };
 const VERB = { waiting: "answer", changes_to_approve: "approve", unclosed: "review", failed: "retry" };
 const WORKING_CODES = new Set(["working", "applying", "approved"]);
 
-function ageDays(iso, now) {
+export function ageDays(iso, now) {
   const t = Date.parse(iso || "");
   return Number.isNaN(t) ? 0 : Math.max(0, (now - t) / DAY);
 }

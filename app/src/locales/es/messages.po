@@ -947,6 +947,10 @@ msgstr "{posted} publicadas · {left} restantes"
 msgid "{posts, plural, one {# post} other {# posts}}"
 msgstr "{posts, plural, one {# publicación} other {# publicaciones}}"
 
+#: src/components/insights/Desk.jsx
+msgid "{problems, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+msgstr ""
+
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #~ msgid "{projectName} · Memory"
 #~ msgstr "{projectName} · Memoria"
@@ -1209,8 +1213,8 @@ msgid "{waiting, plural, one {# change set waiting for you} other {# change sets
 msgstr "{waiting, plural, one {# conjunto de cambios esperando por ti} other {# conjuntos de cambios esperando por ti}}"
 
 #: src/components/insights/Desk.jsx
-msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
-msgstr "{waiting, plural, one {# problema encontrado} other {# problemas encontrados}} · {sourceCount, plural, one {# fuente conectada} other {# fuentes conectadas}}"
+#~ msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgstr "{waiting, plural, one {# problema encontrado} other {# problemas encontrados}} · {sourceCount, plural, one {# fuente conectada} other {# fuentes conectadas}}"
 
 #: src/components/insights/Desk.jsx
 msgid "{waiting, plural, one {One thing needs you.} other {# things need you.}}"

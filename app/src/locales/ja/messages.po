@@ -947,6 +947,10 @@ msgstr "{posted}件投稿済み · 残り{left}件"
 msgid "{posts, plural, one {# post} other {# posts}}"
 msgstr "{posts, plural, other {# 投稿}}"
 
+#: src/components/insights/Desk.jsx
+msgid "{problems, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+msgstr ""
+
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #~ msgid "{projectName} · Memory"
 #~ msgstr "{projectName} · メモリ"
@@ -1209,8 +1213,8 @@ msgid "{waiting, plural, one {# change set waiting for you} other {# change sets
 msgstr "{waiting, plural, other {# 変更セットがあなたを待っています}}"
 
 #: src/components/insights/Desk.jsx
-msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
-msgstr "{waiting, plural, one {# 件の問題を検出} other {# 件の問題を検出}} · {sourceCount, plural, one {# 件のソースを接続済み} other {# 件のソースを接続済み}}"
+#~ msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
+#~ msgstr "{waiting, plural, one {# 件の問題を検出} other {# 件の問題を検出}} · {sourceCount, plural, one {# 件のソースを接続済み} other {# 件のソースを接続済み}}"
 
 #: src/components/insights/Desk.jsx
 msgid "{waiting, plural, one {One thing needs you.} other {# things need you.}}"
