@@ -32,7 +32,8 @@ export default function FoldersCard() {
     try {
       setGrants(await listGrants());
     } catch {
-      setGrants([]);
+      // Unknown, not empty: "None yet" would be false.
+      setGrants(null);
     }
   }, []);
 

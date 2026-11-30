@@ -2560,6 +2560,7 @@ export const SCENES = [
       const desktop = {
         supported: true,
         canAttach: true,
+        canRemove: true,
         busy: false,
         error: "",
         attached: [
@@ -2582,7 +2583,7 @@ export const SCENES = [
           <ChatInput
             onSend={() => {}}
             placeholder="Ask about your growth data…"
-            folders={{ ...desktop, supported: false, canAttach: false, grants: null }}
+            folders={{ ...desktop, supported: false, canAttach: false, canRemove: false, grants: null }}
           />
           <ChatInput
             onSend={() => {}}

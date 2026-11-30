@@ -528,6 +528,7 @@ def test_a_chats_folders_are_kept_on_its_conversation_by_name_and_grant(stored):
             {"grant_id": "g1", "name": "Exports"},
         ]})
         assert res.status_code == 200
+        assert res.json()["saved"] is True
         assert stored["meta"]()["folders"] == [{"grant_id": "g1", "name": "Exports"}]
 
         _client(stored["user"]).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": []})
@@ -579,3 +580,25 @@ async def test_the_opening_turn_names_the_folders_a_chat_already_has(emitted):
         assert s.folders_announced == ("Exports",), "the first message does not repeat it"
     finally:
         close_session(s.session_id)
+
+
+def test_a_save_that_fails_still_mounts_and_says_so(stored, monkeypatch):
+    sid = str(uuid.uuid4())
+    try:
+        s = create_insights_session(sid, AGENT)
+        s.user_id = stored["user"].id
+        s.conversation_id = stored["conversation_id"]
+
+        def broken():
+            raise RuntimeError("database went away")
+            yield  # pragma: no cover
+
+        monkeypatch.setattr(agent_routes, "db_session", broken)
+        res = _client(stored["user"]).put(f"/api/agents/{AGENT}/sessions/{sid}/folders", json={"folders": [
+            {"grant_id": "g1", "name": "Exports"},
+        ]})
+        assert res.status_code == 200
+        assert res.json()["saved"] is False, "the composer says a reopened chat will not have them"
+        assert list(get_session(sid).folders) == ["Exports"], "the chat works in them now all the same"
+    finally:
+        close_session(sid)

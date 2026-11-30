@@ -58,7 +58,9 @@ export function useChatFolders({ agentType, sessionId }) {
     try {
       setGrants(await listGrants());
     } catch {
-      setGrants([]);
+      // Unknown, not empty: an empty list would mark every chip as not on
+      // this computer because the shell failed to answer once.
+      setGrants(null);
     }
   }, [supported]);
 
@@ -74,6 +76,9 @@ export function useChatFolders({ agentType, sessionId }) {
       try {
         const res = await setSessionFolders(agentType, sessionId, folderBody(next));
         setAttached(folderBody(res?.folders || next));
+        // Mounted now, but not kept on the conversation: say so, because a
+        // reopened chat would come back without them.
+        if (res?.saved === false) setError("not_kept");
         return true;
       } catch {
         setError("save_failed");
@@ -114,6 +119,14 @@ export function useChatFolders({ agentType, sessionId }) {
     refreshGrants();
   }, [attach, refreshGrants]);
 
+  // A new session for this chat (Retry opens one, and on a fresh question a
+  // new conversation with it) starts without the folders the chips show, so
+  // the list goes to it. A resumed session already has them; the PUT is the
+  // same list again.
+  useEffect(() => {
+    if (sessionId && attachedRef.current.length) save(attachedRef.current);
+  }, [sessionId, save]);
+
   const remove = useCallback(
     (grantId) => save(withoutFolder(attachedRef.current, grantId)),
     [save],
@@ -131,6 +144,8 @@ export function useChatFolders({ agentType, sessionId }) {
     error,
     // The menu is only worth opening once there is a session to attach to.
     canAttach: supported && Boolean(sessionId) && !busy,
+    // An × with no session to tell would do nothing.
+    canRemove: supported && Boolean(sessionId) && !busy,
     attach,
     pick,
     remove,

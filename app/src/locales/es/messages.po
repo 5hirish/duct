@@ -13410,6 +13410,10 @@ msgstr "Luego, en Claude Code, ejecuta <0>/mcp</0>, elige Duct y selecciona Aute
 msgid "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
 msgstr "Todavía no hay una cuenta desde la que publicar. En la pestaña Cuentas, conecta un programador y vincula la cuenta desde la que quieres publicar."
 
+#: src/components/workspace/Folders.jsx
+msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+msgstr "Estas carpetas funcionan ahora, pero no se guardaron en este chat. Al volver a abrirlo más tarde, no las tendrá."
+
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "Pierden el acceso inmediatamente. Todo lo que ya crearon se queda con el proyecto. Puedes invitarlos de nuevo más tarde."

@@ -13411,6 +13411,10 @@ msgstr "次に、Claude Codeで、<0>/mcp</0>を実行し、Ductを選択して�
 msgid "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
 msgstr "投稿に使うアカウントがまだありません。「アカウント」タブでスケジューラーを接続し、投稿したいアカウントをリンクしてください。"
 
+#: src/components/workspace/Folders.jsx
+msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+msgstr "これらのフォルダは現在動作しますが、このチャットには保存されませんでした。後で再開した際、保持されません。"
+
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "彼らはすぐにアクセスを失います。すでに作成したものはプロジェクトに残ります。後で再度招待できます。"

@@ -37,7 +37,7 @@ export function FolderChips({ folders, className }) {
   const list = folders?.attached || [];
   // A failed first attach still has to say so, with no chip to sit under.
   if (!list.length) return folders?.error ? <FolderError code={folders.error} className={className} /> : null;
-  const removable = folders.supported && !folders.busy;
+  const removable = Boolean(folders.canRemove);
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       <ul className="flex flex-wrap gap-1.5" aria-label={t`Folders this chat works in`}>
@@ -93,6 +93,8 @@ function FolderError({ code, className }) {
     <p role="status" className={cn("text-2xs text-warning", className)}>
       {code === "too_many" ? (
         <Trans>A chat can work in up to 8 folders. Remove one to add another.</Trans>
+      ) : code === "not_kept" ? (
+        <Trans>These folders work now, but did not save to this chat. Reopened later, it will not have them.</Trans>
       ) : code === "pick_failed" ? (
         <Trans>The folder picker did not open. Try again.</Trans>
       ) : (

@@ -13411,6 +13411,10 @@ msgstr "Then, in Claude Code, run <0>/mcp</0>, pick duct and choose Authenticate
 msgid "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
 msgstr "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
 
+#: src/components/workspace/Folders.jsx
+msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+msgstr "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "They lose access immediately. Anything they already created stays with the project. You can invite them again later."

@@ -780,25 +780,29 @@ def _refresh_folders(session: Any, content: str | list) -> str | list:
     return _prepend_context(content, note) if note else content
 
 
-def _save_folders(conversation_id: Any, mounts: dict) -> None:
+def _save_folders(conversation_id: Any, mounts: dict) -> bool:
     """Keep a chat's folders on its conversation, so reopening it (here or in
     a browser) brings them back. Best effort: a chat whose folders could not be
-    saved still works in them now."""
+    saved still works in them now, and False tells the composer to say that a
+    reopened chat will not have them. A chat with no conversation (unscoped)
+    has nothing to keep them on, which is not a failure."""
     if conversation_id is None:
-        return
+        return True
     try:
         with next(db_session()) as db:
             conv = get_conversation(db, conversation_id)
             if conv is None:
-                return
+                return False
             meta = {k: v for k, v in (conv.meta or {}).items() if k != device.META_KEY}
             if mounts:
                 meta[device.META_KEY] = device.folders_to_meta(mounts)
             conv.meta = meta
             db.add(conv)
             db.commit()
+        return True
     except Exception:
         logger.warning("agents: folders not saved on %s", conversation_id, exc_info=True)
+        return False
 
 
 class AttachedFolderIn(BaseModel):
@@ -837,8 +841,11 @@ async def set_session_folders(
         raise HTTPException(422, f"Agent {agent_type!r} does not work in attached folders.")
     _core_session.touch_session(session)
     session.folders = device.mount_folders([f.model_dump() for f in body.folders])
-    _save_folders(getattr(session, "conversation_id", None), session.folders)
-    return {"folders": [{"mount": name, "grant_id": f.grant_id, "name": f.name} for name, f in session.folders.items()]}
+    saved = _save_folders(getattr(session, "conversation_id", None), session.folders)
+    return {
+        "folders": [{"mount": name, "grant_id": f.grant_id, "name": f.name} for name, f in session.folders.items()],
+        "saved": saved,
+    }
 
 
 # A device call's answer is a page of a file or a list of matches. Past this

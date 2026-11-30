@@ -12022,6 +12022,10 @@ msgstr "然后，在 Claude Code 中，运行 <0>/mcp</0>，选择 Duct 并选�
 msgid "There's no account to post from yet. In the Accounts tab, connect a scheduler and link the account you want to post from."
 msgstr "还没有可用于发帖的账户。在“账户”选项卡中，连接一个调度器并关联你要发帖的账户。"
 
+#: src/components/workspace/Folders.jsx
+msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+msgstr "这些文件夹当前可用，但未保存到此对话。稍后重新打开时，将不会包含它们。"
+
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "他们会立即失去访问权限。他们已创建的任何内容都将保留在项目中。你以后可以再次邀请他们。"
