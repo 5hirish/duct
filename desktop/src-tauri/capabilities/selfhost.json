@@ -31,6 +31,10 @@
     "allow-chatgpt-login",
     "allow-chatgpt-login-cancel",
     "allow-chatgpt-credential",
-    "allow-chatgpt-logout"
+    "allow-chatgpt-logout",
+    "allow-device-call",
+    "allow-folder-pick",
+    "allow-folder-grants",
+    "allow-folder-revoke"
   ]
 }

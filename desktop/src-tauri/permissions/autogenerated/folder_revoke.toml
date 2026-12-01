@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-folder-revoke"
+description = "Enables the folder_revoke command without any pre-configured scope."
+commands.allow = ["folder_revoke"]
+
+[[permission]]
+identifier = "deny-folder-revoke"
+description = "Denies the folder_revoke command without any pre-configured scope."
+commands.deny = ["folder_revoke"]

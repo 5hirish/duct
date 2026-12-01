@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 29 Nov 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Duct works in your folders</title>
+      <link>https://getduct.ai/changelog/#2026-12-01</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-01</guid>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.8.0. Attach a folder to any chat in the Duct desktop app and Duct reads your exports, decks and recordings where they are and saves what it makes beside them, without uploading them; it reaches nothing outside the folders you attach and never deletes a file. The Toolbox now opens on your own tools and folders, Home on three reports of your site, and the SEO Audit on a free score in ten seconds with no model connected.</description>
+    </item>
     <item>
       <title>Posts that open stronger</title>
       <link>https://getduct.ai/changelog/#2026-11-29</link>
