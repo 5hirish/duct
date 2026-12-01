@@ -26,7 +26,7 @@ from agents.models import Provider
 from tests.conftest import make_sqlite_engine
 from tests.eval.cases import CASES, cases_for
 from tests.eval.cases.insights import ORGANIC
-from tests.eval.cases.solo_world import SoloWorld
+from tests.eval.cases.solo_world import BOUND, SESSIONS_PER_USER, SoloWorld
 from tests.eval.gate import (
     FAIL,
     INCONCLUSIVE,
@@ -70,6 +70,27 @@ def test_two_halves_of_a_window_add_up_to_the_whole():
     assert abs(whole - halves) <= 40  # per-row rounding only
 
 
+def test_weekly_users_are_the_landing_page_sessions_by_iso_week():
+    """One account, two views: the weeks are the days the page report sums,
+    in the real fetcher's envelope, and the slip shows in the weeks after it."""
+    from agents.insights.totals import entity_fields
+
+    world = SoloWorld(today=TODAY)  # a Monday, so the last 28 days are four whole ISO weeks
+    weekly = world.ga4_weekly_users(*_window(1, 28))
+
+    assert set(weekly) == {"report_type", "date_range", "row_count", "rows"}
+    assert weekly["report_type"] == "ga4_weekly_users" and weekly["row_count"] == 4
+    assert [r["iso_week"] for r in weekly["rows"]] == ["202636", "202637", "202638", "202639"]
+    assert all(set(r) == set(entity_fields("ga4_weekly_users")) for r in weekly["rows"])
+    for n, row in enumerate(reversed(weekly["rows"])):
+        sessions = sum(r["sessions"] for r in world.ga4_landing_pages(*_window(1 + 7 * n, 7))["rows"])
+        assert abs(row["active_users"] * SESSIONS_PER_USER - sessions) <= 40  # per-row rounding only
+    before, after = weekly["rows"][1]["active_users"], weekly["rows"][2]["active_users"]
+    assert after < 0.97 * before
+    cut = world.ga4_weekly_users(*_window(1, 3))["rows"]
+    assert len(cut) == 1 and cut[0]["active_users"] < 0.5 * weekly["rows"][-1]["active_users"]
+
+
 def test_the_planted_slip_is_there_to_find():
     world = SoloWorld(today=TODAY)
     guide = "/blog/freelance-tax-guide"
@@ -97,6 +118,26 @@ def test_the_world_answers_under_the_real_fetch_path_and_leaves_no_trace(monkeyp
     assert "Organic Search" in ok["subtotals"]["channel"]
     assert missing["status"] == "not_connected"
     assert fetchers.fetch_specs() is specs_before
+
+
+def test_every_entity_of_a_bound_connector_has_a_simulated_answer(monkeypatch):
+    """An entity the world does not answer keeps its real fetcher, and on a
+    bound connector that fetcher is called: Google refuses the world's fake
+    credential, and the agent is told not to read that source again for the
+    rest of a trial somebody paid for. ``ga4_weekly_users`` was catalogued
+    that way; the next one fails here instead."""
+    import db.session as session_module
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+    world = SoloWorld(today=TODAY)
+    bound = sorted(e for e, spec in fetchers.fetch_specs().items() if spec.connector_id in BOUND)
+
+    assert {fetchers.fetch_specs()[e].connector_id for e in bound} == set(BOUND)
+    unanswered = [e for e in bound if e not in world.fetchers()]
+    assert not unanswered, f"add to SoloWorld.fetchers(), or the paid run calls the vendor: {unanswered}"
+    with world.install():
+        statuses = {e: fetchers.fetch_entity(e, user_id=uuid.uuid4(), project_id=None)["status"] for e in bound}
+    assert statuses == dict.fromkeys(bound, "ok")
 
 
 # ---------------------------------------------------------------------------
