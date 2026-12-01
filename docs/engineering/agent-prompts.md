@@ -770,7 +770,7 @@ Data schema (JSON Schema 2020-12). The run must fit it:
 </artifact_plan>
 ```
 
-### Fill skill, read on demand · ~1,362 tokens
+### Fill skill, read on demand · ~1,433 tokens
 
 What ReadSkill returns for the skill the plan names. Not in any prompt until the agent asks.
 
@@ -797,7 +797,7 @@ before it starts. Fetch both for every table you fill.
 | `headline` | `gsc_page_performance` totals, both windows | Page totals, never a sum of query rows: most clicks have no query. |
 | `queries.rows` | `gsc_query_performance`, both windows | `previous` is the same query's clicks in the earlier window. |
 | `pages.rows` | `gsc_page_performance`, both windows | Roll up locale and www variants of one page before choosing rows. |
-| `clicks.points` | A source that returns clicks by day | Search Console through FetchData has no daily view. Fill it from OpenSEO when its tools return one; otherwise `clicks` is `null`. |
+| `clicks.points` | `gsc_daily_performance`, this window | One point a day. Leave out every row with `final: false`: those days are still being counted, and drawn they read as a fall. Without Search Console, use OpenSEO's daily clicks when its tools return them; otherwise `clicks` is `null`. |
 | `rankings.rows` | OpenSEO tracked keywords | `null` without OpenSEO. |
 | `signals` | `gsc_query_page` | Cannibalisation and a query landing on the wrong page only show there. |
 
@@ -828,7 +828,8 @@ from it.
   - `ctr`: a fraction between 0 and 1 (`0.042`, not `4.2` and not `"4.2%"`).
   - `position`: the average position, 1 or more.
 - **`clicks.points`**: `{ "date": "YYYY-MM-DD", "value": 142 }`, one a day in
-  date order, 2 to 120 of them. Every value is one a source returned.
+  date order, 2 to 120 of them. Every value is one a source returned. When
+  you left provisional days out, say how many and why in `clicks.note`.
 - **`signals`**: at most 8, each `win`, `risk` or `watch`, with the number,
   its window and its source in `impact`, and the one thing to do in `action`.
 - **`actions`**: at most 8, ordered by clicks at stake for the effort. `size`
@@ -860,7 +861,8 @@ from it.
 1. Every number in the run appears in a tool result from this run.
 2. `ctr` values are all 1 or less.
 3. Every `previous` is from the earlier window, not this one.
-4. `could_not_check` says what is missing, including the daily chart when
+4. No point in `clicks.points` is a day the source marked `final: false`.
+5. `could_not_check` says what is missing, including the daily chart when
    `clicks` is `null`.
 
 ```

@@ -12,9 +12,10 @@ Why a generated module and not the folders themselves
 ``_bundle.py`` is written by ``app/scripts/build-artifacts.mjs`` (and
 ``npm run check:artifacts`` fails a PR where it is stale). The backend cannot
 read the folders where it runs: Railway's image is ``backend/`` alone and
-redeploys on ``backend/**/*.py``, and the desktop sidecar's freeze collects
-Python modules and no data files from Duct's own packages. A Python module
-is the one shape all three carry, so that is the shape the copy takes.
+redeploys on ``backend/**/*.py``, and the desktop sidecar's freeze carries a
+file beside a module only when ``duct_sidecar.spec`` lists it. A Python
+module is the one shape all three carry with nothing to remember, so that is
+the shape the copy takes.
 ``tests/test_artifact_runs.py`` holds it to the folders it came from.
 
 One schema, two validators
