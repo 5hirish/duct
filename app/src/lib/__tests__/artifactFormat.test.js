@@ -515,6 +515,12 @@ describe("a still", () => {
     // A custom property keeps an escape as written, and var() puts it back.
     expect(stillCss(".frame { --x: \\75rl(https://x.example/a); background: var(--x); }")).toEqual(["an escape is not part of a still"]);
     expect(stillCss('.frame { --x: url("#g"); fill: var(--x); }')).toEqual([]);
+    // A picture written into the stylesheet may point at its own parts.
+    const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'/%3E%3Crect filter='url(%23n)'/%3E%3C/svg%3E")`;
+    expect(stillCss(`.frame::after { background-image: ${grain}; }`)).toEqual([]);
+    // And the rest of the stylesheet is still read: a data URL hides nothing after it.
+    expect(stillCss(`.a { background: ${grain}; } .b { background: url("https://x.example/a"); }`)).toEqual(["url(): reaches outside the still"]);
+    expect(stillCss(`.a { background: url('data:image/png;base64,AA'), url(https://x.example/a); }`)).toEqual(["url(): reaches outside the still"]);
   });
 });
 

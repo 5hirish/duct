@@ -2261,6 +2261,15 @@ const CAROUSEL_LONG_RUN = {
     { kind: "text", headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt", subtext: "The same words on a plain ground." },
   ],
 };
+// A post being drafted: pictures described, not made yet.
+const CAROUSEL_DRAFT_RUN = {
+  lang: "en",
+  slides: [
+    { kind: "photo", caption: "whisper", headline: "the power of a bob", pending: "A woman with a chin-length bob laughing on a sunny street, shot on a phone" },
+    { kind: "collage", headline: "Which one is you?", cells: [{ label: "Warm", pending: "Gold jewelry on a wrist" }, { label: "Cool", pending: "Silver jewelry on a wrist" }, { label: "Neutral" }, {}] },
+    { kind: "editorial", headline: "Linen, again", subtext: "the shirt that goes with everything", pending: "A linen shirt on a hanger" },
+  ],
+};
 // A carousel template from a newer Duct: it runs along time, which this app cannot play yet.
 const SHORT_VIDEO = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/captioned-short", stage: { sizes: ["1080x1920"], along: "time", fps: 30, length: { "@path": "/duration" } } } };
 
@@ -2314,7 +2323,7 @@ export const SCENES = [
     id: "stage-carousel",
     group: "Artifacts",
     title: "A carousel, drawn on a stage",
-    state: "the template's sample post: five slides, two frame sizes",
+    state: "the template's sample post: seven slides, every kind, two frame sizes",
     note:
       "The carousel template (src/artifacts/carousel) drawing its own sample. The slide is the template's page in a sandboxed frame at its true 1080 px width, scaled down to fit. What to check: the arrows, the dots, the arrow keys and a swipe all turn the page, and there is no arrow before the first slide or after the last; 9:16 and 4:5 redraw the same slide in the other frame, with the words still clear of the edges; on a photo slide the words sit over the darkened lower part of the picture; nothing here follows the app's theme, because a slide is the brand's.",
     render: () => (
@@ -2336,11 +2345,23 @@ export const SCENES = [
     ),
   },
   {
+    id: "stage-carousel-drafting",
+    group: "Artifacts",
+    title: "A carousel whose pictures are not made yet",
+    state: "drafting: each picture is still a description",
+    note: "Before its pictures are generated, each slide shows what its picture will be, in its place. The collage's fourth cell has no description at all and is a quiet ground. Check that the words of the post (the whisper caption, the collage title and labels) are drawn as they will publish, and that nothing reads as broken.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={CAROUSEL_DRAFT_RUN} />
+      </div>
+    ),
+  },
+  {
     id: "stage-carousel-stills",
     group: "Artifacts",
     title: "The pictures a carousel publishes",
-    state: "every slide of the sample at 9:16 and at 4:5",
-    note: "Each picture was drawn by asking the template's page for that slide as a still and drawing the still in the app, which is the only way out of a sandboxed frame. What to check: there are five pictures in each row; each matches the same slide in the player at that size; the photo slides carry their picture.",
+    state: "every slide of the sample, every kind, at 9:16 and at 4:5",
+    note: "Each picture was drawn by asking the template's page for that slide as a still and drawing the still in the app, which is the only way out of a sandboxed frame. What to check: there are seven pictures in each row; each matches the same slide in the player at that size; the photo slides carry their picture.",
     render: () => <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />,
   },
   {

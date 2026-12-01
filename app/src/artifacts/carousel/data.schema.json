@@ -37,19 +37,80 @@
         "kind": {
           "enum": [
             "photo",
-            "text"
+            "text",
+            "collage",
+            "before-after",
+            "editorial"
+          ]
+        },
+        "caption": {
+          "enum": [
+            "hook",
+            "stroke",
+            "pill",
+            "raw",
+            "whisper"
           ]
         },
         "headline": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 160
         },
         "subtext": {
           "type": "string",
-          "maxLength": 200
+          "maxLength": 240
         },
         "media": {
           "$ref": "#/$defs/picture"
+        },
+        "pending": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "cells": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/cell"
+          }
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "mark": {
+          "type": "object",
+          "required": [
+            "tone",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tone": {
+              "enum": [
+                "dont",
+                "do"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          }
+        },
+        "media": {
+          "$ref": "#/$defs/picture"
+        },
+        "pending": {
+          "type": "string",
+          "maxLength": 600
         }
       }
     },

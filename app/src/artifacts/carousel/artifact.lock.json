@@ -3,16 +3,20 @@
   "id": "duct/artifacts/carousel",
   "version": "1.0.0",
   "files": {
-    "AGENTS.md": "f9fb63597014e567ea851f8345c7be94c117e030a1cd14dbd53874512cfa352d",
+    "AGENTS.md": "fd7809e9ff24e2c4dd506b6081da8d88d1c5db9e0ccbf00e8420a4863e998fe7",
+    "OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
     "artifact.json": "fa9167f186dbcd74d81fd43b263f814d437a4bb49df2132fcf031dd7ce5be95f",
-    "data.schema.json": "fcb3cd72d0bea13153ac270e9fea2ff3612a96ef0d0304d8cdcd634223aeedc2",
+    "data.schema.json": "47235b5ceec2dd684da86780e7c92d54452ee7e1e34d9b6dbfec01f26e3b5b16",
     "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
-    "page.html": "b6f63743f9aa77f7c467365b0e57b9ad57522cdf42755c5e3f1646c46f261edb",
-    "sample.json": "e2b16c30c026a16763a8545454f3488b6de2bba83d4a07bdf61d2f490a828dc3",
-    "tests/checks.json": "5c2df5d288361d4231719c8433588797f3432920bee3f9ac5bd7fb83d7b52fef",
-    "tests/runs/long-words.json": "4ff4fc1a519b24c9d50da801d667a63dd90f07cf823009fe08ffd9524b90fc15",
+    "page.html": "7bc5f8a5d3ab3dd3ca7a0ca614b511bd82b19f3ca6be95203d1df9def681d82a",
+    "sample.json": "3bbe2c1ff6f19e15fdcfe79016a6a916fe5f2a768fe9fbc31e8c13b49ccc48ea",
+    "tests/checks.json": "3df5e006a36355d0bf3c827fc814e92694c63e3ed9f3a121cdefc98b2859f8af",
+    "tests/runs/drafting.json": "b4adc7fed794cca926ccade6128a3439fb1e15b04b37972c5156519347634b49",
+    "tests/runs/long-words.json": "f6a86b1c5bba65a4d9a7e549cf890e57d7e15ec6a9d0e54f3bbe905b22eefe11",
     "tests/runs/no-slides.json": "1c08aa6664d3a08853325d9ae64b6bcfff3503c7e8da949f0d76d96419b26ddf",
     "tests/runs/one-slide.json": "fff2681bc01eaae37d076193a40c61248ecda1855793671a98e82bbcff785dc3",
-    "tests/runs/too-many-words.json": "3179a2a10e7b8df75ee5772c24416cce7d98b36f5f3e325c1ddcd504b6e9b2f0"
+    "tests/runs/too-many-cells.json": "6fb5980d976da94b2721722d7779424fa1c3061c217fd5509e481878fa597384",
+    "tests/runs/too-many-words.json": "802195668fa3dafa9bafa62fd6692c7ccd8c682913b830cdf0e85adb1d934609",
+    "tests/runs/unknown-caption.json": "49c2d4d90505138704b1d92710b5e8e18ab3bac40f248e66a619f7981c1cade8"
   }
 }
