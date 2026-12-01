@@ -1,0 +1,40 @@
+{
+  "title": "Search held steady",
+  "window": {
+    "from": "2026-10-01",
+    "to": "2026-10-30"
+  },
+  "connected": [
+    "duct/connector/gsc"
+  ],
+  "verdict": "Organic clicks were flat at 310. Nothing moved enough to act on.",
+  "headline": [
+    {
+      "label": "Organic clicks",
+      "value": "310",
+      "delta": "313 in 1 to 30 Sep",
+      "tone": "neutral",
+      "now": 310,
+      "before": 313
+    }
+  ],
+  "clicks": null,
+  "queries": null,
+  "pages": null,
+  "rankings": null,
+  "signals": [],
+  "actions": [],
+  "sources": [
+    {
+      "id": "gsc",
+      "status": "read"
+    },
+    {
+      "id": "ga4",
+      "status": "skipped"
+    }
+  ],
+  "could_not_check": [
+    "What visitors did after landing: Google Analytics is not connected."
+  ]
+}

@@ -4,7 +4,7 @@
 // An artifact is a folder of real files: a manifest, a layout, a data schema,
 // its own blocks as HTML pages, an icon, a sample run and its tests. The app
 // cannot import an .html page as text, and a folder nobody hashed can change
-// without anyone noticing, so this writes two things from each folder:
+// without anyone noticing, so this writes three things from the folders:
 //
 //   <folder>/artifact.lock.json   a sha256 of every file in it, sorted. What
 //                                 "this is exactly what ran" is checked
@@ -12,8 +12,16 @@
 //   src/artifacts/index.gen.js    what the app needs at run time: each
 //                                 artifact's manifest, layout, data schema and
 //                                 its own blocks' pages, as one module.
+//   backend/agents/artifacts/_bundle.py
+//                                 what the agent that fills an artifact needs:
+//                                 its manifest, data schema and sample run,
+//                                 and the skills it carries. A Python module
+//                                 and not a copy of the folder, because the
+//                                 backend's image, its deploy trigger and the
+//                                 desktop sidecar's freeze all carry Python
+//                                 modules and nothing else from a package.
 //
-// Both are checked in. `--check` rebuilds them in memory and fails when the
+// All are checked in. `--check` rebuilds them in memory and fails when the
 // files on disk differ, the way `lingui check sync` holds the catalogues:
 // edit a file in an artifact, run `npm run artifacts:build`, commit both.
 //
@@ -25,11 +33,12 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkBundle, runChecks, validate, validateManifest } from "../src/lib/artifactFormat.js";
+import { SCHEMA_KEYWORDS, checkBundle, runChecks, skillsOf, validate, validateManifest } from "../src/lib/artifactFormat.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "artifacts");
 const LOCK = "artifact.lock.json";
 const INDEX = join(ROOT, "index.gen.js");
+const BACKEND = join(ROOT, "..", "..", "..", "backend", "agents", "artifacts", "_bundle.py");
 const check = process.argv.includes("--check");
 
 function filesIn(dir, base = dir) {
@@ -50,6 +59,7 @@ export function readArtifact(folder) {
   const problems = [...validateManifest(manifest), ...checkBundle(manifest, files)];
   const layout = JSON.parse(files[manifest.app.entry]);
   const schema = manifest.app.data ? JSON.parse(files[manifest.app.data]) : null;
+  if (schema) problems.push(...unknownKeywords(schema).map((k) => `${manifest.app.data}: uses "${k}", which the app's validator does not enforce`));
   if (manifest.sample && schema) problems.push(...validate(schema, JSON.parse(files[manifest.sample])).map((e) => `${manifest.sample}${e}`));
   if (files["tests/checks.json"] && schema) {
     const checks = JSON.parse(files["tests/checks.json"]);
@@ -64,7 +74,26 @@ export function readArtifact(folder) {
     files: Object.fromEntries(Object.entries(files).map(([path, text]) => [path, createHash("sha256").update(text).digest("hex")])),
   };
   const blocks = Object.fromEntries((manifest.app.blocks || []).map((path) => [path, files[path]]));
-  return { folder, manifest, layout, schema, blocks, lock };
+  const sample = manifest.sample ? JSON.parse(files[manifest.sample]) : null;
+  return { folder, manifest, layout, schema, blocks, lock, sample, skills: skillsOf(manifest, files) };
+}
+
+/**
+ * Keywords a data schema uses that `validate` does not know. The backend
+ * holds a run to the same schema with a full validator, so one of these
+ * would be a rule the agent is held to and the app is not.
+ */
+export function unknownKeywords(schema, found = new Set(), inProperties = false) {
+  if (Array.isArray(schema)) schema.forEach((s) => unknownKeywords(s, found));
+  else if (schema && typeof schema === "object") {
+    for (const [key, value] of Object.entries(schema)) {
+      // Under `properties` and `$defs` the keys are names, not keywords.
+      if (!inProperties && !SCHEMA_KEYWORDS.includes(key)) found.add(key);
+      if (key === "enum" || key === "const" || key === "required") continue;
+      unknownKeywords(value, found, !inProperties && (key === "properties" || key === "$defs"));
+    }
+  }
+  return [...found];
 }
 
 export function folders() {
@@ -82,6 +111,47 @@ function indexSource(artifacts) {
   ].join("\n");
 }
 
+// A JSON value as a Python literal: the same text but for the three words
+// Python spells differently. JSON's string escapes are Python's.
+function py(value, indent = "") {
+  const inner = `${indent}    `;
+  if (value === null || value === undefined) return "None";
+  if (value === true) return "True";
+  if (value === false) return "False";
+  if (typeof value === "number") return String(value);
+  if (typeof value === "string") return JSON.stringify(value).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "[]";
+    return `[\n${value.map((v) => `${inner}${py(v, inner)},\n`).join("")}${indent}]`;
+  }
+  const entries = Object.entries(value);
+  if (entries.length === 0) return "{}";
+  return `{\n${entries.map(([k, v]) => `${inner}${py(k)}: ${py(v, inner)},\n`).join("")}${indent}}`;
+}
+
+function backendSource(artifacts) {
+  const bundle = Object.fromEntries(
+    artifacts.map(({ manifest, schema, sample, lock }) => [manifest.id, { manifest, schema, sample, files: lock.files }]),
+  );
+  const skills = Object.fromEntries(
+    artifacts.flatMap(({ manifest, skills: own }) => own.map((skill) => [skill.name, { artifact: manifest.id, description: skill.description, files: skill.files }])),
+  );
+  return [
+    '"""GENERATED by app/scripts/build-artifacts.mjs from app/src/artifacts/*/. Do not edit.',
+    "",
+    "Change the artifact's own files and run `npm --prefix app run artifacts:build`.",
+    "What this is and who reads it: agents/artifacts/__init__.py.",
+    '"""',
+    "",
+    "# ruff: noqa",
+    "",
+    `ARTIFACTS = ${py(bundle)}`,
+    "",
+    `SKILLS = ${py(skills)}`,
+    "",
+  ].join("\n");
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   let artifacts;
   try {
@@ -90,14 +160,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`artifacts: not a valid artifact\n${error.message}`);
     process.exit(1);
   }
+  const names = artifacts.flatMap((a) => a.skills.map((skill) => skill.name));
+  const twice = names.filter((name, i) => names.indexOf(name) !== i);
+  if (twice.length > 0) {
+    console.error(`artifacts: two skills are named ${twice[0]}; an agent reads a skill by its name`);
+    process.exit(1);
+  }
   const wanted = [
     [INDEX, indexSource(artifacts)],
+    [BACKEND, backendSource(artifacts)],
     ...artifacts.map((a) => [join(ROOT, a.folder, LOCK), `${JSON.stringify(a.lock, null, 2)}\n`]),
   ];
   const stale = wanted.filter(([path, text]) => !existsSync(path) || readFileSync(path, "utf8") !== text);
   if (check) {
     if (stale.length > 0) {
-      console.error(`artifacts: out of date (${stale.map(([path]) => relative(join(ROOT, "..", ".."), path)).join(", ")}).\nRun \`npm run artifacts:build\` and commit the result.`);
+      console.error(`artifacts: out of date (${stale.map(([path]) => relative(join(ROOT, "..", "..", ".."), path)).join(", ")}).\nRun \`npm run artifacts:build\` and commit the result.`);
       process.exit(1);
     }
     console.log(`artifacts OK: ${artifacts.map((a) => `${a.manifest.id}@${a.manifest.version}`).join(", ")}`);

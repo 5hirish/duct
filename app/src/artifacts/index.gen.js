@@ -2,6 +2,816 @@
 // change the artifact's own files and run `npm run artifacts:build`.
 
 export const ARTIFACTS = {
+  "duct/artifacts/search-growth": {
+    "manifest": {
+      "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+      "id": "duct/artifacts/search-growth",
+      "version": "1.0.0",
+      "title": "Search growth",
+      "description": "How organic search is doing over a period against the one before: clicks, the queries and pages that gained or lost, rankings where tracked, and what to fix first. Use when someone asks how search is going, why clicks changed, or which pages and queries moved.",
+      "author": {
+        "name": "Duct",
+        "handle": "duct"
+      },
+      "license": "MIT",
+      "goals": [
+        "Qualified leads",
+        "Pipeline created",
+        "Bookings",
+        "more organic traffic"
+      ],
+      "icons": [
+        {
+          "src": "icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "display": [
+        "tile",
+        "page"
+      ],
+      "app": {
+        "kind": "layout",
+        "entry": "report.json",
+        "data": "data.schema.json"
+      },
+      "permissions": {
+        "connectors": {
+          "required": [
+            {
+              "anyOf": [
+                "duct/connector/gsc",
+                "duct/mcp/openseo"
+              ],
+              "adds": "Organic clicks, queries and pages."
+            }
+          ],
+          "optional": [
+            {
+              "ref": "duct/connector/ga4",
+              "adds": "What visitors from search did after they landed."
+            }
+          ]
+        },
+        "model": false,
+        "actions": false
+      },
+      "skills": [
+        {
+          "ref": "skills/fill-search-growth"
+        }
+      ],
+      "refresh": {
+        "manual": true,
+        "suggestAfter": "P1D",
+        "schedule": null,
+        "compare": "previous"
+      },
+      "sample": "sample.json",
+      "cost": "medium"
+    },
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "headline",
+            "clicks",
+            "queries",
+            "pages",
+            "rankings",
+            "signals",
+            "actions",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "headline",
+          "component": "KpiStrip",
+          "title": "Organic headline",
+          "items": {
+            "@path": "/headline"
+          },
+          "when": {
+            "@path": "/headline"
+          }
+        },
+        {
+          "id": "clicks",
+          "component": "Chart",
+          "title": "Organic clicks over the period",
+          "data": {
+            "@path": "/clicks/points"
+          },
+          "unit": {
+            "@path": "/clicks/unit"
+          },
+          "note": {
+            "@path": "/clicks/note"
+          },
+          "source": {
+            "@path": "/clicks/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/clicks/points"
+          }
+        },
+        {
+          "id": "queries",
+          "component": "Table",
+          "title": "Queries that moved",
+          "rows": {
+            "@path": "/queries/rows"
+          },
+          "note": {
+            "@path": "/queries/note"
+          },
+          "source": {
+            "@path": "/queries/source"
+          },
+          "columns": [
+            {
+              "field": "query",
+              "title": "Query"
+            },
+            {
+              "field": "clicks",
+              "title": "Clicks",
+              "format": "number"
+            },
+            {
+              "field": "clicks",
+              "against": "previous",
+              "title": "Change",
+              "format": "change"
+            },
+            {
+              "field": "impressions",
+              "title": "Impressions",
+              "format": "number"
+            },
+            {
+              "field": "ctr",
+              "title": "CTR",
+              "format": "percent"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            }
+          ],
+          "when": {
+            "@path": "/queries/rows"
+          }
+        },
+        {
+          "id": "pages",
+          "component": "Table",
+          "title": "Pages that moved",
+          "rows": {
+            "@path": "/pages/rows"
+          },
+          "note": {
+            "@path": "/pages/note"
+          },
+          "source": {
+            "@path": "/pages/source"
+          },
+          "columns": [
+            {
+              "field": "page",
+              "title": "Page"
+            },
+            {
+              "field": "clicks",
+              "title": "Clicks",
+              "format": "number"
+            },
+            {
+              "field": "clicks",
+              "against": "previous",
+              "title": "Change",
+              "format": "change"
+            },
+            {
+              "field": "impressions",
+              "title": "Impressions",
+              "format": "number"
+            },
+            {
+              "field": "ctr",
+              "title": "CTR",
+              "format": "percent"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            }
+          ],
+          "when": {
+            "@path": "/pages/rows"
+          }
+        },
+        {
+          "id": "rankings",
+          "component": "Table",
+          "title": "Rankings and volumes",
+          "rows": {
+            "@path": "/rankings/rows"
+          },
+          "note": {
+            "@path": "/rankings/note"
+          },
+          "source": {
+            "@path": "/rankings/source"
+          },
+          "columns": [
+            {
+              "field": "keyword",
+              "title": "Keyword"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            },
+            {
+              "field": "volume",
+              "title": "Searches a month",
+              "format": "number"
+            }
+          ],
+          "when": {
+            "@path": "/rankings/rows"
+          }
+        },
+        {
+          "id": "signals",
+          "component": "SignalList",
+          "title": "What moved",
+          "items": {
+            "@path": "/signals"
+          },
+          "when": {
+            "@path": "/signals"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "ActionList",
+          "title": "What to fix first",
+          "items": {
+            "@path": "/actions"
+          },
+          "when": {
+            "@path": "/actions"
+          }
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          }
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://getduct.ai/artifacts/duct/search-growth/data.schema.json",
+      "title": "One run of the Search growth report",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "connected",
+        "verdict",
+        "headline",
+        "sources",
+        "could_not_check"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "connected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "headline": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/kpi"
+          }
+        },
+        "clicks": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "queries": {
+          "$ref": "#/$defs/moved_queries"
+        },
+        "pages": {
+          "$ref": "#/$defs/moved_pages"
+        },
+        "rankings": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "keyword"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  },
+                  "volume": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signals": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/signal"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "moved_queries": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "query",
+                  "clicks"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clicks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "impressions": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "ctr": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "moved_pages": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "page",
+                  "clicks"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "page": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clicks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "impressions": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "ctr": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    },
+    "blocks": {}
+  },
   "duct/artifacts/site-health": {
     "manifest": {
       "$schema": "https://getduct.ai/schemas/artifact/v1.json",

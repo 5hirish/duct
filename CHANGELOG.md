@@ -34,6 +34,12 @@ published without one. The same script, with no arguments, holds
   what already works are one press away at the bottom. It replaces a report
   about thirteen screens long that showed each problem three times, and it
   follows the theme. Audits already stored open the new way with no new run.
+- **The Search growth report is drawn from a fixed layout** (#645). The agent
+  now returns the numbers and the sentences, and the report's shape is the
+  same on every run. A run that does not fit is sent back once with the exact
+  errors; if it still does not fit it is not stored, and the report you had
+  stays. The Change column is worked out by the app from the two periods'
+  clicks, not written by the model. Reports written before this still open.
 
 ### Added
 
@@ -42,6 +48,8 @@ published without one. The same script, with no arguments, holds
   its own blocks, tests and editing notes) that the app draws from a run of
   data. A run that does not match the artifact's schema is not shown. What
   the format is: `docs/engineering/artifact-format.md`.
+- **Report runs are counted on the Usage page** (#645). Writing a growth
+  report was the one model run that recorded nothing.
 
 ### Fixed
 
