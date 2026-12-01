@@ -543,6 +543,10 @@ msgstr "{found, plural, one {# 件の指摘事項} other {# 件の指摘事項}}
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} ～ {to}"
 
+#: src/components/content/PublishReviewPanel.jsx
+msgid "{got} of {total} could say what it told them."
+msgstr "{total} 人中 {got} 人が、投稿の伝えたことを言えました。"
+
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{granted} of {total} granted"
 msgstr "{granted} / {total} 許可済み"
@@ -6352,6 +6356,14 @@ msgstr "Googleは、Search ConsoleとAnalyticsをDuctと共有することも求
 msgid "Got a deck or a doc that says more?"
 msgstr "さらに詳しい情報が記載された資料やドキュメントをお持ちですか？"
 
+#: src/lib/contentReview.js
+msgid "Got nothing from it"
+msgstr "何も得られなかった"
+
+#: src/lib/contentReview.js
+msgid "Got the point"
+msgstr "要点が伝わった"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "GPT · about a cent per audit"
 msgstr "GPT · 監査あたり約1セント"
@@ -6442,6 +6454,10 @@ msgstr "任意のエージェント用ヘッダー"
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
 msgstr "健全"
+
+#: src/lib/contentReview.js
+msgid "Heard something else"
+msgstr "別の意味に受け取った"
 
 #: src/components/insight-blocks/HeatmapBlock.jsx
 msgid "Heatmap"
@@ -6975,6 +6991,11 @@ msgstr "READMEとドキュメントを読み込み、送信する内容を表示
 #: src/lib/mcpServers.js
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "保存されたAPIキーが拒否されました。新しいキーで再接続して、再度使用してください。"
+
+#. placeholder {0}: assessment.meant
+#: src/components/content/PublishReviewPanel.jsx
+msgid "It set out to say: {0}"
+msgstr "伝えたかったこと: {0}"
 
 #: src/components/settings/AgentAbilities.jsx
 #~ msgid "It will be able to"
@@ -14179,6 +14200,10 @@ msgstr "トークン"
 #: src/components/content/BrandContextForm.jsx
 msgid "Tone"
 msgstr "トーン"
+
+#: src/components/content/PublishReviewPanel.jsx
+msgid "Took away:"
+msgstr "受け取ったこと:"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "took longer than 15 minutes"

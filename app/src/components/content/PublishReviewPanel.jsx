@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   BAND_META,
+  HEARD_META,
+  Heard,
   HOOK_LABELS,
   MARKER_LABELS,
   PANEL_METRIC_LABELS,
@@ -445,9 +447,18 @@ function People({ assessment }) {
     ...(assessment.baseline ? [{ ...assessment.baseline, baseline: true }] : []),
     ...(assessment.personas || []),
   ];
+  const graded = rows.filter((r) => HEARD_META[r.heard]);
+  const got = graded.filter((r) => r.heard === Heard.MATCH).length;
+  const total = graded.length;
   return (
     <div className="space-y-2">
       <p className="text-xs font-medium text-muted-foreground"><Trans>In their words</Trans></p>
+      {graded.length > 0 && (
+        <p className="text-sm">
+          <Trans>{got} of {total} could say what it told them.</Trans>
+          {assessment.meant && <span className="text-muted-foreground"> <Trans>It set out to say: {assessment.meant}</Trans></span>}
+        </p>
+      )}
       <ul className="divide-y divide-border/50">
         {rows.map((r) => {
           const key = r.baseline ? "baseline" : r.persona;
@@ -455,6 +466,7 @@ function People({ assessment }) {
           const name = r.baseline ? t`Anyone scrolling` : personaName(r.persona);
           const tagline = r.baseline ? "" : personaTagline(r.persona);
           const picked = hooks.length > 1 && Number.isInteger(r.pick) && HOOK_LABELS[r.pick] ? i18n._(HOOK_LABELS[r.pick]) : "";
+          const heard = HEARD_META[r.heard] ? i18n._(HEARD_META[r.heard].label) : "";
           return (
             <li key={key}>
               <button
@@ -471,9 +483,9 @@ function People({ assessment }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{name}</span>
-                  {(tagline || picked) && (
+                  {(tagline || picked || heard) && (
                     <span className="block truncate text-xs text-muted-foreground">
-                      {[tagline, picked && t`stops for ${picked}`].filter(Boolean).join(" · ")}
+                      {[tagline, heard, picked && t`stops for ${picked}`].filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </span>
@@ -482,6 +494,9 @@ function People({ assessment }) {
               {active && (
                 <div className="space-y-1.5 pb-3 pl-11 text-sm">
                   <p className="leading-snug">“{r.reaction}”</p>
+                  {r.took_away && (
+                    <p><span className="font-medium"><Trans>Took away:</Trans></span> {r.took_away}</p>
+                  )}
                   {r.scroll_past && (
                     <p className="text-muted-foreground"><Trans>Would scroll past: {r.scroll_past}</Trans></p>
                   )}

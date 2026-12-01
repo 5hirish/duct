@@ -48,6 +48,12 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **The review checks whether readers got the point, not only whether they
+  liked it.** Each persona says back what the post told them, in their own
+  words, and the review grades it against what the post set out to say. A new
+  draft most readers cannot say back goes back for one rewrite, with what
+  they heard instead. The Review panel shows each reader's take-away and how
+  many got the point.
 - **A video that lost people in its first three seconds is re-cut, not
   dropped.** The plan lists each one with the openings its review wrote and
   never used, and gives it a day: the same video, opening another way. A
