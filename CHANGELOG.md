@@ -24,6 +24,25 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Changed
+
+- **The SEO audit's report is one screen that says what to do next** (#630).
+  It opens on the score with the nine areas named around it, one sentence on
+  what is holding the site back, and five fixes in order; the first card says
+  "Start here". "Fix it" on any card hands that one fix to the audit agent,
+  and any change still waits for approval. Every finding, the longer plan and
+  what already works are one press away at the bottom. It replaces a report
+  about thirteen screens long that showed each problem three times, and it
+  follows the theme. Audits already stored open the new way with no new run.
+
+### Added
+
+- **The artifact format** (#630): the audit's report is the first thing built
+  as an artifact, one self-contained folder (manifest, layout, data schema,
+  its own blocks, tests and editing notes) that the app draws from a run of
+  data. A run that does not match the artifact's schema is not shown. What
+  the format is: `docs/engineering/artifact-format.md`.
+
 ## [0.8.0] — 2026-12-01
 
 Attach a folder to any chat in the desktop app and Duct works in it: it reads

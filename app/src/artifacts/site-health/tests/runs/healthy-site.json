@@ -1,0 +1,59 @@
+{
+  "site": "example.com",
+  "run": {
+    "at": "2026-11-02",
+    "pages_read": 12,
+    "pages_listed": 12
+  },
+  "connected": [],
+  "score": {
+    "value": 93,
+    "band": "healthy",
+    "verdict": ""
+  },
+  "signals": [],
+  "areas": [
+    {
+      "id": "on_page_seo",
+      "label": "On-page SEO",
+      "score": 96,
+      "problems": 0,
+      "warnings": 0,
+      "openings": 0,
+      "findings": []
+    },
+    {
+      "id": "technical_foundation",
+      "label": "Technical foundation",
+      "score": 90,
+      "problems": 0,
+      "warnings": 1,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "sitemap-lastmod",
+          "severity": "warning",
+          "title": "Sitemap lastmod is the deploy date on every page",
+          "description": "Every entry carries the same date.",
+          "recommendation": "Write the date each page last changed.",
+          "impact": "low",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/sitemap.xml",
+              "value": ""
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    }
+  ],
+  "fixes": [],
+  "wins": [
+    "Every template passes Core Web Vitals"
+  ],
+  "story": "",
+  "crawl": null,
+  "plan": []
+}

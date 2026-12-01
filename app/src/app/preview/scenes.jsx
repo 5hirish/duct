@@ -96,7 +96,9 @@ import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
-import AuditReportV1 from "@/components/audit/AuditReportV1";
+import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import ArtifactView from "@/components/artifacts/host/ArtifactView";
+import { ARTIFACTS } from "@/artifacts/index.gen";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
 import PlanKanban from "@/components/content/PlanKanban";
 import PlanStrategy from "@/components/content/PlanStrategy";
@@ -2215,6 +2217,30 @@ const activityRows = () => [
   }),
   activityRow(40 * DAY, { target_type: "artifact", target_id: "a9", summary: "Created artifact “SEO audit — solobudget.app” (report)", data: { kind: "report", version: 1 } }),
 ];
+
+// An audit with nothing urgent in it: the story's audit with its problems
+// solved, no ranked priorities and no headline.
+const HEALTHY_AUDIT = {
+  ...STORY_AUDIT,
+  overall_score: 93,
+  score_band: "healthy",
+  headline: "",
+  key_signals: [],
+  top_priorities: [],
+  roadmap: [],
+  strategic_narrative: "",
+  categories: STORY_AUDIT.categories.map((c, i) => ({
+    ...c,
+    score: Math.max(c.score, 90),
+    fail_count: 0,
+    warn_count: i === 1 ? 2 : 0,
+    opp_count: 0,
+    findings: i === 1 ? c.findings.filter((f) => f.severity === "warn").slice(0, 2) : [],
+  })),
+};
+
+// A run that breaks the site-health artifact's data schema.
+const BROKEN_RUN = { site: "example.com", run: { at: "2026-11-02", pages_read: 12, pages_listed: 12 }, connected: [], score: { value: "93", band: "excellent", verdict: "" }, signals: [], areas: [], fixes: [], wins: [], story: "", crawl: null, plan: [] };
 
 export const SCENES = [
   {
@@ -5287,13 +5313,57 @@ export const SCENES = [
     render: () => <DeepAuditCard pages={0} hasModel onRun={() => {}} />,
   },
   {
-    id: "audit-report-v1",
+    id: "site-health-report",
     group: "Audit",
-    title: "SEO report (V1)",
-    state: "A full report, so the document decision can be seen",
+    title: "SEO report",
+    state: "Solo's audit: nine areas, five fixes, a plan",
     note:
-      "Solo's audit from the story: nine categories, every finding on a page with a value, five priorities, a three-phase plan. (The lead-magnet page shows the same audit as the document the agent hands over, AUDIT_REPORT_HTML in the story, in the briefs' language; scripts/shots captures that one straight from the HTML.) This is a printed thing rather than app chrome: it declares `color-scheme: light` and redefines the semantic tokens for its own subtree, so it looks the same in a dark app as in a light one. It used to take its ground from the theme while painting sixty fixed hexes inside it, which put the finding titles at 1.11:1 in dark. Open this scene in a DARK frame — that is the whole point of it.",
-    render: () => <AuditReportV1 data={STORY_AUDIT} />,
+      "The site-health artifact (src/artifacts/site-health) drawn from Solo's audit in the story, the same data the old thirteen-screen report was handed. What to check: the first screen holds the score, the verdict and five cards and nothing else; the first card is the largest; each problem appears once. The wheel is the artifact's own block, in a sandboxed frame: hover an arc on a phone-width frame and the caption names it. Open a door at the bottom: it opens in place, and a second door replaces the first. It follows the theme, so look at it dark too.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} />,
+  },
+  {
+    id: "site-health-report-busy",
+    group: "Audit",
+    title: "SEO report, while the agent is answering",
+    state: "the fix buttons wait",
+    note: "A fix was just handed to the agent, so there is nobody to hand a second one to. The buttons are disabled, not gone: a button that vanishes reads as a bug.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} busy />,
+  },
+  {
+    id: "site-health-report-healthy",
+    group: "Audit",
+    title: "SEO report, a site with nothing urgent",
+    state: "edge: no ranked fixes, no verdict, two findings",
+    note: "An audit that ranked no priorities and wrote no headline (an older report, or a small clean site). The cards are left out, not drawn empty; the page closes up; the doors still open what little was found.",
+    render: () => <SiteHealthReport data={HEALTHY_AUDIT} onFix={() => {}} />,
+  },
+  {
+    id: "site-health-report-stored",
+    group: "Audit",
+    title: "SEO report, nowhere to send a fix",
+    state: "no agent to ask: the cards have no button",
+    note: "An audit with no conversation to return to. The cards still say what to do; they do not offer a button that could do nothing.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} />,
+  },
+  {
+    id: "site-health-report-lead",
+    group: "Audit",
+    title: "SEO report, on the free-audit page",
+    state: "the offer to have the fixes done sits under the report",
+    note: "The free-audit page passes a lead token, and the offer the old report carried in its middle now follows the report. The offer paints its own fixed colours, so check it dark.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} leadToken="preview" email="maya@example.com" onFix={() => {}} />,
+  },
+  {
+    id: "artifact-contract-failed",
+    group: "Audit",
+    title: "An artifact whose data breaks its contract",
+    state: "error: the run is not drawn at all",
+    note: "A run that does not match the artifact's data schema (here the score is a word and the band is one the schema has never heard of). Nothing is drawn from it: a block handed the wrong shape draws something plausible and wrong. The person is told and what to do.",
+    render: () => (
+      <div className="p-5">
+        <ArtifactView artifact={ARTIFACTS["duct/artifacts/site-health"]} run={BROKEN_RUN} />
+      </div>
+    ),
   },
   {
     id: "clone-dialog",
