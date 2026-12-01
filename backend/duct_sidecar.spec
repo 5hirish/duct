@@ -91,6 +91,14 @@ hiddenimports += ["server", "config"]
 # them instead of create_all.
 datas += [("alembic", "alembic"), ("alembic.ini", ".")]
 
+# The connector notes are read from beside their module
+# (agents/knowledge/__init__.py), and collect_submodules above carries modules
+# only. Without this the loader finds no file, answers "", and every agent runs
+# without the notes its prompt tells it to read first. The destination is the
+# package's own path because that is where `__file__` points in the bundle.
+# tests/test_sidecar_spec.py fails for any other file added beside the code.
+datas += [("agents/knowledge/*.md", "agents/knowledge")]
+
 
 a = Analysis(
     ["local_server.py"],

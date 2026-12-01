@@ -121,6 +121,10 @@ pipe) is in `desktop/AGENTS.md`; the contract itself is the
   `utc_datetime()`: raw JSONB fails to compile on SQLite, and SQLite drops the
   timezone. Ruff's TID251 bans the raw type in the linted paths.
 - **Never name a module `models/types.py`**: it shadows the stdlib `types`.
+- **A file read from beside a module** (`agents/knowledge/*.md`) reaches the
+  freeze only through `datas` in `duct_sidecar.spec`, which otherwise carries
+  modules alone; the hosted image holds the whole folder and never shows the
+  gap (`tests/test_sidecar_spec.py`).
 
 ## Before adding a table, an event kind or a log
 

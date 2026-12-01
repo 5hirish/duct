@@ -51,6 +51,14 @@ published without one. The same script, with no arguments, holds
 - **Report runs are counted on the Usage page** (#645). Writing a growth
   report was the one model run that recorded nothing.
 
+### Fixed
+
+- **A self-hosted desktop build reads its connector notes.** The local
+  backend was built without Duct's notes on how each source reports plausible
+  but wrong numbers (attribution windows, sampling, double counting), so its
+  agents read Google Ads, GA4, Search Console and the rest without them, and
+  nothing said so. The hosted app always had them.
+
 ## [0.8.0] — 2026-12-01
 
 Attach a folder to any chat in the desktop app and Duct works in it: it reads
