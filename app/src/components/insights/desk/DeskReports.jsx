@@ -52,6 +52,13 @@ export const REPORT_COPY = {
 
 export const AUDIT_ASK = msg`What should I fix on my site first?`;
 
+// Sources whose connection is read only. "Read only" beside a Connect button
+// is a promise about the grant, so it is said only where the grant keeps it:
+// Search Console asks Google for webmasters.readonly. Analytics also asks
+// for analytics.edit (for changes that wait for Apply), a scheduler key can
+// publish, and an MCP server has whatever tools it has.
+const READ_ONLY_SOURCES = new Set(["gsc"]);
+
 // How long each question stays in the composer before the next.
 const HINT_MS = 4000;
 
@@ -272,7 +279,9 @@ function ReportTile({ template, state, building, error, onOpen, onBuild }) {
   } else {
     footer = (
       <>
-        <span className="whitespace-nowrap text-2xs text-muted-foreground"><Trans>Read only</Trans></span>
+        {READ_ONLY_SOURCES.has(action.connect) && (
+          <span className="whitespace-nowrap text-2xs text-muted-foreground"><Trans>Read only</Trans></span>
+        )}
         <Button asChild size="sm" variant="outline">
           <Link href="/connections"><Trans>Connect {label}</Trans></Link>
         </Button>

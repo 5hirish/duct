@@ -49,9 +49,12 @@ Home on three reports of your site, and the SEO Audit on a free score.
   site scores twelve checks on your homepage in about ten seconds, with no
   model connected. The full audit is offered under the score, by what the
   score could not see.
-- **Home opens on three reports of your site.** The site audit comes first,
-  then two reports chosen by your project's North Star. Each says what it
-  needs: open it, build it, or connect a source.
+- **Home opens on three reports of your site.** Right after the site audit,
+  Home shows the audit first, then two reports chosen by what you are
+  growing, each naming the one tool it needs and building on your own model
+  when you press Build it. A report not yet written is drawn in grey and
+  marked Example. "Reconnect a source" now appears only to someone who had a
+  source before (#619, #624).
 
 ### Changed
 
@@ -68,9 +71,11 @@ Home on three reports of your site, and the SEO Audit on a free score.
 
 ### Security
 
-- **A page a model wrote loads nothing from outside.** Briefs, HTML documents
-  and the audit report are shown with a policy that lets them run their own
-  layout and nothing else: no outside images, stylesheets or requests.
+- **A page a model wrote sends nothing out.** Briefs, HTML artifacts, their
+  thumbnails and the freehand audit report run under a content policy that
+  blocks every request the page could make, and the app's header stops such a
+  page navigating itself to another site. Checked in Chromium and WebKit on
+  every pull request (#622, #627).
 
 ## [0.7.6] — 2026-11-29
 
