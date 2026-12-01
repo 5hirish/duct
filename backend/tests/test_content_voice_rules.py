@@ -83,6 +83,32 @@ def test_a_banned_phrase_is_matched_whole_and_case_blind():
     assert banned_words_in("We dive into the numbers.", words) == []
 
 
+@pytest.mark.parametrize(("text", "word"), [
+    ("Unlocking growth this quarter", "unlock"),
+    ("It unlocked our pipeline", "unlock"),
+    ("We were leveraging every channel", "leverage"),
+    ("This simplifies onboarding", "simplify"),
+    ("Slimming the funnel", "slim"),
+    ("Two real game-changers", "game-changer"),
+    ("Diving in today", "dive in"),
+    ("Two hot takes", "hot take"),
+])
+def test_a_banned_word_is_caught_in_its_other_forms(text, word):
+    assert banned_words_in(text, [word]) == [word]
+
+
+@pytest.mark.parametrize(("text", "word"), [
+    ("Justice for founders", "just"),
+    ("A new light fixture", "fix"),
+    ("Unlockable achievements", "unlock"),
+    ("We dive into the numbers", "dive in"),
+    ("Here’s threads of thought", "here's a thread"),
+    ("Una idea revolucionaria", "revolucionário"),
+])
+def test_inflecting_never_reaches_a_different_word(text, word):
+    assert banned_words_in(text, [word]) == []
+
+
 # ---------------------------------------------------------------------------
 # Where they reach the model
 # ---------------------------------------------------------------------------
