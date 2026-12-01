@@ -20,6 +20,9 @@ const SCRIPT_SOURCES = [
   ...(DEV ? ["'unsafe-eval'"] : []),
 ];
 
+/** Frames a page here may load: our own (/preview in dev) and Turnstile. */
+const FRAME_SOURCES = ["'self'", "https://challenges.cloudflare.com"];
+
 /**
  * Security headers on every response the worker renders.
  *
@@ -68,6 +71,14 @@ const SECURITY_HEADERS = [
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      // Which addresses a frame on our pages may load or move to. Every frame
+      // the app draws is a `srcDoc` (briefs, reports, slides), which this does
+      // not touch; what it stops is one of those pages navigating itself to
+      // another site, the one request the frame policy cannot block from
+      // inside (lib/framePolicy.js). Turnstile's challenge frame is the only
+      // outside frame. `npm run check:frame-policy` holds both in Chromium and
+      // WebKit.
+      `frame-src ${FRAME_SOURCES.join(" ")}`,
       `frame-ancestors ${DEV ? "'self'" : "'none'"}`,
     ].join("; "),
   },
