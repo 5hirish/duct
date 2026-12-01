@@ -37,6 +37,9 @@ GA4_PROPERTY = "properties/318224410"
 SHIFT_DAYS = 14
 HISTORY_DAYS = 400
 PRICE_EUR = 7.99
+#: Sessions one visitor makes inside a week. The world keeps sessions, not
+#: people, so this is the whole of its model of a user.
+SESSIONS_PER_USER = 1.3
 
 BOUND = {
     "ga4": (GA4_PROPERTY, "Solo · web"),
@@ -218,6 +221,28 @@ class SoloWorld:
         return {"report_type": "ga4_conversion_paths", "date_range": f"{date_from} to {date_to}",
                 "row_count": len(rows), "rows": rows}
 
+    def ga4_weekly_users(self, date_from: str, date_to: str) -> dict:
+        """Active users per ISO week, oldest first, in the real fetcher's envelope.
+
+        Derived by summing sessions, which is sound only inside one week: the
+        world has no visitors to count, so a week's users are the sessions of
+        its days in the window, every page and channel, over
+        ``SESSIONS_PER_USER``. That makes two halves of a week add up to the
+        week here, which real users never do, and nothing may lean on it:
+        like the real report, this carries no total and the catalog gives the
+        metric no ``agg``. A week the window cuts is partial, as GA4's is.
+        """
+        weeks: dict[str, float] = {}
+        for day in self.days(date_from, date_to):
+            iso = day.isocalendar()
+            week = f"{iso.year}{iso.week:02d}"
+            weeks[week] = weeks.get(week, 0.0) + sum(
+                self._page_day(page, channel, day) for page in PAGES for channel in page.sessions)
+        rows = [{"iso_week": week, "active_users": round(sessions / SESSIONS_PER_USER)}
+                for week, sessions in weeks.items()]
+        return {"report_type": "ga4_weekly_users", "date_range": f"{date_from} to {date_to}",
+                "row_count": len(rows), "rows": rows}
+
     # --- Search Console -----------------------------------------------------
 
     def _gsc_day(self, page: Page, day: date) -> tuple[float, float, float]:
@@ -361,6 +386,7 @@ class SoloWorld:
         return {
             "ga4_landing_pages": self.ga4_landing_pages,
             "ga4_conversion_paths": self.ga4_conversion_paths,
+            "ga4_weekly_users": self.ga4_weekly_users,
             "gsc_page_performance": self.gsc("gsc_page_performance", "page"),
             "gsc_query_performance": self.gsc("gsc_query_performance", "query"),
             "gsc_query_page": self.gsc("gsc_query_page", "query_page"),
@@ -391,9 +417,9 @@ class SoloWorld:
     def install(self) -> Iterator["SoloWorld"]:
         """Answer every connector read from this world, for the life of the block.
 
-        Replaced: each fetch spec's vendor call, the three credential and
-        binding lookups, and the default window's clock. Kept: everything
-        ``fetch_entity`` does around them.
+        Replaced: the vendor call of every entity in :meth:`fetchers`, the
+        three credential and binding lookups, and the default window's clock.
+        Kept: everything ``fetch_entity`` does around them.
 
         The clock is the one that bit: an unspecified window ended yesterday by
         the wall clock, so from a month after ``today`` it fell past the world's
@@ -409,8 +435,13 @@ class SoloWorld:
             for entity_id, spec in fetchers.fetch_specs().items()
             if entity_id in answers
         }
-        # Every other entity keeps its spec: its connector is unbound here, so
-        # fetch_entity answers not_connected before the call would ever run.
+        # Every other entity keeps its real spec, and only its connector stands
+        # between it and the vendor: outside BOUND, fetch_entity answers
+        # not_connected before the call would run. An entity of a BOUND
+        # connector with no answer above is stopped by nothing: it is called
+        # with the fake credential, Google refuses it, and the agent is told to
+        # leave that source alone for the session. test_eval_gate.py holds
+        # that every such entity has an answer.
         specs |= {k: v for k, v in fetchers.fetch_specs().items() if k not in specs}
         saved = {
             (fetchers, "_specs"): fetchers._specs,
