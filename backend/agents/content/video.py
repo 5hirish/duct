@@ -46,6 +46,8 @@ def cut_of(asset: ContentAsset) -> dict[str, Any]:
         "resolution": params.get("resolution"),
         "first_frame_url": params.get("first_frame_url") or "",
         "cost_usd": params.get("cost_usd"),
+        # A model made it, so TikTok's AI-generated label applies.
+        "generated": (asset.source or "upload") != "upload",
     }
 
 

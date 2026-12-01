@@ -4074,6 +4074,7 @@ msgstr ""
 
 #: src/app/(auth)/desktop-auth/page.js
 #: src/components/audit/ShareReport.jsx
+#: src/components/content/PublishModal.jsx
 #: src/components/content/TextPostEditor.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -4120,6 +4121,10 @@ msgstr ""
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
+msgstr ""
+
+#: src/components/content/PublishModal.jsx
+msgid "Copy the caption"
 msgstr ""
 
 #: src/components/content/PostMetricsForm.jsx
@@ -9437,8 +9442,12 @@ msgid "Open the Toolbox →"
 msgstr ""
 
 #: src/components/content/PublishModal.jsx
-msgid "Open TikTok on {to} to post it yourself."
+msgid "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
 msgstr ""
+
+#: src/components/content/PublishModal.jsx
+#~ msgid "Open TikTok on {to} to post it yourself."
+#~ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Open to search engines"
@@ -12960,6 +12969,10 @@ msgstr ""
 msgid "Still reading…"
 msgstr ""
 
+#: src/components/content/PostMetricsForm.jsx
+msgid "Still watching at 3 s (%)"
+msgstr ""
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr ""
@@ -14269,6 +14282,10 @@ msgstr ""
 msgid "Turn on notifications"
 msgstr ""
 
+#: src/components/content/PublishModal.jsx
+msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+msgstr ""
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr ""
@@ -14352,6 +14369,10 @@ msgstr ""
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Unpin {label}"
+msgstr ""
+
+#: src/components/content/AccountsTab.jsx
+msgid "Unproven claims"
 msgstr ""
 
 #: src/app/(app)/projects/page.jsx
@@ -15033,6 +15054,10 @@ msgstr ""
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What this plan tests"
+msgstr ""
+
+#: src/components/content/AccountsTab.jsx
+msgid "What to expect"
 msgstr ""
 
 #: src/components/content/AccountsTab.jsx

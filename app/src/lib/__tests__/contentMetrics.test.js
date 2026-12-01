@@ -27,11 +27,11 @@ describe("reading a metric", () => {
 describe("the form", () => {
   it("asks for the four counts only when PostBridge did not publish the post", () => {
     expect(editableMetrics({ publisher_post_id: "pb_1" })).toEqual([
-      "saves", "reach", "avg_watch_time", "completion_rate",
+      "saves", "reach", "hold_3s", "avg_watch_time", "completion_rate",
     ]);
-    expect(editableMetrics({ publisher_post_id: "" })).toHaveLength(8);
+    expect(editableMetrics({ publisher_post_id: "" })).toHaveLength(9);
     // Published through PostBridge to a platform it does not report: typed in.
-    expect(editableMetrics({ publisher_post_id: "pb_1", channel: { synced_metrics: false } })).toHaveLength(8);
+    expect(editableMetrics({ publisher_post_id: "pb_1", channel: { synced_metrics: false } })).toHaveLength(9);
   });
 
   it("sends only what changed, and null for a cleared value", () => {

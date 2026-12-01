@@ -16,6 +16,11 @@ the plans that produced the posts — with no network and no model call:
   format.
 * **Best posting times.** Hour of day and weekday, ranked by this account's
   own median views rather than a generic chart.
+* **Openings.** How the videos' first seconds held people (the share still
+  watching at 3 seconds), overall and by hook type. Its own ruler, apart from
+  the type ranking: only a video has one, and on a short-video feed it is the
+  number to read before every other, because a weak hold makes the later
+  numbers noise.
 
 A metric that was never recorded is **unknown, not zero**. A scheduler syncs
 views, likes, comments and shares; completion and saves arrive only when
@@ -69,6 +74,15 @@ TOP_BETS = 5
 RANKING_SIGNALS: tuple[str, ...] = ("completion_rate", "saves", "shares")
 VIEWS = "views"
 
+# A video's opening, judged on the share still watching 3 seconds in. 75% or
+# more is an opening to repeat; under 60% the first 3 seconds are re-cut with
+# another hook. Practitioners' numbers (60 creators, 5,400 Shorts): the
+# platforms publish no threshold, so these are a bar to aim at, not a rule of
+# the feed.
+HOLD = "hold_3s"
+HOLD_REPEAT = 0.75
+HOLD_RECUT = 0.60
+
 # Goal measures: one number per post for "did this post do what the brand
 # posts for". A sum counts the people who acted (a save and a share are two
 # actions); a first-of takes the one reading a channel reports. Counts, not
@@ -96,6 +110,9 @@ GRADED_DIMENSIONS: tuple[str, ...] = (PILLAR, *BET_DIMENSIONS)
 TOP_STANDOUTS = 2
 _BET_VALUE_CHARS = 40
 
+# Metrics the contract stores as 0-100 and the signals read as fractions.
+_PERCENT_METRICS = frozenset({"completion_rate", HOLD})
+
 WEEKDAYS: tuple[str, ...] = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 # Verdicts on a post type or a bet. Unproven is too few posts measured to
@@ -119,9 +136,9 @@ def read_metric(perf: object, name: str) -> float | None:
     The only place this module reads ``perf``. Which keys mean which metric,
     and which wins when a sync and a person both wrote one, is
     ``service/content_metrics.py``'s contract; this adds only what a median
-    needs on top: a non-finite number is no reading, and a completion rate
-    is a fraction here — the contract stores 0-100, older snapshots sent 0-1,
-    so anything above 1 is scaled.
+    needs on top: a non-finite number is no reading, and a percentage (the
+    contract stores 0-100) is a fraction here. It used to scale only a value
+    above 1, which read a 0.85% completion, a usual one on TikTok, as 85%.
     """
     if not isinstance(perf, dict):
         return None
@@ -138,7 +155,9 @@ def read_metric(perf: object, name: str) -> float | None:
     value = metric_value(perf, name)
     if value is None or not math.isfinite(value):
         return None
-    if name == "completion_rate" and value > 1:
+    if name in _PERCENT_METRICS:
+        # Stored as a percent by every writer, and a small one is the usual
+        # reading on a short-video feed: 0.85% completion is not 85%.
         value = value / 100
     return float(value)
 
@@ -211,6 +230,18 @@ class Standout:
 
 
 @dataclass(frozen=True)
+class Openings:
+    """How the videos' openings held: the median share still watching at
+    3 seconds, how many videos fell under the re-cut line, and each hook type's
+    record on the same ruler."""
+
+    videos: int
+    median: float
+    under_recut: int
+    hooks: list[GroupStats] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
 class AccountPerformance:
     """Everything the plan prompt says about the account's history, or about
     one channel's (``summarise`` runs on either)."""
@@ -228,6 +259,7 @@ class AccountPerformance:
     metrics: tuple[str, ...] = (*RANKING_SIGNALS, VIEWS)
     best: list[Standout] = field(default_factory=list)
     weakest: list[Standout] = field(default_factory=list)
+    openings: Openings | None = None
 
     @property
     def has_history(self) -> bool:
@@ -416,6 +448,27 @@ def standouts(samples: list[PostSample], signal: str | None) -> tuple[list[Stand
     return scored[:TOP_STANDOUTS], scored[-TOP_STANDOUTS:][::-1]
 
 
+def openings(samples: list[PostSample]) -> Openings | None:
+    """The videos' openings on the 3-second hold, or None while no post
+    recorded one. Hook types are graded like any bet (three measured posts
+    before one is proven), but on this ruler rather than the plan's ranking
+    signal: what a hook decides is whether people stay, not whether they save."""
+    held = [(s, v) for s in samples if (v := read_metric(s.perf, HOLD)) is not None]
+    if not held:
+        return None
+    buckets: dict[str, list[PostSample]] = defaultdict(list)
+    for s, _ in held:
+        if key := _bet_value(s, "hook_type"):
+            buckets[key].append(s)
+    hooks = [_group(key, group, verdict_on(group, HOLD), metrics=(HOLD,)) for key, group in buckets.items()]
+    return Openings(
+        videos=len(held),
+        median=median(v for _, v in held),
+        under_recut=sum(1 for _, v in held if v < HOLD_RECUT),
+        hooks=_ranked(hooks, HOLD)[:TOP_BETS],
+    )
+
+
 def summarise(
     samples: list[PostSample], *,
     ladder: tuple[str, ...] = RANKING_SIGNALS,
@@ -447,6 +500,7 @@ def summarise(
         metrics=metrics,
         best=best,
         weakest=weakest,
+        openings=openings(samples),
     )
 
 
@@ -473,12 +527,16 @@ def planned_bets(plan_days: list[list]) -> dict[str, dict]:
 
 __all__ = [
     "FLAT",
+    "HOLD",
+    "HOLD_RECUT",
+    "HOLD_REPEAT",
     "PROVEN",
     "UNPROVEN",
     "UNTESTED",
     "AccountPerformance",
     "GroupStats",
     "Measure",
+    "Openings",
     "POST_TYPES",
     "PostSample",
     "Standout",
@@ -487,6 +545,7 @@ __all__ = [
     "bet_key",
     "grade_bets",
     "measure",
+    "openings",
     "planned_bets",
     "rank_types",
     "ranking_signal",

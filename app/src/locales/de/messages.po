@@ -4080,6 +4080,7 @@ msgstr "Cookies, ehrlich gesagt"
 
 #: src/app/(auth)/desktop-auth/page.js
 #: src/components/audit/ShareReport.jsx
+#: src/components/content/PublishModal.jsx
 #: src/components/content/TextPostEditor.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -4127,6 +4128,10 @@ msgstr "Kopiere ihn jetzt. Duct zeigt einen Token nur einmal an."
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
 msgstr "Antwort kopieren"
+
+#: src/components/content/PublishModal.jsx
+msgid "Copy the caption"
+msgstr "Bildunterschrift kopieren"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -9442,8 +9447,12 @@ msgid "Open the Toolbox →"
 msgstr "Öffne den Werkzeugkasten →"
 
 #: src/components/content/PublishModal.jsx
-msgid "Open TikTok on {to} to post it yourself."
-msgstr "Öffne TikTok auf {to}, um ihn selbst zu veröffentlichen."
+msgid "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
+msgstr "Öffne TikTok auf {to} und füge die Bildunterschrift ein, bevor du postest: TikTok übernimmt sie nicht in den Entwurf."
+
+#: src/components/content/PublishModal.jsx
+#~ msgid "Open TikTok on {to} to post it yourself."
+#~ msgstr "Öffne TikTok auf {to}, um ihn selbst zu veröffentlichen."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Open to search engines"
@@ -12965,6 +12974,10 @@ msgstr "Noch offen"
 msgid "Still reading…"
 msgstr "Wird noch gelesen …"
 
+#: src/components/content/PostMetricsForm.jsx
+msgid "Still watching at 3 s (%)"
+msgstr "Schauen nach 3 s noch zu (%)"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stopp"
@@ -14274,6 +14287,10 @@ msgstr "Ein neuer Versuch hilft nicht. Verbinde GitHub stattdessen über die Git
 msgid "Turn on notifications"
 msgstr "Benachrichtigungen aktivieren"
 
+#: src/components/content/PublishModal.jsx
+msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+msgstr "Aktiviere dort auch TikToks Kennzeichnung „KI-generiert“: Ein Entwurf kann sie nicht mitnehmen."
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "Abgelehnt"
@@ -14358,6 +14375,10 @@ msgstr "Lösen"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Unpin {label}"
 msgstr "{label} lösen"
+
+#: src/components/content/AccountsTab.jsx
+msgid "Unproven claims"
+msgstr "Unbelegte Behauptungen"
 
 #: src/app/(app)/projects/page.jsx
 #~ msgid "Unspecified industry"
@@ -15039,6 +15060,10 @@ msgstr "Was diese Seite enthalten wird"
 #: src/components/content/PlanStrategy.jsx
 msgid "What this plan tests"
 msgstr "Was dieser Plan testet"
+
+#: src/components/content/AccountsTab.jsx
+msgid "What to expect"
+msgstr "Was du erwarten kannst"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"

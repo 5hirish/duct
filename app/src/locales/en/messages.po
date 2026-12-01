@@ -4080,6 +4080,7 @@ msgstr "Cookies, honestly"
 
 #: src/app/(auth)/desktop-auth/page.js
 #: src/components/audit/ShareReport.jsx
+#: src/components/content/PublishModal.jsx
 #: src/components/content/TextPostEditor.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -4127,6 +4128,10 @@ msgstr "Copy it now. Duct shows a token once."
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
 msgstr "Copy response"
+
+#: src/components/content/PublishModal.jsx
+msgid "Copy the caption"
+msgstr "Copy the caption"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -9443,8 +9448,12 @@ msgid "Open the Toolbox →"
 msgstr "Open the Toolbox →"
 
 #: src/components/content/PublishModal.jsx
-msgid "Open TikTok on {to} to post it yourself."
-msgstr "Open TikTok on {to} to post it yourself."
+msgid "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
+msgstr "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
+
+#: src/components/content/PublishModal.jsx
+#~ msgid "Open TikTok on {to} to post it yourself."
+#~ msgstr "Open TikTok on {to} to post it yourself."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Open to search engines"
@@ -12966,6 +12975,10 @@ msgstr "Still open"
 msgid "Still reading…"
 msgstr "Still reading…"
 
+#: src/components/content/PostMetricsForm.jsx
+msgid "Still watching at 3 s (%)"
+msgstr "Still watching at 3 s (%)"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stop"
@@ -14275,6 +14288,10 @@ msgstr "Trying again won't help. Connect GitHub with a fine-grained token from t
 msgid "Turn on notifications"
 msgstr "Turn on notifications"
 
+#: src/components/content/PublishModal.jsx
+msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+msgstr "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "Turned down"
@@ -14359,6 +14376,10 @@ msgstr "Unpin"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Unpin {label}"
 msgstr "Unpin {label}"
+
+#: src/components/content/AccountsTab.jsx
+msgid "Unproven claims"
+msgstr "Unproven claims"
 
 #: src/app/(app)/projects/page.jsx
 #~ msgid "Unspecified industry"
@@ -15040,6 +15061,10 @@ msgstr "What this page will hold"
 #: src/components/content/PlanStrategy.jsx
 msgid "What this plan tests"
 msgstr "What this plan tests"
+
+#: src/components/content/AccountsTab.jsx
+msgid "What to expect"
+msgstr "What to expect"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"

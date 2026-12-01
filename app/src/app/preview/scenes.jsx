@@ -1554,9 +1554,12 @@ const PUBLISH_ACCOUNTS = [
   { id: 11, platform: "tiktok", username: "hairbyjo", display_name: "Jo Hair Studio", publisher: "zernio", publisher_label: "Zernio" },
   { id: 12, platform: "instagram", username: "hairbyjo", publisher: "zernio", publisher_label: "Zernio" },
 ];
-function PublishDialogScene({ loading = false, sending = false }) {
+function PublishDialogScene({ loading = false, sending = false, video = false }) {
   const post = {
     ...previewPost(DESIGN_SLIDES),
+    // A clip a model made: a TikTok draft of it lands without its caption or
+    // its AI-generated label, and the done state says so.
+    ...(video ? { post_type: "video", slides: [], slide_count: 0, video: { model: "veo-3.1-lite", generated: true } } : {}),
     caption: "Blunt bob or face-framing layers? Here's what each cut actually changes.\n\nSlide 3 is the question to ask your stylist before the scissors come out. Save it for your next appointment.",
     hashtags: ["#HaircutConsultation", "#BluntBob", "#FaceFramingLayers"],
     thumbnail_url: here("/art/mosaic/salve.webp"),
@@ -4405,6 +4408,14 @@ export const SCENES = [
     title: "While it sends",
     note: "Press Post now: the cover under a spinner, who it is going to, and what is being sent. The dialog cannot be dismissed until the scheduler answers. The done state is the publish-dialog scene after the same click: where it went, a link once live, and Done.",
     render: () => <PublishDialogScene sending />,
+  },
+  {
+    id: "publish-dialog-tiktok-draft",
+    state: "done · a generated clip saved as a TikTok draft",
+    group: "PublishModal",
+    title: "After a TikTok draft",
+    note: "Pick Save as a TikTok draft, then send. TikTok drops every post setting from a draft, so the done state says to paste the caption, with a button that copies it, and to turn on the AI-generated label for a clip a model made.",
+    render: () => <PublishDialogScene video />,
   },
   {
     id: "publish-review-dialog",

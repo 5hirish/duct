@@ -384,6 +384,8 @@ def test_publishing_a_video_post_sends_its_cut_and_nothing_else(
     ((name, mime, size),) = post_bridge_fake.uploads
     assert mime == "video/mp4" and name == f"{cut}.mp4" and size == len(CLIP)
     assert [m.id for m in post_bridge_fake.posts[0].media] == ["m1"]
+    # A model made the clip, so the send says so for TikTok's label.
+    assert post_bridge_fake.posts[0].made_with_ai is True
 
 
 def test_a_video_post_with_no_clip_is_not_published(db, engine, owner, project, post, post_bridge_fake):

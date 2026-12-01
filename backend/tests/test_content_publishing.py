@@ -302,6 +302,40 @@ def test_the_print_moves_with_every_word_that_goes_out(slideshow):
     assert publish_card(slideshow, spec, ["101"], None, tiktok_draft=False, files=[])["fingerprint"] != before
 
 
+def _clip(generated: bool):
+    from agents.content.publishing import MediaFile
+
+    return [MediaFile(url="/uploads/clip.mp4", name="clip.mp4", mime_type="video/mp4", generated=generated)]
+
+
+def test_a_tiktok_draft_card_says_the_caption_and_the_label_are_left_to_the_app(slideshow):
+    from agents.content.publishing import publish_card
+    from service.publishers.registry import spec_for
+
+    shown = json.loads(publish_card(slideshow, spec_for("zernio"), ["a1"], None, tiktok_draft=True, files=_clip(True))["arguments"])
+
+    assert shown["labelled_ai_generated"] is False
+    assert [step.split(":")[0] for step in shown["left_for_you_in_tiktok"]] == [
+        "Paste the caption", "Turn on the AI-generated label",
+    ]
+
+
+def test_a_direct_tiktok_post_is_labelled_only_where_the_scheduler_can_send_the_label(slideshow):
+    from agents.content.publishing import publish_card
+    from service.publishers.registry import spec_for
+
+    zernio = json.loads(publish_card(slideshow, spec_for("zernio"), ["a1"], None, tiktok_draft=False, files=_clip(True))["arguments"])
+    post_bridge = json.loads(
+        publish_card(slideshow, spec_for("post_bridge"), ["101"], None, tiktok_draft=False, files=_clip(True))["arguments"]
+    )
+    uploaded = json.loads(publish_card(slideshow, spec_for("zernio"), ["a1"], None, tiktok_draft=False, files=_clip(False))["arguments"])
+
+    assert zernio["labelled_ai_generated"] is True and "left_for_you_in_tiktok" not in zernio
+    assert post_bridge["labelled_ai_generated"] is False
+    assert "save it as a draft" in post_bridge["left_for_you_in_tiktok"][0]
+    assert uploaded["labelled_ai_generated"] is False and "left_for_you_in_tiktok" not in uploaded
+
+
 def test_a_no_on_the_card_sends_nothing_and_leaves_the_post_a_draft(
     engine, db, project, slideshow, queue, monkeypatch,
 ):

@@ -85,6 +85,15 @@ def test_the_guides_ride_into_the_brand_stanza_with_the_persons_words():
     assert render_channel_guides(["pinterest"]) == ""
 
 
+def test_the_tiktok_guide_says_what_a_small_account_should_expect_and_what_is_unproven():
+    block = render_channel_guides(["tiktok"])
+
+    assert "  expect: Under 1,000 followers" in block
+    assert "  unproven, never state as a rule: " in block
+    # A guide with neither says nothing about them, rather than an empty line.
+    assert "expect:" not in render_channel_guides(["linkedin"])
+
+
 # --- the routes -----------------------------------------------------------------
 
 @pytest.fixture

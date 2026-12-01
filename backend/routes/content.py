@@ -1964,6 +1964,7 @@ class ManualMetrics(BaseModel):
     shares:          int | None = Field(default=None, ge=0)
     saves:           int | None = Field(default=None, ge=0)
     reach:           int | None = Field(default=None, ge=0)
+    hold_3s:         float | None = Field(default=None, ge=0, le=100)  # percent still watching at 3 s
     avg_watch_time:  float | None = Field(default=None, ge=0)          # seconds
     completion_rate: float | None = Field(default=None, ge=0, le=100)  # percent
 

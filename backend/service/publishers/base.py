@@ -107,7 +107,9 @@ class Target:
 @dataclass(frozen=True)
 class Outgoing:
     """A post on its way to a scheduler: its words, the author's replies (the
-    adapter publishes as many as its spec says), its media in order, and when."""
+    adapter publishes as many as its spec says), its media in order, and when.
+    ``made_with_ai`` says its video was made by a model, which TikTok labels
+    as AI-generated when the scheduler passes it on."""
 
     caption: str
     targets: tuple[Target, ...]
@@ -115,6 +117,7 @@ class Outgoing:
     media: tuple[MediaRef, ...] = ()
     scheduled_at: datetime | None = None
     tiktok_draft: bool = False
+    made_with_ai: bool = False
 
 
 @dataclass(frozen=True)
@@ -194,7 +197,9 @@ class PublisherSpec:
     author's to post by hand. ``metrics``: the platforms it reports numbers
     for; anywhere else they are typed in from the platform's own analytics.
     ``strips_links``: the platforms where it silently deletes every link from
-    the post itself, which makes a link there a copy problem."""
+    the post itself, which makes a link there a copy problem.
+    ``ai_label``: the platforms where it passes on a video's AI-generated
+    label (``Outgoing.made_with_ai``); anywhere else it is set in the app."""
 
     id: str
     label: str
@@ -203,6 +208,7 @@ class PublisherSpec:
     replies: Mapping[str, int] = field(default_factory=dict)
     metrics: frozenset[str] = frozenset()
     strips_links: frozenset[str] = frozenset()
+    ai_label: frozenset[str] = frozenset()
     # Set where the vendor says something about a platform's numbers that a
     # person has to act on (Zernio bills X's reads, so they are opt-in there).
     metrics_notes: Mapping[str, str] = field(default_factory=dict)
@@ -215,6 +221,9 @@ class PublisherSpec:
 
     def strips_links_on(self, platform: str) -> bool:
         return platform in self.strips_links
+
+    def labels_ai_on(self, platform: str) -> bool:
+        return platform in self.ai_label
 
 
 class Publisher(Protocol):
