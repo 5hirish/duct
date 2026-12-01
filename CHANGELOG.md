@@ -48,6 +48,12 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **The review sees a video's first two seconds.** It used to judge a clip's
+  opening from its prompt and one cover frame. The app now takes six stills
+  from the chosen take, at 0 to 2 seconds where most viewers decide, and the
+  review judges the hook on them: something filling the frame at once and
+  changing by the time a thumb moves. After making a clip, the writer looks
+  too, and offers another take when the opening holds still.
 - **The review checks whether readers got the point, not only whether they
   liked it.** Each persona says back what the post told them, in their own
   words, and the review grades it against what the post set out to say. A new

@@ -485,3 +485,99 @@ def test_a_content_turn_makes_at_most_three_clips():
     assert ("generate_video", 3) in LIMITS.per_tool_run_limits
     names = [getattr(m, "name", "") for m in session_middleware(LIMITS)]
     assert "ToolCallLimitMiddleware[generate_video]" in names
+
+
+# --- see_opening: the first two seconds, seen ------------------------------------------
+
+
+def _cut_video_post(engine, project, post, monkeypatch):
+    """A video post with a chosen take, as generate_video leaves it."""
+    _two_takes(engine, project, post, monkeypatch)
+    with Session(engine) as db:
+        row = db.get(ContentPost, post.id)
+        row.post_type = "video"
+        db.add(row)
+        db.commit()
+
+
+def _see(session, engine, monkeypatch, answer):
+    """Call see_opening with a browser that answers `answer` to the request."""
+    from agents.content.video import OPENING_SECONDS
+
+    monkeypatch.setattr(content_tools, "_open_db", lambda: Session(engine))
+    asked: list[dict] = []
+
+    async def emit(event):
+        asked.append(event)
+        if event.get("event") == "opening_stills_requested":
+            assert event["seconds"] == list(OPENING_SECONDS)
+            session.render_futures[event["render_id"]].set_result(answer)
+
+    tools = {t.name: t for t in content_tools.build_content_tools_lc(session.project_id, emit, session)}
+    out = asyncio.run(tools["see_opening"].ainvoke({}))
+    return out, asked
+
+
+def test_see_opening_shows_the_six_stills_the_browser_took(engine, project, post, uploads, fake_videos, monkeypatch):
+    _cut_video_post(engine, project, post, monkeypatch)
+    session = _session(project, post)
+
+    out, asked = _see(session, engine, monkeypatch, ["c3RpbGw="] * 6)
+
+    assert [e["event"] for e in asked if e.get("event") == "opening_stills_requested"] == ["opening_stills_requested"]
+    images = [b for b in out if isinstance(b, dict) and b.get("type") == "image"] if isinstance(out, list) else []
+    assert len(images) == 6 and all(b["mime_type"] == "image/jpeg" for b in images)
+    assert session.render_futures == {}
+
+
+def test_see_opening_says_the_opening_went_unseen_when_the_browser_cannot_sample(
+    engine, project, post, uploads, fake_videos, monkeypatch,
+):
+    _cut_video_post(engine, project, post, monkeypatch)
+
+    out, _ = _see(_session(project, post), engine, monkeypatch, [])
+
+    assert json.loads(out)["status"] == "error" and "not seen" in json.loads(out)["message"]
+
+
+def test_see_opening_asks_no_browser_for_a_post_with_no_clip(engine, project, post, monkeypatch):
+    out, asked = _see(_session(project, post), engine, monkeypatch, [])
+
+    assert json.loads(out)["status"] == "error" and asked == []
+
+
+def test_the_clip_reaches_only_a_member_of_the_sessions_project(
+    db, engine, owner, project, post, uploads, fake_videos, monkeypatch,
+):
+    from agents.core.session import close_session, register_session
+
+    _cut_video_post(engine, project, post, monkeypatch)
+    live = register_session(_session(project, post))
+    stranger = _user(db, "stranger@example.com")
+    try:
+        mine = _client(engine, owner).get(f"/api/content/clip/{live.session_id}", params={"post_id": str(post.id)})
+        theirs = _client(engine, stranger).get(f"/api/content/clip/{live.session_id}", params={"post_id": str(post.id)})
+    finally:
+        close_session(live.session_id)
+
+    assert mine.status_code == 200 and mine.content == CLIP and mine.headers["content-type"] == "video/mp4"
+    assert theirs.status_code == 404
+
+
+def test_the_stills_resolve_the_waiting_request_once(db, engine, owner, project, post):
+    from agents.core.session import close_session, register_session
+
+    live = register_session(_session(project, post))
+    loop = asyncio.new_event_loop()
+    try:
+        fut = loop.create_future()
+        live.render_futures["r1"] = fut
+        api = _client(engine, owner)
+        first = api.post(f"/api/content/opening-stills/{live.session_id}", json={"render_id": "r1", "frames": ["a"] * 6})
+        again = api.post(f"/api/content/opening-stills/{live.session_id}", json={"render_id": "r1", "frames": ["a"] * 6})
+    finally:
+        close_session(live.session_id)
+        loop.close()
+
+    assert first.status_code == 200 and fut.result() == ["a"] * 6
+    assert again.status_code == 400
