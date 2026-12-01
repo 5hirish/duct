@@ -63,6 +63,7 @@ import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
 import { DESK_SCENARIOS, deskScenario } from "@/lib/__fixtures__/deskScenarios.mjs";
 import { PackHomeScene, PackReportScene } from "./prototypes/packs";
 import { PackTerrainScene } from "./prototypes/terrain";
+import { SiteHealthScene } from "./prototypes/siteHealth";
 import { KANBAN_SCENARIO_IDS, PLAN_PICKER_SCENARIOS, PLAN_SCENARIOS, planChangeScenario, planPickerScenario, planScenario } from "@/lib/__fixtures__/planScenarios.mjs";
 import { PlanBoardView, PlanView } from "@/components/content/PlanBoard";
 import { startOfDay } from "@/lib/contentSchedule";
@@ -2113,6 +2114,31 @@ export const SCENES = [
     title: "A richer applet: sessions by channel as a landscape",
     note: "Raw WebGL with no library, in the same sandboxed frame as the flow. Move across the picture: it turns, and the day under the pointer is posted to the host, which prints that day's numbers in its own type. With no pointer it sweeps the month by itself; under reduced motion it stands still on the last day and still answers the pointer.",
     render: () => <PackTerrainScene />,
+  },
+  // PROTOTYPE (artifact format): see ./prototypes/siteHealth.jsx for what is under test.
+  {
+    id: "proto-site-health",
+    state: "first run, nothing connected",
+    group: "Prototype: report packs",
+    title: "The SEO audit as an artifact",
+    note: "Solo's audit from the story, drawn from a layout file and one run of data: an overview, five actions and a door to everything else. The wheel and the bar are the artifact's own blocks, in sandboxed frames; the rest are Duct's. With nothing connected the bar is five empty slots and carries the Search Console ask.",
+    render: () => <SiteHealthScene run="first" />,
+  },
+  {
+    id: "proto-site-health-refreshed",
+    state: "a week later, Search Console connected, two fixes shipped",
+    group: "Prototype: report packs",
+    title: "The same artifact, refreshed",
+    note: "Same layout, a second run of data. The bar is now cut by what each fix would win back, and its total is the number above it; hover a segment and its card lights up, through the host. The proof row appears because the run now holds clicks and a previous run to compare with. Reload to see the motion: the wheel fills, the bar grows fix by fix, the line draws to today.",
+    render: () => <SiteHealthScene run="refreshed" />,
+  },
+  {
+    id: "proto-site-health-lens",
+    state: "what draws each block",
+    group: "Prototype: report packs",
+    title: "The same artifact, with its blocks named",
+    note: "Grey outlines are Duct's blocks, drawn by the app. Orange outlines are the artifact's own, each an HTML file in a sandboxed frame.",
+    render: () => <SiteHealthScene run="refreshed" lens />,
   },
   {
     id: "discover-synthesis",
