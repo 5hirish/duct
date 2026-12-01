@@ -313,7 +313,7 @@ Fact: trial-to-paid sits at 11% and has not moved in three months.
 
 ## Growth Insights (`insights`)
 
-### System prompt · ~7,324 tokens
+### System prompt · ~7,454 tokens
 
 Cache-stable: identical for every account, so it is the shared prefix.
 
@@ -415,7 +415,7 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -428,6 +428,10 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -714,7 +718,7 @@ Read the connector notes for every source before concluding from it. A block who
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~14,889 tokens
+### System prompt · mode=plan_month · ~15,019 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -1278,7 +1282,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -1291,6 +1295,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -1471,7 +1479,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · ~16,056 tokens
+### System prompt · mode=draft_post · ~16,185 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -2035,7 +2043,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -2048,6 +2056,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2320,7 +2332,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~8,361 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~8,491 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -2661,7 +2673,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -2674,6 +2686,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2748,7 +2764,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~8,338 tokens
+### System prompt · mode=draft_post · channel=twitter · ~8,468 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -3087,7 +3103,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -3100,6 +3116,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."

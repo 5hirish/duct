@@ -282,6 +282,20 @@ class SoloWorld:
             }
         return fetch
 
+    def gsc_daily(self, date_from: str, date_to: str) -> dict:
+        """The by-day series, from the same page-days the page report sums, in
+        the real fetcher's envelope. Every day here has closed, so none is
+        flagged as still being counted."""
+        from service.google.gsc import daily_report
+
+        fetched = []
+        for day in self.days(date_from, date_to):
+            per_page = [self._gsc_day(page, day) for page in PAGES if page.impressions]
+            fetched.append({"keys": [day.isoformat()],
+                            "clicks": round(sum(c for c, _, _ in per_page)),
+                            "impressions": round(sum(i for _, i, _ in per_page))})
+        return daily_report(fetched, {}, date_from, date_to)
+
     # --- Google Ads ---------------------------------------------------------
 
     def _campaign_window(self, camp: Campaign, days: list[date], share: float = 1.0) -> dict:
@@ -350,6 +364,7 @@ class SoloWorld:
             "gsc_page_performance": self.gsc("gsc_page_performance", "page"),
             "gsc_query_performance": self.gsc("gsc_query_performance", "query"),
             "gsc_query_page": self.gsc("gsc_query_page", "query_page"),
+            "gsc_daily_performance": self.gsc_daily,
             "campaign_performance": self.campaign_performance,
             "device_performance": self._split("device_performance", _DEVICES,
                                               lambda c, p: {"device": p[0]}),
