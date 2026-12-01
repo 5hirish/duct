@@ -29,6 +29,8 @@ being rebuilt. The SEO audit's report is the first one.
   anything.
 - **Blocks come in two kinds**: Duct's, drawn by the app, and the artifact's
   own, which run in a sandbox.
+- **A carousel or a video is an artifact with a stage**: a fixed frame along
+  pages or time. See [artifact-stage.md](artifact-stage.md).
 
 ## The data is the contract
 
@@ -91,6 +93,8 @@ and so does a change to the artifact that breaks its own promise.
 - Installing to a window or a home screen.
 
 ## Go deeper
+
+- Carousels and videos: [a stage](artifact-stage.md).
 
 - The rules as code, and the tests that hold them:
   [`app/src/lib/artifactFormat.js`](../../app/src/lib/artifactFormat.js).
