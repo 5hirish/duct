@@ -38,6 +38,10 @@ google-analytics-data = "^0.23"
 google-api-python-client = "^2.201.0"
 google-genai = "^2.34"
 python-dotenv = "^1.2"
+# Holds an agent's run to its artifact's data schema (agents/artifacts). It was
+# already in the lock, pulled in by the MCP SDK; named here because Duct now
+# imports it directly and a transitive package can leave without notice.
+jsonschema = "^4.26"
 pydantic = "^2.14"
 pydantic-settings = "^2.16"
 langchain = "^1.4.7"
