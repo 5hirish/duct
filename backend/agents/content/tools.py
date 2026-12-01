@@ -1077,6 +1077,33 @@ def build_content_tools_lc(
             "which it does not post on: keep every day's platforms within the brand's channels."
         )
 
+    def _unknown_recuts(days: list[dict]) -> str | None:
+        """The refusal for a re-cut of a post this project never published,
+        or one with no opening to change to: a re-cut points at a posted
+        video listed under "re-cut first", and says what it opens with."""
+        named = {str(d["recut_of"]) for d in days if d.get("recut_of")}
+        if not named:
+            return None
+        with _open_db() as db:
+            found = {
+                str(i) for i in db.exec(
+                    select(ContentPost.id)
+                    .where(ContentPost.project_id == project_id)
+                    .where(ContentPost.id.in_([UUID(i) for i in named]))  # type: ignore[union-attr]
+                    .where(ContentPost.posted_at.is_not(None))  # type: ignore[union-attr]
+                ).all()
+            }
+        problems = [f"{i} is not a post this project published" for i in sorted(named - found)]
+        problems += [
+            f"the re-cut of {d['recut_of']} has no `opening`" for d in days if d.get("recut_of") and not str(d.get("opening") or "").strip()
+        ]
+        if not problems:
+            return None
+        return _err(
+            "Re-cut days: " + "; ".join(problems) + ". A re-cut names a video under \"re-cut first\" "
+            "in <account_performance> and opens with one of its unused openings, verbatim."
+        )
+
     def _feed_sources(days: list) -> str | None:
         """Hold a plan's cited sources to the feed this run read. Only a plan
         from shipped work cites one: on any other run a source the model
@@ -1146,7 +1173,7 @@ def build_content_tools_lc(
                 live_days = list(row.days or []) if row is not None else None
                 live_id = row.id if row is not None else None
             new_days = [d.model_dump(mode="json") for d in draft.days]
-            stray = _stray_channels(new_days)
+            stray = _stray_channels(new_days) or _unknown_recuts(new_days)
             if stray:
                 return stray
             # A hook only one post tried is a hint, and a plan built on it is

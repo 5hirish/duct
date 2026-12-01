@@ -48,6 +48,13 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **A video that lost people in its first three seconds is re-cut, not
+  dropped.** The plan lists each one with the openings its review wrote and
+  never used, and gives it a day: the same video, opening another way. A
+  topic whose opening never got viewers to second 3 has not been tested yet.
+- **A TikTok search says whether strangers win on a topic**: how many small
+  accounts (under 10,000 followers) passed 50,000 plays. The plan prefers
+  topics where they do, and calls the rest a niche.
 - **A TikTok video is judged on its first three seconds.** The share of
   viewers still watching at 3 seconds comes in from Zernio, or is typed in
   from TikTok's own analytics, and the plan reads it before any other number:

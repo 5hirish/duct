@@ -398,6 +398,10 @@ def load_channel_mix(project_id: UUID, channels: list[str], goal: Goal, days: in
                 channel=primary_channel(post.platforms),
                 pillar=post.pillar or "",
                 topic=post.topic or "",
+                post_id=str(post.id),
+                openings=tuple(
+                    h for h in ((post.last_assessment or {}).get("hooks") or []) if isinstance(h, str)
+                ),
             )
             for post in posts
         ]

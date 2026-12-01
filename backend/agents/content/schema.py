@@ -82,6 +82,17 @@ class Day(BaseModel):
     hook_emotion: str = Field("", description="The emotion the hook opens on, e.g. curiosity, frustration, relief.")
     series: str = Field("", description="The micro-series this day belongs to, e.g. 'S2: Capsule reset, 3/4'; empty for a standalone post.")
     experiment: str = Field("", description="Set when this day is one of the plan's named test slots, e.g. 'image format test'.")
+    # A re-cut (agents/content/performance.recuts): a published video that
+    # lost most people in its first 3 seconds keeps its topic, and its next
+    # post changes only how it opens. One post tells nothing about a topic
+    # whose opening never got a viewer to second 3.
+    recut_of: UUID | None = Field(
+        None, description="A re-cut only: the id of the published video this day posts again with a new opening.",
+    )
+    opening: str = Field(
+        "", max_length=200,
+        description="A re-cut only: the new opening, verbatim, one of the unused openings listed for that post.",
+    )
     # What a day planned from shipped work stands on (agents/content/feed.py):
     # the refs the feed listed, each filled with its title and link before the
     # proposal goes out. Empty for a day planned from goals.
