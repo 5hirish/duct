@@ -486,6 +486,23 @@ def test_a_slides_pictures_reach_the_template_only_from_files_the_project_holds(
     assert _api(db, owner).get(f"/api/content/posts/{post.id}/pictures").status_code == 400
 
 
+def test_a_reference_url_never_reaches_a_file_outside_the_library(tmp_path, monkeypatch):
+    import service.content_references as refs
+
+    library = tmp_path / "references"
+    (library / "hair").mkdir(parents=True)
+    (library / "hair" / "bob.png").write_bytes(b"png")
+    (tmp_path / "secret.png").write_bytes(b"secret")
+    (library / "hair" / "out.png").symlink_to(tmp_path / "secret.png")
+    monkeypatch.setattr(refs, "_DISK_ROOT", library)
+
+    assert refs.disk_path_for_public_url("/static/references/hair/bob.png") == library / "hair" / "bob.png"
+    # ".." is dropped, so this names a file inside the library, which is not there.
+    assert refs.disk_path_for_public_url("/static/references/../secret.png") == library / "secret.png"
+    # A link inside the library that points out of it is refused.
+    assert refs.disk_path_for_public_url("/static/references/hair/out.png") is None
+
+
 def test_a_render_at_another_frame_is_kept_only_as_a_png_of_that_size():
     import base64
     from io import BytesIO
