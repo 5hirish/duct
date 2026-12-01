@@ -512,6 +512,9 @@ describe("a still", () => {
     expect(stillCss('.bg { background-image: image-set("a.png" 1x); }')).toEqual(["image-set(): not part of a still"]);
     expect(stillCss('.bg { background-image: -webkit-image-set("a.png" 1x); }')).toEqual(["image-set(): not part of a still"]);
     expect(stillCss('.bg { background-image: image("a.png"); }')).toEqual(["image-set(): not part of a still"]);
+    // A custom property keeps an escape as written, and var() puts it back.
+    expect(stillCss(".frame { --x: \\75rl(https://x.example/a); background: var(--x); }")).toEqual(["an escape is not part of a still"]);
+    expect(stillCss('.frame { --x: url("#g"); fill: var(--x); }')).toEqual([]);
   });
 });
 

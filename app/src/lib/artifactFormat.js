@@ -737,6 +737,11 @@ const STILL_WORDS = /^(alt|title|lang|dir|aria-[a-z]+|data-[a-z0-9-]+)$/;
 export function stillCss(cssText) {
   const text = String(cssText ?? "");
   const errors = [];
+  // A custom property keeps the words it was written in, escapes and all,
+  // and var() puts them back where a browser reads them: `--x: \75rl(...)`
+  // serialises without the letters "url" and loads as one in Chromium. No
+  // still needs an escape, so none is allowed anywhere.
+  if (text.includes("\\")) errors.push("an escape is not part of a still");
   if (/@import\b/i.test(text)) errors.push("@import: a still loads no stylesheet");
   // The two ways to name a picture without url().
   if (/(?:^|[^a-z-])(?:-webkit-)?image(?:-set)?\(/i.test(text)) errors.push("image-set(): not part of a still");
