@@ -13,8 +13,9 @@
  * So the sheet declares `color-scheme: light` and redefines the semantic
  * tokens for its own subtree. Everything below then resolves to the document's
  * palette in both themes, the fixed hexes beside them are correct rather than
- * accidental, and `AuditReportV1` does the identical thing in JSX — one
- * pattern for "this is printed", not two. */
+ * accidental. (The audit report did the identical thing in JSX until it was
+ * redrawn in the app's tokens, #630; this sheet is the one place left that
+ * declares itself a printed document.) */
 .rpt-sheet {
   color-scheme: light;
 

@@ -47,7 +47,7 @@ const at = (iso) => `${iso}+00:00`;
 // Freehand is the audit agent's default (agents/audit/schema.py ReportMode):
 // the report is the story's HTML document and the library draws its first
 // screen. "template" stores AUDIT_REPORT as structured_data instead, which the
-// viewer draws with AuditReportV1 and the library shows as an icon with the
+// viewer draws with SiteHealthReport and the library shows as an icon with the
 // score on its pill.
 const AUDIT_MODE = "freehand";
 

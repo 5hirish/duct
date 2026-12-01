@@ -410,8 +410,9 @@ for a job one of these already does.
   lucide glyph exists.
 - **next-themes** — class-attribute switching; components never branch on
   the theme in JS. If a color needs a dark variant, that belongs in a
-  token, not a `resolvedTheme === "dark" ?` ternary (the `AuditReportV1`
-  score ramp is the anti-pattern in the tree). Anything reading the theme
+  token, not a `resolvedTheme === "dark" ?` ternary (the old audit report's
+  score ramp was the anti-pattern in the tree, and went with it in #630).
+  Anything reading the theme
   for rendering (like `ThemeToggle`) uses the mounted-guard so SSR doesn't
   mismatch.
 - **Recharts + Nivo** — both intentionally present: Recharts for general
@@ -916,20 +917,22 @@ The tree, measured against this file. Fix each when a change touches it.
   visual noise long before anyone can name the cause.
 - **Hardcoded hexes**: JSX is clean and held by `check:design`;
   `ads-report.css` is not. `ArtifactRenderer` and the insight blocks now use
-  `--chart-1..5`. `AuditReportV1` keeps its hexes **on purpose** and that is
-  now a stated decision rather than an accident — see *Documents declare
-  themselves* below. `ads-report.css` is the remaining half-way: 34 literals
+  `--chart-1..5`. The audit report kept sixty hexes on purpose, as a light
+  document, until #630 redrew it in tokens; it follows the theme now and has
+  no exception left in the check. `ads-report.css` is the remaining half-way: 34 literals
   and hard `#fff` table rows inside a themed app. Give it `color-scheme: light`
   and own it, or move it to tokens; half-way is what produces a white table on
   a dark page.
 - **Documents declare themselves.** A generated report is a printed thing, not
-  app chrome. `AuditReportV1` says so at its root — `color-scheme: light` plus
-  a redefinition of `--background`/`--foreground`/`--card`/`--muted-foreground`/
-  `--border` for its own subtree — so the ~30 places inside it that say
-  `text-foreground` resolve to document ink in **both** themes instead of
-  inverting away from the fixed hexes beside them. That is the pattern for any
-  new document surface; `ExecutionOffer`'s dialog repeats it because it is
-  portalled out of that subtree and cannot inherit it.
+  app chrome. One that paints fixed colours says so at its root — `color-scheme:
+  light` plus a redefinition of `--background`/`--foreground`/`--card`/
+  `--muted-foreground`/`--border` for its own subtree — so every `text-foreground`
+  inside it resolves to document ink in **both** themes instead of inverting
+  away from the fixed hexes beside it. `.rpt-sheet` (`ads-report.css`) and
+  `ExecutionOffer`'s dialog do this. It is the pattern for a surface that
+  cannot be drawn in tokens, not a reason to avoid them: the audit report was
+  the first to declare itself, and stopped needing to when it was redrawn as
+  an artifact (#630), which is drawn in tokens and reads in both themes.
 - **`.measure` never reaches JSX** — prose in React components is uncapped.
 - **Forms never set `aria-invalid`/`aria-describedby`** even though the
   primitives style for them; only 4 of 31 inline-error sites have

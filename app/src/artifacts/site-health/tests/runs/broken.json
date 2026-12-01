@@ -1,0 +1,21 @@
+{
+  "site": "example.com",
+  "run": {
+    "at": "2026-11-02",
+    "pages_read": 12,
+    "pages_listed": 12
+  },
+  "connected": [],
+  "score": {
+    "value": "93",
+    "band": "excellent",
+    "verdict": ""
+  },
+  "signals": [],
+  "areas": [],
+  "fixes": [],
+  "wins": [],
+  "story": "",
+  "crawl": null,
+  "plan": []
+}

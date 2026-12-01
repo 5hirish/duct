@@ -238,9 +238,10 @@ export function ExecutionRequestModal({ open, onClose, services, leadToken, emai
 
   const contact = email || t`your email`;
 
-  // This dialog belongs to the audit report, which declares itself a light
-  // document (AuditReportV1). It is portalled out of that subtree, so it has to
-  // declare the same thing for itself rather than inherit it — and it does so
+  // This dialog was written for the audit report when that report declared
+  // itself a light document. The report follows the theme now (#630), and
+  // this dialog still paints fixed colours, so it declares a light scheme for
+  // itself rather than inherit one that would fight them — and it does so
   // by redefining the tokens, not by painting `bg-white`, so the shadcn parts
   // inside (DialogTitle, and anything added later) come out right too. Without
   // this it was a white card with white-ish token text in dark mode.

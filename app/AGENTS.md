@@ -98,6 +98,41 @@ state (`localStorage`, `isLocalBackendActive()`, `isMac()`) in an effect. The
 check's `ALLOWED` list claims a subtree reaches no backend; it is not a way to
 quiet the check.
 
+## Artifacts
+
+An artifact is one self-contained folder the app draws from a run of data;
+the audit's report is the first (`src/artifacts/site-health/`, #630). What
+the format is and why: [`docs/engineering/artifact-format.md`](../docs/engineering/artifact-format.md).
+The rules as code are `lib/artifactFormat.js`, and each artifact's own
+`AGENTS.md` says what must not change in it.
+
+- **An artifact is real files, and two generated ones follow them.** Edit the
+  folder, then `npm run artifacts:build`: it rewrites the folder's
+  `artifact.lock.json` (a hash of every file) and `src/artifacts/index.gen.js`
+  (what the app imports). `check:artifacts`, in `check:parity`, fails when
+  either is stale, the way `check:i18n` holds the catalogues.
+- **The data is the contract.** A run is held to the folder's
+  `data.schema.json` before anything is drawn, and `ArtifactView` draws
+  nothing from one that fails. Change the run's shape in the schema, the
+  sample, the fixture runs and whatever builds the run (`lib/siteHealth.js`
+  for the audit) together. A field added later is optional.
+- **A block the app draws goes in `components/artifacts/blocks/`** and in
+  `BLOCKS` in `host/ArtifactView.jsx`. It takes `{ block, ctx }`, is written
+  in tokens and `@`-variants like any component, and gets a `/preview` scene.
+  A layout can name these blocks and cannot bring one.
+- **A block the artifact brings is a page under its `blocks/`**, drawn by
+  `host/OwnBlock.jsx` in a sandboxed frame under `withFramePolicy`. It talks
+  to the host in MCP Apps messages (`UI` in `lib/artifactFormat.js`), holds no
+  words of its own and requests nothing. The block that holds it shows the
+  same data as text when it fails. What a page writes back is clipped data,
+  never an instruction (`clipLog`).
+- **A built-in artifact's words are translated here**: its layout is English,
+  and `lib/siteHealthCopy.js` maps each string to its `msg`. A test fails on
+  a layout string with no entry.
+- **Its tests travel with it**: `tests/checks.json` says what must hold for
+  each fixture run, and `artifactFormat.test.js` runs every folder's, so a
+  change to a block that breaks an artifact fails `npm test`.
+
 ## Shared modules
 
 Each `lib/` module's header says what it owns and why; read it before

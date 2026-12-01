@@ -13,10 +13,10 @@ import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { withFramePolicy } from "@/lib/framePolicy";
 
-// Both pull in Recharts, and this module is imported for `MarkdownView` and
-// `svgDataUrl` by screens that never draw a chart or a report. Loaded when an
-// artifact of that type is actually on screen.
-const AuditReportV1 = lazy(() => import("@/components/audit/AuditReportV1"));
+// This module is imported for `MarkdownView` and `svgDataUrl` by screens that
+// never draw a chart or a report, and two of these pull in Recharts. Each is
+// loaded when an artifact of that type is actually on screen.
+const StoredAuditReport = lazy(() => import("@/components/audit/StoredAuditReport"));
 const ChartSpecView = lazy(() => import("./ChartSpecView"));
 const GrowthReportView = lazy(() => import("@/components/content/report/GrowthReportView"));
 
@@ -277,7 +277,7 @@ export default function ArtifactRenderer({ artifact, content }) {
   if (structured && (ct === CONTENT_TYPES.REPORT_JSON || ct === "application/json" || artifact.kind === "report")) {
     return (
       <Suspense fallback={<SkeletonDocument className="p-2" label={t`Loading the artifact`} />}>
-        <AuditReportV1 data={structured} />
+        <StoredAuditReport artifact={artifact} data={structured} />
       </Suspense>
     );
   }
