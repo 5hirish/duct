@@ -5979,6 +5979,10 @@ msgstr "Gefunden, aber sie listet keine Seiten"
 msgid "Founder / CEO"
 msgstr "Gründer / CEO"
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "Frame size"
+msgstr "Bildformat"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "Französisch"
@@ -8169,6 +8173,7 @@ msgstr "Nächster Lauf"
 msgid "Next run {nextDate}, {nextTime}"
 msgstr "Nächster Lauf {nextDate}, {nextTime}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Next slide"
 msgstr "Nächste Folie"
@@ -10157,6 +10162,7 @@ msgstr "Vorherige Audits"
 msgid "Previous month"
 msgstr "Vormonat"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Previous slide"
 msgstr "Vorherige Folie"
@@ -12680,6 +12686,7 @@ msgstr "Folie"
 msgid "slide {n}"
 msgstr "Folie {n}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slide {n}"
 msgstr "Folie {n}"
@@ -12700,6 +12707,7 @@ msgstr "Folie {n} aktualisiert · Ansehen"
 #~ msgid "Slide {slideNo} · image {imageNo}"
 #~ msgstr "Folie {slideNo} · Bild {imageNo}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "slide {slideNo} preview"
 msgstr "Vorschau Folie {slideNo}"
@@ -12712,6 +12720,7 @@ msgstr "Folien"
 msgid "Slides appear here as the agent drafts them."
 msgstr "Folien erscheinen hier, sobald der Agent sie entwirft."
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slides preview"
 msgstr "Folienvorschau"
@@ -13734,6 +13743,14 @@ msgstr "die Folienstile"
 msgid "The source, the link, or the why."
 msgstr "Die Quelle, der Link oder das Warum."
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template did not answer, so these slides are not shown."
+msgstr "Die Vorlage hat nicht geantwortet. Deshalb werden diese Folien nicht angezeigt."
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template stopped while drawing these slides, so they are not shown."
+msgstr "Die Vorlage ist beim Zeichnen dieser Folien abgebrochen. Deshalb werden sie nicht angezeigt."
+
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
 msgstr "Der Token IST das Projekt. Clarity erlaubt 10 API-Anfragen pro Projekt pro Tag; Verifizieren verbraucht 1 und jeder Duct-Pull verbraucht 2."
@@ -13801,6 +13818,10 @@ msgstr "Es gibt noch kein Konto zum Posten. Verbinde im Tab „Konten“ einen P
 #: src/components/workspace/Folders.jsx
 msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
 msgstr "Diese Ordner funktionieren jetzt, wurden aber nicht in diesem Chat gespeichert. Wird er später erneut geöffnet, sind sie nicht enthalten."
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "These slides are not in the shape their template expects, so they are not shown."
+msgstr "Diese Folien haben nicht die Form, die ihre Vorlage erwartet. Deshalb werden sie nicht angezeigt."
 
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
@@ -14073,6 +14094,10 @@ msgstr "Diese Folie ist veraltet — neu generieren"
 #: src/components/ReloadToast.jsx
 msgid "This tab is running an older build. Reloading picks up the new one — finish anything you have in progress first, it will not wait for you."
 msgstr "Dieser Tab verwendet eine ältere Version. Beim Neuladen wird die neue Version geladen — schließe zuerst alles Abgeschlossene ab, es wird nicht auf dich warten."
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "This template needs a newer Duct. Update Duct to see these slides."
+msgstr "Diese Vorlage braucht eine neuere Version von Duct. Aktualisiere Duct, um diese Folien zu sehen."
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."

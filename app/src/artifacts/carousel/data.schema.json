@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getduct.ai/schemas/artifacts/carousel/data/v1.json",
+  "title": "One carousel post",
+  "type": "object",
+  "required": [
+    "slides"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "lang": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/slide"
+      }
+    }
+  },
+  "$defs": {
+    "slide": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "kind": {
+          "enum": [
+            "photo",
+            "text"
+          ]
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "subtext": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "media": {
+          "$ref": "#/$defs/picture"
+        }
+      }
+    },
+    "picture": {
+      "type": "object",
+      "required": [
+        "type",
+        "uri",
+        "name",
+        "mimeType"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "resource_link"
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string",
+          "pattern": "^image/[a-z0-9.+-]+$"
+        },
+        "digitalSourceType": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

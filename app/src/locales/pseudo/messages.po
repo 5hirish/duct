@@ -5973,6 +5973,10 @@ msgstr ""
 msgid "Founder / CEO"
 msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "Frame size"
+msgstr ""
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr ""
@@ -8163,6 +8167,7 @@ msgstr ""
 msgid "Next run {nextDate}, {nextTime}"
 msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Next slide"
 msgstr ""
@@ -10152,6 +10157,7 @@ msgstr ""
 msgid "Previous month"
 msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Previous slide"
 msgstr ""
@@ -12675,6 +12681,7 @@ msgstr ""
 msgid "slide {n}"
 msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slide {n}"
 msgstr ""
@@ -12695,6 +12702,7 @@ msgstr ""
 #~ msgid "Slide {slideNo} · image {imageNo}"
 #~ msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "slide {slideNo} preview"
 msgstr ""
@@ -12707,6 +12715,7 @@ msgstr ""
 msgid "Slides appear here as the agent drafts them."
 msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slides preview"
 msgstr ""
@@ -13729,6 +13738,14 @@ msgstr ""
 msgid "The source, the link, or the why."
 msgstr ""
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template did not answer, so these slides are not shown."
+msgstr ""
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template stopped while drawing these slides, so they are not shown."
+msgstr ""
+
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
 msgstr ""
@@ -13795,6 +13812,10 @@ msgstr ""
 
 #: src/components/workspace/Folders.jsx
 msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
+msgstr ""
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "These slides are not in the shape their template expects, so they are not shown."
 msgstr ""
 
 #: src/components/ProjectMembers.jsx
@@ -14067,6 +14088,10 @@ msgstr ""
 
 #: src/components/ReloadToast.jsx
 msgid "This tab is running an older build. Reloading picks up the new one — finish anything you have in progress first, it will not wait for you."
+msgstr ""
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "This template needs a newer Duct. Update Duct to see these slides."
 msgstr ""
 
 #: src/app/(auth)/page.js

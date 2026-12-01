@@ -5310,6 +5310,10 @@ msgstr "已找到，但没有列出任何页面"
 msgid "Founder / CEO"
 msgstr "创始人 / CEO"
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "Frame size"
+msgstr "画面尺寸"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "法语"
@@ -7289,6 +7293,7 @@ msgstr "下次运行"
 msgid "Next run {nextDate}, {nextTime}"
 msgstr "下次运行 {nextDate} {nextTime}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Next slide"
 msgstr "下一张幻灯片"
@@ -9065,6 +9070,7 @@ msgstr "之前的审计"
 msgid "Previous month"
 msgstr "上个月"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Previous slide"
 msgstr "上一张幻灯片"
@@ -11385,6 +11391,7 @@ msgstr "幻灯片"
 msgid "slide {n}"
 msgstr "幻灯片 {n}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slide {n}"
 msgstr "幻灯片 {n}"
@@ -11397,6 +11404,7 @@ msgstr "幻灯片 {n} · {kind}"
 msgid "Slide {n} updated · View"
 msgstr "幻灯片 {n} 已更新 · 查看"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "slide {slideNo} preview"
 msgstr "幻灯片 {slideNo} 预览"
@@ -11409,6 +11417,7 @@ msgstr "幻灯片"
 msgid "Slides appear here as the agent drafts them."
 msgstr "当智能体草拟幻灯片时，它们将在此处显示。"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slides preview"
 msgstr "幻灯片预览"
@@ -12359,6 +12368,14 @@ msgstr "幻灯片样式"
 msgid "The source, the link, or the why."
 msgstr "来源、链接或原因。"
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template did not answer, so these slides are not shown."
+msgstr "模板没有响应，因此这些幻灯片未显示。"
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template stopped while drawing these slides, so they are not shown."
+msgstr "模板在绘制这些幻灯片时停止了，因此它们未显示。"
+
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
 msgstr "令牌就是项目。Clarity 允许每个项目每天 10 次 API 请求；验证消耗 1 次，每次 Duct 拉取消耗 2 次。"
@@ -12418,6 +12435,10 @@ msgstr "还没有可用于发帖的账户。在“账户”选项卡中，连接
 #: src/components/workspace/Folders.jsx
 msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
 msgstr "这些文件夹当前可用，但未保存到此对话。稍后重新打开时，将不会包含它们。"
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "These slides are not in the shape their template expects, so they are not shown."
+msgstr "这些幻灯片不符合其模板要求的格式，因此未显示。"
 
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
@@ -12674,6 +12695,10 @@ msgstr "此幻灯片已过时——重新生成"
 #: src/components/ReloadToast.jsx
 msgid "This tab is running an older build. Reloading picks up the new one — finish anything you have in progress first, it will not wait for you."
 msgstr "此标签页正在运行旧版本。重新加载将获取新版本——请先完成正在进行的工作，它不会等待你。"
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "This template needs a newer Duct. Update Duct to see these slides."
+msgstr "此模板需要更新版本的 Duct。请更新 Duct 以查看这些幻灯片。"
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."

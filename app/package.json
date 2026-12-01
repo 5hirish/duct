@@ -15,6 +15,7 @@
     "check:design": "node scripts/check-design-system.mjs && node scripts/check-page-frame.mjs",
     "check:layout": "node scripts/check-layout.mjs",
     "check:frame-policy": "node scripts/check-frame-policy.mjs",
+    "check:stills": "node scripts/check-still-rules.mjs",
     "build": "next build",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

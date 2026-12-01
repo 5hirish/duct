@@ -2,6 +2,148 @@
 // change the artifact's own files and run `npm run artifacts:build`.
 
 export const ARTIFACTS = {
+  "duct/artifacts/carousel": {
+    "manifest": {
+      "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+      "id": "duct/artifacts/carousel",
+      "version": "1.0.0",
+      "title": "Carousel",
+      "description": "A swipeable post of up to twenty slides, one idea a slide: a photo with words over it, or a statement on a plain ground. One set of slides is drawn at 9:16 for TikTok and at 4:5 for an Instagram feed, with the words kept clear of each app's buttons. Use for a post that teaches, lists or shows a before and after.",
+      "author": {
+        "name": "Duct",
+        "handle": "duct"
+      },
+      "license": "MIT",
+      "icons": [
+        {
+          "src": "icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "display": [
+        "page"
+      ],
+      "app": {
+        "kind": "static",
+        "entry": "page.html",
+        "data": "data.schema.json"
+      },
+      "stage": {
+        "sizes": [
+          "1080x1920",
+          "1080x1350"
+        ],
+        "along": "pages",
+        "length": {
+          "@path": "/slides"
+        }
+      },
+      "exports": [
+        "image/png"
+      ],
+      "permissions": {
+        "connectors": {
+          "required": [],
+          "optional": []
+        },
+        "model": false,
+        "actions": false
+      },
+      "sample": "sample.json"
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://getduct.ai/schemas/artifacts/carousel/data/v1.json",
+      "title": "One carousel post",
+      "type": "object",
+      "required": [
+        "slides"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lang": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "slides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/slide"
+          }
+        }
+      },
+      "$defs": {
+        "slide": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "kind": {
+              "enum": [
+                "photo",
+                "text"
+              ]
+            },
+            "headline": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "subtext": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "media": {
+              "$ref": "#/$defs/picture"
+            }
+          }
+        },
+        "picture": {
+          "type": "object",
+          "required": [
+            "type",
+            "uri",
+            "name",
+            "mimeType"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "resource_link"
+            },
+            "uri": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string"
+            },
+            "mimeType": {
+              "type": "string",
+              "pattern": "^image/[a-z0-9.+-]+$"
+            },
+            "digitalSourceType": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "page": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<style>\n  html, body { margin: 0; background: #000; overflow: hidden; }\n</style>\n<style id=\"look\">\n  /* Everything one slide needs to be drawn. A still is this stylesheet and\n     the one .frame element, and nothing else, so no rule here may lean on\n     html or body.\n\n     The safe box is where words may sit. At 9:16 it keeps clear of what\n     TikTok draws over a post: its tabs at the top, the caption and sound at\n     the bottom, the buttons down the right. At 4:5 a feed draws nothing\n     over the picture, so the box is an even margin. */\n  .frame {\n    --safe-top: 140px; --safe-right: 180px; --safe-bottom: 440px; --safe-left: 72px;\n    --ground: #111214; --ink: #ffffff; --quiet: rgba(255, 255, 255, 0.74); --accent: #ffd84d;\n    position: relative; width: 1080px; height: 1920px; overflow: hidden;\n    background: var(--ground); color: var(--ink);\n    font-family: ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n    -webkit-font-smoothing: antialiased;\n  }\n  .frame[data-size=\"1080x1350\"] { height: 1350px; --safe-top: 96px; --safe-right: 72px; --safe-bottom: 96px; }\n  .frame * { box-sizing: border-box; margin: 0; }\n\n  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n  /* A photo slide with no photo yet: a quiet ground, not a broken picture. */\n  .bg.none { background: radial-gradient(120% 80% at 50% 0%, #2a2d36 0%, #111214 72%); }\n  /* The words sit on the photo, so the photo is darkened under them. Eased\n     over many stops: a gradient that ends on one hard stop shows as a line\n     across the photo. */\n  .scrim {\n    position: absolute; inset: 0;\n    background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.74) 12%, rgba(0, 0, 0, 0.6) 26%, rgba(0, 0, 0, 0.42) 40%,\n      rgba(0, 0, 0, 0.24) 54%, rgba(0, 0, 0, 0.1) 66%, rgba(0, 0, 0, 0.03) 76%, rgba(0, 0, 0, 0) 86%);\n  }\n\n  .words {\n    position: absolute; display: flex; flex-direction: column;\n    top: var(--safe-top); right: var(--safe-right); bottom: var(--safe-bottom); left: var(--safe-left);\n  }\n  .photo .words { justify-content: flex-end; }\n  .text .words { justify-content: center; }\n  .rule { width: 120px; height: 10px; border-radius: 5px; background: var(--accent); margin-bottom: 44px; }\n  .head { font-size: 88px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }\n  .first .head { font-size: 104px; }\n  .text .head { font-size: 96px; }\n  .photo .head { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }\n  .sub { margin-top: 32px; font-size: 46px; line-height: 1.28; font-weight: 500; color: var(--quiet); text-wrap: pretty; overflow-wrap: break-word; }\n  .photo .sub { color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 16px rgba(0, 0, 0, 0.5); }\n</style>\n</head>\n<body>\n<div id=\"stage\"></div>\n<script>\n// The carousel template: one slide of a run, drawn in a fixed frame.\n//\n// It talks to its host in MCP Apps messages (JSON-RPC 2.0 over postMessage,\n// spec 2026-01-26). It asks to initialise, says it is ready, and is sent the\n// run as a tool result: `{ lang, slides: [{ kind, headline, subtext, media }] }`.\n// The host then moves it with one request, `ai.getduct/stage/seek`\n// `{ at, size, frame }`: `at` is the slide, from 0. The reply comes once that\n// slide is drawn, and carries the slide as a still (markup, no script) when\n// `frame` asks for one, which is how the host turns a slide into a picture.\n//\n// It requests nothing and holds no words of its own: every word is the run's.\n\nconst SEEK = \"ai.getduct/stage/seek\";\nconst STILL = \"text/html\";\n// No word on a slide is drawn smaller than this: it is read on a phone.\nconst SMALLEST = 44;\n\nconst stage = document.getElementById(\"stage\");\nconst look = document.getElementById(\"look\").textContent;\nlet data = null;\nlet media = {};\nlet size = \"1080x1920\";\nlet accent = null;\nlet nextId = 1;\nconst waiting = {};\n\nconst send = (message) => parent.postMessage(Object.assign({ jsonrpc: \"2.0\" }, message), \"*\");\nconst request = (method, params) =>\n  new Promise((done) => {\n    const id = nextId++;\n    waiting[id] = done;\n    send({ id, method, params });\n  });\n\n// A failure here is the host's to know about: MCP's logging notification.\naddEventListener(\"error\", (e) => {\n  send({ method: \"notifications/message\", params: { level: \"error\", logger: \"carousel\", data: String(e.message).slice(0, 200) } });\n});\n\nconst el = (name, cls, parent) => {\n  const node = document.createElement(name);\n  if (cls) node.className = cls;\n  if (parent) parent.appendChild(node);\n  return node;\n};\n\n// A line of the run's words. Text nodes only, so nothing in a headline is\n// ever read as markup; a line break in the words is a line break here.\nfunction words(name, cls, parent, text) {\n  const node = el(name, cls, parent);\n  node.setAttribute(\"dir\", \"auto\");\n  String(text).split(\"\\n\").forEach((line, i) => {\n    if (i > 0) node.appendChild(document.createElement(\"br\"));\n    node.appendChild(document.createTextNode(line));\n  });\n  return node;\n}\n\n// What the page may load for a link: what the host handed it for that `uri`,\n// or the `uri` itself when it is a picture written into the run.\nconst source = (link) => (link && (media[link.uri] || (String(link.uri).indexOf(\"data:image/\") === 0 ? link.uri : null))) || null;\n\n// A slide's words must fit its safe box. Too many for the size they are set\n// in, and they are set smaller, a step at a time, never below SMALLEST.\nfunction fit(box) {\n  const lines = [].slice.call(box.querySelectorAll(\".head, .sub\"));\n  // A word wider than the box is hyphenated where the run says what\n  // language it is in, then set smaller, down to six tenths of its size,\n  // and only then broken where it falls: a long German noun is split at a\n  // syllable, and a line of nothing but letters still fits.\n  const spoken = box.parentNode.getAttribute(\"lang\");\n  lines.forEach((line) => {\n    const set = parseFloat(getComputedStyle(line).fontSize);\n    const floor = Math.max(SMALLEST, Math.floor(set * 0.6));\n    line.style.overflowWrap = \"normal\";\n    if (spoken && line.scrollWidth > line.clientWidth) {\n      line.style.setProperty(\"-webkit-hyphens\", \"auto\");\n      line.style.setProperty(\"hyphens\", \"auto\");\n      // Long words only: \"gel-ten\" is worse than a short line.\n      line.style.setProperty(\"hyphenate-limit-chars\", \"10 4 4\");\n    }\n    let px = set;\n    while (line.scrollWidth > line.clientWidth && px > floor) {\n      px = Math.max(floor, Math.floor(px * 0.94));\n      line.style.fontSize = px + \"px\";\n    }\n    // Back to the stylesheet's rule, which breaks a word that still does not fit.\n    line.style.removeProperty(\"overflow-wrap\");\n  });\n  // Measured child by child: words pinned to the bottom of the box overflow\n  // upwards, which a scroll height does not count.\n  const tall = () =>\n    [].reduce.call(box.children, (sum, child) => {\n      const style = getComputedStyle(child);\n      return sum + child.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);\n    }, 0);\n  for (let step = 0; step < 24 && tall() > box.clientHeight; step++) {\n    let shrunk = false;\n    lines.forEach((line) => {\n      const px = parseFloat(getComputedStyle(line).fontSize);\n      const next = Math.max(SMALLEST, Math.floor(px * 0.94));\n      if (next < px) {\n        line.style.fontSize = next + \"px\";\n        shrunk = true;\n      }\n    });\n    if (!shrunk) break;\n  }\n}\n\nasync function draw(at) {\n  const slide = data.slides[at];\n  const photo = slide.kind === \"photo\";\n  const frame = document.createElement(\"div\");\n  frame.className = \"frame \" + (photo ? \"photo\" : \"text\") + (at === 0 ? \" first\" : \"\");\n  frame.setAttribute(\"data-size\", size);\n  if (data.lang) frame.setAttribute(\"lang\", data.lang);\n  if (accent) frame.style.setProperty(\"--accent\", accent);\n  let picture = null;\n  if (photo) {\n    const src = source(slide.media);\n    if (src) {\n      picture = el(\"img\", \"bg\", frame);\n      picture.alt = (slide.media && slide.media.description) || \"\";\n      picture.setAttribute(\"data-uri\", slide.media.uri);\n      picture.src = src;\n    } else {\n      el(\"div\", \"bg none\", frame);\n    }\n    el(\"div\", \"scrim\", frame);\n  }\n  const box = el(\"div\", \"words\", frame);\n  if (!photo) el(\"div\", \"rule\", box);\n  if (slide.headline) words(\"p\", \"head\", box, slide.headline);\n  if (slide.subtext) words(\"p\", \"sub\", box, slide.subtext);\n  stage.textContent = \"\";\n  stage.appendChild(frame);\n  fit(box);\n  // Drawn means the photo is on screen too, not only asked for.\n  if (picture && picture.decode) await picture.decode().catch(() => {});\n  return frame;\n}\n\n// The slide as a document with no script. A picture is named by its `uri`,\n// not carried: the host holds the file and puts it back.\nfunction still(frame) {\n  const copy = frame.cloneNode(true);\n  [].forEach.call(copy.querySelectorAll(\"img[data-uri]\"), (img) => {\n    img.setAttribute(\"src\", img.getAttribute(\"data-uri\"));\n    img.removeAttribute(\"data-uri\");\n  });\n  return '<!doctype html><html><head><meta charset=\"utf-8\"><style>' + look + \"</style></head><body>\" + copy.outerHTML + \"</body></html>\";\n}\n\nasync function seek(m) {\n  const p = m.params || {};\n  if (!data || !Number.isInteger(p.at) || !data.slides[p.at]) {\n    send({ id: m.id, error: { code: -32602, message: \"No such slide\" } });\n    return;\n  }\n  if (typeof p.size === \"string\") size = p.size;\n  const frame = await draw(p.at);\n  const result = { at: p.at };\n  if (p.frame === STILL) result.frame = { mimeType: STILL, text: still(frame) };\n  send({ id: m.id, result });\n}\n\naddEventListener(\"message\", (e) => {\n  if (e.source !== parent) return;\n  const m = e.data;\n  if (!m || m.jsonrpc !== \"2.0\") return;\n  if (m.method === undefined) {\n    const done = waiting[m.id];\n    if (done) {\n      delete waiting[m.id];\n      done(m.result);\n    }\n  } else if (m.method === \"ui/notifications/tool-result\") {\n    const meta = m.params._meta || {};\n    data = m.params.structuredContent;\n    media = meta[\"ai.getduct/media\"] || {};\n    size = (meta[\"ai.getduct/stage\"] || {}).size || size;\n    accent = (meta[\"ai.getduct/theme\"] || {}).primary || null;\n  } else if (m.method === SEEK) {\n    seek(m);\n  } else if (m.method === \"ui/notifications/host-context-changed\") {\n    // A slide is the brand's, not the app's: it does not follow the theme.\n  } else if (m.method === \"ui/resource-teardown\") {\n    send({ id: m.id, result: {} });\n  }\n});\n\nrequest(\"ui/initialize\", { appCapabilities: { experimental: { \"ai.getduct/stage\": {} } } }).then(() => {\n  send({ method: \"ui/notifications/initialized\" });\n});\n</script>\n</body>\n</html>\n"
+  },
   "duct/artifacts/site-health": {
     "manifest": {
       "$schema": "https://getduct.ai/schemas/artifact/v1.json",

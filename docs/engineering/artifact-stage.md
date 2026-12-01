@@ -20,7 +20,7 @@ Editor Studio's visuals, so a template, a check or a player is written once.
 - **What it is saved as is a list of media types.** The manifest never names
   a file format as what the artifact is.
 - **The host moves it with one request.** Preview, a check and an export all
-  seek the same way.
+  seek the same way. An export asks for each frame as a still.
 - **A post's pictures and clips are named by the run**, not kept in the
   folder. The folder still reaches nothing outside itself.
 - **A brand's version of a template sets values, never files**, and can ask
@@ -60,7 +60,7 @@ data schema like any other run.
   "hook": { "text": "Find your hair color in 10 seconds", "until": 2.4 },
   "shots": [
     { "from": 0, "to": 6.1,
-      "media": { "type": "resource_link", "uri": "duct://assets/clip-7f3a", "mimeType": "video/mp4",
+      "media": { "type": "resource_link", "uri": "duct://assets/clip-7f3a", "name": "clip-7f3a", "mimeType": "video/mp4",
                  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia" } }
   ],
   "captions": [{ "text": "Gold or silver?", "from": 0.1, "to": 1.4 }]
@@ -74,16 +74,30 @@ A file a model made says so, and an export carries the label.
 ## One request moves it
 
 ```json
-{ "jsonrpc": "2.0", "id": 7, "method": "ai.getduct/stage/seek", "params": { "at": 1.5 } }
-{ "jsonrpc": "2.0", "id": 7, "result": { "at": 1.5 } }
+{ "jsonrpc": "2.0", "id": 7, "method": "ai.getduct/stage/seek", "params": { "at": 2, "size": "1080x1350" } }
+{ "jsonrpc": "2.0", "id": 7, "result": { "at": 2 } }
 ```
 
 `at` is seconds along time and a page number, from 0, along pages. The reply
 comes once that frame is drawn. An export seeks every position in order,
 always forwards.
 
-A host says it can drive a stage when the page first connects. An older app
-that cannot tells the person to update Duct, not that the artifact is broken.
+A host says which ways of moving a stage it knows when the page first
+connects. Today's app turns pages and cannot play time, so a video template
+tells the person to update Duct, not that it is broken.
+
+## A picture of a frame is a still
+
+![The page hands a frame over as markup, the host checks it and draws the picture](assets/artifact-stage-still.svg)
+
+The template runs in a sandbox with no origin, so the app cannot photograph
+it and it cannot photograph itself. An export adds `"frame": "text/html"` to
+the seek, and the reply carries that frame as markup with no script. The app
+draws the picture from it.
+
+> **Rule:** a still is refused whole if anything in it could run or load.
+> It may hold a picture written into it, a part of itself, and the run's own
+> media by `uri`. The app swaps each `uri` for the file it holds.
 
 ## A brand's version sets values
 
@@ -118,16 +132,24 @@ shared folder carries it, so nothing is fetched.
 | "Made by a model" | IPTC digital source type, which C2PA labels read |
 | Template range and lock | Semantic versioning and a hash |
 
-## What is not built yet
+## What is built, and what is not
 
-- A player that draws a stage, and the first carousel template.
-- Carousel posts as runs of a template.
-- Video export, which waits for Editor Studio's render helper on the desktop.
-- Checks that need a browser: text size, safe zones, the first two seconds.
+| Built | Not yet |
+|---|---|
+| The rules, with tests | Carousel posts in Content Studio as runs of a template |
+| A player that turns the pages of a stage | A player for time, and video export on the desktop |
+| The first template, Carousel, at 9:16 and 4:5 | Brand versions drawn with their values |
+| Pictures of every page, in Chromium and WebKit | Text-size and safe-zone marks before publish |
 
 ## Go deeper
 
 - The rules as code and their tests:
   [`app/src/lib/artifactFormat.js`](../../app/src/lib/artifactFormat.js).
+- The player, the conversation and the export:
+  [`StageView.jsx`](../../app/src/components/artifacts/host/StageView.jsx),
+  [`stageHost.js`](../../app/src/lib/stageHost.js),
+  [`stageCapture.js`](../../app/src/lib/stageCapture.js).
+- The first template and how to change it:
+  [`app/src/artifacts/carousel/`](../../app/src/artifacts/carousel/AGENTS.md).
 - The format a stage is added to: [artifact-format.md](artifact-format.md).
 - Why, and in what order: issue #657.
