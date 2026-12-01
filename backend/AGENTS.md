@@ -124,7 +124,9 @@ pipe) is in `desktop/AGENTS.md`; the contract itself is the
 - **A file read from beside a module** (`agents/knowledge/*.md`) reaches the
   freeze only through `datas` in `duct_sidecar.spec`, which otherwise carries
   modules alone; the hosted image holds the whole folder and never shows the
-  gap (`tests/test_sidecar_spec.py`).
+  gap (`tests/test_sidecar_spec.py`). A new `datas` folder also joins
+  `DATA_DIRS` in `desktop/scripts/ensure-sidecar-fresh.mjs`, or an edit to it
+  never refreezes.
 
 ## Before adding a table, an event kind or a log
 
