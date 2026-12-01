@@ -6,7 +6,7 @@
     "AGENTS.md": "fd7809e9ff24e2c4dd506b6081da8d88d1c5db9e0ccbf00e8420a4863e998fe7",
     "OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
     "artifact.json": "fa9167f186dbcd74d81fd43b263f814d437a4bb49df2132fcf031dd7ce5be95f",
-    "data.schema.json": "47235b5ceec2dd684da86780e7c92d54452ee7e1e34d9b6dbfec01f26e3b5b16",
+    "data.schema.json": "9294a7a7730884511016b38db5a50d5665c144bafec68cb974aa54f17943fb56",
     "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
     "page.html": "7bc5f8a5d3ab3dd3ca7a0ca614b511bd82b19f3ca6be95203d1df9def681d82a",
     "sample.json": "3bbe2c1ff6f19e15fdcfe79016a6a916fe5f2a768fe9fbc31e8c13b49ccc48ea",
@@ -16,7 +16,7 @@
     "tests/runs/no-slides.json": "1c08aa6664d3a08853325d9ae64b6bcfff3503c7e8da949f0d76d96419b26ddf",
     "tests/runs/one-slide.json": "fff2681bc01eaae37d076193a40c61248ecda1855793671a98e82bbcff785dc3",
     "tests/runs/too-many-cells.json": "6fb5980d976da94b2721722d7779424fa1c3061c217fd5509e481878fa597384",
-    "tests/runs/too-many-words.json": "802195668fa3dafa9bafa62fd6692c7ccd8c682913b830cdf0e85adb1d934609",
+    "tests/runs/too-many-words.json": "23f62672e82ce4cb1657c0c4bbbf2fa5ad31cd93c22337d7d5f66635be6ca5b1",
     "tests/runs/unknown-caption.json": "49c2d4d90505138704b1d92710b5e8e18ab3bac40f248e66a619f7981c1cade8"
   }
 }

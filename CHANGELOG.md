@@ -37,6 +37,15 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
+  slides** (#657). A carousel post made from now on is drawn by Duct's
+  carousel template: the same caption styles and kinds of slide as before,
+  with no word smaller than 44 px and every word clear of what TikTok draws
+  over a post. When the agent looks at a slide, it is drawn at both sizes;
+  the preview switches between them; and publishing through Zernio sends
+  Instagram the 4:5 slides and every other platform the 9:16, in one post.
+  Posts made before keep the old engine, so nothing already sent looks
+  different. Through PostBridge, every platform gets the 9:16 slides.
 - **The artifact format** (#630): the audit's report is the first thing built
   as an artifact, one self-contained folder (manifest, layout, data schema,
   its own blocks, tests and editing notes) that the app draws from a run of

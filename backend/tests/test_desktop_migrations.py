@@ -105,6 +105,7 @@ def test_legacy_create_all_install_is_adopted_and_upgraded(clean_env, tmp_path):
         conn.execute(sa.text("ALTER TABLE content_posts RENAME COLUMN published_url TO tiktok_url"))
         conn.execute(sa.text("ALTER TABLE content_posts DROP COLUMN video"))
         conn.execute(sa.text("ALTER TABLE content_posts DROP COLUMN slide_versions"))
+        conn.execute(sa.text("ALTER TABLE content_posts DROP COLUMN carousel_template"))
         conn.execute(sa.text("ALTER TABLE projects DROP COLUMN provenance"))
         conn.execute(sa.text("DROP TABLE mcp_tokens"))
         conn.execute(sa.text("DROP TABLE agent_schedules"))

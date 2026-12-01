@@ -28,6 +28,8 @@ import { statusMeta } from "../../lib/contentStatus";
 import { POST_TYPE_LABELS, PostStatus, PostType, isTextChannel } from "../../lib/contentEnums";
 import { PlatformGlyph, platformMeta } from "./platformGlyphs";
 import SlidesCarousel from "./SlidesCarousel";
+import TemplateSlides from "./TemplateSlides";
+import { drawnByTemplate } from "@/lib/carouselRun";
 import PostVideo from "./PostVideo";
 import TextPostEditor from "./TextPostEditor";
 import CloneSourceNote from "./CloneSourceNote";
@@ -277,6 +279,19 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
     ? slides.map((s, i) => (i === slideIdx ? { ...versions[versions.length - back].slide, slide_id: s.slide_id } : s))
     : slides;
 
+  // The old slide engine's carousel: for a post made before templates, one
+  // holding a slide the agent laid out itself, or an app with no version of
+  // the post's template.
+  const engineSlides = (
+    <SlidesCarousel
+      slides={shownSlides}
+      headHtml={headHtml}
+      index={slideIdx}
+      onIndexChange={navigate}
+      note={<BuildNote slides={slides} index={slideIdx} updatedId={updatedId} onShow={navigate} />}
+    />
+  );
+
   const status = post.status || "pending";
   const meta = statusMeta(status);
   const TypeIcon = TYPE_ICON[post.post_type] || Images;
@@ -427,13 +442,20 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
                 />
               ) : (
                 <>
-                  <SlidesCarousel
-                    slides={shownSlides}
-                    headHtml={headHtml}
-                    index={slideIdx}
-                    onIndexChange={navigate}
-                    note={<BuildNote slides={slides} index={slideIdx} updatedId={updatedId} onShow={navigate} />}
-                  />
+                  {drawnByTemplate(post, shownSlides) ? (
+                    // A post made since carousels moved onto the template:
+                    // drawn by it, at 9:16 and at 4:5, as it will publish.
+                    <TemplateSlides
+                      post={post}
+                      slides={shownSlides}
+                      index={slideIdx}
+                      onIndexChange={navigate}
+                      note={<BuildNote slides={slides} index={slideIdx} updatedId={updatedId} onShow={navigate} />}
+                      fallback={engineSlides}
+                    />
+                  ) : (
+                    engineSlides
+                  )}
 
                   <SlideHistory
                     versions={versions}

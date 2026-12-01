@@ -100,7 +100,7 @@ import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import ArtifactView from "@/components/artifacts/host/ArtifactView";
 import StageView from "@/components/artifacts/host/StageView";
 import { sizeRatio } from "@/lib/artifactFormat";
-import { captureStage } from "@/lib/stageCapture";
+import { captureSizes } from "@/lib/stageCapture";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
@@ -1551,6 +1551,37 @@ function previewPost(slides, versions = {}) {
     hashtags: ["#HaircutConsultation"],
   };
 }
+// A post as the agent stores it, every kind of slide the template draws,
+// with the template's own sample pictures (written in, so nothing is fetched).
+const pictureOf = (at, cell) => {
+  const slide = SAMPLE_CAROUSEL.slides[at];
+  return (cell == null ? slide.media : slide.cells[cell].media).uri;
+};
+const TEMPLATE_POST_SLIDES = [
+  { slide_id: "slide-01", kind: "photo", caption_style: "hook", headline: "Your product photos are costing you sales", subtext: "3 fixes that take ten minutes", image_url: pictureOf(0) },
+  { slide_id: "slide-02", kind: "before-after", items: [
+    { label: "Indoor light turns it yellow", image_url: pictureOf(2, 0) },
+    { label: "Daylight keeps the true color", marker: "do", image_url: pictureOf(2, 1) },
+  ] },
+  { slide_id: "slide-03", kind: "collage", headline: "Four angles people save", items: [0, 1, 2, 3].map((i) => ({ label: SAMPLE_CAROUSEL.slides[3].cells[i].label, image_url: pictureOf(3, i) })) },
+  { slide_id: "slide-04", kind: "text", headline: "Lead with the photo\\npeople saved most", subtext: "Your customers already voted" },
+  { slide_id: "slide-05", kind: "photo", caption_style: "cap-pill", headline: "Try one fix on your best seller this week", image_prompt: "The candle packed in its box on a kitchen table, morning light" },
+];
+
+function TemplatePostScene() {
+  return (
+    <div className="h-[64rem] max-w-xl overflow-hidden rounded-xl border border-border">
+      <PostViewport
+        payload={{ ...previewPost(TEMPLATE_POST_SLIDES), carousel_template: "duct/artifacts/carousel@^1" }}
+        idle
+        onSendMessage={() => {}}
+        canPublish
+        onPublish={() => {}}
+      />
+    </div>
+  );
+}
+
 // The publish dialog over stubbed calls: `loading` never answers the reads,
 // the rest answer at once; Post now then sends (and never answers when
 // `sending`), so the sending and done states are one click away.
@@ -2285,9 +2316,9 @@ function StageStills({ artifact, run }) {
     let live = true;
     (async () => {
       try {
-        const out = [];
-        // One size after the other: each capture frames the template once.
-        for (const size of artifact.manifest.stage.sizes) out.push(await captureStage({ artifact, run, size }));
+        // Every size in one framing of the template, as the agent's
+        // render_slide draws a carousel slide.
+        const out = await captureSizes({ artifact, run, sizes: artifact.manifest.stage.sizes });
         if (live) setSets(out);
       } catch (e) {
         if (live) setError(`${e.code || "failed"}: ${e.detail || e.message}`);
@@ -3961,6 +3992,14 @@ export const SCENES = [
         <PostProgressScene ready />
       </div>
     ),
+  },
+  {
+    id: "post-template",
+    state: "every kind of slide, the last one's picture not made yet",
+    group: "PostViewport",
+    title: "A carousel post drawn by its template",
+    note: "A post made since carousels moved onto the template is drawn by it, in the stage player: 9:16 for TikTok and most platforms, 4:5 for Instagram, switched in the slide header. A post made before keeps the old engine's carousel (scene post-progress). Page through: a hook caption, a before and after with its marks, a collage, a statement whose typed \\n is a line break, and a pill caption whose picture is not made yet, which shows what it will be. No word is under 44 px or in the bottom band TikTok covers.",
+    render: () => <TemplatePostScene />,
   },
   {
     id: "post-video",

@@ -11,6 +11,11 @@ from sqlmodel import Field, SQLModel
 from utils.dates import utcnow
 
 
+# The carousel template new posts are drawn with (app/src/artifacts/carousel),
+# as an artifact reference with a version range.
+CAROUSEL_TEMPLATE = "duct/artifacts/carousel@^1"
+
+
 class ContentPost(SQLModel, table=True):
     __tablename__ = "content_posts"
     __table_args__ = (
@@ -68,6 +73,14 @@ class ContentPost(SQLModel, table=True):
     slide_versions: dict = Field(
         default_factory=dict,
         sa_column=Column(json_column(), nullable=False, server_default="{}"),
+    )
+    # Which carousel template draws this post's slides. A post made before
+    # templates has "", and the old slide engine (agents/content/templates.py)
+    # still draws it, so a post that went out never redraws differently from
+    # what was sent. A new post takes the current template.
+    carousel_template: str = Field(
+        default=CAROUSEL_TEMPLATE,
+        sa_column=Column(String, nullable=False, server_default=""),
     )
     # The post's words on every platform: a TikTok caption, the tweet, the
     # LinkedIn post. A text post (post_type "text") is this, with no slides.

@@ -149,16 +149,46 @@ export async function getSlideRenderDoc(sessionId, postId, slideId) {
   return jsonOrThrow(res);
 }
 
-/** POST a rasterized slide PNG back to resolve the agent's render_slide request. */
-export async function postSlideRender(sessionId, { render_id, image_base64 }) {
+/**
+ * POST a rasterized slide PNG back to resolve the agent's render_slide
+ * request. `sizes` is the same slide at each feed's frame, by size, for a
+ * post a carousel template draws ({ "1080x1350": base64 }).
+ */
+export async function postSlideRender(sessionId, { render_id, image_base64, sizes = {} }) {
   const res = await fetch(
     `${BASE}/api/content/slide-render/${encodeURIComponent(sessionId)}`,
     {
       method: "POST",
       headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ render_id, image_base64 }),
+      body: JSON.stringify({ render_id, image_base64, sizes }),
     },
   );
+  return jsonOrThrow(res);
+}
+
+/**
+ * GET one slide as stored, whether its post's carousel template draws it,
+ * and its pictures as data: URLs: what the render_slide bridge needs to draw
+ * it with the template. `{ drawn_by_template, template, slide, pictures }`.
+ */
+export async function getSlideRun(sessionId, postId, slideId) {
+  const url =
+    `${BASE}/api/content/slide-run/${encodeURIComponent(sessionId)}` +
+    `?post_id=${encodeURIComponent(postId)}&slide_id=${encodeURIComponent(slideId)}`;
+  const res = await fetch(url, { headers: backendAuthedHeaders() });
+  return jsonOrThrow(res);
+}
+
+/**
+ * GET pictures as data: URLs, for a post drawn by a carousel template, whose
+ * page may load nothing: the urls named (`{ urls }`), or one stored slide's
+ * (`{ slideId }`). Only files the post's project holds come back.
+ */
+export async function getSlidePictures(postId, { slideId = "", urls = [] } = {}) {
+  const params = new URLSearchParams();
+  if (urls.length) for (const u of urls) params.append("url", u);
+  else params.set("slide_id", slideId);
+  const res = await fetch(`${BASE}/api/content/posts/${encodeURIComponent(postId)}/pictures?${params}`, { headers: backendAuthedHeaders() });
   return jsonOrThrow(res);
 }
 
