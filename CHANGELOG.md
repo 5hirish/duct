@@ -43,6 +43,14 @@ published without one. The same script, with no arguments, holds
   data. A run that does not match the artifact's schema is not shown. What
   the format is: `docs/engineering/artifact-format.md`.
 
+### Fixed
+
+- **A self-hosted desktop build reads its connector notes.** The local
+  backend was built without Duct's notes on how each source reports plausible
+  but wrong numbers (attribution windows, sampling, double counting), so its
+  agents read Google Ads, GA4, Search Console and the rest without them, and
+  nothing said so. The hosted app always had them.
+
 ## [0.8.0] — 2026-12-01
 
 Attach a folder to any chat in the desktop app and Duct works in it: it reads
