@@ -102,6 +102,19 @@ def test_the_planted_slip_is_there_to_find():
     assert row["avg_position"] > 6
 
 
+def test_the_daily_search_series_is_the_page_report_by_day():
+    """One account, two views: a model that charts the days and one that sums
+    the pages must be reading the same clicks, and the slip is in both."""
+    world = SoloWorld(today=TODAY)
+    daily = world.gsc_daily(*_window(1, 28))
+    pages = world.gsc("gsc_page_performance", "page")(*_window(1, 28))
+    assert [r["date"] for r in daily["rows"]] == [
+        (TODAY - timedelta(days=n)).isoformat() for n in range(28, 0, -1)]
+    assert all(r["final"] for r in daily["rows"])
+    assert abs(sum(r["clicks"] for r in daily["rows"]) - pages["totals"]["clicks"]) <= 40  # rounding only
+    assert abs(sum(r["impressions"] for r in daily["rows"]) - pages["totals"]["impressions"]) <= 40
+
+
 def test_a_window_before_the_history_is_empty_not_invented():
     assert SoloWorld(today=TODAY).ga4_landing_pages("2020-01-01", "2020-01-31")["rows"] == []
 
