@@ -136,6 +136,17 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   true size and moved by `lib/stageHost.js`. The first is
   `src/artifacts/carousel/`. This app turns pages (`DRIVES`); time is not
   played yet.
+- **A carousel post made since templates is drawn by one.** The post's
+  `carousel_template` names it; `lib/carouselRun.js` maps the agent's stored
+  slides onto the template's run, once, for the preview
+  (`components/content/TemplateSlides.jsx`) and for the agent's
+  `render_slide` (`ContentWorkspace`'s `renderWithTemplate`, which draws
+  every frame the template has and sends the rest as `sizes`). A post with
+  no template, or a slide the agent laid out itself (`kind: "design"`),
+  stays on the old engine (`SlidesCarousel`, `lib/slideDoc.js`);
+  `drawnByTemplate` decides, and the backend's `drawn_by_template` says the
+  same. The template's page loads nothing, so its pictures come as data:
+  URLs from `GET /content/posts/{id}/pictures`, one slide at a time.
 - **A picture of a stage comes from a still, and a still is refused whole.**
   `lib/stageCapture.js` asks the page for each frame as markup and draws it in
   the app's own document, where no frame policy applies. So `stillElement`,

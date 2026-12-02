@@ -108,11 +108,11 @@ export const ARTIFACTS = {
             },
             "headline": {
               "type": "string",
-              "maxLength": 160
+              "maxLength": 400
             },
             "subtext": {
               "type": "string",
-              "maxLength": 240
+              "maxLength": 600
             },
             "media": {
               "$ref": "#/$defs/picture"
@@ -136,7 +136,7 @@ export const ARTIFACTS = {
           "properties": {
             "label": {
               "type": "string",
-              "maxLength": 60
+              "maxLength": 120
             },
             "mark": {
               "type": "object",

@@ -1,6 +1,6 @@
 # A stage: how an artifact becomes a carousel or a video
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-01
+**Author:** Shirish Kadam · **Updated:** 2026-12-02
 
 A carousel or a video is any artifact with a **stage**: a fixed frame that
 runs along pages or along time. One idea covers carousels, short videos and
@@ -136,10 +136,14 @@ shared folder carries it, so nothing is fetched.
 
 | Built | Not yet |
 |---|---|
-| The rules, with tests | Carousel posts in Content Studio as runs of a template |
-| A player that turns the pages of a stage | A player for time, and video export on the desktop |
-| The first template, Carousel, at 9:16 and 4:5 | Brand versions drawn with their values |
-| Pictures of every page, in Chromium and WebKit | Text-size and safe-zone marks before publish |
+| The rules, with tests | A player for time, and video export on the desktop |
+| A player that turns the pages of a stage | Brand versions drawn with their values |
+| The first template, Carousel, at 9:16 and 4:5 | Slides the agent lays out itself, on a template |
+| Pictures of every page, in Chromium and WebKit | Instagram's 4:5 through PostBridge |
+| New carousel posts drawn by it, and sent to Instagram at 4:5 | |
+
+A new carousel post can't carry a word under 44 px or under TikTok's
+buttons: the template sets none, so no check before publish is needed.
 
 ## Go deeper
 

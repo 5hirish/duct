@@ -408,3 +408,165 @@ def test_a_card_shows_what_the_post_publishes_first_not_its_oldest_picture(db, p
     db.add(slideshow)
     db.commit()
     assert cover_urls(db, [slideshow])[slideshow.id].endswith("/generated/raw-1.png")
+
+
+# --- posts drawn by the carousel template ----------------------------------------
+
+
+def test_a_new_carousel_is_drawn_by_the_template_and_an_old_one_by_the_engine(db, project, slideshow):
+    from agents.content.publishing import drawn_by_template
+    from models.content.post import CAROUSEL_TEMPLATE
+
+    # A post made now takes the template; the migration left every older one "".
+    assert slideshow.carousel_template == CAROUSEL_TEMPLATE
+    assert drawn_by_template(slideshow)
+    slideshow.carousel_template = ""
+    assert not drawn_by_template(slideshow)
+
+    slideshow.carousel_template = CAROUSEL_TEMPLATE
+    # A slide the agent laid out itself is one the template cannot draw.
+    slideshow.slides = [*slideshow.slides, {"slide_id": "slide-03", "kind": "design", "html": "<div></div>"}]
+    assert not drawn_by_template(slideshow)
+    # Nor does it draw a post with no slides, a video or a text post.
+    for post_type, slides in (("slideshow", []), ("video", slideshow.slides[:2]), ("text", slideshow.slides[:2])):
+        slideshow.post_type, slideshow.slides = post_type, slides
+        assert not drawn_by_template(slideshow), post_type
+
+
+def test_a_card_shows_the_9_16_render_even_when_a_4_5_one_is_newer(db, project, r2, slideshow):
+    from agents.content.publishing import cover_urls, render_size
+
+    later = _asset(db, slideshow, r2, "slide-01-4x5.png", slide_id="slide-01", render=True, at=9)
+    later.params = {"slide_id": "slide-01", "width": 1080, "height": 1350}
+    db.add(later)
+    db.commit()
+    assert render_size(later) == "1080x1350"
+    assert cover_urls(db, [slideshow])[slideshow.id].endswith("/renders/slide-01.png")
+
+
+def test_a_slides_pictures_reach_the_template_only_from_files_the_project_holds(db, owner, project, r2, monkeypatch):
+    held = f"{CDN}/generated/held.png"
+    r2[held] = b"\x89PNG held"
+    post = ContentPost(project_id=project.id, post_dir_slug="2026-12-02-002", post_type="slideshow", status="draft",
+                       slides=[{"slide_id": "slide-01", "kind": "collage", "items": [
+                           {"image_url": held},
+                           # The agent writes image_url: none of these is a file of this project.
+                           {"image_url": "http://169.254.169.254/latest/meta-data/"},
+                           {"image_url": "/uploads/../../etc/passwd"},
+                           {"image_url": f"{CDN}/generated/someone-elses.png"},
+                       ]}])
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    db.add(ContentAsset(project_id=project.id, post_id=post.id, url=held, filename="held.png", mime_type="image/png",
+                        asset_type="generated", source="gemini"))
+    db.commit()
+    fetched: list[str] = []
+    import service.storage as storage
+
+    real = storage.get_bytes
+    monkeypatch.setattr(storage, "get_bytes", lambda url: fetched.append(url) or real(url))
+
+    res = _api(db, owner).get(f"/api/content/posts/{post.id}/pictures", params={"slide_id": "slide-01"})
+
+    assert res.status_code == 200, res.text
+    assert fetched == [held]
+    assert list(res.json()["pictures"]) == [held]
+    assert res.json()["pictures"][held].startswith("data:image/png;base64,")
+    # Another project's member gets nothing, and an unknown slide is a 404.
+    stranger = User(email="stranger@example.com")
+    db.add(stranger)
+    db.commit()
+    assert _api(db, stranger).get(f"/api/content/posts/{post.id}/pictures", params={"slide_id": "slide-01"}).status_code == 404
+    assert _api(db, owner).get(f"/api/content/posts/{post.id}/pictures", params={"slide_id": "slide-09"}).status_code == 404
+    # Asked for by url, as a preview of an earlier version asks: the same rule.
+    fetched.clear()
+    res = _api(db, owner).get(f"/api/content/posts/{post.id}/pictures", params={"url": [held, "http://169.254.169.254/latest/meta-data/"]})
+    assert list(res.json()["pictures"]) == [held] and fetched == [held]
+    assert _api(db, owner).get(f"/api/content/posts/{post.id}/pictures").status_code == 400
+
+
+def test_a_reference_url_never_reaches_a_file_outside_the_library(tmp_path, monkeypatch):
+    import service.content_references as refs
+
+    library = tmp_path / "references"
+    (library / "hair").mkdir(parents=True)
+    (library / "hair" / "bob.png").write_bytes(b"png")
+    (tmp_path / "secret.png").write_bytes(b"secret")
+    (library / "hair" / "out.png").symlink_to(tmp_path / "secret.png")
+    monkeypatch.setattr(refs, "_DISK_ROOT", library)
+
+    assert refs.disk_path_for_public_url("/static/references/hair/bob.png") == library / "hair" / "bob.png"
+    # ".." is dropped, so this names a file inside the library, which is not there.
+    assert refs.disk_path_for_public_url("/static/references/../secret.png") == library / "secret.png"
+    # A link inside the library that points out of it is refused.
+    assert refs.disk_path_for_public_url("/static/references/hair/out.png") is None
+
+
+def test_a_render_at_another_frame_is_kept_only_as_a_png_of_that_size():
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    from agents.content.tools import _other_renders
+
+    def png(width, height, fmt="PNG"):
+        buf = BytesIO()
+        Image.new("RGB", (width, height)).save(buf, format=fmt)
+        return base64.b64encode(buf.getvalue()).decode()
+
+    kept = _other_renders({
+        "1080x1350": png(1080, 1350),
+        "1080x1920": png(1080, 1920),      # the main render is not "another" frame
+        "1200x1500": png(1200, 1500),      # a size Duct does not render at
+    })
+    assert [size for size, _ in kept] == ["1080x1350"]
+    assert _other_renders({"1080x1350": png(1080, 1920)}) == []          # filed under the wrong size
+    assert _other_renders({"1080x1350": png(1080, 1350, "JPEG")}) == []  # not a PNG
+    assert _other_renders({"1080x1350": "not base64 at all"}) == []
+    assert _other_renders("nope") == []
+
+
+def test_render_slide_keeps_the_slide_at_both_frames_and_publish_finds_each(engine, db, project, slideshow, monkeypatch):
+    """The browser draws a template's slide at 9:16 and 4:5 and sends both;
+    each is filed under its size, and pick_media finds the 4:5 set whole."""
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+    from sqlmodel import select
+
+    import agents.content.tools as tools_module
+    from agents.content.publishing import pick_media, render_size
+    from agents.content.events import ContentEvent
+
+    def png(width, height):
+        buf = BytesIO()
+        Image.new("RGB", (width, height)).save(buf, format="PNG")
+        return base64.b64encode(buf.getvalue()).decode()
+
+    stored: dict[str, bytes] = {}
+    monkeypatch.setattr(tools_module.storage, "put_image", lambda key, data, _type: stored.setdefault(f"{CDN}/{key}", data) and f"{CDN}/{key}")
+    monkeypatch.setattr(content_tools, "_open_db", lambda: Session(engine))
+    session = make_session("render-1", project.id, "draft_post")
+    session.post_id = slideshow.id
+
+    async def emit(event):
+        # The browser: draws the slide and answers the request it was sent.
+        if event.get("event") == ContentEvent.SLIDE_RENDER_REQUESTED:
+            session.render_futures[event["render_id"]].set_result(
+                {"image_base64": png(1080, 1920), "sizes": {"1080x1350": png(1080, 1350)}},
+            )
+
+    tools = {t.name: t for t in content_tools.build_content_tools_lc(project.id, emit, session)}
+    for slide_id in ("slide-01", "slide-02"):
+        out = asyncio.run(tools["render_slide"].ainvoke({"slide_id": slide_id}))
+        assert "error" not in json.dumps(out).lower()[:200], out
+
+    db.expire_all()
+    renders = [a for a in db.exec(select(ContentAsset).where(ContentAsset.post_id == slideshow.id)).all()
+               if a.asset_type == SLIDE_RENDER and a.source == "render" and a.url.startswith(f"{CDN}/projects/")]
+    assert sorted(render_size(a) for a in renders) == ["1080x1350", "1080x1350", "1080x1920", "1080x1920"]
+    pick = pick_media(db, db.get(ContentPost, slideshow.id), allow_uncomposed=False)
+    assert pick.missing == [] and len(pick.files) == 2 and len(pick.sized["1080x1350"]) == 2

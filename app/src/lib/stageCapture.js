@@ -184,12 +184,25 @@ export async function captureStill(html, { width, height, media = {} }) {
  * stopped answering, or a still broke the rules.
  */
 export async function captureStage({ artifact, run, media = {}, size }) {
+  const [one] = await captureSizes({ artifact, run, media, sizes: [size] });
+  return one;
+}
+
+/**
+ * Every position of a stage as a PNG at each of several sizes, framing the
+ * template once: `[{ stage, frames }]`, in the order of `sizes`. A carousel
+ * slide the agent asks to see is drawn this way at 9:16 and at 4:5.
+ */
+export async function captureSizes({ artifact, run, media = {}, sizes }) {
   const { manifest, page } = artifact;
-  const stage = stageOf(manifest, run, size);
-  if (!stage) throw new StageError(FAILURE.contract, "the run does not say how long its stage is");
+  const stages = sizes.map((size) => stageOf(manifest, run, size));
+  if (stages.length === 0 || stages.some((s) => !s)) throw new StageError(FAILURE.contract, "the run does not say how long its stage is");
+  // The frame is as large as the largest size; each seek names its own.
+  const width = Math.max(...stages.map((s) => s.width));
+  const height = Math.max(...stages.map((s) => s.height));
   const iframe = document.createElement("iframe");
   iframe.setAttribute("sandbox", "allow-scripts");
-  offscreen(iframe, stage.width, stage.height);
+  offscreen(iframe, width, height);
   const host = readHost();
   const theme = manifest.theme || {};
   let fail;
@@ -213,13 +226,17 @@ export async function captureStage({ artifact, run, media = {}, size }) {
   document.body.appendChild(iframe);
   try {
     await Promise.race([ready, failed]);
-    conn.show({ run, stage, media, accents: { primary: theme.primary?.light, secondary: theme.secondary?.light } });
-    const frames = [];
-    for (const at of stagePositions(stage)) {
-      const { html } = await Promise.race([conn.seek(stage, at, { still: true }), failed]);
-      frames.push({ at, png: await captureStill(html, { width: stage.width, height: stage.height, media }) });
+    conn.show({ run, stage: stages[0], media, accents: { primary: theme.primary?.light, secondary: theme.secondary?.light } });
+    const out = [];
+    for (const stage of stages) {
+      const frames = [];
+      for (const at of stagePositions(stage)) {
+        const { html } = await Promise.race([conn.seek(stage, at, { still: true }), failed]);
+        frames.push({ at, png: await captureStill(html, { width: stage.width, height: stage.height, media }) });
+      }
+      out.push({ stage, frames });
     }
-    return { stage, frames };
+    return out;
   } finally {
     conn.close();
     iframe.remove();
