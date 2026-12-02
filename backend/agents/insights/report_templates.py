@@ -95,6 +95,11 @@ class ReportTemplate:
     question: str
     sources: tuple[str, ...]
     blocks: tuple[BlockPlan, ...]
+    #: The artifact this template fills (``agents/artifacts``), or "". With
+    #: one, the layout is the artifact's and the agent returns a run of its
+    #: data schema; ``blocks`` is then empty, because there is no layout left
+    #: to plan. Without one it is the older shape: blocks and rows together.
+    artifact_id: str = ""
 
     def plan_for(self, chosen: set[str]) -> list[BlockPlan]:
         return [b for b in self.blocks if b.fillable_by(chosen)]
@@ -105,6 +110,7 @@ class ReportTemplate:
             "label": self.label,
             "description": self.description,
             "sources": list(self.sources),
+            "artifact": self.artifact_id,
         }
 
 
@@ -151,25 +157,11 @@ TEMPLATES: dict[str, ReportTemplate] = {
             description="Organic clicks, the queries and pages behind them, rankings and what to fix.",
             question="How is organic search doing: which queries and pages gained or lost, and what should be fixed first?",
             sources=("gsc", "openseo", "ga4"),
-            blocks=(
-                BlockPlan("headline", "kpi_strip", "Organic headline",
-                          "Clicks, impressions, CTR and average position against the period before; organic "
-                          "sessions where analytics is connected."),
-                BlockPlan("clicks", "time_series", "Organic clicks over the period",
-                          "Clicks by day or week across the window and the one before it.", ("gsc", "openseo")),
-                BlockPlan("queries", "table", "Queries that moved",
-                          "Queries with the largest change in clicks; impressions, CTR and position beside them.",
-                          _SEARCH),
-                BlockPlan("pages", "table", "Pages that moved",
-                          "Pages with the largest change in clicks, and the landing pages' engagement where "
-                          "analytics has it.", ("gsc", "ga4", "openseo")),
-                BlockPlan("rankings", "bar_chart", "Rankings and volumes",
-                          "Tracked keywords by position or volume from OpenSEO; skip without it.", ("openseo",)),
-                BlockPlan("signals", "signal_list", "What moved",
-                          "Cannibalisation, pages losing position, queries with high impressions and low CTR."),
-                BlockPlan("actions", "action_list", "What to fix first",
-                          "Ranked by clicks at stake for the effort."),
-            ),
+            # The first template that is an artifact (#645): its blocks, their
+            # order and their titles are app/src/artifacts/search-growth, and
+            # what goes in each is that folder's fill skill.
+            blocks=(),
+            artifact_id="duct/artifacts/search-growth",
         ),
         ReportTemplate(
             id="social",

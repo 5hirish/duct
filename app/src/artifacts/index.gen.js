@@ -144,6 +144,816 @@ export const ARTIFACTS = {
     },
     "page": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<style>\n  html, body { margin: 0; background: #000; overflow: hidden; }\n</style>\n<style id=\"look\">\n  /* Everything one slide needs to be drawn. A still is this stylesheet and\n     the one .frame element, and nothing else, so no rule here may lean on\n     html or body.\n\n     The safe box is where words may sit. At 9:16 it keeps clear of what\n     TikTok draws over a post: its tabs at the top, the caption and sound at\n     the bottom, the buttons down the right. At 4:5 a feed draws nothing\n     over the picture, so the box is an even margin. */\n  .frame {\n    --safe-top: 140px; --safe-right: 180px; --safe-bottom: 440px; --safe-left: 72px;\n    --ground: #111214; --ink: #ffffff; --quiet: rgba(255, 255, 255, 0.74); --accent: #ffd84d;\n    position: relative; width: 1080px; height: 1920px; overflow: hidden;\n    background: var(--ground); color: var(--ink);\n    font-family: ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n    -webkit-font-smoothing: antialiased;\n  }\n  .frame[data-size=\"1080x1350\"] { height: 1350px; --safe-top: 96px; --safe-right: 72px; --safe-bottom: 96px; }\n  .frame * { box-sizing: border-box; margin: 0; }\n\n  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n  /* A photo slide with no photo yet: a quiet ground, not a broken picture. */\n  .bg.none { background: radial-gradient(120% 80% at 50% 0%, #2a2d36 0%, #111214 72%); }\n  /* The words sit on the photo, so the photo is darkened under them. Eased\n     over many stops: a gradient that ends on one hard stop shows as a line\n     across the photo. */\n  .scrim {\n    position: absolute; inset: 0;\n    background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.74) 12%, rgba(0, 0, 0, 0.6) 26%, rgba(0, 0, 0, 0.42) 40%,\n      rgba(0, 0, 0, 0.24) 54%, rgba(0, 0, 0, 0.1) 66%, rgba(0, 0, 0, 0.03) 76%, rgba(0, 0, 0, 0) 86%);\n  }\n\n  .words {\n    position: absolute; display: flex; flex-direction: column;\n    top: var(--safe-top); right: var(--safe-right); bottom: var(--safe-bottom); left: var(--safe-left);\n  }\n  .photo .words { justify-content: flex-end; }\n  .text .words { justify-content: center; }\n  .rule { width: 120px; height: 10px; border-radius: 5px; background: var(--accent); margin-bottom: 44px; }\n  .head { font-size: 88px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }\n  .first .head { font-size: 104px; }\n  .text .head { font-size: 96px; }\n  .photo .head { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }\n  .sub { margin-top: 32px; font-size: 46px; line-height: 1.28; font-weight: 500; color: var(--quiet); text-wrap: pretty; overflow-wrap: break-word; }\n  .photo .sub { color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 16px rgba(0, 0, 0, 0.5); }\n</style>\n</head>\n<body>\n<div id=\"stage\"></div>\n<script>\n// The carousel template: one slide of a run, drawn in a fixed frame.\n//\n// It talks to its host in MCP Apps messages (JSON-RPC 2.0 over postMessage,\n// spec 2026-01-26). It asks to initialise, says it is ready, and is sent the\n// run as a tool result: `{ lang, slides: [{ kind, headline, subtext, media }] }`.\n// The host then moves it with one request, `ai.getduct/stage/seek`\n// `{ at, size, frame }`: `at` is the slide, from 0. The reply comes once that\n// slide is drawn, and carries the slide as a still (markup, no script) when\n// `frame` asks for one, which is how the host turns a slide into a picture.\n//\n// It requests nothing and holds no words of its own: every word is the run's.\n\nconst SEEK = \"ai.getduct/stage/seek\";\nconst STILL = \"text/html\";\n// No word on a slide is drawn smaller than this: it is read on a phone.\nconst SMALLEST = 44;\n\nconst stage = document.getElementById(\"stage\");\nconst look = document.getElementById(\"look\").textContent;\nlet data = null;\nlet media = {};\nlet size = \"1080x1920\";\nlet accent = null;\nlet nextId = 1;\nconst waiting = {};\n\nconst send = (message) => parent.postMessage(Object.assign({ jsonrpc: \"2.0\" }, message), \"*\");\nconst request = (method, params) =>\n  new Promise((done) => {\n    const id = nextId++;\n    waiting[id] = done;\n    send({ id, method, params });\n  });\n\n// A failure here is the host's to know about: MCP's logging notification.\naddEventListener(\"error\", (e) => {\n  send({ method: \"notifications/message\", params: { level: \"error\", logger: \"carousel\", data: String(e.message).slice(0, 200) } });\n});\n\nconst el = (name, cls, parent) => {\n  const node = document.createElement(name);\n  if (cls) node.className = cls;\n  if (parent) parent.appendChild(node);\n  return node;\n};\n\n// A line of the run's words. Text nodes only, so nothing in a headline is\n// ever read as markup; a line break in the words is a line break here.\nfunction words(name, cls, parent, text) {\n  const node = el(name, cls, parent);\n  node.setAttribute(\"dir\", \"auto\");\n  String(text).split(\"\\n\").forEach((line, i) => {\n    if (i > 0) node.appendChild(document.createElement(\"br\"));\n    node.appendChild(document.createTextNode(line));\n  });\n  return node;\n}\n\n// What the page may load for a link: what the host handed it for that `uri`,\n// or the `uri` itself when it is a picture written into the run.\nconst source = (link) => (link && (media[link.uri] || (String(link.uri).indexOf(\"data:image/\") === 0 ? link.uri : null))) || null;\n\n// A slide's words must fit its safe box. Too many for the size they are set\n// in, and they are set smaller, a step at a time, never below SMALLEST.\nfunction fit(box) {\n  const lines = [].slice.call(box.querySelectorAll(\".head, .sub\"));\n  // A word wider than the box is hyphenated where the run says what\n  // language it is in, then set smaller, down to six tenths of its size,\n  // and only then broken where it falls: a long German noun is split at a\n  // syllable, and a line of nothing but letters still fits.\n  const spoken = box.parentNode.getAttribute(\"lang\");\n  lines.forEach((line) => {\n    const set = parseFloat(getComputedStyle(line).fontSize);\n    const floor = Math.max(SMALLEST, Math.floor(set * 0.6));\n    line.style.overflowWrap = \"normal\";\n    if (spoken && line.scrollWidth > line.clientWidth) {\n      line.style.setProperty(\"-webkit-hyphens\", \"auto\");\n      line.style.setProperty(\"hyphens\", \"auto\");\n      // Long words only: \"gel-ten\" is worse than a short line.\n      line.style.setProperty(\"hyphenate-limit-chars\", \"10 4 4\");\n    }\n    let px = set;\n    while (line.scrollWidth > line.clientWidth && px > floor) {\n      px = Math.max(floor, Math.floor(px * 0.94));\n      line.style.fontSize = px + \"px\";\n    }\n    // Back to the stylesheet's rule, which breaks a word that still does not fit.\n    line.style.removeProperty(\"overflow-wrap\");\n  });\n  // Measured child by child: words pinned to the bottom of the box overflow\n  // upwards, which a scroll height does not count.\n  const tall = () =>\n    [].reduce.call(box.children, (sum, child) => {\n      const style = getComputedStyle(child);\n      return sum + child.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);\n    }, 0);\n  for (let step = 0; step < 24 && tall() > box.clientHeight; step++) {\n    let shrunk = false;\n    lines.forEach((line) => {\n      const px = parseFloat(getComputedStyle(line).fontSize);\n      const next = Math.max(SMALLEST, Math.floor(px * 0.94));\n      if (next < px) {\n        line.style.fontSize = next + \"px\";\n        shrunk = true;\n      }\n    });\n    if (!shrunk) break;\n  }\n}\n\nasync function draw(at) {\n  const slide = data.slides[at];\n  const photo = slide.kind === \"photo\";\n  const frame = document.createElement(\"div\");\n  frame.className = \"frame \" + (photo ? \"photo\" : \"text\") + (at === 0 ? \" first\" : \"\");\n  frame.setAttribute(\"data-size\", size);\n  if (data.lang) frame.setAttribute(\"lang\", data.lang);\n  if (accent) frame.style.setProperty(\"--accent\", accent);\n  let picture = null;\n  if (photo) {\n    const src = source(slide.media);\n    if (src) {\n      picture = el(\"img\", \"bg\", frame);\n      picture.alt = (slide.media && slide.media.description) || \"\";\n      picture.setAttribute(\"data-uri\", slide.media.uri);\n      picture.src = src;\n    } else {\n      el(\"div\", \"bg none\", frame);\n    }\n    el(\"div\", \"scrim\", frame);\n  }\n  const box = el(\"div\", \"words\", frame);\n  if (!photo) el(\"div\", \"rule\", box);\n  if (slide.headline) words(\"p\", \"head\", box, slide.headline);\n  if (slide.subtext) words(\"p\", \"sub\", box, slide.subtext);\n  stage.textContent = \"\";\n  stage.appendChild(frame);\n  fit(box);\n  // Drawn means the photo is on screen too, not only asked for.\n  if (picture && picture.decode) await picture.decode().catch(() => {});\n  return frame;\n}\n\n// The slide as a document with no script. A picture is named by its `uri`,\n// not carried: the host holds the file and puts it back.\nfunction still(frame) {\n  const copy = frame.cloneNode(true);\n  [].forEach.call(copy.querySelectorAll(\"img[data-uri]\"), (img) => {\n    img.setAttribute(\"src\", img.getAttribute(\"data-uri\"));\n    img.removeAttribute(\"data-uri\");\n  });\n  return '<!doctype html><html><head><meta charset=\"utf-8\"><style>' + look + \"</style></head><body>\" + copy.outerHTML + \"</body></html>\";\n}\n\nasync function seek(m) {\n  const p = m.params || {};\n  if (!data || !Number.isInteger(p.at) || !data.slides[p.at]) {\n    send({ id: m.id, error: { code: -32602, message: \"No such slide\" } });\n    return;\n  }\n  if (typeof p.size === \"string\") size = p.size;\n  const frame = await draw(p.at);\n  const result = { at: p.at };\n  if (p.frame === STILL) result.frame = { mimeType: STILL, text: still(frame) };\n  send({ id: m.id, result });\n}\n\naddEventListener(\"message\", (e) => {\n  if (e.source !== parent) return;\n  const m = e.data;\n  if (!m || m.jsonrpc !== \"2.0\") return;\n  if (m.method === undefined) {\n    const done = waiting[m.id];\n    if (done) {\n      delete waiting[m.id];\n      done(m.result);\n    }\n  } else if (m.method === \"ui/notifications/tool-result\") {\n    const meta = m.params._meta || {};\n    data = m.params.structuredContent;\n    media = meta[\"ai.getduct/media\"] || {};\n    size = (meta[\"ai.getduct/stage\"] || {}).size || size;\n    accent = (meta[\"ai.getduct/theme\"] || {}).primary || null;\n  } else if (m.method === SEEK) {\n    seek(m);\n  } else if (m.method === \"ui/notifications/host-context-changed\") {\n    // A slide is the brand's, not the app's: it does not follow the theme.\n  } else if (m.method === \"ui/resource-teardown\") {\n    send({ id: m.id, result: {} });\n  }\n});\n\nrequest(\"ui/initialize\", { appCapabilities: { experimental: { \"ai.getduct/stage\": {} } } }).then(() => {\n  send({ method: \"ui/notifications/initialized\" });\n});\n</script>\n</body>\n</html>\n"
   },
+  "duct/artifacts/search-growth": {
+    "manifest": {
+      "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+      "id": "duct/artifacts/search-growth",
+      "version": "1.0.0",
+      "title": "Search growth",
+      "description": "How organic search is doing over a period against the one before: clicks, the queries and pages that gained or lost, rankings where tracked, and what to fix first. Use when someone asks how search is going, why clicks changed, or which pages and queries moved.",
+      "author": {
+        "name": "Duct",
+        "handle": "duct"
+      },
+      "license": "MIT",
+      "goals": [
+        "Qualified leads",
+        "Pipeline created",
+        "Bookings",
+        "more organic traffic"
+      ],
+      "icons": [
+        {
+          "src": "icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "display": [
+        "tile",
+        "page"
+      ],
+      "app": {
+        "kind": "layout",
+        "entry": "report.json",
+        "data": "data.schema.json"
+      },
+      "permissions": {
+        "connectors": {
+          "required": [
+            {
+              "anyOf": [
+                "duct/connector/gsc",
+                "duct/mcp/openseo"
+              ],
+              "adds": "Organic clicks, queries and pages."
+            }
+          ],
+          "optional": [
+            {
+              "ref": "duct/connector/ga4",
+              "adds": "What visitors from search did after they landed."
+            }
+          ]
+        },
+        "model": false,
+        "actions": false
+      },
+      "skills": [
+        {
+          "ref": "skills/fill-search-growth"
+        }
+      ],
+      "refresh": {
+        "manual": true,
+        "suggestAfter": "P1D",
+        "schedule": null,
+        "compare": "previous"
+      },
+      "sample": "sample.json",
+      "cost": "medium"
+    },
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "headline",
+            "clicks",
+            "queries",
+            "pages",
+            "rankings",
+            "signals",
+            "actions",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "headline",
+          "component": "KpiStrip",
+          "title": "Organic headline",
+          "items": {
+            "@path": "/headline"
+          },
+          "when": {
+            "@path": "/headline"
+          }
+        },
+        {
+          "id": "clicks",
+          "component": "Chart",
+          "title": "Organic clicks over the period",
+          "data": {
+            "@path": "/clicks/points"
+          },
+          "unit": {
+            "@path": "/clicks/unit"
+          },
+          "note": {
+            "@path": "/clicks/note"
+          },
+          "source": {
+            "@path": "/clicks/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/clicks/points"
+          }
+        },
+        {
+          "id": "queries",
+          "component": "Table",
+          "title": "Queries that moved",
+          "rows": {
+            "@path": "/queries/rows"
+          },
+          "note": {
+            "@path": "/queries/note"
+          },
+          "source": {
+            "@path": "/queries/source"
+          },
+          "columns": [
+            {
+              "field": "query",
+              "title": "Query"
+            },
+            {
+              "field": "clicks",
+              "title": "Clicks",
+              "format": "number"
+            },
+            {
+              "field": "clicks",
+              "against": "previous",
+              "title": "Change",
+              "format": "change"
+            },
+            {
+              "field": "impressions",
+              "title": "Impressions",
+              "format": "number"
+            },
+            {
+              "field": "ctr",
+              "title": "CTR",
+              "format": "percent"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            }
+          ],
+          "when": {
+            "@path": "/queries/rows"
+          }
+        },
+        {
+          "id": "pages",
+          "component": "Table",
+          "title": "Pages that moved",
+          "rows": {
+            "@path": "/pages/rows"
+          },
+          "note": {
+            "@path": "/pages/note"
+          },
+          "source": {
+            "@path": "/pages/source"
+          },
+          "columns": [
+            {
+              "field": "page",
+              "title": "Page"
+            },
+            {
+              "field": "clicks",
+              "title": "Clicks",
+              "format": "number"
+            },
+            {
+              "field": "clicks",
+              "against": "previous",
+              "title": "Change",
+              "format": "change"
+            },
+            {
+              "field": "impressions",
+              "title": "Impressions",
+              "format": "number"
+            },
+            {
+              "field": "ctr",
+              "title": "CTR",
+              "format": "percent"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            }
+          ],
+          "when": {
+            "@path": "/pages/rows"
+          }
+        },
+        {
+          "id": "rankings",
+          "component": "Table",
+          "title": "Rankings and volumes",
+          "rows": {
+            "@path": "/rankings/rows"
+          },
+          "note": {
+            "@path": "/rankings/note"
+          },
+          "source": {
+            "@path": "/rankings/source"
+          },
+          "columns": [
+            {
+              "field": "keyword",
+              "title": "Keyword"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            },
+            {
+              "field": "volume",
+              "title": "Searches a month",
+              "format": "number"
+            }
+          ],
+          "when": {
+            "@path": "/rankings/rows"
+          }
+        },
+        {
+          "id": "signals",
+          "component": "SignalList",
+          "title": "What moved",
+          "items": {
+            "@path": "/signals"
+          },
+          "when": {
+            "@path": "/signals"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "ActionList",
+          "title": "What to fix first",
+          "items": {
+            "@path": "/actions"
+          },
+          "when": {
+            "@path": "/actions"
+          }
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          }
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://getduct.ai/artifacts/duct/search-growth/data.schema.json",
+      "title": "One run of the Search growth report",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "connected",
+        "verdict",
+        "headline",
+        "sources",
+        "could_not_check"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "connected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "headline": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/kpi"
+          }
+        },
+        "clicks": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "queries": {
+          "$ref": "#/$defs/moved_queries"
+        },
+        "pages": {
+          "$ref": "#/$defs/moved_pages"
+        },
+        "rankings": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "keyword"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  },
+                  "volume": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signals": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/signal"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "moved_queries": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "query",
+                  "clicks"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clicks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "impressions": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "ctr": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "moved_pages": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "page",
+                  "clicks"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "page": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clicks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "impressions": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "ctr": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    },
+    "blocks": {}
+  },
   "duct/artifacts/site-health": {
     "manifest": {
       "$schema": "https://getduct.ai/schemas/artifact/v1.json",

@@ -12,6 +12,7 @@ import {
   LOG,
   META_MEDIA,
   PICK,
+  SCHEMA_KEYWORDS,
   SEEK,
   STAGE,
   STAGE_ALONG,
@@ -23,11 +24,13 @@ import {
   fromTemplate,
   hostContext,
   installable,
+  layoutStrings,
   madeByModel,
   mediaLinks,
   missing,
   needs,
   newerThanHost,
+  ownSkills,
   pointer,
   referencedPaths,
   resolve,
@@ -38,6 +41,8 @@ import {
   shown,
   shownBlocks,
   sizeRatio,
+  skillMeta,
+  skillsOf,
   stageCapability,
   stageOf,
   stagePositions,
@@ -50,6 +55,7 @@ import {
 } from "../artifactFormat";
 import { DRIVES, StageError, ledger } from "../stageHost";
 import { ARTIFACTS } from "../../artifacts/index.gen";
+import { ARTIFACT_COPY } from "../artifactCopy";
 
 // Every artifact Duct ships is a folder under src/artifacts. These tests read
 // the folders themselves, so a new one is held to the format the day it is
@@ -85,6 +91,21 @@ const FOLDERS = readdirSync(ROOT)
   });
 
 const HEALTH = FOLDERS.find((f) => f.name === "site-health");
+const GROWTH = FOLDERS.find((f) => f.name === "search-growth");
+
+// Every keyword a schema uses, leaving out the names under `properties` and
+// `$defs`, which are the schema's own and not JSON Schema's.
+function keywords(schema, found = new Set(), names = false) {
+  if (Array.isArray(schema)) schema.forEach((s) => keywords(s, found));
+  else if (schema && typeof schema === "object") {
+    for (const [key, value] of Object.entries(schema)) {
+      if (!names) found.add(key);
+      if (key === "enum" || key === "const" || key === "required") continue;
+      keywords(value, found, !names && (key === "properties" || key === "$defs"));
+    }
+  }
+  return [...found];
+}
 const MANIFEST = HEALTH.manifest;
 const with_ = (patch) => ({ ...MANIFEST, ...patch });
 
@@ -116,6 +137,29 @@ describe("every artifact Duct ships", () => {
 
       it("says how to change it", () => {
         expect(folder.files["AGENTS.md"]?.length).toBeGreaterThan(200);
+      });
+
+      it("writes its data schema in keywords the app enforces, since the backend enforces all of them", () => {
+        expect(keywords(folder.schema).filter((k) => !SCHEMA_KEYWORDS.includes(k))).toEqual([]);
+      });
+
+      it("has a translation for every string its layout shows, and none it no longer uses", () => {
+        const copy = ARTIFACT_COPY[folder.manifest.id];
+        // A page of its own (a stage) has no layout: the words it shows are the run's.
+        if (!folder.layout) return expect(copy).toBeUndefined();
+        expect(copy, "lib/artifactCopy.js has no table for it").toBeDefined();
+        const strings = layoutStrings(folder.layout);
+        for (const s of strings) expect(copy[s], s).toBeDefined();
+        expect(Object.keys(copy).sort()).toEqual([...strings].sort());
+      });
+
+      it("carries skills that say what they are for and hold words only", () => {
+        for (const skill of skillsOf(folder.manifest, folder.files)) {
+          expect(skill.name).toMatch(/^[a-z0-9][a-z0-9-]{0,63}$/);
+          expect(skill.description.length).toBeGreaterThan(40);
+          expect(Object.keys(skill.files)).toContain("SKILL.md");
+          for (const path of Object.keys(skill.files)) expect(path).toMatch(/\.md$/);
+        }
       });
 
       it("has a lock that matches every file in it", () => {
@@ -198,6 +242,12 @@ describe("the manifest", () => {
     expect(validateManifest(with_({ skills: [{ ref: "fix-plan" }] }))).not.toEqual([]);
   });
 
+  it("takes a skill the artifact carries in its own folder, by its path", () => {
+    expect(validateManifest(with_({ skills: [{ ref: "skills/fill-site-health" }] }))).toEqual([]);
+    expect(validateManifest(with_({ skills: [{ ref: "../skills/fill" }] }))).not.toEqual([]);
+    expect(ownSkills({ skills: [{ ref: "skills/fill-x" }, { ref: "duct/skills/seo-basics@^1" }] })).toEqual(["skills/fill-x"]);
+  });
+
   it("refuses a field it does not know, so a typo is not a silent no-op", () => {
     expect(validateManifest(with_({ entry: "report.json" }))).toEqual(['/: "entry" is not a field']);
     const { title, ...untitled } = MANIFEST;
@@ -244,6 +294,20 @@ describe("the folder", () => {
     // An SVG namespace and a link in prose are not requests.
     const fine = '<svg xmlns="http://www.w3.org/2000/svg"></svg><p>See https://example.com for more.</p>';
     expect(checkBundle(MANIFEST, { ...HEALTH.files, "blocks/health-wheel.html": fine })).toEqual([]);
+  });
+
+  it("holds a skill to the Agent Skills shape: named for its folder, described, markdown only", () => {
+    const manifest = with_({ skills: [{ ref: "skills/fill-x" }] });
+    const good = "---\nname: fill-x\ndescription: How to fill x.\n---\n\n# Fill x\n";
+    const files = { ...HEALTH.files, "skills/fill-x/SKILL.md": good };
+    expect(checkBundle(manifest, files)).toEqual([]);
+    expect(skillMeta(good)).toEqual({ name: "fill-x", description: "How to fill x." });
+    expect(referencedPaths(manifest)).toContain("skills/fill-x/SKILL.md");
+    expect(checkBundle(manifest, HEALTH.files).join(" ")).toContain("skills/fill-x/SKILL.md: named by the manifest, not in the folder");
+    expect(checkBundle(manifest, { ...files, "skills/fill-x/SKILL.md": good.replace("fill-x", "other") }).join(" ")).toContain("its name must be its folder's name");
+    expect(checkBundle(manifest, { ...files, "skills/fill-x/SKILL.md": "---\nname: fill-x\n---\n" }).join(" ")).toContain("needs a description");
+    // A script in a skill is code somebody's agent would run. Not accepted.
+    expect(checkBundle(manifest, { ...files, "skills/fill-x/scripts/run.py": "print(1)" }).join(" ")).toContain("a skill holds markdown only");
   });
 
   it("holds a folder to its size budget", () => {
@@ -309,6 +373,22 @@ describe("drawing a run", () => {
       "b.json: breaks the data schema (/fixes: must be array)",
       "c.json: no such run in the folder",
     ]);
+  });
+
+  it("holds a number to its bounds, and leaves a null alone", () => {
+    const schema = { type: "object", properties: { ctr: { type: ["number", "null"], minimum: 0, maximum: 1 } } };
+    expect(validate(schema, { ctr: 0.042 })).toEqual([]);
+    expect(validate(schema, { ctr: null })).toEqual([]);
+    expect(validate(schema, { ctr: 4.2 })).toEqual(["/ctr: more than 1"]);
+    expect(validate(schema, { ctr: -1 })).toEqual(["/ctr: less than 0"]);
+  });
+
+  it("lists the strings a layout shows a person: titles, labels and table columns, each once", () => {
+    const strings = layoutStrings(GROWTH.layout);
+    expect(strings).toContain("Queries that moved");
+    expect(strings).toContain("CTR");
+    expect(strings.filter((s) => s === "Clicks")).toEqual(["Clicks"]);
+    expect(layoutStrings({})).toEqual([]);
   });
 
   it("names every way an artifact can fail to show", () => {

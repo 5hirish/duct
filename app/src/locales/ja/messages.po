@@ -3271,6 +3271,11 @@ msgstr "カテゴリ"
 msgid "Change"
 msgstr "変更"
 
+#: src/lib/searchGrowthCopy.js
+msgctxt "how much a number moved"
+msgid "Change"
+msgstr "変動"
+
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Change {n}"
 msgstr "変更 {n}"
@@ -3389,6 +3394,7 @@ msgstr "接続を確認してください。企業プロキシの背後では、
 msgid "Check which projects you picked, then try again."
 msgstr "選択したプロジェクトを確認し、もう一度お試しください。"
 
+#: src/components/artifacts/blocks/ActionList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr "確認:"
@@ -3513,6 +3519,7 @@ msgid "Clear filters"
 msgstr "フィルターをクリア"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr "クリック数"
 
@@ -4345,6 +4352,10 @@ msgstr "重大"
 #~ msgid "Cross-agent invocations — coming soon"
 #~ msgstr "クロスエージェント呼び出し — 近日公開"
 
+#: src/lib/searchGrowthCopy.js
+msgid "CTR"
+msgstr "CTR"
+
 #: src/components/content/PlanPicker.jsx
 msgid "Current"
 msgstr "現在"
@@ -4768,6 +4779,7 @@ msgid "Do these next"
 msgstr "次に対応"
 
 #: src/components/artifacts/blocks/Details.jsx
+#: src/components/artifacts/blocks/SignalList.jsx
 msgid "Do this:"
 msgstr "対応方法:"
 
@@ -5685,6 +5697,7 @@ msgstr "事実"
 #~ msgstr "失敗"
 
 #: src/app/(app)/content/page.jsx
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr "失敗"
@@ -6614,6 +6627,7 @@ msgstr "MCPコネクタの仕組み"
 msgid "How posts sound and what they must (or must not) say."
 msgstr "投稿のトーンと、何を言うべきか（または言うべきでないか）。"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr "計算方法"
@@ -6752,6 +6766,10 @@ msgstr "画像"
 #: src/lib/userProfile.js
 msgid "Impact and money first, few actions, no jargon"
 msgstr "インパクトと収益を最優先、少ないアクション、専門用語なし"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Impressions"
+msgstr "表示回数"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Impressions, clicks and spend. Conversions stay in Ads Manager."
@@ -7112,6 +7130,10 @@ msgstr "キーはフィールドに表示されているプレフィックスで
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
 msgstr "キーは通常「{keyPrefix}」で始まります。"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Keyword"
+msgstr "キーワード"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Keyword volume, difficulty and backlinks for the topics you ask about."
@@ -8848,6 +8870,7 @@ msgstr "これらのフィルターでは何も見つかりません。"
 msgid "Nothing here."
 msgstr "ここには何もありません。"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr "ウィンドウに何もありません"
@@ -9608,9 +9631,17 @@ msgstr "またはChatGPTプランを使用する"
 msgid "Organic"
 msgstr "オーガニック"
 
+#: src/lib/searchGrowthCopy.js
+msgid "Organic clicks over the period"
+msgstr "期間中のオーガニッククリック数"
+
 #: src/lib/usageApi.js
 msgid "Organic Growth"
 msgstr "オーガニックグロース"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Organic headline"
+msgstr "オーガニック見出し"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Organization settings → Service Accounts → Add. Grant it the project(s) Duct should read. Project tokens and API secrets cannot read the Query API."
@@ -9666,6 +9697,11 @@ msgstr "オーナー"
 msgid "Owner:"
 msgstr "所有者:"
 
+#: src/lib/searchGrowthCopy.js
+msgctxt "a page of a website"
+msgid "Page"
+msgstr "ページ"
+
 #: src/app/not-found.js
 msgid "Page not found"
 msgstr "ページが見つかりません"
@@ -9685,6 +9721,10 @@ msgstr "ページの平均応答速度は {ttfb} ms です"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr "インデックスから除外されたページ。これらが意図的であることを確認してください。"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Pages that moved"
+msgstr "変動があったページ"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages without an H1 miss the primary on-page relevance signal."
@@ -10017,6 +10057,11 @@ msgstr "PlusおよびProプランでは、GPTの使用量が5時間ごとに計�
 #: src/lib/userProfile.js
 msgid "Português"
 msgstr "ポルトガル語"
+
+#: src/lib/searchGrowthCopy.js
+msgctxt "rank in search results"
+msgid "Position"
+msgstr "掲載順位"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
@@ -10454,6 +10499,14 @@ msgstr "まとめているところ"
 msgid "qa-, @yourcompany.com, test-account"
 msgstr "qa-, @yourcompany.com, test-account"
 
+#: src/lib/searchGrowthCopy.js
+msgid "Queries that moved"
+msgstr "変動があったクエリ"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Query"
+msgstr "クエリ"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr "クイックウィン"
@@ -10478,6 +10531,10 @@ msgstr "自動実行されました"
 msgid "Ran, proposed nothing"
 msgstr "実行したが提案なし"
 
+#: src/lib/searchGrowthCopy.js
+msgid "Rankings and volumes"
+msgstr "順位と検索ボリューム"
+
 #: src/lib/contentReview.js
 msgid "reach"
 msgstr "リーチ"
@@ -10486,6 +10543,7 @@ msgstr "リーチ"
 msgid "Reach"
 msgstr "リーチ"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr "読み込み済み"
@@ -11354,6 +11412,7 @@ msgstr "{invitee}への招待を取り消す"
 #~ msgid "Revoking…"
 #~ msgstr "取り消し中…"
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
@@ -11949,6 +12008,10 @@ msgstr "ウェブを検索"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched TikTok"
 msgstr "TikTokを検索しました"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Searches a month"
+msgstr "月間検索数"
 
 #: src/lib/agentScopes.js
 msgid "Searches and adds to what Duct remembers"
@@ -12659,6 +12722,7 @@ msgstr "今回はスキップ"
 msgid "Skip to main content"
 msgstr "メインコンテンツへスキップ"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr "スキップ済み"
@@ -12826,6 +12890,7 @@ msgstr "ソース: {source}"
 msgid "Sources"
 msgstr "ソース"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr "ソース:"
@@ -13188,6 +13253,7 @@ msgstr "テイク {number}、公開中"
 msgid "Take a fresh look"
 msgstr "再確認する"
 
+#: src/components/artifacts/blocks/Summary.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr "要点:"
@@ -13199,6 +13265,10 @@ msgstr "テイク"
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
 msgstr "所要時間は約1分 · 多くの監査は1円ほど"
+
+#: src/components/artifacts/blocks/ActionList.jsx
+msgid "Takes:"
+msgstr "所要時間:"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Target contains"
@@ -14044,9 +14114,21 @@ msgstr "このレポートを読み込めませんでした。"
 msgid "This report has nothing stored to draw."
 msgstr "このレポートには描画するデータが保存されていません。"
 
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written for a newer version of Duct. Reload the page to open it."
+msgstr "このレポートは新しいバージョンのDuct用に作成されました。開くにはページを再読み込みしてください。"
+
+#: src/components/artifacts/StoredArtifactRun.jsx
+#~ msgid "This report was written for a newer version of Duct. Update the app to open it."
+#~ msgstr "このレポートは新しいバージョンのDuct向けに作成されています。開くにはアプリを更新してください。"
+
 #: src/components/artifacts/host/ArtifactView.jsx
-msgid "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
-msgstr "このレポートのデータ構造が想定と異なるため、表示されません。監査を再実行して更新してください。"
+msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
+msgstr "このレポートのデータは想定される形式と異なるため表示されません。再実行して置き換えてください。"
+
+#: src/components/artifacts/host/ArtifactView.jsx
+#~ msgid "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
+#~ msgstr "このレポートのデータ構造が想定と異なるため、表示されません。監査を再実行して更新してください。"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "This request has expired"
@@ -14807,6 +14889,7 @@ msgstr "{replacedUntil}まで「{replacedTitle}」でした"
 #~ msgid "Was: {was}"
 #~ msgstr "以前: {was}"
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
@@ -14922,6 +15005,7 @@ msgstr "自律性が可能にすること"
 msgid "What changed since {since}?"
 msgstr "{since} 以降、何が変わりましたか？"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr "確認できなかったもの"
@@ -15018,6 +15102,10 @@ msgstr "どのようなメモリ"
 msgid "What kind of post this recipe makes."
 msgstr "このレシピが作成する投稿の種類。"
 
+#: src/lib/searchGrowthCopy.js
+msgid "What moved"
+msgstr "変動のあった項目"
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "What shape the brief takes"
 #~ msgstr "ブリーフの形式"
@@ -15065,6 +15153,10 @@ msgstr "このページの内容"
 #: src/components/content/PlanStrategy.jsx
 msgid "What this plan tests"
 msgstr "このプランが検証するもの"
+
+#: src/lib/searchGrowthCopy.js
+msgid "What to fix first"
+msgstr "最初に修正すべき項目"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"
@@ -15319,6 +15411,7 @@ msgstr "このブラウザセッションのみで保持されます — タブ�
 msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
 msgstr "このマシンのOSキーチェーンに保存されます。Ductがこれを使えるのはアプリが開いている間だけなので、閉じている間に実行される処理は、次にアプリを開くまで待機します。"
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
@@ -15383,6 +15476,10 @@ msgstr "作業中…"
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Worth adding next"
 #~ msgstr "次に追加すべきもの"
+
+#: src/components/artifacts/blocks/ActionList.jsx
+msgid "Worth:"
+msgstr "価値:"
 
 #. placeholder {0}: r.scroll_past
 #: src/components/content/PublishReviewPanel.jsx
