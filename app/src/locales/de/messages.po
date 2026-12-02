@@ -1131,6 +1131,10 @@ msgstr "{serverName} markiert dieses Tool nicht als schreibgeschützt, daher fra
 msgid "{share}% from cache"
 msgstr "{share}% aus Cache"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "{shown} of {whole}"
+msgstr "{shown} von {whole}"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{size} context"
 msgstr "{size} Kontext"
@@ -6181,6 +6185,10 @@ msgstr "Vollständiges Audit holen →"
 msgid "Get your key from {vendor}"
 msgstr "Hole deinen Schlüssel von {vendor}"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Getting the clip…"
+msgstr "Clip wird geladen…"
+
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
 msgid "GitHub"
@@ -9841,6 +9849,7 @@ msgstr "Deinen Schlüssel einfügen"
 msgid "pasted image"
 msgstr "eingefügtes Bild"
 
+#: src/components/artifacts/host/TimeStage.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr "Pausieren"
@@ -10065,6 +10074,10 @@ msgstr "Pläne, die lernen"
 msgid "Plans, briefs and every post are written in it."
 msgstr "Pläne, Briefings und jeder Beitrag werden in dieser Sprache geschrieben."
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Play"
+msgstr "Abspielen"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
 msgstr "Verspielt"
@@ -10081,6 +10094,10 @@ msgstr "Portugiesisch"
 msgctxt "rank in search results"
 msgid "Position"
 msgstr "Position"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Position in the video"
+msgstr "Position im Video"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
@@ -10868,6 +10885,10 @@ msgstr "aufgezeichnet"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "Aufgezeichnet {recordedAgo}"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "Recording… {percent}%"
+msgstr "Aufnahme… {percent} %"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Recordings"
@@ -11715,6 +11736,10 @@ msgstr "Projekt speichern"
 msgid "Save what's worth studying"
 msgstr "Speichere, was sich anzuschauen lohnt"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Save with the words on it"
+msgstr "Mit dem Text darauf speichern"
+
 #: src/lib/contentReview.js
 msgid "Save-worthiness"
 msgstr "Speichernswertigkeit"
@@ -11801,6 +11826,10 @@ msgstr "Saves und Shares pro Beitrag, das deutlichste Zeichen der Absicht, das d
 msgid "Saving makes this project’s own copy, which replaces the built-in here. Reset it later to go back."
 msgstr "Speichern erstellt eine eigene Kopie dieses Projekts, die das integrierte hier ersetzt. Setze es später zurück, um zurückzukehren."
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Saving records the clip with its words, so it takes as long as the clip. Keep this tab open."
+msgstr "Beim Speichern wird der Clip mit seinem Text aufgenommen. Das dauert so lange wie der Clip. Lass diesen Tab geöffnet."
+
 #: src/components/content/PublishModal.jsx
 msgid "Saving to {to}'s TikTok drafts…"
 msgstr "Wird in den TikTok-Entwürfen von {to} gespeichert…"
@@ -11812,6 +11841,7 @@ msgstr "Wird in den TikTok-Entwürfen von {to} gespeichert…"
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PostMetricsForm.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
@@ -13371,6 +13401,14 @@ msgstr "Text"
 msgid "Text cards"
 msgstr "Textkarten"
 
+#: src/components/content/PostVideo.jsx
+msgid "text on screen"
+msgstr "mit Text im Bild"
+
+#: src/components/content/PostVideo.jsx
+msgid "Text on screen"
+msgstr "Text im Bild"
+
 #: src/lib/contentEnums.js
 msgid "Text post"
 msgstr "Textbeitrag"
@@ -13845,9 +13883,17 @@ msgstr "Die Quelle, der Link oder das Warum."
 msgid "The template did not answer, so these slides are not shown."
 msgstr "Die Vorlage hat nicht geantwortet. Deshalb werden diese Folien nicht angezeigt."
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The template did not answer, so this video's words are not shown."
+msgstr "Die Vorlage hat nicht geantwortet. Deshalb wird der Text dieses Videos nicht angezeigt."
+
 #: src/components/artifacts/host/StageView.jsx
 msgid "The template stopped while drawing these slides, so they are not shown."
 msgstr "Die Vorlage ist beim Zeichnen dieser Folien abgebrochen. Deshalb werden sie nicht angezeigt."
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The template stopped while drawing this video's words, so they are not shown."
+msgstr "Die Vorlage ist beim Zeichnen des Texts dieses Videos abgebrochen. Deshalb wird er nicht angezeigt."
 
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
@@ -13868,6 +13914,14 @@ msgstr "Die vom Modell gelesene Runde setzte sich aus diesen zusammen, zusätzli
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "Der MCP-Server des Anbieters"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "The video couldn't be saved. Try again."
+msgstr "Das Video konnte nicht gespeichert werden. Versuch es noch einmal."
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The words on screen"
+msgstr "Der Text im Bild"
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -13965,6 +14019,10 @@ msgstr "Dieses Artefakt hat keinen gespeicherten Inhalt zum Rendern."
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
 msgstr "Dieser Audit-Link ist nicht mehr gültig. Links verfallen nach 24 Stunden. Bitte gib deine Website erneut ein, um ein neues Audit zu erhalten."
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "This browser can't save video. Open Duct in Chrome or in the desktop app."
+msgstr "Dieser Browser kann kein Video speichern. Öffne Duct in Chrome oder in der Desktop-App."
 
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
@@ -14209,9 +14267,17 @@ msgstr "Dieser Tab verwendet eine ältere Version. Beim Neuladen wird die neue V
 msgid "This template needs a newer Duct. Update Duct to see these slides."
 msgstr "Diese Vorlage braucht eine neuere Version von Duct. Aktualisiere Duct, um diese Folien zu sehen."
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "This template needs a newer Duct. Update Duct to see this video."
+msgstr "Diese Vorlage braucht eine neuere Version von Duct. Aktualisiere Duct, um dieses Video zu sehen."
+
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."
 msgstr "Diese Version von Duct kann die Anmeldung nicht abschließen. Aktualisiere die App von <0>getduct.ai/download</0> und versuche es erneut."
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "This video's words are not in the shape their template expects, so they are not shown."
+msgstr "Der Text dieses Videos hat nicht die Form, die seine Vorlage erwartet. Deshalb wird er nicht angezeigt."
 
 #: src/components/content/PlanList.jsx
 msgid "This week"
@@ -14779,10 +14845,15 @@ msgstr "via Duct"
 msgid "Video"
 msgstr "Video"
 
+#: src/components/artifacts/host/TimeStage.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Video clip"
 msgstr "Videoclip"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Video preview"
+msgstr "Videovorschau"
 
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
@@ -15945,6 +16016,10 @@ msgstr "deine Formate"
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
 msgstr "Hier steht deine Überschrift"
+
+#: src/components/content/PostVideo.jsx
+msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
+msgstr "Dein Hook über den ersten Sekunden und deine Speicher-Zeile am Ende, damit das Video auch ohne Ton verständlich ist."
 
 #: src/lib/modelTiers.js
 msgid "Your key"

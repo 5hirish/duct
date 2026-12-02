@@ -52,6 +52,14 @@ published without one. The same script, with no arguments, holds
   Instagram the 4:5 slides and every other platform the 9:16, in one post.
   Posts made before keep the old engine, so nothing already sent looks
   different. Through PostBridge, every platform gets the 9:16 slides.
+- **Short videos with their text on screen** (#657). A video post that has
+  a hook now offers "Text on screen" above its clip: the hook stands over
+  the first three seconds and the save line over the last, clear of where
+  TikTok, Reels and Shorts draw their own buttons, so the video reads with
+  the sound off. "Save with the words on it" records the clip with its
+  text as one MP4, in the desktop app or Chrome, and makes it the take that
+  publishes; the clip without text stays as a take to go back to. Saving
+  takes as long as the clip.
 - **Carousels in your brand's colors** (#657). In the Brand tab, under your
   two colors, "Use these colors on carousels" gives new carousel posts your
   primary color as the ground of text slides and your secondary behind pill

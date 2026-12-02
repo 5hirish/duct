@@ -108,6 +108,7 @@ from agents.content.plan_proposal import (
     propose_day_changes,
     revise_held_proposal,
 )
+from agents.content.carousel_brand import look_for_new_post, post_look
 from agents.content.publishing import (
     RENDER_SIZES,
     SLIDE_RENDER,
@@ -556,6 +557,10 @@ def _build_post_payload(row: ContentPost, db: Session) -> dict:
         "slide_count":     row.slide_count,
         "slides":          row.slides,
         "slide_versions":  row.slide_versions or {},
+        # Which carousel template draws the slides, and the brand look the
+        # post was made with: the preview draws what will publish.
+        "carousel_template": row.carousel_template or "",
+        "carousel_look":   post_look(row),
         "slides_html":     row.slides_html,
         "caption":         row.caption,
         "replies":         row.replies or [],
@@ -708,11 +713,15 @@ def _downscale_for_vision(data: bytes, mime: str, max_edge: int = 1536) -> tuple
         return base64.b64encode(data).decode("ascii"), mime
 
 
-def _persist_slide_render(project_id: UUID, post_id: UUID, slide_id: str, png: bytes, size: str = RENDER_SIZES[0]) -> str:
+def _persist_slide_render(
+    project_id: UUID, post_id: UUID, slide_id: str, png: bytes, size: str = RENDER_SIZES[0], render_id: str = "",
+) -> str:
     """Best-effort: write a rasterized slide PNG to object storage + a
     ContentAsset row (asset_type='slide_render'). These composed renders are what
     both publish paths upload (publishing.pick_media), each to the platforms
-    whose frame it is. Returns the public url."""
+    whose frame it is. ``render_id`` names the one drawing a slide's frames
+    came from, so publishing never pairs a 4:5 frame with a newer 9:16 one.
+    Returns the public url."""
     width, height = (int(n) for n in size.split("x"))
     fname = f"{slide_id}-{uuid4().hex[:8]}.png"
     key = f"projects/{project_id}/renders/{fname}"
@@ -726,7 +735,7 @@ def _persist_slide_render(project_id: UUID, post_id: UUID, slide_id: str, png: b
             url=url,
             filename=fname,
             mime_type="image/png",
-            params={"slide_id": slide_id, "width": width, "height": height},
+            params={"slide_id": slide_id, "width": width, "height": height, **({"render_id": render_id} if render_id else {})},
         ))
         db.commit()
     return url
@@ -1538,6 +1547,9 @@ def build_content_tools_lc(
                     # A brand-new post is unsaved — the user's Save flips it
                     # pending → draft (see routes/content.py PATCH + the UI).
                     row = ContentPost(**values, status=ContentStatus.PENDING)
+                    # It keeps the brand look of the day it was made.
+                    proj = db.get(Project, project_id)
+                    row.carousel_look = look_for_new_post(proj.content_brand if proj else None, row.carousel_template)
                     db.add(row)
                 # A draft for a plan day fills that day now, in the same
                 # commit, not when the chat ends: a chat cut off mid-way used
@@ -2841,12 +2853,12 @@ def build_content_tools_lc(
 
             asset_url = ""
             try:
-                asset_url = _persist_slide_render(project_id, post_id, slide_id, png)
+                asset_url = _persist_slide_render(project_id, post_id, slide_id, png, render_id=render_id)
             except Exception:
                 logger.exception("render_slide: persist failed (returning image anyway)")
             for size, picture in _other_renders(other_sizes):
                 try:
-                    _persist_slide_render(project_id, post_id, slide_id, picture, size)
+                    _persist_slide_render(project_id, post_id, slide_id, picture, size, render_id=render_id)
                 except Exception:
                     logger.exception("render_slide: persist of the %s render failed", size)
 

@@ -17,8 +17,8 @@ import { APPS_PROTOCOL, FAILURE, LOG, META_MEDIA, META_THEME, META_VALUES, SEEK,
 export const READY_WITHIN_MS = 5000;
 export const SEEK_WITHIN_MS = 5000;
 
-/** The ways of moving a stage this app can drive. Time waits for the player's transport (#657, phase 3). */
-export const DRIVES = ["pages"];
+/** The ways of moving a stage this app can drive: it turns pages and it plays time. */
+export const DRIVES = ["pages", "time"];
 
 /** Why a stage could not be moved: a `FAILURE` code and the page's own words, clipped. */
 export class StageError extends Error {

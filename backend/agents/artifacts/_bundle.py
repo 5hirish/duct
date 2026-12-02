@@ -7,6 +7,228 @@ What this is and who reads it: agents/artifacts/__init__.py.
 # ruff: noqa
 
 ARTIFACTS = {
+    "duct/artifacts/captioned-short": {
+        "manifest": {
+            "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+            "id": "duct/artifacts/captioned-short",
+            "version": "1.0.0",
+            "title": "Captioned short",
+            "description": "A short vertical video with its words on screen: a hook over the first seconds and captions timed to the clip, kept clear of where TikTok, Reels and Shorts draw their own buttons. The clip plays under the words. Use for a short video that has to be understood with the sound off.",
+            "author": {
+                "name": "Duct",
+                "handle": "duct",
+            },
+            "license": "MIT",
+            "icons": [
+                {
+                    "src": "icons/icon.svg",
+                    "sizes": "any",
+                    "type": "image/svg+xml",
+                },
+            ],
+            "display": [
+                "page",
+            ],
+            "app": {
+                "kind": "static",
+                "entry": "page.html",
+                "data": "data.schema.json",
+            },
+            "stage": {
+                "sizes": [
+                    "1080x1920",
+                ],
+                "along": "time",
+                "fps": 30,
+                "length": {
+                    "@path": "/duration",
+                },
+                "under": {
+                    "@path": "/shots",
+                },
+            },
+            "exports": [
+                "video/mp4",
+                "image/png",
+            ],
+            "permissions": {
+                "connectors": {
+                    "required": [],
+                    "optional": [],
+                },
+                "model": False,
+                "actions": False,
+            },
+            "sample": "sample.json",
+        },
+        "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "https://getduct.ai/schemas/artifacts/captioned-short/data/v1.json",
+            "title": "One captioned short",
+            "type": "object",
+            "required": [
+                "duration",
+            ],
+            "additionalProperties": False,
+            "properties": {
+                "lang": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+                },
+                "duration": {
+                    "type": "number",
+                },
+                "hook": {
+                    "type": "object",
+                    "required": [
+                        "text",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                        },
+                        "until": {
+                            "type": "number",
+                        },
+                    },
+                },
+                "captions": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "items": {
+                        "$ref": "#/$defs/cue",
+                    },
+                },
+                "shots": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "$ref": "#/$defs/shot",
+                    },
+                },
+            },
+            "$defs": {
+                "cue": {
+                    "type": "object",
+                    "required": [
+                        "text",
+                        "from",
+                        "to",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                        },
+                        "from": {
+                            "type": "number",
+                        },
+                        "to": {
+                            "type": "number",
+                        },
+                    },
+                },
+                "shot": {
+                    "type": "object",
+                    "required": [
+                        "from",
+                        "to",
+                        "media",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "from": {
+                            "type": "number",
+                        },
+                        "to": {
+                            "type": "number",
+                        },
+                        "media": {
+                            "$ref": "#/$defs/clip",
+                        },
+                    },
+                },
+                "clip": {
+                    "type": "object",
+                    "required": [
+                        "type",
+                        "uri",
+                        "name",
+                        "mimeType",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "type": {
+                            "const": "resource_link",
+                        },
+                        "uri": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "name": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "description": {
+                            "type": "string",
+                        },
+                        "mimeType": {
+                            "type": "string",
+                            "pattern": "^video/[a-z0-9.+-]+$",
+                        },
+                        "digitalSourceType": {
+                            "type": "string",
+                        },
+                    },
+                },
+            },
+        },
+        "sample": {
+            "lang": "en",
+            "duration": 9,
+            "hook": {
+                "text": "Your product photos are costing you sales",
+                "until": 2.5,
+            },
+            "captions": [
+                {
+                    "text": "Show it in a hand",
+                    "from": 2.8,
+                    "to": 4.6,
+                },
+                {
+                    "text": "Take one photo in daylight",
+                    "from": 4.8,
+                    "to": 6.6,
+                },
+                {
+                    "text": "Lead with the one people saved",
+                    "from": 6.8,
+                    "to": 8.8,
+                },
+            ],
+        },
+        "files": {
+            "AGENTS.md": "74f0f93efa62e622cfe3f526bdfcd233d736205c17d0edb23b1f44d0c993a7c4",
+            "artifact.json": "808134bbd93d1f06631617f4011ec37fae8e8b5e331217b84a2efdd58aebbb89",
+            "data.schema.json": "1cb15d2de512699c29cc6204234b11da13600889b2afbf130b72e26b75ffabc3",
+            "icons/icon.svg": "1e8ff8d0786a33defdc0e7ed506b9edfff1e4af0fcc4722233d5eb0034aff143",
+            "page.html": "324ad2ff93c6b7605a3135df35b100ab64fca422511090e5ddd538c51ed7c160",
+            "sample.json": "e8ae861c651dfad8b9ae2d993b97e83342847c64c9ff35ebbe7d8e7da3c1c75e",
+            "tests/checks.json": "5ab3df49a3b285b1c7ee7d40286a706b6716cc0911aa999f3889ab958e11eb48",
+            "tests/runs/a-photo-for-a-clip.json": "4f52efddfb06ec543f4a495f5e0bfb3dc04f06079bbb558f9f9732a1547df400",
+            "tests/runs/cue-with-no-time.json": "84f5f7c40e5558a1e61cb4be8ce98cacabbce7dc787908ab0bb2117c06d7d26c",
+            "tests/runs/hook-only.json": "6dc3a2f776aa76bdd0d4617369643b19db2c8882adc0c1bab1454fc4990349da",
+            "tests/runs/long-words.json": "606c52ca5d20ca835a9da8ef2b5b9f5b18dcccb28e41d45808f3e5d2b40efa07",
+            "tests/runs/no-duration.json": "5610152c85638432230d996d19cab01ec973e4bbf3273e8fb4ba18566bf7736b",
+            "tests/runs/with-clip.json": "cc27c3149f723477f7e7aeffbbd620de0987bb6cf896e30eae15479a24d3627d",
+        },
+    },
     "duct/artifacts/carousel": {
         "manifest": {
             "$schema": "https://getduct.ai/schemas/artifact/v1.json",
@@ -362,7 +584,7 @@ ARTIFACTS = {
             "artifact.json": "5f325cc5edabd533d7e5fcf4224afdaba4a922f8520620e106a00038ca7996e6",
             "data.schema.json": "9294a7a7730884511016b38db5a50d5665c144bafec68cb974aa54f17943fb56",
             "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
-            "page.html": "bb40c1ca05286ec858259ad8c16f18a9f3d96bd8501515f8531dfcec082b13f9",
+            "page.html": "22092203da13b1f14024680ef6de949c9912cea043162ebcb84bf191232f2a33",
             "sample.json": "3bbe2c1ff6f19e15fdcfe79016a6a916fe5f2a768fe9fbc31e8c13b49ccc48ea",
             "tests/checks.json": "3df5e006a36355d0bf3c827fc814e92694c63e3ed9f3a121cdefc98b2859f8af",
             "tests/runs/drafting.json": "b4adc7fed794cca926ccade6128a3439fb1e15b04b37972c5156519347634b49",

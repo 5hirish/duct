@@ -1,9 +1,10 @@
 """A project's version of the carousel template: its colours and headline
 typeface (issue #657, phase 2).
 
-It lives in the project's ``content_brand`` JSON under ``carousel`` (no
-migration): the template it is a version of, by range, the version it was
-saved against, and the values it sets. The app holds those values to the
+It lives in the project's ``content_brand`` JSON under ``carousel``: the
+template it is a version of, by range, the version it was saved against, and
+the values it sets. A post made while one is saved keeps a copy
+(``ContentPost.carousel_look``), so posts already made keep their look. The app holds those values to the
 template's own schema before it draws with them (app/src/lib/carouselBrand.js);
 this module holds what is stored to the same shape, so a caller that skipped
 the Brand tab cannot store words where a colour goes. A colour ends up in a
@@ -63,4 +64,19 @@ def carousel_brand(content_brand: dict | None) -> dict | None:
     return saved
 
 
-__all__ = ["BRAND_KEY", "carousel_brand", "carousel_problems"]
+def look_for_new_post(content_brand: dict | None, carousel_template: str) -> dict | None:
+    """The look a post made now keeps (ContentPost.carousel_look): the
+    project's version, when the post is drawn by a template and the version
+    is in shape. A later change to the brand leaves the post as it was."""
+    return carousel_brand(content_brand) if carousel_template else None
+
+
+def post_look(post) -> dict | None:
+    """A post's own look, for the browser to draw it with, or None (the
+    template's own). Held to the same shape again: it was stored by an older
+    build, perhaps."""
+    look = getattr(post, "carousel_look", None)
+    return carousel_brand({BRAND_KEY: look}) if look else None
+
+
+__all__ = ["BRAND_KEY", "carousel_brand", "carousel_problems", "look_for_new_post", "post_look"]

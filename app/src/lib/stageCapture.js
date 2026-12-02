@@ -12,7 +12,7 @@
 // rules are an allowlist and a still that breaks one is refused whole
 // (`FAILURE.permission`): nothing is stripped and drawn anyway.
 
-import { FAILURE, STILL_LOADS, stageOf, stagePositions, stillAttribute, stillCss, stillElement } from "./artifactFormat.js";
+import { FAILURE, STILL_LOADS, stageOf, stagePositions, stillAttribute, stillCss, stillElement, stillMarkup } from "./artifactFormat.js";
 import { readHost } from "./artifactHost.js";
 import { withFramePolicy } from "./framePolicy.js";
 import { forShadowRoot, groundColor, waitForImages } from "./slideCapture.js";
@@ -71,6 +71,9 @@ export function sealStill(idoc, media = {}) {
     }
     const tag = stillElement(el.localName);
     if (tag) problems.push(tag);
+    // Nothing below an element's own shadow root is walked here, so a still
+    // holds none (`stillMarkup` refuses the markup that asks for one).
+    if (el.shadowRoot) problems.push("a shadow root: not part of a still");
     for (const attr of [...el.attributes]) {
       const name = attr.name.toLowerCase();
       const why = stillAttribute(name, attr.value, uris);
@@ -104,10 +107,13 @@ function loaded(iframe, html) {
 
 /**
  * One still, drawn to a base64 PNG (no `data:` prefix) at `width` by
- * `height`. Throws a `StageError`: `permission` when the still breaks the
+ * `height`. `clear` keeps a clear ground clear, for words that go over a film. Throws a `StageError`: `permission` when the still breaks the
  * rules, `block` when it could not be drawn.
  */
-export async function captureStill(html, { width, height, media = {} }) {
+export async function captureStill(html, { width, height, media = {}, clear = false }) {
+  // Refused before it is parsed: a shadow root is out of the walk's sight.
+  const unparsed = stillMarkup(html);
+  if (unparsed) throw new StageError(FAILURE.permission, unparsed);
   const iframe = document.createElement("iframe");
   // Parsed, never run: no scripts, and the frame policy stops it loading
   // anything while it is read.
@@ -155,7 +161,8 @@ export async function captureStill(html, { width, height, media = {} }) {
     const dataUrl = await domToPng(target, {
       width,
       height,
-      backgroundColor: groundColor(getComputedStyle(target).backgroundColor),
+      // A still that goes over a film keeps its clear ground.
+      backgroundColor: clear ? null : groundColor(getComputedStyle(target).backgroundColor),
       scale: 1,
     });
     const png = (dataUrl || "").split(",")[1] || "";
@@ -194,15 +201,32 @@ export async function captureStage({ artifact, run, media = {}, values = {}, siz
  * slide the agent asks to see is drawn this way at 9:16 and at 4:5.
  */
 export async function captureSizes({ artifact, run, media = {}, values = {}, sizes }) {
-  const { manifest, page } = artifact;
-  const stages = sizes.map((size) => stageOf(manifest, run, size));
+  const stages = sizes.map((size) => stageOf(artifact.manifest, run, size));
   if (stages.length === 0 || stages.some((s) => !s)) throw new StageError(FAILURE.contract, "the run does not say how long its stage is");
-  // The frame is as large as the largest size; each seek names its own.
-  const width = Math.max(...stages.map((s) => s.width));
-  const height = Math.max(...stages.map((s) => s.height));
+  return withStage({ artifact, run, media, values, stages }, async (seek) => {
+    const out = [];
+    for (const stage of stages) {
+      const frames = [];
+      for (const at of stagePositions(stage)) {
+        const { html } = await seek(stage, at, { still: true });
+        frames.push({ at, png: await captureStill(html, { width: stage.width, height: stage.height, media }) });
+      }
+      out.push({ stage, frames });
+    }
+    return out;
+  });
+}
+
+/**
+ * Frames a template's page off screen, sends it the run, and hands `work` a
+ * `seek(stage, at, options)` that fails the moment the page does. The frame
+ * is as large as the largest of `stages`; each seek names its own size.
+ */
+export async function withStage({ artifact, run, media = {}, values = {}, stages }, work) {
+  const { manifest, page } = artifact;
   const iframe = document.createElement("iframe");
   iframe.setAttribute("sandbox", "allow-scripts");
-  offscreen(iframe, width, height);
+  offscreen(iframe, Math.max(...stages.map((s) => s.width)), Math.max(...stages.map((s) => s.height)));
   const host = readHost();
   const theme = manifest.theme || {};
   let fail;
@@ -227,16 +251,7 @@ export async function captureSizes({ artifact, run, media = {}, values = {}, siz
   try {
     await Promise.race([ready, failed]);
     conn.show({ run, stage: stages[0], media, values, accents: { primary: theme.primary?.light, secondary: theme.secondary?.light } });
-    const out = [];
-    for (const stage of stages) {
-      const frames = [];
-      for (const at of stagePositions(stage)) {
-        const { html } = await Promise.race([conn.seek(stage, at, { still: true }), failed]);
-        frames.push({ at, png: await captureStill(html, { width: stage.width, height: stage.height, media }) });
-      }
-      out.push({ stage, frames });
-    }
-    return out;
+    return await work((stage, at, options) => Promise.race([conn.seek(stage, at, options), failed]));
   } finally {
     conn.close();
     iframe.remove();

@@ -1,0 +1,214 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* Clear, so the clip the host plays under this page shows through. */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+</style>
+<style id="look">
+  /* Everything one frame needs to be drawn. A still is this stylesheet and
+     the one .frame element, so no rule here may lean on html or body, and
+     none may hold a backslash. The ground is clear: the film is the host's. */
+  .frame {
+    /* Where words may sit. The margins keep clear of what TikTok, Reels and
+       Shorts draw over a video: tabs at the top, the caption and sound at the
+       bottom, buttons down the right (the same on both sides, so centred
+       words stay centred). */
+    --safe-top: 220px; --safe-bottom: 440px; --side: 140px;
+    position: relative; box-sizing: border-box; width: 1080px; height: 1920px; overflow: hidden;
+    background: transparent; color: #fff; text-align: center;
+    font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .frame * { box-sizing: border-box; margin: 0; padding: 0; }
+  .w { display: block; overflow-wrap: break-word; }
+
+  /* The hook: the first thing read, high in the frame, outlined so it reads
+     over any picture. */
+  .hook {
+    position: absolute; top: var(--safe-top); left: var(--side); right: var(--side);
+    max-height: 760px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .hook .w {
+    font-size: 84px; font-weight: 900; line-height: 1.1; letter-spacing: -2px; text-wrap: balance;
+    -webkit-text-stroke: 7px #000; paint-order: stroke fill;
+  }
+
+  /* A caption: one cue at a time, low in the frame, each line on its own pill. */
+  .cue {
+    position: absolute; bottom: var(--safe-bottom); left: var(--side); right: var(--side);
+    max-height: 520px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .cue .w { font-size: 62px; font-weight: 800; line-height: 1.7; letter-spacing: -1px; }
+  .cue .w > span { padding: 4px 22px; border-radius: 10px; background: rgba(0, 0, 0, 0.88); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// The captioned-short template: the words on screen for one moment of a video.
+//
+// It talks to its host in MCP Apps messages (JSON-RPC 2.0 over postMessage,
+// spec 2026-01-26). It asks to initialise, says it is ready, and is sent the
+// run as a tool result: `{ duration, hook: { text, until }, captions:
+// [{ text, from, to }], shots }`. The host then moves it with one request,
+// `ai.getduct/stage/seek` `{ at, frame }`: `at` is the moment, in seconds.
+// The reply comes once that moment is drawn, and carries the frame as a still
+// (markup, no script) when `frame` asks for one.
+//
+// It keeps no clock and plays nothing: the host plays the clips in `shots`
+// under this page and sends each moment. It requests nothing and holds no
+// words of its own.
+
+const SEEK = "ai.getduct/stage/seek";
+const STILL = "text/html";
+// No word is drawn smaller than this: it is read on a phone.
+const SMALLEST = 44;
+
+const stage = document.getElementById("stage");
+const look = document.getElementById("look").textContent;
+let data = null;
+let size = "1080x1920";
+let drawn = null; // what is on screen now: "hook|cue" and its frame
+let nextId = 1;
+const waiting = {};
+
+const send = (message) => parent.postMessage(Object.assign({ jsonrpc: "2.0" }, message), "*");
+const request = (method, params) =>
+  new Promise((done) => {
+    const id = nextId++;
+    waiting[id] = done;
+    send({ id, method, params });
+  });
+
+// A failure here is the host's to know about: MCP's logging notification.
+addEventListener("error", (e) => {
+  send({ method: "notifications/message", params: { level: "error", logger: "captioned-short", data: String(e.message).slice(0, 200) } });
+});
+
+// A line of the run's words: text nodes only, a line break for a line break.
+function words(parent, text, inner) {
+  const node = document.createElement("p");
+  node.className = "w";
+  node.setAttribute("dir", "auto");
+  const into = inner ? node.appendChild(document.createElement("span")) : node;
+  String(text).split("\n").forEach((line, i) => {
+    if (i > 0) into.appendChild(document.createElement("br"));
+    into.appendChild(document.createTextNode(line));
+  });
+  parent.appendChild(node);
+  return node;
+}
+
+// Words that do not fit their box are set smaller, a step at a time, never
+// below SMALLEST. A word wider than the box is hyphenated where the run says
+// its language, then set smaller, and only then broken where it falls.
+function fit(box, spoken) {
+  const line = box.querySelector(".w");
+  if (!line) return;
+  line.style.overflowWrap = "normal";
+  if (spoken && line.scrollWidth > line.clientWidth) {
+    line.style.setProperty("-webkit-hyphens", "auto");
+    line.style.setProperty("hyphens", "auto");
+    line.style.setProperty("hyphenate-limit-chars", "10 4 4");
+  }
+  let px = parseFloat(getComputedStyle(line).fontSize);
+  while ((line.scrollWidth > line.clientWidth || line.offsetHeight > box.clientHeight) && px > SMALLEST) {
+    px = Math.max(SMALLEST, Math.floor(px * 0.94));
+    line.style.fontSize = px + "px";
+  }
+  line.style.removeProperty("overflow-wrap");
+}
+
+// What shows at a moment: the hook until its time (the whole clip when it
+// names none), and the first caption whose time holds the moment.
+function moment(at) {
+  const hook = data.hook && at < (typeof data.hook.until === "number" ? data.hook.until : data.duration) ? data.hook : null;
+  const cues = data.captions || [];
+  let cue = -1;
+  for (let i = 0; i < cues.length; i++) {
+    if (at >= cues[i].from && at < cues[i].to) {
+      cue = i;
+      break;
+    }
+  }
+  return { hook: hook, cue: cue };
+}
+
+// Drawn only when what shows changes: a host playing sends sixty moments a
+// second, and most of them look like the one before.
+function draw(at) {
+  const now = moment(at);
+  const key = (now.hook ? "h" : "-") + "|" + now.cue + "|" + size;
+  if (drawn && drawn.key === key) return drawn.frame;
+  const frame = document.createElement("div");
+  frame.className = "frame";
+  frame.setAttribute("data-size", size);
+  if (data.lang) frame.setAttribute("lang", data.lang);
+  const boxes = [];
+  if (now.hook) {
+    const box = frame.appendChild(document.createElement("div"));
+    box.className = "hook";
+    words(box, now.hook.text, false);
+    boxes.push(box);
+  }
+  if (now.cue >= 0) {
+    const box = frame.appendChild(document.createElement("div"));
+    box.className = "cue";
+    words(box, data.captions[now.cue].text, true);
+    boxes.push(box);
+  }
+  stage.textContent = "";
+  stage.appendChild(frame);
+  boxes.forEach((box) => fit(box, data.lang));
+  drawn = { key: key, frame: frame };
+  return frame;
+}
+
+// The frame as a document with no script.
+const still = (frame) => '<!doctype html><html><head><meta charset="utf-8"><style>' + look + "</style></head><body>" + frame.outerHTML + "</body></html>";
+
+function seek(m) {
+  const p = m.params || {};
+  if (!data || typeof p.at !== "number" || !(p.at >= 0) || p.at > data.duration) {
+    send({ id: m.id, error: { code: -32602, message: "No such moment" } });
+    return;
+  }
+  if (typeof p.size === "string") size = p.size;
+  const frame = draw(p.at);
+  const result = { at: p.at };
+  if (p.frame === STILL) result.frame = { mimeType: STILL, text: still(frame) };
+  send({ id: m.id, result });
+}
+
+addEventListener("message", (e) => {
+  if (e.source !== parent) return;
+  const m = e.data;
+  if (!m || m.jsonrpc !== "2.0") return;
+  if (m.method === undefined) {
+    const done = waiting[m.id];
+    if (done) {
+      delete waiting[m.id];
+      done(m.result);
+    }
+  } else if (m.method === "ui/notifications/tool-result") {
+    const meta = m.params._meta || {};
+    data = m.params.structuredContent;
+    size = (meta["ai.getduct/stage"] || {}).size || size;
+    drawn = null;
+  } else if (m.method === SEEK) {
+    seek(m);
+  } else if (m.method === "ui/notifications/host-context-changed") {
+    // The words are the video's, not the app's: they do not follow the theme.
+  } else if (m.method === "ui/resource-teardown") {
+    send({ id: m.id, result: {} });
+  }
+});
+
+request("ui/initialize", { appCapabilities: { experimental: { "ai.getduct/stage": {} } } }).then(() => {
+  send({ method: "ui/notifications/initialized" });
+});
+</script>
+</body>
+</html>

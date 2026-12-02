@@ -99,6 +99,16 @@ draws the picture from it.
 > It may hold a picture written into it, a part of itself, and the run's own
 > media by `uri`. The app swaps each `uri` for the file it holds.
 
+## A film plays under the page
+
+A stage along time can name the clips that play under it (`under`). The app
+plays them in its own player and the template's page draws only the words,
+on a clear ground, at the clip's own time. A page in a sandbox cannot be
+handed a film, and a still of words alone needs none.
+
+Saving one records the clip with those stills over it, in the browser, as
+an MP4. It takes as long as the clip.
+
 ## A brand's version sets values
 
 ```json
@@ -136,12 +146,13 @@ shared folder carries it, so nothing is fetched.
 
 | Built | Not yet |
 |---|---|
-| The rules, with tests | A player for time, and video export on the desktop |
-| A player that turns the pages of a stage | Slides the agent lays out itself, on a template |
-| The first template, Carousel, at 9:16 and 4:5 | Instagram's 4:5 through PostBridge |
-| Pictures of every page, in Chromium and WebKit | A brand's own typeface or closing slide |
-| New carousel posts drawn by it, and sent to Instagram at 4:5 | |
-| A brand's version: its two colors and a headline typeface | |
+| The rules, with tests | Captions timed to speech |
+| A player that turns pages, and one that plays time | Frame-exact export, through Editor Studio's render helper |
+| Two templates: Carousel, and Captioned short | Slides the agent lays out itself, on a template |
+| Pictures of every page, in Chromium and WebKit | Instagram's 4:5 through PostBridge |
+| New carousel posts drawn by a template, Instagram at 4:5 | A brand's own typeface or closing slide |
+| A brand's version: its two colors and a headline typeface | More than one clip under a video's words |
+| A video saved with its words on it, as an MP4 | |
 
 A new carousel post can't carry a word under 44 px or under TikTok's
 buttons: the template sets none, so no check before publish is needed.

@@ -160,7 +160,8 @@ export async function postSlideRender(sessionId, { render_id, image_base64, size
     {
       method: "POST",
       headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ render_id, image_base64, sizes }),
+      // Only when there are some: a backend from before sizes refuses the field.
+      body: JSON.stringify({ render_id, image_base64, ...(Object.keys(sizes).length ? { sizes } : {}) }),
     },
   );
   return jsonOrThrow(res);
@@ -170,12 +171,20 @@ export async function postSlideRender(sessionId, { render_id, image_base64, size
  * GET one slide as stored, whether its post's carousel template draws it,
  * and its pictures as data: URLs: what the render_slide bridge needs to draw
  * it with the template. `{ drawn_by_template, template, slide, pictures }`.
+ * Null from a backend older than templates, which has no such route: the
+ * old engine draws the slide, as that backend expects.
  */
 export async function getSlideRun(sessionId, postId, slideId) {
   const url =
     `${BASE}/api/content/slide-run/${encodeURIComponent(sessionId)}` +
     `?post_id=${encodeURIComponent(postId)}&slide_id=${encodeURIComponent(slideId)}`;
   const res = await fetch(url, { headers: backendAuthedHeaders() });
+  // FastAPI's own 404 for a path it has no route for; a missing post or
+  // slide says why in `detail`, and stays an error.
+  if (res.status === 404) {
+    const body = await res.clone().json().catch(() => null);
+    if (body?.detail === "Not Found") return null;
+  }
   return jsonOrThrow(res);
 }
 
@@ -337,6 +346,35 @@ export async function restoreSlideVersion(postId, slideId, back = 1) {
 }
 
 /** Make one of a video post's takes the clip it publishes. Returns the post. */
+/** GET one of a post's takes as a Blob, to play under its words and record with them. */
+export async function getPostClip(postId, assetId) {
+  const res = await fetch(
+    `${BASE}/api/content/posts/${encodeURIComponent(postId)}/clip?asset_id=${encodeURIComponent(assetId)}`,
+    { headers: backendAuthedHeaders() },
+  );
+  if (!res.ok) throw new Error(`clip ${res.status}`);
+  return res.blob();
+}
+
+/**
+ * POST a take saved with the video's words on it (an MP4 Blob). It becomes
+ * the post's cut; the take it was made from stays. Resolves to the post.
+ */
+export async function savePostTake(postId, blob, { fromAssetId, seconds }) {
+  const form = new FormData();
+  form.append("from_asset_id", fromAssetId);
+  form.append("seconds", String(seconds));
+  form.append("file", blob, "with-words.mp4");
+  const res = await fetch(`${BASE}/api/content/posts/${encodeURIComponent(postId)}/video/takes`, {
+    method: "POST",
+    headers: backendAuthedHeaders(),
+    body: form,
+  });
+  const out = await jsonOrThrow(res);
+  invalidatePosts();
+  return out;
+}
+
 export async function selectPostVideo(postId, assetId) {
   const res = await fetch(
     `${BASE}/api/content/posts/${encodeURIComponent(postId)}/video/select`,

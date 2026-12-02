@@ -46,9 +46,11 @@ import {
   stageCapability,
   stageOf,
   stagePositions,
+  stageUnder,
   stillAttribute,
   stillCss,
   stillElement,
+  stillMarkup,
   toWebAppManifest,
   validate,
   validateManifest,
@@ -465,13 +467,41 @@ describe("a stage", () => {
   });
 
   it("is not met by a host that drives a stage another way", () => {
-    // This app turns pages and cannot yet play time: a video template is
-    // "update Duct" here, and a carousel is drawn.
-    expect(DRIVES).toEqual(["pages"]);
-    const host = { experimental: stageCapability(DRIVES) };
-    expect(missing(CAROUSEL, host)).toEqual([]);
-    expect(missing(SHORT, host)).toEqual([STAGE]);
+    // An app that only turns pages: a video template is "update Duct"
+    // there, and a carousel is drawn. This app does both.
+    const pagesOnly = { experimental: stageCapability(["pages"]) };
+    expect(missing(CAROUSEL, pagesOnly)).toEqual([]);
+    expect(missing(SHORT, pagesOnly)).toEqual([STAGE]);
+    expect(DRIVES).toEqual(["pages", "time"]);
+    expect(missing(SHORT, { experimental: stageCapability(DRIVES) })).toEqual([]);
     expect(missing(SHORT, { experimental: stageCapability() })).toEqual([]);
+  });
+
+  it("plays the run's clips under a stage along time, and only clips in shape", () => {
+    const UNDER = with_({ ...SHORT, stage: { ...SHORT.stage, under: { "@path": "/shots" } } });
+    expect(validateManifest(UNDER)).toEqual([]);
+    expect(validateManifest(with_({ ...CAROUSEL, stage: { ...CAROUSEL.stage, under: { "@path": "/shots" } } }))).toEqual([
+      "/stage/under: only a stage along time plays clips under it",
+    ]);
+    const clip = (id) => LINK(id, { mimeType: "video/mp4" });
+    const run = {
+      duration: 10,
+      shots: [
+        { from: 6, to: 14, media: clip("b") },           // runs past the end: cut to it
+        { from: 0, to: 6, media: clip("a") },
+        { from: 3, to: 2, media: clip("backwards") },
+        { from: 12, to: 14, media: clip("past-the-end") },
+        { from: 0, to: 4, media: LINK("a-photo") },        // not a clip
+        { from: 0, to: 4, media: "duct://assets/not-a-link" },
+        null,
+      ],
+    };
+    expect(stageUnder(UNDER, run)).toEqual([
+      { from: 0, to: 6, uri: "duct://assets/a", mimeType: "video/mp4" },
+      { from: 6, to: 10, uri: "duct://assets/b", mimeType: "video/mp4" },
+    ]);
+    expect(stageUnder(UNDER, { duration: 10 })).toEqual([]);
+    expect(stageUnder(SHORT, run), "a stage that names none").toEqual([]);
   });
 
   it("asks for a position at a size, and for a still only when it wants a picture", () => {
@@ -534,6 +564,12 @@ describe("a still", () => {
       expect(stillElement(tag), tag).toMatch(/not part of a still/);
     }
     for (const tag of ["div", "p", "img", "svg", "path", "span", "br"]) expect(stillElement(tag), tag).toBeNull();
+    // A shadow root is out of the walk's sight: what it holds would load unchecked.
+    for (const tag of ["template", "slot"]) expect(stillElement(tag), tag).toMatch(/not part of a still/);
+    expect(stillMarkup('<div class="frame"><template shadowrootmode="open"><img src="https://x.example/a.png"></template></div>')).toMatch(/shadow root/);
+    expect(stillMarkup('<div><TEMPLATE SHADOWROOTMODE="closed" shadowrootclonable></TEMPLATE></div>')).toMatch(/shadow root/);
+    expect(stillMarkup('<div><template shadowroot="open"></template></div>')).toMatch(/shadow root/);
+    expect(stillMarkup('<div class="frame"><p>words</p></div>')).toBeNull();
     expect(stillAttribute("onload", "x()")).toMatch(/runs nothing/);
     expect(stillAttribute("ONCLICK", "x()")).toMatch(/runs nothing/);
   });

@@ -326,7 +326,8 @@ def r2(monkeypatch) -> dict[str, bytes]:
 
 
 def _carousel(db, project, r2, *, renders) -> ContentPost:
-    """A two-slide carousel with a render of each (slide, size) in ``renders``."""
+    """A two-slide carousel with a render of each (slide, size) in ``renders``,
+    or (slide, size, drawing): a slide's frames from one drawing share its name."""
     from datetime import timedelta
 
     from agents.content.publishing import SLIDE_RENDER
@@ -340,13 +341,14 @@ def _carousel(db, project, r2, *, renders) -> ContentPost:
     db.add(post)
     db.commit()
     db.refresh(post)
-    for at, (slide_id, size) in enumerate(renders):
+    for at, (slide_id, size, *drawing) in enumerate(renders):
         width, height = (int(n) for n in size.split("x"))
-        url = f"{CDN}/renders/{slide_id}-{size}.png"
+        drawn = drawing[0] if drawing else f"draw-{slide_id}"
+        url = f"{CDN}/renders/{slide_id}-{drawn}-{size}.png"
         r2[url] = f"{slide_id} at {size}".encode()
         db.add(ContentAsset(
             project_id=project.id, post_id=post.id, url=url, filename=f"{slide_id}-{size}.png", mime_type="image/png",
-            asset_type=SLIDE_RENDER, source="render", params={"slide_id": slide_id, "width": width, "height": height},
+            asset_type=SLIDE_RENDER, source="render", params={"slide_id": slide_id, "width": width, "height": height, "render_id": drawn},
             created_at=WHEN + timedelta(seconds=at),
         ))
     db.commit()
@@ -394,6 +396,18 @@ def test_instagram_gets_the_9_16_slides_when_the_4_5_set_is_not_whole(db, projec
     # Some slides at 4:5 and the rest at 9:16 would be cut unevenly in the feed.
     _on_zernio(db, project, zernio, "instagram")
     post = _carousel(db, project, r2, renders=BOTH_FRAMES[:3])
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/publish", json={"social_account_ids": ["acc_instagram"]})
+
+    assert res.status_code == 200, res.text
+    assert len(zernio.uploads) == 2
+    assert all("customMedia" not in p for p in zernio.created()["platforms"])
+
+
+def test_instagram_gets_the_9_16_slides_when_a_slide_was_redrawn_at_9_16_alone(db, project, owner, zernio, r2):
+    # The 4:5 render of slide-01 is of the slide as it was before the redraw.
+    _on_zernio(db, project, zernio, "instagram")
+    post = _carousel(db, project, r2, renders=[*BOTH_FRAMES, ("slide-01", "1080x1920", "redraw")])
 
     res = _api(db, owner).post(f"/api/content/posts/{post.id}/publish", json={"social_account_ids": ["acc_instagram"]})
 

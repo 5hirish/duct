@@ -30,6 +30,7 @@ import { PlatformGlyph, platformMeta } from "./platformGlyphs";
 import SlidesCarousel from "./SlidesCarousel";
 import TemplateSlides from "./TemplateSlides";
 import { drawnByTemplate } from "@/lib/carouselRun";
+import { wordsOf } from "@/lib/shortRun";
 import PostVideo from "./PostVideo";
 import TextPostEditor from "./TextPostEditor";
 import CloneSourceNote from "./CloneSourceNote";
@@ -279,6 +280,9 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
     ? slides.map((s, i) => (i === slideIdx ? { ...versions[versions.length - back].slide, slide_id: s.slide_id } : s))
     : slides;
 
+  // A video post's words for the screen: its hook and its save line.
+  const videoWords = wordsOf(post);
+
   // The old slide engine's carousel: for a post made before templates, one
   // holding a slide the agent laid out itself, or an app with no version of
   // the post's template.
@@ -436,6 +440,7 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
                   postId={post.id}
                   video={post.video}
                   takes={Array.isArray(post.video_takes) ? post.video_takes : []}
+                  words={videoWords}
                   onChange={(updated) =>
                     setDraft((prev) => ({ ...(prev || payload), video: updated.video, video_takes: updated.video_takes }))
                   }

@@ -285,9 +285,12 @@ def pick_media(db: Session, post, *, allow_uncomposed: bool) -> MediaPick:
             by_url.setdefault(a.url, a)
 
     pick = MediaPick()
+    defaults: list[ContentAsset] = []
     for s in slides:
         sid = str(s.get("slide_id") or "")
         chosen = renders.get((sid, DEFAULT_FRAME))
+        if chosen is not None:
+            defaults.append(chosen)
         if chosen is None:
             photo = by_url.get(s.get("image_url") or "")
             if allow_uncomposed and photo is not None and not s.get("items"):
@@ -298,14 +301,23 @@ def pick_media(db: Session, post, *, allow_uncomposed: bool) -> MediaPick:
                 continue
         pick.files.append(_media_file(chosen, len(pick.files) + 1))
     # Another frame only when it is whole: a post that sent some slides at
-    # 4:5 and the rest at 9:16 would be cut unevenly in the feed.
+    # 4:5 and the rest at 9:16 would be cut unevenly in the feed. And only
+    # each slide's frame from the same drawing as its 9:16 render: a slide
+    # redrawn at 9:16 alone would otherwise go to Instagram as it was before.
     if not pick.missing and not pick.uncomposed:
         ids = [str(s.get("slide_id") or "") for s in slides]
         for size in RENDER_SIZES[1:]:
             at = [renders.get((sid, size)) for sid in ids]
-            if at and all(at):
+            if at and all(at) and all(_same_drawing(a, d) for a, d in zip(at, defaults)):
                 pick.sized[size] = [_media_file(a, i) for i, a in enumerate(at, 1)]
     return pick
+
+
+def _same_drawing(sized: ContentAsset, default: ContentAsset) -> bool:
+    """Whether two renders of a slide came from one drawing. A render from
+    before drawings were named matches nothing, so its slide takes 9:16."""
+    drawn = (sized.params or {}).get("render_id")
+    return bool(drawn) and drawn == (default.params or {}).get("render_id")
 
 
 async def load_sized(db: Session, post, pick: MediaPick, account_ids: list[str], spec) -> dict[str, list[tuple[bytes, MediaFile]]]:
