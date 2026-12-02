@@ -176,7 +176,9 @@ export const ARTIFACT_SCHEMA = {
         required: ["ref"],
         additionalProperties: false,
         properties: {
-          ref: { type: "string", pattern: `^${NAME}/skills/${NAME}${RANGE}$` },
+          // One somebody published ("duct/skills/seo-basics@^1"), or one the
+          // artifact carries in its own folder ("skills/fill-search-growth").
+          ref: { type: "string", pattern: `^(${NAME}/skills/${NAME}${RANGE}|skills/${NAME})$` },
           when: { type: "array", items: { type: "string", pattern: CONNECTOR } },
         },
       },
@@ -265,14 +267,25 @@ export const ARTIFACT_SCHEMA = {
   },
 };
 
+/** Every JSON Schema keyword `validate` enforces or reads past on purpose. */
+export const SCHEMA_KEYWORDS = [
+  "$schema", "$id", "$ref", "$defs", "title", "description",
+  "type", "required", "properties", "additionalProperties", "items",
+  "enum", "const", "pattern", "minLength", "maxLength", "minItems", "maxItems",
+  "minimum", "maximum", "oneOf",
+];
+
 const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v);
 const isType = (v, t) => typeOf(v) === t || (t === "number" && typeOf(v) === "integer");
 
 /**
  * `value` against a JSON Schema, as a list of what is wrong ("" paths are the
- * root). Only the keywords the two schemas here use: type, required,
+ * root). Only the keywords the schemas here use: type, required,
  * properties, additionalProperties: false, items, enum, const, pattern,
- * min/maxLength, min/maxItems, oneOf and local $ref. A real validator
+ * min/maxLength, min/maxItems, minimum/maximum, oneOf and local $ref.
+ * `SCHEMA_KEYWORDS` is that list, and a test holds every artifact's schema
+ * to it: the backend checks runs with a full validator, so a keyword this
+ * one skipped would be enforced on one side only. A real validator
  * replaces this when the format ships; the schemas are standard and will not
  * change for it.
  */
@@ -295,6 +308,10 @@ export function validate(schema, value, root = schema, at = "") {
       fail(`must be ${types.join(" or ")}`);
       return errors;
     }
+  }
+  if (typeof value === "number") {
+    if (schema.minimum != null && value < schema.minimum) fail(`less than ${schema.minimum}`);
+    if (schema.maximum != null && value > schema.maximum) fail(`more than ${schema.maximum}`);
   }
   if (typeof value === "string") {
     if (schema.minLength != null && value.length < schema.minLength) fail(`shorter than ${schema.minLength}`);
@@ -358,7 +375,39 @@ export function referencedPaths(manifest) {
     manifest.sample,
     manifest.values,
     manifest.template?.values,
+    ...ownSkills(manifest).map((dir) => `${dir}/SKILL.md`),
   ].filter(Boolean);
+}
+
+/**
+ * The skills an artifact carries in its own folder, as folder paths
+ * ("skills/fill-search-growth"). A skill is how the agent that fills the
+ * artifact learns to: an Agent Skills folder (agentskills.io), `SKILL.md`
+ * with its `name` and `description` up top and reference files beside it.
+ * It travels with the artifact because it is written against this exact
+ * data schema, and the two change in one commit under one lock.
+ */
+export const ownSkills = (manifest) => (manifest.skills || []).map((s) => s.ref).filter((ref) => /^skills\//.test(ref));
+
+/** `name` and `description` from a SKILL.md's front matter; empty when there is none. */
+export function skillMeta(text) {
+  const head = /^---\n([\s\S]*?)\n---\n/.exec(text || "");
+  if (!head) return {};
+  return Object.fromEntries(
+    head[1].split("\n").map((line) => /^([a-z-]+):\s*(.*)$/.exec(line)).filter(Boolean).map(([, key, value]) => [key, value.trim()]),
+  );
+}
+
+/**
+ * Each skill an artifact carries, ready for whoever reads skills:
+ * `{ name, description, files: { "SKILL.md": "…", "references/…": "…" } }`.
+ */
+export function skillsOf(manifest, files) {
+  return ownSkills(manifest).map((dir) => {
+    const own = Object.entries(files).filter(([path]) => path.startsWith(`${dir}/`));
+    const { name = "", description = "" } = skillMeta(files[`${dir}/SKILL.md`]);
+    return { name, description, files: Object.fromEntries(own.map(([path, text]) => [path.slice(dir.length + 1), text])) };
+  });
 }
 
 // Where a page reaches out: a tag's src or href, a stylesheet's url() or
@@ -398,7 +447,28 @@ export function checkBundle(manifest, files) {
     if (!/\.(html?|css|m?js|svg)$/i.test(path) || typeof text !== "string") continue;
     if (OUTSIDE.some((re) => re.test(text))) errors.push(`${path}: reaches outside the folder`);
   }
+  // A skill is words: instructions and reference files. One that carried a
+  // script would be code the agent's host runs, which is a different promise
+  // and a different review; nothing here runs one, so none is accepted.
+  for (const dir of ownSkills(manifest)) {
+    const meta = skillMeta(files[`${dir}/SKILL.md`]);
+    if (meta.name !== dir.slice("skills/".length)) errors.push(`${dir}/SKILL.md: its name must be its folder's name`);
+    if (!meta.description) errors.push(`${dir}/SKILL.md: needs a description, which is how an agent decides to read it`);
+    for (const path of Object.keys(files)) {
+      if (path.startsWith(`${dir}/`) && !/\.md$/i.test(path)) errors.push(`${path}: a skill holds markdown only`);
+    }
+  }
   return errors;
+}
+
+/**
+ * Every string a layout shows a person as written: each block's title and
+ * label, and each table column's title. What an artifact Duct ships must
+ * have a translation for (lib/artifactCopy.js).
+ */
+export function layoutStrings(layout) {
+  const strings = (layout?.components || []).flatMap((c) => [c.title, c.label, ...(Array.isArray(c.columns) ? c.columns.map((col) => col.title) : [])]);
+  return [...new Set(strings.filter((v) => typeof v === "string" && v))];
 }
 
 // --- Installing ----------------------------------------------------------------------

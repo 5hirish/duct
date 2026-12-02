@@ -1,0 +1,247 @@
+{
+  "version": "1.0",
+  "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+  "components": [
+    {
+      "id": "root",
+      "component": "Column",
+      "children": [
+        "summary",
+        "headline",
+        "clicks",
+        "queries",
+        "pages",
+        "rankings",
+        "signals",
+        "actions",
+        "sources"
+      ]
+    },
+    {
+      "id": "summary",
+      "component": "Summary",
+      "verdict": {
+        "@path": "/verdict"
+      },
+      "summary": {
+        "@path": "/summary"
+      },
+      "takeaway": {
+        "@path": "/takeaway"
+      },
+      "window": {
+        "@path": "/window"
+      }
+    },
+    {
+      "id": "headline",
+      "component": "KpiStrip",
+      "title": "Organic headline",
+      "items": {
+        "@path": "/headline"
+      },
+      "when": {
+        "@path": "/headline"
+      }
+    },
+    {
+      "id": "clicks",
+      "component": "Chart",
+      "title": "Organic clicks over the period",
+      "data": {
+        "@path": "/clicks/points"
+      },
+      "unit": {
+        "@path": "/clicks/unit"
+      },
+      "note": {
+        "@path": "/clicks/note"
+      },
+      "source": {
+        "@path": "/clicks/source"
+      },
+      "spec": {
+        "mark": "line",
+        "encoding": {
+          "x": {
+            "field": "date",
+            "type": "temporal"
+          },
+          "y": {
+            "field": "value",
+            "type": "quantitative"
+          }
+        }
+      },
+      "when": {
+        "@path": "/clicks/points"
+      }
+    },
+    {
+      "id": "queries",
+      "component": "Table",
+      "title": "Queries that moved",
+      "rows": {
+        "@path": "/queries/rows"
+      },
+      "note": {
+        "@path": "/queries/note"
+      },
+      "source": {
+        "@path": "/queries/source"
+      },
+      "columns": [
+        {
+          "field": "query",
+          "title": "Query"
+        },
+        {
+          "field": "clicks",
+          "title": "Clicks",
+          "format": "number"
+        },
+        {
+          "field": "clicks",
+          "against": "previous",
+          "title": "Change",
+          "format": "change"
+        },
+        {
+          "field": "impressions",
+          "title": "Impressions",
+          "format": "number"
+        },
+        {
+          "field": "ctr",
+          "title": "CTR",
+          "format": "percent"
+        },
+        {
+          "field": "position",
+          "title": "Position",
+          "format": "decimal"
+        }
+      ],
+      "when": {
+        "@path": "/queries/rows"
+      }
+    },
+    {
+      "id": "pages",
+      "component": "Table",
+      "title": "Pages that moved",
+      "rows": {
+        "@path": "/pages/rows"
+      },
+      "note": {
+        "@path": "/pages/note"
+      },
+      "source": {
+        "@path": "/pages/source"
+      },
+      "columns": [
+        {
+          "field": "page",
+          "title": "Page"
+        },
+        {
+          "field": "clicks",
+          "title": "Clicks",
+          "format": "number"
+        },
+        {
+          "field": "clicks",
+          "against": "previous",
+          "title": "Change",
+          "format": "change"
+        },
+        {
+          "field": "impressions",
+          "title": "Impressions",
+          "format": "number"
+        },
+        {
+          "field": "ctr",
+          "title": "CTR",
+          "format": "percent"
+        },
+        {
+          "field": "position",
+          "title": "Position",
+          "format": "decimal"
+        }
+      ],
+      "when": {
+        "@path": "/pages/rows"
+      }
+    },
+    {
+      "id": "rankings",
+      "component": "Table",
+      "title": "Rankings and volumes",
+      "rows": {
+        "@path": "/rankings/rows"
+      },
+      "note": {
+        "@path": "/rankings/note"
+      },
+      "source": {
+        "@path": "/rankings/source"
+      },
+      "columns": [
+        {
+          "field": "keyword",
+          "title": "Keyword"
+        },
+        {
+          "field": "position",
+          "title": "Position",
+          "format": "decimal"
+        },
+        {
+          "field": "volume",
+          "title": "Searches a month",
+          "format": "number"
+        }
+      ],
+      "when": {
+        "@path": "/rankings/rows"
+      }
+    },
+    {
+      "id": "signals",
+      "component": "SignalList",
+      "title": "What moved",
+      "items": {
+        "@path": "/signals"
+      },
+      "when": {
+        "@path": "/signals"
+      }
+    },
+    {
+      "id": "actions",
+      "component": "ActionList",
+      "title": "What to fix first",
+      "items": {
+        "@path": "/actions"
+      },
+      "when": {
+        "@path": "/actions"
+      }
+    },
+    {
+      "id": "sources",
+      "component": "Sources",
+      "sources": {
+        "@path": "/sources"
+      },
+      "gaps": {
+        "@path": "/could_not_check"
+      },
+      "method": {
+        "@path": "/method_note"
+      }
+    }
+  ]
+}

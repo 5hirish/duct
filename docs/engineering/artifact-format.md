@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-01
+**Author:** Shirish Kadam · **Updated:** 2026-12-02
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -31,6 +31,8 @@ being rebuilt. The SEO audit's report is the first one.
   own, which run in a sandbox.
 - **A carousel or a video is an artifact with a stage**: a fixed frame along
   pages or time. See [artifact-stage.md](artifact-stage.md).
+- **An agent fills an artifact; it does not write one.** It returns a run,
+  and the backend holds that run to the same schema the app does.
 
 ## The data is the contract
 
@@ -63,11 +65,59 @@ loads, the block that holds it shows the same data as plain text.
 A layout names Duct's blocks; it cannot bring one. That is the line between
 content anyone can supply and code only Duct ships.
 
+## An agent fills it
+
+The audit's report is filled by code: an adapter turns a stored audit into a
+run. The Search growth report (`app/src/artifacts/search-growth/`, #645) is
+the first one an agent fills. The insights agent used to write a growth
+report as blocks and their rows together, so the layout was invented again
+on every run. Now the layout is the artifact's, and the agent returns the
+numbers and the sentences.
+
+What a run goes through before it is stored:
+
+1. **What the layout cannot draw is taken out, on the record.** A field the
+   schema does not name, and the items of a list past its limit. Each is
+   noted and the notes are stored with the run (`meta.adjusted`).
+2. **What is wrong goes back once.** A required field missing, or a word
+   where a number goes, is sent back to the agent as the exact place and the
+   exact problem, for one more try.
+3. **A run that still fails is not stored.** The person keeps the report
+   they had, and is told this run failed.
+
+> **Rule:** a run quotes what a source returned. Where the report shows a
+> change, the run carries both numbers and the app subtracts.
+
+### The skill travels with the artifact
+
+How to fill an artifact is written once, as a skill in its folder
+(`skills/<name>/SKILL.md`, the [Agent Skills](https://agentskills.io/specification)
+shape): which pull fills which part, what each field must hold, what to leave
+out. The agent gets one line about it in its prompt and reads the body with
+one tool when it needs it.
+
+A skill is words only. A folder whose skill carries anything but markdown
+does not build: a script would be code the agent's host runs.
+
+### One schema, two validators
+
+The app checks a run with a small validator of its own and the backend with
+a full JSON Schema validator. Two things keep them in agreement:
+
+- A data schema may only use the keywords the app's validator enforces. The
+  build refuses any other.
+- Each folder's fixture runs say which are valid, and both sides are tested
+  against the same files.
+
+The backend cannot read the folders where it runs (its image is `backend/`
+alone), so the build writes it a copy: `backend/agents/artifacts/_bundle.py`,
+a generated Python module that a test holds to the folders it came from.
+
 ## One folder, so it can travel
 
 The folder is whole: the manifest, the layout, the schema, the blocks, an
-icon, a sample run and its tests. That is what makes three later things
-cheap.
+icon, a sample run, its tests and the skills that say how to fill it. That is
+what makes three later things cheap.
 
 1. **Saving** stores the folder's lock and the run.
 2. **Sharing** sends a folder that needs nothing fetched.
@@ -87,6 +137,10 @@ and so does a change to the artifact that breaks its own promise.
 ## What is not built yet
 
 - Artifacts made by anyone but Duct, and anywhere to publish one.
+- An agent writing a new artifact's layout. Today it fills ones that exist.
+- The other three growth reports as artifacts (#646), and refreshing one on
+  a schedule with what moved since last time (#631).
+- Skills from anyone but Duct, and skills that carry scripts.
 - Apps: a folder whose entry is a page of its own, static or built from React.
   The manifest already describes them; nothing runs one.
 - A journal of runs and failures per artifact.
@@ -100,6 +154,11 @@ and so does a change to the artifact that breaks its own promise.
   [`app/src/lib/artifactFormat.js`](../../app/src/lib/artifactFormat.js).
 - The first artifact, with its own editing notes:
   [`app/src/artifacts/site-health/`](../../app/src/artifacts/site-health/AGENTS.md).
+- The first one an agent fills:
+  [`app/src/artifacts/search-growth/`](../../app/src/artifacts/search-growth/AGENTS.md).
+  The backend's half is
+  [`backend/agents/artifacts/`](../../backend/agents/artifacts/__init__.py) and
+  [`backend/agents/insights/artifact_run.py`](../../backend/agents/insights/artifact_run.py).
 - How to add a block or change an artifact:
   [`app/AGENTS.md`](../../app/AGENTS.md), "Artifacts".
 - The standards: [Agent Skills](https://agentskills.io/specification),

@@ -3277,6 +3277,11 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgctxt "how much a number moved"
+msgid "Change"
+msgstr ""
+
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Change {n}"
 msgstr ""
@@ -3395,6 +3400,7 @@ msgstr ""
 msgid "Check which projects you picked, then try again."
 msgstr ""
 
+#: src/components/artifacts/blocks/ActionList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr ""
@@ -3519,6 +3525,7 @@ msgid "Clear filters"
 msgstr ""
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr ""
 
@@ -4351,6 +4358,10 @@ msgstr ""
 #~ msgid "Cross-agent invocations — coming soon"
 #~ msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgid "CTR"
+msgstr ""
+
 #: src/components/content/PlanPicker.jsx
 msgid "Current"
 msgstr ""
@@ -4774,6 +4785,7 @@ msgid "Do these next"
 msgstr ""
 
 #: src/components/artifacts/blocks/Details.jsx
+#: src/components/artifacts/blocks/SignalList.jsx
 msgid "Do this:"
 msgstr ""
 
@@ -5691,6 +5703,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/app/(app)/content/page.jsx
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr ""
@@ -6628,6 +6641,7 @@ msgstr ""
 msgid "How posts sound and what they must (or must not) say."
 msgstr ""
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr ""
@@ -6765,6 +6779,10 @@ msgstr ""
 
 #: src/lib/userProfile.js
 msgid "Impact and money first, few actions, no jargon"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "Impressions"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -7129,6 +7147,10 @@ msgstr ""
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "Keyword"
 msgstr ""
 
 #: src/components/connections/McpConnectors.jsx
@@ -8870,6 +8892,7 @@ msgstr ""
 msgid "Nothing here."
 msgstr ""
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr ""
@@ -9630,8 +9653,16 @@ msgstr ""
 msgid "Organic"
 msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgid "Organic clicks over the period"
+msgstr ""
+
 #: src/lib/usageApi.js
 msgid "Organic Growth"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "Organic headline"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -9688,6 +9719,11 @@ msgstr ""
 msgid "Owner:"
 msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgctxt "a page of a website"
+msgid "Page"
+msgstr ""
+
 #: src/app/not-found.js
 msgid "Page not found"
 msgstr ""
@@ -9707,6 +9743,10 @@ msgstr ""
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "Pages that moved"
+msgstr ""
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages without an H1 miss the primary on-page relevance signal."
@@ -10043,6 +10083,11 @@ msgstr ""
 
 #: src/lib/userProfile.js
 msgid "Português"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgctxt "rank in search results"
+msgid "Position"
 msgstr ""
 
 #: src/components/artifacts/host/TimeStage.jsx
@@ -10485,6 +10530,14 @@ msgstr ""
 msgid "qa-, @yourcompany.com, test-account"
 msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgid "Queries that moved"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "Query"
+msgstr ""
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr ""
@@ -10509,6 +10562,10 @@ msgstr ""
 msgid "Ran, proposed nothing"
 msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgid "Rankings and volumes"
+msgstr ""
+
 #: src/lib/contentReview.js
 msgid "reach"
 msgstr ""
@@ -10517,6 +10574,7 @@ msgstr ""
 msgid "Reach"
 msgstr ""
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr ""
@@ -11389,6 +11447,7 @@ msgstr ""
 #~ msgid "Revoking…"
 #~ msgstr ""
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
@@ -11996,6 +12055,10 @@ msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched TikTok"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "Searches a month"
 msgstr ""
 
 #: src/lib/agentScopes.js
@@ -12711,6 +12774,7 @@ msgstr ""
 msgid "Skip to main content"
 msgstr ""
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr ""
@@ -12878,6 +12942,7 @@ msgstr ""
 msgid "Sources"
 msgstr ""
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr ""
@@ -13240,6 +13305,7 @@ msgstr ""
 msgid "Take a fresh look"
 msgstr ""
 
+#: src/components/artifacts/blocks/Summary.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr ""
@@ -13250,6 +13316,10 @@ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
+msgstr ""
+
+#: src/components/artifacts/blocks/ActionList.jsx
+msgid "Takes:"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
@@ -14124,9 +14194,21 @@ msgstr ""
 msgid "This report has nothing stored to draw."
 msgstr ""
 
-#: src/components/artifacts/host/ArtifactView.jsx
-msgid "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written for a newer version of Duct. Reload the page to open it."
 msgstr ""
+
+#: src/components/artifacts/StoredArtifactRun.jsx
+#~ msgid "This report was written for a newer version of Duct. Update the app to open it."
+#~ msgstr ""
+
+#: src/components/artifacts/host/ArtifactView.jsx
+msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
+msgstr ""
+
+#: src/components/artifacts/host/ArtifactView.jsx
+#~ msgid "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
+#~ msgstr ""
 
 #: src/components/settings/AgentConsent.jsx
 msgid "This request has expired"
@@ -14904,6 +14986,7 @@ msgstr ""
 #~ msgid "Was: {was}"
 #~ msgstr ""
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
@@ -15019,6 +15102,7 @@ msgstr ""
 msgid "What changed since {since}?"
 msgstr ""
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr ""
@@ -15115,6 +15199,10 @@ msgstr ""
 msgid "What kind of post this recipe makes."
 msgstr ""
 
+#: src/lib/searchGrowthCopy.js
+msgid "What moved"
+msgstr ""
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "What shape the brief takes"
 #~ msgstr ""
@@ -15161,6 +15249,10 @@ msgstr ""
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What this plan tests"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "What to fix first"
 msgstr ""
 
 #: src/components/content/AccountsTab.jsx
@@ -15416,6 +15508,7 @@ msgstr ""
 msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
 msgstr ""
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
@@ -15484,6 +15577,10 @@ msgstr ""
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Worth adding next"
 #~ msgstr ""
+
+#: src/components/artifacts/blocks/ActionList.jsx
+msgid "Worth:"
+msgstr ""
 
 #. placeholder {0}: r.scroll_past
 #: src/components/content/PublishReviewPanel.jsx
