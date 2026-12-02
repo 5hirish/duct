@@ -22,6 +22,7 @@ import { ContentEvent, ContentStep, STEP_LABELS } from "../../lib/contentEvents"
 import { feedFromHistory } from "../../lib/contentFeed";
 import { captureSlideDocToPng } from "../../lib/slideCapture";
 import { carouselRun, templateFor } from "../../lib/carouselRun";
+import { brandVersion } from "../../lib/carouselBrand";
 
 /**
  * One slide drawn by its post's carousel template, for the agent's
@@ -41,6 +42,8 @@ async function renderWithTemplate(sessionId, event) {
     artifact,
     run: carouselRun([found.slide]),
     media: found.pictures || {},
+    // The project's own version of the template, when it keeps one.
+    values: brandVersion(found.brand, artifact).values,
     sizes: artifact.manifest.stage.sizes,
   });
   return { png: main.frames[0].png, sizes: Object.fromEntries(rest.map((set) => [set.stage.size, set.frames[0].png])) };

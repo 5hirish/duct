@@ -1608,6 +1608,10 @@ msgstr "7 dias"
 msgid "90 days"
 msgstr "90 dias"
 
+#: src/components/content/CarouselLook.jsx
+msgid "A caption over a photo"
+msgstr "Uma legenda sobre uma foto"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "A change"
 msgstr "Uma alteração"
@@ -1969,6 +1973,10 @@ msgstr "Adicione um pitch deck, um documento de posicionamento ou um resumo, e o
 #: src/components/content/WritingSamples.jsx
 msgid "Add a post"
 msgstr "Adicionar um post"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Add a primary or secondary color above to see it on the slides."
+msgstr "Adicione uma cor primária ou secundária acima para vê-la nos slides."
 
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Add a project"
@@ -6450,6 +6458,10 @@ msgstr "Deixe o Duct executar suas correções"
 msgid "Header for any agent"
 msgstr "Cabeçalho para qualquer agente"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Headlines"
+msgstr "Títulos"
+
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
@@ -6811,6 +6823,10 @@ msgstr "Nas palavras deles"
 #: src/lib/credentialStorage.js
 msgid "In your keychain"
 msgstr "No seu chaveiro"
+
+#: src/components/content/CarouselLook.jsx
+msgid "in your second color"
+msgstr "na sua segunda cor"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Include {name}"
@@ -8132,6 +8148,10 @@ msgstr "Novo"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "New accounts start at $0. Add a small amount on the billing page — an audit costs cents — then verify again."
 msgstr "Novas contas começam em $0. Adicione um pequeno valor na página de cobrança — uma auditoria custa centavos — e verifique novamente."
+
+#: src/components/content/CarouselLook.jsx
+msgid "New carousel posts take your primary color as the ground of text slides and your secondary behind pill captions. Posts already made keep their look."
+msgstr "Novos carrosséis usam sua cor primária como fundo dos slides de texto e a secundária atrás das legendas em pílula. Os posts já criados mantêm a aparência."
 
 #: src/components/content/FormatLibrary.jsx
 msgid "New format"
@@ -11632,6 +11652,10 @@ msgstr "Mesma lista de permissões que o Assistido, menos perguntas; suposiçõe
 msgid "sandboxed"
 msgstr "em sandbox"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Sans serif"
+msgstr "Sem serifa"
+
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
@@ -12225,6 +12249,10 @@ msgstr "Sequenciando a cadência de posts…"
 #: src/components/content/PlanChanges.jsx
 msgid "Series"
 msgstr "Série"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Serif"
+msgstr "Com serifa"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Serve the site over HTTPS and send plain HTTP there."
@@ -14585,6 +14613,10 @@ msgstr "Use o próximo modelo inferior quando um provedor estiver sem cota"
 msgid "Use the plan you already pay for"
 msgstr "Use o plano que você já paga"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Use these colors on carousels"
+msgstr "Usar estas cores nos carrosséis"
+
 #: src/components/insights/AccountSelect.jsx
 msgid "Use this account →"
 msgstr "Use esta conta →"
@@ -15425,6 +15457,10 @@ msgstr "Ganchos vencedores"
 msgid "Wins"
 msgstr "Conquistas"
 
+#: src/components/content/CarouselLook.jsx
+msgid "with a line under it"
+msgstr "com uma linha abaixo"
+
 #: src/lib/navigation.js
 msgid "Work"
 msgstr "Trabalho"
@@ -15906,6 +15942,10 @@ msgstr "Seu primeiro nome"
 #: src/components/content/FormatLibrary.jsx
 msgid "your formats"
 msgstr "seus formatos"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Your headline goes here"
+msgstr "Seu título vai aqui"
 
 #: src/lib/modelTiers.js
 msgid "Your key"

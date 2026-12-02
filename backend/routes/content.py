@@ -56,6 +56,7 @@ from starlette.status import HTTP_409_CONFLICT
 from agents.content.assessment import reassess_post
 from agents.content.channels import channel_payload, primary_channel, resolve as resolve_channel
 from agents.content.plan_period import PlanPeriod, requested_period
+from agents.content.carousel_brand import carousel_brand, carousel_problems
 from agents.content.voice_rules import VoiceRules, voice_problems, voice_rules_of
 from agents.content.publishing import (
     MediaUnreadable,
@@ -895,12 +896,15 @@ def get_slide_run(
         raise HTTPException(404, "Post not found")
     raw = _raw_slide(post, slide_id)
     if not drawn_by_template(post):
-        return {"drawn_by_template": False, "template": post.carousel_template, "slide": raw, "pictures": {}}
+        return {"drawn_by_template": False, "template": post.carousel_template, "slide": raw, "pictures": {}, "brand": None}
+    project = db.get(Project, post.project_id)
     return {
         "drawn_by_template": True,
         "template": post.carousel_template,
         "slide": raw,
         "pictures": _pictures_as_data(db, post, _slide_picture_urls(raw)),
+        # The project's own version of the template, when it keeps one.
+        "brand": carousel_brand(project.content_brand if project else None),
     }
 
 
@@ -1017,7 +1021,8 @@ class BrandContextIn(BaseModel):
     def _check_voice(cls, v: dict | None) -> dict | None:
         # The voice fields are read into every text draft, so their caps are
         # held here too, not only by the Brand tab that normally sends them.
-        problems = voice_problems(v)
+        # And the carousel look: its colours end up in a stylesheet.
+        problems = [*voice_problems(v), *carousel_problems(v)]
         if problems:
             raise ValueError(" ".join(problems))
         return v

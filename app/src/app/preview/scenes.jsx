@@ -104,6 +104,9 @@ import ArtifactView from "@/components/artifacts/host/ArtifactView";
 import StageView from "@/components/artifacts/host/StageView";
 import { sizeRatio } from "@/lib/artifactFormat";
 import { captureSizes } from "@/lib/stageCapture";
+import { brandValues } from "@/lib/carouselBrand";
+import { SAMPLE_BRAND } from "@/lib/__fixtures__/carouselBrand.mjs";
+import CarouselLook from "@/components/content/CarouselLook";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
@@ -2304,6 +2307,19 @@ const CAROUSEL_DRAFT_RUN = {
     { kind: "editorial", headline: "Linen, again", subtext: "the shirt that goes with everything", pending: "A linen shirt on a hanger" },
   ],
 };
+// A brand's version of the template: a deep primary, a light secondary, serif headlines.
+const BRAND_VALUES = brandValues({ ...SAMPLE_BRAND, headline: "serif" });
+
+function CarouselLookScene() {
+  const [on, setOn] = useState(true);
+  const [headline, setHeadline] = useState("serif");
+  return (
+    <div className="@container mx-auto max-w-3xl p-5">
+      <CarouselLook on={on} onOn={setOn} headline={headline} onHeadline={setHeadline} primary={SAMPLE_BRAND.primary} secondary={SAMPLE_BRAND.secondary} />
+    </div>
+  );
+}
+
 // A carousel template from a newer Duct: it runs along time, which this app cannot play yet.
 const SHORT_VIDEO = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/captioned-short", stage: { sizes: ["1080x1920"], along: "time", fps: 30, length: { "@path": "/duration" } } } };
 
@@ -2312,7 +2328,7 @@ const SHORT_VIDEO = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/a
  * sizes, through the same seek the player uses. Preview only; the publish
  * flow takes these pictures from `captureStage` itself.
  */
-function StageStills({ artifact, run }) {
+function StageStills({ artifact, run, values }) {
   const [sets, setSets] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -2321,7 +2337,7 @@ function StageStills({ artifact, run }) {
       try {
         // Every size in one framing of the template, as the agent's
         // render_slide draws a carousel slide.
-        const out = await captureSizes({ artifact, run, sizes: artifact.manifest.stage.sizes });
+        const out = await captureSizes({ artifact, run, values, sizes: artifact.manifest.stage.sizes });
         if (live) setSets(out);
       } catch (e) {
         if (live) setError(`${e.code || "failed"}: ${e.detail || e.message}`);
@@ -2330,7 +2346,7 @@ function StageStills({ artifact, run }) {
     return () => {
       live = false;
     };
-  }, [artifact, run]);
+  }, [artifact, run, values]);
   if (error) return <p role="alert" className="p-5 text-sm text-destructive">{error}</p>;
   if (!sets) return <p className="p-5 text-sm text-muted-foreground">Drawing every slide at every size…</p>;
   return (
@@ -2389,6 +2405,29 @@ export const SCENES = [
         <StageView artifact={CAROUSEL} run={CAROUSEL_DRAFT_RUN} />
       </div>
     ),
+  },
+  {
+    id: "stage-carousel-brand",
+    group: "Artifacts",
+    title: "A brand's version of the carousel",
+    state: "the sample post in a brand's colors, serif headlines",
+    note: "The same template and the same post, with a brand's values: its primary color is the ground of text slides, the collage and the before and after; its secondary sits behind pill captions (the last slide); headlines are set in the serif. The ink on each color is worked out, never chosen, so it always reads. Words over photos stay white. Check the text slide (5) and the pill slide (7) at both sizes.",
+    render: () => (
+      <>
+        <div className="mx-auto max-w-md p-5">
+          <StageView artifact={CAROUSEL} run={SAMPLE_CAROUSEL} values={BRAND_VALUES} />
+        </div>
+        <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} values={BRAND_VALUES} />
+      </>
+    ),
+  },
+  {
+    id: "carousel-look",
+    group: "Brand",
+    title: "The brand's carousel look, in the Brand tab",
+    state: "switched on: a headline choice and the slides as they will look",
+    note: "One switch and one choice under the brand's two colors. Switched off, only the switch and its sentence show. Switched on, the preview is the template itself drawn with the brand's values: change Headlines and the first slide's headline changes typeface; the second slide's pills take the secondary color.",
+    render: () => <CarouselLookScene />,
   },
   {
     id: "stage-carousel-stills",

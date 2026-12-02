@@ -83,18 +83,18 @@
   .c-stroke .sub { margin-top: 20px; font-size: 44px; font-weight: 700; line-height: 1.4; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
   .c-pill .head { font-size: 68px; font-weight: 800; line-height: 1.75; letter-spacing: -1px; text-wrap: wrap; }
   .c-pill .sub { margin-top: 24px; font-size: 44px; font-weight: 600; line-height: 1.75; text-wrap: wrap; }
-  .c-pill .w > span { padding: 4px 24px; border-radius: 10px; background: rgba(0, 0, 0, 0.88); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .c-pill .sub > span { padding: 2px 18px; border-radius: 8px; background: rgba(0, 0, 0, 0.78); }
+  .c-pill .w > span { padding: 4px 24px; border-radius: 10px; background: var(--accent, rgba(0, 0, 0, 0.88)); color: var(--accent-ink, #fff); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .c-pill .sub > span { padding: 2px 18px; border-radius: 8px; background: var(--accent, rgba(0, 0, 0, 0.78)); }
   .c-raw .head { font-size: 88px; font-weight: 800; line-height: 1.1; letter-spacing: -2.5px; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 0, 0, 0.45); }
   .c-raw .sub { margin-top: 20px; font-size: 50px; font-weight: 400; line-height: 1.48; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85); }
   .c-whisper .head { font-size: 44px; font-weight: 400; line-height: 1.4; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.8); }
   .c-whisper .sub { margin-top: 10px; font-size: 44px; font-weight: 300; line-height: 1.4; color: rgba(255, 255, 255, 0.5); }
 
   /* A statement on a plain ground: the app's own text card. */
-  .k-text { background: #0d0d0d; }
+  .k-text { background: var(--ground, #0d0d0d); color: var(--ink, #fff); }
   .k-text .box { justify-content: center; text-align: center; }
   .k-text .head { font-size: 116px; font-weight: 900; line-height: 0.95; letter-spacing: -4px; }
-  .k-text .sub { margin-top: 44px; font-size: 54px; font-weight: 500; line-height: 1.45; color: rgba(255, 255, 255, 0.58); }
+  .k-text .sub { margin-top: 44px; font-size: 54px; font-weight: 500; line-height: 1.45; opacity: 0.58; }
 
   /* Pictures in cells: a collage's four, a before and after's two. */
   .cell { position: relative; overflow: hidden; background: #15171c; }
@@ -104,7 +104,7 @@
     background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
   }
 
-  .k-collage { background: #0d0d0d; display: flex; flex-direction: column; padding: var(--safe-top) 32px var(--safe-bottom); }
+  .k-collage { background: var(--ground, #0d0d0d); color: var(--ink, #fff); display: flex; flex-direction: column; padding: var(--safe-top) 32px var(--safe-bottom); }
   /* The serif's ascent rises above its line box, so the title starts a little lower. */
   .k-collage .title { position: relative; flex: none; max-height: 30%; overflow: hidden; padding: 12px calc(var(--side) - 32px) 26px; text-align: center; }
   .k-collage .head { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 70px; line-height: 1.08; }
@@ -112,13 +112,17 @@
   .k-collage .cell { border-radius: 18px; }
   .k-collage .label .w { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 44px; line-height: 1.15; }
 
-  .k-ba { background: #0d0d0d; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px var(--safe-bottom); }
+  .k-ba { background: var(--ground, #0d0d0d); display: flex; flex-direction: column; gap: 10px; padding: 12px 12px var(--safe-bottom); }
   .k-ba .cell { flex: 1; border-radius: 20px; }
   .k-ba .label { padding: 44px calc(var(--side) - 12px) 28px; }
   .k-ba .label .w { font-size: 44px; font-weight: 800; line-height: 1.2; }
   .mark { position: absolute; top: 26px; left: 26px; z-index: 6; padding: 12px 26px; border-radius: 999px; font-size: 44px; font-weight: 900; letter-spacing: 1px; color: #fff; }
   .mark.dont { background: rgba(220, 38, 38, 0.95); }
   .mark.do { background: rgba(22, 163, 74, 0.95); }
+
+  /* A brand's version may set its headlines in the serif. Its one written-in
+     weight is bold, so nothing heavier is asked of it. */
+  .h-serif.k-photo .head, .h-serif.k-text .head { font-family: var(--serif); font-weight: 700; letter-spacing: -1px; }
 
   /* One picture on an ivory matte, a serif line under it. */
   .k-ed { background: #f4efe7; color: #2a2118; display: flex; flex-direction: column; align-items: center; padding: var(--safe-top) 92px var(--safe-bottom); }
@@ -155,6 +159,9 @@ const stage = document.getElementById("stage");
 const look = document.getElementById("look").textContent;
 let data = null;
 let media = {};
+// What a brand's version of this template sets (values.schema.json): its
+// ground, the ink on it, an accent and the headline's typeface.
+let values = {};
 let size = "1080x1920";
 let nextId = 1;
 const waiting = {};
@@ -262,6 +269,17 @@ function headAndSub(box, slide, inner) {
   if (slide.subtext) words("sub", box, slide.subtext, inner);
 }
 
+// A brand's values on the frame. Each colour is held to six hex digits here
+// too: a custom property takes any words, and a still that carried anything
+// else would be refused.
+const COLOURS = { ground: "--ground", ink: "--ink", accent: "--accent", accentInk: "--accent-ink" };
+function brand(frame) {
+  Object.keys(COLOURS).forEach((key) => {
+    if (/^#[0-9a-fA-F]{6}$/.test(String(values[key] || ""))) frame.style.setProperty(COLOURS[key], values[key]);
+  });
+  if (values.headline === "serif") frame.classList.add("h-serif");
+}
+
 // Each kind of slide: what it holds, and which boxes have words to fit.
 const KINDS = {
   photo(frame, slide, pics) {
@@ -322,6 +340,7 @@ async function draw(at) {
   const frame = document.createElement("div");
   frame.className = "frame " + CLASS[kind];
   frame.setAttribute("data-size", size);
+  brand(frame);
   if (data.lang) frame.setAttribute("lang", data.lang);
   const pics = [];
   const boxes = KINDS[kind](frame, slide, pics);
@@ -371,6 +390,7 @@ addEventListener("message", (e) => {
     const meta = m.params._meta || {};
     data = m.params.structuredContent;
     media = meta["ai.getduct/media"] || {};
+    values = meta["ai.getduct/values"] || {};
     size = (meta["ai.getduct/stage"] || {}).size || size;
   } else if (m.method === SEEK) {
     seek(m);

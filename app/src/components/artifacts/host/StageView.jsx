@@ -21,6 +21,7 @@ const FAILURE_COPY = {
 };
 
 const NO_MEDIA = {};
+const NO_VALUES = {};
 
 /**
  * An artifact with a stage, drawn from one run: a carousel, a page at a time.
@@ -39,6 +40,8 @@ const NO_MEDIA = {};
  * @param run           The data to draw.
  * @param media         Each of the run's media `uri`s to a data: URL. Keep
  *                      its identity stable: a new object sends the run again.
+ * @param values        What a brand's version of the template sets
+ *                      (lib/carouselBrand.js). Stable identity, like `media`.
  * @param index         The page shown, from 0. Leave out to let the player hold it.
  * @param onIndexChange `(index)` when the person turns the page.
  * @param size          One of the manifest's sizes. Leave out to let the player hold it.
@@ -51,6 +54,7 @@ export default function StageView({
   artifact,
   run,
   media = NO_MEDIA,
+  values = NO_VALUES,
   index,
   onIndexChange,
   size,
@@ -130,10 +134,10 @@ export default function StageView({
   const stageSize = stage?.size;
   useEffect(() => {
     if (!ready || !stage) return;
-    conn.current?.show({ run: JSON.parse(json), stage, media, accents: { primary, secondary } });
+    conn.current?.show({ run: JSON.parse(json), stage, media, values, accents: { primary, secondary } });
     // `stage` is a new object for the same run and size; its size stands for it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, json, stageSize, media, primary, secondary]);
+  }, [ready, json, stageSize, media, values, primary, secondary]);
   useEffect(() => {
     if (!ready || !stage) return undefined;
     let current = true;
@@ -144,7 +148,7 @@ export default function StageView({
       current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, json, stageSize, media, primary, secondary, at, fail]);
+  }, [ready, json, stageSize, media, values, primary, secondary, at, fail]);
 
   const box = useRef(null);
   const [boxWidth, setBoxWidth] = useState(340);

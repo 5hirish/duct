@@ -536,6 +536,9 @@ export const PICK = "ai.getduct/notifications/pick";
 export const STAGE = "ai.getduct/stage";
 export const SEEK = "ai.getduct/stage/seek";
 export const META_MEDIA = "ai.getduct/media";
+// What a brand's version of a template sets, beside the run: the values its
+// template's own schema allows (`fromTemplate`).
+export const META_VALUES = "ai.getduct/values";
 
 /** How MCP Apps names the place an artifact is being shown. */
 export const DISPLAY_MODE = { tile: "inline", page: "fullscreen", window: "fullscreen" };

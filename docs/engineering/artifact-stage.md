@@ -137,10 +137,11 @@ shared folder carries it, so nothing is fetched.
 | Built | Not yet |
 |---|---|
 | The rules, with tests | A player for time, and video export on the desktop |
-| A player that turns the pages of a stage | Brand versions drawn with their values |
-| The first template, Carousel, at 9:16 and 4:5 | Slides the agent lays out itself, on a template |
-| Pictures of every page, in Chromium and WebKit | Instagram's 4:5 through PostBridge |
+| A player that turns the pages of a stage | Slides the agent lays out itself, on a template |
+| The first template, Carousel, at 9:16 and 4:5 | Instagram's 4:5 through PostBridge |
+| Pictures of every page, in Chromium and WebKit | A brand's own typeface or closing slide |
 | New carousel posts drawn by it, and sent to Instagram at 4:5 | |
+| A brand's version: its two colors and a headline typeface | |
 
 A new carousel post can't carry a word under 44 px or under TikTok's
 buttons: the template sets none, so no check before publish is needed.

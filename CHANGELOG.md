@@ -52,6 +52,14 @@ published without one. The same script, with no arguments, holds
   Instagram the 4:5 slides and every other platform the 9:16, in one post.
   Posts made before keep the old engine, so nothing already sent looks
   different. Through PostBridge, every platform gets the 9:16 slides.
+- **Carousels in your brand's colors** (#657). In the Brand tab, under your
+  two colors, "Use these colors on carousels" gives new carousel posts your
+  primary color as the ground of text slides and your secondary behind pill
+  captions, with headlines in a sans or a serif. The text color on each is
+  worked out so it always reads, and the tab shows the slides as they will
+  look. It is your version of Duct's carousel template: it keeps working
+  when the template improves, and switching it off goes back to the
+  template's own look.
 - **The artifact format** (#630): the audit's report is the first thing built
   as an artifact, one self-contained folder (manifest, layout, data schema,
   its own blocks, tests and editing notes) that the app draws from a run of
