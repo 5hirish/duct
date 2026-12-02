@@ -40,7 +40,8 @@ ENTRY = re.compile(r"^## .*·\s*Discussion\b.*$", re.MULTILINE | re.IGNORECASE)
 APPROVED = re.compile(r"^- \[[xX]\] Approved to post\s*$", re.MULTILINE)
 POSTED = re.compile(r"^Posted:[ \t]*(\S*)[ \t]*$", re.MULTILINE)
 TITLE = re.compile(r"^Title:[ \t]*(.+?)[ \t]*$", re.MULTILINE)
-BODY = re.compile(r"<!-- discussion:start -->\n(.*?)\n<!-- discussion:end -->", re.DOTALL)
+BODY_END = "<!-- discussion:end -->"
+BODY = re.compile(r"<!-- discussion:start -->\n(.*?)\n" + BODY_END, re.DOTALL)
 BATCH_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # A backstop behind the skill's own privacy rules, not a replacement for
@@ -56,10 +57,18 @@ PRIVATE = {
 
 
 def sections(text: str) -> list[tuple[int, int]]:
-    """(start, end) of every Discussion entry: its heading to the next ``## ``."""
+    """(start, end) of every Discussion entry: its heading to the next ``## ``
+    after its body. A write-up has ``## `` headings of its own, so the search
+    for the next one starts at the entry's end marker, not at its heading (the
+    first body with sections was refused as having no markers)."""
+    heading = re.compile(r"^## ", re.MULTILINE)
+    entries = list(ENTRY.finditer(text))
     spans = []
-    for match in ENTRY.finditer(text):
-        nxt = re.compile(r"^## ", re.MULTILINE).search(text, match.end())
+    for i, match in enumerate(entries):
+        # Only this entry's own marker: one with no markers must not swallow the next.
+        limit = entries[i + 1].start() if i + 1 < len(entries) else len(text)
+        body_end = text.find(BODY_END, match.end(), limit)
+        nxt = heading.search(text, body_end if body_end != -1 else match.end())
         spans.append((match.start(), nxt.start() if nxt else len(text)))
     return spans
 

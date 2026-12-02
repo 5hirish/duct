@@ -137,6 +137,13 @@ For every survivor, write six lines. A blank line is a cut.
 3. **Proof:** the file, test, shot or measured number that makes it true,
    opened today. A claim checked against the pitch instead of the code is
    how a past blog post nearly said the opposite of the execution policy.
+   **And one source outside us:** every claim about how a tool, a model or a
+   platform behaves, his own included, is checked on the web against a
+   primary source (the vendor's docs, the paper, the code) and goes in the
+   batch with its link and the sentence quoted, copied from the page. A
+   claim the source contradicts is corrected or cut. A source that agrees
+   usually belongs in the post: "Anthropic's own guide says under 200 lines"
+   did more for a post about a 4,814-line instruction file than the number.
 4. **The visual:** one form from Phase 4's table.
 5. **The pasteable line:** the one sentence someone else would quote. Reach
    for an open-source launch came from strangers repeating one line, not
@@ -175,10 +182,28 @@ is the most common build-in-public mistake, and each network punishes it
 differently. The evidence behind each rule is in
 [`references/platforms.md`](references/platforms.md).
 
+**Tell it the way he would tell a friend.** The first draft of a post about
+trimming instruction files opened "My coding agent's instruction files had
+grown to 4,814 lines". His own version: "My Claude had been acting up crazy,
+forgetting skills, and I kept telling it 'hey, we already have this'… then
+it dawned on me it's been forever since I reviewed my agents file, lol".
+Same facts; only his is a post.
+
+- Open on the moment it went wrong for him, in first person, with the words
+  he actually said or typed. The session leads are where his phrasing is.
+- The number is the punchline, not the headline: the reader should feel the
+  problem before they are told its size.
+- The lesson, the source and the ask come after the story (on X, in the
+  replies), never in place of it.
+- A line marked "his to confirm" in the batch for anything that is his
+  memory of it and not provable from the repo. Never invent a feeling or a
+  duration for him.
+
 **X**
 
-- The first line is the whole post for most readers: the outcome or the
-  surprising fact. Plan for 280 characters unless he says he has Premium.
+- The first line is the whole post for most readers: the moment, in his
+  voice, that a reader has lived too. Plan for 280 characters a post unless
+  he says he has Premium; the lesson and the link go in his own replies.
 - One post with one strong visual beats a thread. Thread only when each post
   stands alone, four to seven of them, the first carrying the visual.
 - Link in the post when the click is the point; X said in July 2026 links are
@@ -193,7 +218,12 @@ differently. The evidence behind each rule is in
 **LinkedIn**
 
 - The first two lines (about 200 characters before "see more") carry the
-  outcome; nothing about Duct in them.
+  felt problem and the turn ("My Claude kept forgetting things I'd already
+  told it. The culprit was a file I hadn't read in forever."); nothing about
+  Duct in them. One bracketed line explains any term a product person or
+  founder may not know.
+- It ends on a question people can answer from their own week ("When did
+  you last read yours?"), never on a poll for agreement.
 - Concept explainers ship as a **document post** (a PDF carousel, Phase 4):
   6 to 10 pages, one idea a page, the outcome on the cover, the one ask last.
 - Link in the first comment by default; a body link was measured at about a
@@ -240,13 +270,17 @@ link, the link's place noted, and the X and LinkedIn pair on different days.
 
 ## Phase 4: make the media
 
-Pick the form by what the idea is, as `add-blog-post` Phase 4 does. Every
-post gets exactly one visual (a carousel counts as one).
+Every post gets exactly one visual (a carousel counts as one). It should
+look like something a person made between two commits, not like a company's
+template: if another company could post the image unchanged, pick another
+form. For a single image, try the forms in this order.
 
 | The idea is… | Form | How |
 |---|---|---|
+| a feeling every builder or marketer has had | **meme**: a template people already know, with his caption | pick from Imgflip's list (`curl -s https://api.imgflip.com/get_memes`), download the template into `media/`, caption it with a `.card.meme` in `cards.html` and render it. The template is a photo; the words are his. Never the image model for a meme: a drawn imitation of a known template reads as fake |
+| a number, a before and after, a thing that broke | **receipt**: the real output | a `.card.term` in `cards.html` holding output pasted from a command you ran today (or a screenshot of the real diff, test run or file). Paste it, never type it |
 | an abstract marketing principle | **mosaic illustration**: the idea as a Roman water system (a channel, a gate, a dry basin, a split aqueduct) | `mcp__gemini-image-generation__generate_image`, `gemini-3-pro-image` as the blog heroes use (about 13 US cents an image; a dollar sign followed by a digit here is read as a skill argument), `image_size: 2K`, `output_dir` set to the batch's `media/`, the absolute path of one `app/art-src/mosaic/*.jpg` in `input_image_paths` as the style reference, the `mosaic-panel` skill's stones, ground and border, **no lettering**. `aspect_ratio` `16:9` for X, `4:5` for LinkedIn. Engineering Rome, never togas or laurels. One re-roll at most |
-| a flow, a comparison, a number, a checklist | **card** in the site's brand | an HTML file of `.card` elements, rendered by `render.mjs` (below). Never the image model for anything with words or numbers: it misspells them |
+| a flow, a comparison, a checklist that needs explaining | **card** in the site's brand | an HTML file of `.card` elements, rendered by `render.mjs` (below). The plainest form, so the last one to reach for on a single image. Never the image model for anything with words or numbers: it misspells them |
 | a step-by-step explainer | **carousel** (LinkedIn document) | the same HTML, one `.card` per page, `render.mjs --pdf` |
 | how something is built | **diagram card**, and the same flow as Mermaid in the Discussion | a `.card` drawn in HTML and CSS, with seed data that makes the point (five invented posts, a made-up score) and says it is an example |
 | the product doing it | **product shot** | a scenario in `scripts/shots/shoot.mjs`, or a `/preview` scene on its fixtures; never a generated UI, never real customer data |
@@ -259,7 +293,8 @@ node .agents/skills/build-in-public/render.mjs <batch>/media/1-cards.html <batch
 
 `cards.html` holds the brand (Georgia display over system sans, navy,
 off-white, the orange for the one thing that matters, the italic accent on
-the second beat of a headline) at 1080×1350. Add `wide` to a card for X's
+the second beat of a headline) at 1080×1350, plus the meme and the receipt
+(commented examples at the bottom of the file). Add `wide` to a card for X's
 1600×900, `cover` to centre a single headline, `dark` for the closing card,
 and an `<img class="art">` to put a mosaic or shot inside one. Body text at
 40 px or more, labels never under 26 px, 80 px clear of every edge: at phone
@@ -271,8 +306,9 @@ Look at every image before it goes in the batch, and write its alt text
 after looking: one sentence a listener could picture, never the prompt.
 
 **Done when:** every post has exactly one visual in the batch's `media/`,
-each one looked at with alt text written after, every card within the size
-rules, and no words or numbers from the image model.
+chosen by the order above, each one looked at with alt text written after,
+every card within the size rules, every receipt pasted from a real run, and
+no words or numbers from the image model.
 
 ## Phase 5: hand over the batch
 
@@ -387,4 +423,6 @@ ends the run.
 - [ ] Every post passes the one rule: worth reading with Duct deleted
 - [ ] Every post names its goal, its reader and one ask; no goal three posts running
 - [ ] Every fact that began as a session lead is proven from the public repo
+- [ ] Every claim about a tool or platform has its outside source quoted in the batch
+- [ ] Each post opens on his moment, in his words; anything unprovable is marked "his to confirm"
 - [ ] No em dash anywhere
