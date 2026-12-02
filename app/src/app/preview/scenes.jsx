@@ -97,6 +97,9 @@ import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
+import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
 import ArtifactView from "@/components/artifacts/host/ArtifactView";
 import StageView from "@/components/artifacts/host/StageView";
 import { sizeRatio } from "@/lib/artifactFormat";
@@ -5547,6 +5550,37 @@ export const SCENES = [
       <div className="p-5">
         <ArtifactView artifact={ARTIFACTS["duct/artifacts/site-health"]} run={BROKEN_RUN} />
       </div>
+    ),
+  },
+  {
+    id: "search-growth-report",
+    group: "Reports",
+    title: "Search growth report",
+    state: "a full run: five numbers, a line, two tables, signals, actions",
+    note:
+      "The Search growth artifact (src/artifacts/search-growth) drawn from its sample run, through the same component a stored report opens in. The agent returned the numbers and the sentences; the layout is the artifact's. What to check: the verdict is the largest type on the page; the Change column is worked out by the app from two numbers the run carries, green up and red down; rankings is absent because this run has none (OpenSEO not connected), not drawn empty; what could not be checked is on the page, not behind a click. Narrow it to a phone: the tables scroll inside their card and the page does not.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_SAMPLE }} />
+    ),
+  },
+  {
+    id: "search-growth-report-quiet",
+    group: "Reports",
+    title: "Search growth report, a month where nothing moved",
+    state: "edge: the numbers, no tables, no signals, no actions",
+    note: "A run with a headline and nothing else to say. Every block with nothing in it is left out and the page closes up; the sources and what could not be checked stay.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_QUIET }} />
+    ),
+  },
+  {
+    id: "artifact-run-newer",
+    group: "Reports",
+    title: "A report this version of the app does not know",
+    state: "edge: a tab left open across a release",
+    note: "The stored row names an artifact this build does not carry. It is not guessed at from its data: the person is told to reload.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/not-yet" }, structured_json: {} }} />
     ),
   },
   {

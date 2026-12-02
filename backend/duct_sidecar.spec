@@ -53,6 +53,10 @@ _HIDDEN_PACKAGES = [
     "alembic",
     # ASGI server internals.
     "uvicorn",
+    # Checks an agent's run against its artifact's schema (agents/artifacts).
+    # The draft's metaschemas are JSON files in jsonschema_specifications.
+    "jsonschema",
+    "jsonschema_specifications",
 ]
 
 hiddenimports: list[str] = []

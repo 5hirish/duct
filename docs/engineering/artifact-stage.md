@@ -1,6 +1,6 @@
 # A stage: how an artifact becomes a carousel or a video
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-01
+**Author:** Shirish Kadam · **Updated:** 2026-12-02
 
 A carousel or a video is any artifact with a **stage**: a fixed frame that
 runs along pages or along time. One idea covers carousels, short videos and

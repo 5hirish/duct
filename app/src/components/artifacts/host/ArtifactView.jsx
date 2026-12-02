@@ -6,19 +6,29 @@ import { msg } from "@lingui/core/macro";
 import { Card } from "@/components/ui/card";
 import { FAILURE, resolve, shown, validate } from "@/lib/artifactFormat";
 import ActionCards from "../blocks/ActionCards";
+import ActionList from "../blocks/ActionList";
+import Chart from "../blocks/Chart";
+import DataTable from "../blocks/DataTable";
 import Details from "../blocks/Details";
+import KpiStrip from "../blocks/KpiStrip";
 import Overview from "../blocks/Overview";
+import SignalList from "../blocks/SignalList";
+import Sources from "../blocks/Sources";
+import Summary from "../blocks/Summary";
 import OwnBlock from "./OwnBlock";
 
 // The catalogue: the blocks the app draws for a layout. A layout names them;
 // it cannot bring one. What an artifact brings of its own is a page, drawn
 // by OwnBlock inside whichever of these holds it.
-const BLOCKS = { Overview, ActionCards, Details };
+// The first three are the audit's (#630); the rest are what a growth report
+// is made of (#645). A layout says "Table"; the file is DataTable because
+// ui/table already owns the name.
+const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, Table: DataTable, SignalList, ActionList, Sources };
 
 // Why an artifact could not be shown, in the person's words. The codes are
 // lib/artifactFormat.js FAILURE.
 const FAILURE_COPY = {
-  [FAILURE.contract]: msg`This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it.`,
+  [FAILURE.contract]: msg`This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it.`,
   [FAILURE.bundle]: msg`This report could not be loaded.`,
 };
 
