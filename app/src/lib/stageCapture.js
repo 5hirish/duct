@@ -35,8 +35,8 @@ function offscreen(iframe, width, height) {
 
 /**
  * A still's parsed document, held to the still rules. Returns its one frame
- * element, its stylesheets as the browser serialised them, and what was wrong
- * (empty when it may be drawn). The frame's media are swapped in place: a
+ * element, its stylesheets as the browser serialised them, the typefaces
+ * among them, and what was wrong (empty when it may be drawn). The frame's media are swapped in place: a
  * `src` that is one of the run's `uri`s becomes the file the host holds.
  *
  * The stylesheets are read back from the parser, not from the page's text,
@@ -46,9 +46,14 @@ export function sealStill(idoc, media = {}) {
   const uris = Object.keys(media);
   const problems = [];
   const rules = [];
+  const fonts = [];
   for (const sheet of idoc.styleSheets) {
     try {
-      for (const rule of sheet.cssRules) rules.push(rule.cssText);
+      for (const rule of sheet.cssRules) {
+        rules.push(rule.cssText);
+        // CSSRule.FONT_FACE_RULE: a typeface the still carries, written in.
+        if (rule.type === 5) fonts.push(rule.cssText);
+      }
     } catch {
       problems.push("a stylesheet that cannot be read");
     }
@@ -79,7 +84,7 @@ export function sealStill(idoc, media = {}) {
       }
     }
   }
-  return { frame, css, problems };
+  return { frame, css, fonts: fonts.join("\n"), problems };
 }
 
 function loaded(iframe, html) {
@@ -110,11 +115,12 @@ export async function captureStill(html, { width, height, media = {} }) {
   offscreen(iframe, width, height);
   document.body.appendChild(iframe);
   let host = null;
+  let lent = null;
   try {
     await loaded(iframe, withFramePolicy(html));
     const idoc = iframe.contentDocument;
     if (!idoc?.body) throw new StageError(FAILURE.block, "the still did not load");
-    const { frame, css, problems } = sealStill(idoc, media);
+    const { frame, css, fonts, problems } = sealStill(idoc, media);
     if (problems.length > 0) throw new StageError(FAILURE.permission, problems[0]);
     // Drawn from this document, in a shadow root, for the reason
     // lib/slideCapture.js gives: WebKit never finishes a capture taken
@@ -130,6 +136,14 @@ export async function captureStill(html, { width, height, media = {} }) {
     const style = document.createElement("style");
     style.textContent = forShadowRoot(css);
     root.appendChild(style);
+    // A typeface declared inside a shadow root is ignored, so the still's
+    // own are lent to this document while it is drawn. They passed the same
+    // rules: written in, never fetched.
+    if (fonts) {
+      lent = document.createElement("style");
+      lent.textContent = fonts;
+      document.head.appendChild(lent);
+    }
     const target = root.appendChild(document.importNode(frame, true));
     await waitForImages({ images: target.querySelectorAll("img") }, 5000);
     try {
@@ -153,6 +167,7 @@ export async function captureStill(html, { width, height, media = {} }) {
   } finally {
     iframe.remove();
     host?.remove();
+    lent?.remove();
   }
 }
 

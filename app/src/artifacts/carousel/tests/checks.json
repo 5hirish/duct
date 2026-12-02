@@ -1,14 +1,56 @@
 [
   {
     "run": "sample.json",
-    "stage": { "length": 5 },
+    "stage": {
+      "length": 7
+    },
     "expect": [
-      { "path": "/slides/0/kind", "equals": "photo" },
-      { "path": "/slides/0/media/type", "equals": "resource_link" }
+      {
+        "path": "/slides/0/caption",
+        "equals": "hook"
+      },
+      {
+        "path": "/slides/2/cells",
+        "length": 2
+      },
+      {
+        "path": "/slides/3/cells",
+        "length": 4
+      }
     ]
   },
-  { "run": "tests/runs/one-slide.json", "stage": { "length": 1 } },
-  { "run": "tests/runs/long-words.json", "stage": { "length": 2 } },
-  { "run": "tests/runs/no-slides.json", "valid": false },
-  { "run": "tests/runs/too-many-words.json", "valid": false }
+  {
+    "run": "tests/runs/one-slide.json",
+    "stage": {
+      "length": 1
+    }
+  },
+  {
+    "run": "tests/runs/long-words.json",
+    "stage": {
+      "length": 2
+    }
+  },
+  {
+    "run": "tests/runs/drafting.json",
+    "stage": {
+      "length": 3
+    }
+  },
+  {
+    "run": "tests/runs/no-slides.json",
+    "valid": false
+  },
+  {
+    "run": "tests/runs/too-many-words.json",
+    "valid": false
+  },
+  {
+    "run": "tests/runs/too-many-cells.json",
+    "valid": false
+  },
+  {
+    "run": "tests/runs/unknown-caption.json",
+    "valid": false
+  }
 ]

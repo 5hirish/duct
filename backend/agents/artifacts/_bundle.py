@@ -97,18 +97,79 @@ ARTIFACTS = {
                             "enum": [
                                 "photo",
                                 "text",
+                                "collage",
+                                "before-after",
+                                "editorial",
+                            ],
+                        },
+                        "caption": {
+                            "enum": [
+                                "hook",
+                                "stroke",
+                                "pill",
+                                "raw",
+                                "whisper",
                             ],
                         },
                         "headline": {
                             "type": "string",
-                            "maxLength": 120,
+                            "maxLength": 160,
                         },
                         "subtext": {
                             "type": "string",
-                            "maxLength": 200,
+                            "maxLength": 240,
                         },
                         "media": {
                             "$ref": "#/$defs/picture",
+                        },
+                        "pending": {
+                            "type": "string",
+                            "maxLength": 600,
+                        },
+                        "cells": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {
+                                "$ref": "#/$defs/cell",
+                            },
+                        },
+                    },
+                },
+                "cell": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "label": {
+                            "type": "string",
+                            "maxLength": 60,
+                        },
+                        "mark": {
+                            "type": "object",
+                            "required": [
+                                "tone",
+                                "text",
+                            ],
+                            "additionalProperties": False,
+                            "properties": {
+                                "tone": {
+                                    "enum": [
+                                        "dont",
+                                        "do",
+                                    ],
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 24,
+                                },
+                            },
+                        },
+                        "media": {
+                            "$ref": "#/$defs/picture",
+                        },
+                        "pending": {
+                            "type": "string",
+                            "maxLength": 600,
                         },
                     },
                 },
@@ -153,11 +214,12 @@ ARTIFACTS = {
                 {
                     "id": "hook",
                     "kind": "photo",
+                    "caption": "hook",
                     "headline": "Your product photos are costing you sales",
                     "subtext": "3 fixes that take ten minutes",
                     "media": {
                         "type": "resource_link",
-                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d98e5f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a3b2e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d98e5f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a3b2e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
                         "name": "hook",
                         "description": "A candle on a kitchen shelf",
                         "mimeType": "image/svg+xml",
@@ -165,49 +227,150 @@ ARTIFACTS = {
                 },
                 {
                     "id": "fix-1",
-                    "kind": "text",
-                    "headline": "1. Show it in a hand",
-                    "subtext": "Nobody can judge size from a white background.",
-                },
-                {
-                    "id": "fix-2",
                     "kind": "photo",
-                    "headline": "2. Take one photo in daylight",
-                    "subtext": "Indoor light turns every color yellow.",
+                    "caption": "stroke",
+                    "headline": "1. Show it in a hand",
+                    "subtext": "Nobody can judge size from a white background",
                     "media": {
                         "type": "resource_link",
-                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238fb8c9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232f5d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
-                        "name": "fix-2",
-                        "description": "The same candle by a window",
+                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d9a0a8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236e3640%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f7e1e4%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f7e1e4%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                        "name": "fix-1",
+                        "description": "A hand holding the candle",
                         "mimeType": "image/svg+xml",
                     },
                 },
                 {
+                    "id": "fix-2",
+                    "kind": "before-after",
+                    "cells": [
+                        {
+                            "label": "Indoor light turns it yellow",
+                            "mark": {
+                                "tone": "dont",
+                                "text": "\u2715 DON'T",
+                            },
+                            "media": {
+                                "type": "resource_link",
+                                "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d98e5f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a3b2e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                                "name": "lamp",
+                                "description": "The candle under a lamp",
+                                "mimeType": "image/svg+xml",
+                            },
+                        },
+                        {
+                            "label": "Daylight keeps the true color",
+                            "mark": {
+                                "tone": "do",
+                                "text": "\u2713 DO",
+                            },
+                            "media": {
+                                "type": "resource_link",
+                                "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238fb8c9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232f5d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                                "name": "window",
+                                "description": "The candle by a window",
+                                "mimeType": "image/svg+xml",
+                            },
+                        },
+                    ],
+                },
+                {
                     "id": "fix-3",
+                    "kind": "collage",
+                    "headline": "Four angles people save",
+                    "cells": [
+                        {
+                            "label": "In a hand",
+                            "media": {
+                                "type": "resource_link",
+                                "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d9a0a8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236e3640%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f7e1e4%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f7e1e4%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                                "name": "hand",
+                                "description": "In a hand",
+                                "mimeType": "image/svg+xml",
+                            },
+                        },
+                        {
+                            "label": "On the shelf",
+                            "media": {
+                                "type": "resource_link",
+                                "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d98e5f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a3b2e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                                "name": "shelf",
+                                "description": "On the shelf",
+                                "mimeType": "image/svg+xml",
+                            },
+                        },
+                        {
+                            "label": "Lit at night",
+                            "media": {
+                                "type": "resource_link",
+                                "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238fb8c9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232f5d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                                "name": "night",
+                                "description": "Lit at night",
+                                "mimeType": "image/svg+xml",
+                            },
+                        },
+                        {
+                            "label": "In the box",
+                            "media": {
+                                "type": "resource_link",
+                                "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a9b89a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2346553c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23eef0e4%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23eef0e4%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                                "name": "box",
+                                "description": "In the box",
+                                "mimeType": "image/svg+xml",
+                            },
+                        },
+                    ],
+                },
+                {
+                    "id": "why",
                     "kind": "text",
-                    "headline": "3. Lead with the photo people saved most",
-                    "subtext": "Your customers already voted.",
+                    "headline": "Lead with the photo people saved most",
+                    "subtext": "Your customers already voted",
+                },
+                {
+                    "id": "look",
+                    "kind": "editorial",
+                    "headline": "One honest photo",
+                    "subtext": "beats five perfect ones",
+                    "media": {
+                        "type": "resource_link",
+                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a9b89a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2346553c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23eef0e4%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23eef0e4%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                        "name": "look",
+                        "description": "The candle on linen",
+                        "mimeType": "image/svg+xml",
+                    },
                 },
                 {
                     "id": "close",
-                    "kind": "text",
+                    "kind": "photo",
+                    "caption": "pill",
                     "headline": "Try one fix on your best seller this week",
-                    "subtext": "Then compare it with the week before.",
+                    "subtext": "then compare it with the week before",
+                    "media": {
+                        "type": "resource_link",
+                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238fb8c9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232f5d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                        "name": "close",
+                        "description": "The candle, packed",
+                        "mimeType": "image/svg+xml",
+                    },
                 },
             ],
         },
         "files": {
-            "AGENTS.md": "f9fb63597014e567ea851f8345c7be94c117e030a1cd14dbd53874512cfa352d",
+            "AGENTS.md": "fd7809e9ff24e2c4dd506b6081da8d88d1c5db9e0ccbf00e8420a4863e998fe7",
+            "OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
             "artifact.json": "fa9167f186dbcd74d81fd43b263f814d437a4bb49df2132fcf031dd7ce5be95f",
-            "data.schema.json": "fcb3cd72d0bea13153ac270e9fea2ff3612a96ef0d0304d8cdcd634223aeedc2",
+            "data.schema.json": "47235b5ceec2dd684da86780e7c92d54452ee7e1e34d9b6dbfec01f26e3b5b16",
             "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
-            "page.html": "b6f63743f9aa77f7c467365b0e57b9ad57522cdf42755c5e3f1646c46f261edb",
-            "sample.json": "e2b16c30c026a16763a8545454f3488b6de2bba83d4a07bdf61d2f490a828dc3",
-            "tests/checks.json": "5c2df5d288361d4231719c8433588797f3432920bee3f9ac5bd7fb83d7b52fef",
-            "tests/runs/long-words.json": "4ff4fc1a519b24c9d50da801d667a63dd90f07cf823009fe08ffd9524b90fc15",
+            "page.html": "7bc5f8a5d3ab3dd3ca7a0ca614b511bd82b19f3ca6be95203d1df9def681d82a",
+            "sample.json": "3bbe2c1ff6f19e15fdcfe79016a6a916fe5f2a768fe9fbc31e8c13b49ccc48ea",
+            "tests/checks.json": "3df5e006a36355d0bf3c827fc814e92694c63e3ed9f3a121cdefc98b2859f8af",
+            "tests/runs/drafting.json": "b4adc7fed794cca926ccade6128a3439fb1e15b04b37972c5156519347634b49",
+            "tests/runs/long-words.json": "f6a86b1c5bba65a4d9a7e549cf890e57d7e15ec6a9d0e54f3bbe905b22eefe11",
             "tests/runs/no-slides.json": "1c08aa6664d3a08853325d9ae64b6bcfff3503c7e8da949f0d76d96419b26ddf",
             "tests/runs/one-slide.json": "fff2681bc01eaae37d076193a40c61248ecda1855793671a98e82bbcff785dc3",
-            "tests/runs/too-many-words.json": "3179a2a10e7b8df75ee5772c24416cce7d98b36f5f3e325c1ddcd504b6e9b2f0",
+            "tests/runs/too-many-cells.json": "6fb5980d976da94b2721722d7779424fa1c3061c217fd5509e481878fa597384",
+            "tests/runs/too-many-words.json": "802195668fa3dafa9bafa62fd6692c7ccd8c682913b830cdf0e85adb1d934609",
+            "tests/runs/unknown-caption.json": "49c2d4d90505138704b1d92710b5e8e18ab3bac40f248e66a619f7981c1cade8",
         },
     },
     "duct/artifacts/search-growth": {

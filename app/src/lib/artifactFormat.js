@@ -813,9 +813,14 @@ export function stillCss(cssText) {
   // still needs an escape, so none is allowed anywhere.
   if (text.includes("\\")) errors.push("an escape is not part of a still");
   if (/@import\b/i.test(text)) errors.push("@import: a still loads no stylesheet");
+  // What is inside a picture written into the stylesheet is the picture's,
+  // not the stylesheet's: a film grain drawn as `data:image/svg+xml,…`
+  // holds its own `url(%23n)`, and a picture loads nothing. With no escape
+  // allowed, a quoted data URL ends at the next quote of its kind.
+  const own = text.replace(/url\(\s*(?:"data:[^"]*"|'data:[^']*')\s*\)/gi, "url(data:)");
   // The two ways to name a picture without url().
-  if (/(?:^|[^a-z-])(?:-webkit-)?image(?:-set)?\(/i.test(text)) errors.push("image-set(): not part of a still");
-  for (const m of text.matchAll(/url\(\s*["']?\s*([^"')\s]*)/gi)) {
+  if (/(?:^|[^a-z-])(?:-webkit-)?image(?:-set)?\(/i.test(own)) errors.push("image-set(): not part of a still");
+  for (const m of own.matchAll(/url\(\s*["']?\s*([^"')\s]*)/gi)) {
     const v = m[1].toLowerCase();
     if (!v.startsWith("data:") && !v.startsWith("#")) {
       errors.push("url(): reaches outside the still");

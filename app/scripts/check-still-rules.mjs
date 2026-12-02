@@ -94,6 +94,7 @@ const SOUND = {
     `.frame{--safe-top:140px;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0))} .bg{position:absolute}`,
   ),
   "a slide that names the run's own picture": still(frame(`<img class="bg" src="duct://assets/photo-1" alt="">`)),
+  "a slide with a typeface written in": still(frame("<p>words</p>"), `@font-face{font-family:f;src:url("data:font/woff2;base64,d09GMgABAAAA") format("woff2")} .frame{font-family:f}`),
   "a drawing that points at parts of itself": still(
     frame(`<svg viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0" stop-color="red"/></linearGradient><path id="p" d="M0 0h10v10z"/></defs><rect width="10" height="10" fill="url(#g)" transform="translate(1 1) rotate(5)" mask="url(#g)"/><use href="#p"/></svg>`),
     `.frame svg{filter:url("#g")}`,
