@@ -106,16 +106,28 @@ the format is and why: [`docs/engineering/artifact-format.md`](../docs/engineeri
 The rules as code are `lib/artifactFormat.js`, and each artifact's own
 `AGENTS.md` says what must not change in it.
 
-- **An artifact is real files, and two generated ones follow them.** Edit the
-  folder, then `npm run artifacts:build`: it rewrites the folder's
-  `artifact.lock.json` (a hash of every file) and `src/artifacts/index.gen.js`
-  (what the app imports). `check:artifacts`, in `check:parity`, fails when
-  either is stale, the way `check:i18n` holds the catalogues.
+- **An artifact is real files, and three generated ones follow them.** Edit
+  the folder, then `npm run artifacts:build`: it rewrites the folder's
+  `artifact.lock.json` (a hash of every file), `src/artifacts/index.gen.js`
+  (what the app imports) and `backend/agents/artifacts/_bundle.py` (what the
+  agent that fills it reads: the schema, the sample and the skills).
+  `check:artifacts`, in `check:parity`, fails when any is stale, the way
+  `check:i18n` holds the catalogues.
 - **The data is the contract.** A run is held to the folder's
   `data.schema.json` before anything is drawn, and `ArtifactView` draws
   nothing from one that fails. Change the run's shape in the schema, the
   sample, the fixture runs and whatever builds the run (`lib/siteHealth.js`
-  for the audit) together. A field added later is optional.
+  for the audit) together. A field added later is optional. The backend
+  holds an agent's run to the same schema with a full validator, so the
+  schema may only use keywords `validate` enforces (`SCHEMA_KEYWORDS`); the
+  build refuses any other.
+- **A run quotes; the app works out.** A table column that shows a change
+  names two fields (`field` and `against`) and `DataTable` subtracts. A
+  number the model derived is not something a run carries.
+- **How to fill an artifact is a skill in its folder**
+  (`skills/<name>/SKILL.md`, named by the manifest's `skills`). Markdown
+  only; the build refuses a skill with anything else in it. Change it with
+  the schema, in the same commit.
 - **A carousel or a video is a `stage` on the manifest, never a new kind.**
   `stageOf`, `stagePositions`, `SEEK` and `fromTemplate` in
   `lib/artifactFormat.js` are the rules; nothing draws one yet (#657,
@@ -131,8 +143,13 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   same data as text when it fails. What a page writes back is clipped data,
   never an instruction (`clipLog`).
 - **A built-in artifact's words are translated here**: its layout is English,
-  and `lib/siteHealthCopy.js` maps each string to its `msg`. A test fails on
-  a layout string with no entry.
+  and a table beside `lib/artifactCopy.js` (`siteHealthCopy.js`,
+  `searchGrowthCopy.js`) maps each string to its `msg`. A test fails on a
+  layout string with no entry, and on an entry the layout no longer uses.
+- **A stored run is drawn by the artifact it names**
+  (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
+  `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
+  The layout comes from this build, never from the row.
 - **Its tests travel with it**: `tests/checks.json` says what must hold for
   each fixture run, and `artifactFormat.test.js` runs every folder's, so a
   change to a block that breaks an artifact fails `npm test`.

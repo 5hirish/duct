@@ -3271,6 +3271,11 @@ msgstr "Category"
 msgid "Change"
 msgstr "Change"
 
+#: src/lib/searchGrowthCopy.js
+msgctxt "how much a number moved"
+msgid "Change"
+msgstr "Change"
+
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Change {n}"
 msgstr "Change {n}"
@@ -3389,6 +3394,7 @@ msgstr "Check the connection. Behind a corporate proxy, Duct respects HTTPS_PROX
 msgid "Check which projects you picked, then try again."
 msgstr "Check which projects you picked, then try again."
 
+#: src/components/artifacts/blocks/ActionList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr "Check:"
@@ -3513,6 +3519,7 @@ msgid "Clear filters"
 msgstr "Clear filters"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr "Clicks"
 
@@ -4345,6 +4352,10 @@ msgstr "Critical"
 #~ msgid "Cross-agent invocations — coming soon"
 #~ msgstr "Cross-agent invocations — coming soon"
 
+#: src/lib/searchGrowthCopy.js
+msgid "CTR"
+msgstr "CTR"
+
 #: src/components/content/PlanPicker.jsx
 msgid "Current"
 msgstr "Current"
@@ -4768,6 +4779,7 @@ msgid "Do these next"
 msgstr "Do these next"
 
 #: src/components/artifacts/blocks/Details.jsx
+#: src/components/artifacts/blocks/SignalList.jsx
 msgid "Do this:"
 msgstr "Do this:"
 
@@ -5685,6 +5697,7 @@ msgstr "Facts"
 #~ msgstr "FAIL"
 
 #: src/app/(app)/content/page.jsx
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr "failed"
@@ -6610,6 +6623,7 @@ msgstr "How MCP connectors work"
 msgid "How posts sound and what they must (or must not) say."
 msgstr "How posts sound and what they must (or must not) say."
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr "How this was computed"
@@ -6748,6 +6762,10 @@ msgstr "Images"
 #: src/lib/userProfile.js
 msgid "Impact and money first, few actions, no jargon"
 msgstr "Impact and money first, few actions, no jargon"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Impressions"
+msgstr "Impressions"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Impressions, clicks and spend. Conversions stay in Ads Manager."
@@ -7108,6 +7126,10 @@ msgstr "Keys start with the prefix shown in the field. Copy it again from the co
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
 msgstr "Keys usually start with “{keyPrefix}”."
+
+#: src/lib/searchGrowthCopy.js
+msgid "Keyword"
+msgstr "Keyword"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Keyword volume, difficulty and backlinks for the topics you ask about."
@@ -8843,6 +8865,7 @@ msgstr "Nothing here with these filters."
 msgid "Nothing here."
 msgstr "Nothing here."
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr "nothing in the window"
@@ -9603,9 +9626,17 @@ msgstr "Or use your ChatGPT plan"
 msgid "Organic"
 msgstr "Organic"
 
+#: src/lib/searchGrowthCopy.js
+msgid "Organic clicks over the period"
+msgstr "Organic clicks over the period"
+
 #: src/lib/usageApi.js
 msgid "Organic Growth"
 msgstr "Organic Growth"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Organic headline"
+msgstr "Organic headline"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Organization settings → Service Accounts → Add. Grant it the project(s) Duct should read. Project tokens and API secrets cannot read the Query API."
@@ -9661,6 +9692,11 @@ msgstr "Owner"
 msgid "Owner:"
 msgstr "Owner:"
 
+#: src/lib/searchGrowthCopy.js
+msgctxt "a page of a website"
+msgid "Page"
+msgstr "Page"
+
 #: src/app/not-found.js
 msgid "Page not found"
 msgstr "Page not found"
@@ -9680,6 +9716,10 @@ msgstr "Pages answer in {ttfb} ms on average"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr "Pages excluded from the index. Verify these are intentional."
+
+#: src/lib/searchGrowthCopy.js
+msgid "Pages that moved"
+msgstr "Pages that moved"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages without an H1 miss the primary on-page relevance signal."
@@ -10012,6 +10052,11 @@ msgstr "Plus and Pro meter GPT usage in five-hour windows. Wait for it to reset,
 #: src/lib/userProfile.js
 msgid "Português"
 msgstr "Português"
+
+#: src/lib/searchGrowthCopy.js
+msgctxt "rank in search results"
+msgid "Position"
+msgstr "Position"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
@@ -10448,6 +10493,14 @@ msgstr "Putting it together"
 msgid "qa-, @yourcompany.com, test-account"
 msgstr "qa-, @yourcompany.com, test-account"
 
+#: src/lib/searchGrowthCopy.js
+msgid "Queries that moved"
+msgstr "Queries that moved"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Query"
+msgstr "Query"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr "Quick Wins"
@@ -10472,6 +10525,10 @@ msgstr "ran on its own"
 msgid "Ran, proposed nothing"
 msgstr "Ran, proposed nothing"
 
+#: src/lib/searchGrowthCopy.js
+msgid "Rankings and volumes"
+msgstr "Rankings and volumes"
+
 #: src/lib/contentReview.js
 msgid "reach"
 msgstr "reach"
@@ -10480,6 +10537,7 @@ msgstr "reach"
 msgid "Reach"
 msgstr "Reach"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr "read"
@@ -11348,6 +11406,7 @@ msgstr "Revoke invitation to {invitee}"
 #~ msgid "Revoking…"
 #~ msgstr "Revoking…"
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
@@ -11943,6 +12002,10 @@ msgstr "Searched the web"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched TikTok"
 msgstr "Searched TikTok"
+
+#: src/lib/searchGrowthCopy.js
+msgid "Searches a month"
+msgstr "Searches a month"
 
 #: src/lib/agentScopes.js
 msgid "Searches and adds to what Duct remembers"
@@ -12653,6 +12716,7 @@ msgstr "Skip for now"
 msgid "Skip to main content"
 msgstr "Skip to main content"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr "skipped"
@@ -12817,6 +12881,7 @@ msgstr "Source: {source}"
 msgid "Sources"
 msgstr "Sources"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr "Sources:"
@@ -13179,6 +13244,7 @@ msgstr "Take {number}, publishing"
 msgid "Take a fresh look"
 msgstr "Take a fresh look"
 
+#: src/components/artifacts/blocks/Summary.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr "Takeaway:"
@@ -13190,6 +13256,10 @@ msgstr "Takes"
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
 msgstr "Takes a minute · most audits cost about a cent"
+
+#: src/components/artifacts/blocks/ActionList.jsx
+msgid "Takes:"
+msgstr "Takes:"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Target contains"
@@ -14023,9 +14093,21 @@ msgstr "This report could not be loaded."
 msgid "This report has nothing stored to draw."
 msgstr "This report has nothing stored to draw."
 
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written for a newer version of Duct. Reload the page to open it."
+msgstr "This report was written for a newer version of Duct. Reload the page to open it."
+
+#: src/components/artifacts/StoredArtifactRun.jsx
+#~ msgid "This report was written for a newer version of Duct. Update the app to open it."
+#~ msgstr "This report was written for a newer version of Duct. Update the app to open it."
+
 #: src/components/artifacts/host/ArtifactView.jsx
-msgid "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
-msgstr "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
+msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
+msgstr "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
+
+#: src/components/artifacts/host/ArtifactView.jsx
+#~ msgid "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
+#~ msgstr "This report's data is not in the shape the report expects, so it is not shown. Run the audit again to replace it."
 
 #: src/components/settings/AgentConsent.jsx
 msgid "This request has expired"
@@ -14782,6 +14864,7 @@ msgstr "was “{replacedTitle}” until {replacedUntil}"
 #~ msgid "Was: {was}"
 #~ msgstr "Was: {was}"
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
@@ -14897,6 +14980,7 @@ msgstr "What autonomy allows"
 msgid "What changed since {since}?"
 msgstr "What changed since {since}?"
 
+#: src/components/artifacts/blocks/Sources.jsx
 #: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr "What could not be checked"
@@ -14993,6 +15077,10 @@ msgstr "What kind of memory"
 msgid "What kind of post this recipe makes."
 msgstr "What kind of post this recipe makes."
 
+#: src/lib/searchGrowthCopy.js
+msgid "What moved"
+msgstr "What moved"
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "What shape the brief takes"
 #~ msgstr "What shape the brief takes"
@@ -15040,6 +15128,10 @@ msgstr "What this page will hold"
 #: src/components/content/PlanStrategy.jsx
 msgid "What this plan tests"
 msgstr "What this plan tests"
+
+#: src/lib/searchGrowthCopy.js
+msgid "What to fix first"
+msgstr "What to fix first"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"
@@ -15294,6 +15386,7 @@ msgstr "Will be kept in this browser session only — cleared when you close the
 msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
 msgstr "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
 
+#: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
@@ -15358,6 +15451,10 @@ msgstr "Working…"
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Worth adding next"
 #~ msgstr "Worth adding next"
+
+#: src/components/artifacts/blocks/ActionList.jsx
+msgid "Worth:"
+msgstr "Worth:"
 
 #. placeholder {0}: r.scroll_past
 #: src/components/content/PublishReviewPanel.jsx
