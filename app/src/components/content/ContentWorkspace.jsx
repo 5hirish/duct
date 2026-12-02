@@ -22,6 +22,7 @@ import { ContentEvent, ContentStep, STEP_LABELS } from "../../lib/contentEvents"
 import { feedFromHistory } from "../../lib/contentFeed";
 import { captureSlideDocToPng } from "../../lib/slideCapture";
 import { carouselRun, templateFor } from "../../lib/carouselRun";
+import { mediaLinks } from "../../lib/artifactFormat";
 import { brandVersion } from "../../lib/carouselBrand";
 
 /**
@@ -38,10 +39,17 @@ async function renderWithTemplate(sessionId, event) {
   const [{ ARTIFACTS }, { captureSizes }] = await Promise.all([import("@/artifacts/index.gen"), import("@/lib/stageCapture")]);
   const artifact = templateFor({ carousel_template: found.template }, ARTIFACTS);
   if (!artifact) return null;
+  const run = carouselRun([found.slide]);
+  const media = found.pictures || {};
+  // A picture the server could not read would be drawn as "not made yet",
+  // saved, and published that way. Better the render fails: the agent is
+  // told, and the slide keeps no render until it can be drawn whole.
+  const unread = mediaLinks(run).filter((link) => !link.uri.startsWith("data:") && !media[link.uri]);
+  if (unread.length) throw new Error(`${unread.length} picture(s) could not be read`);
   const [main, ...rest] = await captureSizes({
     artifact,
-    run: carouselRun([found.slide]),
-    media: found.pictures || {},
+    run,
+    media,
     // The project's own version of the template, when it keeps one.
     values: brandVersion(found.brand, artifact).values,
     sizes: artifact.manifest.stage.sizes,

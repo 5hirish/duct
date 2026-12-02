@@ -9,6 +9,7 @@ import { FAILURE, missing, sizeRatio, stageCapability, stageOf, validate } from 
 import { readHost } from "@/lib/artifactHost";
 import { withFramePolicy } from "@/lib/framePolicy";
 import { DRIVES, connectStage } from "@/lib/stageHost";
+import TimeStage from "./TimeStage";
 import { cn } from "@/lib/utils";
 
 // Why a stage could not be shown, in the person's words. The codes are
@@ -24,7 +25,9 @@ const NO_MEDIA = {};
 const NO_VALUES = {};
 
 /**
- * An artifact with a stage, drawn from one run: a carousel, a page at a time.
+ * An artifact with a stage, drawn from one run: a carousel, a page at a
+ * time, or (a stage along time) a video's words played over its clip, which
+ * `TimeStage` draws with the same props.
  *
  * The template is a page the artifact brought, in a sandboxed frame under
  * the frame policy, at the stage's true size and scaled to fit: a word set
@@ -50,7 +53,12 @@ const NO_VALUES = {};
  * @param note          Shown beside the page count.
  * @param onFailure     `(code, detail)` when the stage could not be shown.
  */
-export default function StageView({
+export default function StageView(props) {
+  // A stage along time is played, not paged: its own player, the same rules.
+  return props.artifact?.manifest?.stage?.along === "time" ? <TimeStage {...props} /> : <PagesStage {...props} />;
+}
+
+function PagesStage({
   artifact,
   run,
   media = NO_MEDIA,

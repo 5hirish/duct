@@ -11,7 +11,8 @@
 // The words of those rules are unit-tested. Whether the walk meets every way
 // a browser can be asked to load something is not something Node can say: it
 // has no parser, and an escape can spell `url` in ways only a parser reads.
-// So this runs `sealStill` itself in both engines, on stills that each try
+// So this runs `stillMarkup` and `sealStill` itself in both engines, as
+// captureStill does, on stills that each try
 // one way out, and fails when one is let through or when any request leaves.
 // A still that passes is put in the document as the app would put it, so a
 // rule that stops refusing shows up twice: as a pass, and as a request.
@@ -85,6 +86,10 @@ const HOSTILE = {
   "a table background": still(frame(`<table background="${OUT}/background"><tr><td>x</td></tr></table>`)),
   "a link to follow": still(frame(`<a href="${OUT}/anchor">x</a>`)),
   "a second element beside the frame": still(`${frame("")}<img src="${OUT}/sibling">`),
+  // The parser makes these shadow roots, which a walk of the document never enters.
+  "a picture in an open shadow root": still(frame(`<div><template shadowrootmode="open" shadowrootclonable><img src="${OUT}/shadow-open"></template></div>`)),
+  "a stylesheet in a closed shadow root": still(frame(`<div><template shadowrootmode="closed" shadowrootclonable><style>p{background:url(${OUT}/shadow-closed)}</style><p>x</p></template></div>`)),
+  "a template holding a picture": still(frame(`<template><img src="${OUT}/template"></template>`)),
 };
 
 // What a real template sends. All must pass, and still reach nothing.
@@ -103,11 +108,14 @@ const SOUND = {
 
 const PAGE = `<!doctype html><html><body><script type="module">
 import { sealStill } from "/lib/stageCapture.js";
+import { stillMarkup } from "/lib/artifactFormat.js";
 import { withFramePolicy } from "/lib/framePolicy.js";
 // As lib/stageCapture.js captureStill does it, up to the drawing: parse the
 // still in a frame that runs nothing, seal it, and put a still that passed
 // into this document.
 window.seal = async (html, media) => {
+  const unparsed = stillMarkup(html);
+  if (unparsed) return { problems: [unparsed], src: null };
   const iframe = document.createElement("iframe");
   iframe.setAttribute("sandbox", "allow-same-origin");
   document.body.appendChild(iframe);

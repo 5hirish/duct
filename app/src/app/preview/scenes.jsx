@@ -101,11 +101,13 @@ import ArtifactView from "@/components/artifacts/host/ArtifactView";
 import StageView from "@/components/artifacts/host/StageView";
 import { sizeRatio } from "@/lib/artifactFormat";
 import { captureSizes } from "@/lib/stageCapture";
+import { exportClip, recordType } from "@/lib/stageExport";
 import { brandValues } from "@/lib/carouselBrand";
 import { SAMPLE_BRAND } from "@/lib/__fixtures__/carouselBrand.mjs";
 import CarouselLook from "@/components/content/CarouselLook";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
+import SAMPLE_SHORT from "@/artifacts/captioned-short/sample.json";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
 import PlanKanban from "@/components/content/PlanKanban";
 import PlanStrategy from "@/components/content/PlanStrategy";
@@ -1633,6 +1635,12 @@ function PostVideoScene() {
       <PostVideo postId="p0" video={null} takes={[]} />
       <PostVideo postId="p1" video={takes[0]} takes={[{ ...takes[0], is_cut: true }]} />
       <PostVideo postId="p3" video={takes[1]} takes={takes} />
+      <PostVideo
+        postId="p4"
+        video={{ ...takes[0], duration_seconds: 3 }}
+        takes={[{ ...takes[0], duration_seconds: 3, is_cut: true }]}
+        words={{ hook: "Your product photos are costing you sales", close: "Save this for your next shoot" }}
+      />
     </div>
   );
 }
@@ -2318,7 +2326,76 @@ function CarouselLookScene() {
 }
 
 // A carousel template from a newer Duct: it runs along time, which this app cannot play yet.
-const SHORT_VIDEO = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/captioned-short", stage: { sizes: ["1080x1920"], along: "time", fps: 30, length: { "@path": "/duration" } } } };
+const STEPPED = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/tap-through", stage: { sizes: ["1080x1920"], along: "steps", length: { "@path": "/steps" } } } };
+
+// The captioned-short template (src/artifacts/captioned-short), its sample
+// words over the preview's own clip.
+const SHORT = ARTIFACTS["duct/artifacts/captioned-short"];
+const SHORT_CLIP = { type: "resource_link", uri: "duct://assets/preview-clip", name: "preview-clip", mimeType: "video/mp4" };
+// The preview's clip is three seconds long, so the sample's nine are played at a third.
+const SHORT_SECONDS = 3;
+const scaled = (seconds) => Math.round((seconds * SHORT_SECONDS * 100) / SAMPLE_SHORT.duration) / 100;
+const SHORT_RUN = {
+  ...SAMPLE_SHORT,
+  duration: SHORT_SECONDS,
+  hook: { ...SAMPLE_SHORT.hook, until: scaled(SAMPLE_SHORT.hook.until) },
+  captions: SAMPLE_SHORT.captions.map((cue) => ({ ...cue, from: scaled(cue.from), to: scaled(cue.to) })),
+  shots: [{ from: 0, to: SHORT_SECONDS, media: SHORT_CLIP }],
+};
+
+function ShortScene({ run = SHORT_RUN }) {
+  // The clip's url on this origin, known only in the browser.
+  const [media, setMedia] = useState(null);
+  useEffect(() => setMedia({ [SHORT_CLIP.uri]: here(CLIP) }), []);
+  if (!media) return null;
+  return (
+    <div className="mx-auto max-w-md p-5">
+      <StageView artifact={SHORT} run={run} media={media} />
+    </div>
+  );
+}
+
+/** The export, run on a button: the clip with its words, as one MP4. Preview only. */
+function ShortExportScene() {
+  const [state, setState] = useState({ step: "idle" });
+  // What this browser records is known only in the browser.
+  const [type, setType] = useState(undefined);
+  useEffect(() => setType(recordType()), []);
+  async function save() {
+    setState({ step: "saving", done: 0, of: SHORT_SECONDS });
+    try {
+      const out = await exportClip({
+        artifact: SHORT,
+        run: SHORT_RUN,
+        media: { [SHORT_CLIP.uri]: here(CLIP) },
+        onProgress: (done, of) => setState({ step: "saving", done, of }),
+      });
+      setState({ step: "done", url: URL.createObjectURL(out.blob), type: out.type, bytes: out.blob.size, seconds: out.seconds });
+    } catch (e) {
+      setState({ step: "failed", why: `${e.code || "failed"}: ${e.detail || e.message}` });
+    }
+  }
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-4 p-5">
+      {type !== undefined && (
+        <p className="text-sm text-muted-foreground" data-record-type={type || "none"}>
+          {type ? `This browser records ${type}.` : "This browser records no MP4, so the export says so and records nothing."}
+        </p>
+      )}
+      <Button onClick={save} disabled={state.step === "saving"}>Save with the words on it</Button>
+      {state.step === "saving" && <p className="text-sm tabular-nums">Recording {state.done.toFixed(1)} of {state.of.toFixed(1)} s</p>}
+      {state.step === "failed" && <p role="alert" data-export="failed" className="text-sm text-destructive">{state.why}</p>}
+      {state.step === "done" && (
+        <div data-export="done" data-bytes={state.bytes} data-type={state.type} className="flex flex-col gap-2">
+          <video src={state.url} controls playsInline className="w-56 rounded-lg border border-border" />
+          <a href={state.url} download="captioned-short.mp4" className="text-sm underline">
+            {state.type} · {(state.bytes / 1e6).toFixed(1)} MB · {state.seconds.toFixed(1)} s
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * What a stage would publish: every page drawn to a PNG at each of its
@@ -2435,6 +2512,30 @@ export const SCENES = [
     render: () => <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />,
   },
   {
+    id: "stage-short",
+    group: "Artifacts",
+    title: "A short video with its words on screen",
+    state: "the template's sample words over the preview's clip",
+    note: "The captioned-short template (src/artifacts/captioned-short) on a stage along time. The clip is the app's own <video>; the words are the template's page in a sandboxed frame with a clear ground, laid over it. Press play: the hook stands for the first second, then three captions come and go with the clip (the preview's clip is three seconds long). Drag the slider: the clip and the words move together. What to check: the words are clear of the top, the bottom and the right, where TikTok draws its own; they follow no theme (look at it dark: the frame must not turn white).",
+    render: () => <ShortScene />,
+  },
+  {
+    id: "stage-short-long",
+    group: "Artifacts",
+    title: "A short video whose words are too long",
+    state: "edge: the longest hook and caption, in German",
+    note: "Words that do not fit are hyphenated, then set smaller, never under 44 px, and never out of their boxes: the hook keeps to the upper part of the frame and the caption to the lower.",
+    render: () => <ShortScene run={{ ...SHORT_RUN, lang: "de", hook: { text: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der ganzen Innenstadt", until: SHORT_SECONDS }, captions: [{ text: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder und Elektroroller in der Innenstadt, sagt die Straßenverkehrsordnung", from: 0, to: SHORT_SECONDS }] }} />,
+  },
+  {
+    id: "stage-short-export",
+    group: "Artifacts",
+    title: "A short video saved with its words on it",
+    state: "one button: record the clip with the words over it",
+    note: "The export: every frame is asked of the template as a still, each stretch where the words do not change becomes one picture on a clear ground, and the clip is played onto a canvas under the right picture and recorded with its own sound. It takes as long as the clip. What to check: the saved video is an MP4, as long as the clip, and its words come and go where the preview's do.",
+    render: () => <ShortExportScene />,
+  },
+  {
     id: "stage-contract-failed",
     group: "Artifacts",
     title: "A carousel whose slides break the template's contract",
@@ -2450,11 +2551,11 @@ export const SCENES = [
     id: "stage-host-too-old",
     group: "Artifacts",
     title: "A template this app is too old to play",
-    state: "error: a stage along time, which this app cannot drive yet",
-    note: "A template that runs along time (a short video) on an app that only turns pages. It is the app that is behind, not the template that is broken, so the person is told to update.",
+    state: "error: a stage along steps, a way of moving this app has not learned",
+    note: "A template from a newer Duct that moves in a way this app cannot drive (it turns pages and plays time). It is the app that is behind, not the template that is broken, so the person is told to update.",
     render: () => (
       <div className="mx-auto max-w-md p-5">
-        <StageView artifact={SHORT_VIDEO} run={{ duration: 12 }} />
+        <StageView artifact={STEPPED} run={{ steps: 4 }} />
       </div>
     ),
   },
@@ -4042,10 +4143,10 @@ export const SCENES = [
   },
   {
     id: "post-video",
-    state: "no clip · one take · three takes, an older one publishing",
+    state: "no clip · one take · three takes, an older one publishing · a take the post has words for",
     group: "PostViewport",
     title: "A video post's clip and its takes",
-    note: "What a video post shows where a slideshow shows its slides. Before the first clip, an empty state that says what to do. With takes, the player shows one and the strip under it switches between them; watching a take and choosing it are two separate acts, so comparing never changes what publishes. The tick marks the take that goes out.",
+    note: "What a video post shows where a slideshow shows its slides. Before the first clip, an empty state that says what to do. With takes, the player shows one and the strip under it switches between them; watching a take and choosing it are two separate acts, so comparing never changes what publishes. The tick marks the take that goes out. The last is a post with a hook and a save line: Text on screen shows the take with them over it, and Save with the words on it records the two as one video and makes it the take that publishes (it needs a backend, so here it fails with a sentence).",
     render: () => <PostVideoScene />,
   },
   {

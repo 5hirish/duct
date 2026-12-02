@@ -1016,6 +1016,10 @@ msgstr "{serverName} 未将此工具标记为只读，因此 Duct 会先询问�
 msgid "{share}% from cache"
 msgstr "{share}% 来自缓存"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "{shown} of {whole}"
+msgstr "{shown} / {whole}"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{size} context"
 msgstr "{size} 上下文"
@@ -5478,6 +5482,10 @@ msgstr "获取完整审计 →"
 msgid "Get your key from {vendor}"
 msgstr "从 {vendor} 获取你的密钥"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Getting the clip…"
+msgstr "正在获取片段…"
+
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
 msgid "GitHub"
@@ -8741,6 +8749,7 @@ msgstr "粘贴你的密钥"
 msgid "pasted image"
 msgstr "粘贴的图片"
 
+#: src/components/artifacts/host/TimeStage.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr "暂停"
@@ -8953,6 +8962,10 @@ msgstr "可学习的计划"
 msgid "Plans, briefs and every post are written in it."
 msgstr "计划、简报和每条帖子都用这种语言撰写。"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Play"
+msgstr "播放"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
 msgstr "趣味性"
@@ -8964,6 +8977,10 @@ msgstr "Plus 和 Pro 版每五小时计量一次 GPT 用量。请等待重置，
 #: src/lib/userProfile.js
 msgid "Português"
 msgstr "葡萄牙语"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Position in the video"
+msgstr "视频中的位置"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
@@ -9668,6 +9685,10 @@ msgstr "已记录"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "已记录 {recordedAgo}"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "Recording… {percent}%"
+msgstr "正在录制… {percent}%"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Recordings"
@@ -10469,6 +10490,10 @@ msgstr "保存项目"
 msgid "Save what's worth studying"
 msgstr "保存值得研究的内容"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Save with the words on it"
+msgstr "连同文字一起保存"
+
 #: src/lib/contentReview.js
 msgid "Save-worthiness"
 msgstr "保存价值"
@@ -10551,6 +10576,10 @@ msgstr "每篇帖子的保存和分享数，这是帖子报告中最接近意图
 msgid "Saving makes this project’s own copy, which replaces the built-in here. Reset it later to go back."
 msgstr "保存会创建此项目自己的副本，它将替换此处内置的。稍后重置即可恢复。"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Saving records the clip with its words, so it takes as long as the clip. Keep this tab open."
+msgstr "保存时会连同文字一起录制片段，所以耗时与片段一样长。请保持此标签页打开。"
+
 #: src/components/content/PublishModal.jsx
 msgid "Saving to {to}'s TikTok drafts…"
 msgstr "正在保存至 {to} 的 TikTok 草稿…"
@@ -10562,6 +10591,7 @@ msgstr "正在保存至 {to} 的 TikTok 草稿…"
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PostMetricsForm.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
 msgstr "正在保存…"
 
@@ -11954,6 +11984,14 @@ msgstr "文本"
 msgid "Text cards"
 msgstr "文本卡片"
 
+#: src/components/content/PostVideo.jsx
+msgid "text on screen"
+msgstr "带文字"
+
+#: src/components/content/PostVideo.jsx
+msgid "Text on screen"
+msgstr "画面文字"
+
 #: src/lib/contentEnums.js
 msgid "Text post"
 msgstr "文本帖子"
@@ -12400,9 +12438,17 @@ msgstr "来源、链接或原因。"
 msgid "The template did not answer, so these slides are not shown."
 msgstr "模板没有响应，因此这些幻灯片未显示。"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The template did not answer, so this video's words are not shown."
+msgstr "模板没有响应，因此此视频的文字未显示。"
+
 #: src/components/artifacts/host/StageView.jsx
 msgid "The template stopped while drawing these slides, so they are not shown."
 msgstr "模板在绘制这些幻灯片时停止了，因此它们未显示。"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The template stopped while drawing this video's words, so they are not shown."
+msgstr "模板在绘制此视频的文字时停止了，因此未显示。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
@@ -12423,6 +12469,14 @@ msgstr "模型读取的轮次是由这些内容在你消息的基础上组成的
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "供应商的 MCP 服务器"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "The video couldn't be saved. Try again."
+msgstr "无法保存视频。请重试。"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The words on screen"
+msgstr "画面上的文字"
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -12508,6 +12562,10 @@ msgstr "此成果文档没有可渲染的存储内容。"
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
 msgstr "此审计链接已失效。链接在 24 小时后过期。请再次输入你的网站以获取新的审计。"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "This browser can't save video. Open Duct in Chrome or in the desktop app."
+msgstr "此浏览器无法保存视频。请在 Chrome 或桌面应用中打开 Duct。"
 
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
@@ -12728,9 +12786,17 @@ msgstr "此标签页正在运行旧版本。重新加载将获取新版本——
 msgid "This template needs a newer Duct. Update Duct to see these slides."
 msgstr "此模板需要更新版本的 Duct。请更新 Duct 以查看这些幻灯片。"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "This template needs a newer Duct. Update Duct to see this video."
+msgstr "此模板需要更新版本的 Duct。请更新 Duct 以查看此视频。"
+
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."
 msgstr "此版本的 Duct 无法完成登录。请从 <0>getduct.ai/download</0> 更新应用并重试。"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "This video's words are not in the shape their template expects, so they are not shown."
+msgstr "此视频的文字不符合其模板要求的格式，因此未显示。"
 
 #: src/components/content/PlanList.jsx
 msgid "This week"
@@ -13246,10 +13312,15 @@ msgstr "通过 Duct"
 msgid "Video"
 msgstr "视频"
 
+#: src/components/artifacts/host/TimeStage.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Video clip"
 msgstr "视频片段"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Video preview"
+msgstr "视频预览"
 
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
@@ -14293,6 +14364,10 @@ msgstr "你的格式"
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
 msgstr "这里是你的标题"
+
+#: src/components/content/PostVideo.jsx
+msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
+msgstr "开头几秒显示你的钩子，结尾显示你的收藏提示，让视频在静音时也能看懂。"
 
 #: src/lib/modelTiers.js
 msgid "Your key"

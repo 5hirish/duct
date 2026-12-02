@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -616,15 +617,114 @@ def test_saving_a_brand_refuses_a_carousel_look_that_is_not_one(db, owner, proje
     assert project.content_brand["carousel"] == look
 
 
-def test_render_slide_is_handed_the_projects_carousel_look(db, owner, project, slideshow, monkeypatch):
+def test_a_post_keeps_the_carousel_look_it_was_made_with(db, owner, project, monkeypatch):
     look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"accent": "#c9a96e", "accentInk": "#000000"}}
     project.content_brand = {"carousel": look}
+    db.add(project)
+    db.commit()
+    api = _api(db, owner)
+
+    made = api.post("/api/content/posts", json={
+        "project_id": str(project.id), "post_dir_slug": "2026-12-02-look", "slides_html": "<div></div>",
+        "slides": [{"slide_id": "slide-01", "kind": "photo", "headline": "Daylight"}],
+    })
+    assert made.status_code == 201, made.text
+    assert made.json()["carousel_look"] == look and made.json()["carousel_template"]
+
+    # The brand changes; the post made before it does not.
+    project.content_brand = {"carousel": {**look, "values": {"ground": "#123456", "ink": "#ffffff"}}}
     db.add(project)
     db.commit()
     session = make_session("run-1", project.id, "draft_post")
     monkeypatch.setattr(content_routes, "get_session", lambda sid: session if sid == session.session_id else None)
 
-    res = _api(db, owner).get(f"/api/content/slide-run/{session.session_id}", params={"post_id": str(slideshow.id), "slide_id": "slide-01"})
+    res = api.get(f"/api/content/slide-run/{session.session_id}", params={"post_id": made.json()["id"], "slide_id": "slide-01"})
 
     assert res.status_code == 200, res.text
     assert res.json()["brand"] == look and res.json()["drawn_by_template"] is True
+    # A post made before any look was saved keeps the template's own.
+    post = db.get(ContentPost, UUID(made.json()["id"]))
+    post.carousel_look = None
+    db.add(post)
+    db.commit()
+    res = api.get(f"/api/content/slide-run/{session.session_id}", params={"post_id": str(post.id), "slide_id": "slide-01"})
+    assert res.json()["brand"] is None
+
+
+def test_the_draft_the_agent_shows_names_its_template_and_look(db, project, slideshow):
+    from agents.content.tools import _build_post_payload
+
+    look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"headline": "serif"}}
+    slideshow.carousel_look = look
+    shown = _build_post_payload(slideshow, db)
+    assert shown["carousel_template"] == slideshow.carousel_template != ""
+    assert shown["carousel_look"] == look
+    # A look stored out of shape is never handed on.
+    slideshow.carousel_look = {**look, "values": {"ground": "red"}}
+    assert _build_post_payload(slideshow, db)["carousel_look"] is None
+
+
+# --- a take saved with the video's words on it ---------------------------------------
+
+
+def _video_post(db, project, r2) -> tuple[ContentPost, ContentAsset]:
+    post = ContentPost(project_id=project.id, post_dir_slug="2026-12-02-video", post_type="video", status="draft",
+                       hook_text="Your product photos are costing you sales")
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    url = f"{CDN}/video/take-1.mp4"
+    r2[url] = b"\x00\x00\x00\x18ftypmp42 the clip"
+    take = ContentAsset(project_id=project.id, post_id=post.id, url=url, filename="take-1.mp4", mime_type="video/mp4",
+                        asset_type="generated", source="veo", prompt="A candle on a shelf", model="veo-3",
+                        params={"duration_seconds": 8, "aspect_ratio": "9:16", "cost_usd": 0.4})
+    db.add(take)
+    db.commit()
+    db.refresh(take)
+    return post, take
+
+
+def test_a_posts_clip_is_read_only_through_the_post_it_belongs_to(db, owner, project, r2, slideshow):
+    post, take = _video_post(db, project, r2)
+    api = _api(db, owner)
+
+    res = api.get(f"/api/content/posts/{post.id}/clip", params={"asset_id": str(take.id)})
+    assert res.status_code == 200 and res.content == r2[take.url]
+    assert res.headers["content-type"] == "video/mp4"
+    # Another post's id never reaches this post's take, nor a picture as a clip.
+    assert api.get(f"/api/content/posts/{slideshow.id}/clip", params={"asset_id": str(take.id)}).status_code == 404
+    stranger = User(email="stranger2@example.com")
+    db.add(stranger)
+    db.commit()
+    assert _api(db, stranger).get(f"/api/content/posts/{post.id}/clip", params={"asset_id": str(take.id)}).status_code == 404
+
+
+def test_a_take_saved_with_its_words_becomes_the_cut_and_keeps_the_take_it_came_from(db, owner, project, r2, monkeypatch):
+    post, take = _video_post(db, project, r2)
+    stored: dict[str, bytes] = {}
+    monkeypatch.setattr(content_routes.storage, "put_image", lambda key, data, _type: stored.setdefault(key, data) and f"{CDN}/{key}")
+    mp4 = b"\x00\x00\x00\x18ftypmp42" + b"with words" * 10
+    api = _api(db, owner)
+
+    def save(body, **form):
+        return api.post(f"/api/content/posts/{post.id}/video/takes",
+                        data={"from_asset_id": str(take.id), "seconds": "8.1", **form},
+                        files={"file": ("short.mp4", body, "video/mp4")})
+
+    res = save(mp4)
+    assert res.status_code == 201, res.text
+    cut = res.json()["video"]
+    assert cut["words_on_screen"] is True and cut["from_asset_id"] == str(take.id)
+    # What it says of its source is the source's own, not the upload's.
+    assert (cut["prompt"], cut["model"], cut["duration_seconds"]) == ("A candle on a shelf", "veo-3", 8.1)
+    assert list(stored.values()) == [mp4]
+    # The take it came from is still a take: the clip without words can be chosen again.
+    db.expire_all()
+    assert db.get(ContentAsset, take.id) is not None
+    assert {t["asset_id"] for t in res.json()["video_takes"]} >= {str(take.id), cut["asset_id"]}
+
+    # Not an MP4, whatever the header says; a length that is no length; another post's take.
+    assert save(b"<html>not a film</html>").status_code == 400
+    assert save(mp4, seconds="0").status_code == 400
+    assert save(mp4, from_asset_id=str(uuid4())).status_code == 404
+    assert len(stored) == 1

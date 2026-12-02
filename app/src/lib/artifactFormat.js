@@ -125,6 +125,11 @@ export const ARTIFACT_SCHEMA = {
         along: { enum: STAGE_ALONG },
         fps: { type: "integer" },
         length: { $ref: "#/$defs/bound" },
+        // Along time only: the clips that play under the page, as the run
+        // lists them (`stageUnder`). The host plays them and the page draws
+        // only what goes over them, on a clear ground: a page in a sandbox
+        // cannot be handed a film, and a still of words alone needs none.
+        under: { $ref: "#/$defs/bound" },
       },
     },
     // What it can be saved as. For a stage along pages, an image type is one
@@ -327,6 +332,7 @@ export function checkStage(manifest) {
   if (new Set(stage.sizes).size !== (stage.sizes || []).length) errors.push("/stage/sizes: the same size twice");
   if (stage.along === "time" && !(stage.fps >= 1 && stage.fps <= 120)) errors.push("/stage/fps: a stage along time needs a frame rate from 1 to 120");
   if (stage.along === "pages" && "fps" in stage) errors.push("/stage/fps: a stage along pages has no frame rate");
+  if (stage.along === "pages" && "under" in stage) errors.push("/stage/under: only a stage along time plays clips under it");
   for (const type of saves) {
     if (/^(video|audio)\//.test(type) && stage.along !== "time") errors.push(`/exports: ${type} needs a stage along time`);
   }
@@ -609,6 +615,25 @@ export function stageOf(manifest, run, size) {
   return { size: chosen, width, height, along: stage.along, fps: stage.fps ?? null, length };
 }
 
+/**
+ * The clips that play under a stage along time, in order: each a shot the
+ * run lists as `{ from, to, media }`, its media an MCP resource link to a
+ * video. A shot that is not in that shape, runs backwards or starts past the
+ * end is left out; none listed is an empty list, and the page stands on black.
+ */
+export function stageUnder(manifest, run) {
+  const path = manifest?.stage?.under?.["@path"];
+  const shots = typeof path === "string" ? pointer(run, path) : null;
+  const length = stageOf(manifest, run)?.length ?? 0;
+  if (!Array.isArray(shots)) return [];
+  return shots
+    .filter((s) => s && typeof s === "object" && s.media?.type === RESOURCE_LINK && typeof s.media.uri === "string")
+    .filter((s) => /^video\//.test(String(s.media.mimeType || "")))
+    .filter((s) => Number.isFinite(s.from) && Number.isFinite(s.to) && s.from >= 0 && s.to > s.from && s.from < length)
+    .map((s) => ({ from: s.from, to: Math.min(s.to, length), uri: s.media.uri, mimeType: s.media.mimeType }))
+    .sort((a, b) => a.from - b.from);
+}
+
 /** A frame size as the ratio people call it: "1080x1920" is "9:16". */
 export function sizeRatio(size) {
   const [width, height] = String(size).split("x").map(Number);
@@ -697,13 +722,23 @@ export function seekResult(result, params) {
 // it: nothing in it may run, and the only things it may load are a picture
 // written into it, a part of itself, or one of the run's own media by `uri`
 // (which the host swaps for the file it holds).
-const STILL_TAGS = /^(script|iframe|frame|object|embed|base|meta|link|form|input|button|textarea|select|video|audio|source|track|canvas|animate|set|animatetransform|animatemotion|foreignobject)$/i;
+const STILL_TAGS = /^(script|iframe|frame|object|embed|base|meta|link|form|input|button|textarea|select|video|audio|source|track|canvas|animate|set|animatetransform|animatemotion|foreignobject|template|slot)$/i;
 /** The attributes of a still that may name something to load. */
 export const STILL_LOADS = ["src", "href", "xlink:href"];
 const STILL_NEVER = ["srcset", "imagesrcset", "poster", "data", "action", "formaction", "background", "ping", "manifest", "srcdoc", "codebase", "archive", "longdesc", "lowsrc", "dynsrc"];
 
 /** Why a still may not hold this element, or null. */
 export const stillElement = (tag) => (STILL_TAGS.test(tag) ? `<${String(tag).toLowerCase()}>: not part of a still` : null);
+
+/**
+ * Why a still's markup may not be parsed at all, or null. The parser turns
+ * `<template shadowrootmode>` into a shadow root, and a walk of the document
+ * never enters one: what is inside would be drawn unchecked, and load what
+ * it names. An attribute's name cannot be written as an entity, so the text
+ * says whether the markup asks for one. (`shadowroot` was Chromium's first
+ * name for it.)
+ */
+export const stillMarkup = (html) => (/shadowroot/i.test(String(html ?? "")) ? "a shadow root: not part of a still" : null);
 
 /** Why a still may not hold this attribute, or null. `uris` are the run's media. */
 export function stillAttribute(name, value, uris = []) {

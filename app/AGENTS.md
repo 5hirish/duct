@@ -135,9 +135,22 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   `drawnByTemplate` decides, and the backend's `drawn_by_template` says the
   same. The template's page loads nothing, so its pictures come as data:
   URLs from `GET /content/posts/{id}/pictures`, one slide at a time.
+- **A stage along time is words over a clip.** The manifest's
+  `stage.under` names the run's clips (`stageUnder`); `host/TimeStage.jsx`
+  plays the first in its own `<video>` and lays the template's page over it
+  with a clear ground, sending the page the clip's time on every frame (one
+  seek in flight at a time). The page keeps no clock. The second template
+  is `src/artifacts/captioned-short/`. `lib/stageExport.js` saves one as an
+  MP4 by recording a canvas in real time: the clip must be a blob: url or on
+  this origin to be read back, so the app fetches it through
+  `GET /content/posts/{id}/clip`. A video post's own words map onto the
+  template in `lib/shortRun.js` (its hook, its save line); the saved file
+  goes back as a new take (`POST /content/posts/{id}/video/takes`).
 - **A brand's version of a template sets values, never code.** A project
   keeps its carousel look in `content_brand.carousel` (the template by
-  range, the values); `lib/carouselBrand.js` works the values out from the
+  range, the values), and each post a copy from the day it was made
+  (`carousel_look`): a post is always drawn with its own copy, so a later
+  change never redraws half of it. `lib/carouselBrand.js` works the values out from the
   brand's two colours and holds a saved version to the template's own
   `values.schema.json` through `fromTemplate`. One that fails is not used
   and the template's own look is drawn. A colour ends up in a stylesheet,

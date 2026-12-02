@@ -3,9 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import StageView from "@/components/artifacts/host/StageView";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getBrandContext, getSlidePictures } from "@/lib/contentApi";
-import { BRAND_KEY, brandVersion } from "@/lib/carouselBrand";
+import { getSlidePictures } from "@/lib/contentApi";
+import { brandVersion } from "@/lib/carouselBrand";
 import { carouselRun, inlinePictures, slidePictureUrls, templateFor } from "@/lib/carouselRun";
+
+// How many pictures the pictures route reads in one ask: a slide's worth,
+// a collage's four and its own (backend routes/content.py `_MAX_PICTURES`).
+const PICTURES_PER_ASK = 5;
 
 /**
  * A post's slides drawn by its carousel template (src/artifacts/carousel), in
@@ -19,7 +23,7 @@ import { carouselRun, inlinePictures, slidePictureUrls, templateFor } from "@/li
  * The template itself loads only when a post needs it. An app with no
  * version of the post's template shows `fallback`, the old engine's carousel.
  *
- * @param post     The post (its id and `carousel_template`).
+ * @param post     The post (its id, `carousel_template` and `carousel_look`).
  * @param slides   The slides to draw: the post's, or with one shown as an
  *                 earlier version.
  * @param fallback What to show when this app has no version of the template.
@@ -35,21 +39,12 @@ export default function TemplateSlides({ post, slides, index, onIndexChange, not
   }, []);
   const artifact = artifacts ? templateFor(post, artifacts) : null;
 
-  // The project's own version of the template, when it keeps one: its
-  // colours and headline typeface. One that cannot be used (a value the
-  // template refuses, a range the template has left) leaves the template's
-  // own look.
-  const [look, setLook] = useState(null);
-  useEffect(() => {
-    if (!post?.project_id) return undefined;
-    let live = true;
-    getBrandContext(post.project_id)
-      .then((brand) => live && setLook(brand?.content_brand?.[BRAND_KEY] || null))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [post?.project_id]);
+  // The brand's version of the template the post was made with, when there
+  // was one: its colours and headline typeface. The post keeps it, so a
+  // later change to the brand never redraws it. One that cannot be used (a
+  // value the template refuses, a range the template has left) leaves the
+  // template's own look.
+  const look = post?.carousel_look || null;
   const values = useMemo(() => (artifact ? brandVersion(look, artifact).values : {}), [look, artifact]);
   const run = useMemo(() => carouselRun(slides), [slides]);
 
@@ -70,16 +65,22 @@ export default function TemplateSlides({ post, slides, index, onIndexChange, not
   );
   useEffect(() => {
     if (!post?.id) return;
-    const missing = wanted.filter((url) => !asked.current.has(url));
-    if (missing.length === 0) return;
-    for (const url of missing) asked.current.add(url);
-    getSlidePictures(post.id, { urls: missing })
-      .then(({ pictures }) => setFetched((had) => ({ ...had, ...(pictures || {}) })))
-      // A picture that cannot be fetched shows as not made yet; asking again
-      // on the next visit to the slide may find it.
-      .catch(() => {
-        for (const url of missing) asked.current.delete(url);
-      });
+    const missing = [...new Set(wanted)].filter((url) => !asked.current.has(url));
+    // The route reads a slide's worth at a time (PICTURES_PER_ASK), so two
+    // slides' pictures go as two asks or more.
+    for (let i = 0; i < missing.length; i += PICTURES_PER_ASK) {
+      const urls = missing.slice(i, i + PICTURES_PER_ASK);
+      for (const url of urls) asked.current.add(url);
+      // A picture that does not come back shows as not made yet; asking
+      // again on the next visit to the slide may find it.
+      const forget = (back = {}) => urls.forEach((url) => back[url] || asked.current.delete(url));
+      getSlidePictures(post.id, { urls })
+        .then(({ pictures }) => {
+          forget(pictures || {});
+          setFetched((had) => ({ ...had, ...(pictures || {}) }));
+        })
+        .catch(() => forget());
+    }
   }, [post?.id, wanted]);
 
   const inline = useMemo(() => inlinePictures(slides), [slides]);

@@ -82,6 +82,15 @@ class ContentPost(SQLModel, table=True):
         default=CAROUSEL_TEMPLATE,
         sa_column=Column(String, nullable=False, server_default=""),
     )
+    # The project's version of that template when the post was made: its
+    # colours and headline typeface (agents/content/carousel_brand.py), or
+    # None for the template's own look. Kept on the post, so changing the
+    # brand later never redraws a post half in the old look and half in the
+    # new one.
+    carousel_look: dict | None = Field(
+        default=None,
+        sa_column=Column(json_column(), nullable=True),
+    )
     # The post's words on every platform: a TikTok caption, the tweet, the
     # LinkedIn post. A text post (post_type "text") is this, with no slides.
     # Its limit is the channel's, in agents/content/channels.RULES.

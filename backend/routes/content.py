@@ -47,7 +47,7 @@ from uuid import UUID, uuid4
 
 import anyio.from_thread
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, or_, select
 from sqlmodel import Session
@@ -56,7 +56,7 @@ from starlette.status import HTTP_409_CONFLICT
 from agents.content.assessment import reassess_post
 from agents.content.channels import channel_payload, primary_channel, resolve as resolve_channel
 from agents.content.plan_period import PlanPeriod, requested_period
-from agents.content.carousel_brand import carousel_brand, carousel_problems
+from agents.content.carousel_brand import carousel_problems, look_for_new_post, post_look
 from agents.content.voice_rules import VoiceRules, voice_problems, voice_rules_of
 from agents.content.publishing import (
     MediaUnreadable,
@@ -897,14 +897,13 @@ def get_slide_run(
     raw = _raw_slide(post, slide_id)
     if not drawn_by_template(post):
         return {"drawn_by_template": False, "template": post.carousel_template, "slide": raw, "pictures": {}, "brand": None}
-    project = db.get(Project, post.project_id)
     return {
         "drawn_by_template": True,
         "template": post.carousel_template,
         "slide": raw,
         "pictures": _pictures_as_data(db, post, _slide_picture_urls(raw)),
-        # The project's own version of the template, when it keeps one.
-        "brand": carousel_brand(project.content_brand if project else None),
+        # The brand's version of the template the post was made with, if any.
+        "brand": post_look(post),
     }
 
 
@@ -1474,6 +1473,8 @@ class PostOut(BaseModel):
     slide_versions: dict = Field(default_factory=dict)
     # Which carousel template draws the slides; "" for the old slide engine.
     carousel_template: str = ""
+    # The brand's version of that template the post was made with, or None.
+    carousel_look: dict | None = None
     caption:       str
     replies:       list
     hashtags:      list
@@ -1563,6 +1564,7 @@ def _post_out(
         slides=p.slides or [],
         slide_versions=p.slide_versions or {},
         carousel_template=p.carousel_template or "",
+        carousel_look=post_look(p),
         slides_html=p.slides_html,
         caption=p.caption,
         replies=p.replies or [],
@@ -1859,6 +1861,92 @@ def get_post(
     )
 
 
+# A take saved with its words on it: one short clip, an MP4.
+_MAX_TAKE_BYTES = 200 * 1024 * 1024
+
+
+@router.get("/content/posts/{post_id}/clip")
+def get_post_clip(
+    post_id: UUID,
+    asset_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> Response:
+    """One of the post's takes, as bytes, for the app to play under the
+    video's words and record with them (app/src/lib/stageExport.js). The app
+    cannot read a clip back from storage's own origin once it is drawn on a
+    canvas, so it comes through here. The take is resolved through the post
+    the caller is a member of, as in ``select_post_video``."""
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    take = take_for(db, post, asset_id)
+    if take is None:
+        raise HTTPException(404, "That clip isn't one of this post's takes.")
+    data = storage.get_bytes(take.url)
+    if not data:
+        raise HTTPException(404, "That clip couldn't be read. Make the take again.")
+    return Response(content=data, media_type=take.mime_type or "video/mp4", headers={"Cache-Control": "private, max-age=300"})
+
+
+@router.post("/content/posts/{post_id}/video/takes", status_code=201)
+async def save_post_take(
+    post_id: UUID,
+    from_asset_id: UUID = Form(...),
+    seconds: float = Form(...),
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> PostOut:
+    """Keep a take the app saved with the video's words on it, as a new take
+    of the same post, and make it the cut. The take it was made from stays,
+    so the person can go back to the clip without words. Only an MP4, and
+    only from one of this post's own takes: what it records of the source
+    (its prompt, its model, that a model made it) is read from that take,
+    never from the upload."""
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    source = take_for(db, post, from_asset_id)
+    if source is None:
+        raise HTTPException(404, "That clip isn't one of this post's takes.")
+    body = await file.read()
+    if len(body) > _MAX_TAKE_BYTES:
+        raise HTTPException(413, "That video is too large to save.")
+    # An MP4 says so in its first box, whatever the upload's header claims.
+    if len(body) < 12 or body[4:8] != b"ftyp" or not (0 < seconds <= 600):
+        raise HTTPException(400, "Only an MP4 video can be saved as a take.")
+    asset_id = uuid4()
+    filename = f"{asset_id}-with-words.mp4"
+    url = storage.put_image(f"projects/{post.project_id}/video/{filename}", body, "video/mp4")
+    from_params = source.params or {}
+    take = ContentAsset(
+        id=asset_id,
+        project_id=post.project_id,
+        post_id=post.id,
+        asset_type=source.asset_type,
+        source="export",
+        url=url,
+        filename=filename,
+        mime_type="video/mp4",
+        prompt=source.prompt,
+        model=source.model,
+        params={
+            "duration_seconds": round(seconds, 2),
+            "aspect_ratio": from_params.get("aspect_ratio") or "9:16",
+            "resolution": "1080p",
+            "first_frame_url": from_params.get("first_frame_url") or "",
+            "size_bytes": len(body),
+            # Its words are on it, and which take it was made from.
+            "words_on_screen": True,
+            "from_asset_id": str(source.id),
+        },
+    )
+    db.add(take)
+    post.video = cut_of(take)
+    post.updated_at = datetime.now(timezone.utc)
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    return _enrich_one(db, post)
+
+
 class SelectVideoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     asset_id: UUID
@@ -1894,7 +1982,7 @@ def create_post(
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> PostOut:
-    _project_for_user(db, user, body.project_id)
+    project = _project_for_user(db, user, body.project_id)
     # Upsert by (project_id, post_dir_slug) so the route is idempotent.
     existing = db.execute(
         select(ContentPost).where(
@@ -1926,6 +2014,8 @@ def create_post(
         db.refresh(existing)
         return _enrich_one(db, existing)
     post = ContentPost(**values)
+    # A new post keeps the brand look of the day it was made.
+    post.carousel_look = look_for_new_post(project.content_brand, post.carousel_template)
     db.add(post)
     db.commit()
     db.refresh(post)

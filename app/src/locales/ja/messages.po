@@ -1131,6 +1131,10 @@ msgstr "{serverName} はこのツールを読み取り専用としてマーク�
 msgid "{share}% from cache"
 msgstr "キャッシュから{share}%"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "{shown} of {whole}"
+msgstr "{whole} 中 {shown}"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "{size} context"
 msgstr "コンテキスト {size}"
@@ -6168,6 +6172,10 @@ msgstr "完全な監査を取得 →"
 msgid "Get your key from {vendor}"
 msgstr "{vendor} からキーを取得"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Getting the clip…"
+msgstr "クリップを取得中…"
+
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
 msgid "GitHub"
@@ -9802,6 +9810,7 @@ msgstr "キーを貼り付けてください"
 msgid "pasted image"
 msgstr "貼り付けた画像"
 
+#: src/components/artifacts/host/TimeStage.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr "一時停止"
@@ -10026,6 +10035,10 @@ msgstr "学習するプラン"
 msgid "Plans, briefs and every post are written in it."
 msgstr "プラン、ブリーフ、すべての投稿がこの言語で書かれます。"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Play"
+msgstr "再生"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
 msgstr "遊び心のある"
@@ -10037,6 +10050,10 @@ msgstr "PlusおよびProプランでは、GPTの使用量が5時間ごとに計�
 #: src/lib/userProfile.js
 msgid "Português"
 msgstr "ポルトガル語"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Position in the video"
+msgstr "動画内の位置"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
@@ -10811,6 +10828,10 @@ msgstr "記録済み"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "記録済み {recordedAgo}"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "Recording… {percent}%"
+msgstr "録画中… {percent}%"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Recordings"
@@ -11657,6 +11678,10 @@ msgstr "プロジェクトを保存"
 msgid "Save what's worth studying"
 msgstr "参考になる投稿を保存"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Save with the words on it"
+msgstr "テキストを載せて保存"
+
 #: src/lib/contentReview.js
 msgid "Save-worthiness"
 msgstr "保存価値"
@@ -11743,6 +11768,10 @@ msgstr "投稿が示す意図の最も近い兆候。投稿あたりの保存数
 msgid "Saving makes this project’s own copy, which replaces the built-in here. Reset it later to go back."
 msgstr "保存すると、このプロジェクト独自のコピーが作成され、ここで組み込みを置き換えます。後でリセットして元に戻すことができます。"
 
+#: src/components/content/WordsOnScreen.jsx
+msgid "Saving records the clip with its words, so it takes as long as the clip. Keep this tab open."
+msgstr "保存時にクリップをテキストごと録画するため、クリップと同じ時間がかかります。このタブは開いたままにしてください。"
+
 #: src/components/content/PublishModal.jsx
 msgid "Saving to {to}'s TikTok drafts…"
 msgstr "{to}のTikTok下書きに保存中…"
@@ -11754,6 +11783,7 @@ msgstr "{to}のTikTok下書きに保存中…"
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PostMetricsForm.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
 msgstr "保存中…"
 
@@ -13302,6 +13332,14 @@ msgstr "テキスト"
 msgid "Text cards"
 msgstr "テキストカード"
 
+#: src/components/content/PostVideo.jsx
+msgid "text on screen"
+msgstr "テキスト入り"
+
+#: src/components/content/PostVideo.jsx
+msgid "Text on screen"
+msgstr "画面上のテキスト"
+
 #: src/lib/contentEnums.js
 msgid "Text post"
 msgstr "テキスト投稿"
@@ -13776,9 +13814,17 @@ msgstr "情報源、リンク、または理由。"
 msgid "The template did not answer, so these slides are not shown."
 msgstr "テンプレートから応答がなかったため、これらのスライドは表示されません。"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The template did not answer, so this video's words are not shown."
+msgstr "テンプレートから応答がなかったため、この動画のテキストは表示されません。"
+
 #: src/components/artifacts/host/StageView.jsx
 msgid "The template stopped while drawing these slides, so they are not shown."
 msgstr "テンプレートがスライドの描画中に停止したため、これらのスライドは表示されません。"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The template stopped while drawing this video's words, so they are not shown."
+msgstr "テンプレートがこの動画のテキストの描画中に停止したため、表示されません。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
@@ -13799,6 +13845,14 @@ msgstr "モデルが読み込んだターンは、これらの情報とあなた
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "ベンダーのMCPサーバー"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "The video couldn't be saved. Try again."
+msgstr "動画を保存できませんでした。もう一度お試しください。"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "The words on screen"
+msgstr "画面上のテキスト"
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -13896,6 +13950,10 @@ msgstr "このアーティファクトには、レンダリングする保存さ
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
 msgstr "この監査リンクは無効です。リンクは24時間で期限切れになります。新しい監査を受けるには、もう一度ウェブサイトを入力してください。"
+
+#: src/components/content/WordsOnScreen.jsx
+msgid "This browser can't save video. Open Duct in Chrome or in the desktop app."
+msgstr "このブラウザでは動画を保存できません。Chrome またはデスクトップアプリで Duct を開いてください。"
 
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
@@ -14128,9 +14186,17 @@ msgstr "このタブは古いビルドを実行しています。リロードす
 msgid "This template needs a newer Duct. Update Duct to see these slides."
 msgstr "このテンプレートには新しいバージョンの Duct が必要です。これらのスライドを表示するには Duct を更新してください。"
 
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "This template needs a newer Duct. Update Duct to see this video."
+msgstr "このテンプレートには新しいバージョンの Duct が必要です。この動画を表示するには Duct を更新してください。"
+
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."
 msgstr "このバージョンのDuctではサインインを完了できません。<0>getduct.ai/download</0>からアプリを更新して、もう一度お試しください。"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "This video's words are not in the shape their template expects, so they are not shown."
+msgstr "この動画のテキストはテンプレートが想定する形式ではないため、表示されません。"
 
 #: src/components/content/PlanList.jsx
 msgid "This week"
@@ -14698,10 +14764,15 @@ msgstr "Duct経由"
 msgid "Video"
 msgstr "動画"
 
+#: src/components/artifacts/host/TimeStage.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Video clip"
 msgstr "動画クリップ"
+
+#: src/components/artifacts/host/TimeStage.jsx
+msgid "Video preview"
+msgstr "動画プレビュー"
 
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
@@ -15849,6 +15920,10 @@ msgstr "フォーマット"
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
 msgstr "ここに見出しが入ります"
+
+#: src/components/content/PostVideo.jsx
+msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
+msgstr "最初の数秒にフック、最後に保存を促す一文を表示し、音声なしでも伝わる動画にします。"
 
 #: src/lib/modelTiers.js
 msgid "Your key"
