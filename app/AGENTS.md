@@ -128,6 +128,10 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   (`skills/<name>/SKILL.md`, named by the manifest's `skills`). Markdown
   only; the build refuses a skill with anything else in it. Change it with
   the schema, in the same commit.
+- **A carousel or a video is a `stage` on the manifest, never a new kind.**
+  `stageOf`, `stagePositions`, `SEEK` and `fromTemplate` in
+  `lib/artifactFormat.js` are the rules; nothing draws one yet (#657,
+  [`artifact-stage.md`](../docs/engineering/artifact-stage.md)).
 - **A block the app draws goes in `components/artifacts/blocks/`** and in
   `BLOCKS` in `host/ArtifactView.jsx`. It takes `{ block, ctx }`, is written
   in tokens and `@`-variants like any component, and gets a `/preview` scene.

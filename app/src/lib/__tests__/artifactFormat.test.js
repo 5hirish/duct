@@ -4,28 +4,42 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  AI_MADE,
   ARTIFACT_SCHEMA,
   BUNDLE_BUDGET,
   DISPLAY,
   FAILURE,
   LOG,
+  META_MEDIA,
   PICK,
   SCHEMA_KEYWORDS,
+  SEEK,
+  STAGE,
+  STAGE_ALONG,
   UI,
   checkBundle,
   clipLog,
+  fromTemplate,
   hostContext,
   installable,
   layoutStrings,
+  madeByModel,
+  mediaLinks,
+  missing,
+  needs,
+  newerThanHost,
   ownSkills,
   pointer,
   referencedPaths,
   resolve,
   runChecks,
+  satisfies,
   shown,
   shownBlocks,
   skillMeta,
   skillsOf,
+  stageOf,
+  stagePositions,
   toWebAppManifest,
   validate,
   validateManifest,
@@ -343,7 +357,160 @@ describe("drawing a run", () => {
   });
 
   it("names every way an artifact can fail to show", () => {
-    expect(Object.values(FAILURE).sort()).toEqual(["block_failed", "bundle_invalid", "contract_failed", "permission_refused", "timed_out"]);
+    expect(Object.values(FAILURE).sort()).toEqual(["block_failed", "bundle_invalid", "contract_failed", "host_too_old", "permission_refused", "timed_out"]);
+  });
+});
+
+// A carousel and a video are an artifact with a stage, not two more kinds:
+// docs/engineering/artifact-stage.md.
+describe("a stage", () => {
+  const CAROUSEL = with_({
+    app: { kind: "static", entry: "slides.html", data: "data.schema.json" },
+    stage: { sizes: ["1080x1920", "1080x1350"], along: "pages", length: { "@path": "/slides" } },
+    exports: ["image/png", "application/pdf"],
+  });
+  const SHORT = with_({
+    app: { kind: "static", entry: "scene.html", data: "data.schema.json" },
+    stage: { sizes: ["1080x1920"], along: "time", fps: 30, length: { "@path": "/duration" } },
+    exports: ["video/mp4", "image/png"],
+  });
+  const LINK = (id, extra = {}) => ({ type: "resource_link", uri: `duct://assets/${id}`, mimeType: "image/jpeg", ...extra });
+
+  it("runs along pages or along time, on any kind of app", () => {
+    expect(STAGE_ALONG).toEqual(["time", "pages"]);
+    expect(validateManifest(CAROUSEL)).toEqual([]);
+    expect(validateManifest(SHORT)).toEqual([]);
+    // The audit's report with a stage is still a layout: the two are independent.
+    expect(validateManifest(with_({ stage: CAROUSEL.stage }))).toEqual([]);
+    expect(validateManifest(with_({ stage: { ...CAROUSEL.stage, along: "scroll" } }))).not.toEqual([]);
+    expect(validateManifest(with_({ stage: { ...CAROUSEL.stage, sizes: ["tall"] } }))).not.toEqual([]);
+  });
+
+  it("holds a frame rate to a stage along time, and a video to one too", () => {
+    const { fps, ...still } = SHORT.stage;
+    expect(fps).toBe(30);
+    expect(validateManifest(with_({ ...SHORT, stage: still }))).toEqual(["/stage/fps: a stage along time needs a frame rate from 1 to 120"]);
+    expect(validateManifest(with_({ ...CAROUSEL, stage: { ...CAROUSEL.stage, fps: 30 } }))).toEqual(["/stage/fps: a stage along pages has no frame rate"]);
+    expect(validateManifest(with_({ ...CAROUSEL, exports: ["video/mp4"] }))).toEqual(["/exports: video/mp4 needs a stage along time"]);
+    expect(validateManifest(with_({ exports: ["image/png"] }))).toEqual(["/exports: only an artifact with a stage can be saved as a file"]);
+    expect(validateManifest(with_({ ...CAROUSEL, exports: ["png"] }))).not.toEqual([]);
+  });
+
+  it("reads its frame and its length from the manifest and the run", () => {
+    const run = { slides: [{}, {}, {}, {}, {}], duration: 14.2 };
+    expect(stageOf(CAROUSEL, run)).toEqual({ size: "1080x1920", width: 1080, height: 1920, along: "pages", fps: null, length: 5 });
+    expect(stageOf(CAROUSEL, run, "1080x1350")).toMatchObject({ width: 1080, height: 1350 });
+    // A size the artifact does not offer gives its default, never a guess.
+    expect(stageOf(CAROUSEL, run, "500x500").size).toBe("1080x1920");
+    expect(stageOf(SHORT, run)).toMatchObject({ along: "time", fps: 30, length: 14.2 });
+    expect(stageOf(MANIFEST, run)).toBeNull();
+    // A run that does not say how long it is has no stage to draw.
+    expect(stageOf(CAROUSEL, { slides: [] })).toBeNull();
+    expect(stageOf(SHORT, { duration: "14s" })).toBeNull();
+  });
+
+  it("exports every page, or every frame's second, always forwards", () => {
+    expect(stagePositions(stageOf(CAROUSEL, { slides: [{}, {}, {}] }))).toEqual([0, 1, 2]);
+    const seconds = stagePositions(stageOf(SHORT, { duration: 2 }));
+    expect(seconds).toHaveLength(60);
+    expect(seconds.slice(0, 3)).toEqual([0, 1 / 30, 2 / 30]);
+    expect([...seconds].sort((a, b) => a - b)).toEqual(seconds);
+  });
+
+  it("is moved by one request, and declared the way MCP declares what its spec lacks", () => {
+    expect([STAGE, SEEK, META_MEDIA]).toEqual(["ai.getduct/stage", "ai.getduct/stage/seek", "ai.getduct/media"]);
+    expect(needs(MANIFEST)).toEqual([]);
+    expect(needs(SHORT)).toEqual([STAGE]);
+    expect(missing(SHORT, { logging: {} })).toEqual([STAGE]);
+    expect(missing(SHORT, { experimental: { [STAGE]: {} } })).toEqual([]);
+  });
+
+  it("tells a newer artifact on an older host from a broken one", () => {
+    // What an app from before stages makes of one: a field it has not learned.
+    expect(newerThanHost(with_({ chapters: [] }))).toBe(true);
+    expect(newerThanHost(with_({ chapters: [], version: "one" }))).toBe(false);
+    expect(newerThanHost(MANIFEST)).toBe(false);
+  });
+
+  it("names a run's media as MCP resource links, each once, and knows what a model made", () => {
+    const run = {
+      shots: [{ from: 0, media: LINK("clip-1", { mimeType: "video/mp4", digitalSourceType: AI_MADE }) }, { from: 6, media: LINK("photo-2") }],
+      end: { logo: LINK("photo-2") },
+      captions: [{ text: "Gold or silver?", from: 0.1, to: 1.4 }],
+    };
+    expect(mediaLinks(run).map((l) => l.uri)).toEqual(["duct://assets/clip-1", "duct://assets/photo-2"]);
+    expect(madeByModel(run)).toBe(true);
+    expect(madeByModel({ shots: [{ media: LINK("photo-2") }] })).toBe(false);
+    expect(mediaLinks({ note: "duct://assets/not-a-link" })).toEqual([]);
+  });
+
+  it("checks how long a fixture run's stage is, with no layout to walk", () => {
+    const schema = { type: "object", required: ["slides"], properties: { slides: { type: "array" } } };
+    const runs = { "sample.json": { slides: [{}, {}, {}, {}, {}] } };
+    expect(runChecks({ schema, runs, manifest: CAROUSEL, checks: [{ run: "sample.json", stage: { length: 5 } }] })).toEqual([]);
+    expect(runChecks({ schema, runs, manifest: CAROUSEL, checks: [{ run: "sample.json", stage: { length: 7 } }] })).toEqual([
+      "sample.json: the stage is 5 long, not 7",
+    ]);
+  });
+});
+
+describe("a version of a template", () => {
+  const TEMPLATE = with_({
+    id: "duct/artifacts/captioned-short",
+    version: "1.4.2",
+    app: { kind: "static", entry: "scene.html", data: "data.schema.json" },
+    stage: { sizes: ["1080x1920"], along: "time", fps: 30, length: { "@path": "/duration" } },
+    exports: ["video/mp4"],
+    values: "values.schema.json",
+  });
+  const { app, ...appless } = MANIFEST;
+  const VERSION = { ...appless, id: "kestrel/artifacts/kestrel-short", version: "1.0.0", title: "Kestrel short", template: { ref: "duct/artifacts/captioned-short@^1", values: "values.json" } };
+  const VALUES = { type: "object", additionalProperties: false, properties: { font: { type: "string" }, closing: { type: "string", maxLength: 40 } } };
+
+  it("names its template in place of an app, and never brings both", () => {
+    expect(app.kind).toBe("layout");
+    expect(validateManifest(VERSION)).toEqual([]);
+    expect(validateManifest(TEMPLATE)).toEqual([]);
+    expect(validateManifest({ ...VERSION, app })).toEqual(["/: matches 2 of the allowed shapes, not exactly one"]);
+    expect(validateManifest(appless)).toEqual(["/: matches 0 of the allowed shapes, not exactly one"]);
+    expect(validateManifest({ ...VERSION, template: { ref: "captioned-short" } })).not.toEqual([]);
+    expect(referencedPaths(VERSION)).toContain("values.json");
+    expect(referencedPaths(TEMPLATE)).toContain("values.schema.json");
+  });
+
+  it("reads a range the way a manifest writes one", () => {
+    expect(satisfies("1.4.2", "")).toBe(true);
+    expect(satisfies("1.4.2", "^1")).toBe(true);
+    expect(satisfies("1.4.2", "^1.5")).toBe(false);
+    expect(satisfies("2.0.0", "^1")).toBe(false);
+    expect(satisfies("0.3.1", "^0.3")).toBe(true);
+    expect(satisfies("0.4.0", "^0.3")).toBe(false);
+    expect(satisfies("1.4.9", "~1.4.2")).toBe(true);
+    expect(satisfies("1.5.0", "~1.4")).toBe(false);
+    expect(satisfies("1.4.2", "1.4")).toBe(true);
+    expect(satisfies("1.4.2", "1.4.3")).toBe(false);
+  });
+
+  it("is drawn as the template's app and stage under its own name and values", () => {
+    const { manifest, values, errors } = fromTemplate({ version: VERSION, template: TEMPLATE, values: { font: "Inter" }, valuesSchema: VALUES });
+    expect(errors).toEqual([]);
+    expect(values).toEqual({ font: "Inter" });
+    expect([manifest.id, manifest.title, manifest.app.entry, manifest.stage.along]).toEqual(["kestrel/artifacts/kestrel-short", "Kestrel short", "scene.html", "time"]);
+    // What is drawn is one whole manifest again: an app, and no template.
+    expect(validateManifest(manifest)).toEqual([]);
+    // A version cannot ask for more than its template was given.
+    const greedy = { ...VERSION, permissions: { model: true, actions: true }, exports: ["application/pdf"] };
+    const drawn = fromTemplate({ version: greedy, template: TEMPLATE, valuesSchema: VALUES }).manifest;
+    expect([drawn.permissions, drawn.exports]).toEqual([TEMPLATE.permissions, TEMPLATE.exports]);
+  });
+
+  it("is refused for the wrong template, a version outside its range, a chain, or a value the template never offered", () => {
+    const say = (patch) => fromTemplate({ version: VERSION, template: TEMPLATE, valuesSchema: VALUES, ...patch }).errors;
+    expect(say({ template: { ...TEMPLATE, id: "duct/artifacts/other" } })).toEqual(["the template is duct/artifacts/other, not duct/artifacts/captioned-short"]);
+    expect(say({ template: { ...TEMPLATE, version: "2.0.0" } })).toEqual(["duct/artifacts/captioned-short 2.0.0 is outside ^1"]);
+    expect(say({ template: { ...TEMPLATE, template: { ref: "duct/artifacts/base" } } })).toEqual(["duct/artifacts/captioned-short is itself a version of a template"]);
+    expect(say({ values: { logo: "big" } })).toEqual(['values/: "logo" is not a field']);
+    expect(say({ values: { font: "Inter" }, valuesSchema: undefined })).toEqual(["duct/artifacts/captioned-short takes no values"]);
   });
 });
 

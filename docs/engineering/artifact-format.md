@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-01
+**Author:** Shirish Kadam · **Updated:** 2026-12-02
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -29,6 +29,8 @@ being rebuilt. The SEO audit's report is the first one.
   anything.
 - **Blocks come in two kinds**: Duct's, drawn by the app, and the artifact's
   own, which run in a sandbox.
+- **A carousel or a video is an artifact with a stage**: a fixed frame along
+  pages or time. See [artifact-stage.md](artifact-stage.md).
 - **An agent fills an artifact; it does not write one.** It returns a run,
   and the backend holds that run to the same schema the app does.
 
@@ -145,6 +147,8 @@ and so does a change to the artifact that breaks its own promise.
 - Installing to a window or a home screen.
 
 ## Go deeper
+
+- Carousels and videos: [a stage](artifact-stage.md).
 
 - The rules as code, and the tests that hold them:
   [`app/src/lib/artifactFormat.js`](../../app/src/lib/artifactFormat.js).
