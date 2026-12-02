@@ -1,14 +1,14 @@
 {
   "lockVersion": 1,
   "id": "duct/artifacts/carousel",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "files": {
-    "AGENTS.md": "fd7809e9ff24e2c4dd506b6081da8d88d1c5db9e0ccbf00e8420a4863e998fe7",
+    "AGENTS.md": "d2d36b3a025f13739e7565af06ae5b09e5e97ff15e14203a721a9d166ce69dbb",
     "OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
-    "artifact.json": "fa9167f186dbcd74d81fd43b263f814d437a4bb49df2132fcf031dd7ce5be95f",
+    "artifact.json": "5f325cc5edabd533d7e5fcf4224afdaba4a922f8520620e106a00038ca7996e6",
     "data.schema.json": "9294a7a7730884511016b38db5a50d5665c144bafec68cb974aa54f17943fb56",
     "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
-    "page.html": "7bc5f8a5d3ab3dd3ca7a0ca614b511bd82b19f3ca6be95203d1df9def681d82a",
+    "page.html": "bb40c1ca05286ec858259ad8c16f18a9f3d96bd8501515f8531dfcec082b13f9",
     "sample.json": "3bbe2c1ff6f19e15fdcfe79016a6a916fe5f2a768fe9fbc31e8c13b49ccc48ea",
     "tests/checks.json": "3df5e006a36355d0bf3c827fc814e92694c63e3ed9f3a121cdefc98b2859f8af",
     "tests/runs/drafting.json": "b4adc7fed794cca926ccade6128a3439fb1e15b04b37972c5156519347634b49",
@@ -17,6 +17,7 @@
     "tests/runs/one-slide.json": "fff2681bc01eaae37d076193a40c61248ecda1855793671a98e82bbcff785dc3",
     "tests/runs/too-many-cells.json": "6fb5980d976da94b2721722d7779424fa1c3061c217fd5509e481878fa597384",
     "tests/runs/too-many-words.json": "23f62672e82ce4cb1657c0c4bbbf2fa5ad31cd93c22337d7d5f66635be6ca5b1",
-    "tests/runs/unknown-caption.json": "49c2d4d90505138704b1d92710b5e8e18ab3bac40f248e66a619f7981c1cade8"
+    "tests/runs/unknown-caption.json": "49c2d4d90505138704b1d92710b5e8e18ab3bac40f248e66a619f7981c1cade8",
+    "values.schema.json": "f21e6ca6b8b7e6d61288d7f85a729d39cdb5efb7d23f95deaec43a1183380b10"
   }
 }

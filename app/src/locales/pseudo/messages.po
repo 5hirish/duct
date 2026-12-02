@@ -1602,6 +1602,10 @@ msgstr ""
 msgid "90 days"
 msgstr ""
 
+#: src/components/content/CarouselLook.jsx
+msgid "A caption over a photo"
+msgstr ""
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "A change"
 msgstr ""
@@ -1962,6 +1966,10 @@ msgstr ""
 
 #: src/components/content/WritingSamples.jsx
 msgid "Add a post"
+msgstr ""
+
+#: src/components/content/CarouselLook.jsx
+msgid "Add a primary or secondary color above to see it on the slides."
 msgstr ""
 
 #: src/components/insights/desk/DeskDayOne.jsx
@@ -6431,6 +6439,10 @@ msgstr ""
 msgid "Header for any agent"
 msgstr ""
 
+#: src/components/content/CarouselLook.jsx
+msgid "Headlines"
+msgstr ""
+
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
@@ -6786,6 +6798,10 @@ msgstr ""
 
 #: src/lib/credentialStorage.js
 msgid "In your keychain"
+msgstr ""
+
+#: src/components/content/CarouselLook.jsx
+msgid "in your second color"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
@@ -8103,6 +8119,10 @@ msgstr ""
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "New accounts start at $0. Add a small amount on the billing page — an audit costs cents — then verify again."
+msgstr ""
+
+#: src/components/content/CarouselLook.jsx
+msgid "New carousel posts take your primary color as the ground of text slides and your secondary behind pill captions. Posts already made keep their look."
 msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
@@ -11567,6 +11587,10 @@ msgstr ""
 msgid "sandboxed"
 msgstr ""
 
+#: src/components/content/CarouselLook.jsx
+msgid "Sans serif"
+msgstr ""
+
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
@@ -12155,6 +12179,10 @@ msgstr ""
 
 #: src/components/content/PlanChanges.jsx
 msgid "Series"
+msgstr ""
+
+#: src/components/content/CarouselLook.jsx
+msgid "Serif"
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
@@ -14497,6 +14525,10 @@ msgstr ""
 msgid "Use the plan you already pay for"
 msgstr ""
 
+#: src/components/content/CarouselLook.jsx
+msgid "Use these colors on carousels"
+msgstr ""
+
 #: src/components/insights/AccountSelect.jsx
 msgid "Use this account →"
 msgstr ""
@@ -15326,6 +15358,10 @@ msgstr ""
 msgid "Wins"
 msgstr ""
 
+#: src/components/content/CarouselLook.jsx
+msgid "with a line under it"
+msgstr ""
+
 #: src/lib/navigation.js
 msgid "Work"
 msgstr ""
@@ -15802,6 +15838,10 @@ msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
 msgid "your formats"
+msgstr ""
+
+#: src/components/content/CarouselLook.jsx
+msgid "Your headline goes here"
 msgstr ""
 
 #: src/lib/modelTiers.js

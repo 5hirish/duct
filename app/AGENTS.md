@@ -135,6 +135,14 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   `drawnByTemplate` decides, and the backend's `drawn_by_template` says the
   same. The template's page loads nothing, so its pictures come as data:
   URLs from `GET /content/posts/{id}/pictures`, one slide at a time.
+- **A brand's version of a template sets values, never code.** A project
+  keeps its carousel look in `content_brand.carousel` (the template by
+  range, the values); `lib/carouselBrand.js` works the values out from the
+  brand's two colours and holds a saved version to the template's own
+  `values.schema.json` through `fromTemplate`. One that fails is not used
+  and the template's own look is drawn. A colour ends up in a stylesheet,
+  so it is six hex digits at every step: the schema, the backend
+  (`agents/content/carousel_brand.py`) and the template's page.
 - **A picture of a stage comes from a still, and a still is refused whole.**
   `lib/stageCapture.js` asks the page for each frame as markup and draws it in
   the app's own document, where no frame policy applies. So `stillElement`,

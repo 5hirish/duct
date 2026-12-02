@@ -1608,6 +1608,10 @@ msgstr "7日間"
 msgid "90 days"
 msgstr "90日間"
 
+#: src/components/content/CarouselLook.jsx
+msgid "A caption over a photo"
+msgstr "写真の上のキャプション"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "A change"
 msgstr "変更"
@@ -1969,6 +1973,10 @@ msgstr "ピッチ資料、ポジショニング資料、またはブリーフを
 #: src/components/content/WritingSamples.jsx
 msgid "Add a post"
 msgstr "投稿を追加"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Add a primary or secondary color above to see it on the slides."
+msgstr "上でプライマリカラーかセカンダリカラーを設定すると、スライドに反映されます。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Add a project"
@@ -6437,6 +6445,10 @@ msgstr "Ductに修正を実行させる"
 msgid "Header for any agent"
 msgstr "任意のエージェント用ヘッダー"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Headlines"
+msgstr "見出し"
+
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
@@ -6793,6 +6805,10 @@ msgstr "実際の言葉で"
 #: src/lib/credentialStorage.js
 msgid "In your keychain"
 msgstr "キーチェーン内"
+
+#: src/components/content/CarouselLook.jsx
+msgid "in your second color"
+msgstr "セカンダリカラーで"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Include {name}"
@@ -8110,6 +8126,10 @@ msgstr "新規"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "New accounts start at $0. Add a small amount on the billing page — an audit costs cents — then verify again."
 msgstr "新規アカウントは0ドルから始まります。請求ページで少額を追加してください。監査は数セントです。その後、再度確認してください。"
+
+#: src/components/content/CarouselLook.jsx
+msgid "New carousel posts take your primary color as the ground of text slides and your secondary behind pill captions. Posts already made keep their look."
+msgstr "新しいカルーセル投稿では、プライマリカラーがテキストスライドの背景に、セカンダリカラーがピル型キャプションの背景に使われます。作成済みの投稿の見た目は変わりません。"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "New format"
@@ -11573,6 +11593,10 @@ msgstr "Assisted と同じ許可リストで、質問は少なく、前提条件
 msgid "sandboxed"
 msgstr "サンドボックス化済み"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Sans serif"
+msgstr "サンセリフ"
+
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
@@ -12162,6 +12186,10 @@ msgstr "投稿の順序付け中…"
 #: src/components/content/PlanChanges.jsx
 msgid "Series"
 msgstr "シリーズ"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Serif"
+msgstr "セリフ"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Serve the site over HTTPS and send plain HTTP there."
@@ -14503,6 +14531,10 @@ msgstr "プロバイダーのクォータが不足している場合は、次の
 msgid "Use the plan you already pay for"
 msgstr "すでに支払っているプランを使用する"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Use these colors on carousels"
+msgstr "この色をカルーセルに使う"
+
 #: src/components/insights/AccountSelect.jsx
 msgid "Use this account →"
 msgstr "このアカウントを使用する →"
@@ -15332,6 +15364,10 @@ msgstr "効果的なフック"
 msgid "Wins"
 msgstr "成果"
 
+#: src/components/content/CarouselLook.jsx
+msgid "with a line under it"
+msgstr "その下に一行"
+
 #: src/lib/navigation.js
 msgid "Work"
 msgstr "作業"
@@ -15809,6 +15845,10 @@ msgstr "名"
 #: src/components/content/FormatLibrary.jsx
 msgid "your formats"
 msgstr "フォーマット"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Your headline goes here"
+msgstr "ここに見出しが入ります"
 
 #: src/lib/modelTiers.js
 msgid "Your key"

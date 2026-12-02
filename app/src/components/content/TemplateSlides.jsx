@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import StageView from "@/components/artifacts/host/StageView";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSlidePictures } from "@/lib/contentApi";
+import { getBrandContext, getSlidePictures } from "@/lib/contentApi";
+import { BRAND_KEY, brandVersion } from "@/lib/carouselBrand";
 import { carouselRun, inlinePictures, slidePictureUrls, templateFor } from "@/lib/carouselRun";
 
 /**
@@ -33,6 +34,23 @@ export default function TemplateSlides({ post, slides, index, onIndexChange, not
     };
   }, []);
   const artifact = artifacts ? templateFor(post, artifacts) : null;
+
+  // The project's own version of the template, when it keeps one: its
+  // colours and headline typeface. One that cannot be used (a value the
+  // template refuses, a range the template has left) leaves the template's
+  // own look.
+  const [look, setLook] = useState(null);
+  useEffect(() => {
+    if (!post?.project_id) return undefined;
+    let live = true;
+    getBrandContext(post.project_id)
+      .then((brand) => live && setLook(brand?.content_brand?.[BRAND_KEY] || null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [post?.project_id]);
+  const values = useMemo(() => (artifact ? brandVersion(look, artifact).values : {}), [look, artifact]);
   const run = useMemo(() => carouselRun(slides), [slides]);
 
   // Fetched pictures by url, kept for the post; asked-for urls, so a slow
@@ -69,5 +87,5 @@ export default function TemplateSlides({ post, slides, index, onIndexChange, not
 
   if (!artifacts) return <Skeleton className="aspect-[9/16] max-h-[600px] w-full rounded-2xl" />;
   if (!artifact) return fallback;
-  return <StageView artifact={artifact} run={run} media={media} index={index} onIndexChange={onIndexChange} note={note} />;
+  return <StageView artifact={artifact} run={run} media={media} values={values} index={index} onIndexChange={onIndexChange} note={note} />;
 }

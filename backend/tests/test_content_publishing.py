@@ -570,3 +570,61 @@ def test_render_slide_keeps_the_slide_at_both_frames_and_publish_finds_each(engi
     assert sorted(render_size(a) for a in renders) == ["1080x1350", "1080x1350", "1080x1920", "1080x1920"]
     pick = pick_media(db, db.get(ContentPost, slideshow.id), allow_uncomposed=False)
     assert pick.missing == [] and len(pick.files) == 2 and len(pick.sized["1080x1350"]) == 2
+
+
+# --- a brand's version of the carousel template --------------------------------------
+
+
+def test_a_carousel_look_is_stored_only_in_the_shape_a_template_can_take():
+    from agents.content.carousel_brand import carousel_brand, carousel_problems
+
+    good = {"carousel": {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0",
+                         "values": {"ground": "#8b1a4a", "ink": "#ffffff", "headline": "serif"}}}
+    assert carousel_problems(good) == [] and carousel_brand(good) == good["carousel"]
+    assert carousel_problems({}) == [] and carousel_brand({}) is None and carousel_brand(None) is None
+
+    def bad(**patch):
+        look = {**good["carousel"], **patch}
+        assert carousel_problems({"carousel": look}), patch
+        assert carousel_brand({"carousel": look}) is None, patch
+
+    # A colour ends up in a stylesheet: nothing but six hex digits is one.
+    for ground in ("url(https://x.example/a)", "#8b1a4a; background: red", "red", "#fff", 7, None):
+        bad(values={"ground": ground})
+    bad(values={"headline": "comic"})
+    bad(values={"permissions": {"model": True}})
+    bad(values="#8b1a4a")
+    bad(template="https://x.example/template")
+    bad(template=None)
+    bad(locked="latest")
+    bad(page="<script>")
+    assert carousel_problems({"carousel": "serif"}) == ["The carousel look must be an object."]
+
+
+def test_saving_a_brand_refuses_a_carousel_look_that_is_not_one(db, owner, project):
+    look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"ground": "#8b1a4a", "ink": "#ffffff"}}
+    api = _api(db, owner)
+
+    ok = api.put("/api/content/brand", params={"project_id": str(project.id)}, json={"content_brand": {"carousel": look}})
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["content_brand"]["carousel"] == look
+
+    res = api.put("/api/content/brand", params={"project_id": str(project.id)},
+                  json={"content_brand": {"carousel": {**look, "values": {"ground": "url(https://x.example/a)"}}}})
+    assert res.status_code == 422
+    db.refresh(project)
+    assert project.content_brand["carousel"] == look
+
+
+def test_render_slide_is_handed_the_projects_carousel_look(db, owner, project, slideshow, monkeypatch):
+    look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"accent": "#c9a96e", "accentInk": "#000000"}}
+    project.content_brand = {"carousel": look}
+    db.add(project)
+    db.commit()
+    session = make_session("run-1", project.id, "draft_post")
+    monkeypatch.setattr(content_routes, "get_session", lambda sid: session if sid == session.session_id else None)
+
+    res = _api(db, owner).get(f"/api/content/slide-run/{session.session_id}", params={"post_id": str(slideshow.id), "slide_id": "slide-01"})
+
+    assert res.status_code == 200, res.text
+    assert res.json()["brand"] == look and res.json()["drawn_by_template"] is True

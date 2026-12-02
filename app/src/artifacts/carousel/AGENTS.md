@@ -18,6 +18,7 @@ Read this before changing any file here. What a stage is:
 | `page.html` | The template: a page that draws one slide of a run in a fixed frame |
 | `OFL.txt` | The licence of Playfair Display, the serif written into `page.html` |
 | `data.schema.json` | The contract: the shape one post must have |
+| `values.schema.json` | What a brand's version may set: four colours and the headline typeface |
 | `sample.json` | A post to show before any real one exists |
 | `tests/` | Fixture runs, and `checks.json`: what must hold for each |
 | `artifact.lock.json` | Generated: a hash of every file here |
@@ -48,6 +49,11 @@ Read this before changing any file here. What a stage is:
   licence beside it, and costs the bundle its size.
 - **No backslash in `look`.** A still that holds one is refused (an escape
   can spell `url` unseen), and a still is drawn from `look`.
+- **A brand's value is checked again in the page.** `brand()` holds each
+  colour to six hex digits before it becomes a custom property: a custom
+  property takes any words, `url()` included. A new value gets a line in
+  `values.schema.json`, in `brand()` and in the backend's
+  `agents/content/carousel_brand.py`, together.
 - **A field added to `data.schema.json` is optional**, so posts stored before
   the change still draw. Removing or renaming a field is a major version.
 

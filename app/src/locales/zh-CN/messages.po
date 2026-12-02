@@ -1432,6 +1432,10 @@ msgstr "7 天"
 msgid "90 days"
 msgstr "90 天"
 
+#: src/components/content/CarouselLook.jsx
+msgid "A caption over a photo"
+msgstr "照片上的字幕"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "A change"
 msgstr "一项变更"
@@ -1757,6 +1761,10 @@ msgstr "添加一份推介演示文稿、定位文档或简报，Duct 也会根�
 #: src/components/content/WritingSamples.jsx
 msgid "Add a post"
 msgstr "添加帖子"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Add a primary or secondary color above to see it on the slides."
+msgstr "在上方添加主色或辅色，即可在幻灯片上看到效果。"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "Add a reply"
@@ -5723,6 +5731,10 @@ msgstr "让 Duct 执行你的修复"
 msgid "Header for any agent"
 msgstr "任何智能体的标题"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Headlines"
+msgstr "标题"
+
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
@@ -6039,6 +6051,10 @@ msgstr "他们的原话"
 #: src/lib/credentialStorage.js
 msgid "In your keychain"
 msgstr "在你的钥匙串中"
+
+#: src/components/content/CarouselLook.jsx
+msgid "in your second color"
+msgstr "使用你的辅色"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Include {name}"
@@ -7230,6 +7246,10 @@ msgstr "新建"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "New accounts start at $0. Add a small amount on the billing page — an audit costs cents — then verify again."
 msgstr "新账户从 $0 开始。在账单页面添加少量金额——一次审计只需几美分——然后再次验证。"
+
+#: src/components/content/CarouselLook.jsx
+msgid "New carousel posts take your primary color as the ground of text slides and your secondary behind pill captions. Posts already made keep their look."
+msgstr "新的轮播帖子会把你的主色用作文字幻灯片的底色，把辅色用在胶囊字幕后面。已创建的帖子保持原样。"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "New format"
@@ -10385,6 +10405,10 @@ msgstr "与 Assisted 具有相同的允许列表，问题更少；假设写入�
 msgid "sandboxed"
 msgstr "沙盒化"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Sans serif"
+msgstr "无衬线"
+
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
@@ -10942,6 +10966,10 @@ msgstr "正在安排帖子发布节奏…"
 #: src/components/content/PlanChanges.jsx
 msgid "Series"
 msgstr "系列"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Serif"
+msgstr "衬线"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Serve the site over HTTPS and send plain HTTP there."
@@ -13059,6 +13087,10 @@ msgstr "当提供商超出配额时，使用下一个模型"
 msgid "Use the plan you already pay for"
 msgstr "使用你已付费的套餐"
 
+#: src/components/content/CarouselLook.jsx
+msgid "Use these colors on carousels"
+msgstr "在轮播图中使用这些颜色"
+
 #: src/components/insights/AccountSelect.jsx
 msgid "Use this account →"
 msgstr "使用此账户 →"
@@ -13812,6 +13844,10 @@ msgstr "成功的钩子"
 msgid "Wins"
 msgstr "成功"
 
+#: src/components/content/CarouselLook.jsx
+msgid "with a line under it"
+msgstr "下面还有一行"
+
 #: src/lib/navigation.js
 msgid "Work"
 msgstr "工作"
@@ -14253,6 +14289,10 @@ msgstr "你的名字"
 #: src/components/content/FormatLibrary.jsx
 msgid "your formats"
 msgstr "你的格式"
+
+#: src/components/content/CarouselLook.jsx
+msgid "Your headline goes here"
+msgstr "这里是你的标题"
 
 #: src/lib/modelTiers.js
 msgid "Your key"

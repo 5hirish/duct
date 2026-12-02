@@ -183,8 +183,8 @@ export async function captureStill(html, { width, height, media = {} }) {
  * the `FAILURE` code: the run has no stage, the page never got ready or
  * stopped answering, or a still broke the rules.
  */
-export async function captureStage({ artifact, run, media = {}, size }) {
-  const [one] = await captureSizes({ artifact, run, media, sizes: [size] });
+export async function captureStage({ artifact, run, media = {}, values = {}, size }) {
+  const [one] = await captureSizes({ artifact, run, media, values, sizes: [size] });
   return one;
 }
 
@@ -193,7 +193,7 @@ export async function captureStage({ artifact, run, media = {}, size }) {
  * template once: `[{ stage, frames }]`, in the order of `sizes`. A carousel
  * slide the agent asks to see is drawn this way at 9:16 and at 4:5.
  */
-export async function captureSizes({ artifact, run, media = {}, sizes }) {
+export async function captureSizes({ artifact, run, media = {}, values = {}, sizes }) {
   const { manifest, page } = artifact;
   const stages = sizes.map((size) => stageOf(manifest, run, size));
   if (stages.length === 0 || stages.some((s) => !s)) throw new StageError(FAILURE.contract, "the run does not say how long its stage is");
@@ -226,7 +226,7 @@ export async function captureSizes({ artifact, run, media = {}, sizes }) {
   document.body.appendChild(iframe);
   try {
     await Promise.race([ready, failed]);
-    conn.show({ run, stage: stages[0], media, accents: { primary: theme.primary?.light, secondary: theme.secondary?.light } });
+    conn.show({ run, stage: stages[0], media, values, accents: { primary: theme.primary?.light, secondary: theme.secondary?.light } });
     const out = [];
     for (const stage of stages) {
       const frames = [];

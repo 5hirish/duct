@@ -10,7 +10,7 @@
 // Plain module: nothing here touches the document until `connectStage` is
 // called, so `npm test` exercises the ledger under Node.
 
-import { APPS_PROTOCOL, FAILURE, LOG, META_MEDIA, META_THEME, SEEK, STAGE, UI, clipLog, seekParams, seekResult, stageCapability } from "./artifactFormat.js";
+import { APPS_PROTOCOL, FAILURE, LOG, META_MEDIA, META_THEME, META_VALUES, SEEK, STAGE, UI, clipLog, seekParams, seekResult, stageCapability } from "./artifactFormat.js";
 
 // How long a page has to say it is ready, and to draw the frame it was sent
 // to. A page that has not answered by then is not going to.
@@ -128,14 +128,15 @@ export function connectStage({ getFrame, getContext, onReady, onFailure }) {
     /**
      * Send the run. `media` maps each of the run's media `uri`s to something
      * the page may load (a data: URL); `accents` are the artifact's own two
-     * colours, when it names any; `context` is sent again in case the theme
-     * changed under the frame.
+     * colours, when it names any; `values` are what a brand's version of the
+     * template sets; `context` is sent again in case the theme changed under
+     * the frame.
      */
-    show({ run, stage, media = {}, accents = {} }) {
+    show({ run, stage, media = {}, accents = {}, values = {} }) {
       post({ method: UI.contextChanged, params: getContext() });
       post({
         method: UI.toolResult,
-        params: { content: [], structuredContent: run, _meta: { [META_THEME]: accents, [META_MEDIA]: media, [STAGE]: { size: stage.size } } },
+        params: { content: [], structuredContent: run, _meta: { [META_THEME]: accents, [META_MEDIA]: media, [META_VALUES]: values, [STAGE]: { size: stage.size } } },
       });
     },
     /** Move the stage to `at`. Resolves to `{ at }`, with `html` when `still` is asked for. */
