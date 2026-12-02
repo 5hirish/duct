@@ -1,0 +1,14 @@
+[
+  {
+    "run": "sample.json",
+    "stage": { "length": 5 },
+    "expect": [
+      { "path": "/slides/0/kind", "equals": "photo" },
+      { "path": "/slides/0/media/type", "equals": "resource_link" }
+    ]
+  },
+  { "run": "tests/runs/one-slide.json", "stage": { "length": 1 } },
+  { "run": "tests/runs/long-words.json", "stage": { "length": 2 } },
+  { "run": "tests/runs/no-slides.json", "valid": false },
+  { "run": "tests/runs/too-many-words.json", "valid": false }
+]

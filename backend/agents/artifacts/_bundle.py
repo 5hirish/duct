@@ -7,6 +7,209 @@ What this is and who reads it: agents/artifacts/__init__.py.
 # ruff: noqa
 
 ARTIFACTS = {
+    "duct/artifacts/carousel": {
+        "manifest": {
+            "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+            "id": "duct/artifacts/carousel",
+            "version": "1.0.0",
+            "title": "Carousel",
+            "description": "A swipeable post of up to twenty slides, one idea a slide: a photo with words over it, or a statement on a plain ground. One set of slides is drawn at 9:16 for TikTok and at 4:5 for an Instagram feed, with the words kept clear of each app's buttons. Use for a post that teaches, lists or shows a before and after.",
+            "author": {
+                "name": "Duct",
+                "handle": "duct",
+            },
+            "license": "MIT",
+            "icons": [
+                {
+                    "src": "icons/icon.svg",
+                    "sizes": "any",
+                    "type": "image/svg+xml",
+                },
+            ],
+            "display": [
+                "page",
+            ],
+            "app": {
+                "kind": "static",
+                "entry": "page.html",
+                "data": "data.schema.json",
+            },
+            "stage": {
+                "sizes": [
+                    "1080x1920",
+                    "1080x1350",
+                ],
+                "along": "pages",
+                "length": {
+                    "@path": "/slides",
+                },
+            },
+            "exports": [
+                "image/png",
+            ],
+            "permissions": {
+                "connectors": {
+                    "required": [],
+                    "optional": [],
+                },
+                "model": False,
+                "actions": False,
+            },
+            "sample": "sample.json",
+        },
+        "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "https://getduct.ai/schemas/artifacts/carousel/data/v1.json",
+            "title": "One carousel post",
+            "type": "object",
+            "required": [
+                "slides",
+            ],
+            "additionalProperties": False,
+            "properties": {
+                "lang": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+                },
+                "slides": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                        "$ref": "#/$defs/slide",
+                    },
+                },
+            },
+            "$defs": {
+                "slide": {
+                    "type": "object",
+                    "required": [
+                        "kind",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                        },
+                        "kind": {
+                            "enum": [
+                                "photo",
+                                "text",
+                            ],
+                        },
+                        "headline": {
+                            "type": "string",
+                            "maxLength": 120,
+                        },
+                        "subtext": {
+                            "type": "string",
+                            "maxLength": 200,
+                        },
+                        "media": {
+                            "$ref": "#/$defs/picture",
+                        },
+                    },
+                },
+                "picture": {
+                    "type": "object",
+                    "required": [
+                        "type",
+                        "uri",
+                        "name",
+                        "mimeType",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "type": {
+                            "const": "resource_link",
+                        },
+                        "uri": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "name": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "description": {
+                            "type": "string",
+                        },
+                        "mimeType": {
+                            "type": "string",
+                            "pattern": "^image/[a-z0-9.+-]+$",
+                        },
+                        "digitalSourceType": {
+                            "type": "string",
+                        },
+                    },
+                },
+            },
+        },
+        "sample": {
+            "lang": "en",
+            "slides": [
+                {
+                    "id": "hook",
+                    "kind": "photo",
+                    "headline": "Your product photos are costing you sales",
+                    "subtext": "3 fixes that take ten minutes",
+                    "media": {
+                        "type": "resource_link",
+                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d98e5f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a3b2e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23f6d7b0%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                        "name": "hook",
+                        "description": "A candle on a kitchen shelf",
+                        "mimeType": "image/svg+xml",
+                    },
+                },
+                {
+                    "id": "fix-1",
+                    "kind": "text",
+                    "headline": "1. Show it in a hand",
+                    "subtext": "Nobody can judge size from a white background.",
+                },
+                {
+                    "id": "fix-2",
+                    "kind": "photo",
+                    "headline": "2. Take one photo in daylight",
+                    "subtext": "Indoor light turns every color yellow.",
+                    "media": {
+                        "type": "resource_link",
+                        "uri": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201080%201920%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238fb8c9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232f5d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221080%22%20height%3D%221920%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22620%22%20r%3D%22360%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.55%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22820%22%20width%3D%22520%22%20height%3D%22640%22%20rx%3D%2260%22%20fill%3D%22%23e8f1f2%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22420%22%20r%3D%22150%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E",
+                        "name": "fix-2",
+                        "description": "The same candle by a window",
+                        "mimeType": "image/svg+xml",
+                    },
+                },
+                {
+                    "id": "fix-3",
+                    "kind": "text",
+                    "headline": "3. Lead with the photo people saved most",
+                    "subtext": "Your customers already voted.",
+                },
+                {
+                    "id": "close",
+                    "kind": "text",
+                    "headline": "Try one fix on your best seller this week",
+                    "subtext": "Then compare it with the week before.",
+                },
+            ],
+        },
+        "files": {
+            "AGENTS.md": "f9fb63597014e567ea851f8345c7be94c117e030a1cd14dbd53874512cfa352d",
+            "artifact.json": "fa9167f186dbcd74d81fd43b263f814d437a4bb49df2132fcf031dd7ce5be95f",
+            "data.schema.json": "fcb3cd72d0bea13153ac270e9fea2ff3612a96ef0d0304d8cdcd634223aeedc2",
+            "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
+            "page.html": "b6f63743f9aa77f7c467365b0e57b9ad57522cdf42755c5e3f1646c46f261edb",
+            "sample.json": "e2b16c30c026a16763a8545454f3488b6de2bba83d4a07bdf61d2f490a828dc3",
+            "tests/checks.json": "5c2df5d288361d4231719c8433588797f3432920bee3f9ac5bd7fb83d7b52fef",
+            "tests/runs/long-words.json": "4ff4fc1a519b24c9d50da801d667a63dd90f07cf823009fe08ffd9524b90fc15",
+            "tests/runs/no-slides.json": "1c08aa6664d3a08853325d9ae64b6bcfff3503c7e8da949f0d76d96419b26ddf",
+            "tests/runs/one-slide.json": "fff2681bc01eaae37d076193a40c61248ecda1855793671a98e82bbcff785dc3",
+            "tests/runs/too-many-words.json": "3179a2a10e7b8df75ee5772c24416cce7d98b36f5f3e325c1ddcd504b6e9b2f0",
+        },
+    },
     "duct/artifacts/search-growth": {
         "manifest": {
             "$schema": "https://getduct.ai/schemas/artifact/v1.json",

@@ -101,7 +101,11 @@ import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
 import ArtifactView from "@/components/artifacts/host/ArtifactView";
+import StageView from "@/components/artifacts/host/StageView";
+import { sizeRatio } from "@/lib/artifactFormat";
+import { captureStage } from "@/lib/stageCapture";
 import { ARTIFACTS } from "@/artifacts/index.gen";
+import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
 import PlanKanban from "@/components/content/PlanKanban";
 import PlanStrategy from "@/components/content/PlanStrategy";
@@ -2245,7 +2249,127 @@ const HEALTHY_AUDIT = {
 // A run that breaks the site-health artifact's data schema.
 const BROKEN_RUN = { site: "example.com", run: { at: "2026-11-02", pages_read: 12, pages_listed: 12 }, connected: [], score: { value: "93", band: "excellent", verdict: "" }, signals: [], areas: [], fixes: [], wins: [], story: "", crawl: null, plan: [] };
 
+// The carousel template (src/artifacts/carousel) and runs to draw it from:
+// its own sample, and the edges.
+const CAROUSEL = ARTIFACTS["duct/artifacts/carousel"];
+// The longest words the template takes, in a language with long ones.
+const CAROUSEL_LONG_RUN = {
+  lang: "de",
+  slides: [
+    {
+      kind: "photo",
+      headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt",
+      subtext: "A headline at the longest the template takes, in a language with long words, with a line under it that is long as well, so the words have to be set smaller to stay inside the safe box.",
+    },
+    { kind: "text", headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt", subtext: "The same words on a plain ground." },
+  ],
+};
+// A carousel template from a newer Duct: it runs along time, which this app cannot play yet.
+const SHORT_VIDEO = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/captioned-short", stage: { sizes: ["1080x1920"], along: "time", fps: 30, length: { "@path": "/duration" } } } };
+
+/**
+ * What a stage would publish: every page drawn to a PNG at each of its
+ * sizes, through the same seek the player uses. Preview only; the publish
+ * flow takes these pictures from `captureStage` itself.
+ */
+function StageStills({ artifact, run }) {
+  const [sets, setSets] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const out = [];
+        // One size after the other: each capture frames the template once.
+        for (const size of artifact.manifest.stage.sizes) out.push(await captureStage({ artifact, run, size }));
+        if (live) setSets(out);
+      } catch (e) {
+        if (live) setError(`${e.code || "failed"}: ${e.detail || e.message}`);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [artifact, run]);
+  if (error) return <p role="alert" className="p-5 text-sm text-destructive">{error}</p>;
+  if (!sets) return <p className="p-5 text-sm text-muted-foreground">Drawing every slide at every size…</p>;
+  return (
+    <div className="flex flex-col gap-6 p-5">
+      {sets.map(({ stage, frames }) => (
+        <section key={stage.size} data-stills={stage.size} className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">
+            {sizeRatio(stage.size)} <span className="text-muted-foreground">· {stage.size} · {frames.length} pictures</span>
+          </h3>
+          <div className="flex flex-wrap gap-3">
+            {frames.map(({ at, png }) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={at} alt={`Slide ${at + 1} at ${stage.size}`} src={`data:image/png;base64,${png}`} className="w-40 rounded-lg border border-border" />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export const SCENES = [
+  {
+    id: "stage-carousel",
+    group: "Artifacts",
+    title: "A carousel, drawn on a stage",
+    state: "the template's sample post: five slides, two frame sizes",
+    note:
+      "The carousel template (src/artifacts/carousel) drawing its own sample. The slide is the template's page in a sandboxed frame at its true 1080 px width, scaled down to fit. What to check: the arrows, the dots, the arrow keys and a swipe all turn the page, and there is no arrow before the first slide or after the last; 9:16 and 4:5 redraw the same slide in the other frame, with the words still clear of the edges; on a photo slide the words sit over the darkened lower part of the picture; nothing here follows the app's theme, because a slide is the brand's.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-long",
+    group: "Artifacts",
+    title: "A carousel whose words are too long for the slide",
+    state: "edge: the longest headline and line the template takes, in German",
+    note: "Words that do not fit the safe box are set smaller a step at a time and stop at 44 px, the smallest a slide may carry. Check both slides at both sizes: no word is cut off, none runs under where TikTok draws its buttons (the right and the bottom at 9:16), and the second slide, a photo slide with no photo yet, has a quiet ground and not a broken picture.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={CAROUSEL_LONG_RUN} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-stills",
+    group: "Artifacts",
+    title: "The pictures a carousel publishes",
+    state: "every slide of the sample at 9:16 and at 4:5",
+    note: "Each picture was drawn by asking the template's page for that slide as a still and drawing the still in the app, which is the only way out of a sandboxed frame. What to check: there are five pictures in each row; each matches the same slide in the player at that size; the photo slides carry their picture.",
+    render: () => <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />,
+  },
+  {
+    id: "stage-contract-failed",
+    group: "Artifacts",
+    title: "A carousel whose slides break the template's contract",
+    state: "error: a slide of a kind the template has never heard of",
+    note: "The run is held to the template's data schema before anything is framed. Nothing is drawn from one that fails: the person is told, in a sentence.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={{ slides: [{ kind: "video", headline: "Not a kind of slide" }] }} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-host-too-old",
+    group: "Artifacts",
+    title: "A template this app is too old to play",
+    state: "error: a stage along time, which this app cannot drive yet",
+    note: "A template that runs along time (a short video) on an app that only turns pages. It is the app that is behind, not the template that is broken, so the person is told to update.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={SHORT_VIDEO} run={{ duration: 12 }} />
+      </div>
+    ),
+  },
   {
     id: "activity-page-trail",
     state: "every kind of line: an outside agent's edit with Undo, documents, folded scheduled runs, proposals, a failed post, a partial apply, applied changes with their trail, a linked tool, an undone edit, an older month",

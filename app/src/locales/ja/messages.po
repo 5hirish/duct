@@ -5992,6 +5992,10 @@ msgstr "見つかりましたが、ページが1つも載っていません"
 msgid "Founder / CEO"
 msgstr "創業者 / CEO"
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "Frame size"
+msgstr "フレームサイズ"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "Français"
@@ -8191,6 +8195,7 @@ msgstr "次回の実行"
 msgid "Next run {nextDate}, {nextTime}"
 msgstr "次回の実行 {nextDate} {nextTime}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Next slide"
 msgstr "次のスライド"
@@ -10203,6 +10208,7 @@ msgstr "以前の監査"
 msgid "Previous month"
 msgstr "前月"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Previous slide"
 msgstr "前のスライド"
@@ -12745,6 +12751,7 @@ msgstr "スライド"
 msgid "slide {n}"
 msgstr "スライド {n}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slide {n}"
 msgstr "スライド {n}"
@@ -12765,6 +12772,7 @@ msgstr "スライド {n} を更新しました · 表示"
 #~ msgid "Slide {slideNo} · image {imageNo}"
 #~ msgstr "スライド {slideNo} · 画像 {imageNo}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "slide {slideNo} preview"
 msgstr "スライド {slideNo} プレビュー"
@@ -12777,6 +12785,7 @@ msgstr "スライド"
 msgid "Slides appear here as the agent drafts them."
 msgstr "スライドは、エージェントが下書きを作成するとここに表示されます。"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slides preview"
 msgstr "スライドプレビュー"
@@ -13805,6 +13814,14 @@ msgstr "スライドスタイル"
 msgid "The source, the link, or the why."
 msgstr "情報源、リンク、または理由。"
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template did not answer, so these slides are not shown."
+msgstr "テンプレートから応答がなかったため、これらのスライドは表示されません。"
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template stopped while drawing these slides, so they are not shown."
+msgstr "テンプレートがスライドの描画中に停止したため、これらのスライドは表示されません。"
+
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
 msgstr "トークンはプロジェクトそのものです。Clarityはプロジェクトごとに1日10回のAPIリクエストを許可しています。検証に1回、Ductのプルごとに2回消費されます。"
@@ -13872,6 +13889,10 @@ msgstr "投稿に使うアカウントがまだありません。「アカウン
 #: src/components/workspace/Folders.jsx
 msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
 msgstr "これらのフォルダは現在動作しますが、このチャットには保存されませんでした。後で再開した際、保持されません。"
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "These slides are not in the shape their template expects, so they are not shown."
+msgstr "これらのスライドはテンプレートが想定する形式ではないため、表示されません。"
 
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
@@ -14156,6 +14177,10 @@ msgstr "このスライドは古くなっています — 再生成"
 #: src/components/ReloadToast.jsx
 msgid "This tab is running an older build. Reloading picks up the new one — finish anything you have in progress first, it will not wait for you."
 msgstr "このタブは古いビルドを実行しています。リロードすると新しいビルドが適用されます — 進行中の作業を先に完了してください。待機しません。"
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "This template needs a newer Duct. Update Duct to see these slides."
+msgstr "このテンプレートには新しいバージョンの Duct が必要です。これらのスライドを表示するには Duct を更新してください。"
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/carousel",
+  "version": "1.0.0",
+  "title": "Carousel",
+  "description": "A swipeable post of up to twenty slides, one idea a slide: a photo with words over it, or a statement on a plain ground. One set of slides is drawn at 9:16 for TikTok and at 4:5 for an Instagram feed, with the words kept clear of each app's buttons. Use for a post that teaches, lists or shows a before and after.",
+  "author": { "name": "Duct", "handle": "duct" },
+  "license": "MIT",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "display": ["page"],
+  "app": {
+    "kind": "static",
+    "entry": "page.html",
+    "data": "data.schema.json"
+  },
+  "stage": {
+    "sizes": ["1080x1920", "1080x1350"],
+    "along": "pages",
+    "length": { "@path": "/slides" }
+  },
+  "exports": ["image/png"],
+  "permissions": {
+    "connectors": { "required": [], "optional": [] },
+    "model": false,
+    "actions": false
+  },
+  "sample": "sample.json"
+}

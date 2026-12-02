@@ -2,7 +2,7 @@
 //
 // An artifact is a small thing Duct can show and keep: a report, a widget, an
 // app. The audit report is the first (src/artifacts/site-health). This module
-// is what every artifact is held to, whoever made it, and it is where four
+// is what every artifact is held to, whoever made it, and it is where five
 // decisions live so they are made once:
 //
 //   1. An artifact is one self-contained folder: its manifest, its entry,
@@ -676,6 +676,14 @@ export function stageOf(manifest, run, size) {
   return { size: chosen, width, height, along: stage.along, fps: stage.fps ?? null, length };
 }
 
+/** A frame size as the ratio people call it: "1080x1920" is "9:16". */
+export function sizeRatio(size) {
+  const [width, height] = String(size).split("x").map(Number);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const g = gcd(width, height) || 1;
+  return `${width / g}:${height / g}`;
+}
+
 /**
  * Every position an export seeks to, in order: each page, or each frame's
  * second. Always forwards: a page built on a timeline is only exact when it
@@ -690,8 +698,24 @@ export function stagePositions(stage) {
 /** What a host must be able to do to show this artifact, as capability names. */
 export const needs = (manifest) => (manifest?.stage ? [STAGE] : []);
 
-/** The needs a host does not meet, from the capabilities it declared at `ui/initialize`. */
-export const missing = (manifest, hostCapabilities = {}) => needs(manifest).filter((name) => !hostCapabilities.experimental?.[name]);
+/**
+ * What a host that drives a stage declares at `ui/initialize`: the ways of
+ * moving one it knows. A host says "pages" until it can also play time.
+ */
+export const stageCapability = (along = STAGE_ALONG) => ({ [STAGE]: { along } });
+
+/**
+ * The needs a host does not meet, from the capabilities it declared at
+ * `ui/initialize`. A host that drives a stage and lists the ways it knows
+ * does not meet a stage along any other.
+ */
+export function missing(manifest, hostCapabilities = {}) {
+  return needs(manifest).filter((name) => {
+    const can = hostCapabilities.experimental?.[name];
+    if (!can) return true;
+    return name === STAGE && Array.isArray(can.along) && !can.along.includes(manifest.stage.along);
+  });
+}
 
 /**
  * Whether a manifest is refused only for fields this host does not know: a
@@ -700,6 +724,105 @@ export const missing = (manifest, hostCapabilities = {}) => needs(manifest).filt
 export function newerThanHost(manifest) {
   const errors = validate(ARTIFACT_SCHEMA, manifest);
   return errors.length > 0 && errors.every((e) => e.endsWith(" is not a field"));
+}
+
+// --- Moving a stage, and taking a still of it -------------------------------------------
+
+/**
+ * What a host asks a frame as when it wants a picture of it: markup with no
+ * script, which the host draws to a picture itself. A sandboxed page cannot
+ * be photographed from outside and has no way to photograph itself, so it
+ * hands the frame over as a document and the host holds that document to
+ * `stillElement`, `stillAttribute` and `stillCss` before drawing it.
+ */
+export const STILL = "text/html";
+
+/** How large a still may be, in characters. Its pictures are named, not carried. */
+export const STILL_BUDGET = 1_000_000;
+
+/** The `SEEK` request for one position of a stage, asking for a still or not. */
+export function seekParams(stage, at, { still = false } = {}) {
+  return { at, size: stage.size, ...(still ? { frame: STILL } : {}) };
+}
+
+/**
+ * A `SEEK` reply held to what was asked: `{ at }`, and `html` when a still
+ * was asked for. Null when it answers another position, or brings no still,
+ * one of another type, or one over the budget.
+ */
+export function seekResult(result, params) {
+  if (!result || result.at !== params.at) return null;
+  if (!params.frame) return { at: result.at };
+  const frame = result.frame;
+  if (!frame || frame.mimeType !== params.frame || typeof frame.text !== "string") return null;
+  if (frame.text.length === 0 || frame.text.length > STILL_BUDGET) return null;
+  return { at: result.at, html: frame.text };
+}
+
+// A still is drawn in the host's own document, where nothing stops a
+// request. So it is held to an allowlist and refused whole when it breaks
+// it: nothing in it may run, and the only things it may load are a picture
+// written into it, a part of itself, or one of the run's own media by `uri`
+// (which the host swaps for the file it holds).
+const STILL_TAGS = /^(script|iframe|frame|object|embed|base|meta|link|form|input|button|textarea|select|video|audio|source|track|canvas|animate|set|animatetransform|animatemotion|foreignobject)$/i;
+/** The attributes of a still that may name something to load. */
+export const STILL_LOADS = ["src", "href", "xlink:href"];
+const STILL_NEVER = ["srcset", "imagesrcset", "poster", "data", "action", "formaction", "background", "ping", "manifest", "srcdoc", "codebase", "archive", "longdesc", "lowsrc", "dynsrc"];
+
+/** Why a still may not hold this element, or null. */
+export const stillElement = (tag) => (STILL_TAGS.test(tag) ? `<${String(tag).toLowerCase()}>: not part of a still` : null);
+
+/** Why a still may not hold this attribute, or null. `uris` are the run's media. */
+export function stillAttribute(name, value, uris = []) {
+  const n = String(name).toLowerCase();
+  if (n.startsWith("on")) return `${n}: a still runs nothing`;
+  if (STILL_NEVER.includes(n)) return `${n}: not part of a still`;
+  if (STILL_LOADS.includes(n)) {
+    // A browser reads a scheme through whitespace and control characters.
+    const v = String(value ?? "").replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+    if (v === "" || v.startsWith("#") || v.startsWith("data:image/") || uris.includes(value)) return null;
+    return `${n}: reaches outside the still`;
+  }
+  // An inline style is read back from the parser by whoever walks the
+  // still, and words for a person are never read as a stylesheet.
+  if (n === "style" || STILL_WORDS.test(n)) return null;
+  // Every other attribute may be one a browser reads as a style: on a
+  // drawing, `mask`, `filter`, `fill`, `cursor` and their kin take url()
+  // like any declaration. Nothing reads these back from a parser, so an
+  // escape, which could spell `url` unseen, is refused outright.
+  const raw = String(value ?? "");
+  if (raw.includes("\\")) return `${n}: an escape is not part of a still`;
+  const css = stillCss(raw);
+  return css.length ? `${n}: ${css[0]}` : null;
+}
+
+// Attributes whose value is words for a person, or the still's own notes.
+const STILL_WORDS = /^(alt|title|lang|dir|aria-[a-z]+|data-[a-z0-9-]+)$/;
+
+/**
+ * What stops a stylesheet being part of a still, as a list. Pass the text a
+ * browser serialised (a rule's `cssText`), not the text the page wrote: an
+ * escape can spell `url` in ways only a parser reads.
+ */
+export function stillCss(cssText) {
+  const text = String(cssText ?? "");
+  const errors = [];
+  // A custom property keeps the words it was written in, escapes and all,
+  // and var() puts them back where a browser reads them: `--x: \75rl(...)`
+  // serialises without the letters "url" and loads as one in Chromium. No
+  // still needs an escape, so none is allowed anywhere.
+  if (text.includes("\\")) errors.push("an escape is not part of a still");
+  if (/@import\b/i.test(text)) errors.push("@import: a still loads no stylesheet");
+  // The two ways to name a picture without url().
+  if (/(?:^|[^a-z-])(?:-webkit-)?image(?:-set)?\(/i.test(text)) errors.push("image-set(): not part of a still");
+  for (const m of text.matchAll(/url\(\s*["']?\s*([^"')\s]*)/gi)) {
+    const v = m[1].toLowerCase();
+    if (!v.startsWith("data:") && !v.startsWith("#")) {
+      errors.push("url(): reaches outside the still");
+      break;
+    }
+  }
+  return errors;
 }
 
 // A run's pictures, clips and sound are not in the artifact's folder: they

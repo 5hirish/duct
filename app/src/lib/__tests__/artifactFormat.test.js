@@ -16,6 +16,8 @@ import {
   SEEK,
   STAGE,
   STAGE_ALONG,
+  STILL,
+  STILL_BUDGET,
   UI,
   checkBundle,
   clipLog,
@@ -34,16 +36,24 @@ import {
   resolve,
   runChecks,
   satisfies,
+  seekParams,
+  seekResult,
   shown,
   shownBlocks,
+  sizeRatio,
   skillMeta,
   skillsOf,
+  stageCapability,
   stageOf,
   stagePositions,
+  stillAttribute,
+  stillCss,
+  stillElement,
   toWebAppManifest,
   validate,
   validateManifest,
 } from "../artifactFormat";
+import { DRIVES, StageError, ledger } from "../stageHost";
 import { ARTIFACTS } from "../../artifacts/index.gen";
 import { ARTIFACT_COPY } from "../artifactCopy";
 
@@ -67,7 +77,17 @@ const FOLDERS = readdirSync(ROOT)
     const all = Object.fromEntries(filesIn(join(ROOT, name)));
     const { [LOCK]: lock, ...files } = all;
     const manifest = JSON.parse(files["artifact.json"]);
-    return { name, files, lock: JSON.parse(lock), manifest, layout: JSON.parse(files[manifest.app.entry]), schema: JSON.parse(files[manifest.app.data]) };
+    const isLayout = manifest.app.kind === "layout";
+    return {
+      name,
+      files,
+      lock: JSON.parse(lock),
+      manifest,
+      // Blocks and data, or one page of its own.
+      layout: isLayout ? JSON.parse(files[manifest.app.entry]) : null,
+      page: isLayout ? null : files[manifest.app.entry],
+      schema: JSON.parse(files[manifest.app.data]),
+    };
   });
 
 const HEALTH = FOLDERS.find((f) => f.name === "site-health");
@@ -112,7 +132,7 @@ describe("every artifact Duct ships", () => {
         const checks = JSON.parse(folder.files["tests/checks.json"]);
         expect(checks.length).toBeGreaterThan(0);
         const runs = Object.fromEntries(checks.map((c) => [c.run, folder.files[c.run] && JSON.parse(folder.files[c.run])]));
-        expect(runChecks({ layout: folder.layout, schema: folder.schema, checks, runs })).toEqual([]);
+        expect(runChecks({ layout: folder.layout, schema: folder.schema, checks, runs, manifest: folder.manifest })).toEqual([]);
       });
 
       it("says how to change it", () => {
@@ -125,6 +145,8 @@ describe("every artifact Duct ships", () => {
 
       it("has a translation for every string its layout shows, and none it no longer uses", () => {
         const copy = ARTIFACT_COPY[folder.manifest.id];
+        // A page of its own (a stage) has no layout: the words it shows are the run's.
+        if (!folder.layout) return expect(copy).toBeUndefined();
         expect(copy, "lib/artifactCopy.js has no table for it").toBeDefined();
         const strings = layoutStrings(folder.layout);
         for (const s of strings) expect(copy[s], s).toBeDefined();
@@ -148,18 +170,31 @@ describe("every artifact Duct ships", () => {
       it("is in the bundle the app loads, as it is on disk", () => {
         const built = ARTIFACTS[folder.manifest.id];
         expect(built.manifest).toEqual(folder.manifest);
-        expect(built.layout).toEqual(folder.layout);
+        expect(built.layout ?? null).toEqual(folder.layout);
+        expect(built.page ?? null).toBe(folder.page);
         expect(built.schema).toEqual(folder.schema);
         for (const path of folder.manifest.app.blocks || []) expect(built.blocks[path], path).toBe(folder.files[path]);
       });
 
-      it("names only blocks the layout uses, and the layout only pages it has", () => {
+      it.runIf(folder.layout)("names only blocks the layout uses, and the layout only pages it has", () => {
         const used = folder.layout.components.filter((c) => c.component === "Own").map((c) => c.src);
         expect([...used].sort()).toEqual([...(folder.manifest.app.blocks || [])].sort());
       });
 
-      it("has own blocks that shake hands and wait to be sent their data", () => {
-        for (const path of folder.manifest.app.blocks || []) {
+      it.runIf(folder.manifest.stage)("is a page that answers a seek, with a still when asked for one", () => {
+        expect(folder.page).toContain(SEEK);
+        expect(folder.page).toContain(STILL);
+        // A still that carried its script would be refused by the host.
+        expect(needs(folder.manifest)).toEqual([STAGE]);
+        expect(missing(folder.manifest, { experimental: stageCapability(DRIVES) }), "this app can drive it").toEqual([]);
+        // Every fixture run that is valid has a stage, so each can be exported.
+        const checks = JSON.parse(folder.files["tests/checks.json"]);
+        for (const check of checks.filter((c) => c.valid !== false)) expect(check.stage, check.run).toBeTruthy();
+      });
+
+      it("has pages of its own that shake hands and wait to be sent their data", () => {
+        const pages = [...(folder.manifest.app.blocks || []), ...(folder.page ? [folder.manifest.app.entry] : [])];
+        for (const path of pages) {
           const page = folder.files[path];
           expect(page, path).toContain(`request("${UI.initialize}"`);
           expect(page, path).toContain(UI.initialized);
@@ -409,6 +444,10 @@ describe("a stage", () => {
     expect(stageOf(SHORT, { duration: "14s" })).toBeNull();
   });
 
+  it("names a size by the ratio people call it", () => {
+    expect(["1080x1920", "1080x1350", "1080x1080", "1920x1080"].map(sizeRatio)).toEqual(["9:16", "4:5", "1:1", "16:9"]);
+  });
+
   it("exports every page, or every frame's second, always forwards", () => {
     expect(stagePositions(stageOf(CAROUSEL, { slides: [{}, {}, {}] }))).toEqual([0, 1, 2]);
     const seconds = stagePositions(stageOf(SHORT, { duration: 2 }));
@@ -423,6 +462,37 @@ describe("a stage", () => {
     expect(needs(SHORT)).toEqual([STAGE]);
     expect(missing(SHORT, { logging: {} })).toEqual([STAGE]);
     expect(missing(SHORT, { experimental: { [STAGE]: {} } })).toEqual([]);
+  });
+
+  it("is not met by a host that drives a stage another way", () => {
+    // This app turns pages and cannot yet play time: a video template is
+    // "update Duct" here, and a carousel is drawn.
+    expect(DRIVES).toEqual(["pages"]);
+    const host = { experimental: stageCapability(DRIVES) };
+    expect(missing(CAROUSEL, host)).toEqual([]);
+    expect(missing(SHORT, host)).toEqual([STAGE]);
+    expect(missing(SHORT, { experimental: stageCapability() })).toEqual([]);
+  });
+
+  it("asks for a position at a size, and for a still only when it wants a picture", () => {
+    const stage = stageOf(CAROUSEL, { slides: [{}, {}, {}] }, "1080x1350");
+    expect(seekParams(stage, 2)).toEqual({ at: 2, size: "1080x1350" });
+    expect(seekParams(stage, 2, { still: true })).toEqual({ at: 2, size: "1080x1350", frame: "text/html" });
+    expect(STILL).toBe("text/html");
+  });
+
+  it("takes a seek's reply only when it answers what was asked", () => {
+    const stage = stageOf(CAROUSEL, { slides: [{}, {}, {}] });
+    const moved = seekParams(stage, 1);
+    const pictured = seekParams(stage, 1, { still: true });
+    expect(seekResult({ at: 1 }, moved)).toEqual({ at: 1 });
+    expect(seekResult({ at: 2 }, moved), "another page").toBeNull();
+    expect(seekResult(undefined, moved)).toBeNull();
+    expect(seekResult({ at: 1, frame: { mimeType: "text/html", text: "<p>x</p>" } }, pictured)).toEqual({ at: 1, html: "<p>x</p>" });
+    expect(seekResult({ at: 1 }, pictured), "no still").toBeNull();
+    expect(seekResult({ at: 1, frame: { mimeType: "image/png", text: "x" } }, pictured), "another type").toBeNull();
+    expect(seekResult({ at: 1, frame: { mimeType: "text/html", text: "" } }, pictured), "empty").toBeNull();
+    expect(seekResult({ at: 1, frame: { mimeType: "text/html", text: "x".repeat(STILL_BUDGET + 1) } }, pictured), "over the budget").toBeNull();
   });
 
   it("tells a newer artifact on an older host from a broken one", () => {
@@ -451,6 +521,126 @@ describe("a stage", () => {
     expect(runChecks({ schema, runs, manifest: CAROUSEL, checks: [{ run: "sample.json", stage: { length: 7 } }] })).toEqual([
       "sample.json: the stage is 5 long, not 7",
     ]);
+  });
+});
+
+// A still is drawn in the app's own document, where no frame policy stops a
+// request. These are the rules that stand in for it.
+describe("a still", () => {
+  const MEDIA = ["duct://assets/photo-2"];
+
+  it("holds nothing that runs", () => {
+    for (const tag of ["script", "SCRIPT", "iframe", "object", "embed", "base", "meta", "link", "form", "video", "foreignObject", "animate"]) {
+      expect(stillElement(tag), tag).toMatch(/not part of a still/);
+    }
+    for (const tag of ["div", "p", "img", "svg", "path", "span", "br"]) expect(stillElement(tag), tag).toBeNull();
+    expect(stillAttribute("onload", "x()")).toMatch(/runs nothing/);
+    expect(stillAttribute("ONCLICK", "x()")).toMatch(/runs nothing/);
+  });
+
+  it("loads a picture written into it, a part of itself or the run's own media, and nothing else", () => {
+    for (const ok of ["data:image/png;base64,AAAA", "data:image/svg+xml,%3Csvg%2F%3E", "#glow", "", "duct://assets/photo-2"]) {
+      expect(stillAttribute("src", ok, MEDIA), ok).toBeNull();
+    }
+    for (const bad of [
+      "https://cdn.example/a.png",
+      "//cdn.example/a.png",
+      "/api/content/posts?x=1",
+      "a.png",
+      "duct://assets/someone-elses",
+      "data:text/html,<b>",
+      " JaVa	ScRiPt:alert(1)",
+      "blob:https://app.example/1",
+    ]) {
+      expect(stillAttribute("src", bad, MEDIA), bad).toMatch(/reaches outside/);
+      expect(stillAttribute("xlink:href", bad, MEDIA), bad).toMatch(/reaches outside/);
+    }
+    // The other ways a tag names a file are not part of a still at all.
+    for (const name of ["srcset", "poster", "background", "action", "ping", "srcdoc"]) {
+      expect(stillAttribute(name, "data:image/png;base64,AAAA"), name).toMatch(/not part of a still/);
+    }
+    expect(stillAttribute("class", "https://x.example")).toBeNull();
+    expect(stillAttribute("alt", "//not-a-link")).toBeNull();
+  });
+
+  it("reads every other attribute as a style, because on a drawing it is one", () => {
+    // mask, filter, fill, cursor and their kin take url() like a declaration.
+    for (const name of ["mask", "filter", "clip-path", "fill", "stroke", "marker-start", "cursor", "MASK"]) {
+      expect(stillAttribute(name, "url(https://x.example/a.svg#m)"), name).toMatch(/reaches outside/);
+      expect(stillAttribute(name, "url(#m)"), name).toBeNull();
+    }
+    expect(stillAttribute("mask", 'image-set("a.png" 1x)')).toMatch(/image-set/);
+    // Nothing reads these back from a parser, so an escape is refused unread.
+    expect(stillAttribute("mask", "\\75rl(https://x.example/a)")).toMatch(/escape/);
+    expect(stillAttribute("transform", "translate(10 20) rotate(45)")).toBeNull();
+    expect(stillAttribute("fill", "rgb(10, 20, 30)")).toBeNull();
+    expect(stillAttribute("viewBox", "0 0 10 10")).toBeNull();
+    // An inline style is the walker's to read back; words are never a style.
+    expect(stillAttribute("style", "background: url(https://x.example/a)")).toBeNull();
+    expect(stillAttribute("alt", "see url(https://x.example) or C:\\photos")).toBeNull();
+    expect(stillAttribute("aria-label", "a \\ in a label")).toBeNull();
+    expect(stillAttribute("data-size", "1080x1920")).toBeNull();
+  });
+
+  it("has a stylesheet that reaches nothing outside it", () => {
+    expect(stillCss('.bg { background: url("data:image/png;base64,AAAA"); fill: url("#g"); mask-image: linear-gradient(red, blue); }')).toEqual([]);
+    expect(stillCss(".frame { --safe-top: 140px; background-image: none; }")).toEqual([]);
+    expect(stillCss('.bg { background: url("https://x.example/a.png"); }')).toEqual(["url(): reaches outside the still"]);
+    expect(stillCss(".bg { background: url(/api/x); }")).toEqual(["url(): reaches outside the still"]);
+    expect(stillCss(".bg { background: url( 'a.png' ); }")).toEqual(["url(): reaches outside the still"]);
+    expect(stillCss('@import "theme.css";')).toEqual(["@import: a still loads no stylesheet"]);
+    expect(stillCss('.bg { background-image: image-set("a.png" 1x); }')).toEqual(["image-set(): not part of a still"]);
+    expect(stillCss('.bg { background-image: -webkit-image-set("a.png" 1x); }')).toEqual(["image-set(): not part of a still"]);
+    expect(stillCss('.bg { background-image: image("a.png"); }')).toEqual(["image-set(): not part of a still"]);
+    // A custom property keeps an escape as written, and var() puts it back.
+    expect(stillCss(".frame { --x: \\75rl(https://x.example/a); background: var(--x); }")).toEqual(["an escape is not part of a still"]);
+    expect(stillCss('.frame { --x: url("#g"); fill: var(--x); }')).toEqual([]);
+  });
+});
+
+describe("the host's requests of a stage", () => {
+  // A timer the test fires by hand.
+  const clock = () => {
+    const due = [];
+    return { timer: (fn) => due.push(fn) - 1, clear: (i) => (due[i] = null), ring: () => due.forEach((fn) => fn?.()) };
+  };
+
+  it("settles each request from its own reply", async () => {
+    const waiting = ledger(clock());
+    const first = waiting.ask(SEEK, { at: 0 });
+    const second = waiting.ask(SEEK, { at: 1 });
+    expect(first.message).toEqual({ id: "host-1", method: SEEK, params: { at: 0 } });
+    expect(second.message.id).toBe("host-2");
+    expect(waiting.answer({ id: "host-2", result: { at: 1 } })).toBe(true);
+    expect(waiting.answer({ id: "host-1", result: { at: 0 } })).toBe(true);
+    expect(await first.reply).toEqual({ at: 0 });
+    expect(await second.reply).toEqual({ at: 1 });
+    // A reply to nothing, or the same reply twice, settles nothing.
+    expect(waiting.answer({ id: "host-1", result: {} })).toBe(false);
+    expect(waiting.answer({ id: "page-7", result: {} })).toBe(false);
+    expect(waiting.answer(undefined)).toBe(false);
+  });
+
+  it("fails a request the page refused, with the page's words clipped", async () => {
+    const waiting = ledger(clock());
+    const { reply } = waiting.ask(SEEK, { at: 9 });
+    waiting.answer({ id: "host-1", error: { code: -32602, message: `No such slide ${"x".repeat(500)}` } });
+    const error = await reply.catch((e) => e);
+    expect(error).toBeInstanceOf(StageError);
+    expect(error.code).toBe(FAILURE.block);
+    expect(error.detail.length).toBeLessThanOrEqual(200);
+  });
+
+  it("fails a request nobody answers as a timeout, and whatever is open when it closes", async () => {
+    const time = clock();
+    const waiting = ledger(time);
+    const silent = waiting.ask(SEEK, { at: 0 });
+    time.ring();
+    expect((await silent.reply.catch((e) => e)).code).toBe(FAILURE.timeout);
+    expect(waiting.answer({ id: "host-1", result: { at: 0 } }), "too late").toBe(false);
+    const open = waiting.ask(SEEK, { at: 1 });
+    waiting.close();
+    expect((await open.reply.catch((e) => e)).code).toBe(FAILURE.block);
   });
 });
 

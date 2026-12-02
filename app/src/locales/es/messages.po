@@ -5992,6 +5992,10 @@ msgstr "Encontrado, pero no incluye ninguna página"
 msgid "Founder / CEO"
 msgstr "Fundador / CEO"
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "Frame size"
+msgstr "Formato de imagen"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "Français"
@@ -8191,6 +8195,7 @@ msgstr "Próxima ejecución"
 msgid "Next run {nextDate}, {nextTime}"
 msgstr "Próxima ejecución {nextDate}, {nextTime}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Next slide"
 msgstr "Siguiente diapositiva"
@@ -10202,6 +10207,7 @@ msgstr "Auditorías anteriores"
 msgid "Previous month"
 msgstr "Mes anterior"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Previous slide"
 msgstr "Diapositiva anterior"
@@ -12744,6 +12750,7 @@ msgstr "diapositiva"
 msgid "slide {n}"
 msgstr "diapositiva {n}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slide {n}"
 msgstr "Diapositiva {n}"
@@ -12764,6 +12771,7 @@ msgstr "Diapositiva {n} actualizada · Ver"
 #~ msgid "Slide {slideNo} · image {imageNo}"
 #~ msgstr "Diapositiva {slideNo} · imagen {imageNo}"
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "slide {slideNo} preview"
 msgstr "vista previa de la diapositiva {slideNo}"
@@ -12776,6 +12784,7 @@ msgstr "Diapositivas"
 msgid "Slides appear here as the agent drafts them."
 msgstr "Las diapositivas aparecen aquí a medida que el agente las redacta."
 
+#: src/components/artifacts/host/StageView.jsx
 #: src/components/content/SlidesCarousel.jsx
 msgid "Slides preview"
 msgstr "Vista previa de diapositivas"
@@ -13804,6 +13813,14 @@ msgstr "los estilos de diapositivas"
 msgid "The source, the link, or the why."
 msgstr "La fuente, el enlace o el porqué."
 
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template did not answer, so these slides are not shown."
+msgstr "La plantilla no respondió, así que estas diapositivas no se muestran."
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "The template stopped while drawing these slides, so they are not shown."
+msgstr "La plantilla se detuvo al dibujar estas diapositivas, así que no se muestran."
+
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
 msgstr "El token ES el proyecto. Clarity permite 10 solicitudes de API por proyecto al día; la verificación gasta 1 y cada extracción de Duct gasta 2."
@@ -13871,6 +13888,10 @@ msgstr "Todavía no hay una cuenta desde la que publicar. En la pestaña Cuentas
 #: src/components/workspace/Folders.jsx
 msgid "These folders work now, but did not save to this chat. Reopened later, it will not have them."
 msgstr "Estas carpetas funcionan ahora, pero no se guardaron en este chat. Al volver a abrirlo más tarde, no las tendrá."
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "These slides are not in the shape their template expects, so they are not shown."
+msgstr "Estas diapositivas no tienen la forma que espera su plantilla, así que no se muestran."
 
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
@@ -14155,6 +14176,10 @@ msgstr "Esta diapositiva está desactualizada — regenerar"
 #: src/components/ReloadToast.jsx
 msgid "This tab is running an older build. Reloading picks up the new one — finish anything you have in progress first, it will not wait for you."
 msgstr "Esta pestaña está ejecutando una versión anterior. Al recargar se carga la nueva; termina cualquier cosa que tengas en progreso primero, no te esperará."
+
+#: src/components/artifacts/host/StageView.jsx
+msgid "This template needs a newer Duct. Update Duct to see these slides."
+msgstr "Esta plantilla necesita una versión más reciente de Duct. Actualiza Duct para ver estas diapositivas."
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."

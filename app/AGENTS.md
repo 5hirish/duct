@@ -54,7 +54,7 @@ which the marketing site uses too.
   `npm run deploy:cf` exists for the toolchain; never run it by hand.
 - PRs run `app-checks` (typecheck, `check:i18n`, the glossary check, vitest,
   `check:parity`, build) and `app-layout` (`check:layout`,
-  `check:frame-policy` and the agent smoke test).
+  `check:frame-policy`, `check:stills` and the agent smoke test).
 - **Security headers and the CSP** are `SECURITY_HEADERS` and
   `SCRIPT_SOURCES` in `next.config.mjs`, whose comments carry the why. A
   script from a new host means adding the host there. Every `srcDoc` iframe
@@ -130,8 +130,20 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   the schema, in the same commit.
 - **A carousel or a video is a `stage` on the manifest, never a new kind.**
   `stageOf`, `stagePositions`, `SEEK` and `fromTemplate` in
-  `lib/artifactFormat.js` are the rules; nothing draws one yet (#657,
-  [`artifact-stage.md`](../docs/engineering/artifact-stage.md)).
+  `lib/artifactFormat.js` are the rules (#657,
+  [`artifact-stage.md`](../docs/engineering/artifact-stage.md)). The template
+  is one page (`app.kind: "static"`), framed by `host/StageView.jsx` at its
+  true size and moved by `lib/stageHost.js`. The first is
+  `src/artifacts/carousel/`. This app turns pages (`DRIVES`); time is not
+  played yet.
+- **A picture of a stage comes from a still, and a still is refused whole.**
+  `lib/stageCapture.js` asks the page for each frame as markup and draws it in
+  the app's own document, where no frame policy applies. So `stillElement`,
+  `stillAttribute` and `stillCss` are an allowlist: add to them deliberately,
+  never strip and draw anyway. `npm run check:stills` (in the `app-layout`
+  job) runs the walk in Chromium and WebKit on stills that each try one way
+  out; add a case there with any rule you add. To see the pictures:
+  `/preview`, scene `stage-carousel-stills`.
 - **A block the app draws goes in `components/artifacts/blocks/`** and in
   `BLOCKS` in `host/ArtifactView.jsx`. It takes `{ block, ctx }`, is written
   in tokens and `@`-variants like any component, and gets a `/preview` scene.
