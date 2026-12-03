@@ -10,10 +10,11 @@ import { errorText } from "../../lib/agentSession";
 import { saveText } from "../../lib/download";
 import PipelineProgress from "../PipelineProgress";
 import { SkeletonDocument } from "@/components/ui/skeleton";
+import { withFramePolicy } from "@/lib/framePolicy";
 
-// Recharts comes with it, and the workspace spends its first minutes on the
-// progress ladder; the template report is fetched when a run produces one.
-const AuditReportV1 = lazy(() => import("./AuditReportV1"));
+// The workspace spends its first minutes on the progress ladder; the report
+// is fetched when a run produces one.
+const SiteHealthReport = lazy(() => import("./SiteHealthReport"));
 
 // ---------------------------------------------------------------------------
 // Version history — pill toggles
@@ -253,6 +254,11 @@ export default function AuditReport({
   onRetry,
   leadToken = null,
   leadEmail = null,
+  // `(fix)` when a card's "Fix it" is pressed: the workspace sends it to the
+  // audit agent in this conversation. `fixBusy` holds the buttons while the
+  // agent is working.
+  onFix,
+  fixBusy = false,
   // Rendered in the header once there is a report — the share control, which
   // the workspace owns because it knows the conversation and the project.
   actions = null,
@@ -336,13 +342,15 @@ export default function AuditReport({
             {reportMode === "template" && structuredData ? (
               <div className="h-full overflow-auto">
                 <Suspense fallback={<SkeletonDocument className="p-6" label={t`Loading the report`} />}>
-                  <AuditReportV1 data={structuredData} leadToken={leadToken} email={leadEmail} />
+                  <SiteHealthReport data={structuredData} leadToken={leadToken} email={leadEmail} onFix={onFix} busy={fixBusy} />
                 </Suspense>
               </div>
             ) : (
               <iframe
                 ref={iframeRef}
-                srcDoc={finalHtml}
+                // No scripts, but an image or stylesheet in the page would
+                // still load: the frame policy stops that (lib/framePolicy).
+                srcDoc={withFramePolicy(finalHtml)}
                 sandbox="allow-modals allow-same-origin"
                 title={t`SEO Audit Report`}
                 className="w-full h-full border-0"

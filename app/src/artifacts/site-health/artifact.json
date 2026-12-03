@@ -1,0 +1,24 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/site-health",
+  "version": "1.0.0",
+  "title": "Site health for search",
+  "description": "What is holding a site back in search and the order to fix it: a score, the nine areas behind it, and five fixes ranked by how much they matter and how much work they are. Use when someone asks what to fix on their site first, or wants an audit they can act on.",
+  "author": { "name": "Duct", "handle": "duct" },
+  "license": "MIT",
+  "goals": ["Qualified leads", "Bookings", "Weekly active users"],
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "display": ["tile", "page"],
+  "app": {
+    "kind": "layout",
+    "entry": "report.json",
+    "data": "data.schema.json",
+    "blocks": ["blocks/health-wheel.html"]
+  },
+  "permissions": {
+    "connectors": { "required": [], "optional": [] },
+    "model": false,
+    "actions": false
+  },
+  "sample": "sample.json"
+}

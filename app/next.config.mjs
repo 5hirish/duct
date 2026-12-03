@@ -20,6 +20,9 @@ const SCRIPT_SOURCES = [
   ...(DEV ? ["'unsafe-eval'"] : []),
 ];
 
+/** Frames a page here may load: our own (/preview in dev) and Turnstile. */
+const FRAME_SOURCES = ["'self'", "https://challenges.cloudflare.com"];
+
 /**
  * Security headers on every response the worker renders.
  *
@@ -39,7 +42,9 @@ const SCRIPT_SOURCES = [
  * which that inheritance also enforces inside the frames: a model-authored
  * page cannot pull a script from anywhere. Every `srcDoc` iframe (briefs, the
  * audit report, slides) inherits the policy, which is half of why object-src
- * and base-uri are set.
+ * and base-uri are set. Inheritance stops scripts, not requests: this policy
+ * sets no img-src or connect-src, so the frames that hold a model's page add
+ * their own, stricter one (`lib/framePolicy.js`).
  *
  * `/_next/static` and `public/` never reach the worker (Workers Static Assets
  * serves them), so `public/_headers` carries their nosniff instead.
@@ -66,6 +71,14 @@ const SECURITY_HEADERS = [
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      // Which addresses a frame on our pages may load or move to. Every frame
+      // the app draws is a `srcDoc` (briefs, reports, slides), which this does
+      // not touch; what it stops is one of those pages navigating itself to
+      // another site, the one request the frame policy cannot block from
+      // inside (lib/framePolicy.js). Turnstile's challenge frame is the only
+      // outside frame. `npm run check:frame-policy` holds both in Chromium and
+      // WebKit.
+      `frame-src ${FRAME_SOURCES.join(" ")}`,
       `frame-ancestors ${DEV ? "'self'" : "'none'"}`,
     ].join("; "),
   },

@@ -16,6 +16,8 @@ import { listArtifacts } from "./artifactsApi";
 import { listChangeSets } from "./executionApi";
 import { listMemory } from "./memoryApi";
 import { countConnectedSources } from "./connectorsApi";
+import { generateAnalyticsReport, getAnalyticsReport } from "./contentApi";
+import { TEMPLATE_IDS } from "./homeReports";
 
 /** The agent whose threads and documents this desk is for. */
 export const INSIGHTS_AGENT = "insights";
@@ -90,4 +92,40 @@ export async function loadDesk({ projectId, activityLimit = 12, memoryLimit = 60
     ),
     sourceCount: connected,
   };
+}
+
+/** The kind only the site audit writes (CreateArtifact refuses it to agents). */
+const AUDIT_KIND = "report";
+
+/**
+ * What Home's report row needs, in one await: the project's latest site
+ * audit, and each report template's answer (its sources, its latest report,
+ * whether a run is writing one). Every template is read, not only the two on
+ * screen, so changing the goal redraws the row without another round trip.
+ * Reading never starts a run (routes/content_reports.py); a template that
+ * fails to answer is simply not buildable.
+ */
+export async function loadHomeReports({ projectId }) {
+  if (!projectId) return { audit: null, states: {} };
+  const [audits, ...answers] = await Promise.all([
+    // The library's own read of this kind (same query, so one cached answer
+    // serves both), newest first; the first row of the kind is the latest.
+    orEmpty(listArtifacts({ projectId, kind: AUDIT_KIND }), []),
+    ...TEMPLATE_IDS.map((template) => orEmpty(getAnalyticsReport(projectId, { template }), null)),
+  ]);
+  const states = {};
+  TEMPLATE_IDS.forEach((id, i) => {
+    if (answers[i]) states[id] = answers[i];
+  });
+  const audit = Array.isArray(audits) ? audits.find((a) => a?.kind === AUDIT_KIND) || null : null;
+  return { audit, states };
+}
+
+/**
+ * Start writing one template's report on every ready source. A run on the
+ * person's own model: only a click calls this. Answers with the template's
+ * new state, `generating` true; a 402 means no model is set up.
+ */
+export function buildHomeReport(projectId, template) {
+  return generateAnalyticsReport(projectId, { template });
 }

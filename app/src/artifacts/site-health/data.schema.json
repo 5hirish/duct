@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getduct.ai/artifacts/duct/site-health/data.schema.json",
+  "title": "One run of the site-health report",
+  "type": "object",
+  "required": [
+    "site",
+    "run",
+    "connected",
+    "score",
+    "signals",
+    "areas",
+    "fixes",
+    "wins",
+    "story",
+    "crawl",
+    "plan"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "site": {
+      "type": "string"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "at",
+        "pages_read",
+        "pages_listed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "pages_read": {
+          "type": "integer"
+        },
+        "pages_listed": {
+          "type": "integer"
+        }
+      }
+    },
+    "connected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "score": {
+      "type": "object",
+      "required": [
+        "value",
+        "band",
+        "verdict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "integer"
+        },
+        "band": {
+          "enum": [
+            "healthy",
+            "good",
+            "needs_work",
+            "critical"
+          ]
+        },
+        "verdict": {
+          "type": "string"
+        }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/area"
+      }
+    },
+    "fixes": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/fix"
+      }
+    },
+    "wins": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "story": {
+      "type": "string"
+    },
+    "crawl": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "ttfb_ms",
+        "redirects",
+        "noindex",
+        "missing_titles",
+        "missing_h1"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ttfb_ms": {
+          "type": "integer"
+        },
+        "redirects": {
+          "type": "integer"
+        },
+        "noindex": {
+          "type": "integer"
+        },
+        "missing_titles": {
+          "type": "integer"
+        },
+        "missing_h1": {
+          "type": "integer"
+        }
+      }
+    },
+    "plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "theme",
+          "tasks"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "task",
+                "takes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "task": {
+                  "type": "string"
+                },
+                "takes": {
+                  "enum": [
+                    "under_1hr",
+                    "2_to_4hrs",
+                    "1_to_3_days",
+                    "1_to_2_wks",
+                    "ongoing"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "level": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "area": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "score",
+        "problems",
+        "warnings",
+        "openings",
+        "findings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "problems": {
+          "type": "integer"
+        },
+        "warnings": {
+          "type": "integer"
+        },
+        "openings": {
+          "type": "integer"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "severity",
+        "title",
+        "description",
+        "recommendation",
+        "impact",
+        "effort",
+        "urls",
+        "more_urls"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "problem",
+            "warning",
+            "opening"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "impact": {
+          "$ref": "#/$defs/level"
+        },
+        "effort": {
+          "$ref": "#/$defs/level"
+        },
+        "urls": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "url",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "more_urls": {
+          "type": "integer"
+        }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "required": [
+        "id",
+        "rank",
+        "title",
+        "why",
+        "how",
+        "impact",
+        "effort",
+        "pages",
+        "area"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string"
+        },
+        "how": {
+          "type": "string"
+        },
+        "impact": {
+          "$ref": "#/$defs/level"
+        },
+        "effort": {
+          "$ref": "#/$defs/level"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "area": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

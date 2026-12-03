@@ -97,6 +97,28 @@ export const Origin = Object.freeze({
   YOURS: "yours",
 });
 
+/**
+ * The quick views over the whole page while browsing, the pills in place of
+ * the categories: what a returning person asks of their toolbox ("what is
+ * broken", "my MCP servers", "my folders"), where the categories answer a
+ * question about the catalogue and only help once something is typed.
+ * Folders are not catalogue entries (they are this computer's, not the
+ * account's), so the browser counts and draws them itself.
+ */
+export const View = Object.freeze({
+  FOLDERS: "folders",
+  MCP: "mcp",
+  ATTENTION: "attention",
+});
+
+/** True when `entry` belongs in `view`. Folders hold no catalogue entry. */
+export function inView(entry, view) {
+  if (!view || view === ALL) return true;
+  if (view === View.MCP) return entry.origin !== Origin.DUCT;
+  if (view === View.ATTENTION) return entry.status === ConnectionStatus.ATTENTION;
+  return false;
+}
+
 /** Filed for each native connector, by `connector_type`. */
 export const NATIVE_CATEGORY = {
   gsc: Category.SEARCH,
@@ -216,13 +238,12 @@ function passes(entry, filters, skip = "") {
   }
   if (skip !== "status" && !matchesStatus(entry, filters.status)) return false;
   if (skip !== "origin" && filters.origin && filters.origin !== ALL && entry.origin !== filters.origin) return false;
+  if (skip !== "view" && !inView(entry, filters.view)) return false;
   return true;
 }
 
 /**
- * True when nothing is typed or chosen beyond the status tab: the page
- * browses rather than answers. The tab is where the person stands, not a
- * question they asked, so it keeps the browsing layout.
+ * True when nothing is typed or chosen: the page browses rather than answers.
  */
 export function isBrowsing(filters = {}) {
   return !normalize(filters.query) && (filters.category || ALL) === ALL && (filters.origin || ALL) === ALL;
@@ -268,7 +289,13 @@ export function facetCounts(entries, filters = {}, { labelOf = () => "" } = {}) 
   const category = { [ALL]: 0 };
   const status = { [ALL]: 0, [ConnectionStatus.CONNECTED]: 0, [ConnectionStatus.ATTENTION]: 0, [ConnectionStatus.AVAILABLE]: 0 };
   const origin = { [ALL]: 0 };
+  const view = { [ALL]: 0, [View.MCP]: 0, [View.ATTENTION]: 0 };
   for (const entry of found) {
+    if (passes(entry, filters, "view")) {
+      view[ALL] += 1;
+      if (inView(entry, View.MCP)) view[View.MCP] += 1;
+      if (inView(entry, View.ATTENTION)) view[View.ATTENTION] += 1;
+    }
     if (passes(entry, filters, "category")) {
       category[ALL] += 1;
       category[entry.category] = (category[entry.category] || 0) + 1;
@@ -283,36 +310,45 @@ export function facetCounts(entries, filters = {}, { labelOf = () => "" } = {}) 
       origin[entry.origin] = (origin[entry.origin] || 0) + 1;
     }
   }
-  return { category, status, origin };
+  return { category, status, origin, view };
 }
 
 /**
- * The page, arranged, for the status tab chosen. Browsing (nothing typed,
- * no category, no publisher):
+ * The page, arranged. Browsing (nothing typed, no category):
  *
- *   featured    the first sources worth connecting, while any is left and
- *               the tab can show one
- *   groups      the rest: one group when there are few, one bounded group
- *               per category when there are many (GROUP_ABOVE). Within each,
- *               what needs attention, then what is connected, then the rest.
+ *   yours       everything connected, what needs attention first. The page
+ *               opens on it: a person who comes back comes to check or fix
+ *               what is theirs, and finding it was a tab away (All /
+ *               Connected / Not connected) when it can simply come first.
+ *   featured    the first sources worth connecting, only while nothing is
+ *               connected: on day one they are the way in, after it they
+ *               are three more tiles in the list.
+ *   groups      what can still be added: one group when there are few, one
+ *               bounded group per category when there are many (GROUP_ABOVE).
  *
- * Anything typed or chosen: `results`, every match, best first.
+ * Anything typed or chosen: `results`, every match, best first, connected or
+ * not, because a search is a question about the whole catalogue.
  *
  * Each entry appears once: a featured source is not also in its category.
  *
- * @param featured ids to lift out while browsing, in their order
+ * @param featured ids to lift out on the first day, in their order
  */
 export function arrangeCatalog(entries, filters = {}, { featured = [], labelOf = () => "" } = {}) {
   const counts = facetCounts(entries, filters, { labelOf });
   if (!isBrowsing(filters)) {
-    return { mode: "results", results: filterCatalog(entries, filters, { labelOf }), counts, total: entries.length };
+    return { mode: "results", yours: [], results: filterCatalog(entries, filters, { labelOf }), counts, total: entries.length };
   }
 
-  const shown = entries.filter((e) => matchesStatus(e, filters.status));
-  const byId = new Map(shown.map((e) => [e.id, e]));
-  const lifted = featured.map((id) => byId.get(id)).filter((e) => e && !isOn(e));
+  // A view narrows the whole page, the person's own and the rest alike; the
+  // starters belong only to the whole of it.
+  const shown = entries.filter((e) => inView(e, filters.view));
+  const whole = !filters.view || filters.view === ALL;
+  const yours = shown.filter(isOn).sort((a, b) => byStatus(a, b) || byTitle(a, b));
+  const open = shown.filter((e) => !isOn(e));
+  const byId = new Map(open.map((e) => [e.id, e]));
+  const lifted = yours.length || !whole ? [] : featured.map((id) => byId.get(id)).filter(Boolean);
   const liftedIds = new Set(lifted.map((e) => e.id));
-  const rest = shown.filter((e) => !liftedIds.has(e.id));
+  const rest = open.filter((e) => !liftedIds.has(e.id));
 
   const rank = (cat) => {
     const i = CATEGORY_ORDER.indexOf(cat);
@@ -320,7 +356,7 @@ export function arrangeCatalog(entries, filters = {}, { featured = [], labelOf =
   };
   let groups;
   if (rest.length <= GROUP_ABOVE) {
-    const items = [...rest].sort((a, b) => byStatus(a, b) || rank(a.category) - rank(b.category) || byTitle(a, b));
+    const items = [...rest].sort((a, b) => rank(a.category) - rank(b.category) || byTitle(a, b));
     groups = items.length ? [{ category: ALL, items, more: 0 }] : [];
   } else {
     const buckets = new Map();
@@ -332,22 +368,17 @@ export function arrangeCatalog(entries, filters = {}, { featured = [], labelOf =
     groups = [...buckets.entries()]
       .sort(([a], [b]) => rank(a) - rank(b))
       .map(([category, items]) => {
-        items.sort((a, b) => byStatus(a, b) || byTitle(a, b));
+        items.sort(byTitle);
         return { category, items: items.slice(0, CATEGORY_PREVIEW), more: Math.max(0, items.length - CATEGORY_PREVIEW) };
       });
   }
 
-  return { mode: "browse", featured: lifted, groups, counts, total: entries.length };
+  return { mode: "browse", yours, featured: lifted, groups, counts, total: entries.length };
 }
 
-/**
- * Whether the status tabs are worth drawing: only when the account has both
- * something connected and something not. On the first day every tab would
- * say the same thing as All. Read from the whole catalogue, never the
- * search, so the tabs do not vanish while someone types.
- */
-export function showStatusTabs(entries, status = ALL) {
-  if (status && status !== ALL) return true;
-  const on = entries.filter(isOn).length;
-  return on > 0 && on < entries.length;
+/** How many sources are connected, and how many of those need the person:
+ *  the page header's one line of status. */
+export function connectedSummary(entries) {
+  const on = entries.filter(isOn);
+  return { connected: on.length, attention: on.filter((e) => e.status === ConnectionStatus.ATTENTION).length };
 }

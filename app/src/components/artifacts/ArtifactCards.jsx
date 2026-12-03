@@ -24,6 +24,7 @@ import { FileText } from "lucide-react";
 import { MarkdownView, svgDataUrl } from "@/components/artifacts/ArtifactRenderer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getArtifactContent } from "@/lib/artifactsApi";
+import { withFramePolicy } from "@/lib/framePolicy";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { relativeTime } from "@/lib/format";
 import { useLingui } from "@lingui/react/macro";
@@ -74,7 +75,7 @@ export function DocumentThumbnail({ content, html = false, svg = false, classNam
         {html ? (
           <iframe
             title={t`Document preview`}
-            srcDoc={content}
+            srcDoc={withFramePolicy(content)}
             sandbox=""
             tabIndex={-1}
             className="block h-[60rem] w-full border-0 bg-white"

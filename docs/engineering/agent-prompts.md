@@ -313,7 +313,7 @@ Fact: trial-to-paid sits at 11% and has not moved in three months.
 
 ## Growth Insights (`insights`)
 
-### System prompt · ~8,118 tokens
+### System prompt · ~8,248 tokens
 
 Cache-stable: identical for every account, so it is the shared prefix.
 
@@ -417,7 +417,7 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -430,6 +430,10 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -727,12 +731,166 @@ Read the connector notes for every source before concluding from it. A block who
 </report_plan>
 ```
 
+### Run contract · ~676 tokens
+
+Replaces "Writing the brief" when the template is an artifact: the layout exists, and the agent returns the data that fills it.
+
+```text
+## Filling an artifact
+
+This run fills an **artifact**: a report whose layout already exists. The app draws it; you return the data that fills it, called a **run**, and nothing else. No blocks, no layout, no HTML, no markdown. The `<artifact_plan>` block in the user turn names the artifact, the sources the person chose, the window, the skill that says how to fill it, and the data schema the run is checked against before anything is drawn.
+
+**Read the skill first.** Before you fetch anything, call **ReadSkill** with the name the plan gives. It says which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.
+
+Deliver the run as one artifact at the end of the turn, after a two-sentence chat message with the verdict:
+
+<duct_artifact>
+---
+title: The verdict in a few words, not the report's name
+format: run
+---
+{ one JSON object that fits the data schema in <artifact_plan> }
+</duct_artifact>
+
+Rules the app depends on:
+
+- The body is **one JSON object**, nothing before or after it, no code fence, no comments, no trailing commas.
+- **Only the fields the schema names.** A field it does not name is taken out and the items of a list past its limit are cut, both on the record. A required field missing, or a value of the wrong type, sends the run back to you once; if it still does not fit it is not stored, and the person keeps the report they had.
+- Where the schema says number, write a number, never text. A rate is a fraction between 0 and 1 unless the schema says otherwise.
+- Every number you put in a field is one you fetched or one Duct computed in a pull's `totals`, `rates` or `subtotals`. Never add, subtract, average or estimate one: where the report shows a change, the run carries both numbers and the app does the sum.
+- A part no source could fill is `null` or an empty list, as the schema allows, and named in `could_not_check`. Never fill one so that it shows.
+- `could_not_check` is not optional: a run without it is not finished.
+- Write the whole run once, at the end of the turn. If a later turn asks you to fix it, write the whole object again.
+
+## Skills available to ReadSkill
+
+- `fill-search-growth`: How to fill the Search growth report (duct/artifacts/search-growth) from Search Console, OpenSEO and Google Analytics. Read before writing a run of it, what each field must hold, which pull it comes from, and what to leave out when a source cannot answer.
+```
+
+### Artifact plan block · ~1,588 tokens
+
+Per project, in the user turn: the artifact, the sources, the skill to read and the data schema.
+
+```text
+<artifact_plan>
+Artifact: Search growth (duct/artifacts/search-growth, version 1.0.0). Question: How is organic search doing: which queries and pages gained or lost, and what should be fixed first?
+Window: 2026-10-01 to 2026-10-30. Compare against the same number of days ending the day before it starts.
+
+Sources the person chose, and how to read each:
+- gsc: Search Console (northwind.example) — organic clicks, impressions, queries, pages. Read with FetchData, the entities under this connector in <entity_catalogs>.
+- ga4: Google Analytics (Northwind) — sessions, landing pages, conversion paths. Read with FetchData, the entities under this connector in <entity_catalogs>.
+
+Skill: read "fill-search-growth" with ReadSkill before you fetch anything.
+Read the connector notes for every source before concluding from it.
+
+Data schema (JSON Schema 2020-12). The run must fit it:
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://getduct.ai/artifacts/duct/search-growth/data.schema.json","title":"One run of the Search growth report","type":"object","required":["title","window","connected","verdict","headline","sources","could_not_check"],"additionalProperties":false,"properties":{"title":{"type":"string","minLength":1,"maxLength":240},"window":{"type":"object","required":["from","to"],"additionalProperties":false,"properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}}},"connected":{"type":"array","items":{"type":"string"}},"verdict":{"type":"string","minLength":1,"maxLength":640},"summary":{"type":"string","maxLength":1800},"takeaway":{"type":"string","maxLength":480},"headline":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/kpi"}},"clicks":{"type":["object","null"],"required":["unit","points"],"additionalProperties":false,"properties":{"unit":{"type":"string","maxLength":48},"points":{"type":"array","minItems":2,"maxItems":120,"items":{"type":"object","required":["date","value"],"additionalProperties":false,"properties":{"date":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"value":{"type":"number","minimum":0}}}},"note":{"type":"string","maxLength":640},"source":{"type":"string","maxLength":160}}},"queries":{"$ref":"#/$defs/moved_queries"},"pages":{"$ref":"#/$defs/moved_pages"},"rankings":{"type":["object","null"],"required":["rows"],"additionalProperties":false,"properties":{"rows":{"type":"array","maxItems":25,"items":{"type":"object","required":["keyword"],"additionalProperties":false,"properties":{"keyword":{"type":"string","minLength":1},"position":{"type":["number","null"],"minimum":1},"volume":{"type":["number","null"],"minimum":0}}}},"note":{"type":"string","maxLength":640},"source":{"type":"string","maxLength":160}}},"signals":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/signal"}},"actions":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/action"}},"sources":{"type":"array","items":{"$ref":"#/$defs/source"}},"could_not_check":{"type":"array","maxItems":8,"items":{"type":"string","minLength":1}},"method_note":{"type":"string","maxLength":1800}},"$defs":{"kpi":{"type":"object","required":["label","value"],"additionalProperties":false,"properties":{"label":{"type":"string","minLength":1,"maxLength":80},"value":{"type":"string","minLength":1,"maxLength":48},"delta":{"type":"string","maxLength":96},"tone":{"enum":["good","bad","neutral"]},"source":{"type":"string","maxLength":160},"now":{"type":["number","null"]},"before":{"type":["number","null"]}}},"moved_queries":{"type":["object","null"],"required":["rows"],"additionalProperties":false,"properties":{"rows":{"type":"array","maxItems":25,"items":{"type":"object","required":["query","clicks"],"additionalProperties":false,"properties":{"query":{"type":"string","minLength":1},"clicks":{"type":"number","minimum":0},"previous":{"type":["number","null"],"minimum":0},"impressions":{"type":["number","null"],"minimum":0},"ctr":{"type":["number","null"],"minimum":0,"maximum":1},"position":{"type":["number","null"],"minimum":1}}}},"note":{"type":"string","maxLength":640},"source":{"type":"string","maxLength":160}}},"moved_pages":{"type":["object","null"],"required":["rows"],"additionalProperties":false,"properties":{"rows":{"type":"array","maxItems":25,"items":{"type":"object","required":["page","clicks"],"additionalProperties":false,"properties":{"page":{"type":"string","minLength":1},"clicks":{"type":"number","minimum":0},"previous":{"type":["number","null"],"minimum":0},"impressions":{"type":["number","null"],"minimum":0},"ctr":{"type":["number","null"],"minimum":0,"maximum":1},"position":{"type":["number","null"],"minimum":1}}}},"note":{"type":"string","maxLength":640},"source":{"type":"string","maxLength":160}}},"signal":{"type":"object","required":["kind","title"],"additionalProperties":false,"properties":{"kind":{"enum":["win","risk","watch"]},"title":{"type":"string","minLength":1,"maxLength":320},"impact":{"type":"string","maxLength":640},"action":{"type":"string","maxLength":640},"source":{"type":"string","maxLength":160}}},"action":{"type":"object","required":["title"],"additionalProperties":false,"properties":{"title":{"type":"string","minLength":1,"maxLength":320},"detail":{"type":"string","maxLength":960},"size":{"type":"string","maxLength":160},"effort":{"type":"string","maxLength":160},"check":{"type":"string","maxLength":320}}},"source":{"type":"object","required":["id","status"],"additionalProperties":false,"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string"},"status":{"enum":["read","failed","skipped","empty"]},"window":{"type":"string"},"note":{"type":"string","maxLength":480}}}}}
+</artifact_plan>
+```
+
+### Fill skill, read on demand · ~1,433 tokens
+
+What ReadSkill returns for the skill the plan names. Not in any prompt until the agent asks.
+
+```text
+---
+name: fill-search-growth
+description: How to fill the Search growth report (duct/artifacts/search-growth) from Search Console, OpenSEO and Google Analytics. Read before writing a run of it, what each field must hold, which pull it comes from, and what to leave out when a source cannot answer.
+---
+
+# Filling the Search growth report
+
+The report's layout is fixed and the app draws it. You return one JSON object,
+the **run**: the numbers and sentences that fill it. The run is checked against
+the data schema in `<artifact_plan>` before anything is drawn, and a run that
+fails is not shown. This is how to fill each part so it passes and is true.
+
+## The pulls
+
+Two windows: the one in the plan, and the same number of days ending the day
+before it starts. Fetch both for every table you fill.
+
+| Part of the run | Pull | Notes |
+|---|---|---|
+| `headline` | `gsc_page_performance` totals, both windows | Page totals, never a sum of query rows: most clicks have no query. |
+| `queries.rows` | `gsc_query_performance`, both windows | `previous` is the same query's clicks in the earlier window. |
+| `pages.rows` | `gsc_page_performance`, both windows | Roll up locale and www variants of one page before choosing rows. |
+| `clicks.points` | `gsc_daily_performance`, this window | One point a day. Leave out every row with `final: false`: those days are still being counted, and drawn they read as a fall. Without Search Console, use OpenSEO's daily clicks when its tools return them; otherwise `clicks` is `null`. |
+| `rankings.rows` | OpenSEO tracked keywords | `null` without OpenSEO. |
+| `signals` | `gsc_query_page` | Cannibalisation and a query landing on the wrong page only show there. |
+
+Read the connector notes for every source you pull from before concluding
+from it.
+
+## The fields
+
+- **`window`**: the plan's dates, `from` and `to`, as `YYYY-MM-DD`.
+- **`connected`**: the ids of the sources you read successfully, as the plan
+  names them.
+- **`verdict`**: two sentences with their numbers: what happened and what to
+  do. Not a headline, not "Search is growing".
+- **`headline`**: one to six numbers. `value` is the figure as a person reads
+  it ("4,210", "2.3%", "7.4"). `delta` is the earlier figure and its window
+  ("3,140 in 1 to 30 Sep"), never a percentage. For a count (clicks,
+  impressions, sessions) also give `now` and `before` as numbers, the two
+  totals you fetched, and the app writes the percentage. For a rate or a
+  position leave them out: a percentage of that change misleads. `tone` is
+  `good`, `bad` or `neutral` by what the change means for the site: a lower
+  average position is `good`.
+- **`queries.rows` and `pages.rows`**: at most 25, the rows whose clicks
+  changed most between the two windows, gains and losses both, largest change
+  first. Each number is a number, never text:
+  - `clicks`: this window. `previous`: the earlier window, or `null` when the
+    row did not appear in it or you could not fetch it. The app subtracts; you
+    do not write the change.
+  - `ctr`: a fraction between 0 and 1 (`0.042`, not `4.2` and not `"4.2%"`).
+  - `position`: the average position, 1 or more.
+- **`clicks.points`**: `{ "date": "YYYY-MM-DD", "value": 142 }`, one a day in
+  date order, 2 to 120 of them. Every value is one a source returned. When
+  you left provisional days out, say how many and why in `clicks.note`.
+- **`signals`**: at most 8, each `win`, `risk` or `watch`, with the number,
+  its window and its source in `impact`, and the one thing to do in `action`.
+- **`actions`**: at most 8, ordered by clicks at stake for the effort. `size`
+  is what it is worth with the number behind it, `effort` what it takes,
+  `check` how to tell in two weeks that it worked.
+- **`sources`**: every source the plan named, with `status` `read`, `empty`,
+  `failed` or `skipped` and a note for anything but `read`.
+- **`could_not_check`**: required. Each gap that bears on the verdict, with
+  the source that would close it.
+- **`method_note`**: the filters, row counts and exclusions behind the
+  numbers.
+
+## What to leave out
+
+- A part no source could fill is `null` (`clicks`, `queries`, `pages`,
+  `rankings`) or an empty list (`signals`, `actions`), and the reason goes in
+  `could_not_check`. The report leaves that block out. Never fill a part with
+  an estimate so that it shows.
+- A field the schema does not name is refused. Do not add one.
+- No sums, averages or percentages of your own in any field. Where the report
+  shows a change, you give both figures and the app does the sum: `clicks`
+  and `previous` in a row, `now` and `before` in a headline number.
+- A percentage in a sentence (the verdict, a signal) is the one sum you may
+  do, from two totals you fetched, and only when both totals are in the run
+  where a reader can check it.
+
+## Before you write it
+
+1. Every number in the run appears in a tool result from this run.
+2. `ctr` values are all 1 or less.
+3. Every `previous` is from the earlier window, not this one.
+4. No point in `clicks.points` is a day the source marked `final: false`.
+5. `could_not_check` says what is missing, including the daily chart when
+   `clicks` is `null`.
+
+```
+
 
 ---
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~14,889 tokens
+### System prompt · mode=plan_month · ~15,019 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -1296,7 +1454,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -1309,6 +1467,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -1489,7 +1651,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · ~16,056 tokens
+### System prompt · mode=draft_post · ~16,185 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -2053,7 +2215,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -2066,6 +2228,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2338,7 +2504,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~8,361 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~8,491 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -2679,7 +2845,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -2692,6 +2858,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2766,7 +2936,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~8,338 tokens
+### System prompt · mode=draft_post · channel=twitter · ~8,468 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -3105,7 +3275,7 @@ every number you take from it.
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
   fields: experiments (dimension), results (dimension), status (dimension), stale_running (dimension), running (metric, unit=count, agg=sum), feature_count (metric, unit=count, agg=sum)
   sortable_by: running
-## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-09-24)
+## Connector "gsc" (schema=1.0.0, api=searchconsole-v1, last_audited=2026-12-01)
 - entity_id="gsc_query_performance" label="GSC Query Performance"
   description="Organic queries, highest impressions first, with totals and impressions_coverage for the whole window. Queries Google anonymises are absent by design."
   fields: query (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
@@ -3118,6 +3288,10 @@ every number you take from it.
   description="Which page ranks for which query. The only view that shows cannibalisation (one query split across pages) or a query landing on the wrong page."
   fields: query (dimension), page (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), avg_position (metric, unit=rank, agg=avg)
   sortable_by: impressions, clicks, ctr, avg_position
+- entity_id="gsc_daily_performance" label="GSC Daily Performance"
+  description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
+  fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
+  sortable_by: date
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."

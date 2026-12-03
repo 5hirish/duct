@@ -17,6 +17,7 @@
 //! itself, only a single-use code the webview redeems against the backend.
 
 mod chatgpt;
+mod folders;
 mod sidecar;
 mod telemetry;
 
@@ -236,6 +237,10 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // "needs you" notices to the OS instead of the webview's missing
                     // Notification API. Older shells lack it and stay silent.
                     "notifications": true,
+                    // `device_call` and the folder grants exist (src/folders/), so
+                    // the web app may offer Folder in the composer's attach menu
+                    // and answer the agent's file operations here (issue #603).
+                    "attachedFolders": true,
                     // `open_notification_settings` exists *and* this OS has a page for
                     // it to open. False on Linux, where it does not — the web app then
                     // offers no "open settings" affordance rather than one that errors.
@@ -1252,6 +1257,9 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_notification::init())
+        // The system's own folder dialog for attaching a folder (src/folders/).
+        // Reached from Rust only, like the updater: no dialog:* permission.
+        .plugin(tauri_plugin_dialog::init())
         .manage(SidecarState::default())
         .on_menu_event(handle_menu_event)
         // The main window is configured hidden, so something has to reveal it.
@@ -1390,7 +1398,11 @@ pub fn run() {
             chatgpt::chatgpt_login,
             chatgpt::chatgpt_login_cancel,
             chatgpt::chatgpt_credential,
-            chatgpt::chatgpt_logout
+            chatgpt::chatgpt_logout,
+            folders::device_call,
+            folders::folder_pick,
+            folders::folder_grants,
+            folders::folder_revoke
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

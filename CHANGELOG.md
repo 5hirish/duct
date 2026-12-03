@@ -24,6 +24,119 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Changed
+
+- **The SEO audit's report is one screen that says what to do next** (#630).
+  It opens on the score with the nine areas named around it, one sentence on
+  what is holding the site back, and five fixes in order; the first card says
+  "Start here". "Fix it" on any card hands that one fix to the audit agent,
+  and any change still waits for approval. Every finding, the longer plan and
+  what already works are one press away at the bottom. It replaces a report
+  about thirteen screens long that showed each problem three times, and it
+  follows the theme. Audits already stored open the new way with no new run.
+- **The Search growth report is drawn from a fixed layout** (#645). The agent
+  now returns the numbers and the sentences, and the report's shape is the
+  same on every run. A run that does not fit is sent back once with the exact
+  errors; if it still does not fit it is not stored, and the report you had
+  stays. The Change column is worked out by the app from the two periods'
+  clicks, not written by the model. Reports written before this still open.
+
+### Added
+
+- **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
+  slides** (#657). A carousel post made from now on is drawn by Duct's
+  carousel template: the same caption styles and kinds of slide as before,
+  with no word smaller than 44 px and every word clear of what TikTok draws
+  over a post. When the agent looks at a slide, it is drawn at both sizes;
+  the preview switches between them; and publishing through Zernio sends
+  Instagram the 4:5 slides and every other platform the 9:16, in one post.
+  Posts made before keep the old engine, so nothing already sent looks
+  different. Through PostBridge, every platform gets the 9:16 slides.
+- **Short videos with their text on screen** (#657). A video post that has
+  a hook now offers "Text on screen" above its clip: the hook stands over
+  the first three seconds and the save line over the last, clear of where
+  TikTok, Reels and Shorts draw their own buttons, so the video reads with
+  the sound off. "Save with the words on it" records the clip with its
+  text as one MP4, in the desktop app or Chrome, and makes it the take that
+  publishes; the clip without text stays as a take to go back to. Saving
+  takes as long as the clip.
+- **Carousels in your brand's colors** (#657). In the Brand tab, under your
+  two colors, "Use these colors on carousels" gives new carousel posts your
+  primary color as the ground of text slides and your secondary behind pill
+  captions, with headlines in a sans or a serif. The text color on each is
+  worked out so it always reads, and the tab shows the slides as they will
+  look. It is your version of Duct's carousel template: it keeps working
+  when the template improves, and switching it off goes back to the
+  template's own look.
+- **The artifact format** (#630): the audit's report is the first thing built
+  as an artifact, one self-contained folder (manifest, layout, data schema,
+  its own blocks, tests and editing notes) that the app draws from a run of
+  data. A run that does not match the artifact's schema is not shown. What
+  the format is: `docs/engineering/artifact-format.md`.
+- **Report runs are counted on the Usage page** (#645). Writing a growth
+  report was the one model run that recorded nothing.
+
+### Fixed
+
+- **A self-hosted desktop build reads its connector notes.** The local
+  backend was built without Duct's notes on how each source reports plausible
+  but wrong numbers (attribution windows, sampling, double counting), so its
+  agents read Google Ads, GA4, Search Console and the rest without them, and
+  nothing said so. The hosted app always had them.
+
+## [0.8.0] — 2026-12-01
+
+Attach a folder to any chat in the desktop app and Duct works in it: it reads
+your exports, decks and recordings where they are and saves what it makes
+beside them, without uploading them. The Toolbox now opens on what is yours,
+Home on three reports of your site, and the SEO Audit on a free score.
+
+### Added
+
+- **Attach a folder to a chat.** The paperclip in the desktop app is a menu:
+  Files, Folder (your system's own folder picker) and your recent folders, one
+  click each. Duct reads and searches the files there with its own tools and
+  saves what it makes into the folder. It cannot reach anything outside the
+  folders you attach, it never deletes a file, and it only changes files it
+  made itself. Nothing is uploaded: a file Duct reads goes to your own model
+  with the question, as a chat message does.
+- **Your folders in the Toolbox.** Every folder this computer has given Duct is
+  a tile among your connected tools, with Revoke, which takes it from every
+  chat at once. Add a folder from the Toolbox and it is one click away in every
+  chat. A reopened chat keeps its folders; in a browser it shows which folders
+  it worked in and asks you to open the desktop app.
+- **A free SEO score first.** The SEO Audit page opens on one field: Check my
+  site scores twelve checks on your homepage in about ten seconds, with no
+  model connected. The full audit is offered under the score, by what the
+  score could not see.
+- **Home opens on three reports of your site.** Right after the site audit,
+  Home shows the audit first, then two reports chosen by what you are
+  growing, each naming the one tool it needs and building on your own model
+  when you press Build it. A report not yet written is drawn in grey and
+  marked Example. "Reconnect a source" now appears only to someone who had a
+  source before (#619, #624).
+
+### Changed
+
+- **The Toolbox opens on what is yours.** Your connected tools come first, with
+  a problem said in words on the card ("Sign-in expired"), then everything you
+  can still add. The All / Connected / Not connected tabs and the Built by menu
+  are gone: browsing, the pills are Folders, MCP and Needs attention, and the
+  categories appear once you search.
+- **Activity opens on what waits for your yes**, then the trail by day, each
+  change on one line from proposed to applied.
+- **Titles keep their width on a phone.** Rows and cards with a status or
+  buttons beside the title put them above or below it at phone width instead
+  of cutting the title short.
+
+### Security
+
+- **A page a model wrote sends nothing out.** Briefs, HTML artifacts, their
+  thumbnails and the freehand audit report run under a content policy that
+  blocks every request the page could make, and the app's header stops such a
+  page navigating itself to another site. Checked in Chromium and WebKit on
+  every pull request (#622, #627).
+
 ## [0.7.6] — 2026-11-29
 
 Content Studio writes posts that open stronger and checks them before you
