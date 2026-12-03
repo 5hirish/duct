@@ -291,6 +291,10 @@ def main():
         glob.glob(os.path.join(site_root, "*.html")) +
         glob.glob(os.path.join(site_root, "blog", "*.html")) +
         glob.glob(os.path.join(site_root, "changelog", "*.html")) +
+        # docs/embed/<slug>.html is deliberately absent: it is a verbatim copy of a
+        # self-contained docs/ page shown inside docs/<slug>.html, which is the page
+        # that carries the head, the chrome and the canonical (scripts/build_docs.py).
+        glob.glob(os.path.join(site_root, "docs", "*.html")) +
         glob.glob(os.path.join(site_root, "tools", "*.html")) +
         glob.glob(os.path.join(site_root, "integrations", "*.html")) +
         [f for d in LOCALES for f in glob.glob(os.path.join(site_root, d, "*.html"))] +

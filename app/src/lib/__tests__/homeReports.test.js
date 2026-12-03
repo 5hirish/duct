@@ -91,6 +91,16 @@ describe("coverFrom", () => {
     expect(coverFrom(null)).toBeNull();
   });
 
+  it("reads a run of an artifact, whose headline and series are named fields", () => {
+    const run = {
+      headline: [{ label: "Organic clicks", value: "4,210", delta: "+34% vs 1 to 30 Sep", tone: "good" }],
+      clicks: { unit: "clicks", points: [{ date: "2026-10-01", value: 96 }, { date: "2026-10-02", value: 104 }] },
+    };
+    expect(coverFrom(run)).toEqual({ value: "4,210", label: "Organic clicks", delta: "+34% vs 1 to 30 Sep", tone: "good", values: [96, 104] });
+    expect(coverFrom({ headline: [{ label: "Organic clicks", value: "12" }], clicks: null })).toMatchObject({ value: "12", values: [] });
+    expect(coverFrom({ headline: [] })).toBeNull();
+  });
+
   it("reads numbers written as text", () => {
     const series = { block_type: "time_series", y_field: "v", rows: [{ v: "1,200" }, { v: "1,350" }, { v: "n/a" }] };
     expect(coverFrom({ blocks: [series] }).values).toEqual([1200, 1350]);

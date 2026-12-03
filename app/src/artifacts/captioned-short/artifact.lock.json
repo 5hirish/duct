@@ -1,0 +1,20 @@
+{
+  "lockVersion": 1,
+  "id": "duct/artifacts/captioned-short",
+  "version": "1.0.0",
+  "files": {
+    "AGENTS.md": "74f0f93efa62e622cfe3f526bdfcd233d736205c17d0edb23b1f44d0c993a7c4",
+    "artifact.json": "808134bbd93d1f06631617f4011ec37fae8e8b5e331217b84a2efdd58aebbb89",
+    "data.schema.json": "1cb15d2de512699c29cc6204234b11da13600889b2afbf130b72e26b75ffabc3",
+    "icons/icon.svg": "1e8ff8d0786a33defdc0e7ed506b9edfff1e4af0fcc4722233d5eb0034aff143",
+    "page.html": "324ad2ff93c6b7605a3135df35b100ab64fca422511090e5ddd538c51ed7c160",
+    "sample.json": "e8ae861c651dfad8b9ae2d993b97e83342847c64c9ff35ebbe7d8e7da3c1c75e",
+    "tests/checks.json": "5ab3df49a3b285b1c7ee7d40286a706b6716cc0911aa999f3889ab958e11eb48",
+    "tests/runs/a-photo-for-a-clip.json": "4f52efddfb06ec543f4a495f5e0bfb3dc04f06079bbb558f9f9732a1547df400",
+    "tests/runs/cue-with-no-time.json": "84f5f7c40e5558a1e61cb4be8ce98cacabbce7dc787908ab0bb2117c06d7d26c",
+    "tests/runs/hook-only.json": "6dc3a2f776aa76bdd0d4617369643b19db2c8882adc0c1bab1454fc4990349da",
+    "tests/runs/long-words.json": "606c52ca5d20ca835a9da8ef2b5b9f5b18dcccb28e41d45808f3e5d2b40efa07",
+    "tests/runs/no-duration.json": "5610152c85638432230d996d19cab01ec973e4bbf3273e8fb4ba18566bf7736b",
+    "tests/runs/with-clip.json": "cc27c3149f723477f7e7aeffbbd620de0987bb6cf896e30eae15479a24d3627d"
+  }
+}

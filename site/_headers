@@ -46,3 +46,15 @@
   Cache-Control: public, max-age=604800
 /blog/assets/*
   Cache-Control: public, max-age=604800
+
+# The one exception to "nothing frames the site": /docs/architecture shows the
+# self-contained architecture map in an iframe from /docs/embed/ (written by
+# scripts/build_docs.py). A header set twice is joined with a comma, which a
+# browser reads as DENY plus SAMEORIGIN and refuses, so the global pair is
+# detached here and replaced with same-origin framing. Nothing off-site may
+# frame it either way.
+/docs/embed/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
