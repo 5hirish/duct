@@ -62,6 +62,29 @@ const SKIP_DIRS = new Set([
 ]);
 /** Non-.py inputs the spec pulls in, or that change what gets frozen. */
 const EXTRA_FILES = ["duct_sidecar.spec", "pyproject.toml", "poetry.lock", "alembic.ini"];
+/**
+ * Folders of non-.py files the spec ships: one entry per source-tree `datas`
+ * entry in duct_sidecar.spec, with the extensions its glob carries. A new
+ * `datas` folder there needs its line here, or editing it ships the old copy.
+ *
+ * Listed, not found by counting every .md under backend/: that would refreeze
+ * on an edit to AGENTS.md or a README, which no freeze contains. Direct
+ * children only, as the spec's globs are.
+ *
+ * `alembic/` is `datas` too and needs no entry: its migrations are .py, and
+ * script.py.mako is read by `alembic revision` alone, which the sidecar never
+ * runs.
+ */
+const DATA_DIRS = [{ dir: "agents/knowledge", extensions: [".md"] }];
+
+/** Keep `path` as the newest input seen so far if it is newer than the last. */
+function consider(acc, path) {
+  const { mtimeMs } = statSync(path);
+  if (mtimeMs > acc.mtime) {
+    acc.mtime = mtimeMs;
+    acc.path = path;
+  }
+}
 
 function newestUnder(dir, acc = { path: null, mtime: 0 }) {
   let entries;
@@ -75,14 +98,23 @@ function newestUnder(dir, acc = { path: null, mtime: 0 }) {
       if (SKIP_DIRS.has(entry.name)) continue;
       newestUnder(join(dir, entry.name), acc);
     } else if (entry.name.endsWith(".py")) {
-      const { mtimeMs } = statSync(join(dir, entry.name));
-      if (mtimeMs > acc.mtime) {
-        acc.mtime = mtimeMs;
-        acc.path = join(dir, entry.name);
-      }
+      consider(acc, join(dir, entry.name));
     }
   }
   return acc;
+}
+
+/** The files directly in `dir` with one of `extensions`; none if it is gone. */
+function dataFilesIn(dir, extensions) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .filter((entry) => !entry.isDirectory() && extensions.some((ext) => entry.name.endsWith(ext)))
+    .map((entry) => join(dir, entry.name));
 }
 
 const REFREEZE = `cd backend && poetry run pyinstaller duct_sidecar.spec --noconfirm`;
@@ -198,12 +230,10 @@ const frozenAt = existsSync(FROZEN) ? statSync(FROZEN).mtimeMs : 0;
 const newest = newestUnder(BACKEND);
 for (const name of EXTRA_FILES) {
   const path = join(BACKEND, name);
-  if (!existsSync(path)) continue;
-  const { mtimeMs } = statSync(path);
-  if (mtimeMs > newest.mtime) {
-    newest.mtime = mtimeMs;
-    newest.path = path;
-  }
+  if (existsSync(path)) consider(newest, path);
+}
+for (const { dir, extensions } of DATA_DIRS) {
+  for (const path of dataFilesIn(join(BACKEND, dir), extensions)) consider(newest, path);
 }
 
 const stale = newest.path && newest.mtime > frozenAt;

@@ -108,7 +108,9 @@ from agents.content.plan_proposal import (
     propose_day_changes,
     revise_held_proposal,
 )
+from agents.content.carousel_brand import look_for_new_post, post_look
 from agents.content.publishing import (
+    RENDER_SIZES,
     SLIDE_RENDER,
     MediaUnreadable,
     PostAlreadyOut,
@@ -119,6 +121,7 @@ from agents.content.publishing import (
     left_for_tiktok,
     linked_accounts,
     load_media,
+    load_sized,
     metrics_sync,
     no_sync_message,
     not_synced_yet,
@@ -555,6 +558,10 @@ def _build_post_payload(row: ContentPost, db: Session) -> dict:
         "slide_count":     row.slide_count,
         "slides":          row.slides,
         "slide_versions":  row.slide_versions or {},
+        # Which carousel template draws the slides, and the brand look the
+        # post was made with: the preview draws what will publish.
+        "carousel_template": row.carousel_template or "",
+        "carousel_look":   post_look(row),
         "slides_html":     row.slides_html,
         "caption":         row.caption,
         "replies":         row.replies or [],
@@ -707,10 +714,16 @@ def _downscale_for_vision(data: bytes, mime: str, max_edge: int = 1536) -> tuple
         return base64.b64encode(data).decode("ascii"), mime
 
 
-def _persist_slide_render(project_id: UUID, post_id: UUID, slide_id: str, png: bytes) -> str:
+def _persist_slide_render(
+    project_id: UUID, post_id: UUID, slide_id: str, png: bytes, size: str = RENDER_SIZES[0], render_id: str = "",
+) -> str:
     """Best-effort: write a rasterized slide PNG to object storage + a
     ContentAsset row (asset_type='slide_render'). These composed renders are what
-    both publish paths upload (publishing.pick_media). Returns the public url."""
+    both publish paths upload (publishing.pick_media), each to the platforms
+    whose frame it is. ``render_id`` names the one drawing a slide's frames
+    came from, so publishing never pairs a 4:5 frame with a newer 9:16 one.
+    Returns the public url."""
+    width, height = (int(n) for n in size.split("x"))
     fname = f"{slide_id}-{uuid4().hex[:8]}.png"
     key = f"projects/{project_id}/renders/{fname}"
     url = storage.put_image(key, png, "image/png")
@@ -723,10 +736,35 @@ def _persist_slide_render(project_id: UUID, post_id: UUID, slide_id: str, png: b
             url=url,
             filename=fname,
             mime_type="image/png",
-            params={"slide_id": slide_id, "width": 1080, "height": 1920},
+            params={"slide_id": slide_id, "width": width, "height": height, **({"render_id": render_id} if render_id else {})},
         ))
         db.commit()
     return url
+
+
+def _other_renders(sizes: object) -> list[tuple[str, bytes]]:
+    """The other frames a browser sent with a render, each checked to be a
+    PNG of exactly the size it is filed under. A size Duct does not render at,
+    or a picture of the wrong size, is dropped: it would publish cut."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    out: list[tuple[str, bytes]] = []
+    for size, b64 in (sizes.items() if isinstance(sizes, dict) else []):
+        if size not in RENDER_SIZES[1:] or not isinstance(b64, str) or not b64:
+            continue
+        try:
+            png = base64.b64decode(b64)
+            with Image.open(BytesIO(png)) as img:
+                ok = img.format == "PNG" and f"{img.width}x{img.height}" == size
+        except Exception:
+            ok = False
+        if ok:
+            out.append((size, png))
+        else:
+            logger.warning("render_slide: dropped a %s render that is not a %s PNG", size, size)
+    return out
 
 
 def _load_asset_bytes(asset: ContentAsset) -> bytes | None:
@@ -1537,6 +1575,9 @@ def build_content_tools_lc(
                     # A brand-new post is unsaved — the user's Save flips it
                     # pending → draft (see routes/content.py PATCH + the UI).
                     row = ContentPost(**values, status=ContentStatus.PENDING)
+                    # It keeps the brand look of the day it was made.
+                    proj = db.get(Project, project_id)
+                    row.carousel_look = look_for_new_post(proj.content_brand if proj else None, row.carousel_template)
                     db.add(row)
                 # A draft for a plan day fills that day now, in the same
                 # commit, not when the chat ends: a chat cut off mid-way used
@@ -2572,6 +2613,7 @@ def build_content_tools_lc(
                     media = await load_media(pick.files)
                 except MediaUnreadable:
                     return _err("Some media for this post couldn't be loaded — try regenerating the images.")
+                sized = await load_sized(db, post, pick, account_ids, spec)
 
                 try:
                     pub = publisher_for(proj.user_id, spec.id, db)
@@ -2584,6 +2626,7 @@ def build_content_tools_lc(
                             targets=[Target(a) for a in account_ids],
                             scheduled_at=due,
                             tiktok_draft=bool(tiktok_draft),
+                            sized=sized,
                         )
                 except PublisherError as exc:
                     logger.warning("content: publish failed: %s", exc, exc_info=True)
@@ -2816,7 +2859,11 @@ def build_content_tools_lc(
                 "render_id":  render_id,
             })
             try:
-                png_b64 = await asyncio.wait_for(asyncio.shield(fut), timeout=25.0)
+                # The 9:16 render, and (for a post drawn by a carousel
+                # template) the same slide at each feed's frame.
+                rendered = await asyncio.wait_for(asyncio.shield(fut), timeout=25.0)
+                png_b64 = rendered.get("image_base64", "") if isinstance(rendered, dict) else rendered
+                other_sizes = rendered.get("sizes", {}) if isinstance(rendered, dict) else {}
             except asyncio.TimeoutError:
                 return _err(
                     "No browser rendered the slide in time (no connected session UI). "
@@ -2837,9 +2884,14 @@ def build_content_tools_lc(
 
             asset_url = ""
             try:
-                asset_url = _persist_slide_render(project_id, post_id, slide_id, png)
+                asset_url = _persist_slide_render(project_id, post_id, slide_id, png, render_id=render_id)
             except Exception:
                 logger.exception("render_slide: persist failed (returning image anyway)")
+            for size, picture in _other_renders(other_sizes):
+                try:
+                    _persist_slide_render(project_id, post_id, slide_id, picture, size, render_id=render_id)
+                except Exception:
+                    logger.exception("render_slide: persist of the %s render failed", size)
 
             # Persist full-res (for publishing); show the agent a lighter copy.
             return _image_result(

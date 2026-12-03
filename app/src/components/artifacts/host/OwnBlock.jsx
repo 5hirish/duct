@@ -1,42 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { APPS_PROTOCOL, FAILURE, LOG, META_THEME, PICK, UI, clipLog, hostContext } from "@/lib/artifactFormat";
+import { APPS_PROTOCOL, FAILURE, LOG, META_THEME, PICK, UI, clipLog } from "@/lib/artifactFormat";
+import { readHost } from "@/lib/artifactHost";
 import { withFramePolicy } from "@/lib/framePolicy";
 import { cn } from "@/lib/utils";
 
 // How long a block has to say it is ready. A page that has not shaken hands
 // by then is not going to: the host stops waiting and says so.
 const READY_WITHIN_MS = 5000;
-
-/** What the host knows that a sandboxed page cannot read: the theme, as MCP Apps passes it. */
-function readHost(theme) {
-  const css = getComputedStyle(document.documentElement);
-  const token = (name) => css.getPropertyValue(name).trim();
-  return {
-    context: hostContext({
-      theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
-      locale: document.documentElement.lang || "en",
-      display: "page",
-      tokens: {
-        card: token("--card"),
-        muted: token("--muted"),
-        foreground: token("--foreground"),
-        mutedForeground: token("--muted-foreground"),
-        success: token("--success"),
-        destructive: token("--destructive"),
-        border: token("--border"),
-      },
-    }),
-    // An artifact that names its own two colours gets them; one that names
-    // none takes Duct's.
-    accents: {
-      primary: theme?.primary || token("--primary"),
-      onPrimary: token("--primary-foreground"),
-      secondary: theme?.secondary || token("--chart-5"),
-    },
-  };
-}
 
 /**
  * One of an artifact's own blocks: a page the artifact brought, in a frame.

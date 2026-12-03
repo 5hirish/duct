@@ -2,7 +2,7 @@
 //
 // An artifact is a small thing Duct can show and keep: a report, a widget, an
 // app. The audit report is the first (src/artifacts/site-health). This module
-// is what every artifact is held to, whoever made it, and it is where four
+// is what every artifact is held to, whoever made it, and it is where five
 // decisions live so they are made once:
 //
 //   1. An artifact is one self-contained folder: its manifest, its entry,
@@ -23,6 +23,12 @@
 //      page runs in a frame, a desktop window or another MCP Apps host. What
 //      the spec has no word for travels under Duct's own prefix and is safe
 //      for any other host to ignore.
+//   5. A carousel and a video are not new kinds of artifact. They are any
+//      artifact with a `stage`: a fixed frame that runs along pages or along
+//      time (`stageOf`). What it can be saved as is a list of media types
+//      (`exports`), so the manifest never names a file format as what the
+//      artifact is. The host moves it with one request (`SEEK`), and the
+//      preview, a check and an export all use that same request.
 //
 // The reference for people is docs/engineering/artifact-format.md.
 //
@@ -34,6 +40,14 @@ export const DISPLAY = ["tile", "page", "window"];
 /** What a manifest's `app` can be. After a build, "react" is a "static" app. */
 export const APP_KINDS = ["layout", "static", "react"];
 
+/**
+ * What a stage runs along: the seconds of a video, or the pages of a
+ * carousel. One word per way of moving, so a later one ("steps" for a
+ * tap-through story) is an addition here and a host that does not know it
+ * refuses the artifact.
+ */
+export const STAGE_ALONG = ["time", "pages"];
+
 // --- The manifest ------------------------------------------------------------------
 
 const NAME = "[a-z0-9][a-z0-9-]*";
@@ -44,12 +58,19 @@ const CONNECTOR = `^${NAME}/(connector|mcp)/${NAME}$`;
 // Any CSS colour, as a browser and a web app manifest both take it. Whether a
 // pair is legible on the host's cards is the host's check, not the schema's.
 const COLOUR = "^[#a-zA-Z][^;{}<>]{2,63}$";
+// A frame in pixels, written as the web app manifest writes an icon's size.
+const SIZE = "^[1-9]\\d{1,4}x[1-9]\\d{1,4}$";
+// An IANA media type an artifact can be saved as.
+const MEDIA_TYPE = "^(video|image|audio|application)/[a-z0-9][a-z0-9.+-]*$";
 
 export const ARTIFACT_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://getduct.ai/schemas/artifact/v1.json",
   type: "object",
-  required: ["id", "version", "title", "description", "app"],
+  required: ["id", "version", "title", "description"],
+  // Its own app, or a template it is a version of: never both. A brand's
+  // version brings values, not code.
+  oneOf: [{ required: ["app"] }, { required: ["template"] }],
   additionalProperties: false,
   properties: {
     $schema: { type: "string" },
@@ -91,6 +112,45 @@ export const ARTIFACT_SCHEMA = {
       properties: { primary: { $ref: "#/$defs/colour" }, secondary: { $ref: "#/$defs/colour" } },
     },
     app: { oneOf: [{ $ref: "#/$defs/layout" }, { $ref: "#/$defs/static" }, { $ref: "#/$defs/react" }] },
+    // A fixed frame, and what the artifact runs along inside it. `sizes` are
+    // the frames it can be drawn at, the first the default (TikTok's 9:16,
+    // Instagram's 4:5). `length` points into the run: seconds for "time", a
+    // list or a count for "pages". `fps` is for "time" alone.
+    stage: {
+      type: "object",
+      required: ["sizes", "along", "length"],
+      additionalProperties: false,
+      properties: {
+        sizes: { type: "array", minItems: 1, items: { type: "string", pattern: SIZE } },
+        along: { enum: STAGE_ALONG },
+        fps: { type: "integer" },
+        length: { $ref: "#/$defs/bound" },
+        // Along time only: the clips that play under the page, as the run
+        // lists them (`stageUnder`). The host plays them and the page draws
+        // only what goes over them, on a clear ground: a page in a sandbox
+        // cannot be handed a film, and a still of words alone needs none.
+        under: { $ref: "#/$defs/bound" },
+      },
+    },
+    // What it can be saved as. For a stage along pages, an image type is one
+    // file per page; along time, one still.
+    exports: { type: "array", minItems: 1, items: { type: "string", pattern: MEDIA_TYPE } },
+    // A version of another artifact: the template by publisher, name and
+    // range, and the file of values this version sets. The lock pins the
+    // exact template, and a shared folder carries it, so nothing is fetched.
+    template: {
+      type: "object",
+      required: ["ref"],
+      additionalProperties: false,
+      properties: {
+        ref: { type: "string", pattern: `^${NAME}/artifacts/${NAME}${RANGE}$` },
+        values: { type: "string", pattern: PATH },
+      },
+    },
+    // On a template: the schema of what a version of it may set (its colours
+    // beyond the theme, a font, a closing slide). Its file names stay its own
+    // business, so renaming one breaks no version built on it.
+    values: { type: "string", pattern: PATH },
     // The ladder: what it may read, whether it may spend the person's model,
     // whether it may act. Shown at install, asked again on update.
     permissions: {
@@ -116,7 +176,9 @@ export const ARTIFACT_SCHEMA = {
         required: ["ref"],
         additionalProperties: false,
         properties: {
-          ref: { type: "string", pattern: `^${NAME}/skills/${NAME}${RANGE}$` },
+          // One somebody published ("duct/skills/seo-basics@^1"), or one the
+          // artifact carries in its own folder ("skills/fill-search-growth").
+          ref: { type: "string", pattern: `^(${NAME}/skills/${NAME}${RANGE}|skills/${NAME})$` },
           when: { type: "array", items: { type: "string", pattern: CONNECTOR } },
         },
       },
@@ -139,6 +201,13 @@ export const ARTIFACT_SCHEMA = {
     cost: { enum: ["light", "medium", "heavy"] },
   },
   $defs: {
+    // A value read from the run by JSON Pointer, as a layout binds one.
+    bound: {
+      type: "object",
+      required: ["@path"],
+      additionalProperties: false,
+      properties: { "@path": { type: "string", pattern: "^(/[^/]*)*$" } },
+    },
     colour: {
       type: "object",
       required: ["light", "dark"],
@@ -198,14 +267,25 @@ export const ARTIFACT_SCHEMA = {
   },
 };
 
+/** Every JSON Schema keyword `validate` enforces or reads past on purpose. */
+export const SCHEMA_KEYWORDS = [
+  "$schema", "$id", "$ref", "$defs", "title", "description",
+  "type", "required", "properties", "additionalProperties", "items",
+  "enum", "const", "pattern", "minLength", "maxLength", "minItems", "maxItems",
+  "minimum", "maximum", "oneOf",
+];
+
 const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v);
 const isType = (v, t) => typeOf(v) === t || (t === "number" && typeOf(v) === "integer");
 
 /**
  * `value` against a JSON Schema, as a list of what is wrong ("" paths are the
- * root). Only the keywords the two schemas here use: type, required,
+ * root). Only the keywords the schemas here use: type, required,
  * properties, additionalProperties: false, items, enum, const, pattern,
- * min/maxLength, min/maxItems, oneOf and local $ref. A real validator
+ * min/maxLength, min/maxItems, minimum/maximum, oneOf and local $ref.
+ * `SCHEMA_KEYWORDS` is that list, and a test holds every artifact's schema
+ * to it: the backend checks runs with a full validator, so a keyword this
+ * one skipped would be enforced on one side only. A real validator
  * replaces this when the format ships; the schemas are standard and will not
  * change for it.
  */
@@ -216,7 +296,9 @@ export function validate(schema, value, root = schema, at = "") {
   if (schema.oneOf) {
     const passing = schema.oneOf.filter((s) => validate(s, value, root, at).length === 0).length;
     if (passing !== 1) fail(`matches ${passing} of the allowed shapes, not exactly one`);
-    return errors;
+    // A schema that is only a choice ends here; one that also describes the
+    // value (the manifest: these fields, and an app or a template) goes on.
+    if (!schema.type && !schema.properties) return errors;
   }
   if ("const" in schema && value !== schema.const) fail(`must be ${JSON.stringify(schema.const)}`);
   if (schema.enum && !schema.enum.includes(value)) fail(`must be one of ${schema.enum.join(", ")}`);
@@ -226,6 +308,10 @@ export function validate(schema, value, root = schema, at = "") {
       fail(`must be ${types.join(" or ")}`);
       return errors;
     }
+  }
+  if (typeof value === "number") {
+    if (schema.minimum != null && value < schema.minimum) fail(`less than ${schema.minimum}`);
+    if (schema.maximum != null && value > schema.maximum) fail(`more than ${schema.maximum}`);
   }
   if (typeof value === "string") {
     if (schema.minLength != null && value.length < schema.minLength) fail(`shorter than ${schema.minLength}`);
@@ -248,7 +334,32 @@ export function validate(schema, value, root = schema, at = "") {
   return errors;
 }
 
-export const validateManifest = (manifest) => validate(ARTIFACT_SCHEMA, manifest);
+/**
+ * What a schema cannot say about a stage: a stage along time has a frame
+ * rate and one along pages has none, and only a stage along time can be saved
+ * as a video or as sound.
+ */
+export function checkStage(manifest) {
+  const { stage, exports: saves = [] } = manifest || {};
+  const errors = [];
+  if (!stage) {
+    if (saves.length) errors.push("/exports: only an artifact with a stage can be saved as a file");
+    return errors;
+  }
+  if (new Set(stage.sizes).size !== (stage.sizes || []).length) errors.push("/stage/sizes: the same size twice");
+  if (stage.along === "time" && !(stage.fps >= 1 && stage.fps <= 120)) errors.push("/stage/fps: a stage along time needs a frame rate from 1 to 120");
+  if (stage.along === "pages" && "fps" in stage) errors.push("/stage/fps: a stage along pages has no frame rate");
+  if (stage.along === "pages" && "under" in stage) errors.push("/stage/under: only a stage along time plays clips under it");
+  for (const type of saves) {
+    if (/^(video|audio)\//.test(type) && stage.along !== "time") errors.push(`/exports: ${type} needs a stage along time`);
+  }
+  return errors;
+}
+
+export const validateManifest = (manifest) => {
+  const errors = validate(ARTIFACT_SCHEMA, manifest);
+  return errors.length ? errors : checkStage(manifest);
+};
 
 // --- The folder ----------------------------------------------------------------------
 
@@ -262,7 +373,41 @@ export function referencedPaths(manifest) {
     ...(app.blocks || []),
     ...(manifest.icons || []).map((i) => i.src),
     manifest.sample,
+    manifest.values,
+    manifest.template?.values,
+    ...ownSkills(manifest).map((dir) => `${dir}/SKILL.md`),
   ].filter(Boolean);
+}
+
+/**
+ * The skills an artifact carries in its own folder, as folder paths
+ * ("skills/fill-search-growth"). A skill is how the agent that fills the
+ * artifact learns to: an Agent Skills folder (agentskills.io), `SKILL.md`
+ * with its `name` and `description` up top and reference files beside it.
+ * It travels with the artifact because it is written against this exact
+ * data schema, and the two change in one commit under one lock.
+ */
+export const ownSkills = (manifest) => (manifest.skills || []).map((s) => s.ref).filter((ref) => /^skills\//.test(ref));
+
+/** `name` and `description` from a SKILL.md's front matter; empty when there is none. */
+export function skillMeta(text) {
+  const head = /^---\n([\s\S]*?)\n---\n/.exec(text || "");
+  if (!head) return {};
+  return Object.fromEntries(
+    head[1].split("\n").map((line) => /^([a-z-]+):\s*(.*)$/.exec(line)).filter(Boolean).map(([, key, value]) => [key, value.trim()]),
+  );
+}
+
+/**
+ * Each skill an artifact carries, ready for whoever reads skills:
+ * `{ name, description, files: { "SKILL.md": "…", "references/…": "…" } }`.
+ */
+export function skillsOf(manifest, files) {
+  return ownSkills(manifest).map((dir) => {
+    const own = Object.entries(files).filter(([path]) => path.startsWith(`${dir}/`));
+    const { name = "", description = "" } = skillMeta(files[`${dir}/SKILL.md`]);
+    return { name, description, files: Object.fromEntries(own.map(([path, text]) => [path.slice(dir.length + 1), text])) };
+  });
 }
 
 // Where a page reaches out: a tag's src or href, a stylesheet's url() or
@@ -302,7 +447,28 @@ export function checkBundle(manifest, files) {
     if (!/\.(html?|css|m?js|svg)$/i.test(path) || typeof text !== "string") continue;
     if (OUTSIDE.some((re) => re.test(text))) errors.push(`${path}: reaches outside the folder`);
   }
+  // A skill is words: instructions and reference files. One that carried a
+  // script would be code the agent's host runs, which is a different promise
+  // and a different review; nothing here runs one, so none is accepted.
+  for (const dir of ownSkills(manifest)) {
+    const meta = skillMeta(files[`${dir}/SKILL.md`]);
+    if (meta.name !== dir.slice("skills/".length)) errors.push(`${dir}/SKILL.md: its name must be its folder's name`);
+    if (!meta.description) errors.push(`${dir}/SKILL.md: needs a description, which is how an agent decides to read it`);
+    for (const path of Object.keys(files)) {
+      if (path.startsWith(`${dir}/`) && !/\.md$/i.test(path)) errors.push(`${path}: a skill holds markdown only`);
+    }
+  }
   return errors;
+}
+
+/**
+ * Every string a layout shows a person as written: each block's title and
+ * label, and each table column's title. What an artifact Duct ships must
+ * have a translation for (lib/artifactCopy.js).
+ */
+export function layoutStrings(layout) {
+  const strings = (layout?.components || []).flatMap((c) => [c.title, c.label, ...(Array.isArray(c.columns) ? c.columns.map((col) => col.title) : [])]);
+  return [...new Set(strings.filter((v) => typeof v === "string" && v))];
 }
 
 // --- Installing ----------------------------------------------------------------------
@@ -365,6 +531,21 @@ export const UI = {
 export const META_THEME = "ai.getduct/theme";
 export const PICK = "ai.getduct/notifications/pick";
 
+// A stage is the third. MCP keeps what its spec does not name under
+// `experimental` in the capabilities each side declares at `ui/initialize`,
+// so a host that can drive a stage says so there (`STAGE`), and one that
+// cannot is told apart from a broken artifact (`missing`). The host moves a
+// stage with one request and waits for its reply: `{ at }` is seconds along
+// time and a page number, from 0, along pages; the reply comes once that
+// frame is drawn. A run's media reaches the page beside its data, under
+// `META_MEDIA`: each link's `uri` to something the page may load.
+export const STAGE = "ai.getduct/stage";
+export const SEEK = "ai.getduct/stage/seek";
+export const META_MEDIA = "ai.getduct/media";
+// What a brand's version of a template sets, beside the run: the values its
+// template's own schema allows (`fromTemplate`).
+export const META_VALUES = "ai.getduct/values";
+
 /** How MCP Apps names the place an artifact is being shown. */
 export const DISPLAY_MODE = { tile: "inline", page: "fullscreen", window: "fullscreen" };
 
@@ -425,6 +606,10 @@ export const FAILURE = {
   permission: "permission_refused",
   // The folder is not a whole artifact (`checkBundle`).
   bundle: "bundle_invalid",
+  // The artifact is sound and this host is older than it: it needs something
+  // the host cannot do (`missing`) or names a field the host has not learned
+  // (`newerThanHost`). The person is told to update, not that it is broken.
+  host: "host_too_old",
 };
 
 /** RFC 6901: "/fixes/0/title" into the run. Undefined when any step is missing. */
@@ -479,6 +664,281 @@ export function shownBlocks(layout, data) {
   return out;
 }
 
+// --- A stage: a fixed frame along pages or time ----------------------------------------
+
+/**
+ * The stage an artifact is drawn on for one run, or null: it has none, or the
+ * run does not say how long it is (which the host treats as a broken
+ * contract, like any run its schema refuses). `size` is one of the
+ * manifest's sizes; any other value gives the first.
+ */
+export function stageOf(manifest, run, size) {
+  const stage = manifest?.stage;
+  if (!stage) return null;
+  const chosen = stage.sizes.includes(size) ? size : stage.sizes[0];
+  const [width, height] = chosen.split("x").map(Number);
+  const at = pointer(run, stage.length["@path"]);
+  const pages = stage.along === "pages";
+  const length = pages && Array.isArray(at) ? at.length : at;
+  if (typeof length !== "number" || !Number.isFinite(length) || length <= 0) return null;
+  if (pages && !Number.isInteger(length)) return null;
+  return { size: chosen, width, height, along: stage.along, fps: stage.fps ?? null, length };
+}
+
+/**
+ * The clips that play under a stage along time, in order: each a shot the
+ * run lists as `{ from, to, media }`, its media an MCP resource link to a
+ * video. A shot that is not in that shape, runs backwards or starts past the
+ * end is left out; none listed is an empty list, and the page stands on black.
+ */
+export function stageUnder(manifest, run) {
+  const path = manifest?.stage?.under?.["@path"];
+  const shots = typeof path === "string" ? pointer(run, path) : null;
+  const length = stageOf(manifest, run)?.length ?? 0;
+  if (!Array.isArray(shots)) return [];
+  return shots
+    .filter((s) => s && typeof s === "object" && s.media?.type === RESOURCE_LINK && typeof s.media.uri === "string")
+    .filter((s) => /^video\//.test(String(s.media.mimeType || "")))
+    .filter((s) => Number.isFinite(s.from) && Number.isFinite(s.to) && s.from >= 0 && s.to > s.from && s.from < length)
+    .map((s) => ({ from: s.from, to: Math.min(s.to, length), uri: s.media.uri, mimeType: s.media.mimeType }))
+    .sort((a, b) => a.from - b.from);
+}
+
+/** A frame size as the ratio people call it: "1080x1920" is "9:16". */
+export function sizeRatio(size) {
+  const [width, height] = String(size).split("x").map(Number);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const g = gcd(width, height) || 1;
+  return `${width / g}:${height / g}`;
+}
+
+/**
+ * Every position an export seeks to, in order: each page, or each frame's
+ * second. Always forwards: a page built on a timeline is only exact when it
+ * is reached going forward, which is also how it is watched.
+ */
+export function stagePositions(stage) {
+  if (stage.along === "pages") return Array.from({ length: stage.length }, (_, i) => i);
+  const frames = Math.round(stage.length * stage.fps);
+  return Array.from({ length: frames }, (_, i) => i / stage.fps);
+}
+
+/** What a host must be able to do to show this artifact, as capability names. */
+export const needs = (manifest) => (manifest?.stage ? [STAGE] : []);
+
+/**
+ * What a host that drives a stage declares at `ui/initialize`: the ways of
+ * moving one it knows. A host says "pages" until it can also play time.
+ */
+export const stageCapability = (along = STAGE_ALONG) => ({ [STAGE]: { along } });
+
+/**
+ * The needs a host does not meet, from the capabilities it declared at
+ * `ui/initialize`. A host that drives a stage and lists the ways it knows
+ * does not meet a stage along any other.
+ */
+export function missing(manifest, hostCapabilities = {}) {
+  return needs(manifest).filter((name) => {
+    const can = hostCapabilities.experimental?.[name];
+    if (!can) return true;
+    return name === STAGE && Array.isArray(can.along) && !can.along.includes(manifest.stage.along);
+  });
+}
+
+/**
+ * Whether a manifest is refused only for fields this host does not know: a
+ * newer artifact on an older host. Any other fault is the artifact's.
+ */
+export function newerThanHost(manifest) {
+  const errors = validate(ARTIFACT_SCHEMA, manifest);
+  return errors.length > 0 && errors.every((e) => e.endsWith(" is not a field"));
+}
+
+// --- Moving a stage, and taking a still of it -------------------------------------------
+
+/**
+ * What a host asks a frame as when it wants a picture of it: markup with no
+ * script, which the host draws to a picture itself. A sandboxed page cannot
+ * be photographed from outside and has no way to photograph itself, so it
+ * hands the frame over as a document and the host holds that document to
+ * `stillElement`, `stillAttribute` and `stillCss` before drawing it.
+ */
+export const STILL = "text/html";
+
+/** How large a still may be, in characters. Its pictures are named, not carried. */
+export const STILL_BUDGET = 1_000_000;
+
+/** The `SEEK` request for one position of a stage, asking for a still or not. */
+export function seekParams(stage, at, { still = false } = {}) {
+  return { at, size: stage.size, ...(still ? { frame: STILL } : {}) };
+}
+
+/**
+ * A `SEEK` reply held to what was asked: `{ at }`, and `html` when a still
+ * was asked for. Null when it answers another position, or brings no still,
+ * one of another type, or one over the budget.
+ */
+export function seekResult(result, params) {
+  if (!result || result.at !== params.at) return null;
+  if (!params.frame) return { at: result.at };
+  const frame = result.frame;
+  if (!frame || frame.mimeType !== params.frame || typeof frame.text !== "string") return null;
+  if (frame.text.length === 0 || frame.text.length > STILL_BUDGET) return null;
+  return { at: result.at, html: frame.text };
+}
+
+// A still is drawn in the host's own document, where nothing stops a
+// request. So it is held to an allowlist and refused whole when it breaks
+// it: nothing in it may run, and the only things it may load are a picture
+// written into it, a part of itself, or one of the run's own media by `uri`
+// (which the host swaps for the file it holds).
+const STILL_TAGS = /^(script|iframe|frame|object|embed|base|meta|link|form|input|button|textarea|select|video|audio|source|track|canvas|animate|set|animatetransform|animatemotion|foreignobject|template|slot)$/i;
+/** The attributes of a still that may name something to load. */
+export const STILL_LOADS = ["src", "href", "xlink:href"];
+const STILL_NEVER = ["srcset", "imagesrcset", "poster", "data", "action", "formaction", "background", "ping", "manifest", "srcdoc", "codebase", "archive", "longdesc", "lowsrc", "dynsrc"];
+
+/** Why a still may not hold this element, or null. */
+export const stillElement = (tag) => (STILL_TAGS.test(tag) ? `<${String(tag).toLowerCase()}>: not part of a still` : null);
+
+/**
+ * Why a still's markup may not be parsed at all, or null. The parser turns
+ * `<template shadowrootmode>` into a shadow root, and a walk of the document
+ * never enters one: what is inside would be drawn unchecked, and load what
+ * it names. An attribute's name cannot be written as an entity, so the text
+ * says whether the markup asks for one. (`shadowroot` was Chromium's first
+ * name for it.)
+ */
+export const stillMarkup = (html) => (/shadowroot/i.test(String(html ?? "")) ? "a shadow root: not part of a still" : null);
+
+/** Why a still may not hold this attribute, or null. `uris` are the run's media. */
+export function stillAttribute(name, value, uris = []) {
+  const n = String(name).toLowerCase();
+  if (n.startsWith("on")) return `${n}: a still runs nothing`;
+  if (STILL_NEVER.includes(n)) return `${n}: not part of a still`;
+  if (STILL_LOADS.includes(n)) {
+    // A browser reads a scheme through whitespace and control characters.
+    const v = String(value ?? "").replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+    if (v === "" || v.startsWith("#") || v.startsWith("data:image/") || uris.includes(value)) return null;
+    return `${n}: reaches outside the still`;
+  }
+  // An inline style is read back from the parser by whoever walks the
+  // still, and words for a person are never read as a stylesheet.
+  if (n === "style" || STILL_WORDS.test(n)) return null;
+  // Every other attribute may be one a browser reads as a style: on a
+  // drawing, `mask`, `filter`, `fill`, `cursor` and their kin take url()
+  // like any declaration. Nothing reads these back from a parser, so an
+  // escape, which could spell `url` unseen, is refused outright.
+  const raw = String(value ?? "");
+  if (raw.includes("\\")) return `${n}: an escape is not part of a still`;
+  const css = stillCss(raw);
+  return css.length ? `${n}: ${css[0]}` : null;
+}
+
+// Attributes whose value is words for a person, or the still's own notes.
+const STILL_WORDS = /^(alt|title|lang|dir|aria-[a-z]+|data-[a-z0-9-]+)$/;
+
+/**
+ * What stops a stylesheet being part of a still, as a list. Pass the text a
+ * browser serialised (a rule's `cssText`), not the text the page wrote: an
+ * escape can spell `url` in ways only a parser reads.
+ */
+export function stillCss(cssText) {
+  const text = String(cssText ?? "");
+  const errors = [];
+  // A custom property keeps the words it was written in, escapes and all,
+  // and var() puts them back where a browser reads them: `--x: \75rl(...)`
+  // serialises without the letters "url" and loads as one in Chromium. No
+  // still needs an escape, so none is allowed anywhere.
+  if (text.includes("\\")) errors.push("an escape is not part of a still");
+  if (/@import\b/i.test(text)) errors.push("@import: a still loads no stylesheet");
+  // What is inside a picture written into the stylesheet is the picture's,
+  // not the stylesheet's: a film grain drawn as `data:image/svg+xml,…`
+  // holds its own `url(%23n)`, and a picture loads nothing. With no escape
+  // allowed, a quoted data URL ends at the next quote of its kind.
+  const own = text.replace(/url\(\s*(?:"data:[^"]*"|'data:[^']*')\s*\)/gi, "url(data:)");
+  // The two ways to name a picture without url().
+  if (/(?:^|[^a-z-])(?:-webkit-)?image(?:-set)?\(/i.test(own)) errors.push("image-set(): not part of a still");
+  for (const m of own.matchAll(/url\(\s*["']?\s*([^"')\s]*)/gi)) {
+    const v = m[1].toLowerCase();
+    if (!v.startsWith("data:") && !v.startsWith("#")) {
+      errors.push("url(): reaches outside the still");
+      break;
+    }
+  }
+  return errors;
+}
+
+// A run's pictures, clips and sound are not in the artifact's folder: they
+// are the person's, made or uploaded for one post. The run names each as an
+// MCP resource link, and the host hands the page something it may load for
+// each `uri`. `digitalSourceType` is IPTC's word for how a file was made;
+// `AI_MADE` is the value the platforms' "AI-generated" labels read.
+export const RESOURCE_LINK = "resource_link";
+export const AI_MADE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia";
+
+/** Every media link in a run, once each, in the order the run names them. */
+export function mediaLinks(run) {
+  const seen = new Map();
+  const walk = (value) => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") {
+      if (value.type === RESOURCE_LINK && typeof value.uri === "string") {
+        if (!seen.has(value.uri)) seen.set(value.uri, value);
+      } else Object.values(value).forEach(walk);
+    }
+  };
+  walk(run);
+  return [...seen.values()];
+}
+
+/** Whether any of a run's media was made by a model, so an export says so. */
+export const madeByModel = (run) => mediaLinks(run).some((link) => link.digitalSourceType === AI_MADE);
+
+// --- A version of a template ------------------------------------------------------------
+
+/**
+ * Whether a version meets a range as a manifest writes one: none (any),
+ * "1" or "1.2" (that line), "^1.2" (same major, or same minor below 1.0,
+ * and not older), "~1.2" (same minor, and not older).
+ */
+export function satisfies(version, range = "") {
+  const v = version.split(".").map(Number);
+  const op = /^[\^~]/.test(range) ? range[0] : "";
+  const r = range.slice(op.length).split(".").filter(Boolean).map(Number);
+  if (r.length === 0) return true;
+  if (!op) return r.every((n, i) => v[i] === n);
+  // Not older than the range's own version, missing parts read as 0.
+  const gap = [0, 1, 2].map((i) => v[i] - (r[i] ?? 0)).find((d) => d !== 0) ?? 0;
+  if (gap < 0 || v[0] !== r[0]) return false;
+  const sameMinor = r.length < 2 || v[1] === r[1];
+  return op === "~" ? sameMinor : r[0] > 0 || sameMinor;
+}
+
+/**
+ * A brand's version of a template, as the one manifest the host draws: the
+ * template's app, stage and exports, under the version's own name, words
+ * and theme. Returns `{ manifest, values, errors }`; with errors the version
+ * is not shown. One level only: a version of a version is refused, so what
+ * the lock has to pin stays one template.
+ */
+export function fromTemplate({ version, template, values = {}, valuesSchema }) {
+  const errors = [];
+  const [id, range = ""] = version.template.ref.split("@");
+  if (template.id !== id) errors.push(`the template is ${template.id}, not ${id}`);
+  else if (!satisfies(template.version, range)) errors.push(`${id} ${template.version} is outside ${range}`);
+  if (template.template) errors.push(`${template.id} is itself a version of a template`);
+  if (!valuesSchema && Object.keys(values).length) errors.push(`${template.id} takes no values`);
+  if (valuesSchema) errors.push(...validate(valuesSchema, values).map((e) => `values${e}`));
+  const own = Object.fromEntries(VERSION_OWNS.filter((key) => key in version).map((key) => [key, version[key]]));
+  const { values: _schema, ...base } = template;
+  return { manifest: { ...base, ...own }, values, errors };
+}
+
+// What a version says for itself: who it is and how it looks. What it runs,
+// reads and may do stays the template's, so a version can never ask for more
+// than the template it draws with was given.
+const VERSION_OWNS = ["$schema", "id", "version", "title", "description", "author", "license", "goals", "icons", "theme", "cover"];
+
 /**
  * An artifact's own tests (`tests/checks.json`), run against its fixture
  * runs: each names a run and what must hold for it. Returns what failed, as
@@ -489,8 +949,12 @@ export function shownBlocks(layout, data) {
  *     "shows": ["overview"], "hides": ["proof"],
  *     "expect": [{ "path": "/fixes/0/rank", "equals": 1 },
  *                { "path": "/fixes", "length": 5 }] }
+ *
+ * An artifact with a stage passes its `manifest` too, and a check may say how
+ * long the run's stage is: `"stage": { "length": 7 }`. A page of its own has
+ * no layout, so `shows` and `hides` are for layouts alone.
  */
-export function runChecks({ layout, schema, checks, runs }) {
+export function runChecks({ layout, schema, checks, runs, manifest }) {
   const errors = [];
   for (const check of checks) {
     const data = runs[check.run];
@@ -504,7 +968,12 @@ export function runChecks({ layout, schema, checks, runs }) {
       fail(check.valid === false ? "passes the data schema and should not" : `breaks the data schema (${problems[0]})`);
     }
     if (problems.length > 0) continue;
-    const visible = shownBlocks(layout, data);
+    if (check.stage) {
+      const stage = stageOf(manifest, data);
+      if (!stage) fail("has no stage for this run");
+      else if ("length" in check.stage && stage.length !== check.stage.length) fail(`the stage is ${stage.length} long, not ${check.stage.length}`);
+    }
+    const visible = layout ? shownBlocks(layout, data) : [];
     for (const id of check.shows || []) if (!visible.includes(id)) fail(`"${id}" should be shown`);
     for (const id of check.hides || []) if (visible.includes(id)) fail(`"${id}" should be hidden`);
     for (const e of check.expect || []) {

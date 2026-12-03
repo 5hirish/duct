@@ -68,6 +68,9 @@ DUCT_TABLE_JSON  = "application/vnd.duct.table+json"    # {"columns": [...], "ro
 DUCT_CHART_JSON  = "application/vnd.duct.chart+json"    # chart spec rendered by app chart components
 DUCT_DIFF_JSON   = "application/vnd.duct.diff+json"     # change-set preview (before/after items)
 GROWTH_REPORT_JSON = "application/vnd.duct.growth-report+json"  # the Analytics tab's report (app-rendered blocks)
+# One run of an artifact: the data alone, with the artifact it fills named in
+# meta.artifact_id and meta.artifact_version (agents/insights/artifact_run.py).
+ARTIFACT_RUN_JSON  = "application/vnd.duct.artifact-run+json"
 MERMAID          = "text/vnd.mermaid"
 MARKDOWN         = "text/markdown"
 HTML             = "text/html"
@@ -84,7 +87,9 @@ AGENT_WRITABLE_TYPES = {
     MARKDOWN, HTML, CSV, MERMAID, SVG, DUCT_TABLE_JSON, DUCT_CHART_JSON, DUCT_DIFF_JSON,
 }
 # Types whose content must parse as JSON after any edit.
-JSON_TYPES = {DUCT_REPORT_JSON, DUCT_TABLE_JSON, DUCT_CHART_JSON, DUCT_DIFF_JSON, GROWTH_REPORT_JSON, "application/json"}
+JSON_TYPES = {
+    DUCT_REPORT_JSON, DUCT_TABLE_JSON, DUCT_CHART_JSON, DUCT_DIFF_JSON, GROWTH_REPORT_JSON, ARTIFACT_RUN_JSON, "application/json",
+}
 
 _EXTENSIONS = {
     HTML: "html",
@@ -99,6 +104,7 @@ _EXTENSIONS = {
     DUCT_CHART_JSON: "json",
     DUCT_DIFF_JSON: "json",
     GROWTH_REPORT_JSON: "json",
+    ARTIFACT_RUN_JSON: "json",
 }
 
 

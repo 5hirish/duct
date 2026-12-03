@@ -41,6 +41,18 @@ Three things worth knowing before changing it:
   parses the closing tag against ``GrowthReport``; counts over the limits are
   clamped, anything else goes back to the model as problems, up to
   ``REPORT_REPAIR_TURNS``.
+* **A template can be an artifact** (``ReportTemplate.artifact_id``; Search is
+  the first, #645). The agent then returns a run of that artifact's data
+  schema and the app draws the artifact's own layout
+  (``agents/insights/artifact_run.py``). It is stored in the same group as the
+  template's older reports, so a refresh is still the next version and every
+  earlier one still opens; the row's content type and ``meta.artifact_id`` say
+  which shape it is. A run that fails its schema after its one repair turn is
+  not stored, so the latest report stays the last good one, with the reason on
+  the run entry.
+* **A report run is paid for like any other**, and recorded like one:
+  ``UsagePersister`` wraps the run's ``emit``, and the tokens it spent go out
+  on ``analytics_report_generated``.
 """
 
 from __future__ import annotations
@@ -58,6 +70,8 @@ from sqlalchemy import select
 from sqlmodel import Session
 
 from agents.core.errors import error_payload
+from agents.core.events import AgentEvent
+from agents.insights.artifact_run import run_artifact_version
 from agents.insights.report import ARTIFACT_KIND, report_artifact_version
 from agents.insights.report_templates import (
     DEFAULT_TEMPLATE,
@@ -161,6 +175,12 @@ def _report_out(row: Artifact | None) -> dict | None:
         "stale": _is_stale(row),
         "stale_after": (row.created_at + REPORT_TTL).isoformat(),
         "template": (row.meta or {}).get("template", ""),
+        # The artifact this report is a run of, or "" for the older shape
+        # (blocks and rows together). The app draws by this, never by guessing
+        # from the data.
+        "artifact": (row.meta or {}).get("artifact_id", ""),
+        "artifact_version": (row.meta or {}).get("artifact_version", ""),
+        "content_type": row.content_type,
         "report": row.structured_json or {},
     }
 
@@ -273,12 +293,11 @@ async def _generate(
     """The run itself, off the request. Everything per-project is assembled
     here and rides in the user turn, the same blocks the chat session gets."""
     from agents.core.context import business_context_from_project, format_business_context
-    from agents.core.voice import user_context_block
-    from agents.insights.prompts.autonomous import report_plan_block
+    from agents.insights.prompts.autonomous import artifact_plan_block, report_plan_block
     from agents.insights.setup import data_sources_block, memory_blocks
     from agents.insights.v1.runner import AutonomousInsightsRunner
     from service.artifact_store import ArtifactPersister
-    from service.profile import get_profile
+    from service.usage import UsagePersister
 
     date_from, date_to = last_n_days(REPORT_WINDOW_DAYS)
     try:
@@ -294,14 +313,27 @@ async def _generate(
             provider=run.provider,
             model=run.model,
             group_id=group_id,
-            adapt=report_artifact_version,
+            adapt=run_artifact_version if tmpl.artifact_id else report_artifact_version,
             lent_keys=user_keys,
         )
+        spent = {"input_tokens": 0, "output_tokens": 0, "calls": 0}
 
-        async def _silent(_event: dict) -> None:
-            return None
+        async def _count(event: dict) -> None:
+            # Nobody is watching this run, so nothing is streamed. What it
+            # spent is added up here for the one event that reports it.
+            if event.get("event") == AgentEvent.TOKEN_USAGE:
+                spent["input_tokens"] += int(event.get("input_tokens") or 0)
+                spent["output_tokens"] += int(event.get("output_tokens") or 0)
+                spent["calls"] += 1
 
-        emit = persister.wrap_emit(_silent)
+        usage = UsagePersister(
+            user_id=user_id,
+            project_id=proj_id,
+            agent_type=str(AgentType.INSIGHTS),
+            provider=getattr(run.provider, "value", str(run.provider)),
+            tier=str(getattr(run, "tier", "") or ""),
+        )
+        emit = persister.wrap_emit(usage.wrap_emit(_count))
         memory = await memory_blocks(run, user_id=user_id, query=tmpl.question, emit=emit)
         runner = AutonomousInsightsRunner(
             api_key=run.api_key,
@@ -316,10 +348,13 @@ async def _generate(
             prompt=(
                 f"Write the {tmpl.label} report for {date_from} to {date_to}: {tmpl.question}"
             ),
-            report_plan=report_plan_block(tmpl, chosen, date_from=date_from, date_to=date_to),
+            report_plan=(artifact_plan_block if tmpl.artifact_id else report_plan_block)(
+                tmpl, chosen, date_from=date_from, date_to=date_to
+            ),
             template=tmpl.id,
+            artifact_id=tmpl.artifact_id,
             business_context=business,
-            user_context=user_context_block(get_profile(user_id)),
+            user_context=_user_context(user_id),
             memory=memory,
             data_sources=data_sources_block(run, user_id=user_id),
             project_id=proj_id,
@@ -342,11 +377,23 @@ async def _generate(
             "ok": result.report is not None,
             "repaired": result.repaired,
             "blocks": len((result.report or {}).get("blocks", [])),
+            "artifact": tmpl.artifact_id,
+            "adjusted": len(result.adjusted),
             "provider": getattr(run.provider, "value", str(run.provider)),
+            **spent,
         })
     except Exception as exc:  # noqa: BLE001 — the task's failure is the tab's error, never a crash
         logger.exception("analytics report: run failed for %s/%s", proj_id, tmpl.id)
         entry.error = error_payload(exc)
+
+
+def _user_context(user_id: UUID) -> str:
+    """The person's ``<user_context>`` block. Its own function so a test of
+    the run can stand in for the profile read."""
+    from agents.core.voice import user_context_block
+    from service.profile import get_profile
+
+    return user_context_block(get_profile(user_id))
 
 
 def _reset_runs_for_tests() -> None:

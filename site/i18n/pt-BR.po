@@ -3947,7 +3947,7 @@ msgid ""
 msgstr ""
 "Somente leitura: Duct não tem operação de alteração para Apple Search Ads, e dê ao usuário da API uma função somente leitura para que a chave também não possa alterar uma campanha."
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "Lê três conjuntos de dados"
 
@@ -4234,7 +4234,7 @@ msgstr ""
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "Leia as notas do ChatGPT Ads com as quais o agente do Duct trabalha <0/>"
 
-#: integrations/chatgpt-ads.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "Lê quatro conjuntos de dados"
 
@@ -4433,7 +4433,7 @@ msgid ""
 msgstr ""
 "Cada um pode ser revertido. Por padrão, cada alteração espera sua aplicação: ela chega como uma prévia do que afeta e aparece no registro de atividades. <0>Como funciona a aprovação</0>"
 
-#: integrations/ga4.html integrations/google-search-console.html
+#: integrations/ga4.html
 msgid "Fields audited Sep 24, 2026"
 msgstr "Campos auditados 24 de set de 2026"
 
@@ -4937,6 +4937,10 @@ msgstr ""
 "<0><1/><2></2><3/></0><4>Quais pesquisas trazem visitantes que ficam?</4><5>Search Console + GA4 <6/></5>"
 
 #: integrations/google-search-console.html
+msgid "<0>date</0><1>clicks</1><2>impressions</2><3>final</3>"
+msgstr "<0>data</0><1>cliques</1><2>impressões</2><3>final</3>"
+
+#: integrations/google-search-console.html
 msgid "<0>page</0><1>clicks</1><2>impressions</2><3>CTR</3><4>avg. position</4>"
 msgstr "<0>página</0><1>cliques</1><2>impressões</2><3>CTR</3><4>pos. média</4>"
 
@@ -4991,10 +4995,18 @@ msgstr ""
 "Duct lê as consultas e páginas no Search Console, e qual consulta chega em qual página, então a une ao GA4. Assim, pode dizer o valor da pesquisa orgânica, não apenas o quanto dela existe."
 
 #: integrations/google-search-console.html
+msgid "Fields audited Dec 1, 2026"
+msgstr "Campos auditados 1 de dez de 2026"
+
+#: integrations/google-search-console.html
 msgid ""
 "Final data zeroes the newest days, which reads like a cliff. Duct asks for all data, so the week ends where it really ends."
 msgstr ""
 "Dados finais zeram os dias mais recentes, o que parece uma queda brusca. Duct pede todos os dados, para que a semana termine onde realmente termina."
+
+#: integrations/google-search-console.html
+msgid "GSC daily performance"
+msgstr "Desempenho diário GSC"
 
 #: integrations/google-search-console.html
 msgid "GSC page performance"
@@ -5083,9 +5095,9 @@ msgstr "Analista de IA do Search Console: consultas que convertem | Duct"
 
 #: integrations/google-search-console.html
 msgid ""
-"Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Search Console API (searchconsole-v1) · fields audited Dec 1, 2026 · <0>read the source</0>"
 msgstr ""
-"API do Search Console (searchconsole-v1) · campos auditados em 24 de setembro de 2026 · <0>leia a fonte</0>"
+"API do Search Console (searchconsole-v1) · campos auditados em 1 de dezembro de 2026 · <0>leia a fonte</0>"
 
 #: integrations/google-search-console.html
 msgid ""
@@ -7948,6 +7960,10 @@ msgstr "Configurações de cookies"
 #: partials/footer-expanded.html
 msgid "Discussions"
 msgstr "Discussões"
+
+#: partials/footer-expanded.html
+msgid "Docs"
+msgstr "Documentação"
 
 #: partials/footer-expanded.html
 msgid "Download for Desktop"
@@ -12917,6 +12933,11 @@ msgstr "← Voltar"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Recomeçar"
+
+#~ msgid ""
+#~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "API do Search Console (searchconsole-v1) · campos auditados em 24 de setembro de 2026 · <0>leia a fonte</0>"
 
 #~ msgid "Fields audited Aug 29, 2026"
 #~ msgstr "Campos auditados em 29 de agosto de 2026"
