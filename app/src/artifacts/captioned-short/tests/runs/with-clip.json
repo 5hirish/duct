@@ -1,0 +1,38 @@
+{
+  "lang": "en",
+  "duration": 8,
+  "hook": {
+    "text": "Your product photos are costing you sales",
+    "until": 2.5
+  },
+  "captions": [
+    {
+      "text": "Show it in a hand",
+      "from": 2.8,
+      "to": 4.6
+    },
+    {
+      "text": "Take one photo in daylight",
+      "from": 4.8,
+      "to": 6.6
+    },
+    {
+      "text": "Lead with the one people saved",
+      "from": 6.8,
+      "to": 8.8
+    }
+  ],
+  "shots": [
+    {
+      "from": 0,
+      "to": 8,
+      "media": {
+        "type": "resource_link",
+        "uri": "duct://assets/clip-7f3a",
+        "name": "clip-7f3a",
+        "mimeType": "video/mp4",
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+      }
+    }
+  ]
+}

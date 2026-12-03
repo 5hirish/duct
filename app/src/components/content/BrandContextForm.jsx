@@ -25,6 +25,8 @@ import { getBrandContext, putBrandContext } from "@/lib/contentApi";
 import { RULES_KEY, SAMPLES_KEY, cleanSamples } from "@/lib/voiceRules";
 import WritingSamples from "@/components/content/WritingSamples";
 import VoiceRulesFields from "@/components/content/VoiceRulesFields";
+import CarouselLook from "@/components/content/CarouselLook";
+import { BRAND_KEY, brandToSave } from "@/lib/carouselBrand";
 import { getActiveProject, hydrateProjectsFromBackend } from "@/lib/projects";
 import { slugify } from "@/lib/slug";
 import { Textarea } from "@/components/ui/textarea";
@@ -104,6 +106,9 @@ export default function BrandContextForm({ projectId, onSaved }) {
   // Pillars
   const [pillars, setPillars]   = useState([]);
   // Visual
+  // The brand's own version of the carousel template (lib/carouselBrand.js).
+  const [carouselOn, setCarouselOn] = useState(false);
+  const [carouselHeadline, setCarouselHeadline] = useState("sans");
   const [primaryColor, setPrimaryColor]     = useState("");
   const [secondaryColor, setSecondaryColor] = useState("");
   const [style, setStyle]                   = useState("");
@@ -142,6 +147,9 @@ export default function BrandContextForm({ projectId, onSaved }) {
         setPrimaryColor(b.content_visual_assets?.primary_color || "");
         setSecondaryColor(b.content_visual_assets?.secondary_color || "");
         setStyle(b.content_visual_assets?.style || "");
+        const look = b.content_brand?.[BRAND_KEY];
+        setCarouselOn(Boolean(look));
+        setCarouselHeadline(look?.values?.headline === "serif" ? "serif" : "sans");
         setLoaded(true);
       } catch (e) {
         if (!cancelled) setError(e.message || t`Couldn't load brand context.`);
@@ -186,6 +194,16 @@ export default function BrandContextForm({ projectId, onSaved }) {
       // clear them, or the project would freeze today's default list.
       const kept = { ...brandBlob };
       delete kept[RULES_KEY];
+      // The brand's version of the carousel template, saved against the
+      // template this app ships; switched off, it is removed.
+      delete kept[BRAND_KEY];
+      const look = carouselOn
+        ? brandToSave((await import("@/artifacts/index.gen")).ARTIFACTS["duct/artifacts/carousel"], {
+            primary: primaryColor,
+            secondary: secondaryColor,
+            headline: carouselHeadline,
+          })
+        : null;
       const contentBrand = {
         ...kept,
         tone:         tone.trim(),
@@ -196,6 +214,7 @@ export default function BrandContextForm({ projectId, onSaved }) {
         content_language: contentLanguage,
         [SAMPLES_KEY]: cleanSamples(samples),
         ...(rulesCustomised && rules ? { [RULES_KEY]: rules } : {}),
+        ...(look ? { [BRAND_KEY]: look } : {}),
       };
       const updated = await putBrandContext(projectId, {
         tagline:     tagline.trim(),
@@ -481,6 +500,16 @@ export default function BrandContextForm({ projectId, onSaved }) {
           <Input value={style} onChange={e => setStyle(e.target.value)}
             placeholder={t`editorial / minimal / bold`} />
         </Field>
+        <div className="border-t border-border/60 pt-4">
+          <CarouselLook
+            on={carouselOn}
+            onOn={setCarouselOn}
+            headline={carouselHeadline}
+            onHeadline={setCarouselHeadline}
+            primary={primaryColor}
+            secondary={secondaryColor}
+          />
+        </div>
       </Section>
 
       {/* Sticky save bar */}

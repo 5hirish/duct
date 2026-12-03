@@ -23,6 +23,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from service.publishers.base import (
+    FRAME_FOR_PLATFORM,
     Delivery,
     MediaRef,
     Outgoing,
@@ -67,6 +68,8 @@ ZERNIO = PublisherSpec(
             "because each read costs X's API fee."
         ),
     },
+    # A platform entry's `customMedia` replaces the post's media there.
+    media_per_platform=True,
 )
 
 # Duct's channel ids that Zernio spells differently.
@@ -224,12 +227,16 @@ class ZernioPublisher:
 
     async def create_post(self, post: Outgoing) -> RemotePost:
         media = [_media_item(m) for m in post.media]
+        # The same slides at another frame, for the platforms whose feed
+        # shows a carousel at it (Instagram's 4:5).
+        sized = {size: [_media_item(m) for m in refs] for size, refs in post.media_by_size}
         body: dict[str, Any] = {
             "content": post.caption,
             "platforms": [
                 {
                     "platform": _TO_ZERNIO.get(t.platform, t.platform),
                     "accountId": t.account_id,
+                    **({"customMedia": own} if (own := sized.get(FRAME_FOR_PLATFORM.get(t.platform, ""))) else {}),
                     **({"platformSpecificData": data} if (data := _platform_data(
                         t.platform, post.caption, post.replies, media,
                         tiktok_draft=post.tiktok_draft, made_with_ai=post.made_with_ai,

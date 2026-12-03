@@ -51,6 +51,36 @@
     font-size: 30px; color: var(--navy-3);
   }
   .page { font-variant-numeric: tabular-nums; }
+
+  /* A meme: a template people already know (Imgflip's list), with his
+     caption on it. The card is the image, 1080 wide; each .cap is placed in
+     percentages of it, so a caption sits in its panel at any template size.
+     Impact ships with macOS and is the face a meme is read in. */
+  .card.meme { width: 1080px; height: auto; padding: 0; display: block; background: #000; }
+  .card.meme > img { display: block; width: 100%; }
+  .cap {
+    position: absolute; padding: 0 2%; text-align: center; text-transform: uppercase;
+    font: 400 54px/1.06 Impact, "Anton", "Haettenschweiler", "Arial Narrow", sans-serif;
+    color: #fff; -webkit-text-stroke: 7px #000; paint-order: stroke fill; letter-spacing: .01em;
+  }
+
+  /* A receipt: output pasted from a real run, in a terminal window. Paste
+     it, never type it: the point of a receipt is that it is the real one. */
+  .card.term { background: #15171f; color: #e6e8ef; padding: 0; gap: 0; }
+  .term .bar {
+    display: flex; align-items: center; gap: 14px; padding: 30px 36px; background: #20232e;
+    font: 500 28px/1 var(--sans); color: #8b90a3;
+  }
+  .term .bar i { width: 22px; height: 22px; border-radius: 50%; background: #ff5f57; }
+  .term .bar i:nth-child(2) { background: #febc2e; }
+  .term .bar i:nth-child(3) { background: #28c840; margin-right: 18px; }
+  .term pre {
+    flex: 1; margin: 0; padding: 56px 60px; white-space: pre-wrap;
+    font: 400 38px/1.5 "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+  .term .dim { color: #8b90a3; }
+  .term .hot { color: var(--orange); font-weight: 600; }
+  .term .ok { color: #7ee2a8; }
 </style>
 </head>
 <body>
@@ -71,6 +101,21 @@
   </div>
   <div class="foot"><span>Shirish Kadam</span><span class="page">2 / 3</span></div>
 </section>
+
+<!-- A meme: one image, captions placed by panel.
+<section class="card meme">
+  <img src="tpl-anakin-padme.png" alt="">
+  <p class="cap" style="left:0; width:50%; top:38%">I wrote every rule down</p>
+  <p class="cap" style="left:50%; width:50%; top:38%">So it follows them, right?</p>
+  <p class="cap" style="left:50%; width:50%; top:88%">It follows them, right?</p>
+</section> -->
+
+<!-- A receipt: the real output, pasted.
+<section class="card term wide">
+  <div class="bar"><i></i><i></i><i></i>duct: zsh</div>
+  <pre><span class="dim">$ wc -l AGENTS.md</span>
+<span class="hot">4814</span> total</pre>
+</section> -->
 
 <section class="card dark cover">
   <p class="tag">Try it on your site</p>
