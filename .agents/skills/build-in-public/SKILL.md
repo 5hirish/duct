@@ -38,7 +38,7 @@ the batch.
 
 | Goal | Reader | The lesson is about | They stop for | The one ask |
 |---|---|---|---|---|
-| **Stars and contributors** (`stars`) | people shipping agents, Claude Code users, open-source developers | how a piece of Duct is built: a harness decision, an eval, a guardrail, a Claude Code workflow | a failure they have in their own agent, with the date, the number and the code | star the repo when the write-up helped, or one named `help wanted` issue |
+| **Stars and contributors** (`stars`) | people shipping agents, Claude Code users, open-source developers | how a piece of Duct is built: a harness decision, an eval, a guardrail, a Claude Code workflow | a failure they have in their own agent, and the move that fixed it. The dates, counts and code live in the Discussion | star the repo when the write-up helped, or one named `help wanted` issue |
 | **His standing among people building with AI** (`standing`) | builders, product people and founders who follow the field | a position the work earned: research applied, a result measured, what he would do differently | a claim they can check, argued from evidence | follow, or reply with their own result |
 | **Adoption** (`adoption`) | one persona from [`docs/personas/`](../../../docs/personas/README.md) (`solo`, `team` or `marketer`), in that page's "says" words | a marketing job or number | a manual job they hate, a number they cannot explain, a mistake they are making this week | one try path that works in a minute: `npx getduct check <their site>`, or the download |
 
@@ -152,6 +152,22 @@ For every survivor, write six lines. A blank line is a cut.
 **The bar:** would a stranger who never tries Duct save it, or send it to a
 colleague? Unsure is a no.
 
+**Write the take-away first:** one sentence the reader can act on tonight in
+their own project, that they did not already know. It usually holds a rule or
+a number from outside us and a move ("Anthropic says under 200 lines a file;
+sort every line into keep, move or lint"). It fails three ways, and each is a
+cut, never a rewrite:
+
+- **They know it already.** "Put your browser test in CI." "Write tests."
+  If an honest draft would say "none of this is new", there is no post. A
+  thread with exactly that line reached him on 3 December and he threw it
+  out, having learnt nothing from it.
+- **It is our story, not their move.** What happened in this repo, in order,
+  with nothing a reader can lift out and use.
+- **It needs our context.** It only lands for someone who knows the code.
+
+A true story is not a reason to post. Neither is a hard-won one.
+
 Then choose **three to five** for a batch (the daily run takes at most one),
 and pick an angle for each:
 
@@ -206,6 +222,11 @@ Same facts; only his is a post.
   he says he has Premium; the lesson and the link go in his own replies.
 - One post with one strong visual beats a thread. Thread only when each post
   stands alone, four to seven of them, the first carrying the visual.
+- One number a post, and no calendar dates, commit ids or run counts: those
+  are the Discussion's. Cold readers of a thread kept "almost 5,000" and
+  "200" and called every other figure noise.
+- Close what the first line opened. A thread that opens on "my agent kept
+  forgetting" owes the reader whether it stopped.
 - Link in the post when the click is the point; X said in July 2026 links are
   no longer held back and the published ranking code has no link penalty.
   Otherwise put it in a reply. Note which in the batch, so we learn.
@@ -351,6 +372,25 @@ Close with a **schedule** (one table: day, place, post) and a **not posted,
 because** list of the items cut in Phase 2, so the next run does not offer
 them again.
 
+**Before he sees it, two fresh readers.** The author grading the author has
+passed a post he threw out and a post that was false. Both reads use
+subagents with none of this run and never the batch's notes; the prompts and
+the reasons are in [`references/reads.md`](references/reads.md).
+
+1. **Cold read: what does a reader take away?** They get a reader card, how
+   they arrived and the post as screens, and write what they **learnt** and
+   what they would **copy tonight**. "Nothing new" or "nothing" cuts the
+   post. A cut is a cut: no patching to pass, and no line admitting "none of
+   this is new".
+2. **Hostile read: is it true?** Only for a post that passed. A second reader
+   re-derives every claim from the repo and the primary source, then writes
+   the replies a sceptic would post. Each fair one is fixed, admitted or cut.
+   A fix that adds a date, a count or a qualifier sends the post back to the
+   cold read.
+
+The batch carries a **Cold read** and a **Hostile read** block per idea, in
+the readers' words. "Nothing today" is a good run.
+
 He reads every post, and posts X and LinkedIn himself. A Discussion goes out
 when he ticks its box (or says "approve 2" in a session, and you tick it):
 
@@ -365,9 +405,11 @@ before handing over; a "no" is a rewrite, not a note.
 
 **Done when:** `posts.md` and `media/` are in the dated GTM folder (or the
 scratchpad, said so), `posts.md` has the window, the shipped list, every post
-in its template, the schedule and the "not posted, because" list, every draft
-passed the `founder-voice` check, and `discuss.py --dry-run` reads every
-Discussion entry without refusing one.
+in its template, the schedule and the "not posted, because" list, every idea
+has its Cold read block with LEARNT and STEAL filled by a fresh reader and
+its Hostile read block with each fair objection fixed, admitted or cut,
+every draft passed the `founder-voice` check, and `discuss.py --dry-run`
+reads every Discussion entry without refusing one.
 
 ## Phase 6: learn
 
@@ -424,5 +466,7 @@ ends the run.
 - [ ] Every post names its goal, its reader and one ask; no goal three posts running
 - [ ] Every fact that began as a session lead is proven from the public repo
 - [ ] Every claim about a tool or platform has its outside source quoted in the batch
+- [ ] Fresh readers named what they learnt and what they would copy tonight; "nothing" cut the post
+- [ ] A fresh reader re-derived every claim and wrote the hostile replies; each fair one is fixed, admitted or cut
 - [ ] Each post opens on his moment, in his words; anything unprovable is marked "his to confirm"
 - [ ] No em dash anywhere
