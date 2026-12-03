@@ -45,9 +45,40 @@ published without one. The same script, with no arguments, holds
   what already works are one press away at the bottom. It replaces a report
   about thirteen screens long that showed each problem three times, and it
   follows the theme. Audits already stored open the new way with no new run.
+- **The Search growth report is drawn from a fixed layout** (#645). The agent
+  now returns the numbers and the sentences, and the report's shape is the
+  same on every run. A run that does not fit is sent back once with the exact
+  errors; if it still does not fit it is not stored, and the report you had
+  stays. The Change column is worked out by the app from the two periods'
+  clicks, not written by the model. Reports written before this still open.
 
 ### Added
 
+- **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
+  slides** (#657). A carousel post made from now on is drawn by Duct's
+  carousel template: the same caption styles and kinds of slide as before,
+  with no word smaller than 44 px and every word clear of what TikTok draws
+  over a post. When the agent looks at a slide, it is drawn at both sizes;
+  the preview switches between them; and publishing through Zernio sends
+  Instagram the 4:5 slides and every other platform the 9:16, in one post.
+  Posts made before keep the old engine, so nothing already sent looks
+  different. Through PostBridge, every platform gets the 9:16 slides.
+- **Short videos with their text on screen** (#657). A video post that has
+  a hook now offers "Text on screen" above its clip: the hook stands over
+  the first three seconds and the save line over the last, clear of where
+  TikTok, Reels and Shorts draw their own buttons, so the video reads with
+  the sound off. "Save with the words on it" records the clip with its
+  text as one MP4, in the desktop app or Chrome, and makes it the take that
+  publishes; the clip without text stays as a take to go back to. Saving
+  takes as long as the clip.
+- **Carousels in your brand's colors** (#657). In the Brand tab, under your
+  two colors, "Use these colors on carousels" gives new carousel posts your
+  primary color as the ground of text slides and your secondary behind pill
+  captions, with headlines in a sans or a serif. The text color on each is
+  worked out so it always reads, and the tab shows the slides as they will
+  look. It is your version of Duct's carousel template: it keeps working
+  when the template improves, and switching it off goes back to the
+  template's own look.
 - **A TikTok video is judged on its first three seconds.** The share of
   viewers still watching at 3 seconds comes in from Zernio, or is typed in
   from TikTok's own analytics, and the plan reads it before any other number:
@@ -57,6 +88,16 @@ published without one. The same script, with no arguments, holds
   its own blocks, tests and editing notes) that the app draws from a run of
   data. A run that does not match the artifact's schema is not shown. What
   the format is: `docs/engineering/artifact-format.md`.
+- **Report runs are counted on the Usage page** (#645). Writing a growth
+  report was the one model run that recorded nothing.
+
+### Fixed
+
+- **A self-hosted desktop build reads its connector notes.** The local
+  backend was built without Duct's notes on how each source reports plausible
+  but wrong numbers (attribution windows, sampling, double counting), so its
+  agents read Google Ads, GA4, Search Console and the rest without them, and
+  nothing said so. The hosted app always had them.
 
 ### Fixed
 

@@ -168,7 +168,7 @@ export function unsafeUrl(value) {
   return v.startsWith("data:") && !v.startsWith("data:image/");
 }
 
-function waitForImages(doc, timeoutMs) {
+export function waitForImages(doc, timeoutMs) {
   const imgs = Array.from(doc.images || []);
   if (!imgs.length) return Promise.resolve();
   const all = Promise.all(
