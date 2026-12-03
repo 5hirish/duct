@@ -86,6 +86,7 @@ class DeviceCode(StrEnum):
     TOO_LARGE = "too_large"
     EXISTS = "exists"                       # write refused: the file is already there
     NO_MATCH = "no_match"                   # edit: old text not found, or found more than once
+    NOT_YOURS = "not_yours"                 # edit: a file Duct did not make; that change is the person's
     REVOKED = "revoked"                     # the person took the folder away
     FAILED = "failed"                       # anything else the shell reports
 
@@ -107,6 +108,10 @@ CODE_WORDS: dict[str, str] = {
     DeviceCode.TOO_LARGE: "That file is too large to read whole. Read it in parts with offset and limit, or search it.",
     DeviceCode.EXISTS: "A file already has that name. Choose another name; files you did not make are not overwritten.",
     DeviceCode.NO_MATCH: "The text to replace was not found exactly once. Read the file again and copy the text exactly.",
+    DeviceCode.NOT_YOURS: (
+        "That file was not made by Duct, so it is not changed here. Write your version as a new "
+        "file beside it, or ask the person to make the change."
+    ),
     DeviceCode.REVOKED: "The person removed this folder from Duct. Do not use it again in this chat.",
     DeviceCode.FAILED: "The computer could not do that.",
 }
@@ -197,6 +202,45 @@ def folders_note(mounts: dict[str, AttachedFolder]) -> str:
         f"{lines}\n"
         "</attached_folders>"
     )
+
+
+# The note for a chat whose folders were all taken away, so an agent told
+# about one earlier stops reaching for it.
+NO_FOLDERS_NOTE = (
+    "<attached_folders>\nNo folders are attached to this chat any more. "
+    "Do not use /folders/ paths.\n</attached_folders>"
+)
+
+# Where a conversation keeps the folders it was given (``AgentConversation.meta``),
+# so a reopened chat comes back with them and a browser can show which folders
+# it worked in. Names and grant ids, never a path.
+META_KEY = "folders"
+
+
+def folders_change_note(session: Any) -> str:
+    """The note this turn should carry about the chat's folders, or "" when the
+    agent already knows the current list. Marks the list as told, so the next
+    turn does not repeat it."""
+    mounts = getattr(session, "folders", None) or {}
+    current = tuple(sorted(mounts))
+    if current == tuple(getattr(session, "folders_announced", ()) or ()):
+        return ""
+    session.folders_announced = current
+    return folders_note(mounts) or NO_FOLDERS_NOTE
+
+
+def folders_to_meta(mounts: dict[str, AttachedFolder]) -> list[dict]:
+    """The chat's folders as a conversation stores them, in mount order."""
+    return [{"grant_id": f.grant_id, "name": f.name} for f in mounts.values()]
+
+
+def folders_from_meta(meta: Any) -> dict[str, AttachedFolder]:
+    """The folders a stored conversation was given, mounted again. Anything
+    malformed in ``meta`` is skipped rather than trusted."""
+    raw = (meta or {}).get(META_KEY) if isinstance(meta, dict) else None
+    if not isinstance(raw, list):
+        return {}
+    return mount_folders([r for r in raw if isinstance(r, dict)])
 
 
 def device_error(code: str, detail: str = "") -> dict:

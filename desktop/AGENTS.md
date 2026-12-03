@@ -193,6 +193,26 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   `src/lib.rs`, `AppManifest::commands` in `build.rs`, and `allow-<kebab-name>`
   in the capabilities. Skip one and the command is unreachable at runtime while
   the JS side degrades silently. `check-shell-contract.py` fails CI on it.
+- **Attached folders** (`src-tauri/src/folders/`, `capabilities.attachedFolders`,
+  #603): the web app hands each of the cloud agent's file operations to
+  `device_call` (`app/src/lib/deviceBridge.js`), which runs it in one granted
+  folder and answers with a code from the backend's `DeviceCode` list
+  (`test_device_bridge.py` holds the two equal). Four rules, each tested in
+  the module:
+  - **A folder is granted only in the system's own dialog** (`folder_pick`,
+    the dialog plugin reached from Rust, so no `dialog:*` permission). The page
+    names a 128-bit grant id, never a directory, and `folder_grants` lists
+    names, never paths. Grants live in `folders.json` in the data dir, `0600`.
+  - **Every path is resolved against the disk** (`guard.rs`): symlinks
+    followed, and the result must sit inside the folder's canonical root, so a
+    link to `~/.ssh` is refused like any other way out. Walks never follow
+    links. The backend's spelling check is the first gate; this one counts.
+  - **No delete, no program, no overwrite.** A write uses `create_new`; an edit
+    touches only a file Duct made there (`made` on the grant), else
+    `not_yours`. Deleting is the person's call, on an approval card.
+  - **Everything is bounded** (read size, line length, entries, files visited,
+    matches, each with `truncated`), because a folder can be a whole home
+    directory. Search is literal text, never a regex.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

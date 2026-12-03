@@ -1,0 +1,56 @@
+[
+  {
+    "run": "sample.json",
+    "shows": [
+      "summary",
+      "headline",
+      "clicks",
+      "queries",
+      "pages",
+      "signals",
+      "actions",
+      "sources"
+    ],
+    "hides": [
+      "rankings"
+    ],
+    "expect": [
+      {
+        "path": "/headline",
+        "length": 5
+      },
+      {
+        "path": "/clicks/points",
+        "length": 30
+      },
+      {
+        "path": "/queries/rows/0/query",
+        "equals": "agentic workflow example"
+      },
+      {
+        "path": "/actions",
+        "length": 3
+      }
+    ]
+  },
+  {
+    "run": "tests/runs/nothing-moved.json",
+    "shows": [
+      "summary",
+      "headline",
+      "sources"
+    ],
+    "hides": [
+      "clicks",
+      "queries",
+      "pages",
+      "rankings",
+      "signals",
+      "actions"
+    ]
+  },
+  {
+    "run": "tests/runs/broken.json",
+    "valid": false
+  }
+]

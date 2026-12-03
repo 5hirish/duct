@@ -1,0 +1,73 @@
+{
+  "version": "1.0",
+  "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+  "components": [
+    {
+      "id": "root",
+      "component": "Column",
+      "children": [
+        "overview",
+        "actions",
+        "details"
+      ]
+    },
+    {
+      "id": "overview",
+      "component": "Overview",
+      "score": {
+        "@path": "/score"
+      },
+      "signals": {
+        "@path": "/signals"
+      },
+      "picture": "wheel",
+      "site": {
+        "@path": "/site"
+      },
+      "run": {
+        "@path": "/run"
+      }
+    },
+    {
+      "id": "wheel",
+      "component": "Own",
+      "src": "blocks/health-wheel.html",
+      "label": "The areas of the site, each filled to its score, weakest first",
+      "data": {
+        "areas": {
+          "@path": "/areas"
+        }
+      }
+    },
+    {
+      "id": "actions",
+      "component": "ActionCards",
+      "title": "Do these next",
+      "items": {
+        "@path": "/fixes"
+      },
+      "when": {
+        "@path": "/fixes"
+      }
+    },
+    {
+      "id": "details",
+      "component": "Details",
+      "areas": {
+        "@path": "/areas"
+      },
+      "wins": {
+        "@path": "/wins"
+      },
+      "plan": {
+        "@path": "/plan"
+      },
+      "story": {
+        "@path": "/story"
+      },
+      "crawl": {
+        "@path": "/crawl"
+      }
+    }
+  ]
+}

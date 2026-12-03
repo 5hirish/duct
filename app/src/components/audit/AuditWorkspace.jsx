@@ -18,6 +18,7 @@ import { useAuditNav } from "../../lib/auditNavContext";
 import { applyProjectDraft } from "../../lib/projectDraft";
 import { PROJECT_EXISTING } from "../../lib/auditSession";
 import { KICKOFF_SOURCES } from "../../lib/signInSources";
+import { ASK_PREFIX, fixAsk } from "../../lib/siteHealth";
 import { CornerNotice } from "../ui/corner-notice";
 
 // Re-export so consumers can import Phase from AuditWorkspace if they prefer
@@ -83,7 +84,8 @@ export default function AuditWorkspace({
   // The kickoff fires once, the first time the resume is ready to talk.
   const kickoffSentRef = useRef(false);
   useEffect(() => {
-    const text = KICKOFF_MESSAGES[kickoff];
+    // A named kickoff, or free text from a "Fix it" pressed outside the chat.
+    const text = KICKOFF_MESSAGES[kickoff] || (kickoff?.startsWith(ASK_PREFIX) ? kickoff.slice(ASK_PREFIX.length) : "");
     if (!text || kickoffSentRef.current || phase !== Phase.READY || !agent.attached) return;
     kickoffSentRef.current = true;
     agent.send(text);
@@ -356,6 +358,11 @@ export default function AuditWorkspace({
           onRetry={handleRetry}
           leadToken={leadToken}
           leadEmail={leadEmail}
+          // One fix, handed to the agent in this conversation. While it is
+          // mid-run or mid-answer there is nobody to hand it to, so the
+          // buttons wait.
+          onFix={(fix) => handleSend(fixAsk(fix))}
+          fixBusy={phase !== Phase.READY}
         />
       }
     />

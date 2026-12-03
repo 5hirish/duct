@@ -6,12 +6,13 @@ import {
   ConnectionStatus,
   GROUP_ABOVE,
   Origin,
+  View,
   arrangeCatalog,
   facetCounts,
   filterCatalog,
   isBrowsing,
+  connectedSummary,
   normalize,
-  showStatusTabs,
 } from "../connectorCatalog";
 import { STARTERS, catalogScenario, randomCatalog } from "../__fixtures__/connectorCatalogs.mjs";
 
@@ -63,41 +64,67 @@ describe("filters", () => {
     expect(counts.origin[Origin.VENDOR] || 0).toBe(0);
   });
 
-  it("browses when nothing is typed or chosen; a status tab still browses", () => {
+  it("browses when nothing is typed or chosen", () => {
     expect(isBrowsing({})).toBe(true);
     expect(isBrowsing({ query: "  " })).toBe(true);
     expect(isBrowsing({ query: "a" })).toBe(false);
     expect(isBrowsing({ category: Category.REVENUE })).toBe(false);
-    expect(isBrowsing({ status: ConnectionStatus.AVAILABLE })).toBe(true);
   });
 });
 
 describe("arrangement", () => {
-  it("today is one grid, connected first, with the starters lifted out of it", () => {
+  it("opens on what is yours, then one grid of what can be added", () => {
     const out = arrangeCatalog(catalogScenario("today"), {}, { featured: STARTERS });
     expect(out.mode).toBe("browse");
-    expect(out.featured.map((e) => e.id)).toEqual(["google_ads", "stripe"]);
-    expect(out.groups).toHaveLength(1);
-    expect(out.groups[0].items.slice(0, 2).map((e) => e.id)).toEqual(["gsc", "ga4"]);
-    expect(out.groups[0].items.some((e) => e.id === "stripe")).toBe(false);
-  });
-
-  it("the Connected tab holds only what is connected, attention first, and no starters", () => {
-    const entries = catalogScenario("hundreds");
-    const out = arrangeCatalog(entries, { status: ConnectionStatus.CONNECTED }, { featured: STARTERS });
-    const items = out.groups.flatMap((g) => g.items);
+    expect(out.yours.map((e) => e.id).sort()).toEqual(["ga4", "gsc"]);
+    // Once anything is connected the starters are tiles like the rest.
     expect(out.featured).toHaveLength(0);
-    expect(items.every((e) => e.status !== ConnectionStatus.AVAILABLE)).toBe(true);
-    expect(items[0].status).toBe(ConnectionStatus.ATTENTION);
+    expect(out.groups).toHaveLength(1);
+    expect(out.groups[0].items.some((e) => e.status !== ConnectionStatus.AVAILABLE)).toBe(false);
+    expect(out.groups[0].items.some((e) => e.id === "stripe")).toBe(true);
   });
 
-  it("draws the tabs only once there is both something connected and something not", () => {
-    expect(showStatusTabs(catalogScenario("first-day"))).toBe(false);
-    expect(showStatusTabs(catalogScenario("today"))).toBe(true);
-    const all = catalogScenario("today").map((e) => ({ ...e, status: ConnectionStatus.CONNECTED }));
-    expect(showStatusTabs(all)).toBe(false);
-    // A tab someone is standing on never disappears under them.
-    expect(showStatusTabs(catalogScenario("first-day"), ConnectionStatus.CONNECTED)).toBe(true);
+  it("on the first day lifts the starters out, and nothing is yours yet", () => {
+    const out = arrangeCatalog(catalogScenario("first-day"), {}, { featured: STARTERS });
+    expect(out.yours).toHaveLength(0);
+    expect(out.featured.map((e) => e.id)).toEqual(STARTERS.filter((id) => catalogScenario("first-day").some((e) => e.id === id)));
+    expect(out.groups[0].items.some((e) => STARTERS.includes(e.id))).toBe(false);
+  });
+
+  it("puts what needs attention first among yours", () => {
+    const out = arrangeCatalog(catalogScenario("hundreds"), {}, { featured: STARTERS });
+    expect(out.yours.length).toBeGreaterThan(0);
+    expect(out.yours[0].status).toBe(ConnectionStatus.ATTENTION);
+    expect(out.yours.every((e) => e.status !== ConnectionStatus.AVAILABLE)).toBe(true);
+  });
+
+  it("narrows the whole page to a view: what needs attention, or the MCP servers", () => {
+    const entries = catalogScenario("hundreds");
+    const attention = arrangeCatalog(entries, { view: View.ATTENTION }, { featured: STARTERS });
+    expect(attention.mode).toBe("browse");
+    expect(attention.featured).toHaveLength(0);
+    const shown = [...attention.yours, ...attention.groups.flatMap((g) => g.items)];
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every((e) => e.status === ConnectionStatus.ATTENTION)).toBe(true);
+    const mcp = arrangeCatalog(entries, { view: View.MCP }, { featured: STARTERS });
+    expect([...mcp.yours, ...mcp.groups.flatMap((g) => g.items)].every((e) => e.origin !== Origin.DUCT)).toBe(true);
+    // Folders are not catalogue entries: the view holds none of them.
+    const folders = arrangeCatalog(entries, { view: View.FOLDERS });
+    expect(folders.yours).toHaveLength(0);
+    expect(folders.groups).toHaveLength(0);
+  });
+
+  it("counts each view, so a pill is offered only when it would show something", () => {
+    const counts = facetCounts(catalogScenario("hundreds"), {});
+    expect(counts.view[View.ATTENTION]).toBe(filterCatalog(catalogScenario("hundreds"), { view: View.ATTENTION }).length);
+    expect(counts.view[View.MCP]).toBe(filterCatalog(catalogScenario("hundreds"), { view: View.MCP }).length);
+    expect(facetCounts(catalogScenario("first-day"), {}).view[View.ATTENTION]).toBe(0);
+  });
+
+  it("counts what is connected and what needs the person, for the header", () => {
+    const entries = [...catalogScenario("today"), { ...catalogScenario("today")[0], id: "x", status: ConnectionStatus.ATTENTION }];
+    expect(connectedSummary(entries)).toEqual({ connected: 3, attention: 1 });
+    expect(connectedSummary(catalogScenario("first-day"))).toEqual({ connected: 0, attention: 0 });
   });
 
   it("two hundred become bounded sections, one per category, in order", () => {
@@ -110,17 +137,15 @@ describe("arrangement", () => {
   it("over any catalogue, shows every entry exactly once", () => {
     for (let seed = 1; seed <= 300; seed += 1) {
       const entries = randomCatalog(seed);
-      for (const status of [ALL, ConnectionStatus.CONNECTED, ConnectionStatus.AVAILABLE]) {
-        const out = arrangeCatalog(entries, { status }, { featured: STARTERS });
-        const inTab = filterCatalog(entries, { status });
-        const shown = [...out.featured, ...out.groups.flatMap((g) => g.items)].map((e) => e.id);
-        const hidden = out.groups.reduce((n, g) => n + g.more, 0);
-        expect(new Set(shown).size).toBe(shown.length);
-        expect(shown.length + hidden).toBe(inTab.length);
-        const browsable = inTab.length - out.featured.length;
-        expect(out.groups.length > 1).toBe(browsable > GROUP_ABOVE);
-        for (const g of out.groups) expect(g.items.length).toBeLessThanOrEqual(browsable > GROUP_ABOVE ? CATEGORY_PREVIEW : GROUP_ABOVE);
-      }
+      const out = arrangeCatalog(entries, {}, { featured: STARTERS });
+      const shown = [...out.yours, ...out.featured, ...out.groups.flatMap((g) => g.items)].map((e) => e.id);
+      const hidden = out.groups.reduce((n, g) => n + g.more, 0);
+      expect(new Set(shown).size).toBe(shown.length);
+      expect(shown.length + hidden).toBe(entries.length);
+      const browsable = entries.length - out.yours.length - out.featured.length;
+      expect(out.groups.length > 1).toBe(browsable > GROUP_ABOVE);
+      for (const g of out.groups) expect(g.items.length).toBeLessThanOrEqual(browsable > GROUP_ABOVE ? CATEGORY_PREVIEW : GROUP_ABOVE);
+      if (out.yours.length) expect(out.featured).toHaveLength(0);
     }
   });
 

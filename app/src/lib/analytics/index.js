@@ -140,6 +140,12 @@ export const AnalyticsEvent = {
   // never at the click — a sign-in abandoned at the vendor is not a connect.
   McpServerConnected: "mcp_server_connected",
 
+  // A folder on the person's computer attached to a chat (#603), the test of
+  // the feature's riskiest assumption: that a marketer will hand an agent a
+  // folder at all. `source` is "picker" (the system dialog) or "recent" (one
+  // click from the paperclip menu); the reuse rate is recent over all.
+  FolderAttached: "folder_attached",
+
   // The GitHub star ask (#539, components/StarAsk.jsx). Three events because
   // the one question is shown → starred, and whether the second showing
   // ever earns its place. `method` on a star is where it came from

@@ -121,6 +121,12 @@ pipe) is in `desktop/AGENTS.md`; the contract itself is the
   `utc_datetime()`: raw JSONB fails to compile on SQLite, and SQLite drops the
   timezone. Ruff's TID251 bans the raw type in the linted paths.
 - **Never name a module `models/types.py`**: it shadows the stdlib `types`.
+- **A file read from beside a module** (`agents/knowledge/*.md`) reaches the
+  freeze only through `datas` in `duct_sidecar.spec`, which otherwise carries
+  modules alone; the hosted image holds the whole folder and never shows the
+  gap (`tests/test_sidecar_spec.py`). A new `datas` folder also joins
+  `DATA_DIRS` in `desktop/scripts/ensure-sidecar-fresh.mjs`, or an edit to it
+  never refreezes.
 
 ## Before adding a table, an event kind or a log
 
@@ -220,7 +226,8 @@ Each is a one-line rule; the module named carries the detail.
 - **Folders on the person's computer:** the cloud never holds a path on the
   disk, only a mount name and the shell's grant id; each file operation is one
   `device_call` on an in-process Future, never an interrupt; there is no delete
-  and no shell, and a failure reaches the model as a code
+  and no shell, and a failure reaches the model as a code. A chat's folders
+  are kept in its conversation's `meta`, so a reopened chat has them again
   (`agents/core/device.py`, `tests/test_device_bridge.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
@@ -233,6 +240,14 @@ Each is a one-line rule; the module named carries the detail.
   without the person's click.
 - **Artifacts:** a new agent writes an adapter for `service/artifact_store.py`,
   never a second persistence path.
+- **A run of an artifact is held to the artifact's own schema**
+  (`agents/artifacts`, `agents/insights/artifact_run.py`): what the layout
+  cannot draw is taken out and noted, anything wrong gets one repair turn
+  with the exact errors, and a run that still fails is not stored.
+  `agents/artifacts/_bundle.py` is generated from `app/src/artifacts/` by
+  `npm --prefix app run artifacts:build`; never edit it, and
+  `tests/test_artifact_runs.py` fails when it is stale. What the format is:
+  [`docs/engineering/artifact-format.md`](../docs/engineering/artifact-format.md).
 - **Run status** has one writer, the recorder (`agents/content/persistence.py`);
   never set it from a runner.
 - **Configuration names are shared across processes.** `POSTHOG_API_KEY` is

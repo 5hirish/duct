@@ -1,0 +1,22 @@
+[
+  {
+    "run": "sample.json",
+    "shows": ["overview", "wheel", "actions", "details"],
+    "expect": [
+      { "path": "/fixes", "length": 5 },
+      { "path": "/fixes/0/rank", "equals": 1 },
+      { "path": "/fixes/4/rank", "equals": 5 },
+      { "path": "/areas", "length": 9 },
+      { "path": "/score/band", "equals": "needs_work" }
+    ]
+  },
+  {
+    "run": "tests/runs/healthy-site.json",
+    "shows": ["overview", "wheel", "details"],
+    "hides": ["actions"]
+  },
+  {
+    "run": "tests/runs/broken.json",
+    "valid": false
+  }
+]

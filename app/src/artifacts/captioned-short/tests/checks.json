@@ -1,0 +1,50 @@
+[
+  {
+    "run": "sample.json",
+    "stage": {
+      "length": 9
+    },
+    "expect": [
+      {
+        "path": "/captions",
+        "length": 3
+      }
+    ]
+  },
+  {
+    "run": "tests/runs/with-clip.json",
+    "stage": {
+      "length": 8
+    },
+    "expect": [
+      {
+        "path": "/shots/0/media/type",
+        "equals": "resource_link"
+      }
+    ]
+  },
+  {
+    "run": "tests/runs/hook-only.json",
+    "stage": {
+      "length": 6
+    }
+  },
+  {
+    "run": "tests/runs/long-words.json",
+    "stage": {
+      "length": 5
+    }
+  },
+  {
+    "run": "tests/runs/no-duration.json",
+    "valid": false
+  },
+  {
+    "run": "tests/runs/cue-with-no-time.json",
+    "valid": false
+  },
+  {
+    "run": "tests/runs/a-photo-for-a-clip.json",
+    "valid": false
+  }
+]

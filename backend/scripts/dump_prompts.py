@@ -244,7 +244,42 @@ def render_insights_report() -> str:
         "Per project, in the user turn: the template, the sources the person ticked and the blocks to fill.\n\n"
         + fenced(plan),
     ))
+    out.append(render_insights_run())
     return "\n".join(out)
+
+
+def render_insights_run() -> str:
+    """A template that is an artifact (agents/insights/artifact_run.py): the
+    run contract in place of the report's, the artifact's plan and data schema
+    in the user turn, and the skill the plan tells the agent to read."""
+    from agents.artifacts import skill, skill_for
+    from agents.insights.prompts.autonomous import RUN_CONTRACT, artifact_plan_block
+    from agents.insights.report_templates import SOURCES, STATUS_READY, SourceState, template
+
+    tmpl = template("seo")
+    chosen = [
+        SourceState(SOURCES["gsc"], STATUS_READY, "northwind.example"),
+        SourceState(SOURCES["ga4"], STATUS_READY, "Northwind"),
+    ]
+    plan = artifact_plan_block(tmpl, chosen, date_from="2026-10-01", date_to="2026-10-30")
+    body = skill(skill_for(tmpl.artifact_id))["files"]["SKILL.md"]
+    return "\n".join([
+        section(
+            f"Run contract · ~{approx_tokens(RUN_CONTRACT):,} tokens",
+            "Replaces \"Writing the brief\" when the template is an artifact: the layout exists, "
+            "and the agent returns the data that fills it.\n\n" + fenced(RUN_CONTRACT),
+        ),
+        section(
+            f"Artifact plan block · ~{approx_tokens(plan):,} tokens",
+            "Per project, in the user turn: the artifact, the sources, the skill to read and the data schema.\n\n"
+            + fenced(plan),
+        ),
+        section(
+            f"Fill skill, read on demand · ~{approx_tokens(body):,} tokens",
+            "What ReadSkill returns for the skill the plan names. Not in any prompt until the agent asks.\n\n"
+            + fenced(body),
+        ),
+    ])
 
 
 def render_audit() -> str:
