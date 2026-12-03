@@ -54,6 +54,10 @@ def cut_of(asset: ContentAsset) -> dict[str, Any]:
         "cost_usd": params.get("cost_usd"),
         # A model made it, so TikTok's AI-generated label applies.
         "generated": (asset.source or "upload") != "upload",
+        # A take the app saved with the video's words on it, and the take it
+        # was made from (routes/content.py save_post_take).
+        "words_on_screen": bool(params.get("words_on_screen")),
+        "from_asset_id": params.get("from_asset_id") or "",
     }
 
 

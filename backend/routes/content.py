@@ -46,7 +46,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
 import anyio.from_thread
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, or_, select
@@ -56,6 +56,7 @@ from starlette.status import HTTP_409_CONFLICT
 from agents.content.assessment import reassess_post
 from agents.content.channels import channel_payload, primary_channel, resolve as resolve_channel
 from agents.content.plan_period import PlanPeriod, requested_period
+from agents.content.carousel_brand import carousel_problems, look_for_new_post, post_look
 from agents.content.voice_rules import VoiceRules, voice_problems, voice_rules_of
 from agents.content.publishing import (
     MediaUnreadable,
@@ -67,6 +68,7 @@ from agents.content.publishing import (
     is_queued_at_publisher,
     is_text_only,
     load_media,
+    load_sized,
     metrics_sync,
     no_sync_message,
     not_synced_yet,
@@ -730,6 +732,9 @@ class SlideRenderResult(BaseModel):
 
     render_id:    str
     image_base64: str   # the rasterized 1080×1920 PNG, base64 (no data: prefix)
+    # A slide drawn by a carousel template, at each feed's frame too, by size
+    # ("1080x1350"). The render tool keeps those that are PNGs of their size.
+    sizes:        dict[str, str] = Field(default_factory=dict)
 
 
 @router.post("/content/slide-render/{session_id}")
@@ -751,7 +756,7 @@ async def submit_slide_render(
     if not fut or getattr(fut, "done", lambda: True)():
         raise HTTPException(400, "No pending render for this id (it may have timed out)")
     try:
-        fut.set_result(req.image_base64)
+        fut.set_result({"image_base64": req.image_base64, "sizes": req.sizes})
     except asyncio.InvalidStateError as exc:
         raise HTTPException(409, "Render already resolved") from exc
     return {"status": "ok"}
@@ -879,6 +884,110 @@ def get_slide_render_doc(
     return {"html": _inline_local_images(html), "width": 1080, "height": 1920}
 
 
+def _slide_picture_urls(slide: dict) -> list[str]:
+    """The pictures one slide shows, its own and its cells', once each."""
+    items = slide.get("items")
+    urls = [i.get("image_url") for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+    return list(dict.fromkeys(u for u in [slide.get("image_url"), *urls] if isinstance(u, str) and u))
+
+
+def _pictures_as_data(db: Session, post: ContentPost, urls: list[str]) -> dict[str, str]:
+    """Each picture as a data: URL, for a template's page, which may load
+    nothing. Only files this project holds: a slide's image_url is the
+    agent's to write, so a url that is no asset of the project is never
+    fetched (an address inside the network, a file outside the uploads).
+    The reference library's pictures are files in this repository."""
+    import base64
+    import mimetypes
+
+    if not urls:
+        return {}
+    held = {
+        a.url: a
+        for a in db.exec(
+            select(ContentAsset).where(ContentAsset.project_id == post.project_id, ContentAsset.url.in_(urls))
+        ).scalars()
+    }
+    out: dict[str, str] = {}
+    for url in urls:
+        asset = held.get(url)
+        if asset is None and not url.startswith("/static/references/"):
+            continue
+        mime = (asset.mime_type if asset else "") or mimetypes.guess_type(url)[0] or ""
+        if not mime.startswith("image/"):
+            continue
+        data = storage.get_bytes(url)
+        if data:
+            out[url] = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+    return out
+
+
+def _raw_slide(post: ContentPost, slide_id: str) -> dict:
+    raw = next((s for s in (post.slides or []) if isinstance(s, dict) and s.get("slide_id") == slide_id), None)
+    if raw is None:
+        raise HTTPException(404, f"Slide {slide_id} not found on this post")
+    return raw
+
+
+@router.get("/content/slide-run/{session_id}")
+def get_slide_run(
+    session_id: str,
+    post_id: UUID,
+    slide_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> dict:
+    """What the browser needs to draw one slide with its post's carousel
+    template, for the agent's render_slide: the slide as stored and its
+    pictures as data: URLs. A post the old engine draws answers
+    ``drawn_by_template: false``, and the browser asks for the slide-doc.
+    Gated as the slide-doc is: the caller's session, and a post of its project."""
+    from agents.content.publishing import drawn_by_template
+
+    session = _session_for_user(db, user, session_id)
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    if post.project_id != session.project_id:
+        raise HTTPException(404, "Post not found")
+    raw = _raw_slide(post, slide_id)
+    if not drawn_by_template(post):
+        return {"drawn_by_template": False, "template": post.carousel_template, "slide": raw, "pictures": {}, "brand": None}
+    return {
+        "drawn_by_template": True,
+        "template": post.carousel_template,
+        "slide": raw,
+        "pictures": _pictures_as_data(db, post, _slide_picture_urls(raw)),
+        # The brand's version of the template the post was made with, if any.
+        "brand": post_look(post),
+    }
+
+
+# A slide shows at most a collage's four pictures and its own.
+_MAX_PICTURES = 5
+
+
+@router.get("/content/posts/{post_id}/pictures")
+def get_slide_pictures(
+    post_id: UUID,
+    slide_id: str = "",
+    url: list[str] = Query(default=[]),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> dict:
+    """One slide's pictures as data: URLs, for the post's preview when a
+    carousel template draws it: the stored slide's (``slide_id``), or those
+    an earlier version of it showed (``url``). One slide at a time: a post's
+    pictures together are tens of megabytes. Either way only files this
+    project holds are read (``_pictures_as_data``)."""
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    if url:
+        urls = list(dict.fromkeys(url))[:_MAX_PICTURES]
+    elif slide_id:
+        urls = _slide_picture_urls(_raw_slide(post, slide_id))
+    else:
+        raise HTTPException(400, "Name a slide or its pictures.")
+    return {"pictures": _pictures_as_data(db, post, urls)}
+
+
 @router.delete("/content/session/{session_id}")
 async def close_content_session(
     session_id: str,
@@ -965,7 +1074,8 @@ class BrandContextIn(BaseModel):
     def _check_voice(cls, v: dict | None) -> dict | None:
         # The voice fields are read into every text draft, so their caps are
         # held here too, not only by the Brand tab that normally sends them.
-        problems = voice_problems(v)
+        # And the carousel look: its colours end up in a stylesheet.
+        problems = [*voice_problems(v), *carousel_problems(v)]
         if problems:
             raise ValueError(" ".join(problems))
         return v
@@ -1415,6 +1525,10 @@ class PostOut(BaseModel):
     slides_html:   str
     # Each slide's earlier states, oldest first (agents/content/slide_versions).
     slide_versions: dict = Field(default_factory=dict)
+    # Which carousel template draws the slides; "" for the old slide engine.
+    carousel_template: str = ""
+    # The brand's version of that template the post was made with, or None.
+    carousel_look: dict | None = None
     caption:       str
     replies:       list
     hashtags:      list
@@ -1503,6 +1617,8 @@ def _post_out(
         status=p.status,
         slides=p.slides or [],
         slide_versions=p.slide_versions or {},
+        carousel_template=p.carousel_template or "",
+        carousel_look=post_look(p),
         slides_html=p.slides_html,
         caption=p.caption,
         replies=p.replies or [],
@@ -1799,6 +1915,92 @@ def get_post(
     )
 
 
+# A take saved with its words on it: one short clip, an MP4.
+_MAX_TAKE_BYTES = 200 * 1024 * 1024
+
+
+@router.get("/content/posts/{post_id}/clip")
+def get_post_clip(
+    post_id: UUID,
+    asset_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> Response:
+    """One of the post's takes, as bytes, for the app to play under the
+    video's words and record with them (app/src/lib/stageExport.js). The app
+    cannot read a clip back from storage's own origin once it is drawn on a
+    canvas, so it comes through here. The take is resolved through the post
+    the caller is a member of, as in ``select_post_video``."""
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    take = take_for(db, post, asset_id)
+    if take is None:
+        raise HTTPException(404, "That clip isn't one of this post's takes.")
+    data = storage.get_bytes(take.url)
+    if not data:
+        raise HTTPException(404, "That clip couldn't be read. Make the take again.")
+    return Response(content=data, media_type=take.mime_type or "video/mp4", headers={"Cache-Control": "private, max-age=300"})
+
+
+@router.post("/content/posts/{post_id}/video/takes", status_code=201)
+async def save_post_take(
+    post_id: UUID,
+    from_asset_id: UUID = Form(...),
+    seconds: float = Form(...),
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> PostOut:
+    """Keep a take the app saved with the video's words on it, as a new take
+    of the same post, and make it the cut. The take it was made from stays,
+    so the person can go back to the clip without words. Only an MP4, and
+    only from one of this post's own takes: what it records of the source
+    (its prompt, its model, that a model made it) is read from that take,
+    never from the upload."""
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    source = take_for(db, post, from_asset_id)
+    if source is None:
+        raise HTTPException(404, "That clip isn't one of this post's takes.")
+    body = await file.read()
+    if len(body) > _MAX_TAKE_BYTES:
+        raise HTTPException(413, "That video is too large to save.")
+    # An MP4 says so in its first box, whatever the upload's header claims.
+    if len(body) < 12 or body[4:8] != b"ftyp" or not (0 < seconds <= 600):
+        raise HTTPException(400, "Only an MP4 video can be saved as a take.")
+    asset_id = uuid4()
+    filename = f"{asset_id}-with-words.mp4"
+    url = storage.put_image(f"projects/{post.project_id}/video/{filename}", body, "video/mp4")
+    from_params = source.params or {}
+    take = ContentAsset(
+        id=asset_id,
+        project_id=post.project_id,
+        post_id=post.id,
+        asset_type=source.asset_type,
+        source="export",
+        url=url,
+        filename=filename,
+        mime_type="video/mp4",
+        prompt=source.prompt,
+        model=source.model,
+        params={
+            "duration_seconds": round(seconds, 2),
+            "aspect_ratio": from_params.get("aspect_ratio") or "9:16",
+            "resolution": "1080p",
+            "first_frame_url": from_params.get("first_frame_url") or "",
+            "size_bytes": len(body),
+            # Its words are on it, and which take it was made from.
+            "words_on_screen": True,
+            "from_asset_id": str(source.id),
+        },
+    )
+    db.add(take)
+    post.video = cut_of(take)
+    post.updated_at = datetime.now(timezone.utc)
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    return _enrich_one(db, post)
+
+
 class SelectVideoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     asset_id: UUID
@@ -1834,7 +2036,7 @@ def create_post(
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> PostOut:
-    _project_for_user(db, user, body.project_id)
+    project = _project_for_user(db, user, body.project_id)
     # Upsert by (project_id, post_dir_slug) so the route is idempotent.
     existing = db.execute(
         select(ContentPost).where(
@@ -1866,6 +2068,8 @@ def create_post(
         db.refresh(existing)
         return _enrich_one(db, existing)
     post = ContentPost(**values)
+    # A new post keeps the brand look of the day it was made.
+    post.carousel_look = look_for_new_post(project.content_brand, post.carousel_template)
     db.add(post)
     db.commit()
     db.refresh(post)
@@ -3231,6 +3435,7 @@ async def publish_post_route(
     except MediaUnreadable as exc:
         logger.warning("publish: %s for post %s", exc, post.id)
         raise HTTPException(500, "Some of this post's media couldn't be loaded. Try regenerating it.") from exc
+    sized = await load_sized(db, post, pick, body.social_account_ids, spec)
 
     pub = _open_publisher(db, proj, spec.id)
     try:
@@ -3240,6 +3445,7 @@ async def publish_post_route(
                 targets=[Target(a) for a in body.social_account_ids],
                 scheduled_at=body.scheduled_at,
                 tiktok_draft=body.tiktok_draft,
+                sized=sized,
             )
     except PublisherError as exc:
         raise _publisher_http_error(exc, spec) from exc

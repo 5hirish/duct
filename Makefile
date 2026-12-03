@@ -79,6 +79,7 @@ check-app: ## Typecheck, unit tests, parity, build (mirrors app.yml)
 
 check-site: ## Page requirements, sitemap, smoke tests (mirrors site.yml)
 	python3 scripts/build_blog.py --check
+	python3 scripts/build_docs.py --check
 	python3 scripts/build_integrations.py --check
 	python3 scripts/build_site_i18n.py --check
 	python3 scripts/i18n/fill.py --check site/i18n/*.po

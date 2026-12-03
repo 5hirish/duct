@@ -47,6 +47,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
@@ -71,8 +72,11 @@ from service.publishers import (
     RemoteStatus,
     Target,
 )
+from service.publishers.base import DEFAULT_FRAME, FRAME_FOR_PLATFORM
 from service.publishers.registry import NO_SCHEDULER, connected_specs, spec_for
 from utils.dates import utcnow
+
+logger = logging.getLogger(__name__)
 
 # ContentPost.published_via for a post that went out through Duct.
 PUBLISHED_VIA_DUCT = "duct"
@@ -180,6 +184,30 @@ def record_published(post, remote: RemotePost, scheduled_at: datetime | None, sp
 # baked in (agents/content/tools._persist_slide_render).
 SLIDE_RENDER = "slide_render"
 
+# Every frame a slide drawn by a carousel template is rendered at: the one
+# every platform takes, then the feeds' (service/publishers/base.py).
+RENDER_SIZES: tuple[str, ...] = (DEFAULT_FRAME, *sorted(set(FRAME_FOR_PLATFORM.values())))
+
+
+def render_size(asset: ContentAsset) -> str:
+    """The frame a slide render was drawn at. Renders from before sizes were
+    recorded are all 9:16."""
+    params = asset.params or {}
+    width, height = params.get("width"), params.get("height")
+    return f"{width}x{height}" if width and height else DEFAULT_FRAME
+
+
+def drawn_by_template(post) -> bool:
+    """Whether a carousel template draws this post's slides, rather than the
+    old slide engine (agents/content/templates.py). A post made before
+    templates has none. A slide the agent laid out itself (kind "design") is
+    one the template cannot draw, so a post holding one stays on the engine.
+    The app's lib/carouselRun.js `drawnByTemplate` says the same."""
+    if not getattr(post, "carousel_template", "") or post.post_type in (VIDEO_POST_TYPE, TEXT_POST_TYPE):
+        return False
+    slides = [s for s in (post.slides or []) if isinstance(s, dict)]
+    return bool(slides) and not any(s.get("kind") == "design" for s in slides)
+
 
 @dataclass(frozen=True)
 class MediaFile:
@@ -229,6 +257,9 @@ class MediaPick:
     files: list[MediaFile] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
     uncomposed: list[str] = field(default_factory=list)
+    # The same slides at another frame, by size, when every slide has a
+    # render at it. ``files`` is the default frame.
+    sized: dict[str, list[MediaFile]] = field(default_factory=dict)
 
 
 class MediaUnreadable(Exception):
@@ -273,19 +304,23 @@ def pick_media(db: Session, post, *, allow_uncomposed: bool) -> MediaPick:
     if not slides:
         return MediaPick(files=[_media_file(a, i) for i, a in enumerate(assets, 1)])
 
-    renders: dict[str, ContentAsset] = {}
+    renders: dict[tuple[str, str], ContentAsset] = {}
     by_url: dict[str, ContentAsset] = {}
     for a in assets:
         slide_id = (a.params or {}).get("slide_id")
         if a.asset_type == SLIDE_RENDER and slide_id:
-            renders[str(slide_id)] = a   # oldest first, so the latest render wins
+            # Oldest first, so the latest render at each size wins.
+            renders[(str(slide_id), render_size(a))] = a
         if a.url:
             by_url.setdefault(a.url, a)
 
     pick = MediaPick()
+    defaults: list[ContentAsset] = []
     for s in slides:
         sid = str(s.get("slide_id") or "")
-        chosen = renders.get(sid)
+        chosen = renders.get((sid, DEFAULT_FRAME))
+        if chosen is not None:
+            defaults.append(chosen)
         if chosen is None:
             photo = by_url.get(s.get("image_url") or "")
             if allow_uncomposed and photo is not None and not s.get("items"):
@@ -295,7 +330,52 @@ def pick_media(db: Session, post, *, allow_uncomposed: bool) -> MediaPick:
                 pick.missing.append(sid or "(unnamed)")
                 continue
         pick.files.append(_media_file(chosen, len(pick.files) + 1))
+    # Another frame only when it is whole: a post that sent some slides at
+    # 4:5 and the rest at 9:16 would be cut unevenly in the feed. And only
+    # each slide's frame from the same drawing as its 9:16 render: a slide
+    # redrawn at 9:16 alone would otherwise go to Instagram as it was before.
+    if not pick.missing and not pick.uncomposed:
+        ids = [str(s.get("slide_id") or "") for s in slides]
+        for size in RENDER_SIZES[1:]:
+            at = [renders.get((sid, size)) for sid in ids]
+            if at and all(at) and all(_same_drawing(a, d) for a, d in zip(at, defaults)):
+                pick.sized[size] = [_media_file(a, i) for i, a in enumerate(at, 1)]
     return pick
+
+
+def _same_drawing(sized: ContentAsset, default: ContentAsset) -> bool:
+    """Whether two renders of a slide came from one drawing. A render from
+    before drawings were named matches nothing, so its slide takes 9:16."""
+    drawn = (sized.params or {}).get("render_id")
+    return bool(drawn) and drawn == (default.params or {}).get("render_id")
+
+
+async def load_sized(db: Session, post, pick: MediaPick, account_ids: list[str], spec) -> dict[str, list[tuple[bytes, MediaFile]]]:
+    """The bytes of every other frame this send needs (``sizes_wanted``) that
+    the post has whole. A frame that cannot be read back is left out, and its
+    platforms take the default frame: the post still goes, as it would have
+    before there were sizes."""
+    out: dict[str, list[tuple[bytes, MediaFile]]] = {}
+    for size in sizes_wanted(db, post.project_id, account_ids, spec):
+        if size not in pick.sized:
+            continue
+        try:
+            out[size] = await load_media(pick.sized[size])
+        except MediaUnreadable as exc:
+            logger.warning("publish: the %s renders of post %s are unreadable (%s); sending %s", size, post.id, exc, DEFAULT_FRAME)
+    return out
+
+
+def sizes_wanted(db: Session, project_id: UUID, account_ids: list[str], spec) -> list[str]:
+    """The other frames a send needs: those of the platforms among the
+    accounts it goes to, where the scheduler can send each platform its own
+    media. An account the project never linked has no platform known here,
+    and takes the default frame."""
+    if not getattr(spec, "media_per_platform", False):
+        return []
+    chosen = set(account_ids)
+    platforms = {link.platform for link in linked_accounts(db, project_id) if link.external_account_id in chosen}
+    return sorted({FRAME_FOR_PLATFORM[p] for p in platforms if p in FRAME_FOR_PLATFORM})
 
 
 def _slide_pictures(slide: dict) -> list[str]:
@@ -329,6 +409,8 @@ def cover_urls(db: Session, posts: list) -> dict[UUID, str]:
     for a in rows:
         slide_id = (a.params or {}).get("slide_id")
         if a.asset_type == SLIDE_RENDER and slide_id:
+            if render_size(a) != DEFAULT_FRAME:
+                continue   # a card shows the slide as most platforms get it
             renders[(a.post_id, str(slide_id))] = a.url   # oldest first: the latest wins
         elif a.asset_type in ("generated", "upload"):
             oldest.setdefault(a.post_id, a.url)
@@ -373,12 +455,17 @@ async def send_post(
     targets: list[Target],
     scheduled_at: datetime | None,
     tiktok_draft: bool = False,
+    sized: dict[str, list[tuple[bytes, MediaFile]]] | None = None,
 ) -> RemotePost:
     """Upload ``media`` in order, then create the post with its words and
     every reply; the scheduler publishes as many of those as it can. A refusal
     raises ``PublisherError``; a post the scheduler accepted and then failed
-    comes back for ``publish_failure`` to read."""
+    comes back for ``publish_failure`` to read. ``sized`` is the same slides
+    at other frames (``sizes_wanted``), sent to the platforms that show them."""
     refs = [await pub.upload(data, name=f.name, mime_type=f.mime_type) for data, f in media]
+    by_size = []
+    for size, files in (sized or {}).items():
+        by_size.append((size, tuple([await pub.upload(data, name=f.name, mime_type=f.mime_type) for data, f in files])))
     return await pub.create_post(Outgoing(
         caption=post.caption or "",
         targets=tuple(targets),
@@ -387,6 +474,7 @@ async def send_post(
         scheduled_at=due_at(scheduled_at),
         tiktok_draft=tiktok_draft,
         made_with_ai=made_with_ai([f for _, f in media]),
+        media_by_size=tuple(by_size),
     ))
 
 

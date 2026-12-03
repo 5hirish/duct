@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="../assets/apple-icon.svg"/>
+<title>Building and changing agents — Duct docs</title>
+<link rel="canonical" href="https://getduct.ai/docs/agent-engineering"/>
+<meta name="description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="article"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:url" content="https://getduct.ai/docs/agent-engineering"/>
+<meta property="og:title" content="Building and changing agents — Duct docs"/>
+<meta property="og:description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
+<meta property="og:image" content="https://getduct.ai/assets/og/docs-agent-engineering.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta property="article:modified_time" content="2026-11-29T00:00:00+00:00"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Building and changing agents — Duct docs"/>
+<meta name="twitter:description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/docs-agent-engineering.jpg"/>
+<link rel="stylesheet" href="../assets/duct.css"/>
+<script src="../assets/config.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "inLanguage": "en",
+  "headline": "Building and changing agents",
+  "description": "How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists.",
+  "url": "https://getduct.ai/docs/agent-engineering",
+  "dateModified": "2026-11-29T00:00:00+00:00",
+  "author": {
+    "@type": "Person",
+    "name": "Shirish Kadam",
+    "url": "https://shirishkadam.com",
+    "sameAs": [
+      "https://github.com/5hirish",
+      "https://x.com/5hirish",
+      "https://youtube.com/@5hirish"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Duct",
+    "url": "https://getduct.ai"
+  },
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "name": "Documentation",
+    "url": "https://getduct.ai/docs/"
+  },
+  "license": "https://github.com/5hirish/duct/blob/main/LICENSE"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "inLanguage": "en",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://getduct.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://getduct.ai/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Building and changing agents",
+      "item": "https://getduct.ai/docs/agent-engineering"
+    }
+  ]
+}
+</script>
+<style>
+.doc-header { max-width: 760px; margin: 0 auto; padding: 72px 24px 0; }
+.doc-header .tag { margin-bottom: 18px; }
+.doc-header h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 42px); line-height: 1.15; color: var(--navy); margin-bottom: 16px; letter-spacing: -.5px; }
+.doc-meta { font-size: 13px; color: var(--navy-3); display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+.doc-meta a { color: var(--navy-2); text-decoration: none; border-bottom: 1px solid var(--border); }
+.doc-meta a:hover { border-color: var(--navy); }
+.doc-lede { max-width: 760px; margin: 0 auto; padding: 0 24px; font-size: 16px; font-weight: 300; line-height: 1.7; color: var(--navy-3); }
+.doc-toc { max-width: 760px; margin: 28px auto 0; padding: 20px 24px; }
+.doc-toc-inner { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 22px; background: var(--off); }
+.doc-toc-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--navy-3); margin-bottom: 10px; }
+.doc-toc ol, .doc-toc ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.doc-toc ul { list-style: none; padding-left: 0; }
+.doc-toc li { font-size: 14px; line-height: 1.6; margin: 0 0 4px; break-inside: avoid; }
+.doc-toc a { color: var(--navy-2); text-decoration: none; }
+.doc-toc a:hover { color: var(--orange); }
+.prose { max-width: 760px; padding-top: 24px; }
+.prose h2, .prose h3 { scroll-margin-top: 88px; }
+.prose h2 code, .prose h3 code { font-size: .8em; }
+.table-wrap { overflow-x: auto; margin: 0 0 28px; -webkit-overflow-scrolling: touch; width: min(1040px, 100vw - 48px); position: relative; left: 50%; transform: translateX(-50%); }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.55; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--navy-3); font-weight: 300; }
+.prose th { font-weight: 600; color: var(--navy); border-bottom: 2px solid var(--border); white-space: nowrap; }
+.prose th code { white-space: nowrap; }
+.prose tbody tr:hover td { background: var(--off); }
+.doc-nav { display: flex; justify-content: space-between; gap: 24px; max-width: 760px; margin: 0 auto; padding: 8px 24px 72px; }
+.doc-nav a { font-size: 14px; font-weight: 500; color: var(--navy-3); text-decoration: none; max-width: 46%; }
+.doc-nav a:hover { color: var(--navy); }
+.doc-nav-next { margin-left: auto; text-align: right; }
+.doc-frame-wrap { max-width: 1240px; margin: 28px auto 0; padding: 0 24px 24px; }
+.doc-frame { display: block; width: 100%; height: max(640px, min(1400px, calc(100vh - 96px))); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--off); }
+.doc-frame-actions { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; }
+.doc-frame-actions a { color: var(--navy-2); text-decoration: none; border-bottom: 1px solid var(--border); }
+.doc-frame-actions a:hover { border-color: var(--navy); }
+.doc-list { max-width: 760px; margin: 0 auto; padding: 40px 24px 96px; }
+.doc-item { display: block; text-decoration: none; color: inherit; padding: 26px 0; border-bottom: 1px solid var(--border); }
+.doc-item:first-child { border-top: 1px solid var(--border); }
+.doc-item .tag { font-size: 11px; margin-bottom: 8px; }
+.doc-item h2 { font-family: var(--serif); font-size: 22px; line-height: 1.25; color: var(--navy); margin: 0 0 8px; transition: color .15s; }
+.doc-item:hover h2 { color: var(--orange); }
+.doc-item p { font-size: 15px; font-weight: 300; line-height: 1.65; color: var(--navy-3); margin: 0 0 10px; }
+.doc-item-meta { font-size: 12px; color: var(--navy-3); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+@media (max-width: 640px) {
+  .doc-toc ol, .doc-toc ul { columns: 1; }
+  .doc-nav { flex-direction: column; gap: 12px; }
+  .doc-nav a { max-width: 100%; }
+  .doc-nav-next { margin-left: 0; text-align: left; }
+  .doc-frame { height: max(560px, calc(100vh - 120px)); }
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<!-- GENERATED FILE — edit docs/engineering/agent-engineering.md and run scripts/build_docs.py -->
+<nav id="nav" aria-label="Main navigation">
+<div style="display:flex;align-items:center;gap:10px">
+<a href="/" class="logo">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<span style="font-size:12px;font-weight:500;color:var(--navy-3);letter-spacing:.02em">docs</span>
+</div>
+<div class="nav-links">
+<div class="nav-dropdown">
+  <a href="/#use-cases" class="nav-link">Solutions</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/for-product-intelligence" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-column"/></svg></span>
+      <span class="dm-text"><strong>PMs &amp; growth teams</strong><span>Why did signups drop? Read across analytics, ads and revenue</span></span>
+    </a>
+    <a href="/for-organic-growth" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sprout"/></svg></span>
+      <span class="dm-text"><strong>SEO &amp; content teams</strong><span>Search Console, GA4 and the audit, in one place</span></span>
+    </a>
+    <a href="/for-paid-ads" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#megaphone"/></svg></span>
+      <span class="dm-text"><strong>Performance marketers</strong><span>Spend against retention and revenue, not ROAS alone</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg></span>
+      <span class="dm-text"><strong>Sales / RevOps</strong><span>Pipeline &amp; revenue intelligence</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart"/></svg></span>
+      <span class="dm-text"><strong>E-commerce / DTC</strong><span>ROAS, LTV &amp; retention synthesis</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#handshake"/></svg></span>
+      <span class="dm-text"><strong>Customer Success</strong><span>Early churn &amp; health score signals</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+  </div>
+  </div>
+</div>
+<div class="nav-dropdown">
+  <a href="/tools/" class="nav-link">Free Tools</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/tools/utm-builder" class="dm-item">
+      <span class="dm-text"><strong>UTM Builder</strong><span>Build GA4-compliant UTM links with live preview</span></span>
+    </a>
+    <a href="/tools/ctr-calculator" class="dm-item">
+      <span class="dm-text"><strong>CTR Calculator</strong><span>Click-through rate from impressions and clicks</span></span>
+    </a>
+    <a href="/tools/cpc-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPC Calculator</strong><span>Cost per click from spend and volume</span></span>
+    </a>
+    <a href="/tools/cpm-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPM Calculator</strong><span>Cost per 1,000 impressions</span></span>
+    </a>
+    <a href="/tools/engagement-rate-calculator" class="dm-item">
+      <span class="dm-text"><strong>Engagement Rate Calculator</strong><span>Engagement vs followers, reach, or impressions</span></span>
+    </a>
+    <a href="/tools/roas-calculator" class="dm-item">
+      <span class="dm-text"><strong>ROAS Calculator</strong><span>Return on ad spend from revenue and spend</span></span>
+    </a>
+    <a href="/tools/marketing-roi-calculator" class="dm-item">
+      <span class="dm-text"><strong>Marketing ROI Calculator</strong><span>ROI and profit from campaign spend vs revenue</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <a href="/tools/" class="dm-item">
+      <span class="dm-text"><strong>See all tools</strong><span>SaaS metrics, CAC/LTV, CPA, weekly brief, and more</span></span>
+    </a>
+  </div>
+  </div>
+</div>
+<a href="/integrations/" class="nav-link">Integrations</a>
+<a href="/#how" class="nav-link">How it works</a>
+<a href="/blog/" class="nav-link">Blog</a>
+<a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
+<a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
+<div class="nav-lang" data-duct-lang-menu>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list" aria-label="Language"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<div class="nav-lang-menu" id="nav-lang-list">
+<div class="dropdown-menu-inner">
+<a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
+<a class="nav-lang-item" href="/es/" hreflang="es" lang="es" data-duct-lang-link="es" data-code="ES">Español</a>
+<a class="nav-lang-item" href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-duct-lang-link="pt-br" data-code="PT">Português (Brasil)</a>
+<a class="nav-lang-item" href="/de/" hreflang="de" lang="de" data-duct-lang-link="de" data-code="DE">Deutsch</a>
+<a class="nav-lang-item" href="/ja/" hreflang="ja" lang="ja" data-duct-lang-link="ja" data-code="JA">日本語</a>
+<a class="nav-lang-item" href="/zh-cn/" hreflang="zh-CN" lang="zh-CN" data-duct-lang-link="zh-cn" data-code="ZH">简体中文</a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<main id="main-content">
+<header class="doc-header">
+<p class="tag">Docs · Guide</p>
+<h1>Building and changing agents</h1>
+<div class="doc-meta">
+<span>Updated 2026-11-29</span>
+<span>Shirish Kadam</span>
+<a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-engineering.md" rel="noopener">Source: docs/engineering/agent-engineering.md</a>
+<a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-engineering.md" rel="noopener">Edit on GitHub</a>
+</div>
+</header>
+<nav class="doc-toc" aria-label="On this page">
+<div class="doc-toc-inner">
+<p class="doc-toc-title">On this page</p>
+<ol>
+<li><a href="#at-a-glance">At a glance</a></li>
+<li><a href="#rules-here-are-tests-because-notes-get-skipped">Rules here are tests, because notes get skipped</a></li>
+<li><a href="#the-harness-is-five-files">The harness is five files</a></li>
+<li><a href="#add-an-agent-in-nine-steps">Add an agent in nine steps</a></li>
+<li><a href="#change-one-thing-then-prove-it">Change one thing, then prove it</a></li>
+<li><a href="#open-gaps">Open gaps</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</div>
+</nav>
+
+<article class="prose">
+<p>Duct's agent rulebook on LangChain 1.x, LangGraph and <code>deepagents</code>: 37 rules, each naming its primitive and its enforcing test, plus 12 ranked open gaps. Read it before adding an agent or changing a prompt, tool, model default, middleware or pin.</p>
+<blockquote><p>The framework-free half of these rules (architecture, prompting, memory, evals, guardrails, observability) is the <code>agent-engineering</code> skill in the maintainer's agent-skill hub (<code>~/.agents/skills/agent-engineering/</code>, not in this repository), which every project's agent reads. This page stays Duct's: the LangChain and <code>deepagents</code> primitives, the enforcing tests and the open gaps. A lesson any agent product could use goes in the skill's <code>references/lessons.md</code> the day it lands.</p></blockquote>
+<h2 id="at-a-glance">At a glance</h2>
+<ul>
+<li><strong>A rule is a test.</strong> Each names its enforcer; the rest are gaps.</li>
+<li><strong>One assembly, two rungs.</strong> Every session graph comes from one file, one middleware list.</li>
+<li><strong>Authority is code.</strong> No agent can approve or apply; the irreversible waits for a click.</li>
+<li><strong>Context is engineered.</strong> Stable blocks first, project text in the user turn, Duct's arithmetic, outside text as data.</li>
+<li><strong>Changes are judged.</strong> k trials against a baseline before a prompt, model or harness change merges.</li>
+</ul>
+<h2 id="rules-here-are-tests-because-notes-get-skipped">Rules here are tests, because notes get skipped</h2>
+<p>A study of 481 public <code>CLAUDE.md</code> files found 4–16% of their prose security rules backed by a real control (arXiv 2608.23550). So where a rule can be a test, it is one, and the <a href="#reference">Reference</a> names it under "Enforced by"; what cannot be tested yet is ranked under <a href="#open-gaps">Open gaps</a>.</p>
+<p>The rules are Duct's reading of the harness-engineering literature, indexed in <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-harness-references.md">agent-harness-references.md</a>; the records behind them are under Sources.</p>
+<h2 id="the-harness-is-five-files">The harness is five files</h2>
+<div class="table-wrap" role="region" aria-label="Table: Term, Plain meaning" tabindex="0"><table>
+<thead><tr><th scope="col">Term</th><th scope="col">Plain meaning</th></tr></thead>
+<tbody>
+<tr><td>Rung</td><td>How much framework an agent uses, from one call up to <code>deepagents</code></td></tr>
+<tr><td>Runner</td><td>The one file that owns an agent: tools, prompts, limits, hooks</td></tr>
+<tr><td>Binder</td><td>Wraps a Python function as a tool the model can call</td></tr>
+<tr><td>Middleware</td><td>A guard around every model or tool call</td></tr>
+<tr><td>Sub-agent</td><td>A child agent on a bounded side job; keeps the parent's context small</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap" role="region" aria-label="Table: File, in backend/agents/core/, Owns" tabindex="0"><table>
+<thead><tr><th scope="col">File, in <code>backend/agents/core/</code></th><th scope="col">Owns</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/deep_session.py"><code>deep_session.py</code></a></td><td><strong>Assembly</strong> (<code>build_deep_session_agent</code>, <code>build_session_agent</code>, one <code>session_middleware</code> list) and <strong>the loop</strong> (<code>DeepSession</code>: turns, pauses, steers, compaction, failure posture)</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/lc.py"><code>lc.py</code></a></td><td>LangChain adapter: <code>resolve_chat_model</code>, <code>stream_agent</code>, <code>interrupt_pause</code>, <code>prompt_caching_middleware</code>, and Duct's middleware (<code>ReportedRetryMiddleware</code>, <code>SteerMiddleware</code>, <code>SeenImagePruneMiddleware</code>)</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/turn.py"><code>turn.py</code></a></td><td>How every user turn is built: <code>ContextSpec</code>, <code>BLOCK_ORDER</code> (stable first)</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/errors.py"><code>errors.py</code></a></td><td>One classifier: a failure is a code before it is a message</td></tr>
+<tr><td><code>*_tools.py</code></td><td>Binders: framework-free domain functions behind thin LangChain wrappers</td></tr>
+</tbody>
+</table></div>
+<p>A runner (<code>agents/&lt;type&gt;/v1/runner.py</code>) owns tools, prompts, limits and hooks; <code>tests/test_harness_boundaries.py</code> keeps frameworks out.</p>
+<h2 id="add-an-agent-in-nine-steps">Add an agent in nine steps</h2>
+<p>Each step ends with its Reference rule group.</p>
+<ol>
+<li><strong>Run it through the prioritize skill.</strong> Building is free; maintenance is forever.</li>
+<li><strong>Pick the rung.</strong> The runner docstring says which <code>deepagents</code> features it spends. Shape.</li>
+<li><strong>Build it through the shared assembly</strong>; anywhere else fails its test. Shape.</li>
+<li><strong>Declare run limits and a context spec.</strong> The loop; Context and caching.</li>
+<li><strong>Name every sub-agent's tools</strong>, the general-purpose one included, read-only. Shape.</li>
+<li><strong>Wire <code>activity_hooks</code> and record the CONTEXT row</strong> for session review (<code>tests/test_tool_activity.py</code>). Evals.</li>
+<li><strong>Classify failures</strong> through the one error classifier. Tools.</li>
+<li><strong>Render and judge it.</strong> <code>make dump-prompts</code>, a rubric in <code>backend/tests/eval/rubrics/</code>, a case in <code>backend/tests/eval/cases/</code>. Evals.</li>
+<li><strong>Run <code>make check</code>.</strong></li>
+</ol>
+<h2 id="change-one-thing-then-prove-it">Change one thing, then prove it</h2>
+<div class="table-wrap" role="region" aria-label="Table: You change, Rule groups, then the eval gate" tabindex="0"><table>
+<thead><tr><th scope="col">You change</th><th scope="col">Rule groups, then the eval gate</th></tr></thead>
+<tbody>
+<tr><td>A prompt</td><td>Context and caching; Evals</td></tr>
+<tr><td>A tool</td><td>Tools</td></tr>
+<tr><td>A model or tier default</td><td>Maintenance</td></tr>
+<tr><td>Middleware</td><td>Shape; The loop</td></tr>
+<tr><td>A dependency pin</td><td>Maintenance</td></tr>
+</tbody>
+</table></div>
+<p>Exact names and two pricing gotchas: Reference, "Changing an agent, in full".</p>
+<p><strong>Replacing an engine or harness</strong> is the change that loses behaviour without a test failing: the new runner is tested against itself, the old one is deleted, and whatever only the old one did is gone. Before the delete, write what the old engine did, per entry path, as tests the new one must pass (what reaches the model, the events the app reads, what a reload shows). The move off the Claude Agent SDK skipped this and lost follow-up pictures, the audit's resumed report and its progress, and the provider search's card.</p>
+<h2 id="open-gaps">Open gaps</h2>
+<p>Ranked by failure prevented or money saved, over effort. Each becomes an issue (prioritize skill) before code, then is struck through here. Numbers are stable: <code>models.py</code> cites gap 3.</p>
+<div class="table-wrap" role="region" aria-label="Table: #, Gap, Change, Effort" tabindex="0"><table>
+<thead><tr><th scope="col">#</th><th scope="col">Gap</th><th scope="col">Change</th><th scope="col">Effort</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>~~Insights' auto-added <code>general-purpose</code> sub-agent carries every tool, <code>ProposeChanges</code>, <code>RollbackChangeSet</code> and <code>RememberFact</code> included~~</td><td>done 2026-10-25: <code>agents/insights/subagents/general_purpose.py</code> supplies a read-only one on the verifier's model; <code>test_agent_assembly.py</code> holds every deep runner's sub-agent lists writer-free. Retry and limits for sub-agents remain gap 5</td><td>S</td></tr>
+<tr><td>2</td><td>~~SDK retries stack under <code>ReportedRetryMiddleware</code>, invisible to the UI and the quota cooldown~~</td><td>done 2026-10-25: <code>max_retries=0</code> (Gemini <code>1</code>) in <code>resolve_chat_model</code>, a test per provider. A per-request timeout is still open: the SDK defaults are ten minutes and a thinking call can legitimately run long, so it needs a measurement first</td><td>S</td></tr>
+<tr><td>3</td><td>~~Deep-rung summarisation fires at ~850k on the current Claude models~~</td><td>done 2026-10-25: <code>resolve_chat_model</code> writes <code>context_window_for(model)</code> into the model profile's <code>max_input_tokens</code>, so every fraction deepagents derives is a fraction of Duct's budget; <code>tests/test_summarisation_trigger.py</code> holds it across the catalogue. Still open: a 128k-window model's trigger (109k) sits under the insights prune trigger (120k), as it did before — pruning per window is its own change</td><td>S–M</td></tr>
+<tr><td>4</td><td>~~Fallback fires on auth, bad-request and overflow errors~~</td><td>done 2026-10-25: <code>ClassifiedFallbackMiddleware</code> falls back only on a failure <code>is_retryable</code> classes as transient</td><td>S</td></tr>
+<tr><td>5</td><td>~~Sub-agents run without retry or limits; a sub-agent exception ends the parent turn~~</td><td>done 2026-10-25: <code>subagent_middleware(limits)</code> on every spec of both runners (run limits, the reporting retry, the tool-error middleware), <code>ToolErrorMiddleware</code> in <code>session_middleware</code>; <code>test_agent_assembly.py</code> and <code>test_deep_session.py</code> hold both</td><td>S–M</td></tr>
+<tr><td>6</td><td><code>deepagents</code> can append to Duct's system prompt per model</td><td>half done 2026-10-25: <code>tests/test_system_prompt_ownership.py</code> fails a bump that suffixes a catalogue model unannounced (no catalogue model is suffixed since Haiku 5.5 replaced Haiku 4.5, the one that was). Still open: render the suffix in <code>make dump-prompts</code></td><td>S</td></tr>
+<tr><td>7</td><td>Tool definitions are unreviewed prompt</td><td>Render tools in <code>make dump-prompts</code>; widen <code>prompts.yml</code> paths</td><td>S–M</td></tr>
+<tr><td>8</td><td>Execution policy hardening: auto-apply allowlist, agent-initiated rollback, drift check on rollback</td><td>G1 and G2 of the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-execution-approval-ux-research.md">execution approvals record</a></td><td>S</td></tr>
+<tr><td>9</td><td>Execution policy hardening, part two</td><td>Tracked with the maintainer, not here</td><td>M</td></tr>
+<tr><td>10</td><td>~~The memory digest says "present" for any open state, however old~~</td><td>Done 2026-09-28: <code>seen · Nd · verify</code>, re-read before asserting, refresh on re-remember</td><td>S</td></tr>
+<tr><td>11</td><td>~~No gate runs a harness change against real models~~</td><td>Done 2026-09-28: tier 0 offline, tier 1 in shadow (<code>agent-eval.yml</code>)</td><td>M</td></tr>
+<tr><td>12</td><td>No dollar ceiling per run</td><td>A cost guard on <code>RunLimits</code></td><td>M</td></tr>
+</tbody>
+</table></div>
+<p>Runners-up:</p>
+<ul>
+<li><strong>Eval tier 2.</strong> Nightly, a weekly provider matrix, audit and content cases.</li>
+<li><strong>A cache key for content.</strong> Audit got one 2026-09-27.</li>
+<li><strong>Tool spans at one choke point.</strong> Five binders span today.</li>
+<li><strong>Checkpoint deletion</strong> when a project is deleted.</li>
+<li>~~<strong>The LangChain stack</strong> out of the grouped Dependabot PR.~~ Done 2026-11-11: Dependabot ignores its version updates; security advisories still open a PR.</li>
+</ul>
+<blockquote><p><strong>Remember:</strong> a rule with no test is a note. A gap closes with its test.</p></blockquote>
+<h2 id="reference">Reference</h2>
+<p>The full rule tables, grouped as the harness-engineering list groups them. "Primitive" is the LangChain, LangGraph or <code>deepagents</code> piece that implements the rule. "Enforced by" is the test, check or review that holds it; test paths are relative to <code>backend/</code>.</p>
+<h3 id="shape">Shape</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Lowest rung that works: one structured call, then a fixed workflow, then <code>create_agent</code>, then <code>deepagents</code> only for what it adds (sub-agents, scratch filesystem, planning). Say in the runner docstring which of those the agent spends, and re-justify when one is switched off.</td><td><code>init_chat_model</code>, <code>create_agent</code> (1.x, semver-stable), <code>create_deep_agent</code> (0.x, pinned exactly)</td><td>review; each runner's docstring; <a href="https://github.com/5hirish/duct/blob/main/backend/AGENTS.md"><code>backend/AGENTS.md</code></a>, "Agent ports"</td></tr>
+<tr><td><strong>Build every session graph in one place.</strong> The rung is chosen; the middleware is not.</td><td><code>build_session_agent</code> / <code>build_deep_session_agent</code></td><td><code>tests/test_agent_assembly.py</code> (a graph built elsewhere fails; the audit ran a bare <code>create_agent</code> from 2026-08-16 to 09-27 with its <code>RunLimits</code> unenforced and no prompt caching, all tests green)</td></tr>
+<tr><td>A sub-agent exists to isolate context for a bounded side job. Name its tools; never let <code>deepagents</code> default them. The auto-added <code>general-purpose</code> sub-agent gets <strong>every</strong> parent tool unless one by that name is supplied.</td><td><code>SubAgent</code> dicts with explicit <code>tools</code></td><td><code>test_agent_assembly.py::test_no_sub_agent_of_either_runner_carries_a_writer</code>; content: <code>test_sub_agents_never_get_the_writer_tools</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="tools">Tools</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Few, workflow-level tools with meaningful ids. Insights reaches every connector entity through one <code>FetchData(entity_id)</code>, and every tool on a connected MCP server through <code>ListConnectedTools</code> / <code>CallConnectedTool</code>, never one definition per server tool.</td><td><code>StructuredTool</code> + Pydantic <code>args_schema</code></td><td>review; <code>tests/test_mcp_tools.py</code> (mounted only when a server is connected)</td></tr>
+<tr><td>Bound every result, and never cut mid-structure: fold losslessly first.</td><td><code>agents/core/compaction.py</code> (called by the insights data binder and the MCP binder); <code>FilesystemMiddleware</code> eviction on the deep rung</td><td><code>tests/test_insights_data.py</code> (compaction keeps every number a brief could quote); <code>tests/test_mcp_tools.py</code> (an oversized result is capped at <code>MAX_RESULT_CHARS</code>)</td></tr>
+<tr><td>An error is a result that says what to do next, with a code. Never <code>str(exc)</code> to a client.</td><td><code>classify_error</code>; <code>ToolErrorMiddleware</code> with <code>tool_error_message</code> (a raise becomes an error result the model reads on)</td><td><code>tests/test_agent_errors.py</code>; <code>test_deep_session.py</code></td></tr>
+<tr><td>Tool definitions are prompt: they head the cached prefix, so review them like prompt and keep their order deterministic.</td><td>none</td><td>gap 7 (<code>make dump-prompts</code> renders no tools yet)</td></tr>
+<tr><td>Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Label it in the prompt.</td><td>none</td><td>each agent's system prompt (insights: <code>BOUNDARIES</code>)</td></tr>
+<tr><td>Arithmetic over rows is Duct's, not the model's. A row report carries <code>totals</code>, <code>rates</code> (ratios of totals, or weighted means, never a mean of rates) and per-dimension <code>subtotals</code>, computed from the catalog's <code>agg</code>, <code>ratio</code> and <code>weight</code>, and says what they cover.</td><td><code>agents/insights/totals.py</code>, called by <code>fetch_entity</code></td><td><code>tests/test_insights_totals.py</code>; <code>tests/test_insights_catalog_contract.py</code>; the eval gate's <code>must_quote</code> check</td></tr>
+</tbody>
+</table></div>
+<h3 id="context-and-caching">Context and caching</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Per-user and per-project text goes in the USER turn, never the system prompt. Stable blocks first.</td><td><code>ContextSpec</code>, <code>BLOCK_ORDER</code></td><td><code>tests/test_turn.py</code></td></tr>
+<tr><td>Every graph asks for caching. Anthropic caches only a request that says so; Gemini caches implicitly; OpenAI routes by <code>prompt_cache_key</code>.</td><td><code>AnthropicPromptCachingMiddleware</code> (appended by <code>create_deep_agent</code>, by <code>build_session_agent</code>, and by <code>prompt_caching_middleware()</code> for a one-shot pass); <code>resolve_chat_model(cache_key=thread)</code></td><td><code>tests/test_agent_assembly.py</code>; cache share on <code>TOKEN_USAGE</code></td></tr>
+<tr><td>Duct owns the final system prompt byte for byte. <code>deepagents</code> harness profiles append text per model: 0.7.15 shipped coding-agent guidance ("Never speculate about code you have not opened…") for Haiku 4.5, Sonnet 4.6 and Opus 4.7, plus profiles for OpenAI Codex models; the 0.7.23 pin still does and adds an NVIDIA Nemotron profile. Packages can register more.</td><td><code>register_harness_profile</code></td><td>gap 6</td></tr>
+<tr><td>Prune before you summarise, and batch the pruning so each cache break buys something.</td><td><code>ContextEditingMiddleware</code> + <code>ClearToolUsesEdit(clear_at_least=…)</code></td><td><code>RunLimits.__post_init__</code> (prune trigger below the summarisation floor); <code>tests/test_deep_session.py</code>; <code>tests/test_insights_middleware.py</code></td></tr>
+<tr><td>Set the summarisation trigger from <code>CONTEXT_WINDOW</code>, not the library's model profile (0.85 × the profile's <code>max_input_tokens</code> is ~850k on Opus 5.5 and Sonnet 5.5, where Duct budgets 200k).</td><td><code>_within_ducts_window</code> in <code>resolve_chat_model</code> writes the budget into the profile deepagents reads</td><td><code>tests/test_summarisation_trigger.py</code></td></tr>
+<tr><td>One emergency compaction and one retry on a real overflow; a second overflow is the ordinary failure.</td><td><code>compact_thread</code> (<code>agents/core/lc.py</code>), called from <code>DeepSession</code></td><td><code>tests/test_insights_session.py</code> (compacted once and retried; a second overflow is the ordinary failure)</td></tr>
+</tbody>
+</table></div>
+<h3 id="the-loop">The loop</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Every agent declares <code>RunLimits</code>: model and tool calls per run and per thread. Recursion is derived, never picked.</td><td><code>ModelCallLimitMiddleware</code>, <code>ToolCallLimitMiddleware</code></td><td><code>RunLimits.__post_init__</code>, <code>tests/test_deep_session.py</code></td></tr>
+<tr><td>Retry in exactly one layer, the one that reports each attempt and honours <code>Retry-After</code>. Provider SDKs retry underneath by default (Gemini up to 6 times), invisibly.</td><td><code>ReportedRetryMiddleware</code>; SDK <code>max_retries=0</code></td><td>gap 2</td></tr>
+<tr><td>A retry says how long, and the provider's <code>Retry-After</code> wins. <code>MODEL_RETRYING</code> carries <code>retry_in</code>, a duration the client anchors to its own clock; a provider asking longer than <code>MODEL_RETRY_HEADER_MAX_DELAY</code> is not retried, because the coded failure now beats a countdown that fails anyway. Summariser calls are billed <code>scope: compaction</code>: they count toward the total and never drive the gauge.</td><td><code>retry_delay</code> (<code>lc.py</code>), <code>retry_after_seconds</code> (<code>errors.py</code>)</td><td><code>tests/test_insights_session.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
+<tr><td>Fall back only on transient failures. <code>ModelFallbackMiddleware</code> falls back on every exception, auth and overflow included.</td><td><code>ClassifiedFallbackMiddleware</code> in <code>deep_session.py</code></td><td><code>tests/test_deep_session.py</code> (rejected key stays rejected; a 429 falls back)</td></tr>
+<tr><td>Input typed mid-turn is steered or queued, never refused (no 409 for a busy session). The route decides; the runner reports <code>user_input_consumed</code> when it dequeues, so the client drops the "queued" mark.</td><td><code>SteerMiddleware</code> + the session's <code>steer_queue</code>, else <code>chat_queue</code></td><td><code>tests/test_insights_session.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
+<tr><td>What the person sent is what the model receives, on every way in: the idle follow-up, a message steered mid-turn, one that missed the turn's last call, the first message of a resumed thread. A turn takes the content blocks, never a text projection; a new entry path gets a row. From 2026-09-05 to 11-27 an idle follow-up lost its pictures and every suite was green.</td><td><code>chat_message_content</code>, <code>_turn_input</code>, <code>steer_messages</code></td><td><code>tests/test_model_input_contract.py</code> (posts through the real route into a real loop and reads what the fake model was sent)</td></tr>
+<tr><td>A tool the provider runs inside its own call (Anthropic's <code>web_search</code>) is reported through the same hooks as Duct's, so its card, its transcript row and a session audit look the same on every provider.</td><td><code>_server_tool_traffic</code> in <code>_dispatch_updates</code></td><td><code>tests/test_stream_translation.py::test_a_provider_side_web_search_is_reported_like_ours</code></td></tr>
+<tr><td>A pause is a checkpointed <code>interrupt()</code> and survives a redeploy. Work before the interrupt is idempotent, because the node reruns on resume.</td><td><code>langgraph.types.interrupt</code>, <code>Command(resume=…)</code></td><td><code>tests/test_deepagents_harness.py</code></td></tr>
+<tr><td>A writer survives the replay a cut run makes. A run continued from its checkpoint executes the in-flight tool call again, with the same call id; change sets and artifacts are keyed on it (one row per conversation and call, held by a partial unique index) and memories dedupe by content hash, so the second execution reads what the first wrote.</td><td><code>ToolCallBinder</code> (<code>deep_session.py</code>), <code>agents/core/tool_calls.py</code>, <code>change_set_for_tool_call</code>, <code>artifact_for_tool_call</code></td><td><code>tests/test_writer_idempotency.py</code>; <code>tests/test_deep_session.py</code> (the loop names the call to the tool)</td></tr>
+<tr><td>A thread is keyed on the conversation, never the session.</td><td>checkpointer <code>thread_id</code></td><td><a href="https://github.com/5hirish/duct/blob/main/backend/AGENTS.md"><code>backend/AGENTS.md</code></a></td></tr>
+<tr><td>Run status comes from the stream, in the recorder. A dead process's <code>running</code> rows are cancelled at the next boot.</td><td><code>ConversationRecorder</code>, <code>cancel_orphaned_runs</code></td><td><code>tests/test_conversation_run_status.py</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="memory">Memory</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>One write path (<code>remember()</code>), one read path (<code>search()</code>), recalled into the USER turn. No <code>MemoryMiddleware</code>, no LangGraph <code>Store</code>.</td><td><code>service/memory.py</code></td><td><code>tests/test_memory*.py</code></td></tr>
+<tr><td>A remembered state of an outside system (a campaign's status, a budget, a redirect) is a claim with a date, not a fact. Show its age and re-read it before asserting it.</td><td><code>volatility()</code> / <code>freshness()</code> in <code>service/memory.py</code>; the <code>seen · Nd · verify</code> digest line; <code>MEMORY_DISCIPLINE</code></td><td>the freshness axis of <code>tests/test_memory_retrieval.py</code> (stale-assertion and false-alarm rates held at 0)</td></tr>
+</tbody>
+</table></div>
+<h3 id="humans-and-authority">Humans and authority</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Authority lives in code, never the prompt. No agent-facing approve or apply tool, in either harness.</td><td><code>service/execution/policy.py</code></td><td><code>tests/test_execution_policy.py</code></td></tr>
+<tr><td>Nothing that moves money, goes live, or cannot be fully undone applies without a click on that set.</td><td>the auto-apply allowlist (<code>AUTO_APPLY_ALLOWLIST</code>)</td><td><code>tests/test_execution_policy.py</code>; the allowlist is under review (gap 8)</td></tr>
+<tr><td>The agent acts with the user's delegated credentials, scoped to the project at build time. Non-members get 404.</td><td>binders take a membership-checked <code>project_id</code></td><td><code>tests/test_route_auth_boundaries.py</code></td></tr>
+<tr><td>Only an explicit Stop cancels a run. A page that leaves mid-turn detaches: the run finishes and is written down, the grace close and the pruner wait for the turn, and a returning tab reattaches from the segment after the rows it hydrated.</td><td><code>_close_after_grace</code>, <code>_stale_session_ids</code>, <code>after_segment</code> on the stream (<code>routes/agents.py</code>); the recorder's segment stamp; <code>hooks/useAgentSession.js</code></td><td><code>tests/test_runs_survive_navigation.py</code>; <code>lib/__tests__/liveRuns.test.js</code>, <code>agentHistory.test.js</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="evals-and-observability">Evals and observability</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Offline tests drive the real harness with a canned model and assert events, tool names and payloads, never prompt prose.</td><td><code>ToolCallingFake</code>, <code>emitted</code></td><td><code>make test</code></td></tr>
+<tr><td>What is <em>sent</em> to the model is tested too: byte-stable prefix across calls, history and reasoning kept, effort passed. The Claude Code regressions of April 2026 were exactly these.</td><td><code>RecordingFake</code> (<code>tests/fakes.py</code>); the "Model defaults" section of <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-prompts.md"><code>make dump-prompts</code></a></td><td><code>tests/test_request_invariants.py</code> (both rungs and the insights runner); <code>prompts.yml</code> fails a default changed without the dump</td></tr>
+<tr><td>A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged.</td><td><code>tests/eval/gate.py</code>, <code>tests/eval/cases/</code>, <code>make agent-eval</code> (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging)</td><td><code>agent-eval.yml</code> on harness PRs (it runs on every push to a ready PR, so open agent PRs as drafts while iterating), in shadow until an A/A window; <code>tests/test_eval_gate.py</code> holds the gate's own logic. One provider today; the per-provider matrix is tier 2</td></tr>
+<tr><td>One span per model call and one per tool call, at one choke point.</td><td><code>ReportedRetryMiddleware</code> (model); <code>awrap_tool_call</code> middleware (tool)</td><td>five binders span their own tools today (gap, runner-up)</td></tr>
+</tbody>
+</table></div>
+<h3 id="maintenance">Maintenance</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>Bump the LangChain stack by hand and alone; Dependabot proposes no version of it (<code>.github/dependabot.yml</code>), only security fixes. <code>poetry install --with dev</code> locally the same day, or local tests run other versions than CI.</td><td><code>tests/test_deepagents_harness.py</code>, <code>tests/test_agent_assembly.py</code></td></tr>
+<tr><td>A model has a price or it has no cost. <code>PRICING</code> mirrors <code>CONTEXT_WINDOW</code>, <code>cost_usd()</code> takes cached tokens out of the input figure, and an unpriced model reports <code>cost_usd: None</code>, never a guess: on BYO keys the figure is what the user pays.</td><td><code>tests/test_stream_translation.py</code></td></tr>
+<tr><td>A model that leaves the catalogue leaves a row behind. <code>RETIRED_MODELS</code> maps a replaced id to its successor, never a step up in price, and keeps the old model's own price and window, so a thread it served still reads what it cost; <code>resolve_engine_model</code> would otherwise send an unknown id to the provider default (a Heavy pick of Opus 5 would have run on Sonnet without a word). An OpenRouter slug whose only successor costs more gets none and keeps running as picked.</td><td><code>tests/test_model_transport.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
+<tr><td>A model's request contract is data, not a check at a call site. <code>CLAUDE_BOUND_THINKING</code>: a forced <code>tool_choice</code> is a 400, so a typed answer after a tool loop goes through <code>agents/core/research.research_answer</code>, never a bare <code>ToolStrategy</code>; a thinking block replayed after an earlier turn changed is a 400 for newer accounts, so <code>resolve_chat_model</code> asks the API to drop it. <code>takes_temperature</code> drops the temperature the Claude 5 family and GPT-6 refuse while they reason. Classify a new model in both tables when it joins.</td><td><code>tests/test_research_answer.py</code>; review</td></tr>
+<tr><td>A new model is a table migration: <code>PRICING</code>, <code>CONTEXT_WINDOW</code>, <code>MODEL_FALLBACK</code>, tiers, thinking, and a check of the LangChain profile and <code>deepagents</code> harness profiles for that id.</td><td><code>tests/test_stream_translation.py</code> (<code>PRICING</code> and <code>CONTEXT_WINDOW</code> cover the same ids)</td></tr>
+<tr><td>Every harness component names the failure it compensates for, and is re-measured when the model changes. <code>planning=False</code> on insights is the worked example: two of five turns were checklist rewrites.</td><td><a href="https://github.com/5hirish/duct/blob/main/STYLE.md"><code>STYLE.md</code></a> (comments carry reasoning)</td></tr>
+</tbody>
+</table></div>
+<h3 id="middleware-what-we-mount-and-why">Middleware: what we mount and why</h3>
+<div class="table-wrap" role="region" aria-label="Table: Middleware, Mounted, Verdict" tabindex="0"><table>
+<thead><tr><th scope="col">Middleware</th><th scope="col">Mounted</th><th scope="col">Verdict</th></tr></thead>
+<tbody>
+<tr><td><code>ContextEditingMiddleware</code> + <code>ClearToolUsesEdit</code></td><td><code>session_middleware</code></td><td>keep; <code>clear_at_least</code> is <code>RunLimits.tool_results_clear_at_least</code>, a quarter of the trigger, since 2026-10-25 — without it every call past the trigger cleared one more result and broke the cached prefix there</td></tr>
+<tr><td><code>ModelCallLimitMiddleware</code>, <code>ToolCallLimitMiddleware</code></td><td><code>session_middleware</code></td><td>keep; per-tool caps are <code>RunLimits.per_tool_run_limits</code> (content caps <code>generate_video</code> at 3 a turn), still to add for <code>ProposeChanges</code> and <code>task</code></td></tr>
+<tr><td><code>ModelFallbackMiddleware</code></td><td><code>session_middleware</code>, as <code>ClassifiedFallbackMiddleware</code></td><td>keep; classified since 2026-10-25</td></tr>
+<tr><td><code>ReportedRetryMiddleware</code> (ours)</td><td><code>session_middleware</code></td><td>keep: <code>ModelRetryMiddleware</code> has no per-attempt hook and ignores <code>Retry-After</code></td></tr>
+<tr><td><code>SteerMiddleware</code>, <code>SeenImagePruneMiddleware</code> (ours)</td><td><code>session_middleware</code></td><td>keep; no prebuilt equivalent</td></tr>
+<tr><td><code>AnthropicPromptCachingMiddleware</code></td><td>every graph</td><td>keep; measure a 1h TTL for idle chats</td></tr>
+<tr><td><code>TodoListMiddleware</code></td><td>content only</td><td>keep as measured</td></tr>
+<tr><td><code>FilesystemMiddleware</code></td><td>deep rung, no <code>execute</code></td><td>keep; never the shell</td></tr>
+<tr><td><code>SubAgentMiddleware</code></td><td>deep rung</td><td>keep; always supply <code>general-purpose</code> yourself</td></tr>
+<tr><td><code>SummarizationMiddleware</code> (deepagents)</td><td>deep rung</td><td>keep; its trigger comes from <code>CONTEXT_WINDOW</code> since 2026-10-25 (gap 3)</td></tr>
+<tr><td><code>PatchToolCallsMiddleware</code></td><td>deep rung</td><td>keep</td></tr>
+<tr><td><code>ToolErrorMiddleware</code></td><td><code>session_middleware</code> and every sub-agent</td><td>keep; mounted 2026-10-25</td></tr>
+<tr><td><code>HumanInTheLoopMiddleware</code></td><td>not mounted</td><td>skip: change-set cards and <code>policy.py</code> do this</td></tr>
+<tr><td><code>PIIMiddleware</code></td><td>not mounted</td><td>skip; <code>remember()</code> redacts. Revisit for traces</td></tr>
+<tr><td><code>LLMToolSelectorMiddleware</code>, <code>ProviderToolSearchMiddleware</code></td><td>not mounted</td><td>skip: changing tools per call breaks the cache; tool tokens are small</td></tr>
+<tr><td><code>ModelRetryMiddleware</code>, <code>ToolRetryMiddleware</code>, <code>LLMToolEmulator</code></td><td>not mounted</td><td>skip: ours reports; <code>service/rest.py</code> retries; fakes exist</td></tr>
+<tr><td><code>ShellToolMiddleware</code>, <code>FilesystemFileSearchMiddleware</code>, Claude-native tool middleware</td><td>never</td><td>never on a server; a capability the model may lack is a Duct tool</td></tr>
+</tbody>
+</table></div>
+<h3 id="changing-an-agent-in-full">Changing an agent, in full</h3>
+<div class="table-wrap" role="region" aria-label="Table: Change, Do" tabindex="0"><table>
+<thead><tr><th scope="col">Change</th><th scope="col">Do</th></tr></thead>
+<tbody>
+<tr><td>Prompt</td><td><code>make dump-prompts</code> and read the diff as prose (<code>prompts.yml</code>). Nothing volatile above the stable blocks. Replay the bundles that motivated it (<code>make session-replay</code>) on two providers, and run <code>make agent-eval</code> (<code>agent-eval.yml</code> runs it on the PR): FAIL does not merge; INCONCLUSIVE needs a line in the PR saying why it is acceptable</td></tr>
+<tr><td>Tool</td><td>Bound its output; errors carry a code and a next step; decide its activity card; keep writers off every sub-agent list; batch tool changes, since each one invalidates the cache</td></tr>
+<tr><td>Model or tier default</td><td>Update <code>PRICING</code>, <code>CONTEXT_WINDOW</code>, <code>MODEL_FALLBACK</code> and the tier map together, and add a <code>RETIRED_MODELS</code> row for any id the new one replaces. Classify it in <code>CLAUDE_BOUND_THINKING</code> and <code>takes_temperature</code>. Check the LangChain profile exists for that id, not just its window (langchain-anthropic 1.7.4 had none for <code>claude-sonnet-5-5</code>, which meant <code>max_tokens=4096</code> with thinking inside it), and any <code>deepagents</code> harness profile. Run the live web-search matrix. For an OpenRouter slug, price it at the model vendor's own endpoint (<code>/api/v1/models/&lt;slug&gt;/endpoints</code>), not the one price <code>/api/v1/models</code> shows, and read the vendor's changelog: a slug pins a build the vendor may already have retired</td></tr>
+<tr><td>Middleware</td><td>Change <code>session_middleware</code>, nowhere else. Re-measure <code>SUPERSTEPS_PER_MODEL_CALL</code> (<code>tests/test_deep_session.py</code>). Comment the failure it prevents</td></tr>
+<tr><td>Dependency bump</td><td>Alone; <code>poetry install --with dev</code>; <code>tests/test_deepagents_harness.py</code> and <code>tests/test_agent_assembly.py</code>; diff <code>create_deep_agent</code>'s stack order and <code>deepagents/profiles/</code> against the previous version</td></tr>
+</tbody>
+</table></div>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><strong>LangChain source.</strong> The 1.x and <code>deepagents</code> docs and the installed packages.</li>
+<li><strong>LangChain posts.</strong> "The Anatomy of an Agent Harness", "How Middleware Lets You Customize Your Agent Harness", "Organizing Context in a Multi-Agent Harness", "Agent Evaluation Readiness Checklist".</li>
+<li><strong>Anthropic.</strong> "Building Effective Agents", "Writing Effective Tools for Agents", "Effective Context Engineering", "Harness Design for Long-Running Application Development", "An Update on Recent Claude Code Quality Reports", "Demystifying Evals".</li>
+<li><strong>Others.</strong> OpenAI "A Practical Guide to Building Agents"; Böckeler, "Harness engineering"; Willison, "The lethal trifecta"; OWASP Top 10 for Agentic Applications 2026.</li>
+<li><strong>Duct's own records, 2026-09-27.</strong> <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md">Eval gating</a>, <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-insights-code-execution-design.md">insights code execution</a>, <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-execution-approval-ux-research.md">execution approvals</a> and <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-memory-freshness-design.md">memory freshness</a> hold the research behind the larger rules, with full source lists and URLs.</li>
+</ul>
+<p>The index of everything read is <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-harness-references.md">agent-harness-references.md</a>.</p>
+</article>
+<nav class="doc-nav" aria-label="More documentation">
+<a class="doc-nav-prev" href="/docs/agent-ports-and-events">← Agent ports and the event contract</a>
+<a class="doc-nav-all" href="/docs/">All docs</a>
+<a class="doc-nav-next" href="/docs/agent-evaluation">Agent output QA →</a>
+</nav>
+</main>
+
+<footer class="footer-expanded">
+<div class="footer-top">
+<div class="footer-brand">
+<a href="/" class="logo" style="font-size:20px">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<p>An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. MIT licensed.</p>
+</div>
+<div class="footer-cols" role="navigation" aria-label="Footer navigation">
+<div class="footer-col">
+<h4>Use Cases</h4>
+<a href="/for-product-intelligence">Product Intelligence</a>
+<a href="/for-organic-growth">Organic Growth</a>
+<a href="/for-paid-ads">Paid Ads Intelligence</a>
+</div>
+<div class="footer-col">
+<h4>Free Tools</h4>
+<a href="/tools/utm-builder">UTM Builder</a>
+<a href="/tools/ctr-calculator">CTR Calculator</a>
+<a href="/tools/cpc-calculator">CPC Calculator</a>
+<a href="/tools/cpm-calculator">CPM Calculator</a>
+<a href="/tools/engagement-rate-calculator">Engagement Rate Calculator</a>
+<a href="/tools/roas-calculator">ROAS Calculator</a>
+<a href="/tools/marketing-roi-calculator">Marketing ROI Calculator</a>
+<a href="/tools/">See all free tools →</a>
+</div>
+<div class="footer-col">
+<h4>Product</h4>
+<a href="/download">Download for Desktop</a>
+<a href="/seo-audit">Free SEO Audit</a>
+<a href="/integrations/">Integrations</a>
+<a href="/connect-agent">Use Duct from your agent</a>
+<a href="/skills">Agent skills</a>
+<a href="/mcp">Your MCP servers in Duct</a>
+<a href="/compare">Compare</a>
+<a href="/changelog/">Changelog</a>
+</div>
+<div class="footer-col">
+<h4>Resources</h4>
+<a href="/blog/">Blog</a>
+<a href="/docs/">Docs</a>
+<a href="/doctrine">Doctrine</a>
+<a href="/open-source">Open source</a>
+<a href="/about">About</a>
+</div>
+<div class="footer-col">
+<h4>Community</h4>
+<a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
+<a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
+<a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+<a href="https://youtube.com/@5hirish" rel="noopener">Ship with AI (YouTube)</a>
+<a href="https://x.com/5hirish" rel="noopener">X / Twitter</a>
+</div>
+</div>
+<div class="footer-bottom-row">
+<span>© 2026 Alleviate Lab · Spain · Built in the open by <a href="https://github.com/5hirish" rel="noopener" style="color:inherit">Shirish Kadam</a>.</span>
+<nav class="footer-legal" aria-label="Legal">
+<a href="https://github.com/5hirish/duct/blob/main/LICENSE" rel="noopener">Licence (MIT)</a>
+<a href="/privacy">Privacy Policy</a>
+<a href="/terms">Terms of Service</a>
+<a href="#" data-consent-settings>Cookie settings</a>
+</nav>
+<nav class="footer-lang" aria-label="Language">
+<a href="/" hreflang="en" data-duct-lang-link="en">English</a>
+<a href="/es/" hreflang="es" data-duct-lang-link="es">Español</a>
+<a href="/pt-br/" hreflang="pt-BR" data-duct-lang-link="pt-br">Português</a>
+<a href="/de/" hreflang="de" data-duct-lang-link="de">Deutsch</a>
+<a href="/ja/" hreflang="ja" data-duct-lang-link="ja">日本語</a>
+<a href="/zh-cn/" hreflang="zh-CN" data-duct-lang-link="zh-cn">简体中文</a>
+</nav>
+</div>
+</footer>
+
+<script src="../assets/duct.js" defer></script>
+<script src="../assets/duct-download.js" defer></script>
+
+</body>
+</html>
