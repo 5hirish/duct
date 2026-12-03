@@ -1,0 +1,16 @@
+{
+  "duration": 5,
+  "shots": [
+    {
+      "from": 0,
+      "to": 5,
+      "media": {
+        "type": "resource_link",
+        "uri": "duct://assets/clip-7f3a",
+        "name": "clip-7f3a",
+        "mimeType": "image/png",
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+      }
+    }
+  ]
+}

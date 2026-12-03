@@ -63,7 +63,6 @@ const RULES = [
       ["components/GoogleSignInButton.jsx", "Google's published button spec"],
       // The generated audit report declares itself a light document (see the
       // token block at its root); its palette is print, not app chrome.
-      ["components/audit/AuditReportV1.jsx", "light-only document, declares color-scheme"],
       ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       // The preview route's job is to show what the tokens resolve to, which
       // means naming colours that are not tokens.
@@ -78,7 +77,6 @@ const RULES = [
     re: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/g,
     allow: new Map([
       ["components/GoogleSignInButton.jsx", "Google's published button spec"],
-      ["components/audit/AuditReportV1.jsx", "light-only document, declares color-scheme"],
       ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       ["components/workspace/CodeBlock.jsx", "the editor chrome is dark in both themes, deliberately"],
       ["app/preview/system.jsx", "renders the palette itself"],
@@ -86,7 +84,7 @@ const RULES = [
       ["app/preview/inspect.js", "measures colours, so it parses and prints them"],
       ["components/audit/AuditReport.jsx", "one dashed rule drawn to match the report it frames"],
       ["components/content/platformGlyphs.jsx", "third-party platform brand marks"],
-      ["components/GoogleAdsReport.js", "light-only report, same exception as AuditReportV1"],
+      ["components/GoogleAdsReport.js", "light-only report: a printed document that declares color-scheme"],
       // Browser and OS chrome. `themeColor` and the PWA manifest are read
       // before any stylesheet exists, so they cannot be a custom property.
       ["app/layout.js", "themeColor meta — read before CSS loads"],
@@ -100,6 +98,9 @@ const RULES = [
       // Off-screen render surfaces and exported artwork: a slide is a picture
       // with its own ground, and it is captured, not displayed.
       ["lib/slideCapture.js", "the off-screen capture frame, never on screen"],
+      ["artifacts/index.gen.js", "generated: a carousel template's page, whose slide is the brand's picture and follows no theme"],
+      ["lib/carouselBrand.js", "the white and black ink worked out for a brand's own colour on a slide"],
+      ["lib/__tests__/carouselBrand.test.js", "brand colours as a person types them, and the ink for each"],
       ["lib/slideDoc.js", "the exported slide document's own ground"],
       ["lib/themes.js", "per-insight accent marks, part of the report's identity"],
     ]),
@@ -166,7 +167,6 @@ const RULES = [
       ["components/content/PostViewport.jsx", "a workspace pane's own title strip, not a page"],
       ["components/workspace/ChatMarkdown.jsx", "markdown the agent wrote"],
       ["components/content/MarkdownSpec.jsx", "markdown the agent wrote"],
-      ["components/audit/AuditReportV1.jsx", "a generated document with its own heading"],
     ]),
   },
   {
@@ -228,7 +228,6 @@ const RULES = [
       ["components/ui/sheet.tsx", "overlay sized against the window"],
       ["components/ui/alert-dialog.tsx", "overlay sized against the window"],
       ["components/audit/ShareReport.jsx", "dialog sized against the window"],
-      ["components/audit/AuditReportV1.jsx", "light-only document, printed at one width"],
       ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       ["components/commands/CommandPaletteTrigger.jsx", "hides the trigger's label on phones"],
       ["app/(app)/execute/page.jsx", "dialog sized against the window"],
@@ -250,7 +249,6 @@ const RULES = [
     allow: new Map([
       ["components/artifacts/ChartSpecView.jsx", "reached only through lazy() in ArtifactRenderer"],
       ["components/content/report/GrowthReportView.jsx", "lazy() in ArtifactRenderer; statically only from AnalyticsReport, a chart surface"],
-      ["components/audit/AuditReportV1.jsx", "lazy() in ArtifactRenderer and AuditReport"],
       ["components/content/AnalyticsView.jsx", "lazy() in app/(app)/content/page.jsx"],
       ["components/workspace/HighlightedCode.jsx", "lazy() in workspace/CodeBlock"],
       ["components/insight-blocks", "InsightBlock → InsightDashboard → the stored insight page, a chart surface"],

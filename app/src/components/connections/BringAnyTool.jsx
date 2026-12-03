@@ -59,7 +59,7 @@ const GROUND_TILES = Array.from({ length: GROUND_SPAN ** 2 }, (_, i) => {
 });
 
 /** Fine and low contrast, as a panel's ground is: texture, never information. */
-function Ground() {
+export function Ground() {
   const id = useId();
   return (
     <svg className="bring-ground" aria-hidden="true">
@@ -88,7 +88,7 @@ function Ground() {
  * the stone first: drawn channel by channel, each conduit would cover the water
  * of the one before it where they meet at the hub.
  */
-function Channels({ tools, lit, flip = false }) {
+export function Channels({ tools, lit, flip = false }) {
   const channels = tools.map((tool, row) => ({
     tool,
     path: `M0 ${ROW_MIDDLES[row]} C50 ${ROW_MIDDLES[row]} 50 50 100 50`,
@@ -114,8 +114,11 @@ function Channels({ tools, lit, flip = false }) {
  * @param onSearch  (name) => searches for it. Leave it out where search can't
  *   reach the registry (a Duct that turned it off): the names would find
  *   nothing, so they stay in the picture and stop being buttons.
+ * @param alsoFolder  The second way in, beside this one in the same card
+ *   (`FolderWay`): once anything is connected the Toolbox has one hero with
+ *   both, rather than two tinted cards competing for the top of the page.
  */
-export default function BringAnyTool({ onAdd, onSearch = null }) {
+export default function BringAnyTool({ onAdd, onSearch = null, alsoFolder = null }) {
   const { t } = useLingui();
   const [lit, setLit] = useState(null);
 
@@ -151,6 +154,7 @@ export default function BringAnyTool({ onAdd, onSearch = null }) {
   return (
     <Card variant="hero" className="bring-any-tool @container gap-0 overflow-hidden p-0">
       <div className="flex flex-col @2xl:flex-row">
+        <div className={cn("flex min-w-0 flex-1", alsoFolder ? "flex-col @5xl:flex-row" : "flex-col")}>
         <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-4 p-6">
           <div className="flex flex-col gap-1">
             <h3 className="text-sm font-semibold">
@@ -167,6 +171,13 @@ export default function BringAnyTool({ onAdd, onSearch = null }) {
             <Plus aria-hidden="true" />
             <Trans>Add an MCP server</Trans>
           </Button>
+        </div>
+        {alsoFolder && (
+          <>
+            <div className="mx-6 h-px bg-primary/20 @5xl:mx-0 @5xl:my-6 @5xl:h-auto @5xl:w-px" aria-hidden="true" />
+            {alsoFolder}
+          </>
+        )}
         </div>
         <div className="bring-floor">
           <Ground />

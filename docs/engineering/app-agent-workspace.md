@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-11-30
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
@@ -250,6 +250,17 @@ of the turn timing out; a call id runs once per tab, because a reattached
 stream can replay a write. The page names a grant id and a path inside the
 folder, never a directory (`setSessionFolders`); the shell owns where a grant
 points (#603).
+
+Attaching one is `hooks/useChatFolders`, which a workspace whose agent has the
+`ATTACHED_FOLDERS` capability (Insights) passes to `AgentChat` as
+`composerFolders`. In the desktop app the paperclip becomes a menu (Files,
+Folder, Recent folders) and each folder is a chip with ×; every change is a PUT
+of the whole list, and the chips show what the backend says it mounted. The
+conversation keeps the list in `meta.folders`, so a reopened thread seeds the
+chips from it, and in a browser they still show which folders the chat used,
+with a line saying to open the desktop app. The folders a computer has granted,
+with Revoke, are tiles among their own sources on the Toolbox
+(`components/connections/FolderTiles.jsx`).
 
 ## Notifications and streaming markdown
 

@@ -1,0 +1,659 @@
+{
+  "site": "solobudget.app",
+  "run": {
+    "at": "2026-09-14",
+    "pages_read": 41,
+    "pages_listed": 44
+  },
+  "connected": [],
+  "score": {
+    "value": 68,
+    "band": "needs_work",
+    "verdict": "Three invoicing pages win the clicks and lose the trial at the pricing paragraph"
+  },
+  "signals": [
+    "3 tax pages earn 61% of organic trials",
+    "Invoicing pages: 41% of clicks, 9% of trials",
+    "Every template passes Core Web Vitals"
+  ],
+  "areas": [
+    {
+      "id": "on_page_seo",
+      "label": "On-page SEO",
+      "score": 52,
+      "problems": 2,
+      "warnings": 1,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "invoicing-pricing-wall",
+          "severity": "problem",
+          "title": "The pricing paragraph on the invoicing pages reads as a wall",
+          "description": "The three invoicing pages rank on page one and lose 44% of visitors at the same 190-word paragraph; Clarity shows the quick-backs on it.",
+          "recommendation": "Split the paragraph into a three-row price table and move the free-tier line to the top.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/invoicing",
+              "value": "quick-backs 44%"
+            },
+            {
+              "url": "/invoice-template",
+              "value": "quick-backs 41%"
+            },
+            {
+              "url": "/late-payment-letter",
+              "value": "quick-backs 39%"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "title-brand-only",
+          "severity": "problem",
+          "title": "Three posts are titled with the brand name alone",
+          "description": "Three guides carry the title “Solo” and nothing else, so search results show the brand where the topic should be.",
+          "recommendation": "Title each guide with its question, under 60 characters, brand last.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/vat-for-freelancers",
+              "value": "title: “Solo”"
+            },
+            {
+              "url": "/guides/set-aside-tax",
+              "value": "title: “Solo”"
+            },
+            {
+              "url": "/guides/first-invoice",
+              "value": "title: “Solo”"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "imgs-no-alt",
+          "severity": "warning",
+          "title": "28 images have no alt text",
+          "description": "Screenshots in the guides carry no alt text, so image search and screen readers get nothing from them.",
+          "recommendation": "Describe what each screenshot shows in one line; skip decorative ones with an empty alt.",
+          "impact": "medium",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/first-invoice",
+              "value": "9 images"
+            },
+            {
+              "url": "/guides/set-aside-tax",
+              "value": "7 images"
+            },
+            {
+              "url": "/blog/september-freelancer",
+              "value": "12 images"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "technical_foundation",
+      "label": "Technical foundation",
+      "score": 56,
+      "problems": 1,
+      "warnings": 3,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "sitemap-404",
+          "severity": "problem",
+          "title": "The sitemap lists three pages that return 404",
+          "description": "Three sitemap entries point at pages that no longer exist, so every crawl spends budget confirming they are missing.",
+          "recommendation": "Remove the three entries from the sitemap, or redirect each to its replacement.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/old-invoicing",
+              "value": "HTTP 404"
+            },
+            {
+              "url": "/pricing-2024",
+              "value": "HTTP 404"
+            },
+            {
+              "url": "/blog/launch",
+              "value": "HTTP 404"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "redirect-once",
+          "severity": "warning",
+          "title": "Two templates redirect once before they load",
+          "description": "Two landing pages answer with a 301 to their trailing-slash twin, one hop on every visit and every crawl.",
+          "recommendation": "Link the final URL directly and drop the redirect.",
+          "impact": "medium",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/pricing",
+              "value": "301 → /pricing/"
+            },
+            {
+              "url": "/download",
+              "value": "301 → /download/"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "noindex-guide",
+          "severity": "warning",
+          "title": "One guide is noindex by mistake",
+          "description": "The VAT guide carries a noindex tag left over from its draft, so it cannot rank for the term it was written for.",
+          "recommendation": "Remove the noindex tag and resubmit the page in Search Console.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/vat-for-freelancers",
+              "value": "noindex"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "sitemap-lastmod",
+          "severity": "warning",
+          "title": "Sitemap lastmod is the deploy date on every page",
+          "description": "All 44 entries share one lastmod, so the sitemap says nothing about which pages changed.",
+          "recommendation": "Set lastmod from each page's real change date.",
+          "impact": "low",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/sitemap.xml",
+              "value": "44 × 2026-09-01"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "blog_content_strategy",
+      "label": "Blog and content strategy",
+      "score": 79,
+      "problems": 1,
+      "warnings": 1,
+      "openings": 2,
+      "findings": [
+        {
+          "id": "no-commercial-query",
+          "severity": "problem",
+          "title": "No page targets a query someone searches before buying",
+          "description": "Every landing page reads as an about page; nothing answers “invoice template for freelancers” or “freelance tax calculator”, the two queries competitors rank for.",
+          "recommendation": "Give each commercial query a page of its own with the query in the title and H1.",
+          "impact": "high",
+          "effort": "high",
+          "urls": [
+            {
+              "url": "/",
+              "value": "brand query only"
+            },
+            {
+              "url": "/pricing",
+              "value": "brand query only"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "stale-posts",
+          "severity": "warning",
+          "title": "Four posts have not been updated in 19 months",
+          "description": "Four 2025 posts still rank on page two and have not been touched since they were written.",
+          "recommendation": "Refresh the four with this year's figures and a new date.",
+          "impact": "medium",
+          "effort": "medium",
+          "urls": [
+            {
+              "url": "/blog/tax-deadlines-2025",
+              "value": "lastmod 2025-02-11"
+            },
+            {
+              "url": "/blog/invoice-mistakes",
+              "value": "lastmod 2025-02-20"
+            },
+            {
+              "url": "/blog/quarterly-review",
+              "value": "lastmod 2025-03-02"
+            },
+            {
+              "url": "/blog/freelance-rates",
+              "value": "lastmod 2025-03-15"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "gap-quarterly-estimate",
+          "severity": "opening",
+          "title": "There is no quarterly tax estimate guide",
+          "description": "Ledgerly and Tallyo both rank for “quarterly tax estimate freelancer”; Solo's tax pillar is the strongest on the site and has no page for it.",
+          "recommendation": "Write the guide in the tax pillar's voice and link it from the tax calendar.",
+          "impact": "high",
+          "effort": "medium",
+          "urls": [],
+          "more_urls": 0
+        },
+        {
+          "id": "gap-invoice-template",
+          "severity": "opening",
+          "title": "The invoice template query has no page of its own",
+          "description": "“Invoice template for freelancers” is answered halfway down /invoicing; a dedicated page would rank for it.",
+          "recommendation": "Create /invoice-template-for-freelancers with the template itself above the fold.",
+          "impact": "high",
+          "effort": "medium",
+          "urls": [],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "internal_linking",
+      "label": "Internal linking",
+      "score": 79,
+      "problems": 1,
+      "warnings": 1,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "tax-calendar-deep",
+          "severity": "problem",
+          "title": "The tax calendar is three clicks from the invoicing pages",
+          "description": "The page that converts best is reachable from the pages that get the most traffic only through the blog index.",
+          "recommendation": "Add a “next: your tax calendar” link at the end of each invoicing page.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/invoicing",
+              "value": "0 links to tax calendar"
+            },
+            {
+              "url": "/invoice-template",
+              "value": "0 links to tax calendar"
+            },
+            {
+              "url": "/late-payment-letter",
+              "value": "0 links to tax calendar"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "orphan-posts",
+          "severity": "warning",
+          "title": "Six posts have no inbound internal link",
+          "description": "Six older posts are reachable only from the sitemap, so neither readers nor crawlers arrive at them.",
+          "recommendation": "Link each from the most related guide, or fold it into one.",
+          "impact": "medium",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/blog/freelance-rates",
+              "value": "0 inbound"
+            },
+            {
+              "url": "/blog/quarterly-review",
+              "value": "0 inbound"
+            },
+            {
+              "url": "/blog/invoice-mistakes",
+              "value": "0 inbound"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "eeat_signals",
+      "label": "E-E-A-T signals",
+      "score": 71,
+      "problems": 2,
+      "warnings": 1,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "no-author",
+          "severity": "problem",
+          "title": "No guide names an author",
+          "description": "All twelve guides are published without a name, a role or a date, on a topic where the competitors' guides carry all three.",
+          "recommendation": "Add an author line with a role and a published date to every guide.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/first-invoice",
+              "value": "no author, no date"
+            },
+            {
+              "url": "/guides/set-aside-tax",
+              "value": "no author, no date"
+            },
+            {
+              "url": "/guides/vat-for-freelancers",
+              "value": "no author, no date"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "about-thin",
+          "severity": "problem",
+          "title": "The about page names no one",
+          "description": "The about page has no team, no address and no company registration, so nothing on the site vouches for the app.",
+          "recommendation": "Add the founder, the company, the address and a support contact.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/about",
+              "value": "no team, no address"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "no-reviews",
+          "severity": "warning",
+          "title": "No reviews or ratings anywhere on the site",
+          "description": "The pricing page makes claims without a single quote, rating or named customer.",
+          "recommendation": "Add three named quotes and a link to the app-store rating.",
+          "impact": "medium",
+          "effort": "medium",
+          "urls": [
+            {
+              "url": "/pricing",
+              "value": "0 reviews"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "geo_aio",
+      "label": "AI search visibility",
+      "score": 88,
+      "problems": 1,
+      "warnings": 0,
+      "openings": 1,
+      "findings": [
+        {
+          "id": "no-direct-answer",
+          "severity": "problem",
+          "title": "No guide answers its question in the first paragraph",
+          "description": "Every guide opens with a story; the answer arrives in paragraph four, past where an AI answer would quote it.",
+          "recommendation": "Open each guide with a two-sentence answer, then tell the story.",
+          "impact": "high",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/set-aside-tax",
+              "value": "answer at ¶4"
+            },
+            {
+              "url": "/guides/first-invoice",
+              "value": "answer at ¶5"
+            },
+            {
+              "url": "/guides/vat-for-freelancers",
+              "value": "answer at ¶3"
+            }
+          ],
+          "more_urls": 0
+        },
+        {
+          "id": "faq-blocks",
+          "severity": "opening",
+          "title": "FAQ blocks on the tax pillar would be quoted",
+          "description": "The tax posts get the questions in comments and support; none of them carry a Q&A block.",
+          "recommendation": "Add three questions and answers to each tax post, with FAQ schema.",
+          "impact": "medium",
+          "effort": "low",
+          "urls": [],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "structured_data",
+      "label": "Structured data",
+      "score": 97,
+      "problems": 0,
+      "warnings": 1,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "faq-schema-missing",
+          "severity": "warning",
+          "title": "FAQ content without FAQ schema",
+          "description": "Two pages carry a question-and-answer section with no FAQPage markup, so it cannot show as a rich result.",
+          "recommendation": "Wrap both sections in FAQPage JSON-LD.",
+          "impact": "low",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/pricing",
+              "value": "4 Q&As, no schema"
+            },
+            {
+              "url": "/download",
+              "value": "3 Q&As, no schema"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "open_graph_social",
+      "label": "Open Graph and social",
+      "score": 97,
+      "problems": 0,
+      "warnings": 1,
+      "openings": 0,
+      "findings": [
+        {
+          "id": "og-image-shared",
+          "severity": "warning",
+          "title": "Twelve guides share one Open Graph image",
+          "description": "Every guide previews with the same logo card, so a shared link says nothing about the guide.",
+          "recommendation": "Give each guide its own image, the first screenshot will do.",
+          "impact": "low",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/*",
+              "value": "12 × og-default.png"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    },
+    {
+      "id": "off_page_authority",
+      "label": "Off-page authority",
+      "score": 74,
+      "problems": 0,
+      "warnings": 0,
+      "openings": 1,
+      "findings": [
+        {
+          "id": "connect-gsc",
+          "severity": "opening",
+          "title": "Connect Search Console to grade this category",
+          "description": "From the crawl alone, eleven domains link to the tax calendar and none to the invoicing pages; the full picture needs Search Console or Ahrefs.",
+          "recommendation": "Connect Search Console in Duct and rerun the audit.",
+          "impact": "medium",
+          "effort": "low",
+          "urls": [
+            {
+              "url": "/guides/tax-calendar-2026",
+              "value": "11 referring domains seen"
+            }
+          ],
+          "more_urls": 0
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "invoicing-pricing-wall",
+      "rank": 1,
+      "title": "Rewrite the pricing paragraph on the three invoicing pages",
+      "why": "41% of organic clicks land on these pages and 44% leave without a second one.",
+      "how": "Split the paragraph into a three-row price table and move the free-tier line to the top.",
+      "impact": "high",
+      "effort": "low",
+      "pages": 3,
+      "area": "on_page_seo"
+    },
+    {
+      "id": "sitemap-404",
+      "rank": 2,
+      "title": "Remove the three sitemap entries that 404",
+      "why": "Crawl budget spent proving pages are missing; Search Console flags all three.",
+      "how": "Remove the three entries from the sitemap, or redirect each to its replacement.",
+      "impact": "high",
+      "effort": "low",
+      "pages": 3,
+      "area": "technical_foundation"
+    },
+    {
+      "id": "tax-calendar-deep",
+      "rank": 3,
+      "title": "Link the tax calendar from every invoicing page",
+      "why": "The page that converts is three clicks from the pages that get the traffic.",
+      "how": "Add a “next: your tax calendar” link at the end of each invoicing page.",
+      "impact": "high",
+      "effort": "low",
+      "pages": 3,
+      "area": "internal_linking"
+    },
+    {
+      "id": "gap-quarterly-estimate",
+      "rank": 4,
+      "title": "Write the quarterly tax estimate guide",
+      "why": "Both competitors rank for it, Solo has no page, and the tax pillar already converts.",
+      "how": "Write the guide in the tax pillar's voice and link it from the tax calendar.",
+      "impact": "high",
+      "effort": "medium",
+      "pages": 0,
+      "area": "blog_content_strategy"
+    },
+    {
+      "id": "no-author",
+      "rank": 5,
+      "title": "Put an author and a date on every guide",
+      "why": "No guide says who wrote it; the competitors' do, and trust is the E-E-A-T factor that weighs most.",
+      "how": "Add an author line with a role and a published date to every guide.",
+      "impact": "high",
+      "effort": "low",
+      "pages": 12,
+      "area": "eeat_signals"
+    }
+  ],
+  "wins": [
+    "Every template passes Core Web Vitals",
+    "Article schema on every guide, SoftwareApplication on pricing",
+    "No page blocked by robots.txt",
+    "The tax calendar ranks on page one for two target terms"
+  ],
+  "story": "Solo competes with Ledgerly and Tallyo for the same freelancer, and both outrank it on the queries that lead to a trial: “freelance tax calculator”, “invoice template for freelancers”, “quarterly tax estimate”. Solo wins on tax habits, the one pillar neither competitor writes about with any care, and that pillar produces 61% of organic trials from 28% of the clicks. The invoicing cluster gets the clicks and loses them: three pages on page one, a pricing paragraph that reads as a wall, quick-backs at 44%. The plan below is hygiene first, then the pricing paragraph, then the two guides the competitors own and Solo does not have.",
+  "crawl": {
+    "ttfb_ms": 380,
+    "redirects": 2,
+    "noindex": 1,
+    "missing_titles": 3,
+    "missing_h1": 0
+  },
+  "plan": [
+    {
+      "label": "Week 1",
+      "theme": "Unblock",
+      "tasks": [
+        {
+          "task": "Remove the three dead sitemap entries",
+          "takes": "under_1hr"
+        },
+        {
+          "task": "Drop the noindex on the VAT guide",
+          "takes": "under_1hr"
+        },
+        {
+          "task": "Retitle the three brand-only posts",
+          "takes": "2_to_4hrs"
+        },
+        {
+          "task": "Add alt text to the 28 screenshots",
+          "takes": "2_to_4hrs"
+        }
+      ]
+    },
+    {
+      "label": "Weeks 2–4",
+      "theme": "Structure",
+      "tasks": [
+        {
+          "task": "Rewrite the pricing paragraph on the three invoicing pages as a table",
+          "takes": "1_to_3_days"
+        },
+        {
+          "task": "Link the tax calendar from every invoicing page",
+          "takes": "2_to_4hrs"
+        },
+        {
+          "task": "Add author and date to the twelve guides",
+          "takes": "1_to_3_days"
+        },
+        {
+          "task": "Open each guide with the answer",
+          "takes": "1_to_3_days"
+        }
+      ]
+    },
+    {
+      "label": "Months 2–3",
+      "theme": "Compound",
+      "tasks": [
+        {
+          "task": "Write the quarterly tax estimate guide",
+          "takes": "1_to_2_wks"
+        },
+        {
+          "task": "Build the invoice template page",
+          "takes": "1_to_2_wks"
+        },
+        {
+          "task": "Refresh the four stale posts",
+          "takes": "1_to_3_days"
+        },
+        {
+          "task": "Add FAQ blocks and schema to the tax pillar",
+          "takes": "ongoing"
+        }
+      ]
+    }
+  ]
+}

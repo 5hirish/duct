@@ -27,6 +27,11 @@
 // GET …/content serves the stored bytes with the row's content_type
 // (text/html, text/markdown), not JSON: those values here are strings.
 
+import { REPORT_SOURCES, REPORT_TEMPLATES } from "../../../app/src/lib/__fixtures__/growthReport.mjs";
+
+// The report sources Solo has connected, for the report row's answers.
+const SOLO_READY = ["gsc", "ga4", "posthog", "publishers"];
+
 // Ids are UUIDs on the wire. Fixed ones, so a desk row can point at its
 // thread and its document and a re-run of the shots gets the same page.
 const uuid = (prefix, n) => `${prefix}-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -42,7 +47,7 @@ const at = (iso) => `${iso}+00:00`;
 // Freehand is the audit agent's default (agents/audit/schema.py ReportMode):
 // the report is the story's HTML document and the library draws its first
 // screen. "template" stores AUDIT_REPORT as structured_data instead, which the
-// viewer draws with AuditReportV1 and the library shows as an icon with the
+// viewer draws with SiteHealthReport and the library shows as an icon with the
 // score on its pill.
 const AUDIT_MODE = "freehand";
 
@@ -621,6 +626,27 @@ export function routes(story) {
   }
 
   out[`GET /api/agents/insights/conversations?project_id=${projectId}`] = threads;
+
+  // Home's report row (#619): what GET /api/content/analytics/report answers
+  // for each template (routes/content_reports.py _state). Growth overview is
+  // the report above; the others have nothing written and can be built from
+  // what Solo has connected.
+  for (const template of REPORT_TEMPLATES) {
+    const sources = REPORT_SOURCES.filter((s) => template.sources.includes(s.id)).map((s) => ({
+      ...s,
+      status: SOLO_READY.includes(s.id) ? "ready" : "not_connected",
+      detail: SOLO_READY.includes(s.id) ? s.detail : "",
+    }));
+    const written = template.id === "growth_overview" ? {
+      artifact_id: growthV2.id, group_id: growthV2.group_id, version: growthV2.version, title: growthV2.title,
+      generated_at: growthV2.created_at, stale: false, stale_after: "2026-09-15T06:03:40", template: template.id,
+      report: growthV2._structured,
+    } : null;
+    out[`GET /api/content/analytics/report?project_id=${projectId}&template=${template.id}`] = {
+      template, templates: REPORT_TEMPLATES, sources, report: written, generating: false,
+      started_at: null, run_sources: [], error: null, ttl_hours: 24,
+    };
+  }
 
   return out;
 }

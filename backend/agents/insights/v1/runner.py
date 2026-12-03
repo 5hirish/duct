@@ -71,6 +71,7 @@ from agents.core.deep_session import (
     recorder_tool_hooks,
     subagent_step_hooks,
 )
+from agents.core import device
 from agents.core.device_backend import DeviceBackend
 from agents.core.events import AgentEvent, StepStatus, run_context
 from agents.core.lc import (
@@ -86,8 +87,9 @@ from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
+from agents.insights.artifact_run import RUN_FORMAT, parse_run
 from agents.insights.report import parse_report
-from agents.insights.data_tools import build_data_tools_lc
+from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.subagents import (
     build_general_purpose_subagent,
     build_verify_subagent,
@@ -98,6 +100,7 @@ from agents.insights.prompts.autonomous import (
     CAPABILITIES_UNATTENDED,
     DELIVERABLE_BRIEF,
     DELIVERABLE_REPORT,
+    DELIVERABLE_RUN,
     build_insights_system_prompt,
     build_insights_user_prompt,
     deliverable_format_block,
@@ -155,6 +158,11 @@ __all__ = ["AutonomousInsightsRunner", "FILESYSTEM_TOOLS", "LIMITS", "ReportResu
 # enough in practice (a trailing comma, a string where a number goes); two
 # bounds the cost of a model that cannot write JSON at all.
 REPORT_REPAIR_TURNS = 2
+# A run of an artifact gets one. What a schema refuses is named exactly
+# (``/queries/rows/0/ctr: 4.2 is greater than the maximum of 1``), so the
+# second try is a correction and not a guess; a run that fails it twice is a
+# model that cannot fill this artifact, and a third try is the person's money.
+RUN_REPAIR_TURNS = 1
 
 
 @dataclass
@@ -165,6 +173,8 @@ class ReportResult:
     problems: list[str] = field(default_factory=list)
     versions: int = 0
     repaired: bool = False
+    #: For a run of an artifact: what was taken out so it fits, one line each.
+    adjusted: list[str] = field(default_factory=list)
 
 
 # How long a session waits for a follow-up before closing itself. Matches audit
@@ -371,6 +381,12 @@ class AutonomousInsightsRunner:
             replay=replay,
         )
         tools += data_tools
+        # A run that fills an artifact reads how to from a skill
+        # (agents/artifacts). Mounted for that run alone: in a chat there is
+        # nothing yet for the one skill to be used for, and a tool with no use
+        # is a tool the model tries.
+        if deliverable == DELIVERABLE_RUN:
+            tools += build_skill_tools_lc(log_prefix="insights-v1")
 
         # Acting. The agent proposes; whether a proposal applies without a
         # click is decided in service/execution/policy.py and never here —
@@ -598,6 +614,12 @@ class AutonomousInsightsRunner:
             artifact_format=artifact_format,
             autonomy=autonomy,
         )
+        # A reopened chat comes back with its folders (#603). An opening with
+        # no words is no turn at all, so then the first message says it.
+        if isinstance(opening, str) and opening.strip() and session is not None:
+            note = device.folders_change_note(session)
+            if note:
+                opening = f"{note}\n\n{opening}"
         # The transcript's USER row is the sentence the person typed. The
         # model read this whole turn, built from blocks the route resolved
         # (memory digest, connector list, profile), under a system prompt that
@@ -757,6 +779,7 @@ class AutonomousInsightsRunner:
         prompt: str,
         report_plan: str,
         template: str = "",
+        artifact_id: str = "",
         business_context: str = "",
         user_context: str = "",
         memory: str = "",
@@ -767,7 +790,7 @@ class AutonomousInsightsRunner:
         connected_tools: bool = False,
         compress: bool = True,
         start_version: int = 0,
-        repair_turns: int = REPORT_REPAIR_TURNS,
+        repair_turns: int | None = None,
     ) -> ReportResult:
         """One unattended turn that writes the Analytics tab's report.
 
@@ -786,7 +809,16 @@ class AutonomousInsightsRunner:
         ``start_version`` is the version the template's artifact group already
         holds, so a refresh is v(n+1) of the same group rather than a
         collision on ``(group_id, version)`` that drops the new report.
+
+        With ``artifact_id`` the template is an artifact (#645): the layout is
+        the artifact's, ``report_plan`` is its ``<artifact_plan>``, and the
+        closing tag is a run held to the artifact's own data schema
+        (``agents/insights/artifact_run.py``) with one repair turn. Everything
+        else is the same run.
         """
+        fills = bool(artifact_id)
+        if repair_turns is None:
+            repair_turns = RUN_REPAIR_TURNS if fills else REPORT_REPAIR_TURNS
         agent = self.build_agent(
             llm=llm,
             session=None,
@@ -798,12 +830,40 @@ class AutonomousInsightsRunner:
             # A report proposes nothing: the tab reads, the chat acts.
             execute=False,
             compress=compress,
-            deliverable=DELIVERABLE_REPORT,
+            deliverable=DELIVERABLE_RUN if fills else DELIVERABLE_REPORT,
             connected_tools=connected_tools,
         )
         result = ReportResult(versions=start_version)
 
+        async def _on_run(raw: str, turn_text: str) -> None:
+            parsed = parse_run(raw, artifact_id)
+            result.adjusted = parsed.adjusted
+            if not parsed.ok:
+                result.problems = parsed.problems
+                logger.warning("insights: run of %s refused — %s", artifact_id, "; ".join(parsed.problems)[:400])
+                return
+            result.report = parsed.run
+            result.problems = []
+            result.versions += 1
+            take = result.versions - start_version
+            await emit({
+                "event": AgentEvent.ARTIFACT_VERSION,
+                "version_id": result.versions,
+                "label": "Report" if take == 1 else f"Report, take {take}",
+                "payload": {
+                    "title": parsed.title,
+                    "format": RUN_FORMAT,
+                    "template": template,
+                    "artifact_id": artifact_id,
+                    "run": parsed.run,
+                    "adjusted": parsed.adjusted,
+                },
+            })
+            logger.info("insights: run of %s %r, %d adjusted", artifact_id, parsed.title, len(parsed.adjusted))
+
         async def _on_artifact(raw: str, turn_text: str) -> None:
+            if fills:
+                return await _on_run(raw, turn_text)
             parsed = parse_report(raw)
             if parsed.ok:
                 result.report = parsed.report.model_dump()
@@ -845,7 +905,8 @@ class AutonomousInsightsRunner:
                 user_context=user_context,
                 memory=memory,
                 data_sources=data_sources,
-                report_plan=report_plan,
+                report_plan="" if fills else report_plan,
+                artifact_plan=report_plan if fills else "",
             ),
             **common,
         )
@@ -853,13 +914,23 @@ class AutonomousInsightsRunner:
         while result.report is None and repairs < repair_turns:
             repairs += 1
             result.repaired = True
-            await stream_agent(agent, _repair_prompt(result.problems), **common)
+            await stream_agent(agent, _repair_prompt(result.problems, run=fills), **common)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         return result
 
 
-def _repair_prompt(problems: list[str]) -> str:
+def _repair_prompt(problems: list[str], *, run: bool = False) -> str:
     listed = "\n".join(f"- {p}" for p in problems) or "- the payload was not a JSON object"
+    if run:
+        return (
+            "The run you wrote does not fit the artifact's data schema, so the app could not "
+            "draw it. Each line is where and what:\n"
+            f"{listed}\n\n"
+            "Write the whole run again inside <duct_artifact> … </duct_artifact> with "
+            "`format: run`, as one JSON object and nothing else: the same numbers, with these "
+            "fixed. Do not fetch anything again. This is the one retry: if it still does not "
+            "fit, nothing is stored."
+        )
     return (
         "The report you wrote did not validate, so the app could not draw it:\n"
         f"{listed}\n\n"

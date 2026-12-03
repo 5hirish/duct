@@ -1,0 +1,33 @@
+{
+  "lang": "en",
+  "slides": [
+    {
+      "kind": "photo",
+      "caption": "whisper",
+      "headline": "the power of a bob",
+      "pending": "A woman with a chin-length bob laughing on a sunny street, shot on a phone"
+    },
+    {
+      "kind": "collage",
+      "headline": "Which one is you?",
+      "cells": [
+        {
+          "label": "Warm",
+          "pending": "Gold jewelry on a wrist"
+        },
+        {
+          "label": "Cool",
+          "pending": "Silver jewelry on a wrist"
+        },
+        {
+          "label": "Neutral"
+        },
+        {}
+      ]
+    },
+    {
+      "kind": "editorial",
+      "pending": "A linen shirt on a hanger"
+    }
+  ]
+}

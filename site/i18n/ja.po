@@ -3807,7 +3807,7 @@ msgid ""
 msgstr ""
 "読み取り専用: DuctにはApple Search Adsの変更操作がなく、APIユーザーに読み取り専用ロールを付与することで、キーがキャンペーンを変更することもできません。"
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "3つのデータセットを読み取ります"
 
@@ -4088,7 +4088,7 @@ msgstr "OpenAI Ads API v1 · 2026年9月29日フェッチコードと照合済�
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "Ductのエージェントが使用するChatGPT Adsのノートを読む <0/>"
 
-#: integrations/chatgpt-ads.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "4つのデータセットを読み取ります"
 
@@ -4281,7 +4281,7 @@ msgid ""
 msgstr ""
 "すべてロールバック可能です。デフォルトでは、各変更は「適用する」を待機します。変更は影響する内容のプレビューとして表示され、アクティビティログに記録されます。<0>承認の仕組み</0>"
 
-#: integrations/ga4.html integrations/google-search-console.html
+#: integrations/ga4.html
 msgid "Fields audited Sep 24, 2026"
 msgstr "2026年9月24日に監査されたフィールド"
 
@@ -4770,6 +4770,10 @@ msgstr ""
 "<0><1/><2></2><3/></0><4>滞在する訪問者をもたらす検索はどれですか？</4><5>Search Console + GA4 <6/></5>"
 
 #: integrations/google-search-console.html
+msgid "<0>date</0><1>clicks</1><2>impressions</2><3>final</3>"
+msgstr "<0>日付</0><1>クリック数</1><2>表示回数</2><3>確定</3>"
+
+#: integrations/google-search-console.html
 msgid "<0>page</0><1>clicks</1><2>impressions</2><3>CTR</3><4>avg. position</4>"
 msgstr "<0>ページ</0><1>クリック数</1><2>表示回数</2><3>CTR</3><4>平均掲載順位</4>"
 
@@ -4823,9 +4827,17 @@ msgstr ""
 "DuctはSearch Consoleのクエリとページ、およびどのクエリがどのページに到達するかを読み取り、その後GA4に結合します。そのため、オーガニック検索がどれだけあるかだけでなく、その価値も判断できます。"
 
 #: integrations/google-search-console.html
+msgid "Fields audited Dec 1, 2026"
+msgstr "2026年12月1日に監査されたフィールド"
+
+#: integrations/google-search-console.html
 msgid ""
 "Final data zeroes the newest days, which reads like a cliff. Duct asks for all data, so the week ends where it really ends."
 msgstr "最終データは最新の日付をゼロにするため、急落しているように見えます。Ductはすべてのデータを要求するため、週が実際に終わる場所で終わります。"
+
+#: integrations/google-search-console.html
+msgid "GSC daily performance"
+msgstr "GSC 日次パフォーマンス"
 
 #: integrations/google-search-console.html
 msgid "GSC page performance"
@@ -4912,8 +4924,8 @@ msgstr "Search Console AIアナリスト: コンバージョンするクエリ |
 
 #: integrations/google-search-console.html
 msgid ""
-"Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
-msgstr "Search Console API (searchconsole-v1) · 2026年9月24日監査済みフィールド · <0>ソースを読む</0>"
+"Search Console API (searchconsole-v1) · fields audited Dec 1, 2026 · <0>read the source</0>"
+msgstr "Search Console API (searchconsole-v1) · 2026年12月1日監査済みフィールド · <0>ソースを読む</0>"
 
 #: integrations/google-search-console.html
 msgid ""
@@ -12406,6 +12418,10 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid ""
+#~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr "Search Console API (searchconsole-v1) · 2026年9月24日監査済みフィールド · <0>ソースを読む</0>"
 
 #~ msgid "Fields audited Aug 29, 2026"
 #~ msgstr "監査済みフィールド 2026年8月29日"

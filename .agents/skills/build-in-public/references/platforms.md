@@ -1,4 +1,4 @@
-# What X and LinkedIn reward, as of 23 November 2026
+# What X and LinkedIn reward, as of 2 December 2026
 
 **Both networks now rank with large models that predict what one reader will
 do, so the only durable tactic is a post that reader would actually read to
@@ -48,6 +48,26 @@ interest model learns who to show him to. Write the insight in the post, not
 behind the link. Explainers go out as documents. Reply to every comment
 because a real conversation is the signal, not because of a magic hour, and
 never use a pod, an auto-commenter or a "comment X" prompt.
+
+## Hooks: nobody has published the data, so write the moment
+
+Looked for on 2 December 2026: a primary or independent study of which
+opening lines hold a reader on X or LinkedIn. There is none to cite.
+
+| Claim | Source | Confidence |
+|---|---|---|
+| Lists of "hook formulas" (specific number, contrarian take, open loop, tiny first-person story) | vendor blogs for scheduling tools; they disagree with each other and show no method | secondhand, unverified |
+| Posts opening with "I" averaged about five times the likes of posts opening with "You" | one vendor's count over 835 posts, method not shown | secondhand, one small sample |
+| "The first 30 to 60 minutes decide distribution", "dwell past N seconds" thresholds | vendor blogs; the networks publish no such numbers | secondhand, unverified |
+| On LinkedIn the first two or three lines show before "see more" on a phone | several vendors agree; consistent with the app | secondhand, consistent |
+
+**What it means for a post:** the networks' own words above are still the
+only evidence, and they reward a post read to the end and replied to. A
+formula does not earn that; a moment the reader has lived does. So the house
+rule is the skill's "tell it the way he would tell a friend": his moment, in
+his words, in the first person, with the number as the punchline. The one
+measured hint (first person beats second person) points the same way. Never
+quote a figure from this table in a post.
 
 ## Build in public: what the record says
 

@@ -158,6 +158,19 @@ jobs:
           done
           npm run check:layout
 
+      # A page a model wrote sends nothing out, in Chromium and in WebKit (the
+      # desktop app's engine): the policy written into each such frame, and
+      # the frame-src in the header this build actually sends. The app is
+      # still running from the step above.
+      - name: Check the frame policy in both engines
+        run: npm run check:frame-policy
+
+      # A carousel's pictures are drawn from stills in the app's own document,
+      # where no frame policy applies. A still that could run or load
+      # anything must be refused whole, in both engines. Needs no running app.
+      - name: Check the still rules in both engines
+        run: npm run check:stills
+
       # The three agent workspaces driven end to end against the fixture
       # backend: pause, reload and reattach, answer, queued follow-up, a
       # dropped picture reaching the posted message, a reload of an idle run,

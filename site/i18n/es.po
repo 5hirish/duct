@@ -3952,7 +3952,7 @@ msgid ""
 msgstr ""
 "Solo lectura: Duct no tiene operaciones de cambio para Apple Search Ads, y asigna al usuario de la API un rol de solo lectura para que la clave tampoco pueda cambiar una campaña."
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "Lee tres conjuntos de datos"
 
@@ -4239,7 +4239,7 @@ msgstr ""
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "Lee las notas de ChatGPT Ads con las que trabaja el agente de Duct <0/>"
 
-#: integrations/chatgpt-ads.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "Lee cuatro conjuntos de datos"
 
@@ -4438,7 +4438,7 @@ msgid ""
 msgstr ""
 "Cada uno se revierte. Por defecto, cada cambio espera tu Aplicar: llega como una vista previa de lo que afecta y aterriza en el registro de actividad. <0>Cómo funciona la aprobación</0>"
 
-#: integrations/ga4.html integrations/google-search-console.html
+#: integrations/ga4.html
 msgid "Fields audited Sep 24, 2026"
 msgstr "Campos auditados 24 de septiembre de 2026"
 
@@ -4943,6 +4943,10 @@ msgstr ""
 "<0><1/><2></2><3/></0><4>¿Qué búsquedas traen visitantes que se quedan?</4><5>Search Console + GA4 <6/></5>"
 
 #: integrations/google-search-console.html
+msgid "<0>date</0><1>clicks</1><2>impressions</2><3>final</3>"
+msgstr "<0>fecha</0><1>clics</1><2>impresiones</2><3>definitivo</3>"
+
+#: integrations/google-search-console.html
 msgid "<0>page</0><1>clicks</1><2>impressions</2><3>CTR</3><4>avg. position</4>"
 msgstr "<0>página</0><1>clics</1><2>impresiones</2><3>CTR</3><4>pos. media</4>"
 
@@ -4997,10 +5001,18 @@ msgstr ""
 "Duct lee las consultas y páginas en Search Console, y qué consulta llega a qué página, luego lo une a GA4. Así puede decir cuánto vale la búsqueda orgánica, no solo cuánto hay de ella."
 
 #: integrations/google-search-console.html
+msgid "Fields audited Dec 1, 2026"
+msgstr "Campos auditados 1 de diciembre de 2026"
+
+#: integrations/google-search-console.html
 msgid ""
 "Final data zeroes the newest days, which reads like a cliff. Duct asks for all data, so the week ends where it really ends."
 msgstr ""
 "Los datos finales ponen a cero los días más recientes, lo que parece un precipicio. Duct pide todos los datos, para que la semana termine donde realmente termina."
+
+#: integrations/google-search-console.html
+msgid "GSC daily performance"
+msgstr "Rendimiento diario de GSC"
 
 #: integrations/google-search-console.html
 msgid "GSC page performance"
@@ -5089,9 +5101,9 @@ msgstr "Analista de IA de Search Console: consultas que convierten | Duct"
 
 #: integrations/google-search-console.html
 msgid ""
-"Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Search Console API (searchconsole-v1) · fields audited Dec 1, 2026 · <0>read the source</0>"
 msgstr ""
-"API de Search Console (searchconsole-v1) · campos auditados 24 sep 2026 · <0>lee la fuente</0>"
+"API de Search Console (searchconsole-v1) · campos auditados 1 dic 2026 · <0>lee la fuente</0>"
 
 #: integrations/google-search-console.html
 msgid ""
@@ -12945,6 +12957,11 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid ""
+#~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "API de Search Console (searchconsole-v1) · campos auditados 24 sep 2026 · <0>lee la fuente</0>"
 
 #~ msgid "Fields audited Aug 29, 2026"
 #~ msgstr "Campos auditados el 29 de agosto de 2026"

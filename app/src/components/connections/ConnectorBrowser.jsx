@@ -10,15 +10,20 @@
 // its own `render()`, which keeps every connector's card and dialog with the
 // code that owns it.
 //
-// Filters, in the order people reach for them: whether it is connected (the
-// tabs, in the page header, the way Documents and Activity filter), what they
-// type, what the source is for (the chips, because the categories are the
-// map of the list), and who stands behind it, in a menu. The tabs replaced a
-// Connected section above a More sources one: two sections of one list, the
-// second reachable only by scrolling past the first. A chip or an option that
-// would leave nothing is not offered, unless it is the one chosen.
+// The page opens on what is yours: every connected source, whatever needs
+// the person first, as cards with their state. Below it, quietly, what can
+// still be added. That replaced three status tabs, a "Built by" menu and nine
+// category chips stacked over twenty-odd tiles: four ways to filter a list
+// that short, while the one thing a returning person came for (theirs, and
+// what is broken) sat behind a tab.
 //
-// Controlled: the page holds the filters, because the tabs live in its header.
+// One row of pills, and what it holds depends on the question. Browsing, it
+// is the person's views of their toolbox: Folders, MCP, Needs attention, each
+// offered only when it would show something. Once something is typed (or a
+// link opened the page on a category) it is the categories, which narrow a
+// search and told nobody anything while browsing.
+//
+// Controlled: the page holds the filters, so a link can open on a category.
 
 import { useMemo, useRef } from "react";
 import { Search } from "lucide-react";
@@ -27,23 +32,19 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Section, TileGrid } from "@/components/ui/page";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ALL,
   CATEGORY_LABELS,
   CATEGORY_ORDER,
-  ConnectionStatus,
-  Origin,
+  View,
   arrangeCatalog,
-  facetCounts,
-  showStatusTabs,
 } from "@/lib/connectorCatalog";
 import { useShortcut } from "@/lib/shortcuts";
+import { TileKind } from "./tileKind";
 import { cn } from "@/lib/utils";
-import ConnectorDot from "./ConnectorDot";
 
-export const NO_FILTERS = Object.freeze({ query: "", category: ALL, status: ALL, origin: ALL });
+export const NO_FILTERS = Object.freeze({ query: "", category: ALL, view: ALL });
+
 
 function useLabelOf() {
   const { i18n } = useLingui();
@@ -51,52 +52,18 @@ function useLabelOf() {
 }
 
 /**
- * All · Connected · Not connected, for the page header's actions. Each count
- * is what the tab would show with the search and the other filters as they
- * are. A dot on Connected when something there needs attention, the one
- * thing on the page that is broken; those sources sort first in it. Nothing
- * on the first day, when every tab would say what All says.
- */
-export function StatusTabs({ entries, filters, onFiltersChange }) {
-  const { t } = useLingui();
-  const labelOf = useLabelOf();
-  if (!showStatusTabs(entries, filters.status)) return null;
-  const { status } = facetCounts(entries, filters, { labelOf });
-  const attention = status[ConnectionStatus.ATTENTION] > 0;
-  const tabs = [
-    { value: ALL, label: t`All` },
-    { value: ConnectionStatus.CONNECTED, label: t`Connected` },
-    { value: ConnectionStatus.AVAILABLE, label: t`Not connected` },
-  ];
-  return (
-    <Tabs value={filters.status} onValueChange={(value) => onFiltersChange({ ...filters, status: value })}>
-      <TabsList aria-label={t`Status`}>
-        {tabs.map((tab) => (
-          <TabsTrigger key={tab.value} value={tab.value} className="gap-1.5">
-            {tab.label}
-            <span className="tabular-nums text-muted-foreground">{status[tab.value]}</span>
-            {/* The tiles' own amber, so the tab and the card say it the same way. */}
-            {tab.value === ConnectionStatus.CONNECTED && attention && (
-              <ConnectorDot tone="partial" label={t`Something needs attention`} />
-            )}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
-  );
-}
-
-/**
  * @param entries   catalogue entries (lib/connectorCatalog.js), each with
  *                  `render()` for its tile
- * @param filters   `{ query, category, status, origin }`
+ * @param filters   `{ query, category }`
  * @param onFiltersChange  (next filters) => void
  * @param featured  ids of the first sources worth connecting, lifted out of
  *                  the list while browsing
  * @param renderFeatured  (id) => the large tile for one of `featured`
- * @param hero      (searchFor) => the card that offers any tool, drawn with the
- *                  starters while browsing everything. `searchFor(name)` runs
- *                  a search for it
+ * @param hero      (searchFor) => the ways in (an MCP server, a folder), drawn
+ *                  above the search. `searchFor(name)` runs a search for it
+ * @param extras    what is the person's but not a catalogue entry (folders on
+ *                  this computer): `[{ id, attention, node }]`, drawn after
+ *                  their connected sources and counted under the Folders view
  * @param trailing  the way in for anything unlisted where the hero isn't
  *                  drawn: the "Any MCP server" tile, or the tiles standing in
  *                  while MCP servers load
@@ -116,13 +83,13 @@ export default function ConnectorBrowser({
   trailing = null,
   moreResults = null,
   searchPlaceholder = "",
+  extras = [],
 }) {
   const { t, i18n } = useLingui();
   const labelOf = useLabelOf();
   const searchRef = useRef(null);
   const set = (patch) => onFiltersChange({ ...filters, ...patch });
-  // Clear keeps the tab: it is where the person stands, not part of the question.
-  const clear = () => onFiltersChange({ ...NO_FILTERS, status: filters.status });
+  const clear = () => onFiltersChange(NO_FILTERS);
 
   // "/" finds the search from anywhere on the page, as on most catalogues.
   useShortcut("/", () => searchRef.current?.focus());
@@ -134,25 +101,31 @@ export default function ConnectorBrowser({
     searchRef.current?.scrollIntoView({ block: "nearest" });
   };
 
-  const view = useMemo(
+  const catalog = useMemo(
     () => arrangeCatalog(entries, filters, { featured, labelOf }),
     // labelOf follows the locale
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entries, filters, featured, i18n.locale],
   );
-  const { counts } = view;
-
-  const originOptions = [
-    { value: ALL, label: t`Built by anyone` },
-    { value: Origin.DUCT, label: t`Built by Duct` },
-    { value: Origin.VENDOR, label: t`The vendor's MCP server` },
-    { value: Origin.YOURS, label: t`Added by you` },
-  ].filter((o) => o.value === ALL || o.value === filters.origin || counts.origin[o.value] > 0);
+  const { counts } = catalog;
 
   const categories = CATEGORY_ORDER.filter((c) => c === filters.category || counts.category[c] > 0);
+  // The categories narrow a search; browsing, the pills are the person's views.
+  const searching = Boolean(filters.query.trim()) || filters.category !== ALL;
+  const view = filters.view || ALL;
+  const extrasAttention = extras.filter((x) => x.attention).length;
+  const views = [
+    { value: View.FOLDERS, label: t`Folders`, count: extras.length },
+    { value: View.MCP, label: t`MCP`, count: counts.view[View.MCP] },
+    { value: View.ATTENTION, label: t`Needs attention`, count: counts.view[View.ATTENTION] + extrasAttention },
+  ].filter((v) => v.value === view || v.count > 0);
+  // The extras that belong in the view chosen.
+  const shownExtras =
+    view === ALL || view === View.FOLDERS ? extras : view === View.ATTENTION ? extras.filter((x) => x.attention) : [];
 
   return (
     <>
+      {hero?.(searchFor) ?? null}
       <div role="search" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 basis-64">
@@ -165,7 +138,7 @@ export default function ConnectorBrowser({
               onKeyDown={(e) => {
                 if (e.key === "Escape" && filters.query) set({ query: "" });
               }}
-              placeholder={searchPlaceholder || plural(view.total, { one: "Search # source", other: "Search # sources" })}
+              placeholder={searchPlaceholder || plural(catalog.total, { one: "Search # source", other: "Search # sources" })}
               aria-label={t`Search sources`}
               className="pl-9 pr-9"
             />
@@ -175,72 +148,89 @@ export default function ConnectorBrowser({
               </kbd>
             )}
           </div>
-          {originOptions.length > 1 && (
-            <FacetSelect
-              label={t`Built by`}
-              value={filters.origin}
-              options={originOptions}
-              onChange={(origin) => set({ origin })}
-            />
-          )}
         </div>
-        {categories.length > 1 && (
-          <div role="group" aria-label={t`Category`} className="flex flex-wrap gap-1.5">
-            <Chip active={filters.category === ALL} count={counts.category[ALL]} onClick={() => set({ category: ALL })}>
-              <Trans>All</Trans>
-            </Chip>
-            {categories.map((c) => (
-              <Chip
-                key={c}
-                active={filters.category === c}
-                count={counts.category[c] || 0}
-                onClick={() => set({ category: filters.category === c ? ALL : c })}
-              >
-                {labelOf(c)}
-              </Chip>
-            ))}
-          </div>
-        )}
+        {searching
+          ? categories.length > 1 && (
+              <div role="group" aria-label={t`Category`} className="flex flex-wrap gap-1.5">
+                <Chip active={filters.category === ALL} count={counts.category[ALL]} onClick={() => set({ category: ALL })}>
+                  <Trans>All</Trans>
+                </Chip>
+                {categories.map((c) => (
+                  <Chip
+                    key={c}
+                    active={filters.category === c}
+                    count={counts.category[c] || 0}
+                    onClick={() => set({ category: filters.category === c ? ALL : c })}
+                  >
+                    {labelOf(c)}
+                  </Chip>
+                ))}
+              </div>
+            )
+          : views.length > 0 && (
+              <div role="group" aria-label={t`Show`} className="flex flex-wrap gap-1.5">
+                <Chip active={view === ALL} onClick={() => set({ view: ALL })}>
+                  <Trans>All</Trans>
+                </Chip>
+                {views.map((v) => (
+                  <Chip key={v.value} active={view === v.value} count={v.count} onClick={() => set({ view: view === v.value ? ALL : v.value })}>
+                    {v.label}
+                  </Chip>
+                ))}
+              </div>
+            )}
       </div>
 
-      {view.mode === "results" ? (
-        <Results view={view} filters={filters} trailing={trailing} moreResults={moreResults} onClear={clear} />
+      {catalog.mode === "results" ? (
+        <Results view={catalog} query={filters.query.trim()} trailing={trailing} moreResults={moreResults} onClear={clear} labelOf={labelOf} />
       ) : (
         <Browse
-          view={view}
-          filters={filters}
+          view={catalog}
           renderFeatured={renderFeatured}
-          heroCard={hero?.(searchFor) ?? null}
-          trailing={trailing}
+          trailing={hero ? null : trailing}
           labelOf={labelOf}
           set={set}
+          extras={shownExtras}
+          viewing={view !== ALL}
         />
       )}
     </>
   );
 }
 
-function Browse({ view, filters, renderFeatured, heroCard, trailing, labelOf, set }) {
-  const { featured, groups, counts } = view;
-  const connectedTab = filters.status === ConnectionStatus.CONNECTED;
-  // The whole list is where the question "what else?" comes up. A category
-  // or the Connected tab asks something narrower.
-  const showHero = Boolean(heroCard) && !connectedTab && filters.category === ALL;
-  // Otherwise the way in for anything unlisted ends every tab but Connected.
-  const tail = connectedTab || showHero ? null : trailing;
-  const sections = groups.length ? groups : tail ? [{ category: ALL, items: [], more: 0 }] : [];
-  const anyConnected = counts.status[ConnectionStatus.CONNECTED] > 0;
+/** Each tile told what kind of source it is, for the line under its name. */
+function tiles(entries, labelOf) {
+  return entries.map((e) => (
+    <TileKind.Provider key={e.id} value={labelOf(e.category)}>
+      {e.render()}
+    </TileKind.Provider>
+  ));
+}
+
+function Browse({ view, renderFeatured, trailing, labelOf, set, extras, viewing }) {
+  const { yours, featured, groups, counts } = view;
+  const extra = extras.map((x) => x.node);
+  const sections = groups.length ? groups : trailing ? [{ category: ALL, items: [], more: 0 }] : [];
+  const open = groups.reduce((n, g) => n + g.items.length + g.more, 0);
   return (
     <>
-      {featured.length > 0 ? (
-        <Section title={anyConnected ? <Trans>Worth adding next</Trans> : <Trans>Start with these</Trans>}>
+      {(yours.length > 0 || extra.length > 0) && (
+        // Three across in the desktop app's window: a card carries its state
+        // and a problem in words, and four across cut the words short.
+        <Section>
+          <TileGrid size="md">
+            {tiles(yours, labelOf)}
+            {extra}
+          </TileGrid>
+        </Section>
+      )}
+
+      {featured.length > 0 && (
+        <Section title={<Trans>Start with these</Trans>}>
           {/* Two across at most: a starter tile carries a sentence and a
               button, and four across cut the sentence to an ellipsis. */}
           <TileGrid cols={2}>{featured.map((e) => renderFeatured?.(e.id) ?? e.render())}</TileGrid>
-          {showHero && heroCard}
         </Section>
-      ) : (
-        showHero && heroCard
       )}
 
       {sections.map((group, i) => {
@@ -249,29 +239,29 @@ function Browse({ view, filters, renderFeatured, heroCard, trailing, labelOf, se
         return (
           <Section
             key={group.category}
-            // One grid needs no name of its own, the tab says what it holds,
-            // unless the starters sit above it. Many grids are named for
-            // their category.
-            title={whole ? (featured.length > 0 ? <Trans>Everything else</Trans> : undefined) : labelOf(group.category)}
-            // The number is the chip's, because Show all is the chip: what it
-            // says is what clicking gives.
+            // One grid is "More tools" (or "Everything else" under the
+            // starters); many grids are named for their category.
+            title={whole ? (featured.length > 0 ? <Trans>Everything else</Trans> : <Trans>More tools</Trans>) : labelOf(group.category)}
+            count={whole ? open : undefined}
             actions={
               group.more > 0 && (
                 <ShowAll count={counts.category[group.category]} onClick={() => set({ category: group.category })} />
               )
             }
           >
-            <TileGrid>
-              {group.items.map((e) => e.render())}
-              {last && tail}
+            {/* Quiet tiles, four across: what can be added is a list to scan,
+                not a set of cards to weigh. */}
+            <TileGrid size="sm">
+              {tiles(group.items, labelOf)}
+              {last && trailing}
             </TileGrid>
           </Section>
         );
       })}
 
-      {!sections.length && !showHero && (
+      {!sections.length && !yours.length && !extra.length && (
         <p className="text-sm text-muted-foreground">
-          <Trans>Nothing connected yet.</Trans>
+          {viewing ? <Trans>Nothing here.</Trans> : <Trans>Nothing connected yet.</Trans>}
         </p>
       )}
     </>
@@ -284,12 +274,10 @@ function Browse({ view, filters, renderFeatured, heroCard, trailing, labelOf, se
  * nothing. It sat above the registry's section once, so a search for Figma
  * answered "paste an address" with Figma's own server below the fold.
  */
-function Results({ view, filters, trailing, moreResults, onClear }) {
+function Results({ view, query, trailing, moreResults, onClear, labelOf }) {
   const { results } = view;
-  const query = filters.query.trim();
-  // The way in for anything the list does not have, unless the tab asks
-  // only for what is already connected.
-  const offerAdd = filters.status !== ConnectionStatus.CONNECTED && trailing;
+  // The way in for anything the list does not have.
+  const offerAdd = trailing;
   const clearButton = (
     <Button variant="ghost" size="sm" onClick={onClear}>
       <Trans>Clear filters</Trans>
@@ -300,7 +288,7 @@ function Results({ view, filters, trailing, moreResults, onClear }) {
     <>
       {results.length ? (
         <Section title={plural(results.length, { one: "# source", other: "# sources" })} actions={clearButton}>
-          <TileGrid>{results.map((e) => e.render())}</TileGrid>
+          <TileGrid>{tiles(results, labelOf)}</TileGrid>
         </Section>
       ) : (
         <Section>
@@ -346,26 +334,8 @@ function Chip({ active, count, onClick, children }) {
         active ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground"
       )}
     >
-      {children} <span className="tabular-nums opacity-70">{count}</span>
+      {children}
+      {count != null && <span className="tabular-nums opacity-70"> {count}</span>}
     </button>
-  );
-}
-
-/** A narrower filter, in a menu: the trigger names the choice, the label
- *  names the question for a screen reader. */
-function FacetSelect({ label, value, options, onChange }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className={cn("min-w-0", value !== ALL && "text-foreground")}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
-            {o.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }

@@ -3743,7 +3743,7 @@ msgid ""
 "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
 msgstr "只读：Duct 没有 Apple Search Ads 更改操作，并且为 API 用户提供只读角色，因此密钥也无法更改广告系列。"
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "读取三个数据集"
 
@@ -4017,7 +4017,7 @@ msgstr "OpenAI Ads API v1 · 于 2026 年 9 月 29 日对照抓取代码检查 �
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "阅读 Duct 智能体使用的 ChatGPT Ads 笔记 <0/>"
 
-#: integrations/chatgpt-ads.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "读取四个数据集"
 
@@ -4203,7 +4203,7 @@ msgid ""
 "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
 msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。<0>批准工作原理</0>"
 
-#: integrations/ga4.html integrations/google-search-console.html
+#: integrations/ga4.html
 msgid "Fields audited Sep 24, 2026"
 msgstr "字段审计日期：2026 年 9 月 24 日"
 
@@ -4683,6 +4683,10 @@ msgid ""
 msgstr "<0><1/><2></2><3/></0><4>哪些搜索带来了停留的访问者？</4><5>Search Console + GA4 <6/></5>"
 
 #: integrations/google-search-console.html
+msgid "<0>date</0><1>clicks</1><2>impressions</2><3>final</3>"
+msgstr "<0>日期</0><1>点击</1><2>展示</2><3>最终</3>"
+
+#: integrations/google-search-console.html
 msgid "<0>page</0><1>clicks</1><2>impressions</2><3>CTR</3><4>avg. position</4>"
 msgstr "<0>页面</0><1>点击</1><2>展示</2><3>CTR</3><4>平均排名</4>"
 
@@ -4735,9 +4739,17 @@ msgstr ""
 "Duct 读取 Search Console 中的查询和页面数据，以及哪个查询对应哪个页面，然后将其与 GA4 关联。因此它可以说明自然搜索的价值，而不仅仅是其数量。"
 
 #: integrations/google-search-console.html
+msgid "Fields audited Dec 1, 2026"
+msgstr "字段审计日期：2026 年 12 月 1 日"
+
+#: integrations/google-search-console.html
 msgid ""
 "Final data zeroes the newest days, which reads like a cliff. Duct asks for all data, so the week ends where it really ends."
 msgstr "最终数据将最新几天的数据归零，这看起来像一个断崖。Duct 请求所有数据，这样一周的结束才是真正的结束。"
+
+#: integrations/google-search-console.html
+msgid "GSC daily performance"
+msgstr "GSC 每日表现"
 
 #: integrations/google-search-console.html
 msgid "GSC page performance"
@@ -4821,9 +4833,9 @@ msgstr "Search Console AI 分析师：转化查询 | Duct"
 
 #: integrations/google-search-console.html
 msgid ""
-"Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Search Console API (searchconsole-v1) · fields audited Dec 1, 2026 · <0>read the source</0>"
 msgstr ""
-"Search Console API (searchconsole-v1) · 字段审计日期 2026 年 9 月 24 日 · <0>阅读源代码</0>"
+"Search Console API (searchconsole-v1) · 字段审计日期 2026 年 12 月 1 日 · <0>阅读源代码</0>"
 
 #: integrations/google-search-console.html
 msgid ""
@@ -12158,6 +12170,11 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ""
+#~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Search Console API (searchconsole-v1) · 字段审计日期 2026 年 9 月 24 日 · <0>阅读源代码</0>"
 
 #~ msgid "Fields audited Aug 29, 2026"
 #~ msgstr "字段审计日期：2026 年 8 月 29 日"

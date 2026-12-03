@@ -1,6 +1,6 @@
 # Engineering
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-01
 
 How Duct is built, by what you want to do. References are kept current;
 dated records are frozen on the day they were written (the rule is in
@@ -29,6 +29,7 @@ dated records are frozen on the day they were written (the rule is in
 | Debug the desktop shell: crash reports, E0463, the sidecar build | [Desktop debugging](desktop-debugging.md) |
 | Change an app route: what each one does and why | [App routes](app-routes.md) |
 | Change an agent workspace in the app: protocol, composer, document pane, transcript | [App agent workspace](app-agent-workspace.md) |
+| Understand what an artifact is: the folder, the data contract, the two kinds of block, the tests that travel with it | [The artifact format](artifact-format.md) |
 
 Deployment (Cloudflare and Railway) and the retired TestFlight channel's
 Apple-account notes are runbooks in a separate private repository.

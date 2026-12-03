@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-folder-grants"
+description = "Enables the folder_grants command without any pre-configured scope."
+commands.allow = ["folder_grants"]
+
+[[permission]]
+identifier = "deny-folder-grants"
+description = "Denies the folder_grants command without any pre-configured scope."
+commands.deny = ["folder_grants"]
