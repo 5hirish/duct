@@ -46,6 +46,10 @@ def cut_of(asset: ContentAsset) -> dict[str, Any]:
         "resolution": params.get("resolution"),
         "first_frame_url": params.get("first_frame_url") or "",
         "cost_usd": params.get("cost_usd"),
+        # A take the app saved with the video's words on it, and the take it
+        # was made from (routes/content.py save_post_take).
+        "words_on_screen": bool(params.get("words_on_screen")),
+        "from_asset_id": params.get("from_asset_id") or "",
     }
 
 

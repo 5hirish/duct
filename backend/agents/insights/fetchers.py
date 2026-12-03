@@ -214,6 +214,7 @@ def _build_specs() -> dict[str, FetchSpec]:
     )
     from service.google.ga4 import fetch_ga4_conversion_paths, fetch_ga4_landing_pages, fetch_ga4_weekly_users
     from service.google.gsc import (
+        fetch_gsc_daily_performance,
         fetch_gsc_page_performance,
         fetch_gsc_query_page,
         fetch_gsc_query_performance,
@@ -236,6 +237,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         "fetch_gsc_query_performance": _google_oauth(fetch_gsc_query_performance),
         "fetch_gsc_page_performance": _google_oauth(fetch_gsc_page_performance),
         "fetch_gsc_query_page": _google_oauth(fetch_gsc_query_page),
+        "fetch_gsc_daily_performance": _google_oauth(fetch_gsc_daily_performance),
         "fetch_mixpanel": _manual(fetch_mixpanel, "project_id"),
         "fetch_clarity": _manual(fetch_clarity),
         "fetch_growthbook": _manual(fetch_growthbook, "project_id"),

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getduct.ai/schemas/artifacts/carousel/data/v1.json",
+  "title": "One carousel post",
+  "type": "object",
+  "required": [
+    "slides"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "lang": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/slide"
+      }
+    }
+  },
+  "$defs": {
+    "slide": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "kind": {
+          "enum": [
+            "photo",
+            "text",
+            "collage",
+            "before-after",
+            "editorial"
+          ]
+        },
+        "caption": {
+          "enum": [
+            "hook",
+            "stroke",
+            "pill",
+            "raw",
+            "whisper"
+          ]
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "subtext": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "media": {
+          "$ref": "#/$defs/picture"
+        },
+        "pending": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "cells": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/cell"
+          }
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mark": {
+          "type": "object",
+          "required": [
+            "tone",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tone": {
+              "enum": [
+                "dont",
+                "do"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          }
+        },
+        "media": {
+          "$ref": "#/$defs/picture"
+        },
+        "pending": {
+          "type": "string",
+          "maxLength": 600
+        }
+      }
+    },
+    "picture": {
+      "type": "object",
+      "required": [
+        "type",
+        "uri",
+        "name",
+        "mimeType"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "resource_link"
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string",
+          "pattern": "^image/[a-z0-9.+-]+$"
+        },
+        "digitalSourceType": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

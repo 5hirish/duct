@@ -97,8 +97,20 @@ import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
+import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
 import ArtifactView from "@/components/artifacts/host/ArtifactView";
+import StageView from "@/components/artifacts/host/StageView";
+import { sizeRatio } from "@/lib/artifactFormat";
+import { captureSizes } from "@/lib/stageCapture";
+import { exportClip, recordType } from "@/lib/stageExport";
+import { brandValues } from "@/lib/carouselBrand";
+import { SAMPLE_BRAND } from "@/lib/__fixtures__/carouselBrand.mjs";
+import CarouselLook from "@/components/content/CarouselLook";
 import { ARTIFACTS } from "@/artifacts/index.gen";
+import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
+import SAMPLE_SHORT from "@/artifacts/captioned-short/sample.json";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
 import PlanKanban from "@/components/content/PlanKanban";
 import PlanStrategy from "@/components/content/PlanStrategy";
@@ -1547,6 +1559,37 @@ function previewPost(slides, versions = {}) {
     hashtags: ["#HaircutConsultation"],
   };
 }
+// A post as the agent stores it, every kind of slide the template draws,
+// with the template's own sample pictures (written in, so nothing is fetched).
+const pictureOf = (at, cell) => {
+  const slide = SAMPLE_CAROUSEL.slides[at];
+  return (cell == null ? slide.media : slide.cells[cell].media).uri;
+};
+const TEMPLATE_POST_SLIDES = [
+  { slide_id: "slide-01", kind: "photo", caption_style: "hook", headline: "Your product photos are costing you sales", subtext: "3 fixes that take ten minutes", image_url: pictureOf(0) },
+  { slide_id: "slide-02", kind: "before-after", items: [
+    { label: "Indoor light turns it yellow", image_url: pictureOf(2, 0) },
+    { label: "Daylight keeps the true color", marker: "do", image_url: pictureOf(2, 1) },
+  ] },
+  { slide_id: "slide-03", kind: "collage", headline: "Four angles people save", items: [0, 1, 2, 3].map((i) => ({ label: SAMPLE_CAROUSEL.slides[3].cells[i].label, image_url: pictureOf(3, i) })) },
+  { slide_id: "slide-04", kind: "text", headline: "Lead with the photo\\npeople saved most", subtext: "Your customers already voted" },
+  { slide_id: "slide-05", kind: "photo", caption_style: "cap-pill", headline: "Try one fix on your best seller this week", image_prompt: "The candle packed in its box on a kitchen table, morning light" },
+];
+
+function TemplatePostScene() {
+  return (
+    <div className="h-[64rem] max-w-xl overflow-hidden rounded-xl border border-border">
+      <PostViewport
+        payload={{ ...previewPost(TEMPLATE_POST_SLIDES), carousel_template: "duct/artifacts/carousel@^1" }}
+        idle
+        onSendMessage={() => {}}
+        canPublish
+        onPublish={() => {}}
+      />
+    </div>
+  );
+}
+
 // The publish dialog over stubbed calls: `loading` never answers the reads,
 // the rest answer at once; Post now then sends (and never answers when
 // `sending`), so the sending and done states are one click away.
@@ -1595,6 +1638,12 @@ function PostVideoScene() {
       <PostVideo postId="p0" video={null} takes={[]} />
       <PostVideo postId="p1" video={takes[0]} takes={[{ ...takes[0], is_cut: true }]} />
       <PostVideo postId="p3" video={takes[1]} takes={takes} />
+      <PostVideo
+        postId="p4"
+        video={{ ...takes[0], duration_seconds: 3 }}
+        takes={[{ ...takes[0], duration_seconds: 3, is_cut: true }]}
+        words={{ hook: "Your product photos are costing you sales", close: "Save this for your next shoot" }}
+      />
     </div>
   );
 }
@@ -2242,7 +2291,277 @@ const HEALTHY_AUDIT = {
 // A run that breaks the site-health artifact's data schema.
 const BROKEN_RUN = { site: "example.com", run: { at: "2026-11-02", pages_read: 12, pages_listed: 12 }, connected: [], score: { value: "93", band: "excellent", verdict: "" }, signals: [], areas: [], fixes: [], wins: [], story: "", crawl: null, plan: [] };
 
+// The carousel template (src/artifacts/carousel) and runs to draw it from:
+// its own sample, and the edges.
+const CAROUSEL = ARTIFACTS["duct/artifacts/carousel"];
+// The longest words the template takes, in a language with long ones.
+const CAROUSEL_LONG_RUN = {
+  lang: "de",
+  slides: [
+    {
+      kind: "photo",
+      headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt",
+      subtext: "A headline at the longest the template takes, in a language with long words, with a line under it that is long as well, so the words have to be set smaller to stay inside the safe box.",
+    },
+    { kind: "text", headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt", subtext: "The same words on a plain ground." },
+  ],
+};
+// A post being drafted: pictures described, not made yet.
+const CAROUSEL_DRAFT_RUN = {
+  lang: "en",
+  slides: [
+    { kind: "photo", caption: "whisper", headline: "the power of a bob", pending: "A woman with a chin-length bob laughing on a sunny street, shot on a phone" },
+    { kind: "collage", headline: "Which one is you?", cells: [{ label: "Warm", pending: "Gold jewelry on a wrist" }, { label: "Cool", pending: "Silver jewelry on a wrist" }, { label: "Neutral" }, {}] },
+    { kind: "editorial", headline: "Linen, again", subtext: "the shirt that goes with everything", pending: "A linen shirt on a hanger" },
+  ],
+};
+// A brand's version of the template: a deep primary, a light secondary, serif headlines.
+const BRAND_VALUES = brandValues({ ...SAMPLE_BRAND, headline: "serif" });
+
+function CarouselLookScene() {
+  const [on, setOn] = useState(true);
+  const [headline, setHeadline] = useState("serif");
+  return (
+    <div className="@container mx-auto max-w-3xl p-5">
+      <CarouselLook on={on} onOn={setOn} headline={headline} onHeadline={setHeadline} primary={SAMPLE_BRAND.primary} secondary={SAMPLE_BRAND.secondary} />
+    </div>
+  );
+}
+
+// A carousel template from a newer Duct: it runs along time, which this app cannot play yet.
+const STEPPED = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/tap-through", stage: { sizes: ["1080x1920"], along: "steps", length: { "@path": "/steps" } } } };
+
+// The captioned-short template (src/artifacts/captioned-short), its sample
+// words over the preview's own clip.
+const SHORT = ARTIFACTS["duct/artifacts/captioned-short"];
+const SHORT_CLIP = { type: "resource_link", uri: "duct://assets/preview-clip", name: "preview-clip", mimeType: "video/mp4" };
+// The preview's clip is three seconds long, so the sample's nine are played at a third.
+const SHORT_SECONDS = 3;
+const scaled = (seconds) => Math.round((seconds * SHORT_SECONDS * 100) / SAMPLE_SHORT.duration) / 100;
+const SHORT_RUN = {
+  ...SAMPLE_SHORT,
+  duration: SHORT_SECONDS,
+  hook: { ...SAMPLE_SHORT.hook, until: scaled(SAMPLE_SHORT.hook.until) },
+  captions: SAMPLE_SHORT.captions.map((cue) => ({ ...cue, from: scaled(cue.from), to: scaled(cue.to) })),
+  shots: [{ from: 0, to: SHORT_SECONDS, media: SHORT_CLIP }],
+};
+
+function ShortScene({ run = SHORT_RUN }) {
+  // The clip's url on this origin, known only in the browser.
+  const [media, setMedia] = useState(null);
+  useEffect(() => setMedia({ [SHORT_CLIP.uri]: here(CLIP) }), []);
+  if (!media) return null;
+  return (
+    <div className="mx-auto max-w-md p-5">
+      <StageView artifact={SHORT} run={run} media={media} />
+    </div>
+  );
+}
+
+/** The export, run on a button: the clip with its words, as one MP4. Preview only. */
+function ShortExportScene() {
+  const [state, setState] = useState({ step: "idle" });
+  // What this browser records is known only in the browser.
+  const [type, setType] = useState(undefined);
+  useEffect(() => setType(recordType()), []);
+  async function save() {
+    setState({ step: "saving", done: 0, of: SHORT_SECONDS });
+    try {
+      const out = await exportClip({
+        artifact: SHORT,
+        run: SHORT_RUN,
+        media: { [SHORT_CLIP.uri]: here(CLIP) },
+        onProgress: (done, of) => setState({ step: "saving", done, of }),
+      });
+      setState({ step: "done", url: URL.createObjectURL(out.blob), type: out.type, bytes: out.blob.size, seconds: out.seconds });
+    } catch (e) {
+      setState({ step: "failed", why: `${e.code || "failed"}: ${e.detail || e.message}` });
+    }
+  }
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-4 p-5">
+      {type !== undefined && (
+        <p className="text-sm text-muted-foreground" data-record-type={type || "none"}>
+          {type ? `This browser records ${type}.` : "This browser records no MP4, so the export says so and records nothing."}
+        </p>
+      )}
+      <Button onClick={save} disabled={state.step === "saving"}>Save with the words on it</Button>
+      {state.step === "saving" && <p className="text-sm tabular-nums">Recording {state.done.toFixed(1)} of {state.of.toFixed(1)} s</p>}
+      {state.step === "failed" && <p role="alert" data-export="failed" className="text-sm text-destructive">{state.why}</p>}
+      {state.step === "done" && (
+        <div data-export="done" data-bytes={state.bytes} data-type={state.type} className="flex flex-col gap-2">
+          <video src={state.url} controls playsInline className="w-56 rounded-lg border border-border" />
+          <a href={state.url} download="captioned-short.mp4" className="text-sm underline">
+            {state.type} · {(state.bytes / 1e6).toFixed(1)} MB · {state.seconds.toFixed(1)} s
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What a stage would publish: every page drawn to a PNG at each of its
+ * sizes, through the same seek the player uses. Preview only; the publish
+ * flow takes these pictures from `captureStage` itself.
+ */
+function StageStills({ artifact, run, values }) {
+  const [sets, setSets] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        // Every size in one framing of the template, as the agent's
+        // render_slide draws a carousel slide.
+        const out = await captureSizes({ artifact, run, values, sizes: artifact.manifest.stage.sizes });
+        if (live) setSets(out);
+      } catch (e) {
+        if (live) setError(`${e.code || "failed"}: ${e.detail || e.message}`);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [artifact, run, values]);
+  if (error) return <p role="alert" className="p-5 text-sm text-destructive">{error}</p>;
+  if (!sets) return <p className="p-5 text-sm text-muted-foreground">Drawing every slide at every size…</p>;
+  return (
+    <div className="flex flex-col gap-6 p-5">
+      {sets.map(({ stage, frames }) => (
+        <section key={stage.size} data-stills={stage.size} className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">
+            {sizeRatio(stage.size)} <span className="text-muted-foreground">· {stage.size} · {frames.length} pictures</span>
+          </h3>
+          <div className="flex flex-wrap gap-3">
+            {frames.map(({ at, png }) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={at} alt={`Slide ${at + 1} at ${stage.size}`} src={`data:image/png;base64,${png}`} className="w-40 rounded-lg border border-border" />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export const SCENES = [
+  {
+    id: "stage-carousel",
+    group: "Artifacts",
+    title: "A carousel, drawn on a stage",
+    state: "the template's sample post: seven slides, every kind, two frame sizes",
+    note:
+      "The carousel template (src/artifacts/carousel) drawing its own sample. The slide is the template's page in a sandboxed frame at its true 1080 px width, scaled down to fit. What to check: the arrows, the dots, the arrow keys and a swipe all turn the page, and there is no arrow before the first slide or after the last; 9:16 and 4:5 redraw the same slide in the other frame, with the words still clear of the edges; on a photo slide the words sit over the darkened lower part of the picture; nothing here follows the app's theme, because a slide is the brand's.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-long",
+    group: "Artifacts",
+    title: "A carousel whose words are too long for the slide",
+    state: "edge: the longest headline and line the template takes, in German",
+    note: "Words that do not fit the safe box are set smaller a step at a time and stop at 44 px, the smallest a slide may carry. Check both slides at both sizes: no word is cut off, none runs under where TikTok draws its buttons (the right and the bottom at 9:16), and the second slide, a photo slide with no photo yet, has a quiet ground and not a broken picture.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={CAROUSEL_LONG_RUN} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-drafting",
+    group: "Artifacts",
+    title: "A carousel whose pictures are not made yet",
+    state: "drafting: each picture is still a description",
+    note: "Before its pictures are generated, each slide shows what its picture will be, in its place. The collage's fourth cell has no description at all and is a quiet ground. Check that the words of the post (the whisper caption, the collage title and labels) are drawn as they will publish, and that nothing reads as broken.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={CAROUSEL_DRAFT_RUN} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-brand",
+    group: "Artifacts",
+    title: "A brand's version of the carousel",
+    state: "the sample post in a brand's colors, serif headlines",
+    note: "The same template and the same post, with a brand's values: its primary color is the ground of text slides, the collage and the before and after; its secondary sits behind pill captions (the last slide); headlines are set in the serif. The ink on each color is worked out, never chosen, so it always reads. Words over photos stay white. Check the text slide (5) and the pill slide (7) at both sizes.",
+    render: () => (
+      <>
+        <div className="mx-auto max-w-md p-5">
+          <StageView artifact={CAROUSEL} run={SAMPLE_CAROUSEL} values={BRAND_VALUES} />
+        </div>
+        <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} values={BRAND_VALUES} />
+      </>
+    ),
+  },
+  {
+    id: "carousel-look",
+    group: "Brand",
+    title: "The brand's carousel look, in the Brand tab",
+    state: "switched on: a headline choice and the slides as they will look",
+    note: "One switch and one choice under the brand's two colors. Switched off, only the switch and its sentence show. Switched on, the preview is the template itself drawn with the brand's values: change Headlines and the first slide's headline changes typeface; the second slide's pills take the secondary color.",
+    render: () => <CarouselLookScene />,
+  },
+  {
+    id: "stage-carousel-stills",
+    group: "Artifacts",
+    title: "The pictures a carousel publishes",
+    state: "every slide of the sample, every kind, at 9:16 and at 4:5",
+    note: "Each picture was drawn by asking the template's page for that slide as a still and drawing the still in the app, which is the only way out of a sandboxed frame. What to check: there are seven pictures in each row; each matches the same slide in the player at that size; the photo slides carry their picture.",
+    render: () => <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />,
+  },
+  {
+    id: "stage-short",
+    group: "Artifacts",
+    title: "A short video with its words on screen",
+    state: "the template's sample words over the preview's clip",
+    note: "The captioned-short template (src/artifacts/captioned-short) on a stage along time. The clip is the app's own <video>; the words are the template's page in a sandboxed frame with a clear ground, laid over it. Press play: the hook stands for the first second, then three captions come and go with the clip (the preview's clip is three seconds long). Drag the slider: the clip and the words move together. What to check: the words are clear of the top, the bottom and the right, where TikTok draws its own; they follow no theme (look at it dark: the frame must not turn white).",
+    render: () => <ShortScene />,
+  },
+  {
+    id: "stage-short-long",
+    group: "Artifacts",
+    title: "A short video whose words are too long",
+    state: "edge: the longest hook and caption, in German",
+    note: "Words that do not fit are hyphenated, then set smaller, never under 44 px, and never out of their boxes: the hook keeps to the upper part of the frame and the caption to the lower.",
+    render: () => <ShortScene run={{ ...SHORT_RUN, lang: "de", hook: { text: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der ganzen Innenstadt", until: SHORT_SECONDS }, captions: [{ text: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder und Elektroroller in der Innenstadt, sagt die Straßenverkehrsordnung", from: 0, to: SHORT_SECONDS }] }} />,
+  },
+  {
+    id: "stage-short-export",
+    group: "Artifacts",
+    title: "A short video saved with its words on it",
+    state: "one button: record the clip with the words over it",
+    note: "The export: every frame is asked of the template as a still, each stretch where the words do not change becomes one picture on a clear ground, and the clip is played onto a canvas under the right picture and recorded with its own sound. It takes as long as the clip. What to check: the saved video is an MP4, as long as the clip, and its words come and go where the preview's do.",
+    render: () => <ShortExportScene />,
+  },
+  {
+    id: "stage-contract-failed",
+    group: "Artifacts",
+    title: "A carousel whose slides break the template's contract",
+    state: "error: a slide of a kind the template has never heard of",
+    note: "The run is held to the template's data schema before anything is framed. Nothing is drawn from one that fails: the person is told, in a sentence.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={{ slides: [{ kind: "video", headline: "Not a kind of slide" }] }} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-host-too-old",
+    group: "Artifacts",
+    title: "A template this app is too old to play",
+    state: "error: a stage along steps, a way of moving this app has not learned",
+    note: "A template from a newer Duct that moves in a way this app cannot drive (it turns pages and plays time). It is the app that is behind, not the template that is broken, so the person is told to update.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={STEPPED} run={{ steps: 4 }} />
+      </div>
+    ),
+  },
   {
     id: "activity-page-trail",
     state: "every kind of line: an outside agent's edit with Undo, documents, folded scheduled runs, proposals, a failed post, a partial apply, applied changes with their trail, a linked tool, an undone edit, an older month",
@@ -3818,11 +4137,19 @@ export const SCENES = [
     ),
   },
   {
+    id: "post-template",
+    state: "every kind of slide, the last one's picture not made yet",
+    group: "PostViewport",
+    title: "A carousel post drawn by its template",
+    note: "A post made since carousels moved onto the template is drawn by it, in the stage player: 9:16 for TikTok and most platforms, 4:5 for Instagram, switched in the slide header. A post made before keeps the old engine's carousel (scene post-progress). Page through: a hook caption, a before and after with its marks, a collage, a statement whose typed \\n is a line break, and a pill caption whose picture is not made yet, which shows what it will be. No word is under 44 px or in the bottom band TikTok covers.",
+    render: () => <TemplatePostScene />,
+  },
+  {
     id: "post-video",
-    state: "no clip · one take · three takes, an older one publishing",
+    state: "no clip · one take · three takes, an older one publishing · a take the post has words for",
     group: "PostViewport",
     title: "A video post's clip and its takes",
-    note: "What a video post shows where a slideshow shows its slides. Before the first clip, an empty state that says what to do. With takes, the player shows one and the strip under it switches between them; watching a take and choosing it are two separate acts, so comparing never changes what publishes. The tick marks the take that goes out.",
+    note: "What a video post shows where a slideshow shows its slides. Before the first clip, an empty state that says what to do. With takes, the player shows one and the strip under it switches between them; watching a take and choosing it are two separate acts, so comparing never changes what publishes. The tick marks the take that goes out. The last is a post with a hook and a save line: Text on screen shows the take with them over it, and Save with the words on it records the two as one video and makes it the take that publishes (it needs a backend, so here it fails with a sentence).",
     render: () => <PostVideoScene />,
   },
   {
@@ -5363,6 +5690,37 @@ export const SCENES = [
       <div className="p-5">
         <ArtifactView artifact={ARTIFACTS["duct/artifacts/site-health"]} run={BROKEN_RUN} />
       </div>
+    ),
+  },
+  {
+    id: "search-growth-report",
+    group: "Reports",
+    title: "Search growth report",
+    state: "a full run: five numbers, a line, two tables, signals, actions",
+    note:
+      "The Search growth artifact (src/artifacts/search-growth) drawn from its sample run, through the same component a stored report opens in. The agent returned the numbers and the sentences; the layout is the artifact's. What to check: the verdict is the largest type on the page; the Change column is worked out by the app from two numbers the run carries, green up and red down; rankings is absent because this run has none (OpenSEO not connected), not drawn empty; what could not be checked is on the page, not behind a click. Narrow it to a phone: the tables scroll inside their card and the page does not.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_SAMPLE }} />
+    ),
+  },
+  {
+    id: "search-growth-report-quiet",
+    group: "Reports",
+    title: "Search growth report, a month where nothing moved",
+    state: "edge: the numbers, no tables, no signals, no actions",
+    note: "A run with a headline and nothing else to say. Every block with nothing in it is left out and the page closes up; the sources and what could not be checked stay.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_QUIET }} />
+    ),
+  },
+  {
+    id: "artifact-run-newer",
+    group: "Reports",
+    title: "A report this version of the app does not know",
+    state: "edge: a tab left open across a release",
+    note: "The stored row names an artifact this build does not carry. It is not guessed at from its data: the person is told to reload.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/not-yet" }, structured_json: {} }} />
     ),
   },
   {

@@ -104,10 +104,23 @@ class Target:
     platform: str = ""
 
 
+# The frame a slide is drawn at for every platform, and the platforms whose
+# feed shows a carousel at another. Instagram's feed is 4:5: a 9:16 slide is
+# cut to it there, top and bottom, so a post drawn by a carousel template is
+# also rendered at 4:5 and Instagram is sent that.
+DEFAULT_FRAME = "1080x1920"
+FRAME_FOR_PLATFORM: Mapping[str, str] = {"instagram": "1080x1350"}
+
+
 @dataclass(frozen=True)
 class Outgoing:
     """A post on its way to a scheduler: its words, the author's replies (the
-    adapter publishes as many as its spec says), its media in order, and when."""
+    adapter publishes as many as its spec says), its media in order, and when.
+
+    ``media_by_size`` is the same post's media drawn at another frame, as
+    (size, refs) pairs; an adapter whose spec says ``media_per_platform``
+    sends a platform the set for its ``FRAME_FOR_PLATFORM``, and every other
+    platform ``media``."""
 
     caption: str
     targets: tuple[Target, ...]
@@ -115,6 +128,7 @@ class Outgoing:
     media: tuple[MediaRef, ...] = ()
     scheduled_at: datetime | None = None
     tiktok_draft: bool = False
+    media_by_size: tuple[tuple[str, tuple[MediaRef, ...]], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -206,6 +220,9 @@ class PublisherSpec:
     # Set where the vendor says something about a platform's numbers that a
     # person has to act on (Zernio bills X's reads, so they are opt-in there).
     metrics_notes: Mapping[str, str] = field(default_factory=dict)
+    # Whether one post can carry different media for each platform, so a
+    # carousel goes to TikTok at 9:16 and to Instagram at 4:5 as one post.
+    media_per_platform: bool = False
 
     def replies_for(self, platform: str) -> int:
         return self.replies.get(platform, 0)

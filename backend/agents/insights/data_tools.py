@@ -22,6 +22,16 @@ path-traversal question this codebase should not have to answer.
 A tool gives the same progressive disclosure — an index in the cached system
 prompt, bodies on demand — with no filesystem at all, in about thirty lines.
 If ``deepagents`` ever ships a virtual skills backend, this becomes the shim.
+
+``ReadSkill`` (#645) is that same shape for Agent Skills
+----------------------------------------------------
+``build_skill_tools_lc`` mounts one more tool, for a run that fills an
+artifact: it reads a skill Duct ships by name (``agents/artifacts``), the
+``SKILL.md`` or one of the reference files beside it. Same reasoning, same
+guarantee: the skills are strings in a generated module, so there is still no
+path for a tool to walk. A skill here is words only. One that carried a
+script would be code this process runs on a model's say-so, and the artifact
+format refuses it at build time (``checkBundle`` in the app).
 """
 
 from __future__ import annotations
@@ -33,6 +43,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from agents.artifacts import skill, skill_names
 from agents.core.compaction import compact
 from agents.core.errors import safe_excerpt
 from agents.core.telemetry import tool_span
@@ -67,6 +78,52 @@ KNOWLEDGE_INDEX: dict[str, str] = {
     "rss": "RSS and Atom feeds — published is not edited, summaries are the feed's, a feed shows its newest items only.",
     "reconciliation": "Cross-platform reconciliation — comparing numbers that are not comparable.",
 }
+
+
+class ReadSkillArgs(BaseModel):
+    name: str = Field(description=f"Which skill to read. One of: {', '.join(skill_names())}.")
+    file: str = Field(
+        default="SKILL.md",
+        description="A reference file the skill names, by its path inside the skill. Leave empty for the skill itself.",
+    )
+
+
+SKILL_DESCRIPTION = (
+    "Read one of Duct's skills: the instructions for a job you are about to do, written "
+    "by the people who built the thing you are filling. Read the skill a plan names "
+    "BEFORE fetching anything; it says which pull fills which part and what to leave out. "
+    "A skill may name reference files beside it; read one by passing its path as `file`."
+)
+
+
+def build_skill_tools_lc(*, log_prefix: str = "agent") -> list:
+    """ReadSkill as a LangChain tool. Nothing to scope: every skill is one
+    Duct ships, the same for every project, and it reads nothing of anyone's.
+
+    Not on ``ACTIVITY_TOOLS``: the only run that mounts it today is the
+    unattended report, which nobody is watching. When a chat mounts it, it
+    gets a mapper there like any other tool.
+    """
+    from langchain_core.tools import StructuredTool
+
+    async def read_skill(name: str, file: str = "SKILL.md") -> str:
+        with tool_span(tool_name="ReadSkill", agent_name=log_prefix):
+            found = skill(name)
+            if found is None:
+                return json.dumps({"status": "no_skill", "name": name, "available": skill_names()})
+            body = found["files"].get((file or "SKILL.md").strip().lstrip("./"))
+            if body is None:
+                return json.dumps({"status": "no_file", "name": name, "file": file, "available": sorted(found["files"])})
+            return body
+
+    return [
+        StructuredTool.from_function(
+            coroutine=read_skill,
+            name="ReadSkill",
+            description=SKILL_DESCRIPTION,
+            args_schema=ReadSkillArgs,
+        )
+    ]
 
 
 class FetchDataArgs(BaseModel):
