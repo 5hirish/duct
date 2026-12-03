@@ -98,7 +98,13 @@ def disk_path_for_public_url(url: str) -> Path | None:
     rel = url[len(PUBLIC_URL_PREFIX) + 1:]
     # Defend against path traversal — accept only forward components.
     parts = [p for p in rel.split("/") if p and p not in ("..", ".")]
-    return _DISK_ROOT.joinpath(*parts)
+    path = _DISK_ROOT.joinpath(*parts)
+    # And against a link inside the library that points out of it: what the
+    # path resolves to must still be in the library. Callers include routes
+    # that read a url the agent wrote (routes/content.py _pictures_as_data).
+    if not path.resolve().is_relative_to(_DISK_ROOT.resolve()):
+        return None
+    return path
 
 
 # ---------------------------------------------------------------------------

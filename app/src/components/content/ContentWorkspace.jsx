@@ -14,12 +14,48 @@ import {
   contentSessionBody,
   getPost,
   getSlideRenderDoc,
+  getSlideRun,
   mediaUrl,
   postSlideRender,
 } from "../../lib/contentApi";
 import { ContentEvent, ContentStep, STEP_LABELS } from "../../lib/contentEvents";
 import { feedFromHistory } from "../../lib/contentFeed";
 import { captureSlideDocToPng } from "../../lib/slideCapture";
+import { carouselRun, templateFor } from "../../lib/carouselRun";
+import { mediaLinks } from "../../lib/artifactFormat";
+import { brandVersion } from "../../lib/carouselBrand";
+
+/**
+ * One slide drawn by its post's carousel template, for the agent's
+ * render_slide: `{ png, sizes }`, the first of the template's frames as the
+ * main render and the rest by size. Null when the old engine draws the post,
+ * or this app has no version of its template: the caller then asks for the
+ * engine's doc. The template, and the code that draws stills, load only here:
+ * most sessions never render a slide.
+ */
+async function renderWithTemplate(sessionId, event) {
+  const found = await getSlideRun(sessionId, event.post_id, event.slide_id);
+  if (!found?.drawn_by_template) return null;
+  const [{ ARTIFACTS }, { captureSizes }] = await Promise.all([import("@/artifacts/index.gen"), import("@/lib/stageCapture")]);
+  const artifact = templateFor({ carousel_template: found.template }, ARTIFACTS);
+  if (!artifact) return null;
+  const run = carouselRun([found.slide]);
+  const media = found.pictures || {};
+  // A picture the server could not read would be drawn as "not made yet",
+  // saved, and published that way. Better the render fails: the agent is
+  // told, and the slide keeps no render until it can be drawn whole.
+  const unread = mediaLinks(run).filter((link) => !link.uri.startsWith("data:") && !media[link.uri]);
+  if (unread.length) throw new Error(`${unread.length} picture(s) could not be read`);
+  const [main, ...rest] = await captureSizes({
+    artifact,
+    run,
+    media,
+    // The project's own version of the template, when it keeps one.
+    values: brandVersion(found.brand, artifact).values,
+    sizes: artifact.manifest.stage.sizes,
+  });
+  return { png: main.frames[0].png, sizes: Object.fromEntries(rest.map((set) => [set.stage.size, set.frames[0].png])) };
+}
 
 /**
  * Universal split-pane workspace for the content agent.
@@ -156,20 +192,29 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
     }
   }
 
-  // The agent asked to SEE a composed slide: fetch the self-contained doc,
-  // rasterize it in the browser (1080×1920), and POST the PNG back. On any
+  // The agent asked to SEE a composed slide: draw it in the browser and POST
+  // the PNG back. A post drawn by a carousel template is drawn by it at every
+  // frame it has (9:16 for the agent and most platforms, 4:5 for Instagram);
+  // any other post by the old engine's self-contained doc, at 9:16. On any
   // failure we POST an empty result so the agent's render_slide tool fails fast.
   async function handleSlideRender(event, sessionId) {
     if (!sessionId) return;
     let png = "";
+    let sizes = {};
     try {
-      const { html } = await getSlideRenderDoc(sessionId, event.post_id, event.slide_id);
-      png = await captureSlideDocToPng(html);
+      const drawn = await renderWithTemplate(sessionId, event);
+      if (drawn) {
+        ({ png, sizes } = drawn);
+      } else {
+        const { html } = await getSlideRenderDoc(sessionId, event.post_id, event.slide_id);
+        png = await captureSlideDocToPng(html);
+      }
     } catch {
       png = "";
+      sizes = {};
     }
     try {
-      await postSlideRender(sessionId, { render_id: event.render_id, image_base64: png });
+      await postSlideRender(sessionId, { render_id: event.render_id, image_base64: png, sizes });
     } catch {
       /* the tool will time out and degrade gracefully */
     }

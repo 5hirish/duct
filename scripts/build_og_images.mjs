@@ -47,6 +47,7 @@ const PAGES = {
   "changelog": { title: "What changed in Duct.", sub: "Release notes, newest first: connectors, agents, desktop builds." },
   "tools": { title: "Free tools for growth teams.", sub: "Calculators and generators that run in your browser. No account." },
   "blog": { title: "What your tools don't tell you on their own.", sub: "Growth without a data team, and an open-source agent built in the open." },
+  "docs": { title: "The fact sheets behind Duct.", sub: "The data model, the agent contract, where credentials live, and a map of the code. Generated from the repository." },
   // The integrations pages are generated (scripts/build_integrations.py), which
   // refuses a connector page whose card is missing; `logo` is a file in
   // site/assets/icons, drawn on a white tile where a shot would go.
@@ -181,7 +182,21 @@ async function card(slug, { title, sub, shot, art, kicker, logo }) {
   return size_;
 }
 
-const ALL = { ...PAGES, ...blogCards() };
+// Fact sheets take their title from the document itself (its h1) and the line
+// under it from docs/factsheets.json, the same description their page carries
+// (scripts/build_docs.py refuses a page whose card is missing).
+function docsCards() {
+  const cards = {};
+  for (const page of JSON.parse(readFileSync(join(REPO, "docs/factsheets.json"), "utf8"))) {
+    const text = readFileSync(join(REPO, page.source), "utf8");
+    const m = page.source.endsWith(".html") ? text.match(/<h1[^>]*>(.*?)<\/h1>/) : text.match(/^# (.+)$/m);
+    if (!m) throw new Error(`${page.source}: no title (an h1) to draw`);
+    cards[`docs/${page.slug}`] = { kicker: "Docs", title: m[1].trim(), sub: page.description };
+  }
+  return cards;
+}
+
+const ALL = { ...PAGES, ...blogCards(), ...docsCards() };
 let total = 0;
 for (const [slug, spec] of Object.entries(ALL)) total += await card(slug, spec);
 console.log(`${Object.keys(ALL).length} cards in site/assets/og, ${Math.round(total / 1024)} KB together`);

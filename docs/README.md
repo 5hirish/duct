@@ -1,6 +1,6 @@
 # Duct docs
 
-**Author:** Shirish Kadam · **Updated:** 2026-10-25
+**Author:** Shirish Kadam · **Updated:** 2026-11-30
 
 How Duct is built, what was decided and why, written for the next person on
 the team. Product strategy, go-to-market and the deployment runbooks live in a
@@ -35,6 +35,21 @@ Agent conventions are rules, not docs: they live in each area's `AGENTS.md`
 (backend agents in [`backend/AGENTS.md`](../backend/AGENTS.md)). Cross-agent
 design and per-agent plans are records in `engineering/`. Add a `README.md` to
 a folder only when its purpose is not obvious from its name.
+
+## Published on the site
+
+The references a reader wants before installing anything are also pages on
+[getduct.ai/docs](https://getduct.ai/docs/), rendered from the files here,
+so there is one copy to maintain.
+
+- **[`factsheets.json`](factsheets.json) is the list:** slug, source file,
+  kicker, and the description the page and its share card carry.
+- **References only.** A record is frozen on its date and would be read as
+  current on a page that looks live.
+- **CI fails when a page lags its source.** Edit a published doc, then run
+  `python3 scripts/build_docs.py`; a relative link to a path that no longer
+  exists fails the build. The steps to publish one more are in
+  [`site/AGENTS.md`](../site/AGENTS.md#docs-pages-docs).
 
 ## Naming
 

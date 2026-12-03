@@ -19,10 +19,14 @@ import { withFramePolicy } from "@/lib/framePolicy";
 const StoredAuditReport = lazy(() => import("@/components/audit/StoredAuditReport"));
 const ChartSpecView = lazy(() => import("./ChartSpecView"));
 const GrowthReportView = lazy(() => import("@/components/content/report/GrowthReportView"));
+const StoredArtifactRun = lazy(() => import("./StoredArtifactRun"));
 
 export const CONTENT_TYPES = {
   REPORT_JSON: "application/vnd.duct.report+json",
   GROWTH_REPORT_JSON: "application/vnd.duct.growth-report+json",
+  // One run of an artifact: the data, with the artifact it fills named in
+  // `meta.artifact_id` (backend/service/artifact_store.py ARTIFACT_RUN_JSON).
+  ARTIFACT_RUN_JSON: "application/vnd.duct.artifact-run+json",
   TABLE_JSON: "application/vnd.duct.table+json",
   CHART_JSON: "application/vnd.duct.chart+json",
   DIFF_JSON: "application/vnd.duct.diff+json",
@@ -262,7 +266,16 @@ export default function ArtifactRenderer({ artifact, content }) {
   const ct = artifact?.content_type || "";
   const structured = artifact?.structured_json?.structured_data || null;
 
-  // The Analytics tab's growth report: blocks the app draws from structured_json.
+  // A run of an artifact: the artifact's own layout, filled from structured_json.
+  if (ct === CONTENT_TYPES.ARTIFACT_RUN_JSON) {
+    return (
+      <Suspense fallback={<SkeletonDocument className="p-2" label={t`Loading the artifact`} />}>
+        <StoredArtifactRun artifact={artifact} className="p-4" />
+      </Suspense>
+    );
+  }
+  // A growth report written before its template became an artifact (#645),
+  // and the three templates that have not yet: blocks drawn from structured_json.
   if (ct === CONTENT_TYPES.GROWTH_REPORT_JSON) {
     const report = artifact?.structured_json || null;
     return report ? (

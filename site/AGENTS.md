@@ -69,15 +69,16 @@ use` stop the old `dev_server.py` rather than picking another port.
 **An extensionless URL is its file**: `/about` is `site/about.html`, a folder
 URL (`/blog/`, `/tools/`) is its `index.html`. Canonicals and `sitemap.xml` use
 the same extensionless form (`check-pages.py` fails a canonical with `.html`);
-`/changelog/` and `/blog/` keep the trailing slash (`_redirects`).
+`/changelog/`, `/blog/` and `/docs/` keep the trailing slash (`_redirects`).
 
-Three trees are **generated and never edited by hand**: the next run
+Four trees are **generated and never edited by hand**: the next run
 overwrites the edit.
 
 | Tree | Generator |
 |---|---|
 | `integrations/*.html` | `scripts/build_integrations.py` |
 | `blog/<slug>.html`, and the grid between the `blog-index` markers in `blog/index.html` | `scripts/build_blog.py` |
+| `docs/…` (the fact sheets, from the repository's `docs/` folder) | `scripts/build_docs.py` |
 | `<lang>/…` (`es`, `pt-br`, `de`, `ja`, `zh-cn`), and the `hreflang` block in every English page | `scripts/build_site_i18n.py` |
 
 `blog/post.html` is a `noindex` redirect shim for old `?slug=` links.
@@ -312,6 +313,25 @@ writing, illustration, front matter, rendering, the three listings and the
 cadence. The Markdown subset, the generated structured data and link posts are
 in the docstring of `scripts/build_blog.py`.
 
+## Docs pages (`docs/`)
+
+The references in the repository's `docs/` folder, published without a
+second copy to maintain. `docs/factsheets.json` names which ones (slug,
+source, kicker, description); `scripts/build_docs.py` renders each into
+`docs/<slug>.html` with the blog's nav and footer, and its docstring holds
+the Markdown subset and the link rules. English only, like the blog.
+
+- **References only.** A dated record is frozen on its date and would be read
+  as current.
+- **A self-contained HTML doc is framed, not restyled.** The architecture map
+  is copied verbatim to `docs/embed/<slug>.html` (`noindex`) and shown in an
+  iframe. `_headers` lets `/docs/embed/*` be framed by this site alone; every
+  other path refuses framing. `check-pages.py` skips the embeds on purpose.
+- **To publish one more:** add it to the manifest, run
+  `node scripts/build_og_images.mjs` (on a Mac: the cards need Georgia), then
+  `python3 scripts/build_docs.py`, and add its URL to `sitemap.xml` and the
+  Documentation section of `llms.txt`. `--check` fails until both list it.
+
 ## Translated pages (`site/<lang>/`)
 
 The site ships in English, Spanish, Brazilian Portuguese, German, Japanese and
@@ -334,8 +354,8 @@ same checks as CI.
 - **The URL names the language.** No redirect by browser language; the
   switcher goes to the same page in the chosen language and remembers it in
   `localStorage` (`duct_site_lang`).
-- **Not translated:** the blog and the changelog (content decisions), `404.html`
-  (Pages serves one 404 for every miss), and OG cards.
+- **Not translated:** the blog, the changelog and the docs pages (content
+  decisions), `404.html` (Pages serves one 404 for every miss), and OG cards.
 - Catalogues are gettext PO under `site/i18n/`. A string that leaves the pages
   keeps its translation as obsolete (`#~`), so it is not paid for twice.
 
