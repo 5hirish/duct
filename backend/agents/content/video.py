@@ -36,6 +36,21 @@ def is_video_asset(asset: ContentAsset) -> bool:
     return str(asset.mime_type or "").startswith("video/")
 
 
+def made_by_model(asset: ContentAsset) -> bool:
+    """A model made this file, so TikTok's AI-generated label covers it.
+
+    An upload is the person's own. A take the app exported with the words on
+    it (``source="export"``) copies its source's ``model``, so it is a model's
+    only when the clip under the words was: labelling a person's own footage
+    as AI-made is as wrong as leaving a generated clip unlabelled."""
+    source = asset.source or "upload"
+    if source == "upload":
+        return False
+    if source == "export":
+        return bool(asset.model)
+    return True
+
+
 def cut_of(asset: ContentAsset) -> dict[str, Any]:
     """What ``content_posts.video`` stores for a chosen take. Everything but
     the ids comes from the asset's own params, so re-choosing an older take
@@ -53,7 +68,7 @@ def cut_of(asset: ContentAsset) -> dict[str, Any]:
         "first_frame_url": params.get("first_frame_url") or "",
         "cost_usd": params.get("cost_usd"),
         # A model made it, so TikTok's AI-generated label applies.
-        "generated": (asset.source or "upload") != "upload",
+        "generated": made_by_model(asset),
         # A take the app saved with the video's words on it, and the take it
         # was made from (routes/content.py save_post_take).
         "words_on_screen": bool(params.get("words_on_screen")),

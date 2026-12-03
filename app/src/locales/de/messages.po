@@ -15302,13 +15302,13 @@ msgstr "Was diese Seite enthalten wird"
 msgid "What this plan tests"
 msgstr "Was dieser Plan testet"
 
-#: src/lib/searchGrowthCopy.js
-msgid "What to fix first"
-msgstr "Was zuerst zu beheben ist"
-
 #: src/components/content/AccountsTab.jsx
 msgid "What to expect"
 msgstr "Was du erwarten kannst"
+
+#: src/lib/searchGrowthCopy.js
+msgid "What to fix first"
+msgstr "Was zuerst zu beheben ist"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"

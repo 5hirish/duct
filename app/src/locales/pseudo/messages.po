@@ -15297,12 +15297,12 @@ msgstr ""
 msgid "What this plan tests"
 msgstr ""
 
-#: src/lib/searchGrowthCopy.js
-msgid "What to fix first"
-msgstr ""
-
 #: src/components/content/AccountsTab.jsx
 msgid "What to expect"
+msgstr ""
+
+#: src/lib/searchGrowthCopy.js
+msgid "What to fix first"
 msgstr ""
 
 #: src/components/content/AccountsTab.jsx

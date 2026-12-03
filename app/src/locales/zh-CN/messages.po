@@ -13811,13 +13811,13 @@ msgstr "此页面将包含什么"
 msgid "What this plan tests"
 msgstr "此计划测试什么"
 
-#: src/lib/searchGrowthCopy.js
-msgid "What to fix first"
-msgstr "优先修复事项"
-
 #: src/components/content/AccountsTab.jsx
 msgid "What to expect"
 msgstr "预期效果"
+
+#: src/lib/searchGrowthCopy.js
+msgid "What to fix first"
+msgstr "优先修复事项"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"

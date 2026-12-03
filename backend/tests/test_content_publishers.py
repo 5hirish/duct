@@ -340,6 +340,21 @@ def test_x_numbers_not_synced_yet_say_they_are_opt_in_on_zernio(db, project, own
 # --- TikTok's AI-generated label ---------------------------------------------------
 
 
+def test_a_take_saved_with_words_is_labelled_only_when_its_clip_was_generated():
+    # The app's "Save with the words on it" stores source="export" and copies
+    # the source take's model: the person's own footage stays unlabelled.
+    from agents.content.video import made_by_model
+    from models.content import ContentAsset
+
+    def take(source, model=""):
+        return ContentAsset(url="u", mime_type="video/mp4", asset_type="generated", source=source, model=model)
+
+    assert made_by_model(take("seedance", "bytedance/seedance-2")) is True
+    assert made_by_model(take("export", "bytedance/seedance-2")) is True
+    assert made_by_model(take("export")) is False
+    assert made_by_model(take("upload")) is False
+
+
 def test_zernio_labels_a_generated_tiktok_video_and_never_a_photo_post():
     from service.zernio.publisher import _platform_data
 

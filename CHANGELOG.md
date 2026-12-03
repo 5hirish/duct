@@ -54,6 +54,23 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **The review checks whether readers got the point, not only whether they
+  liked it.** Each persona says back what the post told them, in their own
+  words, and the review grades it against what the post set out to say. A new
+  draft most readers cannot say back goes back for one rewrite, with what
+  they heard instead. The Review panel shows each reader's take-away and how
+  many got the point.
+- **A video that lost people in its first three seconds is re-cut, not
+  dropped.** The plan lists each one with the openings its review wrote and
+  never used, and gives it a day: the same video, opening another way. A
+  topic whose opening never got viewers to second 3 has not been tested yet.
+- **A TikTok search says whether strangers win on a topic**: how many small
+  accounts (under 10,000 followers) passed 50,000 plays. The plan prefers
+  topics where they do, and calls the rest a niche.
+- **A TikTok video is judged on its first three seconds.** The share of
+  viewers still watching at 3 seconds comes in from Zernio, or is typed in
+  from TikTok's own analytics, and the plan reads it before any other number:
+  which openings held people, 75% or more to repeat and under 60% to re-cut.
 - **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
   slides** (#657). A carousel post made from now on is drawn by Duct's
   carousel template: the same caption styles and kinds of slide as before,
@@ -85,23 +102,6 @@ published without one. The same script, with no arguments, holds
   review judges the hook on them: something filling the frame at once and
   changing by the time a thumb moves. After making a clip, the writer looks
   too, and offers another take when the opening holds still.
-- **The review checks whether readers got the point, not only whether they
-  liked it.** Each persona says back what the post told them, in their own
-  words, and the review grades it against what the post set out to say. A new
-  draft most readers cannot say back goes back for one rewrite, with what
-  they heard instead. The Review panel shows each reader's take-away and how
-  many got the point.
-- **A video that lost people in its first three seconds is re-cut, not
-  dropped.** The plan lists each one with the openings its review wrote and
-  never used, and gives it a day: the same video, opening another way. A
-  topic whose opening never got viewers to second 3 has not been tested yet.
-- **A TikTok search says whether strangers win on a topic**: how many small
-  accounts (under 10,000 followers) passed 50,000 plays. The plan prefers
-  topics where they do, and calls the rest a niche.
-- **A TikTok video is judged on its first three seconds.** The share of
-  viewers still watching at 3 seconds comes in from Zernio, or is typed in
-  from TikTok's own analytics, and the plan reads it before any other number:
-  which openings held people, 75% or more to repeat and under 60% to re-cut.
 - **The artifact format** (#630): the audit's report is the first thing built
   as an artifact, one self-contained folder (manifest, layout, data schema,
   its own blocks, tests and editing notes) that the app draws from a run of
@@ -117,9 +117,6 @@ published without one. The same script, with no arguments, holds
   but wrong numbers (attribution windows, sampling, double counting), so its
   agents read Google Ads, GA4, Search Console and the rest without them, and
   nothing said so. The hosted app always had them.
-
-### Fixed
-
 - A completion rate under 1%, the usual reading on TikTok, was read as a
   fraction (0.85% as 85%) when the plan ranked post types, so a video almost
   nobody finished could look like the best format.

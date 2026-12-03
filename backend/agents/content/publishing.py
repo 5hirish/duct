@@ -57,7 +57,7 @@ from sqlmodel import Session, select
 
 from agents.content.channels import copy_problems, primary_channel, resolve
 from agents.content.schema import ContentStatus, TEXT_POST_TYPE
-from agents.content.video import VIDEO_POST_TYPE, publish_asset
+from agents.content.video import VIDEO_POST_TYPE, made_by_model, publish_asset
 from models.content import ContentAsset, ContentSocialLink
 from service import storage
 from service.content_metrics import merge_synced_metrics
@@ -275,7 +275,7 @@ def _media_file(asset: ContentAsset, position: int) -> MediaFile:
         url=asset.url,
         name=asset.filename or PurePosixPath(asset.url).name or f"media-{position}",
         mime_type=asset.mime_type or "image/png",
-        generated=(asset.source or "upload") != "upload",
+        generated=made_by_model(asset),
     )
 
 
