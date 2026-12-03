@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import Any
 
 from google.oauth2.credentials import Credentials
@@ -150,6 +151,47 @@ RETURN_ROWS = 300
 _ROW_KEYS = {"query": "query", "page": "page"}
 
 
+def _query_rows(
+    site_url: str,
+    date_from: str,
+    date_to: str,
+    dimensions: list[str],
+    *,
+    refresh_token: str,
+    client_id: str,
+    client_secret: str,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Every row of one Search Analytics report, as the API sends them, and the
+    response's ``metadata``.
+
+    ``dataState: all`` because ``final`` zeroes the last two or three days,
+    which reads as a traffic cliff at the end of every window.
+    """
+    service = _build_service(
+        refresh_token=refresh_token,
+        client_id=client_id,
+        client_secret=client_secret,
+    )
+    fetched: list[dict[str, Any]] = []
+    metadata: dict[str, Any] = {}
+    for page in range(_MAX_PAGES):
+        body = {
+            "startDate": date_from,
+            "endDate": date_to,
+            "dimensions": dimensions,
+            "dataState": "all",
+            "rowLimit": _API_PAGE_ROWS,
+            "startRow": page * _API_PAGE_ROWS,
+        }
+        resp = service.searchanalytics().query(siteUrl=site_url.strip(), body=body).execute()
+        metadata = metadata or resp.get("metadata") or {}
+        batch = resp.get("rows", [])
+        fetched.extend(batch)
+        if len(batch) < _API_PAGE_ROWS:
+            break
+    return fetched, metadata
+
+
 def _search_analytics(
     site_url: str,
     date_from: str,
@@ -170,30 +212,11 @@ def _search_analytics(
     fetched, the ones returned are the highest-impression rows, and the
     envelope says how much of the whole they cover so the agent can say
     "partial" instead of reading a missing row as zero.
-
-    ``dataState: all`` because ``final`` zeroes the last two or three days,
-    which reads as a traffic cliff at the end of every window.
     """
-    service = _build_service(
-        refresh_token=refresh_token,
-        client_id=client_id,
-        client_secret=client_secret,
+    fetched, _ = _query_rows(
+        site_url, date_from, date_to, dimensions,
+        refresh_token=refresh_token, client_id=client_id, client_secret=client_secret,
     )
-    fetched: list[dict[str, Any]] = []
-    for page in range(_MAX_PAGES):
-        body = {
-            "startDate": date_from,
-            "endDate": date_to,
-            "dimensions": dimensions,
-            "dataState": "all",
-            "rowLimit": _API_PAGE_ROWS,
-            "startRow": page * _API_PAGE_ROWS,
-        }
-        resp = service.searchanalytics().query(siteUrl=site_url.strip(), body=body).execute()
-        batch = resp.get("rows", [])
-        fetched.extend(batch)
-        if len(batch) < _API_PAGE_ROWS:
-            break
 
     rows: list[dict[str, Any]] = []
     for row in fetched:
@@ -282,6 +305,98 @@ def fetch_gsc_query_page(
         site_url, date_from, date_to, ["query", "page"], "gsc_query_page",
         refresh_token=refresh_token, client_id=client_id, client_secret=client_secret,
     )
+
+
+def daily_report(
+    fetched: list[dict[str, Any]], metadata: dict[str, Any], date_from: str, date_to: str
+) -> dict[str, Any]:
+    """The by-day envelope, from Search Analytics rows keyed by date.
+
+    Three things a chart of the raw rows gets wrong:
+
+    * **The newest days are not final.** Google names the first one in
+      ``metadata.first_incomplete_date`` when the window reaches it, and every
+      row from that day on carries ``final: False``. Without the flag the tail
+      of every recent window is a drop that is not there.
+    * **A day with no impressions has no row.** Between the first and last day
+      Google sent, a missing day is a zero, so it is written as one; a line
+      drawn through the gap would hide it.
+    * **Outside those days nothing is known.** Before the first row and after
+      the last, a missing day is either one Search Console has no data for
+      (older than its 16 months, not counted yet) or a real zero, and the
+      response cannot say which. Those days get no row, and ``data_quality``
+      says where the series stops short of the window.
+
+    Public because the eval world (``tests/eval/cases/solo_world.py``) builds
+    its series through it, so the simulated account cannot drift from this
+    shape.
+    """
+    by_day = {str(row["keys"][0]): row for row in fetched if row.get("keys")}
+    first_incomplete = str(metadata.get("first_incomplete_date") or "")
+
+    rows: list[dict[str, Any]] = []
+    if by_day:
+        day, last = date.fromisoformat(min(by_day)), date.fromisoformat(max(by_day))
+        while day <= last:
+            iso = day.isoformat()
+            row = by_day.get(iso, {})
+            rows.append(
+                {
+                    "date": iso,
+                    "clicks": float(row.get("clicks", 0.0)),
+                    "impressions": float(row.get("impressions", 0.0)),
+                    # ISO dates order as strings. The first incomplete day is
+                    # itself incomplete.
+                    "final": not first_incomplete or iso < first_incomplete,
+                }
+            )
+            day += timedelta(days=1)
+
+    notes: list[str] = []
+    provisional = [r["date"] for r in rows if not r["final"]]
+    if provisional:
+        notes.append(
+            f"not final: {provisional[0]} to {provisional[-1]} ({len(provisional)} days). Google is "
+            "still counting them and their clicks and impressions will rise, so a fall "
+            "across these days is not a drop. Totals include them."
+        )
+    if rows and (rows[0]["date"] > date_from or rows[-1]["date"] < date_to):
+        notes.append(
+            f"partial window: Search Console sent rows for {rows[0]['date']} to {rows[-1]['date']} only. "
+            "The days outside that have no row (not counted yet, older than Search Console keeps, "
+            "or no impressions), so do not chart them as zero."
+        )
+    return {
+        "report_type": "gsc_daily_performance",
+        "date_range": f"{date_from} to {date_to}",
+        "row_count": len(rows),
+        **({"first_incomplete_date": first_incomplete} if provisional else {}),
+        **({"data_quality": notes} if notes else {}),
+        "rows": rows,
+    }
+
+
+def fetch_gsc_daily_performance(
+    site_url: str,
+    date_from: str,
+    date_to: str,
+    *,
+    refresh_token: str,
+    client_id: str,
+    client_secret: str,
+) -> dict[str, Any]:
+    """Organic clicks and impressions for each day, oldest first.
+
+    The one Search Console view with a date on it: the series behind a
+    clicks-over-time chart, and the only way to say which day a drop began.
+    Search Console keeps 16 months, so a window is at most some 490 rows and
+    none are cut.
+    """
+    fetched, metadata = _query_rows(
+        site_url, date_from, date_to, ["date"],
+        refresh_token=refresh_token, client_id=client_id, client_secret=client_secret,
+    )
+    return daily_report(fetched, metadata, date_from, date_to)
 
 
 GSC_META = ConnectorMeta(

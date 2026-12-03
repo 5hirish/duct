@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getduct.ai/schemas/artifacts/carousel/values/v1.json",
+  "title": "What a brand's version of the carousel may set",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ground": {
+      "$ref": "#/$defs/colour"
+    },
+    "ink": {
+      "$ref": "#/$defs/colour"
+    },
+    "accent": {
+      "$ref": "#/$defs/colour"
+    },
+    "accentInk": {
+      "$ref": "#/$defs/colour"
+    },
+    "headline": {
+      "enum": [
+        "sans",
+        "serif"
+      ]
+    }
+  },
+  "$defs": {
+    "colour": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    }
+  }
+}
