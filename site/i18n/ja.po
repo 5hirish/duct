@@ -7684,6 +7684,10 @@ msgid "Discussions"
 msgstr "ディスカッション"
 
 #: partials/footer-expanded.html
+msgid "Docs"
+msgstr "ドキュメント"
+
+#: partials/footer-expanded.html
 msgid "Download for Desktop"
 msgstr "デスクトップ版をダウンロード"
 

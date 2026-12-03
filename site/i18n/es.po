@@ -7973,6 +7973,10 @@ msgid "Discussions"
 msgstr "Debates"
 
 #: partials/footer-expanded.html
+msgid "Docs"
+msgstr "Documentación"
+
+#: partials/footer-expanded.html
 msgid "Download for Desktop"
 msgstr "Descargar para escritorio"
 
