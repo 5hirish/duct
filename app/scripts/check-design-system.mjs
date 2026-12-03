@@ -98,6 +98,7 @@ const RULES = [
       // Off-screen render surfaces and exported artwork: a slide is a picture
       // with its own ground, and it is captured, not displayed.
       ["lib/slideCapture.js", "the off-screen capture frame, never on screen"],
+      ["lib/clipCapture.js", "the ground behind a video still sent to the model, never on screen"],
       ["artifacts/index.gen.js", "generated: a carousel template's page, whose slide is the brand's picture and follows no theme"],
       ["lib/carouselBrand.js", "the white and black ink worked out for a brand's own colour on a slide"],
       ["lib/__tests__/carouselBrand.test.js", "brand colours as a person types them, and the ink for each"],
