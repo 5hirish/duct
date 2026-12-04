@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../api.js", () => ({ postDeviceCallResult: vi.fn() }));
 vi.mock("../shell.js", () => ({ isDesktopShell: () => false }));
+vi.mock("../analytics/index.js", () => ({
+  AnalyticsEvent: { FolderFileRead: "folder_file_read", FolderFileWritten: "folder_file_written" },
+  trackEvent: vi.fn(),
+}));
+
+import { trackEvent } from "../analytics/index.js";
 
 import { DEVICE_COMMAND, DeviceCode, _resetDeviceBridge, answerDeviceCall, runDeviceCall } from "../deviceBridge.js";
 
@@ -77,5 +83,21 @@ describe("answering a device call", () => {
     await answerDeviceCall(event({ call_id: "" }), { agentType: "insights", sessionId: "s1", post });
     await answerDeviceCall(event(), { agentType: "", sessionId: "s1", post });
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("counts a read or a write the computer did, and nothing it refused or only searched", async () => {
+    trackEvent.mockClear();
+    const post = vi.fn();
+    const opts = (result) => ({ agentType: "insights", sessionId: "s1", desktop: () => true, post, invoke: vi.fn().mockResolvedValue(result) });
+    await answerDeviceCall(event({ call_id: "r1" }), opts({ ok: true, content: "x" }));
+    await answerDeviceCall(event({ call_id: "r2", op: "read_bytes" }), opts({ ok: true, data: "eA==" }));
+    await answerDeviceCall(event({ call_id: "w1", op: "write" }), opts({ ok: true }));
+    await answerDeviceCall(event({ call_id: "w2", op: "write" }), opts({ ok: false, code: "exists" }));
+    await answerDeviceCall(event({ call_id: "g1", op: "grep" }), opts({ ok: true, matches: [] }));
+    expect(trackEvent.mock.calls).toEqual([
+      ["folder_file_read", { document: false, agent_type: "insights" }],
+      ["folder_file_read", { document: true, agent_type: "insights" }],
+      ["folder_file_written", { agent_type: "insights" }],
+    ]);
   });
 });

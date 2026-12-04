@@ -8,7 +8,10 @@
 // with its own words: the TikTok search, because it spends the project's
 // Apify credits (agents/content/discover.py), and every publish, because a
 // post in front of people is the one thing the agent cannot take back
-// (agents/content/publishing.publish_card).
+// (agents/content/publishing.publish_card). And two decisions about a folder
+// the person attached (#603, agents/core/device_backend.py): moving a file to
+// the Trash, and changing a file Duct did not make. There the "server" is the
+// folder and the "tool" the file, a name inside the folder, never a path.
 //
 // A publish card shows every word that goes out, whole, and carries a
 // fingerprint of it; Approve sends the fingerprint back, so an edit made
@@ -23,8 +26,9 @@
 // without the call and says what it could not do.
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Folder } from "lucide-react";
 import { Trans } from "@lingui/react/macro";
+import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { serverSite } from "@/lib/mcpServers";
@@ -37,25 +41,50 @@ const WHY_ALWAYS_ASKS = "always_asks";
 const WHY_SPENDS_CREDITS = "spends_credits";
 // Backend WHY_PUBLISHES (agents/content/publishing.py).
 const WHY_PUBLISHES = "publishes";
+// Backend WHY_TRASHES and WHY_EDITS (agents/core/device_backend.py).
+const WHY_TRASHES = "trashes_file";
+const WHY_EDITS = "edits_their_file";
 
 export default function ToolApproval({ request, onAnswer, disabled }) {
   // A publish opens with what goes out showing: where and when are the
   // decision, not a detail behind a click.
-  const [open, setOpen] = useState(request.why === WHY_PUBLISHES);
+  // So does an edit to someone's file: the change is the decision.
+  const [open, setOpen] = useState(request.why === WHY_PUBLISHES || request.why === WHY_EDITS);
   const serverName = request.server_name || request.server || "";
   const toolName = request.tool_title || request.tool || "";
   const preview = String(request.arguments || "").trim();
   const hasArguments = !EMPTY_ARGUMENTS.has(preview);
   const spends = request.why === WHY_SPENDS_CREDITS;
   const publishes = request.why === WHY_PUBLISHES;
+  const trashes = request.why === WHY_TRASHES;
+  const edits = request.why === WHY_EDITS;
+  const inFolder = trashes || edits;
+
+  const answer = (approved) => {
+    // #603's question: does a person trust the agent with a delete at all.
+    if (trashes) trackEvent(approved ? AnalyticsEvent.FolderDeleteApproved : AnalyticsEvent.FolderDeleteDeclined);
+    // A card that carries a fingerprint (a publish) sends it back with the
+    // yes: the backend sends only the version this card showed.
+    onAnswer(approved && request.fingerprint ? { approved, fingerprint: request.fingerprint } : { approved });
+  };
 
   return (
     <div className="my-3 space-y-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
       <div className="flex items-start gap-2.5">
-        <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
+        {inFolder ? (
+          <span className="conn-entity-avatar grid place-items-center text-muted-foreground" aria-hidden="true">
+            <Folder className="size-3.5" />
+          </span>
+        ) : (
+          <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
+        )}
         <div className="min-w-0 space-y-0.5">
           <p className="text-sm font-semibold break-words">
-            {publishes ? (
+            {trashes ? (
+              <Trans>Move {toolName} from {serverName} to the Trash?</Trans>
+            ) : edits ? (
+              <Trans>Change {toolName} in {serverName}?</Trans>
+            ) : publishes ? (
               <Trans>Publish this post through {serverName}?</Trans>
             ) : spends ? (
               <Trans>Search TikTok with {serverName}?</Trans>
@@ -79,7 +108,13 @@ export default function ToolApproval({ request, onAnswer, disabled }) {
             className="inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <ChevronRight className={`size-3 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
-            {publishes ? <Trans>What goes out, and when</Trans> : <Trans>What it will send</Trans>}
+            {edits ? (
+              <Trans>What it will change</Trans>
+            ) : publishes ? (
+              <Trans>What goes out, and when</Trans>
+            ) : (
+              <Trans>What it will send</Trans>
+            )}
           </button>
           {open && (
             <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-2xs leading-relaxed whitespace-pre-wrap break-words">
@@ -90,21 +125,22 @@ export default function ToolApproval({ request, onAnswer, disabled }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2 pl-7.5">
-        {/* A card that carries a fingerprint (a publish) sends it back with the
-            yes: the backend sends only the version this card showed. */}
-        <Button
-          size="sm"
-          onClick={() => onAnswer(request.fingerprint ? { approved: true, fingerprint: request.fingerprint } : { approved: true })}
-          disabled={disabled}
-        >
-          <Trans>Approve</Trans>
+        <Button size="sm" onClick={() => answer(true)} disabled={disabled}>
+          {trashes ? <Trans>Move to Trash</Trans> : edits ? <Trans>Make the change</Trans> : <Trans>Approve</Trans>}
         </Button>
-        <Button size="sm" variant="secondary" onClick={() => onAnswer({ approved: false })} disabled={disabled}>
-          <Trans>Skip</Trans>
+        <Button size="sm" variant="secondary" onClick={() => answer(false)} disabled={disabled}>
+          {inFolder ? <Trans>Keep it</Trans> : <Trans>Skip</Trans>}
         </Button>
       </div>
       <p className="pl-7.5 text-2xs text-pretty text-muted-foreground">
-        {publishes ? (
+        {trashes ? (
+          <Trans>
+            Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep
+            it and nothing moves.
+          </Trans>
+        ) : edits ? (
+          <Trans>Duct didn&rsquo;t make this file, so it asks before changing it. Keep it and the file stays as it is.</Trans>
+        ) : publishes ? (
           <Trans>
             Publishing puts this post in front of people, so Duct asks every time. Skip and nothing is sent; the
             post stays as it is.

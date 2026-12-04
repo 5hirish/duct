@@ -21,8 +21,17 @@
  * answered wrongly is worse, so every failure here becomes a code.
  */
 
+import { AnalyticsEvent, trackEvent } from "./analytics/index.js";
 import { postDeviceCallResult } from "./api.js";
 import { isDesktopShell } from "./shell.js";
+
+// The ops worth counting (#603's metric), as the shell names them. Searches
+// and listings are how the agent finds a file, not use of one.
+const COUNTED = Object.freeze({
+  read: [AnalyticsEvent.FolderFileRead, { document: false }],
+  read_bytes: [AnalyticsEvent.FolderFileRead, { document: true }],
+  write: [AnalyticsEvent.FolderFileWritten, {}],
+});
 
 /** The shell command every device call goes through: one command, fixed ops. */
 export const DEVICE_COMMAND = "device_call";
@@ -78,6 +87,8 @@ export async function answerDeviceCall(event, { agentType, sessionId, invoke, de
   if (!callId || !agentType || !sessionId || seen.has(callId)) return;
   remember(callId);
   const result = await runDeviceCall(event, { invoke, desktop });
+  const counted = result.ok === true && Object.hasOwn(COUNTED, event.op) && COUNTED[event.op];
+  if (counted) trackEvent(counted[0], { ...counted[1], agent_type: agentType });
   try {
     await post(agentType, sessionId, callId, result);
   } catch {

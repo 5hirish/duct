@@ -3292,6 +3292,10 @@ msgstr "変動"
 msgid "Change {n}"
 msgstr "変更 {n}"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr "{serverName} の {toolName} を変更しますか？"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Change address or key"
 #~ msgstr "アドレスまたはキーを変更"
@@ -5019,6 +5023,10 @@ msgstr "DuctはそのTikTokを読み取れませんでした。サインイン�
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr "Duct はこのリクエストを読み取れませんでした。しばらくしてからもう一度お試しください。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr "Duct が作成したファイルではないため、変更前に確認しています。そのまま残す場合、ファイルは現状のまま維持されます。"
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr "Ductはあなたのサイトから学習した内容を記入しました。ご自身で入力された内容はそのまま残り、下書きされたすべてのフィールドにはマークが付いています。"
@@ -5112,6 +5120,10 @@ msgstr "Duct が最後に確認したのは {since} です。"
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
 msgstr "Ductには接続が必要です。あなたの作業は保存されており、ここに残っています。"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
+msgstr "Duct がファイルを完全に削除することはありません。このファイルはゴミ箱に移動されるため、元に戻せます。そのまま残す場合、何も移動されません。"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -7100,6 +7112,7 @@ msgstr "クライアント名を含めない"
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr "保持する"
 
@@ -7674,6 +7687,10 @@ msgstr "作成"
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Ductに保存されたAIキーで画像を生成します（プロバイダーから課金されます）"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr "変更する"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "保存されたキーで画像を生成します。プロバイダーから料金が発生します"
@@ -8029,6 +8046,14 @@ msgstr "最新"
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
 msgstr "最も保存されたもの"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr "{serverName} の {toolName} をゴミ箱に移動しますか？"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
+msgstr "ゴミ箱に移動"
 
 #: src/components/FoldersCard.jsx
 #~ msgid "Moved or deleted since it was attached"
@@ -15192,6 +15217,10 @@ msgstr "できること"
 #: src/components/content/FormatLibrary.jsx
 msgid "What it is for"
 msgstr "用途"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
+msgstr "変更内容"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "What it will send"

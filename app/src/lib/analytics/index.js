@@ -145,6 +145,14 @@ export const AnalyticsEvent = {
   // folder at all. `source` is "picker" (the system dialog) or "recent" (one
   // click from the paperclip menu); the reuse rate is recent over all.
   FolderAttached: "folder_attached",
+  // What the agent did there. A read or a write is counted when the computer
+  // answered it (lib/deviceBridge.js), `document` true when a PDF, deck or
+  // spreadsheet was handed to the readers. A delete is the person's answer
+  // on the card (ToolApproval.jsx), the measure of whether they trust it.
+  FolderFileRead: "folder_file_read",
+  FolderFileWritten: "folder_file_written",
+  FolderDeleteApproved: "folder_delete_approved",
+  FolderDeleteDeclined: "folder_delete_declined",
 
   // The GitHub star ask (#539, components/StarAsk.jsx). Three events because
   // the one question is shown → starred, and whether the second showing

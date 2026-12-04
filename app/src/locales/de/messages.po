@@ -3292,6 +3292,10 @@ msgstr "Änderung"
 msgid "Change {n}"
 msgstr "Änderung {n}"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr "{toolName} in {serverName} ändern?"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Change address or key"
 #~ msgstr "Adresse oder Schlüssel ändern"
@@ -5019,6 +5023,10 @@ msgstr "Duct konnte diesen TikTok nicht lesen. Überprüfe, ob er sich im Browse
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr "Duct konnte diese Anfrage nicht lesen. Versuche es in einem Moment erneut."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr "Duct hat diese Datei nicht erstellt und fragt daher vor Änderungen nach. Behalte sie und die Datei bleibt, wie sie ist."
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr "Duct hat ausgefüllt, was es von deiner Website gelernt hat. Alles, was du selbst eingegeben hattest, wurde belassen, und jedes entworfene Feld ist markiert."
@@ -5112,6 +5120,10 @@ msgstr "Duct hat zuletzt {since} nachgesehen."
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
 msgstr "Duct benötigt eine Verbindung. Deine Arbeit ist gespeichert und wird weiterhin hier sein."
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
+msgstr "Duct löscht deine Dateien nie endgültig: Diese wandert in den Papierkorb, wo du sie wiederherstellen kannst. Behalte sie und nichts wird verschoben."
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -7100,6 +7112,7 @@ msgstr "Kundennamen weglassen"
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr "Behalten"
 
@@ -7674,6 +7687,10 @@ msgstr "Erstellen"
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Bilder mit deinen in Duct gespeicherten KI-Schlüsseln erstellen, die dein Anbieter berechnet"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr "Änderung vornehmen"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "Erstellt Bilder mit deinen gespeicherten Schlüsseln. Dein Anbieter stellt dies in Rechnung"
@@ -8029,6 +8046,14 @@ msgstr "Neueste"
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
 msgstr "Meistgespeichert"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr "{toolName} aus {serverName} in den Papierkorb verschieben?"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
+msgstr "In den Papierkorb verschieben"
 
 #: src/components/FoldersCard.jsx
 #~ msgid "Moved or deleted since it was attached"
@@ -15191,6 +15216,10 @@ msgstr "Was es tun kann"
 #: src/components/content/FormatLibrary.jsx
 msgid "What it is for"
 msgstr "Wofür es ist"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
+msgstr "Was geändert wird"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
