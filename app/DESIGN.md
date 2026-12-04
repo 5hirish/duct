@@ -759,6 +759,38 @@ the words get read (NN/g eyetracking). So:
 
 ---
 
+## Density budget
+
+The rules above say what to aim for; these are the counts that hold a screen
+to them. Each one can be checked by counting, so a review does not depend on
+taste. They hold for a `/preview` scene, a proposed board on the design
+canvas and a built screen alike.
+
+Why counts: on 2026-12-03 a proposed "models on this computer" board put the
+machine's specs, a fit meter per model, licences, downloads and a fallback
+setting on one tab: six sections, up to five pills on a row, four option
+cards of six facts each. Every one of those had a reason, and the screen was
+unreadable. The second pass, to these counts, moved the detail one level
+down and fits on one screen.
+
+| Count | Budget | Where the rest goes |
+|---|---|---|
+| Filled (primary) buttons in a view | **1** | Outline or ghost buttons; the accent rule above |
+| Lines in a list row | **2**: a name and one line under it | One trailing value or control, and a chevron to the row's own view |
+| Pills on a row | **1**, and only for a state that differs from the default ("Not for paid work", never "Free for any use") | The row's own view |
+| Levels | **2**: the overview, then one item | A third level means restructure ("Progressive disclosure" above). Option cards opened inside a list row are a level, not part of the row |
+| Sentences under a section heading | **0**, as under a page title; `Section` has no slot for one either | The heading says it; the `help` "?" explains it |
+| Numbers on a row | Only those that change a decision there (a size by its Download button, a price by its Buy) | The item's own view |
+| Alert | A title, one sentence, at most 3 buttons, nothing drawn (HIG *Alerts*: title, optional text, up to three buttons) | The screen it interrupts |
+
+**Prevent, then warn.** An option that cannot work is not offered, or is
+offered greyed with its reason in two words ("Too big for this Mac"). An
+alert is for what could not be prevented (NN/g, heuristic 5: error
+prevention beats a good error message). A warning shown on every choice is a
+row of pills, and the budget above already caps those.
+
+---
+
 ## Voice & microcopy
 
 Copy is written for a named person. The three in
@@ -839,6 +871,9 @@ before calling a screen done.
    looked at every one of them in `/preview`.
 1. Squint (or blur): is the most important thing visibly heavier than the
    rest, or is everything the same weight?
+1a. Count it against the "Density budget": primary buttons, lines and pills
+   per row, levels, sentences under headings. Over budget is a fail, not a
+   judgment call.
 2. Does every number carry a comparison (delta/sparkline/benchmark), with
    tabular figures, and a non-color channel on every up/down?
 3. Read every string aloud: sentence case, contractions, would a smart
@@ -988,7 +1023,7 @@ complex apps, dashboards & preattentive processing, data tables, sticky
 headers, icon usability, F-pattern & succinct writing) · Apple HIG (windows,
 layout, adaptivity, Dynamic Type, 44×44pt touch targets, motion, materials,
 images/SF Symbols —
-developer.apple.com/design/human-interface-guidelines/{layout,windows,
+developer.apple.com/design/human-interface-guidelines/{layout,windows,alerts,
 foundations/motion,foundations/materials,foundations/images}) ·
 WebKit blog & bugs.webkit.org on dynamic viewport units and why `vh` pins to
 the large viewport · Apple Developer docs on the safe-area layout guide ·
