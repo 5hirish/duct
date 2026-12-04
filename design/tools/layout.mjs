@@ -29,6 +29,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { themeCss } from "./tokens.mjs";
 
 const OUT = resolve(process.env.OUT || join(tmpdir(), "duct-design"));
 const PROJECT = join(OUT, "canvas", "project");
@@ -188,6 +189,8 @@ for (const page of PAGES) {
 for (const f of readdirSync(join(OUT, "asbuilt"))) if (f.endsWith(".webp")) copyFileSync(join(OUT, "asbuilt", f), join(PROJECT, "asbuilt", f));
 for (const f of readdirSync(join(OUT, "boards/img"))) copyFileSync(join(OUT, "boards/img", f), join(PROJECT, "img", f));
 copyFileSync(join(OUT, "boards", "duct-app.css"), join(PROJECT, "duct-app.css"));
+// The theme every board links after it, from the code: library.mjs's Foundations page shows it.
+writeFileSync(join(PROJECT, "duct-theme.css"), themeCss());
 
 // --- canvas.json, merged into the live one ------------------------------------------------
 const from = opt("--from");
@@ -210,7 +213,7 @@ if (ds) {
 // "core" and "built" were this tool's two pages before workspaces had their own.
 const OWNED_PAGES = new Set(["cover", "core", "built", ...PAGES.map((p) => p.id)]);
 const theirs = (canvas.pages || []).filter((p) => !OWNED_PAGES.has(p.id));
-const reference = (p) => /^(🌐|📐|🧱|📚|🗄)/.test(p.name);
+const reference = (p) => /^(🌐|📐|🧱|📚|🗄|🎨|🧩)/.test(p.name);
 canvas.pages = [
   { id: "cover", name: "📌 Cover" },
   ...PAGES.map((p) => ({ id: p.id, name: `${SHIPPED} ${p.name}` })),
@@ -331,7 +334,9 @@ a:hover span:first-child{color:#b4541c}
 ${step("1", "One numbered row per situation, its title above it, left to right.")}
 ${step("▶", "The boards are the app's own markup: press Play and click through.")}
 ${step("↓", "The last row is the same screens at every size, phone to 4K, and in dark.")}
-${step("+", "Design on a copy beside the original, or on a ticket's page. A refresh replaces originals only.")}
+${step("+", `Design on a copy beside the original, or on a ticket's page, from the <a href="${esc(CANVAS_URL)}#page-components" target="_top" style="color: #b4541c">Components</a>. A refresh replaces originals only.`)}
+${step("◐", `The look is one file, drawn on <a href="${esc(CANVAS_URL)}#page-foundations" target="_top" style="color: #b4541c">Foundations</a>: change a colour in it and every board follows.`)}
+${step("☺", `Every design is for one of three people: <a href="${esc(CANVAS_URL)}#page-personas" target="_top" style="color: #b4541c">Personas</a>. Name them in the board's title.`)}
 </ul>
 </div>
 <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: #6f665c">${legend}<span>Updated ${esc(day)}</span></div>
