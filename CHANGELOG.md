@@ -34,6 +34,9 @@ published without one. The same script, with no arguments, holds
 - **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
   default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
   it on its own.
+- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
+  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
+  the same price.
 - **The SEO audit's report is one screen that says what to do next** (#630).
   It opens on the score with the nine areas named around it, one sentence on
   what is holding the site back, and five fixes in order; the first card says

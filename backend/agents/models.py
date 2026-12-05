@@ -91,7 +91,9 @@ class ModelName(str, Enum):
     GEMINI_3_1_PRO_PREVIEW = "gemini-3.1-pro-preview"
     GEMINI_3_8_FLASH = "gemini-3.8-flash"
     GEMINI_3_5_FLASH_LITE = "gemini-3.5-flash-lite"
-    GEMINI_2_5_FLASH = "gemini-2.5-flash"
+    # gemini-2.5-flash left on 2026-12-05: Google already answers it with a
+    # newer model, so the id no longer says what runs. RETIRED_MODELS sends a
+    # saved pick to 3.5 Flash-Lite, the Light rung at the same price.
     
     # Anthropic. Fable 5.1 is the most capable widely released model, above the
     # Opus tier and priced accordingly ($10/$50 against Opus 5.5's $4/$20) —
@@ -439,7 +441,6 @@ MODEL_FALLBACK: dict[ModelName, tuple[ModelName, ...]] = {
     # ListModels still lists it — which is why only a generate call counts as
     # verification; tests/test_model_transport.py makes one per id, live).
     ModelName.GEMINI_3_8_FLASH:      (ModelName.GEMINI_3_5_FLASH_LITE,),
-    ModelName.GEMINI_2_5_FLASH:      (ModelName.GEMINI_3_5_FLASH_LITE,),
     # OpenAI. Luna is the bottom of its family: it is the cheapest OpenAI
     # model in PRICING, so a step "down" to 5 Mini was 2.5x dearer on input and
     # 4x on output — and content takes the fallback as its *cheap* research
@@ -476,7 +477,6 @@ CONTEXT_WINDOW: dict[ModelName, int] = {
     ModelName.GEMINI_3_1_PRO_PREVIEW: 1_000_000,
     ModelName.GEMINI_3_8_FLASH: 1_000_000,
     ModelName.GEMINI_3_5_FLASH_LITE: 1_000_000,
-    ModelName.GEMINI_2_5_FLASH: 1_000_000,
     ModelName.CLAUDE_FABLE: 1_000_000,
     ModelName.CLAUDE_OPUS: 200_000,
     ModelName.CLAUDE_SONNET: 200_000,
@@ -527,7 +527,6 @@ PRICING: dict[ModelName, ModelPrice] = {
     ModelName.GEMINI_3_1_PRO_PREVIEW: ModelPrice(2.0, 12.0, 0.2),
     ModelName.GEMINI_3_8_FLASH: ModelPrice(0.75, 3.75, 0.075),
     ModelName.GEMINI_3_5_FLASH_LITE: ModelPrice(0.3, 2.5, 0.03),
-    ModelName.GEMINI_2_5_FLASH: ModelPrice(0.3, 2.5, 0.03),
     ModelName.CLAUDE_FABLE: ModelPrice(10.0, 50.0, 0.25, 12.5),
     # Opus 5.5's cache read is 5% of input, not the family's 10%.
     ModelName.CLAUDE_OPUS: ModelPrice(4.0, 20.0, 0.2, 5.0),
@@ -594,6 +593,7 @@ RETIRED_MODELS: dict[str, RetiredModel] = {
     "gpt-5.6-terra": RetiredModel(ModelName.GPT_6_1_SOL, 400_000, ModelPrice(2.0, 12.0, 0.2, 2.5)),
     "gpt-5.6-luna": RetiredModel(ModelName.GPT_6_LUNA, 400_000, ModelPrice(0.2, 1.2, 0.02, 0.25)),
     "grok-4.6": RetiredModel(ModelName.GROK_4_7, 500_000, ModelPrice(2.0, 6.0, 0.5)),
+    "gemini-2.5-flash": RetiredModel(ModelName.GEMINI_3_5_FLASH_LITE, 1_000_000, ModelPrice(0.3, 2.5, 0.03)),
     # Also the agent-eval model: scripts/agent_eval.py names the slug and hands
     # it to the runner directly, so the eval stays on the build its baseline
     # was recorded on, and this row keeps that run priced.
@@ -991,7 +991,6 @@ MODEL_SEES_IMAGES: dict[str, bool] = {
     ModelName.GEMINI_3_1_PRO_PREVIEW.value: True,
     ModelName.GEMINI_3_8_FLASH.value: True,
     ModelName.GEMINI_3_5_FLASH_LITE.value: True,
-    ModelName.GEMINI_2_5_FLASH.value: True,
     ModelName.CLAUDE_FABLE.value: True,
     ModelName.CLAUDE_OPUS.value: True,
     ModelName.CLAUDE_SONNET.value: True,
@@ -1035,7 +1034,6 @@ MODEL_LABELS: dict[str, str] = {
     ModelName.GEMINI_3_1_PRO_PREVIEW.value: "Gemini 3.1 Pro (preview)",
     ModelName.GEMINI_3_8_FLASH.value: "Gemini 3.8 Flash",
     ModelName.GEMINI_3_5_FLASH_LITE.value: "Gemini 3.5 Flash-Lite",
-    ModelName.GEMINI_2_5_FLASH.value: "Gemini 2.5 Flash",
     ModelName.CLAUDE_FABLE.value: "Claude Fable 5.1",
     ModelName.CLAUDE_OPUS.value: "Claude Opus 5.5",
     ModelName.CLAUDE_SONNET.value: "Claude Sonnet 5.5",
