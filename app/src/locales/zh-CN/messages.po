@@ -1625,8 +1625,8 @@ msgid "About"
 msgstr "关于"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "About the growth report"
-msgstr "关于增长报告"
+#~ msgid "About the growth report"
+#~ msgstr "关于增长报告"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "About three minutes"
@@ -1707,8 +1707,8 @@ msgstr "操作"
 #~ msgstr "行动计划"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Action:"
-msgstr "操作："
+#~ msgid "Action:"
+#~ msgstr "操作："
 
 #: src/components/commands/CommandPalette.jsx
 msgid "Actions"
@@ -2921,6 +2921,7 @@ msgstr "类别"
 msgid "Change"
 msgstr "更改"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "how much a number moved"
 msgid "Change"
@@ -3037,7 +3038,6 @@ msgid "Check which projects you picked, then try again."
 msgstr "检查你选择的项目，然后重试。"
 
 #: src/components/artifacts/blocks/ActionList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr "检查："
 
@@ -3105,8 +3105,8 @@ msgid "Choose a model"
 msgstr "选择模型"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Choose an account in the Toolbox first"
-msgstr "先在工具箱中选择一个账户"
+#~ msgid "Choose an account in the Toolbox first"
+#~ msgstr "先在工具箱中选择一个账户"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
@@ -3149,6 +3149,7 @@ msgid "Clear filters"
 msgstr "清除筛选器"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr "点击量"
@@ -3354,8 +3355,8 @@ msgid "Connect a repository"
 msgstr "连接仓库"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect a scheduler"
-msgstr "连接调度器"
+#~ msgid "Connect a scheduler"
+#~ msgstr "连接调度器"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Connect a scheduler and Duct publishes for you: link several accounts, schedule each post for its best time, and see how it did."
@@ -3414,8 +3415,8 @@ msgid "Connect one data source"
 msgstr "连接一个数据源"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
-msgstr "连接 Search Console 或 Google Analytics，一个帖子调度器，或一个分析 MCP 服务器，例如 PostHog 或 OpenSEO。报告会读取你勾选的任何数据。"
+#~ msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
+#~ msgstr "连接 Search Console 或 Google Analytics，一个帖子调度器，或一个分析 MCP 服务器，例如 PostHog 或 OpenSEO。报告会读取你勾选的任何数据。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Connect without a key"
@@ -3741,8 +3742,8 @@ msgid "Couldn't load brand context."
 msgstr "无法加载品牌上下文。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Couldn't load the report."
-msgstr "无法加载报告。"
+#~ msgid "Couldn't load the report."
+#~ msgstr "无法加载报告。"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Couldn't load them. {loadError}"
@@ -3796,7 +3797,6 @@ msgstr "无法保存。请重试。"
 msgid "Couldn't search the MCP Registry."
 msgstr "无法搜索 MCP 注册表。"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/Desk.jsx
 msgid "Couldn't start the report."
 msgstr "无法开始报告。"
@@ -3873,6 +3873,7 @@ msgstr "严重"
 #~ msgid "Critical impact"
 #~ msgstr "严重影响"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "CTR"
 msgstr "CTR"
@@ -3972,6 +3973,10 @@ msgstr "第 {dayNumber} 天"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Days it may change"
 #~ msgstr "可以改动的天数"
+
+#: src/lib/growthReportCopy.js
+msgid "Dead clicks"
+msgstr "无效点击"
 
 #: src/lib/memoryApi.js
 msgid "Decisions"
@@ -4651,8 +4656,8 @@ msgid "Duct's guess"
 msgstr "Duct 的猜测"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
-msgstr "Duct 的洞察智能体读取你勾选的来源，将搜索、流量、帖子和注册放在一个页面上，并说明了哪些发生了变化以及该怎么做。报告会保留一天；刷新会使用你自己的模型密钥再次生成报告。"
+#~ msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
+#~ msgstr "Duct 的洞察智能体读取你勾选的来源，将搜索、流量、帖子和注册放在一个页面上，并说明了哪些发生了变化以及该怎么做。报告会保留一天；刷新会使用你自己的模型密钥再次生成报告。"
 
 #: src/lib/modelTiers.js
 msgid "Duct's key"
@@ -4820,8 +4825,8 @@ msgid "educational-carousel"
 msgstr "教育轮播图"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Effort:"
-msgstr "工作量："
+#~ msgid "Effort:"
+#~ msgstr "工作量："
 
 #: src/components/ProjectMembers.jsx
 msgid "Email address to invite"
@@ -5029,7 +5034,12 @@ msgid "Expand into new markets"
 msgstr "拓展新市场"
 
 #: src/components/content/PlanChanges.jsx
+#: src/lib/growthReportCopy.js
 msgid "Experiment"
+msgstr "实验"
+
+#: src/lib/growthReportCopy.js
+msgid "Experiments"
 msgstr "实验"
 
 #: src/components/ProjectMembers.jsx
@@ -5051,6 +5061,11 @@ msgstr "导出 {format}"
 #: src/components/connections/ToolboxHero.jsx
 msgid "Exports"
 msgstr "导出文件"
+
+#: src/lib/growthReportCopy.js
+msgctxt "people who saw an experiment"
+msgid "Exposed"
+msgstr "曝光人数"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Extras, off until you turn them on"
@@ -5074,7 +5089,6 @@ msgstr "事实"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr "失败"
 
@@ -5708,7 +5722,6 @@ msgid "Growth overview"
 msgstr "增长概览"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr "增长报告"
 
@@ -5756,6 +5769,10 @@ msgstr "让 Duct 执行你的修复"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "任何智能体的标题"
+
+#: src/lib/growthReportCopy.js
+msgid "Headline numbers"
+msgstr "核心指标"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Headlines"
@@ -5923,7 +5940,6 @@ msgid "How posts sound and what they must (or must not) say."
 msgstr "帖子听起来如何，以及它们必须（或不得）说什么。"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr "计算方式"
 
@@ -6042,6 +6058,7 @@ msgstr "图片"
 msgid "Impact and money first, few actions, no jargon"
 msgstr "影响和收益优先，行动少，无行话"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Impressions"
 msgstr "展现量"
@@ -6373,6 +6390,10 @@ msgstr "仅在你关闭应用前保留，且在你不在场时运行的报告无
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "已保留："
+
+#: src/lib/growthReportCopy.js
+msgid "Key events over the period"
+msgstr "期间关键事件"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Key ID"
@@ -7231,8 +7252,8 @@ msgstr "需要关注"
 #~ msgstr "需要关注 · {reason}"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Needs signing in again"
-msgstr "需要重新登录"
+#~ msgid "Needs signing in again"
+#~ msgstr "需要重新登录"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -7610,8 +7631,8 @@ msgid "No provider recorded."
 msgstr "未记录提供商。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "No report yet"
-msgstr "暂无报告"
+#~ msgid "No report yet"
+#~ msgstr "暂无报告"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "no repository to watch"
@@ -7757,7 +7778,6 @@ msgstr "尚未确认"
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/VendorKeyConnectorCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Not connected"
 msgstr "未连接"
 
@@ -7956,7 +7976,6 @@ msgid "Nothing here."
 msgstr "这里什么都没有。"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr "窗口中无内容"
 
@@ -8049,8 +8068,8 @@ msgid "Nothing tells search engines to stay away"
 msgstr "没有任何内容让搜索引擎止步"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Nothing to read from yet"
-msgstr "尚未有可读取的内容"
+#~ msgid "Nothing to read from yet"
+#~ msgstr "尚未有可读取的内容"
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing to report yet."
@@ -8452,7 +8471,6 @@ msgstr "打开这次运行"
 msgid "Open the tab to see what happened and what to do."
 msgstr "打开标签页，查看发生了什么以及如何操作。"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Open the Toolbox"
@@ -8678,9 +8696,10 @@ msgid "Owner"
 msgstr "所有者"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Owner:"
-msgstr "所有者："
+#~ msgid "Owner:"
+#~ msgstr "所有者："
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "a page of a website"
 msgid "Page"
@@ -9027,6 +9046,7 @@ msgstr "Plus 和 Pro 版每五小时计量一次 GPT 用量。请等待重置，
 msgid "Português"
 msgstr "葡萄牙语"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "rank in search results"
 msgid "Position"
@@ -9111,6 +9131,10 @@ msgstr "帖子"
 msgid "Posts"
 msgstr "帖子"
 
+#: src/lib/growthReportCopy.js
+msgid "Posts by views"
+msgstr "帖子浏览量"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Posts from the feeds you added in the Toolbox"
 #~ msgstr "你在 Toolbox 中添加的订阅源里的文章"
@@ -9118,6 +9142,10 @@ msgstr "帖子"
 #: src/components/content/AccountsTab.jsx
 msgid "Posts go out through {primaryLabel}."
 msgstr "帖子将通过 {primaryLabel} 发布。"
+
+#: src/lib/growthReportCopy.js
+msgid "Posts headline"
+msgstr "帖子概览"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "Posts, at most"
@@ -9219,8 +9247,13 @@ msgid "Problem"
 msgstr "问题"
 
 #: src/lib/connectorCatalog.js
+#: src/lib/growthReportCopy.js
 msgid "Product"
 msgstr "产品"
+
+#: src/lib/growthReportCopy.js
+msgid "Product headline"
+msgstr "产品概览"
 
 #: src/lib/userProfile.js
 msgid "Product Manager"
@@ -9440,6 +9473,10 @@ msgstr "有变动的查询"
 msgid "Query"
 msgstr "查询"
 
+#: src/lib/growthReportCopy.js
+msgid "Query or page"
+msgstr "搜索词或页面"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr "快速见效"
@@ -9451,6 +9488,10 @@ msgstr "退出并重新打开 Duct。如果问题持续存在，应用包可能�
 #: src/components/models/AdvancedSettings.jsx
 msgid "Quota fallback and context compression"
 msgstr "配额回退和上下文压缩"
+
+#: src/lib/growthReportCopy.js
+msgid "Rage clicks"
+msgstr "愤怒点击"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
@@ -9477,7 +9518,6 @@ msgid "Reach"
 msgstr "触达"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr "阅读"
 
@@ -9503,8 +9543,8 @@ msgid "Read code from"
 msgstr "从以下位置读取代码"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Read from"
-msgstr "从中读取"
+#~ msgid "Read from"
+#~ msgstr "从中读取"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Read full screen"
@@ -9633,8 +9673,8 @@ msgid "README, docs, landing copy"
 msgstr "README、文档、落地页文案"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
-msgstr "读取 {names}。第一份报告需要一两分钟，并保留一天。"
+#~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
+#~ msgstr "读取 {names}。第一份报告需要一两分钟，并保留一天。"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Reads and drafts your projects' details."
@@ -9787,8 +9827,8 @@ msgid "Refresh numbers"
 msgstr "刷新数据"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Refresh report"
-msgstr "刷新报告"
+#~ msgid "Refresh report"
+#~ msgstr "刷新报告"
 
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
@@ -10009,8 +10049,8 @@ msgid "Report link"
 msgstr "报告链接"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Report template"
-msgstr "报告模板"
+#~ msgid "Report template"
+#~ msgstr "报告模板"
 
 #: src/app/(app)/artifacts/page.jsx
 #: src/lib/memoryApi.js
@@ -10145,6 +10185,7 @@ msgid "Restricted API key"
 msgstr "受限 API 密钥"
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "结果"
 
@@ -10291,7 +10332,6 @@ msgstr "撤销对 {invitee} 的邀请"
 #~ msgstr "正在撤销…"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
 msgstr "风险"
@@ -10860,6 +10900,10 @@ msgstr "搜索你的利基市场"
 msgid "Search, traffic, posts and signups on one page, with what moved and what to do."
 msgstr "集中展示搜索、流量、帖子与注册量，包含数据变化与应对措施。"
 
+#: src/lib/growthReportCopy.js
+msgid "Search: queries and pages that moved"
+msgstr "搜索：变动的搜索词与页面"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched memory"
 msgstr "已搜索记忆"
@@ -11103,6 +11147,7 @@ msgid "Session failed"
 msgstr "会话失败"
 
 #: src/lib/breadcrumbs.js
+#: src/lib/growthReportCopy.js
 msgid "Sessions"
 msgstr "会话"
 
@@ -11442,6 +11487,10 @@ msgstr "Duct 只需要通过 Google 登录。如果你的账户位于一个经�
 msgid "Signing in..."
 msgstr "正在登录..."
 
+#: src/lib/growthReportCopy.js
+msgid "Signup funnel"
+msgstr "注册漏斗"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Signups and activation"
 msgstr "注册与激活"
@@ -11468,8 +11517,8 @@ msgid "Sitemap"
 msgstr "站点地图"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Size:"
-msgstr "大小："
+#~ msgid "Size:"
+#~ msgstr "大小："
 
 #: src/components/content/PostViewport.jsx
 msgid "Sketching image prompts…"
@@ -11494,7 +11543,6 @@ msgid "Skip to main content"
 msgstr "跳到主要内容"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr "已跳过"
 
@@ -11650,7 +11698,6 @@ msgid "Sources"
 msgstr "来源"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr "来源："
 
@@ -11755,11 +11802,11 @@ msgid "Starting session…"
 msgstr "正在启动会话……"
 
 #: src/components/audit/QuickCheck.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Starting…"
 msgstr "正在启动……"
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Status"
 msgstr "状态"
 
@@ -11981,7 +12028,6 @@ msgid "Take a fresh look"
 msgstr "重新审视"
 
 #: src/components/artifacts/blocks/Summary.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr "要点："
 
@@ -12430,8 +12476,8 @@ msgid "The reply is ready when you are."
 msgstr "回复已准备就绪，等你确认。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "The report could not be written."
-msgstr "报告无法生成。"
+#~ msgid "The report could not be written."
+#~ msgstr "报告无法生成。"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -12825,6 +12871,10 @@ msgstr "此报告适用于较新版本的 Duct。刷新页面以打开。"
 #~ msgid "This report was written for a newer version of Duct. Update the app to open it."
 #~ msgstr "此报告由更新版本的 Duct 生成。请更新应用后再打开。"
 
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written in an earlier format, and its numbers cannot be shown here. Refresh it from Home to get the current report."
+msgstr "此报告采用早期格式编写，无法在此显示其中的数据。请从首页刷新以获取最新报告。"
+
 #: src/components/artifacts/host/ArtifactView.jsx
 msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
 msgstr "此报告的数据格式与预期不符，因此未予显示。请重新运行以替换该报告。"
@@ -12918,8 +12968,8 @@ msgid "thread"
 msgstr "话题"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Ticked sources are read into the report."
-msgstr "勾选的来源将被读取到报告中。"
+#~ msgid "Ticked sources are read into the report."
+#~ msgstr "勾选的来源将被读取到报告中。"
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Tiers"
@@ -13043,7 +13093,6 @@ msgstr "信任信号"
 #: src/components/AppErrorPanel.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
@@ -13457,6 +13506,10 @@ msgstr "按格式划分的观看次数"
 msgid "Views by pillar"
 msgstr "按支柱划分的观看次数"
 
+#: src/lib/growthReportCopy.js
+msgid "Views by platform"
+msgstr "各平台浏览量"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "Views over time"
 msgstr "随时间变化的观看次数"
@@ -13472,6 +13525,14 @@ msgstr "无论帖子发布到哪里，浏览量、点赞、评论和分享都在
 #: src/components/content/PostMetricsForm.jsx
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
 msgstr "浏览量、点赞、评论和分享会自动更新。从平台分析中添加其余数据；同步不会更改你输入的内容。"
+
+#: src/lib/growthReportCopy.js
+msgid "Visits from social"
+msgstr "来自社交平台的访问"
+
+#: src/lib/growthReportCopy.js
+msgid "Visits over the period"
+msgstr "期间访问量"
 
 #: src/lib/contentReview.js
 msgid "Visits profile"
@@ -13558,7 +13619,6 @@ msgstr "曾是“{replacedTitle}”，直到 {replacedUntil}"
 #~ msgstr "原为：{was}"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr "观看"
@@ -13654,7 +13714,6 @@ msgid "What changed since {since}?"
 msgstr "自 {since} 以来发生了什么变化？"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr "无法检查的内容"
 
@@ -13738,6 +13797,7 @@ msgstr "记忆类型"
 msgid "What kind of post this recipe makes."
 msgstr "此配方生成的帖子类型。"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "What moved"
 msgstr "变动情况"
@@ -13786,6 +13846,10 @@ msgstr "此页面将包含什么"
 msgid "What this plan tests"
 msgstr "此计划测试什么"
 
+#: src/lib/growthReportCopy.js
+msgid "What to do next"
+msgstr "下一步建议"
+
 #: src/components/content/AccountsTab.jsx
 msgid "What to expect"
 msgstr "预期效果"
@@ -13798,6 +13862,10 @@ msgstr "优先修复事项"
 msgid "What to know about this channel"
 msgstr "关于此渠道须知"
 
+#: src/lib/growthReportCopy.js
+msgid "What to post next"
+msgstr "下一步发帖建议"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "What to read"
 msgstr "要读取的内容"
@@ -13805,6 +13873,10 @@ msgstr "要读取的内容"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "What to remember"
 msgstr "记住什么"
+
+#: src/lib/growthReportCopy.js
+msgid "What worked"
+msgstr "有效的举措"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "What you get"
@@ -13867,6 +13939,10 @@ msgstr "适用范围"
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
 msgstr "提供位置。此计划仅从这些渠道获取帖子。"
 
+#: src/lib/growthReportCopy.js
+msgid "Where people get stuck"
+msgstr "用户受阻位置"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
 msgstr "漏斗实际中断的位置"
@@ -13878,6 +13954,10 @@ msgstr "在哪里找到这些凭据"
 #: src/components/content/PublishModal.jsx
 msgid "Where to post"
 msgstr "发布到哪里"
+
+#: src/lib/growthReportCopy.js
+msgid "Where visitors came from"
+msgstr "访客来源"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Where visitors come from and what they do next."
@@ -14020,7 +14100,6 @@ msgid "Will be stored in your OS keychain on this machine. Duct can use it only 
 msgstr "将存储在此机器的操作系统钥匙串中。Duct 只能在应用打开时使用它，因此应用关闭时运行的任何任务都会等到你回来后才执行。"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
 msgstr "获胜"
@@ -14111,8 +14190,8 @@ msgid "Write one sentence of 120 to 155 characters that says who it's for."
 msgstr "写一句 120 到 155 个字符的话，说明它适合谁。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Write the report"
-msgstr "撰写报告"
+#~ msgid "Write the report"
+#~ msgstr "撰写报告"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
@@ -14147,12 +14226,12 @@ msgid "Writing the hook…"
 msgstr "正在撰写开头…"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report"
-msgstr "正在撰写报告"
+#~ msgid "Writing the report"
+#~ msgstr "正在撰写报告"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report · reading {names}"
-msgstr "正在撰写报告 · 正在读取 {names}"
+#~ msgid "Writing the report · reading {names}"
+#~ msgstr "正在撰写报告 · 正在读取 {names}"
 
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
@@ -14163,22 +14242,21 @@ msgstr "正在撰写你的报告…"
 msgid "writing…"
 msgstr "正在撰写…"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "正在撰写…"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}"
-msgstr "已撰写于 {when}"
+#~ msgid "Written {when}"
+#~ msgstr "已撰写于 {when}"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when} · kept until {until}"
-msgstr "已撰写于 {when} · 保留至 {until}"
+#~ msgid "Written {when} · kept until {until}"
+#~ msgstr "已撰写于 {when} · 保留至 {until}"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
-msgstr "已撰写于 {when}，已超过 {ttl} 小时。数据可能已发生变化；刷新会再次撰写。"
+#~ msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
+#~ msgstr "已撰写于 {when}，已超过 {ttl} 小时。数据可能已发生变化；刷新会再次撰写。"
 
 #: src/components/connections/logos.jsx
 msgid "xAI"

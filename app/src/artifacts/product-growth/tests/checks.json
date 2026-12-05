@@ -1,0 +1,46 @@
+[
+  {
+    "run": "sample.json",
+    "shows": [
+      "summary",
+      "headline",
+      "funnel",
+      "events",
+      "friction",
+      "experiments",
+      "signals",
+      "actions",
+      "sources"
+    ],
+    "expect": [
+      {
+        "path": "/headline",
+        "length": 3
+      },
+      {
+        "path": "/actions",
+        "length": 1
+      }
+    ]
+  },
+  {
+    "run": "tests/runs/nothing-moved.json",
+    "shows": [
+      "summary",
+      "headline",
+      "sources"
+    ],
+    "hides": [
+      "funnel",
+      "events",
+      "friction",
+      "experiments",
+      "signals",
+      "actions"
+    ]
+  },
+  {
+    "run": "tests/runs/broken.json",
+    "valid": false
+  }
+]

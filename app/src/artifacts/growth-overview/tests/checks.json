@@ -1,0 +1,48 @@
+[
+  {
+    "run": "sample.json",
+    "shows": [
+      "summary",
+      "headline",
+      "traffic",
+      "channels",
+      "search",
+      "posts",
+      "product",
+      "signals",
+      "actions",
+      "sources"
+    ],
+    "expect": [
+      {
+        "path": "/headline",
+        "length": 4
+      },
+      {
+        "path": "/actions",
+        "length": 2
+      }
+    ]
+  },
+  {
+    "run": "tests/runs/nothing-moved.json",
+    "shows": [
+      "summary",
+      "headline",
+      "sources"
+    ],
+    "hides": [
+      "traffic",
+      "channels",
+      "search",
+      "posts",
+      "product",
+      "signals",
+      "actions"
+    ]
+  },
+  {
+    "run": "tests/runs/broken.json",
+    "valid": false
+  }
+]

@@ -100,6 +100,10 @@ import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
+import GROWTH_OVERVIEW_SAMPLE from "@/artifacts/growth-overview/sample.json";
+import SOCIAL_POSTS_SAMPLE from "@/artifacts/social-posts/sample.json";
+import PRODUCT_GROWTH_SAMPLE from "@/artifacts/product-growth/sample.json";
+import PRODUCT_GROWTH_QUIET from "@/artifacts/product-growth/tests/runs/nothing-moved.json";
 import ArtifactView from "@/components/artifacts/host/ArtifactView";
 import StageView from "@/components/artifacts/host/StageView";
 import { sizeRatio } from "@/lib/artifactFormat";
@@ -117,9 +121,7 @@ import PlanStrategy from "@/components/content/PlanStrategy";
 import PlanDayOne from "@/components/content/PlanDayOne";
 import AccountsTab from "@/components/content/AccountsTab";
 import AnalyticsView, { AnalyticsGate } from "@/components/content/AnalyticsView";
-import AnalyticsReport from "@/components/content/AnalyticsReport";
-import GrowthReportView from "@/components/content/report/GrowthReportView";
-import { GROWTH_REPORT, reportPayload } from "@/lib/__fixtures__/growthReport.mjs";
+import { GROWTH_REPORT } from "@/lib/__fixtures__/growthReport.mjs";
 import { DiscoverGate } from "@/components/content/DiscoverPage";
 import PlanList from "@/components/content/PlanList";
 import PostMiniCard from "@/components/content/PostMiniCard";
@@ -5052,56 +5054,6 @@ export const SCENES = [
       </div>
     ),
   },
-  // The growth report over fixtures: `reads` answers the GET with one state
-  // and the POST with the "generating" one, so every state is a URL.
-  ...[
-    ["no_sources", "nothing connected", "Growth report, nothing to read from", "Every source is a dashed chip with its reason; the panel sends the person to the Toolbox or to a scheduler. Nothing to click that would spend a model run."],
-    ["empty", "sources ready, never written", "Growth report, before the first run", "Ready sources are ticked by default and the one button writes the report. The line under it names what will be read and how long it keeps."],
-    ["generating", "a run writing, no earlier copy", "Growth report being written", "The status line names the sources being read and the skeleton has the loaded layout's shape, so the swap changes texture, not geometry."],
-    ["generating_with_old", "a run writing over a stale copy", "Refreshing a stale report", "The day-old report stays readable, dimmed, while the new one is written; the pickers are disabled for the run."],
-    ["fresh", "written three hours ago", "Growth report, fresh", "The whole report: verdict, KPIs with their deltas, a line, ranked bars, a table, a pie with its legend, signals, actions, and the gaps at the foot."],
-    ["stale", "written forty hours ago", "Growth report, stale", "Served as it is, with the status line saying how old it is and Refresh as the primary button. Nothing regenerates by itself."],
-    ["failed", "the run failed, no earlier copy", "Growth report run failed", "The failure is said in the backend's words with the validation problems under it, and Try again is right there."],
-    ["failed_with_old", "the run failed, an older copy exists", "Refresh failed, old report kept", "A failed refresh never takes away the report the person had; the error sits above it."],
-  ].map(([state, label, title, note]) => ({
-    id: `analytics-report-${state.replace(/_/g, "-")}`,
-    state: label,
-    group: "AnalyticsReport",
-    title,
-    note,
-    render: () => (
-      <div className="p-5">
-        <AnalyticsReport
-          projectId="preview"
-          onLinkAccounts={() => {}}
-          reads={{
-            get: async () => reportPayload(state),
-            generate: async () => reportPayload("generating", { report: reportPayload(state).report }),
-          }}
-        />
-      </div>
-    ),
-  })),
-  {
-    id: "growth-report-view",
-    state: "the stored report alone",
-    group: "GrowthReportView",
-    title: "A growth report, as the artifact library shows it",
-    note: "The same view the Analytics tab draws, with no pickers: this is what opens from the library and the artifact pane.",
-    render: () => <div className="p-5"><GrowthReportView report={GROWTH_REPORT} /></div>,
-  },
-  {
-    id: "growth-report-view-sparse",
-    state: "one KPI block and one gap",
-    group: "GrowthReportView",
-    title: "A report with one block",
-    note: "A run that could read one source writes one block and says what it could not check. The layout holds at the smallest count.",
-    render: () => (
-      <div className="p-5">
-        <GrowthReportView report={{ ...GROWTH_REPORT, blocks: GROWTH_REPORT.blocks.slice(0, 1), sources: GROWTH_REPORT.sources.slice(0, 1), could_not_check: ["Everything but Search Console: no other source was connected."] }} />
-      </div>
-    ),
-  },
   {
     id: "analytics-no-scheduler",
     state: "no scheduler connected",
@@ -5720,6 +5672,45 @@ export const SCENES = [
     note: "A run with a headline and nothing else to say. Every block with nothing in it is left out and the page closes up; the sources and what could not be checked stay.",
     render: () => (
       <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_QUIET }} />
+    ),
+  },
+  ...[
+    ["growth-overview", GROWTH_OVERVIEW_SAMPLE, "Growth overview report", "a full run: four numbers, a line, channels, a table, posts, product numbers",
+      "The Growth overview artifact (src/artifacts/growth-overview) drawn from its sample run. What to check: channels show each one's share of the sessions listed, worked out by the app; the second strip of numbers (Product) sits under its own title; the search table's Change column is worked out from two numbers."],
+    ["social-posts", SOCIAL_POSTS_SAMPLE, "Social posts report", "a full run: posts ranked, views by platform, visits from social",
+      "The Social posts artifact (src/artifacts/social-posts). What to check: a post's title wraps rather than clips and its platform sits under it; Views by platform shows each platform's share of the total, not a pie."],
+    ["product-growth", PRODUCT_GROWTH_SAMPLE, "Product report", "a full run: a funnel, key events, friction and experiments",
+      "The Product artifact (src/artifacts/product-growth). What to check: each funnel step shows its share of the first; rage and dead clicks are percentages of the page's sessions; an experiment's status and result read as words, not as a number column."],
+    ["product-growth-quiet", PRODUCT_GROWTH_QUIET, "Product report, a month where nothing moved", "edge: the numbers alone",
+      "Every block with nothing in it is left out; the sources and what could not be checked stay."],
+  ].map(([id, run, title, state, note]) => ({
+    id: `${id}-report`,
+    group: "Reports",
+    title,
+    state,
+    note,
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: `duct/artifacts/${id.replace(/-quiet$/, "")}` }, structured_json: run }} />
+    ),
+  })),
+  {
+    id: "growth-report-stored-before",
+    group: "Reports",
+    title: "A growth report stored in the old shape",
+    state: "a report written in the block shape, read into its artifact",
+    note: "A Growth overview written as blocks and rows, the shape every growth report had until they became artifacts. lib/legacyGrowthReport.js reads it into a run of the Growth overview artifact, so there is one renderer. What to check: the numbers, the line, the channels, the queries, the posts, signals and actions all come through; nothing is drawn that the old report did not have.",
+    render: () => (
+      <StoredArtifactRun className="p-4" legacy artifact={{ meta: { template: "growth_overview" }, structured_json: GROWTH_REPORT }} />
+    ),
+  },
+  {
+    id: "growth-report-stored-unreadable",
+    group: "Reports",
+    title: "A growth report in the old shape that cannot be read",
+    state: "edge: no headline numbers to draw",
+    note: "An old report with no headline numbers cannot fill its artifact, so it is not drawn wrong: the verdict stays, and the person is told to refresh it.",
+    render: () => (
+      <StoredArtifactRun className="p-4" legacy artifact={{ meta: { template: "seo" }, structured_json: { ...GROWTH_REPORT, blocks: [] } }} />
     ),
   },
   {

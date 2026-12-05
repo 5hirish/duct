@@ -1,8 +1,10 @@
 /**
- * One growth report, as the agent writes it and the backend stores it
- * (backend/agents/insights/report.py), for /preview and the component halves
- * the Analytics tab draws. Invented numbers for an invented product; the
- * shapes are the contract's.
+ * One growth report in the shape the agent wrote until #646 (blocks and
+ * their rows together, backend/agents/insights/report.py, since deleted),
+ * as rows stored then still hold it. lib/legacyGrowthReport.js reads it into
+ * a run of its template's artifact; the tests and /preview use it to show
+ * that every report stored before the change still opens. Invented numbers
+ * for an invented product.
  */
 
 export const REPORT_SOURCES = [
@@ -14,8 +16,6 @@ export const REPORT_SOURCES = [
   { id: "google_ads", label: "Google Ads", kind: "connector", gives: "spend, conversions, campaigns", status: "not_connected", detail: "" },
   { id: "mixpanel", label: "Mixpanel", kind: "connector", gives: "product events, activation", status: "needs_account", detail: "" },
 ];
-
-export const REPORT_SOURCES_NONE = REPORT_SOURCES.map((s) => ({ ...s, status: "not_connected", detail: "" }));
 
 export const REPORT_TEMPLATES = [
   { id: "growth_overview", label: "Growth overview", description: "Search, traffic, posts and signups on one page, with what moved and what to do.", sources: ["gsc", "ga4", "posthog", "publishers", "openseo", "google_ads", "mixpanel"] },
@@ -122,37 +122,3 @@ export const GROWTH_REPORT = {
   ],
   method_note: "1–30 Oct against 1–30 Sep. Brand queries (14% of clicks) excluded from the query table. 47 of 48 posts carried a posting date; one did not and is left out.",
 };
-
-/** The GET payload around that report, in the states the tab draws. */
-export function reportPayload(state = "fresh", overrides = {}) {
-  const base = {
-    template: REPORT_TEMPLATES[0],
-    templates: REPORT_TEMPLATES,
-    sources: REPORT_SOURCES,
-    report: null,
-    generating: false,
-    started_at: null,
-    run_sources: [],
-    error: null,
-    ttl_hours: 24,
-  };
-  const stored = (hoursAgo) => ({
-    artifact_id: "art_1", group_id: "grp_1", version: 3, title: GROWTH_REPORT.title,
-    generated_at: new Date(Date.now() - hoursAgo * 3600 * 1000).toISOString(),
-    stale: hoursAgo > 24,
-    stale_after: new Date(Date.now() + (24 - hoursAgo) * 3600 * 1000).toISOString(),
-    template: "growth_overview",
-    report: GROWTH_REPORT,
-  });
-  const states = {
-    no_sources: { sources: REPORT_SOURCES_NONE },
-    empty: {},
-    generating: { generating: true, started_at: new Date(Date.now() - 70 * 1000).toISOString(), run_sources: ["gsc", "ga4", "publishers"] },
-    generating_with_old: { generating: true, started_at: new Date(Date.now() - 20 * 1000).toISOString(), run_sources: ["gsc", "ga4"], report: stored(40) },
-    fresh: { report: stored(3) },
-    stale: { report: stored(40) },
-    failed: { error: { code: "report_invalid", retryable: true, error: "The agent could not write a report the tab can draw." } },
-    failed_with_old: { report: stored(30), error: { code: "provider_unavailable", retryable: true, error: "The model provider is unavailable right now." } },
-  };
-  return { ...base, ...(states[state] || {}), ...overrides };
-}

@@ -248,7 +248,6 @@ const RULES = [
     re: /\bfrom\s*["'](?:recharts|@nivo\/[\w-]+|mermaid|react-syntax-highlighter(?!\/dist\/esm\/styles\/prism\/)[^"']*)["']/g,
     allow: new Map([
       ["components/artifacts/ChartSpecView.jsx", "reached only through lazy() in ArtifactRenderer"],
-      ["components/content/report/GrowthReportView.jsx", "lazy() in ArtifactRenderer; statically only from AnalyticsReport, a chart surface"],
       ["components/content/AnalyticsView.jsx", "lazy() in app/(app)/content/page.jsx"],
       ["components/workspace/HighlightedCode.jsx", "lazy() in workspace/CodeBlock"],
       ["components/insight-blocks", "InsightBlock → InsightDashboard → the stored insight page, a chart surface"],

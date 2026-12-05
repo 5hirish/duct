@@ -1,0 +1,156 @@
+{
+  "version": "1.0",
+  "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+  "components": [
+    {
+      "id": "root",
+      "component": "Column",
+      "children": [
+        "summary",
+        "headline",
+        "posts",
+        "platforms",
+        "referrals",
+        "signals",
+        "actions",
+        "sources"
+      ]
+    },
+    {
+      "id": "summary",
+      "component": "Summary",
+      "verdict": {
+        "@path": "/verdict"
+      },
+      "summary": {
+        "@path": "/summary"
+      },
+      "takeaway": {
+        "@path": "/takeaway"
+      },
+      "window": {
+        "@path": "/window"
+      }
+    },
+    {
+      "id": "headline",
+      "component": "KpiStrip",
+      "title": "Posts headline",
+      "items": {
+        "@path": "/headline"
+      },
+      "when": {
+        "@path": "/headline"
+      }
+    },
+    {
+      "id": "posts",
+      "component": "BarList",
+      "title": "Posts by views",
+      "items": {
+        "@path": "/posts/items"
+      },
+      "unit": {
+        "@path": "/posts/unit"
+      },
+      "note": {
+        "@path": "/posts/note"
+      },
+      "source": {
+        "@path": "/posts/source"
+      },
+      "when": {
+        "@path": "/posts/items"
+      }
+    },
+    {
+      "id": "platforms",
+      "component": "BarList",
+      "title": "Views by platform",
+      "items": {
+        "@path": "/platforms/items"
+      },
+      "unit": {
+        "@path": "/platforms/unit"
+      },
+      "note": {
+        "@path": "/platforms/note"
+      },
+      "source": {
+        "@path": "/platforms/source"
+      },
+      "when": {
+        "@path": "/platforms/items"
+      },
+      "compare": "total"
+    },
+    {
+      "id": "referrals",
+      "component": "Chart",
+      "title": "Visits from social",
+      "data": {
+        "@path": "/referrals/points"
+      },
+      "unit": {
+        "@path": "/referrals/unit"
+      },
+      "note": {
+        "@path": "/referrals/note"
+      },
+      "source": {
+        "@path": "/referrals/source"
+      },
+      "spec": {
+        "mark": "line",
+        "encoding": {
+          "x": {
+            "field": "date",
+            "type": "temporal"
+          },
+          "y": {
+            "field": "value",
+            "type": "quantitative"
+          }
+        }
+      },
+      "when": {
+        "@path": "/referrals/points"
+      }
+    },
+    {
+      "id": "signals",
+      "component": "SignalList",
+      "title": "What worked",
+      "items": {
+        "@path": "/signals"
+      },
+      "when": {
+        "@path": "/signals"
+      }
+    },
+    {
+      "id": "actions",
+      "component": "ActionList",
+      "title": "What to post next",
+      "items": {
+        "@path": "/actions"
+      },
+      "when": {
+        "@path": "/actions"
+      }
+    },
+    {
+      "id": "sources",
+      "component": "Sources",
+      "sources": {
+        "@path": "/sources"
+      },
+      "gaps": {
+        "@path": "/could_not_check"
+      },
+      "method": {
+        "@path": "/method_note"
+      }
+    }
+  ]
+}

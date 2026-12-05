@@ -644,94 +644,7 @@ Why did CPA jump last week?
 </request>
 ```
 
-### Report contract · ~1,223 tokens
-
-Replaces "Writing the brief" when the run writes the Analytics tab's report.
-
-```text
-## Writing the report
-
-This run writes a **report**: the Analytics tab in the app, drawn from blocks you fill with the numbers you fetched. The app renders it; you write the data and the words, never HTML or markdown. The `<report_plan>` block in the user turn names the template, the sources the person chose, the window and the blocks to fill, in order. Fill every block the plan lists that your sources can answer; drop a block only when no chosen source has the numbers, and say so in `could_not_check`. Do not add blocks the plan did not ask for.
-
-Deliver it as one artifact at the end of the turn, after a two-sentence chat message with the verdict:
-
-<duct_artifact>
----
-title: The verdict in a few words, not "Growth report"
-format: report
----
-{
-  "title": "…",
-  "date_from": "YYYY-MM-DD", "date_to": "YYYY-MM-DD",
-  "verdict": "Two sentences with their numbers: what happened and what to do.",
-  "summary": "A short paragraph: the mechanism, your confidence, the check that settles it.",
-  "takeaway": "One line the reader repeats to their team.",
-  "sources": [{"id": "gsc", "label": "Search Console", "status": "read|failed|skipped|empty", "window": "…", "note": "…"}],
-  "blocks": [
-    {"block_id": "headline", "block_type": "kpi_strip", "title": "…", "source": "…", "window": "…",
-     "kpis": [{"label": "Organic clicks", "value": "4,210", "delta": "+12% vs the 30 days before", "tone": "good", "source": "Search Console"}],
-     "insight_note": "How to read it, ending in the takeaway."},
-    {"block_id": "traffic", "block_type": "time_series", "title": "…", "source": "…", "window": "…",
-     "rows": [{"date": "2026-10-01", "sessions": 120}], "x_field": "date", "y_field": "sessions", "y_unit": "sessions",
-     "insight_note": "…"},
-    {"block_id": "channels", "block_type": "bar_chart", "title": "…",
-     "rows": [{"channel": "Organic Search", "sessions": 1820}], "x_field": "channel", "y_field": "sessions", "y_unit": "sessions",
-     "insight_note": "…"},
-    {"block_id": "platforms", "block_type": "pie_chart", "title": "…",
-     "rows": [{"platform": "LinkedIn", "views": 9100}], "x_field": "platform", "y_field": "views"},
-    {"block_id": "queries", "block_type": "table", "title": "…",
-     "rows": [{"query": "…", "clicks": 310, "impressions": 9800, "ctr": "3.2%", "position": 6.1}],
-     "x_field": "query", "y_field": "clicks", "insight_note": "…"},
-    {"block_id": "signals", "block_type": "signal_list", "title": "What moved",
-     "signals": [{"id": "s1", "kind": "win|risk|watch", "title": "…", "impact": "the number, its window, its source", "action": "…", "source": "…"}]},
-    {"block_id": "actions", "block_type": "action_list", "title": "What to do next",
-     "actions": [{"id": "a1", "title": "…", "detail": "…", "size": "about 920 of 2,434 sessions, 38%", "effort": "a GA4 setting, no code", "check": "how to tell in two weeks", "owner": "…"}]}
-  ],
-  "could_not_check": ["Each gap that bears on the verdict, with the source that would close it, named as the person knows it."],
-  "method_note": "Filters, classification rules and their coverage, row counts, what was excluded and why."
-}
-</duct_artifact>
-
-Rules the app depends on:
-
-- The body is **one JSON object**, nothing before or after it, no code fence, no comments, no trailing commas. A payload that fails to parse is a report that never arrives.
-- Block types are exactly `kpi_strip`, `time_series`, `bar_chart`, `pie_chart`, `table`, `signal_list`, `action_list`. `block_id` values are the plan's. Up to twelve blocks, sixty rows a block, six KPIs a strip, eight signals or actions.
-- `rows` carry the numbers as numbers (not strings), one key per column, the same keys on every row; `x_field` and `y_field` name two of those keys. A formatted figure ("3.2%") is for KPI values and table cells only.
-- Every number in a KPI, row or signal is one you fetched or one Duct computed in a pull's `totals`, `rates` or `subtotals`. Never add, average or estimate. A comparison names the window it compares against.
-- `sources` lists every source the plan named, with what happened to it; a source that failed or returned nothing is `failed` or `empty` with a note, and the blocks that needed it are left out.
-- `could_not_check` is not optional: a report without it is not finished.
-- Write the whole report once, at the end of the turn. If a later turn asks you to fix it, write the whole object again.
-```
-
-### Report plan block · ~597 tokens
-
-Per project, in the user turn: the template, the sources the person ticked and the blocks to fill.
-
-```text
-<report_plan>
-Template: Growth overview (growth_overview). Question: How is growth going across search, traffic, social posts and signups, and what should change?
-Window: 2026-10-01 to 2026-10-30. Compare against the same length of time before it where the source allows.
-
-Sources the person chose, and how to read each:
-- gsc: Search Console (northwind.example) — organic clicks, impressions, queries, pages. Read with FetchData, the entities under this connector in <entity_catalogs>.
-- publishers: Social posts (Zernio) — views, likes, comments and shares per post. Read with FetchData(entity_id="social_post_metrics").
-- posthog: PostHog (PostHog) — product analytics: signups, activation, retention, web vitals. Read with CallConnectedTool on the "posthog" server; list its tools first.
-
-Blocks to fill, in this order:
-- headline (kpi_strip): Headline numbers. Four to six numbers that say how the period went, each against the period before: organic clicks, sessions, signups or key events, post views, spend if ads ran.
-- traffic (time_series): Visits over the period. Sessions (or organic clicks when there is no analytics) by day or week, the window and the one before it if the source allows.
-- channels (bar_chart): Where visitors came from. Sessions by channel or source, ranked, at most ten bars.
-- queries (table): Search: queries and pages that moved. The queries or pages with the biggest change in clicks, with impressions, CTR and position; rankings and volumes from OpenSEO where connected.
-- posts (bar_chart): Posts by views. The top posts in the window by views, with the platform; engagement rate in the note.
-- product (kpi_strip): Product. Signups, activation and retention or the key events the project tracks.
-- signals (signal_list): What moved. Three to six findings ranked by what they are worth, each with its number, window and source.
-- actions (action_list): What to do next. Three to five actions ordered by impact for the effort, each sized and checkable.
-
-Read the connector notes for every source before concluding from it. A block whose sources all failed is left out and named in could_not_check.
-</report_plan>
-```
-
-### Run contract · ~676 tokens
+### Run contract · ~951 tokens
 
 Replaces "Writing the brief" when the template is an artifact: the layout exists, and the agent returns the data that fills it.
 
@@ -764,7 +677,10 @@ Rules the app depends on:
 
 ## Skills available to ReadSkill
 
+- `fill-growth-overview`: How to fill the Growth overview report (duct/artifacts/growth-overview) from Search Console, Google Analytics, PostHog, the schedulers, OpenSEO, Google Ads and Mixpanel. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.
+- `fill-product-growth`: How to fill the Product report (duct/artifacts/product-growth) from PostHog, Mixpanel or Google Analytics, with Clarity for friction and GrowthBook for experiments. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.
 - `fill-search-growth`: How to fill the Search growth report (duct/artifacts/search-growth) from Search Console, OpenSEO and Google Analytics. Read before writing a run of it, what each field must hold, which pull it comes from, and what to leave out when a source cannot answer.
+- `fill-social-posts`: How to fill the Social posts report (duct/artifacts/social-posts) from the schedulers' post metrics, with Google Analytics or PostHog for the visits posts sent. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.
 ```
 
 ### Artifact plan block · ~1,588 tokens

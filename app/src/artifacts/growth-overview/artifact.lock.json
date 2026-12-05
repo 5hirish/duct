@@ -1,0 +1,17 @@
+{
+  "lockVersion": 1,
+  "id": "duct/artifacts/growth-overview",
+  "version": "1.0.0",
+  "files": {
+    "AGENTS.md": "84e6b10545a60f30328426cb397f8b5bebc032091da568ceb1f5af00b8953d2f",
+    "artifact.json": "27830d96be9b7698d530c6fdbdb73a3965897704c23b8b4d57b464151015cce6",
+    "data.schema.json": "1ba35ce1763e34527cd5b20e883348b33e8f25d53f7ea5cb12a058cfb3a21fd0",
+    "icons/icon.svg": "fb20b83f2022b8178ce8072ca46a622e1cf58858bdfe50e7a7f73ef0e7980a7b",
+    "report.json": "eaca0c9c661e2a456f39356ec988d7cf08b37d6fdbc88c9a3b2f9fe253c06163",
+    "sample.json": "0dfb343acc050ae1e6765a366b367d4309706d5e955e3c2796cf8e100196ac50",
+    "skills/fill-growth-overview/SKILL.md": "a42f0775f5546aa807b12c1eb2f2630485c5ea91b9cff6bc68543388ec97a046",
+    "tests/checks.json": "ee94584e95058c11b6941a55cc115125b9571f45936d31831b69fbb7a58fd450",
+    "tests/runs/broken.json": "871a91bd7a6867a15647fb6defcc03dac468c46e051f18adefb63b167ae1270b",
+    "tests/runs/nothing-moved.json": "0ec929764c8ddcf091a5fd973d35a5506f8477723ff301d68de43a2e63ba929a"
+  }
+}

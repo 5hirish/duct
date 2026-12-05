@@ -40,16 +40,15 @@ import service.auth as auth_service
 import service.artifact_store as store
 from agents.artifacts import ARTIFACTS, SKILLS, artifact, check_run, fit_run, skill, skill_for, skill_index_block
 from agents.core.events import AgentEvent
-from agents.insights.artifact_run import parse_run, run_artifact_version, run_source_text
+from agents.insights.artifact_run import ARTIFACT_KIND, parse_run, run_artifact_version, run_source_text
 from agents.insights.data_tools import build_skill_tools_lc
 from agents.insights.prompts.autonomous import (
-    DELIVERABLE_REPORT,
+    DELIVERABLE_BRIEF,
     DELIVERABLE_RUN,
     artifact_plan_block,
     build_insights_system_prompt,
     build_insights_user_prompt,
 )
-from agents.insights.report import ARTIFACT_KIND
 from agents.insights.report_templates import SOURCES, STATUS_READY, TEMPLATES, SourceState, template
 from agents.insights.v1.runner import RUN_REPAIR_TURNS, AutonomousInsightsRunner
 from agents.registry import AgentType
@@ -219,17 +218,19 @@ def test_a_part_no_source_could_fill_is_null_and_still_a_valid_run():
 # The prompt
 # ---------------------------------------------------------------------------
 
-def test_a_run_is_a_third_fixed_prefix_with_no_artifact_in_it():
+def test_a_run_is_a_second_fixed_prefix_with_no_artifact_in_it():
     run = build_insights_system_prompt(deliverable=DELIVERABLE_RUN)
-    report = build_insights_system_prompt(deliverable=DELIVERABLE_REPORT)
+    brief = build_insights_system_prompt(deliverable=DELIVERABLE_BRIEF)
 
-    assert "Filling an artifact" in run and "Writing the report" not in run
-    assert "Filling an artifact" not in report and "ReadSkill" not in report
-    assert "ReadSkill" not in build_insights_system_prompt()
+    assert "Filling an artifact" in run and "Writing the brief" not in run
+    assert "Filling an artifact" not in brief and "ReadSkill" not in brief
     assert run == build_insights_system_prompt(deliverable=DELIVERABLE_RUN)
-    # The skill index is the same for every customer; the schema and the
-    # artifact's name are per run and stay out.
-    assert "`fill-search-growth`" in run
+    # The block contract is gone (#646): no report is written as blocks.
+    assert "kpi_strip" not in run and "block_type" not in run
+    # The skill index is the same for every customer and names every growth
+    # report's skill; the schema and the artifact's name are per run and stay out.
+    for name in ("fill-search-growth", "fill-growth-overview", "fill-social-posts", "fill-product-growth"):
+        assert f"`{name}`" in run
     assert "moved_queries" not in run and SEARCH + ", version" not in run
 
 
@@ -250,15 +251,39 @@ def test_the_artifact_plan_carries_the_schema_the_skill_and_the_sources():
     assert "<artifact_plan>" in turn and "<report_plan>" not in turn
 
 
-def test_search_is_the_one_template_that_is_an_artifact():
-    assert template("seo").artifact_id == SEARCH
-    assert template("seo").blocks == ()
-    assert template("seo").as_dict()["artifact"] == SEARCH
+def test_every_template_is_an_artifact_with_a_skill_to_fill_it():
+    assert {t.id: t.artifact_id for t in TEMPLATES.values()} == {
+        "growth_overview": "duct/artifacts/growth-overview",
+        "seo": SEARCH,
+        "social": "duct/artifacts/social-posts",
+        "product": "duct/artifacts/product-growth",
+    }
     for tmpl in TEMPLATES.values():
-        if tmpl.id != "seo":
-            assert tmpl.artifact_id == "" and tmpl.blocks
-        elif tmpl.artifact_id:
-            assert artifact(tmpl.artifact_id) is not None and skill_for(tmpl.artifact_id)
+        assert artifact(tmpl.artifact_id) is not None, tmpl.id
+        assert skill_for(tmpl.artifact_id), tmpl.id
+        assert tmpl.as_dict()["artifact"] == tmpl.artifact_id
+        assert not hasattr(tmpl, "blocks")
+
+
+@pytest.mark.parametrize("template_id", sorted(TEMPLATES))
+def test_each_templates_plan_carries_its_own_artifacts_schema(template_id):
+    tmpl = template(template_id)
+    chosen = [SourceState(SOURCES[s], STATUS_READY, "") for s in tmpl.sources[:2]]
+    block = artifact_plan_block(tmpl, chosen, date_from="2026-10-01", date_to="2026-10-30")
+    schema = json.loads(block.split("The run must fit it:\n")[1].split("\n</artifact_plan>")[0])
+    assert schema == ARTIFACTS[tmpl.artifact_id]["schema"]
+    assert f'read "{skill_for(tmpl.artifact_id)}" with ReadSkill' in block
+
+
+def test_every_growth_report_shares_the_parts_home_and_a_refresh_read():
+    """Home's tile reads `headline` from any of them, and a refresh compares
+    two runs field for field: the shared parts are the same shape in all four."""
+    ids = [t.artifact_id for t in TEMPLATES.values()]
+    for part in ("headline", "signals", "actions", "sources", "could_not_check", "window", "verdict"):
+        shapes = {json.dumps(ARTIFACTS[i]["schema"]["properties"][part], sort_keys=True) for i in ids}
+        assert len(shapes) == 1, part
+    for name in ("kpi", "signal", "action", "source"):
+        assert len({json.dumps(ARTIFACTS[i]["schema"]["$defs"][name], sort_keys=True) for i in ids}) == 1, name
 
 
 # ---------------------------------------------------------------------------
@@ -273,7 +298,8 @@ async def test_read_skill_returns_the_body_and_says_what_exists_when_asked_for_s
     assert body.startswith("---\nname: fill-search-growth")
 
     missing = json.loads(await tool.ainvoke({"name": "fill-weather"}))
-    assert missing == {"status": "no_skill", "name": "fill-weather", "available": ["fill-search-growth"]}
+    assert missing == {"status": "no_skill", "name": "fill-weather", "available": sorted(SKILLS)}
+    assert len(SKILLS) == 4
     no_file = json.loads(await tool.ainvoke({"name": "fill-search-growth", "file": "../../config.py"}))
     assert no_file["status"] == "no_file" and no_file["available"] == ["SKILL.md"]
 
@@ -284,7 +310,7 @@ def test_the_skill_tool_is_mounted_for_a_run_and_for_nothing_else():
         return {t.name for t in agent.nodes["tools"].bound.tools_by_name.values()}
 
     assert "ReadSkill" in names(DELIVERABLE_RUN)
-    assert "ReadSkill" not in names(DELIVERABLE_REPORT)
+    assert "ReadSkill" not in names(DELIVERABLE_BRIEF)
 
 
 # ---------------------------------------------------------------------------
@@ -294,7 +320,7 @@ def test_the_skill_tool_is_mounted_for_a_run_and_for_nothing_else():
 async def test_the_run_is_emitted_with_the_artifact_it_fills(emitted):
     result = await RUNNER.run_report(
         emitted, llm=_fake(f"Clicks up a third.\n{_run(SAMPLE)}"),
-        prompt="write it", report_plan=PLAN, template="seo", artifact_id=SEARCH,
+        prompt="write it", artifact_plan=PLAN, template="seo", artifact_id=SEARCH,
     )
 
     versions = [e for e in emitted.events if e["event"] == AgentEvent.ARTIFACT_VERSION]
@@ -316,7 +342,7 @@ async def test_a_run_that_breaks_its_schema_gets_one_repair_turn_with_the_exact_
 
     result = await RUNNER.run_report(
         emitted, llm=_fake(_run(wrong), _run(SAMPLE)),
-        prompt="write it", report_plan=PLAN, template="seo", artifact_id=SEARCH,
+        prompt="write it", artifact_plan=PLAN, template="seo", artifact_id=SEARCH,
     )
 
     assert result.report == SAMPLE and result.repaired
@@ -332,7 +358,7 @@ async def test_a_run_that_fails_twice_is_not_stored(emitted):
 
     result = await RUNNER.run_report(
         emitted, llm=_fake(_run(wrong), _run(wrong), _run(SAMPLE)),
-        prompt="write it", report_plan=PLAN, template="seo", artifact_id=SEARCH,
+        prompt="write it", artifact_plan=PLAN, template="seo", artifact_id=SEARCH,
     )
 
     assert RUN_REPAIR_TURNS == 1
@@ -345,7 +371,7 @@ async def test_a_run_that_fails_twice_is_not_stored(emitted):
 async def test_what_was_taken_out_rides_with_the_run(emitted):
     result = await RUNNER.run_report(
         emitted, llm=_fake(_run(_changed(chart_type="bar"))),
-        prompt="write it", report_plan=PLAN, template="seo", artifact_id=SEARCH,
+        prompt="write it", artifact_plan=PLAN, template="seo", artifact_id=SEARCH,
     )
 
     (version,) = [e for e in emitted.events if e["event"] == AgentEvent.ARTIFACT_VERSION]
@@ -532,7 +558,7 @@ async def test_a_report_run_records_what_it_spent_and_reports_it(monkeypatch, db
     assert entry.error is None
     # The run was asked to fill the artifact, with its plan and not a block plan.
     assert asked["artifact_id"] == SEARCH and asked["template"] == "seo"
-    assert asked["report_plan"].startswith("<artifact_plan>")
+    assert asked["artifact_plan"].startswith("<artifact_plan>")
     assert [r["output_tokens"] for r in recorded] == [400, 2600]
     assert {r["agent_type"] for r in recorded} == {str(AgentType.INSIGHTS)} and recorded[0]["project_id"] == project.id
     (name, props), = captured

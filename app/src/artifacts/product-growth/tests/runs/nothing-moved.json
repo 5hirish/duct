@@ -1,0 +1,58 @@
+{
+  "title": "Nothing moved",
+  "window": {
+    "from": "2026-10-01",
+    "to": "2026-10-30"
+  },
+  "connected": [
+    "posthog",
+    "clarity",
+    "growthbook"
+  ],
+  "sources": [
+    {
+      "id": "posthog",
+      "label": "PostHog",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "clarity",
+      "label": "Microsoft Clarity",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "growthbook",
+      "label": "GrowthBook",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "mixpanel",
+      "label": "Mixpanel",
+      "status": "skipped",
+      "note": "Not connected."
+    }
+  ],
+  "method_note": "Signups are PostHog's signup_completed event, activation is a first brief opened within 7 days, internal users excluded.",
+  "verdict": "Nothing moved enough to act on this month.",
+  "headline": [
+    {
+      "label": "Signups",
+      "value": "61",
+      "delta": "60 in 1 to 30 Sep",
+      "tone": "neutral",
+      "source": "PostHog",
+      "now": 61,
+      "before": 60
+    }
+  ],
+  "signals": [],
+  "actions": [],
+  "could_not_check": [],
+  "funnel": null,
+  "events": null,
+  "friction": null,
+  "experiments": null
+}
