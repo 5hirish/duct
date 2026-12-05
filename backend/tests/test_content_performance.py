@@ -430,3 +430,30 @@ def test_a_recut_day_tells_the_writer_what_to_keep_and_the_opening_to_use():
     turn = build_post_user_prompt(ContentBrandContext(project_id=uuid4(), project_name="Kestrel"), day)
 
     assert f"RE-CUT of post {post}" in turn and '"Most black hair is 1B."' in turn
+
+
+def test_a_recut_never_offers_the_opening_the_video_went_out_with():
+    from agents.content.performance import unused_openings
+
+    aired_winner = PostSample(post_type="video", perf={"hold_3s": 30}, post_id="a",
+                              openings=("Own", "Winner", "Third"), aired=("winner",))
+    unknown = PostSample(post_type="video", perf={"hold_3s": 30}, post_id="b", openings=("Own", "Winner", "winner "))
+
+    assert unused_openings(aired_winner) == ("Own", "Third")
+    assert unused_openings(unknown) == ("Winner",)  # what aired is unknown: the draft's own did
+
+
+def test_a_video_already_recut_is_not_listed_again():
+    from agents.content.performance import spent_recuts
+
+    spent = spent_recuts([[
+        {"recut_of": "a", "post_id": "a2"},   # drafted: a is spent, and so is its re-cut a2
+        {"recut_of": "b"},                    # planned, not drafted: b can still be listed
+    ]])
+    samples = [
+        PostSample(post_type="video", perf={"hold_3s": 30}, post_id=i, openings=("Own", "Spare"), recut_spent=i in spent)
+        for i in ("a", "a2", "b")
+    ]
+
+    assert spent == {"a", "a2"}
+    assert [r.post_id for r in recuts(samples)] == ["b"]

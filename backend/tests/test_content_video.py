@@ -9,6 +9,7 @@ lock, the events the stream carries, the routes a member calls.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 from types import SimpleNamespace
 from uuid import UUID, uuid4
@@ -503,7 +504,11 @@ def _cut_video_post(engine, project, post, monkeypatch):
         db.commit()
 
 
-def _see(session, engine, monkeypatch, answer):
+# What the browser sends: base64 of a JPEG (canvas.toDataURL, prefix cut).
+STILL = base64.b64encode(b"\xff\xd8\xff\xe0still").decode()
+
+
+def _see(session, engine, monkeypatch, answer, *, vision=True, calls=1):
     """Call see_opening with a browser that answers `answer` to the request."""
     from agents.content.video import OPENING_SECONDS
 
@@ -516,16 +521,21 @@ def _see(session, engine, monkeypatch, answer):
             assert event["seconds"] == list(OPENING_SECONDS)
             session.render_futures[event["render_id"]].set_result(answer)
 
-    tools = {t.name: t for t in content_tools.build_content_tools_lc(session.project_id, emit, session)}
-    out = asyncio.run(tools["see_opening"].ainvoke({}))
+    tools = {t.name: t for t in content_tools.build_content_tools_lc(session.project_id, emit, session, vision=vision)}
+    for _ in range(calls):
+        out = asyncio.run(tools["see_opening"].ainvoke({}))
     return out, asked
+
+
+def _asked(asked):
+    return [e for e in asked if e.get("event") == "opening_stills_requested"]
 
 
 def test_see_opening_shows_the_six_stills_the_browser_took(engine, project, post, uploads, fake_videos, monkeypatch):
     _cut_video_post(engine, project, post, monkeypatch)
     session = _session(project, post)
 
-    out, asked = _see(session, engine, monkeypatch, ["c3RpbGw="] * 6)
+    out, asked = _see(session, engine, monkeypatch, [STILL] * 6)
 
     assert [e["event"] for e in asked if e.get("event") == "opening_stills_requested"] == ["opening_stills_requested"]
     images = [b for b in out if isinstance(b, dict) and b.get("type") == "image"] if isinstance(out, list) else []
@@ -541,6 +551,36 @@ def test_see_opening_says_the_opening_went_unseen_when_the_browser_cannot_sample
     out, _ = _see(_session(project, post), engine, monkeypatch, [])
 
     assert json.loads(out)["status"] == "error" and "not seen" in json.loads(out)["message"]
+
+
+def test_a_second_look_at_the_same_take_asks_the_browser_once(engine, project, post, uploads, fake_videos, monkeypatch):
+    _cut_video_post(engine, project, post, monkeypatch)
+
+    monkeypatch.setattr(content_tools.time, "monotonic", lambda: 5.0)  # a machine just booted
+    out, asked = _see(_session(project, post), engine, monkeypatch, [STILL] * 6, calls=2)
+
+    assert len(_asked(asked)) == 1 and isinstance(out, list)
+
+
+def test_stills_that_are_not_jpegs_are_not_shown(engine, project, post, uploads, fake_videos, monkeypatch):
+    _cut_video_post(engine, project, post, monkeypatch)
+
+    out, _ = _see(_session(project, post), engine, monkeypatch, ["c3RpbGw="] * 6)
+
+    assert json.loads(out)["status"] == "error" and "not seen" in json.loads(out)["message"]
+
+
+def test_a_blind_model_or_a_missing_browser_asks_no_browser(engine, project, post, uploads, fake_videos, monkeypatch):
+    import time
+
+    _cut_video_post(engine, project, post, monkeypatch)
+    blind, asked_blind = _see(_session(project, post), engine, monkeypatch, [STILL] * 6, vision=False)
+    unanswered = _session(project, post)
+    unanswered.stills_unanswered_at = time.monotonic()  # the last request went unanswered
+    waited, asked_again = _see(unanswered, engine, monkeypatch, [STILL] * 6)
+
+    assert json.loads(blind)["status"] == "error" and _asked(asked_blind) == []
+    assert json.loads(waited)["status"] == "error" and _asked(asked_again) == []
 
 
 def test_see_opening_asks_no_browser_for_a_post_with_no_clip(engine, project, post, monkeypatch):
@@ -584,3 +624,23 @@ def test_the_stills_resolve_the_waiting_request_once(db, engine, owner, project,
 
     assert first.status_code == 200 and fut.result() == ["a"] * 6
     assert again.status_code == 400
+
+
+def test_an_oversized_still_is_refused_before_it_reaches_the_session(db, engine, owner, project, post):
+    from agents.content.video import MAX_STILL_B64
+    from agents.core.session import close_session, register_session
+
+    live = register_session(_session(project, post))
+    loop = asyncio.new_event_loop()
+    try:
+        fut = loop.create_future()
+        live.render_futures["r1"] = fut
+        res = _client(engine, owner).post(
+            f"/api/content/opening-stills/{live.session_id}",
+            json={"render_id": "r1", "frames": ["a" * (MAX_STILL_B64 + 1)]},
+        )
+    finally:
+        close_session(live.session_id)
+        loop.close()
+
+    assert res.status_code == 422 and not fut.done()

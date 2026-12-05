@@ -169,10 +169,19 @@ def digest(posts: list[ScrapedPost], *, top: int = TOP_POSTS) -> list[dict[str, 
 def proof(posts: list[ScrapedPost]) -> dict[str, Any]:
     """Whether small accounts break out on what was searched, over every
     post found rather than the digest's top: a topic is judged by who wins
-    on it, and the top fifteen by plays are mostly the large accounts."""
+    on it, and the top fifteen by plays are mostly the large accounts.
+
+    Counted in accounts, not posts: one small creator with five hits is one
+    account that broke out, not five, and counting posts made a topic look
+    open to newcomers on the strength of a single one."""
     plays = [p.play_count for p in posts]
-    small = [p for p in posts if p.author_meta and 0 < p.author_meta.fans < SMALL_ACCOUNT_FOLLOWERS]
-    broke_out = sum(1 for p in small if p.play_count >= BREAKOUT_PLAYS)
+    small: dict[str, int] = {}  # account → its best play count here
+    for p in posts:
+        author = p.author_meta
+        if author and author.name.strip() and 0 < author.fans < SMALL_ACCOUNT_FOLLOWERS:
+            key = author.name.strip().casefold()
+            small[key] = max(small.get(key, 0), p.play_count)
+    broke_out = sum(1 for best in small.values() if best >= BREAKOUT_PLAYS)
     return {
         "median_plays": int(median(plays)) if plays else 0,
         "small_accounts": len(small),
@@ -259,7 +268,11 @@ async def search_tiktok(
                 }
             if run.status is not ApifyRunStatus.SUCCEEDED:
                 return {"status": "error", "message": f"The search ended {run.status.value.lower()} on Apify."}
-            posts = await client.get_dataset_posts(run.default_dataset_id, limit=results)
+            # The actor returns `results` per hashtag, all paid for: read
+            # them all, or the proof and the digest cover the first tag only.
+            posts = await client.get_dataset_posts(
+                run.default_dataset_id, limit=results * max(1, len(run_input.get("hashtags") or [])),
+            )
     except ApifyAPIError as exc:
         logger.warning("discover_tiktok: Apify said %s for project %s", exc.status_code, project_id)
         if exc.status_code in (401, 403):

@@ -160,6 +160,25 @@ def _forms(part: str) -> str:
     return prefix + tail
 
 
+# Words that read as a regular form of a shorter word but are a different
+# word: banning "even" must not refuse "this evening", nor "new" the "news".
+# Only what a person plausibly bans is here; they are matched when listed
+# themselves.
+_NOT_A_FORM = frozenset({
+    "evening", "evenings", "news", "goods", "clothes", "wedding", "weddings",
+    "morning", "mornings", "bearings", "glasses", "pants", "spirits", "customs",
+    "manners", "ceiling", "ceilings", "evens",
+})
+
+
+def _a_real_form(matched: str, parts: list[str]) -> bool:
+    """Whether a pattern's hit is the banned entry or a form of it, rather
+    than a different word that only looks like one (``_NOT_A_FORM``)."""
+    return not any(
+        got != part and got in _NOT_A_FORM for got, part in zip(matched.split(), parts)
+    )
+
+
 def banned_words_in(text: str, words: list[str]) -> list[str]:
     """Each banned word or phrase the text uses, in list order. Matched whole
     and case-blind, with any run of spaces between a phrase's words: "dive
@@ -175,7 +194,7 @@ def banned_words_in(text: str, words: list[str]) -> list[str]:
         if not parts:
             continue
         pattern = r"(?<!\w)" + r"\s+".join(_forms(p) for p in parts) + r"(?!\w)"
-        if re.search(pattern, folded):
+        if any(_a_real_form(m.group(0), parts) for m in re.finditer(pattern, folded)):
             found.append(word)
     return found
 

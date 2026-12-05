@@ -48,7 +48,7 @@ from uuid import UUID, uuid4
 import anyio.from_thread
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import delete, or_, select
 from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT
@@ -84,7 +84,7 @@ from agents.content.publishing import (
     went_out,
     words_changed,
 )
-from agents.content.video import VIDEO_POST_TYPE, cut_of, take_for, video_takes
+from agents.content.video import MAX_STILL_B64, VIDEO_POST_TYPE, cut_of, take_for, video_takes
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from agents.content.events import ContentEvent
 from agents.content import formats as format_library
@@ -767,8 +767,11 @@ class OpeningStillsResult(BaseModel):
 
     render_id: str
     # One JPEG per second in video.OPENING_SECONDS, base64 with no data:
-    # prefix; empty when the browser could not sample the clip.
-    frames: list[str] = Field(default_factory=list, max_length=12)
+    # prefix; empty when the browser could not sample the clip. Each is
+    # capped here and checked to be a JPEG by the tool (tools._is_jpeg_b64).
+    frames: list[Annotated[str, StringConstraints(max_length=MAX_STILL_B64)]] = Field(
+        default_factory=list, max_length=12,
+    )
 
 
 @router.post("/content/opening-stills/{session_id}")
@@ -810,10 +813,20 @@ def get_session_clip(
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
     clip = publish_asset(db, post)
-    data = storage.get_bytes(clip.url) if clip is not None else None
-    if not data:
+    if clip is None:
         raise HTTPException(404, "This post has no clip to read")
-    return Response(content=data, media_type=clip.mime_type or "video/mp4", headers={"Cache-Control": "no-store"})
+    # Not cached: this URL names the post, and its chosen take can change.
+    return _clip_response(clip, cache="no-store")
+
+
+def _clip_response(take: ContentAsset, *, cache: str = "private, max-age=300") -> Response:
+    """A take's bytes, for the app to draw on a canvas it can read back: a
+    clip from storage's own origin would taint it. A URL that names the take
+    is cached a few minutes, as a take never changes under its id."""
+    data = storage.get_bytes(take.url)
+    if not data:
+        raise HTTPException(404, "That clip couldn't be read. Make the take again.")
+    return Response(content=data, media_type=take.mime_type or "video/mp4", headers={"Cache-Control": cache})
 
 
 def _inline_local_images(html: str) -> str:
@@ -1935,10 +1948,7 @@ def get_post_clip(
     take = take_for(db, post, asset_id)
     if take is None:
         raise HTTPException(404, "That clip isn't one of this post's takes.")
-    data = storage.get_bytes(take.url)
-    if not data:
-        raise HTTPException(404, "That clip couldn't be read. Make the take again.")
-    return Response(content=data, media_type=take.mime_type or "video/mp4", headers={"Cache-Control": "private, max-age=300"})
+    return _clip_response(take)
 
 
 @router.post("/content/posts/{post_id}/video/takes", status_code=201)

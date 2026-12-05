@@ -481,11 +481,23 @@ def _tool_call_id(request: Any) -> str:
         return ""
 
 
+def _image_middleware(sees_images: bool, provider: Provider | None) -> list[Any]:
+    """How a run whose tools return pictures handles them: the bytes leave
+    state once the model has looked, and a provider that takes images but not
+    inside a tool result sees each one in a user message instead, so a run can
+    check its own work on every vision provider, not only Anthropic."""
+    if not sees_images:
+        return []
+    moved = provider is not None and getattr(provider, "value", provider) not in TOOL_RESULT_IMAGE_PROVIDERS
+    return [SeenImagePruneMiddleware(), *([ToolImagesInUserTurnMiddleware()] if moved else [])]
+
+
 def subagent_middleware(
     limits: RunLimits,
     *,
     identity: str = "",
     provider: Provider | None = None,
+    sees_images: bool = False,
 ) -> list[Any]:
     """What every sub-agent mounts beside deepagents' own stack.
 
@@ -495,8 +507,14 @@ def subagent_middleware(
     error. The same run limits and the same reporting retry as the loop
     (rulebook gap 5); the thread limits are the parent's and are not
     repeated here.
+
+    ``sees_images``: a sub-agent whose tools return pictures (the content
+    review's ``see_opening``) handles them as the loop does. Without it, on a
+    vision model outside Anthropic the stills stayed inside a tool message,
+    which OpenAI's chat API refuses, and every later call re-sent them.
     """
     return [
+        *_image_middleware(sees_images, provider),
         ToolCallBinder(),
         tool_error_middleware(),
         ModelCallLimitMiddleware(run_limit=limits.model_calls_per_run, exit_behavior="end"),
@@ -535,16 +553,7 @@ def session_middleware(
                 )
             ],
         ),
-        *([SeenImagePruneMiddleware()] if prune_seen_images else []),
-        # A provider that takes images but not inside a tool result sees the
-        # picture in a user message instead, so a run can check its own work
-        # on every vision provider, not only Anthropic.
-        *(
-            [ToolImagesInUserTurnMiddleware()]
-            if prune_seen_images and provider is not None
-            and getattr(provider, "value", provider) not in TOOL_RESULT_IMAGE_PROVIDERS
-            else []
-        ),
+        *_image_middleware(prune_seen_images, provider),
         # Every tool body can name the call it runs in; the writers key on
         # it so a run continued from its checkpoint writes once.
         ToolCallBinder(),

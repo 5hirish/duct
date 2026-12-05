@@ -94,6 +94,11 @@ _DELIVERED = {"published": True, "failed": False, "cancelled": False}
 # The second a video's opening is judged at: the share still watching then
 # (service/content_metrics.py, "hold_3s").
 HOLD_SECOND = 3
+# Below this many views the hold is not stored. One viewer moves it a point
+# per hundred views, so at 50 views a 40% hold could as well be 30% or 54%
+# (95% interval) and would decide a re-cut on noise. At 100 the interval is
+# about ±10 points around the 60% re-cut line.
+MIN_HOLD_VIEWS = 100
 
 _ANALYTICS_PAGE = 100
 _ANALYTICS_PAGES = 10
@@ -366,6 +371,16 @@ class ZernioPublisher:
         ]
 
 
+def _hold(share: float | None, views: int) -> float | None:
+    """The share still watching at second 3 as a percent, or None when it is
+    no reading: a share outside (0, 1], since Zernio sends 0 for a point it
+    does not have and a real video never keeps nobody past second 3, or a
+    video with too few views to say (``MIN_HOLD_VIEWS``)."""
+    if share is None or not 0 < share <= 1 or (views or 0) < MIN_HOLD_VIEWS:
+        return None
+    return round(share * 100, 1)
+
+
 def _perf(found: ZernioAnalyticsPost) -> dict[str, Any]:
     """Zernio's numbers as perf keys (service/content_metrics.METRIC_ALIASES).
 
@@ -387,8 +402,8 @@ def _perf(found: ZernioAnalyticsPost) -> dict[str, Any]:
         out["avg_watch_time"] = round(a.ig_reels_avg_watch_time / 1000, 2)   # seconds
     if a.completion_rate:
         out["completion_rate"] = round(a.completion_rate * 100, 2)           # percent
-    if (held := a.retention_curve.get(HOLD_SECOND)) is not None:
-        out["hold_3s"] = round(held * 100, 1)                                 # percent
+    if (held := _hold(a.retention_curve.get(HOLD_SECOND), out["views"])) is not None:
+        out["hold_3s"] = held                                                 # percent
     if found.platform_post_url:
         out["share_url"] = found.platform_post_url
     if found.thumbnail_url:

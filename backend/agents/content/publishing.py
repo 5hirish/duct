@@ -228,9 +228,10 @@ def made_with_ai(files: list[MediaFile]) -> bool:
     return any(f.generated and f.mime_type.startswith("video/") for f in files)
 
 
-def left_for_tiktok(spec, *, tiktok_draft: bool, files: list[MediaFile]) -> list[str]:
+def left_for_tiktok(spec, channel: str, *, tiktok_draft: bool, files: list[MediaFile]) -> list[str]:
     """What the person still does in the TikTok app, said before and after
-    the send.
+    the send; nothing for a post to any other channel, which an AI-made
+    Instagram video once got TikTok's label steps for.
 
     TikTok ignores every post setting on a draft (Zernio's API reference,
     checked 2026-12-01): the caption, a sound and the AI-generated label all
@@ -239,6 +240,8 @@ def left_for_tiktok(spec, *, tiktok_draft: bool, files: list[MediaFile]) -> list
     person's call either way.) A direct post carries its caption, and its AI
     label where the scheduler passes one on. Where it does not, a direct post
     would go out unlabelled, so the way to label it is a draft."""
+    if channel != "tiktok":
+        return []
     ai = made_with_ai(files)
     if tiktok_draft:
         steps = ["Paste the caption: TikTok leaves it out of a draft"]
@@ -765,7 +768,7 @@ def publish_card(
     }
     if ch.id == "tiktok":
         shown["labelled_ai_generated"] = made_with_ai(files) and not tiktok_draft and spec.labels_ai_on(ch.id)
-        if steps := left_for_tiktok(spec, tiktok_draft=tiktok_draft, files=files):
+        if steps := left_for_tiktok(spec, ch.id, tiktok_draft=tiktok_draft, files=files):
             shown["left_for_you_in_tiktok"] = steps
     sealed = json.dumps({**shown, "media_paths": [f.url for f in files]}, sort_keys=True, ensure_ascii=False)
     return {

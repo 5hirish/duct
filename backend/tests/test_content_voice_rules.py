@@ -104,9 +104,18 @@ def test_a_banned_word_is_caught_in_its_other_forms(text, word):
     ("We dive into the numbers", "dive in"),
     ("Here’s threads of thought", "here's a thread"),
     ("Una idea revolucionaria", "revolucionário"),
+    ("See you this evening", "even"),
+    ("Big news today", "new"),
+    ("Pack your clothes", "cloth"),
 ])
 def test_inflecting_never_reaches_a_different_word(text, word):
     assert banned_words_in(text, [word]) == []
+
+
+def test_the_word_itself_is_still_caught_beside_a_look_alike():
+    assert banned_words_in("This evening, even more", ["even"]) == ["even"]
+    assert banned_words_in("News: a new tool", ["new"]) == ["new"]
+    assert banned_words_in("Big news", ["news"]) == ["news"]
 
 
 # ---------------------------------------------------------------------------
