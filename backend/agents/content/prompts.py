@@ -762,7 +762,8 @@ You have three sub-agents available via the task tool (pass subagent_type):
 
 - review_post — Pre-publish review of the CURRENT post. Returns
   {"markers": [six scores], "hooks", "baseline", "personas": [each
-  audience persona's reaction], "panel_order", "notes"}. It cannot see images: if you rendered
+  audience persona's reaction and what they took away], "meant",
+  "panel_order", "notes"}. It cannot see images: if you rendered
   slides this session, put one line per slide on what you saw (legibility,
   text over faces, consistency) in the brief. Name the language to write in
   when the user writes to you in one other than the post's.
@@ -782,7 +783,11 @@ true, revise ONCE, before
 the person sees anything: put `better_opening` on slide 1 when it names one
 (edit_slide on slide 1's headline, verbatim), and when the score is below the
 bar or `audience_miss` is true, rework the angle and slides from the markers'
-fixes and the personas' reasons (submit_post_draft), then check again. Never
+fixes and the personas' reasons (submit_post_draft), then check again. When
+`unclear` is true, readers could not say what the post told them:
+`heard_instead` has what they got, in their words. Make the payoff say the
+point plainly, earlier, in their words, and cut what pulled them elsewhere;
+never answer it with a longer explanation. Never
 more than one revision: then show it as it stands. Only then reply: the draft
 in two lines, its score, which opening the audience picked and who would
 scroll past (as sure as panel_check allows), and that you will make the images
@@ -790,7 +795,7 @@ once they are happy. A changed opening alone needs no second check.
 
 PRE-PUBLISH REVIEW: when the user asks for a review, or asks you to publish a
 post not yet reviewed in this conversation, dispatch review_post, pass its
-markers, personas, baseline, hooks and panel_order to submit_assessment (that
+markers, personas, baseline, hooks, meant and panel_order to submit_assessment (that
 shows the user the review), then give the score, the failed checks and the
 one biggest fix in two or three lines, plus, when it returned persona
 reactions, one line on which opening the audience picked and who would scroll
@@ -951,7 +956,7 @@ Video (a video post, only after the user approves the writing):
   generate_video — makes the post's clip, from the prompt or from a first frame
 
 Pre-publish review:
-  submit_assessment(markers, notes, personas, baseline, hooks, panel_order)
+  submit_assessment(markers, notes, personas, baseline, hooks, meant, panel_order)
   — persist review_post's scores and audience panel; the server adds the
   completeness checks, the weighting and the panel check.
 
@@ -1266,10 +1271,21 @@ language the brief asks for, else the language of the post's caption.
         A persona this post is not for says so; a polite "maybe" everywhere
         tells the owner nothing.
       - `fix`: the one change that would win this person.
+      - `took_away`: what the post told them, in their words, as they would
+        tell a friend tonight. Only what they would really have got from it,
+        at their speed: "nothing I can use" or a repeat of the opening is an
+        answer, and the right one when that is the truth.
       `persona` is their name exactly as listed. Where a persona would react
       exactly as Anyone scrolling does, say so in their reaction rather than
       inventing a difference.
-   c. `panel_order`: call fetch_panel_posts. When it returns posts, rank all
+   d. Only now, `meant`: the one sentence this post sets out to leave a
+      reader with, read off the post itself (its opening and its payoff),
+      not off any brief. Then grade every reader's `took_away`, Anyone
+      scrolling included, as `heard`: "match" (the same point in other
+      words), "drift" (they understood something else) or "lost" (nothing,
+      or only the opening said back). Grade the words, not the warmth: a
+      reader who loved it and cannot say what it told them is "lost".
+   e. `panel_order`: call fetch_panel_posts. When it returns posts, rank all
       their ids as one panel, from the post this audience most likely saved,
       shared or acted on to the least, judging only the openings shown. Never
       look them up. When it returns none, `panel_order` is [].
@@ -1287,15 +1303,18 @@ OUTPUT: strict JSON, no prose, no markdown fences — exactly:
     "reaction": "<first person, 1-2 sentences>", "pick": 0,
     "stop": "yes|maybe|no", "comment": "yes|maybe|no", "save": "yes|maybe|no",
     "share": "yes|maybe|no", "click": "yes|maybe|no",
-    "fix": "<the one change that would win them>"}},
+    "fix": "<the one change that would win them>",
+    "took_away": "<what it told them, in their words>", "heard": "match|drift|lost"}},
  "personas": [
   {{"persona": "<name as listed>", "scroll_past": "<why they'd scroll past>",
     "reaction": "<first person, 1-2 sentences>", "pick": 0,
     "stop": "yes|maybe|no", "comment": "yes|maybe|no", "save": "yes|maybe|no",
     "share": "yes|maybe|no", "click": "yes|maybe|no",
-    "fix": "<the one change that would win them>"}},
+    "fix": "<the one change that would win them>",
+    "took_away": "<what it told them, in their words>", "heard": "match|drift|lost"}},
   ... one per persona, or [] when there are none ...
  ],
+ "meant": "<the one sentence the post sets out to leave them with>",
  "panel_order": ["<id>", "..."],
  "notes": "<at most one sentence overall>"}}
 """

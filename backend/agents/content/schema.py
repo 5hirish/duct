@@ -1015,6 +1015,19 @@ class PersonaVerdict(StrEnum):
     NO    = "no"
 
 
+class Heard(StrEnum):
+    """Whether a reader got the point the post set out to make, graded on what
+    they said back rather than on whether they liked it: *match* the same
+    point in other words, *drift* something else, *lost* nothing they could
+    use, or only the opening repeated. A reader who stops, saves and still
+    cannot say what the post told them is a post that will be scrolled past
+    by people who do not role-play politely."""
+
+    MATCH = "match"
+    DRIFT = "drift"
+    LOST  = "lost"
+
+
 class PersonaReaction(BaseModel):
     """One audience persona's reaction to the post, in its own words.
 
@@ -1042,14 +1055,26 @@ class PersonaReaction(BaseModel):
     share: PersonaVerdict | None = Field(None, description="Would they send it to someone in their circle?")
     click: PersonaVerdict = Field(description="Would they visit the profile, curious for more?")
     fix: str = Field("", max_length=240, description="The one change that would win this persona.")
+    # Said back before the reviewer writes what the post meant (`meant` on the
+    # review), then graded against it: the playback a cold read is judged on.
+    took_away: str = Field(
+        "", max_length=240,
+        description="In their own words, what the post told them, as they would tell a friend; \"nothing I can use\" when that is the truth.",
+    )
+    heard: Heard | None = Field(None, description="Graded against the review's `meant`: match, drift or lost.")
 
     # The panel is advice beside the scores, so its newest fields never cost
     # the review: an over-long reason is cut, and a pick naming no opening is
     # dropped rather than refusing the six markers that came with it.
-    @field_validator("scroll_past", mode="before")
+    @field_validator("scroll_past", "took_away", mode="before")
     @classmethod
     def _cut_reason(cls, value: Any) -> Any:
         return value[:240] if isinstance(value, str) else value
+
+    @field_validator("heard", mode="before")
+    @classmethod
+    def _drop_stray_grade(cls, value: Any) -> Any:
+        return value if value in {h.value for h in Heard} else None
 
     @field_validator("pick", mode="before")
     @classmethod
@@ -1125,6 +1150,9 @@ class PublishAssessment(BaseModel):
     baseline: PersonaReaction | None = None
     # The openings the panel chose between, the draft's own first.
     hooks: list[str] = Field(default_factory=list)
+    # The one sentence the post set out to leave a reader with, read off the
+    # post itself, written after the readers said back what they got.
+    meant: str = ""
     # The panel against the brand's own results; None when it has too few
     # measured posts to be checked, or the review predates the check.
     panel_check: PanelCheck | None = None

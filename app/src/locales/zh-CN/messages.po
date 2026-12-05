@@ -480,6 +480,10 @@ msgstr "{found, plural, one {跨 {areaCount} 个区域共有 # 项发现} other 
 msgid "{found, plural, one {# finding} other {# findings}}"
 msgstr "{found, plural, one {# 项发现} other {# 项发现}}"
 
+#: src/components/content/PublishReviewPanel.jsx
+msgid "{got} of {total} could say what it told them."
+msgstr "{total} 人中有 {got} 人能说出这条内容讲了什么。"
+
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{granted} of {total} granted"
 msgstr "{granted}/{total} 已授予"
@@ -5697,6 +5701,14 @@ msgstr "谷歌还会要求与 Duct 共享 Search Console 和 Analytics（只读�
 msgid "Got a deck or a doc that says more?"
 msgstr "有更多信息的演示文稿或文档吗？"
 
+#: src/lib/contentReview.js
+msgid "Got nothing from it"
+msgstr "没有收获"
+
+#: src/lib/contentReview.js
+msgid "Got the point"
+msgstr "看懂了"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "GPT · about a cent per audit"
 msgstr "GPT · 每次审计约一美分"
@@ -5782,6 +5794,10 @@ msgstr "标题"
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
 msgstr "健康"
+
+#: src/lib/contentReview.js
+msgid "Heard something else"
+msgstr "理解成了别的"
 
 #: src/components/insight-blocks/HeatmapBlock.jsx
 msgid "Heatmap"
@@ -6276,6 +6292,11 @@ msgstr "它会读取你的 README 和文档，向你展示将发送的内容，�
 #: src/lib/mcpServers.js
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "它拒绝了保存的 API 密钥。请使用新密钥重新连接以再次使用它。"
+
+#. placeholder {0}: assessment.meant
+#: src/components/content/PublishReviewPanel.jsx
+msgid "It set out to say: {0}"
+msgstr "本意是：{0}"
 
 #: src/components/settings/AgentAbilities.jsx
 #~ msgid "It will be able to"
@@ -13026,6 +13047,10 @@ msgstr "令牌"
 #: src/components/content/BrandContextForm.jsx
 msgid "Tone"
 msgstr "语气"
+
+#: src/components/content/PublishReviewPanel.jsx
+msgid "Took away:"
+msgstr "记住的是："
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "took longer than 15 minutes"

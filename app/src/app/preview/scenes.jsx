@@ -715,6 +715,7 @@ const REVIEW_SCORED = {
   overall: 56, content_score: 67, band: "needs_work", stale: false,
   scored_at: new Date(Date.now() - 4 * 60_000).toISOString(),
   notes: "A strong middle held back by a soft hook and one caption over a face.",
+  meant: "Your undertone, not the dress, decides whether a colour suits you.",
   markers: REVIEW_MARKERS,
   checks: failing({ images_fresh: ["slide-04"], hashtags_unique: ["#colouranalysis"] }),
 };
@@ -729,11 +730,11 @@ const REVIEW_WITH_PERSONAS = {
     "Three weddings, three photos where I looked ill",
     "Your undertone in 10 seconds, with a vein",
   ],
-  baseline: { persona: "Anyone scrolling", scroll_past: "Looks like another colour-season ad.", reaction: "A dress, a colour wheel. I've seen this one.", pick: 1, stop: "maybe", comment: "no", save: "no", share: "no", click: "no", fix: "" },
+  baseline: { persona: "Anyone scrolling", scroll_past: "Looks like another colour-season ad.", reaction: "A dress, a colour wheel. I've seen this one.", pick: 1, stop: "maybe", comment: "no", save: "no", share: "no", click: "no", fix: "", took_away: "Some app does colour seasons.", heard: "lost" },
   personas: [
-    { persona: "Maya, guest at three weddings this year", scroll_past: "If it opens on the app, I'm gone.", reaction: "Wait, that grey dress was my undertone, not the dress? I'm keeping the vein test for Saturday.", pick: 1, stop: "yes", comment: "yes", save: "yes", share: "yes", click: "maybe", fix: "Show the before and after in one frame on slide 1." },
-    { persona: "Tess, stylist with a waiting list", scroll_past: "I tell clients this every week; nothing new for me.", reaction: "Nice for my clients, but I'd want to know the app's accuracy before I send it on.", pick: 2, stop: "yes", comment: "maybe", save: "maybe", share: "no", click: "maybe", fix: "Say how the app reads colour, in one line on slide 5." },
-    { persona: "Jo, sceptical of beauty filters", scroll_past: "Another app telling me my season.", reaction: "Another app telling me my season. Scrolling.", pick: 1, stop: "no", comment: "no", save: "no", share: "no", click: "no", fix: "Open on the $300 appointment it replaced, not the app." },
+    { persona: "Maya, guest at three weddings this year", scroll_past: "If it opens on the app, I'm gone.", reaction: "Wait, that grey dress was my undertone, not the dress? I'm keeping the vein test for Saturday.", pick: 1, stop: "yes", comment: "yes", save: "yes", share: "yes", click: "maybe", fix: "Show the before and after in one frame on slide 1.", took_away: "The grey dress was my undertone, not the dress.", heard: "match" },
+    { persona: "Tess, stylist with a waiting list", scroll_past: "I tell clients this every week; nothing new for me.", reaction: "Nice for my clients, but I'd want to know the app's accuracy before I send it on.", pick: 2, stop: "yes", comment: "maybe", save: "maybe", share: "no", click: "maybe", fix: "Say how the app reads colour, in one line on slide 5.", took_away: "There's an app that does what I do.", heard: "drift" },
+    { persona: "Jo, sceptical of beauty filters", scroll_past: "Another app telling me my season.", reaction: "Another app telling me my season. Scrolling.", pick: 1, stop: "no", comment: "no", save: "no", share: "no", click: "no", fix: "Open on the $300 appointment it replaced, not the app.", took_away: "Nothing I can use.", heard: "lost" },
   ],
   panel_check: { metric: "intent", posts: 8, pairs: 28, agreed: 21, fit: "tracks" },
 };

@@ -543,6 +543,10 @@ msgstr "{found, plural, one {# Befund} other {# Befunde}}"
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} – {to}"
 
+#: src/components/content/PublishReviewPanel.jsx
+msgid "{got} of {total} could say what it told them."
+msgstr "{got} von {total} konnten sagen, was der Beitrag ihnen sagt."
+
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "{granted} of {total} granted"
 msgstr "{granted} von {total} gewährt"
@@ -6399,6 +6403,14 @@ msgstr "Google wird auch fragen, ob Search Console und Analytics mit Duct geteil
 msgid "Got a deck or a doc that says more?"
 msgstr "Hast du ein Deck oder ein Dokument, das mehr aussagt?"
 
+#: src/lib/contentReview.js
+msgid "Got nothing from it"
+msgstr "Hat nichts mitgenommen"
+
+#: src/lib/contentReview.js
+msgid "Got the point"
+msgstr "Hat es verstanden"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "GPT · about a cent per audit"
 msgstr "GPT · etwa ein Cent pro Audit"
@@ -6496,6 +6508,10 @@ msgstr "Überschriften"
 #: src/components/audit/QuickCheck.jsx
 msgid "Healthy"
 msgstr "Gesund"
+
+#: src/lib/contentReview.js
+msgid "Heard something else"
+msgstr "Hat etwas anderes verstanden"
 
 #: src/components/insight-blocks/HeatmapBlock.jsx
 msgid "Heatmap"
@@ -7038,6 +7054,11 @@ msgstr "Er liest deine README und Docs, zeigt dir, was er senden wird, dann entw
 #: src/lib/mcpServers.js
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "Es hat den gespeicherten API-Schlüssel abgelehnt. Verbinde dich mit einem neuen Schlüssel erneut, um es wieder zu nutzen."
+
+#. placeholder {0}: assessment.meant
+#: src/components/content/PublishReviewPanel.jsx
+msgid "It set out to say: {0}"
+msgstr "Gemeint war: {0}"
 
 #: src/components/settings/AgentAbilities.jsx
 #~ msgid "It will be able to"
@@ -14429,6 +14450,10 @@ msgstr "Tokens"
 #: src/components/content/BrandContextForm.jsx
 msgid "Tone"
 msgstr "Ton"
+
+#: src/components/content/PublishReviewPanel.jsx
+msgid "Took away:"
+msgstr "Mitgenommen:"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "took longer than 15 minutes"

@@ -1088,6 +1088,9 @@ def build_content_tools_lc(
             default_factory=list,
             description="review_post's `hooks`: the openings the panel chose between, the draft's own first.",
         )
+        meant: str = Field(
+            "", description="review_post's `meant`: the one sentence the post set out to leave a reader with.",
+        )
         panel_order: list[str] = Field(
             default_factory=list,
             description="review_post's `panel_order`: the past posts' ids as it ranked them. The server scores it.",
@@ -2750,6 +2753,7 @@ def build_content_tools_lc(
         personas: list | None = None,
         baseline: PersonaReaction | dict | None = None,
         hooks: list | None = None,
+        meant: str = "",
         panel_order: list | None = None,
     ) -> str:
         try:
@@ -2779,7 +2783,7 @@ def build_content_tools_lc(
                     row.slides or [], row.caption or "", row.hashtags or [], scores,
                     replies=row.replies or [], channel=primary_channel(row.platforms),
                     notes=(notes or "").strip(), personas=reactions, baseline=base,
-                    hooks=[str(h) for h in hooks or []],
+                    hooks=[str(h) for h in hooks or []], meant=meant or "",
                     panel_check=panel_check(panel_order or [], past, metric),
                     scored_at=now_iso(),
                 )
@@ -2814,7 +2818,7 @@ def build_content_tools_lc(
                     ],
                     "weakest":       [m.model_dump(mode="json", include={"id", "score", "fix"}) for m in weakest],
                     "personas":      [
-                        r.model_dump(mode="json", include={"persona", "pick", "stop", "comment", "save", "share", "click", "fix"})
+                        r.model_dump(mode="json", include={"persona", "pick", "stop", "comment", "save", "share", "click", "fix", "took_away", "heard"})
                         for r in result.personas
                     ],
                     # How far to trust those reactions, said with them: the
