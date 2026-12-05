@@ -15,7 +15,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
-import { COMPONENTS } from "./components.mjs";
+import { COMPONENTS, EXAMPLE_VALS } from "./components.mjs";
 import { REPO } from "./tokens.mjs";
 
 const req = createRequire(import.meta.url);
@@ -125,7 +125,7 @@ ${c.example.replace(/<!--[\s\S]*?-->\n?/g, "")}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${W},"height":${H}}}'>
 class Component extends DCLogic {
-  renderVals() { return { level: [2] }; }
+  renderVals() { return ${JSON.stringify(EXAMPLE_VALS)}; }
 }
 </script>
 </body>

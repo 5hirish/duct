@@ -7,6 +7,12 @@
 // system's bundle: ds-bundle.mjs puts it on the component's API card, and the
 // specimen board renders every one. `parts` narrows a card to some of a
 // file's components when two cards share the file.
+
+// The values an example's {{ holes }} read: a board that mounts the examples
+// (ds-check.mjs, the Components page) returns these from its renderVals. A
+// slider's value is an array, which a hole cannot write as a literal.
+export const EXAMPLE_VALS = { level: [2] };
+
 export const COMPONENTS = [
   // Actions
   { name: "Button", group: "Actions", scene: "ui-button", canon: ["Destructive action (the button that opens that confirm)"], source: ["app/src/components/ui/button.tsx"], summary: "Six variants and four sizes, chosen by name at the call site: one primary per screen, destructive tinted red at rest.", example: `<div class="flex flex-wrap items-center gap-2">
@@ -94,7 +100,7 @@ export const COMPONENTS = [
   // Overlays
   { name: "Popover", group: "Overlays", scene: "ui-popover", source: ["app/src/components/ui/popover.tsx"], summary: "A small form anchored to its trigger (a slider, a radio group), where Tab walks every control and Escape returns.", example: `<x-import component-from-global-scope="Duct.Popover" open="{{ true }}">
   <x-import component-from-global-scope="Duct.PopoverTrigger" class="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm">Budget</x-import>
-  <x-import component-from-global-scope="Duct.PopoverContent"><p class="text-sm">A small form goes here.</p></x-import>
+  <x-import component-from-global-scope="Duct.PopoverContent" align="start"><p class="text-sm">A small form goes here.</p></x-import>
 </x-import>`, },
   { name: "Tooltip", group: "Overlays", scene: "ui-tooltip", source: ["app/src/components/ui/tooltip.tsx"], summary: "The name of an icon-only button, or the whole of a clamped line; opens on hover and on keyboard focus.", example: `<x-import component-from-global-scope="Duct.Tooltip" open="{{ true }}">
   <x-import component-from-global-scope="Duct.TooltipTrigger" class="inline-flex size-8 items-center justify-center rounded-lg" aria-label="Refresh"><x-import component-from-global-scope="Duct.Icon" name="RefreshCw"></x-import></x-import>

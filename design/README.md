@@ -67,16 +67,16 @@ The canvas's **📚 Personas** page holds the three people Duct is for (`solo`, 
 
 The page is generated, never retyped: edit the doc, then `node design/tools/personas.mjs --from <live canvas.json>` and publish what it writes to `$TMPDIR/duct-design/personas/project/`. `layout.mjs` keeps the page as it is.
 
-## The look is one file, and the parts are imported
+## The look is one file, and the components are the app's
 
-Two canvas pages hold what a design is built from, both drawn from the code by `node design/tools/library.mjs --from <live canvas.json> --css <its duct-app.css>`:
+Two canvas pages hold what a design is built from, both drawn from the code by `node design/tools/library.mjs --from <live canvas.json> --runtime <its dc-runtime.js> --css <its duct-app.css>`:
 
 | Page | What it holds | How it is used |
 | --- | --- | --- |
 | **🎨 Foundations** | every colour token in light and dark, the type scale, space, radius, elevation | read it; every swatch is painted from `duct-theme.css` |
-| **🧩 Components** | Button, Badge, Input and Card as importable parts, then all 31 system components as the app renders them | `<dc-import name="ui-button" variant="outline" label="Cancel">` in any board; copy from the rest |
+| **🧩 Components** | all 31 system components; 22 mounted live from the design system's bundle, the rest (dialogs, app patterns) as the app's own markup | `<x-import component-from-global-scope="Duct.Button" variant="outline">Cancel</x-import>` in any board; copy from the rest |
 
-Every app board links `duct-theme.css` after the app's stylesheet. Change a colour or the radius there and every board follows: one edit tries a new look.
+Every app board links `duct-theme.css` after the app's stylesheet. Change a colour or the radius there and every board follows: one edit tries a new look. The mounted component boards are the exception: they load the design system's own `tokens.css`, as any board that mounts its components does.
 
 To ship it, change `tokens.css` and `theme.css` in `app/src/app/styles/`; the next refresh rewrites the file from the code. Type sizes and spacing live only in the code.
 
@@ -119,7 +119,7 @@ With the app's dev server running (`npm --prefix app run dev`):
 5. `node design/tools/assets.mjs plan --map <live project/assets.json>`, upload each batch it stages to the canvas's asset store, then `record` and `apply`. The canvas serves only stylesheets, scripts and JSON, so every picture and font has to live in that store.
 6. `node design/tools/design-system.mjs`: rebuilds the tokens, the stylesheet and the component previews.
    Then `node design/tools/ds-bundle.mjs --readme <the system's live README.md>` and `node design/tools/ds-check.mjs --runtime <the canvas's dc-runtime.js>` (again with `--theme dark`): the components as code, their cards, and the proof they mount.
-7. `node design/tools/library.mjs --from <live canvas.json> --images <map>`: redraws Foundations and Components from them. `--images` maps a preview's picture to its canvas upload.
+7. `node design/tools/library.mjs --from <live canvas.json> --runtime <the canvas's dc-runtime.js> --images <map>`: redraws Foundations and Components from them, each mounted board measured in the canvas's own runtime. `--images` maps a preview's picture to its canvas upload.
 8. Publish both with the Artifact tool. That step is Claude's, not a script's.
 
 **Check it worked:** board-check passes at all eight sizes, `assets.mjs apply` finds nothing the canvas cannot load, and the cover and each workspace page's blue note carry the new date and commit.
