@@ -149,6 +149,9 @@ export function serialize({ routeToBoard, shots }) {
 }
 
 export function boardDocument({ title, rootClass, html, width, height, workspace, inline = "", stylesheet = "duct-app.css" }) {
+  // An app board takes its colours and radius from duct-theme.css, linked
+  // after the stylesheet so its values win: the canvas's one theme file.
+  const theme = stylesheet === "duct-app.css" ? '\n<link rel="stylesheet" href="duct-theme.css">' : "";
   const props = JSON.stringify({ $preview: { width, height } });
   // A workspace fills its window and scrolls inside; a framed page grows with
   // its content, so the board's root takes the page's own height.
@@ -159,7 +162,7 @@ export function boardDocument({ title, rootClass, html, width, height, workspace
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
 <script src="./support.js"></script>
-<link rel="stylesheet" href="${escapeHtml(stylesheet)}">
+<link rel="stylesheet" href="${escapeHtml(stylesheet)}">${theme}
 </head>
 <body>
 <x-dc>

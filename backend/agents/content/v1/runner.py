@@ -170,8 +170,8 @@ TOOL_CALLS_PER_THREAD = 1200
 TOOL_RESULT_PRUNE_TRIGGER = 120_000
 TOOL_RESULTS_KEPT = 8
 
-# Clips per turn. A clip costs dollars where a model call costs cents (an 8 s
-# Veo 3.1 clip is $3.20), and the prompt asks for one at a time; this is the
+# Clips per turn. A clip costs dollars where a model call costs cents (a 15 s
+# 1080p Omni clip is about $1.50), and the prompt asks for one at a time; this is the
 # guard for when a loop forgets. Issue #284's spec sets it at three.
 VIDEO_CLIPS_PER_RUN = 3
 

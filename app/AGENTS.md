@@ -188,12 +188,20 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   never an instruction (`clipLog`).
 - **A built-in artifact's words are translated here**: its layout is English,
   and a table beside `lib/artifactCopy.js` (`siteHealthCopy.js`,
-  `searchGrowthCopy.js`) maps each string to its `msg`. A test fails on a
+  `searchGrowthCopy.js`, `growthReportCopy.js`) maps each string to its `msg`. A test fails on a
   layout string with no entry, and on an entry the layout no longer uses.
 - **A stored run is drawn by the artifact it names**
   (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
   `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
   The layout comes from this build, never from the row.
+- **Every growth report is an artifact** (Search growth, Growth overview,
+  Social posts, Product), drawn by `ArtifactView` and nothing else. A report
+  stored in the old block shape is read into its template's artifact by
+  `lib/legacyGrowthReport.js` (`StoredArtifactRun`'s `legacy`); there is no
+  second renderer to add a block to. Their shared parts (`headline`,
+  `signals`, `actions`, `sources`, a series) stay the same shape in all four:
+  Home's tile reads any of them (`coverFrom`), and the backend's
+  `test_artifact_runs.py` fails when they drift.
 - **Its tests travel with it**: `tests/checks.json` says what must hold for
   each fixture run, and `artifactFormat.test.js` runs every folder's, so a
   change to a block that breaks an artifact fails `npm test`.

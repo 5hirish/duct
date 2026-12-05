@@ -4,8 +4,8 @@
 /videos/{id}`` reports ``pending`` → ``in_progress`` → ``completed`` (or
 ``failed`` / ``cancelled`` / ``expired``); ``GET /videos/{id}/content`` is the
 file. A completed job also carries ``usage.cost``, the amount OpenRouter billed
-for it, which is why Seedance has no row in ``VIDEO_PRICE_PER_SECOND``: this
-figure is exact where a per-second table would be an estimate (Seedance bills
+for it, which is why Seedance has no row in ``VIDEO_TOKEN_PRICE``: this
+figure is exact where a table here would be an estimate (Seedance bills
 by video token, which moves with resolution and length).
 
 Raw httpx rather than the ``openrouter`` SDK, for the same reason as
