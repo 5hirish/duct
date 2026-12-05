@@ -207,9 +207,11 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     followed, and the result must sit inside the folder's canonical root, so a
     link to `~/.ssh` is refused like any other way out. Walks never follow
     links. The backend's spelling check is the first gate; this one counts.
-  - **No delete, no program, no overwrite.** A write uses `create_new`; an edit
-    touches only a file Duct made there (`made` on the grant), else
-    `not_yours`. Deleting is the person's call, on an approval card.
+  - **No delete for good, no program, no overwrite.** A write uses
+    `create_new`; an edit touches only a file Duct made there (`made` on the
+    grant), else `not_yours`, unless the request carries `approved`; `trash`
+    moves one file to the system Trash. Those two run only after the person's
+    yes on the approval card, which the backend raises.
   - **Everything is bounded** (read size, line length, entries, files visited,
     matches, each with `truncated`), because a folder can be a whole home
     directory. Search is literal text, never a regex.

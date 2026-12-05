@@ -3286,6 +3286,10 @@ msgstr ""
 msgid "Change {n}"
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr ""
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Change address or key"
 #~ msgstr ""
@@ -5013,6 +5017,10 @@ msgstr ""
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr ""
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr ""
@@ -5105,6 +5113,10 @@ msgstr ""
 
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
@@ -7094,6 +7106,7 @@ msgstr ""
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr ""
 
@@ -7668,6 +7681,10 @@ msgstr ""
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr ""
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr ""
@@ -8022,6 +8039,14 @@ msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
 msgstr ""
 
 #: src/components/FoldersCard.jsx
@@ -15185,6 +15210,10 @@ msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
 msgid "What it is for"
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
 msgstr ""
 
 #: src/components/insights/ToolApproval.jsx

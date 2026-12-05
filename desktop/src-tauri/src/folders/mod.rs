@@ -8,8 +8,11 @@
 //! directory, and the person can take any grant back (`folder_revoke`).
 //!
 //! Three things this module will not do, whatever it is asked: run a program,
-//! delete a file, or overwrite one. Those are the reasons the commands take an
-//! op from a fixed list rather than anything like a command line.
+//! delete a file for good, or overwrite one. Those are the reasons the
+//! commands take an op from a fixed list rather than anything like a command
+//! line. Moving a file to the Trash, and editing one Duct did not make, happen
+//! only after the person's yes on a card in the chat (`backend/agents/core/
+//! device_backend.py` asks; this side carries out).
 
 pub mod grants;
 pub mod guard;
@@ -101,7 +104,10 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
             text("old_string"),
             text("new_string"),
             args.get("replace_all").and_then(Value::as_bool).unwrap_or(false),
+            args.get("approved").and_then(Value::as_bool).unwrap_or(false),
         ),
+        "read_bytes" => ops::read_bytes(&root, &request.path),
+        "trash" => ops::trash(&root, &request.path),
         "glob" => ops::glob(&root, &request.path, text("pattern")),
         "grep" => ops::grep(
             &root,

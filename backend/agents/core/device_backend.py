@@ -7,11 +7,25 @@
 folders by path and everything else stays graph state.
 
 What it does not have, structurally rather than by instruction: no
-``execute`` (it is not a ``SandboxBackendProtocol``) and no ``delete`` (a
-delete is the person's decision, made on an approval card, never a tool the
-model holds). A write never overwrites: the shell refuses an existing name,
-so changing a file goes through ``edit``, and the shell lets ``edit`` touch
-only files this agent made in that folder (issue #603, "Approval").
+``execute`` (it is not a ``SandboxBackendProtocol``) and no ``delete``. A
+write never overwrites: the shell refuses an existing name, so changing a
+file goes through ``edit``, and the shell lets ``edit`` touch only files this
+agent made in that folder.
+
+Two things are the person's decision, and wait for it on an approval card
+(issue #603, "Approval"): editing a file Duct did not make, and moving one to
+the system Trash (``move_to_trash``, never a delete for good). The card is a
+pause (``agents/core/lc.interrupt_pause``), the same ``TOOL_APPROVAL_REQUIRED``
+card an MCP write raises, so the run parks and nothing reaches the computer
+until a yes. Not deepagents' ``interrupt_on``: that would gate the tool for
+every path, the scratch space included, and its review has no card in the
+app. A pause re-runs the tool from the top on resume, so everything before
+the question is a read or a refused edit, both harmless twice.
+
+PDFs, decks and spreadsheets come over whole (``read_bytes``) and become text
+through ``service/documents.py``, the readers onboarding uses: capped, tested,
+and kept in memory only for the call. The model reads text, whichever model
+it is.
 
 The folder a call goes to is looked up on the session at call time, not when
 the agent was built, so a folder attached or removed mid-chat takes effect
@@ -24,7 +38,12 @@ answer with an error rather than block a thread on a loop they cannot reach.
 
 from __future__ import annotations
 
+import asyncio
+import base64
+import binascii
 from typing import Any
+
+from pydantic import BaseModel, Field
 
 from deepagents.backends.protocol import (
     BackendProtocol,
@@ -38,6 +57,8 @@ from deepagents.backends.protocol import (
 )
 
 from agents.core.device import (
+    CODE_WORDS,
+    FOLDERS_ROOT,
     DeviceCode,
     DeviceOp,
     DevicePathError,
@@ -46,9 +67,38 @@ from agents.core.device import (
     device_error,
     split_path,
 )
+from agents.core.events import AgentEvent
+from agents.core.lc import bind_tool_lc
+from service.documents import FOLDER_EXTENSIONS, DocumentError, Unreadable, extract_document, kind_of
 
 _SYNC_ONLY = "Attached folders are reached asynchronously; this call path cannot reach them."
-_NO_DELETE = "Deleting a file in an attached folder is the person's decision. Ask them in chat."
+_NO_DELETE = (
+    "Files in an attached folder are never deleted for good. To remove one, use move_to_trash: "
+    "the person approves it on a card and can put it back from the Trash."
+)
+
+# Why the approval card asks, in the app's words (ToolApproval.jsx).
+WHY_TRASHES = "trashes_file"
+WHY_EDITS = "edits_their_file"
+# What a card shows of an edit, whole. A longer one is refused rather than
+# cut, the MCP card's rule: what is approved is what was shown.
+APPROVAL_PREVIEW_CHARS = 4000
+# A checkpointed pause ignores it; the in-process one gives up after it.
+APPROVAL_TIMEOUT = 600.0
+_TOO_LONG_TO_SHOW = (
+    "That change is too long to show the person for approval, so nothing was changed. "
+    "Make it in smaller edits, or write your version as a new file beside it."
+)
+_NOBODY_TO_ASK = "Nobody is here to approve that, so the file is as it was. Tell the person what you would change."
+
+# Why a document gave no text, said for the model (service/documents.Unreadable).
+DOCUMENT_WORDS: dict[str, str] = {
+    Unreadable.UNSUPPORTED: "That kind of file cannot be read as text.",
+    Unreadable.TOO_LARGE: "That file is too large to read.",
+    Unreadable.ENCRYPTED: "That file is password-protected. Ask the person for a copy without the password.",
+    Unreadable.NO_TEXT: "That file has no text to read: it is likely a scan or only pictures.",
+    Unreadable.DAMAGED: "That file could not be opened: it is damaged, or not the kind its name says.",
+}
 
 
 def _words(result: dict) -> str:
@@ -58,9 +108,12 @@ def _words(result: dict) -> str:
 class DeviceBackend(BackendProtocol):
     """Every file operation under ``/folders/`` as a call to the person's computer."""
 
-    def __init__(self, session: Any, emit: EmitFn) -> None:
+    def __init__(self, session: Any, emit: EmitFn, pause: Any = None) -> None:
+        """``pause`` is the run's ``PauseFn``; with none (nobody there to ask),
+        what needs a yes is refused and the agent is told why."""
         self._session = session
         self._emit = emit
+        self._pause = pause
 
     # -- plumbing --------------------------------------------------------
 
@@ -86,6 +139,54 @@ class DeviceBackend(BackendProtocol):
     def _join(mount: str, rel: str) -> str:
         rel = str(rel or "").strip("/")
         return f"/{mount}/{rel}" if rel else f"/{mount}/"
+
+    async def _approve(self, why: str, mount: str, rel: str, *, reason: str = "", preview: str = "") -> bool:
+        """Ask the person on a card; True only for a yes. The card names the
+        folder and the file, never a path on the disk."""
+        folder = (getattr(self._session, "folders", None) or {}).get(mount)
+        answer = await self._pause(
+            AgentEvent.TOOL_APPROVAL_REQUIRED,
+            {
+                "server": mount,
+                "server_name": getattr(folder, "name", "") or mount,
+                "tool": rel,
+                "tool_title": rel.rsplit("/", 1)[-1],
+                "reason": str(reason or "")[:300],
+                "why": why,
+                "arguments": preview,
+            },
+            timeout=APPROVAL_TIMEOUT,
+        )
+        return bool((answer or {}).get("approved"))
+
+    async def _read_document(self, mount: str, rel: str, offset: int, limit: int) -> ReadResult:
+        """A PDF, deck or spreadsheet as numbered lines of text, the same window
+        a text read gives."""
+        result = await self._call(DeviceOp.READ_BYTES, mount, rel)
+        if not result.get("ok"):
+            return ReadResult(error=_words(result))
+        try:
+            raw = base64.b64decode(str(result.get("data") or ""), validate=True)
+        except (binascii.Error, ValueError):
+            return ReadResult(error=_words(device_error(DeviceCode.FAILED)))
+        try:
+            doc = await asyncio.to_thread(extract_document, rel.rsplit("/", 1)[-1], raw, extensions=FOLDER_EXTENSIONS)
+        except DocumentError as err:
+            return ReadResult(error=DOCUMENT_WORDS.get(err.reason, CODE_WORDS[DeviceCode.NOT_TEXT]))
+        lines = doc.text.split("\n")
+        if doc.truncated:
+            lines.append("[Duct read only the start of this file: the first pages and about 40,000 characters.]")
+        total = len(lines)
+        if offset >= total:
+            return ReadResult(file_data={"content": "", "encoding": "utf-8"})
+        end = min(total, offset + limit)
+        return ReadResult(
+            file_data={"content": "\n".join(lines[offset:end]), "encoding": "utf-8"},
+            start_line=offset + 1,
+            end_line=end,
+            total_lines=total,
+            next_offset=end if end < total else None,
+        )
 
     # -- async: what the harness calls ----------------------------------
 
@@ -119,6 +220,8 @@ class DeviceBackend(BackendProtocol):
         if isinstance(target, dict):
             return ReadResult(error=_words(target))
         mount, rel = target
+        if kind_of(rel, FOLDER_EXTENSIONS) is not None:
+            return await self._read_document(mount, rel, max(0, int(offset)), int(limit))
         result = await self._call(DeviceOp.READ, mount, rel, offset=max(0, int(offset)), limit=int(limit))
         if not result.get("ok"):
             return ReadResult(error=_words(result))
@@ -152,9 +255,19 @@ class DeviceBackend(BackendProtocol):
         if isinstance(target, dict):
             return EditResult(error=_words(target))
         mount, rel = target
-        result = await self._call(
-            DeviceOp.EDIT, mount, rel, old_string=str(old_string), new_string=str(new_string), replace_all=bool(replace_all)
-        )
+        change = {"old_string": str(old_string), "new_string": str(new_string), "replace_all": bool(replace_all)}
+        result = await self._call(DeviceOp.EDIT, mount, rel, **change)
+        if result.get("code") == DeviceCode.NOT_YOURS:
+            # The shell matched the text first, so this edit would apply: the
+            # person decides whether it does.
+            if self._pause is None:
+                return EditResult(error=_NOBODY_TO_ASK)
+            preview = _edit_preview(change["old_string"], change["new_string"], all_of_them=change["replace_all"])
+            if len(preview) > APPROVAL_PREVIEW_CHARS:
+                return EditResult(error=_TOO_LONG_TO_SHOW)
+            if not await self._approve(WHY_EDITS, mount, rel, preview=preview):
+                return EditResult(error=CODE_WORDS[DeviceCode.DECLINED])
+            result = await self._call(DeviceOp.EDIT, mount, rel, **change, approved=True)
         if not result.get("ok"):
             return EditResult(error=_words(result))
         occurrences = result.get("occurrences")
@@ -211,6 +324,36 @@ class DeviceBackend(BackendProtocol):
     async def adelete(self, file_path: str) -> DeleteResult:
         return DeleteResult(error=_NO_DELETE)
 
+    async def atrash(self, file_path: str, reason: str = "") -> str:
+        """Move one file to the system Trash once the person says yes. Returns
+        what the agent reads."""
+        if self._pause is None:
+            return _NOBODY_TO_ASK
+        relative = str(file_path or "")
+        if not relative.startswith(FOLDERS_ROOT):
+            return f"Only a file in an attached folder can be moved to the Trash: a path under {FOLDERS_ROOT}."
+        target = self._target(relative[len(FOLDERS_ROOT) - 1:], file=True)
+        if isinstance(target, dict):
+            return _words(target)
+        mount, rel = target
+        # Ask only about a file that is there: a listing of its directory is a
+        # read, harmless when a resume runs this again.
+        parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
+        listing = await self._call(DeviceOp.LS, mount, parent)
+        if not listing.get("ok"):
+            return _words(listing)
+        entry = next((e for e in listing.get("entries") or [] if isinstance(e, dict) and e.get("path") == rel), None)
+        if entry is None:
+            return _words(device_error(DeviceCode.NOT_FOUND))
+        if entry.get("is_dir"):
+            return "That is a folder. Only one file at a time goes to the Trash; name the files inside it."
+        if not await self._approve(WHY_TRASHES, mount, rel, reason=reason):
+            return CODE_WORDS[DeviceCode.DECLINED]
+        result = await self._call(DeviceOp.TRASH, mount, rel)
+        if not result.get("ok"):
+            return _words(result)
+        return f"Moved {self._join(mount, rel)} to the Trash. The person can put it back from there."
+
     # -- sync: never used by the async harness ---------------------------
 
     def ls(self, path: str) -> LsResult:
@@ -233,3 +376,36 @@ class DeviceBackend(BackendProtocol):
 
     def delete(self, file_path: str) -> DeleteResult:
         return DeleteResult(error=_NO_DELETE)
+
+
+def _edit_preview(old: str, new: str, *, all_of_them: bool) -> str:
+    """The change as the card shows it: what goes, then what replaces it."""
+    where = "Every place it says:" if all_of_them else "Where it says:"
+    return f"{where}\n{old}\n\nIt will say:\n{new}"
+
+
+class TrashArgs(BaseModel):
+    file_path: str = Field(description="The file's path, under /folders/, as ls or glob gave it.")
+    reason: str = Field(
+        default="",
+        max_length=300,
+        description="One sentence the person reads on the card: why this file should go.",
+    )
+
+
+TRASH_TOOL = "move_to_trash"
+TRASH_DESCRIPTION = (
+    "Move one file in an attached folder (a /folders/ path) to the system Trash, where the "
+    "person can put it back. The person approves each file on a card first, so give the "
+    "reason they will read. Files only, never a folder. If they say no, leave the file."
+)
+
+
+def build_trash_tool_lc(backend: DeviceBackend) -> Any:
+    """``move_to_trash``, mounted beside the file tools when the person is
+    there to approve it."""
+
+    async def move_to_trash(file_path: str, reason: str = "") -> str:
+        return await backend.atrash(file_path, reason)
+
+    return bind_tool_lc(move_to_trash, name=TRASH_TOOL, description=TRASH_DESCRIPTION, args_schema=TrashArgs)

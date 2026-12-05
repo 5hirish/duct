@@ -51,6 +51,7 @@ class DocumentKind(StrEnum):
     PDF = "pdf"
     WORD = "docx"
     SLIDES = "pptx"
+    SPREADSHEET = "xlsx"
     MARKDOWN = "md"
     TEXT = "txt"
 
@@ -81,6 +82,8 @@ class Extracted:
     truncated: bool
 
 
+# What an onboarding upload may be (the app's DOCUMENT_EXTENSIONS holds the
+# same list).
 _EXTENSIONS: dict[str, DocumentKind] = {
     "pdf": DocumentKind.PDF,
     "docx": DocumentKind.WORD,
@@ -88,6 +91,16 @@ _EXTENSIONS: dict[str, DocumentKind] = {
     "md": DocumentKind.MARKDOWN,
     "markdown": DocumentKind.MARKDOWN,
     "txt": DocumentKind.TEXT,
+}
+#: What a file in a folder attached to a chat may be read as (issue #603):
+#: the uploads, and spreadsheets, which an export folder is full of. Only the
+#: kinds a model cannot read as text are listed; plain text is read on the
+#: computer as it is.
+FOLDER_EXTENSIONS: dict[str, DocumentKind] = {
+    "pdf": DocumentKind.PDF,
+    "docx": DocumentKind.WORD,
+    "pptx": DocumentKind.SLIDES,
+    "xlsx": DocumentKind.SPREADSHEET,
 }
 
 # The type is read from the name and then checked against the bytes, because
@@ -98,21 +111,29 @@ _ZIP_MAGIC = b"PK\x03\x04"
 
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+_S = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+_R_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+_CELL_COLUMN = re.compile(r"^([A-Z]+)")
+#: Columns one spreadsheet row is read to: past this it is a data dump, and
+#: the first columns are what a person reading it looks at.
+_MAX_COLUMNS = 100
 _SLIDE_PART = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
 _BLANK_RUNS = re.compile(r"\n{3,}")
 
 
-def kind_of(name: str) -> DocumentKind | None:
+def kind_of(name: str, extensions: dict[str, DocumentKind] = _EXTENSIONS) -> DocumentKind | None:
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-    return _EXTENSIONS.get(ext)
+    return extensions.get(ext)
 
 
-def extract_document(name: str, data: bytes) -> Extracted:
+def extract_document(name: str, data: bytes, *, extensions: dict[str, DocumentKind] = _EXTENSIONS) -> Extracted:
     """The text of one file, or ``DocumentError`` saying why there is none.
+    ``extensions`` is which kinds the caller takes: an upload's by default.
 
     Synchronous and CPU-bound: call it from a thread, never on the event loop.
     """
-    kind = kind_of(name)
+    kind = kind_of(name, extensions)
     if kind is None:
         raise DocumentError(Unreadable.UNSUPPORTED)
     if len(data) > MAX_BYTES:
@@ -125,6 +146,8 @@ def extract_document(name: str, data: bytes) -> Extracted:
             text, pages, truncated = _read_docx(data)
         elif kind is DocumentKind.SLIDES:
             text, pages, truncated = _read_pptx(data)
+        elif kind is DocumentKind.SPREADSHEET:
+            text, pages, truncated = _read_xlsx(data)
         else:
             text, pages, truncated = _decode(data), None, False
     except (zipfile.BadZipFile, ElementTree.ParseError, RuntimeError, NotImplementedError, EOFError, zlib.error):
@@ -244,3 +267,86 @@ def _read_pptx(data: bytes) -> tuple[str, int, bool]:
                 break
     total = len(numbered)
     return "\n\n".join(s for s in slides if s), total, total > MAX_PAGES or size > MAX_CHARS
+
+
+def _column_index(ref: str) -> int:
+    """``"C7"`` to 2: the cell's column, counted from zero."""
+    match = _CELL_COLUMN.match(ref or "")
+    if not match:
+        return -1
+    index = 0
+    for letter in match.group(1):
+        index = index * 26 + (ord(letter) - 64)
+    return index - 1
+
+
+def _cell_text(cell: ElementTree.Element, shared: list[str]) -> str:
+    kind = cell.get("t", "n")
+    if kind == "inlineStr":
+        return "".join(node.text or "" for node in cell.iter(f"{_S}t"))
+    value = cell.findtext(f"{_S}v") or ""
+    if kind == "s":
+        try:
+            return shared[int(value)]
+        except (ValueError, IndexError):
+            return ""
+    if kind == "b":
+        return "TRUE" if value == "1" else "FALSE"
+    # A number, a formula's last result, or an error such as #DIV/0!. A date
+    # is a number here too (days since 1900): which cells are dates lives in
+    # the styles, and the model can say so when a column reads like one.
+    return value
+
+
+def _read_xlsx(data: bytes) -> tuple[str, int, bool]:
+    """Each sheet as CSV under its name, in the workbook's own order."""
+    import csv
+
+    with _open_zip(data) as archive:
+        names = set(archive.namelist())
+        shared: list[str] = []
+        if "xl/sharedStrings.xml" in names:
+            root = _xml_part(archive, "xl/sharedStrings.xml")
+            shared = ["".join(node.text or "" for node in item.iter(f"{_S}t")) for item in root.iter(f"{_S}si")]
+        try:
+            workbook = _xml_part(archive, "xl/workbook.xml")
+            rels = _xml_part(archive, "xl/_rels/workbook.xml.rels")
+        except KeyError:
+            raise DocumentError(Unreadable.DAMAGED) from None
+        targets = {rel.get("Id"): rel.get("Target", "") for rel in rels.iter(f"{_REL}Relationship")}
+        sheets: list[tuple[str, str]] = []
+        for sheet in workbook.iter(f"{_S}sheet"):
+            target = targets.get(sheet.get(_R_ID), "").lstrip("/")
+            part = target if target.startswith("xl/") else f"xl/{target}"
+            if part in names:
+                sheets.append((sheet.get("name") or "Sheet", part))
+        if not sheets:
+            raise DocumentError(Unreadable.DAMAGED)
+
+        out: list[str] = []
+        size = 0
+        truncated = False
+        for name, part in sheets[:MAX_PAGES]:
+            buffer = io.StringIO()
+            writer = csv.writer(buffer, lineterminator="\n")
+            for row in _xml_part(archive, part).iter(f"{_S}row"):
+                cells: dict[int, str] = {}
+                for cell in row.iter(f"{_S}c"):
+                    column = _column_index(cell.get("r", ""))
+                    if 0 <= column < _MAX_COLUMNS:
+                        cells[column] = _cell_text(cell, shared)
+                    elif column >= _MAX_COLUMNS:
+                        truncated = True
+                if any(v.strip() for v in cells.values()):
+                    writer.writerow([cells.get(i, "") for i in range(max(cells) + 1)])
+                if buffer.tell() > MAX_CHARS:
+                    truncated = True
+                    break
+            text = buffer.getvalue().strip()
+            if text:
+                out.append(f"## {name}\n{text}")
+                size += len(text)
+            if size > MAX_CHARS:
+                break
+    total = len(sheets)
+    return "\n\n".join(out), total, truncated or total > MAX_PAGES or size > MAX_CHARS

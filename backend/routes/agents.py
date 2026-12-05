@@ -86,6 +86,7 @@ from service.artifact_store import (
     load_report_as_versioned,
 )
 from service.auth import get_current_user, get_current_user_optional, get_user_provider_keys
+from service import documents
 from service.crawl.fetcher import SSRFError, validate_public_url
 from service.lead_access import TOKEN_TTL_HOURS, lead_token_is_live
 from service.membership import accessible_projects, get_project_for_user, member_role
@@ -848,9 +849,11 @@ async def set_session_folders(
     }
 
 
-# A device call's answer is a page of a file or a list of matches. Past this
-# the shell cut it short already; a body this large is not an answer.
-MAX_DEVICE_RESULT_BYTES = 1_000_000
+# A device call's answer is a page of a file, a list of matches, or at most
+# one document whole for the readers (``read_bytes``: ``documents.MAX_BYTES``
+# as base64, a third larger). Past this the shell cut it short already; a body
+# this large is not an answer.
+MAX_DEVICE_RESULT_BYTES = -(-documents.MAX_BYTES // 3) * 4 + 64_000
 
 
 class DeviceCallResult(BaseModel):
