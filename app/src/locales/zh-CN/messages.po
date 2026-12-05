@@ -3152,6 +3152,10 @@ msgstr "清除"
 msgid "Clear filters"
 msgstr "清除筛选器"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr "点击要评论的部分"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -3183,6 +3187,7 @@ msgstr "克隆 TikTok"
 msgid "Cloning a TikTok"
 msgstr "正在克隆 TikTok"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -3235,6 +3240,22 @@ msgstr "Codex 命令"
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
 msgstr "OpenCode 命令"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr "评论"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr "对 {label} 的第 {n} 条评论"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr "对 {openLabel} 的评论"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
+msgstr "对 {pinLabel} 的评论"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -4397,6 +4418,7 @@ msgstr "绘制了一张图片"
 msgid "Drop to attach"
 msgstr "拖放以附加"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -4542,6 +4564,10 @@ msgstr "Duct 正在查看。"
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct 正在读取它。在它读取时提出你的第一个问题。"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
+msgstr "Duct 正在阅读你的评论…"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -8204,6 +8230,10 @@ msgstr "Ollama 没有响应，或没有可调用工具的模型"
 msgid "On"
 msgstr "开"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr "关于 <0>{openLabel}</0>"
+
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
 msgstr "默认开启，这样崩溃时我们就能收到通知，无需你手动报告。"
@@ -10045,6 +10075,10 @@ msgstr "已于 {endedOn} 替换"
 msgid "Replaces:"
 msgstr "替换："
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr "回复"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr "回复 {n}"
@@ -10176,6 +10210,10 @@ msgstr "正在重置…"
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Resize panes"
 msgstr "调整面板大小"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
+msgstr "解决"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Resolved: {resolvedFindings}"
@@ -11073,6 +11111,10 @@ msgstr "发送崩溃报告和使用数据"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "发送邀请"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
+msgstr "发送给 Duct"
 
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
@@ -12576,6 +12618,10 @@ msgstr "信号、其背后的数字以及下一步行动"
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr "网站对我们的爬虫返回了 <0>{httpStatus}</0>，因此本次审计内容会很少——它可能位于机器人墙后面。"
 
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr "网站审计报告"
+
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
 msgstr "幻灯片样式"
@@ -13831,6 +13877,10 @@ msgstr "变动情况"
 msgid "What shipped"
 msgstr "已发布的内容"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr "这里应该改什么？"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "幻灯片 {n} 需要修改什么？"
@@ -14304,6 +14354,7 @@ msgstr "昨天"
 #~ msgid "you"
 #~ msgstr "你"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "你"

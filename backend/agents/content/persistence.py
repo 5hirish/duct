@@ -702,8 +702,16 @@ class ConversationRecorder:
         except Exception:  # noqa: BLE001 — bookkeeping, never a broken stream
             logger.debug("persistence: citation count failed", exc_info=True)
 
-    async def record_user(self, content: Any) -> None:
-        await self._append(EventKind.USER, {"content": content})
+    async def record_user(self, content: Any, *, pin: dict | None = None) -> None:
+        data: dict = {"content": content}
+        if pin:
+            data["pin"] = pin
+        await self._append(EventKind.USER, data)
+
+    async def record_pin_resolved(self, thread_id: str) -> None:
+        """A comment pin's thread marked done. Not a turn: the run's status
+        does not move, and nothing reaches the model."""
+        await self._append(EventKind.PIN_RESOLVED, {"thread_id": thread_id})
 
     async def record_context(self, data: dict) -> None:
         """The run's inputs as the model saw them (EventKind.CONTEXT). Written

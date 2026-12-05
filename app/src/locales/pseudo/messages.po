@@ -3528,6 +3528,10 @@ msgstr ""
 msgid "Clear filters"
 msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -3559,6 +3563,7 @@ msgstr ""
 msgid "Cloning a TikTok"
 msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -3614,6 +3619,22 @@ msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
+msgstr ""
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr ""
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr ""
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr ""
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
 msgstr ""
 
 #: src/components/content/AnalyticsView.jsx
@@ -4947,6 +4968,7 @@ msgstr ""
 msgid "Drop to attach"
 msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr ""
@@ -5099,6 +5121,10 @@ msgstr ""
 
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "Duct is reading it now. Ask your first question while it does."
+msgstr ""
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
 msgstr ""
 
 #: src/components/insights/desk/DeskQueue.jsx
@@ -9186,6 +9212,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr ""
+
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
 msgstr ""
@@ -11199,6 +11229,10 @@ msgstr ""
 msgid "Replaces:"
 msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr ""
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr ""
@@ -11329,6 +11363,10 @@ msgstr ""
 
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Resize panes"
+msgstr ""
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
 msgstr ""
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
@@ -12282,6 +12320,10 @@ msgstr ""
 
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
+msgstr ""
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
 msgstr ""
 
 #: src/components/content/PublishModal.jsx
@@ -13946,6 +13988,10 @@ msgstr ""
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr ""
 
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr ""
+
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
 msgstr ""
@@ -15317,6 +15363,10 @@ msgstr ""
 msgid "What shipped"
 msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr ""
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr ""
@@ -15822,6 +15872,7 @@ msgstr ""
 #~ msgid "you"
 #~ msgstr ""
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr ""

@@ -97,6 +97,8 @@ import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import PinLayer from "@/components/artifacts/PinLayer";
+import { markResolved, threadsOn } from "@/lib/pins";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
@@ -304,6 +306,31 @@ function StarAskScene({ start = StarAskView.ASK }) {
       onNotNow={() => setView(null)}
       onClose={() => setView(null)}
     />
+  );
+}
+
+// Comment pins over the audit report, live: a comment gets a canned answer a
+// moment later, so the waiting pulse and the reply can both be seen. Threads
+// are read off the rows with lib/pins.js, as the workspace does.
+const PIN_TARGET = "site-health@v1";
+const PIN_SEED = [
+  { role: "user", text: "Is 68 bad for a site our size?", pin: { thread_id: "pin-a", artifact_id: PIN_TARGET, block: "overview", pointer: "/score", label: "Overview", title: "the site audit report", x: 0.12, y: 0.3 } },
+  { role: "assistant", text: "It is middling. Most of the gap is the five fixes below: titles, two broken links and a slow hero image. Fix those and it lands near 85." },
+  { role: "user", text: "Why is this one first?", pin: { thread_id: "pin-b", artifact_id: PIN_TARGET, block: "actions", pointer: "/actions", label: "Actions", title: "the site audit report", x: 0.6, y: 0.2 } },
+];
+
+function PinnedReportScene() {
+  const [rows, setRows] = useState(PIN_SEED);
+  const threads = useMemo(() => threadsOn(rows, PIN_TARGET), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Looked at ${pin.label}: here is what the data says.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <PinLayer threads={threads} artifactId={PIN_TARGET} title="the site audit report" onSend={onSend} onResolve={onResolve}>
+      <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} pinnable />
+    </PinLayer>
   );
 }
 
@@ -5609,6 +5636,15 @@ export const SCENES = [
     note:
       "The site-health artifact (src/artifacts/site-health) drawn from Solo's audit in the story, the same data the old thirteen-screen report was handed. What to check: the first screen holds the score, the verdict and five cards and nothing else; the first card is the largest; each problem appears once. The wheel is the artifact's own block, in a sandboxed frame: hover an arc on a phone-width frame and the caption names it. Open a door at the bottom: it opens in place, and a second door replaces the first. It follows the theme, so look at it dark too.",
     render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} />,
+  },
+  {
+    id: "site-health-report-pins",
+    group: "Audit",
+    title: "SEO report, with comment pins",
+    state: "two threads: one answered, one waiting",
+    note:
+      "Press Comment, click any part of the report, type, send: the comment goes to the agent with the part's address. Pin 1 has an answer; pin 2 pulses because Duct is still reading it. A pin sits at the spot it was dropped, as a fraction of its block, so resize the frame and it follows. In comment mode the report's own buttons do not fire. Tick resolves a thread and its pin goes.",
+    render: () => <PinnedReportScene />,
   },
   {
     id: "site-health-report-busy",

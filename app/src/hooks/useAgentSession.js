@@ -445,7 +445,7 @@ export function useAgentSession({
       const { text, attachments } = describeContent(content);
       // The id is what lets USER_INPUT_CONSUMED release this row and no other.
       const clientId = newClientId();
-      dispatch({ type: Action.USER_SENT, text, attachments, clientId, at: Date.now() });
+      dispatch({ type: Action.USER_SENT, text, attachments, clientId, at: Date.now(), ...(extra.pin ? { pin: extra.pin } : {}) });
       if (!sessionIdRef.current) {
         dispatch({ type: Action.SEND_FAILED, error: NOT_ATTACHED, content, clientId });
         return;
@@ -459,6 +459,22 @@ export function useAgentSession({
         });
       } catch (err) {
         dispatch({ type: Action.SEND_FAILED, error: err?.message, content, clientId });
+      }
+    },
+    [agentType],
+  );
+
+  // A comment pin's thread marked done: off the page at once, and recorded on
+  // the conversation so a reload agrees. Nothing reaches the model.
+  const resolvePin = useCallback(
+    async (pin) => {
+      dispatch({ type: Action.PIN_RESOLVED, threadId: pin.thread_id });
+      if (!sessionIdRef.current) return;
+      try {
+        await sendAgentMessage(agentType, sessionIdRef.current, { type: "resolve", pin });
+      } catch {
+        // Resolved here already; a reload shows it open again, which is the
+        // honest state when the record did not land.
       }
     },
     [agentType],
@@ -563,6 +579,7 @@ export function useAgentSession({
     // down, or after a terminal failure.
     inputDisabled: phase === Phase.STARTING || phase === Phase.FAILED || reconnecting,
     send,
+    resolvePin,
     answer,
     stop,
     retry,

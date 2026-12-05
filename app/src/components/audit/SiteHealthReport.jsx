@@ -27,7 +27,7 @@ const NAMES = { areas: AREAS };
  * @param leadToken On the free-audit page, the offer to have the fixes done
  *                  sits under the report, as it did under the old one.
  */
-export default function SiteHealthReport({ data, leadToken = null, email = null, onFix, busy = false }) {
+export default function SiteHealthReport({ data, leadToken = null, email = null, onFix, busy = false, pinnable = false }) {
   const run = useMemo(() => runFromAudit(data), [data]);
   const stamp = `${run.site}|${run.run.at}|${run.score.value}`;
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function SiteHealthReport({ data, leadToken = null, email = null,
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4 @md:p-6">
-      <ArtifactView artifact={ARTIFACT} run={run} copy={COPY} names={NAMES} onAction={onAction} busy={busy} onFailure={onFailure} />
+      <ArtifactView artifact={ARTIFACT} run={run} copy={COPY} names={NAMES} onAction={onAction} busy={busy} onFailure={onFailure} pinnable={pinnable} />
       {offer && (
         <>
           <ExecutionOfferBlock services={services} onOpen={() => setAsking(true)} />

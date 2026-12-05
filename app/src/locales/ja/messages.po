@@ -3534,6 +3534,10 @@ msgstr "クリア"
 msgid "Clear filters"
 msgstr "フィルターをクリア"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr "コメントする部分をクリック"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -3565,6 +3569,7 @@ msgstr "TikTokをクローン"
 msgid "Cloning a TikTok"
 msgstr "TikTokをクローン中"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -3621,6 +3626,22 @@ msgstr "Codex 用コマンド"
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
 msgstr "OpenCode 用のコマンド"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr "コメント"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr "{label} へのコメント {n}"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr "{openLabel} へのコメント"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
+msgstr "{pinLabel} へのコメント"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -4953,6 +4974,7 @@ msgstr "画像を生成しました"
 msgid "Drop to attach"
 msgstr "ドロップして添付"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5106,6 +5128,10 @@ msgstr "Duct が現在確認中です。"
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Ductが現在読み込んでいます。その間に最初の質問をしてください。"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
+msgstr "Duct がコメントを読んでいます…"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -9192,6 +9218,10 @@ msgstr "Ollamaが応答していないか、ツールを呼び出せるモデル
 msgid "On"
 msgstr "オン"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr "<0>{openLabel}</0> について"
+
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
 msgstr "デフォルトでオンです。これにより、クラッシュが発生した場合、お客様が報告しなくても情報が伝わります。"
@@ -11205,6 +11235,10 @@ msgstr "{endedOn}に置き換え済み"
 msgid "Replaces:"
 msgstr "置き換え:"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr "返信"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr "返信{n}"
@@ -11336,6 +11370,10 @@ msgstr "リセット中…"
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Resize panes"
 msgstr "ペインのサイズを変更"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
+msgstr "解決"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Resolved: {resolvedFindings}"
@@ -12289,6 +12327,10 @@ msgstr "クラッシュレポートと利用状況データを送信"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "招待を送信"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
+msgstr "Duct に送信"
 
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
@@ -13952,6 +13994,10 @@ msgstr "シグナル、その背後にある数値、次に何をすべきか"
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr "サイトがクローラーに<0>{httpStatus}</0>と応答したため、この監査は内容が薄くなります — ボットウォールの背後にある可能性があります。"
 
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr "サイト監査レポート"
+
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
 msgstr "スライドスタイル"
@@ -15323,6 +15369,10 @@ msgstr "変動のあった項目"
 msgid "What shipped"
 msgstr "リリースした内容"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr "ここで何を変えるべきですか？"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "スライド {n} のどこを変更しますか？"
@@ -15828,6 +15878,7 @@ msgstr "昨日"
 #~ msgid "you"
 #~ msgstr "あなた"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "あなた"

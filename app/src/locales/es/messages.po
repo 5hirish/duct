@@ -3534,6 +3534,10 @@ msgstr "Borrar"
 msgid "Clear filters"
 msgstr "Borrar filtros"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr "Haz clic en una parte para comentarla"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -3565,6 +3569,7 @@ msgstr "Clonar un TikTok"
 msgid "Cloning a TikTok"
 msgstr "Clonando un TikTok"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -3621,6 +3626,22 @@ msgstr "Comandos para Codex"
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
 msgstr "Comandos para OpenCode"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr "Comentar"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr "Comentario {n} sobre {label}"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr "Comentario sobre {openLabel}"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
+msgstr "Comentario sobre {pinLabel}"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -4953,6 +4974,7 @@ msgstr "Dibujó una imagen"
 msgid "Drop to attach"
 msgstr "Suelta para adjuntar"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5106,6 +5128,10 @@ msgstr "Duct está buscando ahora."
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct lo está leyendo ahora. Haz tu primera pregunta mientras lo hace."
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
+msgstr "Duct está leyendo tu comentario…"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -9191,6 +9217,10 @@ msgstr "Ollama no responde o no tiene ningún modelo que pueda llamar a herramie
 msgid "On"
 msgstr "Activado"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr "Sobre <0>{openLabel}</0>"
+
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
 msgstr "Activado por defecto, así un fallo nos dice algo sin que tengas que reportarlo."
@@ -11204,6 +11234,10 @@ msgstr "reemplazado el {endedOn}"
 msgid "Replaces:"
 msgstr "Reemplaza:"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr "Responder"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr "Respuesta {n}"
@@ -11335,6 +11369,10 @@ msgstr "Restableciendo…"
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Resize panes"
 msgstr "Redimensionar paneles"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
+msgstr "Resolver"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Resolved: {resolvedFindings}"
@@ -12288,6 +12326,10 @@ msgstr "Enviar informes de errores y datos de uso"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "Enviar invitación"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
+msgstr "Enviar a Duct"
 
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
@@ -13951,6 +13993,10 @@ msgstr "La señal, el número detrás, qué hacer a continuación."
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr "El sitio respondió <0>{httpStatus}</0> a nuestro rastreador, por lo que esta auditoría será limitada; puede que esté detrás de un muro de bots."
 
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr "el informe de auditoría del sitio"
+
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
 msgstr "los estilos de diapositivas"
@@ -15322,6 +15368,10 @@ msgstr "Lo que cambió"
 msgid "What shipped"
 msgstr "Lo que se lanzó"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr "¿Qué debería cambiar aquí?"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "¿Qué debería cambiar en la diapositiva {n}?"
@@ -15827,6 +15877,7 @@ msgstr "Ayer"
 #~ msgid "you"
 #~ msgstr "tú"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "Tú"
