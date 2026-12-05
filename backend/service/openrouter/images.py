@@ -77,12 +77,14 @@ class _Caps:
 # a routing instruction, not a ratio, and nearest_aspect_ratio would have to
 # parse it as one. A brief always names a frame, so there is nothing to defer.
 _CAPS: dict[ImageModel, _Caps] = {
-    ImageModel.OR_GEMINI_3_1_FLASH_IMAGE: _Caps(
+    # Nano Banana 2.1 makes 1K, 2K and 4K; the 512 size its predecessor had
+    # is gone (Google's image-generation docs, 2026-12-05).
+    ImageModel.OR_GEMINI_NANO_BANANA_2_1: _Caps(
         aspect_ratios=(
             "1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3",
             "4:5", "5:4", "8:1", "9:16", "16:9", "21:9",
         ),
-        resolutions=("512", "1K", "2K", "4K"),
+        resolutions=("1K", "2K", "4K"),
         max_images=1,
         max_references=14,
         seed=False,

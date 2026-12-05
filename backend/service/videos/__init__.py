@@ -1,5 +1,5 @@
-"""Video generation across providers: Veo on a Gemini key
-(``service/google/gemini/veo``), Seedance through OpenRouter
+"""Video generation across providers: Gemini Omni on a Gemini key
+(``service/google/gemini/omni``), Seedance through OpenRouter
 (``service/openrouter/videos``), chosen per run by
 ``agents.engines.resolve_video_run``.
 
@@ -15,8 +15,9 @@ the agent relays. A ``video_model`` saved pick steers the choice.
 
 **A clip takes minutes and costs dollars**, so ``generate_video`` holds no DB
 connection while it waits, bills each clip as a ``media``-scope
-``TOKEN_USAGE`` (Veo from ``VIDEO_PRICE_PER_SECOND``, Seedance from the cost
-OpenRouter reports), and the content runner caps it at three per run
+``TOKEN_USAGE`` (Omni from the tokens it reports, priced by
+``VIDEO_TOKEN_PRICE``; Seedance from the cost OpenRouter reports), and the
+content runner caps it at three per run
 (``RunLimits.per_tool_run_limits``). ``content_posts.video`` names the take that
 publishes (``agents/content/video.py``), and publishing a video post sends that
 file alone.

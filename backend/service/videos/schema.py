@@ -25,7 +25,7 @@ class VideoAspectRatio(StrEnum):
 
 class VideoResolution(StrEnum):
     """Ascending. 4K is left out: nothing Duct publishes to shows it, Seedance
-    stops at 720p, and on Veo it is half again the price of 1080p."""
+    stops at 720p, and Omni only upscales to it, at three times 720p's price."""
 
     P480  = "480p"
     P720  = "720p"
@@ -59,7 +59,8 @@ class VideoFrame:
 @dataclass(frozen=True)
 class GeneratedVideo:
     """What a backend hands back: the file, and what the provider says it cost
-    when it says (OpenRouter does; Veo is priced from the table instead)."""
+    when it can say. OpenRouter reports the bill; Omni reports its tokens,
+    which its client prices from ``VIDEO_TOKEN_PRICE``."""
 
     data: bytes
     mime_type: str = "video/mp4"

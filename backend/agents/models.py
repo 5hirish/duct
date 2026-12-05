@@ -193,13 +193,16 @@ class ImageModel(str, Enum):
     ``provider_of`` places each by prefix, the same way it does chat models,
     and ``service/images/client.py`` turns the provider into a backend.
 
-    Google. Imagen is gone: imagen-4.0-{generate,ultra-generate,fast-generate}-001
-    were retired on 2026-08-17 and Google's own replacement is
-    gemini-3.1-flash-image — already the default below, so nothing here lost a
-    capability. gemini-2.5-flash-image is dropped for the same reason ahead of
-    its 2026-10-02 shutdown. Historical ContentAsset rows still carry these
-    strings; that is fine, ImageAsset.model is a plain str and is never
-    re-validated.
+    Google. Nano Banana 2.1 (``gemini-nano-banana-2.1``, GA 2026-10-06) is the
+    default: Google deprecated gemini-3.1-flash-image the same day and named it
+    the successor, at half the price per picture ($0.0336 at 1K against
+    $0.067; $0.0504 at 2K). gemini-3.1-flash-image left the catalogue then,
+    with no shutdown date yet, because a saved pick of it would keep paying
+    double for nothing: ``image_model_for`` and ``preferred_image_model`` read
+    an id that is no longer here as "no pick", so it lands on the default.
+    Imagen (retired 2026-08-17) and gemini-2.5-flash-image went the same way.
+    Historical ContentAsset rows still carry these strings; that is fine,
+    ImageAsset.model is a plain str and is never re-validated.
 
     OpenAI. Three rungs of one family, and the older one is kept on purpose.
     The 2.5 pair split on *what the call is for* rather than on size: Flare is
@@ -234,31 +237,31 @@ class ImageModel(str, Enum):
     the right moment for it is when somebody asks for that model by name.
     """
 
-    GEMINI_3_1_FLASH_IMAGE      = "gemini-3.1-flash-image"
+    GEMINI_NANO_BANANA_2_1      = "gemini-nano-banana-2.1"
     GEMINI_3_1_FLASH_LITE_IMAGE = "gemini-3.1-flash-lite-image"
     GEMINI_3_PRO_IMAGE          = "gemini-3-pro-image"
     GPT_IMAGE_2_5_FLARE         = "gpt-image-2.5-flare"
     GPT_IMAGE_2_5_SUNBURST      = "gpt-image-2.5-sunburst"
     GPT_IMAGE_2                 = "gpt-image-2"
     GROK_IMAGINE_IMAGE_2        = "grok-imagine-image-2.0"
-    OR_GEMINI_3_1_FLASH_IMAGE   = "google/gemini-3.1-flash-image"
+    OR_GEMINI_NANO_BANANA_2_1   = "google/gemini-nano-banana-2.1"
     OR_SEEDREAM_5_PRO           = "bytedance-seed/seedream-5-0-pro"
     OR_FLUX_2_PRO               = "black-forest-labs/flux.2-pro"
     OR_RECRAFT_V4_VECTOR        = "recraft/recraft-v4-styles-vector"
 
 
-# gemini-3.1-flash-image: the high-efficiency, high-volume flash image model
-# (per the Gemini image-generation docs) — the right default for slide gen,
-# and what the tool schema advertises before a run has resolved a provider.
-DEFAULT_IMAGE_MODEL = ImageModel.GEMINI_3_1_FLASH_IMAGE
+# Nano Banana 2.1: Google's high-volume image model and the cheapest per
+# picture at 2K, the size a slide is drawn at — the right default for slide
+# gen, and what the tool schema advertises before a run has resolved a provider.
+DEFAULT_IMAGE_MODEL = ImageModel.GEMINI_NANO_BANANA_2_1
 
 # The model a run uses on each image-capable provider when the agent did not
 # name one, or named one the resolved provider cannot serve.
 DEFAULT_IMAGE_MODELS: dict[Provider, ImageModel] = {
-    Provider.GOOGLE_GENAI: ImageModel.GEMINI_3_1_FLASH_IMAGE,
+    Provider.GOOGLE_GENAI: ImageModel.GEMINI_NANO_BANANA_2_1,
     Provider.OPENAI:       ImageModel.GPT_IMAGE_2_5_FLARE,
     Provider.XAI:          ImageModel.GROK_IMAGINE_IMAGE_2,
-    Provider.OPENROUTER:   ImageModel.OR_GEMINI_3_1_FLASH_IMAGE,
+    Provider.OPENROUTER:   ImageModel.OR_GEMINI_NANO_BANANA_2_1,
 }
 
 # Which key a run spends on images, when the user brought more than one.
@@ -284,17 +287,27 @@ def image_model_for(provider: Provider, requested: "ImageModel | str | None" = N
     The agent's tool schema defaults to the Gemini model, so on any other
     backend the request arrives naming a model the key cannot reach. That is
     corrected here rather than refused: the agent chose "an image", not "a
-    Google image".
+    Google image". So is an id that has left the catalogue (a saved pick of
+    gemini-3.1-flash-image): it lands on the provider's default.
     """
+    return _media_model_for(ImageModel, DEFAULT_IMAGE_MODELS, provider, requested)
+
+
+def _media_model_for(enum: type, defaults: dict, provider: Provider, requested: Any) -> Any:
+    """``requested`` when ``provider`` serves it and it is still catalogued,
+    else that provider's default."""
     if requested is not None:
         name = str(getattr(requested, "value", requested) or "").strip()
         if name and provider_of(name) is provider:
-            return ImageModel(name)
-    return DEFAULT_IMAGE_MODELS[provider]
+            try:
+                return enum(name)
+            except ValueError:
+                pass
+    return defaults[provider]
 
 
 class VideoModel(str, Enum):
-    """Video generation model IDs: Veo on a Gemini key, Seedance on OpenRouter.
+    """Video generation model IDs: Gemini Omni on a Gemini key, Seedance on OpenRouter.
 
     A modality like images, not a connector: both are reachable with keys users
     already bring, which reversed the 2026-09-01 routing design's "video is a
@@ -303,9 +316,15 @@ class VideoModel(str, Enum):
     ``service/videos/caps.py`` holds what each one serves, which is the table
     to update with a new row.
 
-    Google. All three are still ``-preview`` ids on the Gemini API (Vertex has
-    ``-001``). Lite is the default: $0.05/s at 720p against Veo 3.1's $0.40,
-    and a TikTok clip is a draft far more often than a final cut.
+    Google. Gemini Omni 1.2 Flash (GA 2026-11-05), the one video model left on
+    the Gemini API. Google shut down every Veo id Duct offered
+    (veo-3.1-{,fast-,lite-}generate-preview) on 2026-10-22 and named Omni the
+    successor; 1.1 Flash has been routed to 1.2 since 2026-12-03 and billed at
+    its rate, so it is not listed. Omni is a different API (an *interaction*,
+    ``service/google/gemini/omni.py``), billed by token, about $0.07 a second
+    at 720p. A saved Veo pick is no longer a catalogue member, so
+    ``video_model_for`` and ``preferred_video_model`` read it as "no pick" and
+    it lands on Omni on a Gemini key (issue #492).
 
     OpenRouter. Seedance, which no first-party key here reaches. 2.0 Mini is
     newer and cheaper than 2.0 Fast with the same resolutions, lengths and
@@ -314,16 +333,14 @@ class VideoModel(str, Enum):
     short list rather than a passthrough: the tool schema names these, and a
     free-form slug would let a run invent one.
     """
-    VEO_3_1              = "veo-3.1-generate-preview"
-    VEO_3_1_FAST         = "veo-3.1-fast-generate-preview"
-    VEO_3_1_LITE         = "veo-3.1-lite-generate-preview"
+    GEMINI_OMNI_1_2_FLASH = "gemini-omni-1.2-flash"
     OR_SEEDANCE_2_5      = "bytedance/seedance-2.5"
     OR_SEEDANCE_2_0_MINI = "bytedance/seedance-2.0-mini"
 
 
 # The model a run uses on each video-capable provider when nobody picked one.
 DEFAULT_VIDEO_MODELS: dict[Provider, VideoModel] = {
-    Provider.GOOGLE_GENAI: VideoModel.VEO_3_1_LITE,
+    Provider.GOOGLE_GENAI: VideoModel.GEMINI_OMNI_1_2_FLASH,
     Provider.OPENROUTER:   VideoModel.OR_SEEDANCE_2_0_MINI,
 }
 
@@ -335,34 +352,30 @@ VIDEO_PROVIDER_ORDER: tuple[Provider, ...] = (Provider.GOOGLE_GENAI, Provider.OP
 def video_model_for(provider: Provider, requested: "VideoModel | str | None" = None) -> VideoModel:
     """The video model a run on ``provider`` should use: the requested one when
     that provider serves it, else the provider's default. Same correction as
-    ``image_model_for`` — a Seedance id on a Gemini run means "a clip"."""
-    if requested is not None:
-        name = str(getattr(requested, "value", requested) or "").strip()
-        if name and provider_of(name) is provider:
-            return VideoModel(name)
-    return DEFAULT_VIDEO_MODELS[provider]
+    ``image_model_for`` — a Seedance id on a Gemini run means "a clip", and so
+    does a retired Veo id."""
+    return _media_model_for(VideoModel, DEFAULT_VIDEO_MODELS, provider, requested)
 
 
-# What a Veo clip costs per second, by resolution, from Google's pricing page on
-# 2026-09-29. Audio is always on for Veo on the Gemini API, so there is one
-# rate per resolution (4K is not offered; see VideoResolution). Seedance has no row on purpose: OpenRouter bills it in
-# video tokens and reports each job's cost, and that figure is exact where a
-# table here would be an estimate.
-VIDEO_PRICE_PER_SECOND: dict[VideoModel, dict[str, float]] = {
-    VideoModel.VEO_3_1:      {"720p": 0.40, "1080p": 0.40},
-    VideoModel.VEO_3_1_FAST: {"720p": 0.10, "1080p": 0.12},
-    VideoModel.VEO_3_1_LITE: {"720p": 0.05, "1080p": 0.08},
+class VideoTokenPrice(NamedTuple):
+    """USD per million tokens for a model billed by the token, by kind."""
+
+    input: float
+    video_output: float
+    #: Text and thinking. An interaction reports its thought tokens apart
+    #: from its output; Google bills them as text output.
+    text_output: float
+
+
+# What a video costs, for the models billed by the token whose provider does
+# not report the bill itself. Gemini Omni 1.2 Flash, from Google's pricing page
+# on 2026-12-05: about $0.07 a second at 720p, $0.023 at 360p. Measured the
+# same day: an 8 s 720p clip from two frames was 46,336 video tokens, 2,230 in
+# and 617 thought, $0.57. Seedance has no row on purpose: OpenRouter reports
+# each job's cost, and that figure is exact where a table would be an estimate.
+VIDEO_TOKEN_PRICE: dict[VideoModel, VideoTokenPrice] = {
+    VideoModel.GEMINI_OMNI_1_2_FLASH: VideoTokenPrice(input=1.50, video_output=12.00, text_output=9.00),
 }
-
-
-def video_cost_usd(model: "VideoModel | str", resolution: str, seconds: int) -> float | None:
-    """A clip's price from the table, or None for a model it has no row for."""
-    try:
-        rates = VIDEO_PRICE_PER_SECOND.get(VideoModel(str(getattr(model, "value", model))))
-    except ValueError:
-        return None
-    rate = (rates or {}).get(str(resolution).lower())
-    return round(rate * seconds, 4) if rate is not None else None
 
 
 class AspectRatio(StrEnum):
@@ -782,7 +795,6 @@ _PROVIDER_PREFIXES: tuple[tuple[str, Provider], ...] = (
     # listed grok-4.6 under xAI: provider_of returned None and the endpoint
     # skipped it.
     ("grok-", Provider.XAI),
-    ("veo-", Provider.GOOGLE_GENAI),
 )
 
 
@@ -1040,20 +1052,18 @@ MODEL_LABELS: dict[str, str] = {
     # The image models are not tier picks, but they are rendered in the same
     # sentence as one, and a raw id beside a name reads as a different kind
     # of thing.
-    ImageModel.GEMINI_3_1_FLASH_IMAGE.value: "Gemini 3.1 Flash Image",
-    ImageModel.GEMINI_3_1_FLASH_LITE_IMAGE.value: "Gemini 3.1 Flash-Lite Image",
-    ImageModel.GEMINI_3_PRO_IMAGE.value: "Gemini 3 Pro Image",
+    ImageModel.GEMINI_NANO_BANANA_2_1.value: "Nano Banana 2.1",
+    ImageModel.GEMINI_3_1_FLASH_LITE_IMAGE.value: "Nano Banana 2 Lite",
+    ImageModel.GEMINI_3_PRO_IMAGE.value: "Nano Banana Pro",
     ImageModel.GPT_IMAGE_2_5_FLARE.value: "GPT Image 2.5 Flare",
     ImageModel.GPT_IMAGE_2_5_SUNBURST.value: "GPT Image 2.5 Sunburst",
     ImageModel.GPT_IMAGE_2.value: "GPT Image 2",
     ImageModel.GROK_IMAGINE_IMAGE_2.value: "Grok Imagine 2.0",
-    ImageModel.OR_GEMINI_3_1_FLASH_IMAGE.value: "Gemini 3.1 Flash Image",
+    ImageModel.OR_GEMINI_NANO_BANANA_2_1.value: "Nano Banana 2.1",
     ImageModel.OR_SEEDREAM_5_PRO.value: "Seedream 5 Pro",
     ImageModel.OR_FLUX_2_PRO.value: "FLUX.2 Pro",
     ImageModel.OR_RECRAFT_V4_VECTOR.value: "Recraft V4 Vector (SVG)",
-    VideoModel.VEO_3_1.value: "Veo 3.1",
-    VideoModel.VEO_3_1_FAST.value: "Veo 3.1 Fast",
-    VideoModel.VEO_3_1_LITE.value: "Veo 3.1 Lite",
+    VideoModel.GEMINI_OMNI_1_2_FLASH.value: "Gemini Omni 1.2 Flash",
     VideoModel.OR_SEEDANCE_2_5.value: "Seedance 2.5",
     VideoModel.OR_SEEDANCE_2_0_MINI.value: "Seedance 2.0 Mini",
 }
