@@ -171,14 +171,17 @@ def test_the_tool_declines_without_a_video_key_and_names_both_that_would_work(pr
 
 
 def test_a_clip_becomes_the_posts_cut_and_its_cost_is_billed(
-    db, engine, project, post, uploads, fake_videos, monkeypatch,
+    db, engine, project, post, uploads, monkeypatch,
 ):
+    fake = FakeVideos(cost=0.40)
+    monkeypatch.setattr(videos, "video_client_for", fake.client_for)
     events: list[dict] = []
-    result = _generate(_session(project, post), engine, monkeypatch, events, duration_seconds=10)
+    result = _generate(_session(project, post), engine, monkeypatch, events, duration_seconds=20)
 
-    # Veo 3.1 Lite makes 8 s at most, $0.05/s at 720p — and the result says so.
-    assert result["model"] == VideoModel.VEO_3_1_LITE.value
-    assert result["duration_seconds"] == 8 and result["cost_usd"] == 0.40
+    # Omni makes 15 s at most, and the result says so; the cost is the one
+    # the backend priced from Google's usage.
+    assert result["model"] == VideoModel.GEMINI_OMNI_1_2_FLASH.value
+    assert result["duration_seconds"] == 15 and result["cost_usd"] == 0.40
     assert result["notes"] and result["attached_to_post"] == str(post.id)
 
     db.refresh(post)
@@ -208,8 +211,8 @@ def test_the_saved_pick_is_the_model_unless_the_user_named_another(
 ):
     session = _session(project, post, Provider.OPENROUTER, model=VideoModel.OR_SEEDANCE_2_5.value)
     _generate(session, engine, monkeypatch)
-    # A Veo id on an OpenRouter key means "a clip": it becomes that key's model.
-    _generate(session, engine, monkeypatch, model=VideoModel.VEO_3_1.value)
+    # A Gemini id on an OpenRouter key means "a clip": it becomes that key's model.
+    _generate(session, engine, monkeypatch, model=VideoModel.GEMINI_OMNI_1_2_FLASH.value)
     assert [c["request"].model for c in fake_videos.calls] == [
         VideoModel.OR_SEEDANCE_2_5, VideoModel.OR_SEEDANCE_2_0_MINI,
     ]
@@ -423,7 +426,7 @@ def _keys(monkeypatch, available: dict[Provider, str]):
 
 def test_video_goes_to_gemini_first_then_openrouter_then_nowhere(monkeypatch):
     _keys(monkeypatch, {Provider.GOOGLE_GENAI: "g", Provider.OPENROUTER: "o"})
-    assert engines.resolve_video_run().model is VideoModel.VEO_3_1_LITE
+    assert engines.resolve_video_run().model is VideoModel.GEMINI_OMNI_1_2_FLASH
     _keys(monkeypatch, {Provider.OPENROUTER: "o", Provider.OPENAI: "sk"})
     assert engines.resolve_video_run().model is VideoModel.OR_SEEDANCE_2_0_MINI
     _keys(monkeypatch, {Provider.OPENAI: "sk", Provider.ANTHROPIC: "ant"})
@@ -435,7 +438,7 @@ def test_a_saved_pick_is_honoured_when_its_key_is_there_and_skipped_when_not(mon
     picked = engines.resolve_video_run(preferred=VideoModel.OR_SEEDANCE_2_5.value)
     assert (picked.provider, picked.model) == (Provider.OPENROUTER, VideoModel.OR_SEEDANCE_2_5)
     _keys(monkeypatch, {Provider.GOOGLE_GENAI: "g"})
-    assert engines.resolve_video_run(preferred=VideoModel.OR_SEEDANCE_2_5.value).model is VideoModel.VEO_3_1_LITE
+    assert engines.resolve_video_run(preferred=VideoModel.OR_SEEDANCE_2_5.value).model is VideoModel.GEMINI_OMNI_1_2_FLASH
 
 
 def test_the_session_holds_the_resolved_video_run(monkeypatch):

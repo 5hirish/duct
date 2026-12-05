@@ -32,18 +32,20 @@ from service.images.schema import GeneratedImage, ThinkingLevel
 @pytest.mark.parametrize(
     ("model", "level", "expected"),
     [
-        (ImageModel.GEMINI_3_1_FLASH_IMAGE, ThinkingLevel.LOW,    ThinkingLevel.MINIMAL),
-        (ImageModel.GEMINI_3_1_FLASH_IMAGE, ThinkingLevel.MEDIUM, ThinkingLevel.HIGH),
-        (ImageModel.GEMINI_3_1_FLASH_IMAGE, ThinkingLevel.HIGH,   ThinkingLevel.HIGH),
-        (ImageModel.GEMINI_3_PRO_IMAGE,     ThinkingLevel.LOW,    ThinkingLevel.LOW),
-        (ImageModel.GEMINI_3_PRO_IMAGE,     ThinkingLevel.MEDIUM, ThinkingLevel.MEDIUM),
+        (ImageModel.GEMINI_NANO_BANANA_2_1,      ThinkingLevel.LOW,    ThinkingLevel.MINIMAL),
+        (ImageModel.GEMINI_NANO_BANANA_2_1,      ThinkingLevel.MEDIUM, ThinkingLevel.MEDIUM),
+        (ImageModel.GEMINI_NANO_BANANA_2_1,      ThinkingLevel.HIGH,   ThinkingLevel.HIGH),
+        (ImageModel.GEMINI_3_1_FLASH_LITE_IMAGE, ThinkingLevel.LOW,    ThinkingLevel.MINIMAL),
+        (ImageModel.GEMINI_3_1_FLASH_LITE_IMAGE, ThinkingLevel.MEDIUM, ThinkingLevel.HIGH),
+        (ImageModel.GEMINI_3_PRO_IMAGE,          ThinkingLevel.LOW,    ThinkingLevel.LOW),
+        (ImageModel.GEMINI_3_PRO_IMAGE,          ThinkingLevel.MEDIUM, ThinkingLevel.MEDIUM),
     ],
 )
-def test_thinking_level_collapse_per_model(model, level, expected):
-    """gemini-3.1-flash-image only supports MINIMAL/HIGH; other Gemini
-    models accept the full set unchanged."""
-    from service.google.gemini.client import _collapse_thinking_for_gemini_3_1
-    assert _collapse_thinking_for_gemini_3_1(model, level) == expected
+def test_thinking_level_is_rounded_to_one_the_model_takes(model, level, expected):
+    """Nano Banana 2.1 has no LOW rung and 2 Lite neither LOW nor MEDIUM; a
+    model with no table row is sent the level as asked."""
+    from service.google.gemini.client import _thinking_level_for
+    assert _thinking_level_for(model, level) == expected
 
 
 # ---------------------------------------------------------------------------
@@ -78,7 +80,7 @@ def test_persist_generated_image_writes_file_and_inserts_row(mime_type, expected
                 project_id, img,
                 db=db,
                 prompt="a young woman, soft window light",
-                model="gemini-3.1-flash-image",
+                model="gemini-nano-banana-2.1",
                 params={"aspect_ratio": "9:16"},
                 source="gemini",
             )
@@ -100,7 +102,7 @@ def test_persist_generated_image_writes_file_and_inserts_row(mime_type, expected
 
         # Returned ImageAsset mirrors the row.
         assert asset.url == row.url
-        assert asset.model == "gemini-3.1-flash-image"
+        assert asset.model == "gemini-nano-banana-2.1"
 
 
 # ---------------------------------------------------------------------------

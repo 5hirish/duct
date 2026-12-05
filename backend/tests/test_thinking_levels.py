@@ -136,11 +136,11 @@ def test_a_modelname_enum_resolves_like_its_string():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize(
-    "model", ["gpt-4o", "gpt-4o-mini", "gemini-2.5-flash"]
+    "model", ["gpt-4o", "gpt-4o-mini"]
 )
 def test_a_model_with_no_dial_contributes_nothing(model):
-    """Gemini 2.5 *rejects* thinking_level outright; 4o has no such parameter.
-    Either way the safe answer is to send nothing and hide the picker."""
+    """4o has no such parameter: the safe answer is to send nothing and
+    hide the picker."""
     assert support_for(model) is None
     assert thinking_kwargs(model, "deep") == {}
     assert describe_model(model)["supported"] is False

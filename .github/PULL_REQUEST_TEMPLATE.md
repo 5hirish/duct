@@ -68,6 +68,9 @@ Launch: changelog only | post #<n> | integration page | for-<page> section, beca
 - [ ] Adds a setting to `config.py` — `.env.example` updated to match
 - [ ] Adds a database migration — `downgrade` written and tested
 - [ ] Adds a dependency — noted below why an existing one would not do
+- [ ] Adds a UI component — noted below why changing an existing one would
+      not do ([DESIGN.md](../app/DESIGN.md#canon--one-pattern-per-job): reuse,
+      change, add last)
 - [ ] Changes a convention documented in a `CLAUDE.md` — that file updated too
 
 ## AI assistance

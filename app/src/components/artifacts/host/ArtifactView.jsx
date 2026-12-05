@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { FAILURE, resolve, shown, validate } from "@/lib/artifactFormat";
 import ActionCards from "../blocks/ActionCards";
 import ActionList from "../blocks/ActionList";
+import BarList from "../blocks/BarList";
 import Chart from "../blocks/Chart";
 import DataTable from "../blocks/DataTable";
 import Details from "../blocks/Details";
@@ -23,7 +24,7 @@ import OwnBlock from "./OwnBlock";
 // The first three are the audit's (#630); the rest are what a growth report
 // is made of (#645). A layout says "Table"; the file is DataTable because
 // ui/table already owns the name.
-const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, Table: DataTable, SignalList, ActionList, Sources };
+const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Table: DataTable, SignalList, ActionList, Sources };
 
 // Why an artifact could not be shown, in the person's words. The codes are
 // lib/artifactFormat.js FAILURE.

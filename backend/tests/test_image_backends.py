@@ -316,7 +316,7 @@ def test_openrouter_generate_sends_ducts_own_vocabulary():
     are the request fields already, so nothing is translated."""
     seen, handler = _capture()
     request = GenerateImageRequest(
-        prompt="a duct", model=ImageModel.OR_GEMINI_3_1_FLASH_IMAGE,
+        prompt="a duct", model=ImageModel.OR_GEMINI_NANO_BANANA_2_1,
         aspect_ratio=AspectRatio.PORTRAIT_9_16, image_size=ImageSize.K2,
     )
 
@@ -325,7 +325,7 @@ def test_openrouter_generate_sends_ducts_own_vocabulary():
     assert seen["path"].endswith("/images")
     assert seen["auth"] == "Bearer or-test"
     body = seen["body"]
-    assert body["model"] == "google/gemini-3.1-flash-image"
+    assert body["model"] == "google/gemini-nano-banana-2.1"
     assert body["aspect_ratio"] == "9:16" and body["resolution"] == "2K"
     assert "input_references" not in body
     assert images[0].data == b"generated" and images[0].mime_type == "image/png"
@@ -351,7 +351,7 @@ def test_openrouter_omits_the_fields_a_model_does_not_serve():
 def test_openrouter_leaves_seed_off_a_model_that_has_none():
     seen, handler = _capture()
     request = GenerateImageRequest(
-        prompt="a duct", model=ImageModel.OR_GEMINI_3_1_FLASH_IMAGE, seed=7,
+        prompt="a duct", model=ImageModel.OR_GEMINI_NANO_BANANA_2_1, seed=7,
     )
 
     asyncio.run(_openrouter_client(handler).generate_image(request))

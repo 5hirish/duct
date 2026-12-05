@@ -88,7 +88,6 @@ from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, parse_run
-from agents.insights.report import parse_report
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.subagents import (
     build_general_purpose_subagent,
@@ -99,7 +98,6 @@ from agents.insights.prompts.autonomous import (
     CAPABILITIES_PHASE_3,
     CAPABILITIES_UNATTENDED,
     DELIVERABLE_BRIEF,
-    DELIVERABLE_REPORT,
     DELIVERABLE_RUN,
     build_insights_system_prompt,
     build_insights_user_prompt,
@@ -154,12 +152,9 @@ LIMITS = RunLimits(
 # shared session's (agents/core/deep_session.py); tests read them from here.
 __all__ = ["AutonomousInsightsRunner", "FILESYSTEM_TOOLS", "LIMITS", "ReportResult", "SUMMARIZATION_FLOOR_TOKENS"]
 
-# How many times a refused report payload goes back to the model. One is
-# enough in practice (a trailing comma, a string where a number goes); two
-# bounds the cost of a model that cannot write JSON at all.
-REPORT_REPAIR_TURNS = 2
-# A run of an artifact gets one. What a schema refuses is named exactly
-# (``/queries/rows/0/ctr: 4.2 is greater than the maximum of 1``), so the
+# How many times a refused run goes back to the model: once. What a schema
+# refuses is named exactly (``/queries/rows/0/ctr: 4.2 is greater than the
+# maximum of 1``), so the
 # second try is a correction and not a guess; a run that fails it twice is a
 # model that cannot fill this artifact, and a third try is the person's money.
 RUN_REPAIR_TURNS = 1
@@ -282,7 +277,7 @@ class AutonomousInsightsRunner:
         those decisions.
 
         ``deliverable`` picks the contract the prompt ends with: a brief, or
-        the Analytics tab's report (``agents/insights/report.py``).
+        a growth report's run (``agents/insights/artifact_run.py``).
 
         ``connected_tools`` mounts the user's MCP servers. ``None`` keeps the
         rule interactive sessions have always had (mounted when there is a
@@ -777,9 +772,9 @@ class AutonomousInsightsRunner:
         *,
         llm: Any = None,
         prompt: str,
-        report_plan: str,
+        artifact_plan: str,
+        artifact_id: str,
         template: str = "",
-        artifact_id: str = "",
         business_context: str = "",
         user_context: str = "",
         memory: str = "",
@@ -790,35 +785,29 @@ class AutonomousInsightsRunner:
         connected_tools: bool = False,
         compress: bool = True,
         start_version: int = 0,
-        repair_turns: int | None = None,
+        repair_turns: int = RUN_REPAIR_TURNS,
     ) -> ReportResult:
-        """One unattended turn that writes the Analytics tab's report.
+        """One unattended turn that writes a growth report: a run of the
+        template's artifact (#645, #646).
 
-        The same agent and tools as ``run_once``, two differences: the prompt
-        ends with the report contract instead of the brief's, and the closing
-        tag is parsed against ``GrowthReport`` rather than stored as prose.
-        A payload the schema refuses is not lost quietly: the problems go
-        back to the model as one more turn on the same thread ("the report
-        did not validate: …, write the whole object again"), up to
-        ``repair_turns`` times, because the alternative is a tab that says
-        "generating" and then nothing. The thread is new each run: a report
-        is a snapshot, not a conversation.
+        The same agent and tools as ``run_once``, three differences: the
+        prompt ends with the run contract instead of the brief's, the
+        artifact's plan and data schema ride in the user turn
+        (``artifact_plan``, ``prompts/autonomous.artifact_plan_block``), and
+        the closing tag is a run held to that schema
+        (``agents/insights/artifact_run.py``). A run the schema refuses is not
+        lost quietly: the exact problems go back to the model as one more turn
+        on the same thread, up to ``repair_turns`` times. A run that still
+        fails is not emitted, so nothing is stored and the person keeps the
+        report they had. The thread is new each run: a report is a snapshot,
+        not a conversation.
 
         ``emit`` is wrapped by ``ArtifactPersister`` upstream, so emitting
-        ARTIFACT_VERSION with the validated report is what stores it.
+        ARTIFACT_VERSION with the validated run is what stores it.
         ``start_version`` is the version the template's artifact group already
         holds, so a refresh is v(n+1) of the same group rather than a
         collision on ``(group_id, version)`` that drops the new report.
-
-        With ``artifact_id`` the template is an artifact (#645): the layout is
-        the artifact's, ``report_plan`` is its ``<artifact_plan>``, and the
-        closing tag is a run held to the artifact's own data schema
-        (``agents/insights/artifact_run.py``) with one repair turn. Everything
-        else is the same run.
         """
-        fills = bool(artifact_id)
-        if repair_turns is None:
-            repair_turns = RUN_REPAIR_TURNS if fills else REPORT_REPAIR_TURNS
         agent = self.build_agent(
             llm=llm,
             session=None,
@@ -830,12 +819,12 @@ class AutonomousInsightsRunner:
             # A report proposes nothing: the tab reads, the chat acts.
             execute=False,
             compress=compress,
-            deliverable=DELIVERABLE_RUN if fills else DELIVERABLE_REPORT,
+            deliverable=DELIVERABLE_RUN,
             connected_tools=connected_tools,
         )
         result = ReportResult(versions=start_version)
 
-        async def _on_run(raw: str, turn_text: str) -> None:
+        async def _on_artifact(raw: str, turn_text: str) -> None:
             parsed = parse_run(raw, artifact_id)
             result.adjusted = parsed.adjusted
             if not parsed.ok:
@@ -861,30 +850,6 @@ class AutonomousInsightsRunner:
             })
             logger.info("insights: run of %s %r, %d adjusted", artifact_id, parsed.title, len(parsed.adjusted))
 
-        async def _on_artifact(raw: str, turn_text: str) -> None:
-            if fills:
-                return await _on_run(raw, turn_text)
-            parsed = parse_report(raw)
-            if parsed.ok:
-                result.report = parsed.report.model_dump()
-                result.problems = []
-                result.versions += 1
-                await emit({
-                    "event": AgentEvent.ARTIFACT_VERSION,
-                    "version_id": result.versions,
-                    "label": "Report" if result.versions - start_version == 1 else f"Report, take {result.versions - start_version}",
-                    "payload": {
-                        "title": parsed.report.title,
-                        "format": "report",
-                        "template": template,
-                        "report": result.report,
-                    },
-                })
-                logger.info("insights: report %r, %d blocks", parsed.report.title, len(parsed.report.blocks))
-            else:
-                result.problems = parsed.problems
-                logger.warning("insights: report payload refused — %s", "; ".join(parsed.problems)[:400])
-
         thread_id = str(uuid4())
         config = {"configurable": {"thread_id": thread_id}, "recursion_limit": LIMITS.recursion}
         common = dict(
@@ -905,8 +870,7 @@ class AutonomousInsightsRunner:
                 user_context=user_context,
                 memory=memory,
                 data_sources=data_sources,
-                report_plan="" if fills else report_plan,
-                artifact_plan=report_plan if fills else "",
+                artifact_plan=artifact_plan,
             ),
             **common,
         )
@@ -914,29 +878,21 @@ class AutonomousInsightsRunner:
         while result.report is None and repairs < repair_turns:
             repairs += 1
             result.repaired = True
-            await stream_agent(agent, _repair_prompt(result.problems, run=fills), **common)
+            await stream_agent(agent, _repair_prompt(result.problems), **common)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         return result
 
 
-def _repair_prompt(problems: list[str], *, run: bool = False) -> str:
+def _repair_prompt(problems: list[str]) -> str:
     listed = "\n".join(f"- {p}" for p in problems) or "- the payload was not a JSON object"
-    if run:
-        return (
-            "The run you wrote does not fit the artifact's data schema, so the app could not "
-            "draw it. Each line is where and what:\n"
-            f"{listed}\n\n"
-            "Write the whole run again inside <duct_artifact> … </duct_artifact> with "
-            "`format: run`, as one JSON object and nothing else: the same numbers, with these "
-            "fixed. Do not fetch anything again. This is the one retry: if it still does not "
-            "fit, nothing is stored."
-        )
     return (
-        "The report you wrote did not validate, so the app could not draw it:\n"
+        "The run you wrote does not fit the artifact's data schema, so the app could not "
+        "draw it. Each line is where and what:\n"
         f"{listed}\n\n"
-        "Write the whole report again inside <duct_artifact> … </duct_artifact> with "
-        "`format: report`, as one JSON object and nothing else — the same numbers, the "
-        "same blocks, with these problems fixed. Do not fetch anything again."
+        "Write the whole run again inside <duct_artifact> … </duct_artifact> with "
+        "`format: run`, as one JSON object and nothing else: the same numbers, with these "
+        "fixed. Do not fetch anything again. This is the one retry: if it still does not "
+        "fit, nothing is stored."
     )
 
 

@@ -9,7 +9,7 @@
 **Open-source AI marketing agent: a growth analyst with every login.**
 
 Duct is for marketers, solo business owners and small teams. It connects Google Ads, GA4, Search
-Console, Mixpanel, Stripe and seven more, reads across all of them at once the
+Console, Mixpanel, Stripe and nine more, reads across all of them at once the
 way an analyst holding every login would, remembers what it learns about your
 business, and, with your approval, changes things in those tools for you. The approve tool does
 not exist in the list the model can call; you press the button.
