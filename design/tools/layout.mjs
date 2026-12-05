@@ -29,6 +29,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { HEADER, SIDEBAR, carriesSidebar } from "./shell.mjs";
 import { themeCss } from "./tokens.mjs";
 
 const OUT = resolve(process.env.OUT || join(tmpdir(), "duct-design"));
@@ -189,6 +190,41 @@ for (const page of PAGES) {
 for (const f of readdirSync(join(OUT, "asbuilt"))) if (f.endsWith(".webp")) copyFileSync(join(OUT, "asbuilt", f), join(PROJECT, "asbuilt", f));
 for (const f of readdirSync(join(OUT, "boards/img"))) copyFileSync(join(OUT, "boards/img", f), join(PROJECT, "img", f));
 copyFileSync(join(OUT, "boards", "duct-app.css"), join(PROJECT, "duct-app.css"));
+
+// The app's frame: every board imports one sidebar and one top bar (shell.mjs)
+// rather than carrying a copy, so no board can drift from the app's. A board
+// that still carries one means shell.mjs has not run on this capture.
+const copies = readdirSync(join(OUT, "boards")).filter((f) => f.endsWith(".dc.html") && carriesSidebar(readFileSync(join(OUT, "boards", f), "utf8")));
+if (copies.length) {
+  throw new Error(`${copies.length} board(s) carry their own sidebar (${copies.slice(0, 3).join(", ")}…): run\n` +
+    `  node design/tools/shell.mjs ${join(OUT, "boards")} --proposed-from <the live canvas's ${SIDEBAR}.dc.html>`);
+}
+// On the Components page, above the parts library.mjs draws there.
+const FRAME = [
+  [`${SIDEBAR}.dc.html`, `The app's sidebar · import as "${SIDEBAR}"`, 768, 900],
+  [`${HEADER}.dc.html`, `The app's top bar · import as "${HEADER}"`, 1184, 56],
+];
+{
+  const y = -(TITLE_ROOM + GAP_Y + 900);
+  let x = 0;
+  for (const [path, title, w, h] of FRAME) {
+    if (!existsSync(join(OUT, "boards", path))) continue;
+    copyFileSync(join(OUT, "boards", path), join(PROJECT, path));
+    boards[path] = { x, y, w, h, title, page: "components" };
+    order.push(path);
+    owned.add(path);
+    x += w + GAP_X;
+  }
+  notes["ws-frame-title"] = { x: 0, y: y - TITLE_ROOM, text: "The app's frame, in every board", kind: "title1", maxW: x - GAP_X, page: "components" };
+  notes["ws-frame-how"] = {
+    x, y, w: 560, fill: "orange", page: "components",
+    text: "Every app board imports this sidebar and this top bar instead of carrying a copy, so a change here shows on every board, and a refresh rebuilds both from the app.\n\n" +
+      `<dc-import name="${SIDEBAR}" active="Content Studio"></dc-import>\n` +
+      `<dc-import name="${HEADER}" section="Content Studio" section-href="content.dc.html" page="The 12% rule"></dc-import>\n\n` +
+      "A design that needs a nav item the app doesn't have yet names it in proposed=\"Editor Studio\" on its own boards; the item lives on the sidebar, hidden everywhere else. " +
+      "Never paste a sidebar or top bar into a board: a copy stops following the app the day it is pasted.",
+  };
+}
 // The theme every board links after it, from the code: library.mjs's Foundations page shows it.
 writeFileSync(join(PROJECT, "duct-theme.css"), themeCss());
 
@@ -220,6 +256,8 @@ canvas.pages = [
   ...theirs.filter((p) => !reference(p)),
   ...theirs.filter(reference),
 ];
+// The frame's boards sit on the Components page, which library.mjs fills.
+if (!canvas.pages.some((p) => p.id === "components")) canvas.pages.push({ id: "components", name: "🧩 Components · import them, don't redraw them" });
 canvas.launch = { view: "canvas", page: "cover" };
 
 const keptBoards = Object.fromEntries(Object.entries(canvas.boards || {}).filter(([p, b]) => !isOwned(p, b)));

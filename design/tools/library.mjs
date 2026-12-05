@@ -5,28 +5,34 @@
 //                    (tokens.mjs). Every swatch is painted from duct-theme.css,
 //                    the one stylesheet every board takes its colours and radius
 //                    from, so a value changed there shows here and on every screen.
-//   🧩 Components    four parts a design imports instead of redrawing (Button,
-//                    Badge, Input, Card: their classes read from the app's own
-//                    source), then every component of the design system as the
-//                    app renders it, one board each, grouped as in the system.
+//   🧩 Components    every component of the design system, one board each,
+//                    grouped as in the system. A board mounts the component
+//                    itself from the system's bundle (ds/duct/components/duct.js,
+//                    ds-bundle.mjs's), so there is one Button: the app's. What
+//                    the bundle can't mount, or what covers the screen, is the
+//                    app's own markup from /preview instead.
 //
-//   node design/tools/library.mjs --from <live canvas.json> [--css <duct-app.css>]
-//        [--previews <dir>] [--images <json>] [--link-theme <dir of live boards>]
+//   node design/tools/library.mjs --from <live canvas.json> --runtime <dc-runtime.js>
+//        [--css <duct-app.css>] [--previews <dir>] [--images <json>] [--link-theme <dir>]
 //
 // --css is the canvas's stylesheet (default OUT/boards/duct-app.css, capture.mjs's);
 // it names the app's font classes and lets each board be measured. --previews is
 // design-system.mjs's components/ folder (each <Name>/preview.html). --images maps
 // a picture a preview shows (its src) to the canvas's /_blob/ url for it.
+// --runtime is the canvas's artifact-type/dc-runtime.js: a board that mounts a
+// component is measured as the canvas draws it, with the system's files from
+// OUT/design-system/project (design-system.mjs and ds-bundle.mjs write them).
 // --link-theme rewrites boards made before duct-theme.css existed so they link it.
 // Writes OUT/library/project/: the boards, duct-theme.css and, with --from, that
 // canvas.json with both pages put in after the other reference pages' first.
 // layout.mjs keeps both pages: it owns only the cover and the workspace pages.
 
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { COMPONENTS } from "./components.mjs";
+import { extname, join, resolve } from "node:path";
+import { COMPONENTS, EXAMPLE_VALS } from "./components.mjs";
+import { HEADER, SIDEBAR } from "./shell.mjs";
 import { REPO, themeCss, tokens } from "./tokens.mjs";
 
 const req = createRequire(import.meta.url);
@@ -37,11 +43,13 @@ const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
 const CSS = opt("--css") || join(OUT, "boards", "duct-app.css");
 const PREVIEWS = opt("--previews") || join(OUT, "design-system", "project", "components");
 const IMAGES = opt("--images") ? JSON.parse(readFileSync(opt("--images"), "utf8")) : {};
-const UI = join(REPO, "app/src/components/ui");
+const RUNTIME = opt("--runtime");
+const SYSTEM = join(OUT, "design-system", "project");
+if (!RUNTIME || !existsSync(RUNTIME)) throw new Error("--runtime <the canvas's artifact-type/dc-runtime.js> is required");
 
 const PAGES = [
   { id: "foundations", name: "🎨 Foundations · colour, type, shape" },
-  { id: "components", name: "🧩 Components · import them, don't redraw them" },
+  { id: "components", name: "🧩 Components · mount them, don't redraw them" },
 ];
 const GAP_X = 80;
 const ROW_GAP = 380; // 120 between rows, plus room for the row's title above it
@@ -59,100 +67,12 @@ rmSync(PROJECT, { recursive: true, force: true });
 mkdirSync(PROJECT, { recursive: true });
 writeFileSync(join(PROJECT, "duct-theme.css"), themeCss());
 
-// --- the parts a design imports --------------------------------------------------------
-const button = cva("button.tsx", "buttonVariants");
-const badge = cva("badge.tsx", "badgeVariants");
-const inputCls = classesOf("input.tsx", "Input");
-const labelCls = classesOf("label.tsx", "Label");
-const card = {
-  base: classesOf("card.tsx", "Card"),
-  variants: objectOf("card.tsx", "CARD_VARIANTS"),
-  header: classesOf("card.tsx", "CardHeader"),
-  title: classesOf("card.tsx", "CardTitle"),
-  description: classesOf("card.tsx", "CardDescription"),
-  footer: classesOf("card.tsx", "CardFooter"),
-};
-// The app joins a component's classes with cn(), which is tailwind-merge: a
-// later class wins over an earlier one it conflicts with (border-border over
-// border-transparent). Every combination is merged here, as the app would.
-const { twMerge } = req(req.resolve("tailwind-merge", { paths: [join(REPO, "app")] }));
-const combos = (base, a, b = { "": "" }) =>
-  Object.fromEntries(Object.entries(a).flatMap(([ka, va]) => Object.entries(b).map(([kb, vb]) => [kb ? `${ka}|${kb}` : ka, twMerge(base, va, vb)])));
-const BUTTON = combos(button.base, button.variants.variant, button.variants.size);
-const BADGE = combos(badge.base, badge.variants.variant);
-const CARD = combos(card.base, card.variants);
-const outlineSm = BUTTON["outline|sm"];
-
-// Each part: its file stem (the name a design imports it by), the props a
-// design sets, the markup with {{holes}}, and the logic that fills them.
-const PARTS = [
-  {
-    stem: "ui-button", name: "Button", width: null,
-    summary: "The app's button: six variants, four sizes, the label you give it.",
-    example: `<dc-import name="ui-button" variant="outline" size="sm" label="Cancel" hint-size="{W},{H}"></dc-import>`,
-    props: {
-      variant: { editor: "enum", options: Object.keys(button.variants.variant), default: "default" },
-      size: { editor: "enum", options: ["default", "xs", "sm", "lg"], default: "default" },
-      label: { editor: "text", default: "Save changes" },
-    },
-    markup: `<button type="button" class="{{cls}}">{{label}}</button>`,
-    logic: `const CLS = ${JSON.stringify(BUTTON)};
-return { cls: CLS[(this.props.variant ?? "default") + "|" + (this.props.size ?? "default")] || CLS["default|default"], label: this.props.label ?? "Save changes" };`,
-  },
-  {
-    stem: "ui-badge", name: "Badge", width: null,
-    summary: "A word of state in a capsule. Status tints the ground and colours the text.",
-    example: `<dc-import name="ui-badge" variant="success" label="Connected" hint-size="{W},{H}"></dc-import>`,
-    props: {
-      variant: { editor: "enum", options: Object.keys(badge.variants.variant), default: "default" },
-      label: { editor: "text", default: "Connected" },
-    },
-    markup: `<span class="{{cls}}">{{label}}</span>`,
-    logic: `const CLS = ${JSON.stringify(BADGE)};
-return { cls: CLS[this.props.variant] || CLS.default, label: this.props.label ?? "Connected" };`,
-  },
-  {
-    stem: "ui-input", name: "Input", width: 320,
-    summary: "A field with its label above it, never a placeholder standing in for one.",
-    example: `<dc-import name="ui-input" label="Website" placeholder="getduct.ai" hint="Where your customers land." hint-size="320px,{H}"></dc-import>`,
-    props: {
-      label: { editor: "text", default: "Website" },
-      placeholder: { editor: "text", default: "getduct.ai" },
-      value: { editor: "text", default: "" },
-      hint: { editor: "text", default: "" },
-    },
-    markup: `<div style="display: flex; flex-direction: column; gap: 8px; width: 100%">
-<label class="${labelCls}">{{label}}</label>
-<input class="${inputCls}" placeholder="{{placeholder}}" defaultValue="{{value}}">
-<sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}"><p class="text-xs text-muted-foreground" style="margin: 0">{{hint}}</p></sc-if>
-</div>`,
-    logic: `return { label: this.props.label ?? "Website", placeholder: this.props.placeholder ?? "getduct.ai", value: this.props.value ?? "", hint: this.props.hint ?? "", hasHint: !!this.props.hint };`,
-  },
-  {
-    stem: "ui-card", name: "Card", width: 360,
-    summary: "The one bordered group: a title, a line, what it holds, and an action at its foot.",
-    example: `<dc-import name="ui-card" title="Google Ads" description="Spend is up 14% this week." body="Three campaigns carry it." action="Open report" hint-size="360px,{H}"></dc-import>`,
-    props: {
-      variant: { editor: "enum", options: Object.keys(card.variants), default: "default" },
-      size: { editor: "enum", options: ["default", "sm", "lg"], default: "default" },
-      title: { editor: "text", default: "Google Ads" },
-      description: { editor: "text", default: "Spend is up 14% this week." },
-      body: { editor: "text", default: "Three campaigns carry it; the other two are flat." },
-      action: { editor: "text", default: "Open report" },
-    },
-    markup: `<div class="{{cls}}" data-variant="{{variant}}" data-size="{{size}}">
-<div class="${card.header}"><div class="${card.title}">{{title}}</div><div class="${card.description}">{{description}}</div></div>
-<sc-if value="{{hasBody}}" hint-placeholder-val="{{ true }}"><div class="min-w-0">{{body}}</div></sc-if>
-<sc-if value="{{hasAction}}" hint-placeholder-val="{{ true }}"><div class="${card.footer}"><button type="button" class="${outlineSm}">{{action}}</button></div></sc-if>
-</div>`,
-    logic: `const CLS = ${JSON.stringify(CARD)};
-const v = CLS[this.props.variant] ? this.props.variant : "default";
-const p = (k, d) => this.props[k] ?? d;
-return { cls: CLS[v], variant: v, size: p("size", "default"), title: p("title", "Google Ads"),
-  description: p("description", "Spend is up 14% this week."), body: p("body", "Three campaigns carry it; the other two are flat."),
-  action: p("action", "Open report"), hasBody: !!p("body", "x"), hasAction: !!p("action", "x") };`,
-  },
-];
+// A dialog, a lightbox or a corner notice is fixed to the window, so mounted on
+// a specimen board it would sit over the board's own title: those stay the
+// app's markup from /preview.
+const COVERS_THE_SCREEN = new Set(["Dialog", "ConfirmDialog", "Lightbox", "CornerNotice"]);
+// The system's files, where installing it puts them beside the boards.
+const DS_FILES = ["ds/duct/tokens.css", "ds/duct/components/bundle.css", "ds/duct/components/duct.js"];
 
 // --- the boards -------------------------------------------------------------------------
 const req2 = req.resolve("playwright", { paths: [process.env.PLAYWRIGHT_FROM || join(REPO, "site")] });
@@ -173,6 +93,45 @@ async function measure(markup, width) {
   await page.goto(`file://${join(MEASURE, "m.html")}`);
   await page.evaluate(() => document.fonts.ready);
   return page.evaluate(() => { const r = document.getElementById("m").getBoundingClientRect(); return { w: Math.ceil(r.width), h: Math.ceil(r.height) }; });
+}
+
+// A board that mounts the system, drawn by the canvas's own runtime: its height
+// is the component's, overlays included, not a stand-in's. The window is tall
+// while it draws, so a menu opens below its trigger as it will on the board.
+const LIVE = join(MEASURE, "live");
+mkdirSync(join(LIVE, "ds", "duct", "components"), { recursive: true });
+copyFileSync(RUNTIME, join(LIVE, "support.js"));
+for (const f of DS_FILES) {
+  const from = join(SYSTEM, f.replace(/^ds\/duct\//, ""));
+  if (!existsSync(from)) throw new Error(`no ${from}: run design-system.mjs and ds-bundle.mjs first`);
+  copyFileSync(from, join(LIVE, f));
+}
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
+await page.route("http://board.local/**", (route) => {
+  const f = join(LIVE, decodeURIComponent(new URL(route.request().url()).pathname).slice(1));
+  if (!existsSync(f)) return route.fulfill({ status: 404, body: "" });
+  return route.fulfill({ body: readFileSync(f), contentType: TYPES[extname(f)] || "application/octet-stream" });
+});
+async function measureLive(html, name) {
+  await page.setViewportSize({ width: 800, height: 2000 });
+  writeFileSync(join(LIVE, "b.html"), html);
+  const errors = [];
+  const onError = (e) => errors.push(e.message.split("\n")[0]);
+  page.on("pageerror", onError);
+  await page.goto("http://board.local/b.html", { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(800);
+  page.off("pageerror", onError);
+  // An open menu or popover is portaled out of the board's article; it gets
+  // room below it too, or on a board cut to its foot it flips above its trigger.
+  const { h, drawn } = await page.evaluate(() => {
+    const article = document.querySelector("article");
+    const bottom = (els) => Math.max(0, ...[...els].map((el) => el.getBoundingClientRect().bottom));
+    const overlays = bottom(document.querySelectorAll("[data-radix-popper-content-wrapper]"));
+    return { h: Math.ceil(Math.max(bottom([article].filter(Boolean)), overlays ? overlays + 24 : 0)), drawn: !!article };
+  });
+  if (errors.length || !drawn) throw new Error(`${name} did not mount: ${errors.join("; ") || "no board drawn"}`);
+  return { h };
 }
 
 const boards = {};
@@ -202,32 +161,10 @@ const put = (file, html, entry) => { files[file] = html; boards[file] = entry; }
   };
 }
 
-// Components: the four parts, then every component of the system by group.
+// Components: every component of the system, by group, each mounted from the
+// bundle where it can be.
 {
-  let x = 0;
-  let rowH = 0;
-  const partSize = {};
-  for (const p of PARTS) {
-    const vals = valsOf(p);
-    const root = partRoot(p, fill(p.markup, vals));
-    const m = await measure(root, p.width || 0);
-    const w = p.width || m.w;
-    partSize[p.stem] = { w, h: m.h };
-    // The canvas's smallest frame is 40px a side.
-    put(`${p.stem}.dc.html`, partDocument(p, w, m.h), { x, y: 0, w: Math.max(w, 40), h: Math.max(m.h, 40), title: `${p.name} · import as "${p.stem}"`, page: "components" });
-    x += Math.max(w, 160) + GAP_X;
-    rowH = Math.max(rowH, m.h);
-  }
-  notes["lib-c-parts"] = { x: 0, y: -300, text: "Import these, don't redraw them", kind: "title1", maxW: 1440, page: "components" };
-  notes["lib-c-how"] = {
-    x, y: 0, w: 560, fill: "orange", page: "components",
-    text: "These four are the app's own Button, Badge, Input and Card: their classes are read from app/src/components/ui, so an instance looks exactly like the app.\n\n" +
-      "Use one in any board with a line like\n<dc-import name=\"ui-button\" variant=\"outline\" label=\"Cancel\"></dc-import>\n" +
-      "Each specimen below says which props it takes. Change a part here and every board that imports it changes too.\n\n" +
-      "Everything else on this page is a picture-perfect specimen of a component, the app's own markup from /preview: copy from it, don't redraw it.",
-  };
-
-  let y = rowH + ROW_GAP;
+  let y = 0;
   const groups = [...new Set(COMPONENTS.map((c) => c.group))];
   for (const group of groups) {
     let gx = 0;
@@ -235,11 +172,12 @@ const put = (file, html, entry) => { files[file] = html; boards[file] = entry; }
     for (const c of COMPONENTS.filter((k) => k.group === group)) {
       const preview = previewOf(c.name);
       if (!preview) { console.warn(`  no preview for ${c.name}: skipped`); continue; }
-      const part = PARTS.find((p) => p.name === c.name);
-      const root = doc("components", specimenBody(c, preview, part, part && partSize[part.stem]));
-      const { h } = await measure(root, 800);
+      const live = c.example && !COVERS_THE_SCREEN.has(c.name);
       const file = `cmp-${c.name.replace(/[A-Z]/g, (l, i) => (i ? "-" : "") + l.toLowerCase())}.dc.html`;
-      put(file, boardDocument(`${c.name}: ${c.summary}`, root, 800, h), { x: gx, y, w: 800, h, title: c.name, page: "components" });
+      const title = `${c.name}: ${c.summary}`;
+      const root = live ? doc("components", specimenBody(c, mount(c), true), { font: false }) : doc("components", specimenBody(c, preview, false));
+      const { h } = live ? await measureLive(systemBoardDocument(title, root, 800, 2000), c.name) : await measure(root, 800);
+      put(file, live ? systemBoardDocument(title, root, 800, h) : boardDocument(title, root, 800, h), { x: gx, y, w: 800, h, title: c.name, page: "components" });
       gx += 800 + GAP_X;
       gh = Math.max(gh, h);
     }
@@ -247,6 +185,14 @@ const put = (file, html, entry) => { files[file] = html; boards[file] = entry; }
     notes[`lib-c-${group.toLowerCase().replace(/[^a-z]+/g, "-")}`] = { x: 0, y: y - 300, text: group, kind: "title1", maxW: gx - GAP_X, page: "components" };
     y += gh + ROW_GAP;
   }
+  notes["lib-c-how"] = {
+    x: -(560 + GAP_X), y: 0, w: 560, fill: "orange", page: "components",
+    text: "Every live board here mounts the app's own component from the Duct design system, built from app/src/components/ui. There is one Button, and it is the app's.\n\n" +
+      "To use one on any board, load ds/duct/tokens.css, ds/duct/components/bundle.css and ds/duct/components/duct.js after support.js, then mount it:\n" +
+      "<x-import component-from-global-scope=\"Duct.Button\" variant=\"outline\">Cancel</x-import>\n" +
+      "Each board names what it mounts; the system's API cards list every prop.\n\n" +
+      "Dialogs, the lightbox, the corner notice and a few app patterns are the app's markup from /preview instead: copy from them, don't redraw them. Nothing here fits? Compose from these, or change the component in the code.",
+  };
 }
 await browser.close();
 rmSync(MEASURE, { recursive: true, force: true });
@@ -268,7 +214,9 @@ if (legacy) {
 if (opt("--from")) {
   const canvas = JSON.parse(readFileSync(opt("--from"), "utf8"));
   const ours = new Set(PAGES.map((p) => p.id));
-  for (const [p, b] of Object.entries(canvas.boards || {})) if (ours.has(b.page) && !boards[p]) delete canvas.boards[p];
+  // The app's frame shares the Components page but is layout.mjs's (shell.mjs makes it).
+  const frame = new Set([`${SIDEBAR}.dc.html`, `${HEADER}.dc.html`]);
+  for (const [p, b] of Object.entries(canvas.boards || {})) if (ours.has(b.page) && !boards[p] && !frame.has(p)) delete canvas.boards[p];
   canvas.boards = { ...canvas.boards, ...boards };
   canvas.order = [...(canvas.order || []).filter((p) => !boards[p] && canvas.boards[p]), ...Object.keys(boards)];
   canvas.notes = { ...Object.fromEntries(Object.entries(canvas.notes || {}).filter(([id]) => !id.startsWith("lib-"))), ...notes };
@@ -383,11 +331,14 @@ function heading(title, lead) {
 
 // --- Components --------------------------------------------------------------------------
 
-function specimenBody(c, preview, part, size) {
-  const reuse = part
+// A component's board: what it is, where it lives, and the component itself.
+// `live` boards say how to mount it; the rest are the app's markup.
+function specimenBody(c, specimen, live) {
+  const names = live ? [...new Set([...c.example.matchAll(/component-from-global-scope="(Duct\.\w+)"/g)].map((m) => m[1]))] : [];
+  const use = live
     ? `<div class="rounded-lg bg-muted" style="margin-top: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
-<span class="text-xs font-semibold">Import it: ${esc(Object.keys(part.props).join(", "))}</span>
-<code class="font-mono text-xs" style="overflow-wrap: anywhere">${esc(part.example.replace("{W}", `${size.w}px`).replace("{H}", `${size.h}px`))}</code>
+<span class="text-xs font-semibold">Mount it, live: ${esc(names.join(", "))}</span>
+<code class="font-mono text-xs" style="overflow-wrap: anywhere">${esc(`<x-import component-from-global-scope="${names.find((n) => n === `Duct.${c.name}`) || names[0]}" …>`)}</code>
 </div>`
     : "";
   const source = c.source.map((s) => s.replace(/^app\/src\/components\//, "")).join(" · ");
@@ -395,10 +346,17 @@ function specimenBody(c, preview, part, size) {
 <h1 class="font-semibold" style="margin: 0 0 8px; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em">${esc(c.name)}</h1>
 <p class="text-sm text-muted-foreground" style="margin: 0; max-width: 640px">${esc(c.summary)}</p>
 <p class="font-mono text-muted-foreground" style="margin: 8px 0 0; font-size: 11px; line-height: 16px">${esc(source)}${c.scene ? ` · /preview → ${esc(c.scene)}` : ""}</p>
-${reuse}
+${use}
 <div class="rounded-xl border bg-background" style="margin-top: 24px; padding: 24px; position: relative">
-${preview}
+${specimen}
 </div>`;
+}
+
+// The card's example, mounted in the system's root (theme, tooltips).
+function mount(c) {
+  return `<x-import component-from-global-scope="Duct.Root" theme="light">
+${c.example.replace(/<!--[\s\S]*?-->\n?/g, "")}
+</x-import>`;
 }
 
 function previewOf(name) {
@@ -418,63 +376,12 @@ function previewOf(name) {
     .replace(/\{\{/g, "{​{");
 }
 
-function partRoot(p, inner) {
-  return `<div class="${FONT} font-sans text-foreground antialiased" style="display: ${p.width ? "block" : "inline-flex"}${p.width ? "; width: 100%" : ""}">${inner}</div>`;
-}
-
-function partDocument(p, w, h) {
-  const props = { ...p.props, $preview: { width: w, height: h } };
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>${esc(p.name)} (import as ${p.stem})</title>
-<script src="./support.js"></script>
-<link rel="stylesheet" href="duct-app.css">
-<link rel="stylesheet" href="duct-theme.css">
-</head>
-<body>
-<x-dc>
-<helmet>
-<style>
-body{margin:0}
-</style>
-</helmet>
-${partRoot(p, p.markup)}
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='${JSON.stringify(props).replace(/&/g, "&amp;").replace(/'/g, "&#39;")}'>
-// ${p.summary} Generated by design/tools/library.mjs from app/src/components/ui: change the component there.
-class Component extends DCLogic {
-renderVals() {
-${p.logic}
-}
-}
-</script>
-</body>
-</html>
-`;
-}
-
-// The props' defaults, through the part's own logic: what the board shows alone.
-function valsOf(p) {
-  const defaults = Object.fromEntries(Object.entries(p.props).map(([k, v]) => [k, v.default]));
-  // eslint-disable-next-line no-new-func
-  return new Function("props", `return (function () { ${p.logic} }).call({ props });`)(defaults);
-}
-
-function fill(markup, vals) {
-  return markup
-    .replace(/<sc-if value="\{\{\s*(\w+)\s*\}\}"[^>]*>([\s\S]*?)<\/sc-if>/g, (m, k, inner) => (vals[k] ? inner : ""))
-    .replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => {
-      if (!(k in vals)) throw new Error(`no value for {{${k}}}`);
-      return esc(vals[k]);
-    });
-}
-
 // --- the page around a board -------------------------------------------------------------
 
-function doc(kind, body) {
-  return `<article class="${FONT} light bg-background font-sans text-foreground antialiased" style="width: ${kind === "foundations" ? 1200 : 800}px; box-sizing: border-box; padding: ${kind === "foundations" ? "64px 72px 72px" : "40px 40px 48px"}">
+// A board on the system's stylesheet takes the fonts from its tokens, not from
+// next/font's class (`font: false`).
+function doc(kind, body, { font = true } = {}) {
+  return `<article class="${font ? `${FONT} ` : ""}light bg-background font-sans text-foreground antialiased" style="width: ${kind === "foundations" ? 1200 : 800}px; box-sizing: border-box; padding: ${kind === "foundations" ? "64px 72px 72px" : "40px 40px 48px"}">
 ${body}
 </article>`;
 }
@@ -508,55 +415,37 @@ renderVals() { return {}; }
 `;
 }
 
-// --- reading the app's components ---------------------------------------------------------
-
-function source(file) {
-  return readFileSync(join(UI, file), "utf8").replace(/^\s*\/\/.*$/gm, "");
+// A board that mounts the system's components: its files, after the runtime.
+function systemBoardDocument(title, root, w, h) {
+  const [tokensCss, bundleCss, bundleJs] = DS_FILES;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(title)}</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="${tokensCss}">
+<link rel="stylesheet" href="${bundleCss}">
+<script src="${bundleJs}"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+${root}
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${w},"height":${h}}}'>
+// Generated by design/tools/library.mjs: change the component in app/src/components/ui.
+class Component extends DCLogic {
+renderVals() { return ${JSON.stringify(EXAMPLE_VALS)}; }
 }
-
-// The text of the balanced (…) or {…} that opens at `start`.
-function balanced(text, start) {
-  const open = text[start];
-  const close = open === "(" ? ")" : "}";
-  let depth = 0;
-  for (let i = start; i < text.length; i++) {
-    if (text[i] === '"' || text[i] === "'" || text[i] === "`") {
-      const q = text[i];
-      for (i++; i < text.length && text[i] !== q; i++) if (text[i] === "\\") i++;
-      continue;
-    }
-    if (text[i] === open) depth++;
-    else if (text[i] === close && --depth === 0) return text.slice(start + 1, i);
-  }
-  throw new Error("unbalanced");
-}
-
-function cva(file, name) {
-  const text = source(file);
-  const at = text.indexOf(`const ${name} = cva(`);
-  if (at < 0) throw new Error(`no ${name} in ${file}`);
-  // eslint-disable-next-line no-new-func
-  const [base, config] = new Function(`return [${balanced(text, text.indexOf("(", at))}]`)();
-  return { base, variants: config.variants };
-}
-
-function objectOf(file, name) {
-  const text = source(file);
-  const at = text.indexOf(`const ${name} = {`);
-  if (at < 0) throw new Error(`no ${name} in ${file}`);
-  // eslint-disable-next-line no-new-func
-  return new Function(`return {${balanced(text, text.indexOf("{", at))}}`)();
-}
-
-// The literal classes a component passes to cn(), before the caller's own.
-function classesOf(file, fn) {
-  const text = source(file);
-  const at = text.search(new RegExp(`function ${fn}\\(`));
-  if (at < 0) throw new Error(`no ${fn} in ${file}`);
-  const call = text.indexOf("cn(", at);
-  const strings = [...balanced(text, call + 2).matchAll(/"([^"]*)"/g)].map((m) => m[1]);
-  if (!strings.length) throw new Error(`no classes in ${fn} (${file})`);
-  return strings.join(" ");
+</script>
+</body>
+</html>
+`;
 }
 
 function esc(s) {
