@@ -97,6 +97,9 @@ import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import PinLayer from "@/components/artifacts/PinLayer";
+import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
+import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
@@ -304,6 +307,58 @@ function StarAskScene({ start = StarAskView.ASK }) {
       onNotNow={() => setView(null)}
       onClose={() => setView(null)}
     />
+  );
+}
+
+// Comment pins over the audit report, live: a comment gets a canned answer a
+// moment later, so the waiting pulse and the reply can both be seen. Threads
+// are read off the rows with lib/pins.js, as the workspace does.
+const PIN_TARGET = "site-health@v1";
+const PIN_SEED = [
+  { role: "user", text: "Is 68 bad for a site our size?", pin: { thread_id: "pin-a", artifact_id: PIN_TARGET, block: "overview", pointer: "/score", label: "Overview", title: "the site audit report", x: 0.12, y: 0.3 } },
+  { role: "assistant", text: "It is middling. Most of the gap is the five fixes below: titles, two broken links and a slow hero image. Fix those and it lands near 85." },
+  { role: "user", text: "Why is this one first?", pin: { thread_id: "pin-b", artifact_id: PIN_TARGET, block: "actions", pointer: "/actions", label: "Actions", title: "the site audit report", x: 0.6, y: 0.2 } },
+];
+
+function PinnedReportScene() {
+  const [rows, setRows] = useState(PIN_SEED);
+  const threads = useMemo(() => threadsOn(rows, PIN_TARGET), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Looked at ${pin.label}: here is what the data says.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <PinLayer threads={threads} artifactId={PIN_TARGET} title="the site audit report" onSend={onSend} onResolve={onResolve}>
+      <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} pinnable />
+    </PinLayer>
+  );
+}
+
+// A report the agent built, in the insights pane with comment pins live.
+// The row is the backend's fixture, as stored; a comment gets a canned reply.
+const DESIGNED_ROW = {
+  id: "6c1f5d1e-designed", group_id: "6c1f5d1e-group", title: DESIGNED_FIXTURE.run.title,
+  meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
+};
+
+function DesignedReportScene({ schedule = null }) {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 2 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[44rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <BriefPane
+        brief={{ title: DESIGNED_ROW.title, version: 1, format: "run", content: "", row: DESIGNED_ROW }}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+        projectId="preview"
+        schedule={schedule}
+      />
+    </div>
   );
 }
 
@@ -4169,6 +4224,22 @@ export const SCENES = [
     ),
   },
   {
+    id: "brief-designed-report",
+    state: "a report the agent built · pins live",
+    group: "InsightsWorkspace",
+    title: "A report the agent built for one question",
+    note: "Priya asked when to stop Google Ads; no shipped report answers that, so the agent named four sections of Duct's own blocks and filled them (BuildReport). Duct built the layout and the schema; the data is the backend's fixture (lib/__fixtures__/designed-report.json), the same file both validators are tested on. Check: the verdict leads, the Change column is worked out by the app from cost and previous, and Comment drops a pin on any section that goes to the agent with the report's id, so it can revise this report.",
+    render: () => <DesignedReportScene />,
+  },
+  {
+    id: "brief-designed-report-scheduled",
+    state: "a report the agent built · refreshing weekly",
+    group: "InsightsWorkspace",
+    title: "The same report, set to refresh every Monday",
+    note: "After Refresh weekly: the bar says when the next numbers come, in the reader's language, and Manage goes to the Scheduled page, the one place a schedule is paused or deleted. Each Monday the agent fills the same four sections (the bar before it is set says only “Fresh numbers every Monday”: the sections staying put is what the reader assumes, and the longer line wrapped at 390px) for a window as long as this one and stores version 2, 3 and on; a run that does not fit stores nothing. Check: the bar is one line at 390px and never pushes the verdict below the fold.",
+    render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
+  },
+  {
     id: "brief-markdown",
     state: "a written markdown brief",
     group: "InsightsWorkspace",
@@ -5290,7 +5361,7 @@ export const SCENES = [
   },
   {
     id: "schedule-card-states",
-    state: "waiting on you, running, needs you, on release, paused",
+    state: "waiting on you, running, needs you, on release, a report refresh, paused",
     group: "ScheduleCard",
     title: "Scheduled: one card per schedule",
     note: "The Scheduled page. What runs and when, the host it runs on, the state it is in, the last run with its cost and a way into the conversation it left, and the history behind a fold. What to check: the badge never wraps under the name; Needs you says what to do and links there; a paused card shows no next run.",
@@ -5611,6 +5682,15 @@ export const SCENES = [
     render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} />,
   },
   {
+    id: "site-health-report-pins",
+    group: "Audit",
+    title: "SEO report, with comment pins",
+    state: "two threads: one answered, one waiting",
+    note:
+      "Press Comment, click any part of the report, type, send: the comment goes to the agent with the part's address. Pin 1 has an answer; pin 2 pulses because Duct is still reading it. A pin sits at the spot it was dropped, as a fraction of its block, so resize the frame and it follows. In comment mode the report's own buttons do not fire. Tick resolves a thread and its pin goes.",
+    render: () => <PinnedReportScene />,
+  },
+  {
     id: "site-health-report-busy",
     group: "Audit",
     title: "SEO report, while the agent is answering",
@@ -5878,6 +5958,13 @@ const SCHEDULES = [
   { ...SCHEDULE_BASE, id: "s5", name: "Plan on each release", cadence: "on_release", runs_this_month: 1, waiting: false,
     last: { at: "2026-11-06T14:12:00Z", outcome: "proposed", cost_usd: 0.11, conversation_id: "c5" },
     recent: [{ at: "2026-11-06T14:12:00Z", outcome: "proposed" }, { at: "2026-10-22T10:05:00Z", outcome: "proposed" }] },
+  { ...SCHEDULE_BASE, id: "s6", job: "insights.refresh_report", name: "When to stop Google Ads", runs_this_month: 2,
+    config: { report: "6c1f5d1e-group" }, timezone: "Europe/Madrid",
+    last: { at: "2026-11-09T08:12:00Z", outcome: "refreshed", cost_usd: 0.064, artifact_id: "6c1f5d1e-designed" },
+    recent: [
+      { at: "2026-11-09T08:12:00Z", outcome: "refreshed" }, { at: "2026-11-02T08:27:00Z", outcome: "failed" },
+      { at: "2026-11-02T08:11:00Z", outcome: "failed", will_retry: true },
+    ] },
   { ...SCHEDULE_BASE, id: "s4", name: "Paused experiment", enabled: false, next_run_at: null, cadence: "weekdays",
     runs_this_month: 1, mine: false, last: { at: "2026-11-03T08:05:00Z", outcome: "failed", reason: "rate_limited" },
     recent: [{ at: "2026-11-03T08:05:00Z", outcome: "failed" }, { at: "2026-11-02T08:05:00Z", outcome: "proposed" }] },

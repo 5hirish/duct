@@ -187,6 +187,7 @@ def render_insights() -> str:
     from agents.core.context import format_business_context
     from agents.insights.prompts.autonomous import (
         CONNECTED_TOOLS_CAPABILITY,
+        REPORT_CAPABILITY,
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
@@ -203,6 +204,14 @@ def render_insights() -> str:
     out.append(section(
         f"Connected MCP servers addition · ~{approx_tokens(CONNECTED_TOOLS_CAPABILITY):,} tokens",
         fenced(CONNECTED_TOOLS_CAPABILITY),
+    ))
+    # Added in an interactive chat with a project: the agent may design a
+    # report (agents/insights/report_tools.py), whose description follows.
+    from agents.insights.report_tools import BUILD_REPORT_DESCRIPTION
+
+    out.append(section(
+        f"Building a report addition · ~{approx_tokens(REPORT_CAPABILITY):,} tokens",
+        fenced(REPORT_CAPABILITY) + "\n\nThe BuildReport tool's description:\n\n" + fenced(BUILD_REPORT_DESCRIPTION),
     ))
     turn = build_insights_user_prompt(
         prompt=FIXTURE_REQUEST,

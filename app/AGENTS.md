@@ -193,7 +193,11 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
 - **A stored run is drawn by the artifact it names**
   (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
   `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
-  The layout comes from this build, never from the row.
+  The layout comes from this build, never from the row, except for a report
+  the agent designed (`duct/artifacts/runtime`, `lib/designedReport.js`):
+  Duct wrote its layout and schema onto the row from catalogue blocks, and
+  `lib/__fixtures__/designed-report.json` holds the two validators to one
+  verdict.
 - **Every growth report is an artifact** (Search growth, Growth overview,
   Social posts, Product), drawn by `ArtifactView` and nothing else. A report
   stored in the old block shape is read into its template's artifact by

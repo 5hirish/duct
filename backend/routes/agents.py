@@ -45,6 +45,7 @@ from agents.audit.events import AuditEvent
 from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
+from agents.core.pins import CommentPin, pin_context, stored_pin
 from agents.core.session import close_session, get_session, live_session_count
 from agents.content.persistence import (
     SEGMENT_FIELD,
@@ -599,7 +600,7 @@ async def stream_session(
 
 class AgentMessage(BaseModel):
     """Unified message sent by the user into an active session."""
-    type: Literal["chat", "answer"]
+    type: Literal["chat", "answer", "resolve"]
 
     # For type="chat"
     content: str | list | None = None
@@ -630,6 +631,10 @@ class AgentMessage(BaseModel):
     # mid-conversation reaches the agent at this message rather than the next
     # session. Optional: the session's own preference stands when absent.
     artifact_format: str | None = None
+    # A comment dropped on one part of an artifact (agents/core/pins.py). On a
+    # chat it addresses the comment; on type="resolve" it names the thread
+    # being marked done, and nothing reaches the model.
+    pin: CommentPin | None = None
 
 
 def _renew_plan_credential(session: Any, user_keys: dict) -> None:
@@ -702,6 +707,13 @@ async def send_message(
             await recorder.record_answer(msg.answers)
         return {"status": "ok", "type": "answer"}
 
+    if msg.type == "resolve":
+        if msg.pin is None:
+            raise HTTPException(422, "pin field required for type='resolve'")
+        if recorder is not None:
+            await recorder.record_pin_resolved(msg.pin.thread_id)
+        return {"status": "ok", "type": "resolve"}
+
     # type == "chat"
     if msg.content is None:
         raise HTTPException(422, "content field required for type='chat'")
@@ -718,7 +730,10 @@ async def send_message(
     # Persist the raw user text (before the XML working-context wrapper) so chat
     # history rehydrates as the user actually typed it.
     if recorder is not None:
-        await recorder.record_user(msg.content)
+        if msg.pin is not None:
+            await recorder.record_user(msg.content, pin=stored_pin(msg.pin))
+        else:
+            await recorder.record_user(msg.content)
 
     # After the user's row, so a refresh's "Recalled" chips land under the
     # message they were read for, not above it.
@@ -750,6 +765,9 @@ async def send_message(
         content = _prepend_context(content, memory)
     if decisions:
         content = _prepend_context(content, decisions)
+    # Last, so the address sits right against the comment it belongs to.
+    if msg.pin is not None:
+        content = _prepend_context(content, pin_context(msg.pin))
 
     item: dict = {"role": "user", "content": content}
     if msg.client_message_id:

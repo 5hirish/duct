@@ -1785,6 +1785,10 @@ msgid "A scheduled run read your work and proposed nothing"
 msgstr "Uma execução agendada leu seu trabalho e não propôs nada"
 
 #: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run refreshed a report"
+msgstr "Uma execução agendada atualizou um relatório"
+
+#: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run was cut short"
 msgstr "Uma execução agendada foi interrompida"
 
@@ -3431,6 +3435,10 @@ msgstr "Verificou ferramentas conectadas"
 msgid "Checked the numbers"
 msgstr "Verificou os números"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Checking for a schedule…"
+msgstr "Procurando um agendamento…"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Checking image descriptions…"
 msgstr "Verificando as descrições das imagens…"
@@ -3534,6 +3542,10 @@ msgstr "Limpar"
 msgid "Clear filters"
 msgstr "Limpar filtros"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr "Clique em uma parte para comentar"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -3565,6 +3577,7 @@ msgstr "Clonar um TikTok"
 msgid "Cloning a TikTok"
 msgstr "Clonando um TikTok"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -3621,6 +3634,22 @@ msgstr "Comandos para Codex"
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
 msgstr "Comandos para o OpenCode"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr "Comentar"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr "Comentário {n} sobre {label}"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr "Comentário sobre {openLabel}"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
+msgstr "Comentário sobre {pinLabel}"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -4192,6 +4221,10 @@ msgstr "Não foi possível lembrar"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Could not save that."
 msgstr "Não foi possível salvar isso."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Could not set the refresh. Try again."
+msgstr "Não foi possível agendar a atualização. Tente de novo."
 
 #: src/app/(start)/start/page.jsx
 msgid "Could only read the front page — the audit will use that"
@@ -4953,6 +4986,7 @@ msgstr "Desenhou uma imagem"
 msgid "Drop to attach"
 msgstr "Arraste para anexar"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5106,6 +5140,10 @@ msgstr "Duct está verificando agora."
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct está lendo agora. Faça sua primeira pergunta enquanto ele faz isso."
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
+msgstr "O Duct está lendo seu comentário…"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -6046,6 +6084,10 @@ msgstr "Grátis, e não precisa de conta."
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "Gratuito, sem conta e nada mais conectado."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Fresh numbers every Monday."
+msgstr "Números novos toda segunda-feira."
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Friendly"
@@ -7729,6 +7771,10 @@ msgstr "Cria imagens com as chaves que você salvou. Seu provedor cobra você"
 msgid "Making a video clip"
 msgstr "Criando um clipe de vídeo"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Manage"
+msgstr "Gerenciar"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Manage Apify in Toolbox"
 msgstr "Gerenciar o Apify na Caixa de ferramentas"
@@ -9192,6 +9238,10 @@ msgstr "O Ollama não está respondendo ou não tem nenhum modelo que chame ferr
 msgid "On"
 msgstr "Ativado"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr "Sobre <0>{openLabel}</0>"
+
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
 msgstr "Ativado por padrão, para que uma falha nos diga algo sem que você precise relatar."
@@ -9524,6 +9574,10 @@ msgstr "Abrir o quadro de planejamento"
 #: src/components/workspace/MemoryRows.jsx
 msgid "Open the project timeline"
 msgstr "Abrir a linha do tempo do projeto"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Open the report"
+msgstr "Abrir o relatório"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Open the run"
@@ -10998,6 +11052,18 @@ msgstr "Atualizar números"
 #~ msgid "Refresh report"
 #~ msgstr "Atualizar relatório"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refresh weekly"
+msgstr "Atualizar toda semana"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Refreshed the report"
+msgstr "Relatório atualizado"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, with this week's numbers."
+msgstr "Atualiza a cada {day} às {time}, com os números da semana."
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr "Atualizando dados em tempo real..."
@@ -11205,6 +11271,10 @@ msgstr "substituído em {endedOn}"
 msgid "Replaces:"
 msgstr "Substitui:"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr "Responder"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr "Resposta {n}"
@@ -11228,6 +11298,10 @@ msgstr "Reportar um bug"
 #: src/components/audit/ShareReport.jsx
 msgid "Report link"
 msgstr "Link do relatório"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Report refresh"
+msgstr "Atualização de relatório"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Report template"
@@ -11336,6 +11410,10 @@ msgstr "Redefinindo…"
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Resize panes"
 msgstr "Redimensionar painéis"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
+msgstr "Resolver"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Resolved: {resolvedFindings}"
@@ -11738,6 +11816,10 @@ msgstr "Liderado por vendas"
 #: src/lib/projectsApi.js
 msgid "Same allowlist as Assisted, fewer questions; assumptions go in the brief."
 msgstr "Mesma lista de permissões que o Assistido, menos perguntas; suposições vão no resumo."
+
+#: src/components/insights/ReportSchedule.jsx
+#~ msgid "Same sections, fresh numbers, every Monday."
+#~ msgstr "Mesmas seções, números novos, toda segunda-feira."
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -12289,6 +12371,10 @@ msgstr "Enviar relatórios de falhas e dados de uso"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "Enviar convite"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
+msgstr "Enviar ao Duct"
 
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
@@ -13808,6 +13894,10 @@ msgstr "O provedor do modelo retornou um erro. Tente novamente."
 msgid "The model took too long to answer. Try again."
 msgstr "O modelo demorou muito para responder. Tente novamente."
 
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the new numbers did not fit the report"
+msgstr "os números novos não couberam no relatório"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "The next plan leans on your own best posts and posting times."
 msgstr "O próximo plano se apoia nos seus melhores posts e horários."
@@ -13875,6 +13965,14 @@ msgstr "A resposta está pronta quando você estiver."
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "The report could not be written."
 #~ msgstr "O relatório não pôde ser escrito."
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "The report it refreshed is gone. Delete this schedule, or ask for the report again."
+msgstr "O relatório que ele atualizava não existe mais. Exclua este agendamento ou peça o relatório de novo."
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the report was deleted"
+msgstr "o relatório foi excluído"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -13951,6 +14049,10 @@ msgstr "O sinal, o número por trás dele, o que fazer em seguida"
 #: src/app/(start)/start/page.jsx
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr "O site respondeu <0>{httpStatus}</0> ao nosso rastreador, então esta auditoria será superficial — pode estar atrás de um bloqueio de bot."
+
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr "o relatório de auditoria do site"
 
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
@@ -15186,6 +15288,10 @@ msgstr "Semana de {from}"
 msgid "Weekdays at {time}, {zone}"
 msgstr "Em dias úteis às {time}, {zone}"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Weekly refresh is paused."
+msgstr "A atualização semanal está pausada."
+
 #: src/components/insights/desk/DeskCards.jsx
 msgid "Welcome back. Take a fresh look?"
 msgstr "Bem-vindo de volta. Verificar novamente?"
@@ -15322,6 +15428,10 @@ msgstr "O que mudou"
 #: src/lib/contentFeedLabels.js
 msgid "What shipped"
 msgstr "O que foi lançado"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr "O que deveria mudar aqui?"
 
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
@@ -15828,6 +15938,7 @@ msgstr "Ontem"
 #~ msgid "you"
 #~ msgstr "você"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "Você"

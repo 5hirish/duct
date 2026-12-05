@@ -102,6 +102,19 @@ export const AnalyticsEvent = {
   ContentPlanStarted: "content_plan_started",
   ContentPlanDecided: "content_plan_decided",
 
+  // Comment pins on an artifact (lib/pins.js): `reply` is false for the
+  // comment that opens a thread; resolved carries the thread's `messages`.
+  // Share of report sessions with a comment is the read that decides whether
+  // the canvas gets built (docs/engineering/2026-12-05-canvas-plan.md).
+  ArtifactCommentSent: "artifact_comment_sent",
+  ArtifactCommentResolved: "artifact_comment_resolved",
+
+  // A report the agent designed, set to refresh every week
+  // (components/insights/ReportSchedule.jsx). Each refresh is the backend's
+  // `report_refreshed`; scheduled over designed is the read on whether
+  // people come back to a report they asked for once.
+  ReportScheduled: "report_scheduled",
+
   // Acquisition — the denominator for everything below.
   SignUp: "sign_up",
 
@@ -171,6 +184,8 @@ export const AnalyticsParam = {
   Code: "code",           // why a key failed to verify: invalid_key | no_billing | …
   Ok: "ok",               // "true" | "false" on a verify
   Documents: "documents", // files read beside the site when an onboarding audit starts: "0".."5"
+  Reply: "reply",         // a comment pin: false for the comment that opens a thread
+  Messages: "messages",   // a resolved comment pin: how many messages its thread held
 };
 
 /**

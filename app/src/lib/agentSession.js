@@ -21,6 +21,7 @@
  * lib/__tests__/agentSession.test.js.
  */
 
+import { markResolved } from "./pins";
 import { msg } from "@lingui/core/macro";
 import { AgentEvent, ErrorCode, PAUSE_EVENTS } from "./agentEvents";
 import { Phase } from "./agentPhase";
@@ -37,6 +38,7 @@ export const Action = Object.freeze({
   ANSWER_SENT:    "answer_sent",
   ANSWER_FAILED:  "answer_failed",
   APPEND_MESSAGE: "append_message", // an agent-specific row (an image bubble, say)
+  PIN_RESOLVED:   "pin_resolved",   // a comment pin's thread marked done (lib/pins.js)
   STOPPED:        "stopped",
   RECONNECTING:   "reconnecting",
   FAILED:         "failed",
@@ -693,6 +695,9 @@ export function reduceAgentSession(state, action) {
         at: action.at || undefined,
         clientId: action.clientId || "",
         queued: busy,
+        // A comment dropped on one part of an artifact carries its address,
+        // so the pin can show its thread (lib/pins.js).
+        ...(action.pin ? { pin: action.pin } : {}),
       };
       return {
         ...state,
@@ -701,6 +706,11 @@ export function reduceAgentSession(state, action) {
         phase: busy ? state.phase : Phase.CHATTING,
         messages: [...withoutTrailingSendError(state.messages), row],
       };
+    }
+
+    case Action.PIN_RESOLVED: {
+      const messages = markResolved(state.messages, action.threadId);
+      return messages === state.messages ? state : { ...state, messages };
     }
 
     case Action.SEND_FAILED: {

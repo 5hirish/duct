@@ -35,9 +35,20 @@ HORIZONS = (7, 14)
 MAX_MONTHLY_CAP = 31
 
 
-def _check_config(job: str, config: dict) -> dict:
+def _check_config(job: str, config: dict, *, project_id: UUID, db: Session) -> dict:
     """A job's own settings, validated where they are written, so a run never
     fails on a typo saved a week earlier."""
+    if job == sched.JobKind.INSIGHTS_REFRESH_REPORT:
+        from agents.artifacts.runtime import RUNTIME_KIND
+        from service.artifact_store import resolve_reference
+
+        # Only a report the agent designed: a shipped report refreshes from
+        # its own tab, and a memo has no sections to fill again. A report in
+        # another project reads as missing, never as someone else's.
+        head = resolve_reference(db, project_id, str(config.get("report") or ""))
+        if head is None or head.kind != RUNTIME_KIND or not (head.meta or {}).get("sections"):
+            raise HTTPException(422, "report must name a report Duct designed in this project")
+        return {"report": str(head.group_id)}
     if job == sched.JobKind.CONTENT_PLAN_FROM_WORK:
         from agents.content.feed import FeedOptions
 
@@ -185,7 +196,7 @@ def create_schedule(body: ScheduleIn, user: User = Depends(get_current_user),
     now = utcnow()
     row = AgentSchedule(
         project_id=body.project_id, user_id=user.id, job=body.job, name=body.name.strip(),
-        config=_check_config(body.job, body.config), cadence=body.cadence, at_time=body.at_time,
+        config=_check_config(body.job, body.config, project_id=body.project_id, db=db), cadence=body.cadence, at_time=body.at_time,
         weekday=body.weekday, timezone=body.timezone, monthly_cap=body.monthly_cap, host=_here(),
         created_at=now, updated_at=now,
     )
@@ -204,7 +215,7 @@ def update_schedule(schedule_id: UUID, body: SchedulePatch, user: User = Depends
     if set(changes) - {"enabled"}:
         _may_change(db, row, user)
     if "config" in changes:
-        changes["config"] = _check_config(row.job, changes["config"] or {})
+        changes["config"] = _check_config(row.job, changes["config"] or {}, project_id=row.project_id, db=db)
     for key, value in changes.items():
         setattr(row, key, value)
     now = utcnow()
