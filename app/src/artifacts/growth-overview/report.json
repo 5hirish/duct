@@ -1,0 +1,218 @@
+{
+  "version": "1.0",
+  "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+  "components": [
+    {
+      "id": "root",
+      "component": "Column",
+      "children": [
+        "summary",
+        "headline",
+        "traffic",
+        "channels",
+        "search",
+        "posts",
+        "product",
+        "signals",
+        "actions",
+        "sources"
+      ]
+    },
+    {
+      "id": "summary",
+      "component": "Summary",
+      "verdict": {
+        "@path": "/verdict"
+      },
+      "summary": {
+        "@path": "/summary"
+      },
+      "takeaway": {
+        "@path": "/takeaway"
+      },
+      "window": {
+        "@path": "/window"
+      }
+    },
+    {
+      "id": "headline",
+      "component": "KpiStrip",
+      "title": "Headline numbers",
+      "items": {
+        "@path": "/headline"
+      },
+      "when": {
+        "@path": "/headline"
+      }
+    },
+    {
+      "id": "traffic",
+      "component": "Chart",
+      "title": "Visits over the period",
+      "data": {
+        "@path": "/traffic/points"
+      },
+      "unit": {
+        "@path": "/traffic/unit"
+      },
+      "note": {
+        "@path": "/traffic/note"
+      },
+      "source": {
+        "@path": "/traffic/source"
+      },
+      "spec": {
+        "mark": "line",
+        "encoding": {
+          "x": {
+            "field": "date",
+            "type": "temporal"
+          },
+          "y": {
+            "field": "value",
+            "type": "quantitative"
+          }
+        }
+      },
+      "when": {
+        "@path": "/traffic/points"
+      }
+    },
+    {
+      "id": "channels",
+      "component": "BarList",
+      "title": "Where visitors came from",
+      "items": {
+        "@path": "/channels/items"
+      },
+      "unit": {
+        "@path": "/channels/unit"
+      },
+      "note": {
+        "@path": "/channels/note"
+      },
+      "source": {
+        "@path": "/channels/source"
+      },
+      "when": {
+        "@path": "/channels/items"
+      },
+      "compare": "total"
+    },
+    {
+      "id": "search",
+      "component": "Table",
+      "title": "Search: queries and pages that moved",
+      "rows": {
+        "@path": "/search/rows"
+      },
+      "note": {
+        "@path": "/search/note"
+      },
+      "source": {
+        "@path": "/search/source"
+      },
+      "columns": [
+        {
+          "field": "item",
+          "title": "Query or page"
+        },
+        {
+          "field": "clicks",
+          "title": "Clicks",
+          "format": "number"
+        },
+        {
+          "field": "clicks",
+          "against": "previous",
+          "title": "Change",
+          "format": "change"
+        },
+        {
+          "field": "impressions",
+          "title": "Impressions",
+          "format": "number"
+        },
+        {
+          "field": "ctr",
+          "title": "CTR",
+          "format": "percent"
+        },
+        {
+          "field": "position",
+          "title": "Position",
+          "format": "decimal"
+        }
+      ],
+      "when": {
+        "@path": "/search/rows"
+      }
+    },
+    {
+      "id": "posts",
+      "component": "BarList",
+      "title": "Posts by views",
+      "items": {
+        "@path": "/posts/items"
+      },
+      "unit": {
+        "@path": "/posts/unit"
+      },
+      "note": {
+        "@path": "/posts/note"
+      },
+      "source": {
+        "@path": "/posts/source"
+      },
+      "when": {
+        "@path": "/posts/items"
+      }
+    },
+    {
+      "id": "product",
+      "component": "KpiStrip",
+      "title": "Product",
+      "items": {
+        "@path": "/product/items"
+      },
+      "when": {
+        "@path": "/product/items"
+      }
+    },
+    {
+      "id": "signals",
+      "component": "SignalList",
+      "title": "What moved",
+      "items": {
+        "@path": "/signals"
+      },
+      "when": {
+        "@path": "/signals"
+      }
+    },
+    {
+      "id": "actions",
+      "component": "ActionList",
+      "title": "What to do next",
+      "items": {
+        "@path": "/actions"
+      },
+      "when": {
+        "@path": "/actions"
+      }
+    },
+    {
+      "id": "sources",
+      "component": "Sources",
+      "sources": {
+        "@path": "/sources"
+      },
+      "gaps": {
+        "@path": "/could_not_check"
+      },
+      "method": {
+        "@path": "/method_note"
+      }
+    }
+  ]
+}

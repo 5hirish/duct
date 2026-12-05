@@ -1,0 +1,69 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/growth-overview",
+  "version": "1.0.0",
+  "title": "Growth overview",
+  "description": "How growth went over a period against the one before, across search, traffic, social posts and signups, with what moved and what to do. Use when someone asks how growth is going overall, or which channel moved.",
+  "author": {
+    "name": "Duct",
+    "handle": "duct"
+  },
+  "license": "MIT",
+  "goals": [
+    "Weekly active users",
+    "Monthly active customers",
+    "Net new revenue",
+    "Qualified leads",
+    "more growth across channels"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "display": [
+    "tile",
+    "page"
+  ],
+  "app": {
+    "kind": "layout",
+    "entry": "report.json",
+    "data": "data.schema.json"
+  },
+  "permissions": {
+    "connectors": {
+      "required": [
+        {
+          "anyOf": [
+            "duct/connector/gsc",
+            "duct/connector/ga4",
+            "duct/mcp/posthog",
+            "duct/connector/publishers",
+            "duct/mcp/openseo",
+            "duct/connector/google-ads",
+            "duct/connector/mixpanel"
+          ],
+          "adds": "Any one of search, traffic, posts, product or ads numbers."
+        }
+      ],
+      "optional": []
+    },
+    "model": false,
+    "actions": false
+  },
+  "skills": [
+    {
+      "ref": "skills/fill-growth-overview"
+    }
+  ],
+  "refresh": {
+    "manual": true,
+    "suggestAfter": "P1D",
+    "schedule": null,
+    "compare": "previous"
+  },
+  "sample": "sample.json",
+  "cost": "medium"
+}

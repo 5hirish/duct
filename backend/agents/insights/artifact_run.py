@@ -1,11 +1,15 @@
-"""A run of an artifact: what the insights agent returns when the report's
-layout already exists (#645).
+"""A run of an artifact: what the insights agent returns for a growth report.
 
-A growth report (``agents/insights/report.py``) is blocks and their rows,
-written together on every run, so the model re-invents the layout each time
-and two runs cannot be compared field for field. A run is the other half
-alone: the numbers and the sentences, in the shape one artifact's data schema
-fixes (``agents/artifacts``). The app draws the artifact's own layout from it.
+Until #645 and #646 a growth report was blocks and their rows, written
+together on every run, so the model re-invented the layout each time, two
+runs could not be compared field for field, and the app kept a second
+renderer for them. Every growth report template now fills an artifact
+(``agents/insights/report_templates.py``), and a run is the numbers and the
+sentences alone, in the shape the artifact's data schema fixes
+(``agents/artifacts``). The app draws the artifact's own layout from it.
+Reports stored in the old shape are still served as they were stored; the app
+reads them into a run of their template's artifact
+(``app/src/lib/legacyGrowthReport.js``).
 
 What happens to a payload, in order:
 
@@ -25,19 +29,33 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
 from agents.artifacts import artifact, check_run, fit_run
 from agents.insights.brief import _front_matter
-from agents.insights.report import _TAGS, _strip_code_fence
 from service.artifact_store import ARTIFACT_RUN_JSON, ArtifactVersion
 from utils.strings import slugify
 
 logger = logging.getLogger(__name__)
 
-#: The ``format:`` a run's front matter declares, beside markdown, html and report.
+#: ``models.artifact.Artifact.kind`` for a growth report, whatever its shape.
+#: Not "report": the app renders that kind through the audit template, and not
+#: "brief", which is prose. Reports stored before #646 carry it too, so the
+#: route finds every version of a template under one kind.
+ARTIFACT_KIND = "growth-report"
+
+#: The ``format:`` a run's front matter declares, beside markdown and html.
 RUN_FORMAT = "run"
+
+_FENCE = re.compile(r"\A\s*```(?:json)?\s*\n(.*?)\n\s*```\s*\Z", re.DOTALL)
+_TAGS = re.compile(r"</?duct_artifact>")
+
+
+def _strip_code_fence(body: str) -> str:
+    match = _FENCE.match(body)
+    return match.group(1) if match else body
 
 
 @dataclass(frozen=True)
@@ -157,4 +175,4 @@ def run_artifact_version(body: dict) -> ArtifactVersion:
     )
 
 
-__all__ = ["ParsedRun", "RUN_FORMAT", "parse_run", "run_artifact_version", "run_source_text"]
+__all__ = ["ARTIFACT_KIND", "ParsedRun", "RUN_FORMAT", "parse_run", "run_artifact_version", "run_source_text"]

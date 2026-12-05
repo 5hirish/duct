@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-02
+**Author:** Shirish Kadam · **Updated:** 2026-12-03
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -68,11 +68,21 @@ content anyone can supply and code only Duct ships.
 ## An agent fills it
 
 The audit's report is filled by code: an adapter turns a stored audit into a
-run. The Search growth report (`app/src/artifacts/search-growth/`, #645) is
-the first one an agent fills. The insights agent used to write a growth
-report as blocks and their rows together, so the layout was invented again
-on every run. Now the layout is the artifact's, and the agent returns the
-numbers and the sentences.
+run. The four growth reports are filled by an agent: Search growth (#645),
+then Growth overview, Social posts and Product (#646), under
+`app/src/artifacts/`. The insights agent used to write a growth report as
+blocks and their rows together, so the layout was invented again on every
+run and the app kept a second renderer for it. Now the layout is the
+artifact's, the agent returns the numbers and the sentences, and one
+renderer draws all four. Their shared parts (the headline numbers, signals,
+actions, sources, a series) have the same shape in all four, so Home reads
+any of them and two runs can be compared field for field.
+
+A growth report stored before this, in the block shape, still opens: the app
+reads it into a run of its template's artifact (`lib/legacyGrowthReport.js`).
+It reads and does not repair. A part that does not fit is left out, and a
+report whose headline numbers cannot be read shows its verdict and asks to
+be refreshed rather than being drawn wrong.
 
 What a run goes through before it is stored:
 
@@ -138,8 +148,7 @@ and so does a change to the artifact that breaks its own promise.
 
 - Artifacts made by anyone but Duct, and anywhere to publish one.
 - An agent writing a new artifact's layout. Today it fills ones that exist.
-- The other three growth reports as artifacts (#646), and refreshing one on
-  a schedule with what moved since last time (#631).
+- Refreshing a report on a schedule with what moved since last time (#631).
 - Skills from anyone but Duct, and skills that carry scripts.
 - Apps: a folder whose entry is a page of its own, static or built from React.
   The manifest already describes them; nothing runs one.

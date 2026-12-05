@@ -1833,8 +1833,8 @@ msgid "About"
 msgstr "Sobre"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "About the growth report"
-msgstr "Sobre o relatório de crescimento"
+#~ msgid "About the growth report"
+#~ msgstr "Sobre o relatório de crescimento"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "About three minutes"
@@ -1919,8 +1919,8 @@ msgstr "Ação"
 #~ msgstr "Plano de Ação"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Action:"
-msgstr "Ação:"
+#~ msgid "Action:"
+#~ msgstr "Ação:"
 
 #: src/components/commands/CommandPalette.jsx
 msgid "Actions"
@@ -3283,6 +3283,7 @@ msgstr "Categoria"
 msgid "Change"
 msgstr "Alterar"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "how much a number moved"
 msgid "Change"
@@ -3407,7 +3408,6 @@ msgid "Check which projects you picked, then try again."
 msgstr "Verifique quais projetos você escolheu e tente novamente."
 
 #: src/components/artifacts/blocks/ActionList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr "Verificar:"
 
@@ -3479,8 +3479,8 @@ msgid "Choose a model"
 msgstr "Escolha um modelo"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Choose an account in the Toolbox first"
-msgstr "Escolha uma conta na Caixa de ferramentas primeiro"
+#~ msgid "Choose an account in the Toolbox first"
+#~ msgstr "Escolha uma conta na Caixa de ferramentas primeiro"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
@@ -3531,6 +3531,7 @@ msgid "Clear filters"
 msgstr "Limpar filtros"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr "Cliques"
@@ -3756,8 +3757,8 @@ msgid "Connect a repository"
 msgstr "Conecte um repositório"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect a scheduler"
-msgstr "Conectar um agendador"
+#~ msgid "Connect a scheduler"
+#~ msgstr "Conectar um agendador"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Connect a scheduler and Duct publishes for you: link several accounts, schedule each post for its best time, and see how it did."
@@ -3828,8 +3829,8 @@ msgid "Connect one data source"
 msgstr "Conectar uma fonte de dados"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
-msgstr "Conecte o Search Console ou Google Analytics, um agendador para seus posts, ou um servidor MCP de análise como PostHog ou OpenSEO. O relatório lê o que você marcar."
+#~ msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
+#~ msgstr "Conecte o Search Console ou Google Analytics, um agendador para seus posts, ou um servidor MCP de análise como PostHog ou OpenSEO. O relatório lê o que você marcar."
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Connect without a key"
@@ -4208,8 +4209,8 @@ msgid "Couldn't load brand context."
 msgstr "Não foi possível carregar o contexto da marca."
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Couldn't load the report."
-msgstr "Não foi possível carregar o relatório."
+#~ msgid "Couldn't load the report."
+#~ msgstr "Não foi possível carregar o relatório."
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Couldn't load them. {loadError}"
@@ -4267,7 +4268,6 @@ msgstr "Não foi possível salvar. Tente novamente."
 msgid "Couldn't search the MCP Registry."
 msgstr "Não foi possível pesquisar o Registro MCP."
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/Desk.jsx
 msgid "Couldn't start the report."
 msgstr "Não foi possível iniciar o relatório."
@@ -4364,6 +4364,7 @@ msgstr "Crítico"
 #~ msgid "Cross-agent invocations — coming soon"
 #~ msgstr "Invocações entre agentes — em breve"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "CTR"
 msgstr "CTR"
@@ -4475,6 +4476,10 @@ msgstr "Dia {dayNumber}"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Days it may change"
 #~ msgstr "Dias que ele pode mudar"
+
+#: src/lib/growthReportCopy.js
+msgid "Dead clicks"
+msgstr "Cliques mortos"
 
 #: src/lib/memoryApi.js
 msgid "Decisions"
@@ -5238,8 +5243,8 @@ msgid "Duct's guess"
 msgstr "Palpite do Duct"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
-msgstr "O agente de insights do Duct lê as fontes que você marca, coloca pesquisa, tráfego, posts e cadastros em uma página, e diz o que mudou e o que fazer. Um relatório é mantido por um dia; Atualizar o escreve novamente com sua própria chave de modelo."
+#~ msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
+#~ msgstr "O agente de insights do Duct lê as fontes que você marca, coloca pesquisa, tráfego, posts e cadastros em uma página, e diz o que mudou e o que fazer. Um relatório é mantido por um dia; Atualizar o escreve novamente com sua própria chave de modelo."
 
 #: src/lib/modelTiers.js
 msgid "Duct's key"
@@ -5423,8 +5428,8 @@ msgid "educational-carousel"
 msgstr "educational-carousel"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Effort:"
-msgstr "Esforço:"
+#~ msgid "Effort:"
+#~ msgstr "Esforço:"
 
 #: src/components/ProjectMembers.jsx
 msgid "Email address to invite"
@@ -5665,8 +5670,13 @@ msgid "Expand into new markets"
 msgstr "Expandir para novos mercados"
 
 #: src/components/content/PlanChanges.jsx
+#: src/lib/growthReportCopy.js
 msgid "Experiment"
 msgstr "Experimento"
+
+#: src/lib/growthReportCopy.js
+msgid "Experiments"
+msgstr "Experimentos"
 
 #: src/components/ProjectMembers.jsx
 msgid "Expired"
@@ -5687,6 +5697,11 @@ msgstr "Exportar {format}"
 #: src/components/connections/ToolboxHero.jsx
 msgid "Exports"
 msgstr "Exportações"
+
+#: src/lib/growthReportCopy.js
+msgctxt "people who saw an experiment"
+msgid "Exposed"
+msgstr "Expostos"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Extras, off until you turn them on"
@@ -5710,7 +5725,6 @@ msgstr "Fatos"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr "falhou"
 
@@ -6413,7 +6427,6 @@ msgid "Growth overview"
 msgstr "Visão geral do crescimento"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr "Relatório de crescimento"
 
@@ -6465,6 +6478,10 @@ msgstr "Deixe o Duct executar suas correções"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "Cabeçalho para qualquer agente"
+
+#: src/lib/growthReportCopy.js
+msgid "Headline numbers"
+msgstr "Números principais"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Headlines"
@@ -6648,7 +6665,6 @@ msgid "How posts sound and what they must (or must not) say."
 msgstr "Como os posts soam e o que eles devem (ou não devem) dizer."
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr "Como isso foi calculado"
 
@@ -6787,6 +6803,7 @@ msgstr "Imagens"
 msgid "Impact and money first, few actions, no jargon"
 msgstr "Impacto e dinheiro primeiro, poucas ações, sem jargão"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Impressions"
 msgstr "Impressões"
@@ -7134,6 +7151,10 @@ msgstr "Mantido apenas até você fechar o app, e relatórios que executam sem v
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "Mantido:"
+
+#: src/lib/growthReportCopy.js
+msgid "Key events over the period"
+msgstr "Eventos principais no período"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Key ID"
@@ -8106,8 +8127,8 @@ msgstr "Precisa de atenção"
 #~ msgstr "Precisa ser reconectado"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Needs signing in again"
-msgstr "Precisa entrar novamente"
+#~ msgid "Needs signing in again"
+#~ msgstr "Precisa entrar novamente"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -8509,8 +8530,8 @@ msgid "No provider recorded."
 msgstr "Nenhum provedor registrado."
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "No report yet"
-msgstr "Nenhum relatório ainda"
+#~ msgid "No report yet"
+#~ msgstr "Nenhum relatório ainda"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "no repository to watch"
@@ -8676,7 +8697,6 @@ msgstr "Não confirmado ainda"
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/VendorKeyConnectorCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Not connected"
 msgstr "Não conectado"
 
@@ -8899,7 +8919,6 @@ msgid "Nothing here."
 msgstr "Nada aqui."
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr "nada na janela"
 
@@ -9016,8 +9035,8 @@ msgstr "Nada manda os buscadores ficarem de fora"
 #~ msgstr "Nada para pré-visualizar ainda."
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Nothing to read from yet"
-msgstr "Nada para ler ainda"
+#~ msgid "Nothing to read from yet"
+#~ msgstr "Nada para ler ainda"
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing to report yet."
@@ -9488,7 +9507,6 @@ msgstr "Abrir a execução"
 msgid "Open the tab to see what happened and what to do."
 msgstr "Abra a aba para ver o que aconteceu e o que fazer."
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Open the Toolbox"
@@ -9722,9 +9740,10 @@ msgid "Owner"
 msgstr "Proprietário"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Owner:"
-msgstr "Proprietário:"
+#~ msgid "Owner:"
+#~ msgstr "Proprietário:"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "a page of a website"
 msgid "Page"
@@ -10091,6 +10110,7 @@ msgstr "Os planos Plus e Pro medem o uso de GPT em janelas de cinco horas. Esper
 msgid "Português"
 msgstr "Português"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "rank in search results"
 msgid "Position"
@@ -10187,6 +10207,10 @@ msgstr "posts"
 msgid "Posts"
 msgstr "Posts"
 
+#: src/lib/growthReportCopy.js
+msgid "Posts by views"
+msgstr "Posts por visualizações"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Posts from the feeds you added in the Toolbox"
 #~ msgstr "Posts dos feeds que você adicionou na Toolbox"
@@ -10194,6 +10218,10 @@ msgstr "Posts"
 #: src/components/content/AccountsTab.jsx
 msgid "Posts go out through {primaryLabel}."
 msgstr "Os posts são publicados através de {primaryLabel}."
+
+#: src/lib/growthReportCopy.js
+msgid "Posts headline"
+msgstr "Destaques dos posts"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "Posts, at most"
@@ -10303,8 +10331,13 @@ msgid "Problem"
 msgstr "Problema"
 
 #: src/lib/connectorCatalog.js
+#: src/lib/growthReportCopy.js
 msgid "Product"
 msgstr "Produto"
+
+#: src/lib/growthReportCopy.js
+msgid "Product headline"
+msgstr "Destaques do produto"
 
 #: src/lib/navigation.js
 #~ msgid "Product Intelligence"
@@ -10544,6 +10577,10 @@ msgstr "Consultas que mudaram"
 msgid "Query"
 msgstr "Consulta"
 
+#: src/lib/growthReportCopy.js
+msgid "Query or page"
+msgstr "Consulta ou página"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr "Ganhos Rápidos"
@@ -10555,6 +10592,10 @@ msgstr "Feche e reabra o Duct. Se continuar acontecendo, o pacote do app pode es
 #: src/components/models/AdvancedSettings.jsx
 msgid "Quota fallback and context compression"
 msgstr "Fallback de cota e compressão de contexto"
+
+#: src/lib/growthReportCopy.js
+msgid "Rage clicks"
+msgstr "Cliques de raiva"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
@@ -10581,7 +10622,6 @@ msgid "Reach"
 msgstr "Alcance"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr "lido"
 
@@ -10607,8 +10647,8 @@ msgid "Read code from"
 msgstr "Ler código de"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Read from"
-msgstr "Lido de"
+#~ msgid "Read from"
+#~ msgstr "Lido de"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Read full screen"
@@ -10741,8 +10781,8 @@ msgid "README, docs, landing copy"
 msgstr "README, documentação, textos da landing page"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
-msgstr "Lê {names}. O primeiro relatório leva um ou dois minutos e é mantido por um dia."
+#~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
+#~ msgstr "Lê {names}. O primeiro relatório leva um ou dois minutos e é mantido por um dia."
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Reads and drafts your projects' details."
@@ -10925,8 +10965,8 @@ msgid "Refresh numbers"
 msgstr "Atualizar números"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Refresh report"
-msgstr "Atualizar relatório"
+#~ msgid "Refresh report"
+#~ msgstr "Atualizar relatório"
 
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
@@ -11160,8 +11200,8 @@ msgid "Report link"
 msgstr "Link do relatório"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Report template"
-msgstr "Modelo de relatório"
+#~ msgid "Report template"
+#~ msgstr "Modelo de relatório"
 
 #: src/app/(app)/artifacts/page.jsx
 #: src/lib/memoryApi.js
@@ -11296,6 +11336,7 @@ msgid "Restricted API key"
 msgstr "Chave de API restrita"
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "Resultado"
 
@@ -11454,7 +11495,6 @@ msgstr "Revogar convite para {invitee}"
 #~ msgstr "Revogando…"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
 msgstr "Risco"
@@ -12051,6 +12091,10 @@ msgstr "Pesquise no seu nicho"
 msgid "Search, traffic, posts and signups on one page, with what moved and what to do."
 msgstr "Busca, tráfego, posts e cadastros em uma página, com o que mudou e o que fazer."
 
+#: src/lib/growthReportCopy.js
+msgid "Search: queries and pages that moved"
+msgstr "Pesquisa: consultas e páginas que mudaram"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched memory"
 msgstr "Pesquisou a memória"
@@ -12330,6 +12374,7 @@ msgstr "Sessão falhou"
 #~ msgstr "Configurações da sessão: pensamento, nível do modelo e formato do resumo"
 
 #: src/lib/breadcrumbs.js
+#: src/lib/growthReportCopy.js
 msgid "Sessions"
 msgstr "Sessões"
 
@@ -12729,6 +12774,10 @@ msgstr "Entrar com Google é tudo o que Duct precisa. Se suas contas estiverem s
 msgid "Signing in..."
 msgstr "Entrando..."
 
+#: src/lib/growthReportCopy.js
+msgid "Signup funnel"
+msgstr "Funil de cadastro"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Signups and activation"
 msgstr "Cadastros e ativação"
@@ -12755,8 +12804,8 @@ msgid "Sitemap"
 msgstr "Sitemap"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Size:"
-msgstr "Tamanho:"
+#~ msgid "Size:"
+#~ msgstr "Tamanho:"
 
 #: src/components/content/PostViewport.jsx
 msgid "Sketching image prompts…"
@@ -12781,7 +12830,6 @@ msgid "Skip to main content"
 msgstr "Pular para o conteúdo principal"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr "ignorado"
 
@@ -12949,7 +12997,6 @@ msgid "Sources"
 msgstr "Fontes"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr "Fontes:"
 
@@ -13066,11 +13113,11 @@ msgid "Starting session…"
 msgstr "Iniciando sessão…"
 
 #: src/components/audit/QuickCheck.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Starting…"
 msgstr "Iniciando…"
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Status"
 msgstr "Status"
 
@@ -13312,7 +13359,6 @@ msgid "Take a fresh look"
 msgstr "Verificar novamente"
 
 #: src/components/artifacts/blocks/Summary.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr "Conclusão:"
 
@@ -13793,8 +13839,8 @@ msgid "The reply is ready when you are."
 msgstr "A resposta está pronta quando você estiver."
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "The report could not be written."
-msgstr "O relatório não pôde ser escrito."
+#~ msgid "The report could not be written."
+#~ msgstr "O relatório não pôde ser escrito."
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -14208,6 +14254,10 @@ msgstr "Este relatório foi escrito para uma versão mais recente do Duct. Recar
 #~ msgid "This report was written for a newer version of Duct. Update the app to open it."
 #~ msgstr "Este relatório foi escrito para uma versão mais recente do Duct. Atualize o app para abri-lo."
 
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written in an earlier format, and its numbers cannot be shown here. Refresh it from Home to get the current report."
+msgstr "Este relatório foi escrito em um formato anterior e seus números não podem ser exibidos aqui. Atualize-o em Início para obter o relatório atual."
+
 #: src/components/artifacts/host/ArtifactView.jsx
 msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
 msgstr "Os dados deste relatório não estão no formato esperado pelo relatório, por isso não são exibidos. Execute novamente para substituí-los."
@@ -14309,8 +14359,8 @@ msgstr "tópico"
 #~ msgstr "Tópicos"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Ticked sources are read into the report."
-msgstr "Fontes marcadas são lidas no relatório."
+#~ msgid "Ticked sources are read into the report."
+#~ msgstr "Fontes marcadas são lidas no relatório."
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Tiers"
@@ -14442,7 +14492,6 @@ msgstr "Sinais de confiança"
 #: src/components/AppErrorPanel.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
@@ -14888,6 +14937,10 @@ msgstr "Visualizações por formato"
 msgid "Views by pillar"
 msgstr "Visualizações por pilar"
 
+#: src/lib/growthReportCopy.js
+msgid "Views by platform"
+msgstr "Visualizações por plataforma"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "Views over time"
 msgstr "Visualizações ao longo do tempo"
@@ -14903,6 +14956,14 @@ msgstr "Visualizações, curtidas, comentários e compartilhamentos em uma tabel
 #: src/components/content/PostMetricsForm.jsx
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
 msgstr "Visualizações, curtidas, comentários e compartilhamentos são atualizados automaticamente. Adicione o restante dos analytics da plataforma; uma sincronização nunca altera o que você insere."
+
+#: src/lib/growthReportCopy.js
+msgid "Visits from social"
+msgstr "Visitas de redes sociais"
+
+#: src/lib/growthReportCopy.js
+msgid "Visits over the period"
+msgstr "Visitas no período"
 
 #: src/lib/contentReview.js
 msgid "Visits profile"
@@ -14993,7 +15054,6 @@ msgstr "era “{replacedTitle}” até {replacedUntil}"
 #~ msgstr "Era: {was}"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr "Assistir"
@@ -15109,7 +15169,6 @@ msgid "What changed since {since}?"
 msgstr "O que mudou desde {since}?"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr "O que não pôde ser verificado"
 
@@ -15205,6 +15264,7 @@ msgstr "Que tipo de memória"
 msgid "What kind of post this recipe makes."
 msgstr "Que tipo de post esta receita faz."
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "What moved"
 msgstr "O que mudou"
@@ -15257,6 +15317,10 @@ msgstr "O que esta página conterá"
 msgid "What this plan tests"
 msgstr "O que este plano testa"
 
+#: src/lib/growthReportCopy.js
+msgid "What to do next"
+msgstr "O que fazer a seguir"
+
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"
 msgstr "O que corrigir primeiro"
@@ -15264,6 +15328,10 @@ msgstr "O que corrigir primeiro"
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"
 msgstr "O que saber sobre este canal"
+
+#: src/lib/growthReportCopy.js
+msgid "What to post next"
+msgstr "O que postar a seguir"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "What to read"
@@ -15276,6 +15344,10 @@ msgstr "O que lembrar"
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr "O que foi observado, por que é importante, como aplicar."
+
+#: src/lib/growthReportCopy.js
+msgid "What worked"
+msgstr "O que funcionou"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "What you get"
@@ -15342,6 +15414,10 @@ msgstr "Onde se aplica"
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
 msgstr "Onde é oferecido. O plano só o puxa para posts nestes canais."
 
+#: src/lib/growthReportCopy.js
+msgid "Where people get stuck"
+msgstr "Onde as pessoas travam"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
 msgstr "Onde o funil realmente quebra"
@@ -15353,6 +15429,10 @@ msgstr "Onde encontrar essas credenciais"
 #: src/components/content/PublishModal.jsx
 msgid "Where to post"
 msgstr "Onde postar"
+
+#: src/lib/growthReportCopy.js
+msgid "Where visitors came from"
+msgstr "De onde os visitantes vieram"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Where visitors come from and what they do next."
@@ -15515,7 +15595,6 @@ msgid "Will be stored in your OS keychain on this machine. Duct can use it only 
 msgstr "Será armazenado no seu chaveiro do sistema operacional nesta máquina. O Duct só pode usá-lo enquanto o app está aberto, então o que rodaria com ele fechado espera até você voltar."
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
 msgstr "Ganho"
@@ -15610,8 +15689,8 @@ msgid "Write one sentence of 120 to 155 characters that says who it's for."
 msgstr "Escreva uma frase de 120 a 155 caracteres que diga para quem é."
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Write the report"
-msgstr "Escrever o relatório"
+#~ msgid "Write the report"
+#~ msgstr "Escrever o relatório"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
@@ -15646,12 +15725,12 @@ msgid "Writing the hook…"
 msgstr "Escrevendo o gancho…"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report"
-msgstr "Escrevendo o relatório"
+#~ msgid "Writing the report"
+#~ msgstr "Escrevendo o relatório"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report · reading {names}"
-msgstr "Escrevendo o relatório · lendo {names}"
+#~ msgid "Writing the report · reading {names}"
+#~ msgstr "Escrevendo o relatório · lendo {names}"
 
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
@@ -15662,22 +15741,21 @@ msgstr "Escrevendo seu relatório…"
 msgid "writing…"
 msgstr "escrevendo…"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "Escrevendo…"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}"
-msgstr "Escrito {when}"
+#~ msgid "Written {when}"
+#~ msgstr "Escrito {when}"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when} · kept until {until}"
-msgstr "Escrito {when} · mantido até {until}"
+#~ msgid "Written {when} · kept until {until}"
+#~ msgstr "Escrito {when} · mantido até {until}"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
-msgstr "Escrito {when}, mais antigo que {ttl} horas. Os números podem ter mudado; Atualizar o escreve novamente."
+#~ msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
+#~ msgstr "Escrito {when}, mais antigo que {ttl} horas. Os números podem ter mudado; Atualizar o escreve novamente."
 
 #: src/components/connections/logos.jsx
 msgid "xAI"

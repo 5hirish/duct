@@ -17,10 +17,12 @@ import { cn } from "@/lib/utils";
  *            the model worked out
  *   percent  4.2%, from a fraction between 0 and 1
  *   decimal  7.4: one place, for a position or a rate
+ *   text     words the run wrote for that cell (an experiment's status),
+ *            drawn as they are, in the body's weight and not truncated
  */
 function cell(value, format, locale) {
   if (value === null || value === undefined || value === "") return "–";
-  if (typeof value !== "number") return String(value);
+  if (format === "text" || typeof value !== "number") return String(value);
   if (format === "percent") return formatPercent(value, { locale });
   if (format === "decimal") return formatNumber(Math.round(value * 10) / 10, { locale });
   if (format === "change") {
@@ -31,6 +33,9 @@ function cell(value, format, locale) {
 }
 
 /** One number less another, or nothing when either is missing. */
+/** Whether a column holds numbers, which right-align and read down. */
+const numeric = (c) => Boolean(c.format) && c.format !== "text";
+
 const difference = (now, before) => (typeof now === "number" && typeof before === "number" ? now - before : null);
 
 /**
@@ -46,6 +51,11 @@ export default function DataTable({ block, ctx }) {
   const rows = block.rows || [];
   const columns = block.columns || [];
   if (rows.length === 0 || columns.length === 0) return null;
+  // A column no row has a value for is left out, as an empty block is: a
+  // report stored before a column existed (an older growth report has no
+  // earlier period, so no Change) would otherwise show a column of dashes.
+  const value = (row, c) => (c.against ? difference(row[c.field], row[c.against]) : row[c.field]);
+  const shownColumns = columns.filter((c, i) => i === 0 || rows.some((row) => { const v = value(row, c); return v !== null && v !== undefined && v !== ""; }));
   const [first] = columns;
   return (
     <Card className="gap-0 p-0">
@@ -57,30 +67,30 @@ export default function DataTable({ block, ctx }) {
         <Table>
           <TableHeader>
             <TableRow>
-              {columns.map((c) => (
-                <TableHead key={c.title} className={cn("first:pl-6 last:pr-6", c.format && "text-right")}>{ctx.text(c.title)}</TableHead>
+              {shownColumns.map((c) => (
+                <TableHead key={c.title} className={cn("first:pl-6 last:pr-6", numeric(c) && "text-right")}>{ctx.text(c.title)}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((row, i) => (
               <TableRow key={`${row[first.field]}-${i}`}>
-                {columns.map((c) => {
-                  const value = c.against ? difference(row[c.field], row[c.against]) : row[c.field];
-                  const moved = c.format === "change" && typeof value === "number";
+                {shownColumns.map((c) => {
+                  const cellValue = value(row, c);
+                  const moved = c.format === "change" && typeof cellValue === "number";
                   return (
                     <TableCell
                       key={c.title}
-                      title={!c.format && typeof value === "string" && value.length > 18 ? value : undefined}
+                      title={!c.format && typeof cellValue === "string" && cellValue.length > 18 ? cellValue : undefined}
                       className={cn(
                         "first:pl-6 last:pr-6",
                         // Narrow, the name gives way so the first two numbers stay on screen.
-                        c.format ? "text-right tabular-nums" : "max-w-[9rem] truncate font-medium @md:max-w-[18rem]",
-                        moved && value > 0 && "text-success",
-                        moved && value < 0 && "text-destructive",
+                        numeric(c) ? "text-right tabular-nums" : c.format === "text" ? "min-w-[8rem] text-muted-foreground" : "max-w-[9rem] truncate font-medium @md:max-w-[18rem]",
+                        moved && cellValue > 0 && "text-success",
+                        moved && cellValue < 0 && "text-destructive",
                       )}
                     >
-                      {cell(value, c.format, i18n.locale)}
+                      {cell(cellValue, c.format, i18n.locale)}
                     </TableCell>
                   );
                 })}

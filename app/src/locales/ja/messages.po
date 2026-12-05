@@ -1833,8 +1833,8 @@ msgid "About"
 msgstr "概要"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "About the growth report"
-msgstr "成長レポートについて"
+#~ msgid "About the growth report"
+#~ msgstr "成長レポートについて"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "About three minutes"
@@ -1919,8 +1919,8 @@ msgstr "アクション"
 #~ msgstr "アクションプラン"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Action:"
-msgstr "アクション:"
+#~ msgid "Action:"
+#~ msgstr "アクション:"
 
 #: src/components/commands/CommandPalette.jsx
 msgid "Actions"
@@ -3283,6 +3283,7 @@ msgstr "カテゴリ"
 msgid "Change"
 msgstr "変更"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "how much a number moved"
 msgid "Change"
@@ -3407,7 +3408,6 @@ msgid "Check which projects you picked, then try again."
 msgstr "選択したプロジェクトを確認し、もう一度お試しください。"
 
 #: src/components/artifacts/blocks/ActionList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr "確認:"
 
@@ -3479,8 +3479,8 @@ msgid "Choose a model"
 msgstr "モデルを選択"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Choose an account in the Toolbox first"
-msgstr "まずツールボックスでアカウントを選択してください"
+#~ msgid "Choose an account in the Toolbox first"
+#~ msgstr "まずツールボックスでアカウントを選択してください"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
@@ -3531,6 +3531,7 @@ msgid "Clear filters"
 msgstr "フィルターをクリア"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr "クリック数"
@@ -3756,8 +3757,8 @@ msgid "Connect a repository"
 msgstr "リポジトリを接続"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect a scheduler"
-msgstr "スケジューラーを接続"
+#~ msgid "Connect a scheduler"
+#~ msgstr "スケジューラーを接続"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Connect a scheduler and Duct publishes for you: link several accounts, schedule each post for its best time, and see how it did."
@@ -3828,8 +3829,8 @@ msgid "Connect one data source"
 msgstr "データソースを1つ接続"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
-msgstr "Search ConsoleまたはGoogle Analytics、投稿のスケジューラ、またはPostHogやOpenSEOなどのアナリティクスMCPサーバーを接続してください。レポートはチェックしたものを読み込みます。"
+#~ msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
+#~ msgstr "Search ConsoleまたはGoogle Analytics、投稿のスケジューラ、またはPostHogやOpenSEOなどのアナリティクスMCPサーバーを接続してください。レポートはチェックしたものを読み込みます。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Connect without a key"
@@ -4208,8 +4209,8 @@ msgid "Couldn't load brand context."
 msgstr "ブランドコンテキストを読み込めませんでした。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Couldn't load the report."
-msgstr "レポートを読み込めませんでした。"
+#~ msgid "Couldn't load the report."
+#~ msgstr "レポートを読み込めませんでした。"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Couldn't load them. {loadError}"
@@ -4267,7 +4268,6 @@ msgstr "保存できませんでした。もう一度お試しください。"
 msgid "Couldn't search the MCP Registry."
 msgstr "MCPレジストリを検索できませんでした。"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/Desk.jsx
 msgid "Couldn't start the report."
 msgstr "レポートを開始できませんでした。"
@@ -4364,6 +4364,7 @@ msgstr "重大"
 #~ msgid "Cross-agent invocations — coming soon"
 #~ msgstr "クロスエージェント呼び出し — 近日公開"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "CTR"
 msgstr "CTR"
@@ -4475,6 +4476,10 @@ msgstr "日 {dayNumber}"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Days it may change"
 #~ msgstr "変更してよい日数"
+
+#: src/lib/growthReportCopy.js
+msgid "Dead clicks"
+msgstr "デッドクリック"
 
 #: src/lib/memoryApi.js
 msgid "Decisions"
@@ -5238,8 +5243,8 @@ msgid "Duct's guess"
 msgstr "Ductの推測"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
-msgstr "Ductのインサイトエージェントは、チェックしたソースを読み込み、検索、トラフィック、投稿、サインアップを1ページにまとめ、何が変化し、何をすべきかを伝えます。レポートは1日間保持されます。更新すると、ご自身のモデルキーで再度作成されます。"
+#~ msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
+#~ msgstr "Ductのインサイトエージェントは、チェックしたソースを読み込み、検索、トラフィック、投稿、サインアップを1ページにまとめ、何が変化し、何をすべきかを伝えます。レポートは1日間保持されます。更新すると、ご自身のモデルキーで再度作成されます。"
 
 #: src/lib/modelTiers.js
 msgid "Duct's key"
@@ -5423,8 +5428,8 @@ msgid "educational-carousel"
 msgstr "educational-carousel"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Effort:"
-msgstr "労力:"
+#~ msgid "Effort:"
+#~ msgstr "労力:"
 
 #: src/components/ProjectMembers.jsx
 msgid "Email address to invite"
@@ -5665,7 +5670,12 @@ msgid "Expand into new markets"
 msgstr "新規市場への拡大"
 
 #: src/components/content/PlanChanges.jsx
+#: src/lib/growthReportCopy.js
 msgid "Experiment"
+msgstr "実験"
+
+#: src/lib/growthReportCopy.js
+msgid "Experiments"
 msgstr "実験"
 
 #: src/components/ProjectMembers.jsx
@@ -5687,6 +5697,11 @@ msgstr "{format}をエクスポート"
 #: src/components/connections/ToolboxHero.jsx
 msgid "Exports"
 msgstr "エクスポート"
+
+#: src/lib/growthReportCopy.js
+msgctxt "people who saw an experiment"
+msgid "Exposed"
+msgstr "露出数"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Extras, off until you turn them on"
@@ -5710,7 +5725,6 @@ msgstr "事実"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr "失敗"
 
@@ -6413,7 +6427,6 @@ msgid "Growth overview"
 msgstr "グロースの概要"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr "成長レポート"
 
@@ -6465,6 +6478,10 @@ msgstr "Ductに修正を実行させる"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "任意のエージェント用ヘッダー"
+
+#: src/lib/growthReportCopy.js
+msgid "Headline numbers"
+msgstr "主要指標"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Headlines"
@@ -6648,7 +6665,6 @@ msgid "How posts sound and what they must (or must not) say."
 msgstr "投稿のトーンと、何を言うべきか（または言うべきでないか）。"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr "計算方法"
 
@@ -6787,6 +6803,7 @@ msgstr "画像"
 msgid "Impact and money first, few actions, no jargon"
 msgstr "インパクトと収益を最優先、少ないアクション、専門用語なし"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Impressions"
 msgstr "表示回数"
@@ -7134,6 +7151,10 @@ msgstr "アプリを閉じるまでのみ保持され、あなたなしで実行
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "保持されたもの:"
+
+#: src/lib/growthReportCopy.js
+msgid "Key events over the period"
+msgstr "期間中の主要イベント"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Key ID"
@@ -8106,8 +8127,8 @@ msgstr "注意が必要です"
 #~ msgstr "再接続が必要です"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Needs signing in again"
-msgstr "再度サインインが必要です"
+#~ msgid "Needs signing in again"
+#~ msgstr "再度サインインが必要です"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -8509,8 +8530,8 @@ msgid "No provider recorded."
 msgstr "プロバイダーは記録されていません。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "No report yet"
-msgstr "まだレポートがありません"
+#~ msgid "No report yet"
+#~ msgstr "まだレポートがありません"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "no repository to watch"
@@ -8676,7 +8697,6 @@ msgstr "未確認"
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/VendorKeyConnectorCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Not connected"
 msgstr "未接続"
 
@@ -8899,7 +8919,6 @@ msgid "Nothing here."
 msgstr "ここには何もありません。"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr "ウィンドウに何もありません"
 
@@ -9016,8 +9035,8 @@ msgstr "検索エンジンを拒否する設定はありません"
 #~ msgstr "まだプレビューするものはありません。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Nothing to read from yet"
-msgstr "まだ読み込むものがありません"
+#~ msgid "Nothing to read from yet"
+#~ msgstr "まだ読み込むものがありません"
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing to report yet."
@@ -9488,7 +9507,6 @@ msgstr "実行を開く"
 msgid "Open the tab to see what happened and what to do."
 msgstr "何が起こったか、どうすればよいかを確認するにはタブを開いてください。"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Open the Toolbox"
@@ -9722,9 +9740,10 @@ msgid "Owner"
 msgstr "オーナー"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Owner:"
-msgstr "所有者:"
+#~ msgid "Owner:"
+#~ msgstr "所有者:"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "a page of a website"
 msgid "Page"
@@ -10091,6 +10110,7 @@ msgstr "PlusおよびProプランでは、GPTの使用量が5時間ごとに計�
 msgid "Português"
 msgstr "ポルトガル語"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "rank in search results"
 msgid "Position"
@@ -10187,6 +10207,10 @@ msgstr "投稿"
 msgid "Posts"
 msgstr "投稿"
 
+#: src/lib/growthReportCopy.js
+msgid "Posts by views"
+msgstr "閲覧数別の投稿"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Posts from the feeds you added in the Toolbox"
 #~ msgstr "Toolbox で追加したフィードの投稿"
@@ -10194,6 +10218,10 @@ msgstr "投稿"
 #: src/components/content/AccountsTab.jsx
 msgid "Posts go out through {primaryLabel}."
 msgstr "投稿は{primaryLabel}を通じて公開されます。"
+
+#: src/lib/growthReportCopy.js
+msgid "Posts headline"
+msgstr "投稿の概要"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "Posts, at most"
@@ -10303,8 +10331,13 @@ msgid "Problem"
 msgstr "問題"
 
 #: src/lib/connectorCatalog.js
+#: src/lib/growthReportCopy.js
 msgid "Product"
 msgstr "プロダクト"
+
+#: src/lib/growthReportCopy.js
+msgid "Product headline"
+msgstr "プロダクトの概要"
 
 #: src/lib/navigation.js
 #~ msgid "Product Intelligence"
@@ -10544,6 +10577,10 @@ msgstr "変動があったクエリ"
 msgid "Query"
 msgstr "クエリ"
 
+#: src/lib/growthReportCopy.js
+msgid "Query or page"
+msgstr "クエリまたはページ"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr "クイックウィン"
@@ -10555,6 +10592,10 @@ msgstr "Ductを終了して再起動してください。問題が続く場合�
 #: src/components/models/AdvancedSettings.jsx
 msgid "Quota fallback and context compression"
 msgstr "クォータフォールバックとコンテキスト圧縮"
+
+#: src/lib/growthReportCopy.js
+msgid "Rage clicks"
+msgstr "レイジクリック"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
@@ -10581,7 +10622,6 @@ msgid "Reach"
 msgstr "リーチ"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr "読み込み済み"
 
@@ -10607,8 +10647,8 @@ msgid "Read code from"
 msgstr "コードの読み込み元"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Read from"
-msgstr "読み込み元"
+#~ msgid "Read from"
+#~ msgstr "読み込み元"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Read full screen"
@@ -10741,8 +10781,8 @@ msgid "README, docs, landing copy"
 msgstr "README、ドキュメント、ランディングページの文面"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
-msgstr "{names}を読み込みます。最初のレポート作成には1〜2分かかり、1日間保持されます。"
+#~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
+#~ msgstr "{names}を読み込みます。最初のレポート作成には1〜2分かかり、1日間保持されます。"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Reads and drafts your projects' details."
@@ -10925,8 +10965,8 @@ msgid "Refresh numbers"
 msgstr "数値を更新"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Refresh report"
-msgstr "レポートを更新"
+#~ msgid "Refresh report"
+#~ msgstr "レポートを更新"
 
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
@@ -11160,8 +11200,8 @@ msgid "Report link"
 msgstr "レポートリンク"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Report template"
-msgstr "レポートテンプレート"
+#~ msgid "Report template"
+#~ msgstr "レポートテンプレート"
 
 #: src/app/(app)/artifacts/page.jsx
 #: src/lib/memoryApi.js
@@ -11296,6 +11336,7 @@ msgid "Restricted API key"
 msgstr "制限付きAPIキー"
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "結果"
 
@@ -11454,7 +11495,6 @@ msgstr "{invitee}への招待を取り消す"
 #~ msgstr "取り消し中…"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
 msgstr "リスク"
@@ -12051,6 +12091,10 @@ msgstr "ニッチを検索"
 msgid "Search, traffic, posts and signups on one page, with what moved and what to do."
 msgstr "検索、トラフィック、投稿、登録数を1ページにまとめ、変動要素と対応策を表示します。"
 
+#: src/lib/growthReportCopy.js
+msgid "Search: queries and pages that moved"
+msgstr "検索：変動のあったクエリとページ"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched memory"
 msgstr "メモリを検索しました"
@@ -12330,6 +12374,7 @@ msgstr "セッション失敗"
 #~ msgstr "セッション設定：思考、モデルティア、ブリーフ形式"
 
 #: src/lib/breadcrumbs.js
+#: src/lib/growthReportCopy.js
 msgid "Sessions"
 msgstr "セッション"
 
@@ -12729,6 +12774,10 @@ msgstr "Ductが必要とするのはGoogleでのサインインのみです。�
 msgid "Signing in..."
 msgstr "サインイン中..."
 
+#: src/lib/growthReportCopy.js
+msgid "Signup funnel"
+msgstr "サインアップファネル"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Signups and activation"
 msgstr "新規登録とアクティベーション"
@@ -12755,8 +12804,8 @@ msgid "Sitemap"
 msgstr "サイトマップ"
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Size:"
-msgstr "サイズ:"
+#~ msgid "Size:"
+#~ msgstr "サイズ:"
 
 #: src/components/content/PostViewport.jsx
 msgid "Sketching image prompts…"
@@ -12781,7 +12830,6 @@ msgid "Skip to main content"
 msgstr "メインコンテンツへスキップ"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr "スキップ済み"
 
@@ -12949,7 +12997,6 @@ msgid "Sources"
 msgstr "ソース"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr "ソース:"
 
@@ -13066,11 +13113,11 @@ msgid "Starting session…"
 msgstr "セッションを開始しています…"
 
 #: src/components/audit/QuickCheck.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Starting…"
 msgstr "開始中…"
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Status"
 msgstr "ステータス"
 
@@ -13312,7 +13359,6 @@ msgid "Take a fresh look"
 msgstr "再確認する"
 
 #: src/components/artifacts/blocks/Summary.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr "要点:"
 
@@ -13793,8 +13839,8 @@ msgid "The reply is ready when you are."
 msgstr "準備ができたら返信できます。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "The report could not be written."
-msgstr "レポートを作成できませんでした。"
+#~ msgid "The report could not be written."
+#~ msgstr "レポートを作成できませんでした。"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -14208,6 +14254,10 @@ msgstr "このレポートは新しいバージョンのDuct用に作成され�
 #~ msgid "This report was written for a newer version of Duct. Update the app to open it."
 #~ msgstr "このレポートは新しいバージョンのDuct向けに作成されています。開くにはアプリを更新してください。"
 
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written in an earlier format, and its numbers cannot be shown here. Refresh it from Home to get the current report."
+msgstr "このレポートは以前の形式で作成されているため、数値を表示できません。最新のレポートを取得するには、ホームで更新してください。"
+
 #: src/components/artifacts/host/ArtifactView.jsx
 msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
 msgstr "このレポートのデータは想定される形式と異なるため表示されません。再実行して置き換えてください。"
@@ -14309,8 +14359,8 @@ msgstr "スレッド"
 #~ msgstr "スレッド"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Ticked sources are read into the report."
-msgstr "チェックされたソースはレポートに読み込まれます。"
+#~ msgid "Ticked sources are read into the report."
+#~ msgstr "チェックされたソースはレポートに読み込まれます。"
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Tiers"
@@ -14442,7 +14492,6 @@ msgstr "信頼性シグナル"
 #: src/components/AppErrorPanel.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
@@ -14888,6 +14937,10 @@ msgstr "フォーマット別の表示回数"
 msgid "Views by pillar"
 msgstr "ピラー別の表示回数"
 
+#: src/lib/growthReportCopy.js
+msgid "Views by platform"
+msgstr "プラットフォーム別の閲覧数"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "Views over time"
 msgstr "期間別の表示回数"
@@ -14903,6 +14956,14 @@ msgstr "投稿先にかかわらず、再生数・いいね・コメント・シ
 #: src/components/content/PostMetricsForm.jsx
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
 msgstr "表示回数、いいね、コメント、シェアは自動更新されます。残りはプラットフォームの分析から追加してください。同期で入力値が変更されることはありません。"
+
+#: src/lib/growthReportCopy.js
+msgid "Visits from social"
+msgstr "ソーシャルからの訪問"
+
+#: src/lib/growthReportCopy.js
+msgid "Visits over the period"
+msgstr "期間中の訪問数"
 
 #: src/lib/contentReview.js
 msgid "Visits profile"
@@ -14993,7 +15054,6 @@ msgstr "{replacedUntil}まで「{replacedTitle}」でした"
 #~ msgstr "以前: {was}"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr "視聴"
@@ -15109,7 +15169,6 @@ msgid "What changed since {since}?"
 msgstr "{since} 以降、何が変わりましたか？"
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr "確認できなかったもの"
 
@@ -15205,6 +15264,7 @@ msgstr "どのようなメモリ"
 msgid "What kind of post this recipe makes."
 msgstr "このレシピが作成する投稿の種類。"
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "What moved"
 msgstr "変動のあった項目"
@@ -15257,6 +15317,10 @@ msgstr "このページの内容"
 msgid "What this plan tests"
 msgstr "このプランが検証するもの"
 
+#: src/lib/growthReportCopy.js
+msgid "What to do next"
+msgstr "次に行うべきこと"
+
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"
 msgstr "最初に修正すべき項目"
@@ -15264,6 +15328,10 @@ msgstr "最初に修正すべき項目"
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"
 msgstr "このチャネルについて知っておくべきこと"
+
+#: src/lib/growthReportCopy.js
+msgid "What to post next"
+msgstr "次に投稿すべきこと"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "What to read"
@@ -15276,6 +15344,10 @@ msgstr "記憶する内容"
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr "観察されたこと、それが重要な理由、適用方法。"
+
+#: src/lib/growthReportCopy.js
+msgid "What worked"
+msgstr "効果のあった施策"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "What you get"
@@ -15342,6 +15414,10 @@ msgstr "適用範囲"
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
 msgstr "提供場所。プランはこれらのチャネルの投稿にのみこれを適用します。"
 
+#: src/lib/growthReportCopy.js
+msgid "Where people get stuck"
+msgstr "ユーザーがつまづいている箇所"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
 msgstr "ファネルが実際に破綻している場所"
@@ -15353,6 +15429,10 @@ msgstr "これらの認証情報の場所"
 #: src/components/content/PublishModal.jsx
 msgid "Where to post"
 msgstr "投稿先"
+
+#: src/lib/growthReportCopy.js
+msgid "Where visitors came from"
+msgstr "訪問者の流入元"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Where visitors come from and what they do next."
@@ -15515,7 +15595,6 @@ msgid "Will be stored in your OS keychain on this machine. Duct can use it only 
 msgstr "このマシンのOSキーチェーンに保存されます。Ductがこれを使えるのはアプリが開いている間だけなので、閉じている間に実行される処理は、次にアプリを開くまで待機します。"
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
 msgstr "勝利"
@@ -15610,8 +15689,8 @@ msgid "Write one sentence of 120 to 155 characters that says who it's for."
 msgstr "誰向けかが伝わる120〜155文字の説明文を1文で書きましょう。"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Write the report"
-msgstr "レポートを作成"
+#~ msgid "Write the report"
+#~ msgstr "レポートを作成"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
@@ -15646,12 +15725,12 @@ msgid "Writing the hook…"
 msgstr "フックを書いています…"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report"
-msgstr "レポートを作成中"
+#~ msgid "Writing the report"
+#~ msgstr "レポートを作成中"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report · reading {names}"
-msgstr "レポートを作成中 · {names}を読み込み中"
+#~ msgid "Writing the report · reading {names}"
+#~ msgstr "レポートを作成中 · {names}を読み込み中"
 
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
@@ -15662,22 +15741,21 @@ msgstr "レポートを作成中…"
 msgid "writing…"
 msgstr "書き込み中…"
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "書き込み中…"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}"
-msgstr "{when}に作成済み"
+#~ msgid "Written {when}"
+#~ msgstr "{when}に作成済み"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when} · kept until {until}"
-msgstr "{when}に作成済み · {until}まで保持"
+#~ msgid "Written {when} · kept until {until}"
+#~ msgstr "{when}に作成済み · {until}まで保持"
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
-msgstr "{when}に作成済み、{ttl}時間以上経過しています。数値が変動している可能性があります。更新すると再度作成されます。"
+#~ msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
+#~ msgstr "{when}に作成済み、{ttl}時間以上経過しています。数値が変動している可能性があります。更新すると再度作成されます。"
 
 #: src/components/connections/logos.jsx
 msgid "xAI"
