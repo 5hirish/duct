@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-03
+**Author:** Shirish Kadam · **Updated:** 2026-12-05
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
