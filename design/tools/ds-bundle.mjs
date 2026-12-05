@@ -282,7 +282,7 @@ The system's components are the app's own, from \`app/src/components/ui\`, bundl
 - **Wrap the board in \`${NS}.Root\`**: it sets the theme (\`theme="light"\` or \`"dark"\`), the app's font and ink, and the providers tooltips need. Markup between components uses the app's classes (\`text-muted-foreground\`, \`gap-4\`) and tokens (\`var(--primary)\`).
 - **Icons:** \`<x-import component-from-global-scope="${NS}.Icon" name="Plus"></x-import>\`, lucide by name, the ${icons.size} the app uses (\`${NS}.icons\` lists them). A component's \`icon\` prop takes the same name.
 - **Overlays shown open** (a dialog, a menu): the root part with \`open="{{ true }}"\`, as each card shows.
-- **Nothing here does the job?** Compose it from these parts. A new part is a change to \`app/src/components/ui\` first; the next refresh brings it here.
+- **Reuse first, change second, add last.** Mount the component that does the job. If one almost fits, change that component (mark it as a proposed change on the board) rather than drawing a variant beside it; a new component only when nothing does the job or the change would break Apple's HIG or the laws of UX for the screens already using it, and say which. Either way the change lands in \`app/src/components/ui\` first; the next refresh brings it here. The ladder in full: the Canon section of \`app/DESIGN.md\`.
 - **The app's frame** (sidebar and top bar) is not here: on the Duct Prototype canvas every board imports the \`app-sidebar\` and \`app-header\` parts.
 
 Each card under \`api/components/\` lists a component's parts, each part's props with the values the code allows, and an example. The rule for when to use it is the component's \`components/<Name>/README.md\`.
