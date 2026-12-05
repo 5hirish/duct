@@ -707,6 +707,12 @@ msgstr ""
 "对于一项工作，是的：找出增长数字变化的原因，并在你的防护措施内进行更改，并支持回滚。对于 Cowork 的其他所有功能，从文档到网页浏览，Duct 并非替代品，也无意成为替代品。同时运行两者是合理的。"
 
 #: compare.html
+msgid ""
+"Fourteen, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, RSS feeds, Stripe and RevenueCat. <0>What each one reads</0>."
+msgstr ""
+"内置 14 个：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、GitHub、RSS 订阅源、Stripe 和 RevenueCat。<0>了解每个连接器读取的内容</0>。"
+
+#: compare.html
 msgid "Free to self-host"
 msgstr "可免费自托管"
 
@@ -873,12 +879,6 @@ msgstr "你为每个 AI 步骤选择的提供商。"
 msgid ""
 "Three good tools, three different jobs. An honest comparison by job, checked against each vendor's own site."
 msgstr "三款好工具，三种不同任务。按任务进行的公正比较，已对照各供应商官网核实。"
-
-#: compare.html
-msgid ""
-"Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
-msgstr ""
-"内置十二个：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、Stripe 和 RevenueCat。<0>每个读取什么</0>。"
 
 #: compare.html
 msgid "What it is"
@@ -1995,6 +1995,11 @@ msgid "Files you upload"
 msgstr "你上传的文件"
 
 #: download.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。"
+
+#: download.html
 msgid "Google sign-in: name, email, avatar"
 msgstr "Google 登录：姓名、邮箱、头像"
 
@@ -2116,11 +2121,6 @@ msgstr "在 Mac、Windows 和 Linux 上，在一个窗口中呈现全貌。已�
 #: download.html
 msgid "The whole picture,<0/>in one <1>window.</1>"
 msgstr "全貌，<0/>在一个<1>窗口</1>中。"
-
-#: download.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr "十二个连接器。广告、分析、收入和会话回放，汇集起来回答一个问题。"
 
 #: download.html
 msgid "Two ways to run it"
@@ -3239,6 +3239,11 @@ msgstr "五个诚实的<0>回答</0>"
 msgid "Four product screens"
 msgstr "四个产品界面"
 
+#: index.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。<0>了解每个连接器读取的内容</0>"
+
 #: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "免费工具"
@@ -3433,11 +3438,6 @@ msgstr "本周的帖子该发布了。"
 #: index.html
 msgid "Three agents, <0>three jobs.</0>"
 msgstr "三个智能体，<0>三项工作。</0>"
-
-#: index.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
-msgstr "十二个连接器。广告、分析、收入和会话回放，汇集在一起回答一个问题。<0>每个连接器读取什么</0>"
 
 #: index.html
 msgid ""
@@ -12170,6 +12170,19 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ""
+#~ "Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
+#~ msgstr ""
+#~ "内置十二个：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、Stripe 和 RevenueCat。<0>每个读取什么</0>。"
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr "十二个连接器。广告、分析、收入和会话回放，汇集起来回答一个问题。"
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr "十二个连接器。广告、分析、收入和会话回放，汇集在一起回答一个问题。<0>每个连接器读取什么</0>"
 
 #~ msgid ""
 #~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"

@@ -37,14 +37,66 @@ The screens show the README's story: Solo, a budgeting app, in the week of 8–1
 
 | What | Link | What it holds |
 | --- | --- | --- |
-| Canvas | [Duct Prototype](https://claude.ai/artifact/BBDispmr2B1UYoNR3E9aCK) | 49 editable boards (1440, light); 50 screens, dialogs and sheets as built at eight sizes |
+| Canvas | [Duct Prototype](https://claude.ai/artifact/BBDispmr2B1UYoNR3E9aCK) | a cover, one page per workspace, one per open ticket, the site |
 | Design system | [Duct Design System](https://claude.ai/artifact/Y4DKNzQU96Go4kRx7r9JNt) | tokens, components, assets, the brand book |
 
-Both are private Claude artifacts: they need a Claude account and the maintainer's invite. Agents read and publish them with the Artifact tool. With access, the loop is the one above with a board in the middle:
+Both are private Claude artifacts: they need a Claude account and the maintainer's invite. Agents read and publish them with the Artifact tool.
 
-1. Find the screen on *As built*, then its board on *Core*.
-2. Copy the board beside the original and design on the copy. A refresh replaces the originals, never a copy.
-3. Build from the approved board, link it in the PR, and refresh the canvas after the change ships.
+The canvas is organised like a Figma file, and its cover lists every page by status:
+
+| Page | Status | What is on it |
+| --- | --- | --- |
+| 📌 Cover | | every page, with how many boards it holds |
+| 🟢 a workspace (Front door, Home & Insights, SEO Audit, Content Studio…) | matches the app | numbered rows of editable boards, then the same screens at every size |
+| 🔵 #NNN · a ticket | designed, not built | that ticket's boards, and a note saying where they go when it ships |
+| 🟡 a design | in review | a proposal no ticket has accepted yet |
+| 📚 Personas, 🎨 Foundations, 🧩 Components | reference | who a design is for, the theme, the parts |
+| 🌐 Site | reference | getduct.ai's pages |
+
+`layout.mjs` owns the cover and the 🟢 pages; a refresh rebuilds them. Every other page is a person's and is kept. A person's board left on a 🟢 page goes in its last row.
+
+With access, the loop is the one above with a board in the middle:
+
+1. Find the screen on its workspace's page.
+2. Design on a copy beside it, or on the ticket's 🔵 page when the change has a ticket. A refresh replaces the originals, never a copy.
+3. Build from the approved board, link it in the PR. When it ships, refresh the canvas: its screens come in on the 🟢 page, and the ticket's page and its boards go.
+
+## Every design is for one person
+
+The canvas's **📚 Personas** page holds the three people Duct is for (`solo`, `team`, `marketer`), rendered from [`docs/personas/`](../docs/personas/README.md): who they are, what hurts, their words, the moments that decide whether they stay, and a role-play brief. A board names its person in its title, and a design is walked as that person before it is called done.
+
+The page is generated, never retyped: edit the doc, then `node design/tools/personas.mjs --from <live canvas.json>` and publish what it writes to `$TMPDIR/duct-design/personas/project/`. `layout.mjs` keeps the page as it is.
+
+## The look is one file, and the components are the app's
+
+Two canvas pages hold what a design is built from, both drawn from the code by `node design/tools/library.mjs --from <live canvas.json> --runtime <its dc-runtime.js> --css <its duct-app.css>`:
+
+| Page | What it holds | How it is used |
+| --- | --- | --- |
+| **🎨 Foundations** | every colour token in light and dark, the type scale, space, radius, elevation | read it; every swatch is painted from `duct-theme.css` |
+| **🧩 Components** | all 31 system components; 22 mounted live from the design system's bundle, the rest (dialogs, app patterns) as the app's own markup | `<x-import component-from-global-scope="Duct.Button" variant="outline">Cancel</x-import>` in any board; copy from the rest |
+
+Every app board links `duct-theme.css` after the app's stylesheet. Change a colour or the radius there and every board follows: one edit tries a new look. The mounted component boards are the exception: they load the design system's own `tokens.css`, as any board that mounts its components does.
+
+To ship it, change `tokens.css` and `theme.css` in `app/src/app/styles/`; the next refresh rewrites the file from the code. Type sizes and spacing live only in the code.
+
+## The app's frame is imported, never pasted
+
+Every app board imports one sidebar and one top bar instead of carrying a copy. Copies drift: on 5 Dec 2026 the canvas held four sidebars. A design drawn on a stale copy designs an app that no longer exists.
+
+```
+ capture ──► shell.mjs cuts the frame out ──► app-sidebar.dc.html ─┐
+                                              app-header.dc.html  ─┼─► every board: <dc-import name="app-sidebar" active="Home">
+                                                                   │
+ a refresh rebuilds both from the app, so every board follows ─────┘
+```
+
+| Part | What a board sets |
+| --- | --- |
+| `app-sidebar` | `active`: the lit item. `proposed`: nav items a ticket's design adds before the app has them (`proposed="Editor Studio"`), shown only on the boards that name them |
+| `app-header` | the breadcrumb: `section`, `subsection` (each with a `-href` board) and `page` |
+
+Both sit on the **🧩 Components** page. A top bar the part can't redraw whole (a back link, two pages in a row) stays the board's own, and `shell.mjs` names it. Never paste a frame into a board: copy a board, and its imports come with it.
 
 ## A board is the app, not a drawing of it
 
@@ -61,13 +113,16 @@ Three things are adapted, because a canvas cannot hold them:
 With the app's dev server running (`npm --prefix app run dev`):
 
 1. `node design/tools/capture.mjs`: shoots every screen at every size and writes the boards. About ten minutes.
-2. `node design/tools/board-check.mjs --size <id>`, once per size in `VARIANTS` (1440, 1440-dark, 1100, 390, 820, 1180, 2560, 3840): renders each board at that size and theme beside the app's picture there, and fails on a mean difference over 3.
-3. `node design/tools/layout.mjs --from <live canvas.json> --ds <system link>`: lays out the canvas, keeping everything people added.
-4. `node design/tools/assets.mjs plan --map <live project/assets.json>`, upload each batch it stages to the canvas's asset store, then `record` and `apply`. The canvas serves only stylesheets, scripts and JSON, so every picture and font has to live in that store.
-5. `node design/tools/design-system.mjs`: rebuilds the tokens, the stylesheet and the component previews.
-6. Publish both with the Artifact tool. That step is Claude's, not a script's.
+2. `node design/tools/shell.mjs <OUT>/boards --proposed-from <live app-sidebar.dc.html>`: cuts the frame out of every board into its two parts. The live sidebar carries the nav items designs propose. `layout.mjs` refuses a board that still holds a copy.
+3. `node design/tools/board-check.mjs --size <id>`, once per size in `VARIANTS` (1440, 1440-dark, 1100, 390, 820, 1180, 2560, 3840): renders each board at that size and theme beside the app's picture there (an imported part drawn in place), and fails on a mean difference over 3.
+4. `node design/tools/layout.mjs --from <live canvas.json> --ds <system link>`: lays out the cover and the workspace pages, and keeps what people added. Give a new screen a row in its `PAGES`; until then it lands last on its group's page.
+5. `node design/tools/assets.mjs plan --map <live project/assets.json>`, upload each batch it stages to the canvas's asset store, then `record` and `apply`. The canvas serves only stylesheets, scripts and JSON, so every picture and font has to live in that store.
+6. `node design/tools/design-system.mjs`: rebuilds the tokens, the stylesheet and the component previews.
+   Then `node design/tools/ds-bundle.mjs --readme <the system's live README.md>` and `node design/tools/ds-check.mjs --runtime <the canvas's dc-runtime.js>` (again with `--theme dark`): the components as code, their cards, and the proof they mount.
+7. `node design/tools/library.mjs --from <live canvas.json> --runtime <the canvas's dc-runtime.js> --images <map>`: redraws Foundations and Components from them, each mounted board measured in the canvas's own runtime. `--images` maps a preview's picture to its canvas upload.
+8. Publish both with the Artifact tool. That step is Claude's, not a script's.
 
-**Check it worked:** board-check passes at all eight sizes, `assets.mjs apply` finds nothing the canvas cannot load, and the canvas's blue notes carry the new date and commit.
+**Check it worked:** board-check passes at all eight sizes, `assets.mjs apply` finds nothing the canvas cannot load, and the cover and each workspace page's blue note carry the new date and commit.
 
 ## The site on the canvas
 
@@ -83,6 +138,21 @@ To compare another branch's copy of a page, serve a worktree of it (inside the r
 ## The design system follows the code
 
 Tokens are read from the app's stylesheets, previews are captured from the app's preview route, and each component's guideline is its row of the canon table in the app's design guide, word for word. The brand book is the one part written by hand, condensed from that guide, which wins wherever the two disagree.
+
+**Its components are the app's own code.** `ds-bundle.mjs` bundles `app/src/components/ui` as `window.Duct`, so a design mounts the real Button instead of drawing a lookalike:
+
+```mermaid
+flowchart LR
+  ui["app/src/components/ui"] --> b["ds-bundle.mjs"]
+  b --> js["components/duct.js<br/>window.Duct"]
+  b --> cards["api/components/*.md<br/>props read from the code"]
+  js --> board["a board:<br/>x-import Duct.Button"]
+  cards --> board
+```
+
+- **Each card is read from the code**: a component's parts, each prop's values (from its `cva` variants, its types or its lookup table), and an example.
+- **`ds-check.mjs` mounts every example** with the canvas's own runtime, light and dark, and fails on a missing part or a page error. Its contact sheet is the other half of the check: look at it.
+- **The book's "Consuming this system" section is generated**: `--readme <live README.md>` replaces that section and keeps the rest as written.
 
 So a token is changed in the code and re-synced, never on the system's page: an edit there changes the canvas's Theme menu, not the app.
 

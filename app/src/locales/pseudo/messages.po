@@ -1831,8 +1831,8 @@ msgid "About"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "About the growth report"
-msgstr ""
+#~ msgid "About the growth report"
+#~ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "About three minutes"
@@ -1917,8 +1917,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Action:"
-msgstr ""
+#~ msgid "Action:"
+#~ msgstr ""
 
 #: src/components/commands/CommandPalette.jsx
 msgid "Actions"
@@ -3281,6 +3281,7 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "how much a number moved"
 msgid "Change"
@@ -3405,7 +3406,6 @@ msgid "Check which projects you picked, then try again."
 msgstr ""
 
 #: src/components/artifacts/blocks/ActionList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Check:"
 msgstr ""
 
@@ -3477,8 +3477,8 @@ msgid "Choose a model"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Choose an account in the Toolbox first"
-msgstr ""
+#~ msgid "Choose an account in the Toolbox first"
+#~ msgstr ""
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
@@ -3529,6 +3529,7 @@ msgid "Clear filters"
 msgstr ""
 
 #: src/components/content/PlanDayOne.jsx
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr ""
@@ -3754,8 +3755,8 @@ msgid "Connect a repository"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect a scheduler"
-msgstr ""
+#~ msgid "Connect a scheduler"
+#~ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "Connect a scheduler and Duct publishes for you: link several accounts, schedule each post for its best time, and see how it did."
@@ -3826,8 +3827,8 @@ msgid "Connect one data source"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
-msgstr ""
+#~ msgid "Connect Search Console or Google Analytics, a scheduler for your posts, or an analytics MCP server such as PostHog or OpenSEO. The report reads whichever you tick."
+#~ msgstr ""
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Connect without a key"
@@ -4211,8 +4212,8 @@ msgid "Couldn't load brand context."
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Couldn't load the report."
-msgstr ""
+#~ msgid "Couldn't load the report."
+#~ msgstr ""
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Couldn't load them. {loadError}"
@@ -4270,7 +4271,6 @@ msgstr ""
 msgid "Couldn't search the MCP Registry."
 msgstr ""
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/Desk.jsx
 msgid "Couldn't start the report."
 msgstr ""
@@ -4367,6 +4367,7 @@ msgstr ""
 #~ msgid "Cross-agent invocations — coming soon"
 #~ msgstr ""
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "CTR"
 msgstr ""
@@ -4478,6 +4479,10 @@ msgstr ""
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Days it may change"
 #~ msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Dead clicks"
+msgstr ""
 
 #: src/lib/memoryApi.js
 msgid "Decisions"
@@ -5241,8 +5246,8 @@ msgid "Duct's guess"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
-msgstr ""
+#~ msgid "Duct's insights agent reads the sources you tick, puts search, traffic, posts and signups on one page, and says what moved and what to do. A report is kept for a day; Refresh writes it again on your own model key."
+#~ msgstr ""
 
 #: src/lib/modelTiers.js
 msgid "Duct's key"
@@ -5426,8 +5431,8 @@ msgid "educational-carousel"
 msgstr ""
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Effort:"
-msgstr ""
+#~ msgid "Effort:"
+#~ msgstr ""
 
 #: src/components/ProjectMembers.jsx
 msgid "Email address to invite"
@@ -5668,7 +5673,12 @@ msgid "Expand into new markets"
 msgstr ""
 
 #: src/components/content/PlanChanges.jsx
+#: src/lib/growthReportCopy.js
 msgid "Experiment"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Experiments"
 msgstr ""
 
 #: src/components/ProjectMembers.jsx
@@ -5689,6 +5699,11 @@ msgstr ""
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Exports"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgctxt "people who saw an experiment"
+msgid "Exposed"
 msgstr ""
 
 #: src/components/settings/AgentGrantPicker.jsx
@@ -5713,7 +5728,6 @@ msgstr ""
 
 #: src/app/(app)/content/page.jsx
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "failed"
 msgstr ""
 
@@ -6424,7 +6438,6 @@ msgid "Growth overview"
 msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Growth report"
 msgstr ""
 
@@ -6475,6 +6488,10 @@ msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Headline numbers"
 msgstr ""
 
 #: src/components/content/CarouselLook.jsx
@@ -6663,7 +6680,6 @@ msgid "How posts sound and what they must (or must not) say."
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "How this was computed"
 msgstr ""
 
@@ -6802,6 +6818,7 @@ msgstr ""
 msgid "Impact and money first, few actions, no jargon"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Impressions"
 msgstr ""
@@ -7153,6 +7170,10 @@ msgstr ""
 
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Key events over the period"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -8126,8 +8147,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Needs signing in again"
-msgstr ""
+#~ msgid "Needs signing in again"
+#~ msgstr ""
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -8529,8 +8550,8 @@ msgid "No provider recorded."
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "No report yet"
-msgstr ""
+#~ msgid "No report yet"
+#~ msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "no repository to watch"
@@ -8696,7 +8717,6 @@ msgstr ""
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/VendorKeyConnectorCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Not connected"
 msgstr ""
 
@@ -8919,7 +8939,6 @@ msgid "Nothing here."
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "nothing in the window"
 msgstr ""
 
@@ -9036,8 +9055,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Nothing to read from yet"
-msgstr ""
+#~ msgid "Nothing to read from yet"
+#~ msgstr ""
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing to report yet."
@@ -9508,7 +9527,6 @@ msgstr ""
 msgid "Open the tab to see what happened and what to do."
 msgstr ""
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Open the Toolbox"
@@ -9746,9 +9764,10 @@ msgid "Owner"
 msgstr ""
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Owner:"
-msgstr ""
+#~ msgid "Owner:"
+#~ msgstr ""
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "a page of a website"
 msgid "Page"
@@ -10115,6 +10134,7 @@ msgstr ""
 msgid "Português"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgctxt "rank in search results"
 msgid "Position"
@@ -10211,12 +10231,20 @@ msgstr ""
 msgid "Posts"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "Posts by views"
+msgstr ""
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Posts from the feeds you added in the Toolbox"
 #~ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "Posts go out through {primaryLabel}."
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Posts headline"
 msgstr ""
 
 #: src/components/content/FeedPlanDialog.jsx
@@ -10327,7 +10355,12 @@ msgid "Problem"
 msgstr ""
 
 #: src/lib/connectorCatalog.js
+#: src/lib/growthReportCopy.js
 msgid "Product"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Product headline"
 msgstr ""
 
 #: src/lib/navigation.js
@@ -10568,6 +10601,10 @@ msgstr ""
 msgid "Query"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "Query or page"
+msgstr ""
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Quick Wins"
 #~ msgstr ""
@@ -10578,6 +10615,10 @@ msgstr ""
 
 #: src/components/models/AdvancedSettings.jsx
 msgid "Quota fallback and context compression"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Rage clicks"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -10605,7 +10646,6 @@ msgid "Reach"
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "read"
 msgstr ""
 
@@ -10631,8 +10671,8 @@ msgid "Read code from"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Read from"
-msgstr ""
+#~ msgid "Read from"
+#~ msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Read full screen"
@@ -10765,8 +10805,8 @@ msgid "README, docs, landing copy"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
-msgstr ""
+#~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
+#~ msgstr ""
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Reads and drafts your projects' details."
@@ -10949,8 +10989,8 @@ msgid "Refresh numbers"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Refresh report"
-msgstr ""
+#~ msgid "Refresh report"
+#~ msgstr ""
 
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
@@ -11184,8 +11224,8 @@ msgid "Report link"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Report template"
-msgstr ""
+#~ msgid "Report template"
+#~ msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
 #: src/lib/memoryApi.js
@@ -11320,6 +11360,7 @@ msgid "Restricted API key"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr ""
 
@@ -11478,7 +11519,6 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
 msgstr ""
@@ -12075,6 +12115,10 @@ msgstr ""
 msgid "Search, traffic, posts and signups on one page, with what moved and what to do."
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "Search: queries and pages that moved"
+msgstr ""
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Searched memory"
 msgstr ""
@@ -12354,6 +12398,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/lib/breadcrumbs.js
+#: src/lib/growthReportCopy.js
 msgid "Sessions"
 msgstr ""
 
@@ -12753,6 +12798,10 @@ msgstr ""
 msgid "Signing in..."
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "Signup funnel"
+msgstr ""
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Signups and activation"
 msgstr ""
@@ -12779,8 +12828,8 @@ msgid "Sitemap"
 msgstr ""
 
 #: src/components/content/report/GrowthReportView.jsx
-msgid "Size:"
-msgstr ""
+#~ msgid "Size:"
+#~ msgstr ""
 
 #: src/components/content/PostViewport.jsx
 msgid "Sketching image prompts…"
@@ -12805,7 +12854,6 @@ msgid "Skip to main content"
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "skipped"
 msgstr ""
 
@@ -12973,7 +13021,6 @@ msgid "Sources"
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Sources:"
 msgstr ""
 
@@ -13090,11 +13137,11 @@ msgid "Starting session…"
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
-#: src/components/content/AnalyticsReport.jsx
 msgid "Starting…"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
+#: src/lib/growthReportCopy.js
 msgid "Status"
 msgstr ""
 
@@ -13340,7 +13387,6 @@ msgid "Take a fresh look"
 msgstr ""
 
 #: src/components/artifacts/blocks/Summary.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "Takeaway:"
 msgstr ""
 
@@ -13821,8 +13867,8 @@ msgid "The reply is ready when you are."
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "The report could not be written."
-msgstr ""
+#~ msgid "The report could not be written."
+#~ msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -14236,6 +14282,10 @@ msgstr ""
 #~ msgid "This report was written for a newer version of Duct. Update the app to open it."
 #~ msgstr ""
 
+#: src/components/artifacts/StoredArtifactRun.jsx
+msgid "This report was written in an earlier format, and its numbers cannot be shown here. Refresh it from Home to get the current report."
+msgstr ""
+
 #: src/components/artifacts/host/ArtifactView.jsx
 msgid "This report's data is not in the shape the report expects, so it is not shown. Run it again to replace it."
 msgstr ""
@@ -14337,8 +14387,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Ticked sources are read into the report."
-msgstr ""
+#~ msgid "Ticked sources are read into the report."
+#~ msgstr ""
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Tiers"
@@ -14474,7 +14524,6 @@ msgstr ""
 #: src/components/AppErrorPanel.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
@@ -14928,6 +14977,10 @@ msgstr ""
 msgid "Views by pillar"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "Views by platform"
+msgstr ""
+
 #: src/components/content/AnalyticsView.jsx
 msgid "Views over time"
 msgstr ""
@@ -14942,6 +14995,14 @@ msgstr ""
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Visits from social"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Visits over the period"
 msgstr ""
 
 #: src/lib/contentReview.js
@@ -15033,7 +15094,6 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr ""
@@ -15149,7 +15209,6 @@ msgid "What changed since {since}?"
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
-#: src/components/content/report/GrowthReportView.jsx
 msgid "What could not be checked"
 msgstr ""
 
@@ -15245,6 +15304,7 @@ msgstr ""
 msgid "What kind of post this recipe makes."
 msgstr ""
 
+#: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "What moved"
 msgstr ""
@@ -15297,6 +15357,10 @@ msgstr ""
 msgid "What this plan tests"
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "What to do next"
+msgstr ""
+
 #: src/components/content/AccountsTab.jsx
 msgid "What to expect"
 msgstr ""
@@ -15307,6 +15371,10 @@ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "What to post next"
 msgstr ""
 
 #: src/components/content/FeedPlanDialog.jsx
@@ -15320,6 +15388,10 @@ msgstr ""
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "What worked"
+msgstr ""
 
 #: src/components/content/PlanDayOne.jsx
 msgid "What you get"
@@ -15386,6 +15458,10 @@ msgstr ""
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
 msgstr ""
 
+#: src/lib/growthReportCopy.js
+msgid "Where people get stuck"
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
 msgstr ""
@@ -15396,6 +15472,10 @@ msgstr ""
 
 #: src/components/content/PublishModal.jsx
 msgid "Where to post"
+msgstr ""
+
+#: src/lib/growthReportCopy.js
+msgid "Where visitors came from"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -15559,7 +15639,6 @@ msgid "Will be stored in your OS keychain on this machine. Duct can use it only 
 msgstr ""
 
 #: src/components/artifacts/blocks/SignalList.jsx
-#: src/components/content/report/GrowthReportView.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
 msgstr ""
@@ -15654,8 +15733,8 @@ msgid "Write one sentence of 120 to 155 characters that says who it's for."
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Write the report"
-msgstr ""
+#~ msgid "Write the report"
+#~ msgstr ""
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
@@ -15690,12 +15769,12 @@ msgid "Writing the hook…"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report"
-msgstr ""
+#~ msgid "Writing the report"
+#~ msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Writing the report · reading {names}"
-msgstr ""
+#~ msgid "Writing the report · reading {names}"
+#~ msgstr ""
 
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
@@ -15706,22 +15785,21 @@ msgstr ""
 msgid "writing…"
 msgstr ""
 
-#: src/components/content/AnalyticsReport.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}"
-msgstr ""
+#~ msgid "Written {when}"
+#~ msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when} · kept until {until}"
-msgstr ""
+#~ msgid "Written {when} · kept until {until}"
+#~ msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
-msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
-msgstr ""
+#~ msgid "Written {when}, older than {ttl} hours. The numbers may have moved; Refresh writes it again."
+#~ msgstr ""
 
 #: src/components/connections/logos.jsx
 msgid "xAI"

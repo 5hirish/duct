@@ -1,0 +1,73 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/product-growth",
+  "version": "1.0.0",
+  "title": "Product",
+  "description": "How the product side of growth did over a period: signups, activation, retention and where people get stuck, with the experiments running. Use when someone asks why signups or activation moved, or where people drop off.",
+  "author": {
+    "name": "Duct",
+    "handle": "duct"
+  },
+  "license": "MIT",
+  "goals": [
+    "Weekly active users",
+    "Monthly active customers",
+    "Retention rate",
+    "more activated users"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "display": [
+    "tile",
+    "page"
+  ],
+  "app": {
+    "kind": "layout",
+    "entry": "report.json",
+    "data": "data.schema.json"
+  },
+  "permissions": {
+    "connectors": {
+      "required": [
+        {
+          "anyOf": [
+            "duct/mcp/posthog",
+            "duct/connector/mixpanel",
+            "duct/connector/ga4"
+          ],
+          "adds": "Signups, activation and the key events."
+        }
+      ],
+      "optional": [
+        {
+          "ref": "duct/connector/clarity",
+          "adds": "Where people rage-click and dead-click."
+        },
+        {
+          "ref": "duct/connector/growthbook",
+          "adds": "The experiments running, and their results."
+        }
+      ]
+    },
+    "model": false,
+    "actions": false
+  },
+  "skills": [
+    {
+      "ref": "skills/fill-product-growth"
+    }
+  ],
+  "refresh": {
+    "manual": true,
+    "suggestAfter": "P1D",
+    "schedule": null,
+    "compare": "previous"
+  },
+  "sample": "sample.json",
+  "cost": "medium"
+}

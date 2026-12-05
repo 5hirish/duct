@@ -29,7 +29,7 @@ Three rules make this safe to extend:
    make "Balanced" mean ``low`` on Gemini, which is not what balanced means.
 
 2. **Unsupported is a state, not a silence.** A model with no thinking dial
-   (gpt-4o, the Gemini 2.5 line) returns ``None`` and the
+   (gpt-4o) returns ``None`` and the
    picker disappears. Sending an ignored parameter, or worse a rejected one, is
    how you get a 400 nobody can explain.
 
@@ -259,9 +259,6 @@ NO_THINKING_DIAL: frozenset[ModelName] = frozenset({
     # Not reasoning models; the parameter does not exist for them.
     ModelName.GPT_4O,
     ModelName.GPT_4O_MINI,
-    # Pre-Gemini-3: thinking_level is rejected outright, and their control is a
-    # token budget rather than a level. Supporting budgets is a separate shape.
-    ModelName.GEMINI_2_5_FLASH,
     # Open weights behind OpenRouter. It lists `reasoning` in the catalogue's
     # supported_parameters but *not* `reasoning_effort` — it reasons, it just
     # takes no level. That is the difference from the rows above, which do

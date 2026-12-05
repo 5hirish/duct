@@ -1,0 +1,351 @@
+{
+  "title": "Visits up a fifth, signups flat",
+  "window": {
+    "from": "2026-10-01",
+    "to": "2026-10-30"
+  },
+  "connected": [
+    "gsc",
+    "ga4",
+    "posthog",
+    "publishers"
+  ],
+  "verdict": "Sessions rose 21% to 10,190 while signups held at 61. The extra visitors land on pricing and leave, so fix the pricing form before buying more traffic.",
+  "summary": "Search drove most of the gain: three new guides brought 1,900 organic clicks the site did not have in September. Signups did not follow, because the pricing page converts 0.6% of the visits it now gets, against 1.4% in September.",
+  "takeaway": "Traffic is not the constraint this month; the pricing form is.",
+  "headline": [
+    {
+      "label": "Sessions",
+      "value": "10,190",
+      "delta": "8,420 in 1 to 30 Sep",
+      "tone": "good",
+      "source": "Google Analytics",
+      "now": 10190,
+      "before": 8420
+    },
+    {
+      "label": "Organic clicks",
+      "value": "4,210",
+      "delta": "3,140 in 1 to 30 Sep",
+      "tone": "good",
+      "source": "Search Console",
+      "now": 4210,
+      "before": 3140
+    },
+    {
+      "label": "Signups",
+      "value": "61",
+      "delta": "60 in 1 to 30 Sep",
+      "tone": "neutral",
+      "source": "PostHog",
+      "now": 61,
+      "before": 60
+    },
+    {
+      "label": "Post views",
+      "value": "38,400",
+      "delta": "31,900 in 1 to 30 Sep",
+      "tone": "good",
+      "source": "Social posts",
+      "now": 38400,
+      "before": 31900
+    }
+  ],
+  "traffic": {
+    "unit": "sessions",
+    "points": [
+      {
+        "date": "2026-10-01",
+        "value": 312
+      },
+      {
+        "date": "2026-10-02",
+        "value": 298
+      },
+      {
+        "date": "2026-10-03",
+        "value": 305
+      },
+      {
+        "date": "2026-10-04",
+        "value": 341
+      },
+      {
+        "date": "2026-10-05",
+        "value": 352
+      },
+      {
+        "date": "2026-10-06",
+        "value": 260
+      },
+      {
+        "date": "2026-10-07",
+        "value": 244
+      },
+      {
+        "date": "2026-10-08",
+        "value": 330
+      },
+      {
+        "date": "2026-10-09",
+        "value": 318
+      },
+      {
+        "date": "2026-10-10",
+        "value": 336
+      },
+      {
+        "date": "2026-10-11",
+        "value": 361
+      },
+      {
+        "date": "2026-10-12",
+        "value": 372
+      },
+      {
+        "date": "2026-10-13",
+        "value": 271
+      },
+      {
+        "date": "2026-10-14",
+        "value": 255
+      },
+      {
+        "date": "2026-10-15",
+        "value": 349
+      },
+      {
+        "date": "2026-10-16",
+        "value": 340
+      },
+      {
+        "date": "2026-10-17",
+        "value": 357
+      },
+      {
+        "date": "2026-10-18",
+        "value": 388
+      },
+      {
+        "date": "2026-10-19",
+        "value": 395
+      },
+      {
+        "date": "2026-10-20",
+        "value": 286
+      },
+      {
+        "date": "2026-10-21",
+        "value": 270
+      },
+      {
+        "date": "2026-10-22",
+        "value": 371
+      },
+      {
+        "date": "2026-10-23",
+        "value": 366
+      },
+      {
+        "date": "2026-10-24",
+        "value": 380
+      },
+      {
+        "date": "2026-10-25",
+        "value": 402
+      },
+      {
+        "date": "2026-10-26",
+        "value": 410
+      },
+      {
+        "date": "2026-10-27",
+        "value": 301
+      },
+      {
+        "date": "2026-10-28",
+        "value": 288
+      },
+      {
+        "date": "2026-10-29",
+        "value": 395
+      },
+      {
+        "date": "2026-10-30",
+        "value": 404
+      }
+    ],
+    "note": "Weekdays carry the gain; weekends held level.",
+    "source": "Google Analytics"
+  },
+  "channels": {
+    "unit": "sessions",
+    "items": [
+      {
+        "label": "Organic Search",
+        "value": 4630
+      },
+      {
+        "label": "Direct",
+        "value": 2410
+      },
+      {
+        "label": "Organic Social",
+        "value": 1720
+      },
+      {
+        "label": "Referral",
+        "value": 890
+      },
+      {
+        "label": "Email",
+        "value": 540
+      }
+    ],
+    "note": "Organic Search is 45% of sessions, up from 38%.",
+    "source": "Google Analytics"
+  },
+  "search": {
+    "rows": [
+      {
+        "item": "/guides/agentic-workflow",
+        "clicks": 1140,
+        "previous": 0,
+        "impressions": 28400,
+        "ctr": 0.04,
+        "position": 4.6
+      },
+      {
+        "item": "/guides/weekly-growth-brief",
+        "clicks": 520,
+        "previous": 22,
+        "impressions": 11900,
+        "ctr": 0.044,
+        "position": 3.9
+      },
+      {
+        "item": "invoice template for freelancers",
+        "clicks": 141,
+        "previous": 179,
+        "impressions": 15900,
+        "ctr": 0.009,
+        "position": 9.4
+      }
+    ],
+    "note": "Pages and queries with the largest change in clicks.",
+    "source": "Search Console"
+  },
+  "posts": {
+    "unit": "views",
+    "items": [
+      {
+        "label": "What a weekly growth brief looks like",
+        "value": 9100,
+        "sub": "LinkedIn"
+      },
+      {
+        "label": "Three numbers I check every Monday",
+        "value": 6400,
+        "sub": "LinkedIn"
+      },
+      {
+        "label": "Agentic workflows, explained in 60 seconds",
+        "value": 5200,
+        "sub": "TikTok"
+      },
+      {
+        "label": "Why your bounce rate is lying",
+        "value": 3800,
+        "sub": "X"
+      }
+    ],
+    "source": "Social posts"
+  },
+  "product": {
+    "items": [
+      {
+        "label": "Activation",
+        "value": "38%",
+        "delta": "41% in 1 to 30 Sep",
+        "tone": "bad",
+        "source": "PostHog"
+      },
+      {
+        "label": "Pricing page conversion",
+        "value": "0.6%",
+        "delta": "1.4% in 1 to 30 Sep",
+        "tone": "bad",
+        "source": "PostHog"
+      }
+    ],
+    "source": "PostHog"
+  },
+  "signals": [
+    {
+      "kind": "win",
+      "title": "Three guides rank on page one",
+      "impact": "1,900 organic clicks in October the site did not have in September (Search Console).",
+      "action": "Write the next two in the same shape.",
+      "source": "Search Console"
+    },
+    {
+      "kind": "risk",
+      "title": "Pricing converts half as often",
+      "impact": "0.6% of 2,980 pricing visits signed up, against 1.4% of 1,950 in September (PostHog).",
+      "action": "Drop the company field from the form.",
+      "source": "PostHog"
+    }
+  ],
+  "actions": [
+    {
+      "title": "Fix the pricing form",
+      "detail": "Drop the company field and the second password box.",
+      "size": "about 24 signups a month at September's rate",
+      "effort": "a form change",
+      "check": "pricing conversion back over 1% in two weeks"
+    },
+    {
+      "title": "Write the next two guides",
+      "detail": "Same shape as the three that rank.",
+      "size": "about 600 clicks a month each, on the first three's showing",
+      "effort": "two days each",
+      "check": "clicks to /guides in four weeks"
+    }
+  ],
+  "sources": [
+    {
+      "id": "gsc",
+      "label": "Search Console",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "ga4",
+      "label": "Google Analytics",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "posthog",
+      "label": "PostHog",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "publishers",
+      "label": "Social posts",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "google_ads",
+      "label": "Google Ads",
+      "status": "skipped",
+      "note": "Not connected."
+    }
+  ],
+  "could_not_check": [
+    "Paid traffic: Google Ads is not connected."
+  ],
+  "method_note": "1 to 30 Oct against 1 to 30 Sep. Sessions are Google Analytics' totals; signups are PostHog's signup_completed event with internal users excluded."
+}

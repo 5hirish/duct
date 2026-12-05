@@ -717,6 +717,12 @@ msgstr ""
 "一つのタスクであれば、はい。グロース数値が変動した理由を見つけ、ガードレール内で変更を行い、ロールバックも可能です。Coworkができるその他のこと（ドキュメントからウェブ閲覧まで）については、いいえ、Ductはそれを目指していません。両方を実行するのは合理的です。"
 
 #: compare.html
+msgid ""
+"Fourteen, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, RSS feeds, Stripe and RevenueCat. <0>What each one reads</0>."
+msgstr ""
+"14種類のコネクタを標準搭載：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、GitHub、RSSフィード、Stripe、RevenueCat。<0>各コネクタの読み取り内容</0>。"
+
+#: compare.html
 msgid "Free to self-host"
 msgstr "セルフホストは無料"
 
@@ -885,12 +891,6 @@ msgstr "各AIステップで選択するプロバイダー。"
 msgid ""
 "Three good tools, three different jobs. An honest comparison by job, checked against each vendor's own site."
 msgstr "3つの優れたツール、3つの異なるジョブ。各ベンダーのサイトと照合した、ジョブごとの正直な比較。"
-
-#: compare.html
-msgid ""
-"Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
-msgstr ""
-"12個の組み込みコネクタ: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe, RevenueCat。<0>各コネクタが読み取るもの</0>。"
 
 #: compare.html
 msgid "What it is"
@@ -2022,6 +2022,11 @@ msgid "Files you upload"
 msgstr "アップロードするファイル"
 
 #: download.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+msgstr "14種類のコネクタ。広告、アナリティクス、収益、セッションリプレイをまとめて読み取り、1つの疑問に答えます。"
+
+#: download.html
 msgid "Google sign-in: name, email, avatar"
 msgstr "Googleサインイン：名前、メールアドレス、アバター"
 
@@ -2145,11 +2150,6 @@ msgstr "Mac、Windows、Linuxで、全体像を一つのウィンドウに。署
 #: download.html
 msgid "The whole picture,<0/>in one <1>window.</1>"
 msgstr "全体像を、<0/>一つの<1>ウィンドウで。</1>"
-
-#: download.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr "12個のコネクタ。広告、分析、収益、セッションリプレイをまとめて読み込み、1つの質問に答えます。"
 
 #: download.html
 msgid "Two ways to run it"
@@ -3292,6 +3292,11 @@ msgstr "5つの正直な<0>回答</0>"
 msgid "Four product screens"
 msgstr "4つのプロダクト画面"
 
+#: index.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+msgstr "14種類のコネクタ。広告、アナリティクス、収益、セッションリプレイをまとめて読み取り、1つの疑問に答えます。<0>各コネクタの読み取り内容</0>"
+
 #: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "無料ツール"
@@ -3488,11 +3493,6 @@ msgstr "今週の投稿の締め切りです。"
 #: index.html
 msgid "Three agents, <0>three jobs.</0>"
 msgstr "3つのエージェント、<0>3つのジョブ。</0>"
-
-#: index.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
-msgstr "12個のコネクタ。広告、分析、収益、セッションリプレイをまとめて読み込み、1つの質問に答えます。<0>各コネクタが読み取るもの</0>"
 
 #: index.html
 msgid ""
@@ -12418,6 +12418,19 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid ""
+#~ "Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
+#~ msgstr ""
+#~ "12個の組み込みコネクタ: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe, RevenueCat。<0>各コネクタが読み取るもの</0>。"
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr "12個のコネクタ。広告、分析、収益、セッションリプレイをまとめて読み込み、1つの質問に答えます。"
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr "12個のコネクタ。広告、分析、収益、セッションリプレイをまとめて読み込み、1つの質問に答えます。<0>各コネクタが読み取るもの</0>"
 
 #~ msgid ""
 #~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"

@@ -69,7 +69,6 @@ from agents.models import (
     Provider,
     VideoModel,
     image_model_for,
-    video_cost_usd,
     video_model_for,
 )
 from agents.core.events import AgentEvent
@@ -215,7 +214,7 @@ _NO_IMAGE_KEY = (
 # The video tool's refusal, on the same principle: every key that would work.
 _NO_VIDEO_KEY = (
     "Video needs an API key from a provider with a video model \u2014 Google Gemini "
-    "(Veo) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
+    "(Omni) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
 )
 
 _PROVIDER_NAMES = {Provider.GOOGLE_GENAI: "Gemini", Provider.OPENROUTER: "OpenRouter"}
@@ -239,7 +238,7 @@ def _video_failure(exc: Any, provider: Provider) -> str:
         return (
             "This model won't animate a first frame that shows a realistic person. Use a frame "
             "without a realistic face (the product, hands, a stylised character) or make the clip "
-            "from the prompt alone; a Gemini key's Veo models do take such frames."
+            "from the prompt alone; a Gemini key's Omni model does take such frames."
         )
     if code is VideoErrorCode.TIMEOUT:
         return "The clip wasn't ready after ten minutes, so it was abandoned. Try again, or a shorter clip."
@@ -895,9 +894,10 @@ def build_content_tools_lc(
             ),
         )
         duration_seconds: int = Field(
-            8, ge=4, le=30,
+            8, ge=3, le=30,
             description=(
-                "Clip length. Veo makes 4, 6 or 8 s; Seedance 2.0 Mini 4-15 s; Seedance 2.5 4-30 s. "
+                "Clip length. Gemini Omni makes 3-15 s (3-10 s from a first to a last frame); "
+                "Seedance 2.0 Mini 4-15 s; Seedance 2.5 4-30 s. "
                 "Anything else is fitted to the nearest length the model makes, and the result says so."
             ),
         )
@@ -906,7 +906,7 @@ def build_content_tools_lc(
         )
         resolution: VideoResolution = Field(
             VideoResolution.P720,
-            description="720p by default. 1080p only on Veo, and only for an 8 s clip.",
+            description="720p by default. 1080p only on Gemini Omni (upscaled, about half again the price).",
         )
         first_frame_asset_id: str | None = Field(
             None,
@@ -928,7 +928,7 @@ def build_content_tools_lc(
             ),
         )
         negative_prompt: str | None = Field(
-            None, description="What to keep out of the clip (Veo only), e.g. 'text, warped hands'.",
+            None, description="What to keep out of the clip (Gemini Omni only), e.g. 'text, warped hands'.",
         )
 
     def _image_result(image_blocks: list[dict], m: BaseModel) -> str | list[dict]:
@@ -2347,9 +2347,8 @@ def build_content_tools_lc(
                 logger.warning("content: video generation failed: %s", exc)
                 return _err(_video_failure(exc, provider))
 
-            cost = clip.cost_usd if clip.cost_usd is not None else video_cost_usd(
-                request.model, request.resolution.value, request.duration_seconds,
-            )
+            # Both backends price the clip from what the provider reported.
+            cost = clip.cost_usd
             params = {
                 "duration_seconds": request.duration_seconds,
                 "aspect_ratio": request.aspect_ratio.value,

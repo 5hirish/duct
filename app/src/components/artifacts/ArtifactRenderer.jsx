@@ -18,7 +18,6 @@ import { withFramePolicy } from "@/lib/framePolicy";
 // loaded when an artifact of that type is actually on screen.
 const StoredAuditReport = lazy(() => import("@/components/audit/StoredAuditReport"));
 const ChartSpecView = lazy(() => import("./ChartSpecView"));
-const GrowthReportView = lazy(() => import("@/components/content/report/GrowthReportView"));
 const StoredArtifactRun = lazy(() => import("./StoredArtifactRun"));
 
 export const CONTENT_TYPES = {
@@ -274,13 +273,13 @@ export default function ArtifactRenderer({ artifact, content }) {
       </Suspense>
     );
   }
-  // A growth report written before its template became an artifact (#645),
-  // and the three templates that have not yet: blocks drawn from structured_json.
+  // A growth report written before its template became an artifact (#645,
+  // #646): read into a run of that artifact, and drawn by it.
   if (ct === CONTENT_TYPES.GROWTH_REPORT_JSON) {
     const report = artifact?.structured_json || null;
     return report ? (
       <Suspense fallback={<SkeletonDocument className="p-2" label={t`Loading the artifact`} />}>
-        <GrowthReportView report={report} className="p-4" />
+        <StoredArtifactRun artifact={artifact} legacy className="p-4" />
       </Suspense>
     ) : (
       <p className="app-subtle text-sm p-2"><Trans>This report has nothing stored to draw.</Trans></p>

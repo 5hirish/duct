@@ -1,26 +1,19 @@
-"""The Analytics tab's report: contract, templates, sources, run, storage, route.
+"""The Analytics tab's report: templates, sources and the route.
 
 What these pin, in the order a report comes to exist:
 
-  * **The contract degrades, never raises.** A payload the schema refuses
-    comes back as problems for a repair turn; a count over a limit is
-    clamped. Losing a report over its thirteenth block is the one outcome
-    worse than a long report.
-  * **The plan is what the sources can fill.** A block none of the chosen
-    sources can answer is left out of the plan, never left for a guess.
-  * **The run writes the report as an artifact version**, on the same
-    agent as the brief, and a refused payload gets one more turn.
+  * **The sources are what the project can read.** A template takes a set of
+    sources; a run reads the ready ones the person ticked.
   * **The route serves the stored copy, flags it stale after a day, and
     starts nothing by itself.** A stranger sees 404; a project with no
     source to read gets told what to connect.
 
-Fake chat model throughout — no API key, no network.
+The report itself (the run contract, the repair turn, storage, every
+template being an artifact) is tests/test_artifact_runs.py.
 """
 
 from __future__ import annotations
 
-import asyncio
-import json
 import uuid
 from datetime import timedelta
 
@@ -32,15 +25,8 @@ from sqlmodel import select
 import routes.content_reports as reports_routes
 import service.auth as auth_service
 import service.artifact_store as store
-from agents.core.events import AgentEvent
-from agents.insights.report import (
-    ARTIFACT_KIND,
-    MAX_BLOCKS,
-    MAX_ROWS,
-    parse_report,
-    report_artifact_version,
-    report_source_text,
-)
+from agents.artifacts import ARTIFACTS
+from agents.insights.artifact_run import ARTIFACT_KIND
 from agents.insights.report_templates import (
     SOURCES,
     STATUS_NEEDS_ACCOUNT,
@@ -51,18 +37,10 @@ from agents.insights.report_templates import (
     source_states,
     template,
 )
-from agents.insights.prompts.autonomous import (
-    DELIVERABLE_REPORT,
-    build_insights_system_prompt,
-    build_insights_user_prompt,
-    report_plan_block,
-)
-from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.registry import AgentType
 from db.session import get_session as get_session_dep
 from models.artifact import Artifact
 from models.auth import User
-from tests.fakes import fake_llm as _fake
 from tests.test_artifact_store import (  # noqa: F401
     db,
     engine,
@@ -73,144 +51,12 @@ from tests.test_artifact_store import (  # noqa: F401
 )
 from utils.dates import utcnow
 
-RUNNER = AutonomousInsightsRunner(api_key="unused-no-network")
-
-REPORT_JSON = {
-    "title": "Organic clicks up a third; signups flat",
-    "date_from": "2026-10-01",
-    "date_to": "2026-10-30",
-    "verdict": "Organic clicks rose 34% to 4,210 while signups held at 61. Fix the pricing page's form before buying more traffic.",
-    "summary": "Search grew on three guide posts; the extra visitors land on pricing and leave.",
-    "takeaway": "Traffic is not the constraint this month; the form is.",
-    "sources": [
-        {"id": "gsc", "label": "Search Console", "status": "read", "window": "1–30 Oct"},
-        {"id": "posthog", "label": "PostHog", "status": "failed", "note": "signed out"},
-    ],
-    "blocks": [
-        {
-            "block_id": "headline", "block_type": "kpi_strip", "title": "Headline numbers",
-            "kpis": [
-                {"label": "Organic clicks", "value": "4,210", "delta": "+34% vs the 30 days before", "tone": "good", "source": "Search Console"},
-                {"label": "Signups", "value": "61", "delta": "+0%", "tone": "neutral", "source": "PostHog"},
-            ],
-            "insight_note": "Clicks moved, signups did not: the gap is on the site, not in search.",
-        },
-        {
-            "block_id": "traffic", "block_type": "time_series", "title": "Organic clicks by day",
-            "source": "Search Console", "window": "1–30 Oct 2026",
-            "rows": [{"date": "2026-10-01", "clicks": 90}, {"date": "2026-10-02", "clicks": 120}, {"date": "2026-10-03", "clicks": 140}, {"date": "2026-10-04", "clicks": 155}],
-            "x_field": "date", "y_field": "clicks", "y_unit": "clicks",
-            "insight_note": "A step up on the 12th, when the agentic-workflow guide was indexed.",
-        },
-        {
-            "block_id": "signals", "block_type": "signal_list", "title": "What moved",
-            "signals": [{"id": "s1", "kind": "win", "title": "Guide posts rank", "impact": "3 posts, 1,900 clicks", "action": "Write the fourth", "source": "Search Console"}],
-        },
-        {
-            "block_id": "actions", "block_type": "action_list", "title": "What to do next",
-            "actions": [{"id": "a1", "title": "Fix the pricing form", "detail": "Drop the company field.", "size": "about 420 of 1,100 pricing visits bounce", "effort": "a form change", "check": "signups per pricing visit in two weeks"}],
-        },
-    ],
-    "could_not_check": ["Signups by source: PostHog was signed out."],
-    "method_note": "Window 1–30 Oct against 1–30 Sep. Brand queries excluded (14% of clicks).",
-}
-
-
-def _artifact(payload: dict, *, title: str = "", fenced: bool = False) -> str:
-    body = json.dumps(payload)
-    if fenced:
-        body = f"```json\n{body}\n```"
-    front = f"---\ntitle: {title}\nformat: report\n---\n" if title else ""
-    return f"<duct_artifact>\n{front}{body}\n</duct_artifact>"
-
-
-# ---------------------------------------------------------------------------
-# The contract
-# ---------------------------------------------------------------------------
-
-def test_a_well_formed_payload_parses_with_its_blocks():
-    parsed = parse_report(_artifact(REPORT_JSON))
-
-    assert parsed.ok
-    assert parsed.report.title.startswith("Organic clicks")
-    assert [b.block_type for b in parsed.report.blocks] == ["kpi_strip", "time_series", "signal_list", "action_list"]
-    assert parsed.report.blocks[1].rows[0]["clicks"] == 90
-
-
-def test_a_code_fence_and_a_front_matter_title_are_tolerated():
-    body = {**REPORT_JSON}
-    body.pop("title")
-    parsed = parse_report(_artifact(body, title="From the fence", fenced=True))
-
-    assert parsed.ok
-    assert parsed.report.title == "From the fence"
-
-
-def test_broken_json_is_a_problem_not_an_exception():
-    parsed = parse_report("<duct_artifact>\n{\"title\": \"x\", }\n</duct_artifact>")
-
-    assert not parsed.ok
-    assert parsed.problems and "JSON" in parsed.problems[0]
-
-
-def test_a_wrong_block_type_names_where_it_went_wrong():
-    body = {**REPORT_JSON, "blocks": [{"block_id": "x", "block_type": "sparkline", "title": "t"}]}
-    parsed = parse_report(_artifact(body))
-
-    assert not parsed.ok
-    assert any("blocks.0.block_type" in p for p in parsed.problems)
-
-
-def test_counts_over_the_limits_are_clamped_not_refused():
-    many_rows = [{"date": f"2026-10-{d:02d}", "clicks": d} for d in range(1, 31)] * 3
-    body = {
-        **REPORT_JSON,
-        "blocks": [
-            {"block_id": f"b{i}", "block_type": "time_series", "title": "t", "rows": many_rows, "x_field": "date", "y_field": "clicks"}
-            for i in range(MAX_BLOCKS + 3)
-        ],
-    }
-    parsed = parse_report(_artifact(body))
-
-    assert parsed.ok
-    assert len(parsed.report.blocks) == MAX_BLOCKS
-    assert len(parsed.report.blocks[0].rows) == MAX_ROWS
-
-
-def test_source_text_carries_the_words_and_the_gaps_not_the_rows():
-    text = report_source_text(parse_report(_artifact(REPORT_JSON)).report)
-
-    assert "4,210" in text and "Fix the pricing form" in text
-    assert "PostHog was signed out" in text
-    assert "2026-10-02" not in text  # rows are for the chart, not the digest
+REPORT_JSON = ARTIFACTS["duct/artifacts/growth-overview"]["sample"]
 
 
 # ---------------------------------------------------------------------------
 # Templates and sources
 # ---------------------------------------------------------------------------
-
-def test_the_plan_keeps_only_blocks_the_chosen_sources_can_fill():
-    tmpl = template("growth_overview")
-    ids = [b.block_id for b in tmpl.plan_for({"gsc"})]
-
-    assert "queries" in ids and "headline" in ids and "signals" in ids
-    assert "posts" not in ids and "channels" not in ids
-
-
-def test_the_plan_block_names_each_source_and_how_to_read_it():
-    tmpl = template("growth_overview")
-    chosen = [
-        SourceState(SOURCES["gsc"], STATUS_READY, "example.com"),
-        SourceState(SOURCES["publishers"], STATUS_READY, "Zernio"),
-        SourceState(SOURCES["posthog"], STATUS_READY, "PostHog"),
-    ]
-    block = report_plan_block(tmpl, chosen, date_from="2026-10-01", date_to="2026-10-30")
-
-    assert "<report_plan>" in block
-    assert 'FetchData(entity_id="social_post_metrics")' in block
-    assert 'CallConnectedTool on the "posthog" server' in block
-    assert "- posts (bar_chart)" in block
-
 
 def test_choose_sources_takes_ready_compatible_sources_only():
     tmpl = template("seo")
@@ -255,109 +101,6 @@ def test_source_states_read_connectors_schedulers_and_servers(monkeypatch, db, p
 
 
 # ---------------------------------------------------------------------------
-# The prompt
-# ---------------------------------------------------------------------------
-
-def test_the_report_contract_replaces_the_briefs_and_is_cache_stable():
-    brief = build_insights_system_prompt()
-    report = build_insights_system_prompt(deliverable=DELIVERABLE_REPORT)
-
-    assert "Writing the brief" in brief and "Writing the report" not in brief
-    assert "Writing the report" in report and "Writing the brief" not in report
-    assert report == build_insights_system_prompt(deliverable=DELIVERABLE_REPORT)
-    # The picture rules reach both deliverables.
-    assert "Choose the picture by the question" in brief
-    assert "Choose the picture by the question" in report
-
-
-def test_the_plan_rides_in_the_user_turn_never_the_system_prompt():
-    plan = "<report_plan>\nTemplate: Search (seo).\n</report_plan>"
-    turn = build_insights_user_prompt(prompt="write it", report_plan=plan)
-
-    assert "Template: Search (seo)" in turn
-    assert "Template: Search" not in build_insights_system_prompt(deliverable=DELIVERABLE_REPORT)
-
-
-# ---------------------------------------------------------------------------
-# The run
-# ---------------------------------------------------------------------------
-
-async def test_the_run_emits_the_validated_report_as_an_artifact_version(emitted):
-    result = await RUNNER.run_report(
-        emitted, llm=_fake(f"Clicks up, signups flat.\n{_artifact(REPORT_JSON)}"),
-        prompt="write it", report_plan="<report_plan>x</report_plan>", template="growth_overview",
-    )
-
-    versions = [e for e in emitted.events if e["event"] == AgentEvent.ARTIFACT_VERSION]
-    assert len(versions) == 1
-    assert versions[0]["version_id"] == 1
-    assert versions[0]["payload"]["format"] == "report"
-    assert versions[0]["payload"]["template"] == "growth_overview"
-    assert versions[0]["payload"]["report"]["blocks"][0]["block_type"] == "kpi_strip"
-    assert result.report is not None and not result.repaired
-    assert emitted.events[-1]["event"] == AgentEvent.PIPELINE_FINISHED
-
-
-async def test_a_refused_payload_gets_one_repair_turn(emitted):
-    broken = "<duct_artifact>\n{\"title\": \"x\", \"verdict\": 1, }\n</duct_artifact>"
-    result = await RUNNER.run_report(
-        emitted, llm=_fake(broken, _artifact(REPORT_JSON)),
-        prompt="write it", report_plan="<report_plan>x</report_plan>",
-    )
-
-    assert result.report is not None
-    assert result.repaired
-    versions = [e for e in emitted.events if e["event"] == AgentEvent.ARTIFACT_VERSION]
-    assert len(versions) == 1
-
-
-async def test_a_model_that_never_writes_json_ends_with_problems_not_a_crash(emitted):
-    broken = "<duct_artifact>\nnot json at all\n</duct_artifact>"
-    result = await RUNNER.run_report(
-        emitted, llm=_fake(broken, broken, broken, broken),
-        prompt="write it", report_plan="<report_plan>x</report_plan>", repair_turns=1,
-    )
-
-    assert result.report is None
-    assert result.problems
-    assert not [e for e in emitted.events if e["event"] == AgentEvent.ARTIFACT_VERSION]
-
-
-async def test_a_refresh_numbers_the_next_version(emitted):
-    await RUNNER.run_report(
-        emitted, llm=_fake(_artifact(REPORT_JSON)),
-        prompt="write it", report_plan="<report_plan>x</report_plan>", start_version=3,
-    )
-    versions = [e for e in emitted.events if e["event"] == AgentEvent.ARTIFACT_VERSION]
-    assert versions[0]["version_id"] == 4
-
-
-# ---------------------------------------------------------------------------
-# Storage
-# ---------------------------------------------------------------------------
-
-async def test_a_report_persists_as_a_structured_artifact(local_storage, store_db, project, owner, db):  # noqa: F811
-    persister = store.ArtifactPersister(
-        project_id=project.id, user_id=owner.id, agent_type=str(AgentType.INSIGHTS),
-        kind=ARTIFACT_KIND, adapt=report_artifact_version,
-    )
-    wrapped = persister.wrap_emit(lambda body: asyncio.sleep(0))
-    await wrapped({
-        "event": AgentEvent.ARTIFACT_VERSION, "version_id": 1, "label": "Report",
-        "payload": {"title": REPORT_JSON["title"], "format": "report", "template": "growth_overview", "report": REPORT_JSON},
-    })
-    await asyncio.sleep(0)
-
-    row = db.exec(select(Artifact)).one()
-    assert row.kind == ARTIFACT_KIND
-    assert row.content_type == store.GROWTH_REPORT_JSON
-    assert row.slug == "growth-report-growth-overview"
-    assert row.structured_json["blocks"][1]["rows"][0] == {"date": "2026-10-01", "clicks": 90}
-    assert row.meta["template"] == "growth_overview"
-    assert row.storage_key == ""  # the app draws it from structured_json; no bytes to serve
-
-
-# ---------------------------------------------------------------------------
 # The route
 # ---------------------------------------------------------------------------
 
@@ -386,9 +129,10 @@ def no_sources(monkeypatch):
 def _stored_report(session, proj, user, *, age_hours=0):
     row = Artifact(
         group_id=uuid.uuid4(), version=1, project_id=proj.id, user_id=user.id,
-        agent_type=str(AgentType.INSIGHTS), kind=ARTIFACT_KIND, content_type=store.GROWTH_REPORT_JSON,
+        agent_type=str(AgentType.INSIGHTS), kind=ARTIFACT_KIND, content_type=store.ARTIFACT_RUN_JSON,
         title=REPORT_JSON["title"], structured_json=REPORT_JSON,
-        meta={"template": "growth_overview"}, created_at=utcnow() - timedelta(hours=age_hours),
+        meta={"template": "growth_overview", "artifact_id": "duct/artifacts/growth-overview"},
+        created_at=utcnow() - timedelta(hours=age_hours),
     )
     session.add(row)
     session.commit()
@@ -410,7 +154,8 @@ def test_get_serves_the_stored_report_and_flags_a_day_old_one_stale(db, project,
     body = _client(db, owner).get(f"/api/content/analytics/report?project_id={project.id}").json()
 
     assert body["report"]["stale"] is True
-    assert body["report"]["report"]["verdict"].startswith("Organic clicks")
+    assert body["report"]["report"]["verdict"] == REPORT_JSON["verdict"]
+    assert body["report"]["artifact"] == "duct/artifacts/growth-overview"
 
     db.exec(select(Artifact)).one()
     fresh = _stored_report(db, project, owner, age_hours=1)

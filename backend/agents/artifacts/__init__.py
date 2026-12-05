@@ -94,9 +94,8 @@ def fit_run(schema: dict, run: dict) -> tuple[dict, list[str]]:
 
     These two are not sent back to the model. A repair turn has it write the
     whole run again, and the result would be this same run without the extra
-    field or the twenty-sixth row. What the old report did silently
-    (``GrowthReport`` ignores extras and clamps counts) is done here on the
-    record: the notes are stored with the run (``meta.adjusted``). Everything
+    field or the twenty-sixth row. What the old block report did silently
+    (it ignored extras and clamped counts) is done here on the record: the notes are stored with the run (``meta.adjusted``). Everything
     else that is wrong (a required field missing, a word where a number goes)
     is a problem ``check_run`` reports, and that does go back.
     """

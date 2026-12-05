@@ -597,6 +597,1751 @@ ARTIFACTS = {
             "values.schema.json": "f21e6ca6b8b7e6d61288d7f85a729d39cdb5efb7d23f95deaec43a1183380b10",
         },
     },
+    "duct/artifacts/growth-overview": {
+        "manifest": {
+            "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+            "id": "duct/artifacts/growth-overview",
+            "version": "1.0.0",
+            "title": "Growth overview",
+            "description": "How growth went over a period against the one before, across search, traffic, social posts and signups, with what moved and what to do. Use when someone asks how growth is going overall, or which channel moved.",
+            "author": {
+                "name": "Duct",
+                "handle": "duct",
+            },
+            "license": "MIT",
+            "goals": [
+                "Weekly active users",
+                "Monthly active customers",
+                "Net new revenue",
+                "Qualified leads",
+                "more growth across channels",
+            ],
+            "icons": [
+                {
+                    "src": "icons/icon.svg",
+                    "sizes": "any",
+                    "type": "image/svg+xml",
+                },
+            ],
+            "display": [
+                "tile",
+                "page",
+            ],
+            "app": {
+                "kind": "layout",
+                "entry": "report.json",
+                "data": "data.schema.json",
+            },
+            "permissions": {
+                "connectors": {
+                    "required": [
+                        {
+                            "anyOf": [
+                                "duct/connector/gsc",
+                                "duct/connector/ga4",
+                                "duct/mcp/posthog",
+                                "duct/connector/publishers",
+                                "duct/mcp/openseo",
+                                "duct/connector/google-ads",
+                                "duct/connector/mixpanel",
+                            ],
+                            "adds": "Any one of search, traffic, posts, product or ads numbers.",
+                        },
+                    ],
+                    "optional": [],
+                },
+                "model": False,
+                "actions": False,
+            },
+            "skills": [
+                {
+                    "ref": "skills/fill-growth-overview",
+                },
+            ],
+            "refresh": {
+                "manual": True,
+                "suggestAfter": "P1D",
+                "schedule": None,
+                "compare": "previous",
+            },
+            "sample": "sample.json",
+            "cost": "medium",
+        },
+        "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "https://getduct.ai/artifacts/duct/growth-overview/data.schema.json",
+            "title": "One run of the Growth overview report",
+            "type": "object",
+            "required": [
+                "title",
+                "window",
+                "connected",
+                "verdict",
+                "headline",
+                "sources",
+                "could_not_check",
+            ],
+            "additionalProperties": False,
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240,
+                },
+                "window": {
+                    "type": "object",
+                    "required": [
+                        "from",
+                        "to",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "from": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        },
+                    },
+                },
+                "connected": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                "verdict": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 640,
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 1800,
+                },
+                "takeaway": {
+                    "type": "string",
+                    "maxLength": 480,
+                },
+                "headline": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "items": {
+                        "$ref": "#/$defs/kpi",
+                    },
+                },
+                "traffic": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "unit",
+                        "points",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "points": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 120,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "date",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "date": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "channels": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "items",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "items": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "label",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 240,
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                    "sub": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "search": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "rows",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "rows": {
+                            "type": "array",
+                            "maxItems": 25,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "item",
+                                    "clicks",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "item": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                    },
+                                    "clicks": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                    "previous": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                    },
+                                    "impressions": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                    },
+                                    "ctr": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1,
+                                    },
+                                    "position": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 1,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "posts": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "items",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "items": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "label",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 240,
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                    "sub": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "product": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "items",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 6,
+                            "items": {
+                                "$ref": "#/$defs/kpi",
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "signals": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "$ref": "#/$defs/signal",
+                    },
+                },
+                "actions": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "$ref": "#/$defs/action",
+                    },
+                },
+                "sources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/source",
+                    },
+                },
+                "could_not_check": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                    },
+                },
+                "method_note": {
+                    "type": "string",
+                    "maxLength": 1800,
+                },
+            },
+            "$defs": {
+                "kpi": {
+                    "type": "object",
+                    "required": [
+                        "label",
+                        "value",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                        },
+                        "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 48,
+                        },
+                        "delta": {
+                            "type": "string",
+                            "maxLength": 96,
+                        },
+                        "tone": {
+                            "enum": [
+                                "good",
+                                "bad",
+                                "neutral",
+                            ],
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "now": {
+                            "type": [
+                                "number",
+                                "null",
+                            ],
+                        },
+                        "before": {
+                            "type": [
+                                "number",
+                                "null",
+                            ],
+                        },
+                    },
+                },
+                "signal": {
+                    "type": "object",
+                    "required": [
+                        "kind",
+                        "title",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "kind": {
+                            "enum": [
+                                "win",
+                                "risk",
+                                "watch",
+                            ],
+                        },
+                        "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 320,
+                        },
+                        "impact": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "action": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "action": {
+                    "type": "object",
+                    "required": [
+                        "title",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 320,
+                        },
+                        "detail": {
+                            "type": "string",
+                            "maxLength": 960,
+                        },
+                        "size": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "effort": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "check": {
+                            "type": "string",
+                            "maxLength": 320,
+                        },
+                    },
+                },
+                "source": {
+                    "type": "object",
+                    "required": [
+                        "id",
+                        "status",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "label": {
+                            "type": "string",
+                        },
+                        "status": {
+                            "enum": [
+                                "read",
+                                "failed",
+                                "skipped",
+                                "empty",
+                            ],
+                        },
+                        "window": {
+                            "type": "string",
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 480,
+                        },
+                    },
+                },
+            },
+        },
+        "sample": {
+            "title": "Visits up a fifth, signups flat",
+            "window": {
+                "from": "2026-10-01",
+                "to": "2026-10-30",
+            },
+            "connected": [
+                "gsc",
+                "ga4",
+                "posthog",
+                "publishers",
+            ],
+            "verdict": "Sessions rose 21% to 10,190 while signups held at 61. The extra visitors land on pricing and leave, so fix the pricing form before buying more traffic.",
+            "summary": "Search drove most of the gain: three new guides brought 1,900 organic clicks the site did not have in September. Signups did not follow, because the pricing page converts 0.6% of the visits it now gets, against 1.4% in September.",
+            "takeaway": "Traffic is not the constraint this month; the pricing form is.",
+            "headline": [
+                {
+                    "label": "Sessions",
+                    "value": "10,190",
+                    "delta": "8,420 in 1 to 30 Sep",
+                    "tone": "good",
+                    "source": "Google Analytics",
+                    "now": 10190,
+                    "before": 8420,
+                },
+                {
+                    "label": "Organic clicks",
+                    "value": "4,210",
+                    "delta": "3,140 in 1 to 30 Sep",
+                    "tone": "good",
+                    "source": "Search Console",
+                    "now": 4210,
+                    "before": 3140,
+                },
+                {
+                    "label": "Signups",
+                    "value": "61",
+                    "delta": "60 in 1 to 30 Sep",
+                    "tone": "neutral",
+                    "source": "PostHog",
+                    "now": 61,
+                    "before": 60,
+                },
+                {
+                    "label": "Post views",
+                    "value": "38,400",
+                    "delta": "31,900 in 1 to 30 Sep",
+                    "tone": "good",
+                    "source": "Social posts",
+                    "now": 38400,
+                    "before": 31900,
+                },
+            ],
+            "traffic": {
+                "unit": "sessions",
+                "points": [
+                    {
+                        "date": "2026-10-01",
+                        "value": 312,
+                    },
+                    {
+                        "date": "2026-10-02",
+                        "value": 298,
+                    },
+                    {
+                        "date": "2026-10-03",
+                        "value": 305,
+                    },
+                    {
+                        "date": "2026-10-04",
+                        "value": 341,
+                    },
+                    {
+                        "date": "2026-10-05",
+                        "value": 352,
+                    },
+                    {
+                        "date": "2026-10-06",
+                        "value": 260,
+                    },
+                    {
+                        "date": "2026-10-07",
+                        "value": 244,
+                    },
+                    {
+                        "date": "2026-10-08",
+                        "value": 330,
+                    },
+                    {
+                        "date": "2026-10-09",
+                        "value": 318,
+                    },
+                    {
+                        "date": "2026-10-10",
+                        "value": 336,
+                    },
+                    {
+                        "date": "2026-10-11",
+                        "value": 361,
+                    },
+                    {
+                        "date": "2026-10-12",
+                        "value": 372,
+                    },
+                    {
+                        "date": "2026-10-13",
+                        "value": 271,
+                    },
+                    {
+                        "date": "2026-10-14",
+                        "value": 255,
+                    },
+                    {
+                        "date": "2026-10-15",
+                        "value": 349,
+                    },
+                    {
+                        "date": "2026-10-16",
+                        "value": 340,
+                    },
+                    {
+                        "date": "2026-10-17",
+                        "value": 357,
+                    },
+                    {
+                        "date": "2026-10-18",
+                        "value": 388,
+                    },
+                    {
+                        "date": "2026-10-19",
+                        "value": 395,
+                    },
+                    {
+                        "date": "2026-10-20",
+                        "value": 286,
+                    },
+                    {
+                        "date": "2026-10-21",
+                        "value": 270,
+                    },
+                    {
+                        "date": "2026-10-22",
+                        "value": 371,
+                    },
+                    {
+                        "date": "2026-10-23",
+                        "value": 366,
+                    },
+                    {
+                        "date": "2026-10-24",
+                        "value": 380,
+                    },
+                    {
+                        "date": "2026-10-25",
+                        "value": 402,
+                    },
+                    {
+                        "date": "2026-10-26",
+                        "value": 410,
+                    },
+                    {
+                        "date": "2026-10-27",
+                        "value": 301,
+                    },
+                    {
+                        "date": "2026-10-28",
+                        "value": 288,
+                    },
+                    {
+                        "date": "2026-10-29",
+                        "value": 395,
+                    },
+                    {
+                        "date": "2026-10-30",
+                        "value": 404,
+                    },
+                ],
+                "note": "Weekdays carry the gain; weekends held level.",
+                "source": "Google Analytics",
+            },
+            "channels": {
+                "unit": "sessions",
+                "items": [
+                    {
+                        "label": "Organic Search",
+                        "value": 4630,
+                    },
+                    {
+                        "label": "Direct",
+                        "value": 2410,
+                    },
+                    {
+                        "label": "Organic Social",
+                        "value": 1720,
+                    },
+                    {
+                        "label": "Referral",
+                        "value": 890,
+                    },
+                    {
+                        "label": "Email",
+                        "value": 540,
+                    },
+                ],
+                "note": "Organic Search is 45% of sessions, up from 38%.",
+                "source": "Google Analytics",
+            },
+            "search": {
+                "rows": [
+                    {
+                        "item": "/guides/agentic-workflow",
+                        "clicks": 1140,
+                        "previous": 0,
+                        "impressions": 28400,
+                        "ctr": 0.04,
+                        "position": 4.6,
+                    },
+                    {
+                        "item": "/guides/weekly-growth-brief",
+                        "clicks": 520,
+                        "previous": 22,
+                        "impressions": 11900,
+                        "ctr": 0.044,
+                        "position": 3.9,
+                    },
+                    {
+                        "item": "invoice template for freelancers",
+                        "clicks": 141,
+                        "previous": 179,
+                        "impressions": 15900,
+                        "ctr": 0.009,
+                        "position": 9.4,
+                    },
+                ],
+                "note": "Pages and queries with the largest change in clicks.",
+                "source": "Search Console",
+            },
+            "posts": {
+                "unit": "views",
+                "items": [
+                    {
+                        "label": "What a weekly growth brief looks like",
+                        "value": 9100,
+                        "sub": "LinkedIn",
+                    },
+                    {
+                        "label": "Three numbers I check every Monday",
+                        "value": 6400,
+                        "sub": "LinkedIn",
+                    },
+                    {
+                        "label": "Agentic workflows, explained in 60 seconds",
+                        "value": 5200,
+                        "sub": "TikTok",
+                    },
+                    {
+                        "label": "Why your bounce rate is lying",
+                        "value": 3800,
+                        "sub": "X",
+                    },
+                ],
+                "source": "Social posts",
+            },
+            "product": {
+                "items": [
+                    {
+                        "label": "Activation",
+                        "value": "38%",
+                        "delta": "41% in 1 to 30 Sep",
+                        "tone": "bad",
+                        "source": "PostHog",
+                    },
+                    {
+                        "label": "Pricing page conversion",
+                        "value": "0.6%",
+                        "delta": "1.4% in 1 to 30 Sep",
+                        "tone": "bad",
+                        "source": "PostHog",
+                    },
+                ],
+                "source": "PostHog",
+            },
+            "signals": [
+                {
+                    "kind": "win",
+                    "title": "Three guides rank on page one",
+                    "impact": "1,900 organic clicks in October the site did not have in September (Search Console).",
+                    "action": "Write the next two in the same shape.",
+                    "source": "Search Console",
+                },
+                {
+                    "kind": "risk",
+                    "title": "Pricing converts half as often",
+                    "impact": "0.6% of 2,980 pricing visits signed up, against 1.4% of 1,950 in September (PostHog).",
+                    "action": "Drop the company field from the form.",
+                    "source": "PostHog",
+                },
+            ],
+            "actions": [
+                {
+                    "title": "Fix the pricing form",
+                    "detail": "Drop the company field and the second password box.",
+                    "size": "about 24 signups a month at September's rate",
+                    "effort": "a form change",
+                    "check": "pricing conversion back over 1% in two weeks",
+                },
+                {
+                    "title": "Write the next two guides",
+                    "detail": "Same shape as the three that rank.",
+                    "size": "about 600 clicks a month each, on the first three's showing",
+                    "effort": "two days each",
+                    "check": "clicks to /guides in four weeks",
+                },
+            ],
+            "sources": [
+                {
+                    "id": "gsc",
+                    "label": "Search Console",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "ga4",
+                    "label": "Google Analytics",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "posthog",
+                    "label": "PostHog",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "publishers",
+                    "label": "Social posts",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "google_ads",
+                    "label": "Google Ads",
+                    "status": "skipped",
+                    "note": "Not connected.",
+                },
+            ],
+            "could_not_check": [
+                "Paid traffic: Google Ads is not connected.",
+            ],
+            "method_note": "1 to 30 Oct against 1 to 30 Sep. Sessions are Google Analytics' totals; signups are PostHog's signup_completed event with internal users excluded.",
+        },
+        "files": {
+            "AGENTS.md": "84e6b10545a60f30328426cb397f8b5bebc032091da568ceb1f5af00b8953d2f",
+            "artifact.json": "27830d96be9b7698d530c6fdbdb73a3965897704c23b8b4d57b464151015cce6",
+            "data.schema.json": "1ba35ce1763e34527cd5b20e883348b33e8f25d53f7ea5cb12a058cfb3a21fd0",
+            "icons/icon.svg": "fb20b83f2022b8178ce8072ca46a622e1cf58858bdfe50e7a7f73ef0e7980a7b",
+            "report.json": "eaca0c9c661e2a456f39356ec988d7cf08b37d6fdbc88c9a3b2f9fe253c06163",
+            "sample.json": "0dfb343acc050ae1e6765a366b367d4309706d5e955e3c2796cf8e100196ac50",
+            "skills/fill-growth-overview/SKILL.md": "a42f0775f5546aa807b12c1eb2f2630485c5ea91b9cff6bc68543388ec97a046",
+            "tests/checks.json": "ee94584e95058c11b6941a55cc115125b9571f45936d31831b69fbb7a58fd450",
+            "tests/runs/broken.json": "871a91bd7a6867a15647fb6defcc03dac468c46e051f18adefb63b167ae1270b",
+            "tests/runs/nothing-moved.json": "0ec929764c8ddcf091a5fd973d35a5506f8477723ff301d68de43a2e63ba929a",
+        },
+    },
+    "duct/artifacts/product-growth": {
+        "manifest": {
+            "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+            "id": "duct/artifacts/product-growth",
+            "version": "1.0.0",
+            "title": "Product",
+            "description": "How the product side of growth did over a period: signups, activation, retention and where people get stuck, with the experiments running. Use when someone asks why signups or activation moved, or where people drop off.",
+            "author": {
+                "name": "Duct",
+                "handle": "duct",
+            },
+            "license": "MIT",
+            "goals": [
+                "Weekly active users",
+                "Monthly active customers",
+                "Retention rate",
+                "more activated users",
+            ],
+            "icons": [
+                {
+                    "src": "icons/icon.svg",
+                    "sizes": "any",
+                    "type": "image/svg+xml",
+                },
+            ],
+            "display": [
+                "tile",
+                "page",
+            ],
+            "app": {
+                "kind": "layout",
+                "entry": "report.json",
+                "data": "data.schema.json",
+            },
+            "permissions": {
+                "connectors": {
+                    "required": [
+                        {
+                            "anyOf": [
+                                "duct/mcp/posthog",
+                                "duct/connector/mixpanel",
+                                "duct/connector/ga4",
+                            ],
+                            "adds": "Signups, activation and the key events.",
+                        },
+                    ],
+                    "optional": [
+                        {
+                            "ref": "duct/connector/clarity",
+                            "adds": "Where people rage-click and dead-click.",
+                        },
+                        {
+                            "ref": "duct/connector/growthbook",
+                            "adds": "The experiments running, and their results.",
+                        },
+                    ],
+                },
+                "model": False,
+                "actions": False,
+            },
+            "skills": [
+                {
+                    "ref": "skills/fill-product-growth",
+                },
+            ],
+            "refresh": {
+                "manual": True,
+                "suggestAfter": "P1D",
+                "schedule": None,
+                "compare": "previous",
+            },
+            "sample": "sample.json",
+            "cost": "medium",
+        },
+        "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "https://getduct.ai/artifacts/duct/product-growth/data.schema.json",
+            "title": "One run of the Product report",
+            "type": "object",
+            "required": [
+                "title",
+                "window",
+                "connected",
+                "verdict",
+                "headline",
+                "sources",
+                "could_not_check",
+            ],
+            "additionalProperties": False,
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240,
+                },
+                "window": {
+                    "type": "object",
+                    "required": [
+                        "from",
+                        "to",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "from": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        },
+                    },
+                },
+                "connected": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                "verdict": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 640,
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 1800,
+                },
+                "takeaway": {
+                    "type": "string",
+                    "maxLength": 480,
+                },
+                "headline": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "items": {
+                        "$ref": "#/$defs/kpi",
+                    },
+                },
+                "funnel": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "items",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "items": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "label",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 240,
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                    "sub": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "events": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "unit",
+                        "points",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "points": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 120,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "date",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "date": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "friction": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "rows",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "rows": {
+                            "type": "array",
+                            "maxItems": 25,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "page",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "page": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                    },
+                                    "sessions": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                    },
+                                    "rage": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1,
+                                    },
+                                    "dead": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "experiments": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "rows",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "rows": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "experiment",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "experiment": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "maxLength": 40,
+                                    },
+                                    "exposed": {
+                                        "type": [
+                                            "number",
+                                            "null",
+                                        ],
+                                        "minimum": 0,
+                                    },
+                                    "result": {
+                                        "type": "string",
+                                        "maxLength": 240,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "signals": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "$ref": "#/$defs/signal",
+                    },
+                },
+                "actions": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "$ref": "#/$defs/action",
+                    },
+                },
+                "sources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/source",
+                    },
+                },
+                "could_not_check": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                    },
+                },
+                "method_note": {
+                    "type": "string",
+                    "maxLength": 1800,
+                },
+            },
+            "$defs": {
+                "kpi": {
+                    "type": "object",
+                    "required": [
+                        "label",
+                        "value",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                        },
+                        "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 48,
+                        },
+                        "delta": {
+                            "type": "string",
+                            "maxLength": 96,
+                        },
+                        "tone": {
+                            "enum": [
+                                "good",
+                                "bad",
+                                "neutral",
+                            ],
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "now": {
+                            "type": [
+                                "number",
+                                "null",
+                            ],
+                        },
+                        "before": {
+                            "type": [
+                                "number",
+                                "null",
+                            ],
+                        },
+                    },
+                },
+                "signal": {
+                    "type": "object",
+                    "required": [
+                        "kind",
+                        "title",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "kind": {
+                            "enum": [
+                                "win",
+                                "risk",
+                                "watch",
+                            ],
+                        },
+                        "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 320,
+                        },
+                        "impact": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "action": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "action": {
+                    "type": "object",
+                    "required": [
+                        "title",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 320,
+                        },
+                        "detail": {
+                            "type": "string",
+                            "maxLength": 960,
+                        },
+                        "size": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "effort": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "check": {
+                            "type": "string",
+                            "maxLength": 320,
+                        },
+                    },
+                },
+                "source": {
+                    "type": "object",
+                    "required": [
+                        "id",
+                        "status",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "label": {
+                            "type": "string",
+                        },
+                        "status": {
+                            "enum": [
+                                "read",
+                                "failed",
+                                "skipped",
+                                "empty",
+                            ],
+                        },
+                        "window": {
+                            "type": "string",
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 480,
+                        },
+                    },
+                },
+            },
+        },
+        "sample": {
+            "title": "Signups flat, activation down; the pricing form is where they stop",
+            "window": {
+                "from": "2026-10-01",
+                "to": "2026-10-30",
+            },
+            "connected": [
+                "posthog",
+                "clarity",
+                "growthbook",
+            ],
+            "verdict": "Signups held at 61 while activation fell from 41% to 38%. One in five pricing sessions rage-clicks the form's company field; drop it first.",
+            "summary": "The funnel narrows hardest between pricing and signup, and Clarity shows why on that page. The onboarding checklist test is too young to read.",
+            "takeaway": "Fix the form before testing anything else.",
+            "headline": [
+                {
+                    "label": "Signups",
+                    "value": "61",
+                    "delta": "60 in 1 to 30 Sep",
+                    "tone": "neutral",
+                    "source": "PostHog",
+                    "now": 61,
+                    "before": 60,
+                },
+                {
+                    "label": "Activation",
+                    "value": "38%",
+                    "delta": "41% in 1 to 30 Sep",
+                    "tone": "bad",
+                    "source": "PostHog",
+                },
+                {
+                    "label": "Weekly active users",
+                    "value": "412",
+                    "delta": "398 in the week to 29 Sep",
+                    "tone": "good",
+                    "source": "PostHog",
+                    "now": 412,
+                    "before": 398,
+                },
+            ],
+            "funnel": {
+                "unit": "people",
+                "items": [
+                    {
+                        "label": "Visited the site",
+                        "value": 7840,
+                    },
+                    {
+                        "label": "Viewed pricing",
+                        "value": 2980,
+                    },
+                    {
+                        "label": "Signed up",
+                        "value": 61,
+                    },
+                    {
+                        "label": "Activated",
+                        "value": 23,
+                    },
+                ],
+                "note": "Saved funnel 'Visit to activated', 1 to 30 Oct.",
+                "source": "PostHog",
+            },
+            "events": {
+                "unit": "signups",
+                "points": [
+                    {
+                        "date": "2026-10-01",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-02",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-03",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-04",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-05",
+                        "value": 4,
+                    },
+                    {
+                        "date": "2026-10-06",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-07",
+                        "value": 0,
+                    },
+                    {
+                        "date": "2026-10-08",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-09",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-10",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-11",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-12",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-13",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-14",
+                        "value": 0,
+                    },
+                    {
+                        "date": "2026-10-15",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-16",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-17",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-18",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-19",
+                        "value": 4,
+                    },
+                    {
+                        "date": "2026-10-20",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-21",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-22",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-23",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-24",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-25",
+                        "value": 3,
+                    },
+                    {
+                        "date": "2026-10-26",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-27",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-28",
+                        "value": 1,
+                    },
+                    {
+                        "date": "2026-10-29",
+                        "value": 2,
+                    },
+                    {
+                        "date": "2026-10-30",
+                        "value": 2,
+                    },
+                ],
+                "source": "PostHog",
+            },
+            "friction": {
+                "rows": [
+                    {
+                        "page": "/pricing",
+                        "sessions": 412,
+                        "rage": 0.21,
+                        "dead": 0.09,
+                    },
+                    {
+                        "page": "/signup",
+                        "sessions": 188,
+                        "rage": 0.07,
+                        "dead": 0.12,
+                    },
+                    {
+                        "page": "/",
+                        "sessions": 960,
+                        "rage": 0.02,
+                        "dead": 0.04,
+                    },
+                ],
+                "note": "The last three days only: Clarity's window.",
+                "source": "Microsoft Clarity",
+            },
+            "experiments": {
+                "rows": [
+                    {
+                        "experiment": "Onboarding checklist",
+                        "status": "running",
+                        "exposed": 54,
+                        "result": "too few people exposed to read",
+                    },
+                ],
+                "source": "GrowthBook",
+            },
+            "signals": [
+                {
+                    "kind": "risk",
+                    "title": "The pricing form loses people at the company field",
+                    "impact": "21% of 412 pricing sessions rage-click it (Clarity, last 3 days).",
+                    "action": "Drop the field.",
+                    "source": "Microsoft Clarity",
+                },
+            ],
+            "actions": [
+                {
+                    "title": "Drop the company field from the pricing form",
+                    "size": "about 24 signups a month at September's rate",
+                    "effort": "a form change",
+                    "check": "pricing-to-signup rate in two weeks",
+                },
+            ],
+            "sources": [
+                {
+                    "id": "posthog",
+                    "label": "PostHog",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "clarity",
+                    "label": "Microsoft Clarity",
+                    "status": "read",
+                    "window": "28 to 30 Oct",
+                    "note": "Clarity keeps three days.",
+                },
+                {
+                    "id": "growthbook",
+                    "label": "GrowthBook",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "mixpanel",
+                    "label": "Mixpanel",
+                    "status": "skipped",
+                    "note": "Not connected.",
+                },
+            ],
+            "could_not_check": [
+                "Retention by cohort: PostHog's retention insight was not saved for this project.",
+            ],
+            "method_note": "Signups are PostHog's signup_completed event, activation is a first brief opened within 7 days, internal users excluded.",
+        },
+        "files": {
+            "AGENTS.md": "7f3b8bc5fa1fc798efcc7207d0a53256c50d6734ec60bdd402d5b9ee88fbefb0",
+            "artifact.json": "2d6fae07bd12032617d8a8404164ec86f71050ead019582f62a26c05bdced295",
+            "data.schema.json": "e69f40fc4ef18ca9612205f509c445f8647d554ccbbf7287073923c7745e1bc4",
+            "icons/icon.svg": "d5a3e3459243500ff3b1cf1320517cc57605cd575090493bb5d31bacdc572638",
+            "report.json": "34e2e82375ae5ed71f8e8b37c7335187ffc7bdda0203bf4ecc45927b3d8c15de",
+            "sample.json": "aa90970233f8591ee2b8fd1a282c885de0f785fe8948bc844b5efdbb3381ee1f",
+            "skills/fill-product-growth/SKILL.md": "624c171724cfb365918452680e19a6d9090db8b314604c5fbb94756d868c56f3",
+            "tests/checks.json": "34731e18b034f87a0b5fb7c7f40b40d5f8496902122b4b19f5a8d5922eb87d13",
+            "tests/runs/broken.json": "f97990200aff6f7e1bc216ebd7600ffebc8ee6fec02381baec67b4e3c06d036b",
+            "tests/runs/nothing-moved.json": "6fa33d7ab49f320d4f62164d5a0a5bf4615570475a83a0e773521ee33d7f1956",
+        },
+    },
     "duct/artifacts/search-growth": {
         "manifest": {
             "$schema": "https://getduct.ai/schemas/artifact/v1.json",
@@ -2569,14 +4314,788 @@ ARTIFACTS = {
             "tests/runs/healthy-site.json": "6a827bbebadb98d7ea870d0a1fbdb136e44a3ee1aee63d75c67a8dacfc34b66e",
         },
     },
+    "duct/artifacts/social-posts": {
+        "manifest": {
+            "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+            "id": "duct/artifacts/social-posts",
+            "version": "1.0.0",
+            "title": "Social posts",
+            "description": "How the posts did over a period, by platform and kind of post, and whether they sent anyone to the site. Use when someone asks which posts worked, which platform to lean into, or whether social drives visits.",
+            "author": {
+                "name": "Duct",
+                "handle": "duct",
+            },
+            "license": "MIT",
+            "goals": [
+                "Qualified leads",
+                "Pipeline created",
+                "Retention rate",
+                "Bookings",
+                "more reach on social",
+            ],
+            "icons": [
+                {
+                    "src": "icons/icon.svg",
+                    "sizes": "any",
+                    "type": "image/svg+xml",
+                },
+            ],
+            "display": [
+                "tile",
+                "page",
+            ],
+            "app": {
+                "kind": "layout",
+                "entry": "report.json",
+                "data": "data.schema.json",
+            },
+            "permissions": {
+                "connectors": {
+                    "required": [
+                        {
+                            "ref": "duct/connector/publishers",
+                            "adds": "Views, likes, comments and shares per post.",
+                        },
+                    ],
+                    "optional": [
+                        {
+                            "anyOf": [
+                                "duct/connector/ga4",
+                                "duct/mcp/posthog",
+                            ],
+                            "adds": "The visits social posts sent to the site.",
+                        },
+                    ],
+                },
+                "model": False,
+                "actions": False,
+            },
+            "skills": [
+                {
+                    "ref": "skills/fill-social-posts",
+                },
+            ],
+            "refresh": {
+                "manual": True,
+                "suggestAfter": "P1D",
+                "schedule": None,
+                "compare": "previous",
+            },
+            "sample": "sample.json",
+            "cost": "medium",
+        },
+        "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "https://getduct.ai/artifacts/duct/social-posts/data.schema.json",
+            "title": "One run of the Social posts report",
+            "type": "object",
+            "required": [
+                "title",
+                "window",
+                "connected",
+                "verdict",
+                "headline",
+                "sources",
+                "could_not_check",
+            ],
+            "additionalProperties": False,
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240,
+                },
+                "window": {
+                    "type": "object",
+                    "required": [
+                        "from",
+                        "to",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "from": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        },
+                        "to": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        },
+                    },
+                },
+                "connected": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+                "verdict": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 640,
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 1800,
+                },
+                "takeaway": {
+                    "type": "string",
+                    "maxLength": 480,
+                },
+                "headline": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "items": {
+                        "$ref": "#/$defs/kpi",
+                    },
+                },
+                "posts": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "items",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "items": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "label",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 240,
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                    "sub": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "platforms": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "items",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "items": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "label",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 240,
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                    "sub": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "referrals": {
+                    "type": [
+                        "object",
+                        "null",
+                    ],
+                    "required": [
+                        "unit",
+                        "points",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "unit": {
+                            "type": "string",
+                            "maxLength": 48,
+                        },
+                        "points": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 120,
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "date",
+                                    "value",
+                                ],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "date": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                    },
+                                    "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                    },
+                                },
+                            },
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "signals": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "$ref": "#/$defs/signal",
+                    },
+                },
+                "actions": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "$ref": "#/$defs/action",
+                    },
+                },
+                "sources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/source",
+                    },
+                },
+                "could_not_check": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                    },
+                },
+                "method_note": {
+                    "type": "string",
+                    "maxLength": 1800,
+                },
+            },
+            "$defs": {
+                "kpi": {
+                    "type": "object",
+                    "required": [
+                        "label",
+                        "value",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                        },
+                        "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 48,
+                        },
+                        "delta": {
+                            "type": "string",
+                            "maxLength": 96,
+                        },
+                        "tone": {
+                            "enum": [
+                                "good",
+                                "bad",
+                                "neutral",
+                            ],
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "now": {
+                            "type": [
+                                "number",
+                                "null",
+                            ],
+                        },
+                        "before": {
+                            "type": [
+                                "number",
+                                "null",
+                            ],
+                        },
+                    },
+                },
+                "signal": {
+                    "type": "object",
+                    "required": [
+                        "kind",
+                        "title",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "kind": {
+                            "enum": [
+                                "win",
+                                "risk",
+                                "watch",
+                            ],
+                        },
+                        "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 320,
+                        },
+                        "impact": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "action": {
+                            "type": "string",
+                            "maxLength": 640,
+                        },
+                        "source": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                    },
+                },
+                "action": {
+                    "type": "object",
+                    "required": [
+                        "title",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 320,
+                        },
+                        "detail": {
+                            "type": "string",
+                            "maxLength": 960,
+                        },
+                        "size": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "effort": {
+                            "type": "string",
+                            "maxLength": 160,
+                        },
+                        "check": {
+                            "type": "string",
+                            "maxLength": 320,
+                        },
+                    },
+                },
+                "source": {
+                    "type": "object",
+                    "required": [
+                        "id",
+                        "status",
+                    ],
+                    "additionalProperties": False,
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "minLength": 1,
+                        },
+                        "label": {
+                            "type": "string",
+                        },
+                        "status": {
+                            "enum": [
+                                "read",
+                                "failed",
+                                "skipped",
+                                "empty",
+                            ],
+                        },
+                        "window": {
+                            "type": "string",
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 480,
+                        },
+                    },
+                },
+            },
+        },
+        "sample": {
+            "title": "LinkedIn carried October; TikTok reached, did not send",
+            "window": {
+                "from": "2026-10-01",
+                "to": "2026-10-30",
+            },
+            "connected": [
+                "publishers",
+                "ga4",
+            ],
+            "verdict": "Posts drew 38,400 views, 62% of them on LinkedIn, and sent 1,720 visits. Post the weekly-brief format twice a week on LinkedIn and stop cross-posting it to TikTok.",
+            "summary": "Two LinkedIn posts about the weekly brief earned 40% of all views and most of the visits. TikTok reached 9,600 people and sent 31.",
+            "takeaway": "The brief format works on LinkedIn and nowhere else yet.",
+            "headline": [
+                {
+                    "label": "Posts published",
+                    "value": "14",
+                    "delta": "11 in 1 to 30 Sep",
+                    "tone": "neutral",
+                    "source": "Social posts",
+                    "now": 14,
+                    "before": 11,
+                },
+                {
+                    "label": "Views",
+                    "value": "38,400",
+                    "delta": "31,900 in 1 to 30 Sep",
+                    "tone": "good",
+                    "source": "Social posts",
+                    "now": 38400,
+                    "before": 31900,
+                },
+                {
+                    "label": "Engagement rate",
+                    "value": "3.1%",
+                    "delta": "2.6% in 1 to 30 Sep",
+                    "tone": "good",
+                    "source": "Social posts",
+                },
+                {
+                    "label": "Visits from social",
+                    "value": "1,720",
+                    "delta": "1,310 in 1 to 30 Sep",
+                    "tone": "good",
+                    "source": "Google Analytics",
+                    "now": 1720,
+                    "before": 1310,
+                },
+            ],
+            "posts": {
+                "unit": "views",
+                "items": [
+                    {
+                        "label": "What a weekly growth brief looks like",
+                        "value": 9100,
+                        "sub": "LinkedIn",
+                    },
+                    {
+                        "label": "Three numbers I check every Monday",
+                        "value": 6400,
+                        "sub": "LinkedIn",
+                    },
+                    {
+                        "label": "Agentic workflows, explained in 60 seconds",
+                        "value": 5200,
+                        "sub": "TikTok",
+                    },
+                    {
+                        "label": "Why your bounce rate is lying",
+                        "value": 3800,
+                        "sub": "X",
+                    },
+                    {
+                        "label": "A brief, written by an agent, read by a founder",
+                        "value": 2900,
+                        "sub": "LinkedIn",
+                    },
+                ],
+                "note": "Lifetime counts as of the last sync.",
+                "source": "Social posts",
+            },
+            "platforms": {
+                "unit": "views",
+                "items": [
+                    {
+                        "label": "LinkedIn",
+                        "value": 23800,
+                    },
+                    {
+                        "label": "TikTok",
+                        "value": 9600,
+                    },
+                    {
+                        "label": "X",
+                        "value": 5000,
+                    },
+                ],
+                "source": "Social posts",
+            },
+            "referrals": {
+                "unit": "sessions",
+                "points": [
+                    {
+                        "date": "2026-10-01",
+                        "value": 41,
+                    },
+                    {
+                        "date": "2026-10-02",
+                        "value": 38,
+                    },
+                    {
+                        "date": "2026-10-03",
+                        "value": 52,
+                    },
+                    {
+                        "date": "2026-10-04",
+                        "value": 47,
+                    },
+                    {
+                        "date": "2026-10-05",
+                        "value": 60,
+                    },
+                    {
+                        "date": "2026-10-06",
+                        "value": 22,
+                    },
+                    {
+                        "date": "2026-10-07",
+                        "value": 18,
+                    },
+                    {
+                        "date": "2026-10-08",
+                        "value": 75,
+                    },
+                    {
+                        "date": "2026-10-09",
+                        "value": 64,
+                    },
+                    {
+                        "date": "2026-10-10",
+                        "value": 58,
+                    },
+                    {
+                        "date": "2026-10-11",
+                        "value": 61,
+                    },
+                    {
+                        "date": "2026-10-12",
+                        "value": 66,
+                    },
+                    {
+                        "date": "2026-10-13",
+                        "value": 24,
+                    },
+                    {
+                        "date": "2026-10-14",
+                        "value": 20,
+                    },
+                    {
+                        "date": "2026-10-15",
+                        "value": 72,
+                    },
+                    {
+                        "date": "2026-10-16",
+                        "value": 59,
+                    },
+                    {
+                        "date": "2026-10-17",
+                        "value": 63,
+                    },
+                    {
+                        "date": "2026-10-18",
+                        "value": 68,
+                    },
+                    {
+                        "date": "2026-10-19",
+                        "value": 70,
+                    },
+                    {
+                        "date": "2026-10-20",
+                        "value": 25,
+                    },
+                    {
+                        "date": "2026-10-21",
+                        "value": 21,
+                    },
+                    {
+                        "date": "2026-10-22",
+                        "value": 64,
+                    },
+                    {
+                        "date": "2026-10-23",
+                        "value": 60,
+                    },
+                    {
+                        "date": "2026-10-24",
+                        "value": 62,
+                    },
+                    {
+                        "date": "2026-10-25",
+                        "value": 66,
+                    },
+                    {
+                        "date": "2026-10-26",
+                        "value": 71,
+                    },
+                    {
+                        "date": "2026-10-27",
+                        "value": 23,
+                    },
+                    {
+                        "date": "2026-10-28",
+                        "value": 19,
+                    },
+                    {
+                        "date": "2026-10-29",
+                        "value": 58,
+                    },
+                    {
+                        "date": "2026-10-30",
+                        "value": 60,
+                    },
+                ],
+                "note": "Spikes on the two days the brief posts went out.",
+                "source": "Google Analytics",
+            },
+            "signals": [
+                {
+                    "kind": "win",
+                    "title": "The weekly-brief posts earn on LinkedIn",
+                    "impact": "15,500 of 38,400 views and 940 of 1,720 visits came from two posts (Social posts, Google Analytics).",
+                    "action": "Post the format twice a week.",
+                    "source": "Social posts",
+                },
+                {
+                    "kind": "watch",
+                    "title": "TikTok reaches but does not send",
+                    "impact": "9,600 views, 31 visits.",
+                    "action": "Keep TikTok for reach; do not count it for visits.",
+                    "source": "Google Analytics",
+                },
+            ],
+            "actions": [
+                {
+                    "title": "Post the weekly-brief format twice a week on LinkedIn",
+                    "size": "about 900 visits a month at October's rate",
+                    "effort": "an hour a post",
+                    "check": "visits from LinkedIn in four weeks",
+                },
+            ],
+            "sources": [
+                {
+                    "id": "publishers",
+                    "label": "Social posts",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "ga4",
+                    "label": "Google Analytics",
+                    "status": "read",
+                    "window": "1 to 30 Oct",
+                },
+                {
+                    "id": "posthog",
+                    "label": "PostHog",
+                    "status": "skipped",
+                    "note": "Not connected.",
+                },
+            ],
+            "could_not_check": [
+                "Signups from social: PostHog is not connected.",
+            ],
+            "method_note": "Posts published 1 to 30 Oct, with their lifetime counts as of the last sync. Visits are Google Analytics sessions in the Organic Social channel.",
+        },
+        "files": {
+            "AGENTS.md": "67715f21fe0643d9f3de211a7dc4ddf7df27dab5becbb1417ce4cd468b23da0e",
+            "artifact.json": "5585821a2532789b69f32204cda20130d8d547c46c7be046905cb75d966ce356",
+            "data.schema.json": "d5f509b8d7ad8cdb7ff6e6c203d91d9c02d94c6f1093b2e2ba10c07be0b33d74",
+            "icons/icon.svg": "67659e10a398d9ccabdcc37a7ab47601a8cd4071ce56f47ba127ebf84f8654ab",
+            "report.json": "effdd3c6105f7bde3099015314933befac8c3460a2cb997fb1b0ccb274d851ee",
+            "sample.json": "48c6160983a8f59e2d4ede468325e79ef059e45381759270fab88b3bcf04178a",
+            "skills/fill-social-posts/SKILL.md": "4b59cff2f96ec346ac76a05d145f3282d594e1d7f8d98dbbe9d4cedd1c959196",
+            "tests/checks.json": "1c7f62c89c96f653b5236863f5a3089d4b886eb617b320c46ec6bbb60ca901de",
+            "tests/runs/broken.json": "b7155f1890d8fad91e28a50d35b3d70b27570a31c991a116b7751fa9fde9c379",
+            "tests/runs/nothing-moved.json": "0f8dd1814bb3bea27fe832dd14ad5381de26cb710f8cd6b12c607823193a9faf",
+        },
+    },
 }
 
 SKILLS = {
+    "fill-growth-overview": {
+        "artifact": "duct/artifacts/growth-overview",
+        "description": "How to fill the Growth overview report (duct/artifacts/growth-overview) from Search Console, Google Analytics, PostHog, the schedulers, OpenSEO, Google Ads and Mixpanel. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.",
+        "files": {
+            "SKILL.md": "---\nname: fill-growth-overview\ndescription: How to fill the Growth overview report (duct/artifacts/growth-overview) from Search Console, Google Analytics, PostHog, the schedulers, OpenSEO, Google Ads and Mixpanel. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.\n---\n\n# Filling the Growth overview report\n\nThe report's layout is fixed and the app draws it. You return one JSON object,\nthe **run**: the numbers and sentences that fill it. The run is checked against\nthe data schema in `<artifact_plan>` before anything is drawn, and a run that\nfails is not shown. This is how to fill each part so it passes and is true.\n\n## The pulls\n\nTwo windows: the one in the plan, and the same number of days ending the day\nbefore it starts.\n\n| Part of the run | Pull | Notes |\n|---|---|---|\n| `headline` | The totals of the pulls below, both windows | Sessions, organic clicks, signups or key events, post views, spend if ads ran. |\n| `traffic.points` | `ga4_landing_pages` is per page, not per day: use PostHog's daily sessions, or `gsc_daily_performance` clicks when there is no analytics | Name which in `traffic.unit` (\"sessions\" or \"clicks\"). |\n| `channels.items` | `ga4_landing_pages` or `ga4_conversion_paths` subtotals by channel | Sessions per channel, at most 10. |\n| `search.rows` | `gsc_page_performance` and `gsc_query_performance`, both windows | The queries or pages whose clicks changed most; `previous` is the earlier window's clicks. `ctr` is a fraction. |\n| `posts.items` | `social_post_metrics` | Posts published in the window, by views, `sub` the platform. |\n| `product.items` | PostHog's tools or `mixpanel_event_counts` | Signups, activation, retention or the key events, as headline numbers. |\n| `signals`, `actions` | Everything above | Ranked by what they are worth. |\n\n## The fields every growth report shares\n\n- **`window`**: the plan's dates, `from` and `to`, as `YYYY-MM-DD`.\n- **`connected`**: the ids of the sources you read successfully, as the plan\n  names them.\n- **`verdict`**: two sentences with their numbers: what happened and what to\n  do. Not a headline, not \"Growth is up\".\n- **`headline`**: one to six numbers. `value` is the figure as a person reads\n  it (\"4,210\", \"2.3%\", \"7.4\"). `delta` is the earlier figure and its window\n  (\"3,140 in 1 to 30 Sep\"), never a percentage. For a count (sessions, views,\n  signups) also give `now` and `before` as numbers, the two totals you\n  fetched, and the app writes the percentage. For a rate or a position leave\n  them out: a percentage of that change misleads. `tone` is `good`, `bad` or\n  `neutral` by what the change means for the business.\n- **A ranking** (`items`): at most 10, largest first, each `label` and\n  `value` (a number), with `sub` for what the label needs beside it (a post's\n  platform). Give the `unit` once for the list.\n- **A series** (`points`): `{ \"date\": \"YYYY-MM-DD\", \"value\": 142 }`, one a\n  day in date order, 2 to 120 of them, every value one a source returned.\n  Leave out days a source marks as not final, and say so in the `note`.\n- **`signals`**: at most 8, each `win`, `risk` or `watch`, with the number,\n  its window and its source in `impact`, and the one thing to do in `action`.\n- **`actions`**: at most 8, ordered by impact for the effort. `size` is what\n  it is worth with the number behind it, `effort` what it takes, `check` how\n  to tell in two weeks that it worked.\n- **`sources`**: every source the plan named, with `status` `read`, `empty`,\n  `failed` or `skipped` and a note for anything but `read`.\n- **`could_not_check`**: required. Each gap that bears on the verdict, with\n  the source that would close it.\n- **`method_note`**: the filters, row counts and exclusions behind the\n  numbers.\n\n## What to leave out\n\n- A part no source could fill is `null` (or an empty list for `signals` and\n  `actions`), and the reason goes in `could_not_check`. The report leaves\n  that block out. Never fill a part with an estimate so that it shows.\n- A field the schema does not name is refused. Do not add one.\n- No sums, averages or percentages of your own in any field. Where the report\n  shows a change or a share, you give the figures and the app does the sum.\n- A percentage in a sentence (the verdict, a signal) is the one sum you may\n  do, from two totals you fetched, and only when both totals are in the run\n  where a reader can check it.\n\nRead the connector notes for every source you pull from before concluding\nfrom it.\n\n## Before you write it\n\n1. Every number in the run appears in a tool result from this run.\n2. Every fraction (`ctr`, `rage`, `dead`) is 1 or less.\n3. Every `previous` and `before` is from the earlier window.\n4. `could_not_check` names each part you left `null`, and why.\n",
+        },
+    },
+    "fill-product-growth": {
+        "artifact": "duct/artifacts/product-growth",
+        "description": "How to fill the Product report (duct/artifacts/product-growth) from PostHog, Mixpanel or Google Analytics, with Clarity for friction and GrowthBook for experiments. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.",
+        "files": {
+            "SKILL.md": "---\nname: fill-product-growth\ndescription: How to fill the Product report (duct/artifacts/product-growth) from PostHog, Mixpanel or Google Analytics, with Clarity for friction and GrowthBook for experiments. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.\n---\n\n# Filling the Product report\n\nThe report's layout is fixed and the app draws it. You return one JSON object,\nthe **run**: the numbers and sentences that fill it. The run is checked against\nthe data schema in `<artifact_plan>` before anything is drawn, and a run that\nfails is not shown. This is how to fill each part so it passes and is true.\n\n## The pulls\n\nTwo windows: the one in the plan, and the same number of days ending the day\nbefore it starts.\n\n| Part of the run | Pull | Notes |\n|---|---|---|\n| `headline` | PostHog's tools, `mixpanel_event_counts` or `ga4_weekly_users` | Signups, activation, retention, weekly active users. Users are not additive: never sum weeks. |\n| `funnel.items` | A saved funnel (PostHog or Mixpanel) | One item per step, in order, each a count of people. The app shows each step as a share of the first. |\n| `events.points` | `mixpanel_event_counts` daily key events, or PostHog's | One key event per day; name it in `events.unit`. |\n| `friction.rows` | `clarity_friction` per URL | `rage` and `dead` are the share of the page's sessions, as fractions. Clarity keeps three days: give its window in `sources`. |\n| `experiments.rows` | `growthbook_experiments` | `status` as GrowthBook says it, `exposed` the people in it, `result` one short sentence. A stale running experiment says so. |\n| `signals`, `actions` | Everything above | Ranked by what they are worth. |\n\n## The fields every growth report shares\n\n- **`window`**: the plan's dates, `from` and `to`, as `YYYY-MM-DD`.\n- **`connected`**: the ids of the sources you read successfully, as the plan\n  names them.\n- **`verdict`**: two sentences with their numbers: what happened and what to\n  do. Not a headline, not \"Growth is up\".\n- **`headline`**: one to six numbers. `value` is the figure as a person reads\n  it (\"4,210\", \"2.3%\", \"7.4\"). `delta` is the earlier figure and its window\n  (\"3,140 in 1 to 30 Sep\"), never a percentage. For a count (sessions, views,\n  signups) also give `now` and `before` as numbers, the two totals you\n  fetched, and the app writes the percentage. For a rate or a position leave\n  them out: a percentage of that change misleads. `tone` is `good`, `bad` or\n  `neutral` by what the change means for the business.\n- **A ranking** (`items`): at most 10, largest first, each `label` and\n  `value` (a number), with `sub` for what the label needs beside it (a post's\n  platform). Give the `unit` once for the list.\n- **A series** (`points`): `{ \"date\": \"YYYY-MM-DD\", \"value\": 142 }`, one a\n  day in date order, 2 to 120 of them, every value one a source returned.\n  Leave out days a source marks as not final, and say so in the `note`.\n- **`signals`**: at most 8, each `win`, `risk` or `watch`, with the number,\n  its window and its source in `impact`, and the one thing to do in `action`.\n- **`actions`**: at most 8, ordered by impact for the effort. `size` is what\n  it is worth with the number behind it, `effort` what it takes, `check` how\n  to tell in two weeks that it worked.\n- **`sources`**: every source the plan named, with `status` `read`, `empty`,\n  `failed` or `skipped` and a note for anything but `read`.\n- **`could_not_check`**: required. Each gap that bears on the verdict, with\n  the source that would close it.\n- **`method_note`**: the filters, row counts and exclusions behind the\n  numbers.\n\n## What to leave out\n\n- A part no source could fill is `null` (or an empty list for `signals` and\n  `actions`), and the reason goes in `could_not_check`. The report leaves\n  that block out. Never fill a part with an estimate so that it shows.\n- A field the schema does not name is refused. Do not add one.\n- No sums, averages or percentages of your own in any field. Where the report\n  shows a change or a share, you give the figures and the app does the sum.\n- A percentage in a sentence (the verdict, a signal) is the one sum you may\n  do, from two totals you fetched, and only when both totals are in the run\n  where a reader can check it.\n\nRead the connector notes for every source you pull from before concluding\nfrom it.\n\n## Before you write it\n\n1. Every number in the run appears in a tool result from this run.\n2. Every fraction (`ctr`, `rage`, `dead`) is 1 or less.\n3. Every `previous` and `before` is from the earlier window.\n4. `could_not_check` names each part you left `null`, and why.\n",
+        },
+    },
     "fill-search-growth": {
         "artifact": "duct/artifacts/search-growth",
         "description": "How to fill the Search growth report (duct/artifacts/search-growth) from Search Console, OpenSEO and Google Analytics. Read before writing a run of it, what each field must hold, which pull it comes from, and what to leave out when a source cannot answer.",
         "files": {
             "SKILL.md": "---\nname: fill-search-growth\ndescription: How to fill the Search growth report (duct/artifacts/search-growth) from Search Console, OpenSEO and Google Analytics. Read before writing a run of it, what each field must hold, which pull it comes from, and what to leave out when a source cannot answer.\n---\n\n# Filling the Search growth report\n\nThe report's layout is fixed and the app draws it. You return one JSON object,\nthe **run**: the numbers and sentences that fill it. The run is checked against\nthe data schema in `<artifact_plan>` before anything is drawn, and a run that\nfails is not shown. This is how to fill each part so it passes and is true.\n\n## The pulls\n\nTwo windows: the one in the plan, and the same number of days ending the day\nbefore it starts. Fetch both for every table you fill.\n\n| Part of the run | Pull | Notes |\n|---|---|---|\n| `headline` | `gsc_page_performance` totals, both windows | Page totals, never a sum of query rows: most clicks have no query. |\n| `queries.rows` | `gsc_query_performance`, both windows | `previous` is the same query's clicks in the earlier window. |\n| `pages.rows` | `gsc_page_performance`, both windows | Roll up locale and www variants of one page before choosing rows. |\n| `clicks.points` | `gsc_daily_performance`, this window | One point a day. Leave out every row with `final: false`: those days are still being counted, and drawn they read as a fall. Without Search Console, use OpenSEO's daily clicks when its tools return them; otherwise `clicks` is `null`. |\n| `rankings.rows` | OpenSEO tracked keywords | `null` without OpenSEO. |\n| `signals` | `gsc_query_page` | Cannibalisation and a query landing on the wrong page only show there. |\n\nRead the connector notes for every source you pull from before concluding\nfrom it.\n\n## The fields\n\n- **`window`**: the plan's dates, `from` and `to`, as `YYYY-MM-DD`.\n- **`connected`**: the ids of the sources you read successfully, as the plan\n  names them.\n- **`verdict`**: two sentences with their numbers: what happened and what to\n  do. Not a headline, not \"Search is growing\".\n- **`headline`**: one to six numbers. `value` is the figure as a person reads\n  it (\"4,210\", \"2.3%\", \"7.4\"). `delta` is the earlier figure and its window\n  (\"3,140 in 1 to 30 Sep\"), never a percentage. For a count (clicks,\n  impressions, sessions) also give `now` and `before` as numbers, the two\n  totals you fetched, and the app writes the percentage. For a rate or a\n  position leave them out: a percentage of that change misleads. `tone` is\n  `good`, `bad` or `neutral` by what the change means for the site: a lower\n  average position is `good`.\n- **`queries.rows` and `pages.rows`**: at most 25, the rows whose clicks\n  changed most between the two windows, gains and losses both, largest change\n  first. Each number is a number, never text:\n  - `clicks`: this window. `previous`: the earlier window, or `null` when the\n    row did not appear in it or you could not fetch it. The app subtracts; you\n    do not write the change.\n  - `ctr`: a fraction between 0 and 1 (`0.042`, not `4.2` and not `\"4.2%\"`).\n  - `position`: the average position, 1 or more.\n- **`clicks.points`**: `{ \"date\": \"YYYY-MM-DD\", \"value\": 142 }`, one a day in\n  date order, 2 to 120 of them. Every value is one a source returned. When\n  you left provisional days out, say how many and why in `clicks.note`.\n- **`signals`**: at most 8, each `win`, `risk` or `watch`, with the number,\n  its window and its source in `impact`, and the one thing to do in `action`.\n- **`actions`**: at most 8, ordered by clicks at stake for the effort. `size`\n  is what it is worth with the number behind it, `effort` what it takes,\n  `check` how to tell in two weeks that it worked.\n- **`sources`**: every source the plan named, with `status` `read`, `empty`,\n  `failed` or `skipped` and a note for anything but `read`.\n- **`could_not_check`**: required. Each gap that bears on the verdict, with\n  the source that would close it.\n- **`method_note`**: the filters, row counts and exclusions behind the\n  numbers.\n\n## What to leave out\n\n- A part no source could fill is `null` (`clicks`, `queries`, `pages`,\n  `rankings`) or an empty list (`signals`, `actions`), and the reason goes in\n  `could_not_check`. The report leaves that block out. Never fill a part with\n  an estimate so that it shows.\n- A field the schema does not name is refused. Do not add one.\n- No sums, averages or percentages of your own in any field. Where the report\n  shows a change, you give both figures and the app does the sum: `clicks`\n  and `previous` in a row, `now` and `before` in a headline number.\n- A percentage in a sentence (the verdict, a signal) is the one sum you may\n  do, from two totals you fetched, and only when both totals are in the run\n  where a reader can check it.\n\n## Before you write it\n\n1. Every number in the run appears in a tool result from this run.\n2. `ctr` values are all 1 or less.\n3. Every `previous` is from the earlier window, not this one.\n4. No point in `clicks.points` is a day the source marked `final: false`.\n5. `could_not_check` says what is missing, including the daily chart when\n   `clicks` is `null`.\n",
+        },
+    },
+    "fill-social-posts": {
+        "artifact": "duct/artifacts/social-posts",
+        "description": "How to fill the Social posts report (duct/artifacts/social-posts) from the schedulers' post metrics, with Google Analytics or PostHog for the visits posts sent. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.",
+        "files": {
+            "SKILL.md": "---\nname: fill-social-posts\ndescription: How to fill the Social posts report (duct/artifacts/social-posts) from the schedulers' post metrics, with Google Analytics or PostHog for the visits posts sent. Read before writing a run of it: which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.\n---\n\n# Filling the Social posts report\n\nThe report's layout is fixed and the app draws it. You return one JSON object,\nthe **run**: the numbers and sentences that fill it. The run is checked against\nthe data schema in `<artifact_plan>` before anything is drawn, and a run that\nfails is not shown. This is how to fill each part so it passes and is true.\n\n## The pulls\n\nTwo windows: the one in the plan, and the same number of days ending the day\nbefore it starts.\n\n| Part of the run | Pull | Notes |\n|---|---|---|\n| `headline` | `social_post_metrics` totals; social sessions from Google Analytics or PostHog | Posts published, views, engagement rate, visits from social. |\n| `posts.items` | `social_post_metrics` | Posts published in the window by views, at most 10, `sub` the platform. |\n| `platforms.items` | `social_post_metrics` subtotals by platform | Views per platform. The app shows each one's share; do not write it. |\n| `referrals.points` | Daily sessions in the social channels, from PostHog's tools | `null` when only Google Analytics is connected: its landing-page pull has no days. |\n| `signals`, `actions` | Everything above | Which posts and platforms earned, which did not, and the cadence. |\n\n## The fields every growth report shares\n\n- **`window`**: the plan's dates, `from` and `to`, as `YYYY-MM-DD`.\n- **`connected`**: the ids of the sources you read successfully, as the plan\n  names them.\n- **`verdict`**: two sentences with their numbers: what happened and what to\n  do. Not a headline, not \"Growth is up\".\n- **`headline`**: one to six numbers. `value` is the figure as a person reads\n  it (\"4,210\", \"2.3%\", \"7.4\"). `delta` is the earlier figure and its window\n  (\"3,140 in 1 to 30 Sep\"), never a percentage. For a count (sessions, views,\n  signups) also give `now` and `before` as numbers, the two totals you\n  fetched, and the app writes the percentage. For a rate or a position leave\n  them out: a percentage of that change misleads. `tone` is `good`, `bad` or\n  `neutral` by what the change means for the business.\n- **A ranking** (`items`): at most 10, largest first, each `label` and\n  `value` (a number), with `sub` for what the label needs beside it (a post's\n  platform). Give the `unit` once for the list.\n- **A series** (`points`): `{ \"date\": \"YYYY-MM-DD\", \"value\": 142 }`, one a\n  day in date order, 2 to 120 of them, every value one a source returned.\n  Leave out days a source marks as not final, and say so in the `note`.\n- **`signals`**: at most 8, each `win`, `risk` or `watch`, with the number,\n  its window and its source in `impact`, and the one thing to do in `action`.\n- **`actions`**: at most 8, ordered by impact for the effort. `size` is what\n  it is worth with the number behind it, `effort` what it takes, `check` how\n  to tell in two weeks that it worked.\n- **`sources`**: every source the plan named, with `status` `read`, `empty`,\n  `failed` or `skipped` and a note for anything but `read`.\n- **`could_not_check`**: required. Each gap that bears on the verdict, with\n  the source that would close it.\n- **`method_note`**: the filters, row counts and exclusions behind the\n  numbers.\n\n## What to leave out\n\n- A part no source could fill is `null` (or an empty list for `signals` and\n  `actions`), and the reason goes in `could_not_check`. The report leaves\n  that block out. Never fill a part with an estimate so that it shows.\n- A field the schema does not name is refused. Do not add one.\n- No sums, averages or percentages of your own in any field. Where the report\n  shows a change or a share, you give the figures and the app does the sum.\n- A percentage in a sentence (the verdict, a signal) is the one sum you may\n  do, from two totals you fetched, and only when both totals are in the run\n  where a reader can check it.\n\nRead the connector notes for every source you pull from before concluding\nfrom it.\n\n## Before you write it\n\n1. Every number in the run appears in a tool result from this run.\n2. Every fraction (`ctr`, `rage`, `dead`) is 1 or less.\n3. Every `previous` and `before` is from the earlier window.\n4. `could_not_check` names each part you left `null`, and why.\n",
         },
     },
 }
