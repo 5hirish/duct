@@ -26,7 +26,7 @@ import { msg } from "@lingui/core/macro";
 import { AgentEvent, ErrorCode, PAUSE_EVENTS } from "./agentEvents";
 import { Phase } from "./agentPhase";
 import { StepStatus } from "./agentSteps";
-import { activityFromEvent } from "./toolActivity";
+import { activityFromEvent, withChild } from "./toolActivity";
 
 export const Action = Object.freeze({
   EVENT:          "event",          // an SSE frame
@@ -582,6 +582,16 @@ function reduceEvent(state, event, at = 0) {
     case AgentEvent.TOOL_ACTIVITY: {
       const activity = activityFromEvent(event);
       if (!activity?.id) return state;
+      if (activity.parentId) {
+        // A helper's call joins its helper's row. With no such row (an
+        // event that outran it) it is dropped: the helper's answer carries
+        // what it found either way.
+        const at = state.messages.findIndex((m) => m.role === Row.ACTIVITY && m.activity?.id === activity.parentId);
+        if (at < 0) return state;
+        const messages = state.messages.slice();
+        messages[at] = { ...messages[at], activity: withChild(messages[at].activity, activity) };
+        return { ...state, messages };
+      }
       // The same call arrives twice — running, then its verdict — and the
       // card updates in place. The streaming bubble closes first, because a
       // tool runs between sentences: the prose either side of it then stays

@@ -26,7 +26,7 @@ any part by clicking on it. It ships in five pieces, the cheapest test first.
 | A | Comment on any part of a report; Duct answers there and fixes it | Yes, in today's document pane | Ready, first |
 | B | The agent builds a report for a question no report answers | Yes | Ready |
 | C | Save a report as your own; it runs every week | Yes on built-ins; needs B for new ones | Ready, after B |
-| D | One session uses every tool and brings in helpers | Yes, in chat | Ready, waits on #532 pricing it |
+| D | One session uses every tool and brings in helpers | Yes, in chat | Built: Spawn in the insights chat |
 | E | `/canvas`: a session's whole job on one page | Needs A, B, D | Backlog until A's four-week read |
 
 The riskiest assumption is that people correct by pointing rather than
@@ -47,25 +47,27 @@ No piece adds a table, and nothing stores an objective.
 
 ## The coordinator picks its own helpers
 
-D adds one agent type on the shared session loop, assembled from the tool
-builders that exist. Its one new tool is **Spawn**: the model writes a
-helper's instructions and names the capabilities it needs.
+D adds no agent type. **Spawn** is one more tool in the insights chat: the
+model writes a helper's instructions and names the capabilities it needs, and
+Duct turns those names into tools from the chat's own set
+(`agents/insights/spawn.py`). A helper never gets a tool the chat lacks.
 
 | Capability | Reaches | Writes? | Pauses? |
 |---|---|---|---|
-| Read data | Connector fetchers | No | No |
-| Read web | Search and fetch | No | No |
-| Read files | The session's artifacts and uploads | No | No |
-| Draft text | Content drafting | A draft only | No |
-| Edit one artifact | One named artifact's runs | That artifact | No |
-| Publish | PostBridge, Zernio | Outside Duct | **Always** |
+| `read_data` | Connector fetchers, connector notes, skills | No | No |
+| `read_web` | Search and fetch | No | No |
+| `read_files` | The project's artifacts and memory | No | No |
+| `edit_report` | `BuildReport`, pinned to one named report | That report | No |
+| Draft text, Publish | Not offered yet | | |
 
-Helpers cannot spawn helpers, at most four run at once, and a run stops at a
-cost cap. Parallel readers are where multi-agent pays; parallel writers
-conflict. No ad account changes in v1: those stay with the insights agent.
+Helpers cannot spawn helpers, at most four run at once, and the helpers
+started for one message stop at $1 between them. Parallel readers are where multi-agent pays;
+parallel writers conflict. No ad account changes: those stay with the
+insights agent. Publishing waits until a pause raised inside a helper is
+proven to come back through the chat.
 
-Today a helper's own tool calls are invisible in the transcript; D streams
-them under its row, and decides whether skills move to deepagents' middleware.
+A helper's own tool calls stream under its Spawn row while it works. They are
+live only: a reloaded chat shows the Spawn row and the helper's answer.
 
 ## A comment is a message with an address
 

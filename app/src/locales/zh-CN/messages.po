@@ -722,6 +722,10 @@ msgstr "{name} 已完成"
 msgid "{name} is not on this computer"
 msgstr "{name} 不在此电脑上"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr "{name} 正在处理"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} 需要你的输入"
@@ -745,6 +749,10 @@ msgstr "{name} 预览"
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
 msgstr "{name} 遇到了问题"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
+msgstr "{name} 已汇报"
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — send images, PDFs or text files."
@@ -1507,6 +1515,10 @@ msgstr "对于 {channelLabel} 来说，这是一个很好的默认值，直到�
 #: src/components/content/PublishReviewPanel.jsx
 msgid "A guess until it has been tested on five of your published posts."
 msgstr "在你的 5 个已发布帖子中测试前，这只是猜测。"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
+msgstr "一个助手"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "A helper agent answered"

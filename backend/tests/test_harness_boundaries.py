@@ -85,6 +85,7 @@ ADAPTERS: dict[str, str] = {
     "agents/content/tools.py":              "LangChain tool binder (content tools)",
     "agents/insights/data_tools.py":        "LangChain binder: FetchData + connector notes",
     "agents/insights/report_tools.py":      "LangChain binder: BuildReport (a report the agent designs)",
+    "agents/insights/spawn_tools.py":       "LangChain binder: Spawn (helpers the insights agent describes itself)",
     "agents/tools/execution_tools.py":      "binder pair: build_execution_tools_lc / _mcp_server",
 
     # -- Named harness shims.

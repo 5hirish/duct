@@ -427,6 +427,20 @@ report you built, revise that report with BuildReport and its artifact_id, \
 not a new one."""
 
 
+# Mounted with Spawn (agents/insights/spawn_tools.py), in interactive chats.
+# The tool's description carries the contract; this says when helpers pay.
+SPAWN_CAPABILITY = """\
+## Helpers
+
+**Spawn** brings in a helper with its own context and only the reach you \
+give it. Helpers pay when a question spans sources: start one per source in \
+the same turn and they read in parallel, then you compare what they bring \
+back. For one quick read, call the tool yourself. A helper sees nothing of \
+this conversation, so its task carries the question, the window and what to \
+return. You stay the one who answers: check helpers' numbers against each \
+other and the person's question before you use them."""
+
+
 CONNECTED_TOOLS_CAPABILITY = """\
 ## Tools the user connected
 
@@ -535,6 +549,7 @@ def build_insights_system_prompt(
     can_execute: bool = False,
     can_use_connected_tools: bool = False,
     can_build_reports: bool = False,
+    can_spawn: bool = False,
     deliverable: str = DELIVERABLE_BRIEF,
 ) -> str:
     """The cache-stable system instruction for an insights session.
@@ -591,6 +606,7 @@ def build_insights_system_prompt(
                 *([EXECUTION_CAPABILITY] if can_execute else []),
                 *([CONNECTED_TOOLS_CAPABILITY] if can_use_connected_tools else []),
                 *([REPORT_CAPABILITY] if can_build_reports else []),
+                *([SPAWN_CAPABILITY] if can_spawn else []),
                 MEMORY_DISCIPLINE,
                 BOUNDARIES,
             ]

@@ -805,6 +805,10 @@ msgstr "{name} が完了しました"
 msgid "{name} is not on this computer"
 msgstr "{name} はこのコンピューター上にありません"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr "{name} が作業中"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} に入力が必要です"
@@ -828,6 +832,10 @@ msgstr "{name} プレビュー"
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
 msgstr "{name} で問題が発生しました"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
+msgstr "{name} が報告しました"
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — send images, PDFs or text files."
@@ -1695,6 +1703,10 @@ msgstr "{channelLabel} の良いデフォルトです。5 件の投稿に数値�
 #: src/components/content/PublishReviewPanel.jsx
 msgid "A guess until it has been tested on five of your published posts."
 msgstr "公開済みの投稿5件でテストされるまでは推測に過ぎません。"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
+msgstr "ヘルパー"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "A helper agent answered"

@@ -805,6 +805,10 @@ msgstr "{name} is done"
 msgid "{name} is not on this computer"
 msgstr "{name} is not on this computer"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr "{name} is working"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} needs your input"
@@ -828,6 +832,10 @@ msgstr "{name} preview"
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
 msgstr "{name} ran into a problem"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
+msgstr "{name} reported back"
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — send images, PDFs or text files."
@@ -1695,6 +1703,10 @@ msgstr "A good default for {channelLabel} until five posts have numbers."
 #: src/components/content/PublishReviewPanel.jsx
 msgid "A guess until it has been tested on five of your published posts."
 msgstr "A guess until it has been tested on five of your published posts."
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
+msgstr "A helper"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "A helper agent answered"

@@ -1,0 +1,240 @@
+"""LangChain binder for Spawn (framework-free rules: ``agents/insights/spawn.py``).
+
+One tool. The model names a helper, writes its task and the capabilities it
+needs; this builds the helper's graph (``deep_session.build_helper_agent``,
+the one module allowed to), runs it to its answer, and hands the answer back
+as the tool's result.
+
+Three things the obvious version gets wrong:
+
+* **The helper runs in a clean LangChain context.** Called from inside a
+  tool, a graph inherits the parent run's config: its callbacks would stream
+  the helper's tokens into the person's chat, and its checkpointer would
+  write the helper into the parent's thread. The run is a task on a copy of
+  the context with the inherited config cleared.
+* **So its usage is counted here.** With the parent's callbacks gone, the
+  parent's usage tracker never sees a helper's model calls; each one is
+  turned into the same TOKEN_USAGE event (scope ``subagent``) and emitted
+  through the session's emit, which records it, and added to the budget.
+* **Its tool calls are rows under the Spawn row.** The parent's hooks never
+  see a helper's calls either, so the allowlisted ones are emitted here as
+  TOOL_ACTIVITY with ``parent_id`` set to the Spawn call. They are live
+  only: a reloaded thread shows the Spawn row and its answer, not the rows
+  under it.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextvars
+import logging
+from typing import Any, Callable
+
+from pydantic import BaseModel, Field
+
+from agents.core.errors import safe_excerpt
+from agents.core.telemetry import tool_span
+from agents.core.tool_calls import current_tool_call_id
+from agents.insights.spawn import (
+    BUILD_REPORT_TOOL,
+    MAX_ANSWER_CHARS,
+    MAX_PARALLEL,
+    SPAWN_TOOL,
+    Budget,
+    Capability,
+    capability_lines,
+    check_request,
+    helper_prompt,
+    helper_tools,
+)
+
+logger = logging.getLogger(__name__)
+
+SPAWN_DESCRIPTION = f"""Bring in a helper for one part of the job, so it runs beside you in its own context.
+
+Use it to read several sources at once (one helper per source, started in the same turn, up to {MAX_PARALLEL} run together), or to hand off a long read whose details you do not need in your own context. Do not use it for one quick fetch: call the tool yourself.
+
+Arguments:
+- name: a short name the person sees, such as "Google Ads reader".
+- task: everything the helper needs, because it sees nothing of this conversation: the question, the window, the entities, and what to bring back.
+- capabilities: what it may reach, any of:
+{capability_lines()}
+- report: with edit_report only, the artifact_id of the one report it may revise.
+
+The reply is the helper's report. Check its numbers against each other before you use them. Helpers cannot ask the person, start helpers, propose changes, publish or remember; you do those. Helpers started for one message share a budget: once it is spent, Spawn starts none and you answer with what you have."""
+
+
+class SpawnArgs(BaseModel):
+    name: str = Field(description="A short name the person sees.")
+    task: str = Field(description="The helper's whole instruction: question, window, entities, what to bring back.")
+    capabilities: list[str] = Field(description="What it may reach: " + ", ".join(c.value for c in Capability))
+    report: str = Field("", description="With edit_report: the artifact_id of the one report it may revise.")
+
+
+def build_spawn_tool_lc(
+    *,
+    tools: list[Any],
+    llm: Any,
+    model: Any,
+    emit: Callable[[dict], Any],
+    limits: Any,
+    budget: Budget | None = None,
+    identity: str = "",
+    provider: Any = None,
+    log_prefix: str = "insights-v1",
+) -> list:
+    """Spawn as a StructuredTool over the parent's ``tools``. ``llm`` runs the
+    helpers (the runner passes its cheaper verify model when it has one) and
+    ``model`` names it for pricing."""
+    from langchain_core.tools import StructuredTool
+
+    budget = budget or Budget()
+    slots = asyncio.Semaphore(MAX_PARALLEL)
+
+    async def spawn(name: str, task: str, capabilities: list[str], report: str = "") -> str:
+        with tool_span(tool_name=SPAWN_TOOL, agent_name=log_prefix):
+            problems = check_request(name, task, capabilities, report)
+            if problems:
+                return "No helper was started. Fix each of these and call Spawn again:\n" + "\n".join(f"- {p}" for p in problems)
+            if budget.exhausted:
+                return (
+                    f"No helper was started: helpers for this message have spent ${budget.spent:.2f} of "
+                    f"${budget.cap:.2f}. Answer with what you have, or do the read yourself."
+                )
+            picked = helper_tools(tools, capabilities)
+            if Capability.EDIT_REPORT.value in capabilities:
+                picked = [_pinned_report(t, report.strip()) if t.name == BUILD_REPORT_TOOL else t for t in picked]
+            if not picked:
+                return "No helper was started: none of those capabilities is available in this chat."
+            parent_id = current_tool_call_id()
+            from agents.core.deep_session import build_helper_agent
+
+            graph = build_helper_agent(
+                llm=llm,
+                tools=picked,
+                system_prompt=helper_prompt(capabilities, report.strip()),
+                limits=limits,
+                identity=identity,
+                provider=provider,
+            )
+            async with slots:
+                # A copy of this context with LangChain's inherited run config
+                # cleared: see the module docstring.
+                from langchain_core.runnables.config import var_child_runnable_config
+
+                context = contextvars.copy_context()
+                context.run(var_child_runnable_config.set, None)
+                run = _run_helper(graph, task, parent_id=parent_id, emit=emit, model=model, budget=budget, limits=limits)
+                try:
+                    return await asyncio.create_task(run, context=context)
+                except Exception as exc:  # noqa: BLE001 — a tool fails as text, never raises
+                    logger.warning("%s: helper %r failed", log_prefix, name, exc_info=True)
+                    return f"The helper stopped with an error: {safe_excerpt(exc)}"
+
+    return [
+        StructuredTool.from_function(
+            coroutine=spawn,
+            name=SPAWN_TOOL,
+            description=SPAWN_DESCRIPTION,
+            args_schema=SpawnArgs,
+        )
+    ]
+
+
+async def _run_helper(graph: Any, task: str, *, parent_id: str, emit: Callable, model: Any, budget: Budget, limits: Any) -> str:
+    """One helper, to its last answer. Its allowlisted tool calls become rows
+    under ``parent_id``; each model call is priced, emitted and budgeted."""
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+    from agents.core.activity import activity_hooks
+    from agents.core.lc import UsageTracker
+
+    async def nested(payload: dict) -> None:
+        await emit({**payload, "parent_id": parent_id})
+
+    async def _no_use(*_: Any) -> None:
+        return None
+
+    async def _no_result(*_: Any) -> None:
+        return None
+
+    on_use, on_result = activity_hooks(nested, _no_use, _no_result)
+    tracker = UsageTracker(model)
+    # The parent's usage scope for a call in a nested namespace.
+    scope = {"langgraph_checkpoint_ns": "tools:spawn"}
+    answer, stopped = "", False
+
+    async def _priced(message: Any) -> None:
+        event = tracker.feed(message, scope) or tracker.flush()
+        if event is None:
+            return
+        budget.add(event.get("cost_usd"))
+        try:
+            await emit(event)
+        except Exception:  # noqa: BLE001 — the bill's row, never the run
+            logger.debug("spawn: usage emit failed", exc_info=True)
+
+    stream = graph.astream(
+        {"messages": [HumanMessage(content=task)]},
+        config={"recursion_limit": getattr(limits, "recursion", 100)},
+        stream_mode="updates",
+    )
+    async for update in stream:
+        for value in (update or {}).values():
+            messages = value.get("messages") if isinstance(value, dict) else None
+            for message in messages or []:
+                if isinstance(message, AIMessage):
+                    await _priced(message)
+                    for call in message.tool_calls or []:
+                        await on_use(call.get("name", ""), call.get("args") or {}, call.get("id") or "")
+                    text = _text(message.content)
+                    if text and not message.tool_calls:
+                        answer = text
+                elif isinstance(message, ToolMessage):
+                    await on_result(message.name or "", message.content, message.tool_call_id, message.status == "error")
+        if budget.exhausted:
+            stopped = True
+            break
+    if stopped:
+        await stream.aclose()
+    answer = answer.strip() or "The helper finished without a report."
+    if len(answer) > MAX_ANSWER_CHARS:
+        answer = answer[:MAX_ANSWER_CHARS] + "\n[cut: the helper's report was longer]"
+    if stopped:
+        answer += f"\n\n[Stopped early: helpers for this message reached the ${budget.cap:.2f} budget.]"
+    return answer
+
+
+def _text(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return ""
+
+
+def _pinned_report(tool: Any, report: str) -> Any:
+    """BuildReport with ``report`` fixed: the helper revises that report and
+    can neither start a new one nor reach another."""
+    from langchain_core.tools import StructuredTool
+    from pydantic import create_model
+
+    fields = {
+        name: (field.annotation, field)
+        for name, field in tool.args_schema.model_fields.items()
+        if name != "report"
+    }
+    args = create_model("PinnedBuildReportArgs", **fields)
+
+    async def build(**kwargs: Any) -> Any:
+        return await tool.ainvoke({**kwargs, "report": report})
+
+    return StructuredTool.from_function(
+        coroutine=build,
+        name=tool.name,
+        description=tool.description + f"\n\nThis helper revises one report only: {report}. Every call stores its next version.",
+        args_schema=args,
+    )
+
+
+__all__ = ["SPAWN_DESCRIPTION", "SpawnArgs", "build_spawn_tool_lc"]

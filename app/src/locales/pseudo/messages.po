@@ -805,6 +805,10 @@ msgstr ""
 msgid "{name} is not on this computer"
 msgstr ""
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr ""
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr ""
@@ -827,6 +831,10 @@ msgstr ""
 
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
+msgstr ""
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
 msgstr ""
 
 #: src/components/workspace/ChatInput.jsx
@@ -1688,6 +1696,10 @@ msgstr ""
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "A guess until it has been tested on five of your published posts."
+msgstr ""
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
 msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx

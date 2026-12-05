@@ -805,6 +805,10 @@ msgstr "{name} ha terminado"
 msgid "{name} is not on this computer"
 msgstr "{name} no está en este equipo"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr "{name} está trabajando"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} necesita tu aportación"
@@ -828,6 +832,10 @@ msgstr "vista previa de {name}"
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
 msgstr "{name} encontró un problema"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
+msgstr "{name} ha informado"
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — send images, PDFs or text files."
@@ -1695,6 +1703,10 @@ msgstr "Un buen valor predeterminado para {channelLabel} hasta que cinco publica
 #: src/components/content/PublishReviewPanel.jsx
 msgid "A guess until it has been tested on five of your published posts."
 msgstr "Una suposición hasta que se haya probado en cinco de tus publicaciones."
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
+msgstr "Un ayudante"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "A helper agent answered"

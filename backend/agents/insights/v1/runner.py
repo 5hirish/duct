@@ -426,6 +426,25 @@ class AutonomousInsightsRunner:
             )
             tools += report_tools
 
+        # Helpers the model describes itself (agents/insights/spawn.py): a
+        # live chat only, where someone watches what they read. Built after
+        # BuildReport so an edit_report helper can be given it, and before
+        # AskUserQuestion, which no helper may have.
+        spawn_tools: list[Any] = []
+        if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None and replay is None:
+            from agents.insights.spawn_tools import build_spawn_tool_lc
+
+            spawn_tools = build_spawn_tool_lc(
+                tools=list(tools),
+                llm=verify_llm or llm,
+                model=(self._verify[1] if verify_llm is not None and self._verify else self.model),
+                emit=emit,
+                limits=LIMITS,
+                identity="" if injected_llm else credential_identity(self._api_key),
+                provider=None if injected_llm else self.provider,
+            )
+            tools += spawn_tools
+
         if interactive and session is not None and emit is not None:
             tools.append(
                 build_ask_user_tool(
@@ -467,6 +486,7 @@ class AutonomousInsightsRunner:
             can_execute=bool(execution_tools),
             can_use_connected_tools=bool(mcp_tools),
             can_build_reports=bool(report_tools),
+            can_spawn=bool(spawn_tools),
             deliverable=deliverable,
         )
         if on_system_prompt is not None:

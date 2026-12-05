@@ -4138,6 +4138,36 @@ export const SCENES = [
     ),
   },
   {
+    id: "activity-helpers",
+    state: "two helpers reading side by side",
+    group: "AgentChat",
+    title: "Helpers the agent brought in",
+    note: "Spawn: the agent names a helper, writes its task and picks what it may read. Each helper is one row; its own tool calls sit under it, indented, while it works. One is still reading, the other has reported back with a short summary.",
+    render: () => (
+      <div className="max-w-xl">
+        <ActivityGroup
+          activities={[
+            {
+              id: "s1", kind: "subagent", tool: "Spawn", status: "running", title: "Google Ads reader",
+              meta: { brief: "Read Google Ads spend and trials for November, by campaign.", capabilities: ["read_data"] },
+              children: [
+                { id: "s1a", kind: "data", status: "success", title: "google_ads_campaigns", source: "google_ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+                { id: "s1b", kind: "data", status: "running", title: "google_ads_search_terms", source: "google_ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+              ],
+            },
+            {
+              id: "s2", kind: "subagent", tool: "Spawn", status: "success", title: "Search Console reader",
+              meta: { summary: "Brand queries held at 2,140 clicks; non-brand fell 12% after Nov 14." },
+              children: [
+                { id: "s2a", kind: "data", status: "success", title: "gsc_queries", source: "gsc", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+              ],
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
     id: "activity-images",
     state: "two images the agent drew",
     group: "AgentChat",

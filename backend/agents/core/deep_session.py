@@ -481,6 +481,33 @@ def _tool_call_id(request: Any) -> str:
         return ""
 
 
+def build_helper_agent(
+    *,
+    llm: Any,
+    tools: list[Any],
+    system_prompt: str,
+    limits: RunLimits,
+    identity: str = "",
+    provider: Provider | None = None,
+) -> Any:
+    """A helper the model asked for at run time (``Spawn``,
+    ``agents/insights/spawn.py``): its own instructions, only the tools its
+    capabilities allow, and the guards every sub-agent mounts.
+
+    deepagents' ``task`` tool dispatches only to sub-agents declared when the
+    graph is built, so a helper whose tools are chosen by the model needs a
+    graph of its own. No thread and no checkpointer: a helper's run is one
+    bounded loop inside one tool call, and it never pauses, because no tool
+    it can be given pauses (``tests/test_spawn.py``).
+    """
+    return create_agent(
+        model=llm,
+        tools=tools,
+        system_prompt=system_prompt,
+        middleware=subagent_middleware(limits, identity=identity, provider=provider),
+    )
+
+
 def subagent_middleware(
     limits: RunLimits,
     *,
@@ -950,6 +977,7 @@ __all__ = [
     "DeepSession",
     "RunLimits",
     "build_deep_session_agent",
+    "build_helper_agent",
     "fallback_chain",
     "inspect_thread",
     "recorder_tool_hooks",
