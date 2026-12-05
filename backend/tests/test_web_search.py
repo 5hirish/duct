@@ -83,7 +83,7 @@ def test_anthropic_gets_fetch_plus_the_built_in():
     "provider,model",
     [
         (Provider.GOOGLE_GENAI, ModelName.GEMINI_3_8_FLASH),
-        (Provider.GOOGLE_GENAI, ModelName.GEMINI_2_5_FLASH),
+        (Provider.GOOGLE_GENAI, ModelName.GEMINI_3_5_FLASH_LITE),
         (Provider.OPENAI, ModelName.GPT_6_1_SOL),
         (Provider.OPENROUTER, ModelName.OR_KIMI_K3),
     ],
@@ -163,7 +163,7 @@ def test_live_ducts_search_returns_a_grounded_answer_with_sources():
 @_needs_key
 @pytest.mark.live
 @pytest.mark.parametrize(
-    "model", [ModelName.GEMINI_2_5_FLASH.value, ModelName.GEMINI_3_8_FLASH.value]
+    "model", [ModelName.GEMINI_3_5_FLASH_LITE.value, ModelName.GEMINI_3_8_FLASH.value]
 )
 def test_live_gemini_refuses_its_own_search_beside_a_function_tool(model):
     """The measurement this whole design rests on.
@@ -215,7 +215,7 @@ def test_live_gemini_search_alone_is_accepted():
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     llm = ChatGoogleGenerativeAI(
-        model=ModelName.GEMINI_2_5_FLASH.value, google_api_key=os.environ["GEMINI_API_KEY"]
+        model=ModelName.GEMINI_3_5_FLASH_LITE.value, google_api_key=os.environ["GEMINI_API_KEY"]
     )
     reply = asyncio.run(llm.bind_tools([{"google_search": {}}]).ainvoke(
         "What is one trending short-form video format this week?"
