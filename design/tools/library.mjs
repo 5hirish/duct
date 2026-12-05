@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { COMPONENTS } from "./components.mjs";
+import { HEADER, SIDEBAR } from "./shell.mjs";
 import { REPO, themeCss, tokens } from "./tokens.mjs";
 
 const req = createRequire(import.meta.url);
@@ -268,7 +269,9 @@ if (legacy) {
 if (opt("--from")) {
   const canvas = JSON.parse(readFileSync(opt("--from"), "utf8"));
   const ours = new Set(PAGES.map((p) => p.id));
-  for (const [p, b] of Object.entries(canvas.boards || {})) if (ours.has(b.page) && !boards[p]) delete canvas.boards[p];
+  // The app's frame shares the Components page but is layout.mjs's (shell.mjs makes it).
+  const frame = new Set([`${SIDEBAR}.dc.html`, `${HEADER}.dc.html`]);
+  for (const [p, b] of Object.entries(canvas.boards || {})) if (ours.has(b.page) && !boards[p] && !frame.has(p)) delete canvas.boards[p];
   canvas.boards = { ...canvas.boards, ...boards };
   canvas.order = [...(canvas.order || []).filter((p) => !boards[p] && canvas.boards[p]), ...Object.keys(boards)];
   canvas.notes = { ...Object.fromEntries(Object.entries(canvas.notes || {}).filter(([id]) => !id.startsWith("lib-"))), ...notes };

@@ -80,6 +80,24 @@ Every app board links `duct-theme.css` after the app's stylesheet. Change a colo
 
 To ship it, change `tokens.css` and `theme.css` in `app/src/app/styles/`; the next refresh rewrites the file from the code. Type sizes and spacing live only in the code.
 
+## The app's frame is imported, never pasted
+
+Every app board imports one sidebar and one top bar instead of carrying a copy. Copies drift: on 5 Dec 2026 the canvas held four sidebars. A design drawn on a stale copy designs an app that no longer exists.
+
+```
+ capture ──► shell.mjs cuts the frame out ──► app-sidebar.dc.html ─┐
+                                              app-header.dc.html  ─┼─► every board: <dc-import name="app-sidebar" active="Home">
+                                                                   │
+ a refresh rebuilds both from the app, so every board follows ─────┘
+```
+
+| Part | What a board sets |
+| --- | --- |
+| `app-sidebar` | `active`: the lit item. `proposed`: nav items a ticket's design adds before the app has them (`proposed="Editor Studio"`), shown only on the boards that name them |
+| `app-header` | the breadcrumb: `section`, `subsection` (each with a `-href` board) and `page` |
+
+Both sit on the **🧩 Components** page. A top bar the part can't redraw whole (a back link, two pages in a row) stays the board's own, and `shell.mjs` names it. Never paste a frame into a board: copy a board, and its imports come with it.
+
 ## A board is the app, not a drawing of it
 
 Each board is the screen's own rendered markup, with the app's own stylesheet and fonts. So it matches the app to within font smoothing, and it reflows the way the app does. Resize one to 390 and it becomes the phone layout; add `dark` to its root and it turns dark. The board check proves both at every size.
@@ -95,12 +113,13 @@ Three things are adapted, because a canvas cannot hold them:
 With the app's dev server running (`npm --prefix app run dev`):
 
 1. `node design/tools/capture.mjs`: shoots every screen at every size and writes the boards. About ten minutes.
-2. `node design/tools/board-check.mjs --size <id>`, once per size in `VARIANTS` (1440, 1440-dark, 1100, 390, 820, 1180, 2560, 3840): renders each board at that size and theme beside the app's picture there, and fails on a mean difference over 3.
-3. `node design/tools/layout.mjs --from <live canvas.json> --ds <system link>`: lays out the cover and the workspace pages, and keeps what people added. Give a new screen a row in its `PAGES`; until then it lands last on its group's page.
-4. `node design/tools/assets.mjs plan --map <live project/assets.json>`, upload each batch it stages to the canvas's asset store, then `record` and `apply`. The canvas serves only stylesheets, scripts and JSON, so every picture and font has to live in that store.
-5. `node design/tools/design-system.mjs`: rebuilds the tokens, the stylesheet and the component previews.
-6. `node design/tools/library.mjs --from <live canvas.json> --images <map>`: redraws Foundations and Components from them. `--images` maps a preview's picture to its canvas upload.
-7. Publish both with the Artifact tool. That step is Claude's, not a script's.
+2. `node design/tools/shell.mjs <OUT>/boards --proposed-from <live app-sidebar.dc.html>`: cuts the frame out of every board into its two parts. The live sidebar carries the nav items designs propose. `layout.mjs` refuses a board that still holds a copy.
+3. `node design/tools/board-check.mjs --size <id>`, once per size in `VARIANTS` (1440, 1440-dark, 1100, 390, 820, 1180, 2560, 3840): renders each board at that size and theme beside the app's picture there (an imported part drawn in place), and fails on a mean difference over 3.
+4. `node design/tools/layout.mjs --from <live canvas.json> --ds <system link>`: lays out the cover and the workspace pages, and keeps what people added. Give a new screen a row in its `PAGES`; until then it lands last on its group's page.
+5. `node design/tools/assets.mjs plan --map <live project/assets.json>`, upload each batch it stages to the canvas's asset store, then `record` and `apply`. The canvas serves only stylesheets, scripts and JSON, so every picture and font has to live in that store.
+6. `node design/tools/design-system.mjs`: rebuilds the tokens, the stylesheet and the component previews.
+7. `node design/tools/library.mjs --from <live canvas.json> --images <map>`: redraws Foundations and Components from them. `--images` maps a preview's picture to its canvas upload.
+8. Publish both with the Artifact tool. That step is Claude's, not a script's.
 
 **Check it worked:** board-check passes at all eight sizes, `assets.mjs apply` finds nothing the canvas cannot load, and the cover and each workspace page's blue note carry the new date and commit.
 
