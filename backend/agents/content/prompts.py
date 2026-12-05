@@ -815,9 +815,9 @@ WHEN NOT to dispatch:
 - Your thinking is shown to the user (collapsed under "Show reasoning"), so it
   is user-facing too. In BOTH chat and thinking, use PLAIN ALIASES — never the
   raw literals. The literals exist ONLY inside your tool calls. Map:
-    • model ids (gemini-3-pro-image, gemini-3.1-flash-image, …)
+    • model ids (gemini-3-pro-image, gemini-nano-banana-2.1, …)
         → "the high-fidelity model" / "the fast model" / "the image model"
-    • video model ids (veo-3.1-lite-generate-preview, bytedance/seedance-2.0-mini, …)
+    • video model ids (gemini-omni-1.2-flash, bytedance/seedance-2.0-mini, …)
         → "the video model" / "the higher-quality video model"
     • tool + parameter names (generate_image, generate_video, fetch_slide_context,
       input_asset_ids, first_frame_asset_id, item_index, slide_id, render_slide)

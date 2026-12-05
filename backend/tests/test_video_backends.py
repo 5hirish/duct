@@ -1,9 +1,8 @@
 """The video seam: the model table, the fit to each model, and both backends.
 
-Offline throughout except the two ``live`` tests at the end. The Veo client is
-driven through a fake of the google-genai async surface it calls (models,
-operations, files); the OpenRouter client through ``httpx.MockTransport``, so
-each test asserts on the request that would have gone over the wire.
+Offline throughout except the two ``live`` tests at the end. Both clients are
+driven through ``httpx.MockTransport``, so each test asserts on the request
+that would have gone over the wire.
 """
 
 from __future__ import annotations
@@ -12,22 +11,19 @@ import asyncio
 import base64
 import json
 import os
-from types import SimpleNamespace
-
 import httpx
 import pytest
 
 from agents.models import (
     DEFAULT_VIDEO_MODELS,
     MODEL_LABELS,
-    VIDEO_PRICE_PER_SECOND,
     VIDEO_PROVIDER_ORDER,
+    VIDEO_TOKEN_PRICE,
     Modality,
     Provider,
     VideoModel,
     model_emits,
     provider_of,
-    video_cost_usd,
     video_model_for,
 )
 from service.videos import (
@@ -46,7 +42,7 @@ CLIP = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 
 
-def _request(model=VideoModel.VEO_3_1_LITE, **kw) -> GenerateVideoRequest:
+def _request(model=VideoModel.GEMINI_OMNI_1_2_FLASH, **kw) -> GenerateVideoRequest:
     return GenerateVideoRequest(prompt="a kettle boils, slow push-in", model=model, **kw)
 
 
@@ -66,21 +62,27 @@ def test_every_video_model_has_a_provider_a_caps_row_and_a_name():
     assert set(DEFAULT_VIDEO_MODELS) == set(VIDEO_PROVIDER_ORDER)
 
 
-def test_a_veo_clip_is_priced_at_every_resolution_it_serves_and_seedance_is_not_guessed():
+def test_every_gemini_video_model_is_priced_and_seedance_is_not_guessed():
     """Seedance's price is the one OpenRouter reports for each job; a table row
     would be an estimate standing in for an exact figure."""
-    for model in (VideoModel.VEO_3_1, VideoModel.VEO_3_1_FAST, VideoModel.VEO_3_1_LITE):
-        for resolution in VIDEO_CAPS[model].resolutions:
-            assert video_cost_usd(model, resolution.value, 8) is not None, (model, resolution)
-    assert video_cost_usd(VideoModel.VEO_3_1_LITE, "720p", 8) == 0.40
-    assert VideoModel.OR_SEEDANCE_2_0_MINI not in VIDEO_PRICE_PER_SECOND
-    assert video_cost_usd(VideoModel.OR_SEEDANCE_2_0_MINI, "720p", 8) is None
+    for model in VideoModel:
+        assert (model in VIDEO_TOKEN_PRICE) == (provider_of(model) is Provider.GOOGLE_GENAI), model
 
 
 def test_a_model_the_key_cannot_reach_becomes_that_keys_default():
-    assert video_model_for(Provider.GOOGLE_GENAI, VideoModel.OR_SEEDANCE_2_5) is VideoModel.VEO_3_1_LITE
+    assert video_model_for(Provider.GOOGLE_GENAI, VideoModel.OR_SEEDANCE_2_5) is VideoModel.GEMINI_OMNI_1_2_FLASH
     assert video_model_for(Provider.OPENROUTER, VideoModel.OR_SEEDANCE_2_5) is VideoModel.OR_SEEDANCE_2_5
     assert video_model_for(Provider.OPENROUTER) is VideoModel.OR_SEEDANCE_2_0_MINI
+
+
+@pytest.mark.parametrize("retired", ["veo-3.1-lite-generate-preview", "veo-3.1-generate-preview"])
+def test_a_saved_veo_pick_lands_on_omni(retired):
+    """Google shut every Veo id down on 2026-10-22 (#492): a pick that still
+    names one is "a clip", not an error."""
+    from agents.engines import preferred_video_model
+
+    assert video_model_for(Provider.GOOGLE_GENAI, retired) is VideoModel.GEMINI_OMNI_1_2_FLASH
+    assert preferred_video_model(retired) is None
 
 
 def test_only_the_two_video_providers_have_a_backend():
@@ -98,7 +100,7 @@ def test_a_request_the_model_serves_is_sent_as_it_is():
 
 @pytest.mark.parametrize(
     ("asked", "model", "made"),
-    [(10, VideoModel.VEO_3_1_LITE, 8), (5, VideoModel.VEO_3_1, 6), (3, VideoModel.VEO_3_1_FAST, 4),
+    [(20, VideoModel.GEMINI_OMNI_1_2_FLASH, 15), (2, VideoModel.GEMINI_OMNI_1_2_FLASH, 3),
      (20, VideoModel.OR_SEEDANCE_2_0_MINI, 15), (30, VideoModel.OR_SEEDANCE_2_5, 30)],
 )
 def test_a_length_is_fitted_to_the_nearest_the_model_makes(asked, model, made):
@@ -107,24 +109,25 @@ def test_a_length_is_fitted_to_the_nearest_the_model_makes(asked, model, made):
     assert (notes == []) == (asked == made)
 
 
-def test_veo_keeps_the_orientation_it_was_asked_for():
+def test_omni_keeps_the_orientation_it_was_asked_for():
     portrait, _ = fit_request(_request(aspect_ratio=VideoAspectRatio.SQUARE_1_1))
     landscape, _ = fit_request(_request(aspect_ratio=VideoAspectRatio.LANDSCAPE_4_3))
     assert portrait.aspect_ratio is VideoAspectRatio.PORTRAIT_9_16
     assert landscape.aspect_ratio is VideoAspectRatio.LANDSCAPE_16_9
 
 
-def test_veo_makes_1080p_only_at_eight_seconds_and_says_so():
-    fitted, notes = fit_request(_request(duration_seconds=6, resolution=VideoResolution.P1080))
-    assert fitted.resolution is VideoResolution.P720 and fitted.duration_seconds == 6
-    assert any("1080p" in note for note in notes)
-    kept, _ = fit_request(_request(duration_seconds=8, resolution=VideoResolution.P1080))
-    assert kept.resolution is VideoResolution.P1080
+def test_omni_makes_1080p_at_any_length_and_480p_is_raised_to_720p():
+    kept, notes = fit_request(_request(duration_seconds=6, resolution=VideoResolution.P1080))
+    assert kept.resolution is VideoResolution.P1080 and notes == []
+    raised, notes = fit_request(_request(resolution=VideoResolution.P480))
+    assert raised.resolution is VideoResolution.P720 and notes
 
 
-def test_a_first_to_last_frame_veo_clip_is_eight_seconds():
-    fitted, notes = fit_request(_request(duration_seconds=4), has_last_frame=True)
-    assert fitted.duration_seconds == 8 and notes
+def test_a_first_to_last_frame_omni_clip_is_at_most_ten_seconds():
+    fitted, notes = fit_request(_request(duration_seconds=15), has_last_frame=True)
+    assert fitted.duration_seconds == 10 and notes
+    kept, notes = fit_request(_request(duration_seconds=8), has_last_frame=True)
+    assert kept.duration_seconds == 8 and notes == []
 
 
 def test_seedance_stops_at_720p_and_takes_no_negative_prompt():
@@ -136,98 +139,187 @@ def test_seedance_stops_at_720p_and_takes_no_negative_prompt():
     assert len(notes) == 2
 
 
-# --- the Veo client -----------------------------------------------------------
+# --- the Gemini Omni client ----------------------------------------------------
 
 
-class _FakeGenai:
-    """The google-genai async surface GeminiVeoClient calls, recording each call."""
-
-    def __init__(self, *, polls_until_done=1, response=None, submit_error=None):
-        self.calls: list[tuple[str, dict]] = []
-        self._polls_left = polls_until_done
-        self._response = response if response is not None else SimpleNamespace(
-            generated_videos=[SimpleNamespace(video=SimpleNamespace(mime_type="video/mp4", video_bytes=None))],
-            rai_media_filtered_reasons=None,
-            rai_media_filtered_count=0,
-        )
-        self._submit_error = submit_error
-        fake = self
-
-        class _Models:
-            async def generate_videos(self, **kw):
-                fake.calls.append(("generate_videos", kw))
-                if fake._submit_error is not None:
-                    raise fake._submit_error
-                return fake._operation(done=fake._polls_left <= 0)
-
-        class _Operations:
-            async def get(self, operation):
-                fake.calls.append(("operations.get", {}))
-                fake._polls_left -= 1
-                return fake._operation(done=fake._polls_left <= 0)
-
-        class _Files:
-            async def download(self, *, file):
-                fake.calls.append(("files.download", {"file": file}))
-                return CLIP
-
-        self.aio = SimpleNamespace(models=_Models(), operations=_Operations(), files=_Files())
-
-    def _operation(self, *, done):
-        return SimpleNamespace(done=done, error=None, response=self._response if done else None, result=None)
+def _usage(video=46_336, thought=617, inputs=2_230) -> dict:
+    """The usage block a completed interaction carried on 2026-12-05."""
+    return {
+        "total_input_tokens": inputs,
+        "total_output_tokens": video,
+        "output_tokens_by_modality": [{"modality": "video", "tokens": video}],
+        "total_thought_tokens": thought,
+    }
 
 
-def _veo(fake, **kw):
-    from service.google.gemini.veo import GeminiVeoClient
-
-    return GeminiVeoClient("", client=fake, sleep=_no_sleep, **kw)
+_CLIP_URI = "https://generativelanguage.googleapis.com/v1beta/files/clip123:download?alt=media"
 
 
-def test_veo_submits_polls_and_downloads_the_clip():
-    fake = _FakeGenai(polls_until_done=2)
-    clip = asyncio.run(_veo(fake).generate_video(
-        _request(duration_seconds=6), first_frame=VideoFrame(PNG, "image/png"),
-    ))
+class _Omni:
+    """A fake of POST /interactions → GET /interactions/{id}, then the clip's
+    file: GET /files/{name} until ACTIVE → GET its download link. ``video``
+    is the output part, a URI by default as ``delivery: "uri"`` asks."""
 
-    assert clip.data == CLIP and clip.mime_type == "video/mp4" and clip.cost_usd is None
-    assert [name for name, _ in fake.calls] == [
-        "generate_videos", "operations.get", "operations.get", "files.download",
+    def __init__(self, statuses=("in_progress", "completed"), *, create_status=200,
+                 create_body=None, final=None, error=None, video=None,
+                 file_states=("PROCESSING", "ACTIVE"), download_status=200):
+        self.requests: list[httpx.Request] = []
+        self._statuses = list(statuses)
+        self._create_status = create_status
+        self._create_body = create_body
+        self._final = final
+        self._error = error
+        self._video = video or {"type": "video", "mime_type": "video/mp4", "uri": _CLIP_URI}
+        self._file_states = list(file_states)
+        self._download_status = download_status
+
+    def _interaction(self, status: str) -> dict:
+        body: dict = {"id": "v1_abc", "status": status, "object": "interaction"}
+        if status == "completed":
+            body.update(self._final if self._final is not None else {
+                "usage": _usage(),
+                "steps": [
+                    {"type": "user_input", "content": [{"type": "text", "text": "…"}]},
+                    {"type": "thought", "content": [{"type": "thought", "text": "…"}]},
+                    {"type": "model_output", "content": [self._video]},
+                ],
+            })
+        elif self._error is not None:
+            body["error"] = self._error
+        return body
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if request.method == "POST":
+            if self._create_status >= 400:
+                return httpx.Response(self._create_status, json=self._create_body or {})
+            return httpx.Response(200, json=self._create_body or self._interaction("in_progress"))
+        if request.url.path.endswith(":download"):
+            return httpx.Response(self._download_status, content=CLIP, headers={"content-type": "video/mp4"})
+        if "/files/" in request.url.path:
+            state = self._file_states.pop(0) if self._file_states else "ACTIVE"
+            return httpx.Response(200, json={"name": "files/clip123", "state": state})
+        status = self._statuses.pop(0) if self._statuses else "completed"
+        return httpx.Response(200, json=self._interaction(status))
+
+    @property
+    def created(self) -> dict:
+        return json.loads(self.requests[0].content)
+
+
+def _omni(fake, **kw):
+    from service.google.gemini.omni import GeminiOmniClient
+
+    return GeminiOmniClient("gm-test", transport=httpx.MockTransport(fake), sleep=_no_sleep, **kw)
+
+
+def test_omni_creates_a_background_interaction_polls_it_and_prices_its_tokens():
+    fake = _Omni()
+    clip = asyncio.run(_omni(fake).generate_video(_request(duration_seconds=6)))
+
+    assert clip.data == CLIP and clip.mime_type == "video/mp4"
+    # 2,230 in at $1.50, 46,336 video at $12, 617 thought at $9 per million.
+    assert clip.cost_usd == 0.5649
+    assert [(r.method, r.url.path) for r in fake.requests] == [
+        ("POST", "/v1beta/interactions"),
+        ("GET", "/v1beta/interactions/v1_abc"),
+        ("GET", "/v1beta/interactions/v1_abc"),
+        ("GET", "/v1beta/files/clip123"),
+        ("GET", "/v1beta/files/clip123"),
+        ("GET", "/v1beta/files/clip123:download"),
     ]
-    submit = fake.calls[0][1]
-    assert submit["model"] == "veo-3.1-lite-generate-preview"
-    assert submit["image"].image_bytes == PNG
-    config = submit["config"]
-    assert (config.aspect_ratio, config.duration_seconds, config.resolution) == ("9:16", 6, "720p")
-    # The flag every Gemini API call refuses: Veo 3.x always has sound there.
-    assert config.generate_audio is None
+    assert all(r.headers["x-goog-api-key"] == "gm-test" for r in fake.requests)
+    body = fake.created
+    assert body["model"] == "gemini-omni-1.2-flash" and body["background"] is True
+    assert body["input"] == "a kettle boils, slow push-in"
+    # Always by URI: a clip's size does not follow its length, and an inline
+    # clip over 4 MB comes back without its bytes.
+    assert body["response_format"] == {
+        "type": "video", "duration": "6s", "aspect_ratio": "9:16", "resolution": "720p", "delivery": "uri",
+    }
+    assert "generation_config" not in body
 
 
-def test_a_filtered_veo_clip_is_a_safety_error_with_the_reasons():
-    filtered = SimpleNamespace(
-        generated_videos=[], rai_media_filtered_reasons=["The prompt may violate policy."],
-        rai_media_filtered_count=1,
+def test_omni_sends_a_first_and_last_frame_as_images_ahead_of_the_prompt():
+    from service.google.gemini.omni import GeminiOmniClient
+
+    body = GeminiOmniClient.body(
+        _request(negative_prompt="text, warped hands"),
+        first_frame=VideoFrame(PNG, "image/png"),
+        last_frame=VideoFrame(b"last", "image/jpeg"),
     )
+    first, last, prompt = body["input"]
+    assert (first["type"], first["mime_type"], base64.b64decode(first["data"])) == ("image", "image/png", PNG)
+    assert (last["mime_type"], base64.b64decode(last["data"])) == ("image/jpeg", b"last")
+    # Omni has no negative-prompt field; Google's advice is to say it in the prompt.
+    assert prompt == {"type": "text", "text": "a kettle boils, slow push-in\n\nAvoid: text, warped hands"}
+    assert body["generation_config"] == {"video_config": {"task": "image_to_video"}}
+
+
+def test_a_refused_omni_interaction_is_a_safety_error_with_the_reason():
+    fake = _Omni(statuses=("failed",), error={"message": "The prompt was blocked by our safety filters."})
     with pytest.raises(VideoAPIError) as excinfo:
-        asyncio.run(_veo(_FakeGenai(response=filtered)).generate_video(_request()))
+        asyncio.run(_omni(fake).generate_video(_request()))
     assert excinfo.value.code is VideoErrorCode.SAFETY
-    assert "violate policy" in excinfo.value.detail
+    assert "safety filters" in excinfo.value.detail
 
 
-def test_a_veo_clip_that_never_finishes_times_out():
-    fake = _FakeGenai(polls_until_done=1_000)
+def test_an_inline_clip_is_still_read():
+    fake = _Omni(video={"type": "video", "mime_type": "video/mp4", "data": base64.b64encode(CLIP).decode()})
+    clip = asyncio.run(_omni(fake).generate_video(_request()))
+    assert clip.data == CLIP
+    assert not any("/files/" in r.url.path for r in fake.requests)
+
+
+def test_a_completed_interaction_without_a_video_says_why():
+    fake = _Omni(final={"usage": _usage(), "steps": [{"type": "model_output", "content": []}]})
     with pytest.raises(VideoAPIError) as excinfo:
-        asyncio.run(_veo(fake, poll_seconds=10, deadline_seconds=30).generate_video(_request()))
+        asyncio.run(_omni(fake).generate_video(_request()))
+    assert excinfo.value.code is VideoErrorCode.PROVIDER and "no video" in excinfo.value.detail
+
+
+def test_the_key_never_follows_a_clip_link_off_the_gemini_api():
+    fake = _Omni(video={"type": "video", "mime_type": "video/mp4", "uri": "https://elsewhere.example/clip.mp4"})
+    with pytest.raises(VideoAPIError) as excinfo:
+        asyncio.run(_omni(fake).generate_video(_request()))
+    assert "off the Gemini API" in excinfo.value.detail
+    assert not any(r.url.host == "elsewhere.example" for r in fake.requests)
+
+
+def test_a_clip_file_that_fails_or_will_not_download_is_an_error():
+    with pytest.raises(VideoAPIError) as excinfo:
+        asyncio.run(_omni(_Omni(file_states=("FAILED",))).generate_video(_request()))
+    assert "could not prepare" in excinfo.value.detail
+    with pytest.raises(VideoAPIError) as excinfo:
+        asyncio.run(_omni(_Omni(download_status=403)).generate_video(_request()))
+    assert excinfo.value.code is VideoErrorCode.AUTH and excinfo.value.http_status == 403
+
+
+def test_a_clip_file_that_never_turns_active_times_out():
+    fake = _Omni(statuses=("completed",), file_states=["PROCESSING"] * 100)
+    with pytest.raises(VideoAPIError) as excinfo:
+        asyncio.run(_omni(fake, poll_seconds=10, deadline_seconds=30).generate_video(_request()))
+    assert excinfo.value.code is VideoErrorCode.TIMEOUT and "file clip123" in excinfo.value.detail
+
+
+def test_an_omni_clip_that_never_finishes_times_out():
+    fake = _Omni(statuses=["in_progress"] * 100)
+    with pytest.raises(VideoAPIError) as excinfo:
+        asyncio.run(_omni(fake, poll_seconds=10, deadline_seconds=30).generate_video(_request()))
     assert excinfo.value.code is VideoErrorCode.TIMEOUT
-    assert sum(1 for name, _ in fake.calls if name == "operations.get") == 3
+    assert sum(1 for r in fake.requests if r.method == "GET") == 3
 
 
-def test_a_veo_request_it_rejects_is_an_invalid_request():
-    from google.genai import errors
-
-    rejected = errors.ClientError(400, {"error": {"code": 400, "message": "bad duration"}})
+@pytest.mark.parametrize(
+    ("status", "code"),
+    [(400, VideoErrorCode.INVALID), (403, VideoErrorCode.AUTH), (429, VideoErrorCode.PROVIDER)],
+)
+def test_an_omni_create_failure_is_classified(status, code):
+    fake = _Omni(create_status=status, create_body={"error": {"message": "nope"}})
     with pytest.raises(VideoAPIError) as excinfo:
-        asyncio.run(_veo(_FakeGenai(submit_error=rejected)).generate_video(_request()))
-    assert excinfo.value.code is VideoErrorCode.INVALID and excinfo.value.http_status == 400
+        asyncio.run(_omni(fake).generate_video(_request()))
+    assert excinfo.value.code is code and excinfo.value.http_status == status
+    assert len(fake.requests) == 1
 
 
 # --- the OpenRouter client ----------------------------------------------------
@@ -349,15 +441,17 @@ def test_an_openrouter_job_that_never_finishes_times_out():
 
 
 @pytest.mark.live
-def test_live_veo_lite_makes_a_four_second_clip():
-    """Veo 3.1 Lite, 4 s at 720p: $0.20. Catches an id, parameter or SDK drift."""
+def test_live_omni_makes_a_three_second_clip():
+    """Gemini Omni 1.2 Flash, 3 s at 720p: about $0.21. Catches an id, a
+    request-shape or a usage-shape drift."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         pytest.skip("GEMINI_API_KEY not set")
     clip = asyncio.run(video_client_for(Provider.GOOGLE_GENAI, key).generate_video(
-        _request(duration_seconds=4)
+        _request(duration_seconds=3)
     ))
     assert clip.mime_type.startswith("video/") and len(clip.data) > 10_000
+    assert clip.cost_usd is not None and 0.05 < clip.cost_usd < 1.0
 
 
 @pytest.mark.live

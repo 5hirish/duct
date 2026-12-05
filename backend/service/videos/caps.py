@@ -1,8 +1,9 @@
 """What each video model serves, and the one function that fits a request to it.
 
-The models disagree about everything a clip request carries. Veo makes 4, 6
-or 8 seconds, in two ratios, and only makes 1080p at 8 seconds; Seedance 2.0
-Mini makes 4 to 15 seconds and stops at 720p; 2.5 runs to 30. So the table
+The models disagree about everything a clip request carries. Gemini Omni
+makes 3 to 15 seconds in two ratios, and 3 to 10 when it runs from a first to
+a last frame; Seedance 2.0 Mini makes 4 to 15 seconds and stops at 720p; 2.5
+runs to 30. So the table
 states them and every request is fitted to it before it is sent, the same
 rule as the OpenRouter image ``_CAPS``: a clip that came back 8 seconds when
 10 were asked for is a deliverable, a 400 is nothing, and the agent cannot
@@ -12,10 +13,9 @@ Unlike the image clamp, each change also comes back as a sentence, because a
 clip is seconds of someone's post: the agent has to be able to say "that is
 8 seconds, not 10" rather than find out from the player.
 
-Sources: Google's Veo parameter table (ai.google.dev/gemini-api/docs/veo),
-OpenRouter's /api/v1/videos/models, both read 2026-09-29, and the Veo MCP
-server this workspace already runs for the first/last-frame length rule the
-table leaves out.
+Sources: Google's Omni page (ai.google.dev/gemini-api/docs/omni, read
+2026-12-05, and two live calls the same day) and OpenRouter's
+/api/v1/videos/models (read 2026-09-29).
 """
 
 from __future__ import annotations
@@ -37,20 +37,22 @@ class VideoCaps:
     durations: tuple[int, ...]            # ascending
     resolutions: tuple[VideoResolution, ...]
     aspect_ratios: tuple[VideoAspectRatio, ...]
-    #: Veo serves 1080p only on its longest clip…
-    full_hd_needs_longest: bool = False
-    #: …and interpolates a first and last frame only on it too.
-    last_frame_needs_longest: bool = False
+    #: The longest clip the model interpolates between a first and last frame.
+    last_frame_max_seconds: int | None = None
+    #: True when the backend carries a negative prompt, as a field or folded
+    #: into the prompt. Omni has no field; its client writes "Avoid: …".
     negative_prompt: bool = False
     last_frame: bool = True
 
 
-_VEO = VideoCaps(
-    durations=(4, 6, 8),
+# 1080p is upscaled from 720p and costs about half again as much; it is
+# offered because a YouTube upload wants it. 360p and 4K are left out:
+# nothing Duct publishes shows the first well or the second at all.
+_OMNI = VideoCaps(
+    durations=tuple(range(3, 16)),
     resolutions=(_R.P720, _R.P1080),
     aspect_ratios=(_A.PORTRAIT_9_16, _A.LANDSCAPE_16_9),
-    full_hd_needs_longest=True,
-    last_frame_needs_longest=True,
+    last_frame_max_seconds=10,
     negative_prompt=True,
 )
 
@@ -59,9 +61,7 @@ _SEEDANCE_RATIOS = (
 )
 
 VIDEO_CAPS: dict[VideoModel, VideoCaps] = {
-    VideoModel.VEO_3_1: _VEO,
-    VideoModel.VEO_3_1_FAST: _VEO,
-    VideoModel.VEO_3_1_LITE: _VEO,
+    VideoModel.GEMINI_OMNI_1_2_FLASH: _OMNI,
     VideoModel.OR_SEEDANCE_2_5: VideoCaps(
         durations=tuple(range(4, 31)), resolutions=(_R.P480, _R.P720), aspect_ratios=_SEEDANCE_RATIOS,
     ),
@@ -110,11 +110,12 @@ def fit_request(
     notes: list[str] = []
 
     duration = request.duration_seconds
-    if has_last_frame and caps.last_frame_needs_longest and duration != caps.durations[-1]:
-        duration = caps.durations[-1]
+    longest_between_frames = caps.last_frame_max_seconds
+    if has_last_frame and longest_between_frames is not None and duration > longest_between_frames:
+        duration = longest_between_frames
         update["duration_seconds"] = duration
         notes.append(
-            f"A first-to-last-frame clip is {duration} s on this model, so it is {duration} s "
+            f"A first-to-last-frame clip is at most {duration} s on this model, so it is {duration} s "
             f"rather than {request.duration_seconds} s."
         )
     elif duration not in caps.durations:
@@ -138,11 +139,6 @@ def fit_request(
         resolution = _nearest_resolution(resolution, caps.resolutions)
         update["resolution"] = resolution
         notes.append(f"This model does not make {request.resolution.value}; it is {resolution.value}.")
-    if caps.full_hd_needs_longest and resolution is _R.P1080 and duration != caps.durations[-1]:
-        update["resolution"] = _R.P720
-        notes.append(
-            f"1080p needs a {caps.durations[-1]} s clip on this model; the {duration} s clip is 720p."
-        )
 
     if request.negative_prompt and not caps.negative_prompt:
         update["negative_prompt"] = None

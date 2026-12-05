@@ -743,6 +743,12 @@ msgstr ""
 "Für eine Aufgabe, ja: herausfinden, warum sich deine Wachstumszahlen verändert haben und die Änderung innerhalb deiner Leitplanken vornehmen, mit einer Rücknahme. Für alles andere, was Cowork tut, von Dokumenten bis zum Surfen im Web, nein, und es versucht es auch nicht zu sein. Beide zu betreiben ist sinnvoll."
 
 #: compare.html
+msgid ""
+"Fourteen, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, RSS feeds, Stripe and RevenueCat. <0>What each one reads</0>."
+msgstr ""
+"Vierzehn, integriert: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, RSS-Feeds, Stripe und RevenueCat. <0>Was jeder einzelne liest</0>."
+
+#: compare.html
 msgid "Free to self-host"
 msgstr "Kostenlos selbst hosten"
 
@@ -918,12 +924,6 @@ msgid ""
 "Three good tools, three different jobs. An honest comparison by job, checked against each vendor's own site."
 msgstr ""
 "Drei gute Tools, drei verschiedene Aufgaben. Ein ehrlicher Vergleich nach Aufgabe, geprüft anhand der eigenen Website jedes Anbieters."
-
-#: compare.html
-msgid ""
-"Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
-msgstr ""
-"Zwölf, integriert: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe und RevenueCat. <0>Was jeder liest</0>."
 
 #: compare.html
 msgid "What it is"
@@ -2106,6 +2106,12 @@ msgid "Files you upload"
 msgstr "Dateien, die du hochlädst"
 
 #: download.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+msgstr ""
+"Vierzehn Connectoren. Ads, Analytics, Umsatz und Session-Replays, zusammen gelesen für eine Frage."
+
+#: download.html
 msgid "Google sign-in: name, email, avatar"
 msgstr "Google-Anmeldung: Name, E-Mail, Avatar"
 
@@ -2235,12 +2241,6 @@ msgstr ""
 #: download.html
 msgid "The whole picture,<0/>in one <1>window.</1>"
 msgstr "Das ganze Bild,<0/>in einem <1>Fenster.</1>"
-
-#: download.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr ""
-"Zwölf Connectors. Anzeigen, Analytics, Umsatz und Session-Replays, für eine Frage zusammen gelesen."
 
 #: download.html
 msgid "Two ways to run it"
@@ -3427,6 +3427,12 @@ msgstr "Fünf ehrliche <0>Antworten</0>"
 msgid "Four product screens"
 msgstr "Vier Produktbildschirme"
 
+#: index.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+msgstr ""
+"Vierzehn Connectoren. Ads, Analytics, Umsatz und Session-Replays, zusammen gelesen für eine Frage. <0>Was jeder einzelne liest</0>"
+
 #: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "Kostenlose Tools"
@@ -3628,12 +3634,6 @@ msgstr "Die Beiträge der Woche sind fällig."
 #: index.html
 msgid "Three agents, <0>three jobs.</0>"
 msgstr "Drei Agenten, <0>drei Aufgaben.</0>"
-
-#: index.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
-msgstr ""
-"Zwölf Connectors. Anzeigen, Analytics, Umsatz und Session-Replays, für eine Frage zusammen gelesen. <0>Was jeder davon liest</0>"
 
 #: index.html
 msgid ""
@@ -12951,6 +12951,21 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid ""
+#~ "Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
+#~ msgstr ""
+#~ "Zwölf, integriert: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe und RevenueCat. <0>Was jeder liest</0>."
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr ""
+#~ "Zwölf Connectors. Anzeigen, Analytics, Umsatz und Session-Replays, für eine Frage zusammen gelesen."
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr ""
+#~ "Zwölf Connectors. Anzeigen, Analytics, Umsatz und Session-Replays, für eine Frage zusammen gelesen. <0>Was jeder davon liest</0>"
 
 #~ msgid ""
 #~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"

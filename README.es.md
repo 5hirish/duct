@@ -11,7 +11,7 @@
 **Agente de marketing con IA de código abierto: un analista de crecimiento con cada acceso.**
 
 Duct es para profesionales del marketing, dueños de negocio que lo hacen todo solos y equipos pequeños. Conecta Google Ads, GA4,
-Search Console, Mixpanel, Stripe y siete herramientas más, las lee todas a la
+Search Console, Mixpanel, Stripe y nueve herramientas más, las lee todas a la
 vez como lo haría un analista con todos los accesos, recuerda lo que aprende
 sobre tu negocio y, con tu aprobación, cambia cosas en esas herramientas por
 ti. La herramienta de aprobar no existe en la lista que el modelo puede llamar:

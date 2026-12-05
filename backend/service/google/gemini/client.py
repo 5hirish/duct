@@ -4,8 +4,8 @@ One transport for both methods: client.models.generate_content, with any
 reference images attached inline as parts. The Imagen branch that used to
 sit alongside it (generate_images / edit_image with RawReferenceImage +
 Mask/Style/Subject refs) is gone — the imagen-4.0-* models it addressed were
-retired on 2026-08-17, and Google's replacement is gemini-3.1-flash-image,
-which is a generate_content model.
+retired on 2026-08-17, and every Gemini image model since (Nano Banana 2.1
+is the default) is a generate_content model.
 
   generate_image(request) — reference images ride ahead of the prompt.
   edit_image(request, base_bytes, ...) — edit-style continuation from the
@@ -155,9 +155,7 @@ class GeminiImageClient:
             cfg_kwargs["image_config"] = img_cfg
         if request.thinking_level is not None:
             cfg_kwargs["thinking_config"] = types.ThinkingConfig(
-                thinking_level=_collapse_thinking_for_gemini_3_1(
-                    request.model, request.thinking_level
-                ).value
+                thinking_level=_thinking_level_for(request.model, request.thinking_level).value
             )
 
         try:
@@ -226,13 +224,22 @@ def _gemini_image_config(request: Any):
     return types.ImageConfig(**kw) if kw else None
 
 
-def _collapse_thinking_for_gemini_3_1(model: ImageModel, level):
-    """gemini-3.1-flash-image only supports MINIMAL or HIGH; collapse others."""
+def _thinking_level_for(model: ImageModel, level):
+    """The level ``model`` takes nearest to ``level``, rounding a rung it does
+    not have down from LOW and up from MEDIUM. Nano Banana 2.1 takes MINIMAL,
+    MEDIUM and HIGH; 2 Lite only MINIMAL and HIGH (the image-generation docs,
+    2026-12-05). A model not listed is sent the level as asked."""
     from service.images.schema import ThinkingLevel
-    if model == ImageModel.GEMINI_3_1_FLASH_IMAGE:
-        if level in (ThinkingLevel.LOW, ThinkingLevel.MEDIUM):
-            return ThinkingLevel.MINIMAL if level == ThinkingLevel.LOW else ThinkingLevel.HIGH
-    return level
+
+    allowed = {
+        ImageModel.GEMINI_NANO_BANANA_2_1: (ThinkingLevel.MINIMAL, ThinkingLevel.MEDIUM, ThinkingLevel.HIGH),
+        ImageModel.GEMINI_3_1_FLASH_LITE_IMAGE: (ThinkingLevel.MINIMAL, ThinkingLevel.HIGH),
+    }.get(model)
+    if allowed is None or level in allowed:
+        return level
+    if level is ThinkingLevel.LOW:
+        return ThinkingLevel.MINIMAL
+    return ThinkingLevel.HIGH if ThinkingLevel.HIGH in allowed else allowed[-1]
 
 
 # Role hint prepended to multi-reference Gemini-class calls. Without it,

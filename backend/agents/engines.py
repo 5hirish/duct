@@ -244,7 +244,7 @@ def resolve_engine_model(
     """
     default = ENGINE_DEFAULT_MODEL.get(
         (engine, provider),
-        ENGINE_DEFAULT_MODEL.get((engine, ENGINE_DEFAULT_PROVIDER[engine]), ModelName.GEMINI_2_5_FLASH),
+        ENGINE_DEFAULT_MODEL.get((engine, ENGINE_DEFAULT_PROVIDER[engine]), ModelName.GEMINI_3_8_FLASH),
     )
     if provider is Provider.OLLAMA:
         # No catalogue and no fixed default: a picked tag runs as picked, and

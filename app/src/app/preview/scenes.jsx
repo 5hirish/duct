@@ -1405,15 +1405,13 @@ const MODEL_CATALOGUE = {
     { id: "light", default_model: "gemini-3.5-flash-lite", jobs: ["research", "memory", "recap"] },
   ],
   image_models: [
-    { id: "gemini-3.1-flash-image", label: "Gemini 3.1 Flash Image", provider: "google_genai", default: true },
-    { id: "gemini-3-pro-image", label: "Gemini 3 Pro Image", provider: "google_genai" },
+    { id: "gemini-nano-banana-2.1", label: "Nano Banana 2.1", provider: "google_genai", default: true },
+    { id: "gemini-3-pro-image", label: "Nano Banana Pro", provider: "google_genai" },
     { id: "gpt-image-2.5-flare", label: "GPT Image 2.5 Flare", provider: "openai" },
   ],
   image_provider_order: ["google_genai", "openai", "xai"],
   video_models: [
-    { id: "veo-3.1-lite-generate-preview", label: "Veo 3.1 Lite", provider: "google_genai", default: true },
-    { id: "veo-3.1-fast-generate-preview", label: "Veo 3.1 Fast", provider: "google_genai" },
-    { id: "veo-3.1-generate-preview", label: "Veo 3.1", provider: "google_genai" },
+    { id: "gemini-omni-1.2-flash", label: "Gemini Omni 1.2 Flash", provider: "google_genai", default: true },
     { id: "bytedance/seedance-2.0-mini", label: "Seedance 2.0 Mini", provider: "openrouter", default: true },
     { id: "bytedance/seedance-2.5", label: "Seedance 2.5", provider: "openrouter" },
   ],
@@ -1499,9 +1497,9 @@ function TierSummaryScene({
   previewByTier,
   expanded = false,
   imagePick = "",
-  images = { provider: "google_genai", model: "gemini-3.1-flash-image", source: "env" },
+  images = { provider: "google_genai", model: "gemini-nano-banana-2.1", source: "env" },
   videoPick = "",
-  videos = { provider: "google_genai", model: "veo-3.1-lite-generate-preview", source: "env" },
+  videos = { provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" },
   providersById = MODEL_PROVIDERS,
 }) {
   const [open, setOpen] = useState(expanded);
@@ -4110,7 +4108,7 @@ export const SCENES = [
           defaultOpen
           activities={[
             { id: "v1", kind: "video", status: "running", title: "A kettle comes to the boil on a stone counter, slow push-in, morning light", meta: {} },
-            { id: "v2", kind: "video", status: "success", title: "Steam curls off a mug held in two hands, handheld, eye level", meta: { videos: [CLIP], model: "veo-3.1-lite-generate-preview", duration_seconds: 8, cost_usd: 0.4 } },
+            { id: "v2", kind: "video", status: "success", title: "Steam curls off a mug held in two hands, handheld, eye level", meta: { videos: [CLIP], model: "gemini-omni-1.2-flash", duration_seconds: 8, cost_usd: 0.4 } },
             { id: "v3", kind: "video", status: "error", title: "A founder speaks to camera in a sunlit studio", meta: {}, error: "This model won't animate a first frame that shows a realistic person." },
           ]}
         />
@@ -4529,7 +4527,7 @@ export const SCENES = [
           picks={MODEL_PICKS}
           previewByTier={MODEL_PREVIEW_OK}
           imagePick="gpt-image-2.5-flare"
-          images={{ provider: "google_genai", model: "gemini-3.1-flash-image", source: "env" }}
+          images={{ provider: "google_genai", model: "gemini-nano-banana-2.1", source: "env" }}
         />
         <TierSummaryScene
           picks={MODEL_PICKS}
@@ -4553,14 +4551,14 @@ export const SCENES = [
         <TierSummaryScene
           picks={MODEL_PICKS}
           previewByTier={MODEL_PREVIEW_OK}
-          videoPick="veo-3.1-generate-preview"
-          videos={{ provider: "google_genai", model: "veo-3.1-generate-preview", source: "env" }}
+          videoPick="gemini-omni-1.2-flash"
+          videos={{ provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" }}
         />
         <TierSummaryScene
           picks={MODEL_PICKS}
           previewByTier={MODEL_PREVIEW_OK}
           videoPick="bytedance/seedance-2.5"
-          videos={{ provider: "google_genai", model: "veo-3.1-lite-generate-preview", source: "env" }}
+          videos={{ provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" }}
         />
         <TierSummaryScene
           picks={MODEL_PICKS}
