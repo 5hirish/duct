@@ -38,6 +38,7 @@ import asyncio
 import base64
 import json
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -157,7 +158,7 @@ from agents.content.schema import (
     clone_source,
 )
 from agents.content.templates import derive_image_prompts, render_slides_html
-from agents.content.video import OPENING_SECONDS, VIDEO_POST_TYPE, cut_of, publish_asset, video_takes
+from agents.content.video import MAX_STILL_B64, OPENING_SECONDS, VIDEO_POST_TYPE, cut_of, publish_asset, video_takes
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from service import storage
 from service.content_metrics import metric_value
@@ -216,6 +217,25 @@ _NO_VIDEO_KEY = (
     "Video needs an API key from a provider with a video model \u2014 Google Gemini "
     "(Omni) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
 )
+
+# see_opening with no browser to sample the clip. After one 45-second wait
+# goes unanswered, calls in the next five minutes return this at once.
+UNSEEN_OPENING = (
+    "No browser sampled the clip in time (no connected session UI). Judge the opening "
+    "from the clip's prompt and first frame, and say it was not seen."
+)
+STILLS_RETRY_AFTER = 300.0
+
+
+def _is_jpeg_b64(frame: object) -> bool:
+    """A still the browser took: base64 of a JPEG, within the size cap."""
+    if not isinstance(frame, str) or not frame.strip() or len(frame) > MAX_STILL_B64:
+        return False
+    try:
+        return base64.b64decode(frame[:16], validate=True).startswith(b"\xff\xd8\xff")
+    except ValueError:
+        return False
+
 
 _PROVIDER_NAMES = {Provider.GOOGLE_GENAI: "Gemini", Provider.OPENROUTER: "OpenRouter"}
 
@@ -2659,7 +2679,10 @@ def build_content_tools_lc(
                     "uncomposed_slides":     pick.uncomposed,   # published as raw photos (no caption)
                     # A TikTok draft lands without its caption or AI label:
                     # tell the user, and give them the caption to paste.
-                    "left_for_you_in_tiktok": left_for_tiktok(spec, tiktok_draft=bool(tiktok_draft), files=pick.files),
+                    "left_for_you_in_tiktok": left_for_tiktok(
+                        spec, resolve_channel(primary_channel(post.platforms)).id,
+                        tiktok_draft=bool(tiktok_draft), files=pick.files,
+                    ),
                 })
         except GraphBubbleUp:
             # The approval card parks the thread by raising; that is the loop
@@ -2916,40 +2939,32 @@ def build_content_tools_lc(
         try:
             if session.post_id is None:
                 return _err("No current post in this session.")
+            if not vision:
+                # Stills a blind model cannot read would cost a browser round
+                # trip and say nothing.
+                return _err(
+                    "This model can't view images, so the opening can't be seen. Judge it from the "
+                    "clip's prompt and say it was not seen."
+                )
             with _open_db() as db:
                 row, err = _require_post(db, project_id, session.post_id)
                 if err:
                     return err
-                if row.post_type != VIDEO_POST_TYPE or publish_asset(db, row) is None:
+                take = publish_asset(db, row) if row.post_type == VIDEO_POST_TYPE else None
+                if take is None:
                     return _err("This post has no clip to look at: see_opening is for a video post with a chosen take.")
-                post_id = row.id
+                post_id, take_id = row.id, str(take.id)
 
-            render_id = str(uuid4())
-            fut: asyncio.Future = asyncio.get_event_loop().create_future()
-            session.render_futures[render_id] = fut
-            await emit({
-                "event":      ContentEvent.OPENING_STILLS_REQUESTED,
-                "session_id": session.session_id,
-                "post_id":    str(post_id),
-                "render_id":  render_id,
-                "seconds":    list(OPENING_SECONDS),
-            })
-            try:
-                # Longer than a slide: the browser downloads the clip first.
-                frames = await asyncio.wait_for(asyncio.shield(fut), timeout=45.0)
-            except asyncio.TimeoutError:
-                return _err(
-                    "No browser sampled the clip in time (no connected session UI). Judge the opening "
-                    "from the clip's prompt and first frame, and say it was not seen."
-                )
-            finally:
-                session.render_futures.pop(render_id, None)
-            frames = [f for f in (frames if isinstance(frames, list) else []) if isinstance(f, str) and f.strip()]
-            if len(frames) != len(OPENING_SECONDS):
-                return _err(
-                    "The browser couldn't sample the clip. Judge the opening from the clip's prompt and "
-                    "first frame, and say it was not seen."
-                )
+            if (frames := session.opening_stills.get(take_id)) is None:
+                # 0 is never asked; checked first, since the monotonic clock
+                # starts near 0 on a fresh machine.
+                unanswered = session.stills_unanswered_at
+                if unanswered and time.monotonic() - unanswered < STILLS_RETRY_AFTER:
+                    return _err(UNSEEN_OPENING)
+                frames = await _sample_opening(post_id)
+                if isinstance(frames, str):
+                    return frames
+                session.opening_stills[take_id] = frames
             return _image_result(
                 [_image_block(f, "image/jpeg") for f in frames],
                 SeeOpeningResult(
@@ -2962,6 +2977,34 @@ def build_content_tools_lc(
         except Exception as exc:
             logger.exception("see_opening failed")
             return _err(f"see_opening failed: {exc}")
+
+    async def _sample_opening(post_id: UUID) -> list[str] | str:
+        """The browser's stills of the post's cut, or the error to return."""
+        render_id = str(uuid4())
+        fut: asyncio.Future = asyncio.get_event_loop().create_future()
+        session.render_futures[render_id] = fut
+        await emit({
+            "event":      ContentEvent.OPENING_STILLS_REQUESTED,
+            "session_id": session.session_id,
+            "post_id":    str(post_id),
+            "render_id":  render_id,
+            "seconds":    list(OPENING_SECONDS),
+        })
+        try:
+            # Longer than a slide: the browser downloads the clip first.
+            frames = await asyncio.wait_for(asyncio.shield(fut), timeout=45.0)
+        except asyncio.TimeoutError:
+            session.stills_unanswered_at = time.monotonic()
+            return _err(UNSEEN_OPENING)
+        finally:
+            session.render_futures.pop(render_id, None)
+        frames = [f for f in (frames if isinstance(frames, list) else []) if _is_jpeg_b64(f)]
+        if len(frames) != len(OPENING_SECONDS):
+            return _err(
+                "The browser couldn't sample the clip. Judge the opening from the clip's prompt and "
+                "first frame, and say it was not seen."
+            )
+        return frames
 
     async def read_shipped_work(ref: str, path: str = "") -> str:
         from agents.content.feed_read import read_shipped

@@ -24,6 +24,10 @@ from models.content import ContentAsset, ContentPost
 #: them show whether something fills the frame at once and changes by the
 #: time a thumb decides, which one cover frame cannot.
 OPENING_SECONDS: tuple[float, ...] = (0.0, 0.3, 0.6, 1.0, 1.5, 2.0)
+#: The longest still (base64) see_opening takes from the browser. It sends
+#: 360x640 JPEGs of a few tens of KB; this is ample room and keeps a forged
+#: request from parking megabytes in the session.
+MAX_STILL_B64 = 400_000
 
 #: How many takes a post lists, newest first. The player shows these; older
 #: ones stay in the media library.

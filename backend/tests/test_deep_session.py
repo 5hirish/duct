@@ -529,3 +529,18 @@ def test_the_move_is_mounted_only_where_the_provider_needs_it():
 
     assert mounted(Provider.OPENAI) and mounted(Provider.GOOGLE_GENAI)
     assert not mounted(Provider.ANTHROPIC)
+
+
+def test_a_sub_agent_that_sees_pictures_handles_them_as_the_loop_does():
+    """The content review's see_opening returns stills: on OpenAI they must
+    leave the tool message, and once seen they must leave state."""
+    from agents.core.deep_session import subagent_middleware
+    from agents.core.lc import SeenImagePruneMiddleware, ToolImagesInUserTurnMiddleware
+
+    def kinds(provider, sees):
+        return {type(m) for m in subagent_middleware(_limits(), provider=provider, sees_images=sees)}
+
+    assert {SeenImagePruneMiddleware, ToolImagesInUserTurnMiddleware} <= kinds(Provider.OPENAI, True)
+    assert SeenImagePruneMiddleware in kinds(Provider.ANTHROPIC, True)
+    assert ToolImagesInUserTurnMiddleware not in kinds(Provider.ANTHROPIC, True)
+    assert not {SeenImagePruneMiddleware, ToolImagesInUserTurnMiddleware} & kinds(Provider.OPENAI, False)

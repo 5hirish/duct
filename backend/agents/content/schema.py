@@ -93,6 +93,13 @@ class Day(BaseModel):
         "", max_length=200,
         description="A re-cut only: the new opening, verbatim, one of the unused openings listed for that post.",
     )
+
+    @field_validator("recut_of", mode="before")
+    @classmethod
+    def _no_recut(cls, value: object) -> object:
+        # A model fills every field it is shown, and "" is how most of them
+        # say "not a re-cut": refusing it failed a whole plan over a blank.
+        return None if isinstance(value, str) and not value.strip() else value
     # What a day planned from shipped work stands on (agents/content/feed.py):
     # the refs the feed listed, each filled with its title and link before the
     # proposal goes out. Empty for a day planned from goals.
@@ -324,6 +331,12 @@ class ContentSession(BaseAgentSession):
     # render_slide tool to client-side rasterization (same pattern as
     # answer_future for AskUserQuestion).
     render_futures: dict = field(default_factory=dict)
+    # see_opening: the stills already taken, by the take they came from, so a
+    # second look (the review, then the loop) costs no browser round trip;
+    # and when no browser last answered (time.monotonic()), so the next call
+    # in the following minutes says so at once rather than waiting again.
+    opening_stills: dict = field(default_factory=dict)
+    stills_unanswered_at: float = 0.0
     # What this run may spend on images — a *different* provider from the one
     # driving the conversation, so it is resolved separately and can be absent
     # while the run itself is fine (the image tools then decline). Empty is not

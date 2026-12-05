@@ -671,3 +671,11 @@ def test_a_recut_day_names_a_published_post_and_the_opening_it_changes_to(engine
     assert (session.proposal.days[0]["recut_of"], session.proposal.days[0]["opening"]) == (
         str(posted.id), "Most black hair is 1B.",
     )
+
+
+def test_a_blank_recut_of_means_not_a_recut():
+    from agents.content.schema import Day
+
+    day = Day.model_validate({"topic": "x", "pillar": "p", "platforms": ["tiktok"], "recut_of": " "})
+
+    assert day.recut_of is None

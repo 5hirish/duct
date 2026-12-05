@@ -286,3 +286,34 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
         (video_ids[i], (f"spare {i}",)) for i in range(3)
     }
     assert sum(c.days for c in mix.channels) == 10
+
+
+def test_a_recut_skips_the_opening_that_aired_and_each_video_is_recut_once(engine):
+    from sqlmodel import Session
+
+    from models.content import ContentPlan, ContentPost
+
+    project = uuid4()
+    at = datetime(2026, 11, 1, 18, tzinfo=timezone.utc)
+
+    def video(slug, headline):
+        return ContentPost(
+            project_id=project, post_dir_slug=slug, post_type="video", platforms=["tiktok"], topic=slug,
+            posted_at=at, perf={"hold_3s": 30}, slides=[{"headline": headline}],
+            last_assessment={"hooks": ["Draft's own", "Winner", "Third"]},
+        )
+
+    # The draft check put the panel's winner on slide 1, so "Winner" aired.
+    swapped, recut, made_from_recut = video("swapped", "Winner"), video("recut", "Draft's own"), video("again", "Winner")
+    plan = ContentPlan(project_id=project, created_at=at, days=[
+        {"topic": "recut", "platforms": ["tiktok"], "recut_of": str(recut.id), "post_id": str(made_from_recut.id)},
+    ])
+    swapped_id = str(swapped.id)
+    with Session(engine) as db:
+        db.add_all([swapped, recut, made_from_recut, plan])
+        db.commit()
+
+    mix = load_channel_mix(project, ["tiktok"], INTENT_GOAL, 7)
+    (only,) = mix.channels[0].performance.recuts
+
+    assert (only.post_id, only.unused) == (swapped_id, ("Draft's own", "Third"))
