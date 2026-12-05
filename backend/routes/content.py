@@ -762,6 +762,60 @@ async def submit_slide_render(
     return {"status": "ok"}
 
 
+class OpeningStillsResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    render_id: str
+    # One JPEG per second in video.OPENING_SECONDS, base64 with no data:
+    # prefix; empty when the browser could not sample the clip.
+    frames: list[str] = Field(default_factory=list, max_length=12)
+
+
+@router.post("/content/opening-stills/{session_id}")
+async def submit_opening_stills(
+    session_id: str,
+    req: OpeningStillsResult,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> dict:
+    """Resolve a pending see_opening request with the stills the browser took
+    from the clip. Empty frames resolve it as a failure, so the tool says the
+    opening went unseen rather than waiting out its timeout."""
+    _session_for_user(db, user, session_id)
+    session = get_session(session_id)
+    if not session:
+        raise HTTPException(404, "Session not found or expired")
+    fut = session.render_futures.get(req.render_id)
+    if not fut or fut.done():
+        raise HTTPException(400, "No pending request for this id (it may have timed out)")
+    fut.set_result(list(req.frames))
+    return {"status": "ok"}
+
+
+@router.get("/content/clip/{session_id}")
+def get_session_clip(
+    session_id: str,
+    post_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> Response:
+    """The bytes of a video post's chosen take, from this API's own origin,
+    for the browser to sample for see_opening. The clip itself may sit on a
+    media domain the app cannot draw from without tainting its canvas; read
+    through here it is a blob the page owns. The same two gates as slide-doc."""
+    from agents.content.video import publish_asset
+
+    session = _session_for_user(db, user, session_id)
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    if post.project_id != session.project_id:
+        raise HTTPException(404, "Post not found")
+    clip = publish_asset(db, post)
+    data = storage.get_bytes(clip.url) if clip is not None else None
+    if not data:
+        raise HTTPException(404, "This post has no clip to read")
+    return Response(content=data, media_type=clip.mime_type or "video/mp4", headers={"Cache-Control": "no-store"})
+
+
 def _inline_local_images(html: str) -> str:
     """Replace src="/uploads/…" with base64 data URIs so a browser rasterizing
     the doc isn't CORS-tainted (the app + backend are different origins).

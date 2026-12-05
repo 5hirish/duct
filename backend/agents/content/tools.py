@@ -56,6 +56,7 @@ from agents.content.results import (
     LogMetricsResult,
     MarkPostedResult,
     RenderSlideResult,
+    SeeOpeningResult,
     SubmitPlanResult,
     SubmitPostResult,
 )
@@ -156,7 +157,7 @@ from agents.content.schema import (
     clone_source,
 )
 from agents.content.templates import derive_image_prompts, render_slides_html
-from agents.content.video import VIDEO_POST_TYPE, cut_of, video_takes
+from agents.content.video import OPENING_SECONDS, VIDEO_POST_TYPE, cut_of, publish_asset, video_takes
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from service import storage
 from service.content_metrics import metric_value
@@ -2908,6 +2909,60 @@ def build_content_tools_lc(
             logger.exception("render_slide failed")
             return _err(f"render_slide failed: {exc}")
 
+    async def see_opening() -> str | list[dict]:
+        """The current video post's first two seconds as stills, sampled by the
+        browser from the post's cut (the same bridge as render_slide). Saves
+        nothing, so the review sub-agent may call it."""
+        try:
+            if session.post_id is None:
+                return _err("No current post in this session.")
+            with _open_db() as db:
+                row, err = _require_post(db, project_id, session.post_id)
+                if err:
+                    return err
+                if row.post_type != VIDEO_POST_TYPE or publish_asset(db, row) is None:
+                    return _err("This post has no clip to look at: see_opening is for a video post with a chosen take.")
+                post_id = row.id
+
+            render_id = str(uuid4())
+            fut: asyncio.Future = asyncio.get_event_loop().create_future()
+            session.render_futures[render_id] = fut
+            await emit({
+                "event":      ContentEvent.OPENING_STILLS_REQUESTED,
+                "session_id": session.session_id,
+                "post_id":    str(post_id),
+                "render_id":  render_id,
+                "seconds":    list(OPENING_SECONDS),
+            })
+            try:
+                # Longer than a slide: the browser downloads the clip first.
+                frames = await asyncio.wait_for(asyncio.shield(fut), timeout=45.0)
+            except asyncio.TimeoutError:
+                return _err(
+                    "No browser sampled the clip in time (no connected session UI). Judge the opening "
+                    "from the clip's prompt and first frame, and say it was not seen."
+                )
+            finally:
+                session.render_futures.pop(render_id, None)
+            frames = [f for f in (frames if isinstance(frames, list) else []) if isinstance(f, str) and f.strip()]
+            if len(frames) != len(OPENING_SECONDS):
+                return _err(
+                    "The browser couldn't sample the clip. Judge the opening from the clip's prompt and "
+                    "first frame, and say it was not seen."
+                )
+            return _image_result(
+                [_image_block(f, "image/jpeg") for f in frames],
+                SeeOpeningResult(
+                    seconds=list(OPENING_SECONDS),
+                    note="In order. Most viewers decide in these two seconds: a subject filling the frame "
+                         "at 0, a visible change by 0.6, and six different pictures hold them; a held "
+                         "pose or an empty establishing shot loses them.",
+                ),
+            )
+        except Exception as exc:
+            logger.exception("see_opening failed")
+            return _err(f"see_opening failed: {exc}")
+
     async def read_shipped_work(ref: str, path: str = "") -> str:
         from agents.content.feed_read import read_shipped
 
@@ -3250,6 +3305,13 @@ def build_content_tools_lc(
             "connected session UI; if none responds it times out — then proceed "
             "on the raw photo + structured data.",
             SlideIdArgs,
+        ),
+        _bind(
+            see_opening, ContentTool.SEE_OPENING,
+            "SEE a video post's first two seconds: six stills from its chosen clip, at 0, 0.3, "
+            "0.6, 1, 1.5 and 2 s, where most viewers decide. Use it to judge the opening, never "
+            "the cover alone. Saves nothing. Needs a connected session UI; if none responds it "
+            "times out, and the opening goes unseen.",
         ),
         _bind(
             generate_image, ContentTool.GENERATE_IMAGE,

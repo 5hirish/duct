@@ -319,9 +319,10 @@ class ContentSession(BaseAgentSession):
     needs_reprime: bool = False
     resume_primer: str = ""
     todos: list[dict] = field(default_factory=list)
-    # render_id -> asyncio.Future, resolved by the frontend's slide-render POST.
-    # Bridges the agent's render_slide tool to client-side rasterization (same
-    # pattern as answer_future for AskUserQuestion).
+    # render_id -> asyncio.Future, resolved by the frontend's slide-render POST
+    # (or its opening-stills POST, for see_opening). Bridges the agent's
+    # render_slide tool to client-side rasterization (same pattern as
+    # answer_future for AskUserQuestion).
     render_futures: dict = field(default_factory=dict)
     # What this run may spend on images — a *different* provider from the one
     # driving the conversation, so it is resolved separately and can be absent
@@ -540,6 +541,7 @@ class ContentTool(StrEnum):
     FETCH_SLIDE_CONTEXT         = "fetch_slide_context"
     READ_SHIPPED_WORK           = "read_shipped_work"
     RENDER_SLIDE                = "render_slide"
+    SEE_OPENING                 = "see_opening"
     GENERATE_IMAGE              = "generate_image"
     EDIT_IMAGE                  = "edit_image"
     GENERATE_VIDEO              = "generate_video"

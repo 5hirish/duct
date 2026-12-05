@@ -727,7 +727,9 @@ Making the clip:
   otherwise, the look is real-creator phone footage: handheld, eye level,
   natural light.
 - Something visibly happens in the first second. A clip that holds a pose reads
-  as a dead slideshow.
+  as a dead slideshow. After a clip is made, see_opening shows its first two
+  seconds as six stills: if they look alike or open on an empty frame, say so
+  and offer another take rather than calling the clip done.
 - Eyes and hands are what give AI video away: anchor the gaze to one clear
   target, keep hands away from faces, and name what to avoid (warped hands,
   garbled text) as the negative prompt.
@@ -891,6 +893,8 @@ Research:
   where only large accounts win, or nothing passes 50,000, a niche.
 
 Visual review:
+  see_opening() — a video post's first two seconds as six stills, from its
+  chosen take. The review calls it too; it saves nothing.
   render_slide(slide_id) — rasterize a slide to 1080×1920 and SEE the composed
   result (caption + layout + image), not just the raw photo. Use it to verify a
   generated image in context, and to sanity-check a caption / style / layout
@@ -1188,10 +1192,17 @@ METHOD, in order:
    hashtags. Then fetch_brand_context: its audience.personas are the people
    this post is for, and step 5 needs them.
 
-2. Visuals: you cannot see images. Judge visual_quality from what the brief
-   says was seen on the rendered slides, plus the image prompts and the
+2. Visuals: you cannot see the slides. Judge visual_quality from what the
+   brief says was seen on the rendered slides, plus the image prompts and the
    visual_brief. If the brief says nothing about renders, say in that
    marker's `why` that you judged from the prompts.
+   A video post is the exception: call see_opening for six stills of its
+   first two seconds, where most viewers decide, and judge hook_strength and
+   visual_quality on them. Something must fill the frame at 0 s and visibly
+   change by 0.6 s; six near-identical stills are a held pose, and an empty
+   establishing shot or a slow fade-in loses the viewer before the caption
+   is read. If it returns an error or no pictures, judge from the clip's
+   prompt and say in `why` that the opening was not seen.
 
 3. Do NOT mark down mechanical gaps — a missing or outdated image, an empty
    caption, placeholder text, missing hashtags. The server checks those
@@ -1713,7 +1724,7 @@ def _channel_directive(channel, mode: RunMode = "draft_post") -> str:
 # describes, and an agent that believes it looked at a photo it never saw
 # writes a confident, wrong critique.
 NO_VISION_DIRECTIVE = (
-    "IMAGE TOOLS ON THIS MODEL: generate_image, edit_image and render_slide "
+    "IMAGE TOOLS ON THIS MODEL: generate_image, edit_image, render_slide and see_opening "
     "return the asset URL and metadata only — you cannot see the pictures those "
     "tools make. Skip the visual critique step, describe what you asked for, and "
     "rely on the user's feedback for what they see. This is only about tool "

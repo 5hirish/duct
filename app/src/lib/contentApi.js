@@ -167,6 +167,29 @@ export async function postSlideRender(sessionId, { render_id, image_base64, size
   return jsonOrThrow(res);
 }
 
+/** GET a video post's chosen take through the API, as a Blob the page owns. */
+export async function getSessionClip(sessionId, postId) {
+  const res = await fetch(
+    `${BASE}/api/content/clip/${encodeURIComponent(sessionId)}?post_id=${encodeURIComponent(postId)}`,
+    { headers: backendAuthedHeaders() },
+  );
+  if (!res.ok) await throwForStatus(res);
+  return res.blob();
+}
+
+/** POST a clip's opening stills back to resolve the agent's see_opening request. */
+export async function postOpeningStills(sessionId, { render_id, frames }) {
+  const res = await fetch(
+    `${BASE}/api/content/opening-stills/${encodeURIComponent(sessionId)}`,
+    {
+      method: "POST",
+      headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ render_id, frames }),
+    },
+  );
+  return jsonOrThrow(res);
+}
+
 /**
  * GET one slide as stored, whether its post's carousel template draws it,
  * and its pictures as data: URLs: what the render_slide bridge needs to draw

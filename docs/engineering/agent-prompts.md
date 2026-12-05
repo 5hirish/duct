@@ -806,7 +806,7 @@ from it.
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~15,290 tokens
+### System prompt · mode=plan_month · ~15,381 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -1040,7 +1040,9 @@ Making the clip:
   otherwise, the look is real-creator phone footage: handheld, eye level,
   natural light.
 - Something visibly happens in the first second. A clip that holds a pose reads
-  as a dead slideshow.
+  as a dead slideshow. After a clip is made, see_opening shows its first two
+  seconds as six stills: if they look alike or open on an empty frame, say so
+  and offer another take rather than calling the clip done.
 - Eyes and hands are what give AI video away: anchor the gaze to one clear
   target, keep hands away from faces, and name what to avoid (warped hands,
   garbled text) as the negative prompt.
@@ -1204,6 +1206,8 @@ Research:
   where only large accounts win, or nothing passes 50,000, a niche.
 
 Visual review:
+  see_opening() — a video post's first two seconds as six stills, from its
+  chosen take. The review calls it too; it saves nothing.
   render_slide(slide_id) — rasterize a slide to 1080×1920 and SEE the composed
   result (caption + layout + image), not just the raw photo. Use it to verify a
   generated image in context, and to sanity-check a caption / style / layout
@@ -1581,7 +1585,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · ~16,356 tokens
+### System prompt · mode=draft_post · ~16,447 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -1815,7 +1819,9 @@ Making the clip:
   otherwise, the look is real-creator phone footage: handheld, eye level,
   natural light.
 - Something visibly happens in the first second. A clip that holds a pose reads
-  as a dead slideshow.
+  as a dead slideshow. After a clip is made, see_opening shows its first two
+  seconds as six stills: if they look alike or open on an empty frame, say so
+  and offer another take rather than calling the clip done.
 - Eyes and hands are what give AI video away: anchor the gaze to one clear
   target, keep hands away from faces, and name what to avoid (warped hands,
   garbled text) as the negative prompt.
@@ -1979,6 +1985,8 @@ Research:
   where only large accounts win, or nothing passes 50,000, a niche.
 
 Visual review:
+  see_opening() — a video post's first two seconds as six stills, from its
+  chosen take. The review calls it too; it saves nothing.
   render_slide(slide_id) — rasterize a slide to 1080×1920 and SEE the composed
   result (caption + layout + image), not just the raw photo. Use it to verify a
   generated image in context, and to sanity-check a caption / style / layout

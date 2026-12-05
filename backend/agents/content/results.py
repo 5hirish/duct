@@ -50,6 +50,13 @@ class RenderSlideResult(BaseModel):
     note: str = ""
 
 
+class SeeOpeningResult(BaseModel):
+    """The stills see_opening shows, in order, with the second each was taken at."""
+
+    seconds: list[float]
+    note: str = ""
+
+
 class EditSlideResult(BaseModel):
     post_id: str
     slide_id: str

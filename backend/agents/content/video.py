@@ -19,6 +19,12 @@ from sqlmodel import Session, select
 
 from models.content import ContentAsset, ContentPost
 
+#: Where a clip's opening is sampled for see_opening, in seconds. Most people
+#: who leave a short video leave in the first two seconds; six stills across
+#: them show whether something fills the frame at once and changes by the
+#: time a thumb decides, which one cover frame cannot.
+OPENING_SECONDS: tuple[float, ...] = (0.0, 0.3, 0.6, 1.0, 1.5, 2.0)
+
 #: How many takes a post lists, newest first. The player shows these; older
 #: ones stay in the media library.
 MAX_TAKES = 6

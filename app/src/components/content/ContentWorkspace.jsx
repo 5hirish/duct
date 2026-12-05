@@ -13,13 +13,16 @@ import {
   archiveContentConversation,
   contentSessionBody,
   getPost,
+  getSessionClip,
   getSlideRenderDoc,
   getSlideRun,
   mediaUrl,
+  postOpeningStills,
   postSlideRender,
 } from "../../lib/contentApi";
 import { ContentEvent, ContentStep, STEP_LABELS } from "../../lib/contentEvents";
 import { feedFromHistory } from "../../lib/contentFeed";
+import { captureClipStills } from "../../lib/clipCapture";
 import { captureSlideDocToPng } from "../../lib/slideCapture";
 import { carouselRun, templateFor } from "../../lib/carouselRun";
 import { mediaLinks } from "../../lib/artifactFormat";
@@ -187,6 +190,10 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
         handleSlideRender(event, sessionId);
         break;
 
+      case ContentEvent.OPENING_STILLS_REQUESTED:
+        handleOpeningStills(event, sessionId);
+        break;
+
       default:
         break;
     }
@@ -215,6 +222,25 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
     }
     try {
       await postSlideRender(sessionId, { render_id: event.render_id, image_base64: png, sizes });
+    } catch {
+      /* the tool will time out and degrade gracefully */
+    }
+  }
+
+  // The agent asked to SEE a video's first two seconds: read the clip through
+  // the API, sample it at the seconds asked for, and POST the stills back. On
+  // any failure we POST none, so see_opening says the opening went unseen.
+  async function handleOpeningStills(event, sessionId) {
+    if (!sessionId) return;
+    let frames = [];
+    try {
+      const blob = await getSessionClip(sessionId, event.post_id);
+      frames = await captureClipStills(blob, event.seconds || []);
+    } catch {
+      frames = [];
+    }
+    try {
+      await postOpeningStills(sessionId, { render_id: event.render_id, frames });
     } catch {
       /* the tool will time out and degrade gracefully */
     }
