@@ -1585,6 +1585,10 @@ msgid "A scheduled run read your work and proposed nothing"
 msgstr "计划运行读取了你的工作，未提出新建议"
 
 #: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run refreshed a report"
+msgstr "一次定时运行更新了一份报告"
+
+#: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run was cut short"
 msgstr "计划运行提前结束"
 
@@ -3057,6 +3061,10 @@ msgstr "已检查连接的工具"
 msgid "Checked the numbers"
 msgstr "已检查数据"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Checking for a schedule…"
+msgstr "正在查找计划…"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Checking image descriptions…"
 msgstr "正在检查图片描述…"
@@ -3741,6 +3749,10 @@ msgstr "无法记住"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Could not save that."
 msgstr "无法保存。"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Could not set the refresh. Try again."
+msgstr "无法设置更新，请重试。"
 
 #: src/app/(start)/start/page.jsx
 msgid "Could only read the front page — the audit will use that"
@@ -5400,6 +5412,10 @@ msgstr "免费 SEO 审计"
 msgid "Free, and no account needed."
 msgstr "免费，无需账户。"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Fresh numbers every Monday."
+msgstr "每周一更新数据。"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Friendly"
 msgstr "友好"
@@ -6928,6 +6944,10 @@ msgstr "使用你保存的密钥生成图像。提供商将向你收费"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
 msgstr "正在制作视频片段"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Manage"
+msgstr "管理"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Manage Apify in Toolbox"
@@ -8515,6 +8535,10 @@ msgid "Open the project timeline"
 msgstr "打开项目时间线"
 
 #: src/components/schedules/ScheduleCard.jsx
+msgid "Open the report"
+msgstr "打开报告"
+
+#: src/components/schedules/ScheduleCard.jsx
 msgid "Open the run"
 msgstr "打开这次运行"
 
@@ -9881,6 +9905,18 @@ msgstr "刷新数据"
 #~ msgid "Refresh report"
 #~ msgstr "刷新报告"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refresh weekly"
+msgstr "每周更新"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Refreshed the report"
+msgstr "已更新报告"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, with this week's numbers."
+msgstr "每{day} {time}用本周数据更新。"
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr "正在刷新实时数据…"
@@ -10102,6 +10138,10 @@ msgstr "报告错误"
 #: src/components/audit/ShareReport.jsx
 msgid "Report link"
 msgstr "报告链接"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Report refresh"
+msgstr "报告更新"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Report template"
@@ -10588,6 +10628,10 @@ msgstr "销售主导"
 #: src/lib/projectsApi.js
 msgid "Same allowlist as Assisted, fewer questions; assumptions go in the brief."
 msgstr "与 Assisted 具有相同的允许列表，问题更少；假设写入简报。"
+
+#: src/components/insights/ReportSchedule.jsx
+#~ msgid "Same sections, fresh numbers, every Monday."
+#~ msgstr "同样的板块，每周一换上新数据。"
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -12474,6 +12518,10 @@ msgstr "模型提供商返回了错误。请重试。"
 msgid "The model took too long to answer. Try again."
 msgstr "模型响应时间过长。请重试。"
 
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the new numbers did not fit the report"
+msgstr "新数据与报告不匹配"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "The next plan leans on your own best posts and posting times."
 msgstr "下一个计划将借鉴你自己的最佳帖子和发布时间。"
@@ -12541,6 +12589,14 @@ msgstr "回复已准备就绪，等你确认。"
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "The report could not be written."
 #~ msgstr "报告无法生成。"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "The report it refreshed is gone. Delete this schedule, or ask for the report again."
+msgstr "它更新的报告已被删除。请删除此计划，或重新请求这份报告。"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the report was deleted"
+msgstr "报告已被删除"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -13755,6 +13811,10 @@ msgstr "{from} 周"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Weekdays at {time}, {zone}"
 msgstr "工作日 {time}，{zone}"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Weekly refresh is paused."
+msgstr "每周更新已暂停。"
 
 #: src/components/insights/desk/DeskCards.jsx
 msgid "Welcome back. Take a fresh look?"

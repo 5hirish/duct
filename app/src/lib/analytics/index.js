@@ -109,6 +109,12 @@ export const AnalyticsEvent = {
   ArtifactCommentSent: "artifact_comment_sent",
   ArtifactCommentResolved: "artifact_comment_resolved",
 
+  // A report the agent designed, set to refresh every week
+  // (components/insights/ReportSchedule.jsx). Each refresh is the backend's
+  // `report_refreshed`; scheduled over designed is the read on whether
+  // people come back to a report they asked for once.
+  ReportScheduled: "report_scheduled",
+
   // Acquisition — the denominator for everything below.
   SignUp: "sign_up",
 

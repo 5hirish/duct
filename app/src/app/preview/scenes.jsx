@@ -337,9 +337,12 @@ function PinnedReportScene() {
 
 // A report the agent built, in the insights pane with comment pins live.
 // The row is the backend's fixture, as stored; a comment gets a canned reply.
-const DESIGNED_ROW = { id: "6c1f5d1e-designed", title: DESIGNED_FIXTURE.run.title, meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run };
+const DESIGNED_ROW = {
+  id: "6c1f5d1e-designed", group_id: "6c1f5d1e-group", title: DESIGNED_FIXTURE.run.title,
+  meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
+};
 
-function DesignedReportScene() {
+function DesignedReportScene({ schedule = null }) {
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
   const onSend = useCallback((text, pin) => {
@@ -352,6 +355,8 @@ function DesignedReportScene() {
       <BriefPane
         brief={{ title: DESIGNED_ROW.title, version: 1, format: "run", content: "", row: DESIGNED_ROW }}
         pins={{ threads, onSend, onResolve, disabled: false }}
+        projectId="preview"
+        schedule={schedule}
       />
     </div>
   );
@@ -4227,6 +4232,14 @@ export const SCENES = [
     render: () => <DesignedReportScene />,
   },
   {
+    id: "brief-designed-report-scheduled",
+    state: "a report the agent built · refreshing weekly",
+    group: "InsightsWorkspace",
+    title: "The same report, set to refresh every Monday",
+    note: "After Refresh weekly: the bar says when the next numbers come, in the reader's language, and Manage goes to the Scheduled page, the one place a schedule is paused or deleted. Each Monday the agent fills the same four sections (the bar before it is set says only “Fresh numbers every Monday”: the sections staying put is what the reader assumes, and the longer line wrapped at 390px) for a window as long as this one and stores version 2, 3 and on; a run that does not fit stores nothing. Check: the bar is one line at 390px and never pushes the verdict below the fold.",
+    render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
+  },
+  {
     id: "brief-markdown",
     state: "a written markdown brief",
     group: "InsightsWorkspace",
@@ -5348,7 +5361,7 @@ export const SCENES = [
   },
   {
     id: "schedule-card-states",
-    state: "waiting on you, running, needs you, on release, paused",
+    state: "waiting on you, running, needs you, on release, a report refresh, paused",
     group: "ScheduleCard",
     title: "Scheduled: one card per schedule",
     note: "The Scheduled page. What runs and when, the host it runs on, the state it is in, the last run with its cost and a way into the conversation it left, and the history behind a fold. What to check: the badge never wraps under the name; Needs you says what to do and links there; a paused card shows no next run.",
@@ -5945,6 +5958,13 @@ const SCHEDULES = [
   { ...SCHEDULE_BASE, id: "s5", name: "Plan on each release", cadence: "on_release", runs_this_month: 1, waiting: false,
     last: { at: "2026-11-06T14:12:00Z", outcome: "proposed", cost_usd: 0.11, conversation_id: "c5" },
     recent: [{ at: "2026-11-06T14:12:00Z", outcome: "proposed" }, { at: "2026-10-22T10:05:00Z", outcome: "proposed" }] },
+  { ...SCHEDULE_BASE, id: "s6", job: "insights.refresh_report", name: "When to stop Google Ads", runs_this_month: 2,
+    config: { report: "6c1f5d1e-group" }, timezone: "Europe/Madrid",
+    last: { at: "2026-11-09T08:12:00Z", outcome: "refreshed", cost_usd: 0.064, artifact_id: "6c1f5d1e-designed" },
+    recent: [
+      { at: "2026-11-09T08:12:00Z", outcome: "refreshed" }, { at: "2026-11-02T08:27:00Z", outcome: "failed" },
+      { at: "2026-11-02T08:11:00Z", outcome: "failed", will_retry: true },
+    ] },
   { ...SCHEDULE_BASE, id: "s4", name: "Paused experiment", enabled: false, next_run_at: null, cadence: "weekdays",
     runs_this_month: 1, mine: false, last: { at: "2026-11-03T08:05:00Z", outcome: "failed", reason: "rate_limited" },
     recent: [{ at: "2026-11-03T08:05:00Z", outcome: "failed" }, { at: "2026-11-02T08:05:00Z", outcome: "proposed" }] },

@@ -43,6 +43,7 @@ import { getProjectById } from "@/lib/projects";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import PinLayer from "@/components/artifacts/PinLayer";
+import ReportSchedule from "@/components/insights/ReportSchedule";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
 import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
@@ -455,7 +456,7 @@ export default function InsightsWorkspace({
             <ArtifactGallery docs={docs} onOpen={(doc) => openGroup(doc.id)} />
           </div>
         ) : (
-          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} pins={pins} />
+          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} pins={pins} projectId={projectId} />
         )}
       </div>
 
@@ -678,7 +679,7 @@ function PaneTab({ active, onClick, children }) {
 // A stored run of an artifact (backend service/artifact_store.py ARTIFACT_RUN_JSON).
 const RUN_TYPE = "application/vnd.duct.artifact-run+json";
 
-export function BriefPane({ brief, writing, empty, loading, pins = null }) {
+export function BriefPane({ brief, writing, empty, loading, pins = null, projectId = "", schedule }) {
   const { t } = useLingui();
   // While it streams there is no parsed version yet, so the front matter has
   // to come off here and the format has to be read from the bytes.
@@ -730,6 +731,9 @@ export function BriefPane({ brief, writing, empty, loading, pins = null }) {
     const body = <StoredArtifactRun artifact={report} pinnable={Boolean(pins)} className="px-4 py-5 @md:px-6" />;
     return (
       <div className="h-full overflow-y-auto">
+        {/* On any version: the schedule names the report, and a refresh
+            fills the newest version's sections. */}
+        <ReportSchedule projectId={projectId} report={report} schedule={schedule} />
         {pins ? (
           <PinLayer
             threads={pins.threads.filter((th) => th.pin.artifact_id === reportId)}

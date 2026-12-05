@@ -142,6 +142,12 @@ the row does (`meta.layout`, `meta.schema`). Only catalogue blocks, so
 nothing in it runs as code. The code is `backend/agents/artifacts/runtime.py`
 and `app/src/lib/designedReport.js`.
 
+**Refresh weekly** keeps it. One press on the report makes a schedule
+(`insights.refresh_report`). Each Monday the agent fills the same sections
+(kept in `meta.sections`) for a window as long as the last one. The result is
+stored as the report's next version. A run that does not fit stores nothing,
+and the Scheduled page says so. The job is in `backend/routes/schedule_jobs.py`.
+
 ## One folder, so it can travel
 
 The folder is whole: the manifest, the layout, the schema, the blocks, an

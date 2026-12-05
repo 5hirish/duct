@@ -676,7 +676,7 @@ Why did CPA jump last week?
 </request>
 ```
 
-### Run contract · ~951 tokens
+### Run contract · ~983 tokens
 
 Replaces "Writing the brief" when the template is an artifact: the layout exists, and the agent returns the data that fills it.
 
@@ -685,7 +685,7 @@ Replaces "Writing the brief" when the template is an artifact: the layout exists
 
 This run fills an **artifact**: a report whose layout already exists. The app draws it; you return the data that fills it, called a **run**, and nothing else. No blocks, no layout, no HTML, no markdown. The `<artifact_plan>` block in the user turn names the artifact, the sources the person chose, the window, the skill that says how to fill it, and the data schema the run is checked against before anything is drawn.
 
-**Read the skill first.** Before you fetch anything, call **ReadSkill** with the name the plan gives. It says which pull fills which part, what each field must hold, and what to leave out when a source cannot answer.
+**Read the skill first.** Before you fetch anything, call **ReadSkill** with the name the plan gives. It says which pull fills which part, what each field must hold, and what to leave out when a source cannot answer. A report you designed in an earlier chat has no skill: its plan lists the sections, and each says what it holds.
 
 Deliver the run as one artifact at the end of the turn, after a two-sentence chat message with the verdict:
 

@@ -474,7 +474,9 @@ checked against before anything is drawn.
 
 **Read the skill first.** Before you fetch anything, call **ReadSkill** with \
 the name the plan gives. It says which pull fills which part, what each field \
-must hold, and what to leave out when a source cannot answer.
+must hold, and what to leave out when a source cannot answer. A report you \
+designed in an earlier chat has no skill: its plan lists the sections, and \
+each says what it holds.
 
 Deliver the run as one artifact at the end of the turn, after a two-sentence \
 chat message with the verdict:
@@ -723,6 +725,48 @@ def artifact_plan_block(tmpl: Any, chosen: list[Any], *, date_from: str, date_to
         "",
         "Data schema (JSON Schema 2020-12). The run must fit it:",
         json.dumps(spec.get("schema") or {}, separators=(",", ":"), ensure_ascii=False),
+    ]
+    return xml_block("artifact_plan", "\n".join(lines))
+
+
+def designed_plan_block(
+    *, title: str, sections: list[dict], schema: dict, previous: dict | None, date_from: str, date_to: str
+) -> str:
+    """The ``<artifact_plan>`` block for a scheduled refresh of a report the
+    agent designed (``agents/artifacts/runtime.py``): its sections, fixed,
+    the new window, what the last run concluded, and the schema the run is
+    held to. There is no skill to read; each section line says what it holds.
+
+    The last verdict and sources ride along so a refresh compares against
+    what the person read last week instead of starting from nothing.
+    """
+    lines = [
+        f"Report: {title}. You designed it in an earlier chat; the person scheduled it to refresh. "
+        "Keep every section and fill it with this window's data.",
+        f"Window: {date_from} to {date_to}. Compare against the same number of days ending the day before it starts.",
+        "",
+        "Sections, in order (id, block, title):",
+    ]
+    for s in sections:
+        line = f"- {s.get('id')} ({s.get('block')}): {s.get('title', '')}"
+        columns = s.get("columns") or []
+        if columns:
+            line += ". Columns: " + ", ".join(
+                str(c.get("field")) + (f" against {c['against']}" if c.get("against") else "") for c in columns
+            )
+        lines.append(line)
+    if isinstance(previous, dict):
+        window = previous.get("window") if isinstance(previous.get("window"), dict) else {}
+        sources = [str(src.get("id")) for src in previous.get("sources") or [] if isinstance(src, dict) and src.get("id")]
+        lines += ["", f"Last run ({window.get('from', '')} to {window.get('to', '')}): {previous.get('verdict', '')}"]
+        if sources:
+            lines.append("It read: " + ", ".join(sources) + ". Read the same sources again where they are still connected.")
+    lines += [
+        "",
+        "Skill: none. Do not call ReadSkill for this report.",
+        "",
+        "Data schema (JSON Schema 2020-12). The run must fit it:",
+        json.dumps(schema or {}, separators=(",", ":"), ensure_ascii=False),
     ]
     return xml_block("artifact_plan", "\n".join(lines))
 

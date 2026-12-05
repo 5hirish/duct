@@ -609,6 +609,7 @@ def store_designed_report(
             "artifact_version": RUNTIME_VERSION,
             "layout": built["layout"],
             "schema": built["schema"],
+            "sections": built.get("sections") or [],
             "date_from": str(window.get("from") or ""),
             "date_to": str(window.get("to") or ""),
             "adjusted": [str(a) for a in built.get("adjusted") or []],

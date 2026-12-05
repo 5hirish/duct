@@ -1785,6 +1785,10 @@ msgid "A scheduled run read your work and proposed nothing"
 msgstr "Una ejecución programada leyó tu trabajo y no propuso nada"
 
 #: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run refreshed a report"
+msgstr "Una ejecución programada actualizó un informe"
+
+#: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run was cut short"
 msgstr "Una ejecución programada se interrumpió"
 
@@ -3431,6 +3435,10 @@ msgstr "Herramientas conectadas verificadas"
 msgid "Checked the numbers"
 msgstr "Verificó los números"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Checking for a schedule…"
+msgstr "Buscando una programación…"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Checking image descriptions…"
 msgstr "Comprobando las descripciones de las imágenes…"
@@ -4213,6 +4221,10 @@ msgstr "No se pudo recordar"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Could not save that."
 msgstr "No se pudo guardar."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Could not set the refresh. Try again."
+msgstr "No se pudo programar la actualización. Inténtalo de nuevo."
 
 #: src/app/(start)/start/page.jsx
 msgid "Could only read the front page — the audit will use that"
@@ -6073,6 +6085,10 @@ msgstr "Gratis, y sin necesidad de cuenta."
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "Gratis, sin cuenta y sin nada más conectado."
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Fresh numbers every Monday."
+msgstr "Números nuevos cada lunes."
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Friendly"
 msgstr "Amigable"
@@ -7754,6 +7770,10 @@ msgstr "Crea imágenes con las claves que guardaste. Tu proveedor te cobra"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
 msgstr "Creando un clip de video"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Manage"
+msgstr "Gestionar"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Manage Apify in Toolbox"
@@ -9555,6 +9575,10 @@ msgid "Open the project timeline"
 msgstr "Abrir la línea de tiempo del proyecto"
 
 #: src/components/schedules/ScheduleCard.jsx
+msgid "Open the report"
+msgstr "Abrir el informe"
+
+#: src/components/schedules/ScheduleCard.jsx
 msgid "Open the run"
 msgstr "Abrir la ejecución"
 
@@ -11027,6 +11051,18 @@ msgstr "Actualizar cifras"
 #~ msgid "Refresh report"
 #~ msgstr "Actualizar informe"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refresh weekly"
+msgstr "Actualizar cada semana"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Refreshed the report"
+msgstr "Informe actualizado"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, with this week's numbers."
+msgstr "Se actualiza cada {day} a las {time} con los números de esta semana."
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr "Actualizando datos en vivo..."
@@ -11261,6 +11297,10 @@ msgstr "Informar de un error"
 #: src/components/audit/ShareReport.jsx
 msgid "Report link"
 msgstr "Enlace del informe"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Report refresh"
+msgstr "Actualización de informe"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Report template"
@@ -11775,6 +11815,10 @@ msgstr "Dirigido por ventas"
 #: src/lib/projectsApi.js
 msgid "Same allowlist as Assisted, fewer questions; assumptions go in the brief."
 msgstr "Misma lista de permitidos que Asistido, menos preguntas; las suposiciones van en el informe."
+
+#: src/components/insights/ReportSchedule.jsx
+#~ msgid "Same sections, fresh numbers, every Monday."
+#~ msgstr "Mismas secciones, números nuevos, cada lunes."
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -13849,6 +13893,10 @@ msgstr "El proveedor del modelo devolvió un error. Inténtalo de nuevo."
 msgid "The model took too long to answer. Try again."
 msgstr "El modelo tardó demasiado en responder. Inténtalo de nuevo."
 
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the new numbers did not fit the report"
+msgstr "los números nuevos no encajaban en el informe"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "The next plan leans on your own best posts and posting times."
 msgstr "El próximo plan se apoya en tus mejores publicaciones y horarios."
@@ -13916,6 +13964,14 @@ msgstr "La respuesta está lista cuando tú lo estés."
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "The report could not be written."
 #~ msgstr "El informe no pudo ser escrito."
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "The report it refreshed is gone. Delete this schedule, or ask for the report again."
+msgstr "El informe que actualizaba ya no existe. Elimina esta programación o vuelve a pedir el informe."
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the report was deleted"
+msgstr "el informe se eliminó"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -15230,6 +15286,10 @@ msgstr "Semana del {from}"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Weekdays at {time}, {zone}"
 msgstr "Entre semana a las {time}, {zone}"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Weekly refresh is paused."
+msgstr "La actualización semanal está en pausa."
 
 #: src/components/insights/desk/DeskCards.jsx
 msgid "Welcome back. Take a fresh look?"

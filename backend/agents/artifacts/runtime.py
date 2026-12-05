@@ -368,9 +368,11 @@ def build_layout(sections: list[dict]) -> dict:
 def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list[str]]:
     """The stored shape of a designed report, or the problems that stop it.
 
-    Returns ``({"layout", "schema", "run", "adjusted"}, [])`` or
-    ``(None, problems)``. What the layout could never draw is taken out of
-    the run and noted (``fit_run``), as a shipped report's run is.
+    Returns ``({"layout", "schema", "run", "adjusted", "sections"}, [])``
+    or ``(None, problems)``. What the layout could never draw is taken out of
+    the run and noted (``fit_run``), as a shipped report's run is. The
+    sections are kept with it so a scheduled refresh can fill the same ones
+    again (``routes/schedule_jobs.insights_refresh_report``).
     """
     problems = check_sections(sections)
     if problems:
@@ -386,7 +388,13 @@ def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list
     problems = [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(schema, fitted)]
     if problems:
         return None, problems
-    return {"layout": build_layout(sections), "schema": schema, "run": fitted, "adjusted": adjusted}, []
+    return {
+        "layout": build_layout(sections),
+        "schema": schema,
+        "run": fitted,
+        "adjusted": adjusted,
+        "sections": [dict(s) for s in sections],
+    }, []
 
 
 __all__ = [

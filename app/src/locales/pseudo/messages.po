@@ -1779,6 +1779,10 @@ msgid "A scheduled run read your work and proposed nothing"
 msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run refreshed a report"
+msgstr ""
+
+#: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run was cut short"
 msgstr ""
 
@@ -3425,6 +3429,10 @@ msgstr ""
 msgid "Checked the numbers"
 msgstr ""
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Checking for a schedule…"
+msgstr ""
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Checking image descriptions…"
 msgstr ""
@@ -4206,6 +4214,10 @@ msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Could not save that."
+msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Could not set the refresh. Try again."
 msgstr ""
 
 #: src/app/(start)/start/page.jsx
@@ -6067,6 +6079,10 @@ msgstr ""
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr ""
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Fresh numbers every Monday."
+msgstr ""
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Friendly"
 msgstr ""
@@ -7747,6 +7763,10 @@ msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
+msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Manage"
 msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
@@ -9550,6 +9570,10 @@ msgid "Open the project timeline"
 msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx
+msgid "Open the report"
+msgstr ""
+
+#: src/components/schedules/ScheduleCard.jsx
 msgid "Open the run"
 msgstr ""
 
@@ -11022,6 +11046,18 @@ msgstr ""
 #~ msgid "Refresh report"
 #~ msgstr ""
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refresh weekly"
+msgstr ""
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Refreshed the report"
+msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, with this week's numbers."
+msgstr ""
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr ""
@@ -11255,6 +11291,10 @@ msgstr ""
 
 #: src/components/audit/ShareReport.jsx
 msgid "Report link"
+msgstr ""
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Report refresh"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx
@@ -11770,6 +11810,10 @@ msgstr ""
 #: src/lib/projectsApi.js
 msgid "Same allowlist as Assisted, fewer questions; assumptions go in the brief."
 msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+#~ msgid "Same sections, fresh numbers, every Monday."
+#~ msgstr ""
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -13844,6 +13888,10 @@ msgstr ""
 msgid "The model took too long to answer. Try again."
 msgstr ""
 
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the new numbers did not fit the report"
+msgstr ""
+
 #: src/components/content/AnalyticsView.jsx
 msgid "The next plan leans on your own best posts and posting times."
 msgstr ""
@@ -13911,6 +13959,14 @@ msgstr ""
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "The report could not be written."
 #~ msgstr ""
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "The report it refreshed is gone. Delete this schedule, or ask for the report again."
+msgstr ""
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the report was deleted"
+msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -15224,6 +15280,10 @@ msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Weekdays at {time}, {zone}"
+msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Weekly refresh is paused."
 msgstr ""
 
 #: src/components/insights/desk/DeskCards.jsx

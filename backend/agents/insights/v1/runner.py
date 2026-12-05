@@ -87,7 +87,7 @@ from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
-from agents.insights.artifact_run import RUN_FORMAT, parse_run
+from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.report_tools import build_report_tools_lc
 from agents.insights.subagents import (
@@ -811,6 +811,7 @@ class AutonomousInsightsRunner:
         compress: bool = True,
         start_version: int = 0,
         repair_turns: int = RUN_REPAIR_TURNS,
+        parse: Callable[[str], ParsedRun] | None = None,
     ) -> ReportResult:
         """One unattended turn that writes a growth report: a run of the
         template's artifact (#645, #646).
@@ -832,6 +833,11 @@ class AutonomousInsightsRunner:
         ``start_version`` is the version the template's artifact group already
         holds, so a refresh is v(n+1) of the same group rather than a
         collision on ``(group_id, version)`` that drops the new report.
+
+        ``parse`` reads a payload into a run when the artifact is not one Duct
+        ships: a report the agent designed is held to the schema its own
+        sections derive (``artifact_run.parse_designed_run``), and the caller's
+        ``emit`` stores it, because no registered artifact describes it.
         """
         agent = self.build_agent(
             llm=llm,
@@ -850,7 +856,7 @@ class AutonomousInsightsRunner:
         result = ReportResult(versions=start_version)
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
-            parsed = parse_run(raw, artifact_id)
+            parsed = parse(raw) if parse is not None else parse_run(raw, artifact_id)
             result.adjusted = parsed.adjusted
             if not parsed.ok:
                 result.problems = parsed.problems
