@@ -531,6 +531,26 @@ checks are the residue containers can't express:
 
 ## Canon — one pattern per job
 
+**Reuse first, change second, add last.** Every new or changed screen, in
+the code or on the canvas, climbs this ladder and stops at the first rung
+that holds:
+
+1. **Reuse** the component in the table below, or in `components/ui`, as it is.
+2. **Change that component** when it almost fits: a variant, a prop, a slot,
+   a refreshed look, in its one file, so every screen using it moves
+   together. Only if every existing use still passes this guide, Apple's HIG
+   and the laws of UX: render them all (its `/preview` scene and the screens
+   that import it) and look.
+3. **Add a new one** only for a job nothing here does, or when the change in
+   2 would break a rule for the screens already using it (variants nobody can
+   tell apart, a target under 44pt, one component doing two jobs). The PR
+   names which, and the new component gets its `/preview` entry and its row
+   here in the same change.
+
+Never a copy beside the original. The design canvas grew four sidebars and a
+second Button that way (2026-12-05), and each new board copied whichever it
+saw last.
+
 The survey found several jobs with two or more coexisting patterns. These
 are the canonical choices; migrate the others when a change touches them.
 

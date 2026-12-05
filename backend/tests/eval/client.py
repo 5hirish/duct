@@ -33,7 +33,7 @@ import os
 # Default judge model: the v2 engine's Gemini default — multimodal (accepts
 # images) and proven with JSON output in service/google/brief.py. Override per
 # run with DUCT_JUDGE_MODEL (e.g. "gemini-3.1-flash-preview").
-DEFAULT_JUDGE_MODEL = "gemini-2.5-flash"
+DEFAULT_JUDGE_MODEL = "gemini-3.5-flash-lite"
 
 
 class JudgeUnavailable(RuntimeError):

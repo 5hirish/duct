@@ -37,6 +37,17 @@ published without one. The same script, with no arguments, holds
   hundred views is the usual result, one post proves nothing, and the claims
   repeated everywhere that nothing backs are named, so the plan never passes
   them on.
+- **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
+  every Veo model down on 22 October, so a Gemini key's clips had failed since.
+  Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
+  from what Google reports for each clip. A saved Veo pick moves to Omni on its
+  own.
+- **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
+  default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
+  it on its own.
+- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
+  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
+  the same price.
 - **The SEO audit's report is one screen that says what to do next** (#630).
   It opens on the score with the nine areas named around it, one sentence on
   what is holding the site back, and five fixes in order; the first card says

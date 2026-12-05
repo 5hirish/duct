@@ -106,7 +106,7 @@ def test_anthropic_always_uses_the_messages_api(monkeypatch):
 def test_other_providers_are_untouched_by_the_subscription_path(monkeypatch):
     """Gemini and OpenRouter must not acquire a ChatGPT dependency."""
     monkeypatch.setattr(codex, "codex_available", lambda: True)
-    assert _llm_for("k", Provider.GOOGLE_GENAI, ModelName.GEMINI_2_5_FLASH) == "ChatGoogleGenerativeAI"
+    assert _llm_for("k", Provider.GOOGLE_GENAI, ModelName.GEMINI_3_8_FLASH) == "ChatGoogleGenerativeAI"
 
 
 # ---------------------------------------------------------------------------
