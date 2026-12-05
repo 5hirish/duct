@@ -24,6 +24,7 @@ from agents.content.performance import (
     best_posting_times,
     openings,
     planned_bets,
+    recuts,
     read_metric,
     summarise,
 )
@@ -391,3 +392,41 @@ def test_a_posted_day_in_the_plan_review_reads_its_hold_first_and_a_small_comple
     day = _day_state(0, {"post_id": str(post.id), "topic": "1 or 1B"}, date(2026, 12, 1), date(2026, 12, 2), {str(post.id): post})
 
     assert day.signal == "40% still watching at 3 s · completion 1.7%"
+
+
+
+def _video(post_id: str, hold: float, *openings: str, topic: str = "1 or 1B?") -> PostSample:
+    return PostSample(post_type="video", perf={"hold_3s": hold}, post_id=post_id, topic=topic, openings=openings)
+
+
+def test_a_video_under_the_recut_line_is_listed_with_the_openings_it_never_used():
+    samples = [
+        _video("a", 40, "1B isn't jet black", "Most black hair is 1B, not 1.", "1 and 1B look the same indoors."),
+        _video("b", 78, "Held well", "Another"),                      # over the line: nothing to re-cut
+        _video("c", 30),                                              # no review, so no opening on record
+        _video("d", 52, "Same opening", " same   OPENING "),           # its only spare is its own opening
+    ]
+
+    (only,) = recuts(samples)
+
+    assert (only.post_id, only.hold) == ("a", pytest.approx(0.40))
+    assert only.unused == ("Most black hair is 1B, not 1.", "1 and 1B look the same indoors.")
+    assert summarise(samples).recuts == [only]
+
+
+def test_the_block_names_each_recut_with_its_id_and_unused_openings():
+    block = _block_for([_video("p-1", 40, "Own", "Spare one", "Spare two")])
+
+    assert "re-cut first (under 60.0% still watching at 3 s" in block
+    assert '- p-1 "1 or 1B?" 40.0% · unused openings: "Spare one" | "Spare two"' in block
+
+
+def test_a_recut_day_tells_the_writer_what_to_keep_and_the_opening_to_use():
+    from agents.content.prompts import build_post_user_prompt
+    from agents.content.schema import ContentBrandContext, Day
+
+    post = uuid4()
+    day = Day(topic="Re-cut: 1 or 1B?", pillar="hair", post_type="video", recut_of=post, opening="Most black hair is 1B.")
+    turn = build_post_user_prompt(ContentBrandContext(project_id=uuid4(), project_name="Kestrel"), day)
+
+    assert f"RE-CUT of post {post}" in turn and '"Most black hair is 1B."' in turn

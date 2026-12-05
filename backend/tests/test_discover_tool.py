@@ -213,3 +213,21 @@ def test_a_run_past_the_wait_says_it_is_still_going():
 
     assert out["status"] == "still_running"
     assert not any(r.url.path.startswith("/v2/datasets/") for r in apify.requests)
+
+
+
+def test_the_proof_counts_small_accounts_that_broke_out_over_every_post_found():
+    small = {"authorMeta": {"name": "newcreator", "fans": 2_400}}
+    unknown = {"authorMeta": {"name": "ghost", "fans": 0}}
+    apify = Apify([
+        item("1", 900_000),                       # a large account: not proof the topic reaches strangers
+        item("2", 120_000, **small),
+        item("3", 40_000, **small),               # small, under the bar
+        item("4", 80_000, **unknown),             # followers not reported: never counted as small
+    ])
+
+    out = search(apify, Pause(approved=True), hashtags=["glassskin"])
+
+    assert out["proof"]["small_accounts"] == 2
+    assert out["proof"]["small_accounts_past_50k_plays"] == 1
+    assert out["proof"]["median_plays"] == 100_000

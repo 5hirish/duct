@@ -21,6 +21,9 @@ the plans that produced the posts — with no network and no model call:
   the type ranking: only a video has one, and on a short-video feed it is the
   number to read before every other, because a weak hold makes the later
   numbers noise.
+* **Re-cuts.** The videos under the re-cut line, with the openings their
+  review wrote and the post never used: the next post on that topic is the
+  same video opening another way, not a new topic.
 
 A metric that was never recorded is **unknown, not zero**. A scheduler syncs
 views, likes, comments and shares; completion and saves arrive only when
@@ -185,6 +188,10 @@ class PostSample:
     channel: str = ""
     pillar: str = ""
     topic: str = ""
+    post_id: str = ""
+    # The openings its review's panel chose between, the post's own first
+    # (ContentPost.last_assessment["hooks"]); empty before a review.
+    openings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -242,6 +249,17 @@ class Openings:
 
 
 @dataclass(frozen=True)
+class Recut:
+    """A video to post again with a new opening: its hold, and the openings
+    it never used, in the order its review wrote them."""
+
+    post_id: str
+    topic: str
+    hold: float
+    unused: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class AccountPerformance:
     """Everything the plan prompt says about the account's history, or about
     one channel's (``summarise`` runs on either)."""
@@ -260,6 +278,7 @@ class AccountPerformance:
     best: list[Standout] = field(default_factory=list)
     weakest: list[Standout] = field(default_factory=list)
     openings: Openings | None = None
+    recuts: list[Recut] = field(default_factory=list)
 
     @property
     def has_history(self) -> bool:
@@ -469,6 +488,30 @@ def openings(samples: list[PostSample]) -> Openings | None:
     )
 
 
+# Re-cuts named to the plan at once. A plan has days for a few; more is a
+# list nobody acts on.
+TOP_RECUTS = 3
+
+
+def recuts(samples: list[PostSample]) -> list[Recut]:
+    """The newest videos whose hold fell under the re-cut line and that have
+    an opening left to try. A video with no review has no spare opening on
+    record; the plan can still write one, but it is not listed here, because
+    the listed ones are openings a panel already held to the brand's bar."""
+    out: list[Recut] = []
+    for s in samples:
+        hold = read_metric(s.perf, HOLD)
+        if hold is None or hold >= HOLD_RECUT or not s.post_id:
+            continue
+        own = " ".join(s.openings[0].split()).casefold() if s.openings else ""
+        unused = tuple(o for o in s.openings[1:] if o.strip() and " ".join(o.split()).casefold() != own)
+        if unused:
+            out.append(Recut(post_id=s.post_id, topic=s.topic.strip(), hold=hold, unused=unused))
+        if len(out) == TOP_RECUTS:
+            break
+    return out
+
+
 def summarise(
     samples: list[PostSample], *,
     ladder: tuple[str, ...] = RANKING_SIGNALS,
@@ -501,6 +544,7 @@ def summarise(
         best=best,
         weakest=weakest,
         openings=openings(samples),
+        recuts=recuts(samples),
     )
 
 
@@ -539,6 +583,7 @@ __all__ = [
     "Openings",
     "POST_TYPES",
     "PostSample",
+    "Recut",
     "Standout",
     "Window",
     "best_posting_times",
@@ -550,6 +595,7 @@ __all__ = [
     "rank_types",
     "ranking_signal",
     "read_metric",
+    "recuts",
     "standouts",
     "summarise",
     "verdict_on",

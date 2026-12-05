@@ -45,7 +45,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from agents.content.channel_mix import ChannelMix
-    from agents.content.performance import AccountPerformance, Measure, Openings, Standout
+    from agents.content.performance import AccountPerformance, Measure, Openings, Recut, Standout
     from agents.content.plan_period import PlanPeriod
     from agents.content.schema import (
         Avatar,
@@ -879,7 +879,11 @@ Research:
   saves, sound and caption. Each search spends Apify credits and waits for
   the person's yes, so read fetch_discovered_references first and search only
   when fresh TikTok evidence would change the plan or the post. It saves
-  nothing; cite a post by its URL and its counts.
+  nothing; cite a post by its URL and its counts. Its `proof` says whether
+  strangers win on the search: how many small accounts (under 10,000
+  followers) passed 50,000 plays. A new topic starts from a problem many
+  people have; prefer one where small accounts break out, and call a topic
+  where only large accounts win, or nothing passes 50,000, a niche.
 
 Visual review:
   render_slide(slide_id) — rasterize a slide to 1080×1920 and SEE the composed
@@ -1591,6 +1595,11 @@ goal line, the days each channel gets, then one section per channel.
   its types and the pillars, and let the next plan's numbers decide.
 - Past bets: repeat the pillar, hook_type, funnel_stage and objective that
   earned on a channel; drop the ones that did not.
+- RE-CUTS: a video a section lists under "re-cut first" lost most people
+  before second 3, so its topic is untested, not failed. Give each one day
+  before any new topic on its pillar: the same pillar and post_type, topic
+  "Re-cut: <its topic>", `recut_of` its id, `opening` the first unused
+  opening listed, verbatim, and the `hook_type` that opening uses.
 - Best times: when a channel's section lists windows, recommend them in
   `strategy.best_times`. They are UTC; convert them when you know where the
   audience is.
@@ -2187,6 +2196,7 @@ def _performance_lines(perf: "AccountPerformance", *, scope: str = "the plan") -
                 lines.append(f"    {dimension}: {entries}")
 
     lines += _opening_lines(perf.openings)
+    lines += _recut_lines(perf.recuts)
 
     if perf.ranked_by and perf.best:
         lines.append(f"  best posts: {' | '.join(_standout(x) for x in perf.best)}")
@@ -2223,6 +2233,21 @@ def _opening_lines(openings: "Openings | None") -> list[str]:
             for g in openings.hooks
         )
         lines.append(f"    hook_type: {entries}")
+    return lines
+
+
+def _recut_lines(recuts: list["Recut"]) -> list[str]:
+    """The videos to post again with a new opening (performance.recuts),
+    each with the openings its review wrote and it never used."""
+    from agents.content.performance import HOLD_RECUT
+
+    if not recuts:
+        return []
+    lines = [f"  re-cut first (under {percent(HOLD_RECUT)} still watching at 3 s; the same video, a new opening):"]
+    for r in recuts:
+        # Whole: the plan copies one verbatim (an opening is at most 200 characters).
+        unused = " | ".join(f'"{o}"' for o in r.unused)
+        lines.append(f'    - {r.post_id} "{r.topic[:80]}" {percent(r.hold)} · unused openings: {unused}')
     return lines
 
 
@@ -2454,6 +2479,14 @@ def build_post_user_prompt(
         )
         if bets:
             target = f"{target} · {bets}"
+        if day.recut_of:
+            # A re-cut keeps the post and changes how it opens (performance.recuts).
+            target = (
+                f"{target}\nRE-CUT of post {day.recut_of}: read it with fetch_post, then keep its topic, "
+                "promise, caption body and clip direction. Change only the first 3 seconds: what the "
+                "first second shows, and the opening line, which is this, verbatim: "
+                f"\"{day.opening}\""
+            )
     else:
         target = (
             f"Standalone draft · topic={topic or '(unspecified)'} · "

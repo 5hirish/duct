@@ -252,7 +252,8 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
     at = datetime(2026, 10, 1, 18, tzinfo=timezone.utc)
     posted = [
         ContentPost(project_id=project, post_dir_slug=f"t{i}", post_type="video", platforms=["tiktok"],
-                    pillar="face", topic=f"tiktok {i}", posted_at=at, perf={"saves": 10 + i})
+                    pillar="face", topic=f"tiktok {i}", posted_at=at, perf={"saves": 10 + i, "hold_3s": 40 + i},
+                    last_assessment={"hooks": [f"own {i}", f"spare {i}"]})
         for i in range(3)
     ] + [
         ContentPost(project_id=project, post_dir_slug=f"l{i}", post_type="text", platforms=["linkedin"],
@@ -267,6 +268,7 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
         {"topic": "x", "pillar": "p", "platforms": ["tiktok"], "post_id": str(posted[0].id), "hook_type": "question"},
         {"topic": "y", "pillar": "p", "platforms": ["linkedin"]},
     ])
+    video_ids = [str(p.id) for p in posted[:3]]
     with Session(engine) as db:
         db.add_all([*posted, draft, older, latest])
         db.commit()
@@ -279,4 +281,8 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
     assert (by["tiktok"].last_days, by["linkedin"].last_days, mix.last_plan_days) == (1, 1, 2)
     assert by["tiktok"].performance.bets["pillar"][0].key == "face"
     assert by["tiktok"].performance.bets["hook_type"][0].key == "question"
+    # Every video held under 60%, and each review's spare opening is on record.
+    assert {(r.post_id, r.unused) for r in by["tiktok"].performance.recuts} == {
+        (video_ids[i], (f"spare {i}",)) for i in range(3)
+    }
     assert sum(c.days for c in mix.channels) == 10
