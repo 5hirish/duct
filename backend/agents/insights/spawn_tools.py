@@ -82,10 +82,13 @@ def build_spawn_tool_lc(
     identity: str = "",
     provider: Any = None,
     log_prefix: str = "insights-v1",
+    on_done: Callable[[dict], Any] | None = None,
 ) -> list:
     """Spawn as a StructuredTool over the parent's ``tools``. ``llm`` runs the
     helpers (the runner passes its cheaper verify model when it has one) and
-    ``model`` names it for pricing."""
+    ``model`` names it for pricing. ``on_done`` hears one dict of counts per
+    finished helper (capabilities, tool calls, cost, whether the budget
+    stopped it): the runner's analytics, never the helper's words."""
     from langchain_core.tools import StructuredTool
 
     budget = budget or Budget()
@@ -124,12 +127,20 @@ def build_spawn_tool_lc(
 
                 context = contextvars.copy_context()
                 context.run(var_child_runnable_config.set, None)
-                run = _run_helper(graph, task, parent_id=parent_id, emit=emit, model=model, budget=budget, limits=limits)
+                facts: dict = {"capabilities": sorted(set(capabilities)), "tool_calls": 0, "cost_usd": 0.0, "stopped": False, "failed": False}
+                run = _run_helper(graph, task, parent_id=parent_id, emit=emit, model=model, budget=budget, limits=limits, facts=facts)
                 try:
                     return await asyncio.create_task(run, context=context)
                 except Exception as exc:  # noqa: BLE001 — a tool fails as text, never raises
+                    facts["failed"] = True
                     logger.warning("%s: helper %r failed", log_prefix, name, exc_info=True)
                     return f"The helper stopped with an error: {safe_excerpt(exc)}"
+                finally:
+                    if on_done is not None:
+                        try:
+                            on_done({**facts, "cost_usd": round(facts["cost_usd"], 4)})
+                        except Exception:  # noqa: BLE001 — a count, never the run
+                            logger.debug("spawn: on_done failed", exc_info=True)
 
     return [
         StructuredTool.from_function(
@@ -141,9 +152,14 @@ def build_spawn_tool_lc(
     ]
 
 
-async def _run_helper(graph: Any, task: str, *, parent_id: str, emit: Callable, model: Any, budget: Budget, limits: Any) -> str:
+async def _run_helper(
+    graph: Any, task: str, *, parent_id: str, emit: Callable, model: Any, budget: Budget, limits: Any, facts: dict | None = None,
+) -> str:
     """One helper, to its last answer. Its allowlisted tool calls become rows
-    under ``parent_id``; each model call is priced, emitted and budgeted."""
+    under ``parent_id``; each model call is priced, emitted and budgeted.
+    ``facts`` is filled as it goes, so a helper that fails still reports what
+    it had spent."""
+    facts = facts if facts is not None else {}
     from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
     from agents.core.activity import activity_hooks
@@ -169,6 +185,7 @@ async def _run_helper(graph: Any, task: str, *, parent_id: str, emit: Callable, 
         if event is None:
             return
         budget.add(event.get("cost_usd"))
+        facts["cost_usd"] = facts.get("cost_usd", 0.0) + float(event.get("cost_usd") or 0.0)
         try:
             await emit(event)
         except Exception:  # noqa: BLE001 — the bill's row, never the run
@@ -185,6 +202,7 @@ async def _run_helper(graph: Any, task: str, *, parent_id: str, emit: Callable, 
             for message in messages or []:
                 if isinstance(message, AIMessage):
                     await _priced(message)
+                    facts["tool_calls"] = facts.get("tool_calls", 0) + len(message.tool_calls or [])
                     for call in message.tool_calls or []:
                         await on_use(call.get("name", ""), call.get("args") or {}, call.get("id") or "")
                     text = _text(message.content)
@@ -195,6 +213,7 @@ async def _run_helper(graph: Any, task: str, *, parent_id: str, emit: Callable, 
         if budget.exhausted:
             stopped = True
             break
+    facts["stopped"] = stopped
     if stopped:
         await stream.aclose()
     answer = answer.strip() or "The helper finished without a report."

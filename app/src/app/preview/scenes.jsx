@@ -53,6 +53,9 @@ import FirstSourceCelebration from "@/components/connections/FirstSourceCelebrat
 import DeskActivity, { activityGridClass } from "@/components/insights/desk/DeskActivity";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
+import CanvasBoard from "@/components/canvas/CanvasBoard";
+import CanvasStart from "@/components/canvas/CanvasStart";
+import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
 import { activitiesFromEvents, contextActivity, dataSourceRollup } from "@/lib/toolActivity";
@@ -358,6 +361,74 @@ function DesignedReportScene({ schedule = null }) {
         projectId="preview"
         schedule={schedule}
       />
+    </div>
+  );
+}
+
+// The canvas (/canvas): a session's documents as frames, its sessions as tabs.
+// Fixtures stand in for the three fetches: the document list, each frame's
+// bytes and the conversation list.
+const CANVAS_DOCS = [
+  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
+  { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
+];
+const CANVAS_CONVERSATIONS = [
+  { id: "cv-1", title: "When to stop Google Ads", status: "active", run_status: "running", last_active_at: "2026-12-05T09:12:00Z" },
+  { id: "cv-2", title: "Why trials fell in November", status: "active", run_status: "paused", last_active_at: "2026-12-05T08:41:00Z" },
+  { id: "cv-3", title: "Which landing pages earn their traffic", status: "active", run_status: "completed", last_active_at: "2026-12-03T15:00:00Z" },
+  { id: "cv-4", title: "A longer session title that has to give way to the status beside it", status: "active", run_status: "completed", last_active_at: "2026-11-28T11:00:00Z" },
+];
+const CANVAS_TABS = {
+  tabs: [
+    { key: "t1", conversationId: "cv-1", prompt: "" },
+    { key: "t2", conversationId: "cv-2", prompt: "" },
+    { key: "t3", conversationId: "", prompt: "Which landing pages earn their traffic and which only look busy?" },
+    { key: "t4", conversationId: "", prompt: "" },
+  ],
+  active: "t1",
+};
+
+async function loadCanvasFrame(doc) {
+  if (doc.id === DESIGNED_ROW.id) return { format: "run", row: DESIGNED_ROW };
+  return { format: "markdown", content: BRIEF_MARKDOWN };
+}
+
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false }) {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 3 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[46rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <CanvasBoard
+        docs={docs}
+        writing={writing}
+        loading={loading}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+        loadFrame={loadCanvasFrame}
+        onOpen={() => {}}
+      />
+    </div>
+  );
+}
+
+function CanvasTabsScene() {
+  const [state, setState] = useState(CANVAS_TABS);
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <div className="overflow-hidden rounded-xl border border-border">
+        <CanvasTabs
+          state={state}
+          conversations={CANVAS_CONVERSATIONS}
+          live={{ working: true }}
+          onSelect={(key) => setState((s) => ({ ...s, active: key }))}
+          onClose={(key) => setState((s) => ({ ...s, tabs: s.tabs.filter((tab) => tab.key !== key) }))}
+          onNew={() => {}}
+        />
+      </div>
     </div>
   );
 }
@@ -4268,6 +4339,50 @@ export const SCENES = [
     title: "The same report, set to refresh every Monday",
     note: "After Refresh weekly: the bar says when the next numbers come, in the reader's language, and Manage goes to the Scheduled page, the one place a schedule is paused or deleted. Each Monday the agent fills the same four sections (the bar before it is set says only “Fresh numbers every Monday”: the sections staying put is what the reader assumes, and the longer line wrapped at 390px) for a window as long as this one and stores version 2, 3 and on; a run that does not fit stores nothing. Check: the bar is one line at 390px and never pushes the verdict below the fold.",
     render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
+  },
+  {
+    id: "canvas-board",
+    state: "a report and a brief, one page",
+    group: "Canvas",
+    title: "The canvas board: everything a session wrote",
+    note: "The right pane of /canvas. Each document the session wrote is a frame at reading size, newest first, with a row of chips to jump between them once there are two. A report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”. The corner control opens the workspace’s own document view: versions, download, the weekly refresh. Check: no frame scrolls inside the page except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
+    render: () => <CanvasBoardScene />,
+  },
+  {
+    id: "canvas-board-writing",
+    state: "a brief arriving",
+    group: "Canvas",
+    title: "The canvas while a brief is being written",
+    note: "The live brief is the first frame, marked “being written”, above the documents already stored. When its closing tag lands it becomes a stored frame in the same place.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
+  },
+  {
+    id: "canvas-board-empty",
+    state: "nothing written yet",
+    group: "Canvas",
+    title: "The canvas before the session writes anything",
+    note: "No button, on purpose: what fills the board is the agent writing something, and the composer that asks for it is beside it. The copy says what will land here and the one thing to do with it.",
+    render: () => <CanvasBoardScene docs={[]} />,
+  },
+  {
+    id: "canvas-tabs",
+    state: "four sessions: working, needs you, started, blank",
+    group: "Canvas",
+    title: "The canvas's open sessions",
+    note: "One tab per session. The active one reports itself (a spinner while it works); the others are read from the conversation list. “Needs you” is an orange dot with the words for a screen reader, on a session parked on a question or stopped on a failure. A tab not yet stored is named by the question that started it; a blank one says “New session”. Closing a tab never stops its run. Check: titles truncate, the row scrolls sideways at 390px, and the plus stays reachable.",
+    render: () => <CanvasTabsScene />,
+  },
+  {
+    id: "canvas-start",
+    state: "a blank tab",
+    group: "Canvas",
+    title: "A blank canvas tab: say what you want done, or pick a session up",
+    note: "Nothing is created until Start: a tab opened and closed costs nothing on the person’s key. Below, the project’s recent sessions that are not already open, each with what it is doing. Check: at 390px the status never pushes the title to zero width.",
+    render: () => (
+      <div className="@container h-[40rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+        <CanvasStart recent={CANVAS_CONVERSATIONS} onStart={() => {}} onOpen={() => {}} />
+      </div>
+    ),
   },
   {
     id: "brief-markdown",

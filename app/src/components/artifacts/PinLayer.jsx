@@ -52,7 +52,7 @@ function spotFor(root, pin, index) {
   };
 }
 
-export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className }) {
+export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, surface = "workspace" }) {
   const { t } = useLingui();
   const root = useRef(null);
   const [commenting, setCommenting] = useState(false);
@@ -136,17 +136,17 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
     const body = text.trim();
     if (!body || !open || disabled) return;
     onSend?.(body, open.pin);
-    trackEvent(AnalyticsEvent.ArtifactCommentSent, { reply: Boolean(open.thread) });
+    trackEvent(AnalyticsEvent.ArtifactCommentSent, { reply: Boolean(open.thread), surface });
     setText("");
     setDraft(null);
-  }, [text, open, disabled, onSend]);
+  }, [text, open, disabled, onSend, surface]);
 
   const resolve = useCallback(() => {
     if (!open?.thread) return;
     onResolve?.(open.pin);
-    trackEvent(AnalyticsEvent.ArtifactCommentResolved, { messages: open.thread.messages.length });
+    trackEvent(AnalyticsEvent.ArtifactCommentResolved, { messages: open.thread.messages.length, surface });
     close();
-  }, [open, onResolve, close]);
+  }, [open, onResolve, close, surface]);
 
   const spot = open ? spots[open.id] : null;
   const openLabel = open?.pin.label || "";

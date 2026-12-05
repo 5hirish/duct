@@ -2925,6 +2925,10 @@ msgstr "レビュー待ち"
 msgid "Back"
 msgstr "戻る"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to canvas"
+msgstr "キャンバスに戻る"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Back to Duct's defaults"
 msgstr "Duct のデフォルトに戻す"
@@ -2949,6 +2953,10 @@ msgstr "プロジェクトに戻る"
 #: src/app/(public)/layout.jsx
 msgid "Back to site"
 msgstr "サイトに戻る"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to the canvas"
+msgstr "キャンバスに戻る"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -2978,6 +2986,7 @@ msgstr "基本スタイル"
 msgid "Behind the app"
 msgstr "アプリの裏側"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "being written"
 msgstr "作成中"
@@ -3261,6 +3270,11 @@ msgstr "キャンセル"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Canonical"
 msgstr "カノニカル"
+
+#: src/components/insights/InsightsWorkspace.jsx
+#: src/lib/navigation.js
+msgid "Canvas"
+msgstr "キャンバス"
 
 #: src/components/content/PostViewport.jsx
 msgid "Caption"
@@ -3594,6 +3608,18 @@ msgstr "TikTokをクローン中"
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "閉じる"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close {title}"
+msgstr "{title} を閉じる"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close a tab to open another session"
+msgstr "別のセッションを開くにはタブを閉じてください"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close this tab. The session keeps running and stays in Home."
+msgstr "このタブを閉じます。セッションは動き続け、ホームに残ります。"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Closed"
@@ -5639,6 +5665,10 @@ msgstr "このプランのすべての投稿には下書きがあります。"
 msgid "Every post, every account"
 msgstr "すべての投稿、すべてのアカウント"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "このセッションが書くレポートとブリーフはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
+
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct が作成するすべてのレポートはここに保存され、各バージョンが保持されます。"
@@ -6081,6 +6111,10 @@ msgstr "創業者 / CEO"
 msgid "Frame size"
 msgstr "フレームサイズ"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Frames on this canvas"
+msgstr "このキャンバスのフレーム"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "Français"
@@ -6390,6 +6424,10 @@ msgstr "おはようございます、{name}"
 msgid "Google Ads"
 msgstr "Google Ads"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Google Ads costs me $1,500 a month. When do I stop?"
+msgstr "Google Ads に月 1,500 ドルかかっています。いつやめるべきですか？"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads、GA4、またはMixpanel。これはすべてを変えるステップです。見えない数値は確認できません。"
@@ -6485,6 +6523,7 @@ msgstr "{accountName}のデータに基づいています"
 #~ msgid "Growth"
 #~ msgstr "グロース"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
 msgstr "グロースブリーフ"
@@ -7517,6 +7556,10 @@ msgstr "読み込み中"
 msgid "Loading {many}…"
 msgstr "{many}を読み込み中…"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Loading {title}"
+msgstr "{title} を読み込み中"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Loading accounts"
 msgstr "アカウントを読み込み中"
@@ -7611,6 +7654,12 @@ msgstr "アーティファクトを読み込み中"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Loading the brief"
 msgstr "ブリーフを読み込み中"
+
+#: src/app/(app)/canvas/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/canvas/CanvasWorkspace.jsx
+msgid "Loading the canvas"
+msgstr "キャンバスを読み込み中"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
@@ -8225,6 +8274,8 @@ msgstr "要修正"
 #~ msgstr "要改善"
 
 #: src/components/audit/PreviousAudits.jsx
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
@@ -8295,6 +8346,10 @@ msgstr "新規プロジェクト"
 #: src/components/commands/AppCommands.jsx
 msgid "New project — audit a site"
 msgstr "新規プロジェクト — サイトを監査"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "New session"
+msgstr "新しいセッション"
 
 #: src/components/insights/desk/DeskComposer.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -9054,6 +9109,10 @@ msgstr "投稿にするほどの新しい内容はまだありません"
 msgid "Nothing new, no model call"
 msgstr "新しい内容なし、モデル呼び出しなし"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Nothing on the canvas yet"
+msgstr "キャンバスにはまだ何もありません"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Nothing picked = any media"
 msgstr "未選択 = すべてのメディア"
@@ -9376,6 +9435,10 @@ msgstr "1文"
 msgid "One sentence on what you do."
 msgstr "あなたの業務内容を一行で。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+msgstr "1 つのセッションがツールを読み、レポートを書き、修正を提案します。書いたものはすべてこのページに並び、どの部分もクリックして直せます。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "One site or account. Everything I check hangs off it."
 #~ msgstr "1つのサイトまたはアカウント。私がチェックするすべてはそれに紐づいています。"
@@ -9489,6 +9552,10 @@ msgstr "{name}を開く"
 #~ msgid "Open {scheduler} →"
 #~ msgstr "{scheduler} を開く →"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open {title}"
+msgstr "{title} を開く"
+
 #: src/components/content/VendorKeyForm.jsx
 msgid "Open {vendor}"
 msgstr "{vendor}を開く"
@@ -9563,6 +9630,10 @@ msgstr "投稿を開く"
 msgid "Open report"
 msgstr "レポートを開く"
 
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Open sessions"
+msgstr "開いているセッション"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "コマンドパレットを開く"
@@ -9627,6 +9698,10 @@ msgstr "再試行するために開く"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "{dayLabel}の週を開く"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open: versions, download, full screen"
+msgstr "開く：バージョン、ダウンロード、全画面"
 
 #: src/components/connections/logos.jsx
 msgid "OpenAI"
@@ -9764,6 +9839,10 @@ msgstr "または、他のエージェントにこのヘッダーを同じアド
 #: src/components/onboarding/ProviderStep.jsx
 msgid "or paste an API key"
 msgstr "またはAPIキーを貼り付ける"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Or pick one up"
+msgstr "または続きから"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
@@ -10733,6 +10812,10 @@ msgstr "{count}ページを読み込みました"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read a memory"
 msgstr "メモリを読み込みました"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Read all of it"
+msgstr "すべて読む"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Read and write pages in your Notion workspace."
@@ -13180,6 +13263,10 @@ msgstr "GitHubでDuctに星を付ける"
 msgid "Star on GitHub"
 msgstr "GitHubで星を付ける"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Start"
+msgstr "開始"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "新しい会話を開始"
@@ -14323,6 +14410,10 @@ msgstr "今月の上限に達した"
 msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "これはライブアカウントを変更します。適用された変更はロールバックハンドルを記録します。"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "This one could not be loaded. Open it to try again."
+msgstr "読み込めませんでした。開いてもう一度お試しください。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "このページは動作を停止しました"
@@ -14774,6 +14865,7 @@ msgstr "根拠のない通説"
 #~ msgid "Unspecified industry"
 #~ msgstr "未指定の業界"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Untitled"
 msgstr "無題"
@@ -14791,6 +14883,10 @@ msgstr "無題の投稿"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Untitled project"
 msgstr "無題のプロジェクト"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Untitled session"
+msgstr "無題のセッション"
 
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -14973,6 +15069,7 @@ msgstr "v{0}"
 msgid "v{id} — {label}"
 msgstr "v{id} — {label}"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version}"
 msgstr "v{version}"
@@ -14988,6 +15085,10 @@ msgstr "v{version} — {label}"
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "v{version} · {versionCount, plural, one {# version} other {# versions}}"
 #~ msgstr "v{version} · {versionCount, plural, one {# バージョン} other {# バージョン}}"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "v{version} · {when}"
+msgstr "v{version} · {when}"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version} of {versionCount}"
@@ -15461,6 +15562,10 @@ msgstr "Ductはあなたを何と呼ぶべきですか？"
 msgid "What should I fix on my site first?"
 msgstr "サイトのどこを最初に修正すべきですか？"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should this session get done?"
+msgstr "このセッションで何を仕上げますか？"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
 msgstr "{label}のフィードで「もっと見る」の前に表示される部分"
@@ -15799,6 +15904,8 @@ msgstr "フォルダで作業"
 #~ msgid "Work still moving — mine or yours. Nothing here waits on you."
 #~ msgstr "作業は進行中 — あなたのものでも私のものでも。ここでは何もあなたを待ちません。"
 
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Working"
 msgstr "作業中"
@@ -15913,6 +16020,7 @@ msgstr "レポートを作成中…"
 msgid "writing…"
 msgstr "書き込み中…"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "書き込み中…"

@@ -80,6 +80,7 @@ before changing a route's flow, layout or copy.
 | `(auth)/` | The front door: the free audit (wide half), sign-in (narrow half); `desktop-auth/` relays OAuth codes to the shell |
 | `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
+| `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |

@@ -2600,6 +2600,10 @@ msgstr "待审核"
 msgid "Back"
 msgstr "返回"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to canvas"
+msgstr "返回画布"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Back to Duct's defaults"
 msgstr "恢复 Duct 默认设置"
@@ -2615,6 +2619,10 @@ msgstr "返回项目"
 #: src/app/(public)/layout.jsx
 msgid "Back to site"
 msgstr "返回网站"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to the canvas"
+msgstr "返回画布"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -2640,6 +2648,7 @@ msgstr "基础样式"
 msgid "Behind the app"
 msgstr "应用幕后"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "being written"
 msgstr "正在撰写"
@@ -2903,6 +2912,11 @@ msgstr "取消"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Canonical"
 msgstr "规范"
+
+#: src/components/insights/InsightsWorkspace.jsx
+#: src/lib/navigation.js
+msgid "Canvas"
+msgstr "画布"
 
 #: src/components/content/PostViewport.jsx
 msgid "Caption"
@@ -3212,6 +3226,18 @@ msgstr "正在克隆 TikTok"
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "关闭"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close {title}"
+msgstr "关闭 {title}"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close a tab to open another session"
+msgstr "关闭一个标签页以打开另一个会话"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close this tab. The session keeps running and stays in Home."
+msgstr "关闭此标签页。会话会继续运行，并保留在主页中。"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Closed"
@@ -5019,6 +5045,10 @@ msgstr "此计划中的每个帖子都有一个草稿。"
 msgid "Every post, every account"
 msgstr "每个帖子，每个账户"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "此会话撰写的每份报告和简报都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
+
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct 编写的每份报告都会在此处显示，并保留每个版本。"
@@ -5412,6 +5442,10 @@ msgstr "创始人 / CEO"
 msgid "Frame size"
 msgstr "画面尺寸"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Frames on this canvas"
+msgstr "此画布上的框架"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "法语"
@@ -5692,6 +5726,10 @@ msgstr "早上好，{name}"
 msgid "Google Ads"
 msgstr "Google Ads"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Google Ads costs me $1,500 a month. When do I stop?"
+msgstr "Google Ads 每月花我 1,500 美元。我该什么时候停？"
+
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
 msgstr "Google Ads、GA4、Search Console 和 Meta Ads 稍后连接——只读，仅限你选择的。"
@@ -5775,6 +5813,7 @@ msgstr "Grok · 每次审计几美分"
 msgid "Grounded in the data from {accountName}"
 msgstr "基于 {accountName} 的数据"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
 msgstr "增长简报"
@@ -6711,6 +6750,10 @@ msgstr "加载中"
 msgid "Loading {many}…"
 msgstr "正在加载 {many}…"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Loading {title}"
+msgstr "正在加载 {title}"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Loading accounts"
 msgstr "正在加载账号"
@@ -6793,6 +6836,12 @@ msgstr "加载成果文档"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Loading the brief"
 msgstr "加载简报"
+
+#: src/app/(app)/canvas/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/canvas/CanvasWorkspace.jsx
+msgid "Loading the canvas"
+msgstr "正在加载画布"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
@@ -7345,6 +7394,8 @@ msgstr "需要处理"
 #~ msgstr "需要处理"
 
 #: src/components/audit/PreviousAudits.jsx
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
@@ -7415,6 +7466,10 @@ msgstr "新项目"
 #: src/components/commands/AppCommands.jsx
 msgid "New project — audit a site"
 msgstr "新项目——审计网站"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "New session"
+msgstr "新会话"
 
 #: src/components/insights/desk/DeskComposer.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -8102,6 +8157,10 @@ msgstr "暂时没有值得发帖的新内容"
 msgid "Nothing new, no model call"
 msgstr "没有新内容，未调用模型"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Nothing on the canvas yet"
+msgstr "画布上还没有内容"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Nothing picked = any media"
 msgstr "未选择任何内容 = 任何媒体"
@@ -8371,6 +8430,10 @@ msgstr "一句话"
 msgid "One sentence on what you do."
 msgstr "一句话描述你的工作。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+msgstr "一个会话读取你的工具、撰写报告并提出修改建议。它写的所有内容都会出现在这个页面上，你点击任意部分即可纠正。"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "One-line description — what this pillar covers."
 msgstr "一句话描述——此支柱涵盖的内容。"
@@ -8464,6 +8527,10 @@ msgstr "打开"
 msgid "Open {name}"
 msgstr "打开 {name}"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open {title}"
+msgstr "打开 {title}"
+
 #: src/components/content/VendorKeyForm.jsx
 msgid "Open {vendor}"
 msgstr "打开 {vendor}"
@@ -8521,6 +8588,10 @@ msgstr "打开帖子"
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Open report"
 msgstr "打开报告"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Open sessions"
+msgstr "打开的会话"
 
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
@@ -8586,6 +8657,10 @@ msgstr "打开重试"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "打开 {dayLabel} 所在周"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open: versions, download, full screen"
+msgstr "打开：版本、下载、全屏"
 
 #: src/components/connections/logos.jsx
 msgid "OpenAI"
@@ -8711,6 +8786,10 @@ msgstr "或让任何其他智能体将此标头发送到同一地址："
 #: src/components/onboarding/ProviderStep.jsx
 msgid "or paste an API key"
 msgstr "或粘贴 API 密钥"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Or pick one up"
+msgstr "或继续之前的会话"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
@@ -9620,6 +9699,10 @@ msgstr "阅读了 {count} 页"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read a memory"
 msgstr "阅读一段记忆"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Read all of it"
+msgstr "阅读全文"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Read and write pages in your Notion workspace."
@@ -11864,6 +11947,10 @@ msgstr "在 GitHub 上为 Duct 点星标"
 msgid "Star on GitHub"
 msgstr "在 GitHub 上点星标"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Start"
+msgstr "开始"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "开始新对话"
@@ -12931,6 +13018,10 @@ msgstr "已达到本月上限"
 msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "这将修改实时账户。已应用的变更会记录一个回滚句柄。"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "This one could not be loaded. Open it to try again."
+msgstr "无法加载。打开它重试。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "此页面停止工作"
@@ -13342,6 +13433,7 @@ msgstr "取消置顶 {label}"
 msgid "Unproven claims"
 msgstr "未经证实的说法"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Untitled"
 msgstr "无标题"
@@ -13359,6 +13451,10 @@ msgstr "无标题帖子"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Untitled project"
 msgstr "无标题项目"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Untitled session"
+msgstr "未命名会话"
 
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -13529,6 +13625,7 @@ msgstr "v{0}"
 msgid "v{id} — {label}"
 msgstr "v{id}——{label}"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version}"
 msgstr "v{version}"
@@ -13536,6 +13633,10 @@ msgstr "v{version}"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "v{version} — {label}"
 msgstr "v{version}——{label}"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "v{version} · {when}"
+msgstr "v{version} · {when}"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version} of {versionCount}"
@@ -13969,6 +14070,10 @@ msgstr "Duct 应该如何称呼你？"
 msgid "What should I fix on my site first?"
 msgstr "我应该优先修复网站上的什么问题？"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should this session get done?"
+msgstr "这个会话要完成什么？"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
 msgstr "{label} 动态在“查看更多”前显示的内容"
@@ -14275,6 +14380,8 @@ msgstr "与我协同工作"
 msgid "Work in a folder"
 msgstr "在文件夹中工作"
 
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Working"
 msgstr "正在工作"
@@ -14389,6 +14496,7 @@ msgstr "正在撰写你的报告…"
 msgid "writing…"
 msgstr "正在撰写…"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "正在撰写…"

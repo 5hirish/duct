@@ -17,7 +17,7 @@ any part by clicking on it. It ships in five pieces, the cheapest test first.
 - **Readers fan out, one writer per artifact, and publishing always pauses.**
 - **An agent may now write a report from Duct's blocks**, checked like a
   built-in. A good one is saved and run weekly.
-- **The canvas screen comes last**, once comments prove people point.
+- **The canvas screen came last**, and stays only if comments prove people point.
 
 ## Five pieces, and the cheapest one goes first
 
@@ -27,11 +27,14 @@ any part by clicking on it. It ships in five pieces, the cheapest test first.
 | B | The agent builds a report for a question no report answers | Yes | Ready |
 | C | Save a report as your own; it runs every week | Yes on built-ins; needs B for new ones | Ready, after B |
 | D | One session uses every tool and brings in helpers | Yes, in chat | Built: Spawn in the insights chat |
-| E | `/canvas`: a session's whole job on one page | Needs A, B, D | Backlog until A's four-week read |
+| E | `/canvas`: a session's whole job on one page | Needs A, B, D | Built ahead of A's read, on the maintainer's call |
 
 The riskiest assumption is that people correct by pointing rather than
-re-asking in chat. A tests it with no new screen. Under 10% of report sessions
-with a comment after four weeks, and E stays in the backlog.
+re-asking in chat. A tests it with no new screen. The plan held E until A had
+four weeks of data; the maintainer chose to ship E with A to D instead, so the
+same number now decides whether the canvas stays: under 10% of report
+sessions with a comment after four weeks, on either surface, and `/canvas`
+comes out of the sidebar.
 
 ## A session is the unit, not an objective
 
@@ -44,6 +47,30 @@ No piece adds a table, and nothing stores an objective.
 | A frame | An artifact, or a tool with its own picture (approval card, live page) |
 | The trail | The session's activity rows |
 | "Needs you" | `run_status`, as #171 reads it |
+
+## The canvas as built
+
+`/canvas` is the insights session with its right pane as a board: every
+report and brief the session wrote is a frame, and a report frame takes
+comment pins. Tabs are this browser's, a blank tab creates nothing, and
+closing a tab never stops a run. How it works:
+[app-routes.md](app-routes.md#the-canvas-canvas).
+
+Three things from the table above are not on it yet:
+
+- **Posts.** A session cannot draft or publish, so the board holds reports
+  and briefs only.
+- **Approval cards as frames.** They stay in the chat, where they already
+  are; a second copy on the board would keep its own state.
+- **A trail of its own.** The chat's activity rows are the trail.
+
+| What to read | Event | The number |
+|---|---|---|
+| Is the canvas used | `canvas_session_started` | Share of insights sessions started on it |
+| Do people point | `artifact_comment_sent`, by `surface` | Share of report sessions with a comment, canvas against workspace |
+| Do people run jobs side by side | `tabs` on `canvas_session_started` and `canvas_session_opened` | Share above 1 |
+| Do helpers get used, and what do they cost | `helper_finished` | Helpers per session, cost per helper, share stopped by the cap |
+| Do people come back to a report | `report_scheduled` over `artifact_created` | Scheduled share |
 
 ## The coordinator picks its own helpers
 
@@ -114,7 +141,7 @@ Estimated on the default models, for #532 to measure; arithmetic in E's PR/FAQ.
 
 | Decision | Recommendation | Why |
 |---|---|---|
-| When `/canvas` ships | After A's four-week read | Largest permanent surface: a route, every language, preview scenes, a second workspace |
+| When `/canvas` ships | Decided 2026-12-05: now, with A to D | The recommendation was to wait for A's four-week read; the same read now decides whether it stays |
 | The cost cap's default | $1 per run, raisable per project | Covers the estimate; stops a fan-out on Standard |
 
 ## Go deeper

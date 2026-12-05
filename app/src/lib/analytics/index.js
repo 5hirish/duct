@@ -104,10 +104,20 @@ export const AnalyticsEvent = {
 
   // Comment pins on an artifact (lib/pins.js): `reply` is false for the
   // comment that opens a thread; resolved carries the thread's `messages`.
-  // Share of report sessions with a comment is the read that decides whether
-  // the canvas gets built (docs/engineering/2026-12-05-canvas-plan.md).
+  // `surface` is where the pin was dropped ("workspace" | "canvas"). Share of
+  // report sessions with a comment, by surface, is the read on whether people
+  // correct by pointing (docs/engineering/2026-12-05-canvas-plan.md).
   ArtifactCommentSent: "artifact_comment_sent",
   ArtifactCommentResolved: "artifact_comment_resolved",
+
+  // The canvas (/canvas, lib/canvasTabs.js). Started is the first message on
+  // a blank tab, the session it begins; opened is a stored session put in a
+  // tab. Both carry `tabs`, how many were open: started over all insights
+  // sessions is adoption, and tabs above 1 is whether anyone works on two
+  // jobs at once. The helpers a session brings in are the backend's
+  // `helper_finished`.
+  CanvasSessionStarted: "canvas_session_started",
+  CanvasSessionOpened: "canvas_session_opened",
 
   // A report the agent designed, set to refresh every week
   // (components/insights/ReportSchedule.jsx). Each refresh is the backend's
@@ -186,6 +196,8 @@ export const AnalyticsParam = {
   Documents: "documents", // files read beside the site when an onboarding audit starts: "0".."5"
   Reply: "reply",         // a comment pin: false for the comment that opens a thread
   Messages: "messages",   // a resolved comment pin: how many messages its thread held
+  Surface: "surface",     // where a comment pin was dropped: "workspace" | "canvas"
+  Tabs: "tabs",           // sessions open on the canvas when one was started or opened
 };
 
 /**

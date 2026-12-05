@@ -442,6 +442,7 @@ class AutonomousInsightsRunner:
                 limits=LIMITS,
                 identity="" if injected_llm else credential_identity(self._api_key),
                 provider=None if injected_llm else self.provider,
+                on_done=_helper_finished,
             )
             tools += spawn_tools
 
@@ -932,6 +933,14 @@ class AutonomousInsightsRunner:
             await stream_agent(agent, _repair_prompt(result.problems), **common)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         return result
+
+
+def _helper_finished(facts: dict) -> None:
+    """One helper is done (agents/insights/spawn_tools.py): counts only, for
+    the read on whether helpers get used and what a fan-out costs."""
+    from service.analytics import capture_event
+
+    capture_event("helper_finished", {"agent": "insights", **facts})
 
 
 def _repair_prompt(problems: list[str]) -> str:

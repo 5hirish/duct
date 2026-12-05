@@ -128,11 +128,13 @@ class Scripted(ToolCallingFake):
         return ChatResult(generations=[ChatGeneration(message=reply)])
 
 
-def _spawn(tools, llm, events: list, budget: Budget | None = None):
+def _spawn(tools, llm, events: list, budget: Budget | None = None, on_done=None):
     async def emit(event):
         events.append(event)
 
-    [tool] = build_spawn_tool_lc(tools=tools, llm=llm, model="claude-haiku-4-5", emit=emit, limits=LIMITS, budget=budget)
+    [tool] = build_spawn_tool_lc(
+        tools=tools, llm=llm, model="claude-haiku-4-5", emit=emit, limits=LIMITS, budget=budget, on_done=on_done,
+    )
     assert tool.name == SPAWN_TOOL
     return tool
 
@@ -205,4 +207,18 @@ async def test_helpers_are_priced_and_stop_at_the_budget():
     assert "Stopped early" in first and budget.exhausted
     second = await _call(tool, {"name": "b", "task": "read", "capabilities": ["read_data"]}, "spawn-2")
     assert second.startswith("No helper was started")
+
+
+async def test_each_helper_reports_counts_and_never_its_words():
+    done: list[dict] = []
+    llm = Scripted(responses=[], usage={"in": 1000, "out": 200})
+    tool = _spawn([_tool("FetchData", {"status": "ok", "data": [1]})], llm, [], on_done=done.append)
+    await _call(tool, {"name": "Ads reader", "task": "Read Google Ads for November.", "capabilities": ["read_data", "read_data"]})
+    await _call(tool, {"name": "x", "task": "t", "capabilities": ["publish"]}, "spawn-2")  # refused: no helper, no count
+    assert len(done) == 1
+    facts = done[0]
+    assert facts["capabilities"] == ["read_data"] and facts["tool_calls"] == 1
+    assert facts["cost_usd"] > 0 and facts["stopped"] is False and facts["failed"] is False
+    # Counts only: the name and the task are the person's words.
+    assert set(facts) == {"capabilities", "tool_calls", "cost_usd", "stopped", "failed"}
 
