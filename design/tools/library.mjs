@@ -191,7 +191,8 @@ const put = (file, html, entry) => { files[file] = html; boards[file] = entry; }
       "To use one on any board, load ds/duct/tokens.css, ds/duct/components/bundle.css and ds/duct/components/duct.js after support.js, then mount it:\n" +
       "<x-import component-from-global-scope=\"Duct.Button\" variant=\"outline\">Cancel</x-import>\n" +
       "Each board names what it mounts; the system's API cards list every prop.\n\n" +
-      "Dialogs, the lightbox, the corner notice and a few app patterns are the app's markup from /preview instead: copy from them, don't redraw them. Nothing here fits? Compose from these, or change the component in the code.",
+      "Dialogs, the lightbox, the corner notice and a few app patterns are the app's markup from /preview instead: copy from them, don't redraw them.\n\n" +
+      "Reuse first, change second, add last. Almost fits? Change that component, shown as a proposal, so every screen using it moves together. New only when nothing here does the job or the change would break Apple's HIG or the laws of UX for the screens already using it: say which. Never a copy beside the original.",
   };
 }
 await browser.close();
