@@ -47,7 +47,7 @@
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"zh-CN","itemListElement":[{"@type":"ListItem","position":1,"name":"主页","item":"https://getduct.ai/zh-cn/"},{"@type":"ListItem","position":2,"name":"比较","item":"https://getduct.ai/zh-cn/compare"}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 是 Claude Cowork 的替代品吗？","acceptedAnswer":{"@type":"Answer","text":"对于一项工作，是的：找出增长数字变化的原因，并在你的防护措施内进行更改，并支持回滚。对于 Cowork 的其他所有功能，从文档到网页浏览，Duct 并非替代品，也无意成为替代品。同时运行两者是合理的。"}},{"@type":"Question","name":"n8n 能做 Duct 所做的事情吗？","acceptedAnswer":{"@type":"Answer","text":"如果你构建，大部分都可以。n8n 可以拉取 Google Ads、GA4 和 Stripe 数据，在其上运行 AI 智能体，并在 Slack 中暂停其工具调用以待批准。Duct 将其作为产品提供：连接器、连接、更改预览、防护措施和回滚，无需任何布线。"}},{"@type":"Question","name":"n8n 是开源的吗？","acceptedAnswer":{"@type":"Answer","text":"n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 MIT 许可。"}},{"@type":"Question","name":"哪个最便宜？","acceptedAnswer":{"@type":"Answer","text":"Duct 使用你自己的模型密钥或你的 ChatGPT 计划免费；你为你使用的内容向模型提供商付费。n8n 免费自托管，其云服务起价为每月 20 欧元（按年计费）。Cowork 附带付费 Claude 计划，每月 20 美元起。"}},{"@type":"Question","name":"此页面有多新？","acceptedAnswer":{"@type":"Answer","text":"所有单元格均已于 2026 年 9 月 29 日对照供应商官网、定价页面或文档进行核实。计划和功能可能随时更改，恕不另行通知。如果某个单元格有误，请在 Duct 仓库中提交问题，我们将更正并注明日期。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 是 Claude Cowork 的替代品吗？","acceptedAnswer":{"@type":"Answer","text":"对于一项工作，是的：找出增长数字变化的原因，并在你的防护措施内进行更改，并支持回滚。对于 Cowork 的其他所有功能，从文档到网页浏览，Duct 并非替代品，也无意成为替代品。同时运行两者是合理的。"}},{"@type":"Question","name":"n8n 能做 Duct 所做的事情吗？","acceptedAnswer":{"@type":"Answer","text":"如果你构建，大部分都可以。n8n 可以拉取 Google Ads、GA4 和 Stripe 数据，在其上运行 AI 智能体，并在 Slack 中暂停其工具调用以待批准。Duct 将其作为产品提供：连接器、连接、更改预览、防护措施和回滚，无需任何布线。"}},{"@type":"Question","name":"n8n 是开源的吗？","acceptedAnswer":{"@type":"Answer","text":"n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 AGPL 许可。"}},{"@type":"Question","name":"哪个最便宜？","acceptedAnswer":{"@type":"Answer","text":"Duct 使用你自己的模型密钥或你的 ChatGPT 计划免费；你为你使用的内容向模型提供商付费。n8n 免费自托管，其云服务起价为每月 20 欧元（按年计费）。Cowork 附带付费 Claude 计划，每月 20 美元起。"}},{"@type":"Question","name":"此页面有多新？","acceptedAnswer":{"@type":"Answer","text":"所有单元格均已于 2026 年 9 月 29 日对照供应商官网、定价页面或文档进行核实。计划和功能可能随时更改，恕不另行通知。如果某个单元格有误，请在 Duct 仓库中提交问题，我们将更正并注明日期。"}}]}
 </script>
 <style>
 /* ── COMPARE-ONLY STYLES ── */
@@ -276,7 +276,7 @@
 <div class="verdict-card" data-verdict="d" hidden>
 <p class="verdict-title"><em>Duct</em> 是你的工具。</p>
 <p>它会一起读取你的广告、分析和收入数据，告诉你数字变化的原因，然后等待你的应用。</p>
-<div class="facts"><span>使用你自己的密钥免费</span><span>MIT</span><span>macOS、Windows、Linux</span></div>
+<div class="facts"><span>使用你自己的密钥免费</span><span>AGPL</span><span>macOS、Windows、Linux</span></div>
 <a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
 </div>
 <div class="verdict-card" data-verdict="c" hidden>
@@ -419,7 +419,7 @@
 <th scope="row">许可和运行环境</th>
 <td>专有。桌面、网页和移动端；云会话（测试版）在 Anthropic 的服务器上运行。</td>
 <td>可持续使用许可下的公平代码：源代码公开，可免费用于内部使用和自托管，限制商业转售。或 n8n Cloud。</td>
-<td class="pick"><span class="lead">MIT，完整产品。</span> 适用于 macOS、Windows 和 Linux 的桌面应用，或自托管版本。</td>
+<td class="pick"><span class="lead">开源（AGPL），完整产品。</span> 适用于 macOS、Windows 和 Linux 的桌面应用，或自托管版本。</td>
 </tr>
 <tr>
 <th scope="row">价格</th>
@@ -459,7 +459,7 @@
 </details>
 <details class="faq-item">
 <summary class="faq-q">n8n 是开源的吗？</summary>
-<p class="faq-a">n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 MIT 许可。</p>
+<p class="faq-a">n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 AGPL 许可。</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">哪个最便宜？</summary>

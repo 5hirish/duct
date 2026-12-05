@@ -26,6 +26,13 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
+  source: use it, change it and run it, commercially too. What is new is that
+  anyone who runs a changed Duct as a service for others publishes their
+  changes under the same licence. Every release before 5 December 2026,
+  including desktop 0.8.0 and the `getduct` CLI 0.1.1, stays MIT for good.
+  Contributions now come with a grant that lets the maintainer relicense
+  them, described in `CONTRIBUTING.md`.
 - **A TikTok draft says what is left to do in the app.** TikTok drops every
   post setting from a draft, so a post saved as one used to arrive with no
   caption. Saving a draft now says to paste the caption, with a button that

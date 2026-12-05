@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"zh-CN","itemListElement":[{"@type":"ListItem","position":1,"name":"主页","item":"https://getduct.ai/zh-cn/"},{"@type":"ListItem","position":2,"name":"集成","item":"https://getduct.ai/zh-cn/integrations/"},{"@type":"ListItem","position":3,"name":"Meta Ads","item":"https://getduct.ai/zh-cn/integrations/meta-ads"}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 可以更改我的 Meta 广告系列吗？","acceptedAnswer":{"@type":"Answer","text":"不。Duct 没有 Meta 更改操作。它读取广告系列、广告组、广告、像素和结果，并且可以为你推荐在 Ads Manager 中进行的更改。"}},{"@type":"Question","name":"为什么 Meta 的购买计数与 Stripe 不匹配？","acceptedAnswer":{"@type":"Answer","text":"Meta 将点击后七天内和展示后一天内的购买归因于自身，并且可以将一个订单报告为三种操作类型。Stripe 计算已结算的款项。Duct 在你选择的窗口内将每次购买只计算一次，并与 Stripe 核对。"}},{"@type":"Question","name":"为什么是 System User 令牌而不是我自己的登录？","acceptedAnswer":{"@type":"Answer","text":"由个人登录生成的令牌在大约 60 天后过期，连接会无预警中断。系统用户令牌不会过期，因此每周简报会持续工作。"}},{"@type":"Question","name":"我的广告账户为两种产品投放广告。Duct 可以将它们区分开吗？","acceptedAnswer":{"@type":"Answer","text":"是的。提供广告系列名称中标记此产品的部分，Duct 会在 Meta 汇总数据之前筛选这些广告系列，这样其他产品就不会计入总数。"}},{"@type":"Question","name":"免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 可以更改我的 Meta 广告系列吗？","acceptedAnswer":{"@type":"Answer","text":"不。Duct 没有 Meta 更改操作。它读取广告系列、广告组、广告、像素和结果，并且可以为你推荐在 Ads Manager 中进行的更改。"}},{"@type":"Question","name":"为什么 Meta 的购买计数与 Stripe 不匹配？","acceptedAnswer":{"@type":"Answer","text":"Meta 将点击后七天内和展示后一天内的购买归因于自身，并且可以将一个订单报告为三种操作类型。Stripe 计算已结算的款项。Duct 在你选择的窗口内将每次购买只计算一次，并与 Stripe 核对。"}},{"@type":"Question","name":"为什么是 System User 令牌而不是我自己的登录？","acceptedAnswer":{"@type":"Answer","text":"由个人登录生成的令牌在大约 60 天后过期，连接会无预警中断。系统用户令牌不会过期，因此每周简报会持续工作。"}},{"@type":"Question","name":"我的广告账户为两种产品投放广告。Duct 可以将它们区分开吗？","acceptedAnswer":{"@type":"Answer","text":"是的。提供广告系列名称中标记此产品的部分，Duct 会在 Meta 汇总数据之前筛选这些广告系列，这样其他产品就不会计入总数。"}},{"@type":"Question","name":"免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 AGPL 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"}}]}
 </script>
 </head>
 <body>
@@ -215,7 +215,7 @@
 </details>
 <details class="faq-item">
 <summary class="faq-q">免费吗？</summary>
-<p class="faq-a">是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<a href="/zh-cn/open-source#pricing">哪些会收费</a>。</p>
+<p class="faq-a">是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 AGPL 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<a href="/zh-cn/open-source#pricing">哪些会收费</a>。</p>
 </details>
 </div>
 </div>

@@ -159,7 +159,7 @@ if (installers.length) {
 parts.push(`
 ---
 
-Duct is open source under the [MIT licence](https://github.com/${repo}/blob/main/LICENSE).
+Duct is open source under the [AGPL-3.0 licence](https://github.com/${repo}/blob/main/LICENSE).
 Found a bug? [Open an issue](https://github.com/${repo}/issues/new/choose).
 Found a vulnerability? [Report it privately](https://github.com/${repo}/security/advisories/new).`);
 

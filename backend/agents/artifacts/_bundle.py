@@ -18,7 +18,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "icons": [
                 {
                     "src": "icons/icon.svg",
@@ -215,7 +215,7 @@ ARTIFACTS = {
         },
         "files": {
             "AGENTS.md": "74f0f93efa62e622cfe3f526bdfcd233d736205c17d0edb23b1f44d0c993a7c4",
-            "artifact.json": "808134bbd93d1f06631617f4011ec37fae8e8b5e331217b84a2efdd58aebbb89",
+            "artifact.json": "6eff85c1b5189cd021157ff60277a52e5c38f5863ea5d1fad9ac8757037ef70b",
             "data.schema.json": "1cb15d2de512699c29cc6204234b11da13600889b2afbf130b72e26b75ffabc3",
             "icons/icon.svg": "1e8ff8d0786a33defdc0e7ed506b9edfff1e4af0fcc4722233d5eb0034aff143",
             "page.html": "324ad2ff93c6b7605a3135df35b100ab64fca422511090e5ddd538c51ed7c160",
@@ -240,7 +240,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "icons": [
                 {
                     "src": "icons/icon.svg",
@@ -581,7 +581,7 @@ ARTIFACTS = {
         "files": {
             "AGENTS.md": "d2d36b3a025f13739e7565af06ae5b09e5e97ff15e14203a721a9d166ce69dbb",
             "OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
-            "artifact.json": "5f325cc5edabd533d7e5fcf4224afdaba4a922f8520620e106a00038ca7996e6",
+            "artifact.json": "29b708c2b134b4fdff25b477cc30d73ba7891656b68e7f86c19c97422b73aed5",
             "data.schema.json": "9294a7a7730884511016b38db5a50d5665c144bafec68cb974aa54f17943fb56",
             "icons/icon.svg": "b68fc4e384d2d9b882e60da9182e1b7cd47b73dfd867b10be7bfda13dc35f0b6",
             "page.html": "22092203da13b1f14024680ef6de949c9912cea043162ebcb84bf191232f2a33",
@@ -608,7 +608,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "goals": [
                 "Weekly active users",
                 "Monthly active customers",
@@ -1514,7 +1514,7 @@ ARTIFACTS = {
         },
         "files": {
             "AGENTS.md": "84e6b10545a60f30328426cb397f8b5bebc032091da568ceb1f5af00b8953d2f",
-            "artifact.json": "27830d96be9b7698d530c6fdbdb73a3965897704c23b8b4d57b464151015cce6",
+            "artifact.json": "4c78012ffab2cf075c95a1759c63b765df1e61b66e1bc55460a64943cc05c609",
             "data.schema.json": "1ba35ce1763e34527cd5b20e883348b33e8f25d53f7ea5cb12a058cfb3a21fd0",
             "icons/icon.svg": "fb20b83f2022b8178ce8072ca46a622e1cf58858bdfe50e7a7f73ef0e7980a7b",
             "report.json": "eaca0c9c661e2a456f39356ec988d7cf08b37d6fdbc88c9a3b2f9fe253c06163",
@@ -1536,7 +1536,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "goals": [
                 "Weekly active users",
                 "Monthly active customers",
@@ -2331,7 +2331,7 @@ ARTIFACTS = {
         },
         "files": {
             "AGENTS.md": "7f3b8bc5fa1fc798efcc7207d0a53256c50d6734ec60bdd402d5b9ee88fbefb0",
-            "artifact.json": "2d6fae07bd12032617d8a8404164ec86f71050ead019582f62a26c05bdced295",
+            "artifact.json": "53c6f6e0221bc1e993fdb38e1e8ac120fffc9b1965c82dd991e2ce185f1313a5",
             "data.schema.json": "e69f40fc4ef18ca9612205f509c445f8647d554ccbbf7287073923c7745e1bc4",
             "icons/icon.svg": "d5a3e3459243500ff3b1cf1320517cc57605cd575090493bb5d31bacdc572638",
             "report.json": "34e2e82375ae5ed71f8e8b37c7335187ffc7bdda0203bf4ecc45927b3d8c15de",
@@ -2353,7 +2353,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "goals": [
                 "Qualified leads",
                 "Pipeline created",
@@ -3244,7 +3244,7 @@ ARTIFACTS = {
         },
         "files": {
             "AGENTS.md": "e2d2650024e8899300980afc52d3e254cd383435a8a1c4b504bcb02e6bb126d8",
-            "artifact.json": "b1d4b906cbb3bf21e4d4cf0f5ab261a27d4fd755e21fa5747e6c736fef439b5e",
+            "artifact.json": "57c7f5f8542c3243abea04f068974bf99e120f7fa53b2eb71a968466f0cf2039",
             "data.schema.json": "1c845070fcdeb91ef0f653f9df0dac48082e7427cef14d46a708be5c54bc3a71",
             "icons/icon.svg": "83e33e142bc9fe08c427ae40dbab8528cc959a9ac8d1a0fcfcb38f41e5e6a5b3",
             "report.json": "53659a7ca71ba9c55ca66d5716858fc014d1c9ef695e847c12ad4481ac4d3d96",
@@ -3266,7 +3266,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "goals": [
                 "Qualified leads",
                 "Bookings",
@@ -4303,7 +4303,7 @@ ARTIFACTS = {
         },
         "files": {
             "AGENTS.md": "1115c56876734da5930cba59e486f841f87784c2b0ee5bc7cc173f40cece14c6",
-            "artifact.json": "75e43c38f9d531d188ffde6018c4f3afa4f5bcf3e727f15c3d987e554ffc14e0",
+            "artifact.json": "23e3d17a39b554ca45c12ef520eff472a79cb9d237965a2f92b6f2f9a08f499f",
             "blocks/health-wheel.html": "9b864309c21f8a4eaa9dada1b8d6ccdf54b24c165d1ce39520d406acb81357cf",
             "data.schema.json": "ecc94481722bd87f39e47765806ed2a8315dffdc52ab3fcda056582f43c5587a",
             "icons/icon.svg": "0417e3e2f77d083b6e08514f8d49528edc22798b404b793ca87f482e052581e1",
@@ -4325,7 +4325,7 @@ ARTIFACTS = {
                 "name": "Duct",
                 "handle": "duct",
             },
-            "license": "MIT",
+            "license": "AGPL-3.0-only",
             "goals": [
                 "Qualified leads",
                 "Pipeline created",
@@ -5056,7 +5056,7 @@ ARTIFACTS = {
         },
         "files": {
             "AGENTS.md": "67715f21fe0643d9f3de211a7dc4ddf7df27dab5becbb1417ce4cd468b23da0e",
-            "artifact.json": "5585821a2532789b69f32204cda20130d8d547c46c7be046905cb75d966ce356",
+            "artifact.json": "3383c3f50abc892cc591d257cb301484d7fdcde26673dea1423fcf92b3010b6c",
             "data.schema.json": "d5f509b8d7ad8cdb7ff6e6c203d91d9c02d94c6f1093b2e2ba10c07be0b33d74",
             "icons/icon.svg": "67659e10a398d9ccabdcc37a7ab47601a8cd4071ce56f47ba127ebf84f8654ab",
             "report.json": "effdd3c6105f7bde3099015314933befac8c3460a2cb997fb1b0ccb274d851ee",

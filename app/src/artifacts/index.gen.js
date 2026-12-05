@@ -13,7 +13,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "icons": [
         {
           "src": "icons/icon.svg",
@@ -196,7 +196,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "icons": [
         {
           "src": "icons/icon.svg",
@@ -433,7 +433,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Weekly active users",
         "Monthly active customers",
@@ -1217,7 +1217,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Weekly active users",
         "Monthly active customers",
@@ -1962,7 +1962,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Qualified leads",
         "Pipeline created",
@@ -2772,7 +2772,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Qualified leads",
         "Bookings",
@@ -3236,7 +3236,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Qualified leads",
         "Pipeline created",
