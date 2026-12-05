@@ -4100,6 +4100,7 @@ msgstr "Cookies, sinceramente"
 
 #: src/app/(auth)/desktop-auth/page.js
 #: src/components/audit/ShareReport.jsx
+#: src/components/content/PublishModal.jsx
 #: src/components/content/TextPostEditor.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -4147,6 +4148,10 @@ msgstr "Copie agora. O Duct mostra um token uma vez."
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
 msgstr "Copiar resposta"
+
+#: src/components/content/PublishModal.jsx
+msgid "Copy the caption"
+msgstr "Copiar a legenda"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -9517,8 +9522,12 @@ msgid "Open the Toolbox →"
 msgstr "Abrir a Caixa de ferramentas →"
 
 #: src/components/content/PublishModal.jsx
-msgid "Open TikTok on {to} to post it yourself."
-msgstr "Abra o TikTok em {to} para postar você mesmo."
+msgid "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
+msgstr "Abra o TikTok em {to} e cole a legenda antes de postar: o TikTok não a inclui no rascunho."
+
+#: src/components/content/PublishModal.jsx
+#~ msgid "Open TikTok on {to} to post it yourself."
+#~ msgstr "Abra o TikTok em {to} para postar você mesmo."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Open to search engines"
@@ -13145,6 +13154,10 @@ msgstr "Ainda aberto"
 msgid "Still reading…"
 msgstr "Ainda lendo…"
 
+#: src/components/content/PostMetricsForm.jsx
+msgid "Still watching at 3 s (%)"
+msgstr "Ainda assistindo aos 3 s (%)"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Parar"
@@ -14525,6 +14538,10 @@ msgstr "Tentar novamente não vai resolver. Conecte o GitHub com um token fine-g
 msgid "Turn on notifications"
 msgstr "Ativar notificações"
 
+#: src/components/content/PublishModal.jsx
+msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+msgstr "Ative lá também o rótulo de conteúdo gerado por IA do TikTok: um rascunho não consegue levá-lo."
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "Recusado"
@@ -14609,6 +14626,10 @@ msgstr "Desafixar"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Unpin {label}"
 msgstr "Desafixar {label}"
+
+#: src/components/content/AccountsTab.jsx
+msgid "Unproven claims"
+msgstr "Afirmações sem comprovação"
 
 #: src/app/(app)/projects/page.jsx
 #~ msgid "Unspecified industry"
@@ -15320,6 +15341,10 @@ msgstr "O que este plano testa"
 #: src/lib/growthReportCopy.js
 msgid "What to do next"
 msgstr "O que fazer a seguir"
+
+#: src/components/content/AccountsTab.jsx
+msgid "What to expect"
+msgstr "O que esperar"
 
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"

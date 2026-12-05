@@ -292,6 +292,40 @@ def test_zernio_numbers_land_in_perf_and_an_unreported_zero_stays_unknown(db, pr
     ]
 
 
+def test_a_tiktok_videos_hold_at_three_seconds_lands_in_perf(db, project, owner, zernio):
+    post = _post(db, project, platforms=("tiktok",), publisher="zernio", publisher_post_id="zp_v", published_via="duct")
+    post.status = "posted"
+    db.add(post)
+    db.commit()
+    # As Zernio sends it: the share still watching, keyed by the second.
+    zernio.analytics["zp_v"] = {
+        "postId": "zp_v", "platform": "tiktok",
+        "analytics": {"views": 223, "likes": 4, "completionRate": 0.0172,
+                      "retentionCurve": {"0": 1, "1": 0.75, "2": 0.49, "3": 0.4, "4": 0.34}},
+    }
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/sync-metrics")
+
+    assert res.status_code == 200, res.text
+    assert metric_value(res.json()["perf"], "hold_3s") == 40.0
+
+
+def test_a_video_shorter_than_three_seconds_has_no_hold_rather_than_zero(db, project, owner, zernio):
+    post = _post(db, project, platforms=("tiktok",), publisher="zernio", publisher_post_id="zp_s", published_via="duct")
+    post.status = "posted"
+    db.add(post)
+    db.commit()
+    zernio.analytics["zp_s"] = {
+        "postId": "zp_s", "platform": "tiktok",
+        "analytics": {"views": 50, "retentionCurve": [1, 0.6, 0.3]},
+    }
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/sync-metrics")
+
+    assert res.status_code == 200, res.text
+    assert metric_value(res.json()["perf"], "hold_3s") is None
+
+
 def test_x_numbers_not_synced_yet_say_they_are_opt_in_on_zernio(db, project, owner, zernio):
     post = _post(db, project, platforms=("twitter",), publisher="zernio", publisher_post_id="zp_x", published_via="duct")
     post.status = "posted"
@@ -301,6 +335,37 @@ def test_x_numbers_not_synced_yet_say_they_are_opt_in_on_zernio(db, project, own
     res = _api(db, owner).post(f"/api/content/posts/{post.id}/sync-metrics")
 
     assert res.status_code == 409 and "turn them on" in res.json()["detail"]
+
+
+# --- TikTok's AI-generated label ---------------------------------------------------
+
+
+def test_a_take_saved_with_words_is_labelled_only_when_its_clip_was_generated():
+    # The app's "Save with the words on it" stores source="export" and copies
+    # the source take's model: the person's own footage stays unlabelled.
+    from agents.content.video import made_by_model
+    from models.content import ContentAsset
+
+    def take(source, model=""):
+        return ContentAsset(url="u", mime_type="video/mp4", asset_type="generated", source=source, model=model)
+
+    assert made_by_model(take("seedance", "bytedance/seedance-2")) is True
+    assert made_by_model(take("export", "bytedance/seedance-2")) is True
+    assert made_by_model(take("export")) is False
+    assert made_by_model(take("upload")) is False
+
+
+def test_zernio_labels_a_generated_tiktok_video_and_never_a_photo_post():
+    from service.zernio.publisher import _platform_data
+
+    video = [{"url": "https://cdn.test/clip.mp4", "type": "video"}]
+    photos = [{"url": "https://cdn.test/1.png", "type": "image"}]
+
+    assert _platform_data("tiktok", "c", (), video, tiktok_draft=False, made_with_ai=True) == {"videoMadeWithAi": True}
+    # Zernio refuses a photo post that sends the label: it is set in the app.
+    assert _platform_data("tiktok", "c", (), photos, tiktok_draft=False, made_with_ai=True) == {}
+    assert _platform_data("tiktok", "c", (), video, tiktok_draft=False, made_with_ai=False) == {}
+    assert _platform_data("instagram", "c", (), video, tiktok_draft=False, made_with_ai=True) == {}
 
 
 # --- one set of slides, each platform its own frame -------------------------------

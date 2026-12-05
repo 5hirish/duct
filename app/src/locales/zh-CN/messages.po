@@ -3628,6 +3628,7 @@ msgstr "Cookie，说实话"
 
 #: src/app/(auth)/desktop-auth/page.js
 #: src/components/audit/ShareReport.jsx
+#: src/components/content/PublishModal.jsx
 #: src/components/content/TextPostEditor.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -3675,6 +3676,10 @@ msgstr "立即复制。Duct 只显示一次令牌。"
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
 msgstr "复制响应"
+
+#: src/components/content/PublishModal.jsx
+msgid "Copy the caption"
+msgstr "复制文案"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -8476,8 +8481,12 @@ msgid "Open the Toolbox →"
 msgstr "打开工具箱 →"
 
 #: src/components/content/PublishModal.jsx
-msgid "Open TikTok on {to} to post it yourself."
-msgstr "在 {to} 上打开 TikTok 以自行发布。"
+msgid "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
+msgstr "在 {to} 上打开 TikTok，发布前粘贴文案：TikTok 不会把文案带入草稿。"
+
+#: src/components/content/PublishModal.jsx
+#~ msgid "Open TikTok on {to} to post it yourself."
+#~ msgstr "在 {to} 上打开 TikTok 以自行发布。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Open to search engines"
@@ -11825,6 +11834,10 @@ msgstr "仍开放"
 msgid "Still reading…"
 msgstr "仍在读取…"
 
+#: src/components/content/PostMetricsForm.jsx
+msgid "Still watching at 3 s (%)"
+msgstr "3 秒时仍在观看 (%)"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -13109,6 +13122,10 @@ msgstr "再试一次也无济于事。请改用 GitHub 卡片中的细粒度令�
 msgid "Turn on notifications"
 msgstr "开启通知"
 
+#: src/components/content/PublishModal.jsx
+msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+msgstr "也请在那里开启 TikTok 的“AI 生成”标签：草稿无法带上它。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "已拒绝"
@@ -13181,6 +13198,10 @@ msgstr "取消置顶"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Unpin {label}"
 msgstr "取消置顶 {label}"
+
+#: src/components/content/AccountsTab.jsx
+msgid "Unproven claims"
+msgstr "未经证实的说法"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Untitled"
@@ -13828,6 +13849,10 @@ msgstr "此计划测试什么"
 #: src/lib/growthReportCopy.js
 msgid "What to do next"
 msgstr "下一步建议"
+
+#: src/components/content/AccountsTab.jsx
+msgid "What to expect"
+msgstr "预期效果"
 
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"

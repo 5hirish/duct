@@ -117,6 +117,7 @@ from agents.content.publishing import (
     default_account,
     is_queued_at_publisher,
     is_text_only,
+    left_for_tiktok,
     linked_accounts,
     load_media,
     load_sized,
@@ -2625,6 +2626,9 @@ def build_content_tools_lc(
                     # post them by hand (a thread's tail, a LinkedIn comment).
                     "replies_to_post_by_hand": unpublished_replies(post, spec),
                     "uncomposed_slides":     pick.uncomposed,   # published as raw photos (no caption)
+                    # A TikTok draft lands without its caption or AI label:
+                    # tell the user, and give them the caption to paste.
+                    "left_for_you_in_tiktok": left_for_tiktok(spec, tiktok_draft=bool(tiktok_draft), files=pick.files),
                 })
         except GraphBubbleUp:
             # The approval card parks the thread by raising; that is the loop

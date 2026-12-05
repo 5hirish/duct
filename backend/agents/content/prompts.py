@@ -45,7 +45,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from agents.content.channel_mix import ChannelMix
-    from agents.content.performance import AccountPerformance, Measure, Standout
+    from agents.content.performance import AccountPerformance, Measure, Openings, Standout
     from agents.content.plan_period import PlanPeriod
     from agents.content.schema import (
         Avatar,
@@ -2093,6 +2093,7 @@ Now:
 
 _SIGNAL_NAMES = {
     "completion_rate": "completion", "saves": "saves", "shares": "shares", "views": "views",
+    "hold_3s": "still watching at 3 s",
     "intent": "saves + shares", "engagement": "comments + shares + saves", "reached": "reach",
 }
 
@@ -2111,7 +2112,7 @@ def _measure_text(metric: str, measure: "Measure") -> str:
     name = _SIGNAL_NAMES[metric]
     if measure.median is None:
         return f"{name} not recorded"
-    value = percent(measure.median) if metric == "completion_rate" else number(measure.median)
+    value = percent(measure.median) if metric in ("completion_rate", "hold_3s") else number(measure.median)
     return f"{name} {value} ({measure.measured})"
 
 
@@ -2185,6 +2186,8 @@ def _performance_lines(perf: "AccountPerformance", *, scope: str = "the plan") -
                 )
                 lines.append(f"    {dimension}: {entries}")
 
+    lines += _opening_lines(perf.openings)
+
     if perf.ranked_by and perf.best:
         lines.append(f"  best posts: {' | '.join(_standout(x) for x in perf.best)}")
         lines.append(f"  weakest posts: {' | '.join(_standout(x) for x in perf.weakest)}")
@@ -2197,6 +2200,29 @@ def _performance_lines(perf: "AccountPerformance", *, scope: str = "the plan") -
                     f"{w.label} median {number(w.median_views)} views ({w.posts} posts)" for w in windows
                 )
                 lines.append(f"    {label}: {entries}")
+    return lines
+
+
+def _opening_lines(openings: "Openings | None") -> list[str]:
+    """How the videos' openings held, on their own ruler. Absent until a video
+    recorded its hold, and said so: no line is better than a 0% the model
+    would read as a failed opening."""
+    from agents.content.performance import HOLD, HOLD_RECUT, HOLD_REPEAT, UNPROVEN
+
+    if openings is None:
+        return []
+    lines = [
+        f"  video openings, on the share still watching at 3 s ({percent(HOLD_REPEAT)} or more: an opening to "
+        f"repeat; under {percent(HOLD_RECUT)}: re-cut the first 3 seconds with another hook):",
+        f"    median {percent(openings.median)} over {openings.videos} video{'' if openings.videos == 1 else 's'}, "
+        f"{openings.under_recut} under {percent(HOLD_RECUT)}",
+    ]
+    if openings.hooks:
+        entries = " | ".join(
+            f"{g.key} {_measure_text(HOLD, g.measures[HOLD])}{' (a hint)' if g.verdict == UNPROVEN else ''}"
+            for g in openings.hooks
+        )
+        lines.append(f"    hook_type: {entries}")
     return lines
 
 

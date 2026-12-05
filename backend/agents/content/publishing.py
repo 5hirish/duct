@@ -57,7 +57,7 @@ from sqlmodel import Session, select
 
 from agents.content.channels import copy_problems, primary_channel, resolve
 from agents.content.schema import ContentStatus, TEXT_POST_TYPE
-from agents.content.video import VIDEO_POST_TYPE, publish_asset
+from agents.content.video import VIDEO_POST_TYPE, made_by_model, publish_asset
 from models.content import ContentAsset, ContentSocialLink
 from service import storage
 from service.content_metrics import merge_synced_metrics
@@ -217,6 +217,35 @@ class MediaFile:
     url: str
     name: str
     mime_type: str
+    # Made by a model rather than uploaded by the person.
+    generated: bool = False
+
+
+def made_with_ai(files: list[MediaFile]) -> bool:
+    """The post sends a video a model made, which TikTok's AI-generated label
+    covers. A photo post's label is set in the app (no scheduler can send it),
+    and a clip the person uploaded is theirs to label."""
+    return any(f.generated and f.mime_type.startswith("video/") for f in files)
+
+
+def left_for_tiktok(spec, *, tiktok_draft: bool, files: list[MediaFile]) -> list[str]:
+    """What the person still does in the TikTok app, said before and after
+    the send.
+
+    TikTok ignores every post setting on a draft (Zernio's API reference,
+    checked 2026-12-01): the caption, a sound and the AI-generated label all
+    have to be added by hand, so "saved to drafts" alone leaves a post that
+    goes out with no caption. (Duct sends no sound, so that one is the
+    person's call either way.) A direct post carries its caption, and its AI
+    label where the scheduler passes one on. Where it does not, a direct post
+    would go out unlabelled, so the way to label it is a draft."""
+    ai = made_with_ai(files)
+    if tiktok_draft:
+        steps = ["Paste the caption: TikTok leaves it out of a draft"]
+        return [*steps, "Turn on the AI-generated label: a draft can't carry it"] if ai else steps
+    if ai and not spec.labels_ai_on("tiktok"):
+        return [f"{spec.label} can't send TikTok's AI-generated label: save it as a draft and turn the label on there"]
+    return []
 
 
 @dataclass
@@ -246,6 +275,7 @@ def _media_file(asset: ContentAsset, position: int) -> MediaFile:
         url=asset.url,
         name=asset.filename or PurePosixPath(asset.url).name or f"media-{position}",
         mime_type=asset.mime_type or "image/png",
+        generated=made_by_model(asset),
     )
 
 
@@ -443,6 +473,7 @@ async def send_post(
         media=tuple(refs),
         scheduled_at=due_at(scheduled_at),
         tiktok_draft=tiktok_draft,
+        made_with_ai=made_with_ai([f for _, f in media]),
         media_by_size=tuple(by_size),
     ))
 
@@ -732,6 +763,10 @@ def publish_card(
         "replies_you_post_by_hand": len(replies) - min(len(replies), published),
         "media": [f.name for f in files],
     }
+    if ch.id == "tiktok":
+        shown["labelled_ai_generated"] = made_with_ai(files) and not tiktok_draft and spec.labels_ai_on(ch.id)
+        if steps := left_for_tiktok(spec, tiktok_draft=tiktok_draft, files=files):
+            shown["left_for_you_in_tiktok"] = steps
     sealed = json.dumps({**shown, "media_paths": [f.url for f in files]}, sort_keys=True, ensure_ascii=False)
     return {
         "server": spec.id,
@@ -756,6 +791,8 @@ __all__ = [
     "ProjectPublishing",
     "cancel",
     "chosen_publisher",
+    "left_for_tiktok",
+    "made_with_ai",
     "default_account",
     "due_at",
     "forget_schedule",

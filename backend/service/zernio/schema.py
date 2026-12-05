@@ -50,6 +50,9 @@ class ZernioTarget(_Model):
     status: str = ""
     platform_post_url: str | None = Field(default=None, validation_alias=AliasChoices("platformPostUrl", "platform_post_url"))
     error_message: str | None = Field(default=None, validation_alias=AliasChoices("errorMessage", "error_message"))
+    platform_specific_data: dict = Field(
+        default_factory=dict, validation_alias=AliasChoices("platformSpecificData", "platform_specific_data"),
+    )
 
     @field_validator("account_id", mode="before")
     @classmethod
@@ -94,7 +97,31 @@ class ZernioPostAnalytics(_Model):
     views: int = 0
     ig_reels_avg_watch_time: int = Field(default=0, validation_alias=AliasChoices("igReelsAvgWatchTime", "ig_reels_avg_watch_time"))  # ms
     completion_rate: float = Field(default=0, validation_alias=AliasChoices("completionRate", "completion_rate"))  # 0–1
+    # Share of viewers still watching, by whole second from the start (0–1).
+    # TikTok reports it for videos; Zernio sends it keyed by the second.
+    retention_curve: dict[int, float] = Field(
+        default_factory=dict, validation_alias=AliasChoices("retentionCurve", "retention_curve"),
+    )
     last_updated: str | None = Field(default=None, validation_alias=AliasChoices("lastUpdated", "last_updated"))
+
+    @field_validator("retention_curve", mode="before")
+    @classmethod
+    def _curve(cls, value: Any) -> dict[int, float]:
+        # Keyed by the second as a string ("3": 0.4), or a list from second 0.
+        # A point that is not a number is no reading, never zero.
+        if isinstance(value, list):
+            items = enumerate(value)
+        elif isinstance(value, dict):
+            items = value.items()
+        else:
+            items = ()
+        out: dict[int, float] = {}
+        for second, share in items:
+            try:
+                out[int(second)] = float(share)
+            except (TypeError, ValueError):
+                continue
+        return out
 
 
 class ZernioAnalyticsPost(_Model):

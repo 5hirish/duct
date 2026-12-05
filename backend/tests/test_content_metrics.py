@@ -42,7 +42,7 @@ from tests.conftest import make_sqlite_engine
 from tests.fakes import connect_scheduler, post_bridge_on
 
 APP_METRICS = Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "contentMetrics.js"
-_ROW = re.compile(r"^\s*([a-z_]+)\s*:\s*\[([^\]]*)\]", re.M)
+_ROW = re.compile(r"^\s*([a-z0-9_]+)\s*:\s*\[([^\]]*)\]", re.M)
 _STRING = re.compile(r'"([^"]+)"')
 
 

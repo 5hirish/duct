@@ -27,6 +27,7 @@ const FIELDS = Object.freeze({
   shares:          { label: msg`Shares`, step: 1 },
   saves:           { label: msg`Saves`, step: 1 },
   reach:           { label: msg`Reach`, step: 1 },
+  hold_3s:         { label: msg`Still watching at 3 s (%)`, step: 0.1, max: 100 },
   avg_watch_time:  { label: msg`Average watch time (s)`, step: 0.1 },
   completion_rate: { label: msg`Watched to the end (%)`, step: 0.1, max: 100 },
 });

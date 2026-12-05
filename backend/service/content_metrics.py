@@ -36,6 +36,9 @@ METRIC_ALIASES: dict[str, tuple[str, ...]] = {
     "shares":          ("share_count", "shares"),
     "saves":           ("saves", "save_count", "collect_count"),
     "reach":           ("reach",),
+    # Share of viewers still watching 3 seconds in: how a video's opening did,
+    # and the number to read before any other on a video (TikTok reports it).
+    "hold_3s":         ("hold_3s",),                               # percent, 0–100
     "avg_watch_time":  ("avg_watch_time", "avgWatchTime"),     # seconds
     "completion_rate": ("completion_rate", "completionRate"),  # percent, 0–100
 }

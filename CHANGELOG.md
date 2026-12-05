@@ -26,6 +26,17 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **A TikTok draft says what is left to do in the app.** TikTok drops every
+  post setting from a draft, so a post saved as one used to arrive with no
+  caption. Saving a draft now says to paste the caption, with a button that
+  copies it, and to turn on the AI-generated label when a model made the clip.
+  A generated video posted straight through Zernio now carries the label.
+- **Banned words are caught in their other forms**: banning "unlock" also
+  stops "unlocking", and "game-changer" stops "game-changers".
+- **TikTok's channel guide says what a small account should expect**: a few
+  hundred views is the usual result, one post proves nothing, and the claims
+  repeated everywhere that nothing backs are named, so the plan never passes
+  them on.
 - **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
   every Veo model down on 22 October, so a Gemini key's clips had failed since.
   Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
@@ -62,6 +73,10 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **A TikTok video is judged on its first three seconds.** The share of
+  viewers still watching at 3 seconds comes in from Zernio, or is typed in
+  from TikTok's own analytics, and the plan reads it before any other number:
+  which openings held people, 75% or more to repeat and under 60% to re-cut.
 - **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
   slides** (#657). A carousel post made from now on is drawn by Duct's
   carousel template: the same caption styles and kinds of slide as before,
@@ -102,6 +117,9 @@ published without one. The same script, with no arguments, holds
   but wrong numbers (attribution windows, sampling, double counting), so its
   agents read Google Ads, GA4, Search Console and the rest without them, and
   nothing said so. The hosted app always had them.
+- A completion rate under 1%, the usual reading on TikTok, was read as a
+  fraction (0.85% as 85%) when the plan ranked post types, so a video almost
+  nobody finished could look like the best format.
 
 ## [0.8.0] — 2026-12-01
 

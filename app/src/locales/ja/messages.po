@@ -4100,6 +4100,7 @@ msgstr "Cookieについて"
 
 #: src/app/(auth)/desktop-auth/page.js
 #: src/components/audit/ShareReport.jsx
+#: src/components/content/PublishModal.jsx
 #: src/components/content/TextPostEditor.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -4147,6 +4148,10 @@ msgstr "今すぐコピーしてください。Ductはトークンを一度だ�
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
 msgstr "応答をコピー"
+
+#: src/components/content/PublishModal.jsx
+msgid "Copy the caption"
+msgstr "キャプションをコピー"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -9517,8 +9522,12 @@ msgid "Open the Toolbox →"
 msgstr "ツールボックスを開く →"
 
 #: src/components/content/PublishModal.jsx
-msgid "Open TikTok on {to} to post it yourself."
-msgstr "{to}でTikTokを開き、ご自身で投稿してください。"
+msgid "Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft."
+msgstr "{to} の TikTok を開き、投稿する前にキャプションを貼り付けてください。TikTok は下書きにキャプションを含めません。"
+
+#: src/components/content/PublishModal.jsx
+#~ msgid "Open TikTok on {to} to post it yourself."
+#~ msgstr "{to}でTikTokを開き、ご自身で投稿してください。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Open to search engines"
@@ -13145,6 +13154,10 @@ msgstr "未解決"
 msgid "Still reading…"
 msgstr "まだ読み取り中です…"
 
+#: src/components/content/PostMetricsForm.jsx
+msgid "Still watching at 3 s (%)"
+msgstr "3 秒時点の視聴継続率 (%)"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -14525,6 +14538,10 @@ msgstr "もう一度試しても解決しません。代わりにGitHubカード
 msgid "Turn on notifications"
 msgstr "通知をオンにする"
 
+#: src/components/content/PublishModal.jsx
+msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+msgstr "そこで TikTok の「AI 生成」ラベルもオンにしてください。下書きにはラベルを含められません。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "却下済み"
@@ -14609,6 +14626,10 @@ msgstr "ピン留めを解除"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Unpin {label}"
 msgstr "ピン留めを解除 {label}"
+
+#: src/components/content/AccountsTab.jsx
+msgid "Unproven claims"
+msgstr "根拠のない通説"
 
 #: src/app/(app)/projects/page.jsx
 #~ msgid "Unspecified industry"
@@ -15320,6 +15341,10 @@ msgstr "このプランが検証するもの"
 #: src/lib/growthReportCopy.js
 msgid "What to do next"
 msgstr "次に行うべきこと"
+
+#: src/components/content/AccountsTab.jsx
+msgid "What to expect"
+msgstr "期待できること"
 
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"
