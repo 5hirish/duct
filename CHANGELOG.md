@@ -24,6 +24,14 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-05
+
+In the desktop app Duct now reads the PDFs, Word documents, decks and
+spreadsheets in a folder you attach, and asks before it edits a file it did
+not make or moves one to the Trash. Carousels go to Instagram and TikTok at
+each one's own size, the SEO audit's report fits on one screen, and video on
+a Gemini key works again.
+
 ### Changed
 
 - **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
@@ -54,6 +62,16 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **Duct asks before it touches a file it did not make** (#603). In a folder
+  attached to a chat, editing a file Duct did not make, or moving any file to
+  the system Trash, waits for your yes on the approval card MCP writes
+  already use. Nothing is ever deleted for good. The desktop app checks that
+  an edit's text matches before it asks, so nobody approves an edit that
+  could not apply.
+- **PDFs, Word documents, decks and spreadsheets in a folder read as text**
+  (#603). The desktop app hands over the file's bytes, up to 10 MB, and the
+  readers onboarding already uses turn them into text in memory; nothing is
+  stored.
 - **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
   slides** (#657). A carousel post made from now on is drawn by Duct's
   carousel template: the same caption styles and kinds of slide as before,

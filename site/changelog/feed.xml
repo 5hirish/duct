@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 01 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Edits that wait for you</title>
+      <link>https://getduct.ai/changelog/#2026-12-05</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.9.0. In the desktop app, Duct now reads the PDFs, Word documents, decks and spreadsheets in a folder you attach, and asks on an approval card before it edits a file it did not make or moves one to the Trash; nothing is ever deleted for good. Carousels go to Instagram at 4:5 and TikTok at 9:16 from one set of slides, short videos can carry their hook on screen, and the SEO audit's report fits on one screen with its five fixes in order. Video on a Gemini key works again on Gemini Omni, and images use Nano Banana 2.1.</description>
+    </item>
     <item>
       <title>Duct works in your folders</title>
       <link>https://getduct.ai/changelog/#2026-12-01</link>
