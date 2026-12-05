@@ -51,6 +51,14 @@ published without one. The same script, with no arguments, holds
   errors; if it still does not fit it is not stored, and the report you had
   stays. The Change column is worked out by the app from the two periods'
   clicks, not written by the model. Reports written before this still open.
+- **Every growth report is drawn the same way** (#646). Growth overview,
+  Social posts and Product now work like Search growth: a fixed layout the
+  agent fills with numbers and sentences, sent back once if it does not fit
+  and never stored half-wrong. Where a report shows a change or a share (a
+  platform's share of views, each funnel step against the first) the app
+  works it out from the figures, not the model. Reports written before this
+  still open, in the same layout; an old one whose numbers cannot be read
+  shows its verdict and asks to be refreshed.
 
 ### Added
 

@@ -1,0 +1,273 @@
+{
+  "title": "Signups flat, activation down; the pricing form is where they stop",
+  "window": {
+    "from": "2026-10-01",
+    "to": "2026-10-30"
+  },
+  "connected": [
+    "posthog",
+    "clarity",
+    "growthbook"
+  ],
+  "verdict": "",
+  "summary": "The funnel narrows hardest between pricing and signup, and Clarity shows why on that page. The onboarding checklist test is too young to read.",
+  "takeaway": "Fix the form before testing anything else.",
+  "headline": [
+    {
+      "label": "Signups",
+      "value": 4210,
+      "delta": "60 in 1 to 30 Sep",
+      "tone": "neutral",
+      "source": "PostHog",
+      "now": 61,
+      "before": 60
+    },
+    {
+      "label": "Activation",
+      "value": "38%",
+      "delta": "41% in 1 to 30 Sep",
+      "tone": "bad",
+      "source": "PostHog"
+    },
+    {
+      "label": "Weekly active users",
+      "value": "412",
+      "delta": "398 in the week to 29 Sep",
+      "tone": "good",
+      "source": "PostHog",
+      "now": 412,
+      "before": 398
+    }
+  ],
+  "funnel": {
+    "unit": "people",
+    "items": [
+      {
+        "label": "Visited the site",
+        "value": 7840
+      },
+      {
+        "label": "Viewed pricing",
+        "value": 2980
+      },
+      {
+        "label": "Signed up",
+        "value": 61
+      },
+      {
+        "label": "Activated",
+        "value": 23
+      }
+    ],
+    "note": "Saved funnel 'Visit to activated', 1 to 30 Oct.",
+    "source": "PostHog"
+  },
+  "events": {
+    "unit": "signups",
+    "points": [
+      {
+        "date": "2026-10-01",
+        "value": 2
+      },
+      {
+        "date": "2026-10-02",
+        "value": 3
+      },
+      {
+        "date": "2026-10-03",
+        "value": 1
+      },
+      {
+        "date": "2026-10-04",
+        "value": 2
+      },
+      {
+        "date": "2026-10-05",
+        "value": 4
+      },
+      {
+        "date": "2026-10-06",
+        "value": 1
+      },
+      {
+        "date": "2026-10-07",
+        "value": 0
+      },
+      {
+        "date": "2026-10-08",
+        "value": 3
+      },
+      {
+        "date": "2026-10-09",
+        "value": 2
+      },
+      {
+        "date": "2026-10-10",
+        "value": 2
+      },
+      {
+        "date": "2026-10-11",
+        "value": 3
+      },
+      {
+        "date": "2026-10-12",
+        "value": 2
+      },
+      {
+        "date": "2026-10-13",
+        "value": 1
+      },
+      {
+        "date": "2026-10-14",
+        "value": 0
+      },
+      {
+        "date": "2026-10-15",
+        "value": 2
+      },
+      {
+        "date": "2026-10-16",
+        "value": 3
+      },
+      {
+        "date": "2026-10-17",
+        "value": 2
+      },
+      {
+        "date": "2026-10-18",
+        "value": 3
+      },
+      {
+        "date": "2026-10-19",
+        "value": 4
+      },
+      {
+        "date": "2026-10-20",
+        "value": 1
+      },
+      {
+        "date": "2026-10-21",
+        "value": 1
+      },
+      {
+        "date": "2026-10-22",
+        "value": 2
+      },
+      {
+        "date": "2026-10-23",
+        "value": 3
+      },
+      {
+        "date": "2026-10-24",
+        "value": 2
+      },
+      {
+        "date": "2026-10-25",
+        "value": 3
+      },
+      {
+        "date": "2026-10-26",
+        "value": 2
+      },
+      {
+        "date": "2026-10-27",
+        "value": 1
+      },
+      {
+        "date": "2026-10-28",
+        "value": 1
+      },
+      {
+        "date": "2026-10-29",
+        "value": 2
+      },
+      {
+        "date": "2026-10-30",
+        "value": 2
+      }
+    ],
+    "source": "PostHog"
+  },
+  "friction": {
+    "rows": [
+      {
+        "page": "/pricing",
+        "sessions": 412,
+        "rage": 0.21,
+        "dead": 0.09
+      },
+      {
+        "page": "/signup",
+        "sessions": 188,
+        "rage": 0.07,
+        "dead": 0.12
+      },
+      {
+        "page": "/",
+        "sessions": 960,
+        "rage": 0.02,
+        "dead": 0.04
+      }
+    ],
+    "note": "The last three days only: Clarity's window.",
+    "source": "Microsoft Clarity"
+  },
+  "experiments": {
+    "rows": [
+      {
+        "experiment": "Onboarding checklist",
+        "status": "running",
+        "exposed": 54,
+        "result": "too few people exposed to read"
+      }
+    ],
+    "source": "GrowthBook"
+  },
+  "signals": [
+    {
+      "kind": "risk",
+      "title": "The pricing form loses people at the company field",
+      "impact": "21% of 412 pricing sessions rage-click it (Clarity, last 3 days).",
+      "action": "Drop the field.",
+      "source": "Microsoft Clarity"
+    }
+  ],
+  "actions": [
+    {
+      "title": "Drop the company field from the pricing form",
+      "size": "about 24 signups a month at September's rate",
+      "effort": "a form change",
+      "check": "pricing-to-signup rate in two weeks"
+    }
+  ],
+  "sources": [
+    {
+      "id": "posthog",
+      "label": "PostHog",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "clarity",
+      "label": "Microsoft Clarity",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "growthbook",
+      "label": "GrowthBook",
+      "status": "read",
+      "window": "1 to 30 Oct"
+    },
+    {
+      "id": "mixpanel",
+      "label": "Mixpanel",
+      "status": "skipped",
+      "note": "Not connected."
+    }
+  ],
+  "could_not_check": [
+    "Retention by cohort: PostHog's retention insight was not saved for this project."
+  ],
+  "method_note": "Signups are PostHog's signup_completed event, activation is a first brief opened within 7 days, internal users excluded."
+}

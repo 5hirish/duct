@@ -9,10 +9,14 @@
 // string the layout shows with no entry here fails, and so does an entry the
 // layout no longer uses.
 
+import { GROWTH_OVERVIEW, PRODUCT_GROWTH, SOCIAL_POSTS } from "./growthReportCopy";
 import { COPY as SEARCH_GROWTH } from "./searchGrowthCopy";
 import { COPY as SITE_HEALTH } from "./siteHealthCopy";
 
 export const ARTIFACT_COPY = {
   "duct/artifacts/site-health": SITE_HEALTH,
   "duct/artifacts/search-growth": SEARCH_GROWTH,
+  "duct/artifacts/growth-overview": GROWTH_OVERVIEW,
+  "duct/artifacts/social-posts": SOCIAL_POSTS,
+  "duct/artifacts/product-growth": PRODUCT_GROWTH,
 };
