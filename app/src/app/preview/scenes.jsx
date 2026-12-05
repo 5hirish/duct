@@ -98,7 +98,8 @@ import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
-import { markResolved, threadsOn } from "@/lib/pins";
+import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
+import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
@@ -331,6 +332,28 @@ function PinnedReportScene() {
     <PinLayer threads={threads} artifactId={PIN_TARGET} title="the site audit report" onSend={onSend} onResolve={onResolve}>
       <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} pinnable />
     </PinLayer>
+  );
+}
+
+// A report the agent built, in the insights pane with comment pins live.
+// The row is the backend's fixture, as stored; a comment gets a canned reply.
+const DESIGNED_ROW = { id: "6c1f5d1e-designed", title: DESIGNED_FIXTURE.run.title, meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run };
+
+function DesignedReportScene() {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 2 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[44rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <BriefPane
+        brief={{ title: DESIGNED_ROW.title, version: 1, format: "run", content: "", row: DESIGNED_ROW }}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+      />
+    </div>
   );
 }
 
@@ -4194,6 +4217,14 @@ export const SCENES = [
         <BriefPane loading />
       </div>
     ),
+  },
+  {
+    id: "brief-designed-report",
+    state: "a report the agent built · pins live",
+    group: "InsightsWorkspace",
+    title: "A report the agent built for one question",
+    note: "Priya asked when to stop Google Ads; no shipped report answers that, so the agent named four sections of Duct's own blocks and filled them (BuildReport). Duct built the layout and the schema; the data is the backend's fixture (lib/__fixtures__/designed-report.json), the same file both validators are tested on. Check: the verdict leads, the Change column is worked out by the app from cost and previous, and Comment drops a pin on any section that goes to the agent with the report's id, so it can revise this report.",
+    render: () => <DesignedReportScene />,
   },
   {
     id: "brief-markdown",

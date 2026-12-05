@@ -42,8 +42,12 @@ import { withFramePolicy } from "@/lib/framePolicy";
 import { getProjectById } from "@/lib/projects";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
+import PinLayer from "@/components/artifacts/PinLayer";
+import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
-import { getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
+import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
+import { AgentEvent } from "../../lib/agentEvents";
+import { pinPayload, pinThreads } from "../../lib/pins";
 import { InsightsEvent } from "../../lib/insightsEvents";
 import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
 import { Row } from "../../lib/agentSession";
@@ -83,6 +87,9 @@ export default function InsightsWorkspace({
   openedGroupRef.current = openedGroup;
   // Bumped when a version lands, so the gallery learns about the new group.
   const [docsRefresh, setDocsRefresh] = useState(0);
+  // A built report to open once openGroup exists (it is declared below
+  // onEvent, which hears of the report first).
+  const [toOpen, setToOpen] = useState("");
   // A later open supersedes an earlier one still loading.
   const openTokenRef = useRef(0);
   // What the pane is waiting on. `opening` is a document's versions on their
@@ -159,6 +166,15 @@ export default function InsightsWorkspace({
         setPane("brief");
         break;
       }
+      case AgentEvent.ARTIFACT_UPDATED: {
+        // A report the agent built (BuildReport): open it, as a brief opens.
+        const card = event.artifact || {};
+        if (card.content_type === RUN_TYPE && card.artifact_id) {
+          setToOpen(card.artifact_id);
+          setDocsRefresh((n) => n + 1);
+        }
+        break;
+      }
       default:
         break;
     }
@@ -211,6 +227,17 @@ export default function InsightsWorkspace({
       const ordered = [...rows].sort((a, b) => a.version - b.version);
       const loaded = await Promise.all(
         ordered.map(async (row) => {
+          // A report the agent built is a run: its data is the row itself
+          // (structured_json), drawn by its own layout, never bytes to sniff.
+          if (row.content_type === RUN_TYPE) {
+            let full = row;
+            try {
+              full = await getArtifact(row.id);
+            } catch {
+              /* drawn as "could not be shown" rather than dropped */
+            }
+            return { version: row.version, label: `Version ${row.version}`, title: row.title || "", format: "run", content: "", row: full };
+          }
           let content = "";
           try {
             content = row.has_content ? await getArtifactContent(row.id) : "";
@@ -241,6 +268,12 @@ export default function InsightsWorkspace({
       if (token === openTokenRef.current) setOpening(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!toOpen) return;
+    openGroup(toOpen);
+    setToOpen("");
+  }, [toOpen, openGroup]);
 
   // From the desk, where opening a brief means opening the thread that
   // argued for it: the named document goes straight into the pane.
@@ -310,6 +343,17 @@ export default function InsightsWorkspace({
   }
 
   const shown = versions.length ? versions[selected < 0 ? versions.length - 1 : selected] : null;
+
+  // Comment pins on a built report: a comment goes to the agent with its
+  // address, and the agent revises the report it names (lib/pins.js).
+  const { send: sendToAgent, resolvePin, messages: agentMessages, sessionId: agentSessionId } = agent;
+  const pinOnSend = useCallback(
+    (text, pin) => sendToAgent(text, { artifact_format: loadPreferences().preferred_artifact_format, pin: pinPayload(pin) }),
+    [sendToAgent],
+  );
+  const pinOnResolve = useCallback((pin) => resolvePin(pinPayload(pin)), [resolvePin]);
+  const openThreads = useMemo(() => pinThreads(agentMessages).filter((th) => !th.resolved), [agentMessages]);
+  const pins = { threads: openThreads, onSend: pinOnSend, onResolve: pinOnResolve, disabled: !agentSessionId };
   const hasBrief = Boolean(shown) || Boolean(writing);
   // A document on its way in, or a reopened thread whose list has not come
   // back yet: the pane keeps a brief's shape rather than declaring it empty.
@@ -411,7 +455,7 @@ export default function InsightsWorkspace({
             <ArtifactGallery docs={docs} onOpen={(doc) => openGroup(doc.id)} />
           </div>
         ) : (
-          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} />
+          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} pins={pins} />
         )}
       </div>
 
@@ -631,7 +675,10 @@ function PaneTab({ active, onClick, children }) {
 // Exported for /preview only, the UsagePanel/UsageEmpty precedent: these two
 // panes' empty states are the states a reviewer most needs to open and the
 // ones no fixture-free gallery could otherwise reach.
-export function BriefPane({ brief, writing, empty, loading }) {
+// A stored run of an artifact (backend service/artifact_store.py ARTIFACT_RUN_JSON).
+const RUN_TYPE = "application/vnd.duct.artifact-run+json";
+
+export function BriefPane({ brief, writing, empty, loading, pins = null }) {
   const { t } = useLingui();
   // While it streams there is no parsed version yet, so the front matter has
   // to come off here and the format has to be read from the bytes.
@@ -673,6 +720,28 @@ export function BriefPane({ brief, writing, empty, loading }) {
             rewritten.
           </Trans>
         </EmptyState>
+      </div>
+    );
+  }
+
+  if (brief.format === "run") {
+    const reportId = brief.row?.id || "";
+    const report = brief.row;
+    const body = <StoredArtifactRun artifact={report} pinnable={Boolean(pins)} className="px-4 py-5 @md:px-6" />;
+    return (
+      <div className="h-full overflow-y-auto">
+        {pins ? (
+          <PinLayer
+            threads={pins.threads.filter((th) => th.pin.artifact_id === reportId)}
+            artifactId={reportId}
+            title={brief.title || ""}
+            onSend={pins.onSend}
+            onResolve={pins.onResolve}
+            disabled={pins.disabled}
+          >
+            {body}
+          </PinLayer>
+        ) : body}
       </div>
     );
   }

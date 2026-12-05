@@ -412,6 +412,21 @@ carry on with your analysis. Do not poll for their approval."""
 
 # Mounted only when the session's user connected an MCP server
 # (agents/core/mcp_tools.py), so a session without one keeps its prefix.
+# Mounted with BuildReport (agents/insights/report_tools.py). The tool's own
+# description carries the contract; this says when a report beats prose.
+REPORT_CAPABILITY = """\
+## Building a report
+
+**BuildReport** turns an answer into a report the person keeps: Duct draws \
+it from the sections you name, and it can be refreshed and compared week to \
+week. Use it when the answer is numbers the person will want again (a \
+channel's cost against what it brings, a decline they are tracking); keep \
+one-off answers in chat. Fetch first: every number in a report comes from a \
+FetchData result in this conversation. When a comment arrives on a part of a \
+report you built, revise that report with BuildReport and its artifact_id, \
+not a new one."""
+
+
 CONNECTED_TOOLS_CAPABILITY = """\
 ## Tools the user connected
 
@@ -517,6 +532,7 @@ def build_insights_system_prompt(
     capabilities: str = CAPABILITIES_PHASE_3,
     can_execute: bool = False,
     can_use_connected_tools: bool = False,
+    can_build_reports: bool = False,
     deliverable: str = DELIVERABLE_BRIEF,
 ) -> str:
     """The cache-stable system instruction for an insights session.
@@ -572,6 +588,7 @@ def build_insights_system_prompt(
                 _DELIVERABLE_CONTRACTS.get(deliverable, ARTIFACT_CONTRACT),
                 *([EXECUTION_CAPABILITY] if can_execute else []),
                 *([CONNECTED_TOOLS_CAPABILITY] if can_use_connected_tools else []),
+                *([REPORT_CAPABILITY] if can_build_reports else []),
                 MEMORY_DISCIPLINE,
                 BOUNDARIES,
             ]

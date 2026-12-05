@@ -1,0 +1,601 @@
+{
+  "_comment": "Written by backend/tests/test_designed_reports.py (test_the_app_fixture_is_what_duct_builds): a report the agent designed, as stored. The app's validator must accept it.",
+  "sections": [
+    {
+      "id": "spend",
+      "block": "KpiStrip",
+      "title": "Google Ads, November"
+    },
+    {
+      "id": "cost_per_trial",
+      "block": "Chart",
+      "title": "Cost per trial, by week"
+    },
+    {
+      "id": "campaigns",
+      "block": "Table",
+      "title": "Campaigns",
+      "columns": [
+        {
+          "field": "name",
+          "title": "Campaign"
+        },
+        {
+          "field": "cost",
+          "title": "Cost",
+          "format": "number"
+        },
+        {
+          "field": "cost",
+          "against": "previous",
+          "title": "Change",
+          "format": "change"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "block": "ActionList",
+      "title": "What to do"
+    }
+  ],
+  "meta": {
+    "artifact_id": "duct/artifacts/runtime",
+    "artifact_version": "1.0.0",
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "spend",
+            "cost_per_trial",
+            "campaigns",
+            "next",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "spend",
+          "title": "Google Ads, November",
+          "component": "KpiStrip",
+          "items": {
+            "@path": "/spend/items"
+          },
+          "when": {
+            "@path": "/spend/items"
+          }
+        },
+        {
+          "id": "cost_per_trial",
+          "title": "Cost per trial, by week",
+          "component": "Chart",
+          "data": {
+            "@path": "/cost_per_trial/points"
+          },
+          "unit": {
+            "@path": "/cost_per_trial/unit"
+          },
+          "note": {
+            "@path": "/cost_per_trial/note"
+          },
+          "source": {
+            "@path": "/cost_per_trial/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/cost_per_trial/points"
+          }
+        },
+        {
+          "id": "campaigns",
+          "title": "Campaigns",
+          "component": "Table",
+          "rows": {
+            "@path": "/campaigns/rows"
+          },
+          "note": {
+            "@path": "/campaigns/note"
+          },
+          "source": {
+            "@path": "/campaigns/source"
+          },
+          "columns": [
+            {
+              "field": "name",
+              "title": "Campaign"
+            },
+            {
+              "field": "cost",
+              "title": "Cost",
+              "format": "number"
+            },
+            {
+              "field": "cost",
+              "title": "Change",
+              "format": "change",
+              "against": "previous"
+            }
+          ],
+          "when": {
+            "@path": "/campaigns/rows"
+          }
+        },
+        {
+          "id": "next",
+          "title": "What to do",
+          "component": "ActionList",
+          "items": {
+            "@path": "/next/items"
+          },
+          "when": {
+            "@path": "/next/items"
+          }
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          }
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "A report Duct designed for one question",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "verdict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "spend": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/kpi"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "cost_per_trial": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "minItems": 2
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "campaigns": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "maxLength": 240
+                  },
+                  "cost": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "maxLength": 240
+                  },
+                  "previous": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "maxLength": 240
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "next": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    }
+  },
+  "run": {
+    "title": "When to stop Google Ads",
+    "window": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "verdict": "Pause the brand campaign: it buys trials you already get from search.",
+    "spend": {
+      "items": [
+        {
+          "label": "Spend",
+          "value": "$1,512"
+        },
+        {
+          "label": "Trials",
+          "value": "14",
+          "delta": "-3"
+        }
+      ]
+    },
+    "cost_per_trial": {
+      "unit": "$",
+      "points": [
+        {
+          "date": "2026-11-03",
+          "value": 92
+        },
+        {
+          "date": "2026-11-10",
+          "value": 131
+        }
+      ]
+    },
+    "campaigns": {
+      "rows": [
+        {
+          "name": "Brand",
+          "cost": 902,
+          "previous": 640
+        },
+        {
+          "name": "Generic",
+          "cost": 610,
+          "previous": null
+        }
+      ]
+    },
+    "next": {
+      "items": [
+        {
+          "title": "Pause Brand for two weeks",
+          "check": "Organic trials hold at 10 a week"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "google_ads",
+        "status": "read",
+        "window": "Nov 1 to Nov 30"
+      }
+    ]
+  }
+}

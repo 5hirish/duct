@@ -1,0 +1,403 @@
+"""A report the agent designs: sections of Duct's own blocks, and their data.
+
+The shipped artifacts (``agents/artifacts/_bundle.py``) answer the questions
+someone asked often enough to build a report for. A person's own question
+("Google Ads costs me $1,500 a month: when do I stop?") is usually none of
+them, and until now its answer was chat prose that cannot be refreshed,
+compared week to week or kept. This module lets the agent build the report
+for that question at runtime, under the same rules a shipped one follows.
+
+What the agent writes, and what it does not
+-------------------------------------------
+The agent writes two things: a list of **sections** (each one block from the
+catalogue below, a title, and for a table its columns) and the **run** that
+fills them. It never writes a layout or a schema. Duct builds the layout from
+the sections and derives the data schema from the blocks they name, so the
+only thing a model can get wrong is the data, and the data is checked by the
+same validators a shipped artifact's run goes through
+(``agents.artifacts.fit_run`` / ``check_run`` here, ``validate`` in the app).
+
+Why so narrow:
+
+* **Catalogue blocks only.** No artifact-supplied pages (the sandboxed kind):
+  a layout the agent made can name a block, never bring one, so nothing it
+  writes ever runs as code in the person's browser.
+* **One section, one top-level field.** Every block binds under ``/<id>``,
+  so the schema is a fixed shape per block and the derivation is a table
+  lookup, not inference. The shared shapes (a KPI, a signal, an action, a
+  source) are the shipped growth reports' own ``$defs``, read from the
+  bundle, so they cannot drift from what the app's blocks draw.
+* **Stored with its layout and schema.** A shipped artifact's layout comes
+  from the app's build; this one has no build, so the row carries both
+  (``meta.layout``, ``meta.schema``). The app still validates the run against
+  the schema before drawing it, and still drops any block it does not know.
+
+Framework-free. The tool that calls it is ``agents/insights/report_tools.py``.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from agents.artifacts import artifact, check_run, fit_run
+
+#: ``meta.artifact_id`` of a report the agent designed. Not a folder in
+#: ``app/src/artifacts/``: the app draws it from the layout on the row.
+RUNTIME_ARTIFACT_ID = "duct/artifacts/runtime"
+#: Bumped when the shape this module builds changes, so a stored row says
+#: which rules made it.
+RUNTIME_VERSION = "1.0.0"
+#: ``models.artifact.Artifact.kind`` for one. Its own kind so the growth
+#: reports' route (which lists by template) never picks one up.
+RUNTIME_KIND = "custom-report"
+
+#: The shipped artifact whose ``$defs`` (kpi, signal, action, source) a
+#: runtime report shares: one definition of each, so Home's tile and every
+#: block read them the same way.
+_SHARED_FROM = "duct/artifacts/growth-overview"
+
+MAX_SECTIONS = 10
+MAX_COLUMNS = 7
+_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+#: Fields every runtime report has, which a section may not take as its id.
+RESERVED = frozenset(
+    {"root", "summary", "title", "window", "verdict", "takeaway", "sources", "could_not_check", "method_note"}
+)
+COLUMN_FORMATS = ("number", "percent", "decimal", "change", "text")
+
+_DATE = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}
+_NOTE = {"type": "string", "maxLength": 640}
+_SOURCE = {"type": "string", "maxLength": 160}
+
+
+def _section(required: list[str], properties: dict) -> dict:
+    # Nullable: a section whose data could not be read is null, and its block
+    # is not drawn (the layout's `when`), rather than the run failing.
+    return {"type": ["object", "null"], "required": required, "additionalProperties": False, "properties": properties}
+
+
+def _list(item: dict, *, most: int, least: int = 0) -> dict:
+    out: dict = {"type": "array", "maxItems": most, "items": item}
+    if least:
+        out["minItems"] = least
+    return out
+
+
+def _kpis(_: dict) -> dict:
+    return _section(["items"], {"items": _list({"$ref": "#/$defs/kpi"}, least=1, most=8)})
+
+
+def _chart(_: dict) -> dict:
+    point = {
+        "type": "object",
+        "required": ["date", "value"],
+        "additionalProperties": False,
+        # Not below zero: the Chart block draws one line whose floor stops
+        # at zero, so a negative point would fall out of its box.
+        "properties": {"date": _DATE, "value": {"type": "number", "minimum": 0}},
+    }
+    return _section(
+        ["unit", "points"],
+        {"unit": {"type": "string", "maxLength": 48}, "points": _list(point, least=2, most=120), "note": _NOTE, "source": _SOURCE},
+    )
+
+
+def _bars(_: dict) -> dict:
+    bar = {
+        "type": "object",
+        "required": ["label", "value"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 240},
+            "value": {"type": "number", "minimum": 0},
+            "sub": {"type": "string", "maxLength": 80},
+        },
+    }
+    return _section(["items"], {"unit": {"type": "string", "maxLength": 48}, "items": _list(bar, most=12), "note": _NOTE, "source": _SOURCE})
+
+
+def _table(section: dict) -> dict:
+    fields: list[str] = []
+    for column in section.get("columns") or []:
+        for name in (column.get("field"), column.get("against")):
+            if name and name not in fields:
+                fields.append(name)
+    cell = {"type": ["string", "number", "null"], "maxLength": 240}
+    row = {
+        "type": "object",
+        "required": fields[:1],
+        "additionalProperties": False,
+        "properties": {name: cell for name in fields},
+    }
+    return _section(["rows"], {"rows": _list(row, most=25), "note": _NOTE, "source": _SOURCE})
+
+
+def _signals(_: dict) -> dict:
+    return _section(["items"], {"items": _list({"$ref": "#/$defs/signal"}, most=8)})
+
+
+def _actions(_: dict) -> dict:
+    return _section(["items"], {"items": _list({"$ref": "#/$defs/action"}, most=8)})
+
+
+def _at(section_id: str, field: str) -> dict:
+    return {"@path": f"/{section_id}/{field}"}
+
+
+def _kpi_block(s: dict) -> dict:
+    return {"component": "KpiStrip", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
+
+
+def _chart_block(s: dict) -> dict:
+    sid = s["id"]
+    return {
+        "component": "Chart",
+        "data": _at(sid, "points"),
+        "unit": _at(sid, "unit"),
+        "note": _at(sid, "note"),
+        "source": _at(sid, "source"),
+        "spec": {
+            "mark": "line",
+            "encoding": {"x": {"field": "date", "type": "temporal"}, "y": {"field": "value", "type": "quantitative"}},
+        },
+        "when": _at(sid, "points"),
+    }
+
+
+def _bar_block(s: dict) -> dict:
+    sid = s["id"]
+    return {
+        "component": "BarList",
+        "items": _at(sid, "items"),
+        "unit": _at(sid, "unit"),
+        "note": _at(sid, "note"),
+        "source": _at(sid, "source"),
+        "when": _at(sid, "items"),
+        "compare": "total",
+    }
+
+
+def _table_block(s: dict) -> dict:
+    sid = s["id"]
+    columns = [
+        {k: c[k] for k in ("field", "title", "format", "against") if c.get(k)}
+        for c in s.get("columns") or []
+    ]
+    return {
+        "component": "Table",
+        "rows": _at(sid, "rows"),
+        "note": _at(sid, "note"),
+        "source": _at(sid, "source"),
+        "columns": columns,
+        "when": _at(sid, "rows"),
+    }
+
+
+def _signal_block(s: dict) -> dict:
+    return {"component": "SignalList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
+
+
+def _action_block(s: dict) -> dict:
+    return {"component": "ActionList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
+
+
+#: The catalogue: what a section may be, what its data looks like, and the
+#: block that draws it. A block name here is a key of ``BLOCKS`` in the app's
+#: ``components/artifacts/host/ArtifactView.jsx``; the audit's three blocks
+#: (Overview, ActionCards, Details) are not offered, being shaped for one
+#: report. ``shape`` is the line the tool description shows the model.
+CATALOGUE: dict[str, dict[str, Any]] = {
+    "KpiStrip": {
+        "use": "a row of headline numbers",
+        "shape": '{"items": [{"label", "value", "delta"?, "tone"?: "good"|"bad"|"neutral", "source"?}]} (1 to 8 items; value and delta are display strings)',
+        "schema": _kpis,
+        "block": _kpi_block,
+    },
+    "Chart": {
+        "use": "one number over time, as a line",
+        "shape": '{"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}], "note"?, "source"?} (2 to 120 points)',
+        "schema": _chart,
+        "block": _chart_block,
+    },
+    "BarList": {
+        "use": "parts of a whole, largest first",
+        "shape": '{"unit"?, "items": [{"label", "value": number >= 0, "sub"?}], "note"?, "source"?} (up to 12)',
+        "schema": _bars,
+        "block": _bar_block,
+    },
+    "Table": {
+        "use": "rows compared on the columns you declare",
+        "shape": '{"rows": [{<each column field>: string|number|null}], "note"?, "source"?} (up to 25 rows)',
+        "schema": _table,
+        "block": _table_block,
+    },
+    "SignalList": {
+        "use": "what moved: wins, risks, things to watch",
+        "shape": '{"items": [{"kind": "win"|"risk"|"watch", "title", "impact"?, "action"?, "source"?}]} (up to 8)',
+        "schema": _signals,
+        "block": _signal_block,
+    },
+    "ActionList": {
+        "use": "what to do next, in order",
+        "shape": '{"items": [{"title", "detail"?, "size"?, "effort"?, "check"?}]} (up to 8)',
+        "schema": _actions,
+        "block": _action_block,
+    },
+}
+
+
+def catalogue_lines() -> str:
+    """The catalogue as the tool description shows it: one line a block."""
+    return "\n".join(f"- {name}: {spec['use']}. Data: {spec['shape']}" for name, spec in CATALOGUE.items())
+
+
+def check_sections(sections: Any) -> list[str]:
+    """Every way a section list cannot be built, as lines a model can act on."""
+    if not isinstance(sections, list) or not sections:
+        return ["sections: give at least one section"]
+    problems: list[str] = []
+    if len(sections) > MAX_SECTIONS:
+        problems.append(f"sections: {len(sections)} given, at most {MAX_SECTIONS}")
+    seen: set[str] = set()
+    for i, s in enumerate(sections[:MAX_SECTIONS]):
+        at = f"sections/{i}"
+        if not isinstance(s, dict):
+            problems.append(f"{at}: must be an object")
+            continue
+        sid = s.get("id")
+        if not isinstance(sid, str) or not _ID.match(sid):
+            problems.append(f"{at}/id: lowercase letters, digits and _, starting with a letter, up to 32")
+        elif sid in RESERVED:
+            problems.append(f"{at}/id: {sid!r} is a field every report has; pick another")
+        elif sid in seen:
+            problems.append(f"{at}/id: {sid!r} is used twice")
+        else:
+            seen.add(sid)
+        block = s.get("block")
+        if block not in CATALOGUE:
+            problems.append(f"{at}/block: one of {', '.join(CATALOGUE)}")
+        title = s.get("title")
+        if not isinstance(title, str) or not title.strip() or len(title) > 120:
+            problems.append(f"{at}/title: a heading of 1 to 120 characters")
+        if block == "Table":
+            problems += _check_columns(s.get("columns"), at)
+    return problems[:12]
+
+
+def _check_columns(columns: Any, at: str) -> list[str]:
+    if not isinstance(columns, list) or not columns:
+        return [f"{at}/columns: a table needs its columns"]
+    out: list[str] = []
+    if len(columns) > MAX_COLUMNS:
+        out.append(f"{at}/columns: {len(columns)} given, at most {MAX_COLUMNS}")
+    for j, c in enumerate(columns[:MAX_COLUMNS]):
+        where = f"{at}/columns/{j}"
+        if not isinstance(c, dict):
+            out.append(f"{where}: must be an object")
+            continue
+        if not isinstance(c.get("field"), str) or not _ID.match(c["field"]):
+            out.append(f"{where}/field: lowercase letters, digits and _")
+        if not isinstance(c.get("title"), str) or not c["title"].strip() or len(c["title"]) > 40:
+            out.append(f"{where}/title: 1 to 40 characters")
+        if c.get("format") not in (None, *COLUMN_FORMATS):
+            out.append(f"{where}/format: one of {', '.join(COLUMN_FORMATS)}")
+        if c.get("against") is not None and (not isinstance(c["against"], str) or not _ID.match(c["against"])):
+            out.append(f"{where}/against: the field this column is subtracted from")
+    return out
+
+
+def build_schema(sections: list[dict]) -> dict:
+    """The data schema a run of these sections must fit. Call after
+    ``check_sections`` came back empty."""
+    shared = artifact(_SHARED_FROM)
+    if shared is None:  # pragma: no cover — the bundle ships it
+        raise RuntimeError(f"{_SHARED_FROM} is missing from the bundle")
+    base = shared["schema"]["properties"]
+    props: dict[str, Any] = {
+        "title": {"type": "string", "minLength": 1, "maxLength": 240},
+        "window": base["window"],
+        "verdict": base["verdict"],
+        "summary": base["summary"],
+        "takeaway": base["takeaway"],
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+        "could_not_check": base["could_not_check"],
+        "method_note": base["method_note"],
+    }
+    for s in sections:
+        props[s["id"]] = CATALOGUE[s["block"]]["schema"](s)
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct designed for one question",
+        "type": "object",
+        "required": ["title", "window", "verdict"],
+        "additionalProperties": False,
+        "properties": props,
+        "$defs": dict(shared["schema"]["$defs"]),
+    }
+
+
+def build_layout(sections: list[dict]) -> dict:
+    """The layout that draws these sections: the verdict first, the sections
+    in the order given, where the numbers came from last."""
+    components: list[dict] = [
+        {"id": "root", "component": "Column", "children": ["summary", *[s["id"] for s in sections], "sources"]},
+        {
+            "id": "summary",
+            "component": "Summary",
+            "verdict": {"@path": "/verdict"},
+            "summary": {"@path": "/summary"},
+            "takeaway": {"@path": "/takeaway"},
+            "window": {"@path": "/window"},
+        },
+    ]
+    for s in sections:
+        components.append({"id": s["id"], "title": s["title"].strip(), **CATALOGUE[s["block"]]["block"](s)})
+    components.append(
+        {
+            "id": "sources",
+            "component": "Sources",
+            "sources": {"@path": "/sources"},
+            "gaps": {"@path": "/could_not_check"},
+            "method": {"@path": "/method_note"},
+        }
+    )
+    return {"version": "1.0", "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json", "components": components}
+
+
+def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list[str]]:
+    """The stored shape of a designed report, or the problems that stop it.
+
+    Returns ``({"layout", "schema", "run", "adjusted"}, [])`` or
+    ``(None, problems)``. What the layout could never draw is taken out of
+    the run and noted (``fit_run``), as a shipped report's run is.
+    """
+    problems = check_sections(sections)
+    if problems:
+        return None, problems
+    if not isinstance(run, dict):
+        return None, ["run: must be a JSON object"]
+    data = dict(run)
+    if title and not data.get("title"):
+        data["title"] = title.strip()
+    schema = build_schema(sections)
+    fitted, adjusted = fit_run(schema, data)
+    # "/: msg" is the root; anything else is a pointer into the run.
+    problems = [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(schema, fitted)]
+    if problems:
+        return None, problems
+    return {"layout": build_layout(sections), "schema": schema, "run": fitted, "adjusted": adjusted}, []
+
+
+__all__ = [
+    "CATALOGUE",
+    "MAX_SECTIONS",
+    "RUNTIME_ARTIFACT_ID",
+    "RUNTIME_KIND",
+    "RUNTIME_VERSION",
+    "build_layout",
+    "build_report",
+    "build_schema",
+    "catalogue_lines",
+    "check_sections",
+]

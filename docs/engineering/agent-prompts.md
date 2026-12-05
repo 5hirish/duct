@@ -598,6 +598,38 @@ The user has connected outside tools to Duct over MCP: an SEO tool, a workspace,
 - Name the server and tool behind any number you take from one, the way you cite a window for FetchData.
 ```
 
+### Building a report addition · ~155 tokens
+
+```text
+## Building a report
+
+**BuildReport** turns an answer into a report the person keeps: Duct draws it from the sections you name, and it can be refreshed and compared week to week. Use it when the answer is numbers the person will want again (a channel's cost against what it brings, a decline they are tracking); keep one-off answers in chat. Fetch first: every number in a report comes from a FetchData result in this conversation. When a comment arrives on a part of a report you built, revise that report with BuildReport and its artifact_id, not a new one.
+```
+
+The BuildReport tool's description:
+
+```text
+Build a report for a question none of Duct's reports answers, so the person can keep it, refresh it and compare it week to week.
+
+Use it when the answer is numbers the person will want to see again (a channel's cost against what it brings, one page's decline, a campaign comparison). Do not use it for a one-off fact, and fetch the data first: every number in the report must come from a FetchData result in this conversation.
+
+You write the sections and the data; Duct draws them. Each section is one block:
+- KpiStrip: a row of headline numbers. Data: {"items": [{"label", "value", "delta"?, "tone"?: "good"|"bad"|"neutral", "source"?}]} (1 to 8 items; value and delta are display strings)
+- Chart: one number over time, as a line. Data: {"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}], "note"?, "source"?} (2 to 120 points)
+- BarList: parts of a whole, largest first. Data: {"unit"?, "items": [{"label", "value": number >= 0, "sub"?}], "note"?, "source"?} (up to 12)
+- Table: rows compared on the columns you declare. Data: {"rows": [{<each column field>: string|number|null}], "note"?, "source"?} (up to 25 rows)
+- SignalList: what moved: wins, risks, things to watch. Data: {"items": [{"kind": "win"|"risk"|"watch", "title", "impact"?, "action"?, "source"?}]} (up to 8)
+- ActionList: what to do next, in order. Data: {"items": [{"title", "detail"?, "size"?, "effort"?, "check"?}]} (up to 8)
+
+Arguments:
+- title: what the report answers, in the person's words.
+- sections: up to 10, in reading order. Each is {"id", "block", "title"}; a Table must add "columns": [{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row.
+- run: the data. Always "title", "window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"} and "verdict" (the answer, one or two sentences). Optional "summary", "takeaway", "sources": [{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}], "could_not_check": [strings], "method_note". Then one key per section id holding that block's data; null when its data could not be read.
+- report: to revise a report you built earlier, its artifact_id. Empty for a new one.
+
+If anything is wrong, nothing is stored and the reply lists each problem as a path and what is wrong: fix them and call again with the whole report.
+```
+
 ### Opening user turn · ~395 tokens
 
 ```text

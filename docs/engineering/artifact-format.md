@@ -123,6 +123,25 @@ The backend cannot read the folders where it runs (its image is `backend/`
 alone), so the build writes it a copy: `backend/agents/artifacts/_bundle.py`,
 a generated Python module that a test holds to the folders it came from.
 
+## A report the agent designs
+
+When no shipped report answers a question, the insights agent can build one
+in a chat. It names sections, each one of Duct's own blocks, and writes the
+data. Duct builds the layout and derives the schema from those blocks, so the
+model never writes either.
+
+| The agent writes | Duct builds |
+|---|---|
+| Sections: an id, a block, a title (a table's columns) | The layout |
+| The data, one key per section | The data schema, from each block's shape |
+
+The data goes through the same two validators as a shipped report's run.
+Wrong data comes back as the tool's answer, and the agent calls again; a
+report that never fits is not stored. Because no build carries its layout,
+the row does (`meta.layout`, `meta.schema`). Only catalogue blocks, so
+nothing in it runs as code. The code is `backend/agents/artifacts/runtime.py`
+and `app/src/lib/designedReport.js`.
+
 ## One folder, so it can travel
 
 The folder is whole: the manifest, the layout, the schema, the blocks, an
@@ -147,7 +166,8 @@ and so does a change to the artifact that breaks its own promise.
 ## What is not built yet
 
 - Artifacts made by anyone but Duct, and anywhere to publish one.
-- An agent writing a new artifact's layout. Today it fills ones that exist.
+- An agent writing a layout freely, or bringing blocks of its own. It
+  designs a report from catalogue blocks only (above).
 - Refreshing a report on a schedule with what moved since last time (#631).
 - Skills from anyone but Duct, and skills that carry scripts.
 - Apps: a folder whose entry is a page of its own, static or built from React.

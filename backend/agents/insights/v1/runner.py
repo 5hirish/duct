@@ -89,6 +89,7 @@ from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
+from agents.insights.report_tools import build_report_tools_lc
 from agents.insights.subagents import (
     build_general_purpose_subagent,
     build_verify_subagent,
@@ -402,6 +403,29 @@ class AutonomousInsightsRunner:
             )
             tools += execution_tools
 
+        # A report the agent designs for a question no shipped report answers
+        # (agents/artifacts/runtime.py). A chat only: an unattended run fills
+        # a shipped artifact, and the person is here to keep what it builds.
+        report_tools: list[Any] = []
+        if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None:
+            async def _on_report(card: dict) -> None:
+                await emit({"event": AgentEvent.ARTIFACT_UPDATED, "artifact": card})
+
+            def _on_built(facts: dict) -> None:
+                from service.analytics import capture_event
+
+                capture_event("artifact_created", {"origin": "runtime", "agent": "insights", **facts})
+
+            report_tools = build_report_tools_lc(
+                project_id,
+                user_id=user_id,
+                conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS),
+                on_artifact=_on_report,
+                on_built=_on_built,
+            )
+            tools += report_tools
+
         if interactive and session is not None and emit is not None:
             tools.append(
                 build_ask_user_tool(
@@ -442,6 +466,7 @@ class AutonomousInsightsRunner:
             ),
             can_execute=bool(execution_tools),
             can_use_connected_tools=bool(mcp_tools),
+            can_build_reports=bool(report_tools),
             deliverable=deliverable,
         )
         if on_system_prompt is not None:
