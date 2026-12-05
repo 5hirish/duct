@@ -37,14 +37,48 @@ The screens show the README's story: Solo, a budgeting app, in the week of 8–1
 
 | What | Link | What it holds |
 | --- | --- | --- |
-| Canvas | [Duct Prototype](https://claude.ai/artifact/BBDispmr2B1UYoNR3E9aCK) | 49 editable boards (1440, light); 50 screens, dialogs and sheets as built at eight sizes |
+| Canvas | [Duct Prototype](https://claude.ai/artifact/BBDispmr2B1UYoNR3E9aCK) | a cover, one page per workspace, one per open ticket, the site |
 | Design system | [Duct Design System](https://claude.ai/artifact/Y4DKNzQU96Go4kRx7r9JNt) | tokens, components, assets, the brand book |
 
-Both are private Claude artifacts: they need a Claude account and the maintainer's invite. Agents read and publish them with the Artifact tool. With access, the loop is the one above with a board in the middle:
+Both are private Claude artifacts: they need a Claude account and the maintainer's invite. Agents read and publish them with the Artifact tool.
 
-1. Find the screen on *As built*, then its board on *Core*.
-2. Copy the board beside the original and design on the copy. A refresh replaces the originals, never a copy.
-3. Build from the approved board, link it in the PR, and refresh the canvas after the change ships.
+The canvas is organised like a Figma file, and its cover lists every page by status:
+
+| Page | Status | What is on it |
+| --- | --- | --- |
+| 📌 Cover | | every page, with how many boards it holds |
+| 🟢 a workspace (Front door, Home & Insights, SEO Audit, Content Studio…) | matches the app | numbered rows of editable boards, then the same screens at every size |
+| 🔵 #NNN · a ticket | designed, not built | that ticket's boards, and a note saying where they go when it ships |
+| 🟡 a design | in review | a proposal no ticket has accepted yet |
+| 📚 Personas, 🎨 Foundations, 🧩 Components | reference | who a design is for, the theme, the parts |
+| 🌐 Site | reference | getduct.ai's pages |
+
+`layout.mjs` owns the cover and the 🟢 pages; a refresh rebuilds them. Every other page is a person's and is kept. A person's board left on a 🟢 page goes in its last row.
+
+With access, the loop is the one above with a board in the middle:
+
+1. Find the screen on its workspace's page.
+2. Design on a copy beside it, or on the ticket's 🔵 page when the change has a ticket. A refresh replaces the originals, never a copy.
+3. Build from the approved board, link it in the PR. When it ships, refresh the canvas: its screens come in on the 🟢 page, and the ticket's page and its boards go.
+
+## Every design is for one person
+
+The canvas's **📚 Personas** page holds the three people Duct is for (`solo`, `team`, `marketer`), rendered from [`docs/personas/`](../docs/personas/README.md): who they are, what hurts, their words, the moments that decide whether they stay, and a role-play brief. A board names its person in its title, and a design is walked as that person before it is called done.
+
+The page is generated, never retyped: edit the doc, then `node design/tools/personas.mjs --from <live canvas.json>` and publish what it writes to `$TMPDIR/duct-design/personas/project/`. `layout.mjs` keeps the page as it is.
+
+## The look is one file, and the parts are imported
+
+Two canvas pages hold what a design is built from, both drawn from the code by `node design/tools/library.mjs --from <live canvas.json> --css <its duct-app.css>`:
+
+| Page | What it holds | How it is used |
+| --- | --- | --- |
+| **🎨 Foundations** | every colour token in light and dark, the type scale, space, radius, elevation | read it; every swatch is painted from `duct-theme.css` |
+| **🧩 Components** | Button, Badge, Input and Card as importable parts, then all 31 system components as the app renders them | `<dc-import name="ui-button" variant="outline" label="Cancel">` in any board; copy from the rest |
+
+Every app board links `duct-theme.css` after the app's stylesheet. Change a colour or the radius there and every board follows: one edit tries a new look.
+
+To ship it, change `tokens.css` and `theme.css` in `app/src/app/styles/`; the next refresh rewrites the file from the code. Type sizes and spacing live only in the code.
 
 ## A board is the app, not a drawing of it
 
@@ -62,12 +96,13 @@ With the app's dev server running (`npm --prefix app run dev`):
 
 1. `node design/tools/capture.mjs`: shoots every screen at every size and writes the boards. About ten minutes.
 2. `node design/tools/board-check.mjs --size <id>`, once per size in `VARIANTS` (1440, 1440-dark, 1100, 390, 820, 1180, 2560, 3840): renders each board at that size and theme beside the app's picture there, and fails on a mean difference over 3.
-3. `node design/tools/layout.mjs --from <live canvas.json> --ds <system link>`: lays out the canvas, keeping everything people added.
+3. `node design/tools/layout.mjs --from <live canvas.json> --ds <system link>`: lays out the cover and the workspace pages, and keeps what people added. Give a new screen a row in its `PAGES`; until then it lands last on its group's page.
 4. `node design/tools/assets.mjs plan --map <live project/assets.json>`, upload each batch it stages to the canvas's asset store, then `record` and `apply`. The canvas serves only stylesheets, scripts and JSON, so every picture and font has to live in that store.
 5. `node design/tools/design-system.mjs`: rebuilds the tokens, the stylesheet and the component previews.
-6. Publish both with the Artifact tool. That step is Claude's, not a script's.
+6. `node design/tools/library.mjs --from <live canvas.json> --images <map>`: redraws Foundations and Components from them. `--images` maps a preview's picture to its canvas upload.
+7. Publish both with the Artifact tool. That step is Claude's, not a script's.
 
-**Check it worked:** board-check passes at all eight sizes, `assets.mjs apply` finds nothing the canvas cannot load, and the canvas's blue notes carry the new date and commit.
+**Check it worked:** board-check passes at all eight sizes, `assets.mjs apply` finds nothing the canvas cannot load, and the cover and each workspace page's blue note carry the new date and commit.
 
 ## The site on the canvas
 
