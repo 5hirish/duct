@@ -188,13 +188,13 @@ def test_a_lone_openrouter_key_moves_the_provider(monkeypatch):
 
 def test_a_stale_generate_model_is_dropped_when_the_key_moves_the_provider(monkeypatch):
     """GENERATE_MODEL belongs to the provider the operator picked. Forwarding
-    `gemini-2.5-flash` to OpenRouter is a guaranteed upstream 404."""
-    _patch_cfg(monkeypatch, generate_engine="v1", generate_model="gemini-2.5-flash")
+    `gemini-3.8-flash` to OpenRouter is a guaranteed upstream 404."""
+    _patch_cfg(monkeypatch, generate_engine="v1", generate_model="gemini-3.8-flash")
     provider, model, _api_key, _summary = resolve_model(
         "v1", {Provider.OPENROUTER: "sk-or-v1-user"}
     )
     assert provider == Provider.OPENROUTER
-    assert str(getattr(model, "value", model)) != "gemini-2.5-flash"
+    assert str(getattr(model, "value", model)) != "gemini-3.8-flash"
 
 
 # --- the gate: whose key the hosted deployment is allowed to spend ----------

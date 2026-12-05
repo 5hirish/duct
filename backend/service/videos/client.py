@@ -70,9 +70,9 @@ class VideoClient(Protocol):
 def video_client_for(provider: Provider, api_key: str) -> VideoClient:
     """The client for a resolved video run. Imports are lazy, as for images."""
     if provider is Provider.GOOGLE_GENAI:
-        from service.google.gemini.veo import GeminiVeoClient
+        from service.google.gemini.omni import GeminiOmniClient
 
-        return GeminiVeoClient(api_key)
+        return GeminiOmniClient(api_key)
     if provider is Provider.OPENROUTER:
         from service.openrouter.videos import OpenRouterVideoClient
 

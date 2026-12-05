@@ -378,11 +378,11 @@ def synthesize_with_gemini_dict(
             system_instruction=system_instruction,
             response_mime_type="application/json",
             response_schema=_SynthesisSchema,
-            thinking_config=types.ThinkingConfig(thinking_budget=1024),
+            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
             temperature=0.3,
         )
         response = client.models.generate_content(
-            model=ModelName.GEMINI_2_5_FLASH.value,
+            model=ModelName.GEMINI_3_5_FLASH_LITE.value,
             contents=user_text,
             config=config,
         )
