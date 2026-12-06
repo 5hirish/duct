@@ -14,10 +14,15 @@ export const Cadence = Object.freeze({
   MANUAL: "manual",
 });
 
-export const JobKind = Object.freeze({ CONTENT_PLAN_FROM_WORK: "content.plan_from_work" });
+export const JobKind = Object.freeze({
+  CONTENT_PLAN_FROM_WORK: "content.plan_from_work",
+  // A report the agent designed, filled again with its sections fixed.
+  INSIGHTS_REFRESH_REPORT: "insights.refresh_report",
+});
 
 export const Outcome = Object.freeze({
   PROPOSED: "proposed",
+  REFRESHED: "refreshed",
   NOTHING_NEW: "nothing_new",
   NO_PROPOSAL: "no_proposal",
   FAILED: "failed",
@@ -90,6 +95,42 @@ export function feedScheduleBody(projectId, options, { timeZone = localTimeZone(
 /** Where a run's conversation opens: the plan session, resumed. */
 export function runConversationHref(conversationId) {
   return conversationId ? `/content/sessions/new?conversation=${encodeURIComponent(conversationId)}` : null;
+}
+
+/**
+ * Where one run opens: the report version a refresh stored, else the
+ * conversation a plan run left. A refresh has no conversation; its row is
+ * the report.
+ */
+export function runHref(run) {
+  if (run?.artifact_id) return `/artifacts/${encodeURIComponent(run.artifact_id)}`;
+  return runConversationHref(run?.conversation_id);
+}
+
+/**
+ * Refresh a report the agent designed every week: Mondays at 09:00 local,
+ * the same default a plan schedule has. `reportId` is any id of the report;
+ * the server stores its group, so a new version never orphans the schedule.
+ */
+export function reportScheduleBody(projectId, reportId, name = "", { timeZone = localTimeZone() } = {}) {
+  return {
+    project_id: projectId,
+    job: JobKind.INSIGHTS_REFRESH_REPORT,
+    name: String(name || "").slice(0, 120),
+    cadence: Cadence.WEEKLY,
+    weekday: 0,
+    at_time: "09:00",
+    timezone: timeZone,
+    config: { report: reportId },
+  };
+}
+
+/** The schedule that refreshes this report group, if one does. */
+export function scheduleForReport(rows, groupId) {
+  if (!groupId) return null;
+  return (Array.isArray(rows) ? rows : []).find(
+    (s) => s?.job === JobKind.INSIGHTS_REFRESH_REPORT && s?.config?.report === groupId,
+  ) || null;
 }
 
 /** The cost of a run as a short figure, or null when unpriced. */

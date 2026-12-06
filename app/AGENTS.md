@@ -80,6 +80,7 @@ before changing a route's flow, layout or copy.
 | `(auth)/` | The front door: the free audit (wide half), sign-in (narrow half); `desktop-auth/` relays OAuth codes to the shell |
 | `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
+| `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
@@ -193,7 +194,11 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
 - **A stored run is drawn by the artifact it names**
   (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
   `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
-  The layout comes from this build, never from the row.
+  The layout comes from this build, never from the row, except for a report
+  the agent designed (`duct/artifacts/runtime`, `lib/designedReport.js`):
+  Duct wrote its layout and schema onto the row from catalogue blocks, and
+  `lib/__fixtures__/designed-report.json` holds the two validators to one
+  verdict.
 - **Every growth report is an artifact** (Search growth, Growth overview,
   Social posts, Product), drawn by `ArtifactView` and nothing else. A report
   stored in the old block shape is read into its template's artifact by

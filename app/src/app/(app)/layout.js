@@ -28,6 +28,7 @@ const FULL_BLEED_PREFIXES = [
   "/content/posts/",
   "/content/plan",
   "/insights/session",
+  "/canvas",
 ];
 
 // Routes that use the full viewport width (fluid) but still scroll with padding

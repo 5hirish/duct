@@ -53,6 +53,9 @@ import FirstSourceCelebration from "@/components/connections/FirstSourceCelebrat
 import DeskActivity, { activityGridClass } from "@/components/insights/desk/DeskActivity";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
+import CanvasBoard from "@/components/canvas/CanvasBoard";
+import CanvasStart from "@/components/canvas/CanvasStart";
+import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
 import { activitiesFromEvents, contextActivity, dataSourceRollup } from "@/lib/toolActivity";
@@ -97,6 +100,9 @@ import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import PinLayer from "@/components/artifacts/PinLayer";
+import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
+import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
@@ -304,6 +310,126 @@ function StarAskScene({ start = StarAskView.ASK }) {
       onNotNow={() => setView(null)}
       onClose={() => setView(null)}
     />
+  );
+}
+
+// Comment pins over the audit report, live: a comment gets a canned answer a
+// moment later, so the waiting pulse and the reply can both be seen. Threads
+// are read off the rows with lib/pins.js, as the workspace does.
+const PIN_TARGET = "site-health@v1";
+const PIN_SEED = [
+  { role: "user", text: "Is 68 bad for a site our size?", pin: { thread_id: "pin-a", artifact_id: PIN_TARGET, block: "overview", pointer: "/score", label: "Overview", title: "the site audit report", x: 0.12, y: 0.3 } },
+  { role: "assistant", text: "It is middling. Most of the gap is the five fixes below: titles, two broken links and a slow hero image. Fix those and it lands near 85." },
+  { role: "user", text: "Why is this one first?", pin: { thread_id: "pin-b", artifact_id: PIN_TARGET, block: "actions", pointer: "/actions", label: "Actions", title: "the site audit report", x: 0.6, y: 0.2 } },
+];
+
+function PinnedReportScene() {
+  const [rows, setRows] = useState(PIN_SEED);
+  const threads = useMemo(() => threadsOn(rows, PIN_TARGET), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Looked at ${pin.label}: here is what the data says.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <PinLayer threads={threads} artifactId={PIN_TARGET} title="the site audit report" onSend={onSend} onResolve={onResolve}>
+      <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} pinnable />
+    </PinLayer>
+  );
+}
+
+// A report the agent built, in the insights pane with comment pins live.
+// The row is the backend's fixture, as stored; a comment gets a canned reply.
+const DESIGNED_ROW = {
+  id: "6c1f5d1e-designed", group_id: "6c1f5d1e-group", title: DESIGNED_FIXTURE.run.title,
+  meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
+};
+
+function DesignedReportScene({ schedule = null }) {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 2 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[44rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <BriefPane
+        brief={{ title: DESIGNED_ROW.title, version: 1, format: "run", content: "", row: DESIGNED_ROW }}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+        projectId="preview"
+        schedule={schedule}
+      />
+    </div>
+  );
+}
+
+// The canvas (/canvas): a session's documents as frames, its sessions as tabs.
+// Fixtures stand in for the three fetches: the document list, each frame's
+// bytes and the conversation list.
+const CANVAS_DOCS = [
+  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
+  { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
+];
+const CANVAS_CONVERSATIONS = [
+  { id: "cv-1", title: "When to stop Google Ads", status: "active", run_status: "running", last_active_at: "2026-12-05T09:12:00Z" },
+  { id: "cv-2", title: "Why trials fell in November", status: "active", run_status: "paused", last_active_at: "2026-12-05T08:41:00Z" },
+  { id: "cv-3", title: "Which landing pages earn their traffic", status: "active", run_status: "completed", last_active_at: "2026-12-03T15:00:00Z" },
+  { id: "cv-4", title: "A longer session title that has to give way to the status beside it", status: "active", run_status: "completed", last_active_at: "2026-11-28T11:00:00Z" },
+];
+const CANVAS_TABS = {
+  tabs: [
+    { key: "t1", conversationId: "cv-1", prompt: "" },
+    { key: "t2", conversationId: "cv-2", prompt: "" },
+    { key: "t3", conversationId: "", prompt: "Which landing pages earn their traffic and which only look busy?" },
+    { key: "t4", conversationId: "", prompt: "" },
+  ],
+  active: "t1",
+};
+
+async function loadCanvasFrame(doc) {
+  if (doc.id === DESIGNED_ROW.id) return { format: "run", row: DESIGNED_ROW };
+  return { format: "markdown", content: BRIEF_MARKDOWN };
+}
+
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false }) {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 3 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[46rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <CanvasBoard
+        docs={docs}
+        writing={writing}
+        loading={loading}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+        loadFrame={loadCanvasFrame}
+        onOpen={() => {}}
+      />
+    </div>
+  );
+}
+
+function CanvasTabsScene() {
+  const [state, setState] = useState(CANVAS_TABS);
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <div className="overflow-hidden rounded-xl border border-border">
+        <CanvasTabs
+          state={state}
+          conversations={CANVAS_CONVERSATIONS}
+          live={{ working: true }}
+          onSelect={(key) => setState((s) => ({ ...s, active: key }))}
+          onClose={(key) => setState((s) => ({ ...s, tabs: s.tabs.filter((tab) => tab.key !== key) }))}
+          onNew={() => {}}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -4083,6 +4209,36 @@ export const SCENES = [
     ),
   },
   {
+    id: "activity-helpers",
+    state: "two helpers reading side by side",
+    group: "AgentChat",
+    title: "Helpers the agent brought in",
+    note: "Spawn: the agent names a helper, writes its task and picks what it may read. Each helper is one row; its own tool calls sit under it, indented, while it works. One is still reading, the other has reported back with a short summary.",
+    render: () => (
+      <div className="max-w-xl">
+        <ActivityGroup
+          activities={[
+            {
+              id: "s1", kind: "subagent", tool: "Spawn", status: "running", title: "Google Ads reader",
+              meta: { brief: "Read Google Ads spend and trials for November, by campaign.", capabilities: ["read_data"] },
+              children: [
+                { id: "s1a", kind: "data", status: "success", title: "google_ads_campaigns", source: "google_ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+                { id: "s1b", kind: "data", status: "running", title: "google_ads_search_terms", source: "google_ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+              ],
+            },
+            {
+              id: "s2", kind: "subagent", tool: "Spawn", status: "success", title: "Search Console reader",
+              meta: { summary: "Brand queries held at 2,140 clicks; non-brand fell 12% after Nov 14." },
+              children: [
+                { id: "s2a", kind: "data", status: "success", title: "gsc_queries", source: "gsc", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+              ],
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
     id: "activity-images",
     state: "two images the agent drew",
     group: "AgentChat",
@@ -4165,6 +4321,66 @@ export const SCENES = [
     render: () => (
       <div className="h-[26rem] max-w-3xl overflow-hidden rounded-xl border border-border">
         <BriefPane loading />
+      </div>
+    ),
+  },
+  {
+    id: "brief-designed-report",
+    state: "a report the agent built · pins live",
+    group: "InsightsWorkspace",
+    title: "A report the agent built for one question",
+    note: "Priya asked when to stop Google Ads; no shipped report answers that, so the agent named four sections of Duct's own blocks and filled them (BuildReport). Duct built the layout and the schema; the data is the backend's fixture (lib/__fixtures__/designed-report.json), the same file both validators are tested on. Check: the verdict leads, the Change column is worked out by the app from cost and previous, and Comment drops a pin on any section that goes to the agent with the report's id, so it can revise this report.",
+    render: () => <DesignedReportScene />,
+  },
+  {
+    id: "brief-designed-report-scheduled",
+    state: "a report the agent built · refreshing weekly",
+    group: "InsightsWorkspace",
+    title: "The same report, set to refresh every Monday",
+    note: "After Refresh weekly: the bar says when the next numbers come, in the reader's language, and Manage goes to the Scheduled page, the one place a schedule is paused or deleted. Each Monday the agent fills the same four sections (the bar before it is set says only “Fresh numbers every Monday”: the sections staying put is what the reader assumes, and the longer line wrapped at 390px) for a window as long as this one and stores version 2, 3 and on; a run that does not fit stores nothing. Check: the bar is one line at 390px and never pushes the verdict below the fold.",
+    render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
+  },
+  {
+    id: "canvas-board",
+    state: "a report and a brief, one page",
+    group: "Canvas",
+    title: "The canvas board: everything a session wrote",
+    note: "The right pane of /canvas. Each document the session wrote is a frame at reading size, newest first, with a row of chips to jump between them once there are two. A report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”. The corner control opens the workspace’s own document view: versions, download, the weekly refresh. Check: no frame scrolls inside the page except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
+    render: () => <CanvasBoardScene />,
+  },
+  {
+    id: "canvas-board-writing",
+    state: "a brief arriving",
+    group: "Canvas",
+    title: "The canvas while a brief is being written",
+    note: "The live brief is the first frame, marked “being written”, above the documents already stored. When its closing tag lands it becomes a stored frame in the same place.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
+  },
+  {
+    id: "canvas-board-empty",
+    state: "nothing written yet",
+    group: "Canvas",
+    title: "The canvas before the session writes anything",
+    note: "No button, on purpose: what fills the board is the agent writing something, and the composer that asks for it is beside it. The copy says what will land here and the one thing to do with it.",
+    render: () => <CanvasBoardScene docs={[]} />,
+  },
+  {
+    id: "canvas-tabs",
+    state: "four sessions: working, needs you, started, blank",
+    group: "Canvas",
+    title: "The canvas's open sessions",
+    note: "One tab per session. The active one reports itself (a spinner while it works); the others are read from the conversation list. “Needs you” is an orange dot with the words for a screen reader, on a session parked on a question or stopped on a failure. A tab not yet stored is named by the question that started it; a blank one says “New session”. Closing a tab never stops its run. Check: titles truncate, the row scrolls sideways at 390px, and the plus stays reachable.",
+    render: () => <CanvasTabsScene />,
+  },
+  {
+    id: "canvas-start",
+    state: "a blank tab",
+    group: "Canvas",
+    title: "A blank canvas tab: say what you want done, or pick a session up",
+    note: "Nothing is created until Start: a tab opened and closed costs nothing on the person’s key. Below, the project’s recent sessions that are not already open, each with what it is doing. Check: at 390px the status never pushes the title to zero width.",
+    render: () => (
+      <div className="@container h-[40rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+        <CanvasStart recent={CANVAS_CONVERSATIONS} onStart={() => {}} onOpen={() => {}} />
       </div>
     ),
   },
@@ -5290,7 +5506,7 @@ export const SCENES = [
   },
   {
     id: "schedule-card-states",
-    state: "waiting on you, running, needs you, on release, paused",
+    state: "waiting on you, running, needs you, on release, a report refresh, paused",
     group: "ScheduleCard",
     title: "Scheduled: one card per schedule",
     note: "The Scheduled page. What runs and when, the host it runs on, the state it is in, the last run with its cost and a way into the conversation it left, and the history behind a fold. What to check: the badge never wraps under the name; Needs you says what to do and links there; a paused card shows no next run.",
@@ -5611,6 +5827,15 @@ export const SCENES = [
     render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} />,
   },
   {
+    id: "site-health-report-pins",
+    group: "Audit",
+    title: "SEO report, with comment pins",
+    state: "two threads: one answered, one waiting",
+    note:
+      "Press Comment, click any part of the report, type, send: the comment goes to the agent with the part's address. Pin 1 has an answer; pin 2 pulses because Duct is still reading it. A pin sits at the spot it was dropped, as a fraction of its block, so resize the frame and it follows. In comment mode the report's own buttons do not fire. Tick resolves a thread and its pin goes.",
+    render: () => <PinnedReportScene />,
+  },
+  {
     id: "site-health-report-busy",
     group: "Audit",
     title: "SEO report, while the agent is answering",
@@ -5878,6 +6103,13 @@ const SCHEDULES = [
   { ...SCHEDULE_BASE, id: "s5", name: "Plan on each release", cadence: "on_release", runs_this_month: 1, waiting: false,
     last: { at: "2026-11-06T14:12:00Z", outcome: "proposed", cost_usd: 0.11, conversation_id: "c5" },
     recent: [{ at: "2026-11-06T14:12:00Z", outcome: "proposed" }, { at: "2026-10-22T10:05:00Z", outcome: "proposed" }] },
+  { ...SCHEDULE_BASE, id: "s6", job: "insights.refresh_report", name: "When to stop Google Ads", runs_this_month: 2,
+    config: { report: "6c1f5d1e-group" }, timezone: "Europe/Madrid",
+    last: { at: "2026-11-09T08:12:00Z", outcome: "refreshed", cost_usd: 0.064, artifact_id: "6c1f5d1e-designed" },
+    recent: [
+      { at: "2026-11-09T08:12:00Z", outcome: "refreshed" }, { at: "2026-11-02T08:27:00Z", outcome: "failed" },
+      { at: "2026-11-02T08:11:00Z", outcome: "failed", will_retry: true },
+    ] },
   { ...SCHEDULE_BASE, id: "s4", name: "Paused experiment", enabled: false, next_run_at: null, cadence: "weekdays",
     runs_this_month: 1, mine: false, last: { at: "2026-11-03T08:05:00Z", outcome: "failed", reason: "rate_limited" },
     recent: [{ at: "2026-11-03T08:05:00Z", outcome: "failed" }, { at: "2026-11-02T08:05:00Z", outcome: "proposed" }] },

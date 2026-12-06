@@ -50,7 +50,7 @@ import {
   openAgentStream,
   sendAgentMessage,
 } from "../lib/api";
-import { trackEvent, AnalyticsEvent } from "../lib/analytics";
+import { trackEvent, AnalyticsEvent, AnalyticsParam } from "../lib/analytics";
 import { AgentEvent } from "../lib/agentEvents";
 import { hydratedThroughSegment, mapEventsToMessages } from "../lib/agentHistory";
 import { describeContent } from "../lib/attachments";
@@ -106,6 +106,11 @@ export function useAgentSession({
   // The agent's name in a system notification ("Insights is done"). Omit it
   // and the session never notifies.
   notifyAs = "",
+  // Where this session is on screen ("workspace" | "canvas"), for analytics.
+  // Naming it is what opts a workspace into `agent_session_started`: a
+  // workspace that opens a session per page view (content, on a post) would
+  // count views, so it is not counted until it can say what a start is.
+  screen = "",
   onEvent,
   // The stored rows of a resumed thread, verbatim, before the live stream
   // opens. The transcript is mapped for the chat here; a workspace with a
@@ -128,6 +133,8 @@ export function useAgentSession({
   onEventRef.current = onEvent;
   const onHydrateRef = useRef(onHydrate);
   onHydrateRef.current = onHydrate;
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
 
   // Artifacts announce themselves twice on the versioned agents — a
   // `artifact_version` while it streams and an `artifact_updated` when the card
@@ -168,7 +175,11 @@ export function useAgentSession({
       if (!identity || countedArtifacts.current.has(identity)) return;
       countedArtifacts.current.add(identity);
       madeThisRun.current = true;
-      trackEvent(AnalyticsEvent.ArtifactGenerated, { agent, kind });
+      trackEvent(AnalyticsEvent.ArtifactGenerated, {
+        agent,
+        kind,
+        ...(screenRef.current ? { [AnalyticsParam.Screen]: screenRef.current } : {}),
+      });
     },
     [agentType],
   );
@@ -365,6 +376,14 @@ export function useAgentSession({
           dispatch({ type: Action.HYDRATE, messages: [{ role: "user", text: openBody.prompt.trim() }] });
         }
         stream = await create(extra);
+        // A new conversation, created: the count every "share of sessions"
+        // divides by. Never a resume, a reattach or a reload of this one.
+        if (stream && !dead() && !resuming && screenRef.current) {
+          trackEvent(AnalyticsEvent.AgentSessionStarted, {
+            [AnalyticsParam.Agent]: agentType,
+            [AnalyticsParam.Screen]: screenRef.current,
+          });
+        }
       }
       if (!stream || dead()) return;
 
@@ -445,7 +464,7 @@ export function useAgentSession({
       const { text, attachments } = describeContent(content);
       // The id is what lets USER_INPUT_CONSUMED release this row and no other.
       const clientId = newClientId();
-      dispatch({ type: Action.USER_SENT, text, attachments, clientId, at: Date.now() });
+      dispatch({ type: Action.USER_SENT, text, attachments, clientId, at: Date.now(), ...(extra.pin ? { pin: extra.pin } : {}) });
       if (!sessionIdRef.current) {
         dispatch({ type: Action.SEND_FAILED, error: NOT_ATTACHED, content, clientId });
         return;
@@ -459,6 +478,22 @@ export function useAgentSession({
         });
       } catch (err) {
         dispatch({ type: Action.SEND_FAILED, error: err?.message, content, clientId });
+      }
+    },
+    [agentType],
+  );
+
+  // A comment pin's thread marked done: off the page at once, and recorded on
+  // the conversation so a reload agrees. Nothing reaches the model.
+  const resolvePin = useCallback(
+    async (pin) => {
+      dispatch({ type: Action.PIN_RESOLVED, threadId: pin.thread_id });
+      if (!sessionIdRef.current) return;
+      try {
+        await sendAgentMessage(agentType, sessionIdRef.current, { type: "resolve", pin });
+      } catch {
+        // Resolved here already; a reload shows it open again, which is the
+        // honest state when the record did not land.
       }
     },
     [agentType],
@@ -563,6 +598,7 @@ export function useAgentSession({
     // down, or after a terminal failure.
     inputDisabled: phase === Phase.STARTING || phase === Phase.FAILED || reconnecting,
     send,
+    resolvePin,
     answer,
     stop,
     retry,

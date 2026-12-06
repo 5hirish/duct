@@ -101,12 +101,16 @@ class JobKind(StrEnum):
     """What a schedule runs. Values are stored, so never rename one; only add."""
 
     CONTENT_PLAN_FROM_WORK = "content.plan_from_work"
+    # A report the agent designed, its data fetched again with its sections
+    # fixed, stored as the report's next version.
+    INSIGHTS_REFRESH_REPORT = "insights.refresh_report"
 
 
 class Outcome(StrEnum):
     """What one run came to: the History column and ``last_outcome``."""
 
     PROPOSED = "proposed"          # a plan proposal is waiting on the person
+    REFRESHED = "refreshed"        # a report's next version is stored
     NOTHING_NEW = "nothing_new"    # the gate found nothing worth a model call
     NO_PROPOSAL = "no_proposal"    # the model ran and proposed nothing
     FAILED = "failed"
@@ -127,12 +131,14 @@ class Reason(StrEnum):
     ERROR = "error"
     UNKNOWN_JOB = "unknown_job"
     NO_REPOSITORY = "no_repository"    # an on-release schedule with no repository to watch
+    NO_REPORT = "no_report"            # the report a refresh names was deleted
+    REPORT_INVALID = "report_invalid"  # the model's run did not fit the report, even after a repair
 
 
 # Outcomes that spent a model call, which is what the monthly cap counts.
-SPENT = frozenset({Outcome.PROPOSED, Outcome.NO_PROPOSAL, Outcome.FAILED})
+SPENT = frozenset({Outcome.PROPOSED, Outcome.REFRESHED, Outcome.NO_PROPOSAL, Outcome.FAILED})
 # Reasons only the person can clear: the schedule says "Needs you" until then.
-NEEDS_YOU = frozenset({Reason.NOT_MEMBER, Reason.NO_KEY, Reason.CAP, Reason.NO_REPOSITORY})
+NEEDS_YOU = frozenset({Reason.NOT_MEMBER, Reason.NO_KEY, Reason.CAP, Reason.NO_REPOSITORY, Reason.NO_REPORT})
 
 
 # ---------------------------------------------------------------------------
@@ -467,6 +473,8 @@ def history(db: Any, schedule_id: UUID, limit: int = HISTORY_LIMIT) -> list[dict
         "will_retry": bool((r.data or {}).get("will_retry")),
         "feed_days": (r.data or {}).get("feed_days"),
         "proposal_id": (r.data or {}).get("proposal_id"),
+        # A refresh's stored report version, which its row opens.
+        "artifact_id": (r.data or {}).get("artifact_id"),
     } for r in rows]
 
 

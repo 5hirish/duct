@@ -99,6 +99,19 @@ async def test_editing_a_report_is_refused(monkeypatch):
     assert "report flow" in result
 
 
+async def test_a_run_of_an_artifact_is_not_rewritten_past_its_schema(monkeypatch):
+    """A growth report's run is held to its artifact's schema; a text rewrite
+    would store bytes nobody validated and keep the old structured_json."""
+    import service.artifact_store as store
+
+    run = _row(kind="growth-report", content_type=store.ARTIFACT_RUN_JSON, title="Search growth")
+    monkeypatch.setattr(store, "resolve_reference", lambda *_a, **_k: run)
+    _fake_db_session(monkeypatch)
+
+    result = await _call(_tools(), "RewriteArtifact", artifact="search-growth", content="{}", label="l")
+    assert "cannot edit" in result
+
+
 def test_svg_is_writable_and_downloads_with_its_own_extension():
     from service.artifact_store import AGENT_WRITABLE_TYPES, SVG, extension_for
 

@@ -307,8 +307,13 @@ function useSummary(activity, named) {
       return { lead, detail: server, aside: "" };
     }
     case ActivityKind.SUBAGENT: {
-      const words = SUBAGENT_WORDS[activity.title];
       const running = activity.status === StepStatus.RUNNING;
+      if (activity.tool === "Spawn") {
+        // The model named this helper, so the name leads.
+        const name = activity.title || t`A helper`;
+        return { lead: running ? t`${name} is working` : t`${name} reported back`, detail: meta.summary || meta.brief || "", aside: "" };
+      }
+      const words = SUBAGENT_WORDS[activity.title];
       const lead = words
         ? i18n._(running ? words.running : words.done)
         : running ? t`Asked a helper agent` : t`A helper agent answered`;
@@ -512,6 +517,16 @@ function hasDetail(activity) {
   }
 }
 
+/** A helper's own calls, under its row and indented, live while it works. */
+function HelperCalls({ activities }) {
+  if (!activities?.length) return null;
+  return (
+    <div className="ml-3 border-l border-border/60 pl-2">
+      {activities.map((child) => <ActivityRow key={child.id} activity={child} />)}
+    </div>
+  );
+}
+
 export function ActivityRow({ activity, defaultOpen = false, named = true }) {
   const [open, setOpen] = useState(defaultOpen);
   const { lead, detail, aside } = useSummary(activity, named);
@@ -534,7 +549,12 @@ export function ActivityRow({ activity, defaultOpen = false, named = true }) {
   );
 
   if (!expandable) {
-    return <div className="flex items-center gap-2 py-1 pl-1 pr-2 text-xs">{line}</div>;
+    return (
+      <div>
+        <div className="flex items-center gap-2 py-1 pl-1 pr-2 text-xs">{line}</div>
+        <HelperCalls activities={activity.children} />
+      </div>
+    );
   }
   return (
     <div>
@@ -551,6 +571,7 @@ export function ActivityRow({ activity, defaultOpen = false, named = true }) {
         />
       </button>
       {open && <ActivityDetail activity={activity} />}
+      <HelperCalls activities={activity.children} />
     </div>
   );
 }

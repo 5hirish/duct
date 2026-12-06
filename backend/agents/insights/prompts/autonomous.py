@@ -412,6 +412,35 @@ carry on with your analysis. Do not poll for their approval."""
 
 # Mounted only when the session's user connected an MCP server
 # (agents/core/mcp_tools.py), so a session without one keeps its prefix.
+# Mounted with BuildReport (agents/insights/report_tools.py). The tool's own
+# description carries the contract; this says when a report beats prose.
+REPORT_CAPABILITY = """\
+## Building a report
+
+**BuildReport** turns an answer into a report the person keeps: Duct draws \
+it from the sections you name, and it can be refreshed and compared week to \
+week. Use it when the answer is numbers the person will want again (a \
+channel's cost against what it brings, a decline they are tracking); keep \
+one-off answers in chat. Fetch first: every number in a report comes from a \
+FetchData result in this conversation. When a comment arrives on a part of a \
+report you built, revise that report with BuildReport and its artifact_id, \
+not a new one."""
+
+
+# Mounted with Spawn (agents/insights/spawn_tools.py), in interactive chats.
+# The tool's description carries the contract; this says when helpers pay.
+SPAWN_CAPABILITY = """\
+## Helpers
+
+**Spawn** brings in a helper with its own context and only the reach you \
+give it. Helpers pay when a question spans sources: start one per source in \
+the same turn and they read in parallel, then you compare what they bring \
+back. For one quick read, call the tool yourself. A helper sees nothing of \
+this conversation, so its task carries the question, the window and what to \
+return. You stay the one who answers: check helpers' numbers against each \
+other and the person's question before you use them."""
+
+
 CONNECTED_TOOLS_CAPABILITY = """\
 ## Tools the user connected
 
@@ -459,7 +488,9 @@ checked against before anything is drawn.
 
 **Read the skill first.** Before you fetch anything, call **ReadSkill** with \
 the name the plan gives. It says which pull fills which part, what each field \
-must hold, and what to leave out when a source cannot answer.
+must hold, and what to leave out when a source cannot answer. A report you \
+designed in an earlier chat has no skill: its plan lists the sections, and \
+each says what it holds.
 
 Deliver the run as one artifact at the end of the turn, after a two-sentence \
 chat message with the verdict:
@@ -517,6 +548,8 @@ def build_insights_system_prompt(
     capabilities: str = CAPABILITIES_PHASE_3,
     can_execute: bool = False,
     can_use_connected_tools: bool = False,
+    can_build_reports: bool = False,
+    can_spawn: bool = False,
     deliverable: str = DELIVERABLE_BRIEF,
 ) -> str:
     """The cache-stable system instruction for an insights session.
@@ -572,6 +605,8 @@ def build_insights_system_prompt(
                 _DELIVERABLE_CONTRACTS.get(deliverable, ARTIFACT_CONTRACT),
                 *([EXECUTION_CAPABILITY] if can_execute else []),
                 *([CONNECTED_TOOLS_CAPABILITY] if can_use_connected_tools else []),
+                *([REPORT_CAPABILITY] if can_build_reports else []),
+                *([SPAWN_CAPABILITY] if can_spawn else []),
                 MEMORY_DISCIPLINE,
                 BOUNDARIES,
             ]
@@ -706,6 +741,48 @@ def artifact_plan_block(tmpl: Any, chosen: list[Any], *, date_from: str, date_to
         "",
         "Data schema (JSON Schema 2020-12). The run must fit it:",
         json.dumps(spec.get("schema") or {}, separators=(",", ":"), ensure_ascii=False),
+    ]
+    return xml_block("artifact_plan", "\n".join(lines))
+
+
+def designed_plan_block(
+    *, title: str, sections: list[dict], schema: dict, previous: dict | None, date_from: str, date_to: str
+) -> str:
+    """The ``<artifact_plan>`` block for a scheduled refresh of a report the
+    agent designed (``agents/artifacts/runtime.py``): its sections, fixed,
+    the new window, what the last run concluded, and the schema the run is
+    held to. There is no skill to read; each section line says what it holds.
+
+    The last verdict and sources ride along so a refresh compares against
+    what the person read last week instead of starting from nothing.
+    """
+    lines = [
+        f"Report: {title}. You designed it in an earlier chat; the person scheduled it to refresh. "
+        "Keep every section and fill it with this window's data.",
+        f"Window: {date_from} to {date_to}. Compare against the same number of days ending the day before it starts.",
+        "",
+        "Sections, in order (id, block, title):",
+    ]
+    for s in sections:
+        line = f"- {s.get('id')} ({s.get('block')}): {s.get('title', '')}"
+        columns = s.get("columns") or []
+        if columns:
+            line += ". Columns: " + ", ".join(
+                str(c.get("field")) + (f" against {c['against']}" if c.get("against") else "") for c in columns
+            )
+        lines.append(line)
+    if isinstance(previous, dict):
+        window = previous.get("window") if isinstance(previous.get("window"), dict) else {}
+        sources = [str(src.get("id")) for src in previous.get("sources") or [] if isinstance(src, dict) and src.get("id")]
+        lines += ["", f"Last run ({window.get('from', '')} to {window.get('to', '')}): {previous.get('verdict', '')}"]
+        if sources:
+            lines.append("It read: " + ", ".join(sources) + ". Read the same sources again where they are still connected.")
+    lines += [
+        "",
+        "Skill: none. Do not call ReadSkill for this report.",
+        "",
+        "Data schema (JSON Schema 2020-12). The run must fit it:",
+        json.dumps(schema or {}, separators=(",", ":"), ensure_ascii=False),
     ]
     return xml_block("artifact_plan", "\n".join(lines))
 

@@ -52,6 +52,7 @@ redeploy. See ``agents/core/session.py`` for the port this implements.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -87,8 +88,9 @@ from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
-from agents.insights.artifact_run import RUN_FORMAT, parse_run
+from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
+from agents.insights.report_tools import build_report_tools_lc
 from agents.insights.subagents import (
     build_general_purpose_subagent,
     build_verify_subagent,
@@ -402,6 +404,50 @@ class AutonomousInsightsRunner:
             )
             tools += execution_tools
 
+        # A report the agent designs for a question no shipped report answers
+        # (agents/artifacts/runtime.py). A chat only: an unattended run fills
+        # a shipped artifact, and the person is here to keep what it builds.
+        report_tools: list[Any] = []
+        if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None:
+            async def _on_report(card: dict) -> None:
+                await emit({"event": AgentEvent.ARTIFACT_UPDATED, "artifact": card})
+
+            def _on_built(facts: dict) -> None:
+                from service.analytics import capture_event
+
+                capture_event("artifact_created", {"origin": "runtime", "agent": "insights", **facts})
+
+            report_tools = build_report_tools_lc(
+                project_id,
+                user_id=user_id,
+                conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS),
+                on_artifact=_on_report,
+                on_built=_on_built,
+            )
+            tools += report_tools
+
+        # Helpers the model describes itself (agents/insights/spawn.py): a
+        # live chat only, where someone watches what they read. Built after
+        # BuildReport so an edit_report helper can be given it, and before
+        # AskUserQuestion, which no helper may have.
+        spawn_tools: list[Any] = []
+        if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None and replay is None:
+            from agents.insights.spawn_tools import build_spawn_tool_lc
+
+            spawn_tools = build_spawn_tool_lc(
+                tools=list(tools),
+                llm=verify_llm or llm,
+                model=(self._verify[1] if verify_llm is not None and self._verify else self.model),
+                emit=emit,
+                limits=LIMITS,
+                identity="" if injected_llm else credential_identity(self._api_key),
+                provider=None if injected_llm else self.provider,
+                on_done=_helper_finished,
+                prior_spend=_helper_spend(conversation_id),
+            )
+            tools += spawn_tools
+
         if interactive and session is not None and emit is not None:
             tools.append(
                 build_ask_user_tool(
@@ -442,6 +488,8 @@ class AutonomousInsightsRunner:
             ),
             can_execute=bool(execution_tools),
             can_use_connected_tools=bool(mcp_tools),
+            can_build_reports=bool(report_tools),
+            can_spawn=bool(spawn_tools),
             deliverable=deliverable,
         )
         if on_system_prompt is not None:
@@ -786,6 +834,7 @@ class AutonomousInsightsRunner:
         compress: bool = True,
         start_version: int = 0,
         repair_turns: int = RUN_REPAIR_TURNS,
+        parse: Callable[[str], ParsedRun] | None = None,
     ) -> ReportResult:
         """One unattended turn that writes a growth report: a run of the
         template's artifact (#645, #646).
@@ -807,6 +856,11 @@ class AutonomousInsightsRunner:
         ``start_version`` is the version the template's artifact group already
         holds, so a refresh is v(n+1) of the same group rather than a
         collision on ``(group_id, version)`` that drops the new report.
+
+        ``parse`` reads a payload into a run when the artifact is not one Duct
+        ships: a report the agent designed is held to the schema its own
+        sections derive (``artifact_run.parse_designed_run``), and the caller's
+        ``emit`` stores it, because no registered artifact describes it.
         """
         agent = self.build_agent(
             llm=llm,
@@ -825,7 +879,7 @@ class AutonomousInsightsRunner:
         result = ReportResult(versions=start_version)
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
-            parsed = parse_run(raw, artifact_id)
+            parsed = parse(raw) if parse is not None else parse_run(raw, artifact_id)
             result.adjusted = parsed.adjusted
             if not parsed.ok:
                 result.problems = parsed.problems
@@ -881,6 +935,30 @@ class AutonomousInsightsRunner:
             await stream_agent(agent, _repair_prompt(result.problems), **common)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         return result
+
+
+def _helper_spend(conversation_id: UUID | None) -> Callable | None:
+    """What this conversation's helpers spent before this session, for the
+    helper budget (agents/insights/spawn.py): the chat's own usage rows. A
+    session with no conversation yet has no earlier ones."""
+    if conversation_id is None:
+        return None
+
+    async def _read() -> float:
+        from agents.insights.spawn import HELPER_SCOPE
+        from service.usage import scope_spend_usd
+
+        return await asyncio.to_thread(scope_spend_usd, conversation_id, HELPER_SCOPE)
+
+    return _read
+
+
+def _helper_finished(facts: dict) -> None:
+    """One helper is done (agents/insights/spawn_tools.py): counts only, for
+    the read on whether helpers get used and what a fan-out costs."""
+    from service.analytics import capture_event
+
+    capture_event("helper_finished", {"agent": "insights", **facts})
 
 
 def _repair_prompt(problems: list[str]) -> str:

@@ -43,6 +43,7 @@ export const ACTIVITY_TOOLS = Object.freeze({
   generate_video: ActivityKind.VIDEO,
   render_slide: ActivityKind.SLIDE,
   task: ActivityKind.SUBAGENT,
+  Spawn: ActivityKind.SUBAGENT,
   SearchMemory: ActivityKind.MEMORY,
   GetMemory: ActivityKind.MEMORY,
   ListDataSources: ActivityKind.CONTEXT,
@@ -150,7 +151,22 @@ export function activityFromEvent(event) {
     meta: withMediaUrls(meta),
     error: event.error || "",
     reason: event.reason || "",
+    // A helper's own call (Spawn, backend agents/insights/spawn_tools.py):
+    // drawn under the helper's row, never as a row of the transcript.
+    parentId: event.parent_id || "",
   };
+}
+
+/**
+ * The helper's row with `child` in its list, updated in place when the same
+ * call arrives again with its verdict. A new object, so a memoised row sees
+ * the change; the parent's own fields are untouched.
+ */
+export function withChild(parent, child) {
+  const children = Array.isArray(parent?.children) ? parent.children : [];
+  const at = children.findIndex((c) => c.id === child.id);
+  const next = at < 0 ? [...children, child] : children.map((c, i) => (i === at ? child : c));
+  return { ...parent, children: next };
 }
 
 /** The recorder stores a tool's return as the JSON string it handed the model;

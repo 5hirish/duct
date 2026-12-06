@@ -372,6 +372,29 @@ def _subagent_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[
     }
 
 
+def _spawn_start(args: dict[str, Any]) -> dict[str, Any]:
+    """A helper the model described (agents/insights/spawn.py). Its own tool
+    calls arrive as rows whose ``parent_id`` is this row's id."""
+    caps = args.get("capabilities") if isinstance(args.get("capabilities"), list) else []
+    return {
+        "kind": ActivityKind.SUBAGENT,
+        "title": _text(args.get("name")) or "helper",
+        "meta": {"brief": _text(args.get("task"))[:TITLE_CHARS], "capabilities": [_text(c) for c in caps][:4]},
+    }
+
+
+def _spawn_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
+    text = (result if isinstance(result, str) else str(result)).strip()
+    refused = text.startswith("No helper was started")
+    return {
+        "kind": ActivityKind.SUBAGENT,
+        "status": StepStatus.ERROR if is_error or refused else StepStatus.SUCCESS,
+        "title": _text(args.get("name")) or "helper",
+        "meta": {"summary": text[:TITLE_CHARS]},
+        "error": text[:TITLE_CHARS] if refused else "",
+    }
+
+
 def _pages_start(args: dict[str, Any]) -> dict[str, Any]:
     """The audit's FetchPages: several pages of the audited site in one call."""
     urls = [_text(u) for u in (args.get("urls") or []) if _text(u)]
@@ -632,6 +655,7 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     GENERATE_VIDEO_TOOL: (_video_start, _video_finish),
     RENDER_SLIDE_TOOL: (_slide_start, _slide_finish),
     "task": (_subagent_start, _subagent_finish),
+    "Spawn": (_spawn_start, _spawn_finish),
     "SearchMemory": (_memory_search_start, _memory_search_finish),
     "GetMemory": (_memory_get_start, _memory_get_finish),
     "ListDataSources": (_read_start, _read_finish),

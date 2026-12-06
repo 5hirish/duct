@@ -805,6 +805,10 @@ msgstr "{name} ist fertig"
 msgid "{name} is not on this computer"
 msgstr "{name} ist nicht auf diesem Computer"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr "{name} arbeitet"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} braucht deine Eingabe"
@@ -828,6 +832,10 @@ msgstr "{name} Vorschau"
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
 msgstr "{name} ist auf ein Problem gestoßen"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
+msgstr "{name} hat berichtet"
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — send images, PDFs or text files."
@@ -1697,6 +1705,10 @@ msgid "A guess until it has been tested on five of your published posts."
 msgstr "Eine Vermutung, bis es an fünf deiner veröffentlichten Beiträge getestet wurde."
 
 #: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
+msgstr "Ein Helfer"
+
+#: src/components/workspace/ActivityRow.jsx
 msgid "A helper agent answered"
 msgstr "Ein Helfer-Agent hat geantwortet"
 
@@ -1783,6 +1795,10 @@ msgstr "Ein geplanter Lauf hat einen Plan vorgeschlagen"
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run read your work and proposed nothing"
 msgstr "Ein geplanter Lauf hat deine Arbeit gelesen und nichts vorgeschlagen"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run refreshed a report"
+msgstr "Ein geplanter Lauf hat einen Bericht aktualisiert"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run was cut short"
@@ -2909,6 +2925,10 @@ msgstr "Wartet auf Überprüfung"
 msgid "Back"
 msgstr "Zurück"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to canvas"
+msgstr "Zurück zum Canvas"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Back to Duct's defaults"
 msgstr "Zurück zu Ducts Standardeinstellungen"
@@ -2933,6 +2953,10 @@ msgstr "Zurück zu Projekten"
 #: src/app/(public)/layout.jsx
 msgid "Back to site"
 msgstr "Zurück zur Website"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to the canvas"
+msgstr "Zurück zum Canvas"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -2962,6 +2986,7 @@ msgstr "Basis-Styles"
 msgid "Behind the app"
 msgstr "Hinter der App"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "being written"
 msgstr "wird geschrieben"
@@ -3246,6 +3271,11 @@ msgstr "Abbrechen"
 msgid "Canonical"
 msgstr "Canonical"
 
+#: src/components/insights/InsightsWorkspace.jsx
+#: src/lib/navigation.js
+msgid "Canvas"
+msgstr "Canvas"
+
 #: src/components/content/PostViewport.jsx
 msgid "Caption"
 msgstr "Bildunterschrift"
@@ -3431,6 +3461,10 @@ msgstr "Verbundene Tools geprüft"
 msgid "Checked the numbers"
 msgstr "Die Zahlen geprüft"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Checking for a schedule…"
+msgstr "Suche nach einem Zeitplan…"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Checking image descriptions…"
 msgstr "Bildbeschreibungen werden geprüft …"
@@ -3534,6 +3568,10 @@ msgstr "Löschen"
 msgid "Clear filters"
 msgstr "Filter löschen"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr "Klicken Sie auf einen Teil, um ihn zu kommentieren"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -3565,10 +3603,23 @@ msgstr "Ein TikTok klonen"
 msgid "Cloning a TikTok"
 msgstr "TikTok klonen"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "Schließen"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close {title}"
+msgstr "{title} schließen"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close a tab to open another session"
+msgstr "Schließe einen Tab, um eine weitere Sitzung zu öffnen"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close this tab. The session keeps running and stays in Home."
+msgstr "Diesen Tab schließen. Die Sitzung läuft weiter und bleibt auf der Startseite."
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Closed"
@@ -3621,6 +3672,22 @@ msgstr "Befehle für Codex"
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
 msgstr "Befehle für OpenCode"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr "Kommentieren"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr "Kommentar {n} zu {label}"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr "Kommentar zu {openLabel}"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
+msgstr "Kommentar zu {pinLabel}"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -4192,6 +4259,10 @@ msgstr "Konnte sich nicht erinnern"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Could not save that."
 msgstr "Konnte das nicht speichern."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Could not set the refresh. Try again."
+msgstr "Die Aktualisierung konnte nicht eingerichtet werden. Versuche es erneut."
 
 #: src/app/(start)/start/page.jsx
 msgid "Could only read the front page — the audit will use that"
@@ -4953,6 +5024,7 @@ msgstr "Ein Bild gezeichnet"
 msgid "Drop to attach"
 msgstr "Zum Anhängen ablegen"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5106,6 +5178,10 @@ msgstr "Duct sucht gerade."
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct liest es jetzt. Stell deine erste Frage währenddessen."
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
+msgstr "Duct liest Ihren Kommentar…"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -5589,6 +5665,10 @@ msgstr "Jeder Beitrag in diesem Plan hat einen Entwurf."
 msgid "Every post, every account"
 msgstr "Jeder Beitrag, jedes Konto"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "Jeder Bericht und jedes Briefing dieser Sitzung landet hier. Klicke auf einen beliebigen Teil eines Berichts, um ihn zu kommentieren, und Duct antwortet genau dort."
+
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Jeder Bericht, den Duct schreibt, landet hier, wobei jede Version aufbewahrt wird."
@@ -6031,6 +6111,10 @@ msgstr "Gründer / CEO"
 msgid "Frame size"
 msgstr "Bildformat"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Frames on this canvas"
+msgstr "Rahmen auf diesem Canvas"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "Französisch"
@@ -6046,6 +6130,10 @@ msgstr "Kostenlos und kein Konto nötig."
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "Kostenlos, kein Konto und nichts anderes verbunden."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Fresh numbers every Monday."
+msgstr "Jeden Montag neue Zahlen."
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Friendly"
@@ -6336,6 +6424,10 @@ msgstr "Guten Morgen, {name}"
 msgid "Google Ads"
 msgstr "Google Ads"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Google Ads costs me $1,500 a month. When do I stop?"
+msgstr "Google Ads kostet mich 1.500 $ im Monat. Wann höre ich auf?"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads, GA4 oder Mixpanel. Das ist der Schritt, der alles ändert – ich kann keine Zahl prüfen, die ich nicht sehe."
@@ -6431,6 +6523,7 @@ msgstr "Basierend auf den Daten von {accountName}"
 #~ msgid "Growth"
 #~ msgstr "Wachstum"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
 msgstr "Wachstums-Briefing"
@@ -7463,6 +7556,10 @@ msgstr "Lädt"
 msgid "Loading {many}…"
 msgstr "Lade {many}…"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Loading {title}"
+msgstr "{title} wird geladen"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Loading accounts"
 msgstr "Konten werden geladen"
@@ -7557,6 +7654,12 @@ msgstr "Lädt das Artefakt"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Loading the brief"
 msgstr "Lade das Briefing"
+
+#: src/app/(app)/canvas/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/canvas/CanvasWorkspace.jsx
+msgid "Loading the canvas"
+msgstr "Canvas wird geladen"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
@@ -7728,6 +7831,10 @@ msgstr "Erstellt Bilder mit deinen gespeicherten Schlüsseln. Dein Anbieter stel
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
 msgstr "Erstellt einen Videoclip"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Manage"
+msgstr "Verwalten"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Manage Apify in Toolbox"
@@ -8167,6 +8274,8 @@ msgstr "Überarbeitungsbedürftig"
 #~ msgstr "Überarbeitungsbedürftig"
 
 #: src/components/audit/PreviousAudits.jsx
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
@@ -8237,6 +8346,10 @@ msgstr "Neues Projekt"
 #: src/components/commands/AppCommands.jsx
 msgid "New project — audit a site"
 msgstr "Neues Projekt — eine Website auditieren"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "New session"
+msgstr "Neue Sitzung"
 
 #: src/components/insights/desk/DeskComposer.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -8995,6 +9108,10 @@ msgstr "Noch nichts Neues, das einen Post wert ist"
 msgid "Nothing new, no model call"
 msgstr "Nichts Neues, kein Modellaufruf"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Nothing on the canvas yet"
+msgstr "Noch nichts auf dem Canvas"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Nothing picked = any media"
 msgstr "Nichts ausgewählt = alle Medien"
@@ -9191,6 +9308,10 @@ msgstr "Ollama antwortet nicht oder hat kein Modell, das Tools aufrufen kann"
 msgid "On"
 msgstr "An"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr "Zu <0>{openLabel}</0>"
+
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
 msgstr "Standardmäßig an, damit uns ein Absturz etwas sagt, ohne dass du ihn melden musst."
@@ -9313,6 +9434,10 @@ msgstr "Ein Satz"
 msgid "One sentence on what you do."
 msgstr "Ein Satz darüber, was du tust."
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+msgstr "Eine Sitzung liest deine Tools, schreibt den Bericht und schlägt die Korrektur vor. Alles, was sie schreibt, landet auf dieser Seite, und du korrigierst jeden Teil per Klick."
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "One site or account. Everything I check hangs off it."
 #~ msgstr "Eine Website oder ein Konto. Alles, was ich prüfe, hängt davon ab."
@@ -9426,6 +9551,10 @@ msgstr "{name} öffnen"
 #~ msgid "Open {scheduler} →"
 #~ msgstr "{scheduler} öffnen →"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open {title}"
+msgstr "{title} öffnen"
+
 #: src/components/content/VendorKeyForm.jsx
 msgid "Open {vendor}"
 msgstr "{vendor} öffnen"
@@ -9500,6 +9629,10 @@ msgstr "Beitrag öffnen"
 msgid "Open report"
 msgstr "Bericht öffnen"
 
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Open sessions"
+msgstr "Offene Sitzungen"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "Befehlspalette öffnen"
@@ -9523,6 +9656,10 @@ msgstr "Planungsboard öffnen"
 #: src/components/workspace/MemoryRows.jsx
 msgid "Open the project timeline"
 msgstr "Projekt-Timeline öffnen"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Open the report"
+msgstr "Bericht öffnen"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Open the run"
@@ -9560,6 +9697,10 @@ msgstr "Öffnen, um es erneut zu versuchen"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "Woche von {dayLabel} öffnen"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open: versions, download, full screen"
+msgstr "Öffnen: Versionen, Download, Vollbild"
 
 #: src/components/connections/logos.jsx
 msgid "OpenAI"
@@ -9697,6 +9838,10 @@ msgstr "Oder lasse jeden anderen Agenten diesen Header an dieselbe Adresse sende
 #: src/components/onboarding/ProviderStep.jsx
 msgid "or paste an API key"
 msgstr "oder einen API-Schlüssel einfügen"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Or pick one up"
+msgstr "Oder mach bei einer weiter"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
@@ -10667,6 +10812,10 @@ msgstr "Gelesen: {count} Seiten von"
 msgid "Read a memory"
 msgstr "Ein Gedächtnis gelesen"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Read all of it"
+msgstr "Alles lesen"
+
 #: src/components/connections/McpConnectors.jsx
 msgid "Read and write pages in your Notion workspace."
 msgstr "Seiten in deinem Notion-Arbeitsbereich lesen und schreiben."
@@ -10997,6 +11146,18 @@ msgstr "Zahlen aktualisieren"
 #~ msgid "Refresh report"
 #~ msgstr "Bericht aktualisieren"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refresh weekly"
+msgstr "Wöchentlich aktualisieren"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Refreshed the report"
+msgstr "Bericht aktualisiert"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, with this week's numbers."
+msgstr "Wird jeden {day} um {time} mit den Zahlen dieser Woche aktualisiert."
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr "Live-Daten werden aktualisiert…"
@@ -11204,6 +11365,10 @@ msgstr "ersetzt am {endedOn}"
 msgid "Replaces:"
 msgstr "Ersetzt:"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr "Antworten"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr "Antwort {n}"
@@ -11227,6 +11392,10 @@ msgstr "Einen Fehler melden"
 #: src/components/audit/ShareReport.jsx
 msgid "Report link"
 msgstr "Berichtslink"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Report refresh"
+msgstr "Berichtsaktualisierung"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Report template"
@@ -11335,6 +11504,10 @@ msgstr "Wird zurückgesetzt…"
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Resize panes"
 msgstr "Fenstergröße ändern"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
+msgstr "Erledigt"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Resolved: {resolvedFindings}"
@@ -11737,6 +11910,10 @@ msgstr "Vertriebsgesteuert"
 #: src/lib/projectsApi.js
 msgid "Same allowlist as Assisted, fewer questions; assumptions go in the brief."
 msgstr "Gleiche Zulassungsliste wie Assisted, weniger Fragen; Annahmen kommen ins Briefing."
+
+#: src/components/insights/ReportSchedule.jsx
+#~ msgid "Same sections, fresh numbers, every Monday."
+#~ msgstr "Gleiche Abschnitte, neue Zahlen, jeden Montag."
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -12288,6 +12465,10 @@ msgstr "Absturzberichte und Nutzungsdaten senden"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "Einladung senden"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
+msgstr "An Duct senden"
 
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
@@ -13081,6 +13262,10 @@ msgstr "Stern für Duct auf GitHub"
 msgid "Star on GitHub"
 msgstr "Stern auf GitHub geben"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Start"
+msgstr "Starten"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "Starte ein neues Gespräch"
@@ -13807,6 +13992,10 @@ msgstr "Der Modellanbieter hat einen Fehler zurückgegeben. Versuche es erneut."
 msgid "The model took too long to answer. Try again."
 msgstr "Das Modell hat zu lange gebraucht, um zu antworten. Versuche es erneut."
 
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the new numbers did not fit the report"
+msgstr "die neuen Zahlen passten nicht zum Bericht"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "The next plan leans on your own best posts and posting times."
 msgstr "Der nächste Plan stützt sich auf deine eigenen besten Beiträge und Posting-Zeiten."
@@ -13874,6 +14063,14 @@ msgstr "Die Antwort ist bereit, wenn du es bist."
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "The report could not be written."
 #~ msgstr "Der Bericht konnte nicht geschrieben werden."
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "The report it refreshed is gone. Delete this schedule, or ask for the report again."
+msgstr "Der Bericht, den er aktualisiert hat, ist weg. Lösche diesen Zeitplan oder frage den Bericht erneut an."
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the report was deleted"
+msgstr "der Bericht wurde gelöscht"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -13950,6 +14147,10 @@ msgstr "Das Signal, die Zahl dahinter, was als Nächstes zu tun ist"
 #: src/app/(start)/start/page.jsx
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr "Die Seite antwortete <0>{httpStatus}</0> auf unseren Crawler, daher wird dieses Audit dünn sein – es könnte hinter einer Bot-Sperre liegen."
+
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr "dem Website-Audit-Bericht"
 
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
@@ -14207,6 +14408,10 @@ msgstr "das Limit dieses Monats ist erreicht"
 #: src/app/(app)/execute/page.jsx
 msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "Dies verändert das Live-Konto. Angewendete Änderungen erfassen einen Rollback-Handle."
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "This one could not be loaded. Open it to try again."
+msgstr "Das konnte nicht geladen werden. Öffne es, um es erneut zu versuchen."
 
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
@@ -14659,6 +14864,7 @@ msgstr "Unbelegte Behauptungen"
 #~ msgid "Unspecified industry"
 #~ msgstr "Branche nicht angegeben"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Untitled"
 msgstr "Ohne Titel"
@@ -14676,6 +14882,10 @@ msgstr "Unbenannter Beitrag"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Untitled project"
 msgstr "Unbenanntes Projekt"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Untitled session"
+msgstr "Unbenannte Sitzung"
 
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -14858,6 +15068,7 @@ msgstr "v{0}"
 msgid "v{id} — {label}"
 msgstr "v{id} — {label}"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version}"
 msgstr "v{version}"
@@ -14873,6 +15084,10 @@ msgstr "v{version} — {label}"
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "v{version} · {versionCount, plural, one {# version} other {# versions}}"
 #~ msgstr "v{version} · {versionCount, plural, one {# Version} other {# Versionen}}"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "v{version} · {when}"
+msgstr "v{version} · {when}"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version} of {versionCount}"
@@ -15185,6 +15400,10 @@ msgstr "Woche vom {from}"
 msgid "Weekdays at {time}, {zone}"
 msgstr "Werktags um {time}, {zone}"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Weekly refresh is paused."
+msgstr "Die wöchentliche Aktualisierung ist pausiert."
+
 #: src/components/insights/desk/DeskCards.jsx
 msgid "Welcome back. Take a fresh look?"
 msgstr "Willkommen zurück. Neu ansehen?"
@@ -15322,6 +15541,10 @@ msgstr "Was sich bewegt hat"
 msgid "What shipped"
 msgstr "Was veröffentlicht wurde"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr "Was sollte sich hier ändern?"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "Was soll auf Folie {n} geändert werden?"
@@ -15337,6 +15560,10 @@ msgstr "Wie soll Duct dich nennen?"
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "Was sollte ich auf meiner Website zuerst beheben?"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should this session get done?"
+msgstr "Was soll diese Sitzung erledigen?"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
@@ -15676,6 +15903,8 @@ msgstr "In einem Ordner arbeiten"
 #~ msgid "Work still moving — mine or yours. Nothing here waits on you."
 #~ msgstr "Arbeit ist noch im Gange – meine oder deine. Nichts hier wartet auf dich."
 
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Working"
 msgstr "Arbeitet"
@@ -15790,6 +16019,7 @@ msgstr "Schreibt deinen Bericht…"
 msgid "writing…"
 msgstr "schreibt…"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "Schreibt…"
@@ -15827,6 +16057,7 @@ msgstr "Gestern"
 #~ msgid "you"
 #~ msgstr "du"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "Du"
