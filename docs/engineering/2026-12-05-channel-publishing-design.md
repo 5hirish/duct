@@ -53,6 +53,17 @@ any community.
 Tokens live on the connection, once. A destination is what the composer
 lists, and what the port already calls an account.
 
+Keeping tokens in one place sets two rules:
+
+- **One refresh at a time per connection.** Some channels hand out a new
+  token on every refresh. If a post and a numbers sync refresh together, the
+  slower one waits and uses what the faster one saved, so a healthy sign-in is
+  never marked broken.
+- **A destination is recognised by its handle when the app changes.** A
+  channel gives each app its own id for the same account. When a channel moves
+  from a scheduler to Duct's own app, the person signs in once more and Duct
+  matches the destination by handle, so its schedule and history stay.
+
 ## A channel's rules are data, dated the day we read them
 
 Each channel has one manifest: the kinds of post it takes, its limits, the
@@ -99,6 +110,26 @@ channel's own id for it before the next begins.
 | Duct restarts in the middle | It picks up at the step it reached |
 | A step times out | It asks the channel whether the step happened before trying again |
 | The channel is slow for hours | The delivery waits in "processing", it does not fail |
+| Duct stops during the one step that cannot be undone | It finds the mark it left before that step, and looks for the post before doing anything else |
+| The channel cannot say whether the post arrived | The delivery ends as "can't confirm". Duct asks the person to check, and never sends a second copy |
+| The post is live but a later step fails | The delivery keeps its link and reports only the part that failed |
+
+The mark matters most. Before the step that puts a post in front of people,
+Duct writes down that it is about to take it. A delivery that stops right
+there is then known to be in doubt. LinkedIn, for one, has no way to ask
+whether a post arrived.
+
+## Media links are fetched with care
+
+A post's pictures and videos are links, and in the cloud Duct fetches links
+that customers give it. Three guards apply to every fetch:
+
+- **Public addresses only.** A link that points inside Duct's own network is
+  refused.
+- **A stalled transfer is dropped** after two minutes, and reported as a
+  problem with that file.
+- **A channel's error text is cut to a few thousand characters** before it is
+  stored. Some channels answer with a whole web page.
 
 ## Duct's clock publishes, so the computer can be off
 
@@ -125,6 +156,16 @@ number keeps its channel's name and a one-line meaning, and Duct never adds
 unlike numbers together. YouTube's terms forbid it outright, and ask that its
 numbers be refreshed or deleted within 30 days.
 
+Each number also says how it adds up over time:
+
+| How it adds up | Example | A week shows |
+|---|---|---|
+| Sum | Likes, views | The seven days added together |
+| Average | Watch time per view, a rate | The average of the days |
+| Latest | Followers | The last day's value |
+
+Without this, a week of followers becomes seven days added together.
+
 ## What keeps it standing when a channel changes
 
 | What changes | The guard |
@@ -148,7 +189,8 @@ order the reviews are filed in. The reviews, the limits and the reasons are
 in the [fact sheets](2026-12-05-channel-fact-sheets.md).
 
 Until a channel is approved it goes through a scheduler behind the same port,
-so no channel waits for its turn.
+so no channel waits for its turn. When its approval lands, each person signs
+in once more, because the account's id is different for every app.
 
 ## What this does not do
 

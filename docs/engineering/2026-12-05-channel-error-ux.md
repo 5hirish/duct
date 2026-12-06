@@ -9,7 +9,7 @@ are written for developers. This is the error half of the
 
 | Part of a Problem | The question it answers | Example |
 |---|---|---|
-| Kind | Which of ten families is this? | `reconnect` |
+| Kind | Which of eleven families is this? | `reconnect` |
 | Code | Exactly which failure, in Duct's own stable name? | `instagram.sign_in_expired` |
 | Who fixes it | You, time, or Duct? | You |
 | Retry | Will Duct try again, and when? | After you reconnect |
@@ -25,7 +25,7 @@ are written for developers. This is the error half of the
 - **Waiting is not failing.** A held post is amber and shows its time.
 - **A failure Duct does not recognise is a bug we count.**
 
-## Ten kinds cover everything a channel does
+## Eleven kinds cover everything a channel does
 
 The kind decides the colour, the button and whether Duct retries. The code
 decides the sentence.
@@ -40,12 +40,14 @@ decides the sentence.
 | `rate_limit` | This account posted too much, too fast | Time | Retries at the time the channel gives | None, shows the time |
 | `quota` | Duct's daily allowance for the channel is used up | Time | Holds until it resets | None, shows the time |
 | `channel_down` | The channel is failing or has paused access | Time | Retries, slower each time | Status |
+| `unconfirmed` | The post may be out, and the channel cannot tell us | You | Never sends it again | Open the account, then Mark as published or Send again |
 | `duct` | Our fault | Duct | Retries and alerts us | Copy details |
 | `unknown` | Duct does not recognise it | Unclear | Checks whether it went out, then stops | Retry, Copy details |
 
 > **Rule:** red means you must act. Amber means Duct is waiting and will act.
 > A post that reached three of four accounts reads "Published to 3 of 4",
-> never "Failed".
+> never "Failed". A post that is live but lost a later step keeps its link
+> and reads "Published, thumbnail not set".
 
 ## A problem shows up where the person already is
 
@@ -54,7 +56,7 @@ decides the sentence.
 | Writing | The channel's tab in the composer, at the field | "Instagram needs a picture or a video." Approve stays off and says how many things are left |
 | Connecting | The connection card | A badge: Connected, Expires in 6 days, Needs reconnect, or Limited |
 | Before it is due | A notice in the app, and an email | "Instagram needs reconnecting. 3 posts this week are waiting." |
-| After it is due | The post, one row per account | Published with its link, Waiting until 14:20, or Didn't go out with the reason and the button |
+| After it is due | The post, one row per account | Published with its link, Published with a note, Waiting until 14:20, Can't confirm, or Didn't go out with the reason and the button |
 | Asking the agent | The agent's reply | The same Problem, so the agent names the cause and never guesses |
 
 The composer and the post card draw the same component, because a problem
@@ -73,14 +75,16 @@ code, no blame and no "something went wrong".
 | `spam_risk_too_many_posts` | **TikTok is holding this post.** The account has posted as much as TikTok allows in a day, counting every app. Duct tries again tomorrow at 09:10. |
 | `422 Content is a duplicate of urn:li:share:…` | **LinkedIn already has this post.** LinkedIn refuses the same words twice within 10 minutes. Change the post, or send it again later. |
 | `unaudited_client_can_only_post_to_private_accounts` | **TikTok will keep this post private.** The TikTok app this Duct uses is not reviewed yet, so only you can see what it posts. |
+| Nothing: the connection dropped after Duct sent the post | **Check LinkedIn before sending this again.** Duct sent the post and lost the connection before LinkedIn answered, and LinkedIn cannot tell us whether it arrived. If it is there, mark it published. |
 
 The channel's own words, its code and its trace id sit behind **Details**, for
 support. They are never the whole message.
 
-## Five rules keep it honest
+## Six rules keep it honest
 
 1. **Never retry what may have gone out.** After a timeout Duct looks for the
-   post on the channel first. A second copy is worse than a late one.
+   post on the channel first. Where the channel cannot say, Duct stops and
+   asks. A second copy is worse than a late one.
 2. **Catch it early.** Every rule a channel publishes is checked while
    writing, again at approval and again just before sending.
 3. **One catalogue of sentences**, keyed by code and translated with the rest
@@ -89,6 +93,8 @@ support. They are never the whole message.
    codes to Duct's. A new failure is a new row, not new logic.
 5. **Unknown is measured.** More than 2 in 100 failures on a channel landing
    in `unknown` in a week means the table is behind, and it is a bug.
+6. **Tell the person once.** A broken sign-in sends one notice and one email,
+   not one for every sync that trips on it. The badge stays until it is fixed.
 
 ## What happens next
 
