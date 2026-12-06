@@ -7829,15 +7829,15 @@ msgstr ""
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
 msgstr ""
-"Sim. A AGPL permite uso comercial, alterações e redistribuição. Se você oferecer uma versão modificada como serviço para outras pessoas, publica suas alterações sob a mesma licença. As versões lançadas antes de 5 de dezembro de 2026 continuam MIT. As exceções são documentações de terceiros em <0>docs/guides</0> e o nome e marca do Duct."
+"Sim. A AGPL permite uso comercial, alterações e redistribuição. Se você oferecer uma versão modificada como serviço para outras pessoas, publica suas alterações sob a mesma licença. As versões para desktop até a v0.8.1 e a CLI getduct até a 0.1.1 continuam MIT. As exceções são documentações de terceiros em <0>docs/guides</0> e o nome e marca do Duct."
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
 msgstr ""
-"Sim. A AGPL permite uso comercial, alterações e redistribuição. Se você oferecer uma versão modificada como serviço para outras pessoas, publica suas alterações sob a mesma licença. As versões lançadas antes de 5 de dezembro de 2026 continuam MIT. As exceções são documentações de terceiros em docs/guides e o nome e marca do Duct."
+"Sim. A AGPL permite uso comercial, alterações e redistribuição. Se você oferecer uma versão modificada como serviço para outras pessoas, publica suas alterações sob a mesma licença. As versões para desktop até a v0.8.1 e a CLI getduct até a 0.1.1 continuam MIT. As exceções são documentações de terceiros em docs/guides e o nome e marca do Duct."
 
 #: open-source.html
 msgid ""
@@ -10130,6 +10130,12 @@ msgstr ""
 
 #: terms.html
 msgid ""
+"Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 remain available under the MIT licence they were released with"
+msgstr ""
+"As versões para desktop até a v0.8.1 e a CLI getduct até a 0.1.1 continuam disponíveis sob a licença MIT com que foram lançadas"
+
+#: terms.html
+msgid ""
 "Duct connects the product, marketing, analytics and revenue tools you authorise, synthesises what changed across them into reports and alerts, and can help you act on what it finds. Acting takes three forms, and each is opt-in:"
 msgstr ""
 "O Duct conecta as ferramentas de produto, marketing, análise e receita que você autoriza, sintetiza o que mudou entre elas em relatórios e alertas, e pode ajudar você a agir com base no que encontra. A ação assume três formas, e cada uma é opcional:"
@@ -10336,12 +10342,6 @@ msgid ""
 "Use the service to scrape, resell, or redistribute data from connected platforms in violation of those platforms' terms"
 msgstr ""
 "Usar o serviço para extrair, revender ou redistribuir dados de plataformas conectadas em violação aos termos dessas plataformas"
-
-#: terms.html
-msgid ""
-"Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
-msgstr ""
-"As versões do código-fonte publicadas antes de 5 de dezembro de 2026 continuam disponíveis sob a licença MIT com que foram lançadas"
 
 #: terms.html
 msgid ""
@@ -12935,6 +12935,21 @@ msgstr "← Voltar"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Recomeçar"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "Sim. A AGPL permite uso comercial, alterações e redistribuição. Se você oferecer uma versão modificada como serviço para outras pessoas, publica suas alterações sob a mesma licença. As versões lançadas antes de 5 de dezembro de 2026 continuam MIT. As exceções são documentações de terceiros em <0>docs/guides</0> e o nome e marca do Duct."
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "Sim. A AGPL permite uso comercial, alterações e redistribuição. Se você oferecer uma versão modificada como serviço para outras pessoas, publica suas alterações sob a mesma licença. As versões lançadas antes de 5 de dezembro de 2026 continuam MIT. As exceções são documentações de terceiros em docs/guides e o nome e marca do Duct."
+
+#~ msgid ""
+#~ "Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
+#~ msgstr ""
+#~ "As versões do código-fonte publicadas antes de 5 de dezembro de 2026 continuam disponíveis sob a licença MIT com que foram lançadas"
 
 #~ msgid "AGPL"
 #~ msgstr "AGPL"

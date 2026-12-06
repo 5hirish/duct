@@ -19,8 +19,8 @@ which is what tools and package registries read to identify the licence.
 
 EARLIER RELEASES STAY MIT
 
-Until 5 December 2026 this repository was published under the MIT License.
-Every commit made before this notice was added, desktop releases up to v0.8.0
+This repository was first published under the MIT License.
+Every commit made before this notice was added, desktop releases up to v0.8.1
 and the `getduct` CLI up to 0.1.1 remain available under the MIT terms they
 were released with, reproduced here as those terms require:
 

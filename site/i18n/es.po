@@ -7838,15 +7838,15 @@ msgstr ""
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
 msgstr ""
-"Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones publicadas antes del 5 de diciembre de 2026 siguen siendo MIT. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
+"Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones de escritorio hasta la v0.8.1 y la CLI getduct hasta la 0.1.1 siguen siendo MIT. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
 msgstr ""
-"Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones publicadas antes del 5 de diciembre de 2026 siguen siendo MIT. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
+"Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones de escritorio hasta la v0.8.1 y la CLI getduct hasta la 0.1.1 siguen siendo MIT. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
 
 #: open-source.html
 msgid ""
@@ -10143,6 +10143,12 @@ msgstr ""
 
 #: terms.html
 msgid ""
+"Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 remain available under the MIT licence they were released with"
+msgstr ""
+"Las versiones de escritorio hasta la v0.8.1 y la CLI getduct hasta la 0.1.1 siguen disponibles bajo la licencia MIT con la que se publicaron"
+
+#: terms.html
+msgid ""
 "Duct connects the product, marketing, analytics and revenue tools you authorise, synthesises what changed across them into reports and alerts, and can help you act on what it finds. Acting takes three forms, and each is opt-in:"
 msgstr ""
 "Duct conecta las herramientas de producto, marketing, análisis e ingresos que autorices, sintetiza los cambios entre ellas en informes y alertas, y puede ayudarte a actuar sobre lo que encuentra. La acción toma tres formas, y cada una es opcional:"
@@ -10349,12 +10355,6 @@ msgid ""
 "Use the service to scrape, resell, or redistribute data from connected platforms in violation of those platforms' terms"
 msgstr ""
 "Usar el servicio para extraer, revender o redistribuir datos de plataformas conectadas en violación de los términos de esas plataformas."
-
-#: terms.html
-msgid ""
-"Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
-msgstr ""
-"Las versiones del código fuente publicadas antes del 5 de diciembre de 2026 siguen disponibles bajo la licencia MIT con la que se publicaron"
 
 #: terms.html
 msgid ""
@@ -12959,6 +12959,21 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones publicadas antes del 5 de diciembre de 2026 siguen siendo MIT. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones publicadas antes del 5 de diciembre de 2026 siguen siendo MIT. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
+
+#~ msgid ""
+#~ "Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
+#~ msgstr ""
+#~ "Las versiones del código fuente publicadas antes del 5 de diciembre de 2026 siguen disponibles bajo la licencia MIT con la que se publicaron"
 
 #~ msgid "AGPL"
 #~ msgstr "AGPL"

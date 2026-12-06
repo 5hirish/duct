@@ -7385,15 +7385,15 @@ msgstr "是的。Duct 采用 AGPL 许可证，使用你自己的模型密钥免�
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
 msgstr ""
-"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
 msgstr ""
-"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
 
 #: open-source.html
 msgid ""
@@ -9565,6 +9565,11 @@ msgstr "你向公共仓库提交的贡献，按与项目相同的条款授权，
 
 #: terms.html
 msgid ""
+"Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 remain available under the MIT licence they were released with"
+msgstr "v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI，继续按其发布时的 MIT 许可证提供"
+
+#: terms.html
+msgid ""
 "Duct connects the product, marketing, analytics and revenue tools you authorise, synthesises what changed across them into reports and alerts, and can help you act on what it finds. Acting takes three forms, and each is opt-in:"
 msgstr "Duct 连接你授权的产品、营销、分析和收入工具，将它们之间的变更整合为报告和警报，并能帮助你根据其发现采取行动。行动有三种形式，每种都是选择加入的："
 
@@ -9745,11 +9750,6 @@ msgstr "使用自动化工具访问托管服务，超出正常产品使用范围
 msgid ""
 "Use the service to scrape, resell, or redistribute data from connected platforms in violation of those platforms' terms"
 msgstr "使用服务抓取、转售或重新分发来自连接平台的数据，违反这些平台的条款。"
-
-#: terms.html
-msgid ""
-"Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
-msgstr "2026 年 12 月 5 日之前发布的源代码版本，继续按其发布时的 MIT 许可证提供"
 
 #: terms.html
 msgid ""
@@ -12174,6 +12174,20 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
+#~ msgstr "2026 年 12 月 5 日之前发布的源代码版本，继续按其发布时的 MIT 许可证提供"
 
 #~ msgid "AGPL"
 #~ msgstr "AGPL"

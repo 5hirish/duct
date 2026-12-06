@@ -44,7 +44,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"zh-CN","name":"Duct 是开源的","url":"https://getduct.ai/zh-cn/open-source","description":"Duct 为何开源，桌面应用与自托管安装中什么在哪里运行，如何自托管，以及什么会和不会产生费用。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"},"mainEntity":{"@type":"SoftwareSourceCode","name":"Duct","codeRepository":"https://github.com/5hirish/duct","license":"https://www.gnu.org/licenses/agpl-3.0.html","programmingLanguage":["Python","JavaScript","Rust"],"isAccessibleForFree":true,"author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com"}}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 真的免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 采用 AGPL 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"}},{"@type":"Question","name":"我可以在没有账户的情况下运行 Duct 吗？","acceptedAnswer":{"@type":"Answer","text":"是的。克隆仓库，运行 make setup，添加一个模型密钥并启动后端和应用。无需涉及 Duct 账号。"}},{"@type":"Question","name":"选择自托管会失去什么？","acceptedAnswer":{"@type":"Answer","text":"Google Ads、GA4 和 Search Console 需要先使用你自己的 Google OAuth 客户端才能连接，且数据库、备份和升级均由你自己运行。"}},{"@type":"Question","name":"我可以使用 Duct 进行商业用途或分叉它吗？","acceptedAnswer":{"@type":"Answer","text":"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"}},{"@type":"Question","name":"我如何贡献？","acceptedAnswer":{"@type":"Answer","text":"从 CONTRIBUTING.md 开始。路线图是公开看板，如果说明了智能体提供帮助的位置，我们欢迎通过智能体编写的 pull request。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 真的免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 采用 AGPL 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"}},{"@type":"Question","name":"我可以在没有账户的情况下运行 Duct 吗？","acceptedAnswer":{"@type":"Answer","text":"是的。克隆仓库，运行 make setup，添加一个模型密钥并启动后端和应用。无需涉及 Duct 账号。"}},{"@type":"Question","name":"选择自托管会失去什么？","acceptedAnswer":{"@type":"Answer","text":"Google Ads、GA4 和 Search Console 需要先使用你自己的 Google OAuth 客户端才能连接，且数据库、备份和升级均由你自己运行。"}},{"@type":"Question","name":"我可以使用 Duct 进行商业用途或分叉它吗？","acceptedAnswer":{"@type":"Answer","text":"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"}},{"@type":"Question","name":"我如何贡献？","acceptedAnswer":{"@type":"Answer","text":"从 CONTRIBUTING.md 开始。路线图是公开看板，如果说明了智能体提供帮助的位置，我们欢迎通过智能体编写的 pull request。"}}]}
 </script>
 <style>
 /* ── OPEN-SOURCE-ONLY STYLES ──
@@ -353,7 +353,7 @@ a.node:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 </details>
 <details class="faq-item">
 <summary class="faq-q">我可以使用 Duct 进行商业用途或分叉它吗？</summary>
-<p class="faq-a">是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 <code>docs/guides</code> 下的第三方文档以及 Duct 的名称和标识。</p>
+<p class="faq-a">是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 <code>docs/guides</code> 下的第三方文档以及 Duct 的名称和标识。</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">我如何贡献？</summary>

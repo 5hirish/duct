@@ -204,7 +204,8 @@ and [Ship with AI](https://youtube.com/@5hirish) on YouTube.
 
 GNU AGPL-3.0, see [LICENSE](LICENSE). Use it, change it and run it, commercially
 too; if you run a changed version as a service for others, publish your changes
-under the same licence. Releases before 5 December 2026 stay MIT.
+under the same licence. Desktop releases up to v0.8.1 and the `getduct` CLI up
+to 0.1.1 stay MIT.
 [NOTICE](NOTICE) lists what the licence does not cover: third-party
 documentation under `docs/guides/`, and trademarks.
 

@@ -29,54 +29,19 @@ published without one. The same script, with no arguments, holds
 - **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
   source: use it, change it and run it, commercially too. What is new is that
   anyone who runs a changed Duct as a service for others publishes their
-  changes under the same licence. Every release before 5 December 2026,
-  including desktop 0.8.0 and the `getduct` CLI 0.1.1, stays MIT for good.
+  changes under the same licence. Every release so far, up to desktop 0.8.1
+  and the `getduct` CLI 0.1.1, stays MIT for good.
   Contributions now come with a grant that lets the maintainer relicense
   them, described in `CONTRIBUTING.md`.
-- **A TikTok draft says what is left to do in the app.** TikTok drops every
-  post setting from a draft, so a post saved as one used to arrive with no
-  caption. Saving a draft now says to paste the caption, with a button that
-  copies it, and to turn on the AI-generated label when a model made the clip.
-  A generated video posted straight through Zernio now carries the label.
-- **Banned words are caught in their other forms**: banning "unlock" also
-  stops "unlocking", and "game-changer" stops "game-changers".
-- **TikTok's channel guide says what a small account should expect**: a few
-  hundred views is the usual result, one post proves nothing, and the claims
-  repeated everywhere that nothing backs are named, so the plan never passes
-  them on.
-- **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
-  every Veo model down on 22 October, so a Gemini key's clips had failed since.
-  Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
-  from what Google reports for each clip. A saved Veo pick moves to Omni on its
-  own.
-- **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
-  default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
-  it on its own.
-- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
-  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
-  the same price.
-- **The SEO audit's report is one screen that says what to do next** (#630).
-  It opens on the score with the nine areas named around it, one sentence on
-  what is holding the site back, and five fixes in order; the first card says
-  "Start here". "Fix it" on any card hands that one fix to the audit agent,
-  and any change still waits for approval. Every finding, the longer plan and
-  what already works are one press away at the bottom. It replaces a report
-  about thirteen screens long that showed each problem three times, and it
-  follows the theme. Audits already stored open the new way with no new run.
-- **The Search growth report is drawn from a fixed layout** (#645). The agent
-  now returns the numbers and the sentences, and the report's shape is the
-  same on every run. A run that does not fit is sent back once with the exact
-  errors; if it still does not fit it is not stored, and the report you had
-  stays. The Change column is worked out by the app from the two periods'
-  clicks, not written by the model. Reports written before this still open.
-- **Every growth report is drawn the same way** (#646). Growth overview,
-  Social posts and Product now work like Search growth: a fixed layout the
-  agent fills with numbers and sentences, sent back once if it does not fit
-  and never stored half-wrong. Where a report shows a change or a share (a
-  platform's share of views, each funnel step against the first) the app
-  works it out from the figures, not the model. Reports written before this
-  still open, in the same layout; an old one whose numbers cannot be read
-  shows its verdict and asks to be refreshed.
+
+## [0.8.1] — 2026-12-06
+
+Content Studio makes carousels and short video for where they are watched: one
+set of slides goes to Instagram at 4:5 and to TikTok at 9:16, a clip can carry
+its words on screen, and a TikTok video is judged on its first three seconds.
+The SEO audit's report is one screen that says what to do next, every growth
+report is drawn the same way on each run, and video on a Gemini key works
+again.
 
 ### Added
 
@@ -136,6 +101,53 @@ published without one. The same script, with no arguments, holds
 - **Report runs are counted on the Usage page** (#645). Writing a growth
   report was the one model run that recorded nothing.
 
+### Changed
+
+- **A TikTok draft says what is left to do in the app.** TikTok drops every
+  post setting from a draft, so a post saved as one used to arrive with no
+  caption. Saving a draft now says to paste the caption, with a button that
+  copies it, and to turn on the AI-generated label when a model made the clip.
+  A generated video posted straight through Zernio now carries the label.
+- **Banned words are caught in their other forms**: banning "unlock" also
+  stops "unlocking", and "game-changer" stops "game-changers".
+- **TikTok's channel guide says what a small account should expect**: a few
+  hundred views is the usual result, one post proves nothing, and the claims
+  repeated everywhere that nothing backs are named, so the plan never passes
+  them on.
+- **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
+  every Veo model down on 22 October, so a Gemini key's clips had failed since.
+  Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
+  from what Google reports for each clip. A saved Veo pick moves to Omni on its
+  own.
+- **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
+  default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
+  it on its own.
+- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
+  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
+  the same price.
+- **The SEO audit's report is one screen that says what to do next** (#630).
+  It opens on the score with the nine areas named around it, one sentence on
+  what is holding the site back, and five fixes in order; the first card says
+  "Start here". "Fix it" on any card hands that one fix to the audit agent,
+  and any change still waits for approval. Every finding, the longer plan and
+  what already works are one press away at the bottom. It replaces a report
+  about thirteen screens long that showed each problem three times, and it
+  follows the theme. Audits already stored open the new way with no new run.
+- **The Search growth report is drawn from a fixed layout** (#645). The agent
+  now returns the numbers and the sentences, and the report's shape is the
+  same on every run. A run that does not fit is sent back once with the exact
+  errors; if it still does not fit it is not stored, and the report you had
+  stays. The Change column is worked out by the app from the two periods'
+  clicks, not written by the model. Reports written before this still open.
+- **Every growth report is drawn the same way** (#646). Growth overview,
+  Social posts and Product now work like Search growth: a fixed layout the
+  agent fills with numbers and sentences, sent back once if it does not fit
+  and never stored half-wrong. Where a report shows a change or a share (a
+  platform's share of views, each funnel step against the first) the app
+  works it out from the figures, not the model. Reports written before this
+  still open, in the same layout; an old one whose numbers cannot be read
+  shows its verdict and asks to be refreshed.
+
 ### Fixed
 
 - **A self-hosted desktop build reads its connector notes.** The local
@@ -146,6 +158,11 @@ published without one. The same script, with no arguments, holds
 - A completion rate under 1%, the usual reading on TikTok, was read as a
   fraction (0.85% as 85%) when the plan ranked post types, so a video almost
   nobody finished could look like the best format.
+- **Continue with ChatGPT finishes when the browser's request arrives in
+  pieces.** The desktop app read the sign-in callback once and parsed whatever
+  had landed. A request that came in more than one piece was dropped
+  unanswered: the tab showed "connection reset" and the app kept waiting. It
+  now waits for the whole request line, and answers every request it gets.
 
 ## [0.8.0] — 2026-12-01
 

@@ -199,8 +199,8 @@ Participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 Duct is licensed under the GNU Affero General Public License, version 3 only
 (AGPL-3.0-only). See [LICENSE](LICENSE), and [NOTICE](NOTICE) for what it does
-not cover (third-party documentation and trademarks) and for the releases
-before 5 December 2026, which stay MIT.
+not cover (third-party documentation and trademarks) and for the earlier
+releases, up to desktop v0.8.1 and `getduct` 0.1.1, which stay MIT.
 
 By opening a pull request you agree to two things:
 
