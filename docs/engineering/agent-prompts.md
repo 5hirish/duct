@@ -655,7 +655,7 @@ Arguments:
 - edit_report: revise the one report named in `report` with BuildReport
 - report: with edit_report only, the artifact_id of the one report it may revise.
 
-The reply is the helper's report. Check its numbers against each other before you use them. Helpers cannot ask the person, start helpers, propose changes, publish or remember; you do those. Helpers started for one message share a budget: once it is spent, Spawn starts none and you answer with what you have.
+The reply is the helper's report. Check its numbers against each other before you use them. Helpers cannot ask the person, start helpers, propose changes, publish or remember; you do those. Helpers share one budget for the whole chat: once it is spent, Spawn starts none for the rest of this conversation and you do the reading yourself.
 ```
 
 A helper's system prompt (read_data, edit_report):

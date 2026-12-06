@@ -87,8 +87,10 @@ Duct turns those names into tools from the chat's own set
 | `edit_report` | `BuildReport`, pinned to one named report | That report | No |
 | Draft text, Publish | Not offered yet | | |
 
-Helpers cannot spawn helpers, at most four run at once, and the helpers
-started for one message stop at $1 between them. Parallel readers are where multi-agent pays;
+Helpers cannot spawn helpers, at most four run at once, and a chat's helpers
+stop at $1 between them for the whole conversation: the sum is the chat's own
+usage rows, so a reload, an idle timeout or a reopened thread does not reset
+it, and a chat that has spent it reads for itself from then on. Parallel readers are where multi-agent pays;
 parallel writers conflict. No ad account changes: those stay with the
 insights agent. Publishing waits until a pause raised inside a helper is
 proven to come back through the chat.
@@ -142,7 +144,7 @@ Estimated on the default models, for #532 to measure; arithmetic in E's PR/FAQ.
 | Decision | Recommendation | Why |
 |---|---|---|
 | When `/canvas` ships | Decided 2026-12-05: now, with A to D | The recommendation was to wait for A's four-week read; the same read now decides whether it stays |
-| The cost cap's default | $1 per run, raisable per project | Covers the estimate; stops a fan-out on Standard |
+| The cost cap | Decided 2026-12-06: $1 per chat, one constant, not yet raisable per project | Covers the estimate and stops a fan-out on Standard. Per session, as first built, reset on every reload, so a long chat had no ceiling |
 
 ## Go deeper
 

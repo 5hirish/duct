@@ -19,9 +19,13 @@ prompt:
 * **Helpers cannot spawn.** ``Spawn`` is on no capability's list.
 * **At most four at once.** Parallel readers are where helpers pay; a fifth
   waits for a slot rather than failing.
-* **A budget per turn.** Helpers' model calls are added up as they happen; at
+* **A budget per chat.** Helpers' model calls are added up as they happen; at
   ``COST_CAP_USD`` a running helper stops after its current step and no new
-  one starts. The parent keeps its own run limits.
+  one starts, for the rest of the conversation. The sum is the chat's own
+  usage rows (``model_usage``, scope ``HELPER_SCOPE``), read once when a
+  session first spawns, so it survives an idle timeout, a reload and a
+  reopened thread without a second record to drift. The parent keeps its own
+  run limits.
 
 Framework-free; the LangChain half is ``agents/insights/spawn_tools.py``.
 """
@@ -43,6 +47,10 @@ MAX_PARALLEL = 4
 #: The plan's default (docs/engineering/2026-12-05-canvas-plan.md): covers the
 #: estimated 40-cent question with room, and stops a fan-out on a dear model.
 COST_CAP_USD = 1.00
+#: The usage scope of a helper's model call (``_usage_scope`` in
+#: agents/core/lc.py names the others). Its own value, not ``subagent``, so
+#: the chat's helper spend can be added up apart from the verifier's.
+HELPER_SCOPE = "helper"
 MAX_TASK_CHARS = 4000
 MAX_NAME_CHARS = 60
 #: What a helper's answer may bring back into the parent's context.
@@ -142,9 +150,11 @@ def helper_prompt(capabilities: list[str], report: str = "") -> str:
 
 @dataclass
 class Budget:
-    """What this turn's helpers have spent, against the cap. One per turn (the
-    runner, and so the Spawn tool, is built for each message the person sends),
-    shared by every helper it starts, so four in parallel draw on one sum."""
+    """What this chat's helpers have spent, against the cap. One per session
+    (the Spawn tool is built once and serves every follow-up until the
+    session goes idle), shared by every helper it starts, so four in parallel
+    draw on one sum. ``spawn_tools`` adds what earlier sessions of the same
+    conversation spent before the first helper starts."""
 
     cap: float = COST_CAP_USD
     spent: float = 0.0
@@ -162,6 +172,7 @@ __all__ = [
     "BUILD_REPORT_TOOL",
     "CAPABILITY_TOOLS",
     "COST_CAP_USD",
+    "HELPER_SCOPE",
     "MAX_ANSWER_CHARS",
     "MAX_PARALLEL",
     "SPAWN_TOOL",

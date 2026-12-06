@@ -61,7 +61,7 @@ export const AgentEvent = Object.freeze({
   // attempt / max_attempts / code; the next token clears it.
   MODEL_RETRYING:      "model_retrying",
   // One model call's token bill (input/output/cached, the model's context
-  // window, scope thread|subagent). The reducer keeps the running total.
+  // window, scope thread|subagent|helper|compaction). The reducer keeps the running total.
   TOKEN_USAGE:         "token_usage",
   // The harness is summarising old history to make room, then did.
   CONTEXT_COMPACTING:  "context_compacting",

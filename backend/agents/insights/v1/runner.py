@@ -52,6 +52,7 @@ redeploy. See ``agents/core/session.py`` for the port this implements.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -443,6 +444,7 @@ class AutonomousInsightsRunner:
                 identity="" if injected_llm else credential_identity(self._api_key),
                 provider=None if injected_llm else self.provider,
                 on_done=_helper_finished,
+                prior_spend=_helper_spend(conversation_id),
             )
             tools += spawn_tools
 
@@ -933,6 +935,22 @@ class AutonomousInsightsRunner:
             await stream_agent(agent, _repair_prompt(result.problems), **common)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         return result
+
+
+def _helper_spend(conversation_id: UUID | None) -> Callable | None:
+    """What this conversation's helpers spent before this session, for the
+    helper budget (agents/insights/spawn.py): the chat's own usage rows. A
+    session with no conversation yet has no earlier ones."""
+    if conversation_id is None:
+        return None
+
+    async def _read() -> float:
+        from agents.insights.spawn import HELPER_SCOPE
+        from service.usage import scope_spend_usd
+
+        return await asyncio.to_thread(scope_spend_usd, conversation_id, HELPER_SCOPE)
+
+    return _read
 
 
 def _helper_finished(facts: dict) -> None:

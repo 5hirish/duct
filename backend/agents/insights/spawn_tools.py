@@ -14,8 +14,10 @@ Three things the obvious version gets wrong:
   the context with the inherited config cleared.
 * **So its usage is counted here.** With the parent's callbacks gone, the
   parent's usage tracker never sees a helper's model calls; each one is
-  turned into the same TOKEN_USAGE event (scope ``subagent``) and emitted
+  turned into the same TOKEN_USAGE event (scope ``helper``) and emitted
   through the session's emit, which records it, and added to the budget.
+  Those stored rows are also the budget's memory: a later session of the
+  same conversation starts from their sum.
 * **Its tool calls are rows under the Spawn row.** The parent's hooks never
   see a helper's calls either, so the allowlisted ones are emitted here as
   TOOL_ACTIVITY with ``parent_id`` set to the Spawn call. They are live
@@ -28,7 +30,7 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 
 from pydantic import BaseModel, Field
 
@@ -37,6 +39,7 @@ from agents.core.telemetry import tool_span
 from agents.core.tool_calls import current_tool_call_id
 from agents.insights.spawn import (
     BUILD_REPORT_TOOL,
+    HELPER_SCOPE,
     MAX_ANSWER_CHARS,
     MAX_PARALLEL,
     SPAWN_TOOL,
@@ -61,7 +64,7 @@ Arguments:
 {capability_lines()}
 - report: with edit_report only, the artifact_id of the one report it may revise.
 
-The reply is the helper's report. Check its numbers against each other before you use them. Helpers cannot ask the person, start helpers, propose changes, publish or remember; you do those. Helpers started for one message share a budget: once it is spent, Spawn starts none and you answer with what you have."""
+The reply is the helper's report. Check its numbers against each other before you use them. Helpers cannot ask the person, start helpers, propose changes, publish or remember; you do those. Helpers share one budget for the whole chat: once it is spent, Spawn starts none for the rest of this conversation and you do the reading yourself."""
 
 
 class SpawnArgs(BaseModel):
@@ -83,26 +86,49 @@ def build_spawn_tool_lc(
     provider: Any = None,
     log_prefix: str = "insights-v1",
     on_done: Callable[[dict], Any] | None = None,
+    prior_spend: Callable[[], Awaitable[float]] | None = None,
 ) -> list:
     """Spawn as a StructuredTool over the parent's ``tools``. ``llm`` runs the
     helpers (the runner passes its cheaper verify model when it has one) and
     ``model`` names it for pricing. ``on_done`` hears one dict of counts per
     finished helper (capabilities, tool calls, cost, whether the budget
-    stopped it): the runner's analytics, never the helper's words."""
+    stopped it): the runner's analytics, never the helper's words.
+    ``prior_spend`` answers what this conversation's helpers spent in earlier
+    sessions; it is asked once, before the first helper, and makes the budget
+    the chat's rather than the session's."""
     from langchain_core.tools import StructuredTool
 
     budget = budget or Budget()
     slots = asyncio.Semaphore(MAX_PARALLEL)
+    seeding = asyncio.Lock()
+    seeded = prior_spend is None
+
+    async def _seed() -> None:
+        """Add the chat's earlier helper spend, once. Parallel Spawn calls
+        wait here, so none starts a helper against an unseeded sum. A read
+        that fails leaves the session's own sum: a guard that cannot count
+        the past still counts the present, and never fails the run."""
+        nonlocal seeded
+        async with seeding:
+            if seeded:
+                return
+            seeded = True
+            try:
+                budget.add(await prior_spend())
+            except Exception:  # noqa: BLE001 — the cap's history, never the run
+                logger.warning("%s: could not read the chat's earlier helper spend", log_prefix, exc_info=True)
 
     async def spawn(name: str, task: str, capabilities: list[str], report: str = "") -> str:
         with tool_span(tool_name=SPAWN_TOOL, agent_name=log_prefix):
             problems = check_request(name, task, capabilities, report)
             if problems:
                 return "No helper was started. Fix each of these and call Spawn again:\n" + "\n".join(f"- {p}" for p in problems)
+            await _seed()
             if budget.exhausted:
                 return (
-                    f"No helper was started: helpers for this message have spent ${budget.spent:.2f} of "
-                    f"${budget.cap:.2f}. Answer with what you have, or do the read yourself."
+                    f"No helper was started: helpers in this chat have spent ${budget.spent:.2f} of "
+                    f"${budget.cap:.2f}, and the budget is for the whole chat. Do the read yourself, "
+                    "or answer with what you have."
                 )
             picked = helper_tools(tools, capabilities)
             if Capability.EDIT_REPORT.value in capabilities:
@@ -184,6 +210,9 @@ async def _run_helper(
         event = tracker.feed(message, scope) or tracker.flush()
         if event is None:
             return
+        # Its own scope, so the chat's stored helper spend can be summed
+        # apart from every other nested call (agents/insights/spawn.py).
+        event = {**event, "scope": HELPER_SCOPE}
         budget.add(event.get("cost_usd"))
         facts["cost_usd"] = facts.get("cost_usd", 0.0) + float(event.get("cost_usd") or 0.0)
         try:
@@ -220,7 +249,7 @@ async def _run_helper(
     if len(answer) > MAX_ANSWER_CHARS:
         answer = answer[:MAX_ANSWER_CHARS] + "\n[cut: the helper's report was longer]"
     if stopped:
-        answer += f"\n\n[Stopped early: helpers for this message reached the ${budget.cap:.2f} budget.]"
+        answer += f"\n\n[Stopped early: helpers in this chat reached the ${budget.cap:.2f} budget.]"
     return answer
 
 
