@@ -90,7 +90,7 @@
 <article class="legal-page">
 
 <h1>Datenschutzrichtlinie</h1>
-<p class="legal-date">Zuletzt aktualisiert: 5. November 2026</p>
+<p class="legal-date">Zuletzt aktualisiert: 6. Dezember 2026</p>
 
 <p>Alleviate Lab („wir“, „uns“, „unser“) betreibt Duct (<a href="https://getduct.ai">getduct.ai</a>), eine Tool-übergreifende Intelligenzplattform, die deine Werbe-, Analyse-, Produkt- und Suchtools verbindet, synthetisiert, was sich über sie hinweg geändert hat, und – nur wenn du eine bestimmte Änderung freigibst – diese Änderung wieder auf das verbundene Tool anwendet. Diese Datenschutzrichtlinie erklärt, was wir sammeln, warum, mit wem wir es teilen, wie lange wir es aufbewahren und wie du es löschen kannst.</p>
 
@@ -118,10 +118,11 @@
 <tbody>
 <tr><td><code>adwords</code></td><td>Google Ads Kampagnen, Anzeigengruppen, Suchbegriffe und Leistungsmetriken (Klicks, Impressionen, Kosten, Conversions, ROAS), plus Geräte- und geografische Segmentierung</td><td>Um über die bezahlte Leistung zu berichten und, wo du es freigibst, negative Keywords hinzuzufügen oder eine Kampagne zu pausieren</td></tr>
 <tr><td><code>analytics.readonly</code></td><td>Google Analytics 4 Berichtsdaten und Property-Konfiguration</td><td>Um über Traffic, Konversion und Retention zusammen mit deinen anderen Tools zu berichten</td></tr>
-<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 Admin-Einstellungen</td><td>Um genehmigte Konfigurationsänderungen anzuwenden, wie das Markieren eines Ereignisses als Schlüsselereignis</td></tr>
+<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 Admin-Einstellungen</td><td>Um freigegebene Konfigurationsänderungen anzuwenden: Schlüsselereignisse, Zielgruppen und Verknüpfungen mit Google Ads-Konten</td></tr>
 <tr><td><code>webmasters.readonly</code></td><td>Google Search Console Abfragen, Seiten, Impressionen, Klicks und Positionen</td><td>Um über die organische Suchleistung zu berichten und Ranking-Änderungen aufzuzeigen</td></tr>
-<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager Konten, Container, Tags und Trigger</td><td>Um dein Mess-Setup zu auditieren und fehlerhaftes oder fehlendes Tracking zu erkennen</td></tr>
-<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager Container-Inhalte</td><td>Um genehmigte Tracking-Korrekturen als Container-Änderung vorzubereiten</td></tr>
+<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager-Konten, -Container, -Workspaces, -Tags und -Variablen</td><td>Um dich einen Container auswählen zu lassen und eine vorgeschlagene Änderung neben dem aktuellen Stand anzuzeigen</td></tr>
+<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager Container-Inhalte</td><td>Um freigegebene Tracking-Korrekturen als Entwurf in einem Container-Workspace vorzubereiten</td></tr>
+<tr><td><code>tagmanager.edit.containerversions</code></td><td>Google Tag Manager Container-Versionen</td><td>Um einen vorbereiteten Workspace als Version zu speichern – der Schritt, den Google Tag Manager vor einer Veröffentlichung erfordert</td></tr>
 <tr><td><code>tagmanager.publish</code></td><td>Google Tag Manager Container-Versionen</td><td>Um eine Container-Version zu veröffentlichen, nachdem du sie freigibst</td></tr>
 </tbody>
 </table>
@@ -131,7 +132,8 @@
 
 <p>Einige der oben genannten Umfänge erlauben Schreibzugriffe. Wir möchten hier präzise sein, da dies der Teil von Duct ist, der deine Live-Konten berührt:</p>
 <ul>
-<li><strong>Es wird nichts automatisch geschrieben.</strong> Duct schlägt einen Änderungssatz vor, zeigt dir das genaue Vorher-Nachher für jede einzelne Änderung und wendet nichts an, bis du es explizit in der App freigibst.</li>
+<li><strong>Standardmäßig wird nichts geschrieben, bis du es freigibst.</strong> Duct schlägt einen Änderungssatz vor, zeigt dir das genaue Vorher-Nachher für jede einzelne Änderung und wendet nichts an, bis du es explizit in der App freigibst.</li>
+<li><strong>Automatische Änderungen sind opt-in und eng begrenzt.</strong> Ein Projektinhaber kann festlegen, dass eine kurze Liste umkehrbarer Änderungen ohne Klick angewendet wird: auszuschließende Keywords in Google Ads, Schlüsselereignisse und Zielgruppen in Google Analytics, Entwürfe in einem Google Tag Manager-Workspace und Timeline-Anmerkungen in Mixpanel. Das Veröffentlichen eines Containers, Budgets, Gebote, Pausieren oder Aktivieren, neue Keywords, Archivieren und das Aufheben von Verknüpfungen warten unabhängig von der Einstellung immer auf deine Freigabe.</li>
 <li><strong>Die Freigabe erfolgt pro Änderungssatz, nicht pauschal.</strong> Die Freigabe einer Änderung autorisiert keine zukünftigen.</li>
 <li><strong>Änderungen werden aufgezeichnet und sind reversibel, wo die zugrunde liegende API es zulässt.</strong> Jede angewendete Änderung wird in ein Audit-Protokoll für dein Projekt geschrieben.</li>
 <li><strong>Reporting funktioniert ohne Schreibzugriff.</strong> Wenn du Nur-Lese-Zugriff bevorzugst, verbinde die Nur-Lese-Bereiche und lehne den Rest ab; Ducts Berichte funktionieren weiterhin.</li>
@@ -165,7 +167,7 @@
 
 <h2>5. Andere Datenquellen, die du verbindest</h2>
 
-<p>Google ist eine von mehreren Quellen, die Duct verbinden kann. Jede ist optional, wird von dir individuell verbunden und über die offizielle API des Anbieters mit von dir autorisierten Anmeldeinformationen abgerufen. Duct liest die Metriken, die zum Erstellen deiner Berichte erforderlich sind, und schreibt nur Änderungen, die du explizit freigegeben hast.</p>
+<p>Google ist eine von mehreren Quellen, die Duct verbinden kann. Jede ist optional, wird von dir individuell verbunden und über die offizielle API des Anbieters unter Verwendung von dir autorisierter Zugangsdaten aufgerufen. Duct liest die zur Erstellung deiner Berichte benötigten Metriken und schreibt nur Änderungen, die du explizit freigegeben hast oder wie in Abschnitt 2 beschrieben vorab erlaubt hast.</p>
 <ul>
 <li><strong>Werbung:</strong> Meta Ads, Apple Search Ads, OpenAI Ads</li>
 <li><strong>Produkt- und Verhaltensanalysen:</strong> Mixpanel, Microsoft Clarity</li>

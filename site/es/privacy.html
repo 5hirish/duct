@@ -90,7 +90,7 @@
 <article class="legal-page">
 
 <h1>Política de privacidad</h1>
-<p class="legal-date">Última actualización: 5 de noviembre de 2026</p>
+<p class="legal-date">Última actualización: 6 de diciembre de 2026</p>
 
 <p>Alleviate Lab ("nosotros") opera Duct (<a href="https://getduct.ai">getduct.ai</a>), una plataforma de inteligencia multiherramienta que conecta tus herramientas de publicidad, análisis, producto y búsqueda, sintetiza lo que cambió entre ellas y — solo cuando apruebas un cambio específico — aplica ese cambio de vuelta a la herramienta conectada. Esta Política de Privacidad explica qué recopilamos, por qué, con quién lo compartimos, cuánto tiempo lo conservamos y cómo eliminarlo.</p>
 
@@ -118,10 +118,11 @@
 <tbody>
 <tr><td><code>adwords</code></td><td>Campañas de Google Ads, grupos de anuncios, términos de búsqueda y métricas de rendimiento (clics, impresiones, coste, conversiones, ROAS), además de segmentación por dispositivo y geográfica</td><td>Para informar sobre el rendimiento de pago y, donde lo apruebes, añadir palabras clave negativas o pausar una campaña</td></tr>
 <tr><td><code>analytics.readonly</code></td><td>Datos de informes y configuración de propiedades de Google Analytics 4</td><td>Para informar sobre tráfico, conversión y retención junto con tus otras herramientas</td></tr>
-<tr><td><code>analytics.edit</code></td><td>Configuración de administrador de Google Analytics 4</td><td>Para aplicar cambios de configuración aprobados, como marcar un evento como evento clave</td></tr>
+<tr><td><code>analytics.edit</code></td><td>Configuración de administrador de Google Analytics 4</td><td>Para aplicar cambios de configuración aprobados: eventos clave, audiencias y enlaces a cuentas de Google Ads</td></tr>
 <tr><td><code>webmasters.readonly</code></td><td>Consultas, páginas, impresiones, clics y posiciones de Google Search Console</td><td>Para informar sobre el rendimiento de búsqueda orgánica y mostrar cambios de clasificación</td></tr>
-<tr><td><code>tagmanager.readonly</code></td><td>Cuentas, contenedores, etiquetas y activadores de Google Tag Manager</td><td>Para auditar tu configuración de medición y detectar seguimiento roto o faltante</td></tr>
-<tr><td><code>tagmanager.edit.containers</code></td><td>Contenido del contenedor de Google Tag Manager</td><td>Para preparar correcciones de seguimiento aprobadas como un cambio de contenedor</td></tr>
+<tr><td><code>tagmanager.readonly</code></td><td>Cuentas, contenedores, espacios de trabajo, etiquetas y variables de Google Tag Manager</td><td>Para permitirte elegir un contenedor y mostrar un cambio propuesto junto a lo que hay actualmente</td></tr>
+<tr><td><code>tagmanager.edit.containers</code></td><td>Contenido del contenedor de Google Tag Manager</td><td>Para preparar correcciones de seguimiento aprobadas como un borrador en un espacio de trabajo del contenedor</td></tr>
+<tr><td><code>tagmanager.edit.containerversions</code></td><td>Versiones del contenedor de Google Tag Manager</td><td>Para guardar un espacio de trabajo preparado como una versión, el paso que Google Tag Manager requiere antes de publicar</td></tr>
 <tr><td><code>tagmanager.publish</code></td><td>Versiones del contenedor de Google Tag Manager</td><td>Para publicar una versión de contenedor después de que la apruebes</td></tr>
 </tbody>
 </table>
@@ -131,7 +132,8 @@
 
 <p>Algunos de los alcances anteriores permiten escrituras. Queremos ser precisos al respecto, porque es la parte de Duct que interactúa con tus cuentas activas:</p>
 <ul>
-<li><strong>Nada se escribe automáticamente.</strong> Duct propone un conjunto de cambios, te muestra el antes y el después exacto de cada cambio individual, y no aplica nada hasta que lo apruebes explícitamente en la app.</li>
+<li><strong>Por defecto, no se escribe nada hasta que lo apruebes.</strong> Duct propone un conjunto de cambios, te muestra el antes y el después exactos de cada cambio individual y no aplica nada hasta que lo apruebes explícitamente en la app.</li>
+<li><strong>Los cambios automáticos son opcionales y limitados.</strong> El propietario de un proyecto puede elegir permitir que una lista reducida de cambios reversibles se aplique sin un clic: palabras clave negativas en Google Ads, eventos clave y audiencias en Google Analytics, borradores en un espacio de trabajo de Google Tag Manager y anotaciones en la cronología de Mixpanel. Publicar un contenedor, presupuestos, pujas, pausar o habilitar, nuevas palabras clave, archivar y desvincular siempre requerirán tu aprobación, independientemente de la configuración.</li>
 <li><strong>La aprobación es por conjunto de cambios, no general.</strong> Aprobar un cambio no autoriza cambios futuros.</li>
 <li><strong>Los cambios se registran y son reversibles donde la API subyacente lo permite.</strong> Cada cambio aplicado se escribe en un registro de auditoría de tu proyecto.</li>
 <li><strong>Los informes funcionan sin acceso de escritura.</strong> Si prefieres solo lectura, conecta los ámbitos de solo lectura y rechaza el resto; los informes de Duct seguirán funcionando.</li>
@@ -165,7 +167,7 @@
 
 <h2>5. Otras fuentes de datos que conectas</h2>
 
-<p>Google es una de varias fuentes que Duct puede conectar. Cada una es opcional, conectada individualmente por ti, y se accede a ella a través de la API oficial del proveedor utilizando las credenciales que autorices. Duct lee las métricas necesarias para construir tus informes, y escribe solo los cambios que hayas aprobado explícitamente.</p>
+<p>Google es una de las distintas fuentes que Duct puede conectar. Cada una es opcional, la conectas de forma individual y se accede a ella mediante la API oficial del proveedor usando las credenciales que autorices. Duct lee las métricas necesarias para generar tus informes y solo escribe los cambios que hayas aprobado explícitamente o que hayas elegido permitir con antelación, tal como se describe en la sección 2.</p>
 <ul>
 <li><strong>Publicidad:</strong> Meta Ads, Apple Search Ads, OpenAI Ads</li>
 <li><strong>Análisis de producto y comportamiento:</strong> Mixpanel, Microsoft Clarity</li>

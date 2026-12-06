@@ -90,7 +90,7 @@
 <article class="legal-page">
 
 <h1>プライバシーポリシー</h1>
-<p class="legal-date">最終更新日：2026年11月5日</p>
+<p class="legal-date">最終更新日: 2026年12月6日</p>
 
 <p>Alleviate Lab（「当社」）は、広告、分析、製品、検索ツールを接続し、それらの変更点を統合し、特定の変更を承認した場合にのみ、その変更を接続されたツールに適用するクロスツールインテリジェンスプラットフォームであるDuct（<a href="https://getduct.ai">getduct.ai</a>）を運営しています。このプライバシーポリシーは、当社が何を収集し、その理由、誰と共有し、どのくらいの期間保持し、どのように削除するかを説明します。</p>
 
@@ -118,10 +118,11 @@
 <tbody>
 <tr><td><code>adwords</code></td><td>Google Adsキャンペーン、広告グループ、検索語句、パフォーマンス指標（クリック数、インプレッション数、費用、コンバージョン数、ROAS）、およびデバイスと地域セグメンテーション</td><td>有料パフォーマンスを報告し、お客様が承認した場合に、除外キーワードを追加したり、キャンペーンを一時停止したりするため</td></tr>
 <tr><td><code>analytics.readonly</code></td><td>Google Analytics 4 レポートデータとプロパティ設定</td><td>他のツールと合わせて、トラフィック、コンバージョン、およびリテンションを報告するため</td></tr>
-<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 管理設定</td><td>承認された設定変更を適用するため（イベントを主要イベントとしてマークするなど）</td></tr>
+<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 管理設定</td><td>承認された設定変更を適用するため：キーイベント、オーディエンス、Google Adsアカウントへのリンク</td></tr>
 <tr><td><code>webmasters.readonly</code></td><td>Google Search Console のクエリ、ページ、インプレッション、クリック、順位</td><td>オーガニック検索パフォーマンスを報告し、ランキングの変更を表面化するため</td></tr>
-<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager のアカウント、コンテナ、タグ、トリガー</td><td>測定設定を監査し、破損または欠落しているトラッキングを検出するため</td></tr>
-<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager のコンテナコンテンツ</td><td>承認されたトラッキング修正をコンテナ変更として準備するため</td></tr>
+<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Managerのアカウント、コンテナ、ワークスペース、タグ、変数</td><td>コンテナを選択可能にし、提案された変更を現在の状態と並べて表示するため</td></tr>
+<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager のコンテナコンテンツ</td><td>承認されたトラッキング修正をコンテナワークスペース内の下書きとして準備するため</td></tr>
+<tr><td><code>tagmanager.edit.containerversions</code></td><td>Google Tag Manager のコンテナバージョン</td><td>準備されたワークスペースをバージョンとして保存するため（Google Tag Managerで公開前に必要となる手順）</td></tr>
 <tr><td><code>tagmanager.publish</code></td><td>Google Tag Manager のコンテナバージョン</td><td>お客様が承認した後、コンテナバージョンを公開するため</td></tr>
 </tbody>
 </table>
@@ -131,7 +132,8 @@
 
 <p>上記のスコープの一部は書き込みを許可します。これはDuctがお客様のライブアカウントに触れる部分であるため、正確に説明したいと考えています。</p>
 <ul>
-<li><strong>何も自動的に書き込まれることはありません。</strong> Ductは変更セットを提案し、個々の変更について正確な変更前と変更後を表示します。お客様がアプリで明示的に承認するまで、何も適用されません。</li>
+<li><strong>デフォルトでは、承認するまで何も書き込まれません。</strong> Ductは変更セットを提案し、すべての個別の変更について正確な変更前後を表示し、アプリ内で明示的に承認するまで何も適用しません。</li>
+<li><strong>自動変更はオプトイン制で、限定的なものに限られます。</strong> プロジェクト所有者は、元に戻せる一部の変更について、手動操作なしで適用することを許可できます：Google Adsにおける除外キーワード、Google Analyticsにおけるキーイベントとオーディエンス、Google Tag Managerワークスペースにおける下書き、Mixpanelにおけるタイムライン注記。コンテナの公開、予算、入札、一時停止または有効化、新規キーワード、アーカイブおよびリンク解除は、設定にかかわらず常に承認を必要とします。</li>
 <li><strong>承認は変更セットごとであり、一括ではありません。</strong> 1つの変更を承認しても、将来の変更が承認されるわけではありません。</li>
 <li><strong>変更は記録され、基盤となるAPIが許可する限り元に戻すことができます。</strong> 適用されたすべての変更は、お客様のプロジェクトに対する監査ログに書き込まれます。</li>
 <li><strong>レポートは書き込みアクセスなしで機能します。</strong> 読み取り専用を希望する場合は、読み取り専用スコープを接続し、残りを拒否してください。Ductのレポートは引き続き機能します。</li>
@@ -165,7 +167,7 @@
 
 <h2>5. 接続するその他のデータソース</h2>
 
-<p>Googleは、Ductが接続できるいくつかのソースの1つです。それぞれはオプションであり、お客様が個別に接続し、承認した認証情報を使用してプロバイダーの公式APIを通じてアクセスされます。Ductはレポート作成に必要な指標を読み取り、お客様が明示的に承認した変更のみを書き込みます。</p>
+<p>GoogleはDuctが接続できるいくつかのソースの1つです。それぞれ任意であり、ユーザーが個別に接続し、承認した資格情報を使用して提供元の公式API経由でアクセスされます。Ductはレポート作成に必要な指標を読み取り、明示的に承認した変更、またはセクション2の記述通りにあらかじめ許可を選択した変更のみを書き込みます。</p>
 <ul>
 <li><strong>広告:</strong> Meta Ads、Apple Search Ads、OpenAI Ads</li>
 <li><strong>製品および行動分析:</strong> Mixpanel、Microsoft Clarity</li>

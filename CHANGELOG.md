@@ -24,6 +24,22 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Fixed
+
+- **Connecting Tag Manager asks for the permission a publish needs.** Tag
+  Manager publishes a saved version, and saving a draft as a version takes its
+  own permission, which Duct never asked for. Connecting now asks for it too.
+  If you connected Tag Manager before, reconnect it once before publishing
+  from Duct; staging a tag and rolling a publish back need nothing new.
+
+### Changed
+
+- **The privacy policy and the connect dialog say exactly what each Google
+  permission is used for.** The policy now names the short list of reversible
+  changes a project owner can let apply without a click, and no longer
+  describes a Tag Manager audit Duct does not run. The Analytics permission
+  note lists audiences and Google Ads links beside key events.
+
 ## [0.8.1] — 2026-12-06
 
 Content Studio makes carousels and short video for where they are watched: one

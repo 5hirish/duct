@@ -90,7 +90,7 @@
 <article class="legal-page">
 
 <h1>隐私政策</h1>
-<p class="legal-date">最后更新：2026 年 11 月 5 日</p>
+<p class="legal-date">最后更新时间：2026 年 12 月 6 日</p>
 
 <p>Alleviate Lab（“我们”）运营 Duct（<a href="https://getduct.ai">getduct.ai</a>），这是一个跨工具智能平台，它连接你的广告、分析、产品和搜索工具，综合分析它们之间的变化，并且——仅在你批准特定变更时——将该变更应用回已连接的工具。本隐私政策解释了我们收集什么、为什么收集、与谁共享、保留多久以及如何删除。</p>
 
@@ -118,10 +118,11 @@
 <tbody>
 <tr><td><code>adwords</code></td><td>Google Ads 广告系列、广告组、搜索词和效果指标（点击、展示、费用、转化、ROAS），以及设备和地理细分</td><td>报告付费表现，以及在你批准的情况下，添加否定关键词或暂停广告系列</td></tr>
 <tr><td><code>analytics.readonly</code></td><td>Google Analytics 4 报告数据和媒体资源配置</td><td>报告流量、转化和留存，与你的其他工具一起</td></tr>
-<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 管理设置</td><td>应用已批准的配置变更，例如将事件标记为关键事件</td></tr>
+<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 管理设置</td><td>用于应用已批准的配置变更：关键事件、受众群体以及与 Google Ads 账号的链接</td></tr>
 <tr><td><code>webmasters.readonly</code></td><td>Google Search Console 查询、页面、展示、点击和排名</td><td>报告自然搜索表现并显示排名变化</td></tr>
-<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager 账户、容器、代码和触发器</td><td>审计你的衡量设置并检测损坏或缺失的跟踪</td></tr>
-<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager 容器内容</td><td>准备已批准的跟踪修复作为容器变更</td></tr>
+<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager 账号、容器、工作区、代码与变量</td><td>用于让你选择容器，并在现有内容旁显示拟议的变更</td></tr>
+<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager 容器内容</td><td>用于在容器工作区中将已批准的追踪修复准备为草稿</td></tr>
+<tr><td><code>tagmanager.edit.containerversions</code></td><td>Google Tag Manager 容器版本</td><td>用于将准备好的工作区保存为版本，这是 Google Tag Manager 发布前所需的步骤</td></tr>
 <tr><td><code>tagmanager.publish</code></td><td>Google Tag Manager 容器版本</td><td>在你批准后发布容器版本</td></tr>
 </tbody>
 </table>
@@ -131,7 +132,8 @@
 
 <p>上述某些范围允许写入。我们希望对此进行精确说明，因为这是 Duct 触及你实时账户的部分：</p>
 <ul>
-<li><strong>不会自动写入任何内容。</strong>Duct 会提出一个变更集，向你展示每个单独变更的确切前后对比，并且在你明确在应用中批准之前，不会应用任何内容。</li>
+<li><strong>默认情况下，在你批准之前不会写入任何内容。</strong> Duct 会提出一个变更集，为你展示每一项具体变更的精确修改前后对比，在你于应用中明确批准之前，不会应用任何更改。</li>
+<li><strong>自动变更是可选的，且范围有限。</strong> 项目所有者可以选择允许一小部分可逆的变更无需手动点击即可应用：Google Ads 中的否定关键字、Google Analytics 中的关键事件和受众群体、Google Tag Manager 工作区中的草稿，以及 Mixpanel 中的时间线注释。无论设置如何，发布容器、预算、出价、暂停或启用、新关键字、归档和取消链接始终需要得到你的批准。</li>
 <li><strong>批准是针对每个变更集，而非一揽子。</strong> 批准一项变更不授权未来的变更。</li>
 <li><strong>变更会被记录，并且在底层 API 允许的情况下可逆。</strong> 每项已应用的变更都会写入你的项目审计日志。</li>
 <li><strong>报告功能无需写入权限即可工作。</strong>如果你偏好只读，请连接只读范围并拒绝其余权限；Duct 的报告仍然可以运行。</li>
@@ -165,7 +167,7 @@
 
 <h2>5. 你连接的其他数据源</h2>
 
-<p>Google 是 Duct 可以连接的多个来源之一。每个来源都是可选的，由你单独连接，并通过你授权的凭据访问提供商的官方 API。Duct 读取构建报告所需的指标，并且只写入你明确批准的变更。</p>
+<p>Google 是 Duct 可以连接的多个数据源之一。每个数据源均为可选，由你单独连接，并使用你授权的凭据通过提供者的官方 API 进行访问。Duct 读取生成报告所需的指标，且仅写入你明确批准的变更，或如第 2 节所述事先选择允许的变更。</p>
 <ul>
 <li><strong>广告：</strong> Meta Ads、Apple Search Ads、OpenAI Ads</li>
 <li><strong>产品和行为分析：</strong>Mixpanel, Microsoft Clarity</li>
