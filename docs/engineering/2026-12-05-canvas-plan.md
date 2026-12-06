@@ -33,7 +33,7 @@ The riskiest assumption is that people correct by pointing rather than
 re-asking in chat. A tests it with no new screen. The plan held E until A had
 four weeks of data; the maintainer chose to ship E with A to D instead, so the
 same number now decides whether the canvas stays: under 10% of report
-sessions with a comment after four weeks, on either surface, and `/canvas`
+sessions with a comment after four weeks, on either screen, and `/canvas`
 comes out of the sidebar.
 
 ## A session is the unit, not an objective
@@ -66,8 +66,8 @@ Three things from the table above are not on it yet:
 
 | What to read | Event | The number |
 |---|---|---|
-| Is the canvas used | `canvas_session_started` | Share of insights sessions started on it |
-| Do people point | `artifact_comment_sent`, by `surface` | Share of report sessions with a comment, canvas against workspace |
+| Is the canvas used | `agent_session_started`, by `screen` | Share of new insights sessions started on the canvas |
+| Do people point | `artifact_comment_sent` over `artifact_generated`, both by `screen` | Share of report sessions with a comment, canvas against workspace |
 | Do people run jobs side by side | `tabs` on `canvas_session_started` and `canvas_session_opened` | Share above 1 |
 | Do helpers get used, and what do they cost | `helper_finished` | Helpers per session, cost per helper, share stopped by the cap |
 | Do people come back to a report | `report_scheduled` over `artifact_created` | Scheduled share |

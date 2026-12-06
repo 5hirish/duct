@@ -262,7 +262,7 @@ function FrameBody({ frame, title, pins, onReadOn }) {
         onSend={pins.onSend}
         onResolve={pins.onResolve}
         disabled={pins.disabled}
-        surface="canvas"
+        screen="canvas"
       >
         {body}
       </PinLayer>

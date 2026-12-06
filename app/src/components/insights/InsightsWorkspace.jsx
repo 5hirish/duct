@@ -207,6 +207,7 @@ export default function InsightsWorkspace({
   const agent = useAgentSession({
     agentType: AGENT_TYPE,
     notifyAs: t`Insights`,
+    screen: board ? "canvas" : "workspace",
     body,
     handleKey,
     hydrateThreadState: true,

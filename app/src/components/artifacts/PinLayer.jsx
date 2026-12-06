@@ -19,7 +19,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Check, MessageSquarePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
+import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { newThreadId, placeOn } from "@/lib/pins";
 import { isComposing } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ function spotFor(root, pin, index) {
   };
 }
 
-export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, surface = "workspace" }) {
+export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, screen = "workspace" }) {
   const { t } = useLingui();
   const root = useRef(null);
   const [commenting, setCommenting] = useState(false);
@@ -136,17 +136,17 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
     const body = text.trim();
     if (!body || !open || disabled) return;
     onSend?.(body, open.pin);
-    trackEvent(AnalyticsEvent.ArtifactCommentSent, { reply: Boolean(open.thread), surface });
+    trackEvent(AnalyticsEvent.ArtifactCommentSent, { reply: Boolean(open.thread), [AnalyticsParam.Screen]: screen });
     setText("");
     setDraft(null);
-  }, [text, open, disabled, onSend, surface]);
+  }, [text, open, disabled, onSend, screen]);
 
   const resolve = useCallback(() => {
     if (!open?.thread) return;
     onResolve?.(open.pin);
-    trackEvent(AnalyticsEvent.ArtifactCommentResolved, { messages: open.thread.messages.length, surface });
+    trackEvent(AnalyticsEvent.ArtifactCommentResolved, { messages: open.thread.messages.length, [AnalyticsParam.Screen]: screen });
     close();
-  }, [open, onResolve, close, surface]);
+  }, [open, onResolve, close, screen]);
 
   const spot = open ? spots[open.id] : null;
   const openLabel = open?.pin.label || "";
