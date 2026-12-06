@@ -774,6 +774,8 @@ class ContentRunner:
                 LIMITS,
                 identity="" if injected_llm else credential_identity(self._api_key),
                 provider=None if injected_llm else self.provider,
+                # The review looks at a video's opening (see_opening).
+                sees_images=self.vision,
             )
             subagents = [
                 build_research_pillar_subagent(

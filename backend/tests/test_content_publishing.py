@@ -337,6 +337,17 @@ def test_a_direct_tiktok_post_is_labelled_only_where_the_scheduler_can_send_the_
     assert uploaded["labelled_ai_generated"] is False and "left_for_you_in_tiktok" not in uploaded
 
 
+def test_only_a_tiktok_post_is_told_what_is_left_in_tiktok():
+    from agents.content.publishing import left_for_tiktok
+    from service.publishers.registry import spec_for
+
+    spec = spec_for("post_bridge")  # cannot send TikTok's AI label
+    assert left_for_tiktok(spec, "tiktok", tiktok_draft=False, files=_clip(True))
+    for channel in ("instagram", "youtube", "facebook"):
+        assert left_for_tiktok(spec, channel, tiktok_draft=False, files=_clip(True)) == []
+        assert left_for_tiktok(spec, channel, tiktok_draft=True, files=_clip(True)) == []
+
+
 def test_a_no_on_the_card_sends_nothing_and_leaves_the_post_a_draft(
     engine, db, project, slideshow, queue, monkeypatch,
 ):

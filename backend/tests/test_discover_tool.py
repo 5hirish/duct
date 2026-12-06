@@ -228,6 +228,29 @@ def test_the_proof_counts_small_accounts_that_broke_out_over_every_post_found():
 
     out = search(apify, Pause(approved=True), hashtags=["glassskin"])
 
-    assert out["proof"]["small_accounts"] == 2
+    assert out["proof"]["small_accounts"] == 1   # two posts, one account
     assert out["proof"]["small_accounts_past_50k_plays"] == 1
     assert out["proof"]["median_plays"] == 100_000
+
+
+def test_one_small_account_with_many_hits_is_one_account_that_broke_out():
+    one = {"authorMeta": {"name": "newcreator", "fans": 2_400}}
+    other = {"authorMeta": {"name": "Other", "fans": 900}}
+    apify = Apify([
+        *(item(str(i), 200_000, **one) for i in range(5)),
+        item("9", 3_000, **other),
+    ])
+
+    out = search(apify, Pause(approved=True), hashtags=["glassskin"])
+
+    assert (out["proof"]["small_accounts"], out["proof"]["small_accounts_past_50k_plays"]) == (2, 1)
+
+
+def test_every_hashtags_results_are_read():
+    apify = Apify([item(str(i), 1_000) for i in range(3)])
+
+    search(apify, Pause(approved=True), hashtags=["glassskin", "skincare", "kbeauty"])
+
+    (read,) = [r for r in apify.requests if r.url.path == "/v2/datasets/ds1/items"]
+    sent = json.loads(next(r for r in apify.requests if r.method == "POST").content)
+    assert int(read.url.params["limit"]) == sent["resultsPerPage"] * 3

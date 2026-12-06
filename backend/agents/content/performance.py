@@ -189,9 +189,17 @@ class PostSample:
     pillar: str = ""
     topic: str = ""
     post_id: str = ""
-    # The openings its review's panel chose between, the post's own first
+    # The openings its review's panel chose between, the draft's own first
     # (ContentPost.last_assessment["hooks"]); empty before a review.
     openings: tuple[str, ...] = ()
+    # What the post went out opening with: slide 1's headline and the line a
+    # feed showed first (panel.opening_line). The draft check moves the
+    # panel's winner onto slide 1, so the review's first opening is often not
+    # the one that aired. Empty when unknown.
+    aired: tuple[str, ...] = ()
+    # A drafted plan day already re-cuts it, or it is itself a re-cut. A
+    # second miss on the same topic says the topic failed, not the opening.
+    recut_spent: bool = False
 
 
 @dataclass(frozen=True)
@@ -493,18 +501,39 @@ def openings(samples: list[PostSample]) -> Openings | None:
 TOP_RECUTS = 3
 
 
+def _same(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def unused_openings(sample: PostSample) -> tuple[str, ...]:
+    """The review's openings the post did not go out with, each once. When
+    what aired is unknown, the review's first (the draft's own) is taken as
+    the one that aired."""
+    aired = {_same(a) for a in sample.aired if a.strip()}
+    if not aired and sample.openings:
+        aired = {_same(sample.openings[0])}
+    out: list[str] = []
+    for o in sample.openings:
+        key = _same(o)
+        if key and key not in aired:
+            aired.add(key)
+            out.append(o)
+    return tuple(out)
+
+
 def recuts(samples: list[PostSample]) -> list[Recut]:
     """The newest videos whose hold fell under the re-cut line and that have
     an opening left to try. A video with no review has no spare opening on
     record; the plan can still write one, but it is not listed here, because
-    the listed ones are openings a panel already held to the brand's bar."""
+    the listed ones are openings a panel already held to the brand's bar.
+    A video is re-cut once: one a drafted day already re-cuts, and a re-cut
+    itself, are not listed again."""
     out: list[Recut] = []
     for s in samples:
         hold = read_metric(s.perf, HOLD)
-        if hold is None or hold >= HOLD_RECUT or not s.post_id:
+        if hold is None or hold >= HOLD_RECUT or not s.post_id or s.recut_spent:
             continue
-        own = " ".join(s.openings[0].split()).casefold() if s.openings else ""
-        unused = tuple(o for o in s.openings[1:] if o.strip() and " ".join(o.split()).casefold() != own)
+        unused = unused_openings(s)
         if unused:
             out.append(Recut(post_id=s.post_id, topic=s.topic.strip(), hold=hold, unused=unused))
         if len(out) == TOP_RECUTS:
@@ -553,6 +582,18 @@ def summarise(
 # ---------------------------------------------------------------------------
 
 
+def spent_recuts(plan_days: list[list]) -> set[str]:
+    """Post ids that are out of re-cuts: each video a drafted day re-cuts,
+    and each post drafted from a re-cut day. A re-cut day not yet drafted
+    does not count, so a plan rewritten before drafting can list it again."""
+    spent: set[str] = set()
+    for days in plan_days:
+        for day in days or []:
+            if isinstance(day, dict) and day.get("recut_of") and day.get("post_id"):
+                spent.update((str(day["recut_of"]), str(day["post_id"])))
+    return spent
+
+
 def planned_bets(plan_days: list[list]) -> dict[str, dict]:
     """``post_id → {hook_type, funnel_stage, objective}`` from stored plan days.
 
@@ -596,7 +637,9 @@ __all__ = [
     "ranking_signal",
     "read_metric",
     "recuts",
+    "spent_recuts",
     "standouts",
     "summarise",
+    "unused_openings",
     "verdict_on",
 ]

@@ -326,6 +326,19 @@ def test_a_video_shorter_than_three_seconds_has_no_hold_rather_than_zero(db, pro
     assert metric_value(res.json()["perf"], "hold_3s") is None
 
 
+@pytest.mark.parametrize(("views", "share"), [(500, 0), (500, 1.4), (500, -0.2), (60, 0.4)])
+def test_a_hold_that_is_no_reading_is_not_stored(views, share):
+    from service.zernio.publisher import _hold
+
+    assert _hold(share, views) is None
+
+
+def test_a_hold_on_enough_views_is_a_percent():
+    from service.zernio.publisher import _hold
+
+    assert _hold(0.4, 223) == 40.0 and _hold(1, 100) == 100.0
+
+
 def test_x_numbers_not_synced_yet_say_they_are_opt_in_on_zernio(db, project, owner, zernio):
     post = _post(db, project, platforms=("twitter",), publisher="zernio", publisher_post_id="zp_x", published_via="duct")
     post.status = "posted"
