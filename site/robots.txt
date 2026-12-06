@@ -1,6 +1,6 @@
 # getduct.ai — crawl policy
 #
-# Duct is MIT licensed and its docs are meant to be read, quoted and cited,
+# Duct is open source (AGPL) and its docs are meant to be read, quoted and cited,
 # by people and by models alike. Everything here is open to everything.
 # The explicit allows below exist because several AI vendors split training
 # and search into separate agents, and a bare `User-agent: *` leaves site

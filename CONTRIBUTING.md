@@ -197,6 +197,21 @@ Participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Licensing of contributions
 
-Duct is MIT licensed. By contributing you agree that your contribution is
-licensed under the same terms. See [LICENSE](LICENSE), and [NOTICE](NOTICE)
-for what it does not cover: third-party documentation and trademarks.
+Duct is licensed under the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only). See [LICENSE](LICENSE), and [NOTICE](NOTICE) for what it does
+not cover (third-party documentation and trademarks) and for the releases
+before 5 December 2026, which stay MIT.
+
+By opening a pull request you agree to two things:
+
+1. **Your contribution is licensed under the AGPL-3.0-only**, like the rest of
+   the code.
+2. **You also grant Shirish Kadam**, as maintainer and copyright holder of
+   Duct, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable
+   licence to use, copy, modify, distribute, sublicense and relicense your
+   contribution, including under other open-source or commercial terms. This
+   is what keeps a commercial licence for Duct possible; without it, every
+   contributor would have to be asked again.
+
+You keep the copyright in what you write, and you confirm that you have the
+right to grant both licences: the work is yours, or your employer has agreed.

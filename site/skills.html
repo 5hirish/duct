@@ -34,7 +34,7 @@
 <meta property="og:site_name" content="Duct"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Claude Code marketing skills: launch-check, by Duct"/>
-<meta name="twitter:description" content="Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, MIT."/>
+<meta name="twitter:description" content="Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, open source."/>
 <meta name="twitter:image" content="https://getduct.ai/assets/og/skills.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Duct Blog" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="assets/duct.css"/>
@@ -45,7 +45,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"en","name":"Claude Code marketing skills: launch-check, by Duct","url":"https://getduct.ai/skills","description":"Open-source marketing skills for Claude Code, Codex and Cursor. launch-check reads your live site and your repo, scores the launch and ranks three fixes.","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Which agents does it work with?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed, and any agent that reads SKILL.md."}},{"@type":"Question","name":"Does it send my site or my code to Duct?","acceptedAnswer":{"@type":"Answer","text":"No. Your agent reads them with its own tools. There is no Duct server, account or API key in the loop."}},{"@type":"Question","name":"How is the score worked out?","acceptedAnswer":{"@type":"Answer","text":"Each area starts at 100: a fail costs 25 points, a warning 10. 85 and up is Ready, 70 to 84 is Ready after fixes, 55 to 69 Needs work, below 55 Not ready. What it cannot check is marked unverified and costs nothing."}},{"@type":"Question","name":"Do I need a repository open?","acceptedAnswer":{"@type":"Answer","text":"No, but the best findings come from the code. Without it, it checks the live pages and marks the rest unverified."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing. It is MIT licensed and runs on your agent's own model, reading at most ten pages in about ten minutes."}},{"@type":"Question","name":"How do I update or remove it?","acceptedAnswer":{"@type":"Answer","text":"npx skills update updates it and npx skills remove launch-check removes it. The installer counts installs anonymously; set DO_NOT_TRACK=1 to stop that."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Which agents does it work with?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed, and any agent that reads SKILL.md."}},{"@type":"Question","name":"Does it send my site or my code to Duct?","acceptedAnswer":{"@type":"Answer","text":"No. Your agent reads them with its own tools. There is no Duct server, account or API key in the loop."}},{"@type":"Question","name":"How is the score worked out?","acceptedAnswer":{"@type":"Answer","text":"Each area starts at 100: a fail costs 25 points, a warning 10. 85 and up is Ready, 70 to 84 is Ready after fixes, 55 to 69 Needs work, below 55 Not ready. What it cannot check is marked unverified and costs nothing."}},{"@type":"Question","name":"Do I need a repository open?","acceptedAnswer":{"@type":"Answer","text":"No, but the best findings come from the code. Without it, it checks the live pages and marks the rest unverified."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing. It is open source under the AGPL and runs on your agent's own model, reading at most ten pages in about ten minutes."}},{"@type":"Question","name":"How do I update or remove it?","acceptedAnswer":{"@type":"Answer","text":"npx skills update updates it and npx skills remove launch-check removes it. The installer counts installs anonymously; set DO_NOT_TRACK=1 to stop that."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"en","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getduct.ai/"},{"@type":"ListItem","position":2,"name":"Agent skills","item":"https://getduct.ai/skills"}]}
@@ -256,7 +256,7 @@
 <p class="hero-sub">Your coding agent reads your site and its code, scores the launch out of 100 and fixes up to three things on your yes.</p>
 <div class="cmd">
 <div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="hero" aria-label="Copy the install command"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
-<p class="sk-after">Then ask your agent: “Is my site ready to launch?” Free and MIT licensed. No account, nothing sent to Duct, no change without your yes.</p>
+<p class="sk-after">Then ask your agent: “Is my site ready to launch?” Free and open source (AGPL). No account, nothing sent to Duct, no change without your yes.</p>
 <div class="agents"><p class="agents-label">Works in</p><ul><li><img src="assets/icons/claude.svg" width="18" height="18" alt=""/>Claude Code</li><li><img src="assets/icons/openai-ads.svg" width="18" height="18" alt=""/>Codex</li><li><img src="assets/icons/cursor.svg" width="18" height="18" alt=""/>Cursor</li><li><img src="assets/icons/gemini.svg" width="18" height="18" alt=""/>Gemini CLI</li><li><img src="assets/icons/github-copilot.svg" width="18" height="18" alt=""/>Copilot</li><li><img src="assets/icons/windsurf.svg" width="18" height="18" alt=""/>Windsurf</li><li><img src="assets/icons/zed.svg" width="18" height="18" alt=""/>Zed</li></ul></div>
 <details class="sk-more">
 <summary>Claude Code or Codex plugin instead</summary>
@@ -412,7 +412,7 @@ $ grep -rn "capture(" src/
 </details>
 <details class="faq-item">
 <summary class="faq-q">What does it cost?</summary>
-<p class="faq-a">Nothing. It is MIT licensed and runs on your agent's own model, reading at most ten pages in about ten minutes.</p>
+<p class="faq-a">Nothing. It is open source under the AGPL and runs on your agent's own model, reading at most ten pages in about ten minutes.</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">How do I update or remove it?</summary>

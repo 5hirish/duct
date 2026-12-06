@@ -34,7 +34,7 @@
 <meta property="og:site_name" content="Duct"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Skills de marketing para Claude Code: launch-check, de Duct"/>
-<meta name="twitter:description" content="¿Tu sitio está listo para el lanzamiento? Pregúntale a tu agente. Comprueba lo que promete la página contra lo que hace el código. Sin cuenta, MIT."/>
+<meta name="twitter:description" content="¿Tu sitio está listo para el lanzamiento? Pregúntale a tu agente. Comprueba lo que promete la página contra lo que hace el código. Sin cuenta, código abierto."/>
 <meta name="twitter:image" content="https://getduct.ai/assets/og/skills.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Blog de Duct" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"es","name":"Skills de marketing para Claude Code: launch-check, de Duct","url":"https://getduct.ai/es/skills","description":"Habilidades de marketing de código abierto para Claude Code, Codex y Cursor. launch-check lee tu sitio publicado y tu repo, califica el lanzamiento y clasifica tres correcciones.","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Con qué agentes funciona?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed y cualquier agente que lea SKILL.md."}},{"@type":"Question","name":"¿Envía mi sitio o mi código a Duct?","acceptedAnswer":{"@type":"Answer","text":"No. Tu agente los lee con sus propias herramientas. No hay ningún servidor, cuenta ni clave de API de Duct en el proceso."}},{"@type":"Question","name":"¿Cómo se calcula la puntuación?","acceptedAnswer":{"@type":"Answer","text":"Cada área empieza en 100: un fallo cuesta 25 puntos; una advertencia, 10. 85 o más es Listo, de 70 a 84 es Listo tras correcciones, de 55 a 69 Requiere trabajo y menos de 55 No listo. Lo que no puede comprobar se marca como no verificado y no cuesta nada."}},{"@type":"Question","name":"¿Necesito tener un repositorio abierto?","acceptedAnswer":{"@type":"Answer","text":"No, pero los mejores hallazgos provienen del código. Sin él, comprueba las páginas en directo y marca el resto como no verificado."}},{"@type":"Question","name":"¿Cuánto cuesta?","acceptedAnswer":{"@type":"Answer","text":"Nada. Tiene licencia MIT y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos."}},{"@type":"Question","name":"¿Cómo lo actualizo o lo elimino?","acceptedAnswer":{"@type":"Answer","text":"npx skills update lo actualiza y npx skills remove launch-check lo elimina. El instalador cuenta las instalaciones de forma anónima; define DO_NOT_TRACK=1 para desactivarlo."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Con qué agentes funciona?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed y cualquier agente que lea SKILL.md."}},{"@type":"Question","name":"¿Envía mi sitio o mi código a Duct?","acceptedAnswer":{"@type":"Answer","text":"No. Tu agente los lee con sus propias herramientas. No hay ningún servidor, cuenta ni clave de API de Duct en el proceso."}},{"@type":"Question","name":"¿Cómo se calcula la puntuación?","acceptedAnswer":{"@type":"Answer","text":"Cada área empieza en 100: un fallo cuesta 25 puntos; una advertencia, 10. 85 o más es Listo, de 70 a 84 es Listo tras correcciones, de 55 a 69 Requiere trabajo y menos de 55 No listo. Lo que no puede comprobar se marca como no verificado y no cuesta nada."}},{"@type":"Question","name":"¿Necesito tener un repositorio abierto?","acceptedAnswer":{"@type":"Answer","text":"No, pero los mejores hallazgos provienen del código. Sin él, comprueba las páginas en directo y marca el resto como no verificado."}},{"@type":"Question","name":"¿Cuánto cuesta?","acceptedAnswer":{"@type":"Answer","text":"Nada. Tiene licencia AGPL y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos."}},{"@type":"Question","name":"¿Cómo lo actualizo o lo elimino?","acceptedAnswer":{"@type":"Answer","text":"npx skills update lo actualiza y npx skills remove launch-check lo elimina. El instalador cuenta las instalaciones de forma anónima; define DO_NOT_TRACK=1 para desactivarlo."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"es","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://getduct.ai/es/"},{"@type":"ListItem","position":2,"name":"Agent skills","item":"https://getduct.ai/es/skills"}]}
@@ -257,7 +257,7 @@
 <p class="hero-sub">Tu agente de código lee tu sitio y su código, evalúa el lanzamiento sobre 100 y corrige hasta tres cosas con tu sí.</p>
 <div class="cmd">
 <div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="hero" aria-label="Copiar el comando de instalación"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>Copiar</span></button></div>
-<p class="sk-after">Luego pregúntale a tu agente: “¿Está mi sitio listo para el lanzamiento?”. Gratuito y con licencia MIT. Sin cuenta, nada enviado a Duct, ningún cambio sin tu aprobación.</p>
+<p class="sk-after">Luego pregúntale a tu agente: “¿Está mi sitio listo para el lanzamiento?”. Gratuito y con licencia AGPL. Sin cuenta, nada enviado a Duct, ningún cambio sin tu aprobación.</p>
 <div class="agents"><p class="agents-label">Funciona en</p><ul><li><img src="/assets/icons/claude.svg" width="18" height="18" alt=""/>Claude Code</li><li><img src="/assets/icons/openai-ads.svg" width="18" height="18" alt=""/>Codex</li><li><img src="/assets/icons/cursor.svg" width="18" height="18" alt=""/>Cursor</li><li><img src="/assets/icons/gemini.svg" width="18" height="18" alt=""/>Gemini CLI</li><li><img src="/assets/icons/github-copilot.svg" width="18" height="18" alt=""/>Copilot</li><li><img src="/assets/icons/windsurf.svg" width="18" height="18" alt=""/>Windsurf</li><li><img src="/assets/icons/zed.svg" width="18" height="18" alt=""/>Zed</li></ul></div>
 <details class="sk-more">
 <summary>Plugin de Claude Code o Codex en su lugar</summary>
@@ -413,7 +413,7 @@ $ grep -rn "capture(" src/
 </details>
 <details class="faq-item">
 <summary class="faq-q">¿Cuánto cuesta?</summary>
-<p class="faq-a">Nada. Tiene licencia MIT y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos.</p>
+<p class="faq-a">Nada. Tiene licencia AGPL y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos.</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">¿Cómo lo actualizo o lo elimino?</summary>

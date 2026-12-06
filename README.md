@@ -14,14 +14,14 @@ way an analyst holding every login would, remembers what it learns about your
 business, and, with your approval, changes things in those tools for you. The approve tool does
 not exist in the list the model can call; you press the button.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Backend CI](https://img.shields.io/github/actions/workflow/status/5hirish/duct/backend.yml?branch=main&label=backend&style=flat-square)](.github/workflows/backend.yml)
 [![App CI](https://img.shields.io/github/actions/workflow/status/5hirish/duct/app.yml?branch=main&label=app&style=flat-square)](.github/workflows/app.yml)
 [![Download](https://img.shields.io/badge/download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-orange?style=flat-square)](https://getduct.ai/download)
 
 **[⬇️ Download the desktop app](https://getduct.ai/download)** and Duct runs the
 service for you; your model keys never leave your machine. Prefer to run every
-part of it yourself? [Self-host it](#-self-host-it). Same code, MIT either way.
+part of it yourself? [Self-host it](#-self-host-it). Same code, open source (AGPL) either way.
 
 Free during beta · No credit card · About 10 minutes to connect your tools
 
@@ -31,7 +31,7 @@ Free during beta · No credit card · About 10 minutes to connect your tools
 | **What can the agent do without me?** | Read, compare and propose. By default nothing in your accounts changes until you press Apply. [How that is enforced](#-it-changes-things-you-approve). |
 | **What does it cost to run?** | Duct is free during beta. The model is yours: your own API key, or your ChatGPT plan in the desktop app. |
 | **Can I run all of it myself?** | Yes. [Self-host it](#-self-host-it): SQLite on your disk, no account, nothing leaving the machine. |
-| **What if Duct goes away?** | It is MIT. The self-host build is the same code and needs nothing from us. |
+| **What if Duct goes away?** | It is open source under the AGPL. The self-host build is the same code and needs nothing from us. |
 
 ---
 
@@ -202,8 +202,11 @@ and [Ship with AI](https://youtube.com/@5hirish) on YouTube.
 
 ## 📄 License
 
-MIT, see [LICENSE](LICENSE). [NOTICE](NOTICE) lists what the license does
-not cover: third-party documentation under `docs/guides/`, and trademarks.
+GNU AGPL-3.0, see [LICENSE](LICENSE). Use it, change it and run it, commercially
+too; if you run a changed version as a service for others, publish your changes
+under the same licence. Releases before 5 December 2026 stay MIT.
+[NOTICE](NOTICE) lists what the licence does not cover: third-party
+documentation under `docs/guides/`, and trademarks.
 
 ## 🏛️ Why "Duct"?
 

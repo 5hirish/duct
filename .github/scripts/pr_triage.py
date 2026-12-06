@@ -40,7 +40,7 @@ MAX_TOKENS = 8000
 MAX_DIFF_CHARS = 400_000
 
 SYSTEM = """\
-You are triaging an inbound pull request to Duct, a public MIT-licensed monorepo
+You are triaging an inbound pull request to Duct, a public AGPL-licensed monorepo
 (Python/FastAPI backend, Next.js app, Tauri desktop shell, static site).
 
 You are writing for one maintainer deciding what to read first. You are not
