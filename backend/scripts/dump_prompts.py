@@ -91,14 +91,6 @@ FIXTURE_MEMORY = (
     "</project_memory>"
 )
 
-FIXTURE_DATA_SOURCES = (
-    "<data_sources>\n"
-    "google_ads: bound (Northwind — Search)\n"
-    "ga4: available (no property chosen)\n"
-    "gsc: not_connected\n"
-    "</data_sources>"
-)
-
 FIXTURE_REQUEST = "Why did CPA jump last week?"
 # A fixed day, so the dump stays byte-identical whatever day it is run.
 FIXTURE_TODAY = date(2026, 10, 30)
@@ -186,18 +178,45 @@ def render_insights() -> str:
     from agents.core.voice import user_context_block
     from agents.core.context import format_business_context
     from agents.insights.prompts.autonomous import (
+        CAPABILITIES_UNATTENDED,
         CONNECTED_TOOLS_CAPABILITY,
+        EXECUTION_CAPABILITY,
         REPORT_CAPABILITY,
+        TOOLSET_CHANGES,
+        TOOLSET_HELPERS,
+        TOOLSET_REPORT,
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
+    from agents.insights.setup import render_data_sources
 
     out = []
-    system = build_insights_system_prompt()
+    # The chat: the lookup lane, and the three rare tool sets behind
+    # LoadTools (agents/core/deferred_tools.py). What the runner builds for a
+    # live session with a project.
+    system = build_insights_system_prompt(
+        can_execute=True, can_build_reports=True, can_spawn=True,
+        sized=True, deferred=(TOOLSET_CHANGES, TOOLSET_REPORT, TOOLSET_HELPERS),
+    )
     out.append(section(
-        f"System prompt · ~{approx_tokens(system):,} tokens",
-        "Cache-stable: identical for every account, so it is the shared prefix.\n\n"
+        f"System prompt, a chat · ~{approx_tokens(system):,} tokens",
+        "Cache-stable: identical for every account, so it is the shared prefix. The entity "
+        "catalog is not in it: what a project can reach rides in its opening turn, below.\n\n"
         + fenced(system),
+    ))
+    # The unattended brief: no lookup lane, nobody to ask, and every tool
+    # mounted with its section, since nothing waits on its first answer.
+    unattended = build_insights_system_prompt(capabilities=CAPABILITIES_UNATTENDED, can_execute=True)
+    out.append(section(
+        f"System prompt, an unattended brief · ~{approx_tokens(unattended):,} tokens",
+        "The scheduled brief. It differs from the chat's in three places: no \"Size the work "
+        "to the question\", the unattended \"What you can reach\", and the change tools "
+        "mounted with their section in place of the index.\n\n" + fenced(unattended),
+    ))
+    out.append(section(
+        f"Changes, loaded on request · ~{approx_tokens(EXECUTION_CAPABILITY):,} tokens",
+        "What LoadTools returns for `changes`, with the four change tools. The two sections "
+        "after the next are what it returns for `report` and `helpers`.\n\n" + fenced(EXECUTION_CAPABILITY),
     ))
     # Added before memory discipline only when the session's user connected
     # an MCP server (agents/core/mcp_tools.py mounts the two tools then).
@@ -231,12 +250,31 @@ def render_insights() -> str:
         business_context=format_business_context(_business()),
         user_context=user_context_block(_profile()),
         memory=FIXTURE_MEMORY,
-        data_sources=FIXTURE_DATA_SOURCES,
+        # The real block, so the dump shows the catalog a project is sent:
+        # one chosen account, one source authorized with no account yet.
+        data_sources=render_data_sources([
+            {"connector_id": "google_ads", "status": "bound", "account_id": "123-456-7890",
+             "account_name": "Northwind — Search"},
+            {"connector_id": "ga4", "status": "available"},
+            {"connector_id": "gsc", "status": "not_connected", "auth_kind": "oauth"},
+        ]),
         today=FIXTURE_TODAY,
     )
     out.append(section(
         f"Opening user turn · ~{approx_tokens(turn):,} tokens",
         fenced(turn),
+    ))
+    # The verifier (agents/insights/subagents/verify.py): one static prompt,
+    # and the per-project block the runner appends to the task it is handed.
+    from agents.insights.checks import coverage_block
+    from agents.insights.subagents.verify import SYSTEM_PROMPT as VERIFY_PROMPT
+
+    coverage = coverage_block({"search_terms", "campaign_performance", "ga4_landing_pages"})
+    out.append(section(
+        f"Verifier sub-agent · ~{approx_tokens(VERIFY_PROMPT):,} tokens",
+        "Its system prompt, the same for every account:\n\n" + fenced(VERIFY_PROMPT)
+        + f"\n\nAppended to its task, per project (~{approx_tokens(coverage):,} tokens): which checks "
+        "the project's sources can answer, so it stops fetching to find out.\n\n" + fenced(coverage),
     ))
     out.append(render_insights_run())
     return "\n".join(out)

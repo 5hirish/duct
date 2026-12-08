@@ -174,6 +174,28 @@ def reconstruct_blocks(db: Session, bundle: dict[str, Any], *, owner_id: UUID | 
     }
 
 
+def _with_catalogs(data_sources: str) -> str:
+    """A stored ``<data_sources>`` block, with the entity catalog a session
+    from before 2026-12-09 read in its system prompt.
+
+    The catalog moved into the block that day (``agents/insights/setup.py``),
+    so an older session's stored block has none and today's prompt has none
+    either: replayed as stored, the model would know no entity's fields or
+    scope and the replay would grade the missing catalog, not the change
+    under test. It read every connector's, so every connector's is restored.
+    """
+    if "<entity_catalogs>" in data_sources:
+        return data_sources
+    from agents.insights.catalog import get_catalogs_for_connectors
+    from agents.insights.catalog.prompt import entity_catalog_prompt_block
+    from agents.insights.fetchers import fetch_specs
+
+    catalogs = entity_catalog_prompt_block(
+        get_catalogs_for_connectors(sorted({spec.connector_id for spec in fetch_specs().values()}))
+    )
+    return "\n\n".join(part for part in (data_sources, catalogs) if part)
+
+
 async def run_replay(
     bundle: dict[str, Any],
     *,
@@ -207,7 +229,7 @@ async def run_replay(
         business_context=str(blocks.get("business_context") or ""),
         user_context=str(blocks.get("user_context") or ""),
         memory=str(blocks.get("memory") or ""),
-        data_sources=str(blocks.get("data_sources") or ""),
+        data_sources=_with_catalogs(str(blocks.get("data_sources") or "")),
         project_id=project_id,
         user_id=owner_id,
         conversation_id=None,

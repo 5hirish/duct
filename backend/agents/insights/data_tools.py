@@ -45,6 +45,7 @@ from pydantic import BaseModel, Field
 
 from agents.artifacts import skill, skill_names
 from agents.core.compaction import compact
+from agents.core.connector_tools import choose_only_account
 from agents.core.errors import safe_excerpt
 from agents.core.telemetry import tool_span
 from agents.insights.fetchers import (
@@ -156,7 +157,9 @@ FETCH_DESCRIPTION = (
     "rows. Fetching an entity and "
     "window already fetched this session returns the same result instantly, so re-asking "
     "costs nothing. A non-'ok' status is an "
-    "instruction: 'needs_account' means call SelectAccount first, 'no_project' means this "
+    "instruction: 'needs_account' means no account is chosen, so call SelectAccount and "
+    "fetch again (a chat chooses the only account that fits for you and says so in "
+    "`account_chosen`), 'no_project' means this "
     "chat has no project (say so; it is not a fault), 'not_connected' means "
     "the project lacks that source, 'reauth_required' means the source is dead until the "
     "user reconnects it, 'fetch_failed' means say what you could not read "
@@ -190,6 +193,7 @@ def build_data_tools_lc(
     on_fetch: Callable[[str, dict], Any] | None = None,
     on_fetch_start: Callable[[str, str, str], Any] | None = None,
     replay: dict[tuple[str, str, str], str] | None = None,
+    auto_account: bool = False,
 ) -> list:
     """FetchData + ReadConnectorNotes as LangChain tools.
 
@@ -214,6 +218,13 @@ def build_data_tools_lc(
     ``on_fetch(entity_id, result)`` after it. Both are UI sugar — a pull can
     take a while, and a step that only ever appears finished gives the user
     nothing to watch — and neither can fail the fetch.
+
+    ``auto_account`` is for a live chat: a pull that answers ``needs_account``
+    chooses the account when only one fits, reads again and says which it
+    chose in ``account_chosen``. The same silent choice SelectAccount makes,
+    without the two model calls it took to reach it (22 seconds of a lookup,
+    measured 2026-12-08). Off for an unattended run, which binds nothing to a
+    project with nobody there to see it.
     """
     from langchain_core.tools import StructuredTool
 
@@ -312,18 +323,37 @@ def build_data_tools_lc(
                     await _maybe_await(on_fetch_start(entity_id.strip(), date_from.strip(), date_to.strip()))
                 except Exception:  # noqa: BLE001 — UI sugar, never fatal
                     logger.debug("insights: on_fetch_start hook failed", exc_info=True)
-            try:
-                result = await asyncio.to_thread(
-                    fetch_entity,
-                    entity_id.strip(),
-                    user_id=user_id,
-                    project_id=project_id,
-                    date_from=date_from.strip(),
-                    date_to=date_to.strip(),
+
+            async def pull() -> dict:
+                try:
+                    return await asyncio.to_thread(
+                        fetch_entity,
+                        entity_id.strip(),
+                        user_id=user_id,
+                        project_id=project_id,
+                        date_from=date_from.strip(),
+                        date_to=date_to.strip(),
+                    )
+                except Exception as exc:  # noqa: BLE001 — a payload, never a raise
+                    logger.exception("insights: FetchData(%s) failed", entity_id)
+                    return {"status": "fetch_failed", "entity_id": entity_id, "message": safe_excerpt(exc)}
+
+            result = await pull()
+            if auto_account and result.get("status") == "needs_account":
+                chosen = await choose_only_account(
+                    str(result.get("connector_id") or ""), user_id=user_id, project_id=project_id,
                 )
-            except Exception as exc:  # noqa: BLE001 — a payload, never a raise
-                logger.exception("insights: FetchData(%s) failed", entity_id)
-                result = {"status": "fetch_failed", "entity_id": entity_id, "message": safe_excerpt(exc)}
+                if chosen is not None:
+                    logger.info("%s: FetchData chose the only %s account", log_prefix, chosen.get("connector_id"))
+                    span.set_attribute("duct.account_chosen", True)
+                    result = {
+                        **await pull(),
+                        "account_chosen": {
+                            "account_id": chosen.get("account_id", ""),
+                            "account_name": chosen.get("account_name", ""),
+                            "note": "The only account that fits; chosen for this project. Say which in your answer.",
+                        },
+                    }
 
             if on_fetch is not None:
                 try:

@@ -292,6 +292,7 @@ def build_connector_tools_lc(
     emit: Callable | None = None,
     log_prefix: str = "agent",
     pause: PauseFn | None = None,
+    describe_sources: Callable[[list[dict]], dict] | None = None,
 ) -> list:
     """ListDataSources / SelectAccount / RequestConnection as LangChain tools.
 
@@ -303,6 +304,12 @@ def build_connector_tools_lc(
     Future bridge over ``session`` + ``emit``; a runner with durable threads
     passes ``interrupt_pause`` and the session is then only needed for the
     read-only tool's scoping.
+
+    ``describe_sources`` lets an agent add to what ListDataSources returns,
+    from the rows it lists: insights adds the catalog of what those sources
+    hold, which its opening turn carries and a source connected mid-chat
+    would otherwise never get. The keys it returns join the result; it cannot
+    replace ``sources``.
     """
     from langchain_core.tools import StructuredTool
 
@@ -316,10 +323,13 @@ def build_connector_tools_lc(
 
     async def list_data_sources_tool() -> str:
         with tool_span(tool_name="ListDataSources", agent_name=log_prefix):
-            return json.dumps(
-                await _run(_sources_sync, user_id=user_id, project_id=project_id),
-                indent=2,
-            )
+            listed = await _run(_sources_sync, user_id=user_id, project_id=project_id)
+            if describe_sources is not None:
+                try:
+                    listed = {**describe_sources(list(listed.get("sources") or [])), **listed}
+                except Exception:  # noqa: BLE001 — the list itself is the answer
+                    logger.warning("%s: could not describe the data sources", log_prefix, exc_info=True)
+            return json.dumps(listed, indent=2)
 
     async def select_account(connector_id: str, account_id: str = "") -> str:
         with tool_span(tool_name="SelectAccount", agent_name=log_prefix):
@@ -407,6 +417,30 @@ def _match_account(wanted: str, candidates: list[dict]) -> dict | None:
         return same[0] if len(same) == 1 else None
     within = [c for c in candidates if key in _account_key(str(c.get("account_name") or ""))]
     return within[0] if len(within) == 1 else None
+
+
+async def choose_only_account(
+    connector_id: str, *, user_id: UUID, project_id: UUID | None
+) -> dict | None:
+    """Choose a connector's account when it can only mean one, without a
+    question and without a model round trip. ``None`` when there is nothing
+    to choose, several to choose from, or the choice could not be saved.
+
+    SelectAccount already chose a lone candidate silently, but only once the
+    model had read ``needs_account`` and called it: two model calls to make a
+    choice with one possible answer. FetchData calls this instead and reads
+    on (``agents/insights/data_tools.py``).
+    """
+    if project_id is None:
+        return None
+    try:
+        chosen = await _select_account(
+            connector_id, "", user_id=user_id, project_id=project_id, pause=None,
+        )
+    except Exception:  # noqa: BLE001 — the fetch still answers needs_account
+        logger.warning("connectors: could not choose the only %s account", connector_id, exc_info=True)
+        return None
+    return chosen if chosen.get("status") == "selected" else None
 
 
 async def _select_account(

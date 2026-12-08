@@ -643,8 +643,11 @@ def _context_fields(record: dict[str, Any], *_rest: Any) -> dict[str, Any]:
 # UpdateArtifact / RewriteArtifact (the artifact card), write_todos (the todo
 # strip), the execution proposal (the change-set card), and the audit's
 # report builders — Start / Add / Finalize / SubmitAuditReport — whose
-# progress is the audit's own step ladder. Everything else the model can call
-# is here.
+# progress is the audit's own step ladder. And LoadTools
+# (agents/core/deferred_tools.py): it reads nothing of the person's and does
+# nothing they asked for, and what it loads draws its own row the moment it is
+# used, so a "loaded tools" card would be the harness talking to itself in
+# their transcript. Everything else the model can call is here.
 ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     FETCH_DATA_TOOL: (_data_start, _data_finish),
     "WebSearch": (_search_start, _search_finish),

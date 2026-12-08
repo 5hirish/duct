@@ -10,9 +10,12 @@ A separate context, not a step in the main loop, for two reasons:
   reads badly when mixed into the same turn.
 
 Its system prompt is static (see ``agents/insights/checks.py::all_checks_block``),
-so it stays in the cached prefix. It discovers coverage by fetching: a
-``not_connected`` result turns a check into its declared gap line rather than
-into a failure.
+so it stays in the cached prefix. What this project's sources can answer is
+per-project, so it arrives in the task: the runner appends a ``<coverage>``
+block to what the analyst wrote (``checks.coverage_block``, mounted through
+``deep_session.task_brief_middleware``). Without one (no project, or the
+lookup failed) it still discovers coverage by fetching: a ``not_connected``
+result turns a check into its declared gap line rather than into a failure.
 """
 
 from __future__ import annotations
@@ -26,7 +29,8 @@ VERIFY_SUBAGENT_NAME = "verify"
 DESCRIPTION = (
     "Check whether this project's marketing data can be trusted before you draw "
     "conclusions from it. Delegate to this before any analysis that will carry a "
-    "recommendation, and pass the specific question you are trying to answer. Returns "
+    "recommendation, and pass the specific question you are trying to answer. Not for a "
+    "question that only asks what a number is. Returns "
     "what it verified, what it found wrong, and — importantly — what it could not check "
     "at all."
 )
@@ -46,10 +50,15 @@ the naive reading produced a believable wrong number in a real account.
 BEFORE judging its numbers. The notes are the specific ways that platform lies.
 2. Fetch what the checks need (**FetchData**). Fetch once per entity; do not \
 re-fetch the same entity with the same window.
-3. Run every check you have the data for.
-4. When a check's data is unreachable — `not_connected`, `needs_account`, or a \
-failed fetch — do NOT treat it as a finding and do NOT ask for a connection. \
-Report it verbatim as the gap line given with that check.
+3. Run the checks that bear on the question you were given, not the whole \
+library: a question about search traffic does not need the billing checks. \
+When the task carries a `<coverage>` block, that is Duct's own list of what \
+this project's sources can answer: fetch only for a check it lists as \
+answerable, and never for the rest.
+4. When a check's data is unreachable — `not_connected`, `needs_account`, a \
+failed fetch, or listed so in `<coverage>` — do NOT treat it as a finding and \
+do NOT ask for a connection. Where it bears on the question, report it \
+verbatim as the gap line given with that check.
 
 ## What to report
 

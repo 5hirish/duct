@@ -201,15 +201,42 @@ def resolve_run(
 _SCOPE_WORTH_NAMING = frozenset({SCOPE_PARTIAL, SCOPE_UNKNOWN})
 _SOURCE_STATUS_HINTS = {
     "bound": "ready to use",
-    "available": "authorized, no account chosen — SelectAccount resolves it",
+    "available": "authorized, no account chosen yet",
     "not_connected": "nothing stored — RequestConnection if the analysis needs it",
 }
+
+
+# The statuses a fetch can succeed from: a chosen account, or an authorized
+# source whose only account FetchData chooses on the way (data_tools.py).
+_FETCHABLE_STATUSES = frozenset({"bound", "available"})
+
+
+def reachable_catalogs_block(sources: list[dict]) -> str:
+    """``<entity_catalogs>`` for the connectors these rows say a fetch can
+    reach, or '' when there is none.
+
+    Per-project, which is why it is built here and rides in the user turn:
+    the system prompt used to carry every connector's entities, and a project
+    with two sources read seven it could not fetch from. Sorted by connector
+    id, so two runs on the same connections render the same bytes.
+    """
+    from agents.insights.catalog import get_catalogs_for_connectors
+    from agents.insights.catalog.prompt import entity_catalog_prompt_block
+
+    reachable = sorted({
+        str(src.get("connector_id") or "")
+        for src in sources
+        if str(src.get("status") or "") in _FETCHABLE_STATUSES
+    })
+    return entity_catalog_prompt_block(get_catalogs_for_connectors(reachable))
 
 
 def render_data_sources(sources: list[dict]) -> str:
     """The ``<data_sources>`` block for the opening turn, from ListDataSources'
     rows. One line per connector, same ids and statuses the tool reports, so
-    the model reads the block and the tool result in one vocabulary."""
+    the model reads the block and the tool result in one vocabulary. Then what
+    FetchData can read from the ones a fetch can reach
+    (``reachable_catalogs_block``)."""
     lines: list[str] = []
     for src in sources:
         status = str(src.get("status") or "")
@@ -231,11 +258,13 @@ def render_data_sources(sources: list[dict]) -> str:
         lines.append(line)
     if not lines:
         return ""
+    catalogs = reachable_catalogs_block(sources)
     return xml_block(
         "data_sources",
         "What this project can reach right now — the same list ListDataSources "
         "returns. Call the tool again only after a connection or account changes.\n"
-        + "\n".join(lines),
+        + "\n".join(lines)
+        + (f"\n\nWhat FetchData can read from them:\n{catalogs}" if catalogs else ""),
     )
 
 
@@ -251,15 +280,46 @@ def data_sources_block(run: InsightsRun, *, user_id: UUID | None) -> str:
     if run.project_id is None or user_id is None:
         return ""
     try:
-        from service.connector_access import list_data_sources
-
-        with next(db_session()) as db:
-            sources = list_data_sources(db, user_id=user_id, project_id=run.project_id)
-            rows = [s.as_dict() for s in sources]
-            rows.append(_publishers_source(db, run.project_id))
-        return render_data_sources(rows)
+        return render_data_sources(_source_rows(run.project_id, user_id))
     except Exception:
         logger.warning("insights: data sources block unavailable", exc_info=True)
+        return ""
+
+
+def _source_rows(project_id: UUID, user_id: UUID) -> list[dict]:
+    """ListDataSources' rows for a project, plus its schedulers' one line."""
+    from service.connector_access import list_data_sources
+
+    with next(db_session()) as db:
+        rows = [s.as_dict() for s in list_data_sources(db, user_id=user_id, project_id=project_id)]
+        rows.append(_publishers_source(db, project_id))
+    return rows
+
+
+def verify_coverage_block(project_id: UUID | None, user_id: UUID | None) -> str:
+    """The ``<coverage>`` block for the verifier's task: which integrity
+    checks this project's sources can answer (``checks.coverage_block``).
+
+    Read when the verifier is dispatched, so an account chosen earlier in the
+    chat counts. Best-effort: '' leaves the verifier to find out by fetching,
+    as it always could.
+    """
+    if project_id is None or user_id is None:
+        return ""
+    try:
+        from agents.insights.checks import coverage_block
+        from agents.insights.fetchers import fetch_specs
+
+        reachable = {
+            str(row.get("connector_id") or "")
+            for row in _source_rows(project_id, user_id)
+            if str(row.get("status") or "") in _FETCHABLE_STATUSES
+        }
+        return coverage_block(
+            {entity for entity, spec in fetch_specs().items() if spec.connector_id in reachable}
+        )
+    except Exception:
+        logger.warning("insights: verifier coverage unavailable", exc_info=True)
         return ""
 
 

@@ -213,6 +213,17 @@ Each is a one-line rule; the module named carries the detail.
   go through the resolved-address check: public https, each redirect
   re-checked, a size cap (`service/url_safety.py`, `service/mcp/http.py`,
   `service/compatible._PinnedTransport`).
+- **An insights chat sizes the work to the question**: a lookup is a pull and
+  the figure in chat, with no verifier, brief or memory write; the rare tools
+  (changes, the designed report, helpers) load through `LoadTools`, and the
+  data and account tools stay mounted. An unattended run keeps every tool and
+  is always a brief. Before changing either: `SIZE_PROTOCOL` in
+  `agents/insights/prompts/autonomous.py` and `agents/core/deferred_tools.py`
+  (`tests/test_insights_lookup_lane.py`, `tests/test_deferred_tools.py`).
+- **What a project can reach rides in its turn**: the entity catalog of its
+  connected sources is inside `<data_sources>`, never in the insights system
+  prompt, and a sub-agent's per-project facts are appended to its task by
+  code (`task_brief_middleware`).
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.
