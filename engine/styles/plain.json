@@ -1,0 +1,32 @@
+{
+ "name": "plain",
+ "description": "Plain: the screen full frame on the channel navy, the webcam a circle bubble with a yellow ring, no music bed. Same cues and sounds as sky-card.",
+ "fps": 60,
+ "canvas": [2560, 1440],
+ "crossfadeMs": 30,
+ "background": { "color": "#0D1B2A" },
+ "screen": { "states": { "main": {} }, "initial": "main" },
+ "camera": {
+  "mirror": true,
+  "filter": "eq=gamma=1.15:saturation=1.05",
+  "states": {
+   "talk": { "rect": [2140, 1020, 360, 360], "shape": "circle", "border": { "width": 8, "color": "#FFBA08" } },
+   "hero": { "rect": [1700, 420, 720, 720], "shape": "circle", "border": { "width": 10, "color": "#FFBA08" } },
+   "gag": { "rect": [880, 320, 800, 800], "shape": "circle", "border": { "width": 10, "color": "#FFBA08" } }
+  },
+  "initial": "hero"
+ },
+ "loudness": { "i": -14, "tp": -1.5 },
+ "sfx": {
+  "fastForward": [
+   { "file": "public/library/sfx/tape-ff.wav", "gainDb": -6 },
+   { "file": "public/library/sfx/snap.wav", "gainDb": -8 }
+  ],
+  "join": { "file": "public/library/sfx/whoosh.wav", "gainDb": -10, "lead": 0.25 },
+  "sting": { "file": "public/library/sfx/sad-trombone.wav", "gainDb": -8, "delay": 0.25 }
+ },
+ "cues": {
+  "fastForward": { "composition": "fast-forward", "seconds": 4 },
+  "wordCount": { "composition": "word-count", "seconds": 14.2 }
+ }
+}
