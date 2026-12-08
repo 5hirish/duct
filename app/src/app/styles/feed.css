@@ -176,7 +176,8 @@
   color: var(--muted-foreground);
 }
 
-.sched-run[data-outcome="proposed"] {
+.sched-run[data-outcome="proposed"],
+.sched-run[data-outcome="refreshed"] {
   background: var(--primary);
   color: var(--primary-foreground);
 }

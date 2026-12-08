@@ -560,6 +560,65 @@ def create_artifact_group(
     return row
 
 
+def store_designed_report(
+    db,
+    *,
+    project_id: UUID,
+    user_id: UUID | None,
+    agent_type: str,
+    title: str,
+    built: dict,
+    head: Artifact | None = None,
+    conversation_id: UUID | None = None,
+    tool_call_id: str = "",
+) -> Artifact:
+    """Store a report the agent designed (``agents/artifacts/runtime.py``):
+    a new group at v1, or the next version of ``head``'s group.
+
+    ``built`` is ``build_report``'s output, already validated. The run is the
+    row's ``structured_json`` as any run's is; the layout and schema ride in
+    ``meta`` because no build of the app carries them (``StoredArtifactRun``).
+    """
+    from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID, RUNTIME_KIND, RUNTIME_VERSION
+
+    replay = artifact_for_tool_call(db, conversation_id=conversation_id, tool_call_id=tool_call_id)
+    if replay is not None:
+        return replay
+    current = latest_of_group(db, head.group_id) if head is not None else None
+    if current is not None and current.kind != RUNTIME_KIND:
+        raise ValueError("only a report Duct designed can be revised this way")
+    version = current.version + 1 if current else 1
+    slug = current.slug if current else ensure_unique_slug(db, project_id, title or "report")
+    run = built["run"]
+    window = run.get("window") if isinstance(run.get("window"), dict) else {}
+    return persist_artifact_version(
+        project_id=project_id,
+        user_id=user_id,
+        agent_type=current.agent_type if current else agent_type,
+        kind=RUNTIME_KIND,
+        content_type=ARTIFACT_RUN_JSON,
+        title=str(run.get("title") or title or "Report"),
+        filename=f"{utcnow().strftime('%Y-%m-%d')}_{slug or 'report'}_v{version}.json",
+        group_id=current.group_id if current else uuid4(),
+        version=version,
+        conversation_id=conversation_id,
+        structured_json=run,
+        meta={
+            "label": "Initial version" if version == 1 else f"Version {version}",
+            "artifact_id": RUNTIME_ARTIFACT_ID,
+            "artifact_version": RUNTIME_VERSION,
+            "layout": built["layout"],
+            "schema": built["schema"],
+            "sections": built.get("sections") or [],
+            "date_from": str(window.get("from") or ""),
+            "date_to": str(window.get("to") or ""),
+            "adjusted": [str(a) for a in built.get("adjusted") or []],
+        },
+        slug=slug,
+        tool_call_id=tool_call_id,
+    )
+
+
 def revise_artifact(
     db,
     head: Artifact,

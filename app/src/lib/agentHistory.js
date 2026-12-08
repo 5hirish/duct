@@ -81,7 +81,17 @@ export function mapEventsToMessages(events) {
     switch (e.kind) {
       case "user": {
         const { text, attachments } = describeContent(e.data?.content);
-        out.push({ role: "user", text, ...(attachments.length ? { attachments } : {}), ...stamp(e) });
+        const pin = e.data?.pin;
+        out.push({ role: "user", text, ...(attachments.length ? { attachments } : {}), ...(pin ? { pin } : {}), ...stamp(e) });
+        break;
+      }
+      case "pin_resolved": {
+        // A comment pin's thread marked done (lib/pins.js): every row of it
+        // carries the mark, as the live reducer does.
+        const id = e.data?.thread_id;
+        for (let i = 0; i < out.length; i += 1) {
+          if (out[i].pin?.thread_id === id) out[i] = { ...out[i], pin: { ...out[i].pin, resolved: true } };
+        }
         break;
       }
       case "thinking":

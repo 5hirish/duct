@@ -165,3 +165,35 @@ def test_plan_calls_count_as_usage_but_not_spend(monkeypatch):
     by_provider = {row["key"]: row for row in out["by_provider"]}
     assert by_provider["openai"]["cost_usd"] is None and by_provider["openai"]["plan_calls"] == 1
     assert by_provider["google"]["cost_usd"] == 1.0
+
+
+def test_a_scopes_spend_is_one_conversations_and_one_scopes(monkeypatch):
+    """The read behind the insights chat's helper budget: only this
+    conversation, only this scope, and an unpriced call adds nothing."""
+    from sqlmodel import Session
+
+    from models.usage import ModelUsage
+    from service import usage
+    from tests.conftest import make_sqlite_engine
+
+    engine = make_sqlite_engine()
+
+    def session():
+        with Session(engine) as db:
+            yield db
+
+    monkeypatch.setattr(usage, "db_session", session)
+    chat, other = uuid.uuid4(), uuid.uuid4()
+    with Session(engine) as db:
+        db.add_all([
+            ModelUsage(conversation_id=chat, scope="helper", cost_micros=250_000),
+            ModelUsage(conversation_id=chat, scope="helper", cost_micros=150_000, on_plan=True),
+            ModelUsage(conversation_id=chat, scope="helper", cost_micros=None),
+            ModelUsage(conversation_id=chat, scope="subagent", cost_micros=900_000),
+            ModelUsage(conversation_id=chat, scope="thread", cost_micros=900_000),
+            ModelUsage(conversation_id=other, scope="helper", cost_micros=900_000),
+        ])
+        db.commit()
+
+    assert usage.scope_spend_usd(chat, "helper") == 0.4
+    assert usage.scope_spend_usd(uuid.uuid4(), "helper") == 0.0

@@ -71,6 +71,7 @@ const STEP_WORDS = {
 
 const SCHEDULE_WORDS = {
   [Outcome.PROPOSED]: msg`A scheduled run proposed a plan`,
+  [Outcome.REFRESHED]: msg`A scheduled run refreshed a report`,
   [Outcome.NOTHING_NEW]: msg`A scheduled run found nothing new`,
   [Outcome.NO_PROPOSAL]: msg`A scheduled run read your work and proposed nothing`,
   [Outcome.FAILED]: msg`A scheduled run failed`,

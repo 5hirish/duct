@@ -248,6 +248,15 @@ Each is a one-line rule; the module named carries the detail.
   `npm --prefix app run artifacts:build`; never edit it, and
   `tests/test_artifact_runs.py` fails when it is stale. What the format is:
   [`docs/engineering/artifact-format.md`](../docs/engineering/artifact-format.md).
+- **A report the agent designs is sections, never a layout**
+  (`agents/artifacts/runtime.py`, the insights chat's `BuildReport`): the
+  model names catalogue blocks and writes data; Duct builds the layout and
+  derives the schema. A new block in its `CATALOGUE` is one the app's
+  `BLOCKS` draws (`tests/test_designed_reports.py`).
+- **A helper the agent brings in (Spawn) reaches tools by capability name**,
+  never by tool name, and only the chat's own tools: nothing on
+  `CAPABILITY_TOOLS` asks, pauses, proposes, publishes or remembers, and a
+  helper cannot spawn (`agents/insights/spawn.py`, `tests/test_spawn.py`).
 - **Run status** has one writer, the recorder (`agents/content/persistence.py`);
   never set it from a runner.
 - **Configuration names are shared across processes.** `POSTHOG_API_KEY` is

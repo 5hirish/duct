@@ -1,6 +1,6 @@
 # Agent ports and the event contract
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-10-26
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-06
 
 **Status:** implemented. Source of truth is the code: [`ports/__init__.py`](../../backend/agents/core/ports/__init__.py) declares the ports; [`events.py`](../../backend/agents/core/events.py) holds the vocabulary and the AG-UI map.
 
@@ -150,7 +150,7 @@ Tables only; the linked code is the source of truth.
 | `memory_written` | `Custom` | Entries this turn stored, with undo |
 | `memory_recalled` | `Custom` | Entry ids this turn was primed with |
 | `model_retrying` | `Custom` | Status, not failure; the next token clears it. `attempt`, `max_attempts`, `code`, `retry_in` (seconds; a duration the client anchors to its own clock) |
-| `token_usage` | `Custom` | One model call's bill: `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `context_window`, `model`, `scope`, `cost_usd`. Scope is `thread`, `subagent` or `compaction`; all three are billed, only `thread` drives the gauge. Cost comes from `PRICING`; `null` for an unpriced model, never a guess |
+| `token_usage` | `Custom` | One model call's bill: `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `context_window`, `model`, `scope`, `cost_usd`. Scope is `thread`, `subagent`, `compaction` or `helper` (a helper the insights chat brought in, kept apart so its chat-wide budget can be summed); all are billed, only `thread` drives the gauge. Cost comes from `PRICING`; `null` for an unpriced model, never a guess |
 | `context_compacting`, `context_compacted` | `Custom` | The session is summarising old history, then did. The summariser's tokens never reach the transcript. Also emitted around the one emergency compaction: a request the provider rejects as too long is summarised once and retried from its checkpoint; a second rejection is the ordinary `context_window` failure |
 | `user_input_consumed` | `Custom` | A message sent mid-turn reached the model; carries its `client_message_id` |
 

@@ -286,13 +286,19 @@ function RowMeta({ at, copyText = "", align = "start" }) {
  * around every paragraph of a long answer was chrome around the content,
  * and the reader's eye had to cross it on every row.
  */
-function ChatBubble({ role, text, thinking, streaming, queued = false, attachments = [], at, thinkingStartedAt, thinkingEndedAt }) {
+function ChatBubble({ role, text, thinking, streaming, queued = false, attachments = [], at, thinkingStartedAt, thinkingEndedAt, pinLabel }) {
   const { t } = useLingui();
   if (role === Row.USER) {
     return (
       <div className="group flex justify-end mb-4">
         <div className="max-w-[82%] min-w-0">
           <AttachmentStrip attachments={attachments} className="justify-end px-0 pb-1.5" />
+          {/* A comment pinned on the report says which part it is about. */}
+          {pinLabel && (
+            <p className="pb-1 pr-1 text-right text-2xs text-muted-foreground">
+              <Trans>Comment on {pinLabel}</Trans>
+            </p>
+          )}
           {text && (
             <div
               className={`rounded-2xl rounded-br-sm px-4 py-2.5 text-sm leading-relaxed wrap-break-word bg-primary text-primary-foreground ${
@@ -425,6 +431,7 @@ export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend }) {
           at={msg.at}
           thinkingStartedAt={msg.thinkingStartedAt}
           thinkingEndedAt={msg.thinkingEndedAt}
+          pinLabel={msg.pin?.label}
         />
       );
   }

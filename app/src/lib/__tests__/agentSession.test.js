@@ -754,3 +754,22 @@ describe("tier step-down", () => {
     expect(state.tierStepDown).toBe(null);
   });
 });
+
+describe("a helper the agent brought in (Spawn)", () => {
+  const row = (id, extra = {}) => ({
+    event: AgentEvent.TOOL_ACTIVITY, activity_id: id, kind: "data", tool: "FetchData", status: "running", title: "google_ads_campaigns", ...extra,
+  });
+
+  it("draws the helper's calls under its row, updated in place, and never as rows of their own", () => {
+    const { state } = drive([
+      { event: AgentEvent.TOOL_ACTIVITY, activity_id: "spawn-1", kind: "subagent", tool: "Spawn", status: "running", title: "Ads reader" },
+      row("c1", { parent_id: "spawn-1" }),
+      row("c2", { parent_id: "spawn-1" }),
+      row("c1", { parent_id: "spawn-1", status: "success" }),
+      row("orphan", { parent_id: "spawn-9" }),
+    ]);
+    const rows = state.messages.filter((m) => m.role === Row.ACTIVITY);
+    expect(rows.map((m) => m.activity.id)).toEqual(["spawn-1"]);
+    expect(rows[0].activity.children.map((c) => [c.id, c.status])).toEqual([["c1", "success"], ["c2", "running"]]);
+  });
+});

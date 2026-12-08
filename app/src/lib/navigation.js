@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { CalendarClock, FileText, History, House, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
+import { CalendarClock, FileText, History, House, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
 
 /**
  * Where you can go in the app — the single source of truth.
@@ -36,6 +36,16 @@ export const NAV_SECTIONS = [
         // Conversations live under /insights too, and a run working there
         // pulses this entry.
         matchPrefix: "/insights",
+      },
+      {
+        // One session's whole job on one page, several sessions in tabs
+        // (docs/engineering/2026-12-05-canvas-plan.md, piece E).
+        key: "canvas",
+        label: msg`Canvas`,
+        icon: LayoutPanelTop,
+        href: "/canvas",
+        available: true,
+        matchPrefix: "/canvas",
       },
       {
         key: "seo_audit",

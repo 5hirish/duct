@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ScheduleState, feedScheduleBody, runConversationHref, runCost, scheduleState } from "../schedules.js";
+import {
+  ScheduleState, feedScheduleBody, reportScheduleBody, runConversationHref, runCost, runHref, scheduleForReport, scheduleState,
+} from "../schedules.js";
 
 describe("what a schedule card leads with", () => {
   it("puts a running or blocked schedule ahead of everything else", () => {
@@ -63,5 +65,30 @@ describe("on release, and what waits", () => {
     expect(waitingCount(rows)).toBe(1);
     expect(scheduleState(rows[1])).toBe(ScheduleState.ACTIVE);
     expect(scheduleState({ enabled: true, last: { outcome: "proposed" } })).toBe(ScheduleState.WAITING_ON_YOU);
+  });
+});
+
+describe("a weekly refresh of a report the agent designed", () => {
+  it("names the report and runs Mondays at 09:00 local", () => {
+    expect(reportScheduleBody("p1", "g1", "When to stop Google Ads", { timeZone: "Europe/Madrid" })).toEqual({
+      project_id: "p1", job: "insights.refresh_report", name: "When to stop Google Ads", cadence: "weekly",
+      weekday: 0, at_time: "09:00", timezone: "Europe/Madrid", config: { report: "g1" },
+    });
+  });
+
+  it("finds the schedule for a report by its group, and nothing for another job", () => {
+    const rows = [
+      { id: "a", job: "content.plan_from_work", config: { report: "g1" } },
+      { id: "b", job: "insights.refresh_report", config: { report: "g1" } },
+    ];
+    expect(scheduleForReport(rows, "g1")?.id).toBe("b");
+    expect(scheduleForReport(rows, "g2")).toBeNull();
+    expect(scheduleForReport(rows, "")).toBeNull();
+  });
+
+  it("opens the stored report for a refresh and the conversation for a plan", () => {
+    expect(runHref({ artifact_id: "v2", conversation_id: "c1" })).toBe("/artifacts/v2");
+    expect(runHref({ conversation_id: "c1" })).toBe("/content/sessions/new?conversation=c1");
+    expect(runHref({})).toBeNull();
   });
 });

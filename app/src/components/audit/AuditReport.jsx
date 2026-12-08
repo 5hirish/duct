@@ -14,6 +14,7 @@ import { withFramePolicy } from "@/lib/framePolicy";
 
 // The workspace spends its first minutes on the progress ladder; the report
 // is fetched when a run produces one.
+import PinLayer from "../artifacts/PinLayer";
 const SiteHealthReport = lazy(() => import("./SiteHealthReport"));
 
 // ---------------------------------------------------------------------------
@@ -262,6 +263,10 @@ export default function AuditReport({
   // Rendered in the header once there is a report — the share control, which
   // the workspace owns because it knows the conversation and the project.
   actions = null,
+  // Comment pins on the report (components/artifacts/PinLayer.jsx):
+  // `{ threads, onSend, onResolve, disabled }` from the workspace, which owns
+  // the session. Absent, the report draws as it always did.
+  pins = null,
 }) {
   const { t } = useLingui();
   const iframeRef = useRef(null);
@@ -271,6 +276,10 @@ export default function AuditReport({
     versions?.[versions.length - 1];
 
   const reportMode = selectedVersion?.report?.report_mode ?? "freehand";
+  // A pin names the version it was dropped on, so a comment on version 2 is
+  // not drawn over version 3, whose blocks may say something else.
+  const pinTarget = `site-health@v${selectedVersion?.version_id ?? 0}`;
+  const pinTitle = t`the site audit report`;
   const structuredData = selectedVersion?.report?.structured_data ?? null;
   // finalHtml is the complete HTML from ARTIFACT_VERSION — never the streaming partial chunks.
   // We only show the iframe once we have the full document to avoid white-flash reloads on
@@ -342,7 +351,20 @@ export default function AuditReport({
             {reportMode === "template" && structuredData ? (
               <div className="h-full overflow-auto">
                 <Suspense fallback={<SkeletonDocument className="p-6" label={t`Loading the report`} />}>
-                  <SiteHealthReport data={structuredData} leadToken={leadToken} email={leadEmail} onFix={onFix} busy={fixBusy} />
+                  {pins ? (
+                    <PinLayer
+                      threads={pins.threads.filter((th) => th.pin.artifact_id === pinTarget)}
+                      artifactId={pinTarget}
+                      title={pinTitle}
+                      onSend={pins.onSend}
+                      onResolve={pins.onResolve}
+                      disabled={pins.disabled}
+                    >
+                      <SiteHealthReport data={structuredData} leadToken={leadToken} email={leadEmail} onFix={onFix} busy={fixBusy} pinnable />
+                    </PinLayer>
+                  ) : (
+                    <SiteHealthReport data={structuredData} leadToken={leadToken} email={leadEmail} onFix={onFix} busy={fixBusy} />
+                  )}
                 </Suspense>
               </div>
             ) : (

@@ -187,6 +187,7 @@ def render_insights() -> str:
     from agents.core.context import format_business_context
     from agents.insights.prompts.autonomous import (
         CONNECTED_TOOLS_CAPABILITY,
+        REPORT_CAPABILITY,
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
@@ -203,6 +204,27 @@ def render_insights() -> str:
     out.append(section(
         f"Connected MCP servers addition · ~{approx_tokens(CONNECTED_TOOLS_CAPABILITY):,} tokens",
         fenced(CONNECTED_TOOLS_CAPABILITY),
+    ))
+    # Added in an interactive chat with a project: the agent may design a
+    # report (agents/insights/report_tools.py), whose description follows.
+    from agents.insights.report_tools import BUILD_REPORT_DESCRIPTION
+
+    out.append(section(
+        f"Building a report addition · ~{approx_tokens(REPORT_CAPABILITY):,} tokens",
+        fenced(REPORT_CAPABILITY) + "\n\nThe BuildReport tool's description:\n\n" + fenced(BUILD_REPORT_DESCRIPTION),
+    ))
+    # Added in an interactive brief chat: the agent may bring in helpers
+    # (agents/insights/spawn_tools.py); each helper gets the prompt below.
+    from agents.insights.prompts.autonomous import SPAWN_CAPABILITY
+    from agents.insights.spawn import helper_prompt
+    from agents.insights.spawn_tools import SPAWN_DESCRIPTION
+
+    out.append(section(
+        f"Helpers addition · ~{approx_tokens(SPAWN_CAPABILITY):,} tokens",
+        fenced(SPAWN_CAPABILITY)
+        + "\n\nThe Spawn tool's description:\n\n" + fenced(SPAWN_DESCRIPTION)
+        + "\n\nA helper's system prompt (read_data, edit_report):\n\n"
+        + fenced(helper_prompt(["read_data", "edit_report"], "r-1")),
     ))
     turn = build_insights_user_prompt(
         prompt=FIXTURE_REQUEST,
