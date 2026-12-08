@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlmodel import Session
@@ -51,6 +51,8 @@ from service.connectors import (
 )
 from service.credentials import decrypt_credentials
 from service.github import GITHUB_CONNECTOR_ID
+from service.google.constants import GOOGLE_CONNECTOR_IDS, REFRESH_TOKEN_KEY
+from service.google.revoke import revoke_grant
 from service.github import app as gh_app
 from service.provider_keys import CONNECTOR_TYPE as PROVIDER_KEY_TYPE
 
@@ -423,11 +425,46 @@ def update_connector_settings(
 @router.delete("/{connector_id}", status_code=204)
 def delete_connector(
     connector_id: UUID,
+    background: BackgroundTasks,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> None:
-    session.delete(_owned_row_or_404(session, user, connector_id))
+    """Forget a stored connection, and hand back a Google grant nobody uses.
+
+    Revoked after the commit and after the response, so a slow Google never
+    holds up the card, and only when no other row of the person's still holds
+    a Google token: Google revokes the whole grant, so revoking while GA4 stays
+    connected would break GA4 too (service/google/revoke.py). One Google
+    account signed in to two Duct accounts shares that grant; disconnecting the
+    last connector on one ends it for both.
+    """
+    row = _owned_row_or_404(session, user, connector_id)
+    token = _google_token(row)
+    session.delete(row)
     session.commit()
+    if token and not _holds_google_token(session, user.id):
+        background.add_task(revoke_grant, token)
+
+
+def _google_token(row: ConnectorCredential) -> str:
+    """The refresh token on a Google connector's row; "" for any other row.
+
+    Only the row Duct's own connect flow wrote holds one: a picked property's
+    row is saved from the browser, which may never post a token.
+    """
+    if row.connector_type not in GOOGLE_CONNECTOR_IDS:
+        return ""
+    return str(decrypt_row(row).get(REFRESH_TOKEN_KEY) or "")
+
+
+def _holds_google_token(session: Session, user_id: UUID) -> bool:
+    rows = session.execute(
+        select(ConnectorCredential).where(
+            ConnectorCredential.user_id == user_id,
+            ConnectorCredential.connector_type.in_(GOOGLE_CONNECTOR_IDS),
+        )
+    ).scalars().all()
+    return any(_google_token(r) for r in rows)
 
 
 # ---------------------------------------------------------------------------

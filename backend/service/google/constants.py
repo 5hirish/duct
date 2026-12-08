@@ -8,6 +8,11 @@ GOOGLE_ADS_CONNECTOR_ID = "google_ads"
 GA4_CONNECTOR_ID = "ga4"
 GSC_CONNECTOR_ID = "gsc"
 GTM_CONNECTOR_ID = "gtm"
+# The four that sign in with Google. One Cloud project mints all their tokens,
+# web and desktop clients alike, so Google treats them as a single grant.
+GOOGLE_CONNECTOR_IDS = frozenset(
+    {GOOGLE_ADS_CONNECTOR_ID, GA4_CONNECTOR_ID, GSC_CONNECTOR_ID, GTM_CONNECTOR_ID}
+)
 
 # The read-only scopes, named here because two flows ask for them: each
 # connector's own OAuth (`routes/auth.py`) and the onboarding sign-in bundle
