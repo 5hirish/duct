@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "0.8.1"
+version = "0.9.0"
 description = "Duct desktop shell"
 authors = ["Duct"]
 edition = "2021"
@@ -96,6 +96,11 @@ tauri-plugin-updater = { version = "2", optional = true }
 tauri-plugin-dialog = "2"
 walkdir = "2"
 glob = "0.3"
+
+[target.'cfg(unix)'.dependencies]
+# `killpg`, to stop a render: the helper and the ffmpeg it started share one
+# process group (src/editor/jobs.rs). Already in the tree through tauri.
+libc = "0.2"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # macOS routes a deep link to the already-running app; Windows and Linux instead

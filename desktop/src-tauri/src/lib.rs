@@ -17,6 +17,7 @@
 //! itself, only a single-use code the webview redeems against the backend.
 
 mod chatgpt;
+mod editor;
 mod folders;
 mod sidecar;
 mod telemetry;
@@ -241,6 +242,12 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // the web app may offer Folder in the composer's attach menu
                     // and answer the agent's file operations here (issue #603).
                     "attachedFolders": true,
+                    // The `editor_*` commands exist (src/editor/): the web app may ask
+                    // whether this computer can edit video and run the render helper
+                    // in an attached folder (issue #599). The flag says the commands
+                    // are there, not that a helper is installed: `editor_status`
+                    // answers that, with the reason when it is not.
+                    "editorStudio": true,
                     // `open_notification_settings` exists *and* this OS has a page for
                     // it to open. False on Linux, where it does not — the web app then
                     // offers no "open settings" affordance rather than one that errors.
@@ -1402,7 +1409,11 @@ pub fn run() {
             folders::device_call,
             folders::folder_pick,
             folders::folder_grants,
-            folders::folder_revoke
+            folders::folder_revoke,
+            editor::editor_status,
+            editor::editor_start,
+            editor::editor_job,
+            editor::editor_cancel
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -1410,6 +1421,8 @@ pub fn run() {
             // The sidecar's lifetime is the app window's: no orphaned Python
             // process holding a loopback port after the user quits.
             if matches!(event, tauri::RunEvent::Exit) {
+                // And no ffmpeg left encoding for a window that is gone.
+                editor::shutdown();
                 sidecar::shutdown(app);
             }
         });

@@ -213,6 +213,34 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   - **Everything is bounded** (read size, line length, entries, files visited,
     matches, each with `truncated`), because a folder can be a whole home
     directory. Search is literal text, never a regex.
+- **Editor Studio's render helper** (`src-tauri/src/editor/`,
+  `capabilities.editorStudio`, #599) is the one place the shell starts a
+  program for a web page: `editor_status`, `editor_start`, `editor_job`,
+  `editor_cancel`. `folders/` still runs nothing. Five rules, each tested in
+  the module:
+  - **The program is the helper, chosen by this build.** A release build runs
+    only a file whose SHA-256 is in `PINNED` (`helper.rs`); the list is empty
+    until a helper is published, so `editor_status` answers `not_published`.
+    A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
+    `npm --prefix engine run build`), which a release build never reads.
+  - **The folder is a grant id, the job is one of three names** (`probe`,
+    `audio`, `render`), and everything else is a JSON plan on the helper's
+    stdin, never an argument. The helper checks the plan
+    ([`engine/AGENTS.md`](../engine/AGENTS.md)); the shell does not read it.
+  - **The helper gets a named few environment variables.** A compiled Bun
+    program reads `BUN_*`, so `command()` clears the rest.
+  - **A job can always be stopped.** The helper leads its own process group;
+    `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
+    and quitting the app stops every job. Nothing is signalled once the helper
+    has ended (`alive`), because a process id is reused.
+  - **The folder's path never reaches the page**: it is taken out of every log
+    line and error before `editor_job` returns them.
+
+  Progress is asked for (`editor_job`), not pushed, so the capabilities gain no
+  event permission. Not built yet: fetching the helper, a pinned ffmpeg (it
+  uses the one on the machine), and stopping jobs when the app is killed rather
+  than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
+  built helper and is ignored by default.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,
@@ -233,8 +261,12 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   `Entitlements.selfhost.plist` carries the four keys embedded Python needs. An
   entitlement goes in the official file only beside a named binary that fails
   without it (history: `desktop-release.md`).
-- **Building needs the platform webview libraries** (`README.md`). It does not
-  build in the Claude-on-the-web container: build in CI or locally.
+- **Building needs the platform webview libraries** (`README.md`). The
+  Claude-on-the-web container has none until you install them
+  (`apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev
+  libdbus-1-dev libayatana-appindicator3-dev`); after that `make check-desktop`
+  runs there, about three minutes the first time. CI compiles on Linux only, so
+  a `#[cfg(windows)]` or macOS-only line is first compiled by the release.
 
 ## Forkability
 

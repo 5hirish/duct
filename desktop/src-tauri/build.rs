@@ -50,6 +50,10 @@ fn main() {
             "folder_pick",
             "folder_grants",
             "folder_revoke",
+            "editor_status",
+            "editor_start",
+            "editor_job",
+            "editor_cancel",
         ])),
     )
     .expect("failed to run tauri-build");
