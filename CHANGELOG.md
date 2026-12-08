@@ -24,6 +24,16 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Changed
+
+- **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
+  source: use it, change it and run it, commercially too. What is new is that
+  anyone who runs a changed Duct as a service for others publishes their
+  changes under the same licence. Every release so far, up to desktop 0.8.1
+  and the `getduct` CLI 0.1.1, stays MIT for good.
+  Contributions now come with a grant that lets the maintainer relicense
+  them, described in `CONTRIBUTING.md`.
+
 ## [0.8.1] — 2026-12-06
 
 Content Studio makes carousels and short video for where they are watched: one

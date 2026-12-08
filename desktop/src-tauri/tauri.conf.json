@@ -51,7 +51,7 @@
     "createUpdaterArtifacts": true,
     "publisher": "Duct",
     "homepage": "https://getduct.ai",
-    "license": "MIT",
+    "license": "AGPL-3.0-only",
     "copyright": "Copyright © 2026 Duct",
     "category": "Productivity",
     "shortDescription": "Cross-tool insights for your product and marketing stack.",

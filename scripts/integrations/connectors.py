@@ -43,7 +43,7 @@ GROUPS = [
 #: The one answer the site gives about money (site/AGENTS.md, new-page skill).
 FREE_ANSWER = (
     "Yes. Duct is free with your own model keys or the ChatGPT plan you already have, "
-    "and the core is MIT licensed. A paid plan later bundles the models; nothing open "
+    "and the core is open source under the AGPL. A paid plan later bundles the models; nothing open "
     "today moves behind it. <a href=\"/open-source#pricing\">What will cost money</a>."
 )
 

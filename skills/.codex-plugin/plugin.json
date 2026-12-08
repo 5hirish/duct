@@ -8,7 +8,7 @@
   },
   "homepage": "https://getduct.ai/skills",
   "repository": "https://github.com/5hirish/duct",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "keywords": ["launch", "seo", "open-graph", "analytics", "llms-txt", "marketing"],
   "skills": ["./launch-check"],
   "interface": {

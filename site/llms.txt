@@ -1,6 +1,6 @@
 # Duct
 
-> Duct (Duct AI) is an open-source (MIT) AI marketing agent: a growth analyst with every login. It is for marketers, solo business owners and small teams. It connects Google Ads, GA4, Search Console, Mixpanel, Stripe and nine more tools, reads across all of them at once, finds what needs to change, and changes it when you approve. It remembers what it learns about your business. Desktop app for Mac, Windows and Linux, free with your own model keys or a ChatGPT subscription; self-hostable; source at https://github.com/5hirish/duct. This site is published in English, Spanish, Brazilian Portuguese, German, Japanese and Simplified Chinese.
+> Duct (Duct AI) is an open-source (AGPL) AI marketing agent: a growth analyst with every login. It is for marketers, solo business owners and small teams. It connects Google Ads, GA4, Search Console, Mixpanel, Stripe and nine more tools, reads across all of them at once, finds what needs to change, and changes it when you approve. It remembers what it learns about your business. Desktop app for Mac, Windows and Linux, free with your own model keys or a ChatGPT subscription; self-hostable; source at https://github.com/5hirish/duct. This site is published in English, Spanish, Brazilian Portuguese, German, Japanese and Simplified Chinese.
 
 Duct is built and maintained by Shirish Kadam in Spain. It answers questions a single dashboard cannot ("why did signups drop last week", "which content converts", "where is the ads budget leaking") by reading the tools together rather than one at a time, and every number in an answer is re-checked by a verification sub-agent before it reaches you.
 
@@ -23,7 +23,7 @@ Duct is built and maintained by Shirish Kadam in Spain. It answers questions a s
 - [Home](https://getduct.ai/): What Duct does, the 30-second film, and the download.
 - [Download](https://getduct.ai/download): The whole picture in one window: the desktop app for Mac, Windows and Linux. Free, no credit card.
 - [Compare](https://getduct.ai/compare): Duct beside Claude Cowork and n8n, by job: where each is the right call, what each connects, cross-tool questions, who approves a change, licence and price. Checked September 29, 2026.
-- [Open source](https://getduct.ai/open-source): Why it is MIT, what runs where in the desktop app versus a self-hosted install, how to self-host, and the pricing promise.
+- [Open source](https://getduct.ai/open-source): Why it is open source, what runs where in the desktop app versus a self-hosted install, how to self-host, and the pricing promise.
 - [Your MCP servers in Duct](https://getduct.ai/mcp): Connect your own tools to Duct's agent over MCP: OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare in one click, any other public Streamable HTTP server by its address. Read-only tools run straight away; anything else waits for approval. Used by the insights chat today.
 - [Use Duct from your agent](https://getduct.ai/connect-agent): Duct's own MCP server, https://mcp.getduct.ai/mcp, for Claude Code, Codex, Cursor, Gemini CLI, VS Code, OpenCode, Claude and ChatGPT, running on the AI plan the person already pays for; Duct calls no model for it. Add the address, sign in with the browser, choose what the agent may do and on which projects, and click Allow; a token works where there is no browser. Project setup is always allowed; working alongside the person is opt-in: reading connected tools with totals Duct reconciled, searching and adding to memory, and writing briefs with Duct's playbook (start_run, or the insights_brief slash command in Claude Code and Gemini CLI) that are saved in Duct. Proposing changes to ad and tag accounts, drafting posts and making images on the person's own keys stay off until turned on. Whatever is allowed, an agent can never approve or apply a change, publish, connect a tool or see a password or key, and changes it proposes wait for approval in Duct. Google Analytics, Search Console, Google Ads and Tag Manager data stay inside Duct's own agent for now.
 - [Agent skills](https://getduct.ai/skills): Duct's open-source skills for Claude Code, Codex, Cursor and other coding agents, installed with `npx skills add 5hirish/duct`, or as a Claude Code or Codex plugin from Duct's own catalogue (`claude plugin marketplace add 5hirish/duct`, `codex plugin marketplace add 5hirish/duct`). The first, launch-check, reads a live site and the repository behind it, checks what the page promises against what the code does, scores six areas out of 100 (measurement 25, claims 20, search 20, social card 15, answer engines 10, first impression 10) and ranks three fixes, each applied only on a yes. No account, nothing sent to Duct.
@@ -56,7 +56,7 @@ The blog and the changelog are English only.
 Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux.
 
 **Is it free?**
-Yes. The core is MIT licensed and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open.
+Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open.
 
 **Does it change my accounts without asking?**
 No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look.
@@ -109,7 +109,7 @@ Fact sheets rendered from the repository's `docs/` folder; the file named on eac
 
 ## Open source
 
-- [Duct on GitHub](https://github.com/5hirish/duct): MIT licensed end to end: FastAPI backend, the agents, the Next.js app and a Tauri v2 desktop shell. The downloaded app is a thin shell over the hosted API with model keys in the OS keychain; a self-host build bundles the backend.
+- [Duct on GitHub](https://github.com/5hirish/duct): AGPL licensed end to end: FastAPI backend, the agents, the Next.js app and a Tauri v2 desktop shell. The downloaded app is a thin shell over the hosted API with model keys in the OS keychain; a self-host build bundles the backend.
 - [Contributing](https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md): Setup, the checks CI runs, and the conventions. Agent-written contributions are welcome; the PR template asks where an agent helped so a reviewer knows where to look hardest.
 - [Discussions](https://github.com/5hirish/duct/discussions): Questions, ideas and design debate.
 - [Changelog](https://github.com/5hirish/duct/blob/main/CHANGELOG.md)

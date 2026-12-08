@@ -34,7 +34,7 @@
 <meta property="og:site_name" content="Duct"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Claude Codeマーケティングスキル：launch-check（Duct提供）"/>
-<meta name="twitter:description" content="サイトのローンチ準備はできていますか？エージェントに尋ねてみましょう。ページが謳っている内容とコードの動作を照合します。アカウント不要、MIT。"/>
+<meta name="twitter:description" content="サイトのローンチ準備はできていますか？エージェントに尋ねてみましょう。ページが謳っている内容とコードの動作を照合します。アカウント不要、オープンソース。"/>
 <meta name="twitter:image" content="https://getduct.ai/assets/og/skills.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Ductブログ" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"ja","name":"Claude Codeマーケティングスキル：launch-check（Duct提供）","url":"https://getduct.ai/ja/skills","description":"Claude Code、Codex、Cursor向けのオープンソースマーケティングスキル。launch-checkは公開サイトとリポジトリを読み込み、ローンチをスコア化して3つの修正に順位を付けます。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"対応しているエージェントは？","acceptedAnswer":{"@type":"Answer","text":"Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot、Windsurf、Zed、およびSKILL.mdを読み取るすべてのエージェント。"}},{"@type":"Question","name":"サイトやコードがDuctに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。お使いのエージェントが独自のツールで読み取ります。処理の過程にDuctのサーバー、アカウント、APIキーは介在しません。"}},{"@type":"Question","name":"スコアはどのように算出されますか？","acceptedAnswer":{"@type":"Answer","text":"各領域は100点から始まります。不合格は25点減点、警告は10点減点です。85以上は準備完了、70〜84は修正後に準備完了、55〜69は要改善、55未満は準備未完了となります。確認できない項目は未検証とマークされ、減点されません。"}},{"@type":"Question","name":"リポジトリを開いておく必要がありますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。ただし、最も効果的な指摘事項はコードから得られます。コードがない場合は公開ページをチェックし、残りを未検証とマークします。"}},{"@type":"Question","name":"費用はいくらですか？","acceptedAnswer":{"@type":"Answer","text":"費用はかかりません。MITライセンスで提供され、エージェント自身のモデルで実行され、約10分間で最大10ページを読み取ります。"}},{"@type":"Question","name":"更新または削除を行うにはどうすればよいですか？","acceptedAnswer":{"@type":"Answer","text":"npx skills updateで更新し、npx skills remove launch-checkで削除します。インストーラーは匿名でインストール数を計測します。DO_NOT_TRACK=1を設定すると停止できます。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"対応しているエージェントは？","acceptedAnswer":{"@type":"Answer","text":"Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot、Windsurf、Zed、およびSKILL.mdを読み取るすべてのエージェント。"}},{"@type":"Question","name":"サイトやコードがDuctに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。お使いのエージェントが独自のツールで読み取ります。処理の過程にDuctのサーバー、アカウント、APIキーは介在しません。"}},{"@type":"Question","name":"スコアはどのように算出されますか？","acceptedAnswer":{"@type":"Answer","text":"各領域は100点から始まります。不合格は25点減点、警告は10点減点です。85以上は準備完了、70〜84は修正後に準備完了、55〜69は要改善、55未満は準備未完了となります。確認できない項目は未検証とマークされ、減点されません。"}},{"@type":"Question","name":"リポジトリを開いておく必要がありますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。ただし、最も効果的な指摘事項はコードから得られます。コードがない場合は公開ページをチェックし、残りを未検証とマークします。"}},{"@type":"Question","name":"費用はいくらですか？","acceptedAnswer":{"@type":"Answer","text":"費用はかかりません。AGPLライセンスで提供され、エージェント自身のモデルで実行され、約10分間で最大10ページを読み取ります。"}},{"@type":"Question","name":"更新または削除を行うにはどうすればよいですか？","acceptedAnswer":{"@type":"Answer","text":"npx skills updateで更新し、npx skills remove launch-checkで削除します。インストーラーは匿名でインストール数を計測します。DO_NOT_TRACK=1を設定すると停止できます。"}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"ja","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://getduct.ai/ja/"},{"@type":"ListItem","position":2,"name":"Agent Skills","item":"https://getduct.ai/ja/skills"}]}
@@ -257,7 +257,7 @@
 <p class="hero-sub">コーディングエージェントがサイトとそのコードを読み取り、ローンチを100点満点で評価し、承認を得て最大3つの問題を修正します。</p>
 <div class="cmd">
 <div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="hero" aria-label="インストールコマンドをコピー"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>コピー</span></button></div>
-<p class="sk-after">次にエージェントに質問します：「サイトはローンチの準備ができていますか？」 無料で MIT ライセンス。アカウント不要、Duct へのデータ送信なし、お客様の同意なしの変更なし。</p>
+<p class="sk-after">次にエージェントに質問します：「サイトはローンチの準備ができていますか？」 無料で AGPL ライセンス。アカウント不要、Duct へのデータ送信なし、お客様の同意なしの変更なし。</p>
 <div class="agents"><p class="agents-label">対応環境</p><ul><li><img src="/assets/icons/claude.svg" width="18" height="18" alt=""/>Claude Code</li><li><img src="/assets/icons/openai-ads.svg" width="18" height="18" alt=""/>Codex</li><li><img src="/assets/icons/cursor.svg" width="18" height="18" alt=""/>Cursor</li><li><img src="/assets/icons/gemini.svg" width="18" height="18" alt=""/>Gemini CLI</li><li><img src="/assets/icons/github-copilot.svg" width="18" height="18" alt=""/>Copilot</li><li><img src="/assets/icons/windsurf.svg" width="18" height="18" alt=""/>Windsurf</li><li><img src="/assets/icons/zed.svg" width="18" height="18" alt=""/>Zed</li></ul></div>
 <details class="sk-more">
 <summary>代わりにClaude CodeまたはCodexプラグイン</summary>
@@ -413,7 +413,7 @@ $ grep -rn "capture(" src/
 </details>
 <details class="faq-item">
 <summary class="faq-q">費用はいくらですか？</summary>
-<p class="faq-a">費用はかかりません。MITライセンスで提供され、エージェント自身のモデルで実行され、約10分間で最大10ページを読み取ります。</p>
+<p class="faq-a">費用はかかりません。AGPLライセンスで提供され、エージェント自身のモデルで実行され、約10分間で最大10ページを読み取ります。</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">更新または削除を行うにはどうすればよいですか？</summary>
