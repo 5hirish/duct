@@ -87,7 +87,9 @@ SELECT_DESCRIPTION = (
     "remember the choice for future sessions. Call it when a source is 'available' or "
     "when the user asks to switch accounts. If there is exactly one candidate it is "
     "selected silently; if there are several the user is asked to pick. Pass account_id "
-    "only when the user has already named the account they want."
+    "only when the user has already named the account they want: its id, or the name or "
+    "domain they used. A name is matched against the accounts the provider lists; it is "
+    "never stored as an id."
 )
 
 CONNECT_DESCRIPTION = (
@@ -98,6 +100,19 @@ CONNECT_DESCRIPTION = (
     "do, continue with what you have and state in your output which source was missing "
     "and what that leaves unverified. Never ask twice for the same connector in one "
     "session."
+)
+
+
+# A chat outside any project has nothing to bind an account to and nothing to
+# act for, so SelectAccount, RequestConnection and the change tools are not
+# mounted. Without saying so, the agent read "available — call SelectAccount"
+# with no such tool, then told the person Duct was broken or that it had no
+# write access (2026-12-08). Shared with FetchData's answer.
+NO_PROJECT_NOTE = (
+    "This chat is not in a project. Choosing an account and making changes both "
+    "belong to a project, so neither is possible here; this is not a fault and not "
+    "a missing permission. Tell the person to create or open a project "
+    "(Projects, then New project) and ask again there."
 )
 
 
@@ -137,7 +152,10 @@ def _sources_sync(*, user_id: UUID | None, project_id: UUID | None) -> dict:
 
     with next(db_session()) as db:
         sources = list_data_sources(db, user_id=user_id, project_id=project_id)
-    return {"sources": [s.as_dict() for s in sources]}
+    out: dict = {"sources": [s.as_dict() for s in sources]}
+    if project_id is None:
+        out = {"project": None, "note": NO_PROJECT_NOTE, **out}
+    return out
 
 
 def _source_sync(connector_id: str, *, user_id: UUID | None, project_id: UUID | None) -> dict | None:
@@ -357,6 +375,40 @@ class _NoArgs(BaseModel):
 # Tool bodies — harness-neutral, so a second binder needs no new logic
 # ---------------------------------------------------------------------------
 
+def _account_key(value: str) -> str:
+    """A name or id reduced to what a person would type: no scheme, no
+    ``sc-domain:``, no ``www.``, no trailing slash, any case."""
+    key = value.strip().lower()
+    for prefix in ("sc-domain:", "https://", "http://", "www."):
+        if key.startswith(prefix):
+            key = key[len(prefix):]
+    return key.rstrip("/")
+
+
+def _match_account(wanted: str, candidates: list[dict]) -> dict | None:
+    """The one candidate ``wanted`` names, by id or by name; None unless exactly one.
+
+    Exact id first, then the same id or name once scheme and case are gone
+    ("getduct.ai" names "sc-domain:getduct.ai" and the property "getduct.ai"),
+    then a name that contains it. Two matches at any step is not a match: the
+    person is asked instead of Duct guessing.
+    """
+    exact = [c for c in candidates if c.get("account_id") == wanted]
+    if len(exact) == 1:
+        return exact[0]
+    key = _account_key(wanted)
+    if not key:
+        return None
+    same = [
+        c for c in candidates
+        if key in {_account_key(str(c.get("account_id") or "")), _account_key(str(c.get("account_name") or ""))}
+    ]
+    if same:
+        return same[0] if len(same) == 1 else None
+    within = [c for c in candidates if key in _account_key(str(c.get("account_name") or ""))]
+    return within[0] if len(within) == 1 else None
+
+
 async def _select_account(
     connector_id: str,
     account_id: str,
@@ -374,14 +426,8 @@ async def _select_account(
     if source is None:
         return {"status": "unknown_connector", "connector_id": connector_id}
 
-    # The user already named one — take it.
-    if account_id.strip():
-        return await _run(
-            _bind_sync, connector_id, account_id.strip(), "",
-            user_id=user_id, project_id=project_id,
-        )
-
-    if source["status"] == "bound":
+    wanted = account_id.strip()
+    if source["status"] == "bound" and not wanted:
         return {
             "status": "already_selected",
             "connector_id": connector_id,
@@ -399,10 +445,10 @@ async def _select_account(
         }
 
     candidates = [c for c in source.get("stored_accounts", []) if c.get("account_id")]
-    if not candidates:
-        # Authorized but no account chosen — ask the provider what exists.
-        # This is the lookup the wizard's dropdown did.
-        candidates = [
+    if not candidates or (wanted and _match_account(wanted, candidates) is None):
+        # Authorized but no account chosen, or one named that is not stored
+        # yet: ask the provider what exists. The lookup the wizard's dropdown did.
+        live = [
             {
                 "account_id": str(a.get("id") or a.get("account_id") or ""),
                 "account_name": str(a.get("name") or a.get("account_name") or ""),
@@ -410,9 +456,38 @@ async def _select_account(
             for a in await _run(_live_accounts_sync, connector_id, user_id=user_id, project_id=project_id)
             if isinstance(a, dict)
         ]
-        candidates = [c for c in candidates if c["account_id"]]
+        known = {c["account_id"] for c in candidates}
+        candidates += [c for c in live if c["account_id"] and c["account_id"] not in known]
 
-    if len(candidates) == 1:
+    if wanted:
+        # The model names an account the way the person did ("getduct.ai"),
+        # which is rarely the provider's id ("properties/123"). Binding the
+        # name as an id stored an account no read could use; only an account
+        # the provider listed is ever bound.
+        match = _match_account(wanted, candidates)
+        if match is not None:
+            return await _run(
+                _bind_sync, connector_id, match["account_id"], match.get("account_name", ""),
+                user_id=user_id, project_id=project_id,
+            )
+        if not candidates:
+            return {
+                "status": "needs_setup",
+                "connector_id": connector_id,
+                "message": (
+                    f"Could not list the {source['label']} accounts to check {wanted!r} "
+                    "against, so nothing was chosen. Ask the user to choose it in the Toolbox."
+                ),
+            }
+        if pause is None:
+            return {
+                "status": "no_match",
+                "connector_id": connector_id,
+                "requested": wanted,
+                "candidates": candidates,
+                "message": f"No {source['label']} account matches {wanted!r}. Pick one of the candidates.",
+            }
+    elif len(candidates) == 1:
         # Never ask a question with one possible answer.
         only = candidates[0]
         return await _run(

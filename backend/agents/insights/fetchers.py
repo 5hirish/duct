@@ -345,7 +345,7 @@ def fetch_entity(
     with next(db_session()) as db:
         source = get_data_source(db, spec.connector_id, user_id=user_id, project_id=project_id)
         if source is None or source.status != STATUS_BOUND or not source.account_id:
-            return _not_ready(spec, source)
+            return _not_ready(spec, source, project_id)
         account_id = source.account_id
         creds = resolve_read_credentials(
             db,
@@ -461,8 +461,17 @@ def fetch_entity(
     }
 
 
-def _not_ready(spec: FetchSpec, source: Any) -> dict[str, Any]:
+def _not_ready(spec: FetchSpec, source: Any, project_id: Any = None) -> dict[str, Any]:
     """The connector is missing or unbound — say which, and what fixes it."""
+    if project_id is None and source is not None and source.status != "not_connected":
+        from agents.core.connector_tools import NO_PROJECT_NOTE
+
+        return {
+            "status": "no_project",
+            "entity_id": spec.entity_id,
+            "connector_id": spec.connector_id,
+            "message": NO_PROJECT_NOTE,
+        }
     if source is None or source.status == "not_connected":
         return {
             "status": "not_connected",
