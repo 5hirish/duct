@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  notEditedYet,
+  proposalsKept,
+  topReasons,
+  waitingVideo,
   addCut,
   appliedIsCurrent,
   clock,
@@ -50,6 +54,37 @@ describe("clock and names", () => {
     expect(percent({ done: 9, total: 3 })).toBe(100);
     expect(percent({ stage: "audio" })).toBeNull();
     expect(percent(null)).toBeNull();
+  });
+});
+
+describe("the list of videos", () => {
+  const rows = [
+    { id: "c", status: "new", folder: { grant_id: "g" }, path: "takes/c.mov", cuts: null },
+    { id: "b", status: "proposed", folder: { grant_id: "g" }, path: "takes/b.mov", cuts: { on: 3, by_reason: { filler: 2, retake: 1 } } },
+    { id: "a", status: "proposed", folder: { grant_id: "other" }, path: "takes/a.mov", cuts: { on: 1, by_reason: { tic: 1 } } },
+  ];
+
+  it("features the newest video whose cuts are waiting, and none when nothing waits", () => {
+    expect(waitingVideo(rows).id).toBe("b");
+    expect(waitingVideo([rows[0]])).toBeNull();
+    expect(waitingVideo(null)).toBeNull();
+  });
+
+  it("names the largest reasons first, and stops at what the card has room for", () => {
+    const byReason = { tic: 2, filler: 9, retake: 2, clarity: 0, awkward: 1, yours: 1 };
+    expect(topReasons(byReason, 3)).toEqual([["filler", 9], ["retake", 2], ["tic", 2]]);
+    expect(topReasons(undefined)).toEqual([]);
+  });
+
+  it("lists the recordings that are not a video yet, latest name first, without Duct's own renders", () => {
+    const files = ["takes/2026-12-01.mov", "takes/2026-12-08.mov", "takes/b.mov", "takes/b.edited.mp4", "takes/b.edited-2.mp4", "takes/a.mov"];
+    expect(notEditedYet(files, rows, "g")).toEqual(["takes/a.mov", "takes/2026-12-08.mov", "takes/2026-12-01.mov"]);
+  });
+
+  it("says how many of Duct's proposals the person kept, their own cuts aside", () => {
+    const cuts = [{ why: "filler" }, { why: "retake", off: true }, { why: "tic" }, { why: "yours" }];
+    expect(proposalsKept({ cuts })).toBe(67);
+    expect(proposalsKept({ cuts: [{ why: "yours" }] })).toBeNull();
   });
 });
 

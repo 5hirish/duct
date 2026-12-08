@@ -11,7 +11,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FileVideo, FolderPlus } from "lucide-react";
+import { FolderPlus, Lock } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { addVideo } from "@/lib/editorApi";
 import { probeBody, titleFromPath } from "@/lib/editor";
@@ -38,7 +38,8 @@ async function speechKeyIsSet() {
   return Boolean(await getProviderKey("openrouter"));
 }
 
-async function probeRecording(grantId, path) {
+/** Measure a recording: a second or two, on this computer. */
+export async function probeRecording(grantId, path) {
   return runJob({ job: EditorJob.PROBE, grantId, request: { path } });
 }
 
@@ -111,13 +112,15 @@ export default function NewVideoDialog({
     return q ? (files || []).filter((f) => f.toLowerCase().includes(q)) : files || [];
   }, [files, filter]);
 
+  const folder = grants.find((g) => g.grant_id === grantId);
+  const folderName = folder?.name;
+
   async function addFolder() {
     const folder = await folders.add();
     if (folder) setGrantId(folder.grant_id);
   }
 
   async function submit() {
-    const folder = grants.find((g) => g.grant_id === grantId);
     if (!folder || !path || busy) return;
     setBusy(true);
     setProblem(null);
@@ -134,7 +137,7 @@ export default function NewVideoDialog({
 
   return (
     <Dialog open={open} onOpenChange={busy ? undefined : onOpenChange}>
-      <DialogContent className="gap-5">
+      <DialogContent className="max-w-3xl gap-5">
         <DialogHeader>
           <DialogTitle><Trans>New video</Trans></DialogTitle>
           <DialogDescription>
@@ -142,23 +145,56 @@ export default function NewVideoDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-6">
+        {/* A container, so the tiles count the dialog's width and not the window's. */}
+        <div className="@container flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="editor-folder"><Trans>Which recording</Trans></Label>
-            <div className="flex flex-wrap items-center gap-2">
-              {grants.length > 0 && (
+            <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+              <Label htmlFor={grants.length > 1 ? "editor-folder" : undefined}><Trans>Which recording</Trans></Label>
+              {grants.length > 1 ? (
                 <Select value={grantId} onValueChange={setGrantId} disabled={busy}>
-                  <SelectTrigger id="editor-folder" className="min-w-40 flex-1">
+                  <SelectTrigger id="editor-folder" size="sm" className="max-w-56" aria-label={t`Folder`}>
                     <SelectValue placeholder={t`Choose a folder`} />
                   </SelectTrigger>
                   <SelectContent>
                     {grants.map((g) => <SelectItem key={g.grant_id} value={g.grant_id}>{g.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
+              ) : (
+                folder && <span className="truncate text-xs text-muted-foreground"><Trans>In {folderName}</Trans></span>
               )}
-              <Button type="button" variant="outline" onClick={addFolder} disabled={busy}>
-                <FolderPlus aria-hidden="true" /> <Trans>Add a folder</Trans>
-              </Button>
+            </div>
+
+            {files?.length > FILTER_FROM && (
+              <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t`Filter by name`} aria-label={t`Filter recordings by name`} />
+            )}
+            {/* Padded so a tile's focus ring is not clipped by the scroll box. */}
+            <div role="radiogroup" aria-label={t`Recordings in this folder`} className="-m-1 grid max-h-64 grid-cols-1 gap-2 overflow-y-auto p-1 @md:grid-cols-2 @xl:grid-cols-3">
+              {shown.map((file) => (
+                <button
+                  key={file}
+                  type="button"
+                  role="radio"
+                  aria-checked={file === path}
+                  disabled={busy}
+                  onClick={() => setPath(file)}
+                  className={cn(
+                    "flex min-h-16 min-w-0 flex-col gap-1 rounded-lg border px-3 py-2 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30",
+                    file === path && "border-primary bg-primary/5 hover:bg-primary/5",
+                  )}
+                >
+                  <span className="line-clamp-2 text-sm font-medium break-words">{titleFromPath(file)}</span>
+                  <span className="w-full truncate text-xs text-muted-foreground">{file}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={addFolder}
+                className="flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-3 py-2 text-center outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30"
+              >
+                <span className="flex items-center gap-1.5 text-sm font-medium"><FolderPlus className="size-4" aria-hidden="true" /> <Trans>Add a folder</Trans></span>
+                <span className="text-xs text-muted-foreground"><Trans>Nothing uploads</Trans></span>
+              </button>
             </div>
 
             {grants.length === 0 ? (
@@ -166,51 +202,25 @@ export default function NewVideoDialog({
                 <Trans>Add the folder your recordings are in. Duct reads them there and saves the edit beside them. Nothing uploads.</Trans>
               </p>
             ) : files === null ? (
-              <p className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Spinner /> <Trans>Looking in the folder</Trans>
               </p>
             ) : files.length === 0 && !problem ? (
-              <p className="py-3 text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 <Trans>No recordings in this folder. Duct reads mp4, mov, m4v, mkv and webm, and audio files.</Trans>
               </p>
+            ) : shown.length === 0 && files.length > 0 ? (
+              <p className="text-xs text-muted-foreground"><Trans>Nothing matches.</Trans></p>
             ) : (
-              files.length > 0 && (
-                <>
-                  {files.length > FILTER_FROM && (
-                    <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t`Filter by name`} aria-label={t`Filter recordings by name`} />
-                  )}
-                  <ul role="radiogroup" aria-label={t`Recordings in this folder`} className="flex max-h-52 flex-col gap-0.5 overflow-y-auto rounded-lg border p-1">
-                    {shown.map((file) => (
-                      <li key={file}>
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={file === path}
-                          disabled={busy}
-                          onClick={() => setPath(file)}
-                          className={cn(
-                            "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30",
-                            file === path && "bg-secondary font-medium",
-                          )}
-                        >
-                          <FileVideo className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                          <span className="min-w-0 truncate">{file}</span>
-                        </button>
-                      </li>
-                    ))}
-                    {shown.length === 0 && <li className="px-2 py-1.5 text-xs text-muted-foreground"><Trans>Nothing matches.</Trans></li>}
-                  </ul>
-                  {truncated && (
-                    <p className="text-xs text-muted-foreground"><Trans>This folder is large, so not everything is listed. Attach the folder the recording is in.</Trans></p>
-                  )}
-                </>
+              truncated && (
+                <p className="text-xs text-muted-foreground"><Trans>This folder is large, so not everything is listed. Attach the folder the recording is in.</Trans></p>
               )
             )}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Label><Trans>How hard to cut</Trans></Label>
-            <LevelPicker value={level} onChange={setLevel} label={t`How hard to cut`} disabled={busy} />
+            <LevelPicker value={level} onChange={setLevel} label={t`How hard to cut`} disabled={busy} layout="row" />
           </div>
 
           {!keyed && (
@@ -224,12 +234,13 @@ export default function NewVideoDialog({
           <EditorProblemNotice problem={problem} />
         </div>
 
-        {/* What leaves the computer is said where the button is, on a line
-            of its own: beside the buttons it wrapped to four. */}
-        <p className="text-xs text-muted-foreground">
-          <Trans>On your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
-        </p>
+        {/* What leaves the computer is said where the button is. Its auto
+            margin keeps it left in the row and in the phone's stack alike. */}
         <DialogFooter>
+          <p className="mr-auto flex max-w-80 items-start gap-2 self-center text-xs text-muted-foreground">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <Trans>On your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
+          </p>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}><Trans>Cancel</Trans></Button>
           <Button onClick={submit} disabled={!path || busy || !keyed}>
             {busy && <Spinner />} <Trans>Propose cuts</Trans>

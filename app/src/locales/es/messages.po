@@ -252,7 +252,7 @@ msgstr "{0} a las {1}"
 msgid "{0} failed"
 msgstr "{0} falló"
 
-#. placeholder {0}: clock(rendered)
+#. placeholder {0}: clock(kept)
 #. placeholder {1}: clock(video.probe?.seconds)
 #: src/components/editor/VideoCard.jsx
 msgid "{0} from {1}"
@@ -300,6 +300,11 @@ msgstr "{0} publicaciones planificadas se perdieron. Ajusta los mejores temas en
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{0} read · {1} failed"
 msgstr "{0} leído · {1} fallido"
+
+#. placeholder {0}: clock(source)
+#: src/components/editor/VideoHero.jsx
+msgid "{0} recorded"
+msgstr "{0} de grabación"
 
 #. placeholder {0}: meta.rows
 #: src/components/workspace/ActivityRow.jsx
@@ -476,9 +481,22 @@ msgstr "{crawledPages, plural, one {# página} other {# páginas}}"
 #~ msgid "{customCount, plural, one {# connected} other {# connected}}"
 #~ msgstr "{customCount, plural, one {# conectado} other {# conectados}}"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
+msgstr "{cuts, plural, one {# corte aplicado} other {# cortes aplicados}}"
+
+#: src/app/(app)/editor/page.jsx
+msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to review}}"
+msgstr "{cuts, plural, one {# corte listo para revisar} other {# cortes listos para revisar}}"
+
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, one {# corte} other {# cortes}}"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
+msgstr "{cuts, plural, one {corte aplicado} other {cortes aplicados}}"
 
 #: src/components/content/PlanViewport.jsx
 msgid "{dayCount, plural, one {# day} other {# days}}"
@@ -1906,6 +1924,11 @@ msgstr "Abandonar esta conversación y empezar una nueva (lo que produjo se mant
 msgid "About"
 msgstr "Acerca de"
 
+#. placeholder {0}: clock(spoken)
+#: src/components/editor/VideoHero.jsx
+msgid "About {0} of talking cut, plus the long pauses"
+msgstr "Se cortan unos {0} de habla, más las pausas largas"
+
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
@@ -2509,6 +2532,10 @@ msgstr "Hay otra edición en curso en este equipo. Espera a que termine y vuelve
 msgid "Another length"
 msgstr "Otra duración"
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Another recording"
+msgstr "Otra grabación"
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "another run for this project was going"
 msgstr "otra ejecución de este proyecto seguía en marcha"
@@ -3059,6 +3086,11 @@ msgstr "Estilos base"
 #~ msgid "Base styles the slide builder inlines for this format. Browse them in Library → Styles."
 #~ msgstr "Estilos base que el creador de diapositivas inserta para este formato. Explóralos en Biblioteca → Estilos."
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a habit word in a sample transcript"
+msgid "Basically,"
+msgstr "Básicamente,"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Behind the app"
 msgstr "Detrás de la app"
@@ -3466,6 +3498,7 @@ msgid "Channels"
 msgstr "Canales"
 
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr "Capítulos"
 
@@ -5625,9 +5658,14 @@ msgid "EC private key (PEM)"
 msgstr "Clave privada EC (PEM)"
 
 #: src/components/content/FormatLibrary.jsx
+#: src/components/editor/RecordingShelf.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Edit"
 msgstr "Editar"
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "Edit {title}"
+msgstr "Editar {title}"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Edit format"
@@ -5849,6 +5887,10 @@ msgstr "Cada informe que Duct escribe llega aquí, manteniendo cada versión."
 msgid "Every star helps the next team find Duct."
 msgstr "Cada estrella ayuda al siguiente equipo a encontrar Duct."
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "every time an invoice is paid, Solo moves a slice of it here."
+msgstr "cada vez que se cobra una factura, Solo mueve aquí una parte."
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Every type has results"
 #~ msgstr "Cada tipo tiene resultados"
@@ -5892,6 +5934,7 @@ msgstr "Evidencia: {evidence}"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/EditorDesktopHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -6217,6 +6260,10 @@ msgstr "Fijo, tu copia sustituye al integrado"
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "Las correcciones de una auditoría o una conversación llegan aquí para que las apruebes."
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Folder"
+msgstr "Carpeta"
+
 #: src/components/connections/FolderTiles.jsx
 msgid "Folder · this computer"
 msgstr "Carpeta · este equipo"
@@ -6347,6 +6394,10 @@ msgstr "desde"
 msgid "From"
 msgstr "Desde"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "from {source}"
+msgstr "de {source}"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
 #~ msgstr "De un repositorio privado, puede mencionar"
@@ -6354,6 +6405,10 @@ msgstr "Desde"
 #: src/app/(app)/connections/page.jsx
 msgid "From Ads Manager → Settings → API keys"
 msgstr "Desde Ads Manager → Configuración → Claves API"
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "From any folder on this computer"
+msgstr "De cualquier carpeta de este equipo"
 
 #: src/app/(app)/connections/page.jsx
 msgid "From Clarity → Settings → Data Export"
@@ -6880,6 +6935,10 @@ msgstr "Ayuda a configurar mis proyectos"
 msgid "Helps Duct fit its answers to your job"
 msgstr "Ayuda a Duct a adaptar sus respuestas a tu trabajo"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "Hi, I'm Maya from Solo."
+msgstr "Hola, soy Maya, de Solo."
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanList.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -6968,6 +7027,10 @@ msgstr "cada hora"
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "Reglas internas, la métrica que realmente te importa, cómo quieres que se te argumente. Esto prevalece si no coincide con la configuración anterior."
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how a freelancer sets tax aside without thinking about it."
+msgstr "cómo aparta un autónomo el dinero de los impuestos sin pensar en ello."
+
 #: src/app/(app)/audit/seo/page.jsx
 msgid "How does Google see your site?"
 msgstr "¿Cómo ve Google tu sitio?"
@@ -7002,6 +7065,10 @@ msgstr "¿Cómo va el crecimiento este mes?"
 msgid "How MCP connectors work"
 msgstr "Cómo funcionan los conectores MCP"
 
+#: src/components/editor/VideoHero.jsx
+msgid "How much of the recording stays"
+msgstr "Cuánto queda de la grabación"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "How posts sound and what they must (or must not) say."
 msgstr "Cómo suenan las publicaciones y qué deben (o no deben) decir."
@@ -7009,6 +7076,10 @@ msgstr "Cómo suenan las publicaciones y qué deben (o no deben) decir."
 #: src/components/artifacts/blocks/Sources.jsx
 msgid "How this was computed"
 msgstr "Cómo se calculó esto"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how you can,"
+msgstr "cómo puedes,"
 
 #: src/app/(app)/memory/page.jsx
 #~ msgid "How you like to be worked with. Every agent reads it; only you can see it."
@@ -7161,6 +7232,15 @@ msgstr "En {elsewhereLabel}, las publicaciones salen a través de {primaryLabel}
 #: src/components/content/AccountsTab.jsx
 msgid "In {elsewhereLabel}: pick the scheduler posts go out through"
 msgstr "En {elsewhereLabel}: elige el programador a través del que salen las publicaciones"
+
+#: src/components/editor/RecordingShelf.jsx
+#~ msgid "In {folder}"
+#~ msgstr ""
+
+#: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordingShelf.jsx
+msgid "In {folderName}"
+msgstr "En {folderName}"
 
 #: src/components/content/AccountsTab.jsx
 msgid "In {primaryLabel}, not linked yet"
@@ -9483,6 +9563,10 @@ msgstr "Nada les dice a los buscadores que se mantengan al margen"
 msgid "Nothing to report yet."
 msgstr "Nada que informar aún."
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Nothing uploads"
+msgstr "No se sube nada"
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
 msgstr "Nada urgente. Este sitio está en buen estado para las búsquedas."
@@ -9574,6 +9658,10 @@ msgstr "Los números aparecen aquí después de la primera publicación y al act
 #: src/components/content/PlanChanges.jsx
 msgid "Objective"
 msgstr "Objetivo"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "of Duct's cuts kept"
+msgstr "de los cortes de Duct conservados"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Off"
@@ -10202,6 +10290,10 @@ msgstr "Configuración de la organización → Cuentas de servicio → Añadir. 
 #: src/lib/userProfile.js
 msgid "Other"
 msgstr "Otro"
+
+#: src/app/(app)/editor/page.jsx
+msgid "Other videos"
+msgstr "Otros vídeos"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -11485,6 +11577,10 @@ msgstr "Grabaciones"
 msgid "Recordings in this folder"
 msgstr "Grabaciones en esta carpeta"
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Recordings, not edited yet"
+msgstr "Grabaciones aún sin editar"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "Recurring hashtags"
 msgstr "Hashtags recurrentes"
@@ -12022,6 +12118,10 @@ msgstr "Revisar cambios"
 msgid "Review first"
 msgstr "Revisar primero"
 
+#: src/components/editor/VideoHero.jsx
+msgid "Review the cut"
+msgstr "Revisar el corte"
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Review the plan"
 msgstr "Revisar el plan"
@@ -12433,6 +12533,10 @@ msgstr "Guardado {savedAtText}"
 #: src/components/content/PlanViewport.jsx
 msgid "Saved as your plan"
 msgstr "Guardado como tu plan"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Saved beside your recording"
+msgstr "Guardado junto a tu grabación"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Saved encrypted to your account and sent only to this server."
@@ -13556,6 +13660,10 @@ msgstr "El slug debe contener solo letras minúsculas, números y guiones."
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
 msgstr "SMB"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "So this is the tax pot."
+msgstr "Este es el bote de impuestos."
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Social posts"
@@ -15139,6 +15247,10 @@ msgstr "Series temporales"
 msgid "Time window"
 msgstr "Ventana de tiempo"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Timed on the cut video. They go under the description when you copy it."
+msgstr "Con los tiempos del vídeo ya cortado. Van debajo de la descripción al copiarla."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr "Midiendo la primera respuesta…"
@@ -15159,6 +15271,10 @@ msgstr "Hasta la fecha"
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
 msgstr "Hoy"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "today I want to show you"
+msgstr "hoy quiero enseñarte"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Token name"
@@ -15335,6 +15451,11 @@ msgstr "Tipo"
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Type your answer…"
 msgstr "Escribe tu respuesta…"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a filler word in a sample transcript"
+msgid "Um,"
+msgstr "Eh,"
 
 #: src/components/AppErrorPanel.jsx
 msgid "Unavailable"
@@ -15714,6 +15835,7 @@ msgstr "Clip de video"
 msgid "Video preview"
 msgstr "Vista previa del vídeo"
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
 msgid "Videos"
@@ -16579,6 +16701,10 @@ msgstr "Escribiendo el kit de publicación"
 #~ msgid "Writing the report · reading {names}"
 #~ msgstr "Escribiendo el informe · leyendo {names}"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Writing the video and its audio"
+msgstr "Escribiendo el vídeo y su audio"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Writing your report…"
@@ -17053,6 +17179,10 @@ msgstr "Tus claves API de proveedor"
 #: src/components/connections/McpConnectors.jsx
 msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "Tus proyectos de Railway: servicios, despliegues, registros y variables."
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Your recording stays in its folder. The render runs on this computer."
+msgstr "Tu grabación se queda en su carpeta. El render se hace en este equipo."
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your repo"

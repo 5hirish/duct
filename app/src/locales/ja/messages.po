@@ -252,7 +252,7 @@ msgstr "{0} {1}"
 msgid "{0} failed"
 msgstr "{0}が失敗しました"
 
-#. placeholder {0}: clock(rendered)
+#. placeholder {0}: clock(kept)
 #. placeholder {1}: clock(video.probe?.seconds)
 #: src/components/editor/VideoCard.jsx
 msgid "{0} from {1}"
@@ -300,6 +300,11 @@ msgstr "{0} 件の計画された投稿が見逃されました。それらの�
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{0} read · {1} failed"
 msgstr "{0} 読み込み · {1} 失敗"
+
+#. placeholder {0}: clock(source)
+#: src/components/editor/VideoHero.jsx
+msgid "{0} recorded"
+msgstr "録画 {0}"
 
 #. placeholder {0}: meta.rows
 #: src/components/workspace/ActivityRow.jsx
@@ -476,9 +481,22 @@ msgstr "{crawledPages, plural, other {# ページ}}"
 #~ msgid "{customCount, plural, one {# connected} other {# connected}}"
 #~ msgstr "{customCount, plural, other {# 接続済み}}"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
+msgstr "{cuts, plural, other {# 件のカットを適用}}"
+
+#: src/app/(app)/editor/page.jsx
+msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to review}}"
+msgstr "{cuts, plural, other {# 件のカットが確認待ち}}"
+
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, other {# 件のカット}}"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
+msgstr "{cuts, plural, other {適用したカット}}"
 
 #: src/components/content/PlanViewport.jsx
 msgid "{dayCount, plural, one {# day} other {# days}}"
@@ -1906,6 +1924,11 @@ msgstr "この会話を破棄して新しい会話を開始する（生成され
 msgid "About"
 msgstr "概要"
 
+#. placeholder {0}: clock(spoken)
+#: src/components/editor/VideoHero.jsx
+msgid "About {0} of talking cut, plus the long pauses"
+msgstr "発話 約 {0} をカット、長い間（ま）も短縮"
+
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
@@ -2509,6 +2532,10 @@ msgstr "このコンピュータで別の編集が実行中です。完了して
 msgid "Another length"
 msgstr "別の長さ"
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Another recording"
+msgstr "ほかの録画"
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "another run for this project was going"
 msgstr "このプロジェクトの別の実行がまだ続いていた"
@@ -3059,6 +3086,11 @@ msgstr "基本スタイル"
 #~ msgid "Base styles the slide builder inlines for this format. Browse them in Library → Styles."
 #~ msgstr "このフォーマットのためにスライドビルダーがインライン化する基本スタイルです。ライブラリ → スタイルで閲覧できます。"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a habit word in a sample transcript"
+msgid "Basically,"
+msgstr "基本的に、"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Behind the app"
 msgstr "アプリの裏側"
@@ -3466,6 +3498,7 @@ msgid "Channels"
 msgstr "チャネル"
 
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr "チャプター"
 
@@ -5625,9 +5658,14 @@ msgid "EC private key (PEM)"
 msgstr "EC秘密鍵 (PEM)"
 
 #: src/components/content/FormatLibrary.jsx
+#: src/components/editor/RecordingShelf.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Edit"
 msgstr "編集"
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "Edit {title}"
+msgstr "{title} を編集"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Edit format"
@@ -5849,6 +5887,10 @@ msgstr "Duct が作成するすべてのレポートはここに保存され、�
 msgid "Every star helps the next team find Duct."
 msgstr "すべての星が、次のチームがDuctを見つけるのに役立ちます。"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "every time an invoice is paid, Solo moves a slice of it here."
+msgstr "請求書の入金があるたびに、Solo がその一部をここに移します。"
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Every type has results"
 #~ msgstr "すべてのタイプに結果があります"
@@ -5892,6 +5934,7 @@ msgstr "証拠: {evidence}"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/EditorDesktopHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -6217,6 +6260,10 @@ msgstr "固定。あなたのコピーが組み込みの代わりになります
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "監査または会話からの修正は、あなたの承認のためにここに表示されます。"
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Folder"
+msgstr "フォルダ"
+
 #: src/components/connections/FolderTiles.jsx
 msgid "Folder · this computer"
 msgstr "フォルダ · このコンピュータ"
@@ -6347,6 +6394,10 @@ msgstr "から"
 msgid "From"
 msgstr "から"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "from {source}"
+msgstr "元は {source}"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
 #~ msgstr "非公開リポジトリについて触れてよい範囲"
@@ -6354,6 +6405,10 @@ msgstr "から"
 #: src/app/(app)/connections/page.jsx
 msgid "From Ads Manager → Settings → API keys"
 msgstr "Ads Manager → 設定 → APIキーから"
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "From any folder on this computer"
+msgstr "このコンピュータの任意のフォルダから"
 
 #: src/app/(app)/connections/page.jsx
 msgid "From Clarity → Settings → Data Export"
@@ -6880,6 +6935,10 @@ msgstr "プロジェクトのセットアップを支援"
 msgid "Helps Duct fit its answers to your job"
 msgstr "Ductがあなたの仕事に合った回答をするのに役立ちます。"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "Hi, I'm Maya from Solo."
+msgstr "こんにちは、Solo の Maya です。"
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanList.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -6968,6 +7027,10 @@ msgstr "毎時"
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "ハウスルール、実際に重視する指標、議論の仕方。これは上記のどの設定と矛盾しても優先されます。"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how a freelancer sets tax aside without thinking about it."
+msgstr "フリーランスが意識せずに税金分を取り分けておく方法です。"
+
 #: src/app/(app)/audit/seo/page.jsx
 msgid "How does Google see your site?"
 msgstr "Googleにはあなたのサイトがどう見えていますか？"
@@ -7002,6 +7065,10 @@ msgstr "今月のグロースの状況は？"
 msgid "How MCP connectors work"
 msgstr "MCPコネクタの仕組み"
 
+#: src/components/editor/VideoHero.jsx
+msgid "How much of the recording stays"
+msgstr "録画のうち残る割合"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "How posts sound and what they must (or must not) say."
 msgstr "投稿のトーンと、何を言うべきか（または言うべきでないか）。"
@@ -7009,6 +7076,10 @@ msgstr "投稿のトーンと、何を言うべきか（または言うべきで
 #: src/components/artifacts/blocks/Sources.jsx
 msgid "How this was computed"
 msgstr "計算方法"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how you can,"
+msgstr "どうすれば、"
 
 #: src/app/(app)/memory/page.jsx
 #~ msgid "How you like to be worked with. Every agent reads it; only you can see it."
@@ -7161,6 +7232,15 @@ msgstr "{elsewhereLabel}では、投稿は{primaryLabel}経由で公開されま
 #: src/components/content/AccountsTab.jsx
 msgid "In {elsewhereLabel}: pick the scheduler posts go out through"
 msgstr "{elsewhereLabel}：投稿に使用するスケジューラーを選択してください"
+
+#: src/components/editor/RecordingShelf.jsx
+#~ msgid "In {folder}"
+#~ msgstr ""
+
+#: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordingShelf.jsx
+msgid "In {folderName}"
+msgstr "{folderName} 内"
 
 #: src/components/content/AccountsTab.jsx
 msgid "In {primaryLabel}, not linked yet"
@@ -9484,6 +9564,10 @@ msgstr "検索エンジンを拒否する設定はありません"
 msgid "Nothing to report yet."
 msgstr "まだ報告することはありません。"
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Nothing uploads"
+msgstr "アップロードはされません"
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
 msgstr "緊急の課題はありません。このサイトは検索に対して良好な状態です。"
@@ -9575,6 +9659,10 @@ msgstr "最初の投稿が公開され、同期後に更新すると、ここに
 #: src/components/content/PlanChanges.jsx
 msgid "Objective"
 msgstr "目標"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "of Duct's cuts kept"
+msgstr "Duct のカットを採用"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Off"
@@ -10203,6 +10291,10 @@ msgstr "組織設定 → サービスアカウント → 追加。Ductが読み�
 #: src/lib/userProfile.js
 msgid "Other"
 msgstr "その他"
+
+#: src/app/(app)/editor/page.jsx
+msgid "Other videos"
+msgstr "ほかの動画"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -11486,6 +11578,10 @@ msgstr "録音"
 msgid "Recordings in this folder"
 msgstr "このフォルダ内の録画"
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Recordings, not edited yet"
+msgstr "まだ編集していない録画"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "Recurring hashtags"
 msgstr "繰り返し使われているハッシュタグ"
@@ -12023,6 +12119,10 @@ msgstr "変更をレビュー"
 msgid "Review first"
 msgstr "最初にレビュー"
 
+#: src/components/editor/VideoHero.jsx
+msgid "Review the cut"
+msgstr "カットを確認"
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Review the plan"
 msgstr "プランを確認"
@@ -12434,6 +12534,10 @@ msgstr "{savedAtText}に保存済み"
 #: src/components/content/PlanViewport.jsx
 msgid "Saved as your plan"
 msgstr "あなたのプランとして保存されました"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Saved beside your recording"
+msgstr "録画と同じ場所に保存"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Saved encrypted to your account and sent only to this server."
@@ -13557,6 +13661,10 @@ msgstr "スラッグは小文字の英字、数字、ハイフンのみを使用
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
 msgstr "SMB"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "So this is the tax pot."
+msgstr "これが税金用のポットです。"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Social posts"
@@ -15140,6 +15248,10 @@ msgstr "時系列"
 msgid "Time window"
 msgstr "時間枠"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Timed on the cut video. They go under the description when you copy it."
+msgstr "カット後の動画に合わせた時間です。説明をコピーすると、その下に入ります。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr "最初のレスポンスの時間を計測しています…"
@@ -15160,6 +15272,10 @@ msgstr "現在まで"
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
 msgstr "現状"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "today I want to show you"
+msgstr "今日お見せしたいのは、"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Token name"
@@ -15336,6 +15452,11 @@ msgstr "タイプ"
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Type your answer…"
 msgstr "回答を入力してください…"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a filler word in a sample transcript"
+msgid "Um,"
+msgstr "えーと、"
 
 #: src/components/AppErrorPanel.jsx
 msgid "Unavailable"
@@ -15715,6 +15836,7 @@ msgstr "動画クリップ"
 msgid "Video preview"
 msgstr "動画プレビュー"
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
 msgid "Videos"
@@ -16580,6 +16702,10 @@ msgstr "公開用キットを作成しています"
 #~ msgid "Writing the report · reading {names}"
 #~ msgstr "レポートを作成中 · {names}を読み込み中"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Writing the video and its audio"
+msgstr "映像と音声を書き出しています"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Writing your report…"
@@ -17054,6 +17180,10 @@ msgstr "プロバイダーAPIキー"
 #: src/components/connections/McpConnectors.jsx
 msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "あなたのRailwayプロジェクト：サービス、デプロイ、ログ、変数。"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Your recording stays in its folder. The render runs on this computer."
+msgstr "録画はフォルダに残ります。レンダリングはこのコンピュータで行います。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your repo"

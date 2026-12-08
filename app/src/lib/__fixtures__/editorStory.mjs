@@ -141,16 +141,33 @@ export const EDITOR_NEW = Object.freeze(base(2, {
   updated_at: "2026-09-14T08:55:00+00:00",
 }));
 
-/** A row of the list is a video without its words (`_summary` in routes/editor.py). */
+/**
+ * A row of the list is a video without its words, with its cut list in a few
+ * numbers (`_summary` in routes/editor.py).
+ */
 export function editorSummary(video) {
   const { transcript, cut, spec, list_id, applied, kit, ...row } = video;
-  return row;
+  return { ...row, cuts: cut ? cutCounts(cut, transcript.captions) : null, kept_seconds: applied?.compiled?.seconds?.cut ?? null };
+}
+
+// `_cut_counts` in routes/editor.py, kept here in plain script so the capture
+// tools can load this file without the app's modules.
+function cutCounts(cut, words) {
+  const on = cut.cuts.filter((c) => !c.off);
+  const by_reason = {};
+  let ms = 0;
+  for (const c of on) {
+    by_reason[c.why] = (by_reason[c.why] || 0) + 1;
+    ms += words[c.words[1]].endMs - words[c.words[0]].startMs;
+  }
+  return { on: on.length, by_reason, spoken_seconds: Math.round(ms / 100) / 10 };
 }
 
 /** What is in the attached folder, as the shell lists it. */
 export const EDITOR_FOLDER = FOLDER;
 export const EDITOR_RECORDINGS = Object.freeze([
   "takes/onboarding-retake.mov",
+  "takes/pricing-page-tour.mov",
   "takes/september-changelog.mp4",
   "takes/tax-pot-walkthrough.mov",
   "voiceover/pricing-page.m4a",

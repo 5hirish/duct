@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 import { MoreHorizontal, Trash2 } from "lucide-react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { clock } from "@/lib/editor";
 import { EditorStatus } from "@/lib/editorEnums";
 import { Badge } from "@/components/ui/badge";
@@ -27,20 +27,25 @@ const STATUS_VARIANT = {
 export default function VideoCard({ video, onDelete }) {
   const { i18n, t } = useLingui();
   const title = video.title || video.path;
-  const rendered = video.render?.seconds;
+  // How long the cut is: measured at Apply, and again by the render.
+  const kept = video.kept_seconds ?? video.render?.seconds;
+  const cuts = video.cuts?.on || 0;
   return (
-    <Card variant="interactive" size="sm" className="flex-row items-center gap-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    // The title's block has a floor, so on a phone the length and the badge
+    // go under it instead of crushing it to a few letters.
+    <Card variant="interactive" size="sm" className="flex-row flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
         <Link href={`/editor/${video.id}`} data-card-link className="truncate font-medium outline-none after:absolute after:inset-0">
           {title}
         </Link>
         <p className="truncate text-xs text-muted-foreground">
           {video.folder?.name} · {video.path}
+          {cuts > 0 && <> · <Plural value={cuts} one="# cut" other="# cuts" /></>}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <span className="text-xs tabular-nums text-muted-foreground">
-          {rendered ? t`${clock(rendered)} from ${clock(video.probe?.seconds)}` : clock(video.probe?.seconds)}
+          {kept ? t`${clock(kept)} from ${clock(video.probe?.seconds)}` : clock(video.probe?.seconds)}
         </span>
         <Badge variant={STATUS_VARIANT[video.status] || "secondary"}>{i18n._(STATUS_LABEL[video.status] || STATUS_LABEL[EditorStatus.NEW])}</Badge>
         {onDelete && (

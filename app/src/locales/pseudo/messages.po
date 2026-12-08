@@ -252,7 +252,7 @@ msgstr ""
 msgid "{0} failed"
 msgstr ""
 
-#. placeholder {0}: clock(rendered)
+#. placeholder {0}: clock(kept)
 #. placeholder {1}: clock(video.probe?.seconds)
 #: src/components/editor/VideoCard.jsx
 msgid "{0} from {1}"
@@ -299,6 +299,11 @@ msgstr ""
 #. placeholder {1}: group.failed
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{0} read · {1} failed"
+msgstr ""
+
+#. placeholder {0}: clock(source)
+#: src/components/editor/VideoHero.jsx
+msgid "{0} recorded"
 msgstr ""
 
 #. placeholder {0}: meta.rows
@@ -476,8 +481,21 @@ msgstr ""
 #~ msgid "{customCount, plural, one {# connected} other {# connected}}"
 #~ msgstr ""
 
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
+msgstr ""
+
+#: src/app/(app)/editor/page.jsx
+msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to review}}"
+msgstr ""
+
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
+msgstr ""
+
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
 msgstr ""
 
 #: src/components/content/PlanViewport.jsx
@@ -1900,6 +1918,11 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+#. placeholder {0}: clock(spoken)
+#: src/components/editor/VideoHero.jsx
+msgid "About {0} of talking cut, plus the long pauses"
+msgstr ""
+
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
@@ -2503,6 +2526,10 @@ msgstr ""
 msgid "Another length"
 msgstr ""
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Another recording"
+msgstr ""
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "another run for this project was going"
 msgstr ""
@@ -3053,6 +3080,11 @@ msgstr ""
 #~ msgid "Base styles the slide builder inlines for this format. Browse them in Library → Styles."
 #~ msgstr ""
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a habit word in a sample transcript"
+msgid "Basically,"
+msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Behind the app"
 msgstr ""
@@ -3460,6 +3492,7 @@ msgid "Channels"
 msgstr ""
 
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr ""
 
@@ -5619,8 +5652,13 @@ msgid "EC private key (PEM)"
 msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
+#: src/components/editor/RecordingShelf.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Edit"
+msgstr ""
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "Edit {title}"
 msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
@@ -5843,6 +5881,10 @@ msgstr ""
 msgid "Every star helps the next team find Duct."
 msgstr ""
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "every time an invoice is paid, Solo moves a slice of it here."
+msgstr ""
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Every type has results"
 #~ msgstr ""
@@ -5886,6 +5928,7 @@ msgstr ""
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/EditorDesktopHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -6211,6 +6254,10 @@ msgstr ""
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr ""
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Folder"
+msgstr ""
+
 #: src/components/connections/FolderTiles.jsx
 msgid "Folder · this computer"
 msgstr ""
@@ -6341,12 +6388,20 @@ msgstr ""
 msgid "From"
 msgstr ""
 
+#: src/components/editor/PublishPanel.jsx
+msgid "from {source}"
+msgstr ""
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
 #~ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 msgid "From Ads Manager → Settings → API keys"
+msgstr ""
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "From any folder on this computer"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -6874,6 +6929,10 @@ msgstr ""
 msgid "Helps Duct fit its answers to your job"
 msgstr ""
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "Hi, I'm Maya from Solo."
+msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanList.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -6962,6 +7021,10 @@ msgstr ""
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr ""
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how a freelancer sets tax aside without thinking about it."
+msgstr ""
+
 #: src/app/(app)/audit/seo/page.jsx
 msgid "How does Google see your site?"
 msgstr ""
@@ -6996,12 +7059,20 @@ msgstr ""
 msgid "How MCP connectors work"
 msgstr ""
 
+#: src/components/editor/VideoHero.jsx
+msgid "How much of the recording stays"
+msgstr ""
+
 #: src/components/content/BrandContextForm.jsx
 msgid "How posts sound and what they must (or must not) say."
 msgstr ""
 
 #: src/components/artifacts/blocks/Sources.jsx
 msgid "How this was computed"
+msgstr ""
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how you can,"
 msgstr ""
 
 #: src/app/(app)/memory/page.jsx
@@ -7154,6 +7225,15 @@ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "In {elsewhereLabel}: pick the scheduler posts go out through"
+msgstr ""
+
+#: src/components/editor/RecordingShelf.jsx
+#~ msgid "In {folder}"
+#~ msgstr ""
+
+#: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordingShelf.jsx
+msgid "In {folderName}"
 msgstr ""
 
 #: src/components/content/AccountsTab.jsx
@@ -9478,6 +9558,10 @@ msgstr ""
 msgid "Nothing to report yet."
 msgstr ""
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Nothing uploads"
+msgstr ""
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
 msgstr ""
@@ -9568,6 +9652,10 @@ msgstr ""
 
 #: src/components/content/PlanChanges.jsx
 msgid "Objective"
+msgstr ""
+
+#: src/components/editor/PublishPanel.jsx
+msgid "of Duct's cuts kept"
 msgstr ""
 
 #: src/components/content/AccountsTab.jsx
@@ -10196,6 +10284,10 @@ msgstr ""
 #: src/lib/usageApi.js
 #: src/lib/userProfile.js
 msgid "Other"
+msgstr ""
+
+#: src/app/(app)/editor/page.jsx
+msgid "Other videos"
 msgstr ""
 
 #: src/components/artifacts/blocks/Overview.jsx
@@ -11480,6 +11572,10 @@ msgstr ""
 msgid "Recordings in this folder"
 msgstr ""
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Recordings, not edited yet"
+msgstr ""
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "Recurring hashtags"
 msgstr ""
@@ -12017,6 +12113,10 @@ msgstr ""
 msgid "Review first"
 msgstr ""
 
+#: src/components/editor/VideoHero.jsx
+msgid "Review the cut"
+msgstr ""
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Review the plan"
 msgstr ""
@@ -12427,6 +12527,10 @@ msgstr ""
 
 #: src/components/content/PlanViewport.jsx
 msgid "Saved as your plan"
+msgstr ""
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Saved beside your recording"
 msgstr ""
 
 #: src/components/connections/McpConnectDialog.jsx
@@ -13550,6 +13654,10 @@ msgstr ""
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
+msgstr ""
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "So this is the tax pot."
 msgstr ""
 
 #: src/components/insights/desk/DeskReports.jsx
@@ -15134,6 +15242,10 @@ msgstr ""
 msgid "Time window"
 msgstr ""
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Timed on the cut video. They go under the description when you copy it."
+msgstr ""
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr ""
@@ -15153,6 +15265,10 @@ msgstr ""
 
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
+msgstr ""
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "today I want to show you"
 msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
@@ -15329,6 +15445,11 @@ msgstr ""
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Type your answer…"
+msgstr ""
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a filler word in a sample transcript"
+msgid "Um,"
 msgstr ""
 
 #: src/components/AppErrorPanel.jsx
@@ -15709,6 +15830,7 @@ msgstr ""
 msgid "Video preview"
 msgstr ""
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
 msgid "Videos"
@@ -16574,6 +16696,10 @@ msgstr ""
 #~ msgid "Writing the report · reading {names}"
 #~ msgstr ""
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Writing the video and its audio"
+msgstr ""
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Writing your report…"
@@ -17047,6 +17173,10 @@ msgstr ""
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Your Railway projects: services, deployments, logs and variables."
+msgstr ""
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Your recording stays in its folder. The render runs on this computer."
 msgstr ""
 
 #: src/components/settings/AgentAccess.jsx

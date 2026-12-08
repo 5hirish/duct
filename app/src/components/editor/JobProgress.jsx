@@ -31,8 +31,9 @@ function minutesLeft(share, startedAt, now) {
  * @param startedAt  When the job started (ms), for the time left.
  * @param now        The clock, passed in so a preview can hold it still.
  * @param onCancel   Stops the job; omit for a step that cannot be stopped.
+ * @param children   What the step is made of, under the bar (the render's checklist).
  */
-export default function JobProgress({ phase, progress, startedAt, now = Date.now(), onCancel }) {
+export default function JobProgress({ phase, progress, startedAt, now = Date.now(), onCancel, children }) {
   const { t } = useLingui();
   const share = percent(progress);
   const left = minutesLeft(share, startedAt, now);
@@ -64,6 +65,7 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
         {detail && <p className="shrink-0 text-xs tabular-nums text-muted-foreground">{detail}</p>}
       </div>
       {share != null && <Progress value={share} aria-label={title} />}
+      {children}
       {phase === EditorPhase.RENDERING && (
         <p className="text-xs text-muted-foreground">
           <Trans>Keep Duct open until it finishes. You can use other screens meanwhile, and your recording stays in its folder.</Trans>

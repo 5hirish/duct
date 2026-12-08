@@ -10,10 +10,10 @@
 // paste into YouTube.
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Film, Sparkles } from "lucide-react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Check, Circle, Copy, Film, Sparkles } from "lucide-react";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase } from "@/hooks/useEditorVideo";
-import { clock, renderIsCurrent } from "@/lib/editor";
+import { clock, cutTotals, proposalsKept, renderIsCurrent } from "@/lib/editor";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import JobProgress from "./JobProgress";
+import { Stat } from "./VideoHero";
 
 function CopyButton({ text, label }) {
   const [copied, setCopied] = useState(false);
@@ -52,6 +53,51 @@ function CopyButton({ text, label }) {
 }
 
 /**
+ * What a render is made of, as it goes: the list that was applied, the file
+ * being written, and where it lands. Only steps this version runs.
+ */
+function RenderSteps({ video }) {
+  const cuts = cutTotals(video.applied?.cut).on;
+  const row = "flex items-start gap-2";
+  return (
+    <ul className="flex flex-col gap-1.5 text-xs">
+      <li className={row}>
+        <Check className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden="true" />
+        <span><Plural value={cuts} one="# cut applied" other="# cuts applied" /></span>
+      </li>
+      <li className={`${row} font-medium`}>
+        <Spinner className="mt-0.5 size-3.5 shrink-0 text-info" />
+        <span><Trans>Writing the video and its audio</Trans></span>
+      </li>
+      <li className={`${row} text-muted-foreground`}>
+        <Circle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <span><Trans>Saved beside your recording</Trans></span>
+      </li>
+    </ul>
+  );
+}
+
+/**
+ * The applied cut in three figures: how long it is now, how many cuts went
+ * in, and how much of what Duct proposed the person kept. One card, because
+ * three boxes side by side in a narrow column are mostly border.
+ */
+export function CutStats({ video }) {
+  const applied = video.applied;
+  if (!applied) return null;
+  const cuts = cutTotals(applied.cut).on;
+  const kept = proposalsKept(applied.cut);
+  const source = clock(video.probe?.seconds);
+  return (
+    <Card size="sm" className="grid grid-cols-3 gap-2 text-center">
+      <Stat value={clock(applied.compiled.seconds.cut)} label={<Trans>from {source}</Trans>} />
+      <Stat value={cuts} label={<Plural value={cuts} one="cut applied" other="cuts applied" />} />
+      {kept != null && <Stat value={`${kept}%`} label={<Trans>of Duct's cuts kept</Trans>} />}
+    </Card>
+  );
+}
+
+/**
  * The render: start it, watch it, or see where the file is.
  *
  * @param video      The video, with a list applied.
@@ -61,7 +107,11 @@ function CopyButton({ text, label }) {
 export function RenderCard({ video, phase, progress, startedAt, canRender, onRender, onCancel }) {
   const current = renderIsCurrent(video);
   if (phase === EditorPhase.RENDERING) {
-    return <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={onCancel} />;
+    return (
+      <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={onCancel}>
+        <RenderSteps video={video} />
+      </JobProgress>
+    );
   }
   return (
     <Card size="sm">
@@ -71,7 +121,7 @@ export function RenderCard({ video, phase, progress, startedAt, canRender, onRen
       </div>
       {current ? (
         <>
-          <p className="break-all font-mono text-xs">{video.folder?.name}/{video.render.out}</p>
+          <p className="font-mono text-xs [overflow-wrap:anywhere]">{video.folder?.name}/{video.render.out}</p>
           <p className="text-xs text-muted-foreground">
             <Trans>{clock(video.render.seconds)} long, saved beside your recording. The original is untouched.</Trans>
           </p>
@@ -192,6 +242,19 @@ export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
         </div>
         <Textarea id="kit-description" rows={7} value={form.description} onChange={set("description")} onBlur={() => save()} disabled={disabled} />
       </div>
+
+      {chapters.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium"><Trans>Chapters</Trans></p>
+          <ul className="flex flex-col gap-0.5 text-sm tabular-nums">
+            {chapters.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+          <p className="flex items-start gap-1.5 text-xs text-success">
+            <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <Trans>Timed on the cut video. They go under the description when you copy it.</Trans>
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">

@@ -51,7 +51,10 @@ import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
 import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import JobProgress from "@/components/editor/JobProgress";
 import NewVideoDialog from "@/components/editor/NewVideoDialog";
+import RecordingShelf from "@/components/editor/RecordingShelf";
 import VideoCard from "@/components/editor/VideoCard";
+import VideoHero from "@/components/editor/VideoHero";
+import { notEditedYet } from "@/lib/editor";
 import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
@@ -2613,6 +2616,22 @@ function NewVideoScene() {
       <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
         listFiles={editorListFiles} probe={editorProbe} hasSpeechKey={editorHasKey} />
     </>
+  );
+}
+
+// The list page's three parts as the desktop app draws them: the video whose
+// cuts wait, the recordings nobody has edited, and the rest.
+function EditorDeskScene({ adding = null, problem = null }) {
+  const rows = [EDITOR_NEW, EDITOR_PROPOSED, { ...EDITOR_RENDERED, id: "rendered", title: "Tax pot walkthrough · short cut" }].map(editorSummary);
+  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id).map((path) => ({ grant: EDITOR_FOLDER, path }));
+  return (
+    <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
+      <VideoHero video={rows[1]} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} onEdit={() => {}} onBrowse={() => {}} />
+      <div className="flex flex-col gap-3">
+        {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} onDelete={() => {}} />)}
+      </div>
+    </div>
   );
 }
 
@@ -5627,13 +5646,29 @@ export const SCENES = [
     ),
   },
   {
+    id: "editor-desk",
+    state: "cuts waiting, three recordings not edited, two other videos",
+    group: "Editor Studio",
+    title: "Editor Studio in the desktop app",
+    note: "The list page's parts. The hero is the video whose cuts wait: what Duct proposed in a few numbers, and the screen's one filled button. Before Apply only the talking that goes is known, so the bar says about, and the pauses are named beside it. The shelf is the recordings in this project's folders that are not a video yet; a tile has a name and nothing else because the shell lists names only. What to check: the hero's figures sit beside its title from 48rem and under it below; a shelf tile's Edit buttons share one line whatever the names' lengths; the last tile opens New video.",
+    render: () => <EditorDeskScene />,
+  },
+  {
+    id: "editor-desk-measuring",
+    state: "a recording being measured, and one that could not be",
+    group: "Editor Studio",
+    title: "The shelf while a recording is opened",
+    note: "Edit measures the recording (a second or two) and opens it. What to check: only the pressed tile spins, every other way in is off meanwhile, and a recording that could not be read says so under the shelf.",
+    render: () => <EditorDeskScene adding={`${EDITOR_FOLDER.grant_id}/takes/pricing-page-tour.mov`} problem={{ step: "probe", code: JobCode.NOT_FOUND }} />,
+  },
+  {
     id: "editor-list",
     state: "the desktop hero over three videos",
     group: "Editor Studio",
     title: "Editor Studio in a browser",
-    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, and the project's videos to read. What to check: a row's badge never wraps under its title; the length reads kept-from-source once a video is rendered.",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied.",
     render: () => (
-      <div className="flex w-full max-w-4xl flex-col gap-6 bg-background p-4">
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-4">
         <EditorDesktopHero />
         <div className="flex flex-col gap-3">
           {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
@@ -5648,7 +5683,7 @@ export const SCENES = [
     state: "a folder attached, four recordings",
     group: "Editor Studio",
     title: "New video",
-    note: "Which recording and how hard to cut. The list is the attached folder's recordings by their name inside it; the page never holds a path on the disk. What to check: Propose cuts is off until a recording is picked; the line above the buttons says what leaves the computer.",
+    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings by their name inside it; the page never holds a path on the disk. What to check: Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
     render: () => <NewVideoScene />,
   },
   {

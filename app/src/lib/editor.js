@@ -11,7 +11,7 @@
  * chapters: [{ word, title }] }`. Every edit returns a new list.
  */
 
-import { CutReason } from "./editorEnums.js";
+import { CutReason, EditorStatus } from "./editorEnums.js";
 
 // A silence this long starts a new paragraph on screen: about where a person
 // stopped to think. Long stretches without one break at the next sentence end.
@@ -46,6 +46,53 @@ export function probeBody(probe) {
     audioStreams: probe.audioStreams ?? 0,
     bytes: probe.bytes ?? null,
   };
+}
+
+// ---------------------------------------------------------------------------
+// The list of videos
+// ---------------------------------------------------------------------------
+
+/**
+ * The video whose cut list is waiting for the person, newest first: the one
+ * thing on the list page that needs them. Null when none does.
+ */
+export function waitingVideo(rows) {
+  return (rows || []).find((row) => row.status === EditorStatus.PROPOSED && row.cuts) || null;
+}
+
+/**
+ * A row's cuts by reason, largest first, as `[why, count]`. Reasons past
+ * `limit` are left out: the card has room for a few numbers, and the review
+ * screen has them all.
+ */
+export function topReasons(byReason, limit = 4) {
+  const order = Object.values(CutReason);
+  return Object.entries(byReason || {})
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]))
+    .slice(0, limit);
+}
+
+/**
+ * The recordings in a folder that are not a video yet, latest name first: a
+ * screen recorder names its files by date, so that is usually newest first.
+ * The shell lists names only, so there is no date to sort by.
+ */
+export function notEditedYet(files, rows, grantId) {
+  const taken = new Set((rows || []).filter((row) => row.folder?.grant_id === grantId).map((row) => row.path));
+  return (files || [])
+    .filter((file) => !taken.has(file) && !/\.edited(-\d+)?\.mp4$/i.test(file))
+    .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+}
+
+/**
+ * Of the cuts Duct proposed in a list, the share the person left on, 0 to
+ * 100. Null when Duct proposed none (a list of the person's own cuts).
+ */
+export function proposalsKept(cut) {
+  const proposed = (cut?.cuts || []).filter((c) => c.why !== CutReason.YOURS);
+  if (!proposed.length) return null;
+  return Math.round((proposed.filter((c) => !c.off).length / proposed.length) * 100);
 }
 
 // ---------------------------------------------------------------------------

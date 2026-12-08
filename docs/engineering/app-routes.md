@@ -211,6 +211,26 @@ writes the two things a model writes (`lib/editorApi.js`), and
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
 
+What each screen leads with:
+
+| Screen | Leads with | Then |
+|---|---|---|
+| The list | The video whose cuts wait (`VideoHero`): how much goes, by reason | Recordings not edited yet (`RecordingShelf`), then the other videos |
+| New video | The recordings in the folder, as tiles | How hard to cut, on one row |
+| Cut | The transcript with the cuts marked | Apply |
+| Publish | The file, and what the cut came to (`CutStats`) | The kit beside it, chapters included |
+
+- **The list's title is the sentence that matters**: "11 cuts are ready to
+  review" while a list waits, the plain name otherwise. The hero's button is
+  then the one filled button and New video steps down to an outline.
+- **The hero reads a row, never a transcript.** `GET /editor/videos` counts
+  the cuts that are on, by reason, with the seconds of talk they remove
+  (`_cut_counts`), so the list needs no words to draw it.
+- **The shelf is what the person has not started**: recordings in the folders
+  this project's videos came from (two folders at most), minus the ones
+  already videos and Duct's own `.edited` files. Edit measures the file and
+  goes straight to the proposal. It shows a name and a path only: the shell's
+  glob returns neither a length nor a date, and the helper grabs no frame.
 - **Apply is the approval and only a click runs it.** Before it nothing is
   cut. It sends the id of the list the computer compiled, so a list changed
   in another tab is refused (`stale`) and shown again, never applied unseen.
@@ -218,7 +238,8 @@ writes the two things a model writes (`lib/editorApi.js`), and
   status**, never on `isDesktopShell()`. A browser, or a desktop app from
   before 0.9.0, gets `EditorDesktopHero` and the project's videos to read.
   The hero promises what this version does: it says nothing of recording,
-  zooms or posting until they exist.
+  zooms or posting until they exist. Its picture is the real `CutTranscript`
+  over four invented lines, in an `ExampleFrame` so it reads as an example.
 - **The page never holds a path on the disk.** A recording is a folder grant
   and a name inside it (`lib/folders.js`); New video lists the folder through
   the shell's `device_call` glob.
@@ -235,8 +256,8 @@ writes the two things a model writes (`lib/editorApi.js`), and
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
 - Not here yet, on purpose: recording (#701), the live preview and timeline
-  (#604), and publishing to a channel. The kit's Copy buttons are how a video
-  is published for now.
+  (#604), publishing to a channel, and thumbnails (the helper has no job that
+  grabs a frame). The kit's Copy buttons are how a video is published for now.
 
 ### The Toolbox (`connections/`)
 

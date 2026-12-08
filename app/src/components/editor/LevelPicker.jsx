@@ -15,12 +15,14 @@ import { LEVELS } from "./copy";
  * @param onChange  (level) => void.
  * @param label     The group's accessible name.
  * @param disabled  While a step is running.
+ * @param layout    "stack" puts what the level does under the buttons; "row"
+ *                  beside them, where there is the width (a dialog's row).
  */
-export default function LevelPicker({ value, onChange, label, disabled, className }) {
+export default function LevelPicker({ value, onChange, label, disabled, layout = "stack", className }) {
   const { i18n } = useLingui();
   const chosen = LEVELS.find((l) => l.value === value) || LEVELS[1];
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("flex gap-2", layout === "row" ? "flex-wrap items-center gap-x-3" : "flex-col", className)}>
       <div role="radiogroup" aria-label={label} className="inline-flex w-fit gap-0.5 rounded-lg border p-0.5">
         {LEVELS.map((level) => (
           <Button

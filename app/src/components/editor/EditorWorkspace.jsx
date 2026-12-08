@@ -11,7 +11,7 @@
 // file beside the recording.
 
 import { useState } from "react";
-import { Scissors } from "lucide-react";
+import { Lock, Scissors } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase } from "@/hooks/useEditorVideo";
 import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
@@ -27,7 +27,7 @@ import CutTranscript from "./CutTranscript";
 import EditorProblemNotice from "./EditorProblemNotice";
 import JobProgress from "./JobProgress";
 import LevelPicker from "./LevelPicker";
-import { KitPanel, RenderCard } from "./PublishPanel";
+import { CutStats, KitPanel, RenderCard } from "./PublishPanel";
 
 const BACK = { href: "/editor" };
 // The steps the helper runs, which Cancel can stop.
@@ -176,22 +176,32 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
             </div>
           </TabsContent>
 
-          <TabsContent value="publish">
-            <div className="flex max-w-2xl flex-col gap-3">
-              {!applied && (
-                <p className="text-sm text-muted-foreground">
-                  <Trans>The cut list changed since it was applied. What is here belongs to the list applied before; apply again to bring it up to date.</Trans>
-                </p>
-              )}
-              <RenderCard
-                video={video}
-                phase={phase}
-                progress={progress}
-                startedAt={startedAt}
-                canRender={canEdit && applied}
-                onRender={actions.render}
-                onCancel={actions.cancel}
-              />
+          <TabsContent value="publish" className="flex flex-col gap-4">
+            {!applied && (
+              <p className="text-sm text-muted-foreground">
+                <Trans>The cut list changed since it was applied. What is here belongs to the list applied before; apply again to bring it up to date.</Trans>
+              </p>
+            )}
+            {/* The file on the left, what goes beside it when it is published on the right. */}
+            <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+              <div className="flex flex-col gap-3">
+                <RenderCard
+                  video={video}
+                  phase={phase}
+                  progress={progress}
+                  startedAt={startedAt}
+                  canRender={canEdit && applied}
+                  onRender={actions.render}
+                  onCancel={actions.cancel}
+                />
+                <CutStats video={video} />
+                {phase !== EditorPhase.RENDERING && (
+                  <p className="flex items-start gap-2 px-1 text-xs text-muted-foreground">
+                    <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                    <Trans>Your recording stays in its folder. The render runs on this computer.</Trans>
+                  </p>
+                )}
+              </div>
               <KitPanel
                 video={video}
                 writing={phase === EditorPhase.WRITING_KIT}

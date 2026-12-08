@@ -231,7 +231,7 @@ msgstr "{0} {1}"
 msgid "{0} failed"
 msgstr "{0} 失败"
 
-#. placeholder {0}: clock(rendered)
+#. placeholder {0}: clock(kept)
 #. placeholder {1}: clock(video.probe?.seconds)
 #: src/components/editor/VideoCard.jsx
 msgid "{0} from {1}"
@@ -273,6 +273,11 @@ msgstr "{0} 篇计划帖子被错过。将其中最好的主题安排到接下�
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{0} read · {1} failed"
 msgstr "{0} 已读 · {1} 失败"
+
+#. placeholder {0}: clock(source)
+#: src/components/editor/VideoHero.jsx
+msgid "{0} recorded"
+msgstr "录制 {0}"
 
 #. placeholder {0}: meta.rows
 #: src/components/workspace/ActivityRow.jsx
@@ -429,9 +434,22 @@ msgstr "已计划 {count} 个"
 msgid "{crawledPages, plural, one {# page} other {# pages}}"
 msgstr "{crawledPages, plural, other {# 页面}}"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
+msgstr "{cuts, plural, other {已应用 # 处删减}}"
+
+#: src/app/(app)/editor/page.jsx
+msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to review}}"
+msgstr "{cuts, plural, other {# 处删减待审阅}}"
+
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, other {# 处删减}}"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
+msgstr "{cuts, plural, other {已应用的删减}}"
 
 #: src/components/content/PlanViewport.jsx
 msgid "{dayCount, plural, one {# day} other {# days}}"
@@ -1698,6 +1716,11 @@ msgstr "放弃此对话并开始新对话（已生成的内容会保留）"
 msgid "About"
 msgstr "关于"
 
+#. placeholder {0}: clock(spoken)
+#: src/components/editor/VideoHero.jsx
+msgid "About {0} of talking cut, plus the long pauses"
+msgstr "删减约 {0} 的讲话，外加长停顿"
+
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
@@ -2228,6 +2251,10 @@ msgstr "此电脑上正在进行另一项剪辑。等它完成后再试。"
 msgid "Another length"
 msgstr "另一个长度"
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Another recording"
+msgstr "其他录制文件"
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "another run for this project was going"
 msgstr "这个项目的另一次运行仍在进行"
@@ -2721,6 +2748,11 @@ msgstr "条形图"
 msgid "Base styles"
 msgstr "基础样式"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a habit word in a sample transcript"
+msgid "Basically,"
+msgstr "基本上，"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Behind the app"
 msgstr "应用幕后"
@@ -3100,6 +3132,7 @@ msgid "Channels"
 msgstr "渠道"
 
 #: src/components/editor/CutPanel.jsx
+#: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr "章节"
 
@@ -5017,9 +5050,14 @@ msgid "EC private key (PEM)"
 msgstr "EC 私钥 (PEM)"
 
 #: src/components/content/FormatLibrary.jsx
+#: src/components/editor/RecordingShelf.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Edit"
 msgstr "编辑"
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "Edit {title}"
+msgstr "编辑 {title}"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Edit format"
@@ -5229,6 +5267,10 @@ msgstr "Duct 编写的每份报告都会在此处显示，并保留每个版本�
 msgid "Every star helps the next team find Duct."
 msgstr "每个星标都能帮助更多团队发现 Duct。"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "every time an invoice is paid, Solo moves a slice of it here."
+msgstr "每收到一笔发票款，Solo 都会把其中一部分转到这里。"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Every version of it goes with it. This cannot be undone."
 msgstr "它的每个版本都随之而去。此操作无法撤消。"
@@ -5260,6 +5302,7 @@ msgstr "证据：{evidence}"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/EditorDesktopHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -5560,6 +5603,10 @@ msgstr "已修复，你的文案将替代内置文案"
 msgid "Fixes from an audit or a conversation land here for you to approve."
 msgstr "审计或对话中的修复会在这里显示，供你批准。"
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Folder"
+msgstr "文件夹"
+
 #: src/components/connections/FolderTiles.jsx
 msgid "Folder · this computer"
 msgstr "文件夹 · 此电脑"
@@ -5674,6 +5721,10 @@ msgstr "从"
 msgid "From"
 msgstr "从"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "from {source}"
+msgstr "原长 {source}"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
 #~ msgstr "对于私有仓库，可以提及"
@@ -5681,6 +5732,10 @@ msgstr "从"
 #: src/app/(app)/connections/page.jsx
 msgid "From Ads Manager → Settings → API keys"
 msgstr "从 Ads Manager → 设置 → API 密钥"
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "From any folder on this computer"
+msgstr "来自此电脑上的任意文件夹"
 
 #: src/app/(app)/connections/page.jsx
 msgid "From Clarity → Settings → Data Export"
@@ -6162,6 +6217,10 @@ msgstr "协助设置我的项目"
 msgid "Helps Duct fit its answers to your job"
 msgstr "帮助 Duct 根据你的工作调整其答案"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "Hi, I'm Maya from Solo."
+msgstr "大家好，我是 Solo 的 Maya。"
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanList.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -6242,6 +6301,10 @@ msgstr "每小时"
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "内部规则、你真正关心的指标、你希望被反驳的方式。当与上述设置冲突时，此项优先。"
 
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how a freelancer sets tax aside without thinking about it."
+msgstr "自由职业者怎样不用操心就把税款留出来。"
+
 #: src/app/(app)/audit/seo/page.jsx
 msgid "How does Google see your site?"
 msgstr "Google 眼中的你的网站是什么样？"
@@ -6272,6 +6335,10 @@ msgstr "本月增长情况如何？"
 msgid "How MCP connectors work"
 msgstr "MCP 连接器的工作方式"
 
+#: src/components/editor/VideoHero.jsx
+msgid "How much of the recording stays"
+msgstr "录制文件保留的比例"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "How posts sound and what they must (or must not) say."
 msgstr "帖子听起来如何，以及它们必须（或不得）说什么。"
@@ -6279,6 +6346,10 @@ msgstr "帖子听起来如何，以及它们必须（或不得）说什么。"
 #: src/components/artifacts/blocks/Sources.jsx
 msgid "How this was computed"
 msgstr "计算方式"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "how you can,"
+msgstr "你可以怎么，"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "How your audience reacts"
@@ -6411,6 +6482,15 @@ msgstr "在 {elsewhereLabel} 中，帖子通过 {primaryLabel} 发布"
 #: src/components/content/AccountsTab.jsx
 msgid "In {elsewhereLabel}: pick the scheduler posts go out through"
 msgstr "在 {elsewhereLabel} 中：选择帖子发布所使用的调度器"
+
+#: src/components/editor/RecordingShelf.jsx
+#~ msgid "In {folder}"
+#~ msgstr ""
+
+#: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordingShelf.jsx
+msgid "In {folderName}"
+msgstr "位于 {folderName}"
 
 #: src/components/content/AccountsTab.jsx
 msgid "In {primaryLabel}, not linked yet"
@@ -8512,6 +8592,10 @@ msgstr "没有任何内容让搜索引擎止步"
 msgid "Nothing to report yet."
 msgstr "尚未有可报告的内容。"
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Nothing uploads"
+msgstr "不会上传任何内容"
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
 msgstr "没有紧急问题。该网站在搜索表现方面状态良好。"
@@ -8587,6 +8671,10 @@ msgstr "数据会显示在这里，在第一篇帖子发布后，并在同步后
 #: src/components/content/PlanChanges.jsx
 msgid "Objective"
 msgstr "目标"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "of Duct's cuts kept"
+msgstr "的 Duct 删减被保留"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Off"
@@ -9150,6 +9238,10 @@ msgstr "组织设置 → 服务账户 → 添加。授予它 Duct 应读取的�
 #: src/lib/userProfile.js
 msgid "Other"
 msgstr "其他"
+
+#: src/app/(app)/editor/page.jsx
+msgid "Other videos"
+msgstr "其他视频"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -10343,6 +10435,10 @@ msgstr "录制文件"
 msgid "Recordings in this folder"
 msgstr "此文件夹中的录制文件"
 
+#: src/components/editor/RecordingShelf.jsx
+msgid "Recordings, not edited yet"
+msgstr "尚未编辑的录制文件"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "Recurring hashtags"
 msgstr "常用话题标签"
@@ -10859,6 +10955,10 @@ msgstr "审查变更"
 msgid "Review first"
 msgstr "先审阅"
 
+#: src/components/editor/VideoHero.jsx
+msgid "Review the cut"
+msgstr "审阅删减"
+
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Review the plan"
 msgstr "查看计划"
@@ -11246,6 +11346,10 @@ msgstr "已保存 {savedAtText}"
 #: src/components/content/PlanViewport.jsx
 msgid "Saved as your plan"
 msgstr "已保存为你的计划"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Saved beside your recording"
+msgstr "保存在录制文件旁边"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Saved encrypted to your account and sent only to this server."
@@ -12253,6 +12357,10 @@ msgstr "别名必须是小写字母、数字和连字符的组合。"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
 msgstr "中小企业"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "So this is the tax pot."
+msgstr "这就是税款罐。"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Social posts"
@@ -13736,6 +13844,10 @@ msgstr "时间序列"
 msgid "Time window"
 msgstr "时间窗口"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Timed on the cut video. They go under the description when you copy it."
+msgstr "时间按删减后的视频计算。复制描述时会附在其下方。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr "正在测量首次响应时间…"
@@ -13756,6 +13868,10 @@ msgstr "迄今为止"
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
 msgstr "今天"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgid "today I want to show you"
+msgstr "今天我想给大家看看"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Token name"
@@ -13916,6 +14032,11 @@ msgstr "类型"
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Type your answer…"
 msgstr "输入你的答案…"
+
+#: src/components/editor/EditorDesktopHero.jsx
+msgctxt "a filler word in a sample transcript"
+msgid "Um,"
+msgstr "呃，"
 
 #: src/components/AppErrorPanel.jsx
 msgid "Unavailable"
@@ -14263,6 +14384,7 @@ msgstr "视频片段"
 msgid "Video preview"
 msgstr "视频预览"
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/content/SynthesisPanel.jsx
 #: src/components/models/TierSummary.jsx
 msgid "Videos"
@@ -15056,6 +15178,10 @@ msgstr "正在撰写发布素材包"
 #~ msgid "Writing the report · reading {names}"
 #~ msgstr "正在撰写报告 · 正在读取 {names}"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Writing the video and its audio"
+msgstr "正在写入视频和音频"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Writing your report…"
@@ -15490,6 +15616,10 @@ msgstr "你的提供商 API 密钥"
 #: src/components/connections/McpConnectors.jsx
 msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "你的 Railway 项目：服务、部署、日志和变量。"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Your recording stays in its folder. The render runs on this computer."
+msgstr "录制文件留在原文件夹中。渲染在此电脑上进行。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your repo"
