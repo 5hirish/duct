@@ -291,7 +291,8 @@ export default function ChangeSetCard({ changeSet: initial }) {
               <Button size="sm" variant="ghost" onClick={onReject} disabled={!!busy}>
                 {busy === "reject" ? <Trans>Rejecting…</Trans> : <Trans>Reject</Trans>}
               </Button>
-              <Button size="sm" onClick={onApprove} disabled={!!busy}>
+              {/* Nothing in the set can apply, so there is nothing to approve. */}
+              <Button size="sm" onClick={onApprove} disabled={!!busy || ready === 0}>
                 {busy === "approve" ? <Trans>Applying…</Trans> : <Trans>Approve & apply</Trans>}
               </Button>
             </>

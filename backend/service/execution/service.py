@@ -31,7 +31,8 @@ from service.activity import log_activity
 from service.memory import record_change_set_memory
 from service.execution.guardrails import violations_for
 from service.execution.policy import change_auto_eligible, should_auto_apply
-from service.connector_access import granted_scopes_for
+from service.connector_access import bound_credential_row, granted_scopes_for
+from service.google.constants import GA4_CONNECTOR_ID, GOOGLE_ADS_CONNECTOR_ID
 from service.execution.registry import get_executor, missing_scopes_for
 from utils.dates import utcnow
 
@@ -201,6 +202,28 @@ def change_set_for_tool_call(
     ).scalars().first()
 
 
+# The target key a connector's ops name their account by. GTM targets carry a
+# full workspace path and Mixpanel's account is its credential, so neither is here.
+_ACCOUNT_TARGET_KEY = {GA4_CONNECTOR_ID: "property_id", GOOGLE_ADS_CONNECTOR_ID: "customer_id"}
+
+
+def _project_account(db: Session, project_id: UUID | None, connector_type: str) -> tuple[str, str]:
+    """The (id, name) of the account this project bound for the connector, or blanks."""
+    row = bound_credential_row(db, project_id, connector_type) if project_id else None
+    return ((row.account_id or "").strip(), row.account_name or "") if row else ("", "")
+
+
+def _with_account(target: dict[str, Any], connector_type: str, account_id: str) -> dict[str, Any]:
+    """The target, with the set's account filled in where the change left it out.
+
+    A change that names its own account keeps it: this fills, never overrides.
+    """
+    key = _ACCOUNT_TARGET_KEY.get(connector_type)
+    if not key or not account_id or str(target.get(key) or "").strip():
+        return target
+    return {**target, key: account_id.removeprefix("properties/")}
+
+
 def propose_change_set(
     db: Session,
     *,
@@ -241,6 +264,11 @@ def propose_change_set(
             )
 
     account_id = account_id.strip()
+    if not account_id:
+        # The person chose this project's account once (SelectAccount); a
+        # proposal that names none means that one, not a failed preview.
+        account_id, bound_name = _project_account(db, project_id, connector_type)
+        account_name = account_name or bound_name
     guardrails = guardrails_for(db, user_id, connector_type, account_id)
     # Read once, from the same credential the apply will use. A change the
     # account has no permission to make must not reach a human for approval:
@@ -260,7 +288,7 @@ def propose_change_set(
             "id": str(uuid4()),
             "op_type": change["op_type"],
             "summary": change.get("summary", ""),
-            "target": change.get("target") or {},
+            "target": _with_account(change.get("target") or {}, connector_type, account_id),
             "payload": change.get("payload") or {},
             "status": "proposed",
         }
