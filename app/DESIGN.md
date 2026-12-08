@@ -32,7 +32,7 @@ The doc used to open with prohibitions only (two type sizes, quiet shadows,
 no motion, no icons), and an app built faithfully to them came out correct,
 quiet and grey: the 2026-11-02 audit
 ([`docs/design/2026-11-02-ui-ux-audit.md`](../docs/design/2026-11-02-ui-ux-audit.md))
-called it soulless, and it was. These five say what to do.
+called it soulless, and it was. These six say what to do.
 
 1. **Answer first, act second.** A screen opens on what changed and the one
    thing to do about it, in the title itself ("1 thing needs you."), with the
@@ -55,6 +55,13 @@ called it soulless, and it was. These five say what to do.
    connection, a clean desk, a change that worked (the peak-end rule); keep
    the daily path instant and still, with nothing animating on it. Celebrate
    outcomes, never usage streaks.
+6. **Duct overlays, it doesn't interject.** An agent suggestion is a layer
+   over the work, like a comment, never a panel that pushes the work aside.
+   Before anything exists, or when the question is not about one part of
+   it, Duct asks in the chat with the questions card. When it is about one
+   part (a spot on the video, a clip, a word, a row), the card sits on that
+   part, floats on the side away from it, collapses to a tab, and the work
+   keeps its size. See "Agent suggestion on the work" in the canon.
 
 ---
 
@@ -575,6 +582,7 @@ are the canonical choices; migrate the others when a change touches them.
 | Loading a page or a pane | `ui/skeleton` — one look, defined once in `styles/skeleton.css`: a sheen sweeping over the muted ground (not `animate-pulse`'s flicker), every block on the page on one clock, blocks kept and sweep dropped under reduced motion. `Skeleton` is a block; `SkeletonText`, `SkeletonList` and `SkeletonDocument` are the three shapes that kept being retyped. Draw the loaded layout's shape (the Desk pattern) so the swap changes texture, not geometry, and wrap the loaded branch in `Reveal`. `(app)/loading.jsx` draws the common page shape for any route Next suspends on that has no fallback of its own. `ui/spinner` stays for a *request in flight from an action* (a button, a poll), never for content that has a shape | `Loading…` lines (thirteen of them, none of which said what shape was coming); hand-rolled `animate-pulse bg-muted` boxes, held by `check:design`'s `no-hand-rolled-skeleton` |
 | Content reveal after a load | `ui/reveal`'s `Reveal` — fade + slight rise (`animate-in fade-in slide-in-from-bottom-1 duration-200`), the motion budget's enter treatment applied to a plain mount instead of a Radix `data-state` open. Wrap the swap from a loading/skeleton branch to the loaded one (Desk pattern) | a skeleton or fetch result popping straight in; a bespoke fade hand-rolled per screen |
 | Truncated text (2+ lines) | `ui/clamp-text`'s `ClampText` — `line-clamp-N` (2 by default) with a Radix tooltip on hover/focus carrying the full string, itself capped (`line-clamp-4`) rather than left to grow forever. `line-clamp` alone is a safe crop — it's paint-only, so screen readers already read the full, untruncated string (CSS Overflow spec) — but gives a sighted mouse or keyboard user no way to read past it; the tooltip is what WCAG SC 1.4.13 (Content on Hover or Focus) is asking for, and it's why this reaches for Radix's tooltip rather than a native `title` (not dismissible, not hoverable, invisible to touch). Where the clamped text already sits inside a `<Link>`/`<button>`, attach `Tooltip`/`TooltipTrigger asChild` to that element instead of nesting a second focusable span in it — one tab stop per row (see `DeskCards.jsx`'s `Item`) | an unbounded block that can push the rest of a fixed-height card or rail off-screen (the failure mode: one long agent-written finding title turning a 3-card row into a 9-line one); a bare `line-clamp-2` with no way to read the rest |
+| Agent suggestion on the work | A card floating over the surface it is about, pinned to the spot (a pin, a selected clip or word), opening on the side away from the subject and collapsing to a tab on that edge; several stack as tabs with one open; dashed until kept, then the card goes. The surface keeps its full size underneath. Not built yet: drawn on the Editor Studio boards of the design canvas (#599, #701), so the first screen that ships it adds the component, its `/preview` entry and this row's name | a docked inspector or side panel that narrows the work to make room; a suggestion about one part of the work posted only as a chat message |
 | Agent question (pick from options) | `workspace/QuestionsCard`, drawn through `PauseCard`: the question is the heavy line, each option a full-width row with the label on its own line, one clause under it and a radio or tick mark carrying the picked state, and an Other row that opens its field in place. Chips only when every option is a word or three with no description (the yes/no case). The options are the agent's words, so their shape is written into the tool it calls (`agents/core/lc.py`: a label of two to five words, one clause under twelve) | centred pills carrying a label and its description on one line (the 2026-11-08 plan review put four twenty-word options in them and the card was unreadable); a hint paragraph under the card title explaining that skipping is allowed, when the skip button already says so |
 
 Empty states are onboarding surfaces (NN/g): show what the filled state will
