@@ -8492,8 +8492,8 @@ msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr "現在の訪問を追跡します。上記の選択の対象外です"
 
 #: privacy.html terms.html
-msgid "Last updated: December 5, 2026"
-msgstr "最終更新日：2026年12月5日"
+msgid "Last updated: December 8, 2026"
+msgstr "最終更新日：2026年12月8日"
 
 #. meta og:description
 #. meta twitter:description

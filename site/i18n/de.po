@@ -8813,8 +8813,8 @@ msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr "Verfolgt den aktuellen Besuch. Nicht von der obigen Auswahl abgedeckt"
 
 #: privacy.html terms.html
-msgid "Last updated: December 5, 2026"
-msgstr "Zuletzt aktualisiert: 5. Dezember 2026"
+msgid "Last updated: December 8, 2026"
+msgstr "Zuletzt aktualisiert: 8. Dezember 2026"
 
 #. meta og:description
 #. meta twitter:description

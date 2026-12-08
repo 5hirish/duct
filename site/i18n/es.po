@@ -8811,8 +8811,8 @@ msgstr ""
 "Hace un seguimiento de la visita actual. No está cubierta por la elección anterior"
 
 #: privacy.html terms.html
-msgid "Last updated: December 5, 2026"
-msgstr "Última actualización: 5 de diciembre de 2026"
+msgid "Last updated: December 8, 2026"
+msgstr "Última actualización: 8 de diciembre de 2026"
 
 #. meta og:description
 #. meta twitter:description
