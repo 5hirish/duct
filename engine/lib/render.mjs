@@ -557,7 +557,7 @@ export function masterAudio(input, output, { i = -14, tp = -1.5 } = {}) {
 }
 
 /** Render a timeline plan to `out`. Returns a summary. */
-export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, log = console.log } = {}) {
+export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, log = console.log, progress = () => {} } = {}) {
   mkdirSync(work, { recursive: true });
   mkdirSync(path.dirname(out), { recursive: true });
   const t0 = Date.now();
@@ -574,12 +574,19 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
   const warnings = new Set();
   const files = [];
   let rendered = 0;
+  // `progress` is told where the render is, in output frames, so a caller can draw a bar that moves with
+  // the video's length rather than with the number of batches (which differ in size).
+  let framesDone = 0;
+  progress({ stage: "video", done: 0, total: plan.totalFrames });
   for (const b of batches) {
     const r = renderBatch(plan, b, { work, encoder, segments, mattes, log });
     r.warnings.forEach((w) => warnings.add(w));
     files.push(r.file);
     if (!r.cached) rendered++;
+    framesDone += b.frames;
+    progress({ stage: "video", done: framesDone, total: plan.totalFrames });
   }
+  progress({ stage: "audio" });
   const list = path.join(work, "batches.txt");
   writeFileSync(list, files.map((f) => `file '${path.resolve(f).replace(/'/g, "'\\''")}'`).join("\n") + "\n");
 
@@ -613,6 +620,7 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
     log("audio: cached");
   }
   const total = plan.totalFrames / plan.fps;
+  progress({ stage: "join" });
   run(["-f", "concat", "-safe", "0", "-i", list, "-i", mastered, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
     // Stream-copied concat drops the per-batch BT.709 tags; write them into the bitstream so players and YouTube agree on colour.
     ...(encoder === "youtube" ? ["-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0"] : []),

@@ -6,6 +6,13 @@ Turns a recording and a list of decisions into a finished video, with ffmpeg and
 edit.json ──timeline──▶ timeline.otio ──render──▶ final.mp4
 ```
 
+It has two doors, and which one a change touches decides how careful it has to be:
+
+| Door | Who uses it | What it trusts |
+|------|-------------|----------------|
+| `cli.mjs` | The person at the keyboard, on their own recordings | Everything they type |
+| `helper.mjs` | The desktop shell, with a plan that came from a hosted page | Nothing: one folder, a checked plan, no ffmpeg text |
+
 It was written for one YouTube channel and moved here as it was, so the code is proven on real episodes but still carries that channel's habits. [What still falls short](#what-still-falls-short) lists them; read it before trusting a default.
 
 ## Where things are
@@ -13,6 +20,8 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 | Path | What it holds |
 |------|---------------|
 | `cli.mjs` | The commands: `timeline`, `render`, `cut`, `align`, `retime`, `gaps`, `cursor`, `blur-bg`, `drift`, `sheet` |
+| `helper.mjs` | The render helper: `version`, `probe`, `audio`, `render`, as JSON in and JSON lines out. This is the file that is compiled and shipped |
+| `lib/guard.mjs` | What a plan from outside may say: every key, every number's range, every path |
 | `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `recordly`, `ffmpeg` |
 | `styles/` | A look as data: background, camera shapes, music and sound roles |
 | `formats/` | How one kind of video is put together from a style |
@@ -29,6 +38,22 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 - **`cut` writes everything or nothing.** A cut whose expected `text` no longer matches the words fails the run instead of cutting the wrong ones.
 - **A model or sprite in git says where it came from.** `matte/models/README.md` is the pattern, and `NOTICE` lists anything that is not ours.
 
+## The helper refuses what it does not know
+
+A render started from Duct is a web page asking a program to run on someone's files, so the helper holds three lines, all in `lib/guard.mjs` and all tested in `test/guard.test.js` and `test/helper.test.js`:
+
+- **It works in one folder.** The shell passes the attached folder as `--root`; every path in a request is relative to it, must exist, and must still be inside it once links are followed. Working files go in `.duct/` there. It never replaces a file.
+- **It takes a plan, never ffmpeg text.** The guard copies out the keys it knows and refuses the rest, so `voiceFilters`, `camera.filter` and `camera.matte` (whose `command` backend runs a shell) never arrive. A number must be a number: the renderer writes them straight into filter graphs.
+- **ffmpeg opens only plain media.** `setSafeInputs` holds every input to media containers on the local disk, so a text file named `clip.mp4` is not read as a list of other files to open.
+
+Three things follow when you change the engine:
+
+- **A new key in `edit.json` is invisible to Duct until `guardEdit` names it**, with its type and range. That is the point: add it there on purpose, with a test for what it refuses.
+- **A new place that starts ffmpeg goes through `run`, `runForLog`, `guardInputs` or `probeArgs`**, or its input skips the allowlists.
+- **A style is built in** (`BUILT_IN` in `lib/style.mjs`), because the compiled helper has no `styles/` folder beside it. `test/compiled.test.js` builds the binary and renders through it; `test/edit-style.test.js` fails when a style file is not registered.
+
+The request and answer shapes are a contract with shipped desktop apps. Changing one means a new `PROTOCOL` number in `helper.mjs`.
+
 ## Check
 
 ```bash
@@ -37,14 +62,19 @@ make check-engine
 
 It needs `bun` and `ffmpeg` on the path and fails without them, because the render tests skip themselves when ffmpeg is missing and a green run that rendered nothing proves nothing. `.github/workflows/engine.yml` runs the same thing. The Python steps (`align`, `matte`) have no tests yet.
 
+`npm run build` (in `engine/`) compiles the helper to `dist/duct-engine`, about 110 MB on Linux, nearly all of it Bun's runtime.
+
 ## What still falls short
 
-Each of these is fine for the author's own episodes and wrong for a product. They are fixed where the engine meets the desktop shell, not here by default.
+The helper closes the gaps that mattered for safety. These are what is left.
 
 | What | Why it matters |
 |------|----------------|
-| `voiceFilters` and `camera.filter` take free ffmpeg text | Anything that writes an `edit.json` can run any ffmpeg filter, including ones that read other files. The render helper must reject them before a plan reaches ffmpeg |
-| Styles name files under `public/library/`, relative to where the command runs | The music and sounds are not in this repository. A style needs an asset folder it can be pointed at |
+| The author's command line still takes free ffmpeg text, a matte command and any output path | Right for a person on their own files, and the reason nothing but the helper may be reached from the desktop shell |
+| The helper cannot be cancelled from inside | ffmpeg runs each step to its end before the helper hears anything. The shell has to end the helper's whole process group; finished batches are kept, so the next render resumes |
+| Nothing clears `.duct/` | Rendered batches and audio pieces stay in the attached folder for the next render to reuse, and a long recording leaves gigabytes there |
+| Styles name files under `public/library/` that are in no repository | The helper takes an asset folder (`--assets`) and refuses a style whose files are missing, so `plain` works today and `sky-card` does not until its files are published somewhere |
+| No background removal or blur in the helper | `removeBg` needs MediaPipe in Python, which the compiled file does not carry |
+| The helper has no `cut`, `align` or `retime` yet | Turning a cut list into ranges still needs the command line |
 | `formats/tech-demo.mjs` renders cue clips by running `npm --prefix hyperframes` | That project did not move. The format builds an edit, but its animated cues do not render yet |
 | `lib/caption-fixes.mjs` ships one channel's ASR fixes as the default | "cloud code" becomes "Claude Code" for everybody. Defaults should come from the project's own words |
-| Output paths are not confined | `--out` writes wherever it is told. The helper must keep output inside the folder the user attached |

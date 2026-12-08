@@ -30,6 +30,31 @@ node engine/cli.mjs sheet out/0004/final.mp4 --at 12,95,301 --out out/0004/qa/sh
 
 `render` accepts `edit.json` or a `timeline.otio` (for example one adjusted in Kdenlive or Resolve).
 
+## The helper: how Duct runs the engine
+
+The desktop app does not use the commands above. It runs `helper.mjs`, compiled to one file, with one JSON
+request on stdin and one JSON object per line on stdout:
+
+```bash
+echo '{"path":"raw/take1.mp4"}' | node engine/helper.mjs probe --root /path/to/attached/folder
+echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs render --root /path/to/attached/folder
+```
+
+```
+{"event":"progress","stage":"video","done":1800,"total":7200}
+{"event":"done","result":{"out":"renders/final.mp4","seconds":120, ...}}
+```
+
+| Job | Request | It does |
+|---|---|---|
+| `version` | none | Says which jobs and encoders this helper has |
+| `probe` | `{ path }` | Length, size, frame rate and audio streams of a recording |
+| `audio` | `{ path, stream? }` | The voice as five-minute MP3 pieces in `.duct/audio/`, for speech-to-text |
+| `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress |
+
+It reads and writes only inside `--root`, refuses any plan key it does not know (free ffmpeg text among
+them), and never replaces a file. Why, and what that means when you add a key: [AGENTS.md](AGENTS.md).
+
 ## Styles and formats: swap the look, keep the episode
 
 An episode is three things kept apart, so any one can change without touching the others:
