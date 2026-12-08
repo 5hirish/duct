@@ -432,36 +432,40 @@ def delete_connector(
     """Forget a stored connection, and hand back a Google grant nobody uses.
 
     Revoked after the commit and after the response, so a slow Google never
-    holds up the card, and only when no other row of the person's still holds
-    a Google token: Google revokes the whole grant, so revoking while GA4 stays
-    connected would break GA4 too (service/google/revoke.py). One Google
-    account signed in to two Duct accounts shares that grant; disconnecting the
-    last connector on one ends it for both.
+    holds up the card, and only when no *other* Google connector still holds a
+    token: Google revokes the whole grant, so revoking while GA4 stays
+    connected would break GA4 too (service/google/revoke.py).
+
+    Other rows of the same connector do not count. A picked property's row
+    carries a copy of the same token (``attach_account``), and the Toolbox
+    deletes every row of a connector at once, in parallel; counting them would
+    let each delete see the others and none revoke. Revoking twice is harmless.
+
+    One Google account signed in to two Duct accounts shares that grant;
+    disconnecting the last connector on one ends it for both.
     """
     row = _owned_row_or_404(session, user, connector_id)
     token = _google_token(row)
+    connector_type = row.connector_type
     session.delete(row)
     session.commit()
-    if token and not _holds_google_token(session, user.id):
+    if token and not _other_google_token(session, user.id, connector_type):
         background.add_task(revoke_grant, token)
 
 
 def _google_token(row: ConnectorCredential) -> str:
-    """The refresh token on a Google connector's row; "" for any other row.
-
-    Only the row Duct's own connect flow wrote holds one: a picked property's
-    row is saved from the browser, which may never post a token.
-    """
+    """The refresh token on a Google connector's row; "" for any other row."""
     if row.connector_type not in GOOGLE_CONNECTOR_IDS:
         return ""
     return str(decrypt_row(row).get(REFRESH_TOKEN_KEY) or "")
 
 
-def _holds_google_token(session: Session, user_id: UUID) -> bool:
+def _other_google_token(session: Session, user_id: UUID, connector_type: str) -> bool:
+    """Whether a Google connector other than ``connector_type`` still holds a token."""
     rows = session.execute(
         select(ConnectorCredential).where(
             ConnectorCredential.user_id == user_id,
-            ConnectorCredential.connector_type.in_(GOOGLE_CONNECTOR_IDS),
+            ConnectorCredential.connector_type.in_(GOOGLE_CONNECTOR_IDS - {connector_type}),
         )
     ).scalars().all()
     return any(_google_token(r) for r in rows)

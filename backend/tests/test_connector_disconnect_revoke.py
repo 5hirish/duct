@@ -3,7 +3,7 @@
 Disconnect used to delete Duct's copy of the token and nothing else, so the
 person's Google Account still listed Duct with every permission. Google
 revokes a grant whole, across all four connectors, so Duct revokes only when
-the row it deleted held the person's last Google token.
+no other Google connector still holds a token.
 """
 
 from __future__ import annotations
@@ -92,11 +92,13 @@ def test_another_google_connector_keeps_the_grant(http, db, alice, revoked):
     assert revoked == []
 
 
-def test_a_picked_property_row_holds_no_token(http, db, alice, revoked):
-    _row(db, alice, "gsc", {"refresh_token": "gsc-token"})
-    picked = _row(db, alice, "gsc", {}, account_id="sc-domain:example.com")
-    _disconnect(http, picked)
-    assert revoked == []
+def test_the_same_connectors_other_rows_do_not_keep_the_grant(http, db, alice, revoked):
+    # A picked property's row carries a copy of the token, and the Toolbox
+    # deletes every row of a connector at once: each delete revokes.
+    _row(db, alice, "ga4", {"refresh_token": "ga4-token"}, account_id="properties/1")
+    base = _row(db, alice, "ga4", {"refresh_token": "ga4-token"})
+    _disconnect(http, base)
+    assert revoked == ["ga4-token"]
 
 
 def test_another_users_google_row_does_not_count(http, db, alice, revoked):

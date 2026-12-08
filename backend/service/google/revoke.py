@@ -8,7 +8,7 @@ access") instead of asking again.
 Google cannot take back part of a grant. Revoking any token removes every
 scope the person granted the Cloud project, for every client in it (web and
 desktop), and with it every other Google connector's token. So the caller
-revokes only when the row it deleted held the person's last Google token
+revokes only when no other Google connector still holds one
 (``routes/user_connectors.delete_connector``).
 
 Best effort: Duct has already forgotten the token, so a failure here is
