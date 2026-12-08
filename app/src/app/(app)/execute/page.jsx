@@ -121,8 +121,22 @@ const CONNECTOR_LABEL = {
 
 const GUARDRAIL_CONNECTORS = ["google_ads", "ga4", "gtm", "mixpanel"];
 
-function Pill({ status }) {
+// Proposed, and not one change a click could approve. The backend now hands
+// such a set back to whoever proposed it; the ones stored before that are not
+// waiting on anyone, so they must not read "Awaiting review".
+function nothingApprovable(cs) {
+  return cs.status === "proposed" && !(cs.changes || []).some(changeApprovable);
+}
+
+function Pill({ status, dead = false }) {
   const { i18n } = useLingui();
+  if (dead) {
+    return (
+      <Badge variant="secondary">
+        <Trans>Can’t be applied</Trans>
+      </Badge>
+    );
+  }
   return (
     <Badge variant={STATUS_TONE[status] || "secondary"}>
       {STATUS_LABEL[status] ? i18n._(STATUS_LABEL[status]) : status}
@@ -280,7 +294,7 @@ function DetailDrawer({ cs, destructiveMap, busy, onClose, onAction, projectName
       <SheetContent side="right" className="w-full sm:max-w-xl overflow-y-auto">
         <SheetHeader>
           <SheetTitle style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            {cs.title} <Pill status={cs.status} /> <ProvenanceBadges cs={cs} />
+            {cs.title} <Pill status={cs.status} dead={nothingApprovable(cs)} /> <ProvenanceBadges cs={cs} />
           </SheetTitle>
           <SheetDescription>
             {CONNECTOR_LABEL[cs.connector_type] || cs.connector_type}
@@ -830,7 +844,7 @@ export default function ExecutePage() {
 
   const drawerCs = drawerId ? (changeSets || []).find((cs) => cs.id === drawerId) : null;
 
-  const waiting = (changeSets || []).filter((cs) => cs.status === "proposed").length;
+  const waiting = (changeSets || []).filter((cs) => cs.status === "proposed" && !nothingApprovable(cs)).length;
 
   return (
     <Page>
@@ -973,12 +987,14 @@ export default function ExecutePage() {
                   </div>
                   <div className="col-start-2 flex flex-wrap items-center gap-2 @2xl:col-start-3">
                     <ProvenanceBadges cs={cs} />
-                    <Pill status={cs.status} />
+                    <Pill status={cs.status} dead={nothingApprovable(cs)} />
                     {busyId === cs.id && <Spinner className="size-4 text-muted-foreground" />}
                     <Button type="button" size="sm" variant="ghost" onClick={() => setDrawerId(cs.id)}>
                       <Trans>Review</Trans>
                     </Button>
-                    {cs.status === "proposed" && (
+                    {/* Nothing approvable means nothing for this button to do
+                        but fail; Review still opens the set and its reasons. */}
+                    {cs.status === "proposed" && !nothingApprovable(cs) && (
                       <Button size="sm" disabled={busyId === cs.id} onClick={() => onAction("approve", cs)}>
                         <Trans>Approve all</Trans>
                       </Button>

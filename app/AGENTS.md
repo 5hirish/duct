@@ -413,7 +413,9 @@ Read it before changing any of them.
   workspace file of ~150 lines, not a new `*Chat.jsx`. Two forks of the chat
   had drifted 600 lines apart while rendering the same thing; a third had
   none of the fixes.
-- **A new pause is one entry in `workspace/PauseCard.jsx`.** The reducer, the
+- **A new pause is one entry in `workspace/PauseCard.jsx`, drawn in both
+  states**: waiting, and answered (`answer`), which the transcript keeps as a
+  row where it was asked, live and on a reopened thread. The reducer, the
   hook and the backend route already carry any pause event that arrives with
   an `interrupt_id`.
 - **A new protocol event goes in the reducer, with a fixture.**

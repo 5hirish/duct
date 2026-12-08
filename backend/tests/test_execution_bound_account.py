@@ -15,9 +15,8 @@ from models.connector import ConnectorCredential, ProjectConnector
 from models.execution import AUTONOMY_MANUAL
 from models.membership import ProjectMember
 from models.project import Project
-from service import credentials as credentials_service
 from service.execution.registry import EXECUTOR_REGISTRY, ExecutorSpec, register_executor
-from service.execution.service import propose_change_set
+from service.execution.service import NothingApprovable, propose_change_set
 from service.membership import ROLE_OWNER
 from tests.conftest import make_sqlite_engine
 
@@ -66,7 +65,10 @@ def previews():
 def _bind(db, project, account_id="528408137", name="getduct.ai"):
     row = ConnectorCredential(
         user_id=project.user_id, connector_type="ga4", account_id=account_id, account_name=name,
-        credentials_enc=credentials_service.encrypt_credentials({"refresh_token": "t"}),
+        # Opaque on purpose: a proposal reads which account the project chose,
+        # never the token. Encrypting here needed CREDENTIALS_ENCRYPTION_KEY,
+        # which a developer's .env.local has and CI does not.
+        credentials_enc="not-read-by-a-proposal",
     )
     db.add(row)
     db.commit()
@@ -108,8 +110,12 @@ def test_the_set_account_fills_a_target_that_leaves_it_out(db, project, previews
     assert previews[0]["property_id"] == "777"
 
 
-def test_with_nothing_chosen_the_preview_still_says_what_is_missing(db, project, previews):
-    row = _propose(db, project)
+def test_with_nothing_chosen_the_proposer_is_told_what_is_missing(db, project, previews):
+    # Nothing to fill it from and nothing a person could approve, so the set
+    # goes back to whoever proposed it (tests/test_execution_nothing_approvable.py).
+    with pytest.raises(NothingApprovable) as raised:
+        _propose(db, project)
 
-    assert row.account_id == ""
-    assert "property_id is required" in row.changes[0]["preview"]["error"]
+    problem = raised.value.problems[0]
+    assert "property_id is required" in problem["problem"]
+    assert "account_id" in problem["fix"]

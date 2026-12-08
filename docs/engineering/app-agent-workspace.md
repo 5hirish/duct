@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-30
+**Author:** Shirish Kadam · **Updated:** 2026-12-09
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
@@ -188,6 +188,16 @@ artifact card, change-set card, memory note, image, notice.
   stored CONTEXT row on replay) says which blocks the opening turn was
   enriched with. Memory's "Recalled" and "Remembered" rows come back from
   their stored rows the same way.
+- **An answered card stays where it was asked.** The reducer swaps the live
+  pause for a `Row.PAUSE_ANSWER` row on `ANSWER_SENT` (and takes it back if
+  the send fails), and `PauseCard` draws it with `answer`: the pick marked,
+  the other options dimmed and off, no tint, no buttons, and a "You …" strip
+  (`workspace/DecisionLine`, the same strip the change-set card ends on). A
+  reopened thread rebuilds it from rows already stored (`lib/agentHistory.js`):
+  a `question` and its `answer`, or the parked `RequestConnection` or
+  `SelectAccount` call and the `answer` after it. A tool approval is not
+  rebuilt; its activity row carries the outcome. Before 2026-12-09 the card
+  vanished on its answer and nothing showed what was chosen.
 - **Where a fact belongs**: in the transcript when it is something the agent
   *did* (there once, in order); in a pane when it is something the thread
   *has* (the Data tab's roll-up, grouped by connector, built from the same

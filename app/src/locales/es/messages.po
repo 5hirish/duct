@@ -2557,6 +2557,7 @@ msgid "Applies to the bundled backend next time you open Duct."
 msgstr "Se aplica al backend incluido la próxima vez que abras Duct."
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -2631,6 +2632,10 @@ msgstr "Aprobado"
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
 msgstr "Aprobado — listo para aplicar"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Approved, not applied yet"
+msgstr "Aprobado, aún no aplicado"
 
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Approved, waiting to run"
@@ -3238,6 +3243,11 @@ msgstr "¿Puede Google encontrarlo?"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
 msgstr "Puede leer"
+
+#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied"
+msgstr "No se puede aplicar"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Can't reach Duct"
@@ -8780,6 +8790,10 @@ msgstr "Ninguna de sus {total} publicaciones salió. Las ideas siguen abajo si l
 msgid "None of these — start a new one"
 msgstr "Ninguno de estos — empieza uno nuevo"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr "Ninguno de estos cambios puede realizarse, así que no hay nada que aprobar. Pídele a Duct que lo intente de nuevo."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "Ninguno al entrar"
@@ -13714,6 +13728,10 @@ msgstr "Eso no se conectó. Intenta de nuevo en un momento."
 msgid "That didn't disconnect. Try again."
 msgstr "No se pudo desconectar. Inténtalo de nuevo."
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr "Eso no se procesó. Comprueba tu conexión e inténtalo de nuevo."
+
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
 #: src/components/activity/UndoEdit.jsx
@@ -14568,6 +14586,10 @@ msgstr "Esta versión de Duct no puede completar el inicio de sesión. Actualiza
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "El texto de este vídeo no tiene la forma que espera su plantilla, así que no se muestra."
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr "Esto ya se decidió en otro lugar. La tarjeta ahora muestra su estado."
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr "Esta semana"
@@ -14735,6 +14757,7 @@ msgstr "Señales de confianza"
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "Intentar de nuevo"
@@ -15637,6 +15660,10 @@ msgstr "Lo que publicaste: un blog, un Substack, una página de changelog, víde
 msgid "What you uniquely offer."
 msgstr "Lo que ofreces de forma única."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr "Lo que se te mostró"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "Qué hace tu agente con Duct"
@@ -16066,6 +16093,10 @@ msgstr "Tú"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "Añadiste {serverName} por dirección, así que Duct pregunta antes de cada llamada. Omite y el agente continúa sin él."
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr "Respondiste esto"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
 msgstr "Aplicaste {thing}"
@@ -16075,6 +16106,7 @@ msgid "You approved {thing}"
 msgstr "Aprobaste {thing}"
 
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr "Aprobaste esto"
 
@@ -16098,6 +16130,14 @@ msgstr "Puedes cerrar esta pestaña."
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr "Tú eliges qué puede hacer. Cámbialo en cualquier momento en Configuración."
 
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr "Elegiste {chosenName}. Se guardó en este proyecto."
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr "Conectaste {label}"
+
 #: src/components/content/PublishModal.jsx
 #~ msgid "You don't have any social accounts connected yet. Ask your admin to connect a TikTok / Instagram / YouTube account."
 #~ msgstr "Todavía no tienes ninguna cuenta social conectada. Pide a tu administrador que conecte una cuenta de TikTok / Instagram / YouTube."
@@ -16117,6 +16157,10 @@ msgstr "Tienes más de un proyecto para este sitio. ¿Cuál debería actualizar 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "Aún no tienes proyectos. Elige Todos y podrá configurar el primero."
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
+msgstr "Le dejaste esto a Duct"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to <0>{entity}</0>"
@@ -16145,6 +16189,15 @@ msgstr "Revertiste {thing}"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "Cerraste sesión en ChatGPT o eliminaste Duct de él. Inicia sesión de nuevo y Duct continuará donde lo dejaste."
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr "Omitiste esto"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
+msgstr "Omitiste esto. Duct continuó sin ello."
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"

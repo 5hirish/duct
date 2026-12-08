@@ -10,6 +10,9 @@ Contract:
   per-change auto-apply eligibility (service/execution/policy.py), persists the
   set, and — when the policy passes for an agent-sourced set on an
   ``assisted``-autonomy project — applies it inline with ``applied_by="auto"``.
+- A set with nothing a person could approve (every change held back or its
+  preview failed) is not stored: ``NothingApprovable`` hands each change's
+  problem back to whoever proposed it.
 - Validation failures raise ``ValueError`` (routes translate to 422); state
   conflicts raise ``StateError`` (routes translate to 409). Executor failures
   never raise — they are recorded per change.
@@ -97,6 +100,16 @@ def _log_gtm_publishes(db, row: ExecutionChangeSet, changes: list[dict], *, sour
 
 class StateError(Exception):
     """The change set is not in a status that allows the requested transition."""
+
+
+def is_approvable(change: dict[str, Any]) -> bool:
+    """Whether a person's click can approve this change.
+
+    Not held back by a rule, a missing permission or drift, and previewed
+    without an error: an approval of a failed preview would be an approval of
+    something nobody saw.
+    """
+    return change.get("status") in ("proposed", "approved") and not (change.get("preview") or {}).get("error")
 
 
 def claim_transition(
@@ -224,6 +237,57 @@ def _with_account(target: dict[str, Any], connector_type: str, account_id: str) 
     return {**target, key: account_id.removeprefix("properties/")}
 
 
+def _problem(change: dict[str, Any], connector_type: str, account_id: str) -> dict[str, str]:
+    """Why one change cannot be approved, and what its proposer should do next."""
+    account_key = _ACCOUNT_TARGET_KEY.get(connector_type)
+    if change.get("guardrail_violations"):
+        problem = "Held back by this account's rules: " + "; ".join(change["guardrail_violations"])
+        fix = "Do not propose it again as it is. Change it so the rule holds, or tell the person which rule stopped it."
+    elif change.get("scope_violations"):
+        problem = "The connected account has not granted: " + ", ".join(change["scope_violations"])
+        fix = f"Ask the person to reconnect {connector_type} with that permission, then propose again."
+    else:
+        problem = str((change.get("preview") or {}).get("error") or "The preview failed.")
+        fix = "Correct this change's target and payload, then propose again."
+        if account_key and not account_id and not str((change.get("target") or {}).get(account_key) or "").strip():
+            fix = (
+                f"No {connector_type} account is chosen for this project and the proposal named none. "
+                f"Pass account_id (or target.{account_key}), or have the person choose the account first, "
+                "then propose again."
+            )
+    return {
+        "op_type": str(change.get("op_type") or ""),
+        "summary": str(change.get("summary") or ""),
+        "problem": problem,
+        "fix": fix,
+    }
+
+
+class NothingApprovable(ValueError):
+    """Every change in a proposal was held back or failed its preview.
+
+    Such a set used to be stored as "proposed" and drawn as a card waiting on
+    a person, beside an Approve button that could apply nothing; the agent
+    then proposed again and one request left two cards. It is the proposer's
+    to fix, so nothing is stored and ``problems`` says, per change, what
+    stopped it and what to do. ``code`` is what a caller branches on; the
+    message is the same list as one sentence, for a caller that only has words
+    (the route's 422, an outside agent's tool error).
+    """
+
+    code = "nothing_approvable"
+
+    def __init__(self, problems: list[dict[str, str]]) -> None:
+        self.problems = problems
+        lines = "".join(
+            f"\n- {p['summary'] or p['op_type']}: {p['problem']} {p['fix']}" for p in problems
+        )
+        super().__init__(
+            "Nothing in this proposal can be approved, so it was not sent for review. "
+            f"Fix each change and propose again:{lines}"
+        )
+
+
 def propose_change_set(
     db: Session,
     *,
@@ -311,6 +375,11 @@ def propose_change_set(
                 record["preview"] = {"error": str(exc)}
         record["auto_eligible"] = change_auto_eligible(spec, record)
         stored_changes.append(record)
+
+    # Before anything is written: a set no click could approve never becomes
+    # a row waiting on a person. It goes back to whoever proposed it.
+    if not any(is_approvable(c) for c in stored_changes):
+        raise NothingApprovable([_problem(c, connector_type, account_id) for c in stored_changes])
 
     project = db.get(Project, project_id) if project_id else None
     auto_eligible_set = all(c["auto_eligible"] for c in stored_changes)

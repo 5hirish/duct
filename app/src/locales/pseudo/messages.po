@@ -2551,6 +2551,7 @@ msgid "Applies to the bundled backend next time you open Duct."
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Apply"
 msgstr ""
 
@@ -2624,6 +2625,10 @@ msgstr ""
 
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
+msgstr ""
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Approved, not applied yet"
 msgstr ""
 
 #: src/components/insights/desk/DeskCards.jsx
@@ -3231,6 +3236,11 @@ msgstr ""
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
+msgstr ""
+
+#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied"
 msgstr ""
 
 #: src/components/ConnectionBanner.jsx
@@ -8775,6 +8785,10 @@ msgstr ""
 msgid "None of these — start a new one"
 msgstr ""
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr ""
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr ""
@@ -13709,6 +13723,10 @@ msgstr ""
 msgid "That didn't disconnect. Try again."
 msgstr ""
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr ""
+
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
 #: src/components/activity/UndoEdit.jsx
@@ -14563,6 +14581,10 @@ msgstr ""
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr ""
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr ""
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr ""
@@ -14730,6 +14752,7 @@ msgstr ""
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr ""
@@ -15632,6 +15655,10 @@ msgstr ""
 msgid "What you uniquely offer."
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr ""
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr ""
@@ -16061,6 +16088,10 @@ msgstr ""
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr ""
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr ""
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
 msgstr ""
@@ -16070,6 +16101,7 @@ msgid "You approved {thing}"
 msgstr ""
 
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr ""
 
@@ -16093,6 +16125,14 @@ msgstr ""
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr ""
 
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr ""
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr ""
+
 #: src/components/content/PublishModal.jsx
 #~ msgid "You don't have any social accounts connected yet. Ask your admin to connect a TikTok / Instagram / YouTube account."
 #~ msgstr ""
@@ -16111,6 +16151,10 @@ msgstr ""
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
+msgstr ""
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
 msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
@@ -16139,6 +16183,15 @@ msgstr ""
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
+msgstr ""
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr ""
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
 msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx

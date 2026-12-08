@@ -399,7 +399,7 @@ function ArtifactCard({ artifact }) {
 // of the status clock, and a settled reply re-parsed its markdown each time:
 // the cost of one token grew with the length of the thread. The reducer keeps
 // an unchanged row's object as it was, so only the streaming tail redraws.
-export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend }) {
+export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, questionsTitle = "" }) {
   switch (msg.role) {
     case Row.SEND_ERROR:
       return <SendErrorBubble text={msg.text} content={msg.content} code={msg.code} onRetry={onRetrySend} retryable={msg.retryable} />;
@@ -409,6 +409,11 @@ export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend }) {
       return <ArtifactCard artifact={msg.artifact} />;
     case Row.CHANGE_SET_CARD:
       return <ChangeSetCard changeSet={msg.changeSet} />;
+    case Row.PAUSE_ANSWER:
+      // A card the person answered, kept where it was asked, showing what
+      // they chose. Only the title of the workspace's copy applies to a card
+      // with no buttons, and a string keeps this row's memo.
+      return <PauseCard pause={msg.pause} answer={msg.answers} questionsCopy={questionsTitle ? { title: questionsTitle } : undefined} />;
     case Row.ACTIVITY:
       // A single row reaching here is one the grouping pass did not fold —
       // a preview scene, or a row between two bubbles.
@@ -852,6 +857,7 @@ export default function AgentChat({
                   key={msg.role === Row.CHANGE_SET_CARD ? msg.changeSet?.change_set_id || i : i}
                   msg={msg}
                   onRetrySend={onRetrySend ? retrySend : undefined}
+                  questionsTitle={questionsCopy?.title}
                 />
               ),
             )}

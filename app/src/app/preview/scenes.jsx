@@ -1105,6 +1105,60 @@ const QUESTIONS_EDGES = {
   ],
 };
 
+// A card after its answer (PauseCard's `answer`): what the person sent, in the
+// shape each card sends it. The same shapes the backend stores as an `answer`
+// row, so these are also what a reopened thread draws.
+const ANSWER_DIRECTION = { [QUESTIONS_DIRECTION.questions[0].question]: "Pivot to cheat sheets" };
+const ANSWER_DIRECTION_OTHER = {
+  [QUESTIONS_DIRECTION.questions[0].question]: "Keep the plan, but move the three cheat sheets to Sundays",
+};
+const ANSWER_QUICK = {
+  [QUESTIONS_QUICK.questions[0].question]: "TikTok",
+  [QUESTIONS_QUICK.questions[1].question]: "Saves, Follows",
+};
+// "Let Duct decide" sends every question back empty.
+const ANSWER_QUICK_LEFT = {
+  [QUESTIONS_QUICK.questions[0].question]: "",
+  [QUESTIONS_QUICK.questions[1].question]: "",
+};
+
+// The agent needs a source the project has not connected (RequestConnection).
+const CONNECTION_REQUEST = {
+  event: AgentEvent.CONNECTION_REQUIRED,
+  interrupt_id: "preview-connection",
+  connector_id: "gsc",
+  label: "Search Console",
+  reason: "To see which searches bring people to the pricing page, and which stopped.",
+  auth_kind: "oauth",
+  authorize_path: "/auth/google/authorize",
+};
+// What a reopened thread knows of it: the call it interrupted, nothing else.
+const CONNECTION_REQUEST_REPLAYED = {
+  event: AgentEvent.CONNECTION_REQUIRED,
+  connector_id: "gsc",
+  reason: CONNECTION_REQUEST.reason,
+};
+
+// The connector is authorized and has more than one property (SelectAccount).
+const ACCOUNT_REQUEST = {
+  event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  interrupt_id: "preview-account",
+  connector_id: "ga4",
+  label: "Google Analytics",
+  candidates: [
+    { account_id: "412338871", account_name: "Sictec — Web" },
+    { account_id: "398110254", account_name: "Sictec — App" },
+    { account_id: "301775620", account_name: "Sictec Schweiz (alte Property, nur lesen)" },
+  ],
+};
+const ACCOUNT_ANSWER = { account_id: "412338871", account_name: "Sictec — Web" };
+// Reopened: only the chosen account was stored, so it is the one chip.
+const ACCOUNT_REQUEST_REPLAYED = {
+  event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  connector_id: "ga4",
+  candidates: [ACCOUNT_ANSWER],
+};
+
 const TOOL_APPROVAL_LONG = {
   ...TOOL_APPROVAL,
   interrupt_id: "preview-approval-long",
@@ -1840,6 +1894,83 @@ const SAMPLE_CHANGE_SET_REJECTED = {
   status: "rejected",
   updated_at: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
 };
+
+// Stored before the backend began handing a set like this back to the agent:
+// proposed, and not one change a click could approve. The property id was
+// left out, so every preview failed.
+const SAMPLE_CHANGE_SET_DEAD = {
+  change_set_id: "cs_5",
+  connector_type: "ga4",
+  account_name: "",
+  title: "Mark two events as key events",
+  context: "Checkout and trial start are counted as plain events, so no report shows them as conversions.",
+  status: "proposed",
+  source: "agent",
+  applied_by: "",
+  changes: [
+    { id: "c8", op_type: "mark_key_event", summary: "Mark checkout_complete as a key event", status: "pending", preview_error: "property_id is required" },
+    { id: "c9", op_type: "mark_key_event", summary: "Mark trial_start as a key event", status: "blocked",
+      guardrail_violations: ["Key events are changed by the owner only — set on this account"] },
+  ],
+};
+
+// Approved, then the apply never ran (the request failed between the two).
+const SAMPLE_CHANGE_SET_APPROVED = {
+  ...SAMPLE_CHANGE_SET,
+  change_set_id: "cs_6",
+  status: "approved",
+  changes: [
+    { id: "c10", op_type: "add_negative_keyword", diff: 'Add negative: "free crm template"', status: "approved" },
+    { id: "c11", op_type: "add_negative_keyword", diff: 'Add negative: "duct tape"', status: "approved" },
+  ],
+};
+
+// Two proposals to click on. Module-level like every card here: the card takes
+// a new `changeSet` object as a new card and would drop what the click left.
+const SAMPLE_CHANGE_SET_OFFLINE = { ...SAMPLE_CHANGE_SET, change_set_id: "cs_7" };
+const SAMPLE_CHANGE_SET_DECIDED = {
+  ...SAMPLE_CHANGE_SET,
+  change_set_id: "cs_8",
+  changes: SAMPLE_CHANGE_SET.changes.filter((c) => c.status === "pending"),
+};
+
+// The card's requests, failing. Module-level so each keeps its identity: the
+// card reads the stored row again whenever its `api` changes.
+function refuse(status) {
+  return () => Promise.reject(Object.assign(new Error("preview"), { status }));
+}
+// Nothing answers: the click fails and so does the read after it.
+const CHANGE_SET_API_OFFLINE = Object.freeze({
+  get: refuse(0), approve: refuse(0), apply: refuse(0), reject: refuse(0), rollback: refuse(0),
+});
+// Somebody rejected it on /execute first: the click is refused, and the row
+// the card reads back says where it stands. Until the click the read fails
+// like any other in /preview, so the card mounts as the proposal it was sent.
+const CHANGE_SET_DECIDED_ROW = {
+  id: "cs_8",
+  connector_type: "google_ads",
+  account_name: "Sictec — Search",
+  title: SAMPLE_CHANGE_SET.title,
+  context: SAMPLE_CHANGE_SET.context,
+  status: "rejected",
+  applied_by: "",
+  changes: [
+    { id: "c1", op_type: "add_negative_keyword", status: "rejected", preview: { diff: 'Add negative: "free crm template"' } },
+    { id: "c3", op_type: "add_negative_keyword", status: "rejected", preview: { diff: 'Add negative: "duct tape"' } },
+  ],
+};
+let decidedElsewhere = false;
+const CHANGE_SET_API_DECIDED = Object.freeze({
+  ...CHANGE_SET_API_OFFLINE,
+  approve: () => {
+    decidedElsewhere = true;
+    return refuse(409)();
+  },
+  get: () =>
+    decidedElsewhere
+      ? Promise.resolve({ ...CHANGE_SET_DECIDED_ROW, updated_at: new Date(Date.now() - 4 * 60 * 1000).toISOString() })
+      : refuse(0)(),
+});
 
 // What a plan records from the account's history (#224). Evidence strings are
 // the agent's own sentences, so they are shown as written.
@@ -3772,6 +3903,65 @@ export const SCENES = [
     ),
   },
   {
+    id: "questions-answered",
+    state: "a row picked · chips, one of them a multiple choice · an answer typed under Other · left to Duct · as a transcript row",
+    group: "QuestionsCard",
+    title: "The question card after its answer",
+    note: "The same card as a record, which is what the transcript keeps where the question was asked, live and on a reopened thread. The tint is gone, so nothing on it asks for anything; the pick keeps its mark and fill, every other option is dimmed and off, there are no buttons, and the strip at the foot says the answer was theirs. Typed under Other, the answer is text on the card, not a field. Left to Duct, nothing is marked and the strip says so. The last one is drawn through TranscriptRow, the way the chat draws it. Before 2026-12-09 the card vanished on its answer, and a reopened thread showed the question as a line of text with the answer as a bubble under it.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={QUESTIONS_DIRECTION} answer={ANSWER_DIRECTION} />
+        <PauseCard pause={QUESTIONS_QUICK} answer={ANSWER_QUICK} />
+        <PauseCard pause={QUESTIONS_DIRECTION} answer={ANSWER_DIRECTION_OTHER} />
+        <PauseCard pause={QUESTIONS_QUICK} answer={ANSWER_QUICK_LEFT} />
+        <TranscriptRow msg={{ role: ChatRow.PAUSE_ANSWER, pause: QUESTIONS_QUICK, answers: ANSWER_QUICK }} questionsTitle="Before I draft the week" />
+      </div>
+    ),
+  },
+  {
+    id: "tool-approval-answered",
+    state: "approved · skipped, a publish",
+    group: "ToolApproval",
+    title: "The approval card after the yes or the skip",
+    note: "What was asked stays readable and what the person was shown stays one click away, folded; the buttons and the footnote are gone and the strip says which it was. A publish folds once it is decided, because where and when are no longer the decision.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={TOOL_APPROVAL} answer={{ approved: true }} />
+        <PauseCard pause={PUBLISH_APPROVAL} answer={{ approved: false }} />
+      </div>
+    ),
+  },
+  {
+    id: "connection-request",
+    state: "waiting · connected · skipped · connected, on a reopened thread",
+    group: "ConnectionRequest",
+    title: "The agent asks for a source, and the card after the answer",
+    note: "Waiting, the card wears its tint and its buttons, and Skip is a real choice. Answered, it is a plain card with the question, the agent's reason and one line: you connected it, or you skipped it and Duct carried on. The last card is what a reopened thread can rebuild: the stored call names the connector and the reason, never the label, so the name comes from the connector's own.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={CONNECTION_REQUEST} onAnswer={() => {}} />
+        <PauseCard pause={CONNECTION_REQUEST} answer={{ connected: true }} />
+        <PauseCard pause={CONNECTION_REQUEST} answer={{ skipped: true }} />
+        <PauseCard pause={CONNECTION_REQUEST_REPLAYED} answer={{ connected: true }} />
+      </div>
+    ),
+  },
+  {
+    id: "account-select",
+    state: "waiting · chosen · skipped · chosen, on a reopened thread",
+    group: "AccountSelect",
+    title: "The agent asks which account, and the card after the pick",
+    note: "Waiting, pick a chip and Use this account comes on. Chosen, that chip keeps its fill, the others are dimmed and off, and the strip names the account and says it is saved to the project. Skipped, every chip is dimmed. A reopened thread stored only the account that was chosen, so that is the one chip it draws.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={ACCOUNT_REQUEST} onAnswer={() => {}} />
+        <PauseCard pause={ACCOUNT_REQUEST} answer={ACCOUNT_ANSWER} />
+        <PauseCard pause={ACCOUNT_REQUEST} answer={{}} />
+        <PauseCard pause={ACCOUNT_REQUEST_REPLAYED} answer={ACCOUNT_ANSWER} />
+      </div>
+    ),
+  },
+  {
     id: "activity-connected-tools",
     state: "checked · used · skipped · needs approval · too long to show · signed out · unreachable · the server's error · unknown tool · running",
     group: "AgentChat",
@@ -4698,6 +4888,21 @@ export const SCENES = [
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_APPLIED} />
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DRIFTED} />
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_REJECTED} />
+      </div>
+    ),
+  },
+  {
+    id: "change-set-card-stuck",
+    state: "nothing in it can be applied · approved, not applied yet · a click that will not go through · a click on a set decided elsewhere",
+    group: "ChangeSetCard",
+    title: "When a decision cannot land",
+    note: "The first card is a set stored with nothing a click could approve: it says it can't be applied, each change says why, and there is no Approve, only Reject to clear it. On 2026-12-08 this card read Waiting for you with a live Approve that answered Nothing approvable and left the card as it was; the backend now hands such a proposal back to the agent instead of storing it. The second was approved and the apply never ran: one button, Apply. Press Approve & apply on the third: nothing answers, so a strip stays on the card and the button reads Try again. Press it on the fourth: someone rejected the set elsewhere, so the card says so in the quiet voice (nothing is left to retry) and redraws from the stored row, as rejected, with no buttons.",
+    render: () => (
+      <div style={{ display: "grid", gap: 16 }}>
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DEAD} />
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_APPROVED} />
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_OFFLINE} api={CHANGE_SET_API_OFFLINE} />
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DECIDED} api={CHANGE_SET_API_DECIDED} />
       </div>
     ),
   },
