@@ -58,23 +58,48 @@ const toTop = (page) => page.evaluate(() => {
 // from the story, every other command answered with nothing, as a shell too
 // old to know it would. Set before the page loads; one context per shot, so
 // it never reaches another screen.
-const desktopShell = (page, { folder, recordings }) => page.addInitScript(({ folder, recordings }) => {
+const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript(({ folder, recordings, looks }) => {
+  // The helper sends a frame as a JPEG in base64url. The story's frames are
+  // drawings, so each is painted here and sent the same way.
+  const jpeg = async (svg) => {
+    const picture = new Image();
+    picture.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    await picture.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height });
+    canvas.getContext("2d").drawImage(picture, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.85).split(",")[1].replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  };
+  const glance = async (path) => {
+    const look = looks[path];
+    if (!look) return { path, code: "not_found" };
+    return { path, seconds: look.seconds, width: look.width, height: look.height, bytes: look.size, image: look.frame ? await jpeg(look.frame) : null };
+  };
+  const jobs = new Map();
   const answers = {
     get_shell_info: () => ({ version: "0.9.0", capabilities: { editorStudio: true, attachedFolders: true } }),
-    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "audio", "transcribe", "cut", "render"] }),
+    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render"] }),
     folder_grants: () => [{ grant_id: folder.grant_id, name: folder.name, available: true, last_used: 1 }],
     get_provider_key: ({ provider }) => (provider === "openrouter" ? "story" : ""),
     device_call: ({ request }) => {
       const pattern = new RegExp(`^${String(request.args?.pattern || "").replace(".", "\\.").replace("*", ".*")}$`);
-      return { ok: true, matches: recordings.filter((path) => pattern.test(path)).map((path) => ({ path, is_dir: false })), truncated: false };
+      const dated = (path) => (request.args?.stat && looks[path] ? { size: looks[path].size, modified: Date.now() - looks[path].minutesAgo * 60_000 } : {});
+      return { ok: true, matches: recordings.filter((path) => pattern.test(path)).map((path) => ({ path, is_dir: false, ...dated(path) })), truncated: false };
     },
+    // Only the look at the recordings runs here; no screen in the set starts another job.
+    editor_start: ({ request }) => {
+      if (request.job !== "thumbnail") return { ok: false, code: "failed" };
+      const id = `job-${jobs.size + 1}`;
+      jobs.set(id, Promise.all(request.request.paths.map(glance)));
+      return { ok: true, job_id: id };
+    },
+    editor_job: async ({ jobId }) => (jobs.has(jobId) ? { state: "done", result: { items: await jobs.get(jobId) } } : null),
   };
   window.__TAURI__ = { core: { invoke: async (command, args) => (answers[command] ? answers[command](args || {}) : null) } };
   // The desktop app keeps its session under its own key (lib/authFetch.js),
   // so the story's sign-in is carried across to it.
   const session = localStorage.getItem("duct_auth_token");
   if (session) localStorage.setItem("duct_auth_token__desktop", session);
-}, { folder, recordings });
+}, { folder, recordings, looks });
 
 export const SCREENS = [
   // --- Front door ---------------------------------------------------------------

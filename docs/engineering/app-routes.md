@@ -215,8 +215,8 @@ What each screen leads with:
 
 | Screen | Leads with | Then |
 |---|---|---|
-| The list | The video whose cuts wait (`VideoHero`): how much goes, by reason | Recordings not edited yet (`RecordingShelf`), then the other videos |
-| New video | The recordings in the folder, as tiles | How hard to cut, on one row |
+| The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
+| New video | The recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
 | Cut | The transcript with the cuts marked | Apply |
 | Publish | The file, and what the cut came to (`CutStats`) | The kit beside it, chapters included |
 
@@ -228,9 +228,21 @@ What each screen leads with:
   (`_cut_counts`), so the list needs no words to draw it.
 - **The shelf is what the person has not started**: recordings in the folders
   this project's videos came from (two folders at most), minus the ones
-  already videos and Duct's own `.edited` files. Edit measures the file and
-  goes straight to the proposal. It shows a name and a path only: the shell's
-  glob returns neither a length nor a date, and the helper grabs no frame.
+  already videos and Duct's own `.edited` files, newest first. Edit measures
+  the file and goes straight to the proposal.
+- **A recording is told apart by a frame, a length and a date**
+  (`RecordingThumb`), because a folder of screen recordings is a list of
+  names that differ by a timestamp. The helper's `thumbnail` job takes the
+  frame and the length (`glanceRecordings`, twelve recordings a job, kept for
+  the tab); the shell's glob gives the date when asked with `stat`.
+- **A frame never leaves the computer.** It goes from the helper to the page
+  as a `data:` URL and is never sent to the backend, so the browser's list
+  has no pictures. The helper keeps what it made in the folder's
+  `.duct/thumbs`.
+- **Pictures decorate; they never gate.** The page draws from names at once
+  and a picture's box is its final size while the frame is on its way. A
+  helper with no `thumbnail` job (`helperHas`) or a shell that lists no dates
+  gets the same screens without the boxes, never boxes that stay empty.
 - **Apply is the approval and only a click runs it.** Before it nothing is
   cut. It sends the id of the list the computer compiled, so a list changed
   in another tab is refused (`stale`) and shown again, never applied unseen.
@@ -256,8 +268,8 @@ What each screen leads with:
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
 - Not here yet, on purpose: recording (#701), the live preview and timeline
-  (#604), publishing to a channel, and thumbnails (the helper has no job that
-  grabs a frame). The kit's Copy buttons are how a video is published for now.
+  (#604) and publishing to a channel. The kit's Copy buttons are how a video
+  is published for now.
 
 ### The Toolbox (`connections/`)
 

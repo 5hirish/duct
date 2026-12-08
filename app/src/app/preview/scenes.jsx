@@ -52,12 +52,14 @@ import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import JobProgress from "@/components/editor/JobProgress";
 import NewVideoDialog from "@/components/editor/NewVideoDialog";
 import RecordingShelf from "@/components/editor/RecordingShelf";
+import RecordingThumb from "@/components/editor/RecordingThumb";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { notEditedYet } from "@/lib/editor";
+import { glanceId } from "@/hooks/useRecordingGlances";
 import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
-import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
+import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
@@ -2604,32 +2606,45 @@ function EditorScene({ video: initial, canEdit = true, tab, phase = null, progre
 
 // Stable across renders: the dialog lists the folder again whenever its
 // loader changes, so an inline function here would list it for ever.
-const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], truncated: false });
+const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
+const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
 const editorProbe = async () => ({ seconds: 70.3 });
 const editorHasKey = async () => true;
+// The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
+const editorGlanceAll = (_grantId, items) =>
+  new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
+const editorCanGlance = () => true;
+const editorCannotGlance = () => false;
 
-function NewVideoScene() {
+function NewVideoScene({ pictures = true }) {
   const [open, setOpen] = useState(true);
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
       <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
-        listFiles={editorListFiles} probe={editorProbe} hasSpeechKey={editorHasKey} />
+        listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
+        probe={editorProbe} hasSpeechKey={editorHasKey} />
     </>
   );
 }
 
 // The list page's three parts as the desktop app draws them: the video whose
 // cuts wait, the recordings nobody has edited, and the rest.
-function EditorDeskScene({ adding = null, problem = null }) {
+// `pictures`: "seen" once the helper has looked, "looking" while it does, and
+// "none" where the helper is from before it could (names only, no dates).
+function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
   const rows = [EDITOR_NEW, EDITOR_PROPOSED, { ...EDITOR_RENDERED, id: "rendered", title: "Tax pot walkthrough · short cut" }].map(editorSummary);
-  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id).map((path) => ({ grant: EDITOR_FOLDER, path }));
+  const stats = pictures === "none" ? {} : editorStats();
+  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id, stats).map((path) => ({ grant: EDITOR_FOLDER, path, modified: stats[path]?.modified }));
+  const seen = Object.fromEntries(EDITOR_RECORDINGS.map((path) => [glanceId(EDITOR_FOLDER.grant_id, path), editorGlance(path)]));
+  const glances = { seen, looking: {}, none: null }[pictures];
+  const glanceOf = (video) => glances?.[glanceId(video.folder.grant_id, video.path)];
   return (
     <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
-      <VideoHero video={rows[1]} />
-      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} onEdit={() => {}} onBrowse={() => {}} />
+      <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} />
       <div className="flex flex-col gap-3">
-        {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} onDelete={() => {}} />)}
+        {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
       </div>
     </div>
   );
@@ -5650,8 +5665,40 @@ export const SCENES = [
     state: "cuts waiting, three recordings not edited, two other videos",
     group: "Editor Studio",
     title: "Editor Studio in the desktop app",
-    note: "The list page's parts. The hero is the video whose cuts wait: what Duct proposed in a few numbers, and the screen's one filled button. Before Apply only the talking that goes is known, so the bar says about, and the pauses are named beside it. The shelf is the recordings in this project's folders that are not a video yet; a tile has a name and nothing else because the shell lists names only. What to check: the hero's figures sit beside its title from 48rem and under it below; a shelf tile's Edit buttons share one line whatever the names' lengths; the last tile opens New video.",
+    note: "The list page's parts. The hero is the video whose cuts wait: a frame of it, what Duct proposed in a few numbers, and the screen's one filled button. Before Apply only the talking that goes is known, so the bar says about, and the pauses are named beside it. The shelf is the recordings in this project's folders that are not a video yet, newest first, each with a frame, its length and when it was made; the frames are taken on this computer and never leave it. What to check: the hero's picture sits beside its words from 48rem and over them below; a voiceover has an icon, not an empty box; a shelf tile's Edit buttons share one line whatever the names' lengths; the last tile opens New video.",
     render: () => <EditorDeskScene />,
+  },
+  {
+    id: "editor-desk-looking",
+    state: "the pictures are on their way",
+    group: "Editor Studio",
+    title: "Editor Studio while the helper looks at the recordings",
+    note: "The page draws at once from names and dates; the helper takes about a second a recording the first time and keeps what it made. What to check: every picture's box is already its final size, so nothing moves when the frames arrive; the length is missing only where no video row knows it.",
+    render: () => <EditorDeskScene pictures="looking" />,
+  },
+  {
+    id: "editor-desk-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "Editor Studio with a helper that cannot look",
+    note: "An older helper has no thumbnail job and an older app lists no dates. The page then draws no picture boxes at all, rather than boxes that never fill. What to check: the hero's figures sit beside its title from 48rem and under it below; a shelf tile is a name, where it is, and Edit.",
+    render: () => <EditorDeskScene pictures="none" />,
+  },
+  {
+    id: "recording-thumb",
+    state: "looking, a frame, a tall recording, a voiceover, a frame that would not decode",
+    group: "Editor Studio",
+    title: "A recording's picture",
+    note: "The box is 16:9 whatever the recording is, so a row of tiles lines up, and a tall recording is shown whole inside it. What to check: the length sits in the corner on every state that knows it, readable over a light or a dark frame; an icon says video or sound where there is no frame.",
+    render: () => (
+      <div className="grid w-full grid-cols-2 gap-4 bg-background p-6 @2xl:grid-cols-5">
+        <RecordingThumb path="takes/onboarding-retake.mov" glance={undefined} />
+        <RecordingThumb path="takes/tax-pot-walkthrough.mov" glance={editorGlance("takes/tax-pot-walkthrough.mov")} />
+        <RecordingThumb path="shorts/tax-pot.mov" glance={{ seconds: 42, width: 1080, height: 1920, image: EDITOR_TALL_FRAME }} />
+        <RecordingThumb path="voiceover/pricing-page.m4a" glance={editorGlance("voiceover/pricing-page.m4a")} />
+        <RecordingThumb path="takes/damaged.mov" glance={{ seconds: 12.4, width: 1920, height: 1080, image: null }} />
+      </div>
+    ),
   },
   {
     id: "editor-desk-measuring",
@@ -5680,11 +5727,19 @@ export const SCENES = [
   },
   {
     id: "editor-new-video",
-    state: "a folder attached, four recordings",
+    state: "a folder attached, five recordings, newest first",
     group: "Editor Studio",
     title: "New video",
-    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings by their name inside it; the page never holds a path on the disk. What to check: Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
+    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings, newest first, each with a frame, its length and when it was made; the page never holds a path on the disk. What to check: the tiles shimmer at their final size and then fill; Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
     render: () => <NewVideoScene />,
+  },
+  {
+    id: "editor-new-video-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "New video with a helper that cannot look",
+    note: "The same dialog where the helper has no thumbnail job and the app lists no dates: a tile is a name and where it is, in the shorter list it had before.",
+    render: () => <NewVideoScene pictures={false} />,
   },
   {
     id: "plan-list-month",

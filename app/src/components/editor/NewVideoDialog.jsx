@@ -13,10 +13,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FolderPlus, Lock } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { addVideo } from "@/lib/editorApi";
 import { probeBody, titleFromPath } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
-import { EditorJob, JobError, listRecordings, runJob } from "@/lib/editorShell";
+import { EditorJob, GLANCE_BATCH, JobError, listRecordings, runJob } from "@/lib/editorShell";
 import { getProviderKey } from "@/lib/providerKeys";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,10 +28,15 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import EditorProblemNotice from "./EditorProblemNotice";
 import LevelPicker from "./LevelPicker";
+import RecordingThumb, { RecordedWhen } from "./RecordingThumb";
 import { PROVIDERS_HREF } from "./copy";
 
 // Past this many recordings a list is searched, not scanned.
 const FILTER_FROM = 8;
+// How many tiles get a picture: two jobs' worth, which is two screens of the
+// list. A folder of hundreds is filtered by name, and the filter brings its
+// matches into these.
+const GLANCED = 2 * GLANCE_BATCH;
 
 // Module-level on purpose: a default made inline is a new function every
 // render, and the effects below would ask the keychain again each time.
@@ -48,8 +54,8 @@ export async function probeRecording(grantId, path) {
  * @param projectId           The project the video is added to.
  * @param folders             `useFolderGrants()`: the grants and `add`.
  * @param onCreated           (video, level) => void, once the video exists.
- * @param listFiles, probe, hasSpeechKey  The shell's side, replaceable so the
- *                            preview can draw every state without a shell.
+ * @param listFiles, glance, canGlance, probe, hasSpeechKey  The shell's side,
+ *                            replaceable so the preview can draw every state without a shell.
  */
 export default function NewVideoDialog({
   open,
@@ -58,13 +64,16 @@ export default function NewVideoDialog({
   folders,
   onCreated,
   listFiles = listRecordings,
+  glance,
+  canGlance,
   probe = probeRecording,
   hasSpeechKey = speechKeyIsSet,
 }) {
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
   const grants = useMemo(() => (folders?.grants || []).filter((g) => g.available), [folders?.grants]);
   const [grantId, setGrantId] = useState("");
   const [files, setFiles] = useState(null);
+  const [stats, setStats] = useState({});
   const [truncated, setTruncated] = useState(false);
   const [filter, setFilter] = useState("");
   const [path, setPath] = useState("");
@@ -93,7 +102,10 @@ export default function NewVideoDialog({
     listFiles(grantId).then(
       (found) => {
         if (!alive) return;
-        setFiles(found.files);
+        // Newest first where the shell says when: the take just made is the one wanted.
+        const changed = (file) => found.stats?.[file]?.modified || 0;
+        setFiles([...found.files].sort((a, b) => changed(b) - changed(a)));
+        setStats(found.stats || {});
         setTruncated(found.truncated);
       },
       (error) => {
@@ -114,6 +126,13 @@ export default function NewVideoDialog({
 
   const folder = grants.find((g) => g.grant_id === grantId);
   const folderName = folder?.name;
+
+  // Pictures for the first two screens of tiles; past that a tile has its name and date.
+  const looked = useMemo(
+    () => shown.slice(0, GLANCED).map((file) => ({ grantId, path: file, modified: stats[file]?.modified })),
+    [shown, grantId, stats],
+  );
+  const glances = useRecordingGlances(looked, { enabled: open && Boolean(grantId), ...(glance && { glance }), ...(canGlance && { can: canGlance }) });
 
   async function addFolder() {
     const folder = await folders.add();
@@ -168,8 +187,8 @@ export default function NewVideoDialog({
               <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t`Filter by name`} aria-label={t`Filter recordings by name`} />
             )}
             {/* Padded so a tile's focus ring is not clipped by the scroll box. */}
-            <div role="radiogroup" aria-label={t`Recordings in this folder`} className="-m-1 grid max-h-64 grid-cols-1 gap-2 overflow-y-auto p-1 @md:grid-cols-2 @xl:grid-cols-3">
-              {shown.map((file) => (
+            <div role="radiogroup" aria-label={t`Recordings in this folder`} className={cn("-m-1 grid grid-cols-1 gap-2 overflow-y-auto p-1 @md:grid-cols-2 @xl:grid-cols-3", glances ? "max-h-104" : "max-h-64")}>
+              {shown.map((file, index) => (
                 <button
                   key={file}
                   type="button"
@@ -179,11 +198,15 @@ export default function NewVideoDialog({
                   onClick={() => setPath(file)}
                   className={cn(
                     "flex min-h-16 min-w-0 flex-col gap-1 rounded-lg border px-3 py-2 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30",
+                    glances && "p-2",
                     file === path && "border-primary bg-primary/5 hover:bg-primary/5",
                   )}
                 >
+                  {glances && index < GLANCED && <RecordingThumb path={file} glance={glances[glanceId(grantId, file)]} className="mb-1" />}
                   <span className="line-clamp-2 text-sm font-medium break-words">{titleFromPath(file)}</span>
-                  <span className="w-full truncate text-xs text-muted-foreground">{file}</span>
+                  <span className="w-full truncate text-xs text-muted-foreground">
+                    {stats[file]?.modified ? <><RecordedWhen modified={stats[file].modified} locale={i18n.locale} /> · {file}</> : file}
+                  </span>
                 </button>
               ))}
               <button

@@ -15272,6 +15272,10 @@ msgstr "Hasta la fecha"
 msgid "Today"
 msgstr "Hoy"
 
+#: src/components/editor/RecordingThumb.jsx
+msgid "Today {time}"
+msgstr "Hoy {time}"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "today I want to show you"
 msgstr "hoy quiero enseñarte"

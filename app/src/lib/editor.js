@@ -74,15 +74,29 @@ export function topReasons(byReason, limit = 4) {
 }
 
 /**
- * The recordings in a folder that are not a video yet, latest name first: a
- * screen recorder names its files by date, so that is usually newest first.
- * The shell lists names only, so there is no date to sort by.
+ * The recordings in a folder that are not a video yet, newest first by the
+ * date the shell gives (`stats[path].modified`). A shell that lists names
+ * only gets latest name first: a screen recorder names its files by date, so
+ * that is usually the same order.
  */
-export function notEditedYet(files, rows, grantId) {
+export function notEditedYet(files, rows, grantId, stats = {}) {
   const taken = new Set((rows || []).filter((row) => row.folder?.grant_id === grantId).map((row) => row.path));
+  const changed = (file) => stats[file]?.modified || 0;
   return (files || [])
     .filter((file) => !taken.has(file) && !/\.edited(-\d+)?\.mp4$/i.test(file))
-    .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    .sort((a, b) => changed(b) - changed(a) || b.localeCompare(a, undefined, { numeric: true }));
+}
+
+/** Whether a recording is sound only, by its name (`AUDIO_EXT` in `engine/lib/guard.mjs`). */
+export function isAudioPath(path) {
+  return /\.(mp3|wav|m4a|flac|aac|ogg)$/i.test(String(path || ""));
+}
+
+/** Whether two moments fall on the same day where the person is. */
+export function sameDay(a, b) {
+  const x = new Date(a);
+  const y = new Date(b);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
 }
 
 /**

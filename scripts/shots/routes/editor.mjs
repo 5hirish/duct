@@ -6,7 +6,7 @@
 // one video is `_full`. The recordings themselves are on Maya's computer, so
 // the screens that need them (New video, the review) stand a desktop shell in
 // for the browser: design/tools/screens.mjs `desktopShell`.
-import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "../../../app/src/lib/__fixtures__/editorStory.mjs";
+import { EDITOR_FOLDER, EDITOR_LOOKS, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "../../../app/src/lib/__fixtures__/editorStory.mjs";
 
 /** The video the review screen opens: cuts proposed, nothing applied. */
 export const PROPOSED_ID = EDITOR_PROPOSED.id;
@@ -14,8 +14,8 @@ export const PROPOSED_ID = EDITOR_PROPOSED.id;
 /** The video the publish screen opens: the same recording, a list applied and rendered. */
 export const RENDERED_ID = "ed170000-0000-4000-8000-000000000003";
 
-/** What the stand-in shell knows: the folder Maya attached and its recordings. */
-export const SHELL = Object.freeze({ folder: EDITOR_FOLDER, recordings: [...EDITOR_RECORDINGS] });
+/** What the stand-in shell knows: the folder Maya attached, its recordings, and what each is at a glance. */
+export const SHELL = Object.freeze({ folder: EDITOR_FOLDER, recordings: [...EDITOR_RECORDINGS], looks: EDITOR_LOOKS });
 
 export function routes(story) {
   const rendered = { ...EDITOR_RENDERED, id: RENDERED_ID, title: "Tax pot walkthrough · short cut" };

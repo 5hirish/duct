@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAudioPath,
   notEditedYet,
+  sameDay,
   proposalsKept,
   topReasons,
   waitingVideo,
@@ -79,6 +81,20 @@ describe("the list of videos", () => {
   it("lists the recordings that are not a video yet, latest name first, without Duct's own renders", () => {
     const files = ["takes/2026-12-01.mov", "takes/2026-12-08.mov", "takes/b.mov", "takes/b.edited.mp4", "takes/b.edited-2.mp4", "takes/a.mov"];
     expect(notEditedYet(files, rows, "g")).toEqual(["takes/a.mov", "takes/2026-12-08.mov", "takes/2026-12-01.mov"]);
+  });
+
+  it("puts the newest recording first where the shell says when each was made", () => {
+    const files = ["takes/a.mov", "takes/e.mov", "takes/d.mov", "takes/undated.mov"];
+    const stats = { "takes/a.mov": { modified: 300 }, "takes/e.mov": { modified: 100 }, "takes/d.mov": { modified: 200 } };
+    expect(notEditedYet(files, rows, "g", stats)).toEqual(["takes/a.mov", "takes/d.mov", "takes/e.mov", "takes/undated.mov"]);
+  });
+
+  it("tells a voiceover from a video by its name, and whether two moments share a day", () => {
+    expect(["voice.M4A", "takes/room.wav", "a.mp3"].every(isAudioPath)).toBe(true);
+    expect(["demo.mov", "audio/clip.mp4", "m4a"].some(isAudioPath)).toBe(false);
+    expect(sameDay(new Date(2026, 11, 8, 0, 1), new Date(2026, 11, 8, 23, 59))).toBe(true);
+    expect(sameDay(new Date(2026, 11, 8, 23, 59), new Date(2026, 11, 9, 0, 1))).toBe(false);
+    expect(sameDay(new Date(2025, 11, 8), new Date(2026, 11, 8))).toBe(false);
   });
 
   it("says how many of Duct's proposals the person kept, their own cuts aside", () => {

@@ -172,3 +172,59 @@ export const EDITOR_RECORDINGS = Object.freeze([
   "takes/tax-pot-walkthrough.mov",
   "voiceover/pricing-page.m4a",
 ]);
+
+// What each recording is at a glance: its length and size, how long ago it
+// was made, and the frame the helper would take from it. `frame` is a drawing
+// of Solo's own screen, written here as SVG so nothing binary sits in the
+// tree; a voiceover has none. Minutes ago, not a date, so the newest one is
+// always "today" whenever the scene is opened.
+const LOOKS = Object.freeze({
+  "takes/onboarding-retake.mov": { seconds: 184.2, width: 2560, height: 1440, size: 96_400_000, minutesAgo: 25, frame: { accent: "#2f7d5b", rows: [70, 52, 61], side: true } },
+  "takes/pricing-page-tour.mov": { seconds: 251.7, width: 2560, height: 1440, size: 131_800_000, minutesAgo: 26 * 60, frame: { accent: "#3d5fc4", rows: [34, 34, 34], side: false } },
+  "takes/september-changelog.mp4": { seconds: 412.6, width: 1920, height: 1080, size: 188_000_000, minutesAgo: 35, frame: { accent: "#b8612a", rows: [80, 64, 72, 40], side: true } },
+  "takes/tax-pot-walkthrough.mov": { seconds: SECONDS, width: 2560, height: 1440, size: 412_000_000, minutesAgo: 2 * 24 * 60, frame: { accent: "#2f7d5b", rows: [58, 30], side: true, pot: true } },
+  "voiceover/pricing-page.m4a": { seconds: 96.4, width: null, height: null, size: 1_900_000, minutesAgo: 5 * 24 * 60, frame: null },
+});
+
+// A 480 by 270 frame of Solo: a sidebar or a top bar, a title, a few rows of
+// figures, and the tax pot's ring where the take is about it.
+function frameSvg({ accent, rows, side, pot }) {
+  const left = side ? 96 : 24;
+  const bars = rows
+    .map((width, n) => `<rect x="${left + 20}" y="${88 + n * 36}" width="${Math.round((width / 100) * (pot ? 190 : 300))}" height="20" rx="4" fill="${n === 0 ? accent : "#d9dde3"}"/>`)
+    .join("");
+  const chrome = side
+    ? `<rect width="96" height="270" fill="#1d2430"/><rect x="16" y="20" width="40" height="10" rx="3" fill="${accent}"/>${[56, 78, 100, 122].map((y) => `<rect x="16" y="${y}" width="58" height="8" rx="3" fill="#3a4556"/>`).join("")}`
+    : `<rect width="480" height="40" fill="#1d2430"/><rect x="24" y="15" width="48" height="10" rx="3" fill="${accent}"/>`;
+  const ring = pot
+    ? `<circle cx="392" cy="150" r="52" fill="none" stroke="#d9dde3" stroke-width="16"/><circle cx="392" cy="150" r="52" fill="none" stroke="${accent}" stroke-width="16" stroke-dasharray="82 245" transform="rotate(-90 392 150)"/>`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270"><rect width="480" height="270" fill="#f5f6f8"/>${chrome}<rect x="${left + 20}" y="${side ? 28 : 56}" width="150" height="16" rx="4" fill="#1d2430"/>${bars}${ring}</svg>`;
+}
+
+/** A recording's frame as a `data:` URL, or null for a voiceover. */
+export function editorFrame(path) {
+  const frame = LOOKS[path]?.frame;
+  return frame ? `data:image/svg+xml,${encodeURIComponent(frameSvg(frame))}` : null;
+}
+
+/** What `glanceRecordings` finds for a recording in the folder. */
+export function editorGlance(path) {
+  const look = LOOKS[path];
+  return look ? { seconds: look.seconds, width: look.width, height: look.height, image: editorFrame(path) } : { image: null };
+}
+
+/** The folder's listing with sizes and dates, as `listRecordings` gives it. */
+export function editorStats(now = Date.now()) {
+  return Object.fromEntries(Object.entries(LOOKS).map(([path, look]) => [path, { size: look.size, modified: now - look.minutesAgo * 60_000 }]));
+}
+
+/** The same for the stand-in shell of the capture tools, which works dates out in the page. */
+export const EDITOR_LOOKS = Object.freeze(
+  Object.fromEntries(Object.entries(LOOKS).map(([path, { frame, ...look }]) => [path, { ...look, frame: frame ? frameSvg(frame) : null }])),
+);
+
+/** A frame of a recording made on a phone, taller than it is wide, as a `data:` URL. */
+export const EDITOR_TALL_FRAME = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="270" height="480" viewBox="0 0 270 480"><rect width="270" height="480" fill="#1d2430"/><rect x="24" y="40" width="150" height="18" rx="4" fill="#f5f6f8"/><circle cx="135" cy="230" r="70" fill="none" stroke="#3a4556" stroke-width="20"/><circle cx="135" cy="230" r="70" fill="none" stroke="#2f7d5b" stroke-width="20" stroke-dasharray="110 330" transform="rotate(-90 135 230)"/><rect x="24" y="360" width="222" height="44" rx="10" fill="#2f7d5b"/></svg>',
+)}`;

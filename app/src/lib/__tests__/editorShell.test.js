@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  EditorJob,
+  GLANCE_BATCH,
   HelperState,
   JobCode,
   JobError,
   cancelJob,
   editorSupported,
+  forgetGlances,
+  glanceRecordings,
+  helperHas,
   helperState,
   listRecordings,
   runJob,
@@ -98,8 +103,114 @@ describe("the recordings in a folder", () => {
     expect(invoke.mock.calls.map((c) => c[1].request.args.pattern)).toContain("*.[mM][oO][vV]");
   });
 
+  it("asks for each file's size and date, and does without where the shell has none", async () => {
+    const dated = vi.fn(async (_command, { request }) => ({
+      ok: true,
+      matches: request.args.pattern.includes("[mM][oO][vV]") ? [{ path: "takes/a.mov", is_dir: false, size: 2048, modified: 1_765_000_000_000 }] : [],
+      truncated: false,
+    }));
+    const found = await listRecordings("g1", { invoke: dated });
+    expect(dated.mock.calls.every((c) => c[1].request.args.stat === true)).toBe(true);
+    expect(found.stats).toEqual({ "takes/a.mov": { size: 2048, modified: 1_765_000_000_000 } });
+
+    // A shell from before dates answers with names only.
+    const names = async (_command, { request }) => ({ ok: true, matches: request.args.pattern.includes("[mM][pP]4") ? [{ path: "b.mp4", is_dir: false }] : [], truncated: false });
+    expect(await listRecordings("g1", { invoke: names })).toMatchObject({ files: ["b.mp4"], stats: {} });
+  });
+
   it("says when the folder is no longer granted", async () => {
     await expect(listRecordings("g1", { invoke: async () => ({ ok: false, code: "revoked" }) })).rejects.toMatchObject({ code: JobCode.REVOKED });
     await expect(listRecordings("g1", { invoke: async () => { throw new Error("x"); } })).rejects.toMatchObject({ code: JobCode.FAILED });
+  });
+});
+
+describe("which jobs the helper here has", () => {
+  it("is what it last said, and nothing before it was asked or when it is not ready", async () => {
+    await helperState({ invoke: async () => ({ ready: true, jobs: ["probe", "thumbnail", 7] }), supported: yes });
+    expect(helperHas(EditorJob.THUMBNAIL)).toBe(true);
+    expect(helperHas(EditorJob.RENDER)).toBe(false);
+    await helperState({ invoke: async () => ({ ready: false, reason: "no_ffmpeg", jobs: ["thumbnail"] }), supported: yes });
+    expect(helperHas(EditorJob.THUMBNAIL)).toBe(false);
+    // A helper from before the list was sent.
+    await helperState({ invoke: async () => ({ ready: true }), supported: yes });
+    expect(helperHas(EditorJob.THUMBNAIL)).toBe(false);
+  });
+});
+
+describe("a look at recordings", () => {
+  const always = () => true;
+  // A shell that finishes a thumbnail job at once; `answer` makes each item.
+  function shell(answer) {
+    const asked = [];
+    const invoke = vi.fn(async (command, args) => {
+      if (command === "editor_start") {
+        asked.push(args.request);
+        return { ok: true, job_id: `j${asked.length}` };
+      }
+      const request = asked[Number(args.jobId.slice(1)) - 1];
+      return { state: "done", result: { items: request.request.paths.map(answer) } };
+    });
+    return { invoke, asked };
+  }
+
+  it("turns each frame into a picture the page can draw, and keeps the tile when there is none", async () => {
+    forgetGlances();
+    const { invoke, asked } = shell((path) => {
+      if (path === "gone.mov") return { path, code: "not_found" };
+      if (path === "voice.m4a") return { path, seconds: 31.5, width: null, height: null, image: null };
+      if (path === "odd.mov") return { path, seconds: 4, width: 640, height: 360, image: "not/base64url" };
+      return { path, seconds: 70.3, width: 2560, height: 1440, image: "_9j-4A" };
+    });
+    const items = ["a.mov", "gone.mov", "voice.m4a", "odd.mov"].map((path) => ({ path, modified: 1 }));
+    const seen = await glanceRecordings("g1", items, { invoke, has: always, pollMs: 0 });
+    expect(asked).toEqual([{ job: "thumbnail", grant_id: "g1", request: { paths: ["a.mov", "gone.mov", "voice.m4a", "odd.mov"] } }]);
+    // base64url back to base64, padded: what a data: URL takes.
+    expect(seen["a.mov"]).toEqual({ seconds: 70.3, width: 2560, height: 1440, image: "data:image/jpeg;base64,/9j+4A==" });
+    expect(seen["gone.mov"]).toEqual({ image: null });
+    expect(seen["voice.m4a"]).toMatchObject({ seconds: 31.5, image: null });
+    expect(seen["odd.mov"]).toMatchObject({ seconds: 4, image: null });
+  });
+
+  it("asks in the helper's batches, once per recording, and again when the file was made again", async () => {
+    forgetGlances();
+    const { invoke, asked } = shell((path) => ({ path, seconds: 1, width: 16, height: 9, image: "AAAA" }));
+    const items = Array.from({ length: GLANCE_BATCH + 3 }, (_, n) => ({ path: `take-${n}.mov`, modified: 5 }));
+    const first = await glanceRecordings("g1", items, { invoke, has: always, pollMs: 0 });
+    expect(asked.map((a) => a.request.paths.length)).toEqual([GLANCE_BATCH, 3]);
+    expect(Object.keys(first)).toHaveLength(GLANCE_BATCH + 3);
+
+    // Seen already: no job. The same name in another folder, or with a new date, is another recording.
+    await glanceRecordings("g1", items.slice(0, 4), { invoke, has: always, pollMs: 0 });
+    expect(asked).toHaveLength(2);
+    await glanceRecordings("g2", [items[0]], { invoke, has: always, pollMs: 0 });
+    await glanceRecordings("g1", [{ path: "take-0.mov", modified: 6 }], { invoke, has: always, pollMs: 0 });
+    expect(asked.slice(2).map((a) => [a.grant_id, a.request.paths])).toEqual([["g2", ["take-0.mov"]], ["g1", ["take-0.mov"]]]);
+  });
+
+  it("asks once for a recording two screens want at the same moment", async () => {
+    forgetGlances();
+    const { invoke, asked } = shell((path) => ({ path, seconds: 1, image: "AAAA" }));
+    const [list, shelf] = await Promise.all([
+      glanceRecordings("g1", [{ path: "a.mov" }], { invoke, has: always, pollMs: 0 }),
+      glanceRecordings("g1", [{ path: "a.mov" }, { path: "b.mov" }], { invoke, has: always, pollMs: 0 }),
+    ]);
+    expect(asked.map((a) => a.request.paths)).toEqual([["a.mov"], ["b.mov"]]);
+    expect(shelf["a.mov"]).toEqual(list["a.mov"]);
+  });
+
+  it("never fails a screen: no such job, a busy shell and a broken one all leave the names", async () => {
+    forgetGlances();
+    const items = [{ path: "a.mov" }, { path: "b.mov" }];
+    const blank = { "a.mov": { image: null }, "b.mov": { image: null } };
+    const never = vi.fn();
+    expect(await glanceRecordings("g1", items, { invoke: never, has: () => false })).toEqual(blank);
+    expect(never).not.toHaveBeenCalled();
+    expect(await glanceRecordings("g1", items, { invoke: async () => ({ ok: false, code: "busy" }), has: always })).toEqual(blank);
+    expect(await glanceRecordings("g1", items, { invoke: async () => { throw new Error("x"); }, has: always })).toEqual(blank);
+    // A failure is not remembered: the next look asks again.
+    const { invoke, asked } = shell((path) => ({ path, seconds: 2, image: "AAAA" }));
+    expect((await glanceRecordings("g1", items, { invoke, has: always, pollMs: 0 }))["a.mov"].image).toBe("data:image/jpeg;base64,AAAA");
+    expect(asked).toHaveLength(1);
+    expect(await glanceRecordings("g1", [], { invoke, has: always })).toEqual({});
   });
 });

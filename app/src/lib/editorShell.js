@@ -23,6 +23,7 @@ import { getShellInfo } from "./shell.js";
 /** The helper's jobs the shell will start for a page. */
 export const EditorJob = Object.freeze({
   PROBE: "probe",
+  THUMBNAIL: "thumbnail",
   TRANSCRIBE: "transcribe",
   CUT: "cut",
   RENDER: "render",
@@ -93,12 +94,26 @@ export async function editorSupported(shellInfo = getShellInfo) {
   }
 }
 
+// The jobs the helper on this computer said it has, the last time it was
+// asked. A helper from before thumbnails does not list that job, and the page
+// then asks for none rather than being refused once per screen.
+let helperJobs = [];
+
+/** Whether the helper here has a job (`EditorJob`). False until `helperState` has asked. */
+export function helperHas(job) {
+  return helperJobs.includes(job);
+}
+
 /** Whether the helper is ready here: a `HelperState`. */
 export async function helperState({ invoke = tauri, supported = editorSupported } = {}) {
+  helperJobs = [];
   if (!(await supported())) return HelperState.NO_DESKTOP;
   try {
     const status = await invoke("editor_status");
-    if (status?.ready) return HelperState.READY;
+    if (status?.ready) {
+      helperJobs = Array.isArray(status.jobs) ? status.jobs.filter((job) => typeof job === "string") : [];
+      return HelperState.READY;
+    }
     return Object.values(HelperState).includes(status?.reason) ? status.reason : HelperState.FAILED;
   } catch {
     return HelperState.FAILED;
@@ -221,18 +236,22 @@ function anyCase(ext) {
 
 /**
  * Every recording in a granted folder, as paths inside it, sorted by name.
- * `{ files, truncated }`; throws a `JobError` (`revoked` when the folder is
- * no longer granted). The helper's own `.duct` working folder is left out:
- * the audio pieces in it are not recordings.
+ * `{ files, stats, truncated }`; throws a `JobError` (`revoked` when the
+ * folder is no longer granted). `stats[path]` is `{ size, modified }` (bytes,
+ * milliseconds since 1970) where the shell says them: one from before it
+ * could answers with names only, and `stats` is then empty. The helper's own
+ * `.duct` working folder is left out: the audio pieces in it are not
+ * recordings.
  */
 export async function listRecordings(grantId, { invoke = tauri } = {}) {
   // Asked together: each is one walk of the folder, and the shell runs them side by side.
   const answers = await Promise.all(
     RECORDING_EXT.map((ext) =>
-      invoke("device_call", { request: { op: "glob", grant_id: grantId, path: "", args: { pattern: `*.${anyCase(ext)}` } } }).catch(() => null),
+      invoke("device_call", { request: { op: "glob", grant_id: grantId, path: "", args: { pattern: `*.${anyCase(ext)}`, stat: true } } }).catch(() => null),
     ),
   );
   const found = new Set();
+  const stats = {};
   let truncated = false;
   for (const res of answers) {
     if (!res?.ok) throw new JobError(knownCode(res?.code));
@@ -242,7 +261,96 @@ export async function listRecordings(grantId, { invoke = tauri } = {}) {
       const path = match.path.replaceAll("\\", "/");
       if (path.split("/").some((part) => part.startsWith("."))) continue;
       found.add(path);
+      if (Number.isFinite(match.modified)) stats[path] = { size: Number(match.size) || 0, modified: match.modified };
     }
   }
-  return { files: [...found].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), truncated };
+  return { files: [...found].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), stats, truncated };
+}
+
+// ---------------------------------------------------------------------------
+// Recordings at a glance: a picture and a length before any is opened
+// ---------------------------------------------------------------------------
+
+/** How many recordings one `thumbnail` job takes (`THUMBNAIL_MAX` in `engine/helper.mjs`). */
+export const GLANCE_BATCH = 12;
+
+// A glance is done in a second, so it is asked about more often than a render.
+const GLANCE_POLL_MS = 150;
+// What this tab has already looked at. A picture is a few kilobytes; a folder
+// of hundreds is still a couple of megabytes, and the tab's to lose.
+const GLANCE_KEPT = 400;
+const glances = new Map();
+// The shell runs one glance at a time, so this tab asks for one at a time.
+let glanceQueue = Promise.resolve();
+
+const glanceKey = (grantId, item) => `${grantId}\n${item.path}\n${item.modified ?? ""}`;
+
+// The helper sends a JPEG as base64url, so the shell's path scrub finds no
+// slash in it. Anything else in that field is not a picture and is not drawn.
+function pictureUrl(image) {
+  if (typeof image !== "string" || !/^[A-Za-z0-9_-]+$/.test(image)) return null;
+  const base64 = image.replaceAll("-", "+").replaceAll("_", "/");
+  return `data:image/jpeg;base64,${base64}${"=".repeat((4 - (base64.length % 4)) % 4)}`;
+}
+
+/**
+ * A look at recordings in one granted folder: `{ [path]: { seconds, width,
+ * height, image } }`, `image` a `data:` URL or null (a voiceover, or a frame
+ * that would not decode). `items` are `{ path, modified? }`; the date is
+ * what tells a recording made again under the same name from the one seen.
+ *
+ * Never throws and names every path it was given: a glance decorates a tile
+ * that already has a name, so one that fails leaves `{ image: null }` and the
+ * tile as it was. Where the helper has no such job it answers at once.
+ */
+export function glanceRecordings(grantId, items, { invoke = tauri, has = helperHas, pollMs = GLANCE_POLL_MS } = {}) {
+  const sort = () => {
+    const out = {};
+    const missing = [];
+    for (const item of items || []) {
+      const seen = glances.get(glanceKey(grantId, item));
+      if (seen) out[item.path] = seen;
+      else missing.push(item);
+    }
+    return { out, missing };
+  };
+  const now = sort();
+  if (!now.missing.length || !has(EditorJob.THUMBNAIL)) {
+    for (const item of now.missing) now.out[item.path] = { image: null };
+    return Promise.resolve(now.out);
+  }
+  const run = async () => {
+    // Sorted again at its turn: a look ahead of this one in the line may have seen some.
+    const { out, missing } = sort();
+    for (let at = 0; at < missing.length; at += GLANCE_BATCH) {
+      const batch = missing.slice(at, at + GLANCE_BATCH);
+      let answered = [];
+      try {
+        const result = await runJob({ job: EditorJob.THUMBNAIL, grantId, request: { paths: batch.map((item) => item.path) } }, { invoke, pollMs });
+        answered = Array.isArray(result?.items) ? result.items : [];
+      } catch {
+        // Busy, revoked, an older shell: the tiles keep their names.
+      }
+      batch.forEach((item, i) => {
+        const got = answered[i];
+        if (!got || got.code) {
+          out[item.path] = { image: null };
+          return;
+        }
+        const glance = { seconds: Number(got.seconds) || 0, width: got.width || null, height: got.height || null, image: pictureUrl(got.image) };
+        out[item.path] = glance;
+        if (glances.size >= GLANCE_KEPT) glances.delete(glances.keys().next().value);
+        glances.set(glanceKey(grantId, item), glance);
+      });
+    }
+    return out;
+  };
+  const done = glanceQueue.then(run, run);
+  glanceQueue = done.catch(() => {});
+  return done;
+}
+
+/** Forget every glance. For tests: the tab keeps what it has seen. */
+export function forgetGlances() {
+  glances.clear();
 }

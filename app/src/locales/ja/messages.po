@@ -15273,6 +15273,10 @@ msgstr "現在まで"
 msgid "Today"
 msgstr "現状"
 
+#: src/components/editor/RecordingThumb.jsx
+msgid "Today {time}"
+msgstr "今日 {time}"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "today I want to show you"
 msgstr "今日お見せしたいのは、"

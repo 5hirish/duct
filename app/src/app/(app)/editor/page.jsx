@@ -15,7 +15,7 @@ import { Clapperboard, Plus } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
 import NewVideoDialog, { probeRecording } from "@/components/editor/NewVideoDialog";
-import RecordingShelf from "@/components/editor/RecordingShelf";
+import RecordingShelf, { SHELF_TILES } from "@/components/editor/RecordingShelf";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { HELPER_SAYS } from "@/components/editor/copy";
@@ -26,6 +26,7 @@ import EmptyState from "@/components/ui/empty-state";
 import { Page, PageHeader, Section } from "@/components/ui/page";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useFolderGrants } from "@/hooks/useFolderGrants";
+import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
 import { addVideo, deleteVideo, listVideos } from "@/lib/editorApi";
 import { CutLevel } from "@/lib/editorEnums";
@@ -36,12 +37,16 @@ import { isDesktopShell } from "@/lib/shell";
 // The folders a shelf reads: the ones this project's videos came from, the
 // most recent first. More than a couple and opening the page walks a disk.
 const SHELF_FOLDERS = 2;
+// How many videos get a picture: with the shelf's tiles, two jobs for the helper.
+const GLANCED_VIDEOS = 20;
+const NO_PICTURE = Object.freeze({ image: null });
 
 /**
  * The recordings in this project's folders that are not a video yet, as
- * `[{ grant, path }]`. Empty until the shell has answered, and where it
- * cannot (a folder since revoked): the shelf is a shortcut, never the only
- * way in, so a folder that does not answer is left out without a word.
+ * `[{ grant, path, modified? }]`, newest first where the shell gives a date.
+ * Empty until the shell has answered, and where it cannot (a folder since
+ * revoked): the shelf is a shortcut, never the only way in, so a folder that
+ * does not answer is left out without a word.
  */
 function useNotEditedYet(rows, grants, enabled) {
   const [found, setFound] = useState([]);
@@ -62,10 +67,10 @@ function useNotEditedYet(rows, grants, enabled) {
     Promise.all(
       wanted.split(",").map(async (grantId) => {
         const grant = grants.find((g) => g.grant_id === grantId);
-        const { files } = await listRecordings(grantId).catch(() => ({ files: [] }));
-        return notEditedYet(files, rows, grantId).map((path) => ({ grant, path }));
+        const { files, stats = {} } = await listRecordings(grantId).catch(() => ({ files: [] }));
+        return notEditedYet(files, rows, grantId, stats).map((path) => ({ grant, path, modified: stats[path]?.modified }));
       }),
-    ).then((lists) => alive && setFound(lists.flat()));
+    ).then((lists) => alive && setFound(lists.flat().sort((a, b) => (b.modified || 0) - (a.modified || 0))));
     return () => {
       alive = false;
     };
@@ -132,9 +137,25 @@ export default function EditorPage() {
   const waiting = noEditor ? null : waitingVideo(rows);
   const recordings = useNotEditedYet(rows, folders?.grants, ready);
   const others = (rows || []).filter((video) => video.id !== waiting?.id);
+  // One look for everything the page shows: the shelf's tiles, then the videos.
+  const looked = useMemo(
+    () => [
+      ...recordings.slice(0, SHELF_TILES).map((r) => ({ grantId: r.grant.grant_id, path: r.path, modified: r.modified })),
+      ...(rows || []).slice(0, GLANCED_VIDEOS).map((video) => ({ grantId: video.folder?.grant_id, path: video.path })),
+    ],
+    [recordings, rows],
+  );
+  const glances = useRecordingGlances(looked, { enabled: ready });
+  const thumbs = Boolean(glances);
+  // Nothing yet while a video is looked at. One far down a long list is not
+  // looked at, and keeps the box with its icon so the rows stay in line.
+  const glanceOf = (video) => {
+    const grantId = video.folder?.grant_id;
+    return glances?.[glanceId(grantId, video.path)] || (grantId && (rows || []).indexOf(video) < GLANCED_VIDEOS ? undefined : NO_PICTURE);
+  };
   const list = others.length > 0 && (
     <div className="flex flex-col gap-3">
-      {others.map((video) => <VideoCard key={video.id} video={video} onDelete={() => remove(video)} />)}
+      {others.map((video) => <VideoCard key={video.id} video={video} thumb={thumbs} glance={glanceOf(video)} onDelete={() => remove(video)} />)}
     </div>
   );
 
@@ -198,11 +219,12 @@ export default function EditorPage() {
         )
       ) : count > 0 ? (
         <>
-          {waiting && <VideoHero video={waiting} />}
+          {waiting && <VideoHero video={waiting} thumb={thumbs} glance={glanceOf(waiting)} />}
           {ready && (
             <RecordingShelf
               recordings={recordings}
               total={recordings.length}
+              glances={glances}
               adding={measuring}
               problem={shelfProblem}
               onEdit={edit}
