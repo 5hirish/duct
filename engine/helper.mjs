@@ -13,6 +13,7 @@
 // Jobs:
 //   version                          what this helper is and what it can do
 //   probe   { path }                 a recording's length, size, frame rate and audio streams
+//   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
 //   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
@@ -43,7 +44,7 @@ import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpe
 
 /** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
 export const PROTOCOL = 1;
-export const JOBS = ["version", "probe", "audio", "transcribe", "cut", "render"];
+export const JOBS = ["version", "probe", "thumbnail", "audio", "transcribe", "cut", "render"];
 
 const hash = (value) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
@@ -67,6 +68,74 @@ function probeJob(req, { root }) {
     audioStreams: info.audioStreams,
     bytes: statSync(file).size,
   };
+}
+
+// A dozen is a shelf or a screen of tiles, and one job for all of them is one program started, not twelve.
+// 480 pixels is a tile at twice its size on screen; a frame that still comes out heavier than the cap
+// (it would be noise) is left out, so the answer stays a few hundred kilobytes at most.
+export const THUMBNAIL_MAX = 12;
+const THUMBNAIL_SIDE = 480;
+const THUMBNAIL_MAX_BYTES = 96 * 1024;
+
+// Recordings at a glance, for a page that has to show which is which before any is opened. One that
+// is missing or cannot be read gets a code of its own and the rest still answer: a folder with one bad
+// file is still a folder. The picture is a frame from a little way in (the first second of a screen
+// recording is the desktop before anything happens), kept in `.duct/thumbs` under the file's size and
+// date, so asking again costs a read. It travels as base64url, which has no slash in it: the shell
+// takes the folder's path out of every string it passes on, and must find nothing to take here.
+function thumbnailJob(req, { root, emit }) {
+  fields(req, "request", ["paths"]);
+  const paths = req.paths;
+  if (!Array.isArray(paths) || paths.length < 1 || paths.length > THUMBNAIL_MAX || paths.some((p) => typeof p !== "string")) {
+    throw new PlanError("paths", `must be 1 to ${THUMBNAIL_MAX} paths`);
+  }
+  const dir = workDir(root, "thumbs");
+  return {
+    items: paths.map((rel, i) => {
+      const item = glance(root, dir, rel, `paths[${i}]`);
+      emit({ event: "progress", stage: "thumbnail", done: i + 1, total: paths.length });
+      return item;
+    }),
+  };
+}
+
+function glance(root, dir, rel, where) {
+  let file;
+  let info;
+  try {
+    file = existingFile(root, rel, where, [...VIDEO_EXT, ...AUDIO_EXT]);
+    info = probe(file);
+  } catch (err) {
+    return { path: rel, code: err instanceof PlanError ? err.code : "unreadable" };
+  }
+  const st = statSync(file);
+  const item = { path: relative(root, file), seconds: info.duration, width: info.width, height: info.height, bytes: st.size, modified: Math.round(st.mtimeMs), image: null };
+  if (!info.width) return item; // a voiceover has a length and no picture
+  const target = path.join(dir, `${hash([file, st.size, Math.round(st.mtimeMs), THUMBNAIL_SIDE])}.jpg`);
+  try {
+    if (!isPlainFile(target)) {
+      const tmp = `${target}.part.jpg`;
+      rmSync(tmp, { force: true });
+      const at = Math.min(10, (info.duration || 0) * 0.2);
+      const fit = `scale=${THUMBNAIL_SIDE}:${THUMBNAIL_SIDE}:force_original_aspect_ratio=decrease:force_divisible_by=2`;
+      run(["-ss", at.toFixed(3), "-i", file, "-frames:v", "1", "-an", "-vf", fit, "-pix_fmt", "yuvj420p", "-q:v", "6", tmp]);
+      renameSync(tmp, target);
+    }
+    const bytes = readFileSync(target);
+    if (bytes.length > 0 && bytes.length <= THUMBNAIL_MAX_BYTES) item.image = bytes.toString("base64url");
+  } catch {
+    // A frame that will not decode leaves the tile its name and its length.
+  }
+  return item;
+}
+
+/** A file that is really there, and not a link put where the helper keeps its own. */
+function isPlainFile(file) {
+  try {
+    return lstatSync(file).isFile();
+  } catch {
+    return false;
+  }
 }
 
 // Speech-to-text takes at most five minutes and 25 MB a request, so the voice goes out in pieces that
@@ -294,7 +363,7 @@ export async function runJob(argv, stdin, emit) {
     }
     setSafeInputs(true);
     const ctx = { root, assets, emit };
-    const handler = { probe: probeJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob }[job];
+    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob }[job];
     const result = await handler(req, ctx);
     emit({ event: "done", result });
     return 0;

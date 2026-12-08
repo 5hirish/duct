@@ -8,8 +8,8 @@
 //!   from this build (`helper::locate`), never from the page.
 //! - **The folder is a grant.** The page names a grant id; the directory comes
 //!   from the store the system's own folder dialog wrote (`folders::grants`).
-//! - **The job is one of five names** (`probe`, `audio`, `transcribe`, `cut`,
-//!   `render`), and what goes with it is a JSON plan on the helper's stdin,
+//! - **The job is one of six names** (`probe`, `thumbnail`, `audio`,
+//!   `transcribe`, `cut`, `render`), and what goes with it is a JSON plan on the helper's stdin,
 //!   never an argument. The helper checks that plan key by key
 //!   (`engine/lib/guard.mjs`) and refuses free ffmpeg text, paths outside the
 //!   folder and anything it does not know. `transcribe` carries the person's

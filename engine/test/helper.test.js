@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
 import { existingFile } from "../lib/guard.mjs";
-import { JOBS, PROTOCOL, runJob } from "../helper.mjs";
+import { JOBS, PROTOCOL, THUMBNAIL_MAX, runJob } from "../helper.mjs";
 
 const ffmpeg = hasFfmpeg();
 let root;
@@ -70,6 +70,43 @@ test.skipIf(!ffmpeg)("probe reads a recording in the folder and names it the way
   expect(result.bytes).toBeGreaterThan(1000);
   expect((await job("probe", { path: "../private.mp4" })).error).toMatchObject({ code: "outside_folder", where: "path" });
   expect((await job("probe", { path: "raw/screen.mp4", extra: 1 })).error).toMatchObject({ where: "request.extra" });
+});
+
+test.skipIf(!ffmpeg)("thumbnail answers for each recording it can read, and a bad one does not sink the rest", async () => {
+  // A voiceover: a length, no picture.
+  run(["-f", "lavfi", "-i", "sine=f=440:d=2", "-c:a", "aac", path.join(root, "raw", "voice.m4a")]);
+  const asked = ["raw/screen.mp4", "raw/voice.m4a", "raw/gone.mp4", "../private.mp4", "raw/list.mp4"];
+  const { code, events, result } = await job("thumbnail", { paths: asked });
+  expect(code).toBe(0);
+  const [screen, voice, gone, outsideFolder, list] = result.items;
+  expect(screen).toMatchObject({ path: "raw/screen.mp4", width: 640, height: 360 });
+  expect(screen.seconds).toBeCloseTo(4, 1);
+  expect(screen.bytes).toBeGreaterThan(1000);
+  expect(Date.now() - screen.modified).toBeLessThan(60_000);
+  // base64url: no slash for the shell's path scrub to find, and a JPEG once decoded.
+  expect(screen.image).toMatch(/^[A-Za-z0-9_-]+$/);
+  const picture = Buffer.from(screen.image, "base64url");
+  expect([picture[0], picture[1]]).toEqual([0xff, 0xd8]);
+  expect(picture.length).toBeLessThan(96 * 1024);
+  expect(voice).toMatchObject({ path: "raw/voice.m4a", width: null, image: null });
+  expect(voice.seconds).toBeCloseTo(2, 0);
+  expect(gone).toEqual({ path: "raw/gone.mp4", code: "not_found" });
+  expect(outsideFolder).toEqual({ path: "../private.mp4", code: "outside_folder" });
+  expect(list).toEqual({ path: "raw/list.mp4", code: "unreadable" });
+  expect(events.filter((e) => e.event === "progress").at(-1)).toEqual({ event: "progress", stage: "thumbnail", done: 5, total: 5 });
+
+  // The picture is kept in .duct/thumbs, at 480 on its long side, and a second ask makes nothing new.
+  const dir = path.join(root, ".duct", "thumbs");
+  const kept = readdirSync(dir);
+  expect(kept).toHaveLength(1);
+  expect(probe(path.join(dir, kept[0]))).toMatchObject({ width: 480, height: 270 });
+  expect((await job("thumbnail", { paths: asked })).result).toEqual(result);
+  expect(readdirSync(dir)).toEqual(kept);
+
+  expect((await job("thumbnail", { paths: [] })).error).toMatchObject({ where: "paths" });
+  expect((await job("thumbnail", { paths: Array(THUMBNAIL_MAX + 1).fill("raw/screen.mp4") })).error).toMatchObject({ where: "paths" });
+  expect((await job("thumbnail", { paths: [7] })).error).toMatchObject({ where: "paths" });
+  expect((await job("thumbnail", { paths: asked, width: 4000 })).error).toMatchObject({ where: "request.width" });
 });
 
 test.skipIf(!ffmpeg)("a text file named like a video is not run as a list of files to open", async () => {

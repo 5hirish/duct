@@ -212,19 +212,21 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     `not_yours`. Deleting is the person's call, on an approval card.
   - **Everything is bounded** (read size, line length, entries, files visited,
     matches, each with `truncated`), because a folder can be a whole home
-    directory. Search is literal text, never a regex.
+    directory. Search is literal text, never a regex. `glob` adds each file's
+    size and date only when asked (`stat`): a page listing recordings asks, an
+    agent's search does not.
 - **Editor Studio's render helper** (`src-tauri/src/editor/`,
   `capabilities.editorStudio`, #599) is the one place the shell starts a
   program for a web page: `editor_status`, `editor_start`, `editor_job`,
-  `editor_cancel`. `folders/` still runs nothing. Five rules, each tested in
+  `editor_cancel`. `folders/` still runs nothing. Six rules, each tested in
   the module:
   - **The program is the helper, chosen by this build.** A release build runs
     only a file whose SHA-256 is in `PINNED` (`helper.rs`); the list is empty
     until a helper is published, so `editor_status` answers `not_published`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
     `npm --prefix engine run build`), which a release build never reads.
-  - **The folder is a grant id, the job is one of five names** (`probe`,
-    `audio`, `transcribe`, `cut`, `render`), and everything else is a JSON
+  - **The folder is a grant id, the job is one of six names** (`probe`,
+    `thumbnail`, `audio`, `transcribe`, `cut`, `render`), and everything else is a JSON
     plan on the helper's stdin, never an argument. The helper checks the plan
     ([`engine/AGENTS.md`](../engine/AGENTS.md)); the shell does not read it.
     `transcribe` carries the person's speech-model key on that same stdin, so
@@ -232,6 +234,10 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   - **The helper gets a named few environment variables** (`ENVIRONMENT` in
     `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears
     the rest; the proxy and certificate names stay, for its one network call.
+  - **Two jobs at a time, and a glance beside them.** A render uses every
+    core, so a third job answers `busy`. `thumbnail` is counted on its own, one
+    at a time: opening a page starts it, and it must never be why a render a
+    person clicked will not start.
   - **A job can always be stopped.** The helper leads its own process group;
     `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
     and quitting the app stops every job. Nothing is signalled once the helper

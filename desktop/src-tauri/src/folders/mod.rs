@@ -102,7 +102,7 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
             text("new_string"),
             args.get("replace_all").and_then(Value::as_bool).unwrap_or(false),
         ),
-        "glob" => ops::glob(&root, &request.path, text("pattern")),
+        "glob" => ops::glob(&root, &request.path, text("pattern"), args.get("stat").and_then(Value::as_bool).unwrap_or(false)),
         "grep" => ops::grep(
             &root,
             &request.path,

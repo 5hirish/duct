@@ -23,9 +23,13 @@ use serde_json::{json, Value};
 use super::helper::{self, Found};
 
 /// The jobs a page may start. `version` is the shell's own question.
-const JOBS: [&str; 5] = ["probe", "audio", "transcribe", "cut", "render"];
+const JOBS: [&str; 6] = ["probe", "thumbnail", "audio", "transcribe", "cut", "render"];
 /// A render uses every core; two at once only make both slower.
 const MAX_RUNNING: usize = 2;
+/// A look at a folder's recordings: a second or two, started by opening a page
+/// and never by a click. It is counted on its own, one at a time, so it can
+/// neither wait behind a render nor be the reason one will not start.
+const GLANCE: &str = "thumbnail";
 /// Finished jobs kept so a page that asks late still gets its answer.
 const MAX_FINISHED: usize = 32;
 /// An hour's transcript with its cut list is about half a megabyte; a plan is far less.
@@ -107,7 +111,9 @@ impl Registry {
             return Err("too_large");
         }
         let mut jobs = lock(self.jobs());
-        if jobs.values().filter(|j| lock(j).state == State::Running).count() >= MAX_RUNNING {
+        let glance = kind == GLANCE;
+        let running = jobs.values().map(|j| lock(j)).filter(|j| j.state == State::Running && (j.kind == GLANCE) == glance).count();
+        if running >= if glance { 1 } else { MAX_RUNNING } {
             return Err("busy");
         }
 
@@ -424,8 +430,14 @@ exit 1"#,
         let first = registry.start(&slow, root.path(), "render", &json!({})).unwrap();
         let second = registry.start(&slow, root.path(), "audio", &json!({})).unwrap();
         assert_eq!(registry.start(&slow, root.path(), "probe", &json!({})).unwrap_err(), "busy");
+        // A glance at the folder is not one of the two, and there is one of those at a time.
+        let glance = registry.start(&slow, root.path(), "thumbnail", &json!({})).unwrap();
+        assert_eq!(registry.start(&slow, root.path(), "thumbnail", &json!({})).unwrap_err(), "busy");
         assert!(registry.cancel(&first));
         assert!(registry.start(&slow, root.path(), "probe", &json!({})).is_ok());
+        assert_eq!(registry.start(&slow, root.path(), "render", &json!({})).unwrap_err(), "busy", "a glance frees no slot for a render");
+        assert!(registry.cancel(&glance));
+        assert!(registry.start(&slow, root.path(), "thumbnail", &json!({})).is_ok());
         registry.cancel_all();
         assert_eq!(registry.view(&second)["state"], "cancelled");
     }

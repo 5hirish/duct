@@ -186,8 +186,11 @@ pub fn edit(root: &Path, rel: &str, made: &std::collections::BTreeSet<String>, o
 }
 
 /// Files under the folder (or a directory in it) whose path matches a glob
-/// such as `**/*.csv`, relative to where the search starts.
-pub fn glob(root: &Path, rel: &str, pattern: &str) -> Value {
+/// such as `**/*.csv`, relative to where the search starts. With `stat`, each
+/// file also says how big it is and when it last changed (milliseconds since
+/// 1970), for a page that lists them for a person. An agent's search leaves it
+/// off: two numbers on every match are words a model pays to read.
+pub fn glob(root: &Path, rel: &str, pattern: &str, stat: bool) -> Value {
     let base = match guard::existing(root, rel) {
         Ok(p) => p,
         Err(code) => return fail(code),
@@ -207,10 +210,20 @@ pub fn glob(root: &Path, rel: &str, pattern: &str) -> Value {
         if below.is_empty() || !matcher.matches_with(&below, options) {
             continue;
         }
-        matches.push(json!({
+        let mut item = json!({
             "path": guard::relative_to(root, entry.path()),
             "is_dir": entry.file_type().is_dir(),
-        }));
+        });
+        if stat && entry.file_type().is_file() {
+            if let Ok(meta) = entry.metadata() {
+                item["size"] = json!(meta.len());
+                let changed = meta.modified().ok().and_then(|at| at.duration_since(std::time::UNIX_EPOCH).ok());
+                if let Some(changed) = changed {
+                    item["modified"] = json!(changed.as_millis() as u64);
+                }
+            }
+        }
+        matches.push(item);
     }
     json!({ "ok": true, "matches": matches, "truncated": truncated })
 }
@@ -321,9 +334,18 @@ mod tests {
     #[test]
     fn glob_and_grep_search_inside_the_folder_literally() {
         let (_d, root) = folder();
-        let csv = glob(&root, "", "**/*.csv");
+        let csv = glob(&root, "", "**/*.csv", false);
         let paths: Vec<_> = csv["matches"].as_array().unwrap().iter().map(|m| m["path"].as_str().unwrap()).collect();
         assert_eq!(paths, ["q3/signups.csv"]);
+        assert!(csv["matches"][0].get("size").is_none() && csv["matches"][0].get("modified").is_none());
+        // Asked for, a file says its size and when it changed; a directory says neither.
+        let dated = glob(&root, "", "**", true);
+        let file = dated["matches"].as_array().unwrap().iter().find(|m| m["path"] == "q3/signups.csv").unwrap();
+        assert_eq!(file["size"].as_u64(), Some(std::fs::metadata(root.join("q3/signups.csv")).unwrap().len()));
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+        assert!(now.abs_diff(file["modified"].as_u64().unwrap()) < 60_000, "{file}");
+        let dir = dated["matches"].as_array().unwrap().iter().find(|m| m["path"] == "q3").unwrap();
+        assert!(dir.get("size").is_none() && dir.get("modified").is_none());
         let found = grep(&root, "", "signups", None, None);
         let hits: Vec<_> = found["matches"].as_array().unwrap().iter().map(|m| (m["path"].as_str().unwrap().to_string(), m["line"].as_u64().unwrap())).collect();
         assert_eq!(hits, [("plan.md".to_string(), 1), ("q3/signups.csv".to_string(), 1)]);
