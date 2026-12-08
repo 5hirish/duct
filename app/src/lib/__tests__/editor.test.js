@@ -1,0 +1,148 @@
+import { describe, expect, it } from "vitest";
+import {
+  addCut,
+  appliedIsCurrent,
+  clock,
+  compiledBody,
+  cutTotals,
+  editBody,
+  paragraphs,
+  percent,
+  renderIsCurrent,
+  renderOut,
+  renderRequest,
+  sameList,
+  setReason,
+  titleFromPath,
+  toggleCut,
+} from "../editor.js";
+
+// Ten words, half a second each, with a two-second silence after the fifth.
+const words = "So um this is the thing. I mean it works.".split(" ").map((text, i) => {
+  const startMs = i * 500 + (i >= 6 ? 2000 : 0);
+  return { text, startMs, endMs: startMs + 400 };
+});
+const list = (cuts) => ({ level: "medium", cuts, chapters: [{ word: 0, title: "The thing" }], notes: {} });
+const cut = (first, last, why = "clarity", off = false) => ({ words: [first, last], text: words.slice(first, last + 1).map((w) => w.text).join(" "), why, off });
+
+describe("clock and names", () => {
+  it("reads a length the way a player shows it", () => {
+    expect(clock(0)).toBe("0:00");
+    expect(clock(273.4)).toBe("4:33");
+    expect(clock(3727)).toBe("1:02:07");
+    expect(clock(undefined)).toBe("0:00");
+  });
+
+  it("makes a first title from the file's name", () => {
+    expect(titleFromPath("takes/2026-12-01_launch-demo.mov")).toBe("2026-12-01 launch demo");
+    expect(titleFromPath("tax-pot_walkthrough.final.mp4")).toBe("tax pot walkthrough.final");
+    expect(titleFromPath("")).toBe("");
+  });
+
+  it("puts a render beside its recording, under a name of its own", () => {
+    expect(renderOut("takes/demo.mov")).toBe("takes/demo.edited.mp4");
+    expect(renderOut("demo.mov", 3)).toBe("demo.edited-3.mp4");
+    expect(renderOut("takes.v2/demo")).toBe("takes.v2/demo.edited.mp4");
+  });
+
+  it("turns a job's progress into a share, and says nothing when there is no total", () => {
+    expect(percent({ done: 31, total: 50 })).toBe(62);
+    expect(percent({ done: 9, total: 3 })).toBe(100);
+    expect(percent({ stage: "audio" })).toBeNull();
+    expect(percent(null)).toBeNull();
+  });
+});
+
+describe("reading a cut list", () => {
+  it("counts what is on, what is off, and the talking that goes", () => {
+    const totals = cutTotals(list([cut(1, 1, "filler"), cut(6, 7, "tic"), cut(3, 4, "clarity", true)]), words);
+    expect(totals).toMatchObject({ on: 2, off: 1, words: 3, byReason: { filler: 1, tic: 1 } });
+    // "um" is 0.4s; "I mean" runs from 5.0s to 5.9s.
+    expect(totals.spokenSeconds).toBeCloseTo(1.3, 5);
+  });
+
+  it("breaks the transcript at a long silence, never inside a cut", () => {
+    const across = paragraphs(words, [cut(5, 6)]);
+    expect(across).toHaveLength(1);
+    expect(across[0].runs).toEqual([{ first: 0, last: 4 }, { first: 5, last: 6, cut: 0 }, { first: 7, last: 9 }]);
+
+    const apart = paragraphs(words, [cut(1, 1, "filler")]);
+    expect(apart.map((p) => [p.first, p.last])).toEqual([[0, 5], [6, 9]]);
+    expect(apart[0].runs).toEqual([{ first: 0, last: 0 }, { first: 1, last: 1, cut: 0 }, { first: 2, last: 5 }]);
+    expect(apart[1].startMs).toBe(words[6].startMs);
+  });
+
+  it("draws every word exactly once, whatever the cuts", () => {
+    const drawn = paragraphs(words, [cut(0, 2), cut(2, 4), cut(9, 30)]).flatMap((p) => p.runs.flatMap((r) => Array.from({ length: r.last - r.first + 1 }, (_, k) => r.first + k)));
+    expect(drawn).toEqual(words.map((_, i) => i));
+    expect(paragraphs([], [])).toEqual([]);
+  });
+});
+
+describe("editing a cut list", () => {
+  it("switches a suggestion off and on, and removes a cut the person made", () => {
+    const start = list([cut(1, 1, "filler"), cut(6, 7, "yours")]);
+    const off = toggleCut(start, 0);
+    expect(off.cuts[0].off).toBe(true);
+    expect(toggleCut(off, 0).cuts[0].off).toBe(false);
+    expect(toggleCut(start, 1).cuts).toEqual([start.cuts[0]]);
+    expect(start.cuts[0].off).toBe(false);
+    expect(toggleCut(start, 9)).toBe(start);
+  });
+
+  it("adds the person's own cut, in either direction, with the words it removes", () => {
+    const added = addCut(list([cut(1, 1, "filler")]), 8, 6, words);
+    expect(added.cuts.map((c) => [c.words, c.why])).toEqual([[[1, 1], "filler"], [[6, 8], "yours"]]);
+    expect(added.cuts[1].text).toBe("I mean it");
+  });
+
+  it("folds the cuts a new one touches into it", () => {
+    // Words 2-5 selected: the cut at 1 is beside it and stays; the one on at
+    // 5-6 widens it; the one switched off at 3 is the person changing their mind.
+    const added = addCut(list([cut(1, 1, "filler"), cut(3, 3, "tic", true), cut(5, 6, "clarity")]), 2, 5, words);
+    expect(added.cuts.map((c) => [c.words, c.why, c.off])).toEqual([[[1, 1], "filler", false], [[2, 6], "yours", false]]);
+  });
+
+  it("switches a whole reason off", () => {
+    const quiet = setReason(list([cut(1, 1, "filler"), cut(6, 7, "tic")]), "filler", true);
+    expect(quiet.cuts.map((c) => c.off)).toEqual([true, false]);
+  });
+
+  it("sends word numbers and reasons only", () => {
+    const body = editBody(list([cut(1, 1, "filler", true)]));
+    expect(body).toEqual({ level: "medium", cuts: [{ words: [1, 1], why: "filler", off: true }], chapters: [{ word: 0, title: "The thing" }] });
+    expect(sameList(list([cut(1, 1)]), { ...list([cut(1, 1)]), notes: { moved: 2 } })).toBe(true);
+    expect(sameList(list([cut(1, 1)]), list([cut(1, 1, "clarity", true)]))).toBe(false);
+  });
+});
+
+describe("the helper's jobs", () => {
+  const compiled = { fps: 30, seconds: { source: 1122, cut: 849 }, ranges: [{ start: 0, end: 4.2 }, { start: 5, end: 9 }], counts: { filler: 3 }, chapters: null, chapterProblem: null };
+
+  it("keeps the ranges and the counts of a compile, and leaves the per-word list behind", () => {
+    const body = compiledBody({ ...compiled, path: "demo.mov", removed: [[1, "filler"]], trims: 0 });
+    expect(body).toEqual(compiled);
+  });
+
+  it("renders the kept pieces of the one recording", () => {
+    const video = { path: "takes/demo.mov", applied: { list_id: "a".repeat(16), compiled } };
+    expect(renderRequest(video, "takes/demo.edited.mp4")).toEqual({
+      edit: {
+        fps: 30,
+        sources: { a: { path: "takes/demo.mov" } },
+        ranges: [{ source: "a", start: 0, end: 4.2 }, { source: "a", start: 5, end: 9 }],
+      },
+      out: "takes/demo.edited.mp4",
+    });
+  });
+
+  it("knows a render or an apply made from an older list", () => {
+    const applied = { list_id: "a".repeat(16), compiled };
+    expect(appliedIsCurrent({ applied, list_id: "a".repeat(16) })).toBe(true);
+    expect(appliedIsCurrent({ applied, list_id: "b".repeat(16) })).toBe(false);
+    expect(appliedIsCurrent({ list_id: "b".repeat(16) })).toBe(false);
+    expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: "a".repeat(16) } })).toBe(true);
+    expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) } })).toBe(false);
+    expect(renderIsCurrent({ applied })).toBe(false);
+  });
+});

@@ -84,6 +84,7 @@ before changing a route's flow, layout or copy.
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
+| `(app)/editor/[videoId]` | Editor Studio: a recording on this computer, a cut list a person approves, the render and its publishing kit |
 | `(app)/connections` | The Toolbox (the old name stays: OAuth callbacks and the shell's deep link land there) |
 | `(app)/artifacts`, `activity`, `usage`, `memory` | Library, cross-agent feed, usage, memory |
 | `(app)/settings/models`, `profile`, `agents` | Tiers and providers; profile; connect your AI agent |

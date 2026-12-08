@@ -82,6 +82,7 @@ stay identity-only.
 | `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
 | `execute/` | Change-set review queue: diffs, approve, apply, roll back |
 | `scheduled/` | Runs nobody starts by hand |
+| `editor/` + `[videoId]/` | Editor Studio: a recording on this computer, a cut list a person approves, the render and the publishing kit. Below |
 | `connections/` | The Toolbox |
 | `artifacts/` + `[artifactId]/`, `activity/`, `usage/`, `memory/` | Library, cross-agent feed, usage, memory |
 | `settings/models/`, `settings/profile/`, `settings/agents/` | Tiers, providers and usage; profile; connect your AI agent |
@@ -192,6 +193,50 @@ codes in `lib/schedules.js`.
 - This page and the feed surfaces share `styles/feed.css`: a source is a stone
   in its kind's mosaic colour (`FeedKind.jsx`), and a read is a sieve of kept
   against left-out stones.
+
+### Editor Studio (`editor/`, #599)
+
+A recording stays on the person's computer. The page is the go-between: the
+desktop shell's render helper does everything that touches the file
+(`lib/editorShell.js`), the backend holds the words and the cut list and
+writes the two things a model writes (`lib/editorApi.js`), and
+`hooks/useEditorVideo.js` is the steps in order.
+
+| Step | Who does it | What the page sends on |
+|---|---|---|
+| Transcribe | The helper, on the person's OpenRouter key | The words, to the backend |
+| Propose cuts | One model call in the backend, on the person's key | Nothing: the list comes back |
+| Review | The person, on the transcript | Each edit, saved a moment later |
+| **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
+| Render | The helper | Where the file is inside the folder |
+| Publishing kit | One model call in the backend | Nothing: the kit comes back |
+
+- **Apply is the approval and only a click runs it.** Before it nothing is
+  cut. It sends the id of the list the computer compiled, so a list changed
+  in another tab is refused (`stale`) and shown again, never applied unseen.
+- **Gated on the shell's `editorStudio` capability and the helper's own
+  status**, never on `isDesktopShell()`. A browser, or a desktop app from
+  before 0.9.0, gets `EditorDesktopHero` and the project's videos to read.
+  The hero promises what this version does: it says nothing of recording,
+  zooms or posting until they exist.
+- **The page never holds a path on the disk.** A recording is a folder grant
+  and a name inside it (`lib/folders.js`); New video lists the folder through
+  the shell's `device_call` glob.
+- **How a word is drawn says what happens to it** (`CutTranscript.jsx`):
+  struck in a dashed box is Duct's suggestion, struck in a solid box is the
+  person's own cut, a dotted underline is a suggestion switched off. Struck
+  text goes and plain text stays, so colour never carries it alone.
+- **A job outlives the page.** The shell runs it, so its id is kept for the
+  tab (`rememberJob`) with what its answer is for. Leaving a render and
+  coming back picks it up; quitting the app stops it, and the card says to
+  keep Duct open.
+- **One primary button, always the next step**: Apply cuts while a list waits,
+  Render once one is applied, none when the file matches the list.
+- **Every failure is a code with a sentence** (`components/editor/copy.js`).
+  The helper's own words (a local path, an OS error) never reach the page.
+- Not here yet, on purpose: recording (#701), the live preview and timeline
+  (#604), and publishing to a channel. The kit's Copy buttons are how a video
+  is published for now.
 
 ### The Toolbox (`connections/`)
 

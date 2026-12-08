@@ -46,6 +46,15 @@ import FeedPlanDialog from "@/components/content/FeedPlanDialog";
 import { DEFAULT_FEED } from "@/lib/contentFeed";
 import FeedSummary from "@/components/content/FeedSummary";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
+import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
+import EditorWorkspace from "@/components/editor/EditorWorkspace";
+import JobProgress from "@/components/editor/JobProgress";
+import NewVideoDialog from "@/components/editor/NewVideoDialog";
+import VideoCard from "@/components/editor/VideoCard";
+import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
+import { JobCode } from "@/lib/editorShell";
+import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
@@ -2574,6 +2583,40 @@ function StageStills({ artifact, run, values }) {
     </div>
   );
 }
+
+// Editor Studio (#599). The workspace takes its video and its steps as props,
+// so a scene can hold a video in state and let the cut list be edited with no
+// backend and no shell: a click on a cut really toggles it here.
+const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, dismissProblem() {} };
+
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null }) {
+  const [video, setVideo] = useState(initial);
+  const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  return (
+    <div className="app-main w-full bg-background p-6">
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} actions={actions} initialTab={tab} />
+    </div>
+  );
+}
+
+// Stable across renders: the dialog lists the folder again whenever its
+// loader changes, so an inline function here would list it for ever.
+const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], truncated: false });
+const editorProbe = async () => ({ seconds: 70.3 });
+const editorHasKey = async () => true;
+
+function NewVideoScene() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
+        listFiles={editorListFiles} probe={editorProbe} hasSpeechKey={editorHasKey} />
+    </>
+  );
+}
+
+const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
 
 export const SCENES = [
   {
@@ -5518,6 +5561,95 @@ export const SCENES = [
         ))}
       </div>
     ),
+  },
+  {
+    id: "editor-review",
+    state: "cuts proposed, one switched off, nothing applied",
+    group: "Editor Studio",
+    title: "Reviewing a cut list on the transcript",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a cut to keep it, click two kept words to cut between them, flip a reason's switch to keep all of that kind. What to check: the one primary button is Apply cuts; the summary's counts follow every click; below 56rem the summary sits above the transcript, not beside it.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-publish",
+    state: "applied and rendered, kit written",
+    group: "Editor Studio",
+    title: "The render and the publishing kit",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: no primary button is left once the render matches the list; Or use swaps a title in without losing the others.",
+    render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" />,
+  },
+  {
+    id: "editor-start",
+    state: "added, not transcribed",
+    group: "Editor Studio",
+    title: "A video before anything is heard",
+    note: "What a video shows when its transcription was cancelled or never started. One card, the level, one button. What to check: it says nothing is cut until Apply.",
+    render: () => <EditorScene video={EDITOR_NEW} />,
+  },
+  {
+    id: "editor-browser",
+    state: "a browser: read-only",
+    group: "Editor Studio",
+    title: "The same video where there is no editor",
+    note: "A browser can read the words and the list (they are the backend's) and cannot touch the recording. What to check: no Apply, no Render, no switches that work; one sentence says where to go.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} canEdit={false} />,
+  },
+  {
+    id: "editor-steps",
+    state: "audio, transcribing, proposing, applying, rendering at 62%",
+    group: "Editor Studio",
+    title: "A step in progress",
+    note: "One card for every wait. The helper's steps carry a share and a Cancel; the model's carry neither, and say how long they take. Time left appears only once there is a pace to guess from. What to check: the title never wraps under the detail; Cancel render is the only button that names what it stops.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 2, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.PROPOSING} />
+        <JobProgress phase={EditorPhase.APPLYING} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.RENDERING} progress={{ stage: "video", done: 1302, total: 2100 }} startedAt={0} now={290_000} onCancel={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-problems",
+    state: "no key, out of credit, recording moved, list changed, model failed",
+    group: "Editor Studio",
+    title: "A step that did not finish",
+    note: "The helper and the backend answer with a code; these are the sentences. A problem a key fixes links to the keys; one that trying again can fix offers that; the model's own words, when there are any, sit under ours in mono. What to check: every sentence says what to do next.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_KEY }} />
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_CREDIT }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: JobCode.NOT_FOUND }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: "stale" }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "propose", code: EditorProblem.MODEL_FAILED, message: "The provider is busy. Try again in a moment." }} onRetry={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-list",
+    state: "the desktop hero over three videos",
+    group: "Editor Studio",
+    title: "Editor Studio in a browser",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, and the project's videos to read. What to check: a row's badge never wraps under its title; the length reads kept-from-source once a video is rendered.",
+    render: () => (
+      <div className="flex w-full max-w-4xl flex-col gap-6 bg-background p-4">
+        <EditorDesktopHero />
+        <div className="flex flex-col gap-3">
+          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
+            <VideoCard key={n} video={editorSummary(video)} onDelete={() => {}} />
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-video",
+    state: "a folder attached, four recordings",
+    group: "Editor Studio",
+    title: "New video",
+    note: "Which recording and how hard to cut. The list is the attached folder's recordings by their name inside it; the page never holds a path on the disk. What to check: Propose cuts is off until a recording is picked; the line above the buttons says what leaves the computer.",
+    render: () => <NewVideoScene />,
   },
   {
     id: "plan-list-month",
