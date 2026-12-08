@@ -8,10 +8,13 @@
 //!   from this build (`helper::locate`), never from the page.
 //! - **The folder is a grant.** The page names a grant id; the directory comes
 //!   from the store the system's own folder dialog wrote (`folders::grants`).
-//! - **The job is one of three names** (`probe`, `audio`, `render`), and what
-//!   goes with it is a JSON plan on the helper's stdin, never an argument. The
-//!   helper checks that plan key by key (`engine/lib/guard.mjs`) and refuses
-//!   free ffmpeg text, paths outside the folder and anything it does not know.
+//! - **The job is one of five names** (`probe`, `audio`, `transcribe`, `cut`,
+//!   `render`), and what goes with it is a JSON plan on the helper's stdin,
+//!   never an argument. The helper checks that plan key by key
+//!   (`engine/lib/guard.mjs`) and refuses free ffmpeg text, paths outside the
+//!   folder and anything it does not know. `transcribe` carries the person's
+//!   own speech-model key the same way: on stdin, so it is in no process
+//!   list, and the shell keeps no copy of a request once it is handed over.
 //! - **A job can always be stopped.** The helper runs ffmpeg to the end of
 //!   each step before it hears anything, so stopping one ends its whole process
 //!   group; quitting the app stops every job still running.

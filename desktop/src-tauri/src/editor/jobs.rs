@@ -23,12 +23,12 @@ use serde_json::{json, Value};
 use super::helper::{self, Found};
 
 /// The jobs a page may start. `version` is the shell's own question.
-const JOBS: [&str; 3] = ["probe", "audio", "render"];
+const JOBS: [&str; 5] = ["probe", "audio", "transcribe", "cut", "render"];
 /// A render uses every core; two at once only make both slower.
 const MAX_RUNNING: usize = 2;
 /// Finished jobs kept so a page that asks late still gets its answer.
 const MAX_FINISHED: usize = 32;
-/// A plan for an hour of video with a cut every few seconds is well under this.
+/// An hour's transcript with its cut list is about half a megabyte; a plan is far less.
 const MAX_REQUEST_BYTES: usize = 4 << 20;
 const MAX_LOG_LINES: usize = 40;
 const MAX_LOG_CHARS: usize = 500;
@@ -411,7 +411,7 @@ exit 1"#,
     }
 
     #[test]
-    fn only_the_three_jobs_start_and_never_more_than_two_at_once() {
+    fn only_the_helpers_jobs_start_and_never_more_than_two_at_once() {
         let dir = tempfile::tempdir().unwrap();
         let root = tempfile::tempdir().unwrap();
         let registry = Registry::new();
@@ -456,6 +456,13 @@ exit 1"#,
 
         let view = settle(&registry, &registry.start(&found, &root, "probe", &json!({ "path": "raw/screen.mp4" })).unwrap());
         assert_eq!((view["state"].as_str(), view["result"]["width"].as_u64(), view["result"]["audioStreams"].as_u64()), (Some("done"), Some(640), Some(1)), "{view}");
+
+        // A cut list goes in with its transcript and comes back as the ranges that are kept.
+        let words: Vec<Value> = (0..4).map(|i| json!({ "text": format!("w{i}"), "startMs": i * 1000, "endMs": i * 1000 + 500 })).collect();
+        let spec = json!({ "cuts": [{ "words": [1, 1], "text": "w1", "why": "retake" }] });
+        let view = settle(&registry, &registry.start(&found, &root, "cut", &json!({ "path": "raw/screen.mp4", "captions": words, "spec": spec })).unwrap());
+        assert_eq!((view["state"].as_str(), view["result"]["removed"].clone()), (Some("done"), json!([[1, "retake"]])), "{view}");
+        assert!(view["result"]["ranges"].as_array().is_some_and(|r| !r.is_empty()));
 
         let edit = |file: &str, end: u32| json!({ "fps": 30, "sources": { "a": { "path": file } }, "ranges": [{ "source": "a", "start": 0, "end": end }] });
         let view = settle(&registry, &registry.start(&found, &root, "render", &json!({ "edit": edit("raw/screen.mp4", 3), "out": "out/final.mp4", "encoder": "draft" })).unwrap());

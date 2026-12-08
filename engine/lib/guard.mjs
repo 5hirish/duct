@@ -46,7 +46,11 @@ const REFUSED = {
   removeBg: "background removal is not available in the helper yet",
 };
 
-const LIMITS = { sources: 32, ranges: 5000, states: 32, keys: 2000, zooms: 2000, items: 2000, pathPoints: 2000, text: 500 };
+const LIMITS = { sources: 32, ranges: 5000, states: 32, keys: 2000, zooms: 2000, items: 2000, pathPoints: 2000, text: 500, words: 200000, cuts: 20000, chapters: 100 };
+// Why a word went. The first six are what a cut list may say; the engine adds "trim" (outside from/to) and "short".
+export const CUT_REASONS = ["filler", "retake", "clarity", "tic", "awkward", "early-goodbye", "yours"];
+// An OpenRouter key as the page hands it over: printable, no spaces, so it cannot break out of a header.
+const API_KEY = /^[A-Za-z0-9_.\-]{20,400}$/;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const RATE = /^[1-9]\d{0,5}(\/[1-9]\d{0,5})?$/;
@@ -106,6 +110,66 @@ function tuple(v, where, n, spec) {
 
 /** Drop keys whose value is undefined, so the copy has only what the plan said. */
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+// --- a transcript and its cut list ---------------------------------------------------------------
+
+/** A transcript's words, as { text, startMs, endMs }, in order. The index of a word is its name everywhere. */
+export function guardCaptions(raw, where = "captions") {
+  const words = list(raw, where, LIMITS.words, (w, at) => {
+    obj(w, at, ["text", "startMs", "endMs"]);
+    const word = text(w.text, `${at}.text`);
+    if (!word.trim()) throw new PlanError(`${at}.text`, "is empty");
+    const startMs = num(w.startMs, `${at}.startMs`, { min: 0, max: 1e9 });
+    const endMs = num(w.endMs, `${at}.endMs`, { min: startMs, max: 1e9 });
+    return { text: word, startMs, endMs };
+  });
+  if (!words.length) throw new PlanError(where, "has no words");
+  return words;
+}
+
+/** A cut list against a transcript of `count` words: every index inside it, every reason one we know. */
+export function guardCutSpec(raw, count, where = "spec") {
+  obj(raw, where, ["from", "to", "fillers", "gaps", "cuts", "trims", "chapters"]);
+  const word = (v, at) => num(v, at, { min: 0, max: count - 1, int: true });
+  const gaps = raw.gaps === undefined ? undefined : obj(raw.gaps, `${where}.gaps`, ["maxSec", "leadSec", "tailSec"]);
+  return clean({
+    from: opt(raw.from, word, `${where}.from`),
+    to: opt(raw.to, word, `${where}.to`),
+    fillers: opt(raw.fillers, bool, `${where}.fillers`),
+    gaps: gaps && clean({
+      maxSec: opt(gaps.maxSec, num, `${where}.gaps.maxSec`, { min: 0.1, max: 60 }),
+      leadSec: opt(gaps.leadSec, num, `${where}.gaps.leadSec`, { min: 0, max: 5 }),
+      tailSec: opt(gaps.tailSec, num, `${where}.gaps.tailSec`, { min: 0, max: 5 }),
+    }),
+    cuts: opt(raw.cuts, list, `${where}.cuts`, LIMITS.cuts, (c, at) => {
+      obj(c, at, ["words", "text", "why"]);
+      if (!Array.isArray(c.words) || c.words.length !== 2) throw new PlanError(`${at}.words`, "must be the first and last word, as two numbers");
+      const [a, b] = c.words.map((v, i) => word(v, `${at}.words[${i}]`));
+      if (a > b) throw new PlanError(`${at}.words`, "starts after it ends");
+      // Long on purpose: a cut's text is every word it removes, and an aside can run to a paragraph.
+      if (typeof c.text !== "string" || c.text.length > 20000) throw new PlanError(`${at}.text`, "must be the words being cut");
+      return { words: [a, b], text: c.text, why: oneOf(c.why ?? "clarity", `${at}.why`, CUT_REASONS) };
+    }),
+    trims: opt(raw.trims, list, `${where}.trims`, LIMITS.cuts, (t, at) => {
+      obj(t, at, ["sec", "text", "why"]);
+      const sec = tuple(t.sec, `${at}.sec`, 2, { min: 0, max: 1e6 });
+      if (sec[1] <= sec[0]) throw new PlanError(`${at}.sec`, "ends before it starts");
+      return { sec, text: text(t.text ?? "", `${at}.text`), why: oneOf(t.why ?? "filler", `${at}.why`, CUT_REASONS) };
+    }),
+    chapters: opt(raw.chapters, list, `${where}.chapters`, LIMITS.chapters, (c, at) => {
+      obj(c, at, ["word", "title"]);
+      const title = text(c.title, `${at}.title`).trim();
+      if (!title || title.length > 100 || /[\r\n<>]/.test(title)) throw new PlanError(`${at}.title`, "must be one line of at most 100 characters, without < or >");
+      return { word: word(c.word, `${at}.word`), title };
+    }),
+  });
+}
+
+/** The key a request carries for the speech model. Checked for shape only; it is never written anywhere. */
+export function guardApiKey(v, where = "key") {
+  if (typeof v !== "string" || !API_KEY.test(v)) throw new PlanError(where, "is not an API key", "bad_key");
+  return v;
+}
 
 // --- paths ---------------------------------------------------------------------------------------
 

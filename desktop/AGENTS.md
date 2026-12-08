@@ -223,12 +223,15 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     until a helper is published, so `editor_status` answers `not_published`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
     `npm --prefix engine run build`), which a release build never reads.
-  - **The folder is a grant id, the job is one of three names** (`probe`,
-    `audio`, `render`), and everything else is a JSON plan on the helper's
-    stdin, never an argument. The helper checks the plan
+  - **The folder is a grant id, the job is one of five names** (`probe`,
+    `audio`, `transcribe`, `cut`, `render`), and everything else is a JSON
+    plan on the helper's stdin, never an argument. The helper checks the plan
     ([`engine/AGENTS.md`](../engine/AGENTS.md)); the shell does not read it.
-  - **The helper gets a named few environment variables.** A compiled Bun
-    program reads `BUN_*`, so `command()` clears the rest.
+    `transcribe` carries the person's speech-model key on that same stdin, so
+    it is in no process list, and the shell keeps no copy of a request.
+  - **The helper gets a named few environment variables** (`ENVIRONMENT` in
+    `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears
+    the rest; the proxy and certificate names stay, for its one network call.
   - **A job can always be stopped.** The helper leads its own process group;
     `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
     and quitting the app stops every job. Nothing is signalled once the helper

@@ -14,6 +14,8 @@
 //   version                          what this helper is and what it can do
 //   probe   { path }                 a recording's length, size, frame rate and audio streams
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
+//   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
+//   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
 //   render  { edit, out, encoder? }  the edit plan to a video file
 //
 // Three rules hold for every job, and lib/guard.mjs is where they are kept:
@@ -21,22 +23,27 @@
 //   - it takes a plan, never ffmpeg arguments, and refuses any key it does not know;
 //   - it never replaces a file: a render goes to a name that is not taken yet.
 //
+// One job reaches the network: `transcribe` sends the voice pieces to OpenRouter's speech endpoint, and
+// nowhere else. The address is written here, never taken from a request, and the key is used for that
+// call and not kept: not in a file, not in a log line, not in an error.
+//
 // It cannot be cancelled from inside: ffmpeg runs to the end of each step before this program hears
 // anything. The shell cancels by ending the helper's whole process group, and the next render picks up
 // from the batches that finished (they are cached by content).
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, renameSync, rmSync, statSync, writeSync } from "node:fs";
+import { lstatSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
-import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
+import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
+import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
-import { buildTimeline, readTimeline } from "./lib/timeline.mjs";
-import { planChunks } from "./transcribe/openrouter-stt.mjs";
+import { buildTimeline, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
 
 /** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
 export const PROTOCOL = 1;
-export const JOBS = ["version", "probe", "audio", "render"];
+export const JOBS = ["version", "probe", "audio", "transcribe", "cut", "render"];
 
 const hash = (value) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
@@ -67,11 +74,7 @@ function probeJob(req, { root }) {
 // 48 kbit/s is what the transcripts behind the cut list were made from; a five-minute piece is 1.8 MB.
 function audioJob(req, { root, emit }) {
   fields(req, "request", ["path", "stream"]);
-  const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
-  const stream = req.stream ?? 0;
-  if (!Number.isInteger(stream) || stream < 0 || stream > 31) throw new PlanError("stream", "must be a whole number from 0 to 31");
-  const info = probe(file);
-  if (stream >= info.audioStreams) throw new PlanError("stream", `the recording has ${info.audioStreams} audio stream(s)`, "no_audio");
+  const { file, stream, info } = voiceOf(req, root);
   const st = statSync(file);
   const dir = workDir(root, "audio", hash([file, st.size, Math.round(st.mtimeMs), stream]));
   const chunks = planChunks(info.duration);
@@ -93,6 +96,105 @@ function audioJob(req, { root, emit }) {
     emit({ event: "progress", stage: "audio", done: c.index + 1, total: chunks.length });
   }
   return { path: relative(root, file), seconds: info.duration, pieces: out };
+}
+
+/** The recording a request names and the audio stream in it that holds the voice. */
+function voiceOf(req, root) {
+  const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
+  const stream = req.stream ?? 0;
+  if (!Number.isInteger(stream) || stream < 0 || stream > 31) throw new PlanError("stream", "must be a whole number from 0 to 31");
+  const info = probe(file);
+  if (stream >= info.audioStreams) throw new PlanError("stream", `the recording has ${info.audioStreams} audio stream(s)`, "no_audio");
+  return { file, stream, info };
+}
+
+// What the speech model said no with, as a code the page can act on. The model's own words are not
+// passed on: they are a stranger's text, and the person needs to know which of four things to fix.
+function sttError(err) {
+  const status = err?.status;
+  if (status === 401 || status === 403) return new PlanError("key", "OpenRouter did not accept this key", "bad_key");
+  if (status === 402) return new PlanError("key", "this OpenRouter account has no credit left", "no_credit");
+  if (status === 429) return new PlanError("transcribe", "OpenRouter is rate limiting this key; try again in a minute", "rate_limited");
+  if (status) return new PlanError("transcribe", `the speech model answered ${status}`, "stt_failed");
+  if (/no word timings/.test(String(err?.message))) return new PlanError("transcribe", "the speech model heard no words in part of this recording", "no_speech");
+  return new PlanError("transcribe", "could not reach OpenRouter", "offline");
+}
+
+// Each piece's words are kept beside the piece, so a run that stopped at piece seven of twelve starts
+// again at piece seven. The speech model is paid by the minute and is the slow step.
+async function transcribeJob(req, { root, emit }) {
+  fields(req, "request", ["path", "stream", "key"]);
+  const apiKey = guardApiKey(req.key);
+  const { path: rel, seconds, pieces } = audioJob({ path: req.path, stream: req.stream }, { root, emit });
+  const captions = [];
+  for (const piece of pieces) {
+    const audioPath = path.join(root, piece.file);
+    const kept = audioPath.replace(/\.mp3$/, ".words.json");
+    let words;
+    try {
+      words = JSON.parse(readFileSync(kept, "utf8"));
+    } catch {
+      try {
+        ({ words } = await transcribeWithOpenRouter({ apiKey, model: OPENROUTER_STT_DEFAULT_MODEL, audioPath }));
+      } catch (err) {
+        throw sttError(err);
+      }
+      writeFileSync(`${kept}.part`, JSON.stringify(words));
+      renameSync(`${kept}.part`, kept);
+    }
+    for (const w of ownedWords(piece, words)) captions.push({ text: w.word, startMs: Math.round(w.start * 1000), endMs: Math.round(w.end * 1000) });
+    emit({ event: "progress", stage: "transcribe", done: piece.index + 1, total: pieces.length });
+  }
+  if (!captions.length) throw new PlanError("transcribe", "the speech model heard no words in this recording", "no_speech");
+  return { path: rel, seconds, model: OPENROUTER_STT_DEFAULT_MODEL, captions };
+}
+
+// A cut list says which words go. Where the cut falls is decided on the audio: every join moves to the
+// quietest 10 ms beside the word, and a silence is measured on the waveform, not on the transcript's
+// timings. So the same list gives the same ranges every time, and the page never places a cut itself.
+function cutJob(req, { root }) {
+  fields(req, "request", ["path", "stream", "captions", "spec"]);
+  const { file, stream, info } = voiceOf(req, root);
+  const captions = guardCaptions(req.captions);
+  const spec = guardCutSpec(req.spec, captions.length);
+  let why;
+  try {
+    why = removedWords(captions, spec);
+  } catch (err) {
+    // A cut whose text is not the words at its place: the list was made from another transcript.
+    throw new PlanError("spec.cuts", err.message);
+  }
+  if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
+  const fps = info.rate ? parseRate(info.rate).value : 30;
+  const { env, threshold } = loudness(file, stream);
+  const { keep, dropped } = shortPieces(shortenGaps(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), env, threshold, spec.gaps), captions, why, 2 / fps);
+  for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
+  const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3) }));
+  const laid = layoutRanges(ranges.map((r) => ({ source: "a", ...r })), fps);
+  const counts = {};
+  for (const reason of why.values()) counts[reason] = (counts[reason] ?? 0) + 1;
+  // Chapters are held to YouTube's rules (three or more, ten seconds each, none on a cut word). A list
+  // that breaks one is still a good cut, so the reason comes back beside the ranges.
+  let chapters = null;
+  let chapterProblem = null;
+  if (spec.chapters?.length) {
+    try {
+      chapters = chapterLines(spec.chapters, captions, (t) => mapSourceTime(laid, fps, "a", t));
+    } catch (err) {
+      chapterProblem = err.message;
+    }
+  }
+  return {
+    path: relative(root, file),
+    fps: Number(fps.toFixed(3)),
+    seconds: { source: info.duration, cut: Number((laid.reduce((n, r) => n + r.frames, 0) / fps).toFixed(3)) },
+    ranges,
+    removed: [...why.entries()].sort((a, b) => a[0] - b[0]),
+    counts,
+    trims: spec.trims?.length ?? 0,
+    chapters,
+    chapterProblem,
+  };
 }
 
 function renderJob(req, { root, assets, emit }) {
@@ -170,9 +272,9 @@ function parseFlags(argv) {
 
 /**
  * Run one job. `argv` is [job, ...flags], `stdin` the request text, `emit` receives each event.
- * Returns the exit code. Never throws: every failure is an `error` event.
+ * Resolves to the exit code. Never rejects: every failure is an `error` event.
  */
-export function runJob(argv, stdin, emit) {
+export async function runJob(argv, stdin, emit) {
   try {
     const [job, ...rest] = argv;
     if (!JOBS.includes(job)) throw new PlanError("job", `must be one of ${JOBS.join(", ")}`, "bad_request");
@@ -192,7 +294,8 @@ export function runJob(argv, stdin, emit) {
     }
     setSafeInputs(true);
     const ctx = { root, assets, emit };
-    const result = job === "probe" ? probeJob(req, ctx) : job === "audio" ? audioJob(req, ctx) : renderJob(req, ctx);
+    const handler = { probe: probeJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob }[job];
+    const result = await handler(req, ctx);
     emit({ event: "done", result });
     return 0;
   } catch (err) {
@@ -219,5 +322,5 @@ function writeLine(event) {
 if (import.meta.main ?? process.argv[1]?.endsWith("helper.mjs")) {
   const argv = process.argv.slice(2);
   const stdin = argv[0] === "version" ? "" : readFileSync(0, "utf8");
-  process.exitCode = runJob(argv, stdin, writeLine);
+  process.exitCode = await runJob(argv, stdin, writeLine);
 }

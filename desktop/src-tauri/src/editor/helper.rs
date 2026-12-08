@@ -156,13 +156,23 @@ fn find_program(name: &str, dirs: &[PathBuf]) -> Option<PathBuf> {
     dirs.iter().map(|d| d.join(&file)).find(|p| p.is_file())
 }
 
+/// What the helper's environment keeps of the shell's. The second row is for
+/// its one network call (`transcribe`, to the speech model): a person behind
+/// a proxy or a company's own certificate authority has these set, and without
+/// them the call fails where every other program on the machine works.
+const ENVIRONMENT: [&str; 18] = [
+    "PATH", "HOME", "TMPDIR", "TEMP", "TMP", "SystemRoot", "USERPROFILE", "LANG",
+    "HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "NO_PROXY", "no_proxy", "ALL_PROXY", "all_proxy",
+    "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS",
+];
+
 /// The helper's command line, with only the environment it needs. A compiled
 /// Bun program reads `BUN_*` variables (one of them turns it back into the Bun
 /// command line), so it gets a named few and nothing else.
 pub fn command(found: &Found) -> Command {
     let mut command = Command::new(&found.helper);
     command.env_clear();
-    for key in ["PATH", "HOME", "TMPDIR", "TEMP", "TMP", "SystemRoot", "USERPROFILE", "LANG"] {
+    for key in ENVIRONMENT {
         if let Some(value) = std::env::var_os(key) {
             command.env(key, value);
         }
