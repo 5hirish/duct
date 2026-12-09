@@ -247,6 +247,12 @@ msgstr "{0}，原长 {source}"
 msgid "{0} in this thread"
 msgstr "此线程中有 {0}"
 
+#. placeholder {0}: clock(lengths.cut)
+#. placeholder {1}: clock(lengths.source - lengths.cut)
+#: src/components/editor/CutPanel.jsx
+msgid "{0} kept, {1} removed"
+msgstr "保留 {0}，移除 {1}"
+
 #. placeholder {0}: clock(video.render.seconds)
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "{0} long, saved beside your recording. The original is untouched."
@@ -434,6 +440,7 @@ msgstr "已计划 {count} 个"
 msgid "{crawledPages, plural, one {# page} other {# pages}}"
 msgstr "{crawledPages, plural, other {# 页面}}"
 
+#: src/components/editor/CutPanel.jsx
 #: src/components/editor/PublishPanel.jsx
 msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
 msgstr "{cuts, plural, other {已应用 # 处删减}}"
@@ -443,6 +450,9 @@ msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to 
 msgstr "{cuts, plural, other {# 处删减待审阅}}"
 
 #: src/components/editor/CutPanel.jsx
+msgid "{cuts, plural, one {# cut proposed} other {# cuts proposed}}"
+msgstr "{cuts, plural, other {建议删减 # 处}}"
+
 #: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, other {# 处删减}}"
@@ -824,6 +834,10 @@ msgstr "{noindex, plural, one {# 个页面已在搜索中隐藏} other {# 个页
 #: src/app/(app)/settings/profile/page.jsx
 msgid "{notesLeft, plural, one {# character left} other {# characters left}}"
 msgstr "{notesLeft, plural, other {# 个字符剩余}}"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "{now} of {total}"
+msgstr "{now} / {total}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{omitted, plural, one {# more was left out; choose specific repositories on GitHub to reach it.} other {# more were left out; choose specific repositories on GitHub to reach them.}}"
@@ -1767,8 +1781,13 @@ msgstr "删减约 {0} 的讲话，外加长停顿"
 
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
-msgid "About {0} of talking, plus the long pauses."
-msgstr "约 {0} 的讲话，外加长停顿。"
+msgid "About {0} of talking, plus the long pauses"
+msgstr "约 {0} 说话时长，外加长停顿"
+
+#. placeholder {0}: clock(totals.spokenSeconds)
+#: src/components/editor/CutPanel.jsx
+#~ msgid "About {0} of talking, plus the long pauses."
+#~ msgstr "约 {0} 的讲话，外加长停顿。"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "About the growth report"
@@ -2009,6 +2028,10 @@ msgstr "将此添加到 <0>~/.cursor/mcp.json</0>。"
 #: src/components/settings/AgentAccess.jsx
 msgid "Add to Cursor"
 msgstr "添加到 Cursor"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Add your OpenRouter key"
+msgstr "添加你的 OpenRouter 密钥"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Add your site"
@@ -2397,7 +2420,6 @@ msgstr "Apple 的 API 访问指南"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/editor/CutPanel.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied"
 msgstr "已应用"
@@ -3425,6 +3447,10 @@ msgstr "点击要评论的部分"
 msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
 msgstr "点击带删除线的片段即可保留。要自己删减，先点击第一个词，再点击最后一个词。"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -4285,6 +4311,10 @@ msgstr "删减：{name}"
 msgid "Cut a recording without scrubbing a timeline"
 msgstr "不用拖时间线，就能剪好录制文件"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cut it down"
+msgstr "自动精简"
+
 #: src/components/editor/copy.js
 msgid "Cuts applied"
 msgstr "已应用删减"
@@ -4998,8 +5028,8 @@ msgid "Duct reads it the way a search engine does."
 msgstr "Duct 以搜索引擎的方式读取它。"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
-msgstr "Duct 会阅读转录文本，并提议删减哪些内容。在你应用之前，不会删减任何内容。"
+#~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
+#~ msgstr "Duct 会阅读转录文本，并提议删减哪些内容。在你应用之前，不会删减任何内容。"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Duct reads your brand, your pillars and what has already worked, then lays out the weeks ahead, a post a day, with a reason for each one. You draft them one at a time, and nothing goes out without your yes."
@@ -5057,9 +5087,13 @@ msgstr "Duct 将每个任务发送到其应有的层级。选择每个层级上�
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Duct 应该会自动打开。如果未打开，请使用下方按钮。"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
+msgstr "Duct 会先进行转录，然后标记要删减的内容。在应用之前不会删减任何内容。"
+
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply."
-msgstr "Duct 会转录录制文件，然后提议删减哪些内容。在你应用之前，不会删减任何内容。"
+#~ msgid "Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply."
+#~ msgstr "Duct 会转录录制文件，然后提议删减哪些内容。在你应用之前，不会删减任何内容。"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
@@ -5963,6 +5997,10 @@ msgstr "根据你的工作"
 #~ msgid "From your work · {span}"
 #~ msgstr "根据你的工作 · {span}"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Full screen"
+msgstr "全屏"
+
 #: src/components/content/PlanChanges.jsx
 msgid "Funnel stage"
 msgstr "漏斗阶段"
@@ -6509,8 +6547,8 @@ msgstr "提前多久？"
 msgid "How freely Duct may act"
 msgstr "Duct 的行动自由度"
 
+#: src/components/editor/CutItDown.jsx
 #: src/components/editor/CutPanel.jsx
-#: src/components/editor/EditorWorkspace.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "How hard to cut"
 msgstr "删减力度"
@@ -6882,6 +6920,10 @@ msgstr "它在继续之前有一个问题。"
 msgid "It is saved beside the recording."
 msgstr "它保存在录制文件旁边。"
 
+#: src/components/editor/CutItDown.jsx
+msgid "It is transcribed. Duct reads the words and marks what to cut. Nothing is cut until you apply."
+msgstr "转录已完成。Duct 会读取文本并标记要删减的内容。在应用之前不会删减任何内容。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "It loses access to Duct on its next request. Your projects stay as they are, and you can add it again any time."
 msgstr "它将在下次请求时失去对 Duct 的访问权限。你的项目保持不变，你可以随时再次添加它。"
@@ -7022,8 +7064,8 @@ msgid "Keep working when you hit a limit"
 msgstr "达到限制后继续工作"
 
 #: src/components/editor/CutPanel.jsx
-msgid "Kept"
-msgstr "保留"
+#~ msgid "Kept"
+#~ msgstr "保留"
 
 #: src/lib/contentFeedLabels.js
 msgid "Kept back by your setting"
@@ -7150,6 +7192,7 @@ msgstr "依赖于"
 msgid "Learned"
 msgstr "已学习"
 
+#: src/components/editor/RecordingPlayer.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "退出全屏"
@@ -7902,6 +7945,10 @@ msgstr "最多收藏"
 #: src/components/connections/FolderTiles.jsx
 msgid "Moved or deleted since it was attached, so chats that had it cannot reach it."
 msgstr "自附加后已被移动或删除，因此包含它的对话无法访问它。"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Mute"
+msgstr "静音"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
@@ -8689,8 +8736,8 @@ msgid "Not transcribed"
 msgstr "未转录"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Not transcribed yet"
-msgstr "尚未转录"
+#~ msgid "Not transcribed yet"
+#~ msgstr "尚未转录"
 
 #: src/lib/contentEnums.js
 msgid "Not true"
@@ -9725,6 +9772,7 @@ msgid "pasted image"
 msgstr "粘贴的图片"
 
 #: src/components/artifacts/host/TimeStage.jsx
+#: src/components/editor/RecordingPlayer.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr "暂停"
@@ -9959,8 +10007,17 @@ msgid "Plans, briefs and every post are written in it."
 msgstr "计划、简报和每条帖子都用这种语言撰写。"
 
 #: src/components/artifacts/host/TimeStage.jsx
+#: src/components/editor/RecordingPlayer.jsx
 msgid "Play"
 msgstr "播放"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Play from {time}"
+msgstr "从 {time} 播放"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Play the recording"
+msgstr "播放录制内容"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
@@ -10286,13 +10343,12 @@ msgstr "提案、批准和回滚会显示在此处。"
 msgid "Propose again"
 msgstr "重新提议"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Propose cuts"
 msgstr "提议删减"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/editor/CutPanel.jsx
 msgid "Proposed"
 msgstr "已提出"
 
@@ -10796,9 +10852,17 @@ msgstr "不带点击录制"
 msgid "recorded"
 msgstr "已记录"
 
+#: src/hooks/useVideoName.js
+msgid "Recorded {date} at {time}"
+msgstr "录制于 {date} {time}"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "已记录 {recordedAgo}"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Recording"
+msgstr "录制内容"
 
 #: src/components/editor/RecordDialog.jsx
 msgid "Recording saved"
@@ -11037,8 +11101,8 @@ msgid "removed"
 msgstr "已移除"
 
 #: src/components/editor/CutPanel.jsx
-msgid "Removed"
-msgstr "删去"
+#~ msgid "Removed"
+#~ msgstr "删去"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Render"
@@ -12100,6 +12164,10 @@ msgstr "查看你的密钥或密码"
 msgid "See your projects and what Duct knows about each"
 msgstr "查看你的项目以及 Duct 对每个项目的了解"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Seek"
+msgstr "进度"
+
 #: src/components/content/PlanPicker.jsx
 msgid "Select a plan"
 msgstr "选择计划"
@@ -12434,6 +12502,7 @@ msgstr "显示更少"
 msgid "Show history"
 msgstr "显示历史记录"
 
+#: src/components/editor/EditorWorkspace.jsx
 #: src/components/editor/RecordDialog.jsx
 msgid "Show in Finder"
 msgstr "在访达中显示"
@@ -12686,6 +12755,10 @@ msgstr "跳过——无需它继续"
 msgid "Skip for now"
 msgstr "暂时跳过"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Skip the cuts"
+msgstr "跳过删减部分"
+
 #: src/app/layout.js
 msgid "Skip to main content"
 msgstr "跳到主要内容"
@@ -12868,6 +12941,10 @@ msgstr "来源："
 #: src/components/content/FormatLibrary.jsx
 msgid "Spec document"
 msgstr "规范文档"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Speed, now {speed} times"
+msgstr "播放速度，当前 {speed} 倍"
 
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
@@ -14188,6 +14265,10 @@ msgstr "此项目的活动"
 msgid "this project's memory"
 msgstr "此项目的记忆"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "This recording does not play here. Editing it still works."
+msgstr "此录制内容无法在此处播放。但仍可进行编辑。"
+
 #: src/components/editor/copy.js
 msgid "This recording has no audio to transcribe."
 msgstr "此录制文件没有可转录的音频。"
@@ -14464,7 +14545,7 @@ msgstr "来自真正成功者的主题"
 msgid "Traffic, sessions, engagement and conversions."
 msgstr "流量、会话、互动和转化。"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutItDown.jsx
 msgid "Transcribe and propose cuts"
 msgstr "转录并提议删减"
 
@@ -14477,12 +14558,16 @@ msgid "Transcribed"
 msgstr "已转录"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Transcribed. Ready for a cut list."
-msgstr "已转录。可以生成删减清单了。"
+#~ msgid "Transcribed. Ready for a cut list."
+#~ msgstr "已转录。可以生成删减清单了。"
 
 #: src/components/editor/JobProgress.jsx
 msgid "Transcribing on your OpenRouter key"
 msgstr "正在用你的 OpenRouter 密钥转录"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
+msgstr "转录功能需要使用你的 OpenRouter 密钥，而这台电脑尚未配置密钥。"
 
 #: src/components/editor/copy.js
 msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
@@ -14640,6 +14725,10 @@ msgstr "不公开列出"
 #: src/components/editor/copy.js
 #~ msgid "Unlisted: anyone with the link can watch. It is not in search or on your channel."
 #~ msgstr "不公开列出：知道链接的人都可以观看。不会出现在搜索结果或你的频道中。"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Unmute"
+msgstr "取消静音"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Unnamed account"
@@ -15034,6 +15123,10 @@ msgstr "语气与消息"
 #: src/components/content/BrandContextForm.jsx
 msgid "Voice rules"
 msgstr "语气规则"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Volume"
+msgstr "音量"
 
 #: src/app/(app)/content/page.jsx
 msgid "waiting"
@@ -15641,7 +15734,7 @@ msgstr "成功"
 msgid "with a line under it"
 msgstr "下面还有一行"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutPanel.jsx
 msgid "With every cut switched off, applying still shortens the long pauses."
 msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
 

@@ -8,7 +8,12 @@
 //   struck, solid box    the person cut it themselves (click to undo)
 //   dotted underline     a suggestion the person switched off (click to cut)
 //   outlined             the first word of a cut being marked
-// Colour never carries it alone: struck text is gone, plain text stays.
+//   shaded               the word being said, while the recording plays
+// A struck phrase wears its reason's colour, the one it has on the player's
+// bar. Colour never carries it alone: struck text is gone, plain text stays,
+// and the reason is on the phrase's name.
+//
+// Where the recording can be played, each paragraph's time plays from there.
 //
 // Marking a cut is two clicks on kept words, first and last (the same word
 // twice cuts one word). A cut is one button, so the whole list can be walked
@@ -19,12 +24,15 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { clock, paragraphs } from "@/lib/editor";
 import { CutReason } from "@/lib/editorEnums";
+import { wordAt } from "@/lib/recordingPlayer";
 import { cn } from "@/lib/utils";
-import { REASON_LABEL } from "./copy";
+import { REASON_LABEL, cutColor } from "./copy";
 
-const CUT_ON = "rounded-sm border border-dashed border-brand/60 bg-brand/10 px-0.5 text-muted-foreground line-through";
-const CUT_YOURS = "rounded-sm border border-brand bg-brand/10 px-0.5 text-muted-foreground line-through";
-const CUT_OFF = "rounded-sm border border-transparent px-0.5 underline decoration-dotted underline-offset-4";
+const CUT_ON = "rounded-sm border border-dashed border-(--cut) bg-(--cut)/12 px-0.5 text-muted-foreground line-through hover:bg-(--cut)/20";
+const CUT_YOURS = "rounded-sm border border-(--cut) bg-(--cut)/8 px-0.5 text-muted-foreground line-through hover:bg-(--cut)/15";
+const CUT_OFF = "rounded-sm border border-transparent px-0.5 underline decoration-dotted underline-offset-4 hover:bg-muted";
+// Set on the element itself as the recording plays (`data-now`): see the effect below.
+const NOW = "data-now:bg-foreground/15";
 
 function text(words, first, last) {
   let out = "";
@@ -32,12 +40,23 @@ function text(words, first, last) {
   return out;
 }
 
-const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, readOnly, labels, onToggle, onWord }) {
+const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, readOnly, labels, onToggle, onWord, onPlay }) {
+  const { t } = useLingui();
+  const time = clock(paragraph.startMs / 1000);
   return (
-    <div className="flex gap-4 [content-visibility:auto]">
-      <span className="w-12 shrink-0 pt-0.5 text-right text-xs tabular-nums text-muted-foreground">
-        {clock(paragraph.startMs / 1000)}
-      </span>
+    <div className="flex gap-3 [content-visibility:auto]">
+      {onPlay ? (
+        <button
+          type="button"
+          aria-label={t`Play from ${time}`}
+          onClick={() => onPlay(paragraph.startMs / 1000)}
+          className="mt-0.5 h-6 w-12 shrink-0 cursor-pointer rounded-sm pr-1 text-right text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {time}
+        </button>
+      ) : (
+        <span className="w-12 shrink-0 pt-0.5 pr-1 text-right text-xs tabular-nums text-muted-foreground">{time}</span>
+      )}
       <p className="min-w-0 flex-1 leading-7">
         {paragraph.runs.map((run) => {
           if (run.cut == null) {
@@ -49,7 +68,9 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
                   data-word={i}
                   onClick={readOnly ? undefined : () => onWord(i)}
                   className={cn(
-                    !readOnly && "cursor-pointer rounded-sm hover:bg-muted",
+                    "rounded-sm",
+                    NOW,
+                    !readOnly && "cursor-pointer hover:bg-muted",
                     anchor === i && "outline-2 outline-offset-1 outline-brand",
                   )}
                 >
@@ -76,8 +97,10 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
                 className={cn(
                   "inline text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
                   cut.off ? CUT_OFF : mine ? CUT_YOURS : CUT_ON,
-                  !readOnly && "cursor-pointer hover:bg-brand/10",
+                  NOW,
+                  !readOnly && "cursor-pointer",
                 )}
+                style={{ "--cut": cutColor(cut.why) }}
               >
                 {spoken}
               </button>{" "}
@@ -92,7 +115,7 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
 // A paragraph is drawn again only when something in it changed: its runs, a
 // cut inside it switching, or the marked word entering or leaving it.
 function same(a, b) {
-  if (a.signature !== b.signature || a.readOnly !== b.readOnly || a.words !== b.words) return false;
+  if (a.signature !== b.signature || a.readOnly !== b.readOnly || a.words !== b.words || a.onPlay !== b.onPlay) return false;
   const inA = a.anchor != null && a.anchor >= a.paragraph.first && a.anchor <= a.paragraph.last;
   const inB = b.anchor != null && b.anchor >= b.paragraph.first && b.anchor <= b.paragraph.last;
   return inA === inB && (!inA || a.anchor === b.anchor);
@@ -104,11 +127,12 @@ function same(a, b) {
  * @param readOnly  While a step runs, or where there is nothing to edit with.
  * @param onToggle  (index of a cut) => void.
  * @param onAdd     (first word, last word) => void.
+ * @param playhead  The player's (`createPlayhead`), where the recording can be played; else left out.
  */
-export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd }) {
+export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, playhead }) {
   const { i18n } = useLingui();
   const [anchor, setAnchor] = useState(null);
-  const cuts = cut?.cuts || [];
+  const cuts = useMemo(() => cut?.cuts || [], [cut]);
   const shown = useMemo(() => paragraphs(words, cuts), [words, cuts]);
   const labels = useMemo(() => Object.fromEntries(Object.entries(REASON_LABEL).map(([why, label]) => [why, i18n._(label)])), [i18n]);
 
@@ -133,19 +157,46 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
     return live.current.onAdd(first, index);
   }, []);
   const toggle = useCallback((at) => live.current.onToggle(at), []);
+  const onPlay = useMemo(() => (playhead ? (at) => playhead.playFrom(at) : null), [playhead]);
+
+  // The word being said is marked on its element and not through React: it
+  // changes several times a second, and an hour of talk is thousands of words.
+  const list = useRef(null);
+  useEffect(() => {
+    if (!playhead) return undefined;
+    let lit = null;
+    let last = -1;
+    const follow = (at) => {
+      const word = wordAt(words, at);
+      if (word === last && (word === -1 || lit?.isConnected)) return;
+      last = word;
+      lit?.removeAttribute("data-now");
+      // A cut is one button for all its words, so it lights as one.
+      const inCut = cuts.findIndex((c) => word >= c.words[0] && word <= c.words[1]);
+      lit = word === -1 ? null : list.current?.querySelector(`[data-word="${word}"]`) || list.current?.querySelector(`[data-cut="${inCut}"]`);
+      lit?.setAttribute("data-now", "");
+    };
+    const stop = playhead.listen(follow);
+    return () => {
+      stop();
+      lit?.removeAttribute("data-now");
+    };
+  }, [playhead, words, cuts]);
 
   return (
     <div className="flex flex-col gap-4">
       {!readOnly && (
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {anchor == null ? (
-            <Trans>Click a struck phrase to keep it. To cut something yourself, click its first word, then its last.</Trans>
-          ) : (
+          {anchor != null ? (
             <Trans>Now click the last word to cut, or the same word again to cut only it. Esc cancels.</Trans>
+          ) : playhead ? (
+            <Trans>Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them.</Trans>
+          ) : (
+            <Trans>Click a struck phrase to keep it. To cut something yourself, click its first word, then its last.</Trans>
           )}
         </p>
       )}
-      <div className="flex flex-col gap-4 text-sm">
+      <div ref={list} className="flex flex-col gap-4 text-sm">
         {shown.map((paragraph) => (
           <Paragraph
             key={paragraph.first}
@@ -158,6 +209,7 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
             labels={labels}
             onToggle={toggle}
             onWord={onWord}
+            onPlay={onPlay}
           />
         ))}
       </div>

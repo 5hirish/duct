@@ -21,6 +21,9 @@ export const REASON_LABEL = {
   [CutReason.YOURS]: msg`Your cut`,
 };
 
+/** A reason's colour (`styles/editor.css`): the same on the player's bar, in the list and around the words. */
+export const cutColor = (why) => `var(--cut-${why})`;
+
 /** The same reasons as a row of the summary, in the order they are listed. */
 export const REASON_ROWS = [
   [CutReason.FILLER, msg`Fillers`],

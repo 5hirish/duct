@@ -36,6 +36,25 @@ export function titleFromPath(path) {
   return name.replace(/\.[^.]+$/, "").replace(/_+|(?<!\d)-+|-+(?!\d)/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// What a screen recorder calls a file it was not asked to name: Duct's own
+// ("2026-12-09 at 23.18.57") and the one in macOS ("Screen Recording
+// 2026-12-09 at 11.18.57 PM", with a narrow space before the PM).
+const RECORDED_AT = /^(?:Screen Recording )?(\d{4})-(\d{2})-(\d{2}) at (\d{1,2})\.(\d{2})\.(\d{2})(?:\s(AM|PM))?$/;
+
+/**
+ * When a recording was made, where its title is only that: a `Date`, so the
+ * screen can say it as a person would. Null for any name somebody chose.
+ */
+export function recordedAt(title) {
+  const found = RECORDED_AT.exec(String(title || "").trim());
+  if (!found) return null;
+  const [, year, month, day, hour, minute, second, half] = found;
+  const hours = half ? (Number(hour) % 12) + (half === "PM" ? 12 : 0) : Number(hour);
+  const at = new Date(Number(year), Number(month) - 1, Number(day), hours, Number(minute), Number(second));
+  // A date that does not exist rolls over into another: that is a name, not a date.
+  return at.getMonth() === Number(month) - 1 && at.getDate() === Number(day) && at.getHours() === hours ? at : null;
+}
+
 /** The helper's `probe` result as the backend stores it: everything but the path. */
 export function probeBody(probe) {
   return {

@@ -18,6 +18,7 @@ import {
   destinationProblem,
   publishCard,
   publishIsCurrent,
+  recordedAt,
   renderIsCurrent,
   renderOut,
   renderRequest,
@@ -264,5 +265,27 @@ describe("the take that landed since the person last looked", () => {
     expect(newTake(shelf, undefined)).toBeNull();
     expect(newTake([{ path: "a.mov" }], 0)).toBeNull();
     expect(newTake(null, 0)).toBeNull();
+  });
+});
+
+describe("recordedAt", () => {
+  const at = (...args) => new Date(...args).getTime();
+
+  it("reads the name Duct's recorder and the one in macOS give a file", () => {
+    expect(recordedAt("2026-12-09 at 23.18.57").getTime()).toBe(at(2026, 11, 9, 23, 18, 57));
+    expect(recordedAt("Screen Recording 2026-12-08 at 14.02.11").getTime()).toBe(at(2026, 11, 8, 14, 2, 11));
+    // macOS puts a narrow space before the half of the day.
+    expect(recordedAt("Screen Recording 2026-12-08 at 2.02.11\u202fPM").getTime()).toBe(at(2026, 11, 8, 14, 2, 11));
+    expect(recordedAt("Screen Recording 2026-12-08 at 12.02.11\u202fAM").getTime()).toBe(at(2026, 11, 8, 0, 2, 11));
+  });
+
+  it("reads it from the file's own path, as a title is made", () => {
+    expect(recordedAt(titleFromPath("takes/2026-12-09 at 23.18.57.mp4")).getTime()).toBe(at(2026, 11, 9, 23, 18, 57));
+  });
+
+  it("leaves a name somebody chose, and a date that does not exist, alone", () => {
+    for (const title of ["Tax pot walkthrough", "Launch 2026-12-09 at 23.18.57", "2026-02-31 at 10.00.00", "2026-12-09 at 25.00.00", "", null]) {
+      expect(recordedAt(title)).toBe(null);
+    }
   });
 });

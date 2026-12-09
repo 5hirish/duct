@@ -92,6 +92,16 @@ const SAVE_AFTER_MS = 600;
 // How many names a render tries before giving up on a folder full of them.
 const RENDER_NAMES = 20;
 const SPEECH_PROVIDER = "openrouter";
+
+/**
+ * Whether this computer has the key a transcription runs on. Here and not
+ * inline where it is a default: a function made on each render would have an
+ * effect ask the keychain again each time.
+ */
+export async function speechKeyIsSet() {
+  return Boolean(await getProviderKey(SPEECH_PROVIDER));
+}
+
 // A platform takes a minute or more to take in a video once the scheduler has it.
 const LANDED_POLL_MS = 15000;
 const PUBLISH_STEP = "publish";

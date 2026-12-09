@@ -1,0 +1,90 @@
+/* ---------------------------------------------------------------------------
+ * Editor Studio: a colour for each kind of cut, and the recording player.
+ *
+ * One colour per reason, the same on the player's bar, beside the reason in
+ * the list and around the struck words, so a kind of cut is found on all
+ * three at a glance. Never the only sign: the list names each, pointing at a
+ * mark names it, and the words are struck.
+ *
+ * Both sets were chosen with a checker and not by eye: every pair stays apart
+ * for a reader with protanopia or deuteranopia (the closest pair, orange and
+ * green, at ΔE 13 in dark), and each is at least 3:1 on the ground it is
+ * drawn on. Change one and check the six together again.
+ * ------------------------------------------------------------------------- */
+
+:root {
+  --cut-filler: #fa5f0f;
+  --cut-retake: #1089f6;
+  --cut-clarity: #93056d;
+  --cut-tic: #47a585;
+  --cut-awkward: #7f5200;
+  --cut-early-goodbye: #4330c8;
+  /* The person's own: no reason of Duct's, so no colour of Duct's. */
+  --cut-yours: var(--foreground);
+}
+
+.dark {
+  --cut-filler: #f87000;
+  --cut-retake: #4ba0fe;
+  --cut-clarity: #c1198d;
+  --cut-tic: #11b288;
+  --cut-awkward: #8c5b04;
+  --cut-early-goodbye: #704ae4;
+}
+
+/* The picture at the recording's own shape (`--ratio`, width over height). In
+ * a short window `--stage-max` holds the stage's height and the picture sits
+ * whole in the middle of it, so the controls under it stay in reach. */
+.recording-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  max-height: var(--stage-max, none);
+}
+
+.recording-picture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, calc(var(--stage-max, 999rem) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  container-type: size;
+}
+
+/* Where the render puts a camera nobody has placed (`cornerCamera` in
+ * engine/lib/take.mjs): a circle in the corner, a quarter of the picture's
+ * shorter side across. Change both together. */
+.recording-camera {
+  position: absolute;
+  right: 3.5cqmin;
+  bottom: 3.5cqmin;
+  width: 25cqmin;
+  height: 25cqmin;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 max(2px, 0.4cqmin) #fff, 0 1cqmin 3cqmin rgb(0 0 0 / 0.3);
+}
+
+/* Full screen is a dark room in either theme, so the player brings its own
+ * ink: every control on it reads these tokens. */
+.recording-player:fullscreen {
+  --foreground: #fff;
+  --background: #14110f;
+  --muted: #2b2724;
+  --muted-foreground: #cfc8c0;
+  --stage-max: calc(100vh - 7rem);
+  padding: 1rem;
+  justify-content: center;
+  color: var(--foreground);
+  background: var(--background);
+}
+
+/* The switch's thumb is the page's ground, which here is dark on an orange track. */
+.recording-player:fullscreen [data-slot="switch-thumb"] {
+  background: #fff;
+}
+
+.recording-player:fullscreen .recording-stage {
+  aspect-ratio: auto;
+  height: var(--stage-max);
+}

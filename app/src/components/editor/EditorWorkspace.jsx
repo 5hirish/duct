@@ -10,26 +10,30 @@
 // still untouched, because a cut is a list of ranges and the render is a new
 // file beside the recording.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Scissors } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { EditorPhase } from "@/hooks/useEditorVideo";
+import { EditorPhase, speechKeyIsSet } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
-import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
+import { useRecordingMedia } from "@/hooks/useRecordingMedia";
+import { useVideoName } from "@/hooks/useVideoName";
+import { addCut, appliedIsCurrent, clock, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
-import { EditorJob, helperHas } from "@/lib/editorShell";
+import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
+import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import CutPanel, { ChapterList } from "./CutPanel";
+import { cn } from "@/lib/utils";
+import CutItDown from "./CutItDown";
+import CutPanel, { ChapterList, ProposeAgain } from "./CutPanel";
 import CutTranscript from "./CutTranscript";
 import EditorProblemNotice from "./EditorProblemNotice";
 import JobProgress from "./JobProgress";
-import LevelPicker from "./LevelPicker";
 import PublishControls from "./PublishControls";
 import { KitDetails, RenderSteps, VideoFrame, VideoTitle, useKitForm } from "./PublishPanel";
+import RecordingPlayer from "./RecordingPlayer";
 
 const BACK = { href: "/editor" };
 // The steps the helper runs, which Cancel can stop.
@@ -44,9 +48,12 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param actions    `{ edit, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish, dismissProblem }`.
  * @param canUpload  Whether the helper here can send a file; read from the shell unless given (the preview gives it).
  * @param glanceWith  `{ glance, can }` for the video's picture, in place of the shell's (the preview gives it).
+ * @param openWith   What to play, in place of the shell's (the preview gives it).
+ * @param hasSpeechKey  Whether this computer has a key to transcribe with; read from its keychain unless given.
+ * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, hasSpeechKey = speechKeyIsSet, onReveal, initialLevel, initialTab = "cut" }) {
   const { t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -68,9 +75,28 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const glances = useRecordingGlances(framed, { enabled: canEdit && Boolean(video.applied), ...glanceWith });
   const frame = glances && glances[glanceId(grantId, framePath)];
   const source = clock(video.probe?.seconds);
-  const cuts = cutTotals(cut).on;
 
-  let status = source;
+  // The recording itself, where this window can play it: a player on its left,
+  // and the transcript following along. `answer` is null where it cannot, and
+  // the page is laid out without one.
+  const answer = useRecordingMedia(canEdit ? grantId : null, video.path, openWith);
+  const player = canEdit && answer !== null;
+  const playhead = useMemo(() => createPlayhead(), []);
+  const spans = useMemo(() => cutSpans(cut, words), [cut, words]);
+  const [lit, setLit] = useState(null);
+  const name = useVideoName()(video);
+
+  // Whether a transcription could start. Unknown is taken as yes: pressing
+  // the button asks again, and says so if not.
+  const asksKey = canEdit && !cut && !words;
+  const [keyed, setKeyed] = useState(true);
+  useEffect(() => {
+    if (!asksKey) return;
+    hasSpeechKey().then(setKeyed, () => setKeyed(true));
+  }, [asksKey, hasSpeechKey]);
+  const needsKey = asksKey && (!keyed || problem?.code === JobCode.NO_KEY);
+
+  let status = [source, video.folder?.name].filter(Boolean).join(" · ");
   if (applied) status = t`${clock(video.applied.compiled.seconds.cut)} from ${source}`;
   else if (cut) status = t`${source} · not applied yet`;
 
@@ -92,7 +118,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
     actions.render();
   }
 
-  let primary = null;
+  let primary = !cut && onReveal && answer?.code !== JobCode.NOT_FOUND ? <Button variant="outline" onClick={onReveal}><Trans>Show in Finder</Trans></Button> : null;
   if (canEdit && cut && !applied) {
     primary = (
       <Button onClick={actions.apply} disabled={busy}>
@@ -116,11 +142,26 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
     <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={STOPPABLE.includes(phase) ? actions.cancel : undefined} />
   );
 
+  const watch = (
+    <RecordingPlayer
+      key={video.path}
+      answer={answer}
+      path={video.path}
+      seconds={video.probe?.seconds}
+      width={video.probe?.width}
+      height={video.probe?.height}
+      cuts={spans}
+      lit={lit}
+      playhead={playhead}
+    />
+  );
+
   return (
     <Page className="@container">
-      <PageHeader title={video.title || video.path} status={status} back={{ ...BACK, label: t`Editor Studio` }} actions={primary} />
+      <PageHeader title={name} status={status} back={{ ...BACK, label: t`Editor Studio` }} actions={primary} />
       {dialog}
-      <EditorProblemNotice problem={problem} onRetry={canEdit ? retry : undefined} />
+      {/* A missing key is said on the card that needs it, beside the way to add one. */}
+      <EditorProblemNotice problem={needsKey && problem?.code === JobCode.NO_KEY ? null : problem} onRetry={canEdit ? retry : undefined} />
       {!canEdit && (
         <p className="text-sm text-muted-foreground">
           <Trans>Open this video in Duct for desktop, on the computer the recording is on, to change the cut or render it.</Trans>
@@ -128,32 +169,21 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       )}
 
       {!cut ? (
-        progressCard || (
-          <Card className="max-w-2xl">
-            <div className="flex flex-col gap-1">
-              <p className="font-semibold">
-                {words ? <Trans>Transcribed. Ready for a cut list.</Trans> : <Trans>Not transcribed yet</Trans>}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {words ? (
-                  <Trans>Duct reads the transcript and proposes what to cut. Nothing is cut until you apply.</Trans>
-                ) : (
-                  <Trans>Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply.</Trans>
-                )}
-              </p>
-            </div>
-            {canEdit && (
-              <>
-                <LevelPicker value={level} onChange={setLevel} label={t`How hard to cut`} />
-                <div>
-                  <Button onClick={() => (words ? actions.propose(level) : actions.transcribe(level))}>
-                    {words ? <Trans>Propose cuts</Trans> : <Trans>Transcribe and propose cuts</Trans>}
-                  </Button>
-                </div>
-              </>
+        <div className={cn("grid items-start gap-x-8 gap-y-6", player && "[--stage-max:max(14rem,calc(100svh-27rem))] @min-[52rem]:grid-cols-[minmax(0,1fr)_clamp(16rem,29cqw,20rem)] @min-[52rem]:[--stage-max:max(14rem,calc(100svh-17rem))]")}>
+          {player && watch}
+          <div className={cn("min-w-0", !player && "max-w-2xl")}>
+            {progressCard || (
+              <CutItDown
+                transcribed={Boolean(words)}
+                canEdit={canEdit}
+                needsKey={needsKey}
+                level={level}
+                onLevel={setLevel}
+                onStart={() => (words ? actions.propose(level) : actions.transcribe(level))}
+              />
             )}
-          </Card>
-        )
+          </div>
+        </div>
       ) : (
         <Tabs value={tab} onValueChange={setTab} className="gap-6">
           <TabsList>
@@ -162,34 +192,38 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
           </TabsList>
 
           <TabsContent value="cut">
-            <div className="grid gap-8 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
-              <div className="order-2 max-w-3xl @4xl:order-1">
+            {/* What will be cut on the left, kept in view beside the words it is cut from. Without a player that side is
+                only a few numbers, so it goes narrow and to the right. */}
+            <div
+              className={cn(
+                "grid items-start gap-x-8 gap-y-6 [--stage-max:max(13rem,calc(100svh-37rem))]",
+                player ? "@min-[52rem]:grid-cols-[minmax(0,13fr)_minmax(0,10fr)] @min-[52rem]:[--stage-max:max(13rem,calc(100svh-30rem))]" : "@4xl:grid-cols-[minmax(0,1fr)_20rem]",
+              )}
+            >
+              <div className={cn("flex min-w-0 flex-col gap-5", player ? "@min-[52rem]:sticky @min-[52rem]:top-18" : "@4xl:order-2")}>
+                {player && watch}
+                {progressCard}
+                <CutPanel
+                  video={video}
+                  applied={applied}
+                  onReason={(why, off) => actions.edit(setReason(cut, why, off))}
+                  onLight={player ? setLit : undefined}
+                  disabled={!canEdit || busy}
+                >
+                  {canEdit && <ProposeAgain level={level} onLevel={setLevel} onPropose={proposeAgain} disabled={busy} />}
+                </CutPanel>
+              </div>
+              <div className="flex min-w-0 max-w-3xl flex-col gap-6">
                 <CutTranscript
                   words={words}
                   cut={cut}
                   readOnly={!canEdit || busy}
                   onToggle={(at) => actions.edit(toggleCut(cut, at))}
                   onAdd={(first, last) => actions.edit(addCut(cut, first, last, words))}
-                />
-              </div>
-              <aside className="order-1 flex flex-col gap-3 @4xl:order-2">
-                {progressCard}
-                <CutPanel
-                  video={video}
-                  applied={applied}
-                  level={level}
-                  onLevel={setLevel}
-                  onPropose={proposeAgain}
-                  onReason={(why, off) => actions.edit(setReason(cut, why, off))}
-                  disabled={!canEdit || busy}
+                  playhead={player && answer?.media ? playhead : undefined}
                 />
                 <ChapterList video={video} applied={applied} />
-                {cuts === 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    <Trans>With every cut switched off, applying still shortens the long pauses.</Trans>
-                  </p>
-                )}
-              </aside>
+              </div>
             </div>
           </TabsContent>
 

@@ -1,30 +1,29 @@
 "use client";
 
-// The cut list in numbers, beside the transcript: how many cuts, how much
-// talking they take out, and each reason with a switch, so "keep all my
-// habit words" is one click and not forty. Before Apply the time is the
-// words' own; the pauses Duct also shortens are measured on the audio, so the
-// finished length appears once the list is applied.
+// The cut list in numbers: how many cuts, how much talking they take out, and
+// each reason with a switch, so "keep all my habit words" is one click and not
+// forty. A reason's square is the colour its cuts have on the player's bar and
+// around the struck words; pointing at a row picks its cuts out on the bar.
+// Before Apply the time is the words' own; the pauses Duct also shortens are
+// measured on the audio, so the finished length appears once it is applied.
 
 import { Trans, Plural, useLingui } from "@lingui/react/macro";
 import { clock, cutTotals } from "@/lib/editor";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import LevelPicker from "./LevelPicker";
-import { REASON_ROWS } from "./copy";
+import { REASON_ROWS, cutColor } from "./copy";
 
 /**
- * @param video       The video (its `cut`, `transcript`, `applied`).
- * @param applied     Whether the list on screen is the one applied.
- * @param level       The level the picker shows.
- * @param onLevel     (level) => void.
- * @param onPropose   Asks for a new list at `level`; replaces this one.
- * @param onReason    (reason, off) => void: switch a whole reason.
- * @param disabled    While a step runs.
+ * @param video     The video (its `cut`, `transcript`, `applied`).
+ * @param applied   Whether the list on screen is the one applied.
+ * @param onReason  (reason, off) => void: switch a whole reason.
+ * @param onLight   (reason or null) => void: the row being pointed at; omit with no player.
+ * @param disabled  While a step runs.
+ * @param children  The foot of the card: `ProposeAgain`, where the list can be replaced.
  */
-export default function CutPanel({ video, applied, level, onLevel, onPropose, onReason, disabled }) {
+export default function CutPanel({ video, applied, onReason, onLight, disabled, children }) {
   const { i18n, t } = useLingui();
   const cut = video.cut;
   const totals = cutTotals(cut, video.transcript?.captions);
@@ -33,38 +32,35 @@ export default function CutPanel({ video, applied, level, onLevel, onPropose, on
   const cuts = totals.on;
 
   return (
-    <Card size="sm">
-      <div className="flex items-center justify-between gap-3">
+    <Card size="sm" className="@container">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="font-semibold">
-          <Plural value={cuts} one="# cut" other="# cuts" />
+          {applied ? <Plural value={cuts} one="# cut applied" other="# cuts applied" /> : <Plural value={cuts} one="# cut proposed" other="# cuts proposed" />}
         </p>
-        {applied ? <Badge variant="success"><Trans>Applied</Trans></Badge> : <Badge variant="outline"><Trans>Proposed</Trans></Badge>}
+        <p className="text-xs tabular-nums text-muted-foreground">
+          {lengths
+            ? t`${clock(lengths.cut)} kept, ${clock(lengths.source - lengths.cut)} removed`
+            : t`About ${clock(totals.spokenSeconds)} of talking, plus the long pauses`}
+        </p>
       </div>
 
-      {lengths ? (
-        <dl className="grid grid-cols-2 gap-3">
-          <div>
-            <dt className="text-xs text-muted-foreground"><Trans>Kept</Trans></dt>
-            <dd className="text-base font-semibold tabular-nums">{clock(lengths.cut)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground"><Trans>Removed</Trans></dt>
-            <dd className="text-base font-semibold tabular-nums">{clock(lengths.source - lengths.cut)}</dd>
-          </div>
-        </dl>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          {t`About ${clock(totals.spokenSeconds)} of talking, plus the long pauses.`}
-        </p>
-      )}
-
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
         {REASON_ROWS.filter(([why]) => all[why]).map(([why, label]) => {
           const on = totals.byReason[why] || 0;
           const name = i18n._(label);
           return (
-            <li key={why} className="flex items-center justify-between gap-3">
-              <span className="min-w-0 truncate">{name}</span>
+            <li
+              key={why}
+              className="flex items-center justify-between gap-3"
+              onPointerEnter={() => onLight?.(why)}
+              onPointerLeave={() => onLight?.(null)}
+              onFocus={() => onLight?.(why)}
+              onBlur={() => onLight?.(null)}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className="size-3 shrink-0 rounded-xs" style={{ background: cutColor(why) }} />
+                <span className="min-w-0 truncate">{name}</span>
+              </span>
               <span className="flex shrink-0 items-center gap-3">
                 <span className="text-xs tabular-nums text-muted-foreground">
                   {on === all[why] ? on : t`${on} of ${all[why]}`}
@@ -82,15 +78,29 @@ export default function CutPanel({ video, applied, level, onLevel, onPropose, on
         })}
       </ul>
 
-      <div className="flex flex-col gap-3 border-t pt-4">
-        <LevelPicker value={level} onChange={onLevel} label={t`How hard to cut`} disabled={disabled} />
-        <div>
-          <Button size="sm" variant="outline" disabled={disabled} onClick={onPropose}>
-            <Trans>Propose again</Trans>
-          </Button>
-        </div>
-      </div>
+      {cuts === 0 && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>With every cut switched off, applying still shortens the long pauses.</Trans>
+        </p>
+      )}
+      {children}
     </Card>
+  );
+}
+
+/** Another list, at another level: the foot of the list it would replace. */
+export function ProposeAgain({ level, onLevel, onPropose, disabled }) {
+  const { t } = useLingui();
+  return (
+    <div className="flex flex-col gap-2 border-t pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p className="font-semibold"><Trans>How hard to cut</Trans></p>
+        <Button size="sm" variant="outline" disabled={disabled} onClick={onPropose}>
+          <Trans>Propose again</Trans>
+        </Button>
+      </div>
+      <LevelPicker value={level} onChange={onLevel} label={t`How hard to cut`} disabled={disabled} layout="row" />
+    </div>
   );
 }
 
@@ -101,14 +111,14 @@ export function ChapterList({ video, applied }) {
   const problem = applied ? video.applied.compiled.chapterProblem : null;
   if (!chapters.length) return null;
   return (
-    <Card size="sm">
-      <p className="font-semibold"><Trans>Chapters</Trans></p>
+    <section className="flex flex-col gap-2 border-t pt-4 text-sm">
+      <h2 className="font-semibold"><Trans>Chapters</Trans></h2>
       {lines ? (
-        <ol className="flex flex-col gap-1 text-sm tabular-nums">
+        <ol className="flex flex-col gap-1 tabular-nums">
           {lines.map((line) => <li key={line}>{line}</li>)}
         </ol>
       ) : (
-        <ol className="flex flex-col gap-1 text-sm">
+        <ol className="flex flex-col gap-1">
           {chapters.map((c) => <li key={c.word}>{c.title}</li>)}
         </ol>
       )}
@@ -120,6 +130,6 @@ export function ChapterList({ video, applied }) {
       {!applied && (
         <p className="text-xs text-muted-foreground"><Trans>Their times appear once the cuts are applied.</Trans></p>
       )}
-    </Card>
+    </section>
   );
 }

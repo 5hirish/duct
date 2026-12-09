@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -218,7 +218,8 @@ What each screen leads with:
 |---|---|---|
 | The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
 | New video | The recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
-| Cut | The transcript with the cuts marked | Apply |
+| A recording with no cuts yet | The recording, ready to play (`RecordingPlayer`) | How hard to cut and one button beside it (`CutItDown`) |
+| Cut | The recording with the cuts on its bar, and the transcript beside it | Apply |
 | Publish | A frame of the rendered video (`VideoFrame`) with its title under it (`VideoTitle`) | Who can see it and one button (`PublishControls`); the description, chapters and tags beside it (`KitDetails`) |
 
 - **The list's title is the sentence that matters**: "11 cuts are ready to
@@ -260,6 +261,25 @@ What each screen leads with:
   struck in a dashed box is Duct's suggestion, struck in a solid box is the
   person's own cut, a dotted underline is a suggestion switched off. Struck
   text goes and plain text stays, so colour never carries it alone.
+- **The recording plays on the page, and never leaves the computer** (#701).
+  The shell answers `recording_open` with addresses only its own window can
+  play (`lib/recordingPlayer.js`, the `playRecordings` capability, on a Mac
+  from 0.10.0). Anywhere else the answer is null and the screens are laid out
+  without a player, never with an empty one.
+- **A take of Duct's own is three files played as one.** The screen leads and
+  the voice and camera follow it, and whichever is ahead waits (`keepStep`).
+  The voice is never moved while it plays: each seek costs it up to half a
+  second of silence. WebKit's clock cannot be believed for about a second
+  after a start or a seek, so nothing is corrected before that (`SETTLE_MS`).
+- **"Skip the cuts" is the edit, heard before anything is cut.** It jumps by
+  the words' own times, with a short wait at each cut, so it is close to the
+  render and not equal to it.
+- **Each kind of cut has one colour** (`styles/editor.css`): on the player's
+  bar, beside its name and around the struck words. The six were picked with
+  a colour-blindness checker; change one and check all six again.
+- **A recording nobody named is called by when it was made** (`useVideoName`):
+  "Recorded Dec 9 at 11:18 PM", not the file's timestamp. The stored title is
+  not changed.
 - **A job outlives the page.** The shell runs it, so its id is kept for the
   tab (`rememberJob`) with what its answer is for. Leaving a render and
   coming back picks it up; quitting the app stops it, and the card says to

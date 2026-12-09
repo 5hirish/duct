@@ -13,12 +13,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FolderPlus, Lock } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { speechKeyIsSet } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { addVideo } from "@/lib/editorApi";
 import { probeBody, titleFromPath } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
 import { EditorJob, GLANCE_BATCH, JobError, listRecordings, runJob } from "@/lib/editorShell";
-import { getProviderKey } from "@/lib/providerKeys";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -37,12 +37,6 @@ const FILTER_FROM = 8;
 // list. A folder of hundreds is filtered by name, and the filter brings its
 // matches into these.
 const GLANCED = 2 * GLANCE_BATCH;
-
-// Module-level on purpose: a default made inline is a new function every
-// render, and the effects below would ask the keychain again each time.
-async function speechKeyIsSet() {
-  return Boolean(await getProviderKey("openrouter"));
-}
 
 /** Measure a recording: a second or two, on this computer. */
 export async function probeRecording(grantId, path) {

@@ -268,6 +268,12 @@ msgstr "{0} de {source}"
 msgid "{0} in this thread"
 msgstr "{0} en este hilo"
 
+#. placeholder {0}: clock(lengths.cut)
+#. placeholder {1}: clock(lengths.source - lengths.cut)
+#: src/components/editor/CutPanel.jsx
+msgid "{0} kept, {1} removed"
+msgstr "{0} conservado, {1} eliminado"
+
 #. placeholder {0}: clock(video.render.seconds)
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "{0} long, saved beside your recording. The original is untouched."
@@ -481,6 +487,7 @@ msgstr "{crawledPages, plural, one {# página} other {# páginas}}"
 #~ msgid "{customCount, plural, one {# connected} other {# connected}}"
 #~ msgstr "{customCount, plural, one {# conectado} other {# conectados}}"
 
+#: src/components/editor/CutPanel.jsx
 #: src/components/editor/PublishPanel.jsx
 msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
 msgstr "{cuts, plural, one {# corte aplicado} other {# cortes aplicados}}"
@@ -490,6 +497,9 @@ msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to 
 msgstr "{cuts, plural, one {# corte listo para revisar} other {# cortes listos para revisar}}"
 
 #: src/components/editor/CutPanel.jsx
+msgid "{cuts, plural, one {# cut proposed} other {# cuts proposed}}"
+msgstr "{cuts, plural, one {# corte propuesto} other {# cortes propuestos}}"
+
 #: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, one {# corte} other {# cortes}}"
@@ -911,6 +921,10 @@ msgstr "{noindex, plural, one {# página está oculta en las búsquedas} other {
 #: src/app/(app)/settings/profile/page.jsx
 msgid "{notesLeft, plural, one {# character left} other {# characters left}}"
 msgstr "{notesLeft, plural, one {# carácter restante} other {# caracteres restantes}}"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "{now} of {total}"
+msgstr "{now} de {total}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{omitted, plural, one {# more was left out; choose specific repositories on GitHub to reach it.} other {# more were left out; choose specific repositories on GitHub to reach them.}}"
@@ -1975,8 +1989,13 @@ msgstr "Se cortan unos {0} de habla, más las pausas largas"
 
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
-msgid "About {0} of talking, plus the long pauses."
-msgstr "Unos {0} de habla, más las pausas largas."
+msgid "About {0} of talking, plus the long pauses"
+msgstr "Unos {0} de habla, más las pausas largas"
+
+#. placeholder {0}: clock(totals.spokenSeconds)
+#: src/components/editor/CutPanel.jsx
+#~ msgid "About {0} of talking, plus the long pauses."
+#~ msgstr "Unos {0} de habla, más las pausas largas."
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "About the growth report"
@@ -2249,6 +2268,10 @@ msgstr "Añade esto a <0>~/.cursor/mcp.json</0>."
 #: src/components/settings/AgentAccess.jsx
 msgid "Add to Cursor"
 msgstr "Añadir a Cursor"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Add your OpenRouter key"
+msgstr "Añade tu clave de OpenRouter"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Add your site"
@@ -2678,7 +2701,6 @@ msgstr "Guía de acceso a la API de Apple"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/editor/CutPanel.jsx
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Applied"
 msgstr "Aplicado"
@@ -3807,6 +3829,10 @@ msgstr "Haz clic en una parte para comentarla"
 msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
 msgstr "Haz clic en una frase tachada para conservarla. Para cortar algo tú, haz clic en su primera palabra y luego en la última."
 
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+msgstr "Haz clic en un tiempo para reproducir desde ahí. Haz clic en una frase tachada para conservarla, o en dos palabras cualesquiera para cortar entre ellas."
+
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
@@ -4781,6 +4807,10 @@ msgstr "Cortar: {name}"
 msgid "Cut a recording without scrubbing a timeline"
 msgstr "Corta una grabación sin recorrer una línea de tiempo"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cut it down"
+msgstr "Recortar"
+
 #: src/components/editor/copy.js
 msgid "Cuts applied"
 msgstr "Cortes aplicados"
@@ -5582,8 +5612,8 @@ msgid "Duct reads it the way a search engine does."
 msgstr "Duct lo lee como un motor de búsqueda."
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
-msgstr "Duct lee la transcripción y propone qué cortar. No se corta nada hasta que lo aplicas."
+#~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
+#~ msgstr "Duct lee la transcripción y propone qué cortar. No se corta nada hasta que lo aplicas."
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Duct reads your brand, your pillars and what has already worked, then lays out the weeks ahead, a post a day, with a reason for each one. You draft them one at a time, and nothing goes out without your yes."
@@ -5645,9 +5675,13 @@ msgstr "Duct envía cada tarea al nivel que merece. Elige qué va en cada uno."
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Duct debería abrirse automáticamente. Si no lo hace, usa el botón de abajo."
 
+#: src/components/editor/CutItDown.jsx
+msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
+msgstr "Duct lo transcribe y luego marca qué cortar. No se corta nada hasta que apliques."
+
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply."
-msgstr "Duct transcribe la grabación y luego propone qué cortar. No se corta nada hasta que lo aplicas."
+#~ msgid "Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply."
+#~ msgstr "Duct transcribe la grabación y luego propone qué cortar. No se corta nada hasta que lo aplicas."
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
@@ -6636,6 +6670,10 @@ msgstr "A partir de tu trabajo"
 #~ msgid "From your work · {span}"
 #~ msgstr "A partir de tu trabajo · {span}"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Full screen"
+msgstr "Pantalla completa"
+
 #: src/components/content/PlanChanges.jsx
 msgid "Funnel stage"
 msgstr "Etapa del embudo"
@@ -7239,8 +7277,8 @@ msgstr "Con qué libertad puede actuar Duct"
 #~ msgid "How hard the model should think"
 #~ msgstr "Cuánto debe pensar el modelo"
 
+#: src/components/editor/CutItDown.jsx
 #: src/components/editor/CutPanel.jsx
-#: src/components/editor/EditorWorkspace.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "How hard to cut"
 msgstr "Cuánto cortar"
@@ -7644,6 +7682,10 @@ msgstr "Tiene una pregunta antes de poder continuar."
 msgid "It is saved beside the recording."
 msgstr "Está guardado junto a la grabación."
 
+#: src/components/editor/CutItDown.jsx
+msgid "It is transcribed. Duct reads the words and marks what to cut. Nothing is cut until you apply."
+msgstr "Está transcrito. Duct lee las palabras y marca qué cortar. No se corta nada hasta que apliques."
+
 #: src/components/settings/AgentAccess.jsx
 msgid "It loses access to Duct on its next request. Your projects stay as they are, and you can add it again any time."
 msgstr "Perderá el acceso a Duct en su próxima solicitud. Tus proyectos permanecen como están, y puedes añadirlo de nuevo en cualquier momento."
@@ -7788,8 +7830,8 @@ msgid "Keep working when you hit a limit"
 msgstr "Sigue trabajando cuando alcances un límite"
 
 #: src/components/editor/CutPanel.jsx
-msgid "Kept"
-msgstr "Conservado"
+#~ msgid "Kept"
+#~ msgstr "Conservado"
 
 #: src/lib/contentFeedLabels.js
 msgid "Kept back by your setting"
@@ -7920,6 +7962,7 @@ msgstr "Se apoya en"
 msgid "Learned"
 msgstr "Aprendido"
 
+#: src/components/editor/RecordingPlayer.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "Salir de pantalla completa"
@@ -8778,6 +8821,10 @@ msgstr "Más guardado"
 msgid "Moved or deleted since it was attached, so chats that had it cannot reach it."
 msgstr "Se ha movido o eliminado desde que se adjuntó, por lo que los chats que la tenían no pueden acceder a ella."
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Mute"
+msgstr "Silenciar"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "Mi zona horaria"
@@ -9624,8 +9671,8 @@ msgid "Not transcribed"
 msgstr "Sin transcribir"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Not transcribed yet"
-msgstr "Aún sin transcribir"
+#~ msgid "Not transcribed yet"
+#~ msgstr "Aún sin transcribir"
 
 #: src/lib/contentEnums.js
 msgid "Not true"
@@ -10785,6 +10832,7 @@ msgid "pasted image"
 msgstr "imagen pegada"
 
 #: src/components/artifacts/host/TimeStage.jsx
+#: src/components/editor/RecordingPlayer.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr "Pausar"
@@ -11031,8 +11079,17 @@ msgid "Plans, briefs and every post are written in it."
 msgstr "Los planes, los briefs y cada publicación se escriben en este idioma."
 
 #: src/components/artifacts/host/TimeStage.jsx
+#: src/components/editor/RecordingPlayer.jsx
 msgid "Play"
 msgstr "Reproducir"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Play from {time}"
+msgstr "Reproducir desde {time}"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Play the recording"
+msgstr "Reproducir la grabación"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
@@ -11394,13 +11451,12 @@ msgstr "Las propuestas, aprobaciones y reversiones llegan aquí."
 msgid "Propose again"
 msgstr "Proponer de nuevo"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Propose cuts"
 msgstr "Proponer cortes"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/editor/CutPanel.jsx
 msgid "Proposed"
 msgstr "Propuesto"
 
@@ -11938,9 +11994,17 @@ msgstr "Grabar sin clics"
 msgid "recorded"
 msgstr "registrado"
 
+#: src/hooks/useVideoName.js
+msgid "Recorded {date} at {time}"
+msgstr "Grabado el {date} a las {time}"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "Registrado {recordedAgo}"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Recording"
+msgstr "Grabación"
 
 #: src/components/editor/RecordDialog.jsx
 msgid "Recording saved"
@@ -12196,8 +12260,8 @@ msgid "removed"
 msgstr "eliminado"
 
 #: src/components/editor/CutPanel.jsx
-msgid "Removed"
-msgstr "Eliminado"
+#~ msgid "Removed"
+#~ msgstr "Eliminado"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Render"
@@ -13307,6 +13371,10 @@ msgstr "Ver tus claves o contraseñas"
 msgid "See your projects and what Duct knows about each"
 msgstr "Ver tus proyectos y lo que Duct sabe de cada uno"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Seek"
+msgstr "Buscar"
+
 #: src/components/content/PlanPicker.jsx
 msgid "Select a plan"
 msgstr "Seleccionar un plan"
@@ -13685,6 +13753,7 @@ msgstr "Mostrar menos"
 msgid "Show history"
 msgstr "Mostrar historial"
 
+#: src/components/editor/EditorWorkspace.jsx
 #: src/components/editor/RecordDialog.jsx
 msgid "Show in Finder"
 msgstr "Mostrar en el Finder"
@@ -13981,6 +14050,10 @@ msgstr "Omitir — continuar sin ello"
 msgid "Skip for now"
 msgstr "Omitir por ahora"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Skip the cuts"
+msgstr "Saltar los cortes"
+
 #: src/app/layout.js
 msgid "Skip to main content"
 msgstr "Saltar al contenido principal"
@@ -14179,6 +14252,10 @@ msgstr "Documento de especificación"
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Spec document (Markdown)"
 #~ msgstr "Documento de especificaciones (Markdown)"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Speed, now {speed} times"
+msgstr "Velocidad, ahora {speed} veces"
 
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
@@ -15583,6 +15660,10 @@ msgstr "la actividad de este proyecto"
 msgid "this project's memory"
 msgstr "la memoria de este proyecto"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "This recording does not play here. Editing it still works."
+msgstr "Esta grabación no se reproduce aquí. Editarla sigue funcionando."
+
 #: src/components/editor/copy.js
 msgid "This recording has no audio to transcribe."
 msgstr "Esta grabación no tiene audio que transcribir."
@@ -15871,7 +15952,7 @@ msgstr "Temas a partir de éxitos reales"
 msgid "Traffic, sessions, engagement and conversions."
 msgstr "Tráfico, sesiones, interacción y conversiones."
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutItDown.jsx
 msgid "Transcribe and propose cuts"
 msgstr "Transcribir y proponer cortes"
 
@@ -15884,12 +15965,16 @@ msgid "Transcribed"
 msgstr "Transcrito"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Transcribed. Ready for a cut list."
-msgstr "Transcrito. Listo para una lista de cortes."
+#~ msgid "Transcribed. Ready for a cut list."
+#~ msgstr "Transcrito. Listo para una lista de cortes."
 
 #: src/components/editor/JobProgress.jsx
 msgid "Transcribing on your OpenRouter key"
 msgstr "Transcribiendo con tu clave de OpenRouter"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
+msgstr "La transcripción funciona con tu clave de OpenRouter y este equipo aún no tiene una."
 
 #: src/components/editor/copy.js
 msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
@@ -16067,6 +16152,10 @@ msgstr "No listado"
 #: src/components/editor/copy.js
 #~ msgid "Unlisted: anyone with the link can watch. It is not in search or on your channel."
 #~ msgstr "No listado: cualquiera con el enlace puede verlo. No aparece en las búsquedas ni en tu canal."
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Unmute"
+msgstr "Desactivar silencio"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Unnamed account"
@@ -16485,6 +16574,10 @@ msgstr "Voz y mensajería"
 #: src/components/content/BrandContextForm.jsx
 msgid "Voice rules"
 msgstr "Reglas de voz"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Volume"
+msgstr "Volumen"
 
 #: src/app/(app)/content/page.jsx
 msgid "waiting"
@@ -17160,7 +17253,7 @@ msgstr "Logros"
 msgid "with a line under it"
 msgstr "con una línea debajo"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutPanel.jsx
 msgid "With every cut switched off, applying still shortens the long pauses."
 msgstr "Aunque desactives todos los cortes, al aplicar se acortan igualmente las pausas largas."
 

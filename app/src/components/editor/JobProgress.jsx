@@ -64,9 +64,9 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
 
   return (
     <Card size="sm" role="status" aria-live="polite">
-      <div className="flex items-center gap-3">
-        <Spinner className="text-brand" />
-        <p className="min-w-0 flex-1 truncate font-medium">{title}</p>
+      <div className="flex items-baseline gap-3">
+        <Spinner className="shrink-0 self-start text-brand" />
+        <p className="min-w-0 flex-1 text-balance font-medium">{title}</p>
         {detail && <p className="shrink-0 text-xs tabular-nums text-muted-foreground">{detail}</p>}
       </div>
       {share != null && <Progress value={share} aria-label={title} />}

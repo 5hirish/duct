@@ -35,6 +35,7 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { useFolderGrants } from "@/hooks/useFolderGrants";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { useRecorder } from "@/hooks/useRecorder";
+import { useVideoName } from "@/hooks/useVideoName";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { clock, newTake, notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
 import { addVideo, deleteVideo, listVideos } from "@/lib/editorApi";
@@ -117,6 +118,7 @@ function useNotEditedYet(rows, grants, enabled, tick = 0) {
 
 export default function EditorPage() {
   const { i18n, t } = useLingui();
+  const videoName = useVideoName();
   const router = useRouter();
   const folders = useFolderGrants();
   const { confirm, dialog } = useConfirm();
@@ -308,14 +310,13 @@ export default function EditorPage() {
   }
 
   const cuts = waiting?.cuts?.on || 0;
-  const waitingTitle = waiting?.title || waiting?.path;
   const videos = <Plural value={count} one="# video" other="# videos" />;
 
   return (
     <Page>
       <PageHeader
         title={waiting ? <Plural value={cuts} one="# cut is ready to review" other="# cuts are ready to review" /> : t`Editor Studio`}
-        status={rows === null || count === 0 ? undefined : waiting ? <>{waitingTitle} · {videos}</> : videos}
+        status={rows === null || count === 0 ? undefined : waiting ? <>{videoName(waiting)} · {videos}</> : videos}
         help={t`Pick a recording on this computer and Duct proposes what to cut: fillers, retakes, long pauses. You review the list on the transcript and apply it, then the edit is rendered beside the original. The recording never leaves your computer; its audio goes to the speech model and its words to your own model, on your keys.`}
         actions={ready && (
           <>

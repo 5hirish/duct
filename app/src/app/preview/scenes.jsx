@@ -70,7 +70,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -2607,12 +2607,21 @@ function StageStills({ artifact, run, values }) {
 // backend and no shell: a click on a cut really toggles it here.
 const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
 
-function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null }) {
+// What the shell would answer when asked to play the recording: the drawn
+// take, no player at all (a browser, an older app), or a file that went.
+const editorPlays = async () => ({ media: EDITOR_TAKE_MEDIA });
+const editorNoPlayer = async () => null;
+const editorLost = async () => ({ code: JobCode.NOT_FOUND });
+const editorUnplayable = async () => ({ code: JobCode.FAILED });
+const editorHasKey = async () => true;
+const editorNoKey = async () => false;
+
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
   const [video, setVideo] = useState(initial);
   const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} hasSpeechKey={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -2633,7 +2642,6 @@ function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLE
 const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
 const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
 const editorProbe = async () => ({ seconds: 70.3 });
-const editorHasKey = async () => true;
 // The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
 const editorGlanceAll = (_grantId, items) =>
   new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
@@ -5719,8 +5727,16 @@ export const SCENES = [
     state: "cuts proposed, one switched off, nothing applied",
     group: "Editor Studio",
     title: "Reviewing a cut list on the transcript",
-    note: "The screen /editor/:id opens on once Duct has proposed cuts. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a cut to keep it, click two kept words to cut between them, flip a reason's switch to keep all of that kind. What to check: the one primary button is Apply cuts; the summary's counts follow every click; below 56rem the summary sits above the transcript, not beside it.",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it with Skip the cuts on to hear the edit before anything is cut. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
     render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-review-no-player",
+    state: "cuts proposed, in an app from before the player",
+    group: "Editor Studio",
+    title: "Reviewing a cut list with no player",
+    note: "The same screen where the shell cannot play a recording: the desktop app on Windows and Linux, and a Mac app from before 0.10.0. What to check: the words are wide and the list narrow beside them; no time is a button; nothing mentions a player.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} plays={editorNoPlayer} />,
   },
   {
     id: "editor-publish",
@@ -5772,8 +5788,31 @@ export const SCENES = [
     state: "added, not transcribed",
     group: "Editor Studio",
     title: "A video before anything is heard",
-    note: "What a video shows when its transcription was cancelled or never started. One card, the level, one button. What to check: it says nothing is cut until Apply.",
-    render: () => <EditorScene video={EDITOR_NEW} />,
+    note: "What opens from a recording nobody has transcribed: the recording, ready to play, and one card that says what Duct does next. A take with no name of its own is called by when it was made. What to check: it plays, seeks and mutes before anything is asked of the person; the one filled button is the card's; the card says nothing is cut until Apply.",
+    render: () => <EditorScene video={EDITOR_TAKE} />,
+  },
+  {
+    id: "editor-start-key",
+    state: "added, and this computer has no key to transcribe with",
+    group: "Editor Studio",
+    title: "A video before anything is heard, with no key",
+    note: "Transcribing runs on the person's own OpenRouter key. Where there is none the card says so before anything is pressed, and its button is the way to add one. What to check: the recording still plays; the need is said once, with no banner over the page.",
+    render: () => <EditorScene video={EDITOR_TAKE} hasKey={editorNoKey} problem={{ step: "transcribe", code: JobCode.NO_KEY }} />,
+  },
+  {
+    id: "editor-start-states",
+    state: "transcribing, the file gone, a file that will not play, no player",
+    group: "Editor Studio",
+    title: "A video before its cuts, when something is different",
+    note: "Four pages, top to bottom. What to check: while it transcribes the card gives way to the progress and the recording still plays; a recording that was moved says so where the picture would be, with nothing to show in Finder; one that will not play can still be cut; with no player the card stands alone.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} />
+        <EditorScene video={EDITOR_NEW} plays={editorLost} />
+        <EditorScene video={EDITOR_NEW} plays={editorUnplayable} />
+        <EditorScene video={EDITOR_NEW} plays={editorNoPlayer} />
+      </div>
+    ),
   },
   {
     id: "editor-browser",
