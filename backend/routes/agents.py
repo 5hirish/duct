@@ -2199,8 +2199,10 @@ async def _start_insights(
                 memory = ""
             # Answered before the first model call, so the agent's opening
             # action is a fetch rather than a lookup of what it could fetch.
+            # The chat's block: it carries the catalog of what this project
+            # can reach, which a chat's system prompt no longer does.
             data_sources = "" if is_resume else await asyncio.to_thread(
-                insights_data_sources, run, user_id=owner_id
+                insights_data_sources, run, user_id=owner_id, chat=True
             )
             # run_session emits PIPELINE_FINISHED itself once the opening turn
             # lands, then stays open for follow-ups — so the route must not

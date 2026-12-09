@@ -218,6 +218,24 @@ Each is a one-line rule; the module named carries the detail.
   go through the resolved-address check: public https, each redirect
   re-checked, a size cap (`service/url_safety.py`, `service/mcp/http.py`,
   `service/compatible._PinnedTransport`).
+- **An insights chat sizes the work to the question**: a lookup is a pull and
+  the figure in chat, with no verifier, brief or memory write; the rare tools
+  (changes, the designed report, helpers) load through `LoadTools`, and the
+  data and account tools stay mounted. An unattended run keeps every tool and
+  is always a brief. Before changing either: `SIZE_PROTOCOL` in
+  `agents/insights/prompts/autonomous.py` and `agents/core/deferred_tools.py`
+  (`tests/test_insights_lookup_lane.py`, `tests/test_deferred_tools.py`).
+- **What a chat changes stays in the chat.** An unattended insights run (a
+  scheduled brief, a report, a replay) is built as it was before the chat
+  learned to size its work: its prompt, its turn, its verifier and its tool
+  descriptions, to the byte. The brief eval fell from about 73% to 1 in 6
+  with the chat's wording in every prompt (2026-12-09), so a sentence
+  reworded for a chat goes in `_CHAT_WORDING`, never into the shared
+  constant, and anything else hangs off the runner's `chat` flag.
+- **What a chat's project can reach rides in its turn**: the entity catalog
+  of its connected sources is inside `<data_sources>`, not in the chat's
+  system prompt, and the verifier's per-project facts are appended to its
+  task by code (`task_brief_middleware`).
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.
