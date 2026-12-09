@@ -326,7 +326,7 @@ async def _run_one(
         llm=llm,
         prompt=case.question,
         business_context=case.business_context,
-        data_sources=render_data_sources(world.data_sources()),
+        data_sources=render_data_sources(world.data_sources(), chat=case.interactive),
         project_id=None,
         user_id=uuid.uuid4(),
         conversation_id=None,

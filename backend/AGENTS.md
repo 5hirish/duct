@@ -220,10 +220,17 @@ Each is a one-line rule; the module named carries the detail.
   is always a brief. Before changing either: `SIZE_PROTOCOL` in
   `agents/insights/prompts/autonomous.py` and `agents/core/deferred_tools.py`
   (`tests/test_insights_lookup_lane.py`, `tests/test_deferred_tools.py`).
-- **What a project can reach rides in its turn**: the entity catalog of its
-  connected sources is inside `<data_sources>`, never in the insights system
-  prompt, and a sub-agent's per-project facts are appended to its task by
-  code (`task_brief_middleware`).
+- **What a chat changes stays in the chat.** An unattended insights run (a
+  scheduled brief, a report, a replay) is built as it was before the chat
+  learned to size its work: its prompt, its turn, its verifier and its tool
+  descriptions, to the byte. The brief eval fell from about 73% to 1 in 6
+  with the chat's wording in every prompt (2026-12-09), so a sentence
+  reworded for a chat goes in `_CHAT_WORDING`, never into the shared
+  constant, and anything else hangs off the runner's `chat` flag.
+- **What a chat's project can reach rides in its turn**: the entity catalog
+  of its connected sources is inside `<data_sources>`, not in the chat's
+  system prompt, and the verifier's per-project facts are appended to its
+  task by code (`task_brief_middleware`).
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.

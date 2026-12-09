@@ -90,7 +90,6 @@ from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
-from agents.insights.checks import coverage_block
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.report_tools import build_report_tools_lc
@@ -323,6 +322,13 @@ class AutonomousInsightsRunner:
                 thinking=self._thinking, cache_key=cache_key,
             )
 
+        # A chat that answers in a brief: the one shape that sizes the work to
+        # the question. Everything it changes (the prompt's wording, the
+        # catalog in the turn, the tool sets loaded on request, the verifier's
+        # coverage) hangs off this flag, so an unattended run is built exactly
+        # as it was before the lane existed.
+        chat = interactive and deliverable == DELIVERABLE_BRIEF
+
         tools: list[Any] = []
         if remember:
             async def _on_memory_written(entry: dict) -> None:
@@ -352,9 +358,12 @@ class AutonomousInsightsRunner:
             emit=emit,
             log_prefix="insights-v1",
             pause=interrupt_pause if interactive and session is not None else None,
-            # What the listed sources hold: the opening turn carries it, and
-            # a source connected mid-chat gets it from the tool.
-            describe_sources=lambda rows: {"entity_catalogs": reachable_catalogs_block(rows)},
+            # What the listed sources hold: a chat's opening turn carries it,
+            # and a source connected mid-chat gets it from the tool. Any other
+            # run reads every catalog in its system prompt.
+            describe_sources=(
+                (lambda rows: {"entity_catalogs": reachable_catalogs_block(rows)}) if chat else None
+            ),
         )
         # Tools the session's user connected over MCP (agents/core/mcp_tools.py),
         # theirs and never the project owner's. Interactive sessions only: a scheduled brief has nobody to approve a
@@ -475,7 +484,7 @@ class AutonomousInsightsRunner:
         }
         deferred: tuple[str, ...] = ()
         own_middleware: list[Any] = []
-        if interactive and deliverable == DELIVERABLE_BRIEF:
+        if chat:
             load_tools, hide_unloaded = deferred_tools(
                 {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()},
                 log_prefix="insights-v1",
@@ -485,14 +494,13 @@ class AutonomousInsightsRunner:
             deferred = tuple(name for name, members in toolsets.items() if members and load_tools)
 
         # What this project's sources can answer, appended to the verifier's
-        # task so it stops fetching to find out (checks.coverage_block). A
-        # replay reaches only its seed, so the seed is its coverage.
+        # task so it stops fetching to find out (checks.coverage_block). With
+        # the chat's verifier only: the other wording never reads the block.
         async def _verify_coverage() -> str:
-            if replay is not None:
-                return coverage_block({entity for entity, _from, _to in replay})
             return await asyncio.to_thread(verify_coverage_block, project_id, user_id)
 
-        own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
+        if chat:
+            own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
 
         if interactive and session is not None and emit is not None:
             tools.append(
@@ -537,7 +545,7 @@ class AutonomousInsightsRunner:
             can_build_reports=bool(report_tools),
             can_spawn=bool(spawn_tools),
             deliverable=deliverable,
-            sized=interactive and deliverable == DELIVERABLE_BRIEF,
+            sized=chat,
             deferred=deferred,
         )
         if on_system_prompt is not None:
@@ -555,7 +563,7 @@ class AutonomousInsightsRunner:
             # the pause tools included (agents/insights/subagents/general_purpose.py).
             # On the verifier's cheaper model when one was resolved.
             subagents=[
-                build_verify_subagent(data_tools, model=verify_llm, middleware=guards),
+                build_verify_subagent(data_tools, model=verify_llm, middleware=guards, chat=chat),
                 build_general_purpose_subagent(pick_read_tools(tools), model=verify_llm or llm, middleware=guards),
             ],
             system_prompt=prompt_text,

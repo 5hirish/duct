@@ -123,17 +123,15 @@ def test_system_prompt_describes_the_tools_actually_mounted():
         assert tool in prompt
 
 
-def test_system_prompt_carries_the_notes_index_and_no_entity():
-    """The notes index is identical for every customer, so it belongs in the
-    cached prefix. The entity catalog left it: nine connectors' entities sat
-    in every session, and a project with two read seven it could not fetch.
-    What a project can reach rides in its turn (the next test but one)."""
+def test_system_prompt_carries_the_catalog_and_the_notes_index():
+    """Both are identical for every customer, so they belong in the cached
+    prefix — and the agent cannot name an entity it has never been shown."""
     prompt = build_insights_system_prompt()
 
+    assert "<entity_catalogs>" in prompt
+    assert "search_terms" in prompt          # a catalog entity
     assert "ReadConnectorNotes" in prompt
     assert "`stripe`" in prompt              # a notes index entry
-    assert 'entity_id="' not in prompt       # no catalog entity
-    assert "<entity_catalogs>" in prompt     # named, so the agent knows where to read it
 
 
 def test_user_turn_carries_the_per_project_blocks():
@@ -164,14 +162,9 @@ def test_user_turn_carries_what_the_project_can_reach():
 
     assert "<data_sources>" in out
     assert 'google_ads: bound → 123-456 "Acme"' in out
-    assert "gsc: available" in out
+    assert "gsc: available" in out and "SelectAccount" in out
     assert "ga4: not_connected" in out and "RequestConnection" in out
     assert "mixpanel: not_connected" in out and "Toolbox" in out
-    # The catalog of what a fetch can reach: the chosen account's connector
-    # and the authorized one, never a source that is not connected.
-    assert 'entity_id="search_terms"' in out            # google_ads, bound
-    assert '## Connector "gsc"' in out                  # available
-    assert '## Connector "ga4"' not in out and '## Connector "mixpanel"' not in out
     # The prefix names the block so the agent reads it; the block itself is
     # per-project and never enters the cached system prompt.
     assert "<data_sources>" in build_insights_system_prompt()

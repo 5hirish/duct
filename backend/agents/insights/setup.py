@@ -201,13 +201,17 @@ def resolve_run(
 _SCOPE_WORTH_NAMING = frozenset({SCOPE_PARTIAL, SCOPE_UNKNOWN})
 _SOURCE_STATUS_HINTS = {
     "bound": "ready to use",
-    "available": "authorized, no account chosen yet",
+    "available": "authorized, no account chosen — SelectAccount resolves it",
     "not_connected": "nothing stored — RequestConnection if the analysis needs it",
 }
 
 
+# What a chat reads for `available`: its FetchData chooses a lone account on
+# the way (data_tools.py), so the hint does not send it to SelectAccount first.
+_CHAT_STATUS_HINTS = {"available": "authorized, no account chosen yet"}
+
 # The statuses a fetch can succeed from: a chosen account, or an authorized
-# source whose only account FetchData chooses on the way (data_tools.py).
+# source whose only account FetchData chooses on the way.
 _FETCHABLE_STATUSES = frozenset({"bound", "available"})
 
 
@@ -231,12 +235,19 @@ def reachable_catalogs_block(sources: list[dict]) -> str:
     return entity_catalog_prompt_block(get_catalogs_for_connectors(reachable))
 
 
-def render_data_sources(sources: list[dict]) -> str:
+def render_data_sources(sources: list[dict], *, chat: bool = False) -> str:
     """The ``<data_sources>`` block for the opening turn, from ListDataSources'
     rows. One line per connector, same ids and statuses the tool reports, so
-    the model reads the block and the tool result in one vocabulary. Then what
-    FetchData can read from the ones a fetch can reach
-    (``reachable_catalogs_block``)."""
+    the model reads the block and the tool result in one vocabulary.
+
+    ``chat`` is the block a live chat reads: it ends with what FetchData can
+    read from the sources a fetch can reach (``reachable_catalogs_block``),
+    because a chat's system prompt leaves the catalog out, and its hint for
+    an ``available`` source matches a FetchData that chooses the account. Off,
+    the block is what every unattended run has always read; that run's prompt
+    still carries every connector's catalog (``build_insights_system_prompt``,
+    ``sized``)."""
+    hints = {**_SOURCE_STATUS_HINTS, **_CHAT_STATUS_HINTS} if chat else _SOURCE_STATUS_HINTS
     lines: list[str] = []
     for src in sources:
         status = str(src.get("status") or "")
@@ -244,7 +255,7 @@ def render_data_sources(sources: list[dict]) -> str:
         # A row may bring its own hint: the schedulers are connected in
         # Toolbox → Publishing, and "RequestConnection" would send the agent
         # down a tool that cannot do it.
-        hint = str(src.get("hint") or _SOURCE_STATUS_HINTS.get(status, ""))
+        hint = str(src.get("hint") or hints.get(status, ""))
         if status == "bound" and (src.get("account_id") or src.get("account_name")):
             account = str(src.get("account_id") or "")
             name = str(src.get("account_name") or "")
@@ -258,29 +269,30 @@ def render_data_sources(sources: list[dict]) -> str:
         lines.append(line)
     if not lines:
         return ""
-    catalogs = reachable_catalogs_block(sources)
+    held = reachable_catalogs_block(sources) if chat else ""
     return xml_block(
         "data_sources",
         "What this project can reach right now — the same list ListDataSources "
         "returns. Call the tool again only after a connection or account changes.\n"
         + "\n".join(lines)
-        + (f"\n\nWhat FetchData can read from them:\n{catalogs}" if catalogs else ""),
+        + (f"\n\nWhat FetchData can read from them:\n{held}" if held else ""),
     )
 
 
-def data_sources_block(run: InsightsRun, *, user_id: UUID | None) -> str:
+def data_sources_block(run: InsightsRun, *, user_id: UUID | None, chat: bool = False) -> str:
     """ListDataSources, answered before the first model call.
 
     The agent's first action on nearly every run was to call the tool — a
     whole model round trip, with reasoning, to learn a list the server had at
     hand. Per-project, so it rides in the USER turn beside the memory digest,
     never in the cached system prefix. Best-effort: with no block the tool is
-    still mounted, and the prompt tells the agent to call it.
+    still mounted, and the prompt tells the agent to call it. ``chat`` is
+    ``render_data_sources``' flag: the chat route sets it, nothing else does.
     """
     if run.project_id is None or user_id is None:
         return ""
     try:
-        return render_data_sources(_source_rows(run.project_id, user_id))
+        return render_data_sources(_source_rows(run.project_id, user_id), chat=chat)
     except Exception:
         logger.warning("insights: data sources block unavailable", exc_info=True)
         return ""

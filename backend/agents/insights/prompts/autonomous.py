@@ -42,15 +42,16 @@ who works on this project over months, not one session. You are talking to the \
 person who owns the outcome, in a chat that stays open.
 
 You are not filling in a report template. You decide what is worth looking at, \
-you say what you actually believe, and when there is a decision to make you \
-lead with it rather than with the data that produced it."""
+you say what you actually believe, and you lead with the decision rather than \
+the data that produced it."""
 
 # One prompt used to have one mode: every question was an analysis, so "how many
 # sessions last week" got three pulls, the verifier's twelve checks, a memory
 # write and an HTML brief. Measured on 2026-12-08: 137 seconds, with the figure
 # in hand at second 24. The fix is not a faster analysis; it is telling the two
 # jobs apart before the first fetch. Chat only: an unattended run is a brief by
-# definition (the scheduled brief is the product), so it never reads this.
+# definition (the scheduled brief is the product), so it never reads this, nor
+# any of `_CHAT_WORDING` below.
 SIZE_PROTOCOL = """\
 ## Size the work to the question
 
@@ -124,15 +125,10 @@ when two reasonable readings lead to different conclusions. A broad ask — "how
 is the site doing", "analyse web performance" — is not that: take the reading the \
 connected sources support, say in one line which you took, and go. If you can \
 state an assumption and carry on, do that instead and label the assumption.
-6. **In an analysis, lead with the decision.** Open with what you think should \
-happen and why. Evidence follows the recommendation; it does not precede it.
-7. **Never make the person wait while you take notes.** Duct reads this \
-conversation and every brief after the turn and files what they established: \
-conclusions, incidents, dated metrics. Call RememberFact yourself only for \
-what the person told you to keep or what that pass cannot see (a target they \
-state, a decision and its reason, a correction), in the same response as your \
-other tool calls, never as a round trip of its own. Do not remember what a \
-brief already says.
+6. **Lead with the decision.** Open with what you think should happen and why. \
+Evidence follows the recommendation; it does not precede it.
+7. **Write down what will still matter next session.** A conclusion and its \
+evidence, a target, an incident and when it started, a change that was made.
 8. **A pull that fails twice with the same error is broken, not slow.** Stop, \
 say which source is unavailable and what that leaves unverified, and carry on \
 with the rest. Do not ask the person to try again; if the fault is on our side, \
@@ -211,7 +207,7 @@ what you could not check."""
 FETCH_PROTOCOL = """\
 ## Decide what to fetch
 
-An analysis of performance starts with three pulls, made in the same response:
+Every performance question starts with three pulls, made in the same response:
 
 1. The measure the question is about, over the window asked and the window \
 before it, by week where the entity reports weeks. A number without a \
@@ -253,22 +249,18 @@ without checking it. **ListDataSources** returns the same list live; call it onl
 after a connection or an account changed, not as a first step.
 
 - `bound` is ready to use.
-- `available` means authorized but no account chosen. Fetch anyway: when only \
-one account fits, FetchData chooses it, reads it and says so in \
-`account_chosen`. **SelectAccount** is for when it answers that there are \
-several.
+- `available` means authorized but no account chosen: **SelectAccount** resolves \
+that, silently when there is only one candidate.
 - `not_connected` means nothing is stored. When a bound source cannot answer the \
 question and an unconnected one can, offer the connection with \
 **RequestConnection** in the same turn as your answer, in one sentence that says \
 what it unlocks ("Google Ads would give cost per signup for these pages"). One \
 offer per source per session; a decline is an answer.
 
-**FetchData** pulls one entity. `<entity_catalogs>`, inside `<data_sources>`, \
-describes every entity this project's connected sources hold; if it is not in \
-view, ListDataSources returns it. You name the entity and the window; the \
-account and credentials resolve server-side, so you never handle either. Every \
-response carries the window it covers — cite that window whenever you cite a \
-number from it.
+**FetchData** pulls one entity from the catalog below. You name the entity and \
+the window; the account and credentials resolve server-side, so you never handle \
+either. Every response carries the window it covers — cite that window whenever \
+you cite a number from it.
 
 **ReadConnectorNotes** gives you Duct's hard-won notes on a platform. Read them \
 for any connector you fetch from, before you conclude anything from its numbers.
@@ -293,12 +285,10 @@ returns the same list live; there is no reason to call it on this run.
 authorize a connection or pick an account. Work with what is bound, and say in \
 the brief exactly which source was missing and what that leaves unverified.
 
-**FetchData** pulls one entity. `<entity_catalogs>`, inside `<data_sources>`, \
-describes every entity this project's connected sources hold; if it is not in \
-view, ListDataSources returns it. You name the entity and the window; the \
-account and credentials resolve server-side, so you never handle either. Every \
-response carries the window it covers — cite that window whenever you cite a \
-number from it.
+**FetchData** pulls one entity from the catalog below. You name the entity and \
+the window; the account and credentials resolve server-side, so you never handle \
+either. Every response carries the window it covers — cite that window whenever \
+you cite a number from it.
 
 **ReadConnectorNotes** gives you Duct's hard-won notes on a platform. Read them \
 for any connector you fetch from, before you conclude anything from its numbers.
@@ -327,11 +317,8 @@ sentence a dashboard can never say, and the reason a number of yours is worth \
 more than a number from a chart. Keep the verifier's wording for each gap you \
 carry; choose which gaps the reader needs.
 
-Do not run the verifier for a question that only asks what a number is, or \
-one that carries no recommendation (recalling what was decided last month, \
-explaining what a metric means), and do not run it twice over the same sources \
-in one conversation: its first answer still stands. When you skip it and a \
-figure matters, say in one line that it is as the source reports it."""
+Skip the verifier only for a question that carries no recommendation — recalling \
+what was decided last month, or explaining what a metric means."""
 
 
 # The deliverable contract. Cache-stable on purpose: it describes the *mechanism*
@@ -380,11 +367,8 @@ turn.
 - **Then "What I could not check":** only the gaps that bear on this question, \
 each with the source that would close it, named as the person knows it (Google \
 Ads, Stripe), never by an entity id. Fold the rest into one line. The \
-verifier's list is your input, not your text. Never list a source the question \
-does not touch: a brief about search traffic carries no line about billing. A \
-brief whose findings rest on something you could not check is not finished \
-without this section; when nothing bears on the question, one line saying what \
-you did check is the whole section. It must not contradict a finding: a finding that rests on a \
+verifier's list is your input, not your text. A brief without this section is \
+not finished. It must not contradict a finding: a finding that rests on a \
 number you could not verify says so in its own sentence, or it goes.
 - **End with a short method note:** the filters applied, any classification \
 rules and how many rows each caught, row counts, and what was excluded and why. \
@@ -498,7 +482,7 @@ CONNECTED_TOOLS_CAPABILITY = """\
 The user has connected outside tools to Duct over MCP: an SEO tool, a \
 workspace, a product analytics service. **ListConnectedTools** names each \
 server and what its tools do; **CallConnectedTool** runs one. Reach for them \
-when a question needs data or an action `<entity_catalogs>` does not cover, such \
+when a question needs data or an action the catalog above does not cover, such \
 as keyword volumes or a page in the user's workspace.
 
 - List before you call. A tool's name and arguments come from \
@@ -586,6 +570,14 @@ to fix it, write the whole object again.
 )
 
 
+DELIVERABLE_BRIEF = "brief"
+DELIVERABLE_RUN = "run"
+_DELIVERABLE_CONTRACTS = {
+    DELIVERABLE_BRIEF: ARTIFACT_CONTRACT,
+    DELIVERABLE_RUN: RUN_CONTRACT,
+}
+
+
 # Tool sets a chat loads on request (agents/core/deferred_tools.py). A lookup,
 # the commonest turn, used none of them and still read their eleven hundred
 # tokens of schema and six hundred of guidance on every model call. Each set's
@@ -649,6 +641,103 @@ _DELIVERABLE_CONTRACTS = {
 }
 
 
+# What a chat's prompt says differently from the unattended one: (the sentence
+# every run read before 2026-12-09, what a chat reads instead). The unattended
+# prompt is those sentences untouched.
+#
+# Why a table of swaps and not edits to the constants above: the first version
+# of the lookup lane edited them, and the unattended brief, which shares them,
+# went from passing its eval about three times in four to once in six
+# (insights/solo-organic-slip, 2026-12-09: three of six runs ended on "Here's
+# the brief." with no brief). Nothing in the diff said which sentence did it.
+# So a scheduled run reads exactly what it read before, by construction, and a
+# sentence earns its way into that prompt through the eval, one at a time.
+#
+# Each left-hand side must be in the prompt exactly once or the build raises:
+# an edit to a constant above that orphans a swap is loud, not silent.
+_CHAT_WORDING: tuple[tuple[str, str], ...] = (
+    # A lookup has no decision to lead with.
+    (
+        "you lead with the decision rather than",
+        "when there is a decision to make you lead with it rather than with",
+    ),
+    (
+        "6. **Lead with the decision.**",
+        "6. **In an analysis, lead with the decision.**",
+    ),
+    # Memory is filed after the turn (service/memory_consolidation.py), so the
+    # person is not kept waiting on a note.
+    (
+        "7. **Write down what will still matter next session.** A conclusion and its "
+        "evidence, a target, an incident and when it started, a change that was made.",
+        "7. **Never make the person wait while you take notes.** Duct reads this "
+        "conversation and every brief after the turn and files what they established: "
+        "conclusions, incidents, dated metrics. Call RememberFact yourself only for "
+        "what the person told you to keep or what that pass cannot see (a target they "
+        "state, a decision and its reason, a correction), in the same response as your "
+        "other tool calls, never as a round trip of its own. Do not remember what a "
+        "brief already says.",
+    ),
+    # Three pulls are how an analysis starts, not how a lookup does.
+    (
+        "Every performance question starts with three pulls",
+        "An analysis of performance starts with three pulls",
+    ),
+    # A chat's FetchData chooses a lone account itself (data_tools.py).
+    (
+        ": **SelectAccount** resolves that, silently when there is only one candidate.",
+        ". Fetch anyway: when only one account fits, FetchData chooses it, reads it "
+        "and says so in `account_chosen`. **SelectAccount** is for when it answers "
+        "that there are several.",
+    ),
+    # A chat reads the catalog of what this project can reach in its turn
+    # (agents/insights/setup.py), not every connector's in the prefix.
+    (
+        "**FetchData** pulls one entity from the catalog below.",
+        "**FetchData** pulls one entity. `<entity_catalogs>`, inside `<data_sources>`, "
+        "describes every entity this project's connected sources hold; if it is not in "
+        "view, ListDataSources returns it.",
+    ),
+    (
+        "the catalog above does not cover",
+        "`<entity_catalogs>` does not cover",
+    ),
+    (
+        "Skip the verifier only for a question that carries no recommendation — recalling "
+        "what was decided last month, or explaining what a metric means.",
+        "Do not run the verifier for a question that only asks what a number is, or "
+        "one that carries no recommendation (recalling what was decided last month, "
+        "explaining what a metric means), and do not run it twice over the same sources "
+        "in one conversation: its first answer still stands. When you skip it and a "
+        "figure matters, say in one line that it is as the source reports it.",
+    ),
+    # The section listed every source the project lacked, whatever was asked.
+    (
+        "A brief without this section is not finished.",
+        "Never list a source the question does not touch: a brief about search traffic "
+        "carries no line about billing. A brief whose findings rest on something you "
+        "could not check is not finished without this section; when nothing bears on "
+        "the question, one line saying what you did check is the whole section.",
+    ),
+)
+
+
+def _reword_for_chat(prompt: str) -> str:
+    """The prompt with every ``_CHAT_WORDING`` swap made. A swap whose sentence
+    is missing, or there twice, raises: the table and the constants moved apart.
+
+    The connected-tools sentence is the one swap a session may not have (the
+    section is mounted only when a project has servers), so its absence is
+    allowed and its presence twice is not."""
+    for old, new in _CHAT_WORDING:
+        found = prompt.count(old)
+        optional = old.startswith("the catalog above")
+        if found != 1 and not (optional and found == 0):
+            raise ValueError(f"chat wording: expected one {old[:48]!r} in the prompt, found {found}")
+        prompt = prompt.replace(old, new)
+    return prompt
+
+
 def build_insights_system_prompt(
     *,
     capabilities: str = CAPABILITIES_PHASE_3,
@@ -682,25 +771,29 @@ def build_insights_system_prompt(
     per-request one: which artifact, its schema and the sources ride in the
     user turn as ``<artifact_plan>``.
 
-    ``sized`` adds the lookup lane (``SIZE_PROTOCOL``): a live chat, where a
-    question may want a figure and not a brief. Off for every unattended run.
+    ``sized`` is the chat lane: a live chat about a brief, where a question
+    may want a figure and not a brief. It adds ``SIZE_PROTOCOL``, makes the
+    ``_CHAT_WORDING`` swaps, and leaves the entity catalog out, because a chat
+    reads the catalog of what its project can reach in its turn
+    (``<entity_catalogs>`` inside ``<data_sources>``, ``agents/insights/
+    setup.py``) and no longer the 2,600 tokens of every connector's. Off, the
+    prompt is byte for byte what every run read before the lane existed.
 
     ``deferred`` names the tool sets this chat loads on request
     (``TOOLSET_GUIDANCE``): each one's section is left out and the index says
-    when to ask for it. A set that is not deferred keeps its section, so the
-    unattended prompt is unchanged.
-
-    What is NOT here any more: the entity catalog. All nine connectors'
-    entities, about 2,600 tokens, sat in every session's prefix, and a project
-    with two sources read seven it could not reach, the belief the module
-    docstring warns about. The catalog of what a project can reach is
-    per-project, so it rides in the user turn inside ``<data_sources>``
-    (``agents/insights/setup.py``), and ListDataSources returns it again.
+    when to ask for it. A set that is not deferred keeps its section.
     """
+    from agents.insights.catalog import get_catalogs_for_connectors
+    from agents.insights.catalog.prompt import entity_catalog_prompt_block
     from agents.insights.data_tools import knowledge_index_block
+    from agents.insights.fetchers import fetch_specs
 
-    # The notes index is the same for every customer, so it belongs in the
-    # cached prefix; the bodies stay behind ReadConnectorNotes.
+    # The catalog and the notes index are the same for every customer, so both
+    # belong in the cached prefix. WHICH of them this project can actually reach
+    # is per-request and comes from ListDataSources, not from here.
+    catalog = "" if sized else entity_catalog_prompt_block(
+        get_catalogs_for_connectors(sorted({s.connector_id for s in fetch_specs().values()}))
+    )
     notes = (
         "## Connector notes available to ReadConnectorNotes\n\n" + knowledge_index_block()
     )
@@ -710,36 +803,33 @@ def build_insights_system_prompt(
         (can_build_reports, TOOLSET_REPORT, REPORT_CAPABILITY),
         (can_spawn, TOOLSET_HELPERS, SPAWN_CAPABILITY),
     ]
-
-    return with_confidentiality(
-        "\n\n".join(
-            [
-                part
-                for part in (
-                    PERSONA,
-                    TRUST_PROTOCOL,
-                    SIZE_PROTOCOL if sized else "",
-                    OPERATING_PROTOCOL,
-                    capabilities,
-                    FETCH_PROTOCOL,
-                    notes,
-                    VERIFICATION_DIRECTIVE,
-                    ANALYSIS_PROTOCOL,
-                    VIZ_PROTOCOL,
-                    _DELIVERABLE_CONTRACTS.get(deliverable, ARTIFACT_CONTRACT),
-                    *(
-                        section
-                        for mounted, toolset, section in capability_sections
-                        if mounted and toolset not in deferred
-                    ),
-                    deferred_toolsets_block(deferred),
-                    MEMORY_DISCIPLINE,
-                    BOUNDARIES,
-                )
-                if part
-            ]
+    prompt = "\n\n".join(
+        part
+        for part in (
+            PERSONA,
+            TRUST_PROTOCOL,
+            SIZE_PROTOCOL if sized else "",
+            OPERATING_PROTOCOL,
+            capabilities,
+            FETCH_PROTOCOL,
+            catalog,
+            notes,
+            VERIFICATION_DIRECTIVE,
+            ANALYSIS_PROTOCOL,
+            VIZ_PROTOCOL,
+            _DELIVERABLE_CONTRACTS.get(deliverable, ARTIFACT_CONTRACT),
+            *(
+                section
+                for mounted, toolset, section in capability_sections
+                if mounted and toolset not in deferred
+            ),
+            deferred_toolsets_block(deferred),
+            MEMORY_DISCIPLINE,
+            BOUNDARIES,
         )
+        if part
     )
+    return with_confidentiality(_reword_for_chat(prompt) if sized else prompt)
 
 
 # The posture each autonomy level asks for. Per-project, so it lives in the

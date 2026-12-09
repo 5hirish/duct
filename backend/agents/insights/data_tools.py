@@ -147,7 +147,7 @@ class ConnectorNotesArgs(BaseModel):
     )
 
 
-FETCH_DESCRIPTION = (
+_FETCH_DESCRIPTION = (
     "Fetch one entity of live data for this project. The account, property or site and "
     "the credentials are resolved server-side from the project's connections — you name "
     "the entity and the window, nothing else. Returns the data plus the exact window it "
@@ -157,13 +157,20 @@ FETCH_DESCRIPTION = (
     "rows. Fetching an entity and "
     "window already fetched this session returns the same result instantly, so re-asking "
     "costs nothing. A non-'ok' status is an "
-    "instruction: 'needs_account' means no account is chosen, so call SelectAccount and "
-    "fetch again (a chat chooses the only account that fits for you and says so in "
-    "`account_chosen`), 'no_project' means this "
+    "instruction: {needs_account}, 'no_project' means this "
     "chat has no project (say so; it is not a fault), 'not_connected' means "
     "the project lacks that source, 'reauth_required' means the source is dead until the "
     "user reconnects it, 'fetch_failed' means say what you could not read "
     "rather than retrying the same call."
+)
+FETCH_DESCRIPTION = _FETCH_DESCRIPTION.format(needs_account="'needs_account' means call SelectAccount first")
+# With ``auto_account``: the tool says what it now does, and only then.
+CHAT_FETCH_DESCRIPTION = _FETCH_DESCRIPTION.format(
+    needs_account=(
+        "'needs_account' means no account is chosen, so call SelectAccount and "
+        "fetch again (a chat chooses the only account that fits for you and says so in "
+        "`account_chosen`)"
+    )
 )
 
 # Session-scoped cache of successful pulls, keyed on (entity, window). The
@@ -380,7 +387,7 @@ def build_data_tools_lc(
         StructuredTool.from_function(
             coroutine=fetch_data,
             name="FetchData",
-            description=FETCH_DESCRIPTION,
+            description=CHAT_FETCH_DESCRIPTION if auto_account else FETCH_DESCRIPTION,
             args_schema=FetchDataArgs,
         )
     )

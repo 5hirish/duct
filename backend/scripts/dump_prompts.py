@@ -204,14 +204,16 @@ def render_insights() -> str:
         "catalog is not in it: what a project can reach rides in its opening turn, below.\n\n"
         + fenced(system),
     ))
-    # The unattended brief: no lookup lane, nobody to ask, and every tool
+    # The unattended brief: the prompt as it was before the lookup lane, to
+    # the byte. Nobody to ask, every connector's catalog, and every tool
     # mounted with its section, since nothing waits on its first answer.
     unattended = build_insights_system_prompt(capabilities=CAPABILITIES_UNATTENDED, can_execute=True)
     out.append(section(
         f"System prompt, an unattended brief · ~{approx_tokens(unattended):,} tokens",
-        "The scheduled brief. It differs from the chat's in three places: no \"Size the work "
-        "to the question\", the unattended \"What you can reach\", and the change tools "
-        "mounted with their section in place of the index.\n\n" + fenced(unattended),
+        "The scheduled brief. Against the chat's: no \"Size the work to the question\" and "
+        "none of the sentences reworded for it, the unattended \"What you can reach\", every "
+        "connector's entity catalog, and the change tools mounted with their section in "
+        "place of the index.\n\n" + fenced(unattended),
     ))
     out.append(section(
         f"Changes, loaded on request · ~{approx_tokens(EXECUTION_CAPABILITY):,} tokens",
@@ -250,31 +252,35 @@ def render_insights() -> str:
         business_context=format_business_context(_business()),
         user_context=user_context_block(_profile()),
         memory=FIXTURE_MEMORY,
-        # The real block, so the dump shows the catalog a project is sent:
-        # one chosen account, one source authorized with no account yet.
+        # The chat's block, so the dump shows the catalog a project is sent:
+        # one chosen account, one source authorized with no account yet. An
+        # unattended run's block is the three status lines alone.
         data_sources=render_data_sources([
             {"connector_id": "google_ads", "status": "bound", "account_id": "123-456-7890",
              "account_name": "Northwind — Search"},
             {"connector_id": "ga4", "status": "available"},
             {"connector_id": "gsc", "status": "not_connected", "auth_kind": "oauth"},
-        ]),
+        ], chat=True),
         today=FIXTURE_TODAY,
     )
     out.append(section(
-        f"Opening user turn · ~{approx_tokens(turn):,} tokens",
+        f"Opening user turn, a chat · ~{approx_tokens(turn):,} tokens",
         fenced(turn),
     ))
-    # The verifier (agents/insights/subagents/verify.py): one static prompt,
-    # and the per-project block the runner appends to the task it is handed.
+    # The verifier (agents/insights/subagents/verify.py) as a chat runs it:
+    # one static prompt, and the per-project block the runner appends to the
+    # task it is handed.
     from agents.insights.checks import coverage_block
-    from agents.insights.subagents.verify import SYSTEM_PROMPT as VERIFY_PROMPT
+    from agents.insights.subagents.verify import CHAT_SYSTEM_PROMPT as VERIFY_PROMPT
 
     coverage = coverage_block({"search_terms", "campaign_performance", "ga4_landing_pages"})
     out.append(section(
         f"Verifier sub-agent · ~{approx_tokens(VERIFY_PROMPT):,} tokens",
-        "Its system prompt, the same for every account:\n\n" + fenced(VERIFY_PROMPT)
-        + f"\n\nAppended to its task, per project (~{approx_tokens(coverage):,} tokens): which checks "
-        "the project's sources can answer, so it stops fetching to find out.\n\n" + fenced(coverage),
+        "Its system prompt in a chat, the same for every account. An unattended run's differs "
+        "in steps 3 and 4 only: it runs every check it has the data for and finds coverage "
+        "by fetching.\n\n" + fenced(VERIFY_PROMPT)
+        + f"\n\nAppended to its task in a chat, per project (~{approx_tokens(coverage):,} tokens): which "
+        "checks the project's sources can answer, so it stops fetching to find out.\n\n" + fenced(coverage),
     ))
     out.append(render_insights_run())
     return "\n".join(out)

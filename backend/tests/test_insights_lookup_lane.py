@@ -35,7 +35,11 @@ from agents.insights.prompts.autonomous import (
     TOOLSET_REPORT,
     build_insights_system_prompt,
 )
+from agents.insights.data_tools import CHAT_FETCH_DESCRIPTION, FETCH_DESCRIPTION
+from agents.insights.prompts.autonomous import _CHAT_WORDING
 from agents.insights.schema import create_insights_session
+from agents.insights.setup import render_data_sources
+from agents.insights.subagents.verify import CHAT_SYSTEM_PROMPT, SYSTEM_PROMPT, build_verify_subagent
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from service.memory_consolidation import ArtifactFinding, _is_gap
 from tests.fakes import RecordingFake
@@ -60,6 +64,50 @@ def test_only_a_chat_is_told_a_question_may_be_a_lookup():
     assert SIZE_PROTOCOL in build_insights_system_prompt(sized=True)
     assert SIZE_PROTOCOL not in build_insights_system_prompt()
     assert SIZE_PROTOCOL not in build_insights_system_prompt(capabilities=CAPABILITIES_UNATTENDED)
+
+
+def test_the_chats_wording_and_the_catalogs_move_stay_out_of_an_unattended_prompt():
+    """The scheduled brief's eval fell from about 73% to 1 in 6 on 2026-12-09
+    with the lane's wording in every prompt, and no single sentence was shown
+    to be the cause. So the split is total: every sentence reworded for a chat
+    is the old sentence anywhere else, and the catalog a chat reads in its
+    turn is still in every other system prompt."""
+    unsized = build_insights_system_prompt()
+    scheduled = build_insights_system_prompt(capabilities=CAPABILITIES_UNATTENDED, can_execute=True)
+    for prompt in (unsized, scheduled):
+        assert 'entity_id="search_terms"' in prompt           # every connector's catalog
+        assert not [new for _old, new in _CHAT_WORDING if new in prompt]
+    # Same stanzas as the chat's, so every sentence the chat rewords is here
+    # as it was (the scheduled brief's own stanza never held some of them).
+    assert not [old for old, _new in _CHAT_WORDING if old not in unsized and not old.startswith("the catalog above")]
+
+    chat = build_insights_system_prompt(sized=True)
+    assert 'entity_id="' not in chat                          # it rides in the turn
+    assert "<entity_catalogs>" in chat                        # named, so the agent reads it there
+    for old, new in _CHAT_WORDING:
+        assert old not in chat
+        assert new in chat or old.startswith("the catalog above")
+
+
+def test_only_a_chats_turn_carries_the_catalog_of_what_it_can_reach():
+    rows = [
+        {"connector_id": "google_ads", "status": "bound", "account_id": "123-456", "account_name": "Acme"},
+        {"connector_id": "gsc", "status": "available"},
+        {"connector_id": "ga4", "status": "not_connected", "auth_kind": "oauth"},
+    ]
+    chat = render_data_sources(rows, chat=True)
+    # The chosen account's connector and the authorized one, never a source
+    # that is not connected.
+    assert 'entity_id="search_terms"' in chat and '## Connector "gsc"' in chat
+    assert '## Connector "ga4"' not in chat
+    # FetchData chooses a lone account in a chat, so the hint does not send
+    # the agent to SelectAccount first.
+    assert "gsc: available (authorized, no account chosen yet)" in chat
+
+    unattended = render_data_sources(rows)
+    assert "<entity_catalogs>" not in unattended
+    assert "gsc: available (authorized, no account chosen — SelectAccount resolves it)" in unattended
+    assert render_data_sources([], chat=True) == ""
 
 
 def test_a_deferred_set_trades_its_section_for_a_line_in_the_index():
@@ -94,6 +142,9 @@ async def _first_request(emitted, **build) -> dict:
     request = llm.requests[0]
     return {
         "tools": {t["function"]["name"] for t in request["tools"]},
+        "fetch": next(
+            t["function"]["description"] for t in request["tools"] if t["function"]["name"] == "FetchData"
+        ),
         "system": str(request["messages"][0].content),
     }
 
@@ -107,6 +158,8 @@ async def test_a_chat_is_sent_the_data_and_account_tools_and_none_of_the_rare_on
     assert "## Tools you load when you need them" in sent["system"]
     assert "## Size the work to the question" in sent["system"]
     assert EXECUTION_CAPABILITY not in sent["system"]
+    assert 'entity_id="' not in sent["system"]
+    assert sent["fetch"] == CHAT_FETCH_DESCRIPTION and "account_chosen" in sent["fetch"]
 
 
 async def test_an_unattended_run_keeps_every_tool_and_the_prompt_it_had(emitted):
@@ -118,6 +171,8 @@ async def test_an_unattended_run_keeps_every_tool_and_the_prompt_it_had(emitted)
     assert {"ListExecutableOps", "ProposeChanges"} <= sent["tools"]
     assert EXECUTION_CAPABILITY in sent["system"]
     assert "## Size the work to the question" not in sent["system"]
+    assert 'entity_id="search_terms"' in sent["system"]
+    assert sent["fetch"] == FETCH_DESCRIPTION
 
 
 # ---------------------------------------------------------------------------
@@ -212,6 +267,22 @@ async def test_no_project_means_nothing_to_choose_for(monkeypatch):
 # ---------------------------------------------------------------------------
 # The verifier: told what the project can answer, in its task
 # ---------------------------------------------------------------------------
+
+def test_only_a_chats_verifier_sizes_its_checks_and_reads_coverage():
+    """The coverage block and the wording that reads it travel together: the
+    runner sets one flag for both (``chat`` in ``build_agent``)."""
+    unattended = build_verify_subagent([])
+    chat = build_verify_subagent([], chat=True)
+
+    assert unattended["system_prompt"] == SYSTEM_PROMPT and chat["system_prompt"] == CHAT_SYSTEM_PROMPT
+    assert "3. Run every check you have the data for." in SYSTEM_PROMPT
+    assert "<coverage>" not in SYSTEM_PROMPT and "<coverage>" in CHAT_SYSTEM_PROMPT
+    assert "only asks what a number is" in chat["description"]
+    assert "only asks what a number is" not in unattended["description"]
+    # One template: everything outside the two steps is the same text.
+    assert SYSTEM_PROMPT.split("3. Run")[0] == CHAT_SYSTEM_PROMPT.split("3. Run")[0]
+    assert SYSTEM_PROMPT.split("## What to report")[1] == CHAT_SYSTEM_PROMPT.split("## What to report")[1]
+
 
 def test_coverage_names_each_check_once_as_answerable_or_as_its_gap():
     block = coverage_block({"ga4_landing_pages", "ga4_weekly_users"})
