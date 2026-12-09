@@ -8,7 +8,8 @@
 // corner. JPEG, 1200×630, each under 150 KB. Drawn with sharp from app/'s
 // node_modules, like scripts/shots; the text is SVG in Georgia, which the
 // renderer resolves from the system, so run this on a machine that has it
-// (a Mac does) and commit the output.
+// (a Mac does) and commit the output. Name slugs to draw only those cards:
+// `node scripts/build_og_images.mjs index`.
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -19,6 +20,7 @@ const req = createRequire(import.meta.url);
 const sharp = req(req.resolve("sharp", { paths: [join(REPO, "app")] }));
 const MEDIA = join(REPO, "site/assets/media");
 const ICONS = join(REPO, "site/assets/icons");
+const HOME = join(REPO, "site/assets/home");
 const POSTS = join(REPO, "site/blog/posts");
 const OUT = join(REPO, "site/assets/og");
 const W = 1200, H = 630, LIMIT = 150 * 1024;
@@ -29,7 +31,9 @@ const TITLE_STEPS = [46, 40];
 // slug → the card. `shot` is a file in site/assets/media; its top-left corner
 // is what shows, so pick shots whose first 620×480 carry the point.
 const PAGES = {
-  "index": { title: "See the whole picture. Fix it in the same moment.", sub: "Open-source AI marketing agent: a growth analyst with every login.", shot: "insights-session.webp" },
+  // The home page shares its own scene, not a product shot: `scene` is a still
+  // in site/assets/home, and `accent` is the headline's orange second half.
+  "index": { title: "See which ad is wasting money.", accent: "Stop paying for it.", sub: "A free, open-source AI marketing agent. It asks before it acts.", scene: "beat-3-2160.webp" },
   "compare": { title: "Claude Cowork, n8n or Duct?", sub: "Three good tools, three different jobs. Where each one is the right call." },
   "for-product-intelligence": { title: "See why the number moved. Fix it before the standup.", sub: "Your product analytics, read as one.", shot: "product-session.webp" },
   "for-organic-growth": { title: "See which content actually converts. Fix it in the same sitting.", sub: "GSC, GA4 and Clarity, read together.", shot: "content-session.webp" },
@@ -113,10 +117,39 @@ function wrap(text, max) {
   return lines;
 }
 
-async function card(slug, { title, sub, shot, art, kicker, logo }) {
-  const withShot = Boolean(shot || art || logo);
+// The home page's picture: the leaking arch at full height, bleeding off three
+// edges, with the ad that pays for it redrawn large enough to read in a feed
+// (the still's own card is 9px type at this size). It sits under the text, so
+// it is part of the card's SVG rather than a layer on top of it.
+async function scene(file) {
+  const sx = 600, cx = 770, cy = 440, cw = 318, ch = 173, pad = 22, sans = 'font-family="Helvetica, Arial, sans-serif"';
+  const still = await sharp(join(HOME, file)).resize({ width: 1440 }).extract({ left: 420, top: 200, width: W - sx, height: H }).jpeg({ quality: 90 }).toBuffer();
+  const mark = readFileSync(join(ICONS, "google-ads.svg")).toString("base64");
+  return `<defs>
+      <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fcfbf8"/><stop offset="1" stop-color="#fcfbf8" stop-opacity="0"/></linearGradient>
+      <filter id="lift" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="14"/></filter>
+    </defs>
+    <image x="${sx}" y="0" width="${W - sx}" height="${H}" href="data:image/jpeg;base64,${still.toString("base64")}"/>
+    <rect x="${sx}" y="0" width="150" height="${H}" fill="url(#fade)"/>
+    <rect x="${cx}" y="${cy + 12}" width="${cw}" height="${ch}" rx="14" fill="#1c2026" opacity=".24" filter="url(#lift)"/>
+    <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="14" fill="#fff" stroke="#e8e6e2"/>
+    <image x="${cx + pad}" y="${cy + 19}" width="17" height="17" href="data:image/svg+xml;base64,${mark}"/>
+    <text x="${cx + pad + 24}" y="${cy + 33}" ${sans} font-size="15" fill="#5f6368">Google Ads</text>
+    <rect x="${cx + cw - pad - 96}" y="${cy + 19}" width="30" height="17" rx="8.5" fill="#188038"/><circle cx="${cx + cw - pad - 74.5}" cy="${cy + 27.5}" r="5.5" fill="#fff"/>
+    <text x="${cx + cw - pad}" y="${cy + 33}" text-anchor="end" ${sans} font-size="15" font-weight="bold" fill="#188038">Enabled</text>
+    <text x="${cx + pad}" y="${cy + 69}" ${sans} font-size="25" font-weight="bold" fill="#1a73e8">Booking app</text>
+    <rect x="${cx + pad}" y="${cy + 87}" width="${cw - pad * 2}" height="1" fill="#efedea"/>
+    <text x="${cx + pad}" y="${cy + 113}" ${sans} font-size="14" fill="#5f6368">Cost</text>
+    <text x="${cx + pad}" y="${cy + 148}" ${sans} font-size="34" font-weight="bold" fill="#14171c">$610</text>
+    <text x="${cx + pad + 140}" y="${cy + 113}" ${sans} font-size="14" fill="#5f6368">Sign-ups</text>
+    <text x="${cx + pad + 140}" y="${cy + 148}" ${sans} font-size="34" font-weight="bold" fill="#d93025">0</text>`;
+}
+
+async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: still }) {
+  const withShot = Boolean(shot || art || logo || still);
   const x = 72, y = 236;
-  const subLines = wrap(sub, withShot ? 36 : 62);
+  // The scene's left edge fades out, so its text column runs a little wider.
+  const subLines = wrap(sub, still ? 40 : withShot ? 36 : 62);
   // Three lines fit under a three-line title with the footer still clear;
   // a fourth runs into it, and a fourth line is a paragraph, not a subtitle.
   if (subLines.length > 3) throw new Error(`${slug}: the line under the title runs to ${subLines.length} lines; shorten it`);
@@ -126,10 +159,12 @@ async function card(slug, { title, sub, shot, art, kicker, logo }) {
   // the post's cover in the blog index. A smaller size fits more characters
   // per line, so each step re-wraps.
   const chars = withShot ? 18 : 30;
+  // An accent is a line of its own under the title, so it counts as one.
+  const extra = accent ? 1 : 0;
   const fits = (lines, size) =>
-    y + lines.length * size * 1.12 + 22 + (subLines.length - 1) * 34 <= FOOTER_Y - FOOTER_CLEARANCE;
+    y + (lines.length + extra) * size * 1.12 + 22 + (subLines.length - 1) * 34 <= FOOTER_Y - FOOTER_CLEARANCE;
   let titleLines = wrap(title, chars);
-  let size = titleLines.length > 2 ? 54 : 64;
+  let size = titleLines.length + extra > 2 ? 54 : 64;
   for (const step of TITLE_STEPS) {
     if (fits(titleLines, size)) break;
     size = step;
@@ -138,13 +173,15 @@ async function card(slug, { title, sub, shot, art, kicker, logo }) {
     titleLines = wrap(title, Math.round(chars * 54 / step * 0.95));
   }
   if (!fits(titleLines, size)) throw new Error(`${slug}: the title does not fit the card at ${size}px; shorten it`);
-  const subY = y + titleLines.length * size * 1.12 + 22;
+  const subY = y + (titleLines.length + extra) * size * 1.12 + 22;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
     <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1e8"/><stop offset=".55" stop-color="#f7f4f0"/><stop offset="1" stop-color="#e9ecf5"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#bg)"/>
+    <rect width="${W}" height="${H}" fill="${still ? "#fcfbf8" : "url(#bg)"}"/>
+    ${still ? await scene(still) : ""}
     <text x="${x}" y="112" font-family="Georgia, serif" font-size="44" fill="#0d0f1a">duct</text><circle cx="${x + 112}" cy="98" r="9" fill="#ff5c00"/>
     ${kicker ? `<rect x="${x}" y="${y - size - 22}" width="22" height="3" rx="1.5" fill="#ff5c00"/><text x="${x + 32}" y="${y - size - 12}" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" letter-spacing="2.5" fill="#ff5c00">${esc(kicker.toUpperCase())}</text>` : ""}
     ${titleLines.map((l, i) => `<text x="${x}" y="${y + i * size * 1.12}" font-family="Georgia, serif" font-size="${size}" font-weight="bold" fill="#0d0f1a" letter-spacing="-1">${esc(l)}</text>`).join("")}
+    ${accent ? `<text x="${x}" y="${y + titleLines.length * size * 1.12}" font-family="Georgia, serif" font-size="${size}" font-weight="bold" font-style="italic" fill="#ff5c00" letter-spacing="-1">${esc(accent)}</text>` : ""}
     ${subLines.map((l, i) => `<text x="${x}" y="${subY + i * 34}" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#4b5068">${esc(l)}</text>`).join("")}
     <text x="${x}" y="${FOOTER_Y}" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#7a7f95">getduct.ai · open source · AGPL</text>
   </svg>`;
@@ -197,6 +234,9 @@ function docsCards() {
 }
 
 const ALL = { ...PAGES, ...blogCards(), ...docsCards() };
+const only = process.argv.slice(2);
+for (const slug of only) if (!ALL[slug]) throw new Error(`${slug}: no such card`);
+const drawn = Object.entries(ALL).filter(([slug]) => !only.length || only.includes(slug));
 let total = 0;
-for (const [slug, spec] of Object.entries(ALL)) total += await card(slug, spec);
-console.log(`${Object.keys(ALL).length} cards in site/assets/og, ${Math.round(total / 1024)} KB together`);
+for (const [slug, spec] of drawn) total += await card(slug, spec);
+console.log(`${drawn.length} cards in site/assets/og, ${Math.round(total / 1024)} KB together`);
