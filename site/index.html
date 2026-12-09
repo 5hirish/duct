@@ -83,6 +83,8 @@
 .hb-card-btns { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); }
 .hb-card-btns span { padding: calc(10 * var(--u)) calc(18 * var(--u)); border-radius: var(--pill); font-size: max(11.5px, calc(14 * var(--u))); font-weight: 500; color: #1c2026; }
 .hb-card-btns .is-go { background: #1c2026; color: #fff; }
+.hb-card-done { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: calc(94 * var(--u)); align-items: center; justify-content: space-between; gap: calc(12 * var(--u)); padding: 0 calc(24 * var(--u)); border-top: 1px solid #efedea; background: var(--white); font-size: max(11px, calc(13 * var(--u))); color: #14532d; }
+.hb-card-undo { padding: calc(10 * var(--u)) calc(18 * var(--u)); border-radius: var(--pill); font-size: max(11.5px, calc(14 * var(--u))); font-weight: 500; color: #1c2026; }
 
 /* Narrower than the drawing can hold: the words, then the picture, then the rest. */
 @media (max-width: 1179px) {
@@ -143,6 +145,101 @@
   .hclose { padding-top: 64px; }
   .hclose-band { height: 130px; object-fit: cover; margin-top: 28px; }
 }
+
+/* ── THE FILM (wide screens with motion on; built by assets/home-film.js) ──
+   The six beats above are the page without it. With it, their words move into one sticky stage, the
+   mosaic world is drawn behind them, and the scroll inside .story walks the 30 second film. Each
+   animation below is paused and set to the film's time by the script: percentages are of 30 seconds. */
+.story.film-on { position: relative; height: 820vh; }
+.film { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--white); }
+.film-gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.film-world { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.film-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+.film, .film *, .film *::before, .film *::after { animation-play-state: paused !important; }
+.film-on .hb { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; max-width: none; margin: 0; padding: 0; aspect-ratio: auto; overflow: visible; display: block; container-type: normal; background: transparent; --u: 1px; opacity: 0; pointer-events: none; will-change: opacity, transform; }
+.film-on .hb.is-on { pointer-events: auto; }
+.film-on .hb-pic { display: none; }
+.film-on .hb-cap { display: block; }
+.film-on .hb-6 .hb-count { display: none; }
+.wdom { position: absolute; left: 0; top: 0; width: 10px; height: 10px; transform-origin: 0 0; will-change: transform; font-family: var(--sans); }
+.wdom > * { position: absolute; }
+.wdom .pigeon { display: block; height: auto; }
+.wdom .src-tag { left: 440px; top: 500px; width: 150px; padding-right: 9px; text-align: right; border-right: 2px solid #1c2026; color: #14171c; animation: srctag 30s linear both; }
+.wdom .src-tag b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.2px; line-height: 1.2; }
+.wdom .src-tag span { display: block; font-size: 11px; color: #4a4f57; line-height: 1.35; }
+@keyframes srctag { 0%, 13% { opacity: 1; } 16%, 100% { opacity: 0; } }
+/* the campaign under the leaking arch, drawn like a card from the ads tool she already knows */
+.wdom .plaques { left: 1750px; top: 1242px; width: 300px; display: flex; align-items: flex-start; }
+.wdom .plaque { flex: 0 0 300px; display: flex; justify-content: center; animation: tab1 30s linear both; }
+@keyframes tab1 { 0%, 16% { opacity: 0; translate: 0 -14px; } 17.4% { opacity: 1; translate: 0 3px; } 18.2%, 100% { opacity: 1; translate: 0 0; } }
+.tab { position: relative; width: 160px; transform: scale(var(--ls, 1)); transform-origin: 50% 0; color: #202124; text-align: center; }
+.gc { background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 7px 8px; text-align: left; font-family: Roboto, var(--sans); box-shadow: 0 1px 2px rgba(60, 64, 67, .28), 0 1px 3px 1px rgba(60, 64, 67, .14); animation: shake 30s linear both; }
+.gc span { display: inline; }
+.gc-top { display: flex; justify-content: space-between; align-items: center; font-size: 8px; line-height: 1; color: #5f6368; }
+.gc .gc-src { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; }
+.gc .gc-src img { width: 9px; height: 9px; }
+.gc .gc-st { position: relative; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: -.1px; min-width: 76px; }
+.gc .gc-st .a, .gc .gc-st .b { display: inline-flex; align-items: center; }
+.gc .gc-st .a { color: #1e8e3e; animation: before2 30s linear both; }
+.gc .gc-st .b { position: absolute; left: 29px; top: 50%; translate: 0 -50%; color: #5f6368; opacity: 0; animation: after2 30s linear both; }
+.gc-sw { position: relative; display: inline-block; flex: none; width: 24px; height: 13px; border-radius: 7px; background: #1e8e3e; text-decoration: none; animation: swt 30s linear both; }
+.gc-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 1px rgba(0, 0, 0, .4); transform: translateX(11px); animation: swk 30s linear both; }
+.tab .gc-name { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; line-height: 1.2; color: #1a73e8; }
+.gc .gc-type { display: block; margin-top: 1px; font-size: 8.5px; color: #5f6368; }
+.gc .gc-mark { display: none; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.gc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; padding-top: 5px; border-top: 1px solid #e8eaed; }
+.gc-cols > span { display: block; }
+.gc-cols em { display: block; font-style: normal; font-size: 8px; color: #5f6368; white-space: nowrap; }
+.gc-cols strong { display: block; font-size: 13px; font-weight: 500; line-height: 1.3; color: #202124; font-variant-numeric: tabular-nums; }
+.gc-cols strong.zero { color: #d93025; }
+.tab .flip { position: relative; display: block; height: 31px; margin-top: 6px; }
+.tab .say { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 600; font-style: normal; line-height: 1.25; background: #1c2026; color: #fff; animation: ask4 30s linear both; }
+/* how much the card says depends on how close the camera is */
+.far .gc .gc-mark { display: inline-block; }
+.far .gc .gc-top, .far .gc .gc-type, .far .tab .flip, .mid .gc .gc-type, .mid .tab .flip { display: none; }
+.far .tab .gc-name { margin-top: 0; }
+@keyframes swt { 0%, 60.5% { background: #1e8e3e; } 61.2%, 100% { background: #9aa0a6; } }
+@keyframes swk { 0%, 60.5% { transform: translateX(11px); } 61.05% { transform: translateX(-1px); } 61.3%, 100% { transform: translateX(0); } }
+@keyframes shake { 0%, 60.3% { transform: none; } 60.55% { transform: translateX(-5px) rotate(-1.6deg); } 60.8% { transform: translateX(5px) rotate(1.6deg); } 61.05% { transform: translateX(-4px) rotate(-1.1deg); } 61.3% { transform: translateX(4px) rotate(1deg); } 61.55% { transform: translateX(-2px) rotate(-.5deg); } 61.8% { transform: translateX(2px) rotate(.3deg); } 62%, 100% { transform: none; } }
+@keyframes before2 { 0%, 60.6% { opacity: 1; } 61.1%, 100% { opacity: 0; } }
+@keyframes after2 { 0%, 61.1% { opacity: 0; } 61.8%, 100% { opacity: 1; } }
+/* the answer, acted out: a cursor comes to Approve and clicks, the row turns into "Applied by you",
+   and only then does the card under the arch switch off */
+.film .cur { position: absolute; left: -5px; top: -3px; width: 26px; height: 26px; z-index: 3; opacity: 0; transform-origin: 5px 3px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); animation: cur4 30s linear both; }
+.film .cur svg { display: block; }
+.film .cur::before { content: ""; position: absolute; left: -11px; top: -13px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1e585f; opacity: 0; animation: rip4 30s linear both; }
+@keyframes cur4 { 0%, 51.8% { opacity: 0; transform: translate(470px, 372px); } 52.4% { opacity: 1; transform: translate(470px, 372px); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 54.4%, 55.1% { opacity: 1; transform: translate(240px, 279px); } 55.5% { opacity: 1; transform: translate(240px, 279px) scale(.84); } 56%, 57.6% { opacity: 1; transform: translate(240px, 279px); } 58.6%, 100% { opacity: 0; transform: translate(240px, 279px); } }
+@keyframes rip4 { 0%, 55.45% { opacity: 0; transform: scale(.2); } 55.55% { opacity: .7; transform: scale(.3); } 56.8%, 100% { opacity: 0; transform: scale(1.9); } }
+.film-on .hb-4 .hb-card { position: relative; }
+.film-on .hb-4 .hb-card-btns .is-go { animation: go4 30s linear both; }
+.film-on .hb-4 .hb-card-foot { animation: ask4 30s linear both; }
+.film-on .hb-4 .hb-card-done { display: flex; animation: done4 30s linear both; }
+@keyframes go4 { 0%, 55.1% { transform: none; background: #1c2026; } 55.5% { transform: scale(.93); background: #1e585f; } 55.9% { transform: scale(1.04); background: #1e585f; } 56.2%, 100% { transform: none; background: #1e585f; } }
+@keyframes ask4 { 0%, 56.2% { opacity: 1; } 56.7%, 100% { opacity: 0; } }
+@keyframes done4 { 0%, 56.6% { opacity: 0; transform: translateY(8px); } 57.3%, 100% { opacity: 1; transform: none; } }
+/* every duct carries its channel's name when the camera pulls back at the town */
+.wdom .pl { height: 32px; display: flex; align-items: center; white-space: nowrap; transform: scale(var(--ls, 1)); transform-origin: 0 100%; color: #14171c; animation: pl 30s linear both; }
+.wdom .pl b { box-sizing: border-box; height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px 0 10px; border-radius: 16px; font-size: 15px; font-weight: 600; letter-spacing: -.1px; line-height: 1; background: #fff; border: 1px solid #e8e6e2; box-shadow: 0 1px 2px rgba(28, 32, 38, .07), 0 5px 14px rgba(28, 32, 38, .12); }
+.wdom .pl b img, .wdom .pl b svg { width: 17px; height: 17px; flex: none; }
+.wdom .pl::after { content: ""; position: absolute; left: 19px; top: 100%; width: 2px; height: 8px; background: #14171c; border-radius: 1px; }
+@keyframes pl { 0%, 68% { opacity: 0; } 71.5%, 83% { opacity: 1; } 85.5%, 100% { opacity: 0; } }
+/* what arrived, the way she hears about it: Stripe's notifications stacking like a phone stacks them */
+.wdom .notes { left: 4590px; top: 1238px; width: 300px; height: 10px; }
+.notes .nstack { position: relative; width: 300px; height: 90px; transform: scale(var(--ls, 1)); transform-origin: 50% 0; }
+.nt { position: absolute; left: 0; top: 0; width: 300px; box-sizing: border-box; display: flex; align-items: center; gap: 9px; padding: 8px 11px; background: #fff; border: 1px solid #e8e6e2; border-radius: 12px; box-shadow: 0 1px 2px rgba(28, 32, 38, .07), 0 6px 16px rgba(28, 32, 38, .12); opacity: 0; transform-origin: 50% 100%; }
+.nt img { width: 22px; height: 22px; flex: none; }
+.nt b { display: block; font-size: 12.5px; font-weight: 700; color: #14171c; line-height: 1.25; }
+.nt small { display: block; font-size: 11px; color: #5f6368; line-height: 1.3; white-space: nowrap; }
+.nt i { margin-left: auto; align-self: flex-start; font-style: normal; font-size: 10px; color: #8a8f98; }
+.ncount { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 11.5px; font-weight: 600; color: #3b4048; white-space: nowrap; opacity: 0; animation: ncount 30s linear both; }
+@keyframes ncount { 0%, 95.2% { opacity: 0; } 96%, 100% { opacity: 1; } }
+.nt.n1 { z-index: 1; animation: nt1 30s linear both; } .nt.n2 { z-index: 2; animation: nt2 30s linear both; } .nt.n3 { z-index: 3; animation: nt3 30s linear both; }
+.nt.n4 { z-index: 4; animation: nt4 30s linear both; } .nt.n5 { z-index: 5; animation: nt5 30s linear both; }
+@keyframes nt1 { 0%, 88.3% { opacity: 0; transform: translateY(-16px); } 88.8% { opacity: 1; transform: translateY(2px); } 89.1%, 89.9% { opacity: 1; transform: none; } 90.4%, 91.5% { opacity: 1; transform: translateY(7px) scale(.955); } 92%, 93.1% { opacity: 1; transform: translateY(14px) scale(.91); } 93.6%, 100% { opacity: 0; transform: translateY(21px) scale(.865); } }
+@keyframes nt2 { 0%, 89.9% { opacity: 0; transform: translateY(-16px); } 90.4% { opacity: 1; transform: translateY(2px); } 90.7%, 91.5% { opacity: 1; transform: none; } 92%, 93.1% { opacity: 1; transform: translateY(7px) scale(.955); } 93.6%, 94.7% { opacity: 1; transform: translateY(14px) scale(.91); } 95.2%, 100% { opacity: 0; transform: translateY(21px) scale(.865); } }
+@keyframes nt3 { 0%, 91.5% { opacity: 0; transform: translateY(-16px); } 92% { opacity: 1; transform: translateY(2px); } 92.3%, 93.1% { opacity: 1; transform: none; } 93.6%, 94.7% { opacity: 1; transform: translateY(7px) scale(.955); } 95.2%, 100% { opacity: 1; transform: translateY(14px) scale(.91); } }
+@keyframes nt4 { 0%, 93.1% { opacity: 0; transform: translateY(-16px); } 93.6% { opacity: 1; transform: translateY(2px); } 93.9%, 94.7% { opacity: 1; transform: none; } 95.2%, 100% { opacity: 1; transform: translateY(7px) scale(.955); } }
+@keyframes nt5 { 0%, 94.7% { opacity: 0; transform: translateY(-16px); } 95.2% { opacity: 1; transform: translateY(2px); } 95.5%, 100% { opacity: 1; transform: none; } }
 </style>
 
 <script type="application/ld+json">
@@ -179,6 +276,7 @@
 
 <!-- THE STORY: six beats of one film, drawn once and shown here as stills. The mock cards inside a beat are
      illustration: data-nosnippet keeps their made-up numbers out of search results. -->
+<div class="story">
 <section class="hb hb-1" id="hero">
 <picture class="hb-pic">
 <source media="(max-width: 700px)" srcset="assets/home/beat-1-phone.webp" width="780" height="800"/>
@@ -223,6 +321,7 @@
 <div class="hb-card" data-nosnippet>
 <div class="hb-card-head"><span class="hb-card-icon"><img src="assets/icons/google-ads.svg" width="20" height="20" alt=""/></span><span class="hb-card-title"><b>Pause the ad “Booking app”</b><span>Saves about $610 a month. Resume it any time.</span></span></div>
 <div class="hb-card-foot">Nothing happens until you answer<div class="hb-card-btns" aria-hidden="true"><span>Reject</span><span class="is-go">Approve &amp; apply</span></div></div>
+<div class="hb-card-done" aria-hidden="true"><span>✓ Applied by you. It is in your log.</span><span class="hb-card-undo">Roll back</span></div>
 </div>
 </div>
 </section>
@@ -253,6 +352,7 @@
 <div class="hb-go"><a class="btn btn-orange btn-lg" href="/download" data-duct-download data-duct-download-name>Download Duct ↓</a></div>
 </div>
 </section>
+</div>
 
 <!-- THREE CARDS: the price, the AI it runs on, who it is for -->
 <section class="hk" id="what">
@@ -328,6 +428,15 @@
 <div data-duct-partial="/partials/footer-expanded.html"><div class="legal-fallback"><a href="/">Duct</a><a href="/about">About</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div></div>
 
 <script src="assets/duct-partials.js"></script>
+<script>
+// The film (assets/home-film.js, 82 KB) is fetched only where it will run: a wide screen with motion on.
+// Everywhere else the six stills above are the page.
+(function () {
+  var mm = window.matchMedia;
+  if (!mm || !mm('(min-width: 1180px)').matches || mm('(prefers-reduced-motion: reduce)').matches) return;
+  var s = document.createElement('script'); s.src = '/assets/home-film.js'; s.defer = true; document.body.appendChild(s);
+})();
+</script>
 <script src="assets/duct.js" defer></script>
 <script src="assets/duct-download.js" defer></script>
 
