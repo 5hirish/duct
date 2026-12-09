@@ -1917,8 +1917,8 @@ msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "サインインリクエストは10分間有効です。エージェントからやり直してください。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "A small bubble only you see"
-msgstr "自分にだけ見える小さなバブル"
+#~ msgid "A small bubble only you see"
+#~ msgstr "自分にだけ見える小さなバブル"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "a source"
@@ -3280,8 +3280,8 @@ msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your 
 msgstr "ブラウザサインインは Duct のホスト型サービスで機能します。この Duct はあなたのコンピューターで実行されているため、以下のトークンを使用してエージェントを接続してください。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Bubble shape, size and corner: set while you edit."
-msgstr "バブルの形・大きさ・位置は編集時に設定します。"
+#~ msgid "Bubble shape, size and corner: set while you edit."
+#~ msgstr "バブルの形・大きさ・位置は編集時に設定します。"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Build it"
@@ -13707,8 +13707,8 @@ msgid "Show less signals"
 msgstr "信号を少なく表示"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Show me while recording"
-msgstr "録画中に自分を表示"
+#~ msgid "Show me while recording"
+#~ msgstr "録画中に自分を表示"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"

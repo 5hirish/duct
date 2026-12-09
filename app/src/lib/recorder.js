@@ -15,9 +15,9 @@
  * macOS for mouse-downs and for nothing from the keyboard, so what a person
  * types never reaches Duct. The set-up screen says so; keep it true.
  *
- * Gated on the shell's `recorder` capability. No shell has it yet: until the
- * native side lands Record is not shown, and /preview drives these screens
- * with the stand-in in `__fixtures__/recorder.js`, which keeps this contract.
+ * Gated on the shell's `recorder` capability (0.10.0, on macOS 15 or later):
+ * without it Record is not shown. /preview drives these screens with the
+ * stand-in in `__fixtures__/recorder.mjs`, which keeps this contract.
  *
  * Any other recorder still works without any of this: a file that lands in
  * an attached folder is offered on /editor (`newTake` in `lib/editor.js`).
@@ -68,6 +68,9 @@ export const RecordPhase = Object.freeze({
 
 /** Why a recording did not start or stopped early; any other is `failed`. */
 export const RecordCode = Object.freeze({
+  // Stop pressed while the bar was still counting down: the person's own
+  // choice, so it is never shown as a failure. Nothing was kept.
+  CANCELLED: "cancelled",
   NO_SPACE: "no_space",
   SOURCE_GONE: "source_gone",
   REVOKED: "revoked",
@@ -160,7 +163,6 @@ export function startingTracks(devices, saved = {}) {
   return {
     camera: cameras.length > 0 && saved.camera !== false,
     cameraId: pick(cameras, saved.cameraId),
-    preview: saved.preview !== false,
     mic: mics.length > 0 && saved.mic !== false,
     micId: pick(mics, saved.micId),
     sound: saved.sound !== false,
@@ -215,7 +217,6 @@ export function startRequest({ source, tracks, trim, grantId }) {
     kind: source.kind,
     grantId,
     camera: tracks.camera ? tracks.cameraId : null,
-    preview: Boolean(tracks.camera && tracks.preview),
     mic: tracks.mic ? tracks.micId : null,
     sound: Boolean(tracks.sound),
     clicks: Boolean(tracks.clicks),

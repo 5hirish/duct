@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -336,14 +336,9 @@ function CameraPill({ tracks, on, cameras, set, turn }) {
         {cameras.map((c) => <DropdownMenuRadioItem key={c.id} value={c.id}><Choice name={c.name} detail={c.detail} /></DropdownMenuRadioItem>)}
       </DropdownMenuRadioGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuCheckboxItem checked={tracks.preview} onCheckedChange={(shown) => set({ preview: Boolean(shown) })} onSelect={(e) => e.preventDefault()}>
-        <Choice name={t`Show me while recording`} detail={t`A small bubble only you see`} />
-      </DropdownMenuCheckboxItem>
-      <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => set({ camera: false })}>
         <Choice name={t`No camera`} detail={t`Turns the track off`} />
       </DropdownMenuItem>
-      <p className="px-2 pb-1 pt-2 text-xs text-muted-foreground"><Trans>Bubble shape, size and corner: set while you edit.</Trans></p>
     </TrackPill>
   );
 }

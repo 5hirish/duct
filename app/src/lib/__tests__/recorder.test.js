@@ -24,12 +24,12 @@ describe("allowed", () => {
 
 describe("startingTracks", () => {
   it("starts with every track on and the first device", () => {
-    expect(allOn).toMatchObject({ camera: true, cameraId: "cam-built-in", mic: true, micId: "mic-built-in", sound: true, clicks: true, preview: true });
+    expect(allOn).toMatchObject({ camera: true, cameraId: "cam-built-in", mic: true, micId: "mic-built-in", sound: true, clicks: true });
   });
 
   it("keeps what was chosen last time, where that device is still here", () => {
-    const saved = { camera: false, cameraId: "cam-iphone", micId: "mic-usb", clicks: false, preview: false };
-    expect(startingTracks(RECORDER_DEVICES, saved)).toMatchObject({ camera: false, cameraId: "cam-iphone", micId: "mic-usb", clicks: false, preview: false });
+    const saved = { camera: false, cameraId: "cam-iphone", micId: "mic-usb", clicks: false };
+    expect(startingTracks(RECORDER_DEVICES, saved)).toMatchObject({ camera: false, cameraId: "cam-iphone", micId: "mic-usb", clicks: false });
   });
 
   it("falls back to the first device when the remembered one is gone", () => {
@@ -90,7 +90,7 @@ describe("startRequest", () => {
   it("sends the pick's id and switches, never a path", () => {
     const request = startRequest({ source: safari, tracks: allOn, trim: true, grantId: "g1" });
     expect(request).toEqual({
-      source: safari.id, kind: SourceKind.WINDOW, grantId: "g1", camera: "cam-built-in", preview: true, mic: "mic-built-in", sound: true, clicks: true, trim: true,
+      source: safari.id, kind: SourceKind.WINDOW, grantId: "g1", camera: "cam-built-in", mic: "mic-built-in", sound: true, clicks: true, trim: true,
     });
   });
 
@@ -98,9 +98,9 @@ describe("startRequest", () => {
     expect(startRequest({ source: screen, tracks: allOn, trim: true, grantId: "g1" }).trim).toBe(false);
   });
 
-  it("sends a track that is off as off, and no camera bubble without a camera", () => {
+  it("sends a track that is off as off, the camera too", () => {
     const request = startRequest({ source: screen, tracks: { ...allOn, camera: false, mic: false, sound: false, clicks: false }, grantId: "g1" });
-    expect(request).toMatchObject({ camera: null, preview: false, mic: null, sound: false, clicks: false });
+    expect(request).toMatchObject({ camera: null, mic: null, sound: false, clicks: false });
     expect(requestTracks(request)).toEqual([Track.SCREEN]);
   });
 

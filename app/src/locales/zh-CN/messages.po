@@ -1717,8 +1717,8 @@ msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "登录请求有效期为十分钟。请从你的智能体重新开始。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "A small bubble only you see"
-msgstr "只有你能看到的小气泡"
+#~ msgid "A small bubble only you see"
+#~ msgstr "只有你能看到的小气泡"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "a source"
@@ -2930,8 +2930,8 @@ msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your 
 msgstr "浏览器登录适用于 Duct 的托管服务。此 Duct 在你的计算机上运行，请使用下方令牌连接你的智能体。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Bubble shape, size and corner: set while you edit."
-msgstr "气泡的形状、大小和位置：在编辑时设置。"
+#~ msgid "Bubble shape, size and corner: set while you edit."
+#~ msgstr "气泡的形状、大小和位置：在编辑时设置。"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Build it"
@@ -12455,8 +12455,8 @@ msgid "Show less signals"
 msgstr "显示更少信号"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Show me while recording"
-msgstr "录制时显示我自己"
+#~ msgid "Show me while recording"
+#~ msgstr "录制时显示我自己"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"

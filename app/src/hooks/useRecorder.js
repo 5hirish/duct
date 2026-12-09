@@ -85,7 +85,9 @@ export function useRecorder(recorder) {
       try {
         await recorder.start(request);
       } catch (e) {
-        setState({ phase: RecordPhase.FAILED, code: codeOf(e?.code) });
+        const code = codeOf(e?.code);
+        // Called off during the countdown: back to the set-up, as it was.
+        setState(code === RecordCode.CANCELLED ? IDLE : { phase: RecordPhase.FAILED, code });
         return false;
       }
       tracks.current = requestTracks(request).join(",");
