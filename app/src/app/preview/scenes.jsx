@@ -55,11 +55,13 @@ import PublishControls from "@/components/editor/PublishControls";
 import RecordingShelf from "@/components/editor/RecordingShelf";
 import RecordingThumb from "@/components/editor/RecordingThumb";
 import NewTakeNotice from "@/components/editor/NewTakeNotice";
+import RecordClicksAccess from "@/components/editor/RecordClicksAccess";
 import RecordDialog from "@/components/editor/RecordDialog";
+import RecordSetup from "@/components/editor/RecordSetup";
 import { useRecorder } from "@/hooks/useRecorder";
 import { clock } from "@/lib/editor";
-import { RecordCode, RecordPhase, Track } from "@/lib/recorder";
-import { ALL_ALLOWED, FIRST_TIME, RECORDED_PATH, standInRecorder } from "@/lib/__fixtures__/recorder.mjs";
+import { RecordCode, RecordPhase, SourceKind, Track } from "@/lib/recorder";
+import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDED_PATH, RECORDER_PICKS, standInRecorder } from "@/lib/__fixtures__/recorder.mjs";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { notEditedYet } from "@/lib/editor";
@@ -188,6 +190,7 @@ import VoiceSample from "@/components/profile/VoiceSample";
 import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
 import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
@@ -2697,8 +2700,48 @@ function RecordStepScene({ access = ALL_ALLOWED, folder = EDITOR_FOLDER, recordi
   );
 }
 
-// The whole walk, as /editor draws it: Record, the first-time permission,
-// the set-up, Stop with its clock while it records, and the saved recording.
+// The set-up with something already picked, held still. The dialog keeps the
+// pick itself, so a still of it mounts the screen on its own, with the
+// stand-in answering for macOS the way the dialog would read it.
+function RecordSetupScene({ pick = RECORDER_PICKS[SourceKind.WINDOW], access = ALL_ALLOWED, folder = EDITOR_FOLDER }) {
+  const recorder = useMemo(() => standInRecorder({ access, pick }), [access, pick]);
+  const [open, setOpen] = useState(true);
+  const [source, setSource] = useState(pick);
+  const [granted, setGranted] = useState(access);
+  const allow = useCallback(async (kind) => {
+    await recorder.allow(kind);
+    setGranted(await recorder.access());
+  }, [recorder]);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open Record</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl gap-5">
+          <RecordSetup recorder={recorder} access={granted} onAllow={allow} onClicks={noop} source={source} onSource={setSource} folder={folder}
+            starting={false} onStart={noop} onAttach={noop} onCancel={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// The way to switch clicks on, held still: in the app it opens from the Clicks pill.
+function RecordClicksScene() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open the clicks screen</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl gap-5">
+          <RecordClicksAccess onAllow={async () => {}} onBack={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// The whole walk, as /editor draws it: Record, the set-up with its picker,
+// Stop with its clock while it records, and the saved recording.
 function RecordFlowScene() {
   const recorder = useMemo(() => standInRecorder({ access: FIRST_TIME }), []);
   const recording = useRecorder(recorder);
@@ -5835,35 +5878,59 @@ export const SCENES = [
   },
   {
     id: "editor-record-flow",
-    state: "interactive: Record, first-time permission, set up, recording with Stop, saved",
+    state: "interactive: Record, choose what to record, clicks, recording with Stop, saved",
     group: "Editor Studio",
     title: "Record in Duct, the whole walk",
-    note: "The stand-in shell answers like the desktop app will: Turn on allows at once (as if switched on in System Settings), Start closes the dialog and the header's Record becomes Stop with a clock, and Stop saves after a moment and opens the saved recording. Nothing records. What to check: one filled button at every step; the clock never jumps width as it counts; the dialog comes back on its own when the recording is saved.",
+    note: "The stand-in shell answers like the desktop app will, on a Mac where Duct has never recorded: the mic and then the camera come on a moment after the set-up opens (as if macOS asked and the person said yes), Choose what to record hands back a Safari window half a second later (as if picked in Apple's picker), the Clicks pill leads to its screen and Turn on there allows at once, Start closes the dialog and the header's Record becomes Stop with a clock, and Stop saves after a moment and opens the saved recording. Nothing records. What to check: one filled button at every step; the pick survives the trip to the clicks screen and back; the clock never jumps width as it counts; the dialog comes back on its own when the recording is saved.",
     render: () => <RecordFlowScene />,
   },
   {
-    id: "editor-record-permission",
-    state: "first time: the screen not yet allowed, clicks not yet, camera and mic allowed",
-    group: "Editor Studio",
-    title: "Record · let Duct record your screen",
-    note: "macOS has to let Duct record the screen, and only the person can switch that on. The row to act on is the filled one; the drawing is the pane they land in, with every other app's row blank. What to check: side by side from 42rem and stacked below; Continue stays off until the screen is allowed; pressing Turn on on the screen ticks it and moves the filled button to Continue.",
-    render: () => <RecordStepScene access={FIRST_TIME} />,
-  },
-  {
     id: "editor-record-setup",
-    state: "every permission allowed: what to show, then camera, mic and computer sound",
+    state: "just opened: nothing picked yet, every permission allowed",
     group: "Editor Studio",
-    title: "Record · set up",
-    note: "Pick a screen, a window or an app from pictures the shell took a moment ago. Each pill turns its track on or off; its caret opens the menu (which camera, which mic with a live level, whose sound). A Safari window offers Just the page. What to check: the tiles stay three across from 28rem and two below, with a long window list scrolling inside the dialog; a pill switched off shows a crossed-out icon, not only a lighter colour; the choice is remembered when the dialog opens again.",
+    title: "Record · set up, before choosing",
+    note: "What to record is chosen in Apple's own picker, so the set-up shows the three things a person can record and one filled button that opens it. Start recording is there but off and outlined, so the filled button is the only one. What to check: Choose is focused, so Record then Enter opens the picker; a press shows a spinner on it while the picker is up; the four pills sit on one row from 36rem and wrap below.",
     render: () => <RecordStepScene />,
   },
   {
+    id: "editor-record-picked",
+    state: "a Safari window picked: its picture, Just the page, and whose sound",
+    group: "Editor Studio",
+    title: "Record · set up, ready to start",
+    note: "The pick as the shell names it, with Change beside it, and Start recording now the filled button and focused. A browser window offers Just the page. A window or an app carries only its own sound, which is how Apple's capture works, so one line says so while Computer sound is on; a screen carries everything and shows no line. Each pill turns its track on or off; Camera and Mic have a caret for the device, Mic a live level. What to check: a pill that is on carries a tick (the mic its level) and one switched off a crossed-out icon, so neither state is said by colour alone; the tracks are remembered when the dialog opens again; the sound line goes when Computer sound is switched off.",
+    render: () => <RecordSetupScene />,
+  },
+  {
+    id: "editor-record-picked-edges",
+    state: "edge: a long window title with no picture; the mic refused once; clicks never switched on",
+    group: "Editor Studio",
+    title: "Record · set up, with a mic macOS blocks",
+    note: "A pill shows what will really record, so a mic the person once refused reads as off however it was left, and so do clicks nobody has switched on. A take with no voice is the mistake found too late, so a line under the pills says the voice will not be recorded, and why. Pressing Mic allows it here (in the app it opens the pane in System Settings, since macOS will not ask twice). A pick with no picture shows its kind's mark, small, and a long title is cut to one line and never pushes Change off the row. What to check: Start recording is still on, since nothing here stops a recording; the voice line goes the moment Mic is on.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS.long} access={MIC_DENIED} />,
+  },
+  {
+    id: "editor-record-screen",
+    state: "a whole screen picked: every sound the Mac plays, so no line about sound",
+    group: "Editor Studio",
+    title: "Record · set up, a whole screen",
+    note: "A screen has no tabs to hide and carries all the sound, so neither Just the page nor the sound line shows. What to check: the dialog is the same height class as with a window picked, less those two lines.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS[SourceKind.SCREEN]} />,
+  },
+  {
+    id: "editor-record-clicks",
+    state: "from the Clicks pill: the way to the switch in System Settings",
+    group: "Editor Studio",
+    title: "Record · let Duct see where you click",
+    note: "Clicks are the one permission macOS will not give from a prompt: the switch is in System Settings, under a name that mentions the keyboard, and macOS may restart Duct once it is on. So this is never shown unasked. The drawing is the pane the person lands in, with every other app's row blank; the last line says what Duct listens to. What to check: Turn on is the one filled button and focused; Record without clicks goes back to the set-up with the pick kept.",
+    render: () => <RecordClicksScene />,
+  },
+  {
     id: "editor-record-no-folder",
-    state: "edge: no folder attached yet",
+    state: "edge: something picked, no folder attached yet",
     group: "Editor Studio",
     title: "Record · set up with nowhere to save",
     note: "A recording goes into a folder the person attached, never anywhere else. With none, Start recording waits and the dialog offers to attach one. What to check: the reason sits above the footer, and Start is off, not hidden.",
-    render: () => <RecordStepScene folder={null} />,
+    render: () => <RecordSetupScene folder={null} />,
   },
   {
     id: "editor-record-saved",
@@ -5875,11 +5942,11 @@ export const SCENES = [
   },
   {
     id: "editor-record-failed",
-    state: "edge: macOS took the permission back before Start",
+    state: "edge: the Mac ran out of space before Start",
     group: "Editor Studio",
     title: "Record · when it does not start",
-    note: "A recording that could not start says why and what to do, in one line, in Duct's words: no code or English from the shell reaches the screen. What to check: Turn on leads back to the permission screen.",
-    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.NO_ACCESS }} />,
+    note: "A recording that could not start says why and what to do, in one line, in Duct's words: no code or English from the shell reaches the screen. What to check: Record again leads back to the set-up, with nothing picked.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.NO_SPACE }} />,
   },
   {
     id: "editor-record-stopped-early",

@@ -1,34 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
-  Access, AccessState, RecordPhase, SoundFrom, SourceKind, Track, firstKind, needsAccess, recorderSupported, requestTracks, shellRecorder,
-  startRequest, startingTracks,
+  Access, AccessState, RecordPhase, SourceKind, Track, allowed, liveTracks, recorderSupported, requestTracks, shellRecorder, soundIsNarrow,
+  startRequest, startingTracks, toAsk,
 } from "../recorder.js";
-import { ALL_ALLOWED, FIRST_TIME, RECORDER_DEVICES, RECORDER_SOURCES, standInRecorder } from "../__fixtures__/recorder.mjs";
+import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDER_DEVICES, RECORDER_PICKS, standInRecorder } from "../__fixtures__/recorder.mjs";
 
-const safari = RECORDER_SOURCES[SourceKind.WINDOW][0];
-const screen = RECORDER_SOURCES[SourceKind.SCREEN][0];
+const safari = RECORDER_PICKS[SourceKind.WINDOW];
+const screen = RECORDER_PICKS[SourceKind.SCREEN];
 const allOn = startingTracks(RECORDER_DEVICES);
 
-describe("needsAccess", () => {
-  it("waits on the screen alone: clicks, camera and mic are optional", () => {
-    expect(needsAccess(FIRST_TIME)).toBe(true);
-    expect(needsAccess({ ...ALL_ALLOWED, [Access.INPUT]: AccessState.DENIED, [Access.CAMERA]: AccessState.NOT_YET })).toBe(false);
+describe("allowed", () => {
+  it("is true only for a permission macOS has granted", () => {
+    expect(allowed(ALL_ALLOWED, Access.MIC)).toBe(true);
+    expect(allowed(FIRST_TIME, Access.MIC)).toBe(false);
+    expect(allowed(MIC_DENIED, Access.MIC)).toBe(false);
   });
 
   it("treats an unknown answer as not allowed", () => {
-    expect(needsAccess(null)).toBe(true);
-    expect(needsAccess({})).toBe(true);
+    expect(allowed(null, Access.MIC)).toBe(false);
+    expect(allowed({}, Access.INPUT)).toBe(false);
   });
 });
 
 describe("startingTracks", () => {
   it("starts with every track on and the first device", () => {
-    expect(allOn).toMatchObject({ camera: true, cameraId: "cam-built-in", mic: true, micId: "mic-built-in", sound: true, soundFrom: SoundFrom.ALL, preview: true });
+    expect(allOn).toMatchObject({ camera: true, cameraId: "cam-built-in", mic: true, micId: "mic-built-in", sound: true, clicks: true, preview: true });
   });
 
   it("keeps what was chosen last time, where that device is still here", () => {
-    const saved = { camera: false, cameraId: "cam-iphone", micId: "mic-usb", soundFrom: SoundFrom.SOURCE, preview: false };
-    expect(startingTracks(RECORDER_DEVICES, saved)).toMatchObject({ camera: false, cameraId: "cam-iphone", micId: "mic-usb", soundFrom: SoundFrom.SOURCE, preview: false });
+    const saved = { camera: false, cameraId: "cam-iphone", micId: "mic-usb", clicks: false, preview: false };
+    expect(startingTracks(RECORDER_DEVICES, saved)).toMatchObject({ camera: false, cameraId: "cam-iphone", micId: "mic-usb", clicks: false, preview: false });
   });
 
   it("falls back to the first device when the remembered one is gone", () => {
@@ -40,35 +41,73 @@ describe("startingTracks", () => {
   });
 });
 
-describe("startRequest", () => {
-  it("sends ids and switches, never a path", () => {
-    const request = startRequest({ source: safari, kind: SourceKind.WINDOW, tracks: allOn, trim: true, grantId: "g1" });
-    expect(request).toEqual({
-      source: safari.id, kind: SourceKind.WINDOW, grantId: "g1", camera: "cam-built-in", preview: true, mic: "mic-built-in", sound: SoundFrom.ALL, trim: true,
-    });
+describe("liveTracks", () => {
+  it("shows a track on only where macOS allows it, and never touches the sound", () => {
+    expect(liveTracks(allOn, FIRST_TIME)).toMatchObject({ camera: false, mic: false, clicks: false, sound: true });
+    expect(liveTracks(allOn, MIC_DENIED)).toMatchObject({ camera: true, mic: false, clicks: false });
+    expect(liveTracks(allOn, ALL_ALLOWED)).toMatchObject({ camera: true, mic: true, clicks: true });
   });
 
-  it("records one app's sound only for a window or an app", () => {
-    const tracks = { ...allOn, soundFrom: SoundFrom.SOURCE };
-    expect(startRequest({ source: safari, kind: SourceKind.WINDOW, tracks, grantId: "g1" }).sound).toBe(SoundFrom.SOURCE);
-    expect(startRequest({ source: screen, kind: SourceKind.SCREEN, tracks, grantId: "g1" }).sound).toBe(SoundFrom.ALL);
+  it("keeps a track the person switched off off, whatever macOS allows", () => {
+    expect(liveTracks({ ...allOn, mic: false, clicks: false }, ALL_ALLOWED)).toMatchObject({ mic: false, clicks: false });
   });
 
-  it("trims a browser's tabs only where the shell offered it", () => {
-    expect(startRequest({ source: screen, kind: SourceKind.SCREEN, tracks: allOn, trim: true, grantId: "g1" }).trim).toBe(false);
-  });
-
-  it("sends a track that is off as null, and no camera bubble without a camera", () => {
-    const request = startRequest({ source: screen, kind: SourceKind.SCREEN, tracks: { ...allOn, camera: false, mic: false, sound: false }, grantId: "g1" });
-    expect(request).toMatchObject({ camera: null, preview: false, mic: null, sound: null });
-    expect(requestTracks(request)).toEqual([Track.SCREEN]);
+  it("keeps the chosen devices, so allowing later needs no second choice", () => {
+    expect(liveTracks(allOn, FIRST_TIME)).toMatchObject({ cameraId: "cam-built-in", micId: "mic-built-in" });
   });
 });
 
-describe("firstKind", () => {
-  it("opens on Screen, and on Window when no screen was listed", () => {
-    expect(firstKind(RECORDER_SOURCES)).toBe(SourceKind.SCREEN);
-    expect(firstKind({ [SourceKind.WINDOW]: [safari] })).toBe(SourceKind.WINDOW);
+describe("toAsk", () => {
+  it("asks for the mic, then the camera, the first time", () => {
+    expect(toAsk(allOn, FIRST_TIME)).toEqual([Access.MIC, Access.CAMERA]);
+  });
+
+  it("never asks for clicks, whose switch is in System Settings", () => {
+    expect(toAsk(allOn, FIRST_TIME)).not.toContain(Access.INPUT);
+  });
+
+  it("leaves a denied permission, and a track switched off, alone", () => {
+    expect(toAsk(allOn, MIC_DENIED)).toEqual([]);
+    expect(toAsk({ ...allOn, camera: false }, FIRST_TIME)).toEqual([Access.MIC]);
+  });
+
+  it("asks for nothing before the answers are in", () => {
+    expect(toAsk(null, FIRST_TIME)).toEqual([]);
+    expect(toAsk(allOn, null)).toEqual([]);
+  });
+});
+
+describe("soundIsNarrow", () => {
+  it("is the picked app's own sound for a window or an app, everything for a screen", () => {
+    expect(soundIsNarrow(safari)).toBe(true);
+    expect(soundIsNarrow(RECORDER_PICKS[SourceKind.APP])).toBe(true);
+    expect(soundIsNarrow(screen)).toBe(false);
+    expect(soundIsNarrow(null)).toBe(false);
+  });
+});
+
+describe("startRequest", () => {
+  it("sends the pick's id and switches, never a path", () => {
+    const request = startRequest({ source: safari, tracks: allOn, trim: true, grantId: "g1" });
+    expect(request).toEqual({
+      source: safari.id, kind: SourceKind.WINDOW, grantId: "g1", camera: "cam-built-in", preview: true, mic: "mic-built-in", sound: true, clicks: true, trim: true,
+    });
+  });
+
+  it("trims a browser's tabs only where the shell offered it", () => {
+    expect(startRequest({ source: screen, tracks: allOn, trim: true, grantId: "g1" }).trim).toBe(false);
+  });
+
+  it("sends a track that is off as off, and no camera bubble without a camera", () => {
+    const request = startRequest({ source: screen, tracks: { ...allOn, camera: false, mic: false, sound: false, clicks: false }, grantId: "g1" });
+    expect(request).toMatchObject({ camera: null, preview: false, mic: null, sound: false, clicks: false });
+    expect(requestTracks(request)).toEqual([Track.SCREEN]);
+  });
+
+  it("asks for nothing macOS has not allowed", () => {
+    const request = startRequest({ source: screen, tracks: liveTracks(allOn, FIRST_TIME), grantId: "g1" });
+    expect(request).toMatchObject({ camera: null, mic: null, clicks: false, sound: true });
+    expect(requestTracks(request)).toEqual([Track.SCREEN, Track.SOUND]);
   });
 });
 
@@ -85,22 +124,28 @@ describe("shellRecorder", () => {
   it("is one command per call, with the request passed whole", async () => {
     const calls = [];
     const recorder = shellRecorder(async (command, args) => calls.push([command, args]));
-    await recorder.start({ source: "w1" });
-    await recorder.allow(Access.SCREEN);
-    expect(calls).toEqual([["recorder_start", { request: { source: "w1" } }], ["recorder_allow", { kind: Access.SCREEN }]]);
+    await recorder.pick();
+    await recorder.start({ source: "p1" });
+    await recorder.allow(Access.MIC);
+    expect(calls).toEqual([["recorder_pick", undefined], ["recorder_start", { request: { source: "p1" } }], ["recorder_allow", { kind: Access.MIC }]]);
   });
 });
 
 describe("the stand-in keeps the contract", () => {
+  it("hands back what Apple's picker would, or nothing for a person who closed it", async () => {
+    expect(await standInRecorder().pick()).toMatchObject({ id: safari.id, kind: SourceKind.WINDOW });
+    expect(await standInRecorder({ pick: null }).pick()).toBeNull();
+  });
+
   it("records, saves into the folder it was given, and names its tracks", async () => {
     const recorder = standInRecorder();
-    const request = startRequest({ source: screen, kind: SourceKind.SCREEN, tracks: { ...allOn, camera: false }, grantId: "g1" });
+    const request = startRequest({ source: screen, tracks: { ...allOn, camera: false }, grantId: "g1" });
     await recorder.start(request);
     expect((await recorder.status()).phase).toBe(RecordPhase.RECORDING);
     await recorder.stop();
     const { phase, file } = await recorder.status();
     expect(phase).toBe(RecordPhase.SAVED);
-    expect(file).toMatchObject({ grantId: "g1", tracks: [Track.SCREEN, Track.MIC, Track.SOUND] });
+    expect(file).toMatchObject({ grantId: "g1", tracks: [Track.SCREEN, Track.MIC, Track.SOUND, Track.CLICKS] });
   });
 
   it("fails a start with a code the page has words for", async () => {

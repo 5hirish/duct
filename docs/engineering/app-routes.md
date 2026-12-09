@@ -282,11 +282,23 @@ What each screen leads with:
 - **Record is there only when the shell can record** (#701, `lib/recorder.js`).
   The shell's `recorder` capability shows Record beside New video; no shell
   has it yet, so the screens are walked in `/preview` on a stand-in that keeps
-  the same contract. The page names a source id, track switches and a folder
+  the same contract. The page names a pick's id, track switches and a folder
   grant, never a path, and the shell draws the stop bar a page cannot hide.
   While it records, Record becomes Stop with a clock; saved, the dialog opens
   on the file with Edit in Editor Studio, and the file is not offered again
   as a new take.
+- **What to record is chosen in Apple's own picker, and nothing gates the
+  set-up.** One button opens the picker; there the choice is the permission,
+  so Duct never asks for Screen Recording and never lists a person's windows
+  (a test on a real Mac decided it: #701). The rest is asked where it is
+  used: macOS asks for the mic and the camera in place as the set-up opens,
+  and a pill shows what will really record (`liveTracks`). Clicks need a
+  switch in System Settings and may restart Duct, so they are never asked
+  unprompted: the Clicks pill leads to a screen that shows the way. The click
+  track is clicks only, never the keyboard, and that screen says so.
+- **A window or an app carries only its own sound; a screen carries all of
+  it.** That is how Apple's capture works, so there is no setting for it: one
+  line under the pills says so when it applies (`soundIsNarrow`).
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
 - **Publishing goes computer to scheduler, never through Duct.** The page

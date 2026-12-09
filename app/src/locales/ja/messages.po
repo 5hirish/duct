@@ -1908,6 +1908,10 @@ msgstr "スケジュール実行が途中で中断されました"
 msgid "A scheduled run was skipped"
 msgstr "スケジュール実行がスキップされました"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "A screen, a window or an app"
+msgstr "画面、ウインドウ、またはアプリ"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "サインインリクエストは10分間有効です。エージェントからやり直してください。"
@@ -1921,12 +1925,12 @@ msgid "a source"
 msgstr "ソース"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
-msgstr "停止ボタンは常に最前面に表示されます。録画はこの Mac の {folderName} に保存されます。"
+#~ msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
+#~ msgstr "停止ボタンは常に最前面に表示されます。録画はこの Mac の {folderName} に保存されます。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
-msgstr "停止ボタンは常に最前面に表示されます。録画はこの Mac の、選んだフォルダに保存されます。"
+#~ msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
+#~ msgstr "停止ボタンは常に最前面に表示されます。録画はこの Mac の、選んだフォルダに保存されます。"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "A styled page with its own charts and sortable tables. Costs more to write, reads better, forwards as one file"
@@ -2476,8 +2480,8 @@ msgid "Allow it in your browser"
 msgstr "ブラウザで許可する"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Allowed"
-msgstr "許可済み"
+#~ msgid "Allowed"
+#~ msgstr "許可済み"
 
 #: src/lib/contentFeedLabels.js
 msgid "Already on a plan"
@@ -3396,10 +3400,13 @@ msgstr "行動喚起"
 msgid "camera"
 msgstr "カメラ"
 
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Camera"
 msgstr "カメラ"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Camera, voice and computer sound each save on their own track."
+msgstr "カメラ、声、パソコンの音はそれぞれ別のトラックに保存されます。"
 
 #: src/components/GoogleAdsReport.js
 msgid "Campaign"
@@ -3502,6 +3509,7 @@ msgstr "カテゴリ"
 #~ msgstr "カテゴリスコア"
 
 #: src/components/connections/EndpointProviderCard.jsx
+#: src/components/editor/RecordSetup.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Change"
 msgstr "変更"
@@ -3682,8 +3690,8 @@ msgid "Checking the request…"
 msgstr "リクエストを確認中…"
 
 #: src/components/editor/RecordDialog.jsx
-msgid "Checking what this Mac lets Duct record."
-msgstr "この Mac で Duct が録画できる内容を確認しています。"
+#~ msgid "Checking what this Mac lets Duct record."
+#~ msgstr "この Mac で Duct が録画できる内容を確認しています。"
 
 #: src/app/invite/[token]/page.jsx
 msgid "Checking your invitation…"
@@ -3699,8 +3707,8 @@ msgid "Checking…"
 msgstr "確認中…"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Chimes, videos, music"
-msgstr "通知音、動画、音楽"
+#~ msgid "Chimes, videos, music"
+#~ msgstr "通知音、動画、音楽"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Choose \"Only select repositories\", then read-only access to Contents, Pull requests, Issues and Metadata. Duct only ever reads."
@@ -3732,8 +3740,8 @@ msgid "Choose camera"
 msgstr "カメラを選択"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Choose computer sound"
-msgstr "パソコンの音を選択"
+#~ msgid "Choose computer sound"
+#~ msgstr "パソコンの音を選択"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Choose mic"
@@ -3754,6 +3762,10 @@ msgstr "GitHubでリポジトリを選択してください。Ductには、選�
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Choose them for tiers"
 msgstr "ティアで選ぶ"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose what to record"
+msgstr "録画する対象を選ぶ"
 
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Choose which accounts this project posts to — they're pre-selected when scheduling and used for analytics."
@@ -3801,9 +3813,14 @@ msgstr "取り消し線の付いた箇所をクリックすると残せます。
 msgid "Clicks"
 msgstr "クリック数"
 
+#: src/components/editor/RecordSetup.jsx
+msgctxt "recorder track"
+msgid "Clicks"
+msgstr "クリック"
+
 #: src/components/editor/RecordPermissions.jsx
-msgid "Clicks and typing"
-msgstr "クリックと入力"
+#~ msgid "Clicks and typing"
+#~ msgstr "クリックと入力"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
@@ -3866,8 +3883,8 @@ msgid "Colors and style applied to images and slides."
 msgstr "画像とスライドに適用される色とスタイル。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Come back here. If macOS asks, choose Quit & Reopen"
-msgstr "ここに戻ってきてください。macOS に聞かれたら「終了して再度開く」を選びます"
+#~ msgid "Come back here. If macOS asks, choose Quit & Reopen"
+#~ msgstr "ここに戻ってきてください。macOS に聞かれたら「終了して再度開く」を選びます"
 
 #: src/app/(app)/connections/page.jsx
 #~ msgid "Coming soon"
@@ -4344,7 +4361,6 @@ msgstr "コンテキスト使用率: {percent} パーセント"
 msgid "Context window"
 msgstr "コンテキストウィンドウ"
 
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
 msgstr "続行"
@@ -5392,8 +5408,8 @@ msgid "Duct could not reach the scheduler to send the video. Check your connecti
 msgstr "動画を送るためのスケジューラーに Duct が接続できませんでした。接続を確認して、もう一度公開してください。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Duct could not see a screen. Turn recording on again in System Settings."
-msgstr "Duct が画面を認識できませんでした。システム設定で録画をもう一度オンにしてください。"
+#~ msgid "Duct could not see a screen. Turn recording on again in System Settings."
+#~ msgstr "Duct が画面を認識できませんでした。システム設定で録画をもう一度オンにしてください。"
 
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
@@ -5594,8 +5610,8 @@ msgstr "Duct はソースを再度読み込み、{since} 以降の変更点を�
 #~ msgstr "Duct があなたの作業を読み、ノイズを除いて、見つけたストーリーを表示します。どれを伝えるかはあなたが選び、承認するまで計画は何も変わりません。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Duct records only when you press Record"
-msgstr "Duct は「録画」を押したときだけ録画します"
+#~ msgid "Duct records only when you press Record"
+#~ msgstr "Duct は「録画」を押したときだけ録画します"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
@@ -5612,6 +5628,10 @@ msgstr "Ductはあなた自身のアカウントで動くため、監査にか�
 #: src/app/(app)/settings/models/page.jsx
 msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
 msgstr "Ductはお客様自身のプロバイダーキーで実行されます。以下に貼り付けてください。そのカードにはキーの保管場所が表示されます。プロバイダーが提供している場合は、制限付きまたは予算上限付きのキーを使用してください。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Duct saves where and when you click, in a file beside the recording on this Mac, and never what you type. macOS words this switch as keyboard access."
+msgstr "Duct が保存するのはクリックした場所とタイミングだけで、この Mac 上の録画と同じ場所のファイルに保存します。入力した内容は保存しません。macOS ではこのスイッチがキーボードへのアクセスと表示されます。"
 
 #: src/components/content/PostViewport.jsx
 msgid "Duct scores the opening, the flow and what people would do with it, and your personas say whether they would stop."
@@ -5632,6 +5652,10 @@ msgstr "Duct が録画を文字起こしし、カットする箇所を提案し�
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct は、禁止ワードを使用している X または LinkedIn の下書きを保存せず、どのワードが使用されているかを伝えます。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
+msgstr "Duct はクリックした場所を拡大します。システム設定で一度オンにするだけです。"
 
 #: src/components/connections/McpServers.jsx
 #~ msgid "Duct's agent stops using its tools straight away, in every project you own. Connecting it again means signing in again."
@@ -6077,8 +6101,8 @@ msgstr "全検出事項"
 #~ msgstr "<0>{projectName}</0>で変更されたすべての内容 — 誰が提案し、誰が承認し、何が適用またはロールバックされたか。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Everything this Mac plays"
-msgstr "この Mac で再生されるすべての音"
+#~ msgid "Everything this Mac plays"
+#~ msgstr "この Mac で再生されるすべての音"
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "Everything your agents have produced for <0>{projectName}</0> — reports, documents, exports. Stored durably; open one to view, download, or continue its chat."
@@ -7341,6 +7365,14 @@ msgstr "サインインを求められた場合、それはブラウザで行わ
 msgid "If it’s saved you time, a star on GitHub helps the next team find it."
 msgstr "もし時間を節約できたなら、GitHubでの星が次のチームがDuctを見つけるのに役立ちます。"
 
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "If macOS asks, choose Quit & Reopen, then press Record again"
+#~ msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and choose again"
+msgstr "macOS に聞かれたら「終了して再度開く」を選びます。Duct が開き直ったら「録画」を押して、もう一度選んでください"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "If you also let it work on your behalf, only what you tick"
 msgstr "代理操作も許可する場合、チェックを入れた項目のみ"
@@ -7463,6 +7495,10 @@ msgstr "業界"
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Initial audit"
 msgstr "初回監査"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Input Monitoring"
+msgstr "入力監視"
 
 #: src/components/LocalInsightDetail.jsx
 msgid "Insight not found"
@@ -7917,8 +7953,12 @@ msgid "Let Duct decide"
 msgstr "Ductに任せる"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Let Duct record your screen"
-msgstr "Duct に画面の録画を許可"
+#~ msgid "Let Duct record your screen"
+#~ msgstr "Duct に画面の録画を許可"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Let Duct see where you click"
+msgstr "クリックした場所を Duct に知らせる"
 
 #: src/app/(app)/settings/agents/page.jsx
 msgid "Let the coding agent in your repo describe your product to Duct."
@@ -8326,8 +8366,12 @@ msgid "Lowercase, numbers, hyphens only"
 msgstr "小文字、数字、ハイフンのみ"
 
 #: src/components/editor/RecordDialog.jsx
-msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
-msgstr "macOS が Duct の画面録画の許可をオフにしました。もう一度オンにしてから録画してください。"
+#~ msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
+#~ msgstr "macOS が Duct の画面録画の許可をオフにしました。もう一度オンにしてから録画してください。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "macOS says this lets an app see your keyboard. Duct saves where and when you click, never what you type."
+#~ msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Made a video clip"
@@ -8565,7 +8609,6 @@ msgstr "方法"
 msgid "Mic"
 msgstr "マイク"
 
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Microphone"
 msgstr "マイク"
@@ -8996,8 +9039,8 @@ msgid "No API key needed"
 msgstr "APIキーは不要です"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "No apps are open."
-msgstr "開いているアプリはありません。"
+#~ msgid "No apps are open."
+#~ msgstr "開いているアプリはありません。"
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "No artifacts yet"
@@ -9049,8 +9092,8 @@ msgid "No competitor research was returned for this audit."
 msgstr "この監査では競合調査は返されませんでした。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "No computer sound"
-msgstr "パソコンの音なし"
+#~ msgid "No computer sound"
+#~ msgstr "パソコンの音なし"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "No conversations yet."
@@ -9338,8 +9381,8 @@ msgstr "ビューポートが設定されていません。"
 #~ msgstr "ウェブサイトURLなし"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "No windows are open."
-msgstr "開いているウインドウはありません。"
+#~ msgid "No windows are open."
+#~ msgstr "開いているウインドウはありません。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
@@ -9480,7 +9523,6 @@ msgid "Not my voice"
 msgstr "私の声ではない"
 
 #: src/components/editor/NewTakeNotice.jsx
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -10103,8 +10145,8 @@ msgid "Ongoing"
 msgstr "進行中"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Only {name}"
-msgstr "{name} のみ"
+#~ msgid "Only {name}"
+#~ msgstr "{name} のみ"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Only {words} words in the first response"
@@ -10867,8 +10909,8 @@ msgstr "Duct が使えるモデルを最大 {MAX_MODELS} 個選んでくださ�
 #~ msgstr "中断したところから再開"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Pick what to show. Camera, voice and sound each save on their own track."
-msgstr "表示するものを選んでください。カメラ、声、音はそれぞれ別のトラックに保存されます。"
+#~ msgid "Pick what to show. Camera, voice and sound each save on their own track."
+#~ msgstr "表示するものを選んでください。カメラ、声、音はそれぞれ別のトラックに保存されます。"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Pick what you’d like done. We’ll scope it and follow up."
@@ -11217,7 +11259,7 @@ msgstr "主要なSEO目標"
 msgid "Print report"
 msgstr "レポートを印刷"
 
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Privacy & Security"
 msgstr "プライバシーとセキュリティ"
 
@@ -11881,7 +11923,6 @@ msgstr "再接続中…"
 msgid "Record"
 msgstr "録画"
 
-#: src/components/editor/RecordDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Record a video"
 msgstr "動画を録画"
@@ -11889,6 +11930,10 @@ msgstr "動画を録画"
 #: src/components/editor/RecordDialog.jsx
 msgid "Record again"
 msgstr "もう一度録画"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Record without clicks"
+msgstr "クリックなしで録画"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "recorded"
@@ -13088,12 +13133,12 @@ msgid "Screen"
 msgstr "画面"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Screen & System Audio Recording"
-msgstr "画面収録とシステムオーディオ録音"
+#~ msgid "Screen & System Audio Recording"
+#~ msgstr "画面収録とシステムオーディオ録音"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Screen and computer sound"
-msgstr "画面とパソコンの音"
+#~ msgid "Screen and computer sound"
+#~ msgstr "画面とパソコンの音"
 
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
@@ -14100,6 +14145,10 @@ msgstr "問題が発生しました"
 #~ msgid "Soon"
 #~ msgstr "近日公開"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."
+msgstr "音は {name} のものだけです。Mac で再生されるすべての音を録るには、画面を選んでください。"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Source"
 msgstr "ソース"
@@ -14414,7 +14463,7 @@ msgstr "広告やタグアカウントへの変更を提案します。Ductで�
 msgid "Switch account"
 msgstr "アカウントを切り替える"
 
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Switch on <0>Duct</0>. Your Mac may ask for your password"
 msgstr "<0>Duct</0> をオンにします。Mac からパスワードを求められることがあります"
 
@@ -14812,8 +14861,8 @@ msgid "The app is online but Duct's servers are not responding. This is usually 
 msgstr "アプリはオンラインですが、Ductのサーバーが応答していません。通常、これは一時的なものです。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "The app you picked"
-msgstr "選んだアプリ"
+#~ msgid "The app you picked"
+#~ msgstr "選んだアプリ"
 
 #: src/lib/siteHealthCopy.js
 msgid "The areas of the site, each filled to its score, weakest first"
@@ -15236,8 +15285,8 @@ msgid "The video was not published. Check your connection, then publish again."
 msgstr "動画は公開されませんでした。接続を確認して、もう一度公開してください。"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "The window you picked"
-msgstr "選んだウインドウ"
+#~ msgid "The window you picked"
+#~ msgstr "選んだウインドウ"
 
 #: src/components/editor/RecordDialog.jsx
 msgid "The window you were recording closed, so the recording stopped."
@@ -15753,8 +15802,8 @@ msgid "To publish from here, connect a scheduler."
 msgstr "ここから公開するには、スケジューラーを接続してください。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "To zoom where you click. Optional"
-msgstr "クリックした場所をズームするため。任意"
+#~ msgid "To zoom where you click. Optional"
+#~ msgstr "クリックした場所をズームするため。任意"
 
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
@@ -15917,8 +15966,7 @@ msgstr "もう一度試しても解決しません。代わりにGitHubカード
 #~ msgid "Turn off to audit a different business or competitor — only the fields below are used."
 #~ msgstr "別のビジネスや競合他社を監査するにはオフにしてください — 以下のフィールドのみが使用されます。"
 
-#: src/components/editor/RecordDialog.jsx
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on"
 msgstr "オンにする"
 
@@ -15926,7 +15974,7 @@ msgstr "オンにする"
 msgid "Turn on notifications"
 msgstr "通知をオンにする"
 
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on opens <0>{where}</0>"
 msgstr "「オンにする」で <0>{where}</0> が開きます"
 
@@ -16812,8 +16860,8 @@ msgid "What to remember"
 msgstr "記憶する内容"
 
 #: src/components/editor/RecordSetup.jsx
-msgid "What to show"
-msgstr "表示するもの"
+#~ msgid "What to show"
+#~ msgstr "表示するもの"
 
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
@@ -16832,8 +16880,8 @@ msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads
 msgstr "あなたが公開したもの: ブログ、Substack、変更履歴ページ、YouTubeのアップロード。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "What you show and what your Mac plays"
-msgstr "表示する内容と Mac で再生される音"
+#~ msgid "What you show and what your Mac plays"
+#~ msgstr "表示する内容と Mac で再生される音"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "What you uniquely offer."
@@ -16909,8 +16957,8 @@ msgid "Where the funnel actually breaks"
 msgstr "ファネルが実際に破綻している場所"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Where to find it"
-msgstr "設定の場所"
+#~ msgid "Where to find it"
+#~ msgstr "設定の場所"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Where to find these credentials"
@@ -17401,8 +17449,8 @@ msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct
 msgstr "ChatGPTからサインアウトしたか、Ductを削除しました。再度サインインすると、Ductは中断したところから再開します。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "You turn this on once, in System Settings. After that, Record starts in one click."
-msgstr "システム設定で一度オンにするだけです。その後は「録画」をクリックするだけで始まります。"
+#~ msgid "You turn this on once, in System Settings. After that, Record starts in one click."
+#~ msgstr "システム設定で一度オンにするだけです。その後は「録画」をクリックするだけで始まります。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"
@@ -17623,8 +17671,8 @@ msgid "Your exports, decks and recordings live in folders. Duct reads them on th
 msgstr "エクスポート、スライド資料、録音はフォルダ内に保存されます。Ductはこのコンピュータ上でそれらを読み込み、作成したものを同じ場所に保存します。アップロードは一切行われません。"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Your face in the corner. Optional"
-msgstr "画面の隅に自分の顔。任意"
+#~ msgid "Your face in the corner. Optional"
+#~ msgstr "画面の隅に自分の顔。任意"
 
 #: src/lib/contentFeedLabels.js
 msgid "Your feeds"
@@ -17669,6 +17717,10 @@ msgstr "最後の変更は保存されませんでした。接続を確認して
 #: src/components/connections/ProviderCard.jsx
 msgid "Your Mac didn’t let Duct read this key. Choose Try again, and when your Mac asks for your password, pick <0>Always Allow</0> so it won’t ask again. Or paste the key again and save."
 msgstr "MacがこのキーをDuctに読み取らせませんでした。「再試行」を選び、Macからパスワードを求められたら<0>常に許可</0>を選んでください。以後は確認されなくなります。または、キーをもう一度貼り付けて保存してください。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
+msgstr "Mac の選択画面が開きませんでした。もう一度試し、2 回続く場合は Duct を再起動してください。"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -17828,8 +17880,20 @@ msgid "your videos"
 msgstr "動画"
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Your voice"
-msgstr "あなたの声"
+#~ msgid "Your voice"
+#~ msgstr "あなたの声"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded: no microphone is connected."
+msgstr "声は録音されません：マイクが接続されていません。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded: the mic is switched off for Duct in System Settings. Press Mic to open it."
+msgstr "声は録音されません：システム設定で Duct のマイクがオフになっています。「マイク」を押すと設定が開きます。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded. Press Mic to turn it on."
+msgstr "声は録音されません。「マイク」を押してオンにしてください。"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx

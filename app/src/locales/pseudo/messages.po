@@ -1902,6 +1902,10 @@ msgstr ""
 msgid "A scheduled run was skipped"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "A screen, a window or an app"
+msgstr ""
+
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr ""
@@ -1915,12 +1919,12 @@ msgid "a source"
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
-msgstr ""
+#~ msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
+#~ msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
-msgstr ""
+#~ msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
+#~ msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "A styled page with its own charts and sortable tables. Costs more to write, reads better, forwards as one file"
@@ -2470,8 +2474,8 @@ msgid "Allow it in your browser"
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Allowed"
-msgstr ""
+#~ msgid "Allowed"
+#~ msgstr ""
 
 #: src/lib/contentFeedLabels.js
 msgid "Already on a plan"
@@ -3390,9 +3394,12 @@ msgstr ""
 msgid "camera"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Camera"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Camera, voice and computer sound each save on their own track."
 msgstr ""
 
 #: src/components/GoogleAdsReport.js
@@ -3496,6 +3503,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/connections/EndpointProviderCard.jsx
+#: src/components/editor/RecordSetup.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Change"
 msgstr ""
@@ -3676,8 +3684,8 @@ msgid "Checking the request…"
 msgstr ""
 
 #: src/components/editor/RecordDialog.jsx
-msgid "Checking what this Mac lets Duct record."
-msgstr ""
+#~ msgid "Checking what this Mac lets Duct record."
+#~ msgstr ""
 
 #: src/app/invite/[token]/page.jsx
 msgid "Checking your invitation…"
@@ -3693,8 +3701,8 @@ msgid "Checking…"
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Chimes, videos, music"
-msgstr ""
+#~ msgid "Chimes, videos, music"
+#~ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 msgid "Choose \"Only select repositories\", then read-only access to Contents, Pull requests, Issues and Metadata. Duct only ever reads."
@@ -3726,8 +3734,8 @@ msgid "Choose camera"
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Choose computer sound"
-msgstr ""
+#~ msgid "Choose computer sound"
+#~ msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Choose mic"
@@ -3747,6 +3755,10 @@ msgstr ""
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Choose them for tiers"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose what to record"
 msgstr ""
 
 #: src/components/content/AccountsTab.jsx
@@ -3795,9 +3807,14 @@ msgstr ""
 msgid "Clicks"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
-msgid "Clicks and typing"
+#: src/components/editor/RecordSetup.jsx
+msgctxt "recorder track"
+msgid "Clicks"
 msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Clicks and typing"
+#~ msgstr ""
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
@@ -3860,8 +3877,8 @@ msgid "Colors and style applied to images and slides."
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Come back here. If macOS asks, choose Quit & Reopen"
-msgstr ""
+#~ msgid "Come back here. If macOS asks, choose Quit & Reopen"
+#~ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 #~ msgid "Coming soon"
@@ -4338,7 +4355,6 @@ msgstr ""
 msgid "Context window"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
 msgstr ""
@@ -5386,8 +5402,8 @@ msgid "Duct could not reach the scheduler to send the video. Check your connecti
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Duct could not see a screen. Turn recording on again in System Settings."
-msgstr ""
+#~ msgid "Duct could not see a screen. Turn recording on again in System Settings."
+#~ msgstr ""
 
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
@@ -5588,8 +5604,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Duct records only when you press Record"
-msgstr ""
+#~ msgid "Duct records only when you press Record"
+#~ msgstr ""
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
@@ -5605,6 +5621,10 @@ msgstr ""
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
+msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Duct saves where and when you click, in a file beside the recording on this Mac, and never what you type. macOS words this switch as keyboard access."
 msgstr ""
 
 #: src/components/content/PostViewport.jsx
@@ -5625,6 +5645,10 @@ msgstr ""
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
+msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
 msgstr ""
 
 #: src/components/connections/McpServers.jsx
@@ -6071,8 +6095,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Everything this Mac plays"
-msgstr ""
+#~ msgid "Everything this Mac plays"
+#~ msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "Everything your agents have produced for <0>{projectName}</0> — reports, documents, exports. Stored durably; open one to view, download, or continue its chat."
@@ -7335,6 +7359,14 @@ msgstr ""
 msgid "If it’s saved you time, a star on GitHub helps the next team find it."
 msgstr ""
 
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "If macOS asks, choose Quit & Reopen, then press Record again"
+#~ msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and choose again"
+msgstr ""
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "If you also let it work on your behalf, only what you tick"
 msgstr ""
@@ -7456,6 +7488,10 @@ msgstr ""
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Initial audit"
+msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Input Monitoring"
 msgstr ""
 
 #: src/components/LocalInsightDetail.jsx
@@ -7911,7 +7947,11 @@ msgid "Let Duct decide"
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Let Duct record your screen"
+#~ msgid "Let Duct record your screen"
+#~ msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Let Duct see where you click"
 msgstr ""
 
 #: src/app/(app)/settings/agents/page.jsx
@@ -8320,8 +8360,12 @@ msgid "Lowercase, numbers, hyphens only"
 msgstr ""
 
 #: src/components/editor/RecordDialog.jsx
-msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
-msgstr ""
+#~ msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
+#~ msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "macOS says this lets an app see your keyboard. Duct saves where and when you click, never what you type."
+#~ msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Made a video clip"
@@ -8559,7 +8603,6 @@ msgstr ""
 msgid "Mic"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Microphone"
 msgstr ""
@@ -8990,8 +9033,8 @@ msgid "No API key needed"
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "No apps are open."
-msgstr ""
+#~ msgid "No apps are open."
+#~ msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "No artifacts yet"
@@ -9043,8 +9086,8 @@ msgid "No competitor research was returned for this audit."
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "No computer sound"
-msgstr ""
+#~ msgid "No computer sound"
+#~ msgstr ""
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "No conversations yet."
@@ -9332,8 +9375,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "No windows are open."
-msgstr ""
+#~ msgid "No windows are open."
+#~ msgstr ""
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
@@ -9474,7 +9517,6 @@ msgid "Not my voice"
 msgstr ""
 
 #: src/components/editor/NewTakeNotice.jsx
-#: src/components/editor/RecordPermissions.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -10097,8 +10139,8 @@ msgid "Ongoing"
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Only {name}"
-msgstr ""
+#~ msgid "Only {name}"
+#~ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Only {words} words in the first response"
@@ -10861,8 +10903,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "Pick what to show. Camera, voice and sound each save on their own track."
-msgstr ""
+#~ msgid "Pick what to show. Camera, voice and sound each save on their own track."
+#~ msgstr ""
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Pick what you’d like done. We’ll scope it and follow up."
@@ -11211,7 +11253,7 @@ msgstr ""
 msgid "Print report"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Privacy & Security"
 msgstr ""
 
@@ -11875,13 +11917,16 @@ msgstr ""
 msgid "Record"
 msgstr ""
 
-#: src/components/editor/RecordDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Record a video"
 msgstr ""
 
 #: src/components/editor/RecordDialog.jsx
 msgid "Record again"
+msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Record without clicks"
 msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
@@ -13082,12 +13127,12 @@ msgid "Screen"
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Screen & System Audio Recording"
-msgstr ""
+#~ msgid "Screen & System Audio Recording"
+#~ msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Screen and computer sound"
-msgstr ""
+#~ msgid "Screen and computer sound"
+#~ msgstr ""
 
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
@@ -14094,6 +14139,10 @@ msgstr ""
 #~ msgid "Soon"
 #~ msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."
+msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 msgid "Source"
 msgstr ""
@@ -14408,7 +14457,7 @@ msgstr ""
 msgid "Switch account"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Switch on <0>Duct</0>. Your Mac may ask for your password"
 msgstr ""
 
@@ -14806,8 +14855,8 @@ msgid "The app is online but Duct's servers are not responding. This is usually 
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "The app you picked"
-msgstr ""
+#~ msgid "The app you picked"
+#~ msgstr ""
 
 #: src/lib/siteHealthCopy.js
 msgid "The areas of the site, each filled to its score, weakest first"
@@ -15230,8 +15279,8 @@ msgid "The video was not published. Check your connection, then publish again."
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "The window you picked"
-msgstr ""
+#~ msgid "The window you picked"
+#~ msgstr ""
 
 #: src/components/editor/RecordDialog.jsx
 msgid "The window you were recording closed, so the recording stopped."
@@ -15747,8 +15796,8 @@ msgid "To publish from here, connect a scheduler."
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "To zoom where you click. Optional"
-msgstr ""
+#~ msgid "To zoom where you click. Optional"
+#~ msgstr ""
 
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
@@ -15911,8 +15960,7 @@ msgstr ""
 #~ msgid "Turn off to audit a different business or competitor — only the fields below are used."
 #~ msgstr ""
 
-#: src/components/editor/RecordDialog.jsx
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on"
 msgstr ""
 
@@ -15920,7 +15968,7 @@ msgstr ""
 msgid "Turn on notifications"
 msgstr ""
 
-#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on opens <0>{where}</0>"
 msgstr ""
 
@@ -16806,8 +16854,8 @@ msgid "What to remember"
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
-msgid "What to show"
-msgstr ""
+#~ msgid "What to show"
+#~ msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
@@ -16826,8 +16874,8 @@ msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "What you show and what your Mac plays"
-msgstr ""
+#~ msgid "What you show and what your Mac plays"
+#~ msgstr ""
 
 #: src/components/content/BrandContextForm.jsx
 msgid "What you uniquely offer."
@@ -16903,8 +16951,8 @@ msgid "Where the funnel actually breaks"
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Where to find it"
-msgstr ""
+#~ msgid "Where to find it"
+#~ msgstr ""
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Where to find these credentials"
@@ -17395,8 +17443,8 @@ msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "You turn this on once, in System Settings. After that, Record starts in one click."
-msgstr ""
+#~ msgid "You turn this on once, in System Settings. After that, Record starts in one click."
+#~ msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"
@@ -17617,8 +17665,8 @@ msgid "Your exports, decks and recordings live in folders. Duct reads them on th
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Your face in the corner. Optional"
-msgstr ""
+#~ msgid "Your face in the corner. Optional"
+#~ msgstr ""
 
 #: src/lib/contentFeedLabels.js
 msgid "Your feeds"
@@ -17662,6 +17710,10 @@ msgstr ""
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Your Mac didn’t let Duct read this key. Choose Try again, and when your Mac asks for your password, pick <0>Always Allow</0> so it won’t ask again. Or paste the key again and save."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
 msgstr ""
 
 #: src/components/memory/MemoryPage.jsx
@@ -17822,7 +17874,19 @@ msgid "your videos"
 msgstr ""
 
 #: src/components/editor/RecordPermissions.jsx
-msgid "Your voice"
+#~ msgid "Your voice"
+#~ msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded: no microphone is connected."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded: the mic is switched off for Duct in System Settings. Press Mic to open it."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded. Press Mic to turn it on."
 msgstr ""
 
 #: src/app/(start)/start/page.jsx

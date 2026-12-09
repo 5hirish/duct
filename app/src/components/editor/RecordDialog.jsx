@@ -1,9 +1,15 @@
 "use client";
 
-// Record in Duct (#701), one dialog for the whole walk: the first-time
-// permission, the set-up, and the recording saved (or why not). While it
-// records the dialog is closed: the person is on their own screen, with the
-// shell's stop bar on top, and /editor shows a Stop of its own.
+// Record in Duct (#701), one dialog for the whole walk: the set-up, the way
+// to switch clicks on for whoever asks for it, and the recording saved (or
+// why not). While it records the dialog is closed: the person is on their own
+// screen, with the shell's stop bar on top, and /editor shows a Stop of its own.
+//
+// Nothing gates the set-up: what to record is chosen in Apple's picker, which
+// needs no permission, and the rest is asked where it is used. This dialog
+// holds what macOS allows and reads it again whenever the window comes back
+// to the front, since every answer is given outside it (a macOS prompt,
+// System Settings).
 //
 // Saved, the one thing to do next is Edit in Editor Studio, which measures
 // the file and opens it with its cuts on the way, the same as Edit on any
@@ -15,11 +21,11 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { titleFromPath } from "@/lib/editor";
-import { RecordCode, RecordPhase, Track, needsAccess } from "@/lib/recorder";
+import { Access, RecordCode, RecordPhase, Track, allowed, rememberTracks, rememberedTracks } from "@/lib/recorder";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import RecordPermissions from "./RecordPermissions";
+import RecordClicksAccess from "./RecordClicksAccess";
 import RecordSetup from "./RecordSetup";
 import RecordingThumb from "./RecordingThumb";
 
@@ -33,7 +39,6 @@ const TRACK_NAMES = {
 
 // Why a recording did not start or stopped early, and what to do about it.
 const FAILED = {
-  [RecordCode.NO_ACCESS]: msg`macOS has switched off Duct’s permission to record the screen. Turn it on again, then record.`,
   [RecordCode.NO_SPACE]: msg`This Mac is out of space. Free some up, then record again.`,
   [RecordCode.SOURCE_GONE]: msg`The window you were recording closed, so the recording stopped.`,
   [RecordCode.REVOKED]: msg`The folder for recordings is no longer attached. Attach one, then record again.`,
@@ -41,7 +46,7 @@ const FAILED = {
   [RecordCode.FAILED]: msg`Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct.`,
 };
 
-const WIDTH = { access: "max-w-4xl", setup: "max-w-2xl", saved: "max-w-xl", failed: "max-w-md", wait: "max-w-2xl" };
+const WIDTH = { setup: "max-w-2xl", clicks: "max-w-xl", saved: "max-w-xl", failed: "max-w-md" };
 
 /**
  * @param open, onOpenChange  The dialog's state.
@@ -54,40 +59,74 @@ const WIDTH = { access: "max-w-4xl", setup: "max-w-2xl", saved: "max-w-xl", fail
  * @param glanceWith  The helper's side of the picture, replaceable for the preview.
  */
 export default function RecordDialog({ open, onOpenChange, recorder, recording, folder, onAttach, opening = false, onEdit, glanceWith }) {
+  // What macOS allows, or null while it is asked.
   const [access, setAccess] = useState(null);
-  // Whether this opening starts on the permission screen: decided by the
-  // first answer, then kept until Continue, so a person who turns the screen
-  // on still sees it ticked, and can turn on clicks, before moving on.
-  const [gated, setGated] = useState(null);
+  // What was picked in Apple's picker, kept here so the clicks screen does not lose it.
+  const [source, setSource] = useState(null);
+  const [clicksGuide, setClicksGuide] = useState(false);
   const [starting, setStarting] = useState(false);
   const { phase, file } = recording;
 
   const recheck = useCallback(() => {
-    recorder.access().then(setAccess, () => setAccess({}));
+    const read = (answer) => {
+      const next = answer || {};
+      setAccess(next);
+      return next;
+    };
+    return recorder.access().then(read, () => read(null));
   }, [recorder]);
 
   // Asked each time the dialog opens: a permission can be taken back between two recordings.
   useEffect(() => {
     if (!open) return;
     setAccess(null);
-    setGated(null);
+    setSource(null);
+    setClicksGuide(false);
     recheck();
   }, [open, recheck]);
 
+  // And each time the window comes back to the front: from a macOS prompt, or
+  // from System Settings with a switch turned on.
   useEffect(() => {
-    if (access !== null && gated === null) setGated(needsAccess(access));
-  }, [access, gated]);
+    if (!open) return undefined;
+    const again = () => {
+      if (document.visibilityState !== "hidden") recheck();
+    };
+    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [open, recheck]);
+
+  // Clicks switched on while its screen was up: back to the set-up, where the pill is now on.
+  const clicksAllowed = allowed(access, Access.INPUT);
+  useEffect(() => {
+    if (clicksAllowed) setClicksGuide(false);
+  }, [clicksAllowed]);
+
+  const allow = useCallback(
+    async (kind) => {
+      try {
+        await recorder.allow(kind);
+      } catch {
+        /* the answer is read again either way */
+      }
+      return recheck();
+    },
+    [recorder, recheck],
+  );
+
+  // Wanted from now on: if macOS restarts Duct to apply the switch, the pill
+  // is on the next time Record is pressed.
+  function allowClicks() {
+    rememberTracks({ ...rememberedTracks(), clicks: true });
+    return allow(Access.INPUT);
+  }
 
   const done = phase === RecordPhase.SAVED || (phase === RecordPhase.FAILED && file);
-  const step = done
-    ? "saved"
-    : phase === RecordPhase.FAILED
-      ? "failed"
-      : gated === null
-        ? "wait"
-        : gated
-          ? "access"
-          : "setup";
+  const step = done ? "saved" : phase === RecordPhase.FAILED ? "failed" : clicksGuide ? "clicks" : "setup";
 
   function close(next) {
     if (!next && (phase === RecordPhase.SAVED || phase === RecordPhase.FAILED)) recording.reset();
@@ -104,30 +143,19 @@ export default function RecordDialog({ open, onOpenChange, recorder, recording, 
 
   function again() {
     recording.reset();
-    setAccess(null);
-    setGated(null);
+    setSource(null);
+    setClicksGuide(false);
     recheck();
   }
 
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className={`${WIDTH[step]} gap-5`}>
-        {step === "wait" && (
-          <>
-            <DialogHeader>
-              <DialogTitle><Trans>Record a video</Trans></DialogTitle>
-              <DialogDescription className="sr-only"><Trans>Checking what this Mac lets Duct record.</Trans></DialogDescription>
-            </DialogHeader>
-            <div className="flex justify-center py-10"><Spinner /></div>
-          </>
-        )}
-        {step === "access" && (
-          <RecordPermissions access={access} folderName={folder?.name || null} onAllow={(kind) => recorder.allow(kind)} onRecheck={recheck}
-            onContinue={() => setGated(false)} onCancel={() => close(false)} />
-        )}
         {step === "setup" && (
-          <RecordSetup recorder={recorder} folder={folder} starting={starting} onStart={start} onAttach={onAttach} onCancel={() => close(false)} />
+          <RecordSetup recorder={recorder} access={access} onAllow={allow} onClicks={() => setClicksGuide(true)} source={source} onSource={setSource}
+            folder={folder} starting={starting} onStart={start} onAttach={onAttach} onCancel={() => close(false)} />
         )}
+        {step === "clicks" && <RecordClicksAccess onAllow={allowClicks} onBack={() => setClicksGuide(false)} />}
         {step === "saved" && (
           <Saved file={file} code={phase === RecordPhase.FAILED ? recording.code : null} folder={folder} recorder={recorder}
             opening={opening} onEdit={onEdit} onAgain={again} glanceWith={glanceWith} />
@@ -195,9 +223,7 @@ function Failed({ code, onAgain, onClose }) {
       </DialogHeader>
       <DialogFooter>
         <Button variant="outline" onClick={onClose}><Trans>Close</Trans></Button>
-        <Button onClick={onAgain}>
-          {code === RecordCode.NO_ACCESS ? <Trans>Turn on</Trans> : <Trans>Record again</Trans>}
-        </Button>
+        <Button onClick={onAgain}><Trans>Record again</Trans></Button>
       </DialogFooter>
     </>
   );

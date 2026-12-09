@@ -1,22 +1,31 @@
 "use client";
 
-// Record a video (#701): what to show, and which tracks. A screen, a window
-// or an app, picked from pictures the shell took of each; then camera, mic
-// and the computer's sound, each a pill that turns its track on or off, with
-// a caret for its menu (which camera, which mic, whose sound).
+// Record a video (#701): what to show, and which tracks. What to show is
+// chosen in Apple's own picker, which the shell opens from one button: there
+// the choice is the permission, so nobody is sent to System Settings to let
+// Duct see the screen. Then camera, mic, the computer's sound and clicks,
+// each a pill that turns its track on or off, with a caret where there is a
+// device to choose.
+//
+// Permissions are asked where they are used. macOS asks for the mic and the
+// camera in place as the set-up opens, since the person just pressed Record;
+// one that was refused waits for a press on its pill. Clicks need a switch in
+// System Settings, so they are never asked unprompted: the pill leads to a
+// screen that shows the way. A pill shows what will really record.
 //
 // The pill is the switch and the menu is the detail, so the common case (all
-// on, the usual devices) is one press of Start recording. The choice is kept
-// for next time; the source is not, since the windows open change.
+// on, the usual devices) is two presses: choose, then Start recording. The
+// tracks are kept for next time; the pick is not, since the windows open change.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AppWindow, ChevronDown, CircleDot, FolderPlus, LayoutGrid, Mic, MicOff, Monitor, Video, VideoOff, Volume2, VolumeX,
+  AppWindow, Check, ChevronDown, CircleDot, FolderPlus, LayoutGrid, Mic, MicOff, Monitor, MousePointer2Off, MousePointerClick, Video, VideoOff,
+  Volume2, VolumeX,
 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isMac } from "@/lib/shell";
 import {
-  SoundFrom, SourceKind, firstKind, rememberTracks, rememberedTracks, startRequest, startingTracks,
+  Access, AccessState, SourceKind, allowed, liveTracks, rememberTracks, rememberedTracks, soundIsNarrow, startRequest, startingTracks, toAsk,
 } from "@/lib/recorder";
 import { pollWhileVisible } from "@/lib/visibility";
 import { Button } from "@/components/ui/button";
@@ -28,44 +37,38 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-const KINDS = [
-  { kind: SourceKind.SCREEN, Icon: Monitor },
-  { kind: SourceKind.WINDOW, Icon: AppWindow },
-  { kind: SourceKind.APP, Icon: LayoutGrid },
-];
+const KIND_ICON = {
+  [SourceKind.SCREEN]: Monitor,
+  [SourceKind.WINDOW]: AppWindow,
+  [SourceKind.APP]: LayoutGrid,
+};
 
 /**
- * @param recorder  `sources()`, `devices()` and `level(mic)` are asked here.
+ * @param recorder  `pick()`, `devices()` and `level(mic)` are asked here.
+ * @param access    `recorder.access()`, or null while it is asked.
+ * @param onAllow   (kind) => Promise: asks macOS, or opens its pane, then reads the answer again.
+ * @param onClicks  Show the way to switch clicks on, in System Settings.
+ * @param source    What was picked, or null; kept by the dialog, so the clicks screen does not lose it.
+ * @param onSource  (pick) => void.
  * @param folder    The grant recordings go into, or null: then Start waits for one.
  * @param starting  True while the shell starts recording.
  * @param onStart   (request) => void, with `startRequest`'s shape.
  * @param onAttach  Attach a folder, where none is.
  * @param onCancel  Close without recording.
  */
-export default function RecordSetup({ recorder, folder, starting, onStart, onAttach, onCancel }) {
-  const { t } = useLingui();
-  const [sources, setSources] = useState(null);
+export default function RecordSetup({ recorder, access, onAllow, onClicks, source, onSource, folder, starting, onStart, onAttach, onCancel }) {
   const [devices, setDevices] = useState(null);
-  const [kind, setKind] = useState(SourceKind.SCREEN);
-  const [picked, setPicked] = useState(null);
+  const [picking, setPicking] = useState(false);
+  const [missed, setMissed] = useState(false);
   const [trim, setTrim] = useState(true);
   const [tracks, setTracks] = useState(null);
+  const startButton = useRef(null);
+  const attachButton = useRef(null);
 
   useEffect(() => {
     let alive = true;
-    recorder.sources().then(
-      (found) => {
-        if (!alive) return;
-        setSources(found || {});
-        const first = firstKind(found);
-        setKind(first);
-        setPicked(found?.[first]?.[0]?.id || null);
-      },
-      () => alive && setSources({}),
-    );
     recorder.devices().then(
       (found) => {
         if (!alive) return;
@@ -83,14 +86,21 @@ export default function RecordSetup({ recorder, folder, starting, onStart, onAtt
     };
   }, [recorder]);
 
-  const list = sources?.[kind] || [];
-  const source = list.find((s) => s.id === picked) || null;
-
-  function choose(next) {
-    setKind(next);
-    // A tab's first picture is picked, so Start never waits on a second click.
-    if (!(sources?.[next] || []).some((s) => s.id === picked)) setPicked(sources?.[next]?.[0]?.id || null);
-  }
+  // The first time, macOS asks for the mic and then the camera, one prompt
+  // each, in place. Once per opening: a refusal is an answer, not a retry.
+  const asked = useRef(false);
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (asked.current || !tracks || !access) return;
+    asked.current = true;
+    const kinds = toAsk(tracks, access);
+    if (kinds.length === 0) return;
+    setAsking(true);
+    (async () => {
+      for (const kind of kinds) await onAllow(kind);
+      setAsking(false);
+    })();
+  }, [tracks, access, onAllow]);
 
   function set(change) {
     setTracks((prev) => {
@@ -100,63 +110,98 @@ export default function RecordSetup({ recorder, folder, starting, onStart, onAtt
     });
   }
 
-  const request = source && tracks && folder ? startRequest({ source, kind, tracks, trim, grantId: folder.grant_id }) : null;
+  // Turning a track on asks macOS where it has not said yes: a prompt in
+  // place, or the pane in System Settings for one refused before.
+  function turn(kind, change) {
+    set(change);
+    if (!allowed(access, kind)) onAllow(kind);
+  }
+
+  async function choose() {
+    setPicking(true);
+    setMissed(false);
+    try {
+      const picked = await recorder.pick();
+      // Closed without choosing: whatever was picked before stands.
+      if (picked) onSource(picked);
+    } catch {
+      setMissed(true);
+    } finally {
+      setPicking(false);
+    }
+  }
+
+  const ready = Boolean(tracks && access);
+  const live = ready ? liveTracks(tracks, access) : null;
+  const request = source && live && folder ? startRequest({ source, tracks: live, trim, grantId: folder.grant_id }) : null;
+
+  // Something picked: Enter does the next thing, which is Start, or Attach a
+  // folder where there is none. Not on every render, or a press on a pill
+  // would lose its focus.
+  const sourceId = source?.id;
+  const startable = Boolean(request);
+  const homeless = !folder;
+  useEffect(() => {
+    if (!sourceId) return;
+    if (startable) startButton.current?.focus();
+    else if (homeless) attachButton.current?.focus();
+  }, [sourceId, startable, homeless]);
 
   return (
     <>
       <DialogHeader>
         <DialogTitle><Trans>Record a video</Trans></DialogTitle>
-        <DialogDescription><Trans>Pick what to show. Camera, voice and sound each save on their own track.</Trans></DialogDescription>
+        <DialogDescription><Trans>Camera, voice and computer sound each save on their own track.</Trans></DialogDescription>
       </DialogHeader>
 
       <div className="@container flex min-w-0 flex-col gap-4">
-        <Tabs value={kind} onValueChange={choose}>
-          <TabsList aria-label={t`What to show`}>
-            {KINDS.map(({ kind: k, Icon }) => (
-              <TabsTrigger key={k} value={k} className="gap-1.5">
-                <Icon aria-hidden="true" /> <KindName kind={k} />
-                {sources && <span className="text-xs tabular-nums text-muted-foreground">{(sources[k] || []).length}</span>}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-
-        {sources === null ? (
-          <div className="grid grid-cols-2 gap-2 @md:grid-cols-3">
-            {[0, 1, 2].map((n) => <Skeleton key={n} className="aspect-[16/10] w-full rounded-lg" />)}
-          </div>
-        ) : list.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-            <NothingOpen kind={kind} />
+        {source
+          ? <Picked source={source} picking={picking} onChange={choose} />
+          : <ChooseSource picking={picking} onChoose={choose} />}
+        {missed && (
+          <p role="alert" className="text-sm text-destructive">
+            <Trans>Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct.</Trans>
           </p>
-        ) : (
-          <div role="radiogroup" aria-label={t`What to show`} className="grid max-h-[22rem] grid-cols-2 gap-2 overflow-y-auto p-0.5 @md:grid-cols-3">
-            {list.map((s) => (
-              <SourceTile key={s.id} source={s} checked={s.id === picked} onPick={() => setPicked(s.id)} />
-            ))}
-          </div>
         )}
 
         {source?.canTrim && (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-6 items-center gap-2 text-sm">
             <Checkbox checked={trim} onCheckedChange={(on) => setTrim(Boolean(on))} />
-            <span className="font-medium"><Trans>Just the page</Trans></span>
+            <span className="shrink-0 font-medium"><Trans>Just the page</Trans></span>
             <span className="min-w-0 truncate text-muted-foreground"><HidesChrome name={source.name} /></span>
           </label>
         )}
 
-        {tracks && (
-          <div className="flex flex-wrap items-center gap-2">
-            <CameraPill tracks={tracks} cameras={devices?.camera || []} set={set} />
-            <MicPill tracks={tracks} mics={devices?.mic || []} set={set} recorder={recorder} />
-            <SoundPill tracks={tracks} kind={kind} source={source} set={set} />
+        {ready ? (
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <CameraPill tracks={tracks} on={live.camera} cameras={devices?.camera || []} set={set} turn={turn} />
+              <MicPill tracks={tracks} on={live.mic} mics={devices?.mic || []} set={set} turn={turn} recorder={recorder} />
+              <SoundPill on={tracks.sound} onToggle={() => set({ sound: !tracks.sound })} />
+              <ClicksPill on={live.clicks} onToggle={() => (allowed(access, Access.INPUT) ? set({ clicks: !tracks.clicks }) : onClicks())} />
+            </div>
+            {/* A take with no voice is the mistake found too late, so it is said in words, not only by a grey pill. */}
+            {!live.mic && !asking && (
+              <p role="status" className="flex items-start gap-1.5 text-xs font-medium">
+                <MicOff className="mt-px size-3.5 shrink-0 text-warning" aria-hidden="true" />
+                <NoVoice none={(devices?.mic || []).length === 0} denied={tracks.mic && access[Access.MIC] === AccessState.DENIED} />
+              </p>
+            )}
+            {tracks.sound && soundIsNarrow(source) && (
+              <p className="text-xs text-muted-foreground"><OwnSoundOnly name={source.name} /></p>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
+            {["w-28", "w-24", "w-40", "w-20"].map((w) => <Skeleton key={w} className={cn("h-9 rounded-lg", w)} />)}
           </div>
         )}
 
         {!folder && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-3 py-2.5 text-sm">
             <span className="min-w-0 flex-1"><Trans>Recordings are saved in a folder you attach.</Trans></span>
-            <Button size="sm" variant="outline" onClick={onAttach}>
+            {/* The next thing to do once something is picked, so then it is the filled one. */}
+            <Button ref={attachButton} size="sm" variant={source ? "default" : "outline"} onClick={onAttach}>
               <FolderPlus aria-hidden="true" /> <Trans>Attach a folder</Trans>
             </Button>
           </div>
@@ -170,7 +215,8 @@ export default function RecordSetup({ recorder, folder, starting, onStart, onAtt
           </p>
         )}
         <Button variant="outline" onClick={onCancel}><Trans>Cancel</Trans></Button>
-        <Button onClick={() => onStart(request)} disabled={!request || starting}>
+        {/* Filled once it can start: until then the one filled button is the step before it. */}
+        <Button ref={startButton} variant={source && folder ? "default" : "outline"} onClick={() => onStart(request)} disabled={!request || starting}>
           {starting ? <Spinner /> : <CircleDot aria-hidden="true" />} <Trans>Start recording</Trans>
         </Button>
       </DialogFooter>
@@ -184,52 +230,87 @@ function KindName({ kind }) {
   return <Trans>Screen</Trans>;
 }
 
-function NothingOpen({ kind }) {
-  if (kind === SourceKind.WINDOW) return <Trans>No windows are open.</Trans>;
-  if (kind === SourceKind.APP) return <Trans>No apps are open.</Trans>;
-  return <Trans>Duct could not see a screen. Turn recording on again in System Settings.</Trans>;
-}
-
 function HidesChrome({ name }) {
   return <Trans>hides {name}’s tabs and address bar</Trans>;
 }
 
-// A picture of what will be recorded, as the shell took it a moment ago.
-function SourceTile({ source, checked, onPick }) {
+// Why the voice will not be in the take, and the way to put it there.
+function NoVoice({ none, denied }) {
+  if (none) return <Trans>Your voice won’t be recorded: no microphone is connected.</Trans>;
+  if (denied) return <Trans>Your voice won’t be recorded: the mic is switched off for Duct in System Settings. Press Mic to open it.</Trans>;
+  return <Trans>Your voice won’t be recorded. Press Mic to turn it on.</Trans>;
+}
+
+function OwnSoundOnly({ name }) {
+  return <Trans>Sound comes from {name} only. To record everything your Mac plays, choose a screen.</Trans>;
+}
+
+// Nothing picked yet: the one button that opens Apple's picker, and what it offers.
+function ChooseSource({ picking, onChoose }) {
   return (
-    <label className={cn(
-      "flex min-w-0 cursor-pointer flex-col gap-1 rounded-lg border p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-      checked ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40",
-    )}>
-      <input type="radio" name="record-source" className="sr-only" checked={checked} onChange={onPick} />
-      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded border border-border bg-muted">
-        {source.image ? <img src={source.image} alt="" className="absolute inset-0 size-full object-cover" /> : null}
-      </span>
-      <span className="block truncate px-0.5 text-xs">
-        <span className="font-medium">{source.name}</span> {source.detail && <span className="text-muted-foreground">{source.detail}</span>}
-      </span>
-    </label>
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-4 py-8">
+      {/* Focused, so Record then Enter opens the picker. */}
+      <Button autoFocus onClick={onChoose} disabled={picking}>
+        {picking && <Spinner />} <Trans>Choose what to record</Trans>
+      </Button>
+      <p className="text-xs text-muted-foreground"><Trans>A screen, a window or an app</Trans></p>
+    </div>
   );
 }
 
-// One track: the pill turns it on or off, the caret opens its menu.
+// What was picked, as the shell names it: its picture where the shell took
+// one, its kind's mark where it did not (small, so an empty frame never reads
+// as a broken picture). A long window title is cut to a line.
+function Picked({ source, picking, onChange }) {
+  const Icon = KIND_ICON[source.kind] || Monitor;
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-primary bg-primary/5 p-2">
+      {source.image ? (
+        <span className="relative block aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-lg border border-border bg-muted @md:w-36">
+          <img src={source.image} alt="" className="absolute inset-0 size-full object-cover" />
+        </span>
+      ) : (
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{source.name}</span>
+        <span className="block truncate text-xs text-muted-foreground">{source.detail || <KindName kind={source.kind} />}</span>
+      </span>
+      <Button size="sm" variant="outline" onClick={onChange} disabled={picking}>
+        {picking && <Spinner />} <Trans>Change</Trans>
+      </Button>
+    </div>
+  );
+}
+
+// One track: the pill turns it on or off. Where there is a device to choose,
+// a caret beside it opens the menu. On is said twice, by a tick (or the mic's
+// level) as well as the colour, and off by a crossed-out mark: with every
+// pill on there is no grey one to compare against.
 function TrackPill({ on, disabled, Icon, OffIcon, label, onToggle, menuLabel, extra, children }) {
   const Shown = on ? Icon : OffIcon;
   return (
     <div className={cn("inline-flex items-center rounded-lg border", on ? "border-primary bg-primary/5" : "border-border text-muted-foreground")}>
       <button type="button" aria-pressed={on} disabled={disabled} onClick={onToggle}
-        className="inline-flex h-9 items-center gap-1.5 rounded-l-lg pl-2.5 pr-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
-        <Shown className="size-4" aria-hidden="true" /> {label} {extra}
+        className={cn(
+          "inline-flex h-9 items-center gap-1.5 pl-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+          children ? "rounded-l-lg pr-2" : "rounded-lg pr-2.5",
+        )}>
+        <Shown className="size-4" aria-hidden="true" /> {label} {on && (extra || <Check className="size-3.5 text-brand" aria-hidden="true" />)}
       </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild disabled={disabled}>
-          <button type="button" aria-label={menuLabel}
-            className="inline-flex h-9 items-center rounded-r-lg border-l border-border px-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
-            <ChevronDown className="size-3.5" aria-hidden="true" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-72">{children}</DropdownMenuContent>
-      </DropdownMenu>
+      {children && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild disabled={disabled}>
+            <button type="button" aria-label={menuLabel}
+              className="inline-flex h-9 items-center rounded-r-lg border-l border-border px-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
+              <ChevronDown className="size-3.5" aria-hidden="true" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-72">{children}</DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 }
@@ -243,18 +324,18 @@ function Choice({ name, detail }) {
   );
 }
 
-function CameraPill({ tracks, cameras, set }) {
+function CameraPill({ tracks, on, cameras, set, turn }) {
   const { t } = useLingui();
   const none = cameras.length === 0;
   return (
-    <TrackPill on={tracks.camera && !none} disabled={none} Icon={Video} OffIcon={VideoOff} menuLabel={t`Choose camera`}
-      label={t`Camera`} onToggle={() => set({ camera: !tracks.camera })}>
+    <TrackPill on={on} disabled={none} Icon={Video} OffIcon={VideoOff} menuLabel={t`Choose camera`}
+      label={t`Camera`} onToggle={() => (on ? set({ camera: false }) : turn(Access.CAMERA, { camera: true }))}>
       <DropdownMenuLabel><Trans>Camera</Trans></DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={tracks.camera ? tracks.cameraId || "" : ""} onValueChange={(id) => set({ camera: true, cameraId: id })}>
+      <DropdownMenuRadioGroup value={on ? tracks.cameraId || "" : ""} onValueChange={(id) => turn(Access.CAMERA, { camera: true, cameraId: id })}>
         {cameras.map((c) => <DropdownMenuRadioItem key={c.id} value={c.id}><Choice name={c.name} detail={c.detail} /></DropdownMenuRadioItem>)}
       </DropdownMenuRadioGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuCheckboxItem checked={tracks.preview} onCheckedChange={(on) => set({ preview: Boolean(on) })} onSelect={(e) => e.preventDefault()}>
+      <DropdownMenuCheckboxItem checked={tracks.preview} onCheckedChange={(shown) => set({ preview: Boolean(shown) })} onSelect={(e) => e.preventDefault()}>
         <Choice name={t`Show me while recording`} detail={t`A small bubble only you see`} />
       </DropdownMenuCheckboxItem>
       <DropdownMenuSeparator />
@@ -266,16 +347,15 @@ function CameraPill({ tracks, cameras, set }) {
   );
 }
 
-function MicPill({ tracks, mics, set, recorder }) {
+function MicPill({ tracks, on, mics, set, turn, recorder }) {
   const { t } = useLingui();
   const none = mics.length === 0;
-  const on = tracks.mic && !none;
   return (
     <TrackPill on={on} disabled={none} Icon={Mic} OffIcon={MicOff} menuLabel={t`Choose mic`}
-      label={t`Mic`} onToggle={() => set({ mic: !tracks.mic })}
-      extra={on && <Level recorder={recorder} mic={tracks.micId} />}>
+      label={t`Mic`} onToggle={() => (on ? set({ mic: false }) : turn(Access.MIC, { mic: true }))}
+      extra={<Level recorder={recorder} mic={tracks.micId} />}>
       <DropdownMenuLabel><Trans>Microphone</Trans></DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={tracks.mic ? tracks.micId || "" : ""} onValueChange={(id) => set({ mic: true, micId: id })}>
+      <DropdownMenuRadioGroup value={on ? tracks.micId || "" : ""} onValueChange={(id) => turn(Access.MIC, { mic: true, micId: id })}>
         {mics.map((m) => <DropdownMenuRadioItem key={m.id} value={m.id}><Choice name={m.name} detail={m.detail} /></DropdownMenuRadioItem>)}
       </DropdownMenuRadioGroup>
       <p className="px-2 py-1.5 text-xs text-muted-foreground"><Trans>Talk to check the level. Too quiet? Move closer, Duct evens it out later.</Trans></p>
@@ -287,32 +367,18 @@ function MicPill({ tracks, mics, set, recorder }) {
   );
 }
 
-function SoundPill({ tracks, kind, source, set }) {
+// Whose sound it records follows from the pick (`soundIsNarrow`), so there is
+// nothing to choose here: on or off.
+function SoundPill({ on, onToggle }) {
   const { t } = useLingui();
-  // Only one app's sound needs a window or an app to name.
-  const narrow = kind !== SourceKind.SCREEN && source;
-  const from = narrow ? tracks.soundFrom : SoundFrom.ALL;
-  const name = source?.name || "";
-  return (
-    <TrackPill on={tracks.sound} Icon={Volume2} OffIcon={VolumeX} menuLabel={t`Choose computer sound`}
-      label={t`Computer sound`} onToggle={() => set({ sound: !tracks.sound })}>
-      <DropdownMenuLabel><Trans>Computer sound</Trans></DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={tracks.sound ? from : ""} onValueChange={(value) => set({ sound: true, soundFrom: value })}>
-        <DropdownMenuRadioItem value={SoundFrom.ALL}>
-          <Choice name={t`Everything this Mac plays`} detail={t`Chimes, videos, music`} />
-        </DropdownMenuRadioItem>
-        {narrow && (
-          <DropdownMenuRadioItem value={SoundFrom.SOURCE}>
-            <Choice name={t`Only ${name}`} detail={kind === SourceKind.APP ? t`The app you picked` : t`The window you picked`} />
-          </DropdownMenuRadioItem>
-        )}
-      </DropdownMenuRadioGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={() => set({ sound: false })}>
-        <Choice name={t`No computer sound`} detail={t`Turns the track off`} />
-      </DropdownMenuItem>
-    </TrackPill>
-  );
+  return <TrackPill on={on} Icon={Volume2} OffIcon={VolumeX} label={t`Computer sound`} onToggle={onToggle} />;
+}
+
+// Where the person clicks, for zooms. Off until macOS allows it: then the
+// press leads to the screen that shows the way.
+function ClicksPill({ on, onToggle }) {
+  const { t } = useLingui();
+  return <TrackPill on={on} Icon={MousePointerClick} OffIcon={MousePointer2Off} label={t({ message: "Clicks", context: "recorder track" })} onToggle={onToggle} />;
 }
 
 // The mic's level, live: talk and the bars move, so a muted or wrong mic

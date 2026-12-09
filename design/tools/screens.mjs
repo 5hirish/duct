@@ -76,21 +76,11 @@ const desktopShell = (page, { folder, recordings, looks }, { recorder = false } 
     return { path, seconds: look.seconds, width: look.width, height: look.height, bytes: look.size, image: look.frame ? await jpeg(look.frame) : null };
   };
   const jobs = new Map();
-  // What there is to record: the story's own screens, as the shell would picture them.
+  // What Apple's picker hands back: the story's own screen, as the shell would picture it.
   const shown = (path) => (looks[path]?.frame ? `data:image/svg+xml,${encodeURIComponent(looks[path].frame)}` : null);
   const recording = {
-    recorder_access: () => ({ screen: "allowed", input: "allowed", camera: "allowed", mic: "allowed" }),
-    recorder_sources: () => ({
-      screen: [
-        { id: "display-1", name: "Built-in Retina Display", detail: "3024 × 1964", image: shown("takes/tax-pot-walkthrough.mov") },
-        { id: "display-2", name: "Studio Display", detail: "5120 × 2880", image: shown("takes/pricing-page-tour.mov") },
-      ],
-      window: [
-        { id: "w-safari", name: "Safari", detail: "Solo · Envelopes", image: shown("takes/tax-pot-walkthrough.mov"), canTrim: true },
-        { id: "w-safari-2", name: "Safari", detail: "Solo · Pricing", image: shown("takes/pricing-page-tour.mov"), canTrim: true },
-      ],
-      app: [{ id: "a-safari", name: "Safari", detail: "2 windows", image: shown("takes/tax-pot-walkthrough.mov") }],
-    }),
+    recorder_access: () => ({ input: "allowed", camera: "allowed", mic: "allowed" }),
+    recorder_pick: () => ({ id: "pick-window", kind: "window", name: "Safari", detail: "Envelopes", image: shown("takes/tax-pot-walkthrough.mov"), canTrim: true }),
     recorder_devices: () => ({
       camera: [{ id: "cam-built-in", name: "FaceTime HD Camera", detail: "Built in" }],
       mic: [{ id: "mic-built-in", name: "MacBook Pro Microphone", detail: "Built in" }],
@@ -320,7 +310,9 @@ export const SCREENS = [
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL, { recorder: true });
       await framed("/editor#record")(ctx);
       await dialog(ctx.page);
-      await ctx.page.getByRole("button", { name: "Start recording" }).waitFor({ timeout: 20000 });
+      // Shot with a window picked: the set-up as it is just before Start.
+      await ctx.page.getByRole("button", { name: "Choose what to record" }).click({ timeout: 20000 });
+      await ctx.page.getByRole("button", { name: "Change" }).waitFor({ timeout: 20000 });
       await toTop(ctx.page);
     },
   },
