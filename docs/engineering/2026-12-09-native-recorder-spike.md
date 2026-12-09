@@ -26,10 +26,11 @@ picker replaces our source grid, and the voice needs its own file.**
 
 **Q2: the voice needs its own file**
 
-- Apple's writer mixes computer sound and the mic into one track. A mic-only
-  take still gave one track, with the voice in it.
-- The shell keeps Apple's writer for picture and computer sound, and writes
-  the mic apart.
+- Apple's writer mixes computer sound and the mic into one track, even in a
+  mic-only take.
+- So the mic goes through a second, tiny stream of the same pick into its own
+  file. Tested the same evening: it works with Apple's writer alone.
+- The two files started 74 ms apart, known from their start signals.
 
 **Q3: Input Monitoring, then a restart**
 
@@ -71,18 +72,15 @@ picker replaces our source grid, and the voice needs its own file.**
 - **File size:** about 27 MB a minute for a still screen at full Retina size
   (3,024 × 1,964), up to 240 MB when the screen is busy. The camera at 720p is
   about 14 MB a minute.
-- **Typing never reaches the track on the lock screen**, even with the grant:
-  macOS shields secure fields. Passwords stay out.
+- **Typing never reaches the track on the lock screen**, even with the grant.
 
 ## Limits of this spike
 
 - **macOS 15's monthly "allow to continue" alert never showed.** It cannot be
   triggered on demand, and the picker makes it moot.
-- **One machine, one macOS version.** The picker needs macOS 14, the file
-  writer and mic need 15.
+- **One machine, one macOS version** (the picker needs 14, the writer 15).
 - **The stop bar, and keeping Duct's own windows out of the take,** are
   decided when the shell code is written.
-- **Windows and Linux** keep using any recorder; the helper reads the file.
 
 ## Run it again
 
@@ -97,7 +95,7 @@ Everything it makes stays in `out/`.
 | Question | Command |
 |---|---|
 | 1 | `./bundle.sh run pick`, then `./bundle.sh run sources` |
-| 2 | `cargo run -- record --no-sound` |
+| 2 | `cargo run -- record --no-sound`, then `cargo run -- record --split-mic --mark-at 3` |
 | 3 | `./bundle.sh run clicks --keys`, beside `cargo run -- clicks --keys` |
 | 4 | `cargo run -- camera` |
 | 5 | `cargo run -- record --mark-at 3` |

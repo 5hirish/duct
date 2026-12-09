@@ -14,6 +14,8 @@
 //!       --no-sound --no-mic      leave a track out
 //!       --mic ID                 a microphone from `mics`
 //!       --mov                    a .mov instead of an .mp4
+//!       --split-mic              the mic through a second, tiny stream into its own file
+//!                                (out/take.mic.mp4), so the take's sound track holds the computer alone
 //!       --mark-at S              at S seconds, jump the pointer to the top-left corner for 0.4 s and
 //!                                play out/tone.wav: a mark to find in the picture and the sound (Q5)
 //!   clicks [--seconds 10] [--keys]   only the click track, to see what it needs permission for (Q3)
@@ -193,6 +195,7 @@ struct Take {
     mov: bool,
     keys: bool,
     mark_at: Option<f64>,
+    split_mic: bool,
 }
 
 /// Q2 and Q5: one take from our own filter (a screen or a window from `sources`).
@@ -216,6 +219,7 @@ fn record(args: &[String]) -> Res {
         mov: has(args, "--mov"),
         keys: false,
         mark_at: value(args, "--mark-at").and_then(|v| v.parse().ok()),
+        split_mic: has(args, "--split-mic"),
     };
     take(&filter, size, &opts, "take")
 }
@@ -270,9 +274,42 @@ fn take(filter: &SCContentFilter, (w, h): (u32, u32), opts: &Take, name: &str) -
         .with_shows_cursor(true)
         .with_captures_audio(opts.sound)
         .with_excludes_current_process_audio(true)
-        .with_captures_microphone(opts.mic);
+        .with_captures_microphone(opts.mic && !opts.split_mic);
     if let Some(id) = &opts.mic_id {
         config = config.with_microphone_capture_device_id(id);
+    }
+
+    // The voice apart: Apple's writer mixes the mic into the take's one sound track, so a second
+    // stream of the same pick, as small and slow as a stream may be, carries the mic alone into its
+    // own file. Both files start on the same clock, so the gap between them is known.
+    let split = opts.mic && opts.split_mic;
+    let mic_file = std::path::absolute(PathBuf::from(OUT).join(format!("{name}.mic.mp4"))).map_err(|e| e.to_string())?;
+    let _ = fs::remove_file(&mic_file);
+    let (mic_tx, mic_rx) = mpsc::channel::<Result<(), String>>();
+    let mut mic_stream = None;
+    if split {
+        let mut mic_config = SCStreamConfiguration::new().with_width(16).with_height(16).with_fps(1).with_shows_cursor(false).with_captures_audio(false).with_captures_microphone(true);
+        if let Some(id) = &opts.mic_id {
+            mic_config = mic_config.with_microphone_capture_device_id(id);
+        }
+        let mic_output = SCRecordingOutputConfiguration::new().with_output_url(&mic_file).with_output_file_type(SCRecordingOutputFileType::MP4);
+        let (ok_tx, bad_tx) = (mic_tx.clone(), mic_tx.clone());
+        let mic_callbacks = RecordingCallbacks::new()
+            .on_start(|| {
+                let _ = MIC_STARTED.set(Instant::now());
+            })
+            .on_finish(move || {
+                let _ = ok_tx.send(Ok(()));
+            })
+            .on_fail(move |e| {
+                let _ = bad_tx.send(Err(e));
+            });
+        let mic_recording = SCRecordingOutput::new_with_delegate(&mic_output, mic_callbacks).ok_or("no recording output for the mic")?;
+        let mut second = SCStream::new(filter, &mic_config);
+        second.add_output_handler(Ignore, SCStreamOutputType::Screen);
+        second.add_output_handler(Ignore, SCStreamOutputType::Microphone);
+        second.add_recording_output(&mic_recording).map_err(|e| format!("add the mic's recording output: {e:?}"))?;
+        mic_stream = Some((second, mic_recording));
     }
 
     let output = SCRecordingOutputConfiguration::new().with_output_url(&file).with_output_file_type(if opts.mov {
@@ -300,7 +337,7 @@ fn take(filter: &SCContentFilter, (w, h): (u32, u32), opts: &Take, name: &str) -
     if opts.sound {
         stream.add_output_handler(Ignore, SCStreamOutputType::Audio);
     }
-    if opts.mic {
+    if opts.mic && !split {
         stream.add_output_handler(Ignore, SCStreamOutputType::Microphone);
     }
     stream.add_recording_output(&recording).map_err(|e| format!("add recording output: {e:?}"))?;
@@ -311,6 +348,9 @@ fn take(filter: &SCContentFilter, (w, h): (u32, u32), opts: &Take, name: &str) -
     let tap = clicks_start(opts.keys);
     let _ = T0.set(Instant::now());
     stream.start_capture().map_err(|e| format!("start: {e:?}"))?;
+    if let Some((second, _)) = &mic_stream {
+        second.start_capture().map_err(|e| format!("start the mic's stream: {e:?}"))?;
+    }
     println!("recording {w}×{h} for {} s: sound {}, mic {}. Click around.", opts.seconds, opts.sound, opts.mic);
     match opts.mark_at.filter(|at| *at < opts.seconds) {
         Some(at) => {
@@ -321,6 +361,18 @@ fn take(filter: &SCContentFilter, (w, h): (u32, u32), opts: &Take, name: &str) -
         None => run_main_loop(opts.seconds),
     }
     stream.stop_capture().map_err(|e| format!("stop: {e:?}"))?;
+    if let Some((second, _)) = &mic_stream {
+        second.stop_capture().map_err(|e| format!("stop the mic's stream: {e:?}"))?;
+        match mic_rx.recv_timeout(Duration::from_secs(10)) {
+            Ok(Ok(())) => println!("saved {}", mic_file.display()),
+            Ok(Err(e)) => return Err(format!("the mic's recording failed: {e}")),
+            Err(_) => return Err("the mic's recording never said it finished".into()),
+        }
+        if let (Some(main), Some(mic)) = (STARTED.get(), MIC_STARTED.get()) {
+            let gap = if mic >= main { mic.duration_since(*main).as_secs_f64() } else { -main.duration_since(*mic).as_secs_f64() };
+            println!("the mic's file began {:.3} s after the take's", gap);
+        }
+    }
 
     match done_rx.recv_timeout(Duration::from_secs(10)) {
         Ok(Ok(())) => println!("saved {}", file.display()),
@@ -356,6 +408,7 @@ fn clicks_only(seconds: f64, keys: bool) -> Res {
 /// the first and written against the second, so `t` is a time in the video.
 static T0: OnceLock<Instant> = OnceLock::new();
 static STARTED: OnceLock<Instant> = OnceLock::new();
+static MIC_STARTED: OnceLock<Instant> = OnceLock::new();
 static EVENTS: Mutex<Vec<(Instant, u32, f64, f64)>> = Mutex::new(Vec::new());
 
 const MOUSE_DOWN: [u32; 3] = [1, 3, 25]; // left, right, other
