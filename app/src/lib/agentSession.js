@@ -121,6 +121,7 @@ export const Row = Object.freeze({
   MEMORY_RECALL:   "memory_recall",
   IMAGE:           "image",
   ACTIVITY:        "activity",  // one tool call, shown where it happened
+  PAUSE_ANSWER:    "pause_answer",  // a card the person answered, with what they chose
   NOTICE:          "notice",  // a quiet centred line, or a divider (see Notice)
 });
 
@@ -306,6 +307,12 @@ function samePause(a, b) {
 
 function addPause(pauses, pause) {
   return upsertBy(pauses, (p) => samePause(p, pause), pause);
+}
+
+/** The transcript without the answered row for this pause. */
+function withoutPauseAnswer(messages, pause) {
+  if (!pause) return messages;
+  return messages.filter((m) => !(m.role === Row.PAUSE_ANSWER && samePause(m.pause, pause)));
 }
 
 // ---------------------------------------------------------------------------
@@ -765,9 +772,21 @@ export function reduceAgentSession(state, action) {
     case Action.ANSWER_SENT: {
       const pauses = state.pauses.filter((p) => !samePause(p, action.pause));
       const id = action.pause?.interrupt_id;
+      // The card does not vanish on its answer: it stays in the transcript,
+      // where it was asked, showing what was chosen. A card that disappears
+      // leaves nothing to say the click landed, and a reopened thread draws
+      // the same row from the stored answer (lib/agentHistory.js).
+      const messages =
+        action.pause && action.answers !== undefined
+          ? [
+              ...closeStreaming(withoutPauseAnswer(state.messages, action.pause)),
+              { role: Row.PAUSE_ANSWER, pause: action.pause, answers: action.answers, at: action.at || undefined },
+            ]
+          : state.messages;
       return {
         ...state,
         pauses,
+        messages,
         answered: id ? [...(state.answered || []), id] : state.answered,
         // More cards to answer, or the run resumes: as the pipeline if it has
         // not opened yet, as a chat turn if it has.
@@ -784,7 +803,9 @@ export function reduceAgentSession(state, action) {
         pauses: [action.pause, ...state.pauses.filter((p) => !samePause(p, action.pause))],
         phase: Phase.QUESTIONS,
         messages: [
-          ...state.messages,
+          // The answer never arrived, so the row that said it had comes out
+          // and the card is back, waiting.
+          ...withoutPauseAnswer(state.messages, action.pause),
           // The reason, when there is one, is already a whole sentence (the
           // hook's own, or the provider's); prefixing it made two sentences
           // with two dashes. Without one, the generic line.

@@ -21,11 +21,16 @@
 // refuses a call too long to show rather than cutting it, so what is approved
 // is what was shown. Skip is a real button: the agent is told, carries on
 // without the call and says what it could not do.
+//
+// With `answer` it is the card after the yes or the skip: the question and
+// what would have been sent still readable, no buttons, and a line saying
+// which it was.
 
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
+import { PauseDecision, pauseFrame } from "../workspace/DecisionLine";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { serverSite } from "@/lib/mcpServers";
 
@@ -38,10 +43,13 @@ const WHY_SPENDS_CREDITS = "spends_credits";
 // Backend WHY_PUBLISHES (agents/content/publishing.py).
 const WHY_PUBLISHES = "publishes";
 
-export default function ToolApproval({ request, onAnswer, disabled }) {
+const WAITING_TINT = "border-warning/30 bg-warning/5";
+
+export default function ToolApproval({ request, onAnswer, disabled, answer = null }) {
+  const answered = answer != null;
   // A publish opens with what goes out showing: where and when are the
-  // decision, not a detail behind a click.
-  const [open, setOpen] = useState(request.why === WHY_PUBLISHES);
+  // decision, not a detail behind a click. Decided, it folds like the rest.
+  const [open, setOpen] = useState(request.why === WHY_PUBLISHES && !answered);
   const serverName = request.server_name || request.server || "";
   const toolName = request.tool_title || request.tool || "";
   const preview = String(request.arguments || "").trim();
@@ -49,45 +57,64 @@ export default function ToolApproval({ request, onAnswer, disabled }) {
   const spends = request.why === WHY_SPENDS_CREDITS;
   const publishes = request.why === WHY_PUBLISHES;
 
-  return (
-    <div className="my-3 space-y-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
-      <div className="flex items-start gap-2.5">
-        <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
-        <div className="min-w-0 space-y-0.5">
-          <p className="text-sm font-semibold break-words">
-            {publishes ? (
-              <Trans>Publish this post through {serverName}?</Trans>
-            ) : spends ? (
-              <Trans>Search TikTok with {serverName}?</Trans>
-            ) : (
-              <Trans>Run {toolName} on {serverName}?</Trans>
-            )}
-          </p>
-          {/* The agent's own sentence, in the language it is writing to them
-              in, or for a publish the post's own topic. Not translated: it
-              was never ours. */}
-          {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
-        </div>
-      </div>
-
-      {hasArguments && (
-        <div className="pl-7.5">
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className="inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ChevronRight className={`size-3 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
-            {publishes ? <Trans>What goes out, and when</Trans> : <Trans>What it will send</Trans>}
-          </button>
-          {open && (
-            <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-2xs leading-relaxed whitespace-pre-wrap break-words">
-              {preview}
-            </pre>
+  const heading = (
+    <div className="flex items-start gap-2.5">
+      <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
+      <div className="min-w-0 space-y-0.5">
+        <p className="text-sm font-semibold break-words">
+          {publishes ? (
+            <Trans>Publish this post through {serverName}?</Trans>
+          ) : spends ? (
+            <Trans>Search TikTok with {serverName}?</Trans>
+          ) : (
+            <Trans>Run {toolName} on {serverName}?</Trans>
           )}
-        </div>
+        </p>
+        {/* The agent's own sentence, in the language it is writing to them
+            in, or for a publish the post's own topic. Not translated: it
+            was never ours. */}
+        {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
+      </div>
+    </div>
+  );
+
+  const sent = hasArguments && (
+    <div className="pl-7.5">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronRight className={`size-3 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
+        {/* Decided, the fold is the record of what the person saw: a yes
+            does not promise it was sent, and a skip sent nothing. */}
+        {answered ? <Trans>What you were shown</Trans> : publishes ? <Trans>What goes out, and when</Trans> : <Trans>What it will send</Trans>}
+      </button>
+      {open && (
+        <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+          {preview}
+        </pre>
       )}
+    </div>
+  );
+
+  if (answered) {
+    return (
+      <div className={`${pauseFrame(WAITING_TINT, true)} space-y-3`}>
+        {heading}
+        {sent}
+        <PauseDecision declined={!answer.approved}>
+          {answer.approved ? <Trans>You approved this</Trans> : <Trans>You skipped this</Trans>}
+        </PauseDecision>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${pauseFrame(WAITING_TINT, false)} space-y-3`}>
+      {heading}
+      {sent}
 
       <div className="flex flex-wrap items-center gap-2 pl-7.5">
         {/* A card that carries a fingerprint (a publish) sends it back with the
@@ -103,7 +130,7 @@ export default function ToolApproval({ request, onAnswer, disabled }) {
           <Trans>Skip</Trans>
         </Button>
       </div>
-      <p className="pl-7.5 text-2xs text-pretty text-muted-foreground">
+      <p className="pl-7.5 text-xs text-pretty text-muted-foreground">
         {publishes ? (
           <Trans>
             Publishing puts this post in front of people, so Duct asks every time. Skip and nothing is sent; the

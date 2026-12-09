@@ -44,6 +44,7 @@ import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import PinLayer from "@/components/artifacts/PinLayer";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
+import BriefWriting from "@/components/insights/BriefWriting";
 import ReportSchedule from "@/components/insights/ReportSchedule";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
@@ -740,7 +741,9 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
         {sniffFormat(live) === "markdown" ? (
           <MarkdownView source={live} className="max-w-none px-6 py-5" />
         ) : (
-          <pre className="whitespace-pre-wrap px-6 py-5 text-xs">{live}</pre>
+          // Markup is not something to watch arrive: the title, the section
+          // being written and the page's shape, until the page itself lands.
+          <BriefWriting html={live} className="px-6 py-5" />
         )}
       </DocumentPage>
     );
