@@ -14,6 +14,13 @@
  * Feed it the state from `useAgentSession` and the actions it returns. The
  * message rows are the shapes lib/agentSession.js produces (see `Row`).
  *
+ * How a row looks is not decided here either. Every row is laid out with the
+ * transcript kit (./Transcript: one text edge, one gap, one measure, two
+ * sizes), and `lib/transcript.js` arranges the rows for reading: a run of
+ * tool calls is one burst, folded to a line once the answer is in
+ * (./WorkBurst). A new kind of row is a case in `TranscriptRow` built from
+ * those parts, never a size or an indent of its own.
+ *
  * Slots:
  *   renderSteps(steps)  — a richer step ladder (audit has per-step detail
  *                         panels); default is the plain StepProgress.
@@ -24,7 +31,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, Brain, Check, ChevronDown, ChevronRight, Copy } from "lucide-react";
+import { ArrowDownRight, Brain, Check, ChevronDown, Copy } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Spinner } from "@/components/ui/spinner";
@@ -35,7 +42,7 @@ import { StepStatus } from "../../lib/agentSteps";
 import { ErrorAction, Notice, Row, errorAction, errorText } from "../../lib/agentSession";
 import { compactNumber, formatDate, formatElapsed, formatTime, relativeTime } from "../../lib/format";
 import { useElapsed } from "../../hooks/useElapsed";
-import { groupActivityRows } from "../../lib/toolActivity";
+import { arrangeTranscript } from "../../lib/transcript";
 import { Button } from "@/components/ui/button";
 import { AttachmentStrip } from "./Attachments";
 import { AssistantMarkdown, ThinkingMarkdown } from "./ChatMarkdown";
@@ -45,8 +52,11 @@ import { TIERS } from "@/lib/modelTiers";
 import { ActivityGroup } from "./ActivityRow";
 import { MemoryNote, MemoryRecall } from "./MemoryRows";
 import PauseCard from "./PauseCard";
+import { ThinkingBlock } from "./Reasoning";
 import StepProgress from "./StepProgress";
 import Todos from "./Todos";
+import { LineIcon, MEASURE, TranscriptBlock } from "./Transcript";
+import WorkBurst from "./WorkBurst";
 
 // ---------------------------------------------------------------------------
 // Rows
@@ -63,7 +73,7 @@ function SendErrorBubble({ text, content, code = "", onRetry, retryable = true }
   const action = code ? errorAction(code) : ErrorAction.RETRY;
   const link = "block w-full text-xs text-right text-muted-foreground hover:text-foreground transition-colors pr-1";
   return (
-    <div className="flex justify-end mb-2">
+    <div className="flex justify-end mb-4">
       <div className="max-w-[85%] space-y-1">
         <div className="rounded-2xl rounded-br-sm px-3 py-2 text-sm bg-destructive/10 border border-destructive/30 text-destructive">
           <p className="text-xs font-medium mb-0.5">{content ? <Trans>Failed to send</Trans> : <Trans>That turn failed</Trans>}</p>
@@ -77,67 +87,6 @@ function SendErrorBubble({ text, content, code = "", onRetry, retryable = true }
           </button>
         )}
       </div>
-    </div>
-  );
-}
-
-/** A clock that ticks only while something is being timed. */
-function useNow(active) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!active) return undefined;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [active]);
-  return now;
-}
-
-/**
- * The reasoning, folded, with how long it took on the fold.
- *
- * "Thought for 6s" is measured on this client between the first reasoning
- * token and the first token of prose — a number the reader can trust rather
- * than a token count the client would have to estimate. While it runs the
- * clock ticks; a row rebuilt from history has no clock and says "Reasoning".
- * The text stays behind the fold either way: reasoning is there to be
- * checked, not read by default.
- */
-function ThinkingBlock({ thinking, streaming, startedAt, endedAt }) {
-  const [expanded, setExpanded] = useState(false);
-  const now = useNow(Boolean(streaming && startedAt && !endedAt));
-  if (!thinking) return null;
-  const seconds = startedAt ? Math.max(0, Math.round(((endedAt || now) - startedAt) / 1000)) : null;
-  const running = streaming && !endedAt;
-  return (
-    <div className="mb-2">
-      <button
-        type="button"
-        onClick={() => setExpanded((x) => !x)}
-        aria-expanded={expanded}
-        className="flex items-center gap-1.5 rounded-md py-0.5 pr-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
-      >
-        {running && <Spinner className="size-3" />}
-        <span>
-          {running ? (
-            seconds !== null ? <Trans>Thinking · {seconds}s</Trans> : <Trans>Thinking…</Trans>
-          ) : seconds ? (
-            <Trans>Thought for {seconds}s</Trans>
-          ) : (
-            <Trans>Reasoning</Trans>
-          )}
-        </span>
-        <ChevronRight
-          className={`size-3 transition-transform ${expanded ? "rotate-90" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
-      {expanded && (
-        <div className="mt-1.5 rounded-lg px-3.5 py-3 bg-muted/40 border border-border/40">
-          <ThinkingMarkdown source={thinking} />
-          {running && <span className="inline-block w-0.5 h-3 bg-muted-foreground/60 ml-0.5 animate-pulse align-middle" />}
-        </div>
-      )}
     </div>
   );
 }
@@ -184,11 +133,12 @@ export function WorkingIndicator({ label = "" }) {
   }, [label, still]);
   const word = label || i18n._(WORKING_WORDS[still ? 0 : index]);
   return (
-    <div className="mb-2 flex items-center gap-2 py-1 text-xs text-muted-foreground" aria-hidden="true">
-      <Spinner className="size-3" />
+    <TranscriptBlock className="flex items-center gap-2 py-1 text-xs text-muted-foreground" aria-hidden="true">
+      {/* The spinner takes a line's icon slot, so the words start on the text edge. */}
+      <LineIcon><Spinner className="size-3" /></LineIcon>
       {/* Keyed so the phrase fades in as it changes rather than snapping. */}
       <span key={word} className="animate-in fade-in-0 duration-300">{word}…</span>
-    </div>
+    </TranscriptBlock>
   );
 }
 
@@ -230,7 +180,15 @@ function UserText({ text }) {
  * one action worth having there, copy. Always visible where there is no
  * hover to reveal it (touch), because a control that cannot be reached is
  * not a control.
+ *
+ * It is one text line tall (1rem) and stands in the gap under its row, which
+ * gives that gap up to it (`META_GAP`): a hidden line that took its own 1.5rem
+ * on top of the gap was why a card sat 47px under a reply and 10px above the
+ * next one. The copy button keeps its 24px target and overhangs the line.
  */
+// The row's own bottom margin when a meta line follows it: the line is the gap.
+const META_GAP = "mb-0";
+
 function RowMeta({ at, copyText = "", align = "start" }) {
   const { t } = useLingui();
   const [copied, setCopied] = useState(false);
@@ -253,8 +211,8 @@ function RowMeta({ at, copyText = "", align = "start" }) {
   const date = at ? new Date(at) : null;
   return (
     <div
-      className={`flex items-center gap-1 text-2xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${
-        align === "end" ? "justify-end pr-1" : "pl-0.5"
+      className={`flex h-4 items-center gap-1 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${
+        align === "end" ? "mt-1 justify-end pr-1" : "pl-0.5"
       }`}
     >
       {copyText && (
@@ -286,16 +244,16 @@ function RowMeta({ at, copyText = "", align = "start" }) {
  * around every paragraph of a long answer was chrome around the content,
  * and the reader's eye had to cross it on every row.
  */
-function ChatBubble({ role, text, thinking, streaming, queued = false, attachments = [], at, thinkingStartedAt, thinkingEndedAt, pinLabel }) {
+function ChatBubble({ role, text, thinking, streaming, queued = false, attachments = [], at, thinkingStartedAt, thinkingEndedAt, pinLabel, reasoningShown = false }) {
   const { t } = useLingui();
   if (role === Row.USER) {
     return (
-      <div className="group flex justify-end mb-4">
+      <div className={`group flex justify-end ${!queued && at ? META_GAP : "mb-4"}`}>
         <div className="max-w-[82%] min-w-0">
           <AttachmentStrip attachments={attachments} className="justify-end px-0 pb-1.5" />
           {/* A comment pinned on the report says which part it is about. */}
           {pinLabel && (
-            <p className="pb-1 pr-1 text-right text-2xs text-muted-foreground">
+            <p className="pb-1 pr-1 text-right text-xs text-muted-foreground">
               <Trans>Comment on {pinLabel}</Trans>
             </p>
           )}
@@ -309,7 +267,7 @@ function ChatBubble({ role, text, thinking, streaming, queued = false, attachmen
             </div>
           )}
           {queued ? (
-            <p className="mt-1 pr-1 text-right text-2xs text-muted-foreground" title={t`Sent while the agent was busy; it reads this at its next step.`}>
+            <p className="mt-1 pr-1 text-right text-xs text-muted-foreground" title={t`Sent while the agent was busy; it reads this at its next step.`}>
               <Trans>↳ Queued · picked up at the next step</Trans>
             </p>
           ) : (
@@ -319,24 +277,29 @@ function ChatBubble({ role, text, thinking, streaming, queued = false, attachmen
       </div>
     );
   }
+  // A reply whose reasoning is already a line in the burst above it, and
+  // which has no words yet, has nothing of its own to draw.
+  if (reasoningShown && !text) return null;
   return (
-    <div className="group flex justify-start mb-4">
+    <TranscriptBlock indent className={`group ${text && !streaming ? META_GAP : ""}`}>
       <div className="w-full min-w-0 space-y-1">
-        <ThinkingBlock
-          thinking={thinking}
-          streaming={streaming && !text}
-          startedAt={thinkingStartedAt}
-          endedAt={thinkingEndedAt}
-        />
+        {!reasoningShown && (
+          <ThinkingBlock
+            thinking={thinking}
+            streaming={streaming && !text}
+            startedAt={thinkingStartedAt}
+            endedAt={thinkingEndedAt}
+          />
+        )}
         {text && (
-          <div className="text-sm leading-relaxed text-foreground wrap-break-word">
+          <div data-prose="" className="text-sm leading-relaxed text-foreground wrap-break-word">
             <AssistantMarkdown source={text} streaming={streaming} />
             {streaming && <span className="inline-block w-0.5 h-3.5 bg-current ml-0.5 animate-pulse align-middle" />}
           </div>
         )}
         {text && !streaming && <RowMeta at={at} copyText={text} />}
       </div>
-    </div>
+    </TranscriptBlock>
   );
 }
 
@@ -350,7 +313,7 @@ function ImageBubble({ image, fullUrl, caption }) {
   if (!thumb) return null;
   const alt = caption || t`Generated image`;
   return (
-    <div className="flex justify-start mb-4">
+    <TranscriptBlock indent className="flex justify-start">
       <div className="max-w-[82%] space-y-1">
         <button
           type="button"
@@ -361,10 +324,10 @@ function ImageBubble({ image, fullUrl, caption }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={thumb} alt={alt} loading="lazy" className="block w-44 max-w-full object-cover" />
         </button>
-        {caption && <p className="pl-1 text-2xs text-muted-foreground">{caption}</p>}
+        {caption && <p className="text-xs text-muted-foreground">{caption}</p>}
       </div>
       <Lightbox open={open} onOpenChange={setOpen} src={full} alt={alt} />
-    </div>
+    </TranscriptBlock>
   );
 }
 
@@ -377,7 +340,7 @@ function ArtifactCard({ artifact }) {
       href={`/artifacts/${artifact.artifact_id}`}
       target="_blank"
       rel="noreferrer"
-      className="flex items-center gap-2.5 my-1.5 px-3 py-2 rounded-lg border border-input bg-muted/30 hover:bg-muted/60 transition-colors max-w-md no-underline"
+      className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border border-input bg-muted/30 hover:bg-muted/60 transition-colors no-underline ${MEASURE}`}
     >
       <span aria-hidden="true" className="text-base">📄</span>
       <span className="min-w-0">
@@ -406,22 +369,27 @@ export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, que
     case Row.IMAGE:
       return <ImageBubble image={msg.image} fullUrl={msg.fullUrl} caption={msg.caption} />;
     case Row.ARTIFACT_CARD:
-      return <ArtifactCard artifact={msg.artifact} />;
+      return msg.artifact ? <TranscriptBlock indent><ArtifactCard artifact={msg.artifact} /></TranscriptBlock> : null;
     case Row.CHANGE_SET_CARD:
-      return <ChangeSetCard changeSet={msg.changeSet} />;
+      return <TranscriptBlock indent><ChangeSetCard changeSet={msg.changeSet} /></TranscriptBlock>;
     case Row.PAUSE_ANSWER:
       // A card the person answered, kept where it was asked, showing what
       // they chose. Only the title of the workspace's copy applies to a card
       // with no buttons, and a string keeps this row's memo.
-      return <PauseCard pause={msg.pause} answer={msg.answers} questionsCopy={questionsTitle ? { title: questionsTitle } : undefined} />;
+      return (
+        <TranscriptBlock indent>
+          <PauseCard pause={msg.pause} answer={msg.answers} questionsCopy={questionsTitle ? { title: questionsTitle } : undefined} />
+        </TranscriptBlock>
+      );
     case Row.ACTIVITY:
-      // A single row reaching here is one the grouping pass did not fold —
-      // a preview scene, or a row between two bubbles.
-      return <ActivityGroup activities={[msg.activity]} />;
+      // The chat arranges activity rows into bursts (lib/transcript.js); a
+      // single row reaching here is a caller drawing one on its own, such as
+      // a preview scene.
+      return <TranscriptBlock><ActivityGroup activities={[msg.activity]} /></TranscriptBlock>;
     case Row.MEMORY_NOTE:
-      return <MemoryNote memories={msg.memories} />;
+      return msg.memories?.length ? <TranscriptBlock><MemoryNote memories={msg.memories} /></TranscriptBlock> : null;
     case Row.MEMORY_RECALL:
-      return <MemoryRecall memories={msg.memories} />;
+      return msg.memories?.length ? <TranscriptBlock><MemoryRecall memories={msg.memories} /></TranscriptBlock> : null;
     case Row.NOTICE:
       return <NoticeRow msg={msg} />;
     default:
@@ -437,9 +405,39 @@ export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, que
           thinkingStartedAt={msg.thinkingStartedAt}
           thinkingEndedAt={msg.thinkingEndedAt}
           pinLabel={msg.pin?.label}
+          reasoningShown={Boolean(msg.reasoningShown)}
         />
       );
   }
+});
+
+/**
+ * A thread's rows, arranged and drawn: the chat pane's own body.
+ *
+ * Exported so anything that shows a thread (a preview scene, a read-only
+ * view) draws it exactly as the chat does, bursts folded and all, without
+ * mounting the composer and the session around it. Arranged at render, not in
+ * the reducer: a burst of tool calls is one act to a reader and still one row
+ * each to everything that indexes the transcript. `working` keeps the last
+ * burst of a running turn open, row by row.
+ *
+ * Memoised on the rows themselves, so the pane's status clock ticking every
+ * second does not walk the transcript.
+ */
+export const TranscriptRows = memo(function TranscriptRows({ messages, working = false, onRetrySend, questionsTitle = "" }) {
+  const rows = useMemo(() => arrangeTranscript(messages, { working }), [messages, working]);
+  return rows.map((msg, i) =>
+    msg.burst ? (
+      <WorkBurst key={msg.key} entries={msg.entries} settled={msg.settled} reasoning={msg.reasoning} />
+    ) : (
+      <TranscriptRow
+        key={msg.role === Row.CHANGE_SET_CARD ? msg.changeSet?.change_set_id || i : i}
+        msg={msg}
+        onRetrySend={onRetrySend}
+        questionsTitle={questionsTitle}
+      />
+    ),
+  );
 });
 
 /** The one thing worth offering under a terminal failure, decided by its
@@ -507,7 +505,7 @@ function NoticeRow({ msg: row }) {
     );
   }
   return (
-    <p className="my-3 text-center text-2xs text-muted-foreground" role="note">
+    <p className="mb-4 text-center text-xs text-muted-foreground" role="note">
       {errorText(i18n, row.text)}
     </p>
   );
@@ -520,9 +518,9 @@ function runningStepLabel(steps, labels = {}) {
   return step ? step.label || labels[step.step_id] || "" : "";
 }
 
-function Divider({ label, children, className = "my-4" }) {
+function Divider({ label, children, className = "mb-4" }) {
   return (
-    <div className={`${className} flex items-center gap-3 text-2xs text-muted-foreground`} role="note">
+    <div className={`${className} flex items-center gap-3 text-xs text-muted-foreground`} role="note">
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
       {children || <span className="shrink-0">{label}</span>}
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
@@ -540,20 +538,20 @@ function CompactedDivider({ label, summary = "" }) {
   const [open, setOpen] = useState(false);
   if (!summary) return <Divider label={label} />;
   return (
-    <div className="my-4">
-      <Divider className="my-0">
+    <div className="mb-4">
+      <Divider className="mb-0">
         <button
           type="button"
           onClick={() => setOpen((x) => !x)}
           aria-expanded={open}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md py-1 text-2xs text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           {label}
           <ChevronDown className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
       </Divider>
       {open && (
-        <div className="-mt-1 border-l-2 border-border pl-3 text-sm italic text-muted-foreground">
+        <div className={`${MEASURE} border-l-2 border-border pl-3 text-xs italic text-muted-foreground`}>
           <ThinkingMarkdown source={summary} />
         </div>
       )}
@@ -674,7 +672,6 @@ export default function AgentChat({
     retrySendRef.current = onRetrySend;
   });
   const retrySend = useCallback((content) => retrySendRef.current?.(content), []);
-  const rows = useMemo(() => groupActivityRows(messages, Row.ACTIVITY), [messages]);
   const scrollRef = useRef(null);
   const isAtBottom = useRef(true);
   const prevMsgLen = useRef(0);
@@ -836,31 +833,22 @@ export default function AgentChat({
               The gutter stops the text re-wrapping when the bar first appears. */}
           <div className="mx-auto w-full max-w-3xl">
             {phase === Phase.STARTING && (
-              <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
-                <Spinner className="size-3" />
+              <TranscriptBlock className="flex items-center gap-2 py-1 text-xs text-muted-foreground">
+                <LineIcon><Spinner className="size-3" /></LineIcon>
                 {startingText}
-              </div>
+              </TranscriptBlock>
             )}
 
             {steps.length > 0 && (
-              <div className="mb-2">{renderSteps ? renderSteps(steps) : <StepProgress steps={steps} labels={stepLabels} />}</div>
+              <TranscriptBlock>{renderSteps ? renderSteps(steps) : <StepProgress steps={steps} labels={stepLabels} />}</TranscriptBlock>
             )}
 
-            {/* Grouped at render, not in the reducer: a burst of tool calls is
-                one action to a reader and still one row each to everything that
-                indexes the transcript. */}
-            {rows.map((msg, i) =>
-              msg.group ? (
-                <ActivityGroup key={msg.activities[0]?.id || i} activities={msg.activities} />
-              ) : (
-                <TranscriptRow
-                  key={msg.role === Row.CHANGE_SET_CARD ? msg.changeSet?.change_set_id || i : i}
-                  msg={msg}
-                  onRetrySend={onRetrySend ? retrySend : undefined}
-                  questionsTitle={questionsCopy?.title}
-                />
-              ),
-            )}
+            <TranscriptRows
+              messages={messages}
+              working={working}
+              onRetrySend={onRetrySend ? retrySend : undefined}
+              questionsTitle={questionsCopy?.title}
+            />
 
             {isAgentTyping && (
               <WorkingIndicator
@@ -874,17 +862,24 @@ export default function AgentChat({
               />
             )}
 
-            {waiting && <PauseCard pause={pending} onAnswer={onAnswer} disabled={answerDisabled} questionsCopy={questionsCopy} signInToConnect={signInToConnect} returnTo={connectReturnTo} />}
+            {waiting && (
+              <TranscriptBlock indent>
+                <PauseCard pause={pending} onAnswer={onAnswer} disabled={answerDisabled} questionsCopy={questionsCopy} signInToConnect={signInToConnect} returnTo={connectReturnTo} />
+              </TranscriptBlock>
+            )}
 
             {reconnecting && !isFailed && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning">
-                <Spinner className="size-3" />
-                <Trans>Connection dropped — reconnecting…</Trans>
-              </div>
+              <TranscriptBlock indent>
+                <div className={`flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning ${MEASURE}`}>
+                  <Spinner className="size-3" />
+                  <Trans>Connection dropped — reconnecting…</Trans>
+                </div>
+              </TranscriptBlock>
             )}
 
             {isFailed && (
-              <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/8 p-4">
+              <TranscriptBlock indent>
+              <div className={`rounded-lg border border-destructive/30 bg-destructive/8 p-4 ${MEASURE}`}>
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 text-destructive text-base leading-none" aria-hidden="true">✕</span>
                   <div className="flex-1 min-w-0">
@@ -900,6 +895,7 @@ export default function AgentChat({
                   onStartFresh={onStartFresh}
                 />
               </div>
+              </TranscriptBlock>
             )}
 
             {phase === Phase.READY && messages.length === 0 && readyHint}

@@ -156,7 +156,9 @@ import ActivityDays from "@/components/activity/ActivityDays";
 import WaitingChanges from "@/components/activity/WaitingChanges";
 import UndoEdit from "@/components/activity/UndoEdit";
 import { toEntries } from "@/lib/activityFeed";
-import { TranscriptRow, WorkingIndicator } from "@/components/workspace/AgentChat";
+import { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
+import WorkBurst from "@/components/workspace/WorkBurst";
+import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
 import { Row as ChatRow } from "@/lib/agentSession";
 import { StepStatus } from "@/lib/agentSteps";
@@ -883,6 +885,101 @@ const REVIEW_UNSCORED = {
 
 // The run's own notice comes first: it is what the opening turn was built
 // from, before any tool ran.
+// One reply, start to finish, for the chat scenes: the Solo week's question,
+// what Duct read to answer it, a question it asked on the way, what it kept,
+// and a change to approve. The pulls include a first try that stopped for an
+// account, which the chat folds into the pull that followed (lib/transcript.js).
+const REPLY_WINDOW = { date_from: "2026-09-08", date_to: "2026-09-14" };
+const VERIFY_REPORT = [
+  "Checked every figure the brief quotes against its source, 8 to 14 September.",
+  "",
+  "**Trust these numbers**",
+  "- **Signups:** 812, matches Google Analytics",
+  "- **Cost per signup, PMax · Freelancers:** €19.40, matches Google Ads",
+  "- **Cost per signup, Brand search:** €8.70, matches Google Ads",
+  "- **Still here after 7 days, PMax Android:** 31%, matches Google Analytics",
+  "- **MRR:** €18,400, matches Stripe",
+  "- **Rage-click clusters:** 3, matches Microsoft Clarity",
+  "",
+  "**Could not verify**",
+  "- None",
+].join("\n");
+const REPLY_PULLS = [
+  { id: "cr-ads", kind: "data", status: "success", title: "google_ads_campaigns", source: "google_ads", meta: { ...REPLY_WINDOW, rows: 42 } },
+  { id: "cr-ga-wait", kind: "data", status: "error", reason: "needs_account", error: "Call SelectAccount first, then fetch again.", title: "ga4_retention_by_source", source: "ga4", meta: { ...REPLY_WINDOW } },
+  { id: "cr-ga", kind: "data", status: "success", title: "ga4_retention_by_source", source: "ga4", meta: { ...REPLY_WINDOW, rows: 1204 } },
+  { id: "cr-stripe", kind: "data", status: "success", title: "stripe_subscriptions", source: "stripe", meta: { ...REPLY_WINDOW, rows: 96 } },
+  { id: "cr-clarity", kind: "data", status: "success", title: "clarity_rage_clicks", source: "clarity", meta: { ...REPLY_WINDOW, rows: 3 } },
+  { id: "cr-verify", kind: "subagent", tool: "task", status: "success", title: "verify", meta: { summary: VERIFY_REPORT.slice(0, 140), report: VERIFY_REPORT } },
+];
+const REPLY_QUESTION = {
+  event: AgentEvent.QUESTIONS_REQUIRED,
+  interrupt_id: "preview-reply-question",
+  questions: [
+    {
+      question: "Which should the brief lead with?",
+      header: "Lead",
+      multiSelect: false,
+      options: [
+        { label: "Retention", description: "Who is still here after a week, by source." },
+        { label: "Cost per signup", description: "CPA against the €12 target, by campaign." },
+        { label: "Both, briefly", description: "A paragraph each, no deep dive." },
+      ],
+    },
+  ],
+};
+const REPLY_CHANGE_SET = {
+  change_set_id: "cs_reply",
+  connector_type: "google_ads",
+  account_name: "Solo · EU",
+  title: "Pause Performance Max, keep brand search",
+  context: "PMax · Freelancers costs €19.40 a signup against your €12 target.",
+  status: "proposed",
+  source: "agent",
+  applied_by: "",
+  changes: [
+    { id: "r1", op_type: "pause_campaign", diff: "Pause PMax · Freelancers", status: "pending", destructive: true },
+    { id: "r2", op_type: "add_negative_keywords", diff: "Add 14 negative keywords to Brand search", status: "pending" },
+    { id: "r3", op_type: "set_campaign_budget", diff: "Raise Brand search from €40 to €60 a day", status: "blocked",
+      guardrail_violations: ["Over the 25% budget limit on this account"] },
+  ],
+};
+const REASONING = "ROAS rose because spend fell faster than revenue. Check whether the campaign that grew is the one whose users stay.";
+const CHAT_REPLY = [
+  { role: ChatRow.USER, text: "Why are signups down when ROAS is up?" },
+  { role: ChatRow.MEMORY_RECALL, memories: [
+    { id: "m_1a2b3c4d", memory_id: "preview-1", kind: "goal", title: "Target cost per signup is €12" },
+    { id: "m_5e6f7a8b", memory_id: "preview-2", kind: "decision", title: "Leave the Legacy brand campaign alone" },
+    { id: "m_9c0d1e2f", memory_id: "preview-3", kind: "status", title: "PMax · Freelancers launched 1 September" },
+  ] },
+  ...REPLY_PULLS.map((activity) => ({ role: ChatRow.ACTIVITY, activity })),
+  { role: ChatRow.ASSISTANT, text: "One thing before I write this up.", thinking: REASONING, thinkingStartedAt: 1000, thinkingEndedAt: 7000 },
+  { role: ChatRow.PAUSE_ANSWER, pause: REPLY_QUESTION, answers: { [REPLY_QUESTION.questions[0].question]: "Retention" } },
+  { role: ChatRow.MEMORY_NOTE, memories: [{ id: "m_77aa88bb", memory_id: "preview-4", kind: "finding", title: "PMax Android users leave within a week" }] },
+  { role: ChatRow.ASSISTANT, text: "Retention it is. **ROAS is up 14%, and that is the problem:** the campaign driving it brings in Android users who leave within a week. The brief is on the right. One change to approve below." },
+  { role: ChatRow.CHANGE_SET_CARD, changeSet: REPLY_CHANGE_SET },
+  { role: ChatRow.ASSISTANT, text: "The Legacy brand campaign (`Solo · Brand · Legacy`) stays untouched, as you asked in August.", at: Date.now() - 60_000 },
+];
+// A content run reads no connector: its folded line names its steps instead.
+const CONTENT_BURST = [
+  { id: "cb-1", kind: "context", tool: "fetch_brand_context", status: "success", title: "", meta: {} },
+  { id: "cb-2", kind: "context", tool: "fetch_topic_bank", status: "success", title: "", meta: { count: 18 } },
+  { id: "cb-3", kind: "web_search", status: "success", title: "balayage aftercare questions 2026", meta: { source_count: 6 } },
+  { id: "cb-4", kind: "image", status: "success", title: "A stylist's hands holding a printed brief", meta: {} },
+];
+const FAILED_BURST = [
+  REPLY_PULLS[0],
+  { id: "fb-gsc", kind: "data", status: "error", reason: "reauth_required", error: "Token has been expired or revoked.", title: "gsc_queries", source: "gsc", meta: { ...REPLY_WINDOW } },
+  REPLY_PULLS[3],
+];
+// An HTML brief part-way through: the title and two sections have closed.
+const BRIEF_SO_FAR = [
+  '<!doctype html><html><head><title>Signups brief</title><style>.kpi{display:grid}</style></head><body>',
+  "<h1>Signups are down. ROAS is up. Same campaign.</h1>",
+  '<section class="kpi"><h2>The decision</h2><p>Pause PMax &amp; keep brand search.</p></section>',
+  '<section><h2>Findings</h2><div class="card"><p>Android users from PMax',
+].join("");
+
 const ACTIVITIES = [
   contextActivity({ resume: false, blocks: { business_context: "…", user_context: "…", memory: "…", data_sources: "ga4, gsc", artifact_format: "html" } }, "context-1"),
   ...activitiesFromEvents(TOOL_TRAFFIC),
@@ -4260,7 +4357,7 @@ export const SCENES = [
     state: "thinking · thought for 6s · from history",
     group: "AgentChat",
     title: "The reasoning fold, with its clock",
-    note: "Three states of one row. Thinking, with the seconds ticking on this client's clock from the first reasoning token; done, saying how long it took before the first word of prose (measured, not a token estimate the client would have to make up); and rebuilt from history, where there is no clock and the row just says Reasoning. The text stays behind the chevron in every state — reasoning is there to be checked, not read by default.",
+    note: "Three states of one row, as the reply draws it when nothing came before it. Thinking, with the seconds ticking on this client's clock from the first reasoning token; done, saying how long it took before the first word of prose (measured, not a token estimate the client would have to make up); and rebuilt from history, where there is no clock and the row just says Reasoning. The text stays behind the chevron in every state: reasoning is there to be checked, not read by default. When the agent also read something, a finished reasoning is the last line of that burst instead (scene work-burst), so there is one place to look for how the answer was reached.",
     render: () => (
       <div className="max-w-xl space-y-4">
         <TranscriptRow msg={{ role: "assistant", text: "", thinking: "The window is 30 days; compare like with like before saying anything about the drop.", streaming: true, thinkingStartedAt: Date.now() - 4000 }} />
@@ -4356,11 +4453,58 @@ export const SCENES = [
     ),
   },
   {
+    id: "chat-reply",
+    state: "the question · what was read, folded · an answered question · what was kept · the answer · a change to approve",
+    group: "AgentChat",
+    title: "A reply, whole",
+    note: "One reply drawn the way the chat draws a thread (TranscriptRows), which is the thing to judge rather than any one row. One text edge: the reply, the reasoning, both cards and every line's label start at the same x, 1.5rem in, with icons in the gutter. One gap, 1rem, between every block. Sentences and cards stop at 28rem, about 68 characters. Two sizes, 14 and 12. Seven rows of work are one line once the answer is in: the logos, Read 4 sources, the dates once, what the check found; click it for the rows, where the first Analytics try that stopped for an account is folded into the pull that followed and the reply's reasoning is the last line. What to check: `__preview.aligned` on the labels and the prose, no line of prose over 75 characters, and nothing smaller than 12px.",
+    render: () => (
+      <div className="max-w-xl">
+        <TranscriptRows messages={CHAT_REPLY} />
+      </div>
+    ),
+  },
+  {
+    id: "work-burst",
+    state: "live · settled, folded · opened · a burst that read no source · one with a failure · a single row",
+    group: "AgentChat",
+    title: "A burst of work: rows while it happens, one line after",
+    note: "The same six rows three ways. Live, every row shows with its own window, because that is what is happening. Settled, they are one line. Opened, the rows come back without their dates (the line above said them once) and the reasoning joins them. A burst that read no connector (a content run reading the brand, the topic bank, the web) leads with how many steps and names the first three. A failure stays on the folded line as a count, so folding never hides that something went wrong. One row is never folded: it is already one line.",
+    render: () => (
+      <div className="max-w-xl">
+        <WorkBurst entries={REPLY_PULLS.filter((a) => a.id !== "cr-ga-wait")} settled={false} />
+        <WorkBurst entries={REPLY_PULLS.filter((a) => a.id !== "cr-ga-wait")} settled />
+        <WorkBurst
+          entries={REPLY_PULLS.filter((a) => a.id !== "cr-ga-wait")}
+          settled
+          defaultOpen
+          reasoning={{ text: REASONING, startedAt: 1000, endedAt: 7000 }}
+        />
+        <WorkBurst entries={CONTENT_BURST} settled />
+        <WorkBurst entries={FAILED_BURST} settled />
+        <WorkBurst entries={[REPLY_PULLS[0]]} settled />
+      </div>
+    ),
+  },
+  {
+    id: "brief-writing",
+    state: "an HTML brief part-way through · before its first heading has closed",
+    group: "InsightsWorkspace",
+    title: "The brief, being written",
+    note: "An HTML brief while it streams. The pane used to print the markup as it arrived, a screen of `<div class=…>` where the document was about to be. It now says what is readable: the brief's own title once its heading has closed, the section the agent is on, and the page's shape in skeleton, so the finished brief swaps texture for words. Only closed headings count: the second one has none yet, and shows a skeleton line where the title will be rather than half a sentence. A markdown brief still streams as itself.",
+    render: () => (
+      <div className="grid max-w-xl gap-6">
+        <div className="bg-card"><BriefWriting html={BRIEF_SO_FAR} className="px-6 py-5" /></div>
+        <div className="bg-card"><BriefWriting html={'<!doctype html><html><head><style>.kpi{display:grid}</style></head><body><h1>Signups are do'} className="px-6 py-5" /></div>
+      </div>
+    ),
+  },
+  {
     id: "activity-rows",
     state: "the context notice · pulls · a search · a page · a sub-agent · memory · sources · a document · a site read · a TikTok search, and one skipped · a publish declined · a publish",
     group: "AgentChat",
     title: "What the agent did, in the transcript",
-    note: "One row per tool call, where it happened. A run used to show none of this — a pull became a line in another tab, a search and an image became nothing — so the reader got ninety seconds of \"Working…\" and then a brief citing a source they never saw it open. One line each until you click: twelve sources would otherwise push the prose off the screen. Every row here is built by lib/toolActivity from recorded tool traffic, the same path a reopened thread takes.",
+    note: "One row per tool call, where it happened, each a TranscriptLine: the mark in the gutter, the label on the text edge, one line until you click. This is the plain list; in a chat the rows show while the agent works and fold to one line once the answer is in (scene work-burst). A run used to show none of this, so the reader got ninety seconds of Working and then a brief citing a source they never saw it open. Every row here is built by lib/toolActivity from recorded tool traffic, the same path a reopened thread takes.",
     render: () => (
       <div className="max-w-xl">
         <ActivityGroup activities={ACTIVITIES} />
@@ -4878,10 +5022,10 @@ export const SCENES = [
   },
   {
     id: "change-set-card",
-    state: "proposed with a blocked change · applied, auto-applied · applied with a change held for drift · rejected",
+    state: "waiting, one change left out · applied automatically · applied by the person, one change left out for drift · rejected",
     group: "ChangeSetCard",
     title: "The human review gate",
-    note: "The card an agent's proposed changes arrive inside, and the only place a change is approved, rejected or rolled back — so what it must always show is non-negotiable: the destructive flag, guardrail violations and preview errors in full, and whether a set arrived without a click. Check the status marks read as four distinct states at a glance (they were ✓ ✕ ↺ • as text until this pass) and that a long guardrail line wraps under its icon rather than beside it. The third card is an approval that went stale: the budget moved in Google Ads between approve and apply, so that row was held back and says why. The last two end on the person's own decision, \"You approved this\" or \"You rejected this\" with when, on a tinted strip: it is the one act in a thread only a human makes, so it reads as theirs, not as a badge that changed colour.",
+    note: "The card an agent's proposed changes arrive inside, and the only place a change is approved, rejected or rolled back, so what it must always show is non-negotiable: which change always asks, every guardrail breach and preview error in full, and whether a set arrived without a click. Two shapes. Waiting: the title, where, why in one sentence, only the changes a click will make, and a button that says what it does. The change a rule stopped is not struck out in the list; it is one Left out line under the buttons with the rule in full. Decided: one block, a mark and what happened, with the changes behind Show changes and Roll back beside it. The third card's approval went stale (the budget moved in Google Ads between approve and apply), so that change was left out and the strip says why. Before 2026-12-09 the waiting card had thirteen things to read for one decision and a decided card stayed at full height to say one.",
     render: () => (
       <div style={{ display: "grid", gap: 16 }}>
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET} />
@@ -4896,7 +5040,7 @@ export const SCENES = [
     state: "nothing in it can be applied · approved, not applied yet · a click that will not go through · a click on a set decided elsewhere",
     group: "ChangeSetCard",
     title: "When a decision cannot land",
-    note: "The first card is a set stored with nothing a click could approve: it says it can't be applied, each change says why, and there is no Approve, only Reject to clear it. On 2026-12-08 this card read Waiting for you with a live Approve that answered Nothing approvable and left the card as it was; the backend now hands such a proposal back to the agent instead of storing it. The second was approved and the apply never ran: one button, Apply. Press Approve & apply on the third: nothing answers, so a strip stays on the card and the button reads Try again. Press it on the fourth: someone rejected the set elsewhere, so the card says so in the quiet voice (nothing is left to retry) and redraws from the stored row, as rejected, with no buttons.",
+    note: "The first card is a set stored with nothing a click could approve: it says it can't be applied in one line, Show changes opens each change with its reason, and there is no Approve, only Dismiss to clear it. On 2026-12-08 this card read Waiting for you with a live Approve that answered Nothing approvable and left the card as it was; the backend now hands such a proposal back to the agent instead of storing it. The second was approved and the apply never ran: its line says so and the one button is Apply 2 changes. Press Approve on the third: nothing answers, so a strip stays on the card and the button reads Try again. Press it on the fourth: someone rejected the set elsewhere, so the card says so in the quiet voice (nothing is left to retry) and redraws from the stored row, as rejected, with no buttons.",
     render: () => (
       <div style={{ display: "grid", gap: 16 }}>
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DEAD} />

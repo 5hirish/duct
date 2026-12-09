@@ -92,7 +92,7 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
         {answered ? <Trans>What you were shown</Trans> : publishes ? <Trans>What goes out, and when</Trans> : <Trans>What it will send</Trans>}
       </button>
       {open && (
-        <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-2xs leading-relaxed whitespace-pre-wrap break-words">
+        <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
           {preview}
         </pre>
       )}
@@ -130,7 +130,7 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
           <Trans>Skip</Trans>
         </Button>
       </div>
-      <p className="pl-7.5 text-2xs text-pretty text-muted-foreground">
+      <p className="pl-7.5 text-xs text-pretty text-muted-foreground">
         {publishes ? (
           <Trans>
             Publishing puts this post in front of people, so Duct asks every time. Skip and nothing is sent; the
