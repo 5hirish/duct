@@ -16,7 +16,7 @@ ORG = (-400, 0)              # world position of the grid's top-left corner
 GW, GH = 1600, 360           # the grid: 8000 x 1800 world px
 SKY, OCHRE, LIGHT, STONE, BASALT, WATER_H, WATER_V, TERRA, CITY, WATER_S, MORTAR, STONE_D, GOLD, GOLD_D, GOLD_K, GREEN, GREEN_D, GREEN_L = range(18)
 PALETTE = ["#ffffff", "#d2a45f", "#e6c690", "#b5a38c", "#1c2026", "#1e585f", "#1e585f", "#ff5c00", "#e3d9c8", "#1e585f", "#bd9150", "#9c8b76", "#ecbb4c", "#bd8a2b", "#6b4712", "#7d8b4e", "#55653a", "#9dab6a"]
-BAYS = [850 + 300 * i for i in range(8)]
+BAYS = [850 + 300 * i for i in range(10)]   # ten bays: the arcade runs all the way to its gate, as the right one does
 LEAK_BAY = BAYS[3]
 FOUNTAINS = (4460, 4760, 5060)
 GATES = (3900, 5200)          # a gate house where each arcade meets the town
@@ -157,13 +157,13 @@ def world_cell(x, y):
     if 1200 <= y < 1210:
         c = BASALT
     # ── the arcade wall: blocks, a cornice under the channel, an impost where the arches spring ──
-    if 750 <= x < 3350 and 790 <= y < 1200:
+    if 750 <= x < 3900 and 790 <= y < 1200:
         c = MORTAR if joints(x, y, 750, 800, 60, 30) else OCHRE
         if y < 800 or 940 <= y < 950:
             c = LIGHT
         if 950 <= y < 955:
             c = MORTAR
-        if x < 760 or x >= 3340:
+        if x < 760 or x >= 3890:
             c = BASALT
     for x0 in BAYS:
         cx = x0 + 150
@@ -176,21 +176,10 @@ def world_cell(x, y):
             c = jamb(c, abs(x - cx), y, ARCH_CY, SKY)
         # nothing stands in the openings: the one leak, its fall and its puddle are drawn by the shader
     # the paving under the arcade
-    if 750 <= x < 3350 and 1200 <= y < 1220:
+    if 750 <= x < 3900 and 1200 <= y < 1220:
         c = MORTAR if (xi - 750) % 40 >= 35 else LIGHT
-    if 750 <= x < 3350 and 1220 <= y < 1230:
+    if 750 <= x < 3900 and 1220 <= y < 1230:
         c = BASALT
-    # the tower that ends the arcade
-    if 3350 <= x < 3470 and 600 <= y < 1200:
-        c = MORTAR if joints(x, y, 3350, 610, 60, 30) else OCHRE
-        if 800 <= y < 810:
-            c = LIGHT
-        if 3405 <= x < 3415 and (680 <= y < 720 or 900 <= y < 940):
-            c = BASALT
-        if x < 3360 or x >= 3460 or y < 610:
-            c = BASALT
-    if 580 <= y < 600 and 3350 <= x < 3470 and ((x - 3350) // 10) % 3 != 2:
-        c = OCHRE
     # the second arcade: it comes in from the right, from springs of its own, carrying two more ducts
     if RWALL <= x < 7600 and 790 <= y < 1200:
         c = MORTAR if joints(x, y, RWALL, 800, 60, 30) else OCHRE
@@ -333,7 +322,7 @@ bool inTri(vec2 p, vec2 A, float hw, float H){ float y = p.y - A.y; return y >= 
 float solidAt(vec2 p){
   float id = cellId(floor((p - ORG) / TILE));
   float k = floor((p.x - 850.0) / 300.0);
-  if (k >= 0.0 && k < 8.0 && p.y >= 790.0 && p.y < 940.0) { float d = length(p - vec2(1000.0 + 300.0 * k, 940.0)); if (d >= 80.0) id = d < 120.0 ? 4.0 : 1.0; }
+  if (k >= 0.0 && k < 10.0 && p.y >= 790.0 && p.y < 940.0) { float d = length(p - vec2(1000.0 + 300.0 * k, 940.0)); if (d >= 80.0) id = d < 120.0 ? 4.0 : 1.0; }
   if (p.x >= 3910.0 && p.x < 4270.0 && p.y >= 650.0 && p.y < 860.0 && length(p - vec2(4090.0, 860.0)) >= 80.0) id = 1.0;
   if (p.x >= 5210.0 && p.x < 5570.0 && p.y >= 650.0 && p.y < 860.0 && length(p - vec2(5390.0, 860.0)) >= 80.0) id = 1.0;
   float kr = floor((p.x - 5630.0) / 300.0);
@@ -347,7 +336,7 @@ float solidAt(vec2 p){
 /* light that depends on where a stone sits: under an overhang it is darker */
 float lightAt(vec2 w){
   float m = 1.0;
-  if ((w.x > 750.0 && w.x < 3350.0) || w.x > 5590.0) {
+  if ((w.x > 750.0 && w.x < 3890.0) || w.x > 5590.0) {
     if (w.y >= 800.0 && w.y < 842.0) m *= mix(0.80, 1.0, smoothstep(800.0, 840.0, w.y));
     if (w.y >= 955.0 && w.y < 978.0) m *= mix(0.88, 1.0, smoothstep(955.0, 978.0, w.y));
   }
@@ -552,7 +541,7 @@ void cypress(vec2 w, vec2 base, float h, vec2 c1){
 void scene(vec2 w, vec2 c1){
   vec2 k0 = gKey, o0 = gOff; float e0 = gEdge;
   float k = floor((w.x - 850.0) / 300.0);
-  if (k >= 0.0 && k < 8.0 && w.y >= 790.0) archTop(w, vec2(1000.0 + 300.0 * k, 940.0), k + 1.0);
+  if (k >= 0.0 && k < 10.0 && w.y >= 790.0) archTop(w, vec2(1000.0 + 300.0 * k, 940.0), k + 1.0);
   if (abs(w.x - 1900.0) < 40.0 && w.y >= 815.0 && w.y < 865.0) {
     float ck = crackId((c1 + 0.5) * TILE + ORG);
     if (ck > 0.5) { gId = ck; gKey = k0; gOff = o0; gEdge = e0; gCut = 99.0; }
@@ -599,7 +588,7 @@ void scene(vec2 w, vec2 c1){
     }
   }
   /* then they ride the channel. Each coin is a dollar of her $1,500. While the crack is open, $610 of them
-     drop out there; the rest ride on to the tower. Once it is closed, every one of them rides on */
+     drop out there; the rest ride on to the gate. Once it is closed, every one of them rides on */
   float kept = 1.0 - smoothstep(0.0, 1.0, uLeak);
   if (w.y > 738.0 && w.y < 772.0 && w.x > 686.0 && w.x < 3906.0) {
     float sp = 128.0; float run = 670.0 + uT * 62.0; float i = floor((w.x - run) / sp + 0.5);
@@ -673,7 +662,7 @@ void main(){
     }
     if (fid < 0.5) {
       /* and it stands on the ground: its shadow falls forward and to the right, arches and all */
-      float y0 = ((w.x > 750.0 && w.x < 3350.0) || w.x > 5580.0) ? 1230.0 : 1210.0;
+      float y0 = ((w.x > 750.0 && w.x < 3900.0) || w.x > 5580.0) ? 1230.0 : 1210.0;
       if (w.y > y0 && w.y < y0 + 300.0) {
         float hgt = (w.y - y0) / 0.42;
         for (int n = -1; n <= 1; n++) shadow += step(0.5, solidAt(vec2(w.x - 0.5 * hgt + float(n) * (1.5 + hgt * 0.022), y0 - 3.0 - hgt))) / 3.0;

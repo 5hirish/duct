@@ -14,14 +14,30 @@
   // every word placed into the world's markup is escaped, translations included
   function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var story = document.querySelector('.story');
-  if (!story || !window.matchMedia || !window.requestAnimationFrame) return;
-  if (!window.matchMedia('(min-width: 1180px)').matches) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // The page marks itself `film-wanted` before its stills load, so the ones this film replaces are never
+  // fetched. Every way out of this script that leaves the stills as the page takes that mark back.
+  function stills() { document.documentElement.classList.remove('film-wanted'); }
+  if (!story || !window.matchMedia || !window.requestAnimationFrame) return stills();
+  if (!window.matchMedia('(min-width: 1180px)').matches) return stills();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return stills();
 
   var canvas = document.createElement('canvas');
   var gl = null;
-  try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) {}
-  if (!gl) return;
+  // A computer with no GPU acceleration (a virtual machine, a remote desktop, a blocked driver) would draw
+  // this shader on the CPU at about two frames a second and freeze the page while it did. The browser
+  // refuses the context there, and the stills stay. `__filmSoft` lets the capture scripts in, which have no GPU.
+  try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.__filmSoft }); } catch (e) {}
+  if (!gl) return stills();
+  // Some browsers hand over a CPU renderer all the same; it names itself, so ask
+  var soft = false;
+  try {
+    var info = gl.getExtension('WEBGL_debug_renderer_info');
+    soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+  } catch (e) {}
+  if (soft && !window.__filmSoft) {
+    var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    return stills();
+  }
   function shader(type, src) {
     var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
@@ -33,7 +49,7 @@
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  } catch (e) { if (window.console) console.warn('home film: staying on the stills', e.message); return; }
+  } catch (e) { if (window.console) console.warn('home film: staying on the stills', e.message); return stills(); }
   gl.useProgram(prog);
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -55,7 +71,7 @@
 
   // ── the stage: the picture, the things standing in the world, and the six beats' words ──
   var beats = [].slice.call(story.querySelectorAll('.hb'));
-  if (beats.length !== 6) return;
+  if (beats.length !== 6) return stills();
   var stage = document.createElement('div'); stage.className = 'film';
   canvas.className = 'film-gl'; canvas.setAttribute('aria-hidden', 'true');
   var world = document.createElement('div'); world.className = 'film-world'; world.setAttribute('aria-hidden', 'true');

@@ -27,10 +27,10 @@
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://getduct.ai/"/>
 <meta property="og:title" content="Duct AI — Free, open-source AI marketing agent"/>
-<meta property="og:description" content="See which ads brought paying customers and stop paying for the rest. A free, open-source AI marketing agent that asks before it acts."/>
+<meta property="og:description" content="See which ad is wasting money and stop paying for it. A free, open-source AI marketing agent that asks before it acts."/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Duct AI — Free, open-source AI marketing agent"/>
-<meta name="twitter:description" content="See which ads brought paying customers. Stop paying for the rest. Free and open source, on the ChatGPT plan you already pay for."/>
+<meta name="twitter:description" content="See which ad is wasting money. Stop paying for it. Free and open source, on the ChatGPT plan you already pay for."/>
 <meta property="og:image" content="https://getduct.ai/assets/og/index.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
@@ -56,6 +56,11 @@
 .hb .hero-pill { margin-bottom: calc(22 * var(--u)); padding: calc(5 * var(--u)) calc(14 * var(--u)); font-size: max(11px, calc(12 * var(--u))); animation: none; }
 .hb .hb-go { margin-top: calc(26 * var(--u)); }
 .hb .hb-go .btn { padding: calc(15 * var(--u)) calc(34 * var(--u)); font-size: max(13px, calc(15 * var(--u))); }
+.hb-1 p.sub { margin-top: 0; max-width: calc(520 * var(--u)); }
+/* Duct is a desktop app: on a touch screen the button is joined by a way to carry the link to a computer */
+.hb-send { display: none; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--navy-3); }
+.hb-send a { display: inline-block; padding: 9px 0; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: none) and (pointer: coarse) { .hb-send { display: block; } }
 .hb-1 .hb-cap { left: calc(140 * var(--u)); top: calc(138 * var(--u)); width: calc(600 * var(--u)); }
 .hb-2 .hb-cap { left: calc(140 * var(--u)); top: calc(128 * var(--u)); width: calc(620 * var(--u)); }
 .hb-2 h2 { font-size: calc(44 * var(--u)); }
@@ -93,6 +98,9 @@
   .hb-cap { display: contents; }
   .hb-cap > * { order: 3; }
   .hb-cap > h1, .hb-cap > h2, .hb-cap > .hero-pill { order: 1; }
+  /* the first screen says what Duct is and what to do before it shows the picture */
+  .hb-1 .hb-cap > * { order: 1; }
+  .hb-1 p.sub { margin-top: 16px; }
   .hb .hero-pill { align-self: flex-start; }
   .hb h1 { font-size: clamp(30px, 6vw, 40px); line-height: 1.08; letter-spacing: -.8px; margin: 0; }
   .hb h2, .hb-2 h2, .hb-4 h2, .hb-6 h2 { font-size: clamp(25px, 4.6vw, 32px); line-height: 1.14; margin: 0; }
@@ -122,14 +130,22 @@
 .hk-rot i:nth-child(3) { animation-delay: 4.6s; }
 .hk-rot i:nth-child(4) { animation-delay: 7.1s; }
 @keyframes hk-rot { 0% { opacity: 0; transform: translateY(70%); } 4% { opacity: 1; transform: none; } 25% { opacity: 1; transform: none; } 29% { opacity: 0; transform: translateY(-70%); } 100% { opacity: 0; transform: translateY(-70%); } }
-@media (prefers-reduced-motion: reduce) { .hk-rot i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hk-rot i { animation: none; } .hk-pause { display: none; } }
+/* WCAG 2.2.2: words that keep changing can be stopped. Stopped, the first word stays. */
+.hk-rot.is-paused i { animation: none; }
+.hk-card { position: relative; }
+.hk-pause { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--white); cursor: pointer; }
+.hk-pause::before { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 10px; margin: -5px 0 0 -5px; background: var(--navy-2); box-shadow: 7px 0 0 var(--navy-2); }
+.hk-pause[aria-pressed="true"]::before { width: 0; height: 0; margin: -6px 0 0 -3px; background: none; box-shadow: none; border-style: solid; border-width: 6px 0 6px 9px; border-color: transparent transparent transparent var(--navy-2); }
+.hk-pause:hover { border-color: var(--navy-3); }
+.hk-pause:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .hw { padding: 0 52px 88px; }
 .hw-label { font-size: 15px; color: var(--navy-3); margin: 0 0 14px; }
 .hw ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
 .hw li { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 12px; border: 1px solid #e8e6e2; border-radius: 20px; font-size: 15px; font-weight: 500; white-space: nowrap; }
 .hw li img { width: 19px; height: 19px; }
-.hw li.more { padding: 0 16px; background: var(--off); border-color: transparent; }
-.hw li.more a { color: var(--navy-2); text-decoration: none; }
+.hw li.more { padding: 0; background: var(--off); border-color: transparent; }
+.hw li.more a { display: inline-flex; align-items: center; height: 100%; padding: 0 16px; border-radius: inherit; color: var(--navy-2); text-decoration: none; }
 .hw li.more a:hover { color: var(--navy); text-decoration: underline; }
 .faq-inner h2 { margin-bottom: 36px; }
 .hclose { padding: 104px 0 0; text-align: center; background: var(--white); }
@@ -175,6 +191,9 @@
 .film-on .hb { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; max-width: none; margin: 0; padding: 0; aspect-ratio: auto; overflow: visible; display: block; container-type: normal; background: transparent; --u: 1px; opacity: 0; pointer-events: none; will-change: opacity, transform; }
 .film-on .hb.is-on { pointer-events: auto; }
 .film-on .hb-pic { display: none; }
+/* where the film will run, the stills it replaces are not fetched (a lazy image that is not shown is not loaded);
+   the first one stays, as the picture until the film is ready. The class comes off if the film cannot start. */
+.film-wanted .hb:not(.hb-1) .hb-pic { display: none; }
 .film-on .hb-cap { display: block; }
 .film-on .hb-6 .hb-count { display: none; }
 .wdom { position: absolute; left: 0; top: 0; width: 10px; height: 10px; transform-origin: 0 0; will-change: transform; font-family: var(--sans); }
@@ -263,7 +282,7 @@
 </script>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is Duct?","acceptedAnswer":{"@type":"Answer","text":"Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux."}},{"@type":"Question","name":"Will Duct change my ads without asking?","acceptedAnswer":{"@type":"Answer","text":"No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards."}},{"@type":"Question","name":"How much does Duct cost?","acceptedAnswer":{"@type":"Answer","text":"Duct is free to download and use. The core is open source under the AGPL and stays that way, so you can also host it yourself. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later."}},{"@type":"Question","name":"Which tools does Duct connect to?","acceptedAnswer":{"@type":"Answer","text":"Fourteen, including Google Ads, Meta Ads, Google Analytics, Search Console, Stripe and Mixpanel. Duct also connects to any tool that offers an MCP server, such as Notion, Linear or PostHog. You do not need to run ads: analytics, Search Console and Stripe are enough to start."}},{"@type":"Question","name":"Where do my keys and data live?","acceptedAnswer":{"@type":"Answer","text":"Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine."}},{"@type":"Question","name":"Does Duct make up numbers like a chatbot?","acceptedAnswer":{"@type":"Answer","text":"No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is Duct?","acceptedAnswer":{"@type":"Answer","text":"Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux."}},{"@type":"Question","name":"Will Duct change my ads without asking?","acceptedAnswer":{"@type":"Answer","text":"No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards."}},{"@type":"Question","name":"Does Duct make up numbers like a chatbot?","acceptedAnswer":{"@type":"Answer","text":"No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so."}},{"@type":"Question","name":"How much does Duct cost?","acceptedAnswer":{"@type":"Answer","text":"Duct is free to download and use. The core is open source under the AGPL and stays that way, so you can also host it yourself. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later."}},{"@type":"Question","name":"Which tools does Duct connect to?","acceptedAnswer":{"@type":"Answer","text":"Fourteen, including Google Ads, Meta Ads, Google Analytics, Search Console, Stripe and Mixpanel. Duct also connects to any tool that offers an MCP server, such as Notion, Linear or PostHog. You do not need to run ads: analytics, Search Console and Stripe are enough to start."}},{"@type":"Question","name":"Where do my keys and data live?","acceptedAnswer":{"@type":"Answer","text":"Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine."}}]}
 </script>
 
 <script type="application/ld+json">
@@ -272,6 +291,12 @@
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareSourceCode","inLanguage":"en","name":"Duct","codeRepository":"https://github.com/5hirish/duct","url":"https://getduct.ai","license":"https://www.gnu.org/licenses/agpl-3.0.html","programmingLanguage":["Python","JavaScript","Rust"],"runtimePlatform":["Python 3.12","Node 20","Tauri v2"],"author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com","sameAs":["https://github.com/5hirish","https://x.com/5hirish","https://youtube.com/@5hirish"]},"description":"AGPL-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."}
+</script>
+
+<script>
+// Where the film will run (a wide screen, motion on), the five stills it replaces are not fetched:
+// this runs before the browser reaches them. If the film cannot start, the loader below takes it back.
+(function () { var mm = window.matchMedia; if (mm && mm('(min-width: 1180px)').matches && !mm('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('film-wanted'); })();
 </script>
 
 </head>
@@ -300,8 +325,10 @@
 </picture>
 <div class="hb-cap">
 <div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Works with your ChatGPT plan</div>
-<h1>See which ads brought paying customers. <em>Stop paying for the rest.</em></h1>
+<h1>See which ad is wasting money. <em>Stop paying for it.</em></h1>
+<p class="sub">A free desktop app that reads your Google Ads and Stripe side by side. Nothing changes until you say yes.</p>
 <div class="hb-go"><a class="btn btn-orange btn-lg" href="/download" data-duct-download data-duct-download-name>Download Duct ↓</a></div>
+<p class="hb-send">Duct runs on your computer. <a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>Send yourself the link →</a></p>
 </div>
 </section>
 
@@ -349,7 +376,7 @@
 </picture>
 <div class="hb-cap">
 <h2>Then do more of <em>what works.</em></h2>
-<p class="sub">Every channel is its own duct. Your blog's runs full, so Duct drafts your next post from the one that brought sign-ups.</p>
+<p class="sub">One of your blog posts is bringing sign-ups. Duct drafts the next one like it.</p>
 <div class="hb-card" data-nosnippet>
 <div class="hb-card-head"><span class="hb-card-icon"><img src="assets/icons/googleanalytics.svg" width="20" height="20" alt=""/></span><span class="hb-card-title"><b>Your next blog post, drafted</b><span>Built from the post that brought 5 sign-ups last month.</span></span></div>
 <div class="hb-card-foot">Nothing is published until you approve<div class="hb-card-btns" aria-hidden="true"><span>Read it</span><span class="is-go">Approve</span></div></div>
@@ -377,7 +404,7 @@
 <div class="hk-three">
 <div class="hk-card"><small>The price</small><h3>Duct is free and open source.</h3><p>Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts.</p></div>
 <div class="hk-card"><small>The AI</small><h3>Works with your ChatGPT plan.</h3><p>Sign in with the plan you already pay for, or use your own API key. No second AI bill from Duct.</p></div>
-<div class="hk-card"><small>Who it is for</small><h3>Built for <span class="hk-rot" aria-hidden="true"><i>solopreneurs</i><i>small business owners</i><i>online sellers</i><i>marketers</i></span><span class="sr-only">solopreneurs, small business owners, online sellers and marketers.</span></h3><p>Anyone fitting marketing into the gaps between everything else, with no analyst to ask.</p></div>
+<div class="hk-card"><small>Who it is for</small><button type="button" class="hk-pause" aria-pressed="false" aria-label="Pause the changing words" hidden></button><h3>Built for <span class="hk-rot" aria-hidden="true"><i>solopreneurs</i><i>small business owners</i><i>online sellers</i><i>marketers</i></span><span class="sr-only">solopreneurs, small business owners, online sellers and marketers.</span></h3><p>Anyone fitting marketing into the gaps between everything else, with no analyst to ask.</p></div>
 </div>
 </div>
 </section>
@@ -391,7 +418,7 @@
 <li><img src="assets/icons/googleanalytics.svg" width="19" height="19" alt=""/>Google Analytics</li>
 <li><img src="assets/icons/googlesearchconsole.svg" width="19" height="19" alt=""/>Search Console</li>
 <li><img src="assets/icons/stripe.svg" width="19" height="19" alt=""/>Stripe</li>
-<li class="more"><a href="/mcp">+ any MCP server</a></li>
+<li class="more"><a href="/integrations/">+ more tools</a></li>
 </ul>
 </div>
 </section>
@@ -406,9 +433,13 @@
 <summary class="faq-q">What is Duct?</summary>
 <p class="faq-a">Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux.</p>
 </details>
-<details class="faq-item">
+<details class="faq-item" open>
 <summary class="faq-q">Will Duct change my ads without asking?</summary>
 <p class="faq-a">No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards.</p>
+</details>
+<details class="faq-item" open>
+<summary class="faq-q">Does Duct make up numbers like a chatbot?</summary>
+<p class="faq-a">No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so.</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">How much does Duct cost?</summary>
@@ -422,10 +453,6 @@
 <summary class="faq-q">Where do my keys and data live?</summary>
 <p class="faq-a">Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine.</p>
 </details>
-<details class="faq-item">
-<summary class="faq-q">Does Duct make up numbers like a chatbot?</summary>
-<p class="faq-a">No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so.</p>
-</details>
 </div>
 </div>
 </section>
@@ -433,9 +460,10 @@
 <!-- CLOSE -->
 <section class="hclose" id="cta">
 <div class="hclose-inner">
-<h2>Stop paying for the ad that brings nobody. <em>Find it tonight.</em></h2>
+<h2>Before your next ad bill, <em>see where the money goes.</em></h2>
 <a class="btn btn-orange btn-lg" href="/download" data-duct-download>Download Duct ↓</a>
 <p class="cta-note">Free · No account, no credit card · Windows and Linux too</p>
+<p class="hb-send">Duct runs on your computer. <a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>Send yourself the link →</a></p>
 </div>
 <img class="hclose-band" src="assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="The town and its two aqueducts, far off."/>
 </section>
@@ -447,12 +475,34 @@
 
 <script src="assets/duct-partials.js"></script>
 <script>
-// The film (assets/home-film.js, 82 KB) is fetched only where it will run: a wide screen with motion on.
-// Everywhere else the six stills above are the page.
+// The film (assets/home-film.js) is fetched only where it will run. Everywhere else, and wherever it
+// cannot start (no WebGL, software rendering, a failed download), the six stills above are the page.
 (function () {
-  var mm = window.matchMedia;
-  if (!mm || !mm('(min-width: 1180px)').matches || mm('(prefers-reduced-motion: reduce)').matches) return;
-  var s = document.createElement('script'); s.src = '/assets/home-film.js'; s.defer = true; document.body.appendChild(s);
+  var root = document.documentElement;
+  function stills() { root.classList.remove('film-wanted'); }
+  if (root.classList.contains('film-wanted')) {
+    var s = document.createElement('script'); s.src = '/assets/home-film.js'; s.defer = true; s.onerror = stills; document.body.appendChild(s);
+    setTimeout(function () { if (!document.querySelector('.film-on')) stills(); }, 6000);
+  }
+  // the pause control for the changing audience word
+  var pause = document.querySelector('.hk-pause'), rot = document.querySelector('.hk-rot');
+  if (pause && rot) {
+    pause.hidden = false;
+    pause.addEventListener('click', function () {
+      var on = pause.getAttribute('aria-pressed') !== 'true';
+      pause.setAttribute('aria-pressed', on ? 'true' : 'false'); rot.classList.toggle('is-paused', on);
+    });
+  }
+  // "Send yourself the link": the phone's share sheet where there is one, the plain mailto otherwise
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-duct-send]') : null;
+    if (!a) return;
+    if (window.ductTrack) window.ductTrack('download_link_shared', { placement: a.closest('.hclose') ? 'close' : 'hero' });
+    if (!navigator.share) return;
+    e.preventDefault();
+    var box = a.closest('.hb-cap, .hclose-inner'), dl = box && box.querySelector('[data-duct-download]');
+    navigator.share({ title: document.title, url: dl ? dl.href : location.origin + '/download' }).catch(function () {});
+  });
 })();
 </script>
 <script src="assets/duct.js" defer></script>
