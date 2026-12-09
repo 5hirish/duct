@@ -14,6 +14,7 @@ from service.connectors import (
     CAP_CAMPAIGN_REPORT,
     ConnectorAuthContext,
     ConnectorMeta,
+    entity_facts,
     register_connector,
 )
 from service.google.constants import (
@@ -27,6 +28,14 @@ logger = logging.getLogger(__name__)
 
 def _norm_customer_id(customer_id: str) -> str:
     return customer_id.replace("-", "").strip()
+
+
+def _dashed(customer_id: str) -> str:
+    """``3135020397`` → ``313-502-0397``, the form the Ads UI shows."""
+    digits = _norm_customer_id(customer_id)
+    if len(digits) != 10 or not digits.isdigit():
+        return digits
+    return f"{digits[:3]}-{digits[3:6]}-{digits[6:]}"
 
 
 def list_accessible_accounts(
@@ -93,13 +102,26 @@ def list_accessible_accounts(
                     customer_id,
                 )
                 continue
+            customer = str(row.customer.id)
+            name = row.customer.descriptive_name or f"Customer {_dashed(customer)}"
+            currency = row.customer.currency_code or "USD"
+            manager = bool(row.customer.manager)
             results.append(
                 {
-                    "customer_id": str(row.customer.id),
-                    "descriptive_name": row.customer.descriptive_name or f"Customer {row.customer.id}",
-                    "currency_code": row.customer.currency_code or "USD",
+                    # Canonical keys (service/connectors.py): the picker and the
+                    # chat's SelectAccount read only these. Without them every
+                    # Ads account listed as id "" and was dropped, so the chat
+                    # sent people to the Toolbox (2026-12-09).
+                    "account_id": customer,
+                    "account_name": name,
+                    # The id as the Ads UI prints it, which is how people type it.
+                    "entity_detail": _dashed(customer) + (" · manager" if manager else ""),
+                    "entity_meta": entity_facts(("Currency", currency)),
+                    "customer_id": customer,
+                    "descriptive_name": name,
+                    "currency_code": currency,
                     "time_zone": row.customer.time_zone or "",
-                    "manager": bool(row.customer.manager),
+                    "manager": manager,
                 }
             )
         except Exception as exc:
@@ -119,7 +141,7 @@ def list_accessible_accounts(
             len(resource_names),
         )
 
-    results.sort(key=lambda item: item["descriptive_name"].lower())
+    results.sort(key=lambda item: item["account_name"].lower())
     return results
 
 

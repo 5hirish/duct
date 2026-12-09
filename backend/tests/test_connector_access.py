@@ -532,6 +532,22 @@ async def test_a_name_that_cannot_be_checked_binds_nothing(db, user, project, cf
     assert _source(db, user, project, "ga4").account_id == ""
 
 
+async def test_an_ads_id_typed_with_dashes_binds_the_customer(db, user, project, cfg, bridge, monkeypatch):
+    """People copy "313-502-0397" from the Ads UI; the API lists 3135020397.
+    The rows are the adapter's own shape, canonical keys and all (2026-12-09)."""
+    _store(db, user, "google_ads", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"account_id": "3135020397", "account_name": "Duct", "customer_id": "3135020397"},
+        {"account_id": "9723262372", "account_name": "Agency MCC", "customer_id": "9723262372"},
+    ])
+
+    result = await _select_account("google_ads", "313-502-0397", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "selected"
+    assert _source(db, user, project, "google_ads").account_id == "3135020397"
+    assert bridge.events == []
+
+
 async def test_an_ambiguous_name_is_not_a_match(db, user, project, cfg, bridge, monkeypatch):
     _store(db, user, "ga4", "", {"refresh_token": "t"})
     _live(monkeypatch, [
