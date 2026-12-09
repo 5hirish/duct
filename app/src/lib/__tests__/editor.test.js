@@ -14,6 +14,9 @@ import {
   editBody,
   paragraphs,
   percent,
+  destinationProblem,
+  publishCard,
+  publishIsCurrent,
   renderIsCurrent,
   renderOut,
   renderRequest,
@@ -195,5 +198,46 @@ describe("the helper's jobs", () => {
     expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: "a".repeat(16) } })).toBe(true);
     expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) } })).toBe(false);
     expect(renderIsCurrent({ applied })).toBe(false);
+  });
+});
+
+describe("what goes out with the file", () => {
+  const applied = { list_id: "a".repeat(16), compiled: { chapters: ["0:00 The hook", "1:10 The fix", "4:02 What it did"] } };
+  const kit = { titles: ["Why the hook decides the video", "Another title"], description: "What we changed.\n", tags: ["retention", " hooks ", ""] };
+
+  it("is the kit's first title, the description with the chapters under it, and the tags", () => {
+    expect(publishCard({ title: "ep 5", kit, applied })).toEqual({
+      title: "Why the hook decides the video",
+      description: "What we changed.\n\n0:00 The hook\n1:10 The fix\n4:02 What it did",
+      tags: ["retention", "hooks"],
+    });
+  });
+
+  it("goes out under the video's own name until a kit is written", () => {
+    expect(publishCard({ title: "  Episode five  ", applied: { compiled: {} } })).toEqual({ title: "Episode five", description: "", tags: [] });
+    expect(publishCard(null).title).toBe("");
+  });
+
+  it("is cut to what a platform takes, so a long upload is not refused for one character", () => {
+    const long = publishCard({ kit: { titles: ["t".repeat(140)], description: "d".repeat(6000), tags: Array.from({ length: 40 }, (_, i) => `tag ${i} ${"x".repeat(120)}`) } });
+    expect(long.title).toHaveLength(100);
+    expect(long.description).toHaveLength(5000);
+    expect(long.tags).toHaveLength(30);
+    expect(long.tags.every((tag) => tag.length <= 100)).toBe(true);
+  });
+
+  it("knows a render too long for an account before the file is sent", () => {
+    const video = { render: { seconds: 601 } };
+    expect(destinationProblem(video, { max_seconds: 600 })).toBe("too_long");
+    expect(destinationProblem(video, { max_seconds: 43200 })).toBeNull();
+    expect(destinationProblem(video, {})).toBeNull();
+  });
+
+  it("a publish on record is current only for the file that is current", () => {
+    const render = { out: "x.mp4", list_id: applied.list_id };
+    expect(publishIsCurrent({ applied, render, publish: { list_id: applied.list_id } })).toBe(true);
+    expect(publishIsCurrent({ applied, render, publish: { list_id: "b".repeat(16) } })).toBe(false);
+    expect(publishIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) }, publish: { list_id: "c".repeat(16) } })).toBe(false);
+    expect(publishIsCurrent({ applied, render })).toBe(false);
   });
 });

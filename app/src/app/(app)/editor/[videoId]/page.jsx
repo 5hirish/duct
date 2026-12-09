@@ -28,7 +28,10 @@ export default function EditorVideoPage() {
   const [helper, setHelper] = useState(null);
   const started = useRef(false);
   const editor = useEditorVideo(videoId, {
-    notices: { rendered: { title: t`Your video is rendered`, body: t`It is saved beside the recording.` } },
+    notices: {
+      rendered: { title: t`Your video is rendered`, body: t`It is saved beside the recording.` },
+      published: { title: t`Your video is on its way`, body: t`The scheduler has it and is posting it.` },
+    },
   });
   const { video, loadError, phase, transcribe } = editor;
 
@@ -63,6 +66,7 @@ export default function EditorVideoPage() {
       progress={editor.progress}
       startedAt={editor.startedAt}
       problem={editor.problem}
+      outlets={editor.outlets}
       actions={editor}
       initialLevel={Object.values(CutLevel).includes(start) ? start : undefined}
     />

@@ -866,7 +866,7 @@ making a decision. The tells, and what this app does instead:
 | Untouched shadcn violet primary | One brand accent used semantically (Known gaps: retire the violet at the token level) |
 | Purple→indigo gradients, gradient text, glow orbs | Flat token colors; depth from borders and background shifts |
 | Uniform `rounded-2xl shadow-lg p-6` card on everything, every element the same weight | One primary element per screen gets deliberate extra weight; whitespace and background shifts before borders; borders before shadows |
-| ✨ sparkles on every AI feature, emoji as icons | AI-ness shown by behavior (the pipeline ladder, the phase line); lucide only |
+| ✨ sparkles on every AI feature, emoji as icons | AI-ness shown by behavior (the pipeline ladder, the phase line); lucide only, and never its sparkle or wand: an icon says what the control does (`no-sparkle-icon` in `check:design` holds it) |
 | Badge/pill confetti | Pills only where they encode state |
 | Centered-everything layouts | Left-aligned working layouts; asymmetric section rhythm |
 | Generic copy ("Supercharge your workflow") | The founder-voice test: would you say it out loud? |

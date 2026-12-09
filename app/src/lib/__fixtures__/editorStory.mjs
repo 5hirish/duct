@@ -129,6 +129,40 @@ export const EDITOR_RENDERED = Object.freeze({
   },
 });
 
+/**
+ * Where the rendered video can go. "Relay" is an invented scheduler: which
+ * real one carries a long video is the backend's answer, never the page's.
+ */
+const CHANNEL = Object.freeze({
+  link_id: "5d0c1c1e-0000-4000-8000-000000000001",
+  platform: "youtube",
+  platform_label: "YouTube",
+  username: "@solo-app",
+  publisher: "relay",
+  publisher_label: "Relay",
+});
+export const EDITOR_OUTLETS = Object.freeze({
+  destinations: [{ ...CHANNEL, max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600 }],
+  carriers: ["Relay"],
+  connected: ["Relay"],
+});
+export const EDITOR_OUTLETS_TWO = Object.freeze({
+  ...EDITOR_OUTLETS,
+  destinations: [...EDITOR_OUTLETS.destinations, { ...CHANNEL, link_id: "5d0c1c1e-0000-4000-8000-000000000002", username: "@solo-app-clips", max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600 }],
+});
+export const EDITOR_OUTLETS_SHORT = Object.freeze({ ...EDITOR_OUTLETS, destinations: [{ ...CHANNEL, max_bytes: 500 * 1024 ** 2, max_seconds: 30 }] });
+export const EDITOR_NO_SCHEDULER = Object.freeze({ destinations: [], carriers: ["Relay"], connected: [] });
+export const EDITOR_NO_CHANNEL = Object.freeze({ destinations: [], carriers: ["Relay"], connected: ["Relay", "Postline"] });
+
+const published = (state, extra = {}) => Object.freeze({
+  ...EDITOR_RENDERED,
+  publish: { ...CHANNEL, state, list_id: LIST_ID, bytes: 61_400_000, title: EDITOR_RENDERED.kit.titles[0], visibility: "unlisted", post_id: "post_1", url: "", reason: "", at: "2026-09-14T10:02:00+00:00", ...extra },
+});
+/** The same video on its way, up, and refused by the scheduler. */
+export const EDITOR_GOING_UP = published("publishing");
+export const EDITOR_PUBLISHED = published("published", { url: "https://youtu.be/example" });
+export const EDITOR_PUBLISH_FAILED = published("failed", { reason: "The YouTube account needs reconnecting." });
+
 /** Added a minute ago, nothing heard yet. */
 export const EDITOR_NEW = Object.freeze(base(2, {
   title: "September changelog",
@@ -183,6 +217,8 @@ const LOOKS = Object.freeze({
   "takes/pricing-page-tour.mov": { seconds: 251.7, width: 2560, height: 1440, size: 131_800_000, minutesAgo: 26 * 60, frame: { accent: "#3d5fc4", rows: [34, 34, 34], side: false } },
   "takes/september-changelog.mp4": { seconds: 412.6, width: 1920, height: 1080, size: 188_000_000, minutesAgo: 35, frame: { accent: "#b8612a", rows: [80, 64, 72, 40], side: true } },
   "takes/tax-pot-walkthrough.mov": { seconds: SECONDS, width: 2560, height: 1440, size: 412_000_000, minutesAgo: 2 * 24 * 60, frame: { accent: "#2f7d5b", rows: [58, 30], side: true, pot: true } },
+  // The rendered file of the tax pot walkthrough: the same screen, shorter.
+  "takes/tax-pot-walkthrough.edited.mp4": { seconds: KEPT_SECONDS, width: 2560, height: 1440, size: 61_400_000, minutesAgo: 30, frame: { accent: "#2f7d5b", rows: [58, 30], side: true, pot: true } },
   "voiceover/pricing-page.m4a": { seconds: 96.4, width: null, height: null, size: 1_900_000, minutesAgo: 5 * 24 * 60, frame: null },
 });
 

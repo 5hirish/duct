@@ -128,6 +128,16 @@ const RULES = [
     allow: new Map(),
   },
   {
+    id: "no-sparkle-icon",
+    why: "DESIGN.md has listed the sparkle as a tell since the anti-slop table was written, and it still arrived on Editor Studio's kit button on 2026-12-08, because nothing checked. A sparkle says \"AI\" and nothing about what the button does (NN/g, \"The AI sparkles icon problem\").",
+    fix: "An icon for what the control does (PenLine to write, RotateCw to do it again), or no icon. That Duct does the work is said by the label and by what happens next.",
+    re: /\b(?:Sparkles?|WandSparkles|Wand2?)\b(?=[^\n]*(?:lucide-react|\/>|className|size=|aria-hidden))/g,
+    // A burn-down, not an allowlist: the ones outside Editor Studio that were
+    // here when the rule arrived. Lower it when you replace one; it can never go up.
+    budget: 19,
+    allow: new Map(),
+  },
+  {
     id: "no-hand-rolled-skeleton",
     why: "ui/skeleton is the one loading placeholder, and its look (a sheen over the muted ground, styles/skeleton.css) is defined once. Four content grids had rolled their own pulsing bg-muted boxes beside it, so the same wait looked like two different apps.",
     fix: "<Skeleton className=\"aspect-[4/5]\" /> from components/ui/skeleton, or SkeletonText / SkeletonList / SkeletonDocument for the three shapes that kept being retyped.",
