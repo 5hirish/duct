@@ -55,6 +55,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any, Callable
 from uuid import UUID
 
@@ -72,6 +73,8 @@ logger = logging.getLogger(__name__)
 CONNECT_TIMEOUT = 600.0
 # Picking from a list already on screen.
 SELECT_TIMEOUT = 300.0
+# An account id written in digits, however it is grouped: "313-502-0397".
+_DIGIT_ID = re.compile(r"[\d\s-]*\d[\d\s-]*")
 
 LIST_DESCRIPTION = (
     "List the data sources this project can reach, with the account each is pointed "
@@ -387,12 +390,17 @@ class _NoArgs(BaseModel):
 
 def _account_key(value: str) -> str:
     """A name or id reduced to what a person would type: no scheme, no
-    ``sc-domain:``, no ``www.``, no trailing slash, any case."""
+    ``sc-domain:``, no ``www.``, no trailing slash, any case. An id of digits
+    loses its dashes and spaces: Google Ads prints ``313-502-0397`` for the
+    customer its API calls ``3135020397``."""
     key = value.strip().lower()
     for prefix in ("sc-domain:", "https://", "http://", "www."):
         if key.startswith(prefix):
             key = key[len(prefix):]
-    return key.rstrip("/")
+    key = key.rstrip("/")
+    if key and _DIGIT_ID.fullmatch(key):
+        key = re.sub(r"[\s-]", "", key)
+    return key
 
 
 def _match_account(wanted: str, candidates: list[dict]) -> dict | None:

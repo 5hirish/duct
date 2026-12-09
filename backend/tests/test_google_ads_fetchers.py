@@ -154,3 +154,32 @@ def test_an_api_failure_surfaces_the_provider_message(ads, monkeypatch):
 
     with pytest.raises(RuntimeError, match="can't be accessed"):
         fetch.fetch_search_terms("1234567890", "2026-09-01", "2026-09-14", **_CREDS)
+
+
+def test_account_listing_names_each_customer_the_way_every_picker_reads(monkeypatch):
+    """The picker and the chat's SelectAccount read ``account_id`` and
+    ``account_name`` only. Ads sent its native keys alone, so every account
+    listed as id "" and the chat told people to use the Toolbox (2026-12-09)."""
+    from service.connectors import ConnectorAuthContext
+    from service.google import ads as ads_connector
+
+    client = FakeAdsClient()
+    client.accessible = ["customers/3135020397"]
+    client.rows = [client.row(**{
+        "customer.id": 3135020397, "customer.descriptive_name": "Duct",
+        "customer.currency_code": "EUR", "customer.manager": False,
+    })]
+    monkeypatch.setattr(ads_connector, "GoogleAdsClient", SimpleNamespace(load_from_dict=lambda _: client))
+    monkeypatch.setattr(ads_connector, "get_configs", lambda: SimpleNamespace(
+        google_oauth_client_id="c", google_oauth_client_secret="s",
+        google_ads_client_id="", google_ads_client_secret="",
+        google_ads_refresh_token="", google_ads_login_customer_id="",
+    ))
+
+    (row,) = ads_connector.GoogleAdsConnector().list_accounts(
+        ConnectorAuthContext(connector_id="google_ads", refresh_token="r")
+    )
+
+    assert (row["account_id"], row["account_name"], row["entity_detail"]) == ("3135020397", "Duct", "313-502-0397")
+    assert row["entity_meta"] == [{"label": "Currency", "value": "EUR"}]
+    assert client.queries[0].customer_id == "3135020397"
