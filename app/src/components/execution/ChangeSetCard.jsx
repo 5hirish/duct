@@ -52,7 +52,6 @@
 
 import { useState, useEffect } from "react";
 import { Ban, Check, Info, RotateCcw, TriangleAlert, X } from "lucide-react";
-import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,6 +63,7 @@ import {
   rollbackChangeSet,
 } from "@/lib/executionApi";
 import { relativeTime, titleCase } from "@/lib/format";
+import { cardChange, changeText, heldReasons, isHeld } from "@/lib/changeSets";
 import { CONNECTOR_NAMES } from "@/components/connections/logos";
 import { CardStrip, TranscriptCard } from "@/components/workspace/Transcript";
 
@@ -118,44 +118,8 @@ export function apiToCard(cs, prevCard) {
     approved_at: cs.approved_at ?? prevCard?.approved_at ?? null,
     applied_at: cs.applied_at ?? prevCard?.applied_at ?? null,
     updated_at: cs.updated_at ?? prevCard?.updated_at ?? null,
-    changes: (cs.changes || []).map((c) => ({
-      id: c.id,
-      op_type: c.op_type,
-      summary: c.summary || "",
-      status: c.status || "",
-      diff: c.preview?.diff || "",
-      warnings: c.preview?.warnings || [],
-      guardrail_violations: c.guardrail_violations || [],
-      drifted: !!c.drift,
-      preview_error: c.preview?.error || "",
-      destructive: prevById[c.id]?.destructive ?? false,
-    })),
+    changes: (cs.changes || []).map((c) => cardChange(c, prevById[c.id])),
   };
-}
-
-/** Held back: by a rule, a missing permission, drift, or a preview that failed. */
-function isHeld(change) {
-  return change.status === "blocked" || !!change.preview_error;
-}
-
-/** A change as a sentence: what the preview found it would do, else the
- *  agent's own line, else its operation in words. Never a raw identifier. */
-function changeText(change) {
-  return change.diff || change.summary || String(change.op_type || "").replace(/_/g, " ");
-}
-
-/** Why a change did not go ahead, each reason in full: the card exists so
- *  that nothing a rule stopped is summarised away. Takes `i18n` and writes
- *  with `msg`: a `t` handed to a plain function is not the macro and
- *  translates nothing (app/AGENTS.md, "Interface language"). */
-function heldReasons(change, i18n) {
-  const reasons = [...(change.guardrail_violations || [])];
-  if (change.drifted) {
-    reasons.push(i18n._(msg`Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal.`));
-  }
-  const previewError = change.preview_error;
-  if (previewError) reasons.push(i18n._(msg`Preview failed: ${previewError}`));
-  return reasons;
 }
 
 /** One line under a change: an icon and the reason, in the muted voice. The
