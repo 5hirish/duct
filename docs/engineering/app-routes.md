@@ -279,6 +279,14 @@ What each screen leads with:
   asks which app made it: the helper reads any file with ffmpeg. The folder is
   read again when the window comes to the front, never on a timer, and a
   project with no video yet watches the folder attached last.
+- **Record is there only when the shell can record** (#701, `lib/recorder.js`).
+  The shell's `recorder` capability shows Record beside New video; no shell
+  has it yet, so the screens are walked in `/preview` on a stand-in that keeps
+  the same contract. The page names a source id, track switches and a folder
+  grant, never a path, and the shell draws the stop bar a page cannot hide.
+  While it records, Record becomes Stop with a clock; saved, the dialog opens
+  on the file with Edit in Editor Studio, and the file is not offered again
+  as a new take.
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
 - **Publishing goes computer to scheduler, never through Duct.** The page

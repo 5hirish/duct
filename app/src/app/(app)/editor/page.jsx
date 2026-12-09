@@ -6,6 +6,8 @@
 //
 // A recording that lands in a watched folder while the person is away (any
 // recorder, a phone, a camera's card) is offered the moment they come back.
+// Where the desktop app can record (#701), Record starts one here, and the
+// saved recording is one press from its cuts.
 //
 // Where there is no editor (a browser, or a desktop app from before it) the
 // page says what the desktop app does and still lists the project's videos,
@@ -14,11 +16,12 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Clapperboard, Plus } from "lucide-react";
+import { Circle, Clapperboard, Plus, Square } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
 import NewTakeNotice from "@/components/editor/NewTakeNotice";
 import NewVideoDialog, { probeRecording } from "@/components/editor/NewVideoDialog";
+import RecordDialog from "@/components/editor/RecordDialog";
 import RecordingShelf, { SHELF_TILES } from "@/components/editor/RecordingShelf";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
@@ -31,12 +34,14 @@ import { Page, PageHeader, Section } from "@/components/ui/page";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useFolderGrants } from "@/hooks/useFolderGrants";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
+import { useRecorder } from "@/hooks/useRecorder";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
-import { newTake, notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
+import { clock, newTake, notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
 import { addVideo, deleteVideo, listVideos } from "@/lib/editorApi";
 import { CutLevel } from "@/lib/editorEnums";
 import { HelperState, JobError, helperState, listRecordings } from "@/lib/editorShell";
 import { getActiveProjectId } from "@/lib/projects";
+import { RecordPhase, recorderSupported, shellRecorder } from "@/lib/recorder";
 import { isDesktopShell } from "@/lib/shell";
 
 // The folders a shelf reads: the ones this project's videos came from, the
@@ -125,6 +130,10 @@ export default function EditorPage() {
   // A take written after this is new; null until the page knows the project.
   const [since, setSince] = useState(null);
   const [tick, setTick] = useState(0);
+  // The shell's recorder, where this desktop app has one; null everywhere else.
+  const [recorder, setRecorder] = useState(null);
+  const [recordOpen, setRecordOpen] = useState(false);
+  const recording = useRecorder(recorder);
 
   const load = useCallback(async (id) => {
     try {
@@ -150,6 +159,11 @@ export default function EditorPage() {
       setHelper(state);
       // A link to "/editor#new" opens the dialog, where there is an editor to open it for.
       if (state === HelperState.READY && window.location.hash === "#new") setAdding(true);
+    });
+    recorderSupported().then((can) => {
+      if (!can) return;
+      setRecorder(shellRecorder());
+      if (window.location.hash === "#record") setRecordOpen(true);
     });
   }, [load]);
 
@@ -217,6 +231,30 @@ export default function EditorPage() {
     };
   }, [ready]);
 
+  // Recordings made here go where this project's last video came from, else
+  // into the folder attached most recently.
+  const recordTo = useMemo(() => {
+    const usable = (folders?.grants || []).filter((g) => g.available);
+    const last = rows?.[0]?.folder?.grant_id;
+    return usable.find((g) => g.grant_id === last) || usable[0] || null;
+  }, [folders?.grants, rows]);
+  const recordingNow = recording.phase === RecordPhase.RECORDING || recording.phase === RecordPhase.SAVING;
+
+  // Stopped, from here or the bar on the Mac: the dialog says where it went.
+  // It is not offered again as a new take, and the shelf reads the folder.
+  const ended = recording.phase === RecordPhase.SAVED || recording.phase === RecordPhase.FAILED;
+  useEffect(() => {
+    if (!ended) return;
+    setRecordOpen(true);
+    if (recording.phase === RecordPhase.SAVED && projectId) {
+      const at = Math.max(Date.now(), Number(recording.file?.modified) || 0);
+      setSince(at);
+      markSeen(projectId, at);
+      setTick((n) => n + 1);
+    }
+    // Once per ending: the phase is what changes.
+  }, [ended]);
+
   // Counted once a take, however often the page is drawn.
   const offered = useRef("");
   const takeKey = take ? `${take.grant.grant_id}/${take.path}/${take.modified}` : "";
@@ -233,25 +271,39 @@ export default function EditorPage() {
   }
 
   // Edit on the shelf: measure the recording, then open it at the usual level.
-  async function edit(recording) {
-    const key = `${recording.grant.grant_id}/${recording.path}`;
-    if (measuring || !projectId) return;
+  // False when it could not be opened; the shelf says why.
+  async function edit(file) {
+    const key = `${file.grant.grant_id}/${file.path}`;
+    if (measuring || !projectId) return false;
     setMeasuring(key);
     setShelfProblem(null);
     try {
-      const measured = await probeRecording(recording.grant.grant_id, recording.path);
+      const measured = await probeRecording(file.grant.grant_id, file.path);
       const video = await addVideo({
         projectId,
-        title: titleFromPath(recording.path),
-        folder: recording.grant,
-        path: recording.path,
+        title: titleFromPath(file.path),
+        folder: file.grant,
+        path: file.path,
         probe: probeBody(measured),
       });
-      if (recording === take) trackEvent(AnalyticsEvent.EditorNewTake, { [AnalyticsParam.Method]: "opened" });
+      if (file === take) trackEvent(AnalyticsEvent.EditorNewTake, { [AnalyticsParam.Method]: "opened" });
       router.push(`/editor/${video.id}?start=${CutLevel.MEDIUM}`);
+      return true;
     } catch (e) {
       setShelfProblem(e instanceof JobError ? { step: "probe", code: e.code } : { step: "probe", code: "save_failed", message: e?.message || "" });
       setMeasuring(null);
+      return false;
+    }
+  }
+
+  // Edit in Editor Studio on a recording made here. If it cannot be opened,
+  // the dialog steps aside so the shelf's reason is what the person sees.
+  async function editRecorded({ grantId, path, modified }) {
+    const grant = (folders?.grants || []).find((g) => g.grant_id === grantId) || recordTo;
+    if (!grant) return;
+    if (!(await edit({ grant, path, modified }))) {
+      setRecordOpen(false);
+      recording.reset();
     }
   }
 
@@ -266,10 +318,23 @@ export default function EditorPage() {
         status={rows === null || count === 0 ? undefined : waiting ? <>{waitingTitle} · {videos}</> : videos}
         help={t`Pick a recording on this computer and Duct proposes what to cut: fillers, retakes, long pauses. You review the list on the transcript and apply it, then the edit is rendered beside the original. The recording never leaves your computer; its audio goes to the speech model and its words to your own model, on your keys.`}
         actions={ready && (
-          // The cuts that wait are the screen's one filled button; New video steps back for them.
-          <Button variant={waiting ? "outline" : "default"} onClick={() => setAdding(true)} disabled={!projectId}>
-            <Plus aria-hidden="true" /> <Trans>New video</Trans>
-          </Button>
+          <>
+            {recorder && (recordingNow ? (
+              // The shell's bar on top of the Mac stops it too; this is the same stop.
+              <Button variant="destructive" onClick={recording.stop} disabled={recording.phase === RecordPhase.SAVING}>
+                <Square className="fill-current" aria-hidden="true" /> <Trans>Stop</Trans>
+                <span className="tabular-nums">{clock(recording.seconds)}</span>
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={() => setRecordOpen(true)} disabled={!projectId}>
+                <Circle className="fill-current text-destructive" aria-hidden="true" /> <Trans>Record</Trans>
+              </Button>
+            ))}
+            {/* The cuts that wait, or Stop, lead; New video steps back for them. */}
+            <Button variant={waiting || recordingNow ? "outline" : "default"} onClick={() => setAdding(true)} disabled={!projectId}>
+              <Plus aria-hidden="true" /> <Trans>New video</Trans>
+            </Button>
+          </>
         )}
       />
       {dialog}
@@ -341,6 +406,18 @@ export default function EditorPage() {
         </EmptyState>
       )}
 
+      {ready && projectId && recorder && (
+        <RecordDialog
+          open={recordOpen}
+          onOpenChange={setRecordOpen}
+          recorder={recorder}
+          recording={recording}
+          folder={recordTo}
+          onAttach={() => folders.add()}
+          opening={Boolean(measuring)}
+          onEdit={editRecorded}
+        />
+      )}
       {ready && projectId && (
         <NewVideoDialog
           open={adding}

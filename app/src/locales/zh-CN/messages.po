@@ -1212,6 +1212,10 @@ msgstr "{total, plural, other {已授予全部 # 项}}"
 msgid "{total, plural, one {Show all #} other {Show all #}}"
 msgstr "{total, plural, other {显示全部 #}}"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "{tracks}, each on its own track."
+msgstr "{tracks}，各自保存在独立的轨道上。"
+
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{untitled, plural, one {# page has no title} other {# pages have no title}}"
 msgstr "{untitled, plural, one {# 个页面没有标题} other {# 个页面没有标题}}"
@@ -1404,6 +1408,10 @@ msgstr "<0>{resultCount}</0> {resultCount, plural, other {个帖子已找到}}"
 #: src/components/settings/AgentAccess.jsx
 msgid "<0>{rowName}</0> is connected."
 msgstr "<0>{rowName}</0> 已连接。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "<0>⌘⇧2</0> stops from anywhere"
+msgstr "在任何地方按 <0>⌘⇧2</0> 即可停止"
 
 #: src/components/insight-blocks/SignalListBlock.jsx
 msgid "<0>Action:</0> {action}"
@@ -1648,6 +1656,10 @@ msgstr "一个项目从一个网站开始。Duct 会读取它并起草其余部�
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "起草智能体遵循的配方。说明它适用于什么，然后编写规范。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+msgstr "已有一个录制正在进行。请先在屏幕顶部的控制条中停止它。"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "A reusable recipe — structure, hook rules, image prompt rules — that the drafting agent follows for the media and channels you pick."
 msgstr "一个可复用的配方——结构、钩子规则、图片提示规则——起草智能体根据你选择的媒体和渠道遵循的。"
@@ -1700,9 +1712,21 @@ msgstr "计划运行已跳过"
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "登录请求有效期为十分钟。请从你的智能体重新开始。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "A small bubble only you see"
+msgstr "只有你能看到的小气泡"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "a source"
 msgstr "数据源"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
+msgstr "停止按钮会一直显示在最上层。录制内容保存在这台 Mac 的 {folderName} 中。"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
+msgstr "停止按钮会一直显示在最上层。录制内容保存在这台 Mac 上你选择的文件夹中。"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "A swipe-through lesson, one idea per slide. Use when the post teaches or lists; not for a personal story."
@@ -2186,6 +2210,10 @@ msgstr "再次允许 “{word}”"
 msgid "Allow it in your browser"
 msgstr "在你的浏览器中允许它"
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Allowed"
+msgstr "已允许"
+
 #: src/lib/contentFeedLabels.js
 msgid "Already on a plan"
 msgstr "已在计划中"
@@ -2341,6 +2369,10 @@ msgstr "Apify"
 #: src/components/content/PlanDayOne.jsx
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify 已连接。你在发现中保存的帖子会决定计划的主题。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "App"
+msgstr "应用"
 
 #: src/app/(app)/connections/page.jsx
 msgid "App secret"
@@ -2621,6 +2653,10 @@ msgstr "附加文件"
 msgid "Attach a file — or drop one here"
 msgstr "附加文件——或拖放到此处"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Attach a folder"
+msgstr "附加文件夹"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Attach files"
 msgstr "附加文件"
@@ -2889,6 +2925,10 @@ msgstr "自带提供商"
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
 msgstr "浏览器登录适用于 Duct 的托管服务。此 Duct 在你的计算机上运行，请使用下方令牌连接你的智能体。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Bubble shape, size and corner: set while you edit."
+msgstr "气泡的形状、大小和位置：在编辑时设置。"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Build it"
 msgstr "生成"
@@ -2994,6 +3034,15 @@ msgstr "日历"
 msgid "Call to action"
 msgstr "行动号召"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "camera"
+msgstr "摄像头"
+
+#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Camera"
+msgstr "摄像头"
+
 #: src/components/GoogleAdsReport.js
 msgid "Campaign"
 msgstr "广告系列"
@@ -3038,6 +3087,7 @@ msgstr "无法读取你的密钥"
 #: src/components/content/PublishModal.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordSetup.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3257,6 +3307,10 @@ msgstr "正在检查数据"
 msgid "Checking the request…"
 msgstr "正在检查请求…"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Checking what this Mac lets Duct record."
+msgstr "正在检查这台 Mac 允许 Duct 录制哪些内容。"
+
 #: src/app/invite/[token]/page.jsx
 msgid "Checking your invitation…"
 msgstr "正在检查你的邀请…"
@@ -3269,6 +3323,10 @@ msgstr "正在检查你的邀请…"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Checking…"
 msgstr "正在检查…"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Chimes, videos, music"
+msgstr "提示音、视频、音乐"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Choose \"Only select repositories\", then read-only access to Contents, Pull requests, Issues and Metadata. Duct only ever reads."
@@ -3294,6 +3352,18 @@ msgstr "选择模型"
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Choose an account in the Toolbox first"
 #~ msgstr "先在工具箱中选择一个账户"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose camera"
+msgstr "选择摄像头"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose computer sound"
+msgstr "选择电脑声音"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose mic"
+msgstr "选择麦克风"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
@@ -3349,6 +3419,10 @@ msgstr "点击带删除线的片段即可保留。要自己删减，先点击第
 msgid "Clicks"
 msgstr "点击量"
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Clicks and typing"
+msgstr "点击和输入"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
 msgstr "按日划分的点击量、变化背后的查询与页面，以及修复建议。"
@@ -3376,6 +3450,7 @@ msgstr "正在克隆 TikTok"
 
 #: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
+#: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "关闭"
@@ -3407,6 +3482,10 @@ msgstr "颜色"
 #: src/components/content/BrandContextForm.jsx
 msgid "Colors and style applied to images and slides."
 msgstr "应用于图片和幻灯片的颜色和样式。"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Come back here. If macOS asks, choose Quit & Reopen"
+msgstr "回到这里。如果 macOS 询问，选择“退出并重新打开”"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Comma-separated"
@@ -3534,6 +3613,14 @@ msgstr "构成"
 #: src/components/ContextCompressionCard.jsx
 msgid "Compress connector data before it reaches the model"
 msgstr "在连接器数据到达模型之前进行压缩"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "computer sound"
+msgstr "电脑声音"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Computer sound"
+msgstr "电脑声音"
 
 #: src/components/GoogleAdsReport.js
 msgid "Confidence"
@@ -3809,6 +3896,7 @@ msgstr "已用上下文：{percent} 百分比"
 msgid "Context window"
 msgstr "上下文窗口"
 
+#: src/components/editor/RecordPermissions.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
 msgstr "继续"
@@ -4743,6 +4831,10 @@ msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
 msgstr "Duct 无法连接调度器来发送视频。请检查网络连接，然后重新发布。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Duct could not see a screen. Turn recording on again in System Settings."
+msgstr "Duct 看不到任何屏幕。请在系统设置中重新开启录制权限。"
+
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr "Duct 无法打开你的浏览器以完成登录。请检查你是否设置了默认浏览器，然后重试。"
@@ -4912,6 +5004,10 @@ msgstr "Duct 再次读取你的来源，并告诉你自 {since} 以来发生了�
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Duct reads your work, leaves out the noise and shows you the stories it found. You pick which to tell, and nothing changes in your plan until you accept it."
 #~ msgstr "Duct 会读取你的工作，过滤掉无关内容，并展示它找到的故事。由你决定讲哪些，在你接受之前，计划不会有任何改动。"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Duct records only when you press Record"
+msgstr "Duct 只会在你按下“录制”时录制"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
@@ -5114,6 +5210,10 @@ msgstr "编辑格式"
 #: src/components/content/DraftsQueue.jsx
 msgid "Edit in chat"
 msgstr "在聊天中编辑"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "Edit in Editor Studio"
+msgstr "在 Editor Studio 中编辑"
 
 #: src/components/editor/NewTakeNotice.jsx
 msgid "Edit it"
@@ -5347,6 +5447,10 @@ msgstr "其他所有"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Everything found"
 msgstr "所有发现"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Everything this Mac plays"
+msgstr "这台 Mac 播放的所有声音"
 
 #: src/components/GoogleAdsReport.js
 msgid "Evidence: {evidence}"
@@ -6305,6 +6409,10 @@ msgstr "隐藏密钥"
 msgid "Hide the token form"
 msgstr "隐藏令牌表单"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "hides {name}’s tabs and address bar"
+msgstr "隐藏 {name} 的标签页和地址栏"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "High"
 msgstr "高"
@@ -6823,6 +6931,10 @@ msgstr "刚刚压缩——下次调用时重新计数"
 msgid "just now"
 msgstr "刚才"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Just the page"
+msgstr "仅网页内容"
+
 #: src/components/content/PostViewport.jsx
 msgid "Just updated"
 msgstr "刚刚更新"
@@ -7025,6 +7137,10 @@ msgstr "离开此项目？"
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Let Duct decide"
 msgstr "让 Duct 决定"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Let Duct record your screen"
+msgstr "允许 Duct 录制你的屏幕"
 
 #: src/app/(app)/settings/agents/page.jsx
 msgid "Let the coding agent in your repo describe your product to Duct."
@@ -7383,6 +7499,10 @@ msgstr "小写，连字符"
 msgid "Lowercase, numbers, hyphens only"
 msgstr "仅限小写、数字、连字符"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
+msgstr "macOS 关闭了 Duct 的录屏权限。请重新开启后再录制。"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Made a video clip"
 msgstr "制作了视频片段"
@@ -7585,6 +7705,15 @@ msgstr "Meta 描述"
 #: src/lib/memoryApi.js
 msgid "Methods"
 msgstr "方法"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Mic"
+msgstr "麦克风"
+
+#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Microphone"
+msgstr "麦克风"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
@@ -7982,9 +8111,17 @@ msgstr "暂无分析数据"
 msgid "No API key needed"
 msgstr "无需 API 密钥"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "No apps are open."
+msgstr "没有打开的应用。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
 msgstr "没有浏览器？使用令牌"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No camera"
+msgstr "不使用摄像头"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "no canonical"
@@ -8018,6 +8155,10 @@ msgstr "无承诺——我们将确定范围并跟进。"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "No competitor research was returned for this audit."
 msgstr "此审计未返回竞争对手研究。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No computer sound"
+msgstr "不录电脑声音"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "No conversations yet."
@@ -8151,6 +8292,10 @@ msgstr "无元描述"
 msgid "No metrics yet"
 msgstr "暂无指标"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "No microphone"
+msgstr "不使用麦克风"
+
 #: src/components/models/UsagePanel.jsx
 msgid "No model calls in this window."
 msgstr "此窗口中无模型调用。"
@@ -8275,6 +8420,10 @@ msgstr "还没有视频"
 #: src/components/content/ContentWorkspace.jsx
 msgid "No viewport configured."
 msgstr "未配置视口。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No windows are open."
+msgstr "没有打开的窗口。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
@@ -8407,6 +8556,7 @@ msgid "Not my voice"
 msgstr "不是我的风格"
 
 #: src/components/editor/NewTakeNotice.jsx
+#: src/components/editor/RecordPermissions.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -8938,6 +9088,10 @@ msgstr "一次性设置"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Ongoing"
 msgstr "进行中"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Only {name}"
+msgstr "仅 {name}"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Only {words} words in the first response"
@@ -9643,6 +9797,10 @@ msgstr "选择发布帖子所用的账户。"
 msgid "Pick the ones Duct may use, up to {MAX_MODELS}. They join the tier pickers, and the first is used when a tier doesn’t name one."
 msgstr "选择 Duct 可以使用的模型，最多 {MAX_MODELS} 个。它们会加入层级选择器，当层级未指定模型时，将使用第一个。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pick what to show. Camera, voice and sound each save on their own track."
+msgstr "选择要展示的内容。摄像头、人声和声音会分别保存在独立的轨道上。"
+
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Pick what you’d like done. We’ll scope it and follow up."
 msgstr "选择你希望完成的工作。我们将确定范围并跟进。"
@@ -9965,6 +10123,10 @@ msgstr "主要 SEO 目标"
 #: src/components/audit/AuditReport.jsx
 msgid "Print report"
 msgstr "打印报告"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Privacy & Security"
+msgstr "隐私与安全性"
 
 #: src/components/editor/copy.js
 msgctxt "who can see a video"
@@ -10572,6 +10734,19 @@ msgstr "正在重新连接模型 ({attempt}/{attempts}) · {retryIn} 秒后重�
 msgid "Reconnecting…"
 msgstr "正在重新连接…"
 
+#: src/app/(app)/editor/page.jsx
+msgid "Record"
+msgstr "录制"
+
+#: src/components/editor/RecordDialog.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Record a video"
+msgstr "录制视频"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "Record again"
+msgstr "重新录制"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "recorded"
 msgstr "已记录"
@@ -10580,6 +10755,10 @@ msgstr "已记录"
 msgid "Recorded {recordedAgo}"
 msgstr "已记录 {recordedAgo}"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Recording saved"
+msgstr "录制已保存"
+
 #: src/components/content/WordsOnScreen.jsx
 msgid "Recording… {percent}%"
 msgstr "正在录制… {percent}%"
@@ -10587,6 +10766,10 @@ msgstr "正在录制… {percent}%"
 #: src/components/connections/ToolboxHero.jsx
 msgid "Recordings"
 msgstr "录制文件"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Recordings are saved in a folder you attach."
+msgstr "录制内容会保存在你附加的文件夹中。"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Recordings in this folder"
@@ -11696,6 +11879,22 @@ msgstr "抓取你所在领域的真实帖子。你保存的内容，研究智能
 msgid "Scraping on Apify ({elapsed}s) — polling every 3s, results appear as soon as the actor finishes."
 msgstr "正在 Apify 上抓取 ({elapsed}秒)——每 3 秒轮询一次，结果在执行器完成后立即显示。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "screen"
+msgstr "屏幕"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Screen"
+msgstr "屏幕"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Screen & System Audio Recording"
+msgstr "录屏与系统录音"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Screen and computer sound"
+msgstr "屏幕和电脑声音"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr "搜索"
@@ -12190,6 +12389,10 @@ msgstr "显示更少"
 msgid "Show history"
 msgstr "显示历史记录"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Show in Finder"
+msgstr "在访达中显示"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
@@ -12205,6 +12408,10 @@ msgstr "显示更少"
 #: src/components/GoogleAdsReport.js
 msgid "Show less signals"
 msgstr "显示更少信号"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Show me while recording"
+msgstr "录制时显示我自己"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
@@ -12577,6 +12784,10 @@ msgstr "缺少什么？<0>告诉我们</0>"
 #~ msgid "Something needs attention"
 #~ msgstr "需要注意的事项"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct."
+msgstr "这台 Mac 上的某些原因中断了录制。请重试，如果连续两次出现，请重启 Duct。"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr "出错了"
@@ -12673,6 +12884,10 @@ msgstr "在你设置 Ollama 的机器上启动它（<0>下载</0>）。"
 msgid "Start over"
 msgstr "重新开始"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start recording"
+msgstr "开始录制"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Start with a report"
 msgstr "从报告开始"
@@ -12742,6 +12957,7 @@ msgstr "仍在读取…"
 msgid "Still watching at 3 s (%)"
 msgstr "3 秒时仍在观看 (%)"
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -12862,6 +13078,10 @@ msgstr "建议对你的广告和标签账号进行变更。每一项都需要你
 msgid "Switch account"
 msgstr "切换账号"
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Switch on <0>Duct</0>. Your Mac may ask for your password"
+msgstr "打开 <0>Duct</0> 的开关。Mac 可能会要求你输入密码"
+
 #: src/components/commands/AppCommands.jsx
 msgid "Switch to {projectName}"
 msgstr "切换到 {projectName}"
@@ -12962,6 +13182,10 @@ msgstr "需要一分钟 · 大多数审计只需约一分钱"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "耗时："
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Talk to check the level. Too quiet? Move closer, Duct evens it out later."
+msgstr "说几句话检查音量。太小声？靠近一点，Duct 之后会帮你调平。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Target contains"
@@ -13223,6 +13447,10 @@ msgstr "智能体从下一轮开始将不再看到它。"
 msgid "The app is online but Duct's servers are not responding. This is usually brief."
 msgstr "应用已在线，但 Duct 的服务器没有响应。这通常是短暂的。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "The app you picked"
+msgstr "你选择的应用"
+
 #: src/lib/siteHealthCopy.js
 msgid "The areas of the site, each filled to its score, weakest first"
 msgstr "网站的各个区域，按得分填充，得分最低的排在最前"
@@ -13318,6 +13546,10 @@ msgstr "第一行是钩子。"
 #: src/components/editor/PublishCard.jsx
 #~ msgid "The first time, your computer asks whether this folder may send to the upload address."
 #~ msgstr "第一次发送时，电脑会询问是否允许此文件夹向上传地址发送。"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The folder for recordings is no longer attached. Attach one, then record again."
+msgstr "用于保存录制的文件夹已不再附加。请附加一个文件夹后重新录制。"
 
 #: src/components/workspace/Folders.jsx
 msgid "The folder picker did not open. Try again."
@@ -13451,6 +13683,10 @@ msgstr "提供商返回了 Duct 未预期的内容"
 msgid "The public https address that serves OpenAI’s API, usually ending in /v1."
 msgstr "提供 OpenAI API 服务的公共 HTTPS 地址，通常以 /v1 结尾。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "The recording didn’t go through"
+msgstr "录制没有成功"
+
 #: src/components/editor/copy.js
 msgid "The recording is no longer in its folder. Put it back, or add it again."
 msgstr "录制文件已不在原文件夹中。请放回原处，或重新添加。"
@@ -13502,6 +13738,10 @@ msgstr "调度器没有接收文件。请重新发布以获取新的上传地址
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "The scheduler has it and is posting it."
 msgstr "调度器已收到，正在发布。"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The screen only, with no sound."
+msgstr "仅屏幕画面，没有声音。"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "The SEO audit"
@@ -13618,6 +13858,14 @@ msgstr "视频没有发送完成。请重新发布以发送。"
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "视频未发布。请检查网络连接，然后重新发布。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "The window you picked"
+msgstr "你选择的窗口"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The window you were recording closed, so the recording stopped."
+msgstr "你正在录制的窗口已关闭，所以录制停止了。"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
@@ -13811,6 +14059,10 @@ msgstr "这通常是暂时的——请稍后再试。"
 #: src/app/(start)/start/page.jsx
 msgid "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
 msgstr "这看起来像一个客户端渲染的应用，因此爬虫可能只会看到很少的内容——与搜索引擎看到的一样。"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "This Mac is out of space. Free some up, then record again."
+msgstr "这台 Mac 的存储空间不足。请释放一些空间后重新录制。"
 
 #: src/components/ProjectMembers.jsx
 msgid "this member"
@@ -14096,6 +14348,10 @@ msgstr "要从这里发布，请连接 {carriers}。"
 msgid "To publish from here, connect a scheduler."
 msgstr "要从这里发布，请连接一个调度器。"
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "To zoom where you click. Optional"
+msgstr "用于放大你点击的位置。可选"
+
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
 msgstr "今天"
@@ -14245,9 +14501,18 @@ msgstr "再试一次也无济于事——此版本未附带该连接器的凭据
 msgid "Trying again won't help. Connect GitHub with a fine-grained token from the GitHub card instead."
 msgstr "再试一次也无济于事。请改用 GitHub 卡片中的细粒度令牌连接 GitHub。"
 
+#: src/components/editor/RecordDialog.jsx
+#: src/components/editor/RecordPermissions.jsx
+msgid "Turn on"
+msgstr "开启"
+
 #: src/components/AppSidebar.jsx
 msgid "Turn on notifications"
 msgstr "开启通知"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Turn on opens <0>{where}</0>"
+msgstr "“开启”会打开 <0>{where}</0>"
 
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
@@ -14256,6 +14521,10 @@ msgstr "也请在那里开启 TikTok 的“AI 生成”标签：草稿无法带�
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "已拒绝"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Turns the track off"
+msgstr "关闭这条轨道"
 
 #: src/app/(app)/audit/seo/page.jsx
 msgid "Twelve checks, the way a search engine makes them."
@@ -14706,6 +14975,10 @@ msgstr "视觉识别"
 msgid "Visuals"
 msgstr "视觉元素"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "voice"
+msgstr "人声"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Voice & messaging"
 msgstr "语气与消息"
@@ -15046,6 +15319,10 @@ msgstr "要读取的内容"
 msgid "What to remember"
 msgstr "记住什么"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "What to show"
+msgstr "要展示的内容"
+
 #: src/lib/growthReportCopy.js
 msgid "What worked"
 msgstr "有效的举措"
@@ -15057,6 +15334,10 @@ msgstr "你将获得什么"
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
 msgstr "你发布的内容：博客、Substack、更新日志页面、YouTube 上传。"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "What you show and what your Mac plays"
+msgstr "你展示的内容和 Mac 播放的声音"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "What you uniquely offer."
@@ -15126,6 +15407,10 @@ msgstr "用户受阻位置"
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
 msgstr "漏斗实际中断的位置"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Where to find it"
+msgstr "在哪里找到"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Where to find these credentials"
@@ -15291,6 +15576,10 @@ msgstr "将存储在此机器的操作系统钥匙串中。Duct 只能在应用�
 #: src/components/GoogleAdsReport.js
 msgid "Win"
 msgstr "获胜"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Window"
+msgstr "窗口"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Winning hooks"
@@ -15579,6 +15868,10 @@ msgstr "你回滚了 {thing}"
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "你已退出登录 ChatGPT 或从中移除了 Duct。请再次登录，Duct 会从上次中断的地方继续。"
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "You turn this on once, in System Settings. After that, Record starts in one click."
+msgstr "只需在系统设置中开启一次。之后点一下“录制”即可开始。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"
 msgstr "你拒绝了 {thing}"
@@ -15773,6 +16066,10 @@ msgstr "你的邮箱"
 msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."
 msgstr "你的导出文件、演示文稿和录制文件保存在文件夹中。Duct 会在此电脑上读取它们，并将生成的内容保存在旁边。不会上传任何内容。"
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Your face in the corner. Optional"
+msgstr "在角落显示你的脸。可选"
+
 #: src/lib/contentFeedLabels.js
 msgid "Your feeds"
 msgstr "你的订阅源"
@@ -15957,6 +16254,10 @@ msgstr "你的视频已渲染完成"
 #: src/app/(app)/editor/page.jsx
 msgid "your videos"
 msgstr "你的视频"
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Your voice"
+msgstr "你的声音"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx

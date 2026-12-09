@@ -37,7 +37,7 @@ import ChatInput from "@/components/workspace/ChatInput";
 import { DropHint } from "@/components/workspace/Attachments";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { CornerNotice } from "@/components/ui/corner-notice";
-import { CalendarPlus, FolderOpen, Plus, RefreshCw } from "lucide-react";
+import { CalendarPlus, Circle, FolderOpen, Plus, RefreshCw, Square } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { StarAskNotice, StarAskView } from "@/components/StarAsk";
 import LoadError from "@/components/LoadError";
@@ -55,6 +55,11 @@ import PublishControls from "@/components/editor/PublishControls";
 import RecordingShelf from "@/components/editor/RecordingShelf";
 import RecordingThumb from "@/components/editor/RecordingThumb";
 import NewTakeNotice from "@/components/editor/NewTakeNotice";
+import RecordDialog from "@/components/editor/RecordDialog";
+import { useRecorder } from "@/hooks/useRecorder";
+import { clock } from "@/lib/editor";
+import { RecordCode, RecordPhase, Track } from "@/lib/recorder";
+import { ALL_ALLOWED, FIRST_TIME, RECORDED_PATH, standInRecorder } from "@/lib/__fixtures__/recorder.mjs";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { notEditedYet } from "@/lib/editor";
@@ -63,7 +68,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -2669,6 +2674,58 @@ function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
 }
 
 const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
+
+// The recorder's screens (#701) on the stand-in shell. The saved recording's
+// picture is the tax pot's, where the helper would take a frame from the file.
+const RECORDED = { grantId: EDITOR_FOLDER.grant_id, path: RECORDED_PATH, seconds: 768, tracks: [Track.SCREEN, Track.CAMERA, Track.MIC, Track.SOUND], modified: Date.now() };
+const RECORDED_GLANCE = {
+  glance: async (_grantId, items) => Object.fromEntries(items.map((item) => [item.path, { seconds: 768, image: editorFrame("takes/tax-pot-walkthrough.mov") }])),
+  can: () => true,
+};
+const noop = () => {};
+
+// One step of the dialog, held still: `recording` is what useRecorder would say.
+function RecordStepScene({ access = ALL_ALLOWED, folder = EDITOR_FOLDER, recording = { phase: RecordPhase.IDLE } }) {
+  const recorder = useMemo(() => standInRecorder({ access }), [access]);
+  const [open, setOpen] = useState(true);
+  const held = { start: async () => true, stop: noop, reset: noop, ...recording };
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open Record</Button>
+      <RecordDialog open={open} onOpenChange={setOpen} recorder={recorder} recording={held} folder={folder} onAttach={noop} onEdit={noop} glanceWith={RECORDED_GLANCE} />
+    </>
+  );
+}
+
+// The whole walk, as /editor draws it: Record, the first-time permission,
+// the set-up, Stop with its clock while it records, and the saved recording.
+function RecordFlowScene() {
+  const recorder = useMemo(() => standInRecorder({ access: FIRST_TIME }), []);
+  const recording = useRecorder(recorder);
+  const [open, setOpen] = useState(false);
+  const busy = recording.phase === RecordPhase.RECORDING || recording.phase === RecordPhase.SAVING;
+  useEffect(() => {
+    if (recording.phase === RecordPhase.SAVED || recording.phase === RecordPhase.FAILED) setOpen(true);
+  }, [recording.phase]);
+  return (
+    <div className="app-main flex w-full flex-col gap-4 bg-background p-6">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {busy ? (
+          <Button variant="destructive" onClick={recording.stop} disabled={recording.phase === RecordPhase.SAVING}>
+            <Square className="fill-current" aria-hidden="true" /> Stop <span className="tabular-nums">{clock(recording.seconds)}</span>
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={() => setOpen(true)}>
+            <Circle className="fill-current text-destructive" aria-hidden="true" /> Record
+          </Button>
+        )}
+        <Button variant={busy ? "outline" : "default"}>New video</Button>
+      </div>
+      <RecordDialog open={open} onOpenChange={setOpen} recorder={recorder} recording={recording} folder={EDITOR_FOLDER} onAttach={noop}
+        onEdit={() => setOpen(false)} glanceWith={RECORDED_GLANCE} />
+    </div>
+  );
+}
 
 export const SCENES = [
   {
@@ -5775,6 +5832,62 @@ export const SCENES = [
         </div>
       );
     },
+  },
+  {
+    id: "editor-record-flow",
+    state: "interactive: Record, first-time permission, set up, recording with Stop, saved",
+    group: "Editor Studio",
+    title: "Record in Duct, the whole walk",
+    note: "The stand-in shell answers like the desktop app will: Turn on allows at once (as if switched on in System Settings), Start closes the dialog and the header's Record becomes Stop with a clock, and Stop saves after a moment and opens the saved recording. Nothing records. What to check: one filled button at every step; the clock never jumps width as it counts; the dialog comes back on its own when the recording is saved.",
+    render: () => <RecordFlowScene />,
+  },
+  {
+    id: "editor-record-permission",
+    state: "first time: the screen not yet allowed, clicks not yet, camera and mic allowed",
+    group: "Editor Studio",
+    title: "Record · let Duct record your screen",
+    note: "macOS has to let Duct record the screen, and only the person can switch that on. The row to act on is the filled one; the drawing is the pane they land in, with every other app's row blank. What to check: side by side from 42rem and stacked below; Continue stays off until the screen is allowed; pressing Turn on on the screen ticks it and moves the filled button to Continue.",
+    render: () => <RecordStepScene access={FIRST_TIME} />,
+  },
+  {
+    id: "editor-record-setup",
+    state: "every permission allowed: what to show, then camera, mic and computer sound",
+    group: "Editor Studio",
+    title: "Record · set up",
+    note: "Pick a screen, a window or an app from pictures the shell took a moment ago. Each pill turns its track on or off; its caret opens the menu (which camera, which mic with a live level, whose sound). A Safari window offers Just the page. What to check: the tiles stay three across from 28rem and two below, with a long window list scrolling inside the dialog; a pill switched off shows a crossed-out icon, not only a lighter colour; the choice is remembered when the dialog opens again.",
+    render: () => <RecordStepScene />,
+  },
+  {
+    id: "editor-record-no-folder",
+    state: "edge: no folder attached yet",
+    group: "Editor Studio",
+    title: "Record · set up with nowhere to save",
+    note: "A recording goes into a folder the person attached, never anywhere else. With none, Start recording waits and the dialog offers to attach one. What to check: the reason sits above the footer, and Start is off, not hidden.",
+    render: () => <RecordStepScene folder={null} />,
+  },
+  {
+    id: "editor-record-saved",
+    state: "stopped: four tracks saved, with its picture and length",
+    group: "Editor Studio",
+    title: "Record · recording saved",
+    note: "Where the recording went, and the one thing to do next: Edit in Editor Studio, which opens it with its cuts on the way. What to check: the picture is the screen's own frame at 16:9; a long name is cut to one line and never pushes Show in Finder; Record again sits apart, on the left.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.SAVED, file: RECORDED }} />,
+  },
+  {
+    id: "editor-record-failed",
+    state: "edge: macOS took the permission back before Start",
+    group: "Editor Studio",
+    title: "Record · when it does not start",
+    note: "A recording that could not start says why and what to do, in one line, in Duct's words: no code or English from the shell reaches the screen. What to check: Turn on leads back to the permission screen.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.NO_ACCESS }} />,
+  },
+  {
+    id: "editor-record-stopped-early",
+    state: "edge: the window closed mid-recording, and the part before was saved",
+    group: "Editor Studio",
+    title: "Record · stopped early, part saved",
+    note: "A recording that stopped early but saved what it had shows that part, with the reason above it, and is as editable as any other. What to check: the description names only the tracks that were saved.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.SOURCE_GONE, file: { ...RECORDED, seconds: 192, tracks: [Track.SCREEN, Track.MIC] } }} />,
   },
   {
     id: "editor-desk-measuring",

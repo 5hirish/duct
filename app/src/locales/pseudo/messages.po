@@ -1335,6 +1335,10 @@ msgstr ""
 msgid "{total, plural, one {Show all #} other {Show all #}}"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "{tracks}, each on its own track."
+msgstr ""
+
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "{unconfirmed, plural, one {# unconfirmed} other {# unconfirmed}}"
 #~ msgstr ""
@@ -1553,6 +1557,10 @@ msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
 msgid "<0>{rowName}</0> is connected."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "<0>⌘⇧2</0> stops from anywhere"
 msgstr ""
 
 #: src/components/insight-blocks/SignalListBlock.jsx
@@ -1838,6 +1846,10 @@ msgstr ""
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+msgstr ""
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr ""
@@ -1894,8 +1906,20 @@ msgstr ""
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "A small bubble only you see"
+msgstr ""
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "a source"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
@@ -2445,6 +2469,10 @@ msgstr ""
 msgid "Allow it in your browser"
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Allowed"
+msgstr ""
+
 #: src/lib/contentFeedLabels.js
 msgid "Already on a plan"
 msgstr ""
@@ -2615,6 +2643,10 @@ msgstr ""
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "App"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -2922,6 +2954,10 @@ msgstr ""
 
 #: src/components/workspace/ChatInput.jsx
 msgid "Attach a file — or drop one here"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Attach a folder"
 msgstr ""
 
 #: src/components/workspace/ChatInput.jsx
@@ -3233,6 +3269,10 @@ msgstr ""
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Bubble shape, size and corner: set while you edit."
+msgstr ""
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Build it"
 msgstr ""
@@ -3346,6 +3386,15 @@ msgstr ""
 msgid "Call to action"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "camera"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Camera"
+msgstr ""
+
 #: src/components/GoogleAdsReport.js
 msgid "Campaign"
 msgstr ""
@@ -3390,6 +3439,7 @@ msgstr ""
 #: src/components/content/PublishModal.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordSetup.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3625,6 +3675,10 @@ msgstr ""
 msgid "Checking the request…"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Checking what this Mac lets Duct record."
+msgstr ""
+
 #: src/app/invite/[token]/page.jsx
 msgid "Checking your invitation…"
 msgstr ""
@@ -3636,6 +3690,10 @@ msgstr ""
 #: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Checking…"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Chimes, videos, music"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -3662,6 +3720,18 @@ msgstr ""
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Choose an account in the Toolbox first"
 #~ msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose camera"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose computer sound"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose mic"
+msgstr ""
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
@@ -3725,6 +3795,10 @@ msgstr ""
 msgid "Clicks"
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Clicks and typing"
+msgstr ""
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
 msgstr ""
@@ -3752,6 +3826,7 @@ msgstr ""
 
 #: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
+#: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr ""
@@ -3782,6 +3857,10 @@ msgstr ""
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Colors and style applied to images and slides."
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Come back here. If macOS asks, choose Quit & Reopen"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -3925,6 +4004,14 @@ msgstr ""
 
 #: src/components/ContextCompressionCard.jsx
 msgid "Compress connector data before it reaches the model"
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "computer sound"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Computer sound"
 msgstr ""
 
 #: src/components/GoogleAdsReport.js
@@ -4251,6 +4338,7 @@ msgstr ""
 msgid "Context window"
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
 msgstr ""
@@ -5297,6 +5385,10 @@ msgstr ""
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Duct could not see a screen. Turn recording on again in System Settings."
+msgstr ""
+
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr ""
@@ -5494,6 +5586,10 @@ msgstr ""
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Duct reads your work, leaves out the noise and shows you the stories it found. You pick which to tell, and nothing changes in your plan until you accept it."
 #~ msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Duct records only when you press Record"
+msgstr ""
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
@@ -5715,6 +5811,10 @@ msgstr ""
 
 #: src/components/content/DraftsQueue.jsx
 msgid "Edit in chat"
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "Edit in Editor Studio"
 msgstr ""
 
 #: src/components/editor/NewTakeNotice.jsx
@@ -5969,6 +6069,10 @@ msgstr ""
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Everything that changed on <0>{projectName}</0> — who proposed it, who approved it, what was applied or rolled back."
 #~ msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Everything this Mac plays"
+msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "Everything your agents have produced for <0>{projectName}</0> — reports, documents, exports. Stored durably; open one to view, download, or continue its chat."
@@ -7025,6 +7129,10 @@ msgstr ""
 msgid "Hide the token form"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "hides {name}’s tabs and address bar"
+msgstr ""
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "High"
 msgstr ""
@@ -7583,6 +7691,10 @@ msgstr ""
 msgid "just now"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Just the page"
+msgstr ""
+
 #: src/components/content/PostViewport.jsx
 msgid "Just updated"
 msgstr ""
@@ -7796,6 +7908,10 @@ msgstr ""
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Let Duct decide"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Let Duct record your screen"
 msgstr ""
 
 #: src/app/(app)/settings/agents/page.jsx
@@ -8203,6 +8319,10 @@ msgstr ""
 msgid "Lowercase, numbers, hyphens only"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
+msgstr ""
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Made a video clip"
 msgstr ""
@@ -8433,6 +8553,15 @@ msgstr ""
 
 #: src/lib/memoryApi.js
 msgid "Methods"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Mic"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Microphone"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -8860,6 +8989,10 @@ msgstr ""
 msgid "No API key needed"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "No apps are open."
+msgstr ""
+
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "No artifacts yet"
 #~ msgstr ""
@@ -8870,6 +9003,10 @@ msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No camera"
 msgstr ""
 
 #: src/components/audit/AuditStepProgress.jsx
@@ -8903,6 +9040,10 @@ msgstr ""
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "No competitor research was returned for this audit."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No computer sound"
 msgstr ""
 
 #: src/components/insights/desk/DeskLists.jsx
@@ -9035,6 +9176,10 @@ msgstr ""
 
 #: src/components/content/PostCard.jsx
 msgid "No metrics yet"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No microphone"
 msgstr ""
 
 #: src/components/models/UsagePanel.jsx
@@ -9186,6 +9331,10 @@ msgstr ""
 #~ msgid "No website URL"
 #~ msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "No windows are open."
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr ""
@@ -9325,6 +9474,7 @@ msgid "Not my voice"
 msgstr ""
 
 #: src/components/editor/NewTakeNotice.jsx
+#: src/components/editor/RecordPermissions.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -9944,6 +10094,10 @@ msgstr ""
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Ongoing"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Only {name}"
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
@@ -10706,6 +10860,10 @@ msgstr ""
 #~ msgid "Pick up where you left off"
 #~ msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pick what to show. Camera, voice and sound each save on their own track."
+msgstr ""
+
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Pick what you’d like done. We’ll scope it and follow up."
 msgstr ""
@@ -11051,6 +11209,10 @@ msgstr ""
 
 #: src/components/audit/AuditReport.jsx
 msgid "Print report"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Privacy & Security"
 msgstr ""
 
 #: src/components/editor/copy.js
@@ -11709,6 +11871,19 @@ msgstr ""
 msgid "Reconnecting…"
 msgstr ""
 
+#: src/app/(app)/editor/page.jsx
+msgid "Record"
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Record a video"
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "Record again"
+msgstr ""
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "recorded"
 msgstr ""
@@ -11717,12 +11892,20 @@ msgstr ""
 msgid "Recorded {recordedAgo}"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Recording saved"
+msgstr ""
+
 #: src/components/content/WordsOnScreen.jsx
 msgid "Recording… {percent}%"
 msgstr ""
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Recordings"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Recordings are saved in a folder you attach."
 msgstr ""
 
 #: src/components/editor/NewVideoDialog.jsx
@@ -12890,6 +13073,22 @@ msgstr ""
 msgid "Scraping on Apify ({elapsed}s) — polling every 3s, results appear as soon as the actor finishes."
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "screen"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Screen"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Screen & System Audio Recording"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Screen and computer sound"
+msgstr ""
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr ""
@@ -13436,6 +13635,10 @@ msgstr ""
 msgid "Show history"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Show in Finder"
+msgstr ""
+
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
@@ -13450,6 +13653,10 @@ msgstr ""
 
 #: src/components/GoogleAdsReport.js
 msgid "Show less signals"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Show me while recording"
 msgstr ""
 
 #: src/components/workspace/AgentChat.jsx
@@ -13875,6 +14082,10 @@ msgstr ""
 #~ msgid "Something needs attention"
 #~ msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct."
+msgstr ""
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr ""
@@ -13983,6 +14194,10 @@ msgstr ""
 msgid "Start over"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start recording"
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Start with a question"
 #~ msgstr ""
@@ -14056,6 +14271,7 @@ msgstr ""
 msgid "Still watching at 3 s (%)"
 msgstr ""
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr ""
@@ -14192,6 +14408,10 @@ msgstr ""
 msgid "Switch account"
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Switch on <0>Duct</0>. Your Mac may ask for your password"
+msgstr ""
+
 #: src/components/commands/AppCommands.jsx
 msgid "Switch to {projectName}"
 msgstr ""
@@ -14299,6 +14519,10 @@ msgstr ""
 
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Talk to check the level. Too quiet? Move closer, Duct evens it out later."
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
@@ -14581,6 +14805,10 @@ msgstr ""
 msgid "The app is online but Duct's servers are not responding. This is usually brief."
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "The app you picked"
+msgstr ""
+
 #: src/lib/siteHealthCopy.js
 msgid "The areas of the site, each filled to its score, weakest first"
 msgstr ""
@@ -14680,6 +14908,10 @@ msgstr ""
 #: src/components/editor/PublishCard.jsx
 #~ msgid "The first time, your computer asks whether this folder may send to the upload address."
 #~ msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The folder for recordings is no longer attached. Attach one, then record again."
+msgstr ""
 
 #: src/components/workspace/Folders.jsx
 msgid "The folder picker did not open. Try again."
@@ -14821,6 +15053,10 @@ msgstr ""
 msgid "The public https address that serves OpenAI’s API, usually ending in /v1."
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "The recording didn’t go through"
+msgstr ""
+
 #: src/components/editor/copy.js
 msgid "The recording is no longer in its folder. Put it back, or add it again."
 msgstr ""
@@ -14871,6 +15107,10 @@ msgstr ""
 
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "The scheduler has it and is posting it."
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The screen only, with no sound."
 msgstr ""
 
 #: src/components/audit/AuditWorkspace.jsx
@@ -14987,6 +15227,14 @@ msgstr ""
 
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "The window you picked"
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The window you were recording closed, so the recording stopped."
 msgstr ""
 
 #: src/components/artifacts/host/TimeStage.jsx
@@ -15196,6 +15444,10 @@ msgstr ""
 
 #: src/app/(start)/start/page.jsx
 msgid "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
+msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+msgid "This Mac is out of space. Free some up, then record again."
 msgstr ""
 
 #: src/components/ProjectMembers.jsx
@@ -15494,6 +15746,10 @@ msgstr ""
 msgid "To publish from here, connect a scheduler."
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "To zoom where you click. Optional"
+msgstr ""
+
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
 msgstr ""
@@ -15655,8 +15911,17 @@ msgstr ""
 #~ msgid "Turn off to audit a different business or competitor — only the fields below are used."
 #~ msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+#: src/components/editor/RecordPermissions.jsx
+msgid "Turn on"
+msgstr ""
+
 #: src/components/AppSidebar.jsx
 msgid "Turn on notifications"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Turn on opens <0>{where}</0>"
 msgstr ""
 
 #: src/components/content/PublishModal.jsx
@@ -15665,6 +15930,10 @@ msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Turns the track off"
 msgstr ""
 
 #: src/app/(app)/audit/seo/page.jsx
@@ -16152,6 +16421,10 @@ msgstr ""
 msgid "Visuals"
 msgstr ""
 
+#: src/components/editor/RecordDialog.jsx
+msgid "voice"
+msgstr ""
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Voice & messaging"
 msgstr ""
@@ -16532,6 +16805,10 @@ msgstr ""
 msgid "What to remember"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "What to show"
+msgstr ""
+
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr ""
@@ -16546,6 +16823,10 @@ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "What you show and what your Mac plays"
 msgstr ""
 
 #: src/components/content/BrandContextForm.jsx
@@ -16619,6 +16900,10 @@ msgstr ""
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Where to find it"
 msgstr ""
 
 #: src/components/connections/ManualConnectorCard.jsx
@@ -16804,6 +17089,10 @@ msgstr ""
 #: src/components/artifacts/blocks/SignalList.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Win"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Window"
 msgstr ""
 
 #: src/components/content/SynthesisPanel.jsx
@@ -17105,6 +17394,10 @@ msgstr ""
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "You turn this on once, in System Settings. After that, Record starts in one click."
+msgstr ""
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"
 msgstr ""
@@ -17323,6 +17616,10 @@ msgstr ""
 msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."
 msgstr ""
 
+#: src/components/editor/RecordPermissions.jsx
+msgid "Your face in the corner. Optional"
+msgstr ""
+
 #: src/lib/contentFeedLabels.js
 msgid "Your feeds"
 msgstr ""
@@ -17522,6 +17819,10 @@ msgstr ""
 
 #: src/app/(app)/editor/page.jsx
 msgid "your videos"
+msgstr ""
+
+#: src/components/editor/RecordPermissions.jsx
+msgid "Your voice"
 msgstr ""
 
 #: src/app/(start)/start/page.jsx
