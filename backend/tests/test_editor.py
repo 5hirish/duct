@@ -525,6 +525,9 @@ def _calls(video_id):
         ("post", f"{base}/render", {"out": "out.mp4", "seconds": 1}),
         ("post", f"{base}/kit", None),
         ("put", f"{base}/kit", {"titles": ["Theirs"]}),
+        ("get", f"{base}/publish", None),
+        ("post", f"{base}/publish/ticket", {"account": str(uuid4()), "bytes": 1}),
+        ("post", f"{base}/publish", {"title": "Theirs"}),
     ]
 
 
