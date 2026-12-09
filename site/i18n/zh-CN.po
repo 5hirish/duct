@@ -1893,9 +1893,9 @@ msgstr ""
 
 #: download.html
 msgid ""
-"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
-"<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 12 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
+"<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 13 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
 
 #. img alt
 #: download.html
@@ -12174,6 +12174,11 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ""
+#~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+#~ msgstr ""
+#~ "<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 12 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
 
 #~ msgid ""
 #~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."

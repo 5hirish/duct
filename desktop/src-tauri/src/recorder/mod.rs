@@ -1,0 +1,534 @@
+//! Duct's own recorder (issue #701): a screen, a window or an app, with the
+//! computer's sound, saved into an attached folder. macOS 15 or later, on
+//! Apple's ScreenCaptureKit; every other computer keeps using any recorder,
+//! and Editor Studio offers the file when it lands.
+//!
+//! The window loads a hosted page, so the page is not trusted with the
+//! recorder. Four things hold whatever it sends:
+//!
+//! - **A start needs a pick.** What to record is chosen in Apple's own
+//!   picker, which this module opens. The page is handed an id for the choice
+//!   and nothing else: the id is used once, and goes stale after
+//!   `PICK_LIFETIME`. No pick, no recording, so a page cannot start one
+//!   that the person did not choose a moment ago.
+//! - **The stop bar is the shell's own window**, always on top and left out
+//!   of the picture. A page cannot hide it or draw over it, and it can call
+//!   no command: its window may go to two addresses (`bar_navigation`). A
+//!   keyboard shortcut stops from anywhere while a recording runs.
+//! - **The file goes into a granted folder**, through `folders::guard`: the
+//!   page names a grant id, never a path, and a recording never replaces a
+//!   file that is there.
+//! - **Clicks only, when clicks come** (the next slice): the listener asks
+//!   macOS for mouse presses and nothing from the keyboard. The page's
+//!   clicks screen promises it; keep it true.
+//!
+//! Like the editor's jobs, the page starts a recording and then asks how it
+//! is doing (`recorder_status`): asking keeps events out of the capabilities.
+//!
+//! What is here today is the first of three slices
+//! (docs/engineering/2026-12-09-shell-recorder-plan.md): the screen and the
+//! computer's sound. The mic, the camera and clicks answer "none" until their
+//! slices land, and `available` keeps the page's Record off outside a
+//! development build until the last one has.
+
+// Off a Mac only the stand-in runs, so the pick store, the phases and the
+// bar's names have no caller there. They are kept in one place rather than
+// behind `cfg`s, so the tests below run on the Linux machines CI has.
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
+
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(target_os = "macos")]
+use mac as native;
+
+#[cfg(not(target_os = "macos"))]
+mod other;
+#[cfg(not(target_os = "macos"))]
+use other as native;
+
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use serde::Deserialize;
+use serde_json::{json, Value};
+use tauri::AppHandle;
+
+use crate::folders::{grants, guard};
+
+/// How long a pick may wait for its Start. Long enough to set the tracks up,
+/// short enough that a pick is not a standing licence to record.
+pub const PICK_LIFETIME: Duration = Duration::from_secs(10 * 60);
+
+/// Where recordings go inside the granted folder.
+const FOLDER: &str = "recordings";
+
+/// The label of the stop bar's window. No capability file names it, so the
+/// bar can call no command.
+pub const BAR_LABEL: &str = "recorder-bar";
+
+/// The bar's page is compiled into the shell and served under a scheme of its
+/// own, never from the app's pages: a development build takes those from a
+/// dev server, and the one way to stop must not wait on one.
+pub const BAR_SCHEME: &str = "duct-recorder";
+pub const BAR_HTML: &str = include_str!("bar.html");
+const BAR_PAGE: &str = "/bar";
+const BAR_STOP: &str = "/stop";
+
+/// Where the bar's window opens.
+pub fn bar_url() -> String {
+    format!("{BAR_SCHEME}://localhost{BAR_PAGE}")
+}
+
+/// What the bar's window does with an address it is asked to go to.
+#[derive(Debug, PartialEq, Eq)]
+pub enum BarNavigation {
+    /// Its own page: load it.
+    Page,
+    /// The Stop link: stop the recording, go nowhere.
+    Stop,
+    /// Anything else, a web page included: go nowhere.
+    Refuse,
+}
+
+pub fn bar_navigation(url: &tauri::Url) -> BarNavigation {
+    if url.scheme() != BAR_SCHEME {
+        return BarNavigation::Refuse;
+    }
+    match url.path() {
+        BAR_PAGE => BarNavigation::Page,
+        BAR_STOP => BarNavigation::Stop,
+        _ => BarNavigation::Refuse,
+    }
+}
+
+/// The bar's page, for the scheme's handler: one document, at one address.
+pub fn bar_response(path: &str) -> tauri::http::Response<Vec<u8>> {
+    let (status, body) = if path == BAR_PAGE { (200, BAR_HTML.as_bytes().to_vec()) } else { (404, Vec::new()) };
+    tauri::http::Response::builder()
+        .status(status)
+        .header("content-type", "text/html; charset=utf-8")
+        .body(body)
+        .expect("a fixed status and one header make a response")
+}
+
+/// Why a recording did not start or stopped early. The page has a sentence
+/// for each (`RecordCode` in app/src/lib/recorder.js); keep the two the same.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Code {
+    NoSpace,
+    SourceGone,
+    Revoked,
+    Busy,
+    Failed,
+}
+
+impl Code {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Code::NoSpace => "no_space",
+            Code::SourceGone => "source_gone",
+            Code::Revoked => "revoked",
+            Code::Busy => "busy",
+            Code::Failed => "failed",
+        }
+    }
+}
+
+/// What the page sends to start: the pick's id, the folder's grant id and
+/// switches. `startRequest` in app/src/lib/recorder.js builds it.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartRequest {
+    pub source: String,
+    pub grant_id: String,
+    #[serde(default)]
+    pub sound: bool,
+}
+
+/// One pick, kept until its Start. A new pick replaces the last: the person
+/// changed their mind, and the old choice is not theirs any more.
+pub struct Picks<T> {
+    held: Option<(String, Instant, T)>,
+}
+
+impl<T> Picks<T> {
+    pub const fn new() -> Self {
+        Self { held: None }
+    }
+
+    pub fn put(&mut self, id: String, now: Instant, pick: T) {
+        self.held = Some((id, now, pick));
+    }
+
+    /// The pick this id names, once. A wrong id leaves the held pick alone, so
+    /// guessing does not cost the person their choice; a stale one is dropped.
+    pub fn take(&mut self, id: &str, now: Instant) -> Option<T> {
+        match &self.held {
+            Some((held, _, _)) if held != id => None,
+            Some((_, made, _)) if now.duration_since(*made) > PICK_LIFETIME => {
+                self.held = None;
+                None
+            }
+            Some(_) => self.held.take().map(|(_, _, pick)| pick),
+            None => None,
+        }
+    }
+}
+
+/// Where a recording is, as `recorder_status` tells it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Phase {
+    Idle,
+    Recording { started: Instant },
+    Saving,
+    Saved(Saved),
+    /// `saved` is the part that was written before it stopped, if any.
+    Failed { code: Code, saved: Option<Saved> },
+}
+
+/// A finished file, in the page's words: the grant it is in and its path
+/// inside that folder, never where the folder is.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Saved {
+    pub grant_id: String,
+    pub path: String,
+    pub seconds: f64,
+    pub tracks: Vec<&'static str>,
+    pub modified_ms: u64,
+}
+
+impl Saved {
+    fn view(&self) -> Value {
+        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms })
+    }
+}
+
+pub static PHASE: Mutex<Phase> = Mutex::new(Phase::Idle);
+
+pub fn set_phase(next: Phase) {
+    if let Ok(mut phase) = PHASE.lock() {
+        *phase = next;
+    }
+}
+
+fn view(phase: &Phase, now: Instant) -> Value {
+    match phase {
+        Phase::Idle => json!({ "phase": "idle" }),
+        Phase::Recording { started } => json!({ "phase": "recording", "seconds": now.duration_since(*started).as_secs_f64() }),
+        Phase::Saving => json!({ "phase": "saving" }),
+        Phase::Saved(file) => json!({ "phase": "saved", "file": file.view() }),
+        Phase::Failed { code, saved } => json!({ "phase": "failed", "code": code.as_str(), "file": saved.as_ref().map(Saved::view) }),
+    }
+}
+
+/// The tracks a request records, in the page's `Track` order.
+pub fn tracks(request: &StartRequest) -> Vec<&'static str> {
+    let mut tracks = vec!["screen"];
+    if request.sound {
+        tracks.push("sound");
+    }
+    tracks
+}
+
+/// The recording's path inside the folder, named for when it began on this
+/// computer's clock: `recordings/2026-12-09 at 20.31.07.mp4`. Dots, since a
+/// colon is not a character a file name may hold everywhere.
+pub fn file_name(at: &Local) -> String {
+    format!("{FOLDER}/{:04}-{:02}-{:02} at {:02}.{:02}.{:02}.mp4", at.year, at.month, at.day, at.hour, at.minute, at.second)
+}
+
+/// A moment on this computer's own clock, as the person would read it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Local {
+    pub year: i32,
+    pub month: u32,
+    pub day: u32,
+    pub hour: u32,
+    pub minute: u32,
+    pub second: u32,
+}
+
+impl Local {
+    /// Now, in the computer's time zone.
+    #[cfg(unix)]
+    pub fn now() -> Self {
+        let seconds = grants::now() as libc::time_t;
+        // SAFETY: `localtime_r` writes into the `tm` it is handed and reads
+        // only the `time_t` beside it; both live for the call.
+        let tm = unsafe {
+            let mut tm: libc::tm = std::mem::zeroed();
+            libc::localtime_r(&seconds, &mut tm);
+            tm
+        };
+        Self { year: tm.tm_year + 1900, month: tm.tm_mon as u32 + 1, day: tm.tm_mday as u32, hour: tm.tm_hour as u32, minute: tm.tm_min as u32, second: tm.tm_sec as u32 }
+    }
+
+    /// Now, on the world's clock: where there is no recorder there is no
+    /// file to name, so the time zone is not worth a dependency.
+    #[cfg(not(unix))]
+    pub fn now() -> Self {
+        Self::from_utc(grants::now())
+    }
+
+    /// Seconds since 1970 as a date and time, with no time zone applied.
+    #[cfg(any(test, not(unix)))]
+    pub fn from_utc(seconds: u64) -> Self {
+        let (days, rest) = ((seconds / 86_400) as i64, seconds % 86_400);
+        // Days to a civil date (Howard Hinnant's algorithm): eras of 400
+        // years counted from 1 March, so the leap day is the last of its year.
+        let z = days + 719_468;
+        let era = z.div_euclid(146_097);
+        let day_of_era = z.rem_euclid(146_097);
+        let year_of_era = (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+        let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+        let month_from_march = (5 * day_of_year + 2) / 153;
+        let day = (day_of_year - (153 * month_from_march + 2) / 5 + 1) as u32;
+        let month = if month_from_march < 10 { month_from_march + 3 } else { month_from_march - 9 } as u32;
+        let year = (year_of_era + era * 400 + i64::from(month <= 2)) as i32;
+        Self { year, month, day, hour: (rest / 3_600) as u32, minute: (rest % 3_600 / 60) as u32, second: (rest % 60) as u32 }
+    }
+}
+
+fn store() -> Option<grants::Store> {
+    crate::telemetry::default_data_dir().map(|dir| grants::Store::in_dir(&dir))
+}
+
+fn refusal(code: Code) -> Value {
+    json!({ "code": code.as_str() })
+}
+
+/// Whether this computer can record at all: the capability the page gates
+/// Record on. Only in a development build until the camera's slice lands,
+/// because a recorder with no voice and no camera is not the one #701
+/// promised; then only the version of macOS decides.
+pub fn available() -> bool {
+    cfg!(debug_assertions) && native::supported()
+}
+
+/// What macOS lets Duct use: the mic, the camera, clicks. Their slices have
+/// not landed, so nothing is allowed and nothing is asked for.
+#[tauri::command(async)]
+pub fn recorder_access() -> Value {
+    json!({ "input": "not_yet", "camera": "not_yet", "mic": "not_yet" })
+}
+
+/// Ask macOS for one of them, or open its pane. Nothing to ask for yet.
+#[tauri::command(async)]
+pub fn recorder_allow(kind: String) {
+    let _ = kind;
+}
+
+/// Open Apple's picker and wait for the person's choice. Answers with what
+/// they picked and the id `recorder_start` needs, or null when they closed it.
+#[tauri::command(async)]
+pub fn recorder_pick(app: AppHandle) -> Result<Value, Value> {
+    native::pick(&app).map_err(refusal)
+}
+
+/// The cameras and mics there are. None, until their slices land: the page
+/// then shows those pills as having no device.
+#[tauri::command(async)]
+pub fn recorder_devices() -> Value {
+    json!({ "camera": [], "mic": [] })
+}
+
+/// The mic's level now, for the meter. Silent until the mic's slice.
+#[tauri::command(async)]
+pub fn recorder_level(mic: Option<String>) -> f64 {
+    let _ = mic;
+    0.0
+}
+
+/// Start recording the pick into the granted folder. Answers once it is
+/// recording; a refusal is an `Err` carrying `{ code }`, which is how the page
+/// reads it (`useRecorder`).
+#[tauri::command(async)]
+pub fn recorder_start(app: AppHandle, request: StartRequest) -> Result<(), Value> {
+    // Before anything touches the folder: where nothing can record, a start
+    // must not leave an empty `recordings` directory behind.
+    if !native::supported() {
+        return Err(refusal(Code::Failed));
+    }
+    let store = store().ok_or_else(|| refusal(Code::Failed))?;
+    let grant = store.get(&request.grant_id).ok_or_else(|| refusal(Code::Revoked))?;
+    let root = guard::root(&grant.path).map_err(|_| refusal(Code::Revoked))?;
+    let rel = file_name(&Local::now());
+    // The same gate every write into a folder goes through: inside the
+    // folder with links resolved, and never over a file that is there.
+    let file = guard::new_file(&root, &rel).map_err(|_| refusal(Code::Failed))?;
+    native::start(&app, &request, &file, &rel).map_err(refusal)?;
+    // Made by Duct here, so the agent may edit it later like any file it wrote.
+    let _ = store.touch(&grant.id, grants::now(), Some(rel));
+    Ok(())
+}
+
+/// Stop the recording. Answers at once; `recorder_status` says when the file
+/// is whole.
+#[tauri::command(async)]
+pub fn recorder_stop(app: AppHandle) {
+    native::stop(&app);
+}
+
+/// Where the recording is: idle, recording (with its clock), saving, saved
+/// (with the file) or failed (with why).
+#[tauri::command(async)]
+pub fn recorder_status() -> Value {
+    match PHASE.lock() {
+        Ok(phase) => view(&phase, Instant::now()),
+        Err(_) => json!({ "phase": "failed", "code": Code::Failed.as_str() }),
+    }
+}
+
+/// Show a recording in the file manager. The path is checked like any other
+/// the page names: it must be a file inside the granted folder.
+#[tauri::command(async)]
+pub fn recorder_reveal(grant_id: String, path: String) -> bool {
+    let Some(grant) = store().and_then(|store| store.get(&grant_id)) else {
+        return false;
+    };
+    let Ok(root) = guard::root(&grant.path) else {
+        return false;
+    };
+    match guard::existing(&root, &path) {
+        Ok(file) => native::reveal(&file),
+        Err(_) => false,
+    }
+}
+
+/// The stop shortcut was pressed. Only the recorder registers a shortcut, and
+/// only while it records, so a press means Stop.
+#[cfg(target_os = "macos")]
+pub fn stop_from_shortcut(app: &AppHandle) {
+    native::stop(app);
+}
+
+/// Stop a recording still running. Called when the app quits, so the file is
+/// finished rather than left without its ending.
+pub fn shutdown(app: &AppHandle) {
+    native::stop(app);
+    native::settle();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn nav(address: &str) -> BarNavigation {
+        bar_navigation(&address.parse().unwrap())
+    }
+
+    #[test]
+    fn the_bar_goes_to_its_page_and_its_stop_and_nowhere_else() {
+        assert_eq!(nav(&bar_url()), BarNavigation::Page);
+        assert_eq!(nav("duct-recorder://localhost/stop"), BarNavigation::Stop);
+        for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
+            assert_eq!(nav(elsewhere), BarNavigation::Refuse, "{elsewhere}");
+        }
+    }
+
+    #[test]
+    fn the_bar_is_one_document_that_fetches_nothing() {
+        // Its Stop link is the one address in it, and it is the one the guard knows.
+        assert!(BAR_HTML.contains(&format!("href=\"{BAR_SCHEME}://localhost{BAR_STOP}\"")));
+        for fetch in ["src=", "<link", "url(", "http:", "https:", "@import", "fetch(", "__TAURI"] {
+            assert!(!BAR_HTML.contains(fetch), "the bar's page holds {fetch}");
+        }
+        assert_eq!(bar_response("/bar").status(), 200);
+        assert_eq!(bar_response("/stop").status(), 404);
+    }
+
+    #[test]
+    fn no_capability_names_the_bar() {
+        // A capability lists the windows it serves; the bar is in none, which
+        // is what "it can call no command" rests on.
+        for file in [include_str!("../../capabilities/default.json"), include_str!("../../capabilities/selfhost.json"), include_str!("../../capabilities/dev-localhost.json")] {
+            let capability: Value = serde_json::from_str(file).unwrap();
+            let windows = capability["windows"].as_array().expect("a capability names its windows");
+            assert!(windows.iter().all(|w| w.as_str().is_some_and(|w| w != BAR_LABEL && !w.contains('*'))));
+        }
+    }
+
+    #[test]
+    fn a_pick_is_used_once() {
+        let mut picks = Picks::new();
+        let now = Instant::now();
+        picks.put("a".into(), now, 7);
+        assert_eq!(picks.take("a", now), Some(7));
+        assert_eq!(picks.take("a", now), None);
+    }
+
+    #[test]
+    fn a_wrong_id_does_not_spend_the_pick() {
+        let mut picks = Picks::new();
+        let now = Instant::now();
+        picks.put("a".into(), now, 7);
+        assert_eq!(picks.take("b", now), None);
+        assert_eq!(picks.take("a", now), Some(7));
+    }
+
+    #[test]
+    fn a_pick_goes_stale() {
+        let mut picks = Picks::new();
+        let made = Instant::now();
+        picks.put("a".into(), made, 7);
+        assert_eq!(picks.take("a", made + PICK_LIFETIME + Duration::from_secs(1)), None);
+        // And it is gone, not waiting for a clock that runs backwards.
+        assert_eq!(picks.take("a", made), None);
+    }
+
+    #[test]
+    fn a_new_pick_replaces_the_last() {
+        let mut picks = Picks::new();
+        let now = Instant::now();
+        picks.put("a".into(), now, 1);
+        picks.put("b".into(), now, 2);
+        assert_eq!(picks.take("a", now), None);
+        assert_eq!(picks.take("b", now), Some(2));
+    }
+
+    #[test]
+    fn a_recording_is_named_for_when_it_began() {
+        let at = Local { year: 2026, month: 12, day: 9, hour: 8, minute: 5, second: 7 };
+        assert_eq!(file_name(&at), "recordings/2026-12-09 at 08.05.07.mp4");
+    }
+
+    #[test]
+    fn a_date_is_read_off_the_clock() {
+        // 2026-12-09 20:31:07 UTC, and a leap day, which is where this goes wrong.
+        assert_eq!(Local::from_utc(1_796_848_267), Local { year: 2026, month: 12, day: 9, hour: 20, minute: 31, second: 7 });
+        assert_eq!(Local::from_utc(1_709_164_800), Local { year: 2024, month: 2, day: 29, hour: 0, minute: 0, second: 0 });
+        assert_eq!(Local::from_utc(0), Local { year: 1970, month: 1, day: 1, hour: 0, minute: 0, second: 0 });
+    }
+
+    #[test]
+    fn the_request_is_read_in_the_pages_spelling() {
+        let request: StartRequest = serde_json::from_value(json!({
+            "source": "p1", "kind": "window", "grantId": "g1", "camera": null, "preview": false,
+            "mic": null, "sound": true, "clicks": false, "trim": false
+        }))
+        .unwrap();
+        assert_eq!((request.source.as_str(), request.grant_id.as_str(), request.sound), ("p1", "g1", true));
+        assert_eq!(tracks(&request), vec!["screen", "sound"]);
+    }
+
+    #[test]
+    fn the_status_speaks_the_pages_words() {
+        let now = Instant::now();
+        assert_eq!(view(&Phase::Idle, now), json!({ "phase": "idle" }));
+        assert_eq!(view(&Phase::Recording { started: now - Duration::from_secs(3) }, now)["phase"], "recording");
+        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9 };
+        assert_eq!(
+            view(&Phase::Saved(saved.clone()), now),
+            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9 } })
+        );
+        let failed = view(&Phase::Failed { code: Code::SourceGone, saved: Some(saved) }, now);
+        assert_eq!((failed["phase"].as_str(), failed["code"].as_str()), (Some("failed"), Some("source_gone")));
+        assert_eq!(failed["file"]["path"], "recordings/a.mp4");
+    }
+
+    #[test]
+    fn every_code_is_one_the_page_has_words_for() {
+        let codes: Vec<_> = [Code::NoSpace, Code::SourceGone, Code::Revoked, Code::Busy, Code::Failed].iter().map(|c| c.as_str()).collect();
+        assert_eq!(codes, ["no_space", "source_gone", "revoked", "busy", "failed"]);
+    }
+}

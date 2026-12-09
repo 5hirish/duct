@@ -250,6 +250,37 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   uses the one on the machine), and stopping jobs when the app is killed rather
   than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
   built helper and is ignored by default.
+- **Duct's own recorder** (`src-tauri/src/recorder/`, `capabilities.recorder`,
+  #701) records a screen, a window or an app into an attached folder, on a
+  Mac with macOS 15 or later (`mac.rs`); every other platform compiles a
+  stand-in that answers "failed" (`other.rs`), so the capability files never
+  differ. The plan and its slices:
+  `docs/engineering/2026-12-09-shell-recorder-plan.md`. Four rules, each
+  tested in the module:
+  - **A start needs a pick.** `recorder_pick` opens Apple's own picker; the
+    page gets an id, used once, stale after ten minutes (`Picks`). The picker
+    is also the permission: this module never lists windows itself, so Duct
+    asks for no Screen Recording grant.
+  - **The file goes through `folders::guard`** like every write into a
+    folder: a grant id, never a path, and never over a file that is there.
+  - **The page reads words it has sentences for**: the phases and codes in
+    `mod.rs` are `RecordPhase` and `RecordCode` in `app/src/lib/recorder.js`.
+    Change both together.
+  - **The stop bar is the shell's own window** (`recorder/bar.html`, one
+    document with no subresources, compiled in and served under the
+    `duct-recorder` scheme, so a dev build's bar does not wait on the dev
+    server). It is always on top, left out of the picture
+    (`content_protected`), and holds no permission to call a command: Stop is
+    a link, which the window's guard turns into the stop (`bar_navigation`,
+    tested). ⌘⇧2 is registered only while a recording runs.
+
+  `recorder` is true only in a development build until the camera's slice
+  lands. Mac-only code is not compiled by CI: run `cargo test --lib recorder`
+  on a Mac after touching `mac.rs`, and
+  `cargo test --lib the_real_screen -- --ignored` to record the real screen.
+  The capture crate's Swift bridge is built for macOS 13, and the app links
+  it on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0
+  with it (0.10.0). Do not lower it while that crate is linked.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

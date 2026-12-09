@@ -1918,9 +1918,9 @@ msgstr ""
 
 #: download.html
 msgid ""
-"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
-"<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 12以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
+"<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 13以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
 
 #. img alt
 #: download.html
@@ -12420,6 +12420,11 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid ""
+#~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+#~ msgstr ""
+#~ "<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 12以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
 
 #~ msgid ""
 #~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."

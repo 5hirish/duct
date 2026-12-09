@@ -24,8 +24,19 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Added
+
+- **The desktop app can record a screen, behind the scenes** (#701). The first
+  part of Duct's own recorder for Editor Studio: on a Mac with macOS 15 or
+  later, the app can record a screen, a window or an app with the computer's
+  sound into an attached folder, with its own stop bar and ⌘⇧2 to stop.
+  Nothing shows it yet: Record appears when the voice and the camera land.
+
 ### Changed
 
+- **Duct for Mac now needs macOS 13 or later** (#701). It was macOS 12. The
+  recorder is built on a part of macOS that starts at 13, and the app carries
+  it on every Mac. If your Mac is on macOS 12, stay on the version you have.
 - **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
   source: use it, change it and run it, commercially too. What is new is that
   anyone who runs a changed Duct as a service for others publishes their
