@@ -2180,29 +2180,44 @@ async def _start_insights(
             # follow-up (or nothing, from the desk), so the digest went unread
             # — while its MEMORY_RECALLED row landed in the transcript between
             # the restored history and the next message, attached to no turn.
-            if not is_resume:
-                memory = await insights_memory_blocks(
-                    run,
-                    user_id=owner_id,
-                    user_preferences=req.user_preferences,
-                    query=req.prompt,
-                    remember=req.remember,
-                    emit=emit_fn,
-                    conversation_id=conv_id,
-                )
-            elif req.prompt:
-                # A resume that carries a question runs it as the opening turn,
-                # so the staleness check that send_message makes happens here.
-                memory = await _refresh_memory(session, owner_id, req.prompt, emit=emit_fn)
-            else:
+            async def recall() -> str:
+                if not is_resume:
+                    return await insights_memory_blocks(
+                        run,
+                        user_id=owner_id,
+                        user_preferences=req.user_preferences,
+                        query=req.prompt,
+                        remember=req.remember,
+                        emit=emit_fn,
+                        conversation_id=conv_id,
+                    )
+                if req.prompt:
+                    # A resume that carries a question runs it as the opening
+                    # turn, so the staleness check send_message makes happens here.
+                    return await _refresh_memory(session, owner_id, req.prompt, emit=emit_fn)
                 # No question yet: the first message makes the check.
-                memory = ""
-            # Answered before the first model call, so the agent's opening
-            # action is a fetch rather than a lookup of what it could fetch.
-            # The chat's block: it carries the catalog of what this project
-            # can reach, which a chat's system prompt no longer does.
-            data_sources = "" if is_resume else await asyncio.to_thread(
-                insights_data_sources, run, user_id=owner_id, chat=True
+                return ""
+
+            async def no_sources() -> str:
+                return ""
+
+            # The memory digest, the connector list and the profile do not
+            # depend on each other, so they are read at once: one after
+            # another, each a round trip to a remote database, they were the
+            # wait before the first model call. The profile read was also on
+            # the event loop, stalling every other stream while it ran.
+            #
+            # The connector list is answered before the first model call, so
+            # the agent's opening action is a fetch rather than a lookup of
+            # what it could fetch. The chat's block: it carries the catalog of
+            # what this project can reach, which a chat's system prompt no
+            # longer does.
+            memory, data_sources, profile = await asyncio.gather(
+                recall(),
+                no_sources() if is_resume else asyncio.to_thread(
+                    insights_data_sources, run, user_id=owner_id, chat=True
+                ),
+                asyncio.to_thread(resolve_profile, owner_id, req.user_preferences),
             )
             # run_session emits PIPELINE_FINISHED itself once the opening turn
             # lands, then stays open for follow-ups — so the route must not
@@ -2217,9 +2232,7 @@ async def _start_insights(
                 # from the saved profile, which is why it is read here rather
                 # than taken from the request: the browser's copy is a cache,
                 # and a scheduled run has no browser to send one.
-                user_context=user_context_block(
-                    resolve_profile(owner_id, req.user_preferences)
-                ),
+                user_context=user_context_block(profile),
                 memory=memory,
                 data_sources=data_sources,
                 project_id=project_uuid,
