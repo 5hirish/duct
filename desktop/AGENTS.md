@@ -252,8 +252,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   built helper and is ignored by default.
 - **Duct's own recorder** (`src-tauri/src/recorder/`, `capabilities.recorder`,
   #701) records a screen, a window or an app into an attached folder, with
-  the person's voice as a file of its own, on a Mac with macOS 15 or later
-  (`mac.rs`, `mic.rs`); every other platform compiles a
+  the person's voice and camera as files of their own, on a Mac with macOS 15
+  or later (`mac.rs`, `mic.rs`, `camera.rs`); every other platform compiles a
   stand-in that answers "failed" (`other.rs`), so the capability files never
   differ. The plan and its slices:
   `docs/engineering/2026-12-09-shell-recorder-plan.md`. Four rules, each
@@ -273,18 +273,29 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     server). It is always on top, left out of the picture
     (`content_protected`), and holds no permission to call a command: Stop is
     a link, which the window's guard turns into the stop (`bar_navigation`,
-    tested). ⌘⇧2 is registered only while a recording runs.
+    tested). It counts down first (`COUNTDOWN`), and Stop then calls the
+    start off: nothing is kept and the pick is still good. ⌘⇧2 is registered
+    only while a recording runs.
 
   A take is the video and the files beside it, named alike: the voice
   (`.voice.mp4`, the mic alone, on a second stream because Apple's writer
-  would mix it into the video's sound) and the take file (`.take.json`,
-  `take_notes`), which holds how far apart the two began and where each
-  click landed, in the video's own pixels (`clicks_in_video`): both known
-  only while recording. A voice needs a mic macOS has allowed and this Mac lists, or the
-  start is refused; a voice lost mid-take ends the take as failed, never as a
-  silent one. The meter (`recorder_level`) opens the mic on the first ask and
-  closes it when the page stops asking. `Info.plist` holds the sentence
-  macOS shows when it asks; without it macOS ends the app.
+  would mix it into the video's sound), the camera (`.camera.mov`, picture
+  only) and the take file (`.take.json`, `take_notes`), which holds how far
+  apart they began and where each click landed, in the video's own pixels
+  (`clicks_in_video`): both known only while recording. The camera begins
+  first, during the countdown, so its `startsAfterMs` is negative; the
+  engine's `camera.offset` is that number with its sign turned, in seconds. A
+  voice or a camera needs a device macOS has allowed and this Mac lists, or the
+  start is refused; one lost mid-take ends the take as failed, never as one
+  without it. The meter (`recorder_level`) opens the mic on the first ask and
+  closes it when the page stops asking. `Info.plist` holds the sentences
+  macOS shows when it asks; without them macOS ends the app.
+
+  **Never stop a camera while the main thread waits for it.** Apple's camera
+  writer ends its file on the main thread, so a blocked main thread leaves
+  the camera on. Stops run off it, and the quit keeps the run loop turning
+  (`settle`). A test run blocks the main thread too, so no test records from
+  a camera: try that in the running app.
 
   Clicks (`clicks.rs`) are a listen-only event tap whose mask is the three
   mouse-downs and nothing else: **never add a keyboard event to it**, the
@@ -293,9 +304,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   runs only during a take, only where Input Monitoring is on (without it a
   tap is made and hears nothing), and a click on the stop bar is left out.
 
-  `recorder` is true only in a development build until the camera's slice
-  lands. Mac-only code is not compiled by CI: run `cargo test --lib recorder`
-  on a Mac after touching `mac.rs`, `mic.rs` or `clicks.rs`, and the four ignored tests
+  `recorder` is true on a Mac with macOS 15 or later. Pull requests that touch
+  the module build and test it on a Mac (`desktop-mac-check.yml`); a runner has
+  no screen or mic to record, so after touching it also run the four ignored tests
   (`the_real_screen`, `the_real_voice`, `the_real_mic`, `the_real_clicks`,
   each with `-- --ignored`) to record the real screen, hear the real mic
   and click.
@@ -318,17 +329,18 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
 - **`bundle` uses `deny_unknown_fields`**: a mistyped key fails the build, and
   a `"comment"` key fails with `Additional properties are not allowed`. Explain
   overlay settings here or in `README.md`. Keys are camelCase.
-- **Entitlements are per build:** `Entitlements.developerid.plist` carries one
-  (the microphone, for the recorder's voice), `Entitlements.selfhost.plist`
-  adds the four keys embedded Python needs. An
+- **Entitlements are per build:** `Entitlements.developerid.plist` carries two
+  (the microphone and the camera, for the recorder),
+  `Entitlements.selfhost.plist` adds the four keys embedded Python needs. An
   entitlement goes in the official file only beside a named binary that fails
   without it (history: `desktop-release.md`).
 - **Building needs the platform webview libraries** (`README.md`). The
   Claude-on-the-web container has none until you install them
   (`apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev
   libdbus-1-dev libayatana-appindicator3-dev`); after that `make check-desktop`
-  runs there, about three minutes the first time. CI compiles on Linux only, so
-  a `#[cfg(windows)]` or macOS-only line is first compiled by the release.
+  runs there, about three minutes the first time. CI compiles on Linux only
+  (the recorder is the exception), so a `#[cfg(windows)]` or other macOS-only
+  line is first compiled by the release.
 
 ## Forkability
 

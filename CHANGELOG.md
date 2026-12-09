@@ -26,15 +26,13 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
-- **The desktop app can record a screen, behind the scenes** (#701). The first
-  part of Duct's own recorder for Editor Studio: on a Mac with macOS 15 or
-  later, the app can record a screen, a window or an app with the computer's
-  sound into an attached folder, with its own stop bar and ⌘⇧2 to stop. Your
-  voice is saved as a file of its own beside the video, so it can be cleaned
-  up or cut without touching the computer's sound, and where you clicked is
-  saved with the take, so the editor can zoom there. Only clicks: nothing
-  you type reaches Duct. Nothing shows it yet:
-  Record appears when the camera lands.
+- **Record your screen in the desktop app** (#701). On a Mac with macOS 15 or
+  later, Editor Studio has a recorder of its own: pick a screen, a window or
+  an app, and Duct counts down from three and records it with the computer's
+  sound. Stop from the small bar on top, or with ⌘⇧2. Turn your camera and
+  your microphone on and each is saved as a file of its own beside the video,
+  with how they line up written down. Duct also notes where you clicked. Only
+  clicks: nothing you type reaches Duct. Everything stays in the folder you chose.
 
 ### Changed
 

@@ -44,9 +44,16 @@ extern "C" {
 
 /// Where macOS stands on Duct and the microphone.
 pub fn access() -> Access {
+    // SAFETY: AVFoundation's own constant, which lives as long as the process.
+    access_to(unsafe { AVMediaTypeAudio })
+}
+
+/// Where macOS stands on Duct and a kind of capture device (`media`, one of
+/// AVFoundation's `AVMediaType` constants): the mic's answer, and the camera's.
+pub(super) fn access_to(media: *const AnyObject) -> Access {
     // SAFETY: a class method that takes the media type and returns an
     // `AVAuthorizationStatus`, an `NSInteger`.
-    let status: isize = unsafe { msg_send![class!(AVCaptureDevice), authorizationStatusForMediaType: AVMediaTypeAudio] };
+    let status: isize = unsafe { msg_send![class!(AVCaptureDevice), authorizationStatusForMediaType: media] };
     match status {
         3 => Access::Allowed,
         0 => Access::NotYet,
@@ -60,7 +67,13 @@ pub fn access() -> Access {
 /// up, and this waits for the answer. Refused before: macOS will not ask
 /// twice, so the pane with the switch is opened instead.
 pub fn allow() {
-    match access() {
+    // SAFETY: as in `access`.
+    ask(unsafe { AVMediaTypeAudio }, SETTINGS_PANE);
+}
+
+/// Ask for a kind of capture device, in place or by opening `pane`.
+pub(super) fn ask(media: *const AnyObject, pane: &str) {
+    match access_to(media) {
         Access::Allowed => {}
         Access::NotYet => {
             let (tx, rx) = mpsc::channel();
@@ -70,12 +83,12 @@ pub fn allow() {
             // SAFETY: the completion handler takes one `BOOL`, and the block
             // is copied by AVFoundation, which calls it once.
             unsafe {
-                let _: () = msg_send![class!(AVCaptureDevice), requestAccessForMediaType: AVMediaTypeAudio, completionHandler: &*answered];
+                let _: () = msg_send![class!(AVCaptureDevice), requestAccessForMediaType: media, completionHandler: &*answered];
             }
             let _ = rx.recv_timeout(ASK_WAIT);
         }
         Access::Denied => {
-            let _ = std::process::Command::new("/usr/bin/open").arg(SETTINGS_PANE).status();
+            let _ = std::process::Command::new("/usr/bin/open").arg(pane).status();
         }
     }
 }

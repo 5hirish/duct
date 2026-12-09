@@ -38,10 +38,12 @@
     <key>com.apple.security.cs.allow-dyld-environment-variables</key>
     <true/>
 
-    <!-- The same one the official build carries, for the same reason: the app
-         recording a person's voice (src/recorder/). Without it the hardened
-         runtime hands the recorder silence. -->
+    <!-- The same two the official build carries, for the same reason: the app
+         recording a person's voice and camera (src/recorder/). Without them the
+         hardened runtime hands the recorder silence, and refuses the camera. -->
     <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <key>com.apple.security.device.camera</key>
     <true/>
 </dict>
 </plist>

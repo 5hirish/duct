@@ -57,7 +57,7 @@ env:
   # rustup would install a second ~540 MB toolchain byte-identical to the
   # `stable` most of us already have. Local tracks stable; releases are pinned.
   #
-  # Bumping is deliberate: change it here and in the sibling desktop workflow,
+  # Bumping is deliberate: change it here and in the sibling desktop workflows,
   # then expect new lints from the newer compiler in the same PR. Dependabot
   # does not manage this — there is no cargo-toolchain ecosystem.
   RUST_TOOLCHAIN: "1.97.1"

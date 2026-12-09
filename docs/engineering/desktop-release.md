@@ -42,9 +42,9 @@ cross-compile; a self-host build also freezes the backend per platform.
   a Developer ID Application certificate, which the notary also requires.
 - **The executable is named `desktop`**, after the Cargo package. Read it from
   the bundle's Info.plist rather than hardcode it.
-- **Entitlements are per build.** The official file holds one, the
-  microphone, for the recorder's voice; the self-host file adds the four
-  exceptions embedded Python needs. Neither sandboxes.
+- **Entitlements are per build.** The official file holds two, the
+  microphone and the camera, for the recorder; the self-host file adds the
+  four exceptions embedded Python needs. Neither sandboxes.
 
 **Why split them:** trimming the one shared file kept thin builds green and
 broke every self-host build at launch. Each key is a hole in the hardened

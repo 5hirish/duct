@@ -252,8 +252,7 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // The `recorder_*` commands exist (src/recorder/) *and* this
                     // computer can record: the web app may offer Record in Editor
                     // Studio (issue #701). A probe, never a literal: it is a Mac on
-                    // macOS 15 or later, and until the camera's slice lands, a
-                    // development build. Everywhere else the commands answer "failed".
+                    // macOS 15 or later. Everywhere else the commands answer "failed".
                     "recorder": recorder::available(),
                     // `open_notification_settings` exists *and* this OS has a page for
                     // it to open. False on Linux, where it does not — the web app then

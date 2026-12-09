@@ -44,5 +44,11 @@
          asks the person, and they can still say no. -->
     <key>com.apple.security.device.audio-input</key>
     <true/>
+
+    <!-- The app itself again, recording the person's camera beside the screen
+         (src/recorder/camera.rs). Without it the hardened runtime refuses the
+         camera before macOS can ask, so the person is never offered it. -->
+    <key>com.apple.security.device.camera</key>
+    <true/>
 </dict>
 </plist>

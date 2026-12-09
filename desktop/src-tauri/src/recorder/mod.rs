@@ -25,23 +25,22 @@
 //! Like the editor's jobs, the page starts a recording and then asks how it
 //! is doing (`recorder_status`): asking keeps events out of the capabilities.
 //!
-//! What is here today (docs/engineering/2026-12-09-shell-recorder-plan.md):
-//! the screen, the computer's sound, the person's voice as a file of its own,
-//! and where they clicked. The camera answers "none" until its slice lands,
-//! and `available` keeps the page's Record off outside a development build
-//! until it has.
-//!
 //! A take is the video and the files beside it, named alike: the voice
-//! (`.voice.mp4`) and the take file (`.take.json`), which says what the files
-//! are, how far apart they began, and where each click landed in the
-//! picture. Both are known only while recording, which is why the shell
-//! writes them down.
+//! (`.voice.mp4`), the camera (`.camera.mov`) and the take file
+//! (`.take.json`), which says what the files are, how far apart they began,
+//! and where each click landed in the picture. Both are known only while
+//! recording, which is why the shell writes them down.
+//!
+//! The design, and what was left out of it:
+//! docs/engineering/2026-12-09-shell-recorder-plan.md.
 
 // Off a Mac only the stand-in runs, so the pick store, the phases and the
 // bar's names have no caller there. They are kept in one place rather than
 // behind `cfg`s, so the tests below run on the Linux machines CI has.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
+#[cfg(target_os = "macos")]
+mod camera;
 #[cfg(target_os = "macos")]
 mod clicks;
 #[cfg(target_os = "macos")]
@@ -57,6 +56,8 @@ mod other;
 use other as native;
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -69,6 +70,13 @@ use crate::folders::{grants, guard};
 /// How long a pick may wait for its Start. Long enough to set the tracks up,
 /// short enough that a pick is not a standing licence to record.
 pub const PICK_LIFETIME: Duration = Duration::from_secs(10 * 60);
+
+/// From Record to the first frame, counted down in the bar: time to get from
+/// Duct to what is being recorded, and for most cameras to wake.
+pub const COUNTDOWN: Duration = Duration::from_secs(3);
+
+/// How often the countdown looks up: Stop feels immediate at this.
+const COUNT_TICK: Duration = Duration::from_millis(25);
 
 /// Where recordings go inside the granted folder.
 const FOLDER: &str = "recordings";
@@ -85,17 +93,22 @@ pub const BAR_HTML: &str = include_str!("bar.html");
 const BAR_PAGE: &str = "/bar";
 const BAR_STOP: &str = "/stop";
 
-/// Where the bar's window opens.
+/// Where the bar's window opens, and the count its page starts from.
 pub fn bar_url() -> String {
-    format!("{BAR_SCHEME}://localhost{BAR_PAGE}")
+    format!("{BAR_SCHEME}://localhost{BAR_PAGE}?count={}", COUNTDOWN.as_secs())
 }
+
+/// What the shell tells the bar's page when the countdown is over and the
+/// recording has begun: show the clock, from zero.
+pub const BAR_RECORDING: &str = "recording()";
 
 /// What the bar's window does with an address it is asked to go to.
 #[derive(Debug, PartialEq, Eq)]
 pub enum BarNavigation {
     /// Its own page: load it.
     Page,
-    /// The Stop link: stop the recording, go nowhere.
+    /// The Stop link: stop the recording, or call it off while it counts
+    /// down. Go nowhere.
     Stop,
     /// Anything else, a web page included: go nowhere.
     Refuse,
@@ -130,6 +143,9 @@ pub enum Code {
     SourceGone,
     Revoked,
     Busy,
+    /// Stopped while it was still counting down: nothing was recorded, and
+    /// nothing went wrong.
+    Cancelled,
     Failed,
 }
 
@@ -140,6 +156,7 @@ impl Code {
             Code::SourceGone => "source_gone",
             Code::Revoked => "revoked",
             Code::Busy => "busy",
+            Code::Cancelled => "cancelled",
             Code::Failed => "failed",
         }
     }
@@ -155,6 +172,9 @@ pub struct StartRequest {
     /// The mic to record, by the id `recorder_devices` listed; none for no voice.
     #[serde(default)]
     pub mic: Option<String>,
+    /// The camera to record, by the id `recorder_devices` listed; none for no camera.
+    #[serde(default)]
+    pub camera: Option<String>,
     #[serde(default)]
     pub sound: bool,
     /// Where the person clicks, for zooms. Mouse presses only.
@@ -227,15 +247,18 @@ pub struct Target {
     pub rel: String,
 }
 
-/// The files one recording writes. The voice only when a mic is recorded.
+/// The files one recording writes. The voice only when a mic is recorded, the
+/// camera only when one is.
 #[derive(Debug, Clone)]
 pub struct Take {
     pub video: Target,
     pub voice: Option<Target>,
+    pub camera: Option<Target>,
     pub notes: Target,
 }
 
-/// The names beside a video: `a.mp4` has `a.voice.mp4` and `a.take.json`.
+/// The names beside a video: `a.mp4` has `a.voice.mp4`, `a.camera.mov` and
+/// `a.take.json`.
 pub fn beside(video: &str, ending: &str) -> String {
     format!("{}.{ending}", video.strip_suffix(".mp4").unwrap_or(video))
 }
@@ -245,19 +268,46 @@ fn name_of(rel: &str) -> &str {
 }
 
 /// The take file: what the files are, by name (they sit side by side), how
-/// long after the video the voice began, in milliseconds (negative when the
-/// voice began first), and the clicks (`clicks_in_video`) when they were
-/// listened for. An empty list means nobody clicked; no list means clicks
-/// were off.
-pub fn take_notes(video: &str, voice: Option<(&str, i64)>, clicks: Option<Vec<Value>>) -> Value {
+/// long after the video the voice and the camera each began, in milliseconds
+/// (negative when that one began first), and the clicks (`clicks_in_video`)
+/// when they were listened for. An empty list means nobody clicked; no list
+/// means clicks were off.
+pub fn take_notes(video: &str, voice: Option<(&str, i64)>, camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>) -> Value {
     let mut notes = json!({ "version": 1, "video": name_of(video) });
-    if let Some((file, after_ms)) = voice {
-        notes["voice"] = json!({ "file": name_of(file), "startsAfterMs": after_ms });
+    for (track, beside) in [("voice", voice), ("camera", camera)] {
+        if let Some((file, after_ms)) = beside {
+            notes[track] = json!({ "file": name_of(file), "startsAfterMs": after_ms });
+        }
     }
     if let Some(clicks) = clicks {
         notes["clicks"] = Value::Array(clicks);
     }
     notes
+}
+
+/// Wait out the countdown, and for what is being made ready meanwhile (a camera
+/// waking). Answers with it once both are done: an early camera waits for the
+/// count, a slow one holds it up for at most `patience`. Stop calls it off.
+pub fn count_down<T>(waking: Option<&Receiver<Option<T>>>, cancelled: &AtomicBool, count: Duration, patience: Duration) -> Result<Option<T>, Code> {
+    let began = Instant::now();
+    let mut ready = None;
+    loop {
+        if cancelled.load(Ordering::SeqCst) {
+            return Err(Code::Cancelled);
+        }
+        if let (Some(waking), None) = (waking, &ready) {
+            match waking.try_recv() {
+                Ok(Some(awake)) => ready = Some(awake),
+                Ok(None) | Err(TryRecvError::Disconnected) => return Err(Code::Failed),
+                Err(TryRecvError::Empty) if began.elapsed() > patience => return Err(Code::Failed),
+                Err(TryRecvError::Empty) => {}
+            }
+        }
+        if began.elapsed() >= count && (waking.is_none() || ready.is_some()) {
+            return Ok(ready);
+        }
+        std::thread::sleep(COUNT_TICK);
+    }
 }
 
 /// One pick, kept until its Start. A new pick replaces the last: the person
@@ -339,6 +389,9 @@ fn view(phase: &Phase, now: Instant) -> Value {
 /// The tracks a request records, in the page's `Track` order.
 pub fn tracks(request: &StartRequest) -> Vec<&'static str> {
     let mut tracks = vec!["screen"];
+    if request.camera.is_some() {
+        tracks.push("camera");
+    }
     if request.mic.is_some() {
         tracks.push("mic");
     }
@@ -419,17 +472,14 @@ fn refusal(code: Code) -> Value {
 }
 
 /// Whether this computer can record at all: the capability the page gates
-/// Record on. Only in a development build until the camera's slice lands,
-/// because a recorder with no voice and no camera is not the one #701
-/// promised; then only the version of macOS decides.
+/// Record on. Only the version of macOS decides.
 pub fn available() -> bool {
-    cfg!(debug_assertions) && native::supported()
+    native::supported()
 }
 
-/// What macOS lets Duct use: the mic, the camera, clicks. The camera's slice
-/// has not landed, so it is never allowed. Clicks are allowed or not yet:
-/// macOS does not say whether a person switched them off or never on, and
-/// either way the switch is in System Settings.
+/// What macOS lets Duct use: the mic, the camera, clicks. Clicks are allowed
+/// or not yet: macOS does not say whether a person switched them off or never
+/// on, and either way the switch is in System Settings.
 #[tauri::command(async)]
 pub fn recorder_access() -> Value {
     // Where nothing can record, nothing is asked or told.
@@ -437,13 +487,13 @@ pub fn recorder_access() -> Value {
         return json!({ "input": "not_yet", "camera": "not_yet", "mic": "not_yet" });
     }
     let input = if native::input_allowed() { Access::Allowed } else { Access::NotYet };
-    json!({ "input": input.as_str(), "camera": "not_yet", "mic": native::mic_access().as_str() })
+    json!({ "input": input.as_str(), "camera": native::camera_access().as_str(), "mic": native::mic_access().as_str() })
 }
 
 /// Ask macOS for one of them: in place the first time, and after a refusal by
 /// opening the pane of System Settings that holds its switch. Answers once
 /// the person has; the page then reads `recorder_access` again. Clicks have
-/// no prompt in place: their pane is opened. Not the camera yet.
+/// no prompt in place: their pane is opened.
 #[tauri::command(async)]
 pub fn recorder_allow(kind: String) {
     if !native::supported() {
@@ -451,6 +501,7 @@ pub fn recorder_allow(kind: String) {
     }
     match kind.as_str() {
         "mic" => native::allow_mic(),
+        "camera" => native::allow_camera(),
         "input" => native::allow_input(),
         _ => {}
     }
@@ -463,13 +514,12 @@ pub fn recorder_pick(app: AppHandle) -> Result<Value, Value> {
     native::pick(&app).map_err(refusal)
 }
 
-/// The cameras and mics there are, the Mac's own choice of mic first. No
-/// cameras until their slice lands: the page shows that pill as having none.
+/// The cameras and mics there are, the Mac's own choice of each first.
 #[tauri::command(async)]
 pub fn recorder_devices() -> Value {
-    let mics = if native::supported() { native::mics() } else { Vec::new() };
-    let mics: Vec<Value> = mics.into_iter().map(|(id, name)| json!({ "id": id, "name": name })).collect();
-    json!({ "camera": [], "mic": mics })
+    let (cameras, mics) = if native::supported() { (native::cameras(), native::mics()) } else { Default::default() };
+    let named = |devices: Vec<(String, String)>| devices.into_iter().map(|(id, name)| json!({ "id": id, "name": name })).collect::<Vec<Value>>();
+    json!({ "camera": named(cameras), "mic": named(mics) })
 }
 
 /// The mic's level now, 0 to 1, for the meter. Listening starts with the
@@ -484,7 +534,7 @@ pub fn recorder_level(mic: Option<String>) -> f64 {
 }
 
 /// Start recording the pick into the granted folder. Answers once it is
-/// recording; a refusal is an `Err` carrying `{ code }`, which is how the page
+/// recording, which is after the countdown; a refusal is an `Err` carrying `{ code }`, which is how the page
 /// reads it (`useRecorder`).
 #[tauri::command(async)]
 pub fn recorder_start(app: AppHandle, request: StartRequest) -> Result<(), Value> {
@@ -502,12 +552,13 @@ pub fn recorder_start(app: AppHandle, request: StartRequest) -> Result<(), Value
     let video = file_name(&Local::now());
     let take = Take {
         voice: request.mic.is_some().then(|| target(beside(&video, "voice.mp4"))).transpose()?,
+        camera: request.camera.is_some().then(|| target(beside(&video, "camera.mov"))).transpose()?,
         notes: target(beside(&video, "take.json"))?,
         video: target(video)?,
     };
     native::start(&app, &request, &take).map_err(refusal)?;
     // Made by Duct here, so the agent may edit them later like any file it wrote.
-    for made in [Some(&take.video), take.voice.as_ref(), Some(&take.notes)].into_iter().flatten() {
+    for made in [Some(&take.video), take.voice.as_ref(), take.camera.as_ref(), Some(&take.notes)].into_iter().flatten() {
         let _ = store.touch(&grant.id, grants::now(), Some(made.rel.clone()));
     }
     Ok(())
@@ -556,8 +607,7 @@ pub fn stop_from_shortcut(app: &AppHandle) {
 /// Stop a recording still running. Called when the app quits, so the file is
 /// finished rather than left without its ending.
 pub fn shutdown(app: &AppHandle) {
-    native::stop(app);
-    native::settle();
+    native::settle(app);
     native::mic_quiet();
 }
 
@@ -571,6 +621,7 @@ mod tests {
 
     #[test]
     fn the_bar_goes_to_its_page_and_its_stop_and_nowhere_else() {
+        assert_eq!(bar_url(), "duct-recorder://localhost/bar?count=3");
         assert_eq!(nav(&bar_url()), BarNavigation::Page);
         assert_eq!(nav("duct-recorder://localhost/stop"), BarNavigation::Stop);
         for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
@@ -585,6 +636,8 @@ mod tests {
         for fetch in ["src=", "<link", "url(", "http:", "https:", "@import", "fetch(", "__TAURI"] {
             assert!(!BAR_HTML.contains(fetch), "the bar's page holds {fetch}");
         }
+        // And the one thing the shell says to it is something it answers.
+        assert!(BAR_HTML.contains(&format!("function {BAR_RECORDING}")));
         assert_eq!(bar_response("/bar").status(), 200);
         assert_eq!(bar_response("/stop").status(), 404);
     }
@@ -606,10 +659,15 @@ mod tests {
         assert_eq!(beside(video, "voice.mp4"), "recordings/2026-12-09 at 20.31.07.voice.mp4");
         assert_eq!(beside(video, "take.json"), "recordings/2026-12-09 at 20.31.07.take.json");
         // By name, not by path: the files sit side by side, wherever the folder is.
-        assert_eq!(take_notes(video, None, None), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
+        assert_eq!(take_notes(video, None, None, None), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
         assert_eq!(
-            take_notes(video, Some((&beside(video, "voice.mp4"), 74)), Some(vec![])),
-            json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4", "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 }, "clicks": [] })
+            take_notes(video, Some((&beside(video, "voice.mp4"), 74)), Some((&beside(video, "camera.mov"), -12)), Some(vec![])),
+            json!({
+                "version": 1, "video": "2026-12-09 at 20.31.07.mp4",
+                "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 },
+                "camera": { "file": "2026-12-09 at 20.31.07.camera.mov", "startsAfterMs": -12 },
+                "clicks": []
+            })
         );
     }
 
@@ -634,6 +692,40 @@ mod tests {
         // Bounded however long the take.
         let many = vec![(10, 500.0, 350.0); MAX_CLICKS + 5];
         assert_eq!(clicks_in_video(&many, 8_000, window, None).len(), MAX_CLICKS);
+    }
+
+    #[test]
+    fn the_countdown_waits_for_the_count_and_for_the_camera() {
+        let (count, patience) = (Duration::from_millis(60), Duration::from_millis(300));
+        let going = AtomicBool::new(false);
+        let timed = |waking: Option<&Receiver<Option<u8>>>, cancelled: &AtomicBool| {
+            let began = Instant::now();
+            (count_down(waking, cancelled, count, patience), began.elapsed())
+        };
+
+        // Nothing to wait for but the count.
+        let (done, took) = timed(None, &going);
+        assert_eq!(done, Ok(None));
+        assert!(took >= count);
+
+        // A camera awake early still waits for the count.
+        let (tx, waking) = std::sync::mpsc::channel();
+        tx.send(Some(7)).unwrap();
+        let (done, took) = timed(Some(&waking), &going);
+        assert_eq!(done, Ok(Some(7)));
+        assert!(took >= count);
+
+        // One that never wakes is given up on, one that cannot at once.
+        let (done, took) = timed(Some(&waking), &going);
+        assert_eq!(done, Err(Code::Failed));
+        assert!(took >= patience);
+        tx.send(None).unwrap();
+        assert_eq!(timed(Some(&waking), &going).0, Err(Code::Failed));
+
+        // And Stop calls it off without waiting for either.
+        let (done, took) = timed(Some(&waking), &AtomicBool::new(true));
+        assert_eq!(done, Err(Code::Cancelled));
+        assert!(took < count);
     }
 
     #[test]
@@ -691,7 +783,7 @@ mod tests {
     #[test]
     fn the_request_is_read_in_the_pages_spelling() {
         let request: StartRequest = serde_json::from_value(json!({
-            "source": "p1", "kind": "window", "grantId": "g1", "camera": null, "preview": false,
+            "source": "p1", "kind": "window", "grantId": "g1", "camera": null,
             "mic": null, "sound": true, "clicks": false, "trim": false
         }))
         .unwrap();
@@ -702,6 +794,10 @@ mod tests {
         assert_eq!(voiced.mic.as_deref(), Some("BuiltInMicrophoneDevice"));
         // In the page's `Track` order: the voice comes before the computer's sound.
         assert_eq!(tracks(&voiced), vec!["screen", "mic", "sound"]);
+
+        let seen: StartRequest = serde_json::from_value(json!({ "source": "p1", "grantId": "g1", "mic": "m1", "camera": "c1" })).unwrap();
+        assert_eq!(seen.camera.as_deref(), Some("c1"));
+        assert_eq!(tracks(&seen), vec!["screen", "camera", "mic"]);
 
         let clicked: StartRequest = serde_json::from_value(json!({ "source": "p1", "grantId": "g1", "clicks": true })).unwrap();
         assert_eq!(tracks(&clicked), vec!["screen", "clicks"]);
@@ -724,7 +820,7 @@ mod tests {
 
     #[test]
     fn every_code_is_one_the_page_has_words_for() {
-        let codes: Vec<_> = [Code::NoSpace, Code::SourceGone, Code::Revoked, Code::Busy, Code::Failed].iter().map(|c| c.as_str()).collect();
-        assert_eq!(codes, ["no_space", "source_gone", "revoked", "busy", "failed"]);
+        let codes: Vec<_> = [Code::NoSpace, Code::SourceGone, Code::Revoked, Code::Busy, Code::Cancelled, Code::Failed].iter().map(|c| c.as_str()).collect();
+        assert_eq!(codes, ["no_space", "source_gone", "revoked", "busy", "cancelled", "failed"]);
     }
 }

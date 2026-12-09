@@ -7,8 +7,10 @@
   page cannot reach or restyle it.
 
   It can call no command. Stop is a link, which the window's guard in Rust
-  (`bar_navigation`) turns into the stop; the clock counts from when this
-  page opened, which is when the recording was asked to start.
+  (`bar_navigation`) turns into the stop. It opens counting down from `?count`,
+  with the dot hollow; when the recording has begun the shell calls
+  `recording()`, and the clock runs from then. A camera slower to wake than
+  the count leaves three dots until it has.
 
   The only word is the button's name, for a screen reader, in English: a
   catalogue would be the subresource this window exists to avoid.
@@ -29,22 +31,36 @@
   .stop { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--red); outline-offset: 2px; }
   .stop:focus-visible { outline: 2px solid var(--paper); }
   .stop span { width: 0.625rem; height: 0.625rem; border-radius: 0.125rem; background: var(--paper); }
+  .waiting .dot { background: none; border: 0.125rem solid var(--paper); animation: none; }
   @keyframes pulse { 50% { opacity: 0.35; } }
   @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
 </style>
 </head>
-<body>
-  <div class="clock" role="timer" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="time">0:00</span></div>
+<body class="waiting">
+  <div class="clock" role="timer" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="time"></span></div>
   <a class="stop" href="duct-recorder://localhost/stop" aria-label="Stop recording"><span aria-hidden="true"></span></a>
   <script>
-    const began = Date.now();
     const time = document.getElementById("time");
     const two = (n) => String(n).padStart(2, "0");
-    setInterval(() => {
-      const s = Math.floor((Date.now() - began) / 1000);
-      const h = Math.floor(s / 3600);
-      time.textContent = h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
-    }, 250);
+
+    let left = Number(new URLSearchParams(location.search).get("count")) || 0;
+    const count = () => { time.textContent = left > 0 ? left-- : "\u2026"; };
+    count();
+    const counting = setInterval(count, 1000);
+
+    // Called by the shell, once (`BAR_RECORDING` in mod.rs).
+    function recording() {
+      clearInterval(counting);
+      document.body.classList.remove("waiting");
+      const began = Date.now();
+      const tick = () => {
+        const s = Math.floor((Date.now() - began) / 1000);
+        const h = Math.floor(s / 3600);
+        time.textContent = h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+      };
+      tick();
+      setInterval(tick, 250);
+    }
   </script>
 </body>
 </html>

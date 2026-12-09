@@ -22,6 +22,16 @@ pub fn start(_app: &AppHandle, _request: &StartRequest, _take: &Take) -> Result<
     Err(Code::Failed)
 }
 
+pub fn camera_access() -> Access {
+    Access::NotYet
+}
+
+pub fn allow_camera() {}
+
+pub fn cameras() -> Vec<(String, String)> {
+    Vec::new()
+}
+
 pub fn mic_access() -> Access {
     Access::NotYet
 }
@@ -50,4 +60,4 @@ pub fn reveal(_file: &Path) -> bool {
     false
 }
 
-pub fn settle() {}
+pub fn settle(_app: &AppHandle) {}

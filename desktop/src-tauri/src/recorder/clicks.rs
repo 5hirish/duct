@@ -90,6 +90,13 @@ extern "C" fn on_event(_proxy: *const c_void, kind: u32, event: *const c_void, _
     event
 }
 
+/// Let what waits on this thread's run loop happen, for up to `time`. For the
+/// main thread while the app quits: a camera's file ends there.
+pub fn turn_run_loop(time: Duration) {
+    // SAFETY: runs the loop of the thread it is called on, in the default mode.
+    unsafe { CFRunLoopRunInMode(kCFRunLoopDefaultMode, time.as_secs_f64(), 0) };
+}
+
 /// Start listening. False when the tap could not be made, which a take
 /// carries on without: no clicks is a take with no zooms, not a failure.
 pub fn start() -> bool {
