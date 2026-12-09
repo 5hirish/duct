@@ -95,6 +95,11 @@ msgstr "{0, plural, one {# chamada} other {# chamadas}}"
 msgid "{0, plural, one {# change to approve} other {# changes to approve}}"
 msgstr "{0, plural, one {# alteração para aprovar} other {# alterações para aprovar}}"
 
+#. placeholder {0}: approvable.length
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{0, plural, one {# change} other {# changes}}"
+msgstr "{0, plural, one {# alteração} other {# alterações}}"
+
 #. placeholder {0}: tally.unchecked
 #: src/components/workspace/ActivityRow.jsx
 msgid "{0, plural, one {# could not be checked} other {# could not be checked}}"
@@ -344,6 +349,10 @@ msgstr "{agent} está conectado"
 msgid "{agent} wasn't connected"
 msgstr "{agent} não foi conectado"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{amount} a day"
+msgstr "{amount} por dia"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "{applied} applied, {failed} didn't"
 msgstr "{applied} aplicados, {failed} não"
@@ -359,6 +368,10 @@ msgstr "{appliedCount, plural, one {# alteração aplicada} other {# alteraçõe
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{appliedCount} of {total} changes applied"
 msgstr "{appliedCount} de {total} alterações aplicadas"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
+msgstr "{appliedCount} de {total} alterações aplicadas. As que não foram explicam o motivo abaixo."
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
@@ -391,6 +404,10 @@ msgstr "{changed, plural, one {Duct propõe uma alteração para # dia.} other {
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "{charCount, plural, one {# char} other {# chars}}"
 #~ msgstr "{charCount, plural, one {# caractere} other {# caracteres}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{chosenCount, plural, one {Approve # change} other {Approve # changes}}"
+msgstr "{chosenCount, plural, one {Aprovar # alteração} other {Aprovar # alterações}}"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
@@ -460,6 +477,10 @@ msgstr "{count, plural, one {# projeto que você escolheu} other {# projetos que
 #: src/components/content/FeedSummary.jsx
 #~ msgid "{count, plural, one {# source} other {# sources}}"
 #~ msgstr "{count, plural, one {# fonte} other {# fontes}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{count, plural, one {Apply # change} other {Apply # changes}}"
+msgstr "{count, plural, one {Aplicar # alteração} other {Aplicar # alterações}}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
@@ -1470,6 +1491,10 @@ msgstr "↺ Tentar novamente"
 msgid "+ New project"
 msgstr "+ Novo projeto"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "+{more} more"
+msgstr "+{more} mais"
+
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "×{n}"
 msgstr "×{n}"
@@ -1599,12 +1624,12 @@ msgstr "<0>Quando:</0> {occurredAt}"
 #~ msgstr "~3 min"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
-msgstr "⛔ Alterado na conta depois que você o aprovou, então não foi aplicado. Peça uma nova proposta."
+#~ msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
+#~ msgstr "⛔ Alterado na conta depois que você o aprovou, então não foi aplicado. Peça uma nova proposta."
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Guardrail: {rule}"
-msgstr "⛔ Barreira de segurança: {rule}"
+#~ msgid "⛔ Guardrail: {rule}"
+#~ msgstr "⛔ Barreira de segurança: {rule}"
 
 #: src/components/workspace/CodeBlock.jsx
 msgid "✓ copied"
@@ -2612,9 +2637,17 @@ msgstr "Guia de acesso à API da Apple"
 msgid "Applied"
 msgstr "Aplicado"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied {decidedAt}."
+msgstr "Aplicado {decidedAt}."
+
 #: src/app/(app)/execute/page.jsx
 msgid "Applied automatically"
 msgstr "Aplicado automaticamente"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied automatically {decidedAt}."
+msgstr "Aplicado automaticamente {decidedAt}."
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Applied in part"
@@ -2649,8 +2682,8 @@ msgid "Apply {count, plural, one {# change} other {# changes}} to {connector}?"
 msgstr "Aplicar {count, plural, one {# alteração} other {# alterações}} ao {connector}?"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Apply failed: {applyError}"
-msgstr "Falha ao aplicar: {applyError}"
+#~ msgid "Apply failed: {applyError}"
+#~ msgstr "Falha ao aplicar: {applyError}"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
@@ -2660,7 +2693,7 @@ msgstr "Aplicar agora"
 msgid "Applying"
 msgstr "Aplicando"
 
-#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Applying changes…"
 msgstr "Aplicando alterações…"
 
@@ -2680,8 +2713,8 @@ msgid "Approve"
 msgstr "Aprovar"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Approve {selectedCount} selected"
-msgstr "Aprovar {selectedCount} selecionados"
+#~ msgid "Approve {selectedCount} selected"
+#~ msgstr "Aprovar {selectedCount} selecionados"
 
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "Approve & apply"
@@ -3443,12 +3476,13 @@ msgstr "Altere o robots.txt para que ele pare de bloquear o site inteiro."
 msgid "change set {id}"
 msgstr "conjunto de alterações {id}"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "Alterado na conta depois que você o aprovou, então não foi aplicado. Peça uma nova proposta."
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Changes"
@@ -4380,7 +4414,12 @@ msgstr "Não foi possível agendar a atualização. Tente de novo."
 msgid "Could only read the front page — the audit will use that"
 msgstr "Só foi possível ler a página inicial — a auditoria usará isso"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t apply this one. Technical details has the error."
+msgstr "Não foi possível aplicar esta alteração. Os detalhes técnicos mostram o erro."
+
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Couldn’t be applied. Nothing was changed."
 msgstr "Não pôde ser aplicado. Nada foi alterado."
 
@@ -4451,6 +4490,10 @@ msgstr "Não deu para ler esta; a auditoria completa tenta de novo"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
 msgstr "Não foi possível ler sua conta Google"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t roll this one back. Technical details has the error."
+msgstr "Não foi possível reverter esta alteração. Os detalhes técnicos mostram o erro."
 
 #: src/components/content/PlanViewport.jsx
 msgid "Couldn't save the plan. Try again."
@@ -4574,8 +4617,8 @@ msgid "Current growth stage (milestone-based)"
 msgstr "Estágio de crescimento atual (baseado em marcos)"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Current state (snapshot before change)"
-msgstr "Estado atual (instantâneo antes da alteração)"
+#~ msgid "Current state (snapshot before change)"
+#~ msgstr "Estado atual (instantâneo antes da alteração)"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Currently mapped to {foreignName} — a teammate's connector."
@@ -4805,16 +4848,16 @@ msgid "Describe your brand"
 msgstr "Descreva sua marca"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
-msgstr "Desmarcar tudo ({selectedCount}/{approvableCount} selecionados)"
+#~ msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "Desmarcar tudo ({selectedCount}/{approvableCount} selecionados)"
 
 #: src/lib/connectorCatalog.js
 msgid "Design"
 msgstr "Design"
 
 #: src/app/(app)/execute/page.jsx
-msgid "destructive"
-msgstr "destrutivo"
+#~ msgid "destructive"
+#~ msgstr "destrutivo"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Destructive operations change what is live for every visitor."
@@ -4962,6 +5005,7 @@ msgstr "Descubra o que está funcionando"
 
 #: src/components/connections/FirstSourceCelebration.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Dismiss"
 msgstr "Descartar"
@@ -5205,6 +5249,10 @@ msgstr "Duct verifica um número antes de confiar nele."
 msgid "Duct cloud"
 msgstr "Nuvem do Duct"
 
+#: src/lib/changeSets.js
+msgid "Duct couldn’t check this change against your account."
+msgstr "O Duct não pôde verificar esta alteração na sua conta."
+
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr "Duct não conseguiu abrir seu navegador para finalizar o entrar. Verifique se você tem um navegador padrão configurado e tente novamente."
@@ -5318,6 +5366,10 @@ msgstr "Duct verificou pela última vez {since}."
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
 msgstr "Duct precisa de uma conexão. Seu trabalho está salvo e ainda estará aqui."
+
+#: src/lib/changeSets.js
+msgid "Duct needs more access to this account before it can make this change."
+msgstr "O Duct precisa de mais acesso a esta conta antes de poder fazer esta alteração."
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -7088,8 +7140,8 @@ msgid "in your second color"
 msgstr "na sua segunda cor"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Include {name}"
-msgstr "Incluir {name}"
+#~ msgid "Include {name}"
+#~ msgstr "Incluir {name}"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Included"
@@ -7390,6 +7442,10 @@ msgstr "Mantido apenas até você fechar o app, e relatórios que executam sem v
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "Mantido:"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Key event"
+msgstr "Evento principal"
 
 #: src/lib/growthReportCopy.js
 msgid "Key events over the period"
@@ -8938,6 +8994,10 @@ msgstr "Nenhum ainda. Duct pergunta pelo que você quer ser conhecido."
 msgid "North Star metric"
 msgstr "Métrica North Star"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not a key event"
+msgstr "Não é um evento principal"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Not a key we can use"
 msgstr "Não é uma chave que podemos usar"
@@ -8991,6 +9051,10 @@ msgstr "Não encontrada"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Not granted"
 msgstr "Não concedido"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not included"
+msgstr "Não incluído"
 
 #: src/lib/contentEnums.js
 msgid "Not interesting"
@@ -10198,6 +10262,7 @@ msgstr "Pausar"
 msgid "Pause remembering"
 msgstr "Pausar memória"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Paused"
 msgstr "Pausado"
@@ -10576,8 +10641,7 @@ msgstr "Preferências"
 msgid "Preview"
 msgstr "Visualizar"
 
-#: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Preview failed: {previewError}"
 msgstr "A prévia falhou: {previewError}"
 
@@ -10786,8 +10850,8 @@ msgid "Proposed changes to the plan"
 msgstr "Alterações propostas para o plano"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Proposed target + payload"
-msgstr "Alvo + payload proposto"
+#~ msgid "Proposed target + payload"
+#~ msgstr "Alvo + payload proposto"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Protect the edge"
@@ -11316,9 +11380,9 @@ msgstr "Atualizando..."
 msgid "Region"
 msgstr "Região"
 
-#: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Reject"
 msgstr "Rejeitar"
 
@@ -11481,6 +11545,10 @@ msgstr "Remover sua chave {providerName}?"
 #: src/components/content/PlanChanges.jsx
 msgid "removed"
 msgstr "removido"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Removed"
+msgstr "Removido"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Rendered a slide"
@@ -11686,7 +11754,6 @@ msgstr "Restaurou uma versão anterior de um slide"
 msgid "Restricted API key"
 msgstr "Chave de API restrita"
 
-#: src/app/(app)/execute/page.jsx
 #: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
@@ -11869,6 +11936,7 @@ msgstr "O robots.txt barra todos os rastreadores"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Roll back"
 msgstr "Reverter"
 
@@ -11881,17 +11949,21 @@ msgid "Rollback asked for"
 msgstr "Reversão solicitada"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback failed: {rollbackError}"
-msgstr "Reversão falhou: {rollbackError}"
+#~ msgid "Rollback failed: {rollbackError}"
+#~ msgstr "Reversão falhou: {rollbackError}"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback result"
-msgstr "Resultado da reversão"
+#~ msgid "Rollback result"
+#~ msgstr "Resultado da reversão"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 msgid "Rolled back"
 msgstr "Revertido"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolled back {decidedAt}. Your account is as it was before."
+msgstr "Revertido {decidedAt}. Sua conta está como antes."
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back {decidedWhen}"
@@ -11900,6 +11972,10 @@ msgstr "Revertido {decidedWhen}"
 #: src/components/activity/ActivityEntry.jsx
 msgid "Rolled back in part"
 msgstr "Revertido parcialmente"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolling back puts these back the way they were."
+msgstr "Reverter coloca essas alterações de volta como estavam."
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -11970,6 +12046,7 @@ msgstr "Execute estes no seu terminal. O segundo abre seu navegador."
 msgid "Run this in your terminal."
 msgstr "Execute isso no seu terminal."
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Running"
 msgstr "Em execução"
@@ -12564,8 +12641,8 @@ msgstr "Selecione um projeto na barra lateral para ver seu plano."
 #~ msgstr "Selecione um projeto para editar sua configuração, ou gerencie projetos existentes com segurança."
 
 #: src/app/(app)/execute/page.jsx
-msgid "Select all ({selectedCount}/{approvableCount} selected)"
-msgstr "Selecionar tudo ({selectedCount}/{approvableCount} selecionados)"
+#~ msgid "Select all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "Selecionar tudo ({selectedCount}/{approvableCount} selecionados)"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Select business model..."
@@ -13547,6 +13624,10 @@ msgstr "Parado"
 msgid "stopped by a restart"
 msgstr "interrompida por um reinício"
 
+#: src/lib/changeSets.js
+msgid "Stopped by your guardrail: “{rule}”"
+msgstr "Interrompido pela sua regra de proteção: “{rule}”"
+
 #: src/lib/agentHistory.js
 msgid "Stopped here — the turn was interrupted."
 msgstr "Parou aqui — a vez foi interrompida."
@@ -13792,6 +13873,10 @@ msgstr "membrodaequipe@empresa.com"
 #: src/lib/userProfile.js
 msgid "Technical"
 msgstr "Técnico"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Technical details"
+msgstr "Detalhes técnicos"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Tell us who you are and what you do. This anchors every audit and report we generate."
@@ -14480,6 +14565,10 @@ msgstr "Este navegador não consegue salvar vídeo. Abra o Duct no Chrome ou no 
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
 msgstr "Isso pode levar um minuto."
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
+msgstr "Isso não pode ser aplicado: nenhuma de suas alterações pode prosseguir. Peça ao Duct no chat para sugerir novamente."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "This computer"
@@ -15614,6 +15703,10 @@ msgstr "O que você está fazendo crescer?"
 msgid "What autonomy allows"
 msgstr "O que a autonomia permite"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What changed"
+msgstr "O que mudou"
+
 #: src/app/(app)/activity/page.jsx
 #~ msgid "What changed on {projectName}, and who did it"
 #~ msgstr "O que mudou em {projectName}, e quem fez"
@@ -15706,9 +15799,21 @@ msgstr "O que ele pode fazer"
 msgid "What it is for"
 msgstr "Para que serve"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it tried to change"
+msgstr "O que tentou alterar"
+
 #: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "O que ele enviará"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would change"
+msgstr "O que alteraria"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would have changed"
+msgstr "O que teria alterado"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "What kind of memory"
@@ -15810,6 +15915,10 @@ msgstr "O que lembrar"
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr "O que foi observado, por que é importante, como aplicar."
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What was rolled back"
+msgstr "O que foi revertido"
 
 #: src/lib/growthReportCopy.js
 msgid "What worked"
@@ -15995,6 +16104,10 @@ msgstr "Para quem são seus posts. A análise pré-publicação simula cada um, 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Why did my search clicks change this month?"
 msgstr "Por que meus cliques de busca mudaram este mês?"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Why Duct suggests it"
+msgstr "Por que o Duct sugere isso"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
@@ -16296,6 +16409,10 @@ msgstr "Você aprovou isso"
 msgid "You approved this {appliedWhen}"
 msgstr "Você aprovou isso {appliedWhen}"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You approved this. It hasn’t been applied yet."
+msgstr "Você aprovou isso. Ainda não foi aplicado."
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
 msgstr "Você pediu para reverter {thing}"
@@ -16311,6 +16428,10 @@ msgstr "Você pode fechar esta aba e voltar para seu agente."
 #: src/app/(auth)/desktop-auth/page.js
 msgid "You can close this tab."
 msgstr "Você pode fechar esta aba."
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You can roll these back afterwards."
+msgstr "Você pode reverter isso depois."
 
 #: src/components/settings/AgentConsent.jsx
 msgid "You choose what it can do. Change it any time in Settings."
@@ -16367,6 +16488,10 @@ msgstr "Você restaurou {restored} do projeto"
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "You rejected this"
 #~ msgstr "Você rejeitou isso"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You rejected this {decidedAt}. Nothing was changed."
+msgstr "Você rejeitou isso {decidedAt}. Nada foi alterado."
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You rejected this {decidedWhen}. Nothing was changed."
