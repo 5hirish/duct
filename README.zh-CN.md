@@ -10,14 +10,14 @@
 
 **开源 AI 营销智能体：一个能登录你所有工具的增长分析师。**
 
-Duct 为营销人员、独自经营的老板和小团队而做。它连接 Google Ads、GA4、Search Console、Mixpanel、Stripe 以及另外七个工具，像一个握有所有账号的分析师那样同时读取所有数据，记住它对你的业务了解到的一切，并在你批准后替你修改这些工具里的设置。模型能调用的工具列表里根本没有“批准”这一项：按下按钮的是你。
+Duct 为营销人员、独自经营的老板和小团队而做。它连接 Google Ads、GA4、Search Console、Mixpanel、Stripe 以及另外九个工具，像一个握有所有账号的分析师那样同时读取所有数据，记住它对你的业务了解到的一切，并在你批准后替你修改这些工具里的设置。模型能调用的工具列表里根本没有“批准”这一项：按下按钮的是你。
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Backend CI](https://img.shields.io/github/actions/workflow/status/5hirish/duct/backend.yml?branch=main&label=backend&style=flat-square)](.github/workflows/backend.yml)
 [![App CI](https://img.shields.io/github/actions/workflow/status/5hirish/duct/app.yml?branch=main&label=app&style=flat-square)](.github/workflows/app.yml)
 [![Download](https://img.shields.io/badge/download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-orange?style=flat-square)](https://getduct.ai/zh-cn/download)
 
-**[⬇️ 下载桌面应用](https://getduct.ai/zh-cn/download)**，Duct 会替你运行服务，你的模型密钥始终留在你自己的电脑上。想自己运行每一个部分？[自行部署](#-自行部署)。代码相同，都是 MIT 许可。
+**[⬇️ 下载桌面应用](https://getduct.ai/zh-cn/download)**，Duct 会替你运行服务，你的模型密钥始终留在你自己的电脑上。想自己运行每一个部分？[自行部署](#-自行部署)。代码相同，都以 AGPL 开源。
 
 公测期间免费 · 无需信用卡 · 大约 10 分钟连接好你的工具
 
@@ -27,7 +27,7 @@ Duct 为营销人员、独自经营的老板和小团队而做。它连接 Googl
 | **没有我，智能体能做什么？** | 读取、比较、提出建议。默认情况下，在你按下“应用”之前，你账户里的任何东西都不会改变。[这是如何保证的](#-它会动手改你来批准)。 |
 | **运行要花多少钱？** | 公测期间 Duct 免费。模型是你自己的：用你自己的 API 密钥，或在桌面应用里用你的 ChatGPT 订阅。 |
 | **我能完全自己运行吗？** | 可以。[自行部署](#-自行部署)：SQLite 存在你的磁盘上，无需账户，数据不离开你的电脑。 |
-| **如果 Duct 不再维护了怎么办？** | 它是 MIT 许可的。自行部署版本是同一套代码，不依赖我们任何东西。 |
+| **如果 Duct 不再维护了怎么办？** | 它以 AGPL 开源。自行部署版本是同一套代码，不依赖我们任何东西。 |
 
 ---
 
@@ -138,7 +138,7 @@ make serve-app
 
 ## 📄 许可证
 
-MIT，见 [LICENSE](LICENSE)。[NOTICE](NOTICE) 列出了许可证不覆盖的内容：`docs/guides/` 下的第三方文档，以及商标。
+GNU AGPL-3.0，见 [LICENSE](LICENSE)。你可以使用、修改和运行它，包括商业用途；如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前的版本仍为 MIT。[NOTICE](NOTICE) 列出了许可证不覆盖的内容：`docs/guides/` 下的第三方文档，以及商标。
 
 ## 🏛️ 为什么叫“Duct”？
 

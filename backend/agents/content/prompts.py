@@ -45,7 +45,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from agents.content.channel_mix import ChannelMix
-    from agents.content.performance import AccountPerformance, Measure, Standout
+    from agents.content.performance import AccountPerformance, Measure, Openings, Recut, Standout
     from agents.content.plan_period import PlanPeriod
     from agents.content.schema import (
         Avatar,
@@ -727,7 +727,9 @@ Making the clip:
   otherwise, the look is real-creator phone footage: handheld, eye level,
   natural light.
 - Something visibly happens in the first second. A clip that holds a pose reads
-  as a dead slideshow.
+  as a dead slideshow. After a clip is made, see_opening shows its first two
+  seconds as six stills: if they look alike or open on an empty frame, say so
+  and offer another take rather than calling the clip done.
 - Eyes and hands are what give AI video away: anchor the gaze to one clear
   target, keep hands away from faces, and name what to avoid (warped hands,
   garbled text) as the negative prompt.
@@ -762,7 +764,8 @@ You have three sub-agents available via the task tool (pass subagent_type):
 
 - review_post — Pre-publish review of the CURRENT post. Returns
   {"markers": [six scores], "hooks", "baseline", "personas": [each
-  audience persona's reaction], "panel_order", "notes"}. It cannot see images: if you rendered
+  audience persona's reaction and what they took away], "meant",
+  "panel_order", "notes"}. It cannot see images: if you rendered
   slides this session, put one line per slide on what you saw (legibility,
   text over faces, consistency) in the brief. Name the language to write in
   when the user writes to you in one other than the post's.
@@ -782,7 +785,11 @@ true, revise ONCE, before
 the person sees anything: put `better_opening` on slide 1 when it names one
 (edit_slide on slide 1's headline, verbatim), and when the score is below the
 bar or `audience_miss` is true, rework the angle and slides from the markers'
-fixes and the personas' reasons (submit_post_draft), then check again. Never
+fixes and the personas' reasons (submit_post_draft), then check again. When
+`unclear` is true, readers could not say what the post told them:
+`heard_instead` has what they got, in their words. Make the payoff say the
+point plainly, earlier, in their words, and cut what pulled them elsewhere;
+never answer it with a longer explanation. Never
 more than one revision: then show it as it stands. Only then reply: the draft
 in two lines, its score, which opening the audience picked and who would
 scroll past (as sure as panel_check allows), and that you will make the images
@@ -790,7 +797,7 @@ once they are happy. A changed opening alone needs no second check.
 
 PRE-PUBLISH REVIEW: when the user asks for a review, or asks you to publish a
 post not yet reviewed in this conversation, dispatch review_post, pass its
-markers, personas, baseline, hooks and panel_order to submit_assessment (that
+markers, personas, baseline, hooks, meant and panel_order to submit_assessment (that
 shows the user the review), then give the score, the failed checks and the
 one biggest fix in two or three lines, plus, when it returned persona
 reactions, one line on which opening the audience picked and who would scroll
@@ -815,9 +822,9 @@ WHEN NOT to dispatch:
 - Your thinking is shown to the user (collapsed under "Show reasoning"), so it
   is user-facing too. In BOTH chat and thinking, use PLAIN ALIASES — never the
   raw literals. The literals exist ONLY inside your tool calls. Map:
-    • model ids (gemini-3-pro-image, gemini-3.1-flash-image, …)
+    • model ids (gemini-3-pro-image, gemini-nano-banana-2.1, …)
         → "the high-fidelity model" / "the fast model" / "the image model"
-    • video model ids (veo-3.1-lite-generate-preview, bytedance/seedance-2.0-mini, …)
+    • video model ids (gemini-omni-1.2-flash, bytedance/seedance-2.0-mini, …)
         → "the video model" / "the higher-quality video model"
     • tool + parameter names (generate_image, generate_video, fetch_slide_context,
       input_asset_ids, first_frame_asset_id, item_index, slide_id, render_slide)
@@ -879,9 +886,15 @@ Research:
   saves, sound and caption. Each search spends Apify credits and waits for
   the person's yes, so read fetch_discovered_references first and search only
   when fresh TikTok evidence would change the plan or the post. It saves
-  nothing; cite a post by its URL and its counts.
+  nothing; cite a post by its URL and its counts. Its `proof` says whether
+  strangers win on the search: how many small accounts (under 10,000
+  followers) passed 50,000 plays. A new topic starts from a problem many
+  people have; prefer one where small accounts break out, and call a topic
+  where only large accounts win, or nothing passes 50,000, a niche.
 
 Visual review:
+  see_opening() — a video post's first two seconds as six stills, from its
+  chosen take. The review calls it too; it saves nothing.
   render_slide(slide_id) — rasterize a slide to 1080×1920 and SEE the composed
   result (caption + layout + image), not just the raw photo. Use it to verify a
   generated image in context, and to sanity-check a caption / style / layout
@@ -947,7 +960,7 @@ Video (a video post, only after the user approves the writing):
   generate_video — makes the post's clip, from the prompt or from a first frame
 
 Pre-publish review:
-  submit_assessment(markers, notes, personas, baseline, hooks, panel_order)
+  submit_assessment(markers, notes, personas, baseline, hooks, meant, panel_order)
   — persist review_post's scores and audience panel; the server adds the
   completeness checks, the weighting and the panel check.
 
@@ -1179,10 +1192,17 @@ METHOD, in order:
    hashtags. Then fetch_brand_context: its audience.personas are the people
    this post is for, and step 5 needs them.
 
-2. Visuals: you cannot see images. Judge visual_quality from what the brief
-   says was seen on the rendered slides, plus the image prompts and the
+2. Visuals: you cannot see the slides. Judge visual_quality from what the
+   brief says was seen on the rendered slides, plus the image prompts and the
    visual_brief. If the brief says nothing about renders, say in that
    marker's `why` that you judged from the prompts.
+   A video post is the exception: call see_opening for six stills of its
+   first two seconds, where most viewers decide, and judge hook_strength and
+   visual_quality on them. Something must fill the frame at 0 s and visibly
+   change by 0.6 s; six near-identical stills are a held pose, and an empty
+   establishing shot or a slow fade-in loses the viewer before the caption
+   is read. If it returns an error or no pictures, judge from the clip's
+   prompt and say in `why` that the opening was not seen.
 
 3. Do NOT mark down mechanical gaps — a missing or outdated image, an empty
    caption, placeholder text, missing hashtags. The server checks those
@@ -1262,10 +1282,21 @@ language the brief asks for, else the language of the post's caption.
         A persona this post is not for says so; a polite "maybe" everywhere
         tells the owner nothing.
       - `fix`: the one change that would win this person.
+      - `took_away`: what the post told them, in their words, as they would
+        tell a friend tonight. Only what they would really have got from it,
+        at their speed: "nothing I can use" or a repeat of the opening is an
+        answer, and the right one when that is the truth.
       `persona` is their name exactly as listed. Where a persona would react
       exactly as Anyone scrolling does, say so in their reaction rather than
       inventing a difference.
-   c. `panel_order`: call fetch_panel_posts. When it returns posts, rank all
+   d. Only now, `meant`: the one sentence this post sets out to leave a
+      reader with, read off the post itself (its opening and its payoff),
+      not off any brief. Then grade every reader's `took_away`, Anyone
+      scrolling included, as `heard`: "match" (the same point in other
+      words), "drift" (they understood something else) or "lost" (nothing,
+      or only the opening said back). Grade the words, not the warmth: a
+      reader who loved it and cannot say what it told them is "lost".
+   e. `panel_order`: call fetch_panel_posts. When it returns posts, rank all
       their ids as one panel, from the post this audience most likely saved,
       shared or acted on to the least, judging only the openings shown. Never
       look them up. When it returns none, `panel_order` is [].
@@ -1283,15 +1314,18 @@ OUTPUT: strict JSON, no prose, no markdown fences — exactly:
     "reaction": "<first person, 1-2 sentences>", "pick": 0,
     "stop": "yes|maybe|no", "comment": "yes|maybe|no", "save": "yes|maybe|no",
     "share": "yes|maybe|no", "click": "yes|maybe|no",
-    "fix": "<the one change that would win them>"}},
+    "fix": "<the one change that would win them>",
+    "took_away": "<what it told them, in their words>", "heard": "match|drift|lost"}},
  "personas": [
   {{"persona": "<name as listed>", "scroll_past": "<why they'd scroll past>",
     "reaction": "<first person, 1-2 sentences>", "pick": 0,
     "stop": "yes|maybe|no", "comment": "yes|maybe|no", "save": "yes|maybe|no",
     "share": "yes|maybe|no", "click": "yes|maybe|no",
-    "fix": "<the one change that would win them>"}},
+    "fix": "<the one change that would win them>",
+    "took_away": "<what it told them, in their words>", "heard": "match|drift|lost"}},
   ... one per persona, or [] when there are none ...
  ],
+ "meant": "<the one sentence the post sets out to leave them with>",
  "panel_order": ["<id>", "..."],
  "notes": "<at most one sentence overall>"}}
 """
@@ -1591,6 +1625,11 @@ goal line, the days each channel gets, then one section per channel.
   its types and the pillars, and let the next plan's numbers decide.
 - Past bets: repeat the pillar, hook_type, funnel_stage and objective that
   earned on a channel; drop the ones that did not.
+- RE-CUTS: a video a section lists under "re-cut first" lost most people
+  before second 3, so its topic is untested, not failed. Give each one day
+  before any new topic on its pillar: the same pillar and post_type, topic
+  "Re-cut: <its topic>", `recut_of` its id, `opening` the first unused
+  opening listed, verbatim, and the `hook_type` that opening uses.
 - Best times: when a channel's section lists windows, recommend them in
   `strategy.best_times`. They are UTC; convert them when you know where the
   audience is.
@@ -1685,7 +1724,7 @@ def _channel_directive(channel, mode: RunMode = "draft_post") -> str:
 # describes, and an agent that believes it looked at a photo it never saw
 # writes a confident, wrong critique.
 NO_VISION_DIRECTIVE = (
-    "IMAGE TOOLS ON THIS MODEL: generate_image, edit_image and render_slide "
+    "IMAGE TOOLS ON THIS MODEL: generate_image, edit_image, render_slide and see_opening "
     "return the asset URL and metadata only — you cannot see the pictures those "
     "tools make. Skip the visual critique step, describe what you asked for, and "
     "rely on the user's feedback for what they see. This is only about tool "
@@ -2093,6 +2132,7 @@ Now:
 
 _SIGNAL_NAMES = {
     "completion_rate": "completion", "saves": "saves", "shares": "shares", "views": "views",
+    "hold_3s": "still watching at 3 s",
     "intent": "saves + shares", "engagement": "comments + shares + saves", "reached": "reach",
 }
 
@@ -2111,7 +2151,7 @@ def _measure_text(metric: str, measure: "Measure") -> str:
     name = _SIGNAL_NAMES[metric]
     if measure.median is None:
         return f"{name} not recorded"
-    value = percent(measure.median) if metric == "completion_rate" else number(measure.median)
+    value = percent(measure.median) if metric in ("completion_rate", "hold_3s") else number(measure.median)
     return f"{name} {value} ({measure.measured})"
 
 
@@ -2185,6 +2225,9 @@ def _performance_lines(perf: "AccountPerformance", *, scope: str = "the plan") -
                 )
                 lines.append(f"    {dimension}: {entries}")
 
+    lines += _opening_lines(perf.openings)
+    lines += _recut_lines(perf.recuts)
+
     if perf.ranked_by and perf.best:
         lines.append(f"  best posts: {' | '.join(_standout(x) for x in perf.best)}")
         lines.append(f"  weakest posts: {' | '.join(_standout(x) for x in perf.weakest)}")
@@ -2197,6 +2240,44 @@ def _performance_lines(perf: "AccountPerformance", *, scope: str = "the plan") -
                     f"{w.label} median {number(w.median_views)} views ({w.posts} posts)" for w in windows
                 )
                 lines.append(f"    {label}: {entries}")
+    return lines
+
+
+def _opening_lines(openings: "Openings | None") -> list[str]:
+    """How the videos' openings held, on their own ruler. Absent until a video
+    recorded its hold, and said so: no line is better than a 0% the model
+    would read as a failed opening."""
+    from agents.content.performance import HOLD, HOLD_RECUT, HOLD_REPEAT, UNPROVEN
+
+    if openings is None:
+        return []
+    lines = [
+        f"  video openings, on the share still watching at 3 s ({percent(HOLD_REPEAT)} or more: an opening to "
+        f"repeat; under {percent(HOLD_RECUT)}: re-cut the first 3 seconds with another hook):",
+        f"    median {percent(openings.median)} over {openings.videos} video{'' if openings.videos == 1 else 's'}, "
+        f"{openings.under_recut} under {percent(HOLD_RECUT)}",
+    ]
+    if openings.hooks:
+        entries = " | ".join(
+            f"{g.key} {_measure_text(HOLD, g.measures[HOLD])}{' (a hint)' if g.verdict == UNPROVEN else ''}"
+            for g in openings.hooks
+        )
+        lines.append(f"    hook_type: {entries}")
+    return lines
+
+
+def _recut_lines(recuts: list["Recut"]) -> list[str]:
+    """The videos to post again with a new opening (performance.recuts),
+    each with the openings its review wrote and it never used."""
+    from agents.content.performance import HOLD_RECUT
+
+    if not recuts:
+        return []
+    lines = [f"  re-cut first (under {percent(HOLD_RECUT)} still watching at 3 s; the same video, a new opening):"]
+    for r in recuts:
+        # Whole: the plan copies one verbatim (an opening is at most 200 characters).
+        unused = " | ".join(f'"{o}"' for o in r.unused)
+        lines.append(f'    - {r.post_id} "{r.topic[:80]}" {percent(r.hold)} · unused openings: {unused}')
     return lines
 
 
@@ -2428,6 +2509,14 @@ def build_post_user_prompt(
         )
         if bets:
             target = f"{target} · {bets}"
+        if day.recut_of:
+            # A re-cut keeps the post and changes how it opens (performance.recuts).
+            target = (
+                f"{target}\nRE-CUT of post {day.recut_of}: read it with fetch_post, then keep its topic, "
+                "promise, caption body and clip direction. Change only the first 3 seconds: what the "
+                "first second shows, and the opening line, which is this, verbatim: "
+                f"\"{day.opening}\""
+            )
     else:
         target = (
             f"Standalone draft · topic={topic or '(unspecified)'} · "

@@ -1,0 +1,17 @@
+{
+  "lockVersion": 1,
+  "id": "duct/artifacts/site-health",
+  "version": "1.0.0",
+  "files": {
+    "AGENTS.md": "1115c56876734da5930cba59e486f841f87784c2b0ee5bc7cc173f40cece14c6",
+    "artifact.json": "23e3d17a39b554ca45c12ef520eff472a79cb9d237965a2f92b6f2f9a08f499f",
+    "blocks/health-wheel.html": "9b864309c21f8a4eaa9dada1b8d6ccdf54b24c165d1ce39520d406acb81357cf",
+    "data.schema.json": "ecc94481722bd87f39e47765806ed2a8315dffdc52ab3fcda056582f43c5587a",
+    "icons/icon.svg": "0417e3e2f77d083b6e08514f8d49528edc22798b404b793ca87f482e052581e1",
+    "report.json": "1a3b8fb3107270016196c3adf2ddada85af207f1faab34dce1d6cfbc81b9345f",
+    "sample.json": "50f3aeb2d4b4206317e8f51fe16bc67c3bda7750b4b77a79cf591d58d6f7ac95",
+    "tests/checks.json": "dec363902bf932c70c9716d4e2ac32ca3bda973e63f320e5b47e94632e7992cf",
+    "tests/runs/broken.json": "4aebbea5b26e52d854846bd7504f56760f1a1426b60a4df3bcd30bc24e15f61d",
+    "tests/runs/healthy-site.json": "6a827bbebadb98d7ea870d0a1fbdb136e44a3ee1aee63d75c67a8dacfc34b66e"
+  }
+}

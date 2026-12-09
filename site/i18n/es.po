@@ -91,9 +91,9 @@ msgstr ""
 #. meta og:description
 #: about.html
 msgid ""
-"Built by one person in Spain because his tools would not talk. MIT, because a thing that reads your whole business should be readable."
+"Built by one person in Spain because his tools would not talk. Open source, because a thing that reads your whole business should be readable."
 msgstr ""
-"Construido por una persona en España porque sus herramientas no se comunicaban. MIT, porque algo que lee todo tu negocio debería ser legible."
+"Construido por una persona en España porque sus herramientas no se comunicaban. Código abierto, porque algo que lee todo tu negocio debería ser legible."
 
 #: about.html index.html
 msgid "Content Studio"
@@ -144,9 +144,9 @@ msgstr "Inicio"
 
 #: about.html
 msgid ""
-"I got tired of carrying numbers between tools by hand, so I built the agent that reads them together. It is MIT licensed, because something that reads your whole business should be readable back."
+"I got tired of carrying numbers between tools by hand, so I built the agent that reads them together. It is open source under the AGPL, because something that reads your whole business should be readable back."
 msgstr ""
-"Me cansé de llevar números entre herramientas a mano, así que creé el agente que las lee juntas. Tiene licencia MIT, porque algo que lee todo tu negocio debería poder leerse también."
+"Me cansé de llevar números entre herramientas a mano, así que creé el agente que las lee juntas. Tiene licencia AGPL, porque algo que lee todo tu negocio debería poder leerse también."
 
 #: about.html
 msgid ""
@@ -171,9 +171,9 @@ msgstr "Mantenedor, en España"
 #. meta twitter:description
 #: about.html
 msgid ""
-"One person in Spain, tools that would not talk, and an agent that reads all of them. Open source, MIT, so you can read it back."
+"One person in Spain, tools that would not talk, and an agent that reads all of them. Open source, AGPL, so you can read it back."
 msgstr ""
-"Una persona en España, herramientas que no se comunicaban y un agente que las lee todas. Código abierto, MIT, para que puedas revisarlo."
+"Una persona en España, herramientas que no se comunicaban y un agente que las lee todas. Código abierto, AGPL, para que puedas revisarlo."
 
 #: about.html
 msgid "One question, answered from three tools at once."
@@ -534,9 +534,9 @@ msgstr "<0>Su terreno:</0> programaciones, webhooks y disparadores de apps."
 
 #: compare.html
 msgid ""
-"<0>MIT, the whole product.</0> A desktop app for macOS, Windows and Linux, or a self-host build."
+"<0>Open source (AGPL), the whole product.</0> A desktop app for macOS, Windows and Linux, or a self-host build."
 msgstr ""
-"<0>MIT, el producto completo.</0> Una app de escritorio para macOS, Windows y Linux, o una compilación para autoalojar."
+"<0>Código abierto (AGPL), el producto completo.</0> Una app de escritorio para macOS, Windows y Linux, o una compilación para autoalojar."
 
 #: compare.html
 msgid ""
@@ -743,6 +743,12 @@ msgstr ""
 "Para un trabajo, sí: encontrar por qué se movieron tus números de crecimiento y hacer el cambio dentro de tus límites, con una reversión. Para todo lo demás que hace Cowork, desde documentos hasta navegar por la web, no, y no intenta serlo. Ejecutar ambos es razonable."
 
 #: compare.html
+msgid ""
+"Fourteen, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, RSS feeds, Stripe and RevenueCat. <0>What each one reads</0>."
+msgstr ""
+"Catorce integrados: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, feeds RSS, Stripe y RevenueCat. <0>Qué lee cada uno</0>."
+
+#: compare.html
 msgid "Free to self-host"
 msgstr "Gratis para autoalojar"
 
@@ -919,12 +925,6 @@ msgstr ""
 "Tres buenas herramientas, tres trabajos diferentes. Una comparación honesta por trabajo, verificada en el sitio de cada proveedor."
 
 #: compare.html
-msgid ""
-"Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
-msgstr ""
-"Doce, integrados: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe y RevenueCat. <0>Qué lee cada uno</0>."
-
-#: compare.html
 msgid "What it is"
 msgstr "Qué es"
 
@@ -1000,9 +1000,9 @@ msgstr "mueve los datos"
 
 #: compare.html
 msgid ""
-"n8n is fair-code under its Sustainable Use License. The source is public and self-hosting for your own business is free, but commercial resale is restricted, so it is not open source in the OSI sense. Duct is MIT licensed."
+"n8n is fair-code under its Sustainable Use License. The source is public and self-hosting for your own business is free, but commercial resale is restricted, so it is not open source in the OSI sense. Duct is open source under the AGPL."
 msgstr ""
-"n8n es fair-code bajo su Licencia de Uso Sostenible. El código fuente es público y el autoalojamiento para tu propio negocio es gratuito, pero la reventa comercial está restringida, por lo que no es código abierto en el sentido de la OSI. Duct tiene licencia MIT."
+"n8n es fair-code bajo su Licencia de Uso Sostenible. El código fuente es público y el autoalojamiento para tu propio negocio es gratuito, pero la reventa comercial está restringida, por lo que no es código abierto en el sentido de la OSI. Duct tiene licencia AGPL."
 
 #: compare.html
 msgid "n8n is your tool."
@@ -2073,9 +2073,9 @@ msgstr ""
 
 #: download.html
 msgid ""
-"Duct is MIT licensed, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
+"Duct is open source under the AGPL, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
 msgstr ""
-"Duct tiene licencia MIT, y eso incluye el backend con el que se comunica la app. Alójalo en tu propio servidor, o compila la app de escritorio con el backend integrado, y cada parte del ciclo se ejecuta donde tú decidas. Sin cuenta con nosotros, sin datos con nosotros."
+"Duct tiene licencia AGPL, y eso incluye el backend con el que se comunica la app. Alójalo en tu propio servidor, o compila la app de escritorio con el backend integrado, y cada parte del ciclo se ejecuta donde tú decidas. Sin cuenta con nosotros, sin datos con nosotros."
 
 #. meta description
 #: download.html
@@ -2097,6 +2097,12 @@ msgstr ""
 #: download.html
 msgid "Files you upload"
 msgstr "Archivos que subes"
+
+#: download.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+msgstr ""
+"Catorce conectores. Anuncios, analítica, ingresos y reproducciones de sesión, leídos juntos para una sola pregunta."
 
 #: download.html
 msgid "Google sign-in: name, email, avatar"
@@ -2229,12 +2235,6 @@ msgstr ""
 #: download.html
 msgid "The whole picture,<0/>in one <1>window.</1>"
 msgstr "El panorama completo,<0/>en una <1>ventana.</1>"
-
-#: download.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr ""
-"Doce conectores. Anuncios, analíticas, ingresos y repeticiones de sesión, leídos juntos para una sola pregunta."
 
 #: download.html
 msgid "Two ways to run it"
@@ -2410,9 +2410,9 @@ msgstr ""
 
 #: for-organic-growth.html
 msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, MIT."
+"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
 msgstr ""
-"Pregunta qué contenido convierte. Duct lee Search Console, GA4 y Clarity juntos, audita cualquier URL gratis y planifica las publicaciones de la semana en un tablero. Código abierto, MIT."
+"Pregunta qué contenido convierte. Duct lee Search Console, GA4 y Clarity juntos, audita cualquier URL gratis y planifica las publicaciones de la semana en un tablero. Código abierto, AGPL."
 
 #: for-organic-growth.html
 msgid "Blog → trial CVR dropped to 1.4% this month"
@@ -2499,15 +2499,15 @@ msgstr ""
 
 #: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid ""
-"Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
 msgstr ""
-"Gratis con tus propias claves, siempre. Duct tiene licencia MIT: pagas directamente a tu proveedor de modelos, o inicias sesión con el plan ChatGPT que ya tienes. Un plan de pago posterior agrupa los modelos para equipos que prefieren no tener claves; nada abierto hoy se mueve detrás de él. <0>Lo que costará dinero</0> se detalla en la página de código abierto."
+"Gratis con tus propias claves, siempre. Duct tiene licencia AGPL: pagas directamente a tu proveedor de modelos, o inicias sesión con el plan ChatGPT que ya tienes. Un plan de pago posterior agrupa los modelos para equipos que prefieren no tener claves; nada abierto hoy se mueve detrás de él. <0>Lo que costará dinero</0> se detalla en la página de código abierto."
 
 #: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid ""
-"Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
 msgstr ""
-"Gratis con tus propias claves, siempre. Duct tiene licencia MIT: pagas directamente a tu proveedor de modelos o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de pago posterior agrupará los modelos para equipos que prefieran no tener claves; nada de lo que es abierto hoy pasará a ser de pago. Lo que costará dinero se detalla en la página de código abierto."
+"Gratis con tus propias claves, siempre. Duct tiene licencia AGPL: pagas directamente a tu proveedor de modelos o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de pago posterior agrupará los modelos para equipos que prefieran no tener claves; nada de lo que es abierto hoy pasará a ser de pago. Lo que costará dinero se detalla en la página de código abierto."
 
 #: for-organic-growth.html for-paid-ads.html for-product-intelligence.html tools/weekly-brief-template.html
 msgid "Frequently asked <0>questions</0>"
@@ -2797,9 +2797,9 @@ msgstr ""
 
 #: for-paid-ads.html
 msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, MIT."
+"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
 msgstr ""
-"Pregunta por qué se movió el CPA. Duct lee Google Ads, Meta, Apple Search Ads, GA4 y Stripe juntos, propone la pausa o el cambio, y lo aplica cuando lo apruebas. Código abierto, MIT."
+"Pregunta por qué se movió el CPA. Duct lee Google Ads, Meta, Apple Search Ads, GA4 y Stripe juntos, propone la pausa o el cambio, y lo aplica cuando lo apruebas. Código abierto, AGPL."
 
 #: for-paid-ads.html
 msgid "CPA jumped and four platforms each have a theory."
@@ -3076,9 +3076,9 @@ msgstr ""
 
 #: for-product-intelligence.html
 msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, MIT."
+"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
 msgstr ""
-"Pregunta por qué cayó la activación. Duct lee Mixpanel, Clarity, GrowthBook y GA4 juntos y responde con la causa, las fuentes y el cambio que propone. Código abierto, MIT."
+"Pregunta por qué cayó la activación. Duct lee Mixpanel, Clarity, GrowthBook y GA4 juntos y responde con la causa, las fuentes y el cambio que propone. Código abierto, AGPL."
 
 #. meta og:description
 #: for-product-intelligence.html
@@ -3317,6 +3317,12 @@ msgid "A site needs a look."
 msgstr "Un sitio necesita una revisión."
 
 #: index.html
+msgid ""
+"AGPL-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."
+msgstr ""
+"Agente de marketing de IA con licencia AGPL para análisis de producto y crecimiento entre herramientas. Se ejecuta como una app de escritorio Tauri con tus propias claves de modelo, o autoalojado como un backend FastAPI."
+
+#: index.html
 msgid "AI marketing agent"
 msgstr "Agente de marketing de IA"
 
@@ -3421,6 +3427,12 @@ msgstr "Cinco <0>respuestas</0> honestas"
 msgid "Four product screens"
 msgstr "Cuatro pantallas de producto"
 
+#: index.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+msgstr ""
+"Catorce conectores. Anuncios, analítica, ingresos y reproducciones de sesión, leídos juntos para una sola pregunta. <0>Qué lee cada uno</0>"
+
 #: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "Herramientas gratuitas"
@@ -3455,16 +3467,6 @@ msgstr "Lee Ads, GA4 y Stripe en conjunto y responde con el cambio que propone."
 #: index.html
 msgid "It reads across, not one at a time"
 msgstr "Lo lee todo junto, no herramienta por herramienta"
-
-#: index.html
-msgid "MIT licensed. Self-host or run locally at no cost."
-msgstr "Licencia MIT. Autoalójalo o ejecútalo localmente sin costo."
-
-#: index.html
-msgid ""
-"MIT-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."
-msgstr ""
-"Agente de marketing de IA con licencia MIT para análisis de producto y crecimiento entre herramientas. Se ejecuta como una app de escritorio Tauri con tus propias claves de modelo, o autoalojado como un backend FastAPI."
 
 #: index.html
 msgid ""
@@ -3508,6 +3510,10 @@ msgstr ""
 #: index.html
 msgid "One Monday, in 30 seconds"
 msgstr "Un lunes, en 30 segundos"
+
+#: index.html
+msgid "Open source under the AGPL. Self-host or run locally at no cost."
+msgstr "Licencia AGPL. Autoalójalo o ejecútalo localmente sin costo."
 
 #: index.html
 msgid "Open-source AI marketing agent for product and growth teams."
@@ -3569,9 +3575,9 @@ msgstr "Ventas y RevOps"
 #. meta twitter:description
 #: index.html
 msgid ""
-"See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. MIT, your own keys."
+"See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. Open source, your own keys."
 msgstr ""
-"Ve el panorama completo, corrígelo en el mismo momento. Un agente de marketing de IA que lee a la vez anuncios, analítica e ingresos. MIT, tus propias claves."
+"Ve el panorama completo, corrígelo en el mismo momento. Un agente de marketing de IA que lee a la vez anuncios, analítica e ingresos. Código abierto, tus propias claves."
 
 #: index.html
 msgid "See the whole picture.<0/><1>Fix it in the same moment.</1>"
@@ -3627,12 +3633,6 @@ msgstr "Tres agentes, <0>tres tareas.</0>"
 
 #: index.html
 msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
-msgstr ""
-"Doce conectores. Anuncios, analíticas, ingresos y repeticiones de sesión, leídos juntos para una sola pregunta. <0>Qué lee cada uno</0>"
-
-#: index.html
-msgid ""
 "Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
 msgstr ""
 "¿Sopesando las alternativas? <0>Compara Duct con Claude Cowork y n8n <1/></0>"
@@ -3655,9 +3655,9 @@ msgstr "¿A qué herramientas se conecta?"
 
 #: index.html
 msgid ""
-"Yes. The core is MIT licensed and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+"Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
 msgstr ""
-"Sí. El núcleo tiene licencia MIT y así se mantiene. Pagas a tu proveedor de modelos directamente, o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de equipo alojado llegará más tarde; el núcleo permanece abierto."
+"Sí. El núcleo tiene licencia AGPL y así se mantiene. Pagas a tu proveedor de modelos directamente, o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de equipo alojado llegará más tarde; el núcleo permanece abierto."
 
 #: index.html
 msgid "Your keys, or your ChatGPT plan"
@@ -3952,7 +3952,7 @@ msgid ""
 msgstr ""
 "Solo lectura: Duct no tiene operaciones de cambio para Apple Search Ads, y asigna al usuario de la API un rol de solo lectura para que la clave tampoco pueda cambiar una campaña."
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "Lee tres conjuntos de datos"
 
@@ -4002,15 +4002,15 @@ msgstr "¿Por qué Duct necesita RevenueCat o Stripe para Apple?"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid ""
-"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. <0>What will cost money</0>."
+"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is open source under the AGPL. A paid plan later bundles the models; nothing open today moves behind it. <0>What will cost money</0>."
 msgstr ""
-"Sí. Duct es gratis con tus propias claves de modelo o el plan de ChatGPT que ya tienes, y el núcleo tiene licencia MIT. Un plan de pago posterior agrupará los modelos; nada de lo que es abierto hoy pasará a ser de pago. <0>Qué costará dinero</0>."
+"Sí. Duct es gratis con tus propias claves de modelo o el plan de ChatGPT que ya tienes, y el núcleo tiene licencia AGPL. Un plan de pago posterior agrupará los modelos; nada de lo que es abierto hoy pasará a ser de pago. <0>Qué costará dinero</0>."
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid ""
-"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. What will cost money."
+"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is open source under the AGPL. A paid plan later bundles the models; nothing open today moves behind it. What will cost money."
 msgstr ""
-"Sí. Duct es gratis con tus propias claves de modelo o el plan de ChatGPT que ya tienes, y el núcleo tiene licencia MIT. Un plan de pago posterior agrupará los modelos; nada de lo que es abierto hoy pasará a ser de pago. Qué costará dinero."
+"Sí. Duct es gratis con tus propias claves de modelo o el plan de ChatGPT que ya tienes, y el núcleo tiene licencia AGPL. Un plan de pago posterior agrupará los modelos; nada de lo que es abierto hoy pasará a ser de pago. Qué costará dinero."
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html skills.html
 msgid "duct <0></0>"
@@ -4239,7 +4239,7 @@ msgstr ""
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "Lee las notas de ChatGPT Ads con las que trabaja el agente de Duct <0/>"
 
-#: integrations/chatgpt-ads.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "Lee cuatro conjuntos de datos"
 
@@ -4438,7 +4438,7 @@ msgid ""
 msgstr ""
 "Cada uno se revierte. Por defecto, cada cambio espera tu Aplicar: llega como una vista previa de lo que afecta y aterriza en el registro de actividad. <0>Cómo funciona la aprobación</0>"
 
-#: integrations/ga4.html integrations/google-search-console.html
+#: integrations/ga4.html
 msgid "Fields audited Sep 24, 2026"
 msgstr "Campos auditados 24 de septiembre de 2026"
 
@@ -4943,6 +4943,10 @@ msgstr ""
 "<0><1/><2></2><3/></0><4>¿Qué búsquedas traen visitantes que se quedan?</4><5>Search Console + GA4 <6/></5>"
 
 #: integrations/google-search-console.html
+msgid "<0>date</0><1>clicks</1><2>impressions</2><3>final</3>"
+msgstr "<0>fecha</0><1>clics</1><2>impresiones</2><3>definitivo</3>"
+
+#: integrations/google-search-console.html
 msgid "<0>page</0><1>clicks</1><2>impressions</2><3>CTR</3><4>avg. position</4>"
 msgstr "<0>página</0><1>clics</1><2>impresiones</2><3>CTR</3><4>pos. media</4>"
 
@@ -4997,10 +5001,18 @@ msgstr ""
 "Duct lee las consultas y páginas en Search Console, y qué consulta llega a qué página, luego lo une a GA4. Así puede decir cuánto vale la búsqueda orgánica, no solo cuánto hay de ella."
 
 #: integrations/google-search-console.html
+msgid "Fields audited Dec 1, 2026"
+msgstr "Campos auditados 1 de diciembre de 2026"
+
+#: integrations/google-search-console.html
 msgid ""
 "Final data zeroes the newest days, which reads like a cliff. Duct asks for all data, so the week ends where it really ends."
 msgstr ""
 "Los datos finales ponen a cero los días más recientes, lo que parece un precipicio. Duct pide todos los datos, para que la semana termine donde realmente termina."
+
+#: integrations/google-search-console.html
+msgid "GSC daily performance"
+msgstr "Rendimiento diario de GSC"
 
 #: integrations/google-search-console.html
 msgid "GSC page performance"
@@ -5089,9 +5101,9 @@ msgstr "Analista de IA de Search Console: consultas que convierten | Duct"
 
 #: integrations/google-search-console.html
 msgid ""
-"Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Search Console API (searchconsole-v1) · fields audited Dec 1, 2026 · <0>read the source</0>"
 msgstr ""
-"API de Search Console (searchconsole-v1) · campos auditados 24 sep 2026 · <0>lee la fuente</0>"
+"API de Search Console (searchconsole-v1) · campos auditados 1 dic 2026 · <0>lee la fuente</0>"
 
 #: integrations/google-search-console.html
 msgid ""
@@ -7588,9 +7600,9 @@ msgstr "Los 14 →"
 #. meta og:description
 #: open-source.html
 msgid ""
-"An agent that reads your whole business should be one you can read. Duct is MIT end to end: download it, or clone it and run it yourself."
+"An agent that reads your whole business should be one you can read. Duct is open source end to end: download it, or clone it and run it yourself."
 msgstr ""
-"Un agente que lee todo tu negocio debería ser uno que puedas leer. Duct es MIT de principio a fin: descárgalo, o clónalo y ejecútalo tú mismo."
+"Un agente que lee todo tu negocio debería ser uno que puedas leer. Duct es código abierto de principio a fin: descárgalo, o clónalo y ejecútalo tú mismo."
 
 #: open-source.html
 msgid "Bring a key from"
@@ -7629,8 +7641,8 @@ msgstr "Duct es código abierto"
 #. meta og:title
 #. meta twitter:title
 #: open-source.html
-msgid "Duct is open source — MIT, self-hostable, bring your own keys"
-msgstr "Duct es código abierto — MIT, autoalojable, usa tus propias claves"
+msgid "Duct is open source — AGPL, self-hostable, bring your own keys"
+msgstr "Duct es código abierto — AGPL, autoalojable, usa tus propias claves"
 
 #: open-source.html
 msgid ""
@@ -7644,9 +7656,9 @@ msgstr "Cifrado en el servicio de Duct"
 
 #: open-source.html
 msgid ""
-"Every part of Duct is in one public repository under the MIT license. Download it and we run the service, or clone it and run all of it yourself."
+"Every part of Duct is in one public repository under the AGPL license. Download it and we run the service, or clone it and run all of it yourself."
 msgstr ""
-"Cada parte de Duct está en un único repositorio público bajo la licencia MIT. Descárgalo y nosotros ejecutamos el servicio, o clónalo y ejecútalo todo tú mismo."
+"Cada parte de Duct está en un único repositorio público bajo la licencia AGPL. Descárgalo y nosotros ejecutamos el servicio, o clónalo y ejecútalo todo tú mismo."
 
 #: open-source.html
 msgid ""
@@ -7699,13 +7711,6 @@ msgstr "¿Es Duct realmente gratis?"
 msgid "It reads your whole business. <0>So you can read it.</0>"
 msgstr "Lee todo tu negocio. <0>Para que tú puedas leerlo.</0>"
 
-#. meta twitter:description
-#: open-source.html
-msgid ""
-"MIT end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
-msgstr ""
-"MIT de principio a fin. Las claves permanecen en tu llavero. Descárgalo y nosotros ejecutamos el servicio, o clónalo y nada nos toca. Gratis con tus propias claves."
-
 #: open-source.html
 msgid "None"
 msgstr "Ninguno"
@@ -7725,6 +7730,13 @@ msgstr "Una invitación"
 #: open-source.html partials/footer-expanded.html partials/nav-home.html partials/nav-simple.html
 msgid "Open source"
 msgstr "Código abierto"
+
+#. meta twitter:description
+#: open-source.html
+msgid ""
+"Open source end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+msgstr ""
+"Código abierto de principio a fin. Las claves permanecen en tu llavero. Descárgalo y nosotros ejecutamos el servicio, o clónalo y nada nos toca. Gratis con tus propias claves."
 
 #: open-source.html
 msgid "OpenRouter"
@@ -7802,9 +7814,9 @@ msgstr ""
 #. meta description
 #: open-source.html
 msgid ""
-"Why Duct is open source: MIT licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
+"Why Duct is open source: AGPL licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
 msgstr ""
-"Por qué Duct es código abierto: MIT de principio a fin, claves de modelo en tu llavero, autoalojamiento en cinco comandos y una respuesta clara a qué costará dinero."
+"Por qué Duct es código abierto: AGPL de principio a fin, claves de modelo en tu llavero, autoalojamiento en cinco comandos y una respuesta clara a qué costará dinero."
 
 #: open-source.html
 msgid ""
@@ -7820,21 +7832,21 @@ msgstr ""
 
 #: open-source.html
 msgid ""
-"Yes. Duct is MIT licensed and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
+"Yes. Duct is open source under the AGPL and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
 msgstr ""
-"Sí. Duct tiene licencia MIT y es gratis con tus propias claves de modelo. Pagas directamente a tu proveedor de modelos o inicias sesión con el plan de ChatGPT que ya tengas."
+"Sí. Duct tiene licencia AGPL y es gratis con tus propias claves de modelo. Pagas directamente a tu proveedor de modelos o inicias sesión con el plan de ChatGPT que ya tengas."
 
 #: open-source.html
 msgid ""
-"Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
 msgstr ""
-"Sí. La licencia MIT permite el uso comercial, las modificaciones y la redistribución. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
+"Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones de escritorio hasta la v0.8.1 y la CLI getduct hasta la 0.1.1 siguen siendo MIT. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
 
 #: open-source.html
 msgid ""
-"Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
 msgstr ""
-"Sí. La licencia MIT permite el uso comercial, las modificaciones y la redistribución. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
+"Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones de escritorio hasta la v0.8.1 y la CLI getduct hasta la 0.1.1 siguen siendo MIT. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
 
 #: open-source.html
 msgid ""
@@ -7917,9 +7929,9 @@ msgstr "Agent skills"
 
 #: partials/footer-expanded.html
 msgid ""
-"An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. MIT licensed."
+"An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. Open source under the AGPL."
 msgstr ""
-"Un proyecto de código abierto de Alleviate Lab. Un agente de IA que lee todo tu stack de crecimiento, actúa con tu aprobación y recuerda. Con licencia MIT."
+"Un proyecto de código abierto de Alleviate Lab. Un agente de IA que lee todo tu stack de crecimiento, actúa con tu aprobación y recuerda. Con licencia AGPL."
 
 #: partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Blog"
@@ -7961,6 +7973,10 @@ msgid "Discussions"
 msgstr "Debates"
 
 #: partials/footer-expanded.html
+msgid "Docs"
+msgstr "Documentación"
+
+#: partials/footer-expanded.html
 msgid "Download for Desktop"
 msgstr "Descargar para escritorio"
 
@@ -7992,8 +8008,8 @@ msgid "Legal"
 msgstr "Legal"
 
 #: partials/footer-expanded.html
-msgid "Licence (MIT)"
-msgstr "Licencia (MIT)"
+msgid "Licence (AGPL)"
+msgstr "Licencia (AGPL)"
 
 #. div aria-label
 #: partials/footer-expanded.html tools/index.html tools/marketing-roi-calculator.html
@@ -8685,9 +8701,9 @@ msgstr ""
 
 #: privacy.html
 msgid ""
-"Duct's source code is published under the MIT licence. This policy covers <0>the hosted service we operate</0> at getduct.ai and app.getduct.ai, and the official desktop app we distribute."
+"Duct's source code is published under the GNU AGPL-3.0 licence. This policy covers <0>the hosted service we operate</0> at getduct.ai and app.getduct.ai, and the official desktop app we distribute."
 msgstr ""
-"El código fuente de Duct se publica bajo la licencia MIT. Esta política cubre <0>el servicio alojado que operamos</0> en getduct.ai y app.getduct.ai, y la app de escritorio oficial que distribuimos."
+"El código fuente de Duct se publica bajo la licencia GNU AGPL-3.0. Esta política cubre <0>el servicio alojado que operamos</0> en getduct.ai y app.getduct.ai, y la app de escritorio oficial que distribuimos."
 
 #: privacy.html
 msgid ""
@@ -8794,9 +8810,9 @@ msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr ""
 "Hace un seguimiento de la visita actual. No está cubierta por la elección anterior"
 
-#: privacy.html
-msgid "Last updated: November 5, 2026"
-msgstr "Última actualización: 5 de noviembre de 2026"
+#: privacy.html terms.html
+msgid "Last updated: December 8, 2026"
+msgstr "Última actualización: 8 de diciembre de 2026"
 
 #. meta og:description
 #. meta twitter:description
@@ -9275,8 +9291,8 @@ msgid "<0/> No account, no card"
 msgstr "<0/> Sin cuenta, sin tarjeta"
 
 #: seo-audit.html
-msgid "<0/> Open source, MIT"
-msgstr "<0/> Código abierto, MIT"
+msgid "<0/> Open source, AGPL"
+msgstr "<0/> Código abierto, AGPL"
 
 #: seo-audit.html
 msgid "<0/> The same agent as in the app"
@@ -9714,9 +9730,9 @@ msgstr ""
 #. meta twitter:description
 #: skills.html
 msgid ""
-"Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, MIT."
+"Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, open source."
 msgstr ""
-"¿Tu sitio está listo para el lanzamiento? Pregúntale a tu agente. Comprueba lo que promete la página contra lo que hace el código. Sin cuenta, MIT."
+"¿Tu sitio está listo para el lanzamiento? Pregúntale a tu agente. Comprueba lo que promete la página contra lo que hace el código. Sin cuenta, código abierto."
 
 #: skills.html
 msgid "It reads the page, then the code behind it."
@@ -9748,9 +9764,9 @@ msgstr ""
 
 #: skills.html
 msgid ""
-"Nothing. It is MIT licensed and runs on your agent's own model, reading at most ten pages in about ten minutes."
+"Nothing. It is open source under the AGPL and runs on your agent's own model, reading at most ten pages in about ten minutes."
 msgstr ""
-"Nada. Tiene licencia MIT y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos."
+"Nada. Tiene licencia AGPL y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos."
 
 #: skills.html
 msgid ""
@@ -9838,9 +9854,9 @@ msgstr "La corrección principal estaba solo en el código."
 
 #: skills.html
 msgid ""
-"Then ask your agent: “Is my site ready to launch?” Free and MIT licensed. No account, nothing sent to Duct, no change without your yes."
+"Then ask your agent: “Is my site ready to launch?” Free and open source (AGPL). No account, nothing sent to Duct, no change without your yes."
 msgstr ""
-"Luego pregúntale a tu agente: “¿Está mi sitio listo para el lanzamiento?”. Gratuito y con licencia MIT. Sin cuenta, nada enviado a Duct, ningún cambio sin tu aprobación."
+"Luego pregúntale a tu agente: “¿Está mi sitio listo para el lanzamiento?”. Gratuito y con licencia AGPL. Sin cuenta, nada enviado a Duct, ningún cambio sin tu aprobación."
 
 #: skills.html
 msgid "Up to three fixes, on a yes"
@@ -10064,9 +10080,9 @@ msgstr ""
 
 #: terms.html
 msgid ""
-"<0>You can run every part of it yourself instead.</0> The source is public under the MIT licence and can be built with the backend inside the app, or hosted on your own server. Section 12 governs that, and we hold none of your data when you do"
+"<0>You can run every part of it yourself instead.</0> The source is public under the GNU AGPL-3.0 licence and can be built with the backend inside the app, or hosted on your own server. Section 12 governs that, and we hold none of your data when you do"
 msgstr ""
-"<0>Puedes ejecutar cada parte tú mismo en su lugar.</0> El código fuente es público bajo la licencia MIT y puede construirse con el backend dentro de la app, o alojarse en tu propio servidor. La Sección 12 rige eso, y no conservamos ninguno de tus datos cuando lo haces"
+"<0>Puedes ejecutar cada parte tú mismo en su lugar.</0> El código fuente es público bajo la licencia GNU AGPL-3.0 y puede construirse con el backend dentro de la app, o alojarse en tu propio servidor. La Sección 12 rige eso, y no conservamos ninguno de tus datos cuando lo haces"
 
 #: terms.html
 msgid ""
@@ -10121,9 +10137,15 @@ msgstr ""
 
 #: terms.html
 msgid ""
-"Contributions you submit to the public repository are licensed under the same terms as the project"
+"Contributions you submit to the public repository are licensed under the same terms as the project, with the additional relicensing grant described in the repository's CONTRIBUTING.md"
 msgstr ""
-"Las contribuciones que envíes al repositorio público se licencian bajo los mismos términos que el proyecto"
+"Las contribuciones que envíes al repositorio público se licencian en los mismos términos que el proyecto, con la concesión adicional de cambio de licencia descrita en el CONTRIBUTING.md del repositorio"
+
+#: terms.html
+msgid ""
+"Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 remain available under the MIT licence they were released with"
+msgstr ""
+"Las versiones de escritorio hasta la v0.8.1 y la CLI getduct hasta la 0.1.1 siguen disponibles bajo la licencia MIT con la que se publicaron"
 
 #: terms.html
 msgid ""
@@ -10162,9 +10184,9 @@ msgstr ""
 
 #: terms.html
 msgid ""
-"Duct's source code is published under the MIT licence. That licence — not these Terms — governs your rights to copy, modify, and run the code, and it grants those rights without warranty of any kind."
+"Duct's source code is published under the GNU AGPL-3.0 licence. That licence — not these Terms — governs your rights to copy, modify, and run the code, and it grants those rights without warranty of any kind."
 msgstr ""
-"El código fuente de Duct se publica bajo la licencia MIT. Esa licencia —no estos Términos— rige tus derechos para copiar, modificar y ejecutar el código, y otorga esos derechos sin garantía de ningún tipo."
+"El código fuente de Duct se publica bajo la licencia GNU AGPL-3.0. Esa licencia —no estos Términos— rige tus derechos para copiar, modificar y ejecutar el código, y otorga esos derechos sin garantía de ningún tipo."
 
 #: terms.html
 msgid "Features may change, be added, or be removed without prior notice"
@@ -10197,10 +10219,6 @@ msgid ""
 "Interfere with or disrupt the service or servers, including by circumventing rate limits"
 msgstr ""
 "Interferir o interrumpir el servicio o los servidores, incluso eludiendo los límites de velocidad"
-
-#: terms.html
-msgid "Last updated: October 29, 2026"
-msgstr "Última actualización: 29 de octubre de 2026"
 
 #: terms.html
 msgid ""
@@ -10259,15 +10277,15 @@ msgstr "Términos de Servicio — Duct"
 
 #: terms.html
 msgid ""
-"The Duct name, branding and design are the property of Alleviate Lab. Rights in the source code are as stated in section 12"
+"The AGPL licence covers the code. It does not grant rights to the Duct and Alleviate Lab names, logos or brand, which remain ours. Do not present a modified deployment in a way that suggests it is operated or endorsed by us"
 msgstr ""
-"El nombre, la marca y el diseño de Duct son propiedad de Alleviate Lab. Los derechos sobre el código fuente son los establecidos en la sección 12."
+"La licencia AGPL cubre el código. No otorga derechos sobre los nombres, logotipos o marca de Duct y Alleviate Lab, que siguen siendo nuestros. No presentes una implementación modificada de manera que sugiera que es operada o respaldada por nosotros."
 
 #: terms.html
 msgid ""
-"The MIT licence covers the code. It does not grant rights to the Duct and Alleviate Lab names, logos or brand, which remain ours. Do not present a modified deployment in a way that suggests it is operated or endorsed by us"
+"The Duct name, branding and design are the property of Alleviate Lab. Rights in the source code are as stated in section 12"
 msgstr ""
-"La licencia MIT cubre el código. No otorga derechos sobre los nombres, logotipos o marca de Duct y Alleviate Lab, que siguen siendo nuestros. No presentes una implementación modificada de manera que sugiera que es operada o respaldada por nosotros."
+"El nombre, la marca y el diseño de Duct son propiedad de Alleviate Lab. Los derechos sobre el código fuente son los establecidos en la sección 12."
 
 #: terms.html
 msgid ""
@@ -12941,6 +12959,231 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones publicadas antes del 5 de diciembre de 2026 siguen siendo MIT. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "Sí. La AGPL permite el uso comercial, las modificaciones y la redistribución. Si ofreces una versión modificada como servicio a otros, publicas tus cambios bajo la misma licencia. Las versiones publicadas antes del 5 de diciembre de 2026 siguen siendo MIT. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
+
+#~ msgid ""
+#~ "Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
+#~ msgstr ""
+#~ "Las versiones del código fuente publicadas antes del 5 de diciembre de 2026 siguen disponibles bajo la licencia MIT con la que se publicaron"
+
+#~ msgid "AGPL"
+#~ msgstr "AGPL"
+
+#. meta og:description
+#~ msgid ""
+#~ "Built by one person in Spain because his tools would not talk. MIT, because a thing that reads your whole business should be readable."
+#~ msgstr ""
+#~ "Construido por una persona en España porque sus herramientas no se comunicaban. MIT, porque algo que lee todo tu negocio debería ser legible."
+
+#~ msgid ""
+#~ "I got tired of carrying numbers between tools by hand, so I built the agent that reads them together. It is MIT licensed, because something that reads your whole business should be readable back."
+#~ msgstr ""
+#~ "Me cansé de llevar números entre herramientas a mano, así que creé el agente que las lee juntas. Tiene licencia MIT, porque algo que lee todo tu negocio debería poder leerse también."
+
+#. meta twitter:description
+#~ msgid ""
+#~ "One person in Spain, tools that would not talk, and an agent that reads all of them. Open source, MIT, so you can read it back."
+#~ msgstr ""
+#~ "Una persona en España, herramientas que no se comunicaban y un agente que las lee todas. Código abierto, MIT, para que puedas revisarlo."
+
+#~ msgid ""
+#~ "<0>MIT, the whole product.</0> A desktop app for macOS, Windows and Linux, or a self-host build."
+#~ msgstr ""
+#~ "<0>MIT, el producto completo.</0> Una app de escritorio para macOS, Windows y Linux, o una compilación para autoalojar."
+
+#~ msgid ""
+#~ "n8n is fair-code under its Sustainable Use License. The source is public and self-hosting for your own business is free, but commercial resale is restricted, so it is not open source in the OSI sense. Duct is MIT licensed."
+#~ msgstr ""
+#~ "n8n es fair-code bajo su Licencia de Uso Sostenible. El código fuente es público y el autoalojamiento para tu propio negocio es gratuito, pero la reventa comercial está restringida, por lo que no es código abierto en el sentido de la OSI. Duct tiene licencia MIT."
+
+#~ msgid ""
+#~ "Duct is MIT licensed, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
+#~ msgstr ""
+#~ "Duct tiene licencia MIT, y eso incluye el backend con el que se comunica la app. Alójalo en tu propio servidor, o compila la app de escritorio con el backend integrado, y cada parte del ciclo se ejecuta donde tú decidas. Sin cuenta con nosotros, sin datos con nosotros."
+
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, MIT."
+#~ msgstr ""
+#~ "Pregunta qué contenido convierte. Duct lee Search Console, GA4 y Clarity juntos, audita cualquier URL gratis y planifica las publicaciones de la semana en un tablero. Código abierto, MIT."
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+#~ msgstr ""
+#~ "Gratis con tus propias claves, siempre. Duct tiene licencia MIT: pagas directamente a tu proveedor de modelos, o inicias sesión con el plan ChatGPT que ya tienes. Un plan de pago posterior agrupa los modelos para equipos que prefieren no tener claves; nada abierto hoy se mueve detrás de él. <0>Lo que costará dinero</0> se detalla en la página de código abierto."
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+#~ msgstr ""
+#~ "Gratis con tus propias claves, siempre. Duct tiene licencia MIT: pagas directamente a tu proveedor de modelos o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de pago posterior agrupará los modelos para equipos que prefieran no tener claves; nada de lo que es abierto hoy pasará a ser de pago. Lo que costará dinero se detalla en la página de código abierto."
+
+#~ msgid ""
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, MIT."
+#~ msgstr ""
+#~ "Pregunta por qué se movió el CPA. Duct lee Google Ads, Meta, Apple Search Ads, GA4 y Stripe juntos, propone la pausa o el cambio, y lo aplica cuando lo apruebas. Código abierto, MIT."
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, MIT."
+#~ msgstr ""
+#~ "Pregunta por qué cayó la activación. Duct lee Mixpanel, Clarity, GrowthBook y GA4 juntos y responde con la causa, las fuentes y el cambio que propone. Código abierto, MIT."
+
+#~ msgid "MIT licensed. Self-host or run locally at no cost."
+#~ msgstr "Licencia MIT. Autoalójalo o ejecútalo localmente sin costo."
+
+#~ msgid ""
+#~ "MIT-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."
+#~ msgstr ""
+#~ "Agente de marketing de IA con licencia MIT para análisis de producto y crecimiento entre herramientas. Se ejecuta como una app de escritorio Tauri con tus propias claves de modelo, o autoalojado como un backend FastAPI."
+
+#. meta twitter:description
+#~ msgid ""
+#~ "See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. MIT, your own keys."
+#~ msgstr ""
+#~ "Ve el panorama completo, corrígelo en el mismo momento. Un agente de marketing de IA que lee a la vez anuncios, analítica e ingresos. MIT, tus propias claves."
+
+#~ msgid ""
+#~ "Yes. The core is MIT licensed and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+#~ msgstr ""
+#~ "Sí. El núcleo tiene licencia MIT y así se mantiene. Pagas a tu proveedor de modelos directamente, o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de equipo alojado llegará más tarde; el núcleo permanece abierto."
+
+#~ msgid ""
+#~ "Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. <0>What will cost money</0>."
+#~ msgstr ""
+#~ "Sí. Duct es gratis con tus propias claves de modelo o el plan de ChatGPT que ya tienes, y el núcleo tiene licencia MIT. Un plan de pago posterior agrupará los modelos; nada de lo que es abierto hoy pasará a ser de pago. <0>Qué costará dinero</0>."
+
+#~ msgid ""
+#~ "Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. What will cost money."
+#~ msgstr ""
+#~ "Sí. Duct es gratis con tus propias claves de modelo o el plan de ChatGPT que ya tienes, y el núcleo tiene licencia MIT. Un plan de pago posterior agrupará los modelos; nada de lo que es abierto hoy pasará a ser de pago. Qué costará dinero."
+
+#. meta og:description
+#~ msgid ""
+#~ "An agent that reads your whole business should be one you can read. Duct is MIT end to end: download it, or clone it and run it yourself."
+#~ msgstr ""
+#~ "Un agente que lee todo tu negocio debería ser uno que puedas leer. Duct es MIT de principio a fin: descárgalo, o clónalo y ejecútalo tú mismo."
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct is open source — MIT, self-hostable, bring your own keys"
+#~ msgstr "Duct es código abierto — MIT, autoalojable, usa tus propias claves"
+
+#~ msgid ""
+#~ "Every part of Duct is in one public repository under the MIT license. Download it and we run the service, or clone it and run all of it yourself."
+#~ msgstr ""
+#~ "Cada parte de Duct está en un único repositorio público bajo la licencia MIT. Descárgalo y nosotros ejecutamos el servicio, o clónalo y ejecútalo todo tú mismo."
+
+#. meta twitter:description
+#~ msgid ""
+#~ "MIT end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+#~ msgstr ""
+#~ "MIT de principio a fin. Las claves permanecen en tu llavero. Descárgalo y nosotros ejecutamos el servicio, o clónalo y nada nos toca. Gratis con tus propias claves."
+
+#. meta description
+#~ msgid ""
+#~ "Why Duct is open source: MIT licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
+#~ msgstr ""
+#~ "Por qué Duct es código abierto: MIT de principio a fin, claves de modelo en tu llavero, autoalojamiento en cinco comandos y una respuesta clara a qué costará dinero."
+
+#~ msgid ""
+#~ "Yes. Duct is MIT licensed and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
+#~ msgstr ""
+#~ "Sí. Duct tiene licencia MIT y es gratis con tus propias claves de modelo. Pagas directamente a tu proveedor de modelos o inicias sesión con el plan de ChatGPT que ya tengas."
+
+#~ msgid ""
+#~ "Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "Sí. La licencia MIT permite el uso comercial, las modificaciones y la redistribución. Las excepciones son la documentación de terceros bajo <0>docs/guides</0> y el nombre y la marca de Duct."
+
+#~ msgid ""
+#~ "Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "Sí. La licencia MIT permite el uso comercial, las modificaciones y la redistribución. Las excepciones son la documentación de terceros bajo docs/guides y el nombre y la marca de Duct."
+
+#~ msgid ""
+#~ "An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. MIT licensed."
+#~ msgstr ""
+#~ "Un proyecto de código abierto de Alleviate Lab. Un agente de IA que lee todo tu stack de crecimiento, actúa con tu aprobación y recuerda. Con licencia MIT."
+
+#~ msgid "Licence (MIT)"
+#~ msgstr "Licencia (MIT)"
+
+#~ msgid ""
+#~ "Duct's source code is published under the MIT licence. This policy covers <0>the hosted service we operate</0> at getduct.ai and app.getduct.ai, and the official desktop app we distribute."
+#~ msgstr ""
+#~ "El código fuente de Duct se publica bajo la licencia MIT. Esta política cubre <0>el servicio alojado que operamos</0> en getduct.ai y app.getduct.ai, y la app de escritorio oficial que distribuimos."
+
+#~ msgid "Last updated: November 5, 2026"
+#~ msgstr "Última actualización: 5 de noviembre de 2026"
+
+#~ msgid "<0/> Open source, MIT"
+#~ msgstr "<0/> Código abierto, MIT"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, MIT."
+#~ msgstr ""
+#~ "¿Tu sitio está listo para el lanzamiento? Pregúntale a tu agente. Comprueba lo que promete la página contra lo que hace el código. Sin cuenta, MIT."
+
+#~ msgid ""
+#~ "Nothing. It is MIT licensed and runs on your agent's own model, reading at most ten pages in about ten minutes."
+#~ msgstr ""
+#~ "Nada. Tiene licencia MIT y se ejecuta en el propio modelo de tu agente, leyendo como máximo diez páginas en unos diez minutos."
+
+#~ msgid ""
+#~ "Then ask your agent: “Is my site ready to launch?” Free and MIT licensed. No account, nothing sent to Duct, no change without your yes."
+#~ msgstr ""
+#~ "Luego pregúntale a tu agente: “¿Está mi sitio listo para el lanzamiento?”. Gratuito y con licencia MIT. Sin cuenta, nada enviado a Duct, ningún cambio sin tu aprobación."
+
+#~ msgid ""
+#~ "<0>You can run every part of it yourself instead.</0> The source is public under the MIT licence and can be built with the backend inside the app, or hosted on your own server. Section 12 governs that, and we hold none of your data when you do"
+#~ msgstr ""
+#~ "<0>Puedes ejecutar cada parte tú mismo en su lugar.</0> El código fuente es público bajo la licencia MIT y puede construirse con el backend dentro de la app, o alojarse en tu propio servidor. La Sección 12 rige eso, y no conservamos ninguno de tus datos cuando lo haces"
+
+#~ msgid ""
+#~ "Contributions you submit to the public repository are licensed under the same terms as the project"
+#~ msgstr ""
+#~ "Las contribuciones que envíes al repositorio público se licencian bajo los mismos términos que el proyecto"
+
+#~ msgid ""
+#~ "Duct's source code is published under the MIT licence. That licence — not these Terms — governs your rights to copy, modify, and run the code, and it grants those rights without warranty of any kind."
+#~ msgstr ""
+#~ "El código fuente de Duct se publica bajo la licencia MIT. Esa licencia —no estos Términos— rige tus derechos para copiar, modificar y ejecutar el código, y otorga esos derechos sin garantía de ningún tipo."
+
+#~ msgid "Last updated: October 29, 2026"
+#~ msgstr "Última actualización: 29 de octubre de 2026"
+
+#~ msgid ""
+#~ "The MIT licence covers the code. It does not grant rights to the Duct and Alleviate Lab names, logos or brand, which remain ours. Do not present a modified deployment in a way that suggests it is operated or endorsed by us"
+#~ msgstr ""
+#~ "La licencia MIT cubre el código. No otorga derechos sobre los nombres, logotipos o marca de Duct y Alleviate Lab, que siguen siendo nuestros. No presentes una implementación modificada de manera que sugiera que es operada o respaldada por nosotros."
+
+#~ msgid ""
+#~ "Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
+#~ msgstr ""
+#~ "Doce, integrados: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe y RevenueCat. <0>Qué lee cada uno</0>."
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr ""
+#~ "Doce conectores. Anuncios, analíticas, ingresos y repeticiones de sesión, leídos juntos para una sola pregunta."
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr ""
+#~ "Doce conectores. Anuncios, analíticas, ingresos y repeticiones de sesión, leídos juntos para una sola pregunta. <0>Qué lee cada uno</0>"
+
+#~ msgid ""
+#~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "API de Search Console (searchconsole-v1) · campos auditados 24 sep 2026 · <0>lee la fuente</0>"
 
 #~ msgid "Fields audited Aug 29, 2026"
 #~ msgstr "Campos auditados el 29 de agosto de 2026"

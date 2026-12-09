@@ -210,7 +210,7 @@ BRIDGES = {
     },
     "builders": {
         "headline": "Every rule in this post is a file you can read.",
-        "body": "Duct is an open-source agent for product and growth teams. Its loop, approval policy, eval gate and memory live in one MIT-licensed repository, next to the tests that hold them. Read it, fork it, or run it with your own keys.",
+        "body": "Duct is an open-source agent for product and growth teams. Its loop, approval policy, eval gate and memory live in one AGPL-licensed repository, next to the tests that hold them. Read it, fork it, or run it with your own keys.",
         "actions": f'<a href="{REPO_URL}" class="btn btn-orange" rel="noopener">Star Duct on GitHub</a><a href="/download" class="duct-bridge-link" data-duct-download>Download Duct&nbsp;↓</a>',
         "shot": "review-card",
         "alt": "A change set waiting for approval: two changes will apply, one is held because it breaks the budget guardrail",
@@ -969,7 +969,7 @@ def render_page(slug: str, fm: dict[str, str], body: str, siblings: list[dict]) 
   <img class="post-author-avatar" src="https://github.com/5hirish.png" width="64" height="64" loading="lazy" alt="{AUTHOR['name']}"/>
   <div>
     <p class="post-author-name">{AUTHOR['name']}</p>
-    <p class="post-author-bio">Product manager and engineer in Spain. I maintain <a href="{REPO_URL}" rel="noopener">Duct</a>, an open-source AI agent that reads across your product and growth stack. MIT licensed, runs on your own machine.</p>
+    <p class="post-author-bio">Product manager and engineer in Spain. I maintain <a href="{REPO_URL}" rel="noopener">Duct</a>, an open-source AI agent that reads across your product and growth stack. Open source (AGPL), runs on your own machine.</p>
     <div class="post-author-links">
       <a href="https://github.com/5hirish" rel="noopener">GitHub</a>
       <a href="https://x.com/5hirish" rel="noopener">X</a>

@@ -52,12 +52,14 @@ redeploy. See ``agents/core/session.py`` for the port this implements.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
 from typing import Any, Callable
 from uuid import UUID, uuid4
 
 from agents.core.connector_tools import build_connector_tools_lc
+from agents.core.deferred_tools import deferred_tools
 from agents.core.activity import activity_hooks, announce_context
 from agents.core.deep_session import (
     subagent_middleware,
@@ -70,6 +72,7 @@ from agents.core.deep_session import (
     inspect_thread,
     recorder_tool_hooks,
     subagent_step_hooks,
+    task_brief_middleware,
 )
 from agents.core import device
 from agents.core.device_backend import DeviceBackend
@@ -87,9 +90,12 @@ from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
-from agents.insights.report import parse_report
-from agents.insights.data_tools import build_data_tools_lc
+from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
+from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
+from agents.insights.report_tools import build_report_tools_lc
+from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
 from agents.insights.subagents import (
+    VERIFY_SUBAGENT_NAME,
     build_general_purpose_subagent,
     build_verify_subagent,
     pick_read_tools,
@@ -98,7 +104,11 @@ from agents.insights.prompts.autonomous import (
     CAPABILITIES_PHASE_3,
     CAPABILITIES_UNATTENDED,
     DELIVERABLE_BRIEF,
-    DELIVERABLE_REPORT,
+    DELIVERABLE_RUN,
+    TOOLSET_CHANGES,
+    TOOLSET_GUIDANCE,
+    TOOLSET_HELPERS,
+    TOOLSET_REPORT,
     build_insights_system_prompt,
     build_insights_user_prompt,
     deliverable_format_block,
@@ -152,10 +162,12 @@ LIMITS = RunLimits(
 # shared session's (agents/core/deep_session.py); tests read them from here.
 __all__ = ["AutonomousInsightsRunner", "FILESYSTEM_TOOLS", "LIMITS", "ReportResult", "SUMMARIZATION_FLOOR_TOKENS"]
 
-# How many times a refused report payload goes back to the model. One is
-# enough in practice (a trailing comma, a string where a number goes); two
-# bounds the cost of a model that cannot write JSON at all.
-REPORT_REPAIR_TURNS = 2
+# How many times a refused run goes back to the model: once. What a schema
+# refuses is named exactly (``/queries/rows/0/ctr: 4.2 is greater than the
+# maximum of 1``), so the
+# second try is a correction and not a guess; a run that fails it twice is a
+# model that cannot fill this artifact, and a third try is the person's money.
+RUN_REPAIR_TURNS = 1
 
 
 @dataclass
@@ -166,6 +178,8 @@ class ReportResult:
     problems: list[str] = field(default_factory=list)
     versions: int = 0
     repaired: bool = False
+    #: For a run of an artifact: what was taken out so it fits, one line each.
+    adjusted: list[str] = field(default_factory=list)
 
 
 # How long a session waits for a follow-up before closing itself. Matches audit
@@ -273,7 +287,7 @@ class AutonomousInsightsRunner:
         those decisions.
 
         ``deliverable`` picks the contract the prompt ends with: a brief, or
-        the Analytics tab's report (``agents/insights/report.py``).
+        a growth report's run (``agents/insights/artifact_run.py``).
 
         ``connected_tools`` mounts the user's MCP servers. ``None`` keeps the
         rule interactive sessions have always had (mounted when there is a
@@ -308,6 +322,13 @@ class AutonomousInsightsRunner:
                 thinking=self._thinking, cache_key=cache_key,
             )
 
+        # A chat that answers in a brief: the one shape that sizes the work to
+        # the question. Everything it changes (the prompt's wording, the
+        # catalog in the turn, the tool sets loaded on request, the verifier's
+        # coverage) hangs off this flag, so an unattended run is built exactly
+        # as it was before the lane existed.
+        chat = interactive and deliverable == DELIVERABLE_BRIEF
+
         tools: list[Any] = []
         if remember:
             async def _on_memory_written(entry: dict) -> None:
@@ -337,6 +358,12 @@ class AutonomousInsightsRunner:
             emit=emit,
             log_prefix="insights-v1",
             pause=interrupt_pause if interactive and session is not None else None,
+            # What the listed sources hold: a chat's opening turn carries it,
+            # and a source connected mid-chat gets it from the tool. Any other
+            # run reads every catalog in its system prompt.
+            describe_sources=(
+                (lambda rows: {"entity_catalogs": reachable_catalogs_block(rows)}) if chat else None
+            ),
         )
         # Tools the session's user connected over MCP (agents/core/mcp_tools.py),
         # theirs and never the project owner's. Interactive sessions only: a scheduled brief has nobody to approve a
@@ -370,8 +397,17 @@ class AutonomousInsightsRunner:
             compress=compress,
             log_prefix="insights-v1",
             replay=replay,
+            # A live chat only: choosing an account is a write to the project,
+            # and an unattended run makes none with nobody there to see it.
+            auto_account=interactive and session is not None and replay is None,
         )
         tools += data_tools
+        # A run that fills an artifact reads how to from a skill
+        # (agents/artifacts). Mounted for that run alone: in a chat there is
+        # nothing yet for the one skill to be used for, and a tool with no use
+        # is a tool the model tries.
+        if deliverable == DELIVERABLE_RUN:
+            tools += build_skill_tools_lc(log_prefix="insights-v1")
 
         # Acting. The agent proposes; whether a proposal applies without a
         # click is decided in service/execution/policy.py and never here —
@@ -391,6 +427,80 @@ class AutonomousInsightsRunner:
                 log_prefix="insights-v1",
             )
             tools += execution_tools
+
+        # A report the agent designs for a question no shipped report answers
+        # (agents/artifacts/runtime.py). A chat only: an unattended run fills
+        # a shipped artifact, and the person is here to keep what it builds.
+        report_tools: list[Any] = []
+        if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None:
+            async def _on_report(card: dict) -> None:
+                await emit({"event": AgentEvent.ARTIFACT_UPDATED, "artifact": card})
+
+            def _on_built(facts: dict) -> None:
+                from service.analytics import capture_event
+
+                capture_event("artifact_created", {"origin": "runtime", "agent": "insights", **facts})
+
+            report_tools = build_report_tools_lc(
+                project_id,
+                user_id=user_id,
+                conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS),
+                on_artifact=_on_report,
+                on_built=_on_built,
+            )
+            tools += report_tools
+
+        # Helpers the model describes itself (agents/insights/spawn.py): a
+        # live chat only, where someone watches what they read. Built after
+        # BuildReport so an edit_report helper can be given it, and before
+        # AskUserQuestion, which no helper may have.
+        spawn_tools: list[Any] = []
+        if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None and replay is None:
+            from agents.insights.spawn_tools import build_spawn_tool_lc
+
+            spawn_tools = build_spawn_tool_lc(
+                tools=list(tools),
+                llm=verify_llm or llm,
+                model=(self._verify[1] if verify_llm is not None and self._verify else self.model),
+                emit=emit,
+                limits=LIMITS,
+                identity="" if injected_llm else credential_identity(self._api_key),
+                provider=None if injected_llm else self.provider,
+                on_done=_helper_finished,
+                prior_spend=_helper_spend(conversation_id),
+            )
+            tools += spawn_tools
+
+        # The sets a chat loads on request (agents/core/deferred_tools.py):
+        # changes, the designed report and helpers. Everything a lookup needs
+        # stays mounted. Chats only: an unattended run has no slow first
+        # answer to protect, and its prompt and tools stay as they were.
+        # After Spawn, so no helper is ever handed LoadTools.
+        toolsets = {
+            TOOLSET_CHANGES: execution_tools,
+            TOOLSET_REPORT: report_tools,
+            TOOLSET_HELPERS: spawn_tools,
+        }
+        deferred: tuple[str, ...] = ()
+        own_middleware: list[Any] = []
+        if chat:
+            load_tools, hide_unloaded = deferred_tools(
+                {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()},
+                log_prefix="insights-v1",
+            )
+            tools += load_tools
+            own_middleware += hide_unloaded
+            deferred = tuple(name for name, members in toolsets.items() if members and load_tools)
+
+        # What this project's sources can answer, appended to the verifier's
+        # task so it stops fetching to find out (checks.coverage_block). With
+        # the chat's verifier only: the other wording never reads the block.
+        async def _verify_coverage() -> str:
+            return await asyncio.to_thread(verify_coverage_block, project_id, user_id)
+
+        if chat:
+            own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
 
         if interactive and session is not None and emit is not None:
             tools.append(
@@ -432,7 +542,11 @@ class AutonomousInsightsRunner:
             ),
             can_execute=bool(execution_tools),
             can_use_connected_tools=bool(mcp_tools),
+            can_build_reports=bool(report_tools),
+            can_spawn=bool(spawn_tools),
             deliverable=deliverable,
+            sized=chat,
+            deferred=deferred,
         )
         if on_system_prompt is not None:
             on_system_prompt(prompt_text)
@@ -449,7 +563,7 @@ class AutonomousInsightsRunner:
             # the pause tools included (agents/insights/subagents/general_purpose.py).
             # On the verifier's cheaper model when one was resolved.
             subagents=[
-                build_verify_subagent(data_tools, model=verify_llm, middleware=guards),
+                build_verify_subagent(data_tools, model=verify_llm, middleware=guards, chat=chat),
                 build_general_purpose_subagent(pick_read_tools(tools), model=verify_llm or llm, middleware=guards),
             ],
             system_prompt=prompt_text,
@@ -457,6 +571,7 @@ class AutonomousInsightsRunner:
             session=session,
             fallbacks=fallbacks,
             planning=False,  # see the module docstring
+            middleware=own_middleware,
             # Same condition as the fallback chain, for the same reason: a
             # caller that handed us its own model handed us no credential, so
             # there is nobody to cool down when the provider says no.
@@ -762,7 +877,8 @@ class AutonomousInsightsRunner:
         *,
         llm: Any = None,
         prompt: str,
-        report_plan: str,
+        artifact_plan: str,
+        artifact_id: str,
         template: str = "",
         business_context: str = "",
         user_context: str = "",
@@ -774,25 +890,34 @@ class AutonomousInsightsRunner:
         connected_tools: bool = False,
         compress: bool = True,
         start_version: int = 0,
-        repair_turns: int = REPORT_REPAIR_TURNS,
+        repair_turns: int = RUN_REPAIR_TURNS,
+        parse: Callable[[str], ParsedRun] | None = None,
     ) -> ReportResult:
-        """One unattended turn that writes the Analytics tab's report.
+        """One unattended turn that writes a growth report: a run of the
+        template's artifact (#645, #646).
 
-        The same agent and tools as ``run_once``, two differences: the prompt
-        ends with the report contract instead of the brief's, and the closing
-        tag is parsed against ``GrowthReport`` rather than stored as prose.
-        A payload the schema refuses is not lost quietly: the problems go
-        back to the model as one more turn on the same thread ("the report
-        did not validate: …, write the whole object again"), up to
-        ``repair_turns`` times, because the alternative is a tab that says
-        "generating" and then nothing. The thread is new each run: a report
-        is a snapshot, not a conversation.
+        The same agent and tools as ``run_once``, three differences: the
+        prompt ends with the run contract instead of the brief's, the
+        artifact's plan and data schema ride in the user turn
+        (``artifact_plan``, ``prompts/autonomous.artifact_plan_block``), and
+        the closing tag is a run held to that schema
+        (``agents/insights/artifact_run.py``). A run the schema refuses is not
+        lost quietly: the exact problems go back to the model as one more turn
+        on the same thread, up to ``repair_turns`` times. A run that still
+        fails is not emitted, so nothing is stored and the person keeps the
+        report they had. The thread is new each run: a report is a snapshot,
+        not a conversation.
 
         ``emit`` is wrapped by ``ArtifactPersister`` upstream, so emitting
-        ARTIFACT_VERSION with the validated report is what stores it.
+        ARTIFACT_VERSION with the validated run is what stores it.
         ``start_version`` is the version the template's artifact group already
         holds, so a refresh is v(n+1) of the same group rather than a
         collision on ``(group_id, version)`` that drops the new report.
+
+        ``parse`` reads a payload into a run when the artifact is not one Duct
+        ships: a report the agent designed is held to the schema its own
+        sections derive (``artifact_run.parse_designed_run``), and the caller's
+        ``emit`` stores it, because no registered artifact describes it.
         """
         agent = self.build_agent(
             llm=llm,
@@ -805,32 +930,36 @@ class AutonomousInsightsRunner:
             # A report proposes nothing: the tab reads, the chat acts.
             execute=False,
             compress=compress,
-            deliverable=DELIVERABLE_REPORT,
+            deliverable=DELIVERABLE_RUN,
             connected_tools=connected_tools,
         )
         result = ReportResult(versions=start_version)
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
-            parsed = parse_report(raw)
-            if parsed.ok:
-                result.report = parsed.report.model_dump()
-                result.problems = []
-                result.versions += 1
-                await emit({
-                    "event": AgentEvent.ARTIFACT_VERSION,
-                    "version_id": result.versions,
-                    "label": "Report" if result.versions - start_version == 1 else f"Report, take {result.versions - start_version}",
-                    "payload": {
-                        "title": parsed.report.title,
-                        "format": "report",
-                        "template": template,
-                        "report": result.report,
-                    },
-                })
-                logger.info("insights: report %r, %d blocks", parsed.report.title, len(parsed.report.blocks))
-            else:
+            parsed = parse(raw) if parse is not None else parse_run(raw, artifact_id)
+            result.adjusted = parsed.adjusted
+            if not parsed.ok:
                 result.problems = parsed.problems
-                logger.warning("insights: report payload refused — %s", "; ".join(parsed.problems)[:400])
+                logger.warning("insights: run of %s refused — %s", artifact_id, "; ".join(parsed.problems)[:400])
+                return
+            result.report = parsed.run
+            result.problems = []
+            result.versions += 1
+            take = result.versions - start_version
+            await emit({
+                "event": AgentEvent.ARTIFACT_VERSION,
+                "version_id": result.versions,
+                "label": "Report" if take == 1 else f"Report, take {take}",
+                "payload": {
+                    "title": parsed.title,
+                    "format": RUN_FORMAT,
+                    "template": template,
+                    "artifact_id": artifact_id,
+                    "run": parsed.run,
+                    "adjusted": parsed.adjusted,
+                },
+            })
+            logger.info("insights: run of %s %r, %d adjusted", artifact_id, parsed.title, len(parsed.adjusted))
 
         thread_id = str(uuid4())
         config = {"configurable": {"thread_id": thread_id}, "recursion_limit": LIMITS.recursion}
@@ -852,7 +981,7 @@ class AutonomousInsightsRunner:
                 user_context=user_context,
                 memory=memory,
                 data_sources=data_sources,
-                report_plan=report_plan,
+                artifact_plan=artifact_plan,
             ),
             **common,
         )
@@ -865,14 +994,40 @@ class AutonomousInsightsRunner:
         return result
 
 
+def _helper_spend(conversation_id: UUID | None) -> Callable | None:
+    """What this conversation's helpers spent before this session, for the
+    helper budget (agents/insights/spawn.py): the chat's own usage rows. A
+    session with no conversation yet has no earlier ones."""
+    if conversation_id is None:
+        return None
+
+    async def _read() -> float:
+        from agents.insights.spawn import HELPER_SCOPE
+        from service.usage import scope_spend_usd
+
+        return await asyncio.to_thread(scope_spend_usd, conversation_id, HELPER_SCOPE)
+
+    return _read
+
+
+def _helper_finished(facts: dict) -> None:
+    """One helper is done (agents/insights/spawn_tools.py): counts only, for
+    the read on whether helpers get used and what a fan-out costs."""
+    from service.analytics import capture_event
+
+    capture_event("helper_finished", {"agent": "insights", **facts})
+
+
 def _repair_prompt(problems: list[str]) -> str:
     listed = "\n".join(f"- {p}" for p in problems) or "- the payload was not a JSON object"
     return (
-        "The report you wrote did not validate, so the app could not draw it:\n"
+        "The run you wrote does not fit the artifact's data schema, so the app could not "
+        "draw it. Each line is where and what:\n"
         f"{listed}\n\n"
-        "Write the whole report again inside <duct_artifact> … </duct_artifact> with "
-        "`format: report`, as one JSON object and nothing else — the same numbers, the "
-        "same blocks, with these problems fixed. Do not fetch anything again."
+        "Write the whole run again inside <duct_artifact> … </duct_artifact> with "
+        "`format: run`, as one JSON object and nothing else: the same numbers, with these "
+        "fixed. Do not fetch anything again. This is the one retry: if it still does not "
+        "fit, nothing is stored."
     )
 
 

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="../assets/apple-icon.svg"/>
+<title>Agent ports and the event contract — Duct docs</title>
+<link rel="canonical" href="https://getduct.ai/docs/agent-ports-and-events"/>
+<meta name="description" content="The harness boundary of Duct&#x27;s agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each."/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="article"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:url" content="https://getduct.ai/docs/agent-ports-and-events"/>
+<meta property="og:title" content="Agent ports and the event contract — Duct docs"/>
+<meta property="og:description" content="The harness boundary of Duct&#x27;s agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each."/>
+<meta property="og:image" content="https://getduct.ai/assets/og/docs-agent-ports-and-events.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta property="article:modified_time" content="2026-12-09T00:00:00+00:00"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Agent ports and the event contract — Duct docs"/>
+<meta name="twitter:description" content="The harness boundary of Duct&#x27;s agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each."/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/docs-agent-ports-and-events.jpg"/>
+<link rel="stylesheet" href="../assets/duct.css"/>
+<script src="../assets/config.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "inLanguage": "en",
+  "headline": "Agent ports and the event contract",
+  "description": "The harness boundary of Duct's agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each.",
+  "url": "https://getduct.ai/docs/agent-ports-and-events",
+  "dateModified": "2026-12-09T00:00:00+00:00",
+  "author": {
+    "@type": "Person",
+    "name": "Shirish Kadam",
+    "url": "https://shirishkadam.com",
+    "sameAs": [
+      "https://github.com/5hirish",
+      "https://x.com/5hirish",
+      "https://youtube.com/@5hirish"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Duct",
+    "url": "https://getduct.ai"
+  },
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "name": "Documentation",
+    "url": "https://getduct.ai/docs/"
+  },
+  "license": "https://github.com/5hirish/duct/blob/main/LICENSE"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "inLanguage": "en",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://getduct.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://getduct.ai/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Agent ports and the event contract",
+      "item": "https://getduct.ai/docs/agent-ports-and-events"
+    }
+  ]
+}
+</script>
+<style>
+.doc-header { max-width: 760px; margin: 0 auto; padding: 72px 24px 0; }
+.doc-header .tag { margin-bottom: 18px; }
+.doc-header h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 42px); line-height: 1.15; color: var(--navy); margin-bottom: 16px; letter-spacing: -.5px; }
+.doc-meta { font-size: 13px; color: var(--navy-3); display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+.doc-meta a { color: var(--navy-2); text-decoration: none; border-bottom: 1px solid var(--border); }
+.doc-meta a:hover { border-color: var(--navy); }
+.doc-lede { max-width: 760px; margin: 0 auto; padding: 0 24px; font-size: 16px; font-weight: 300; line-height: 1.7; color: var(--navy-3); }
+.doc-toc { max-width: 760px; margin: 28px auto 0; padding: 20px 24px; }
+.doc-toc-inner { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 22px; background: var(--off); }
+.doc-toc-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--navy-3); margin-bottom: 10px; }
+.doc-toc ol, .doc-toc ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.doc-toc ul { list-style: none; padding-left: 0; }
+.doc-toc li { font-size: 14px; line-height: 1.6; margin: 0 0 4px; break-inside: avoid; }
+.doc-toc a { color: var(--navy-2); text-decoration: none; }
+.doc-toc a:hover { color: var(--orange); }
+.prose { max-width: 760px; padding-top: 24px; }
+.prose h2, .prose h3 { scroll-margin-top: 88px; }
+.prose h2 code, .prose h3 code { font-size: .8em; }
+.table-wrap { overflow-x: auto; margin: 0 0 28px; -webkit-overflow-scrolling: touch; width: min(1040px, 100vw - 48px); position: relative; left: 50%; transform: translateX(-50%); }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.55; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--navy-3); font-weight: 300; }
+.prose th { font-weight: 600; color: var(--navy); border-bottom: 2px solid var(--border); white-space: nowrap; }
+.prose th code { white-space: nowrap; }
+.prose tbody tr:hover td { background: var(--off); }
+.doc-nav { display: flex; justify-content: space-between; gap: 24px; max-width: 760px; margin: 0 auto; padding: 8px 24px 72px; }
+.doc-nav a { font-size: 14px; font-weight: 500; color: var(--navy-3); text-decoration: none; max-width: 46%; }
+.doc-nav a:hover { color: var(--navy); }
+.doc-nav-next { margin-left: auto; text-align: right; }
+.doc-frame-wrap { max-width: 1240px; margin: 28px auto 0; padding: 0 24px 24px; }
+.doc-frame { display: block; width: 100%; height: max(640px, min(1400px, calc(100vh - 96px))); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--off); }
+.doc-frame-actions { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; }
+.doc-frame-actions a { color: var(--navy-2); text-decoration: none; border-bottom: 1px solid var(--border); }
+.doc-frame-actions a:hover { border-color: var(--navy); }
+.doc-list { max-width: 760px; margin: 0 auto; padding: 40px 24px 96px; }
+.doc-item { display: block; text-decoration: none; color: inherit; padding: 26px 0; border-bottom: 1px solid var(--border); }
+.doc-item:first-child { border-top: 1px solid var(--border); }
+.doc-item .tag { font-size: 11px; margin-bottom: 8px; }
+.doc-item h2 { font-family: var(--serif); font-size: 22px; line-height: 1.25; color: var(--navy); margin: 0 0 8px; transition: color .15s; }
+.doc-item:hover h2 { color: var(--orange); }
+.doc-item p { font-size: 15px; font-weight: 300; line-height: 1.65; color: var(--navy-3); margin: 0 0 10px; }
+.doc-item-meta { font-size: 12px; color: var(--navy-3); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+@media (max-width: 640px) {
+  .doc-toc ol, .doc-toc ul { columns: 1; }
+  .doc-nav { flex-direction: column; gap: 12px; }
+  .doc-nav a { max-width: 100%; }
+  .doc-nav-next { margin-left: 0; text-align: left; }
+  .doc-frame { height: max(560px, calc(100vh - 120px)); }
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<!-- GENERATED FILE — edit docs/engineering/agent-ports-and-events.md and run scripts/build_docs.py -->
+<nav id="nav" aria-label="Main navigation">
+<div style="display:flex;align-items:center;gap:10px">
+<a href="/" class="logo">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<span style="font-size:12px;font-weight:500;color:var(--navy-3);letter-spacing:.02em">docs</span>
+</div>
+<div class="nav-links">
+<div class="nav-dropdown">
+  <a href="/#use-cases" class="nav-link">Solutions</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/for-product-intelligence" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-column"/></svg></span>
+      <span class="dm-text"><strong>PMs &amp; growth teams</strong><span>Why did signups drop? Read across analytics, ads and revenue</span></span>
+    </a>
+    <a href="/for-organic-growth" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sprout"/></svg></span>
+      <span class="dm-text"><strong>SEO &amp; content teams</strong><span>Search Console, GA4 and the audit, in one place</span></span>
+    </a>
+    <a href="/for-paid-ads" class="dm-item">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#megaphone"/></svg></span>
+      <span class="dm-text"><strong>Performance marketers</strong><span>Spend against retention and revenue, not ROAS alone</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg></span>
+      <span class="dm-text"><strong>Sales / RevOps</strong><span>Pipeline &amp; revenue intelligence</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart"/></svg></span>
+      <span class="dm-text"><strong>E-commerce / DTC</strong><span>ROAS, LTV &amp; retention synthesis</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+    <span class="dm-item disabled" aria-disabled="true">
+      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#handshake"/></svg></span>
+      <span class="dm-text"><strong>Customer Success</strong><span>Early churn &amp; health score signals</span></span>
+      <span class="tag-soon">Soon</span>
+    </span>
+  </div>
+  </div>
+</div>
+<div class="nav-dropdown">
+  <a href="/tools/" class="nav-link">Free Tools</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/tools/utm-builder" class="dm-item">
+      <span class="dm-text"><strong>UTM Builder</strong><span>Build GA4-compliant UTM links with live preview</span></span>
+    </a>
+    <a href="/tools/ctr-calculator" class="dm-item">
+      <span class="dm-text"><strong>CTR Calculator</strong><span>Click-through rate from impressions and clicks</span></span>
+    </a>
+    <a href="/tools/cpc-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPC Calculator</strong><span>Cost per click from spend and volume</span></span>
+    </a>
+    <a href="/tools/cpm-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPM Calculator</strong><span>Cost per 1,000 impressions</span></span>
+    </a>
+    <a href="/tools/engagement-rate-calculator" class="dm-item">
+      <span class="dm-text"><strong>Engagement Rate Calculator</strong><span>Engagement vs followers, reach, or impressions</span></span>
+    </a>
+    <a href="/tools/roas-calculator" class="dm-item">
+      <span class="dm-text"><strong>ROAS Calculator</strong><span>Return on ad spend from revenue and spend</span></span>
+    </a>
+    <a href="/tools/marketing-roi-calculator" class="dm-item">
+      <span class="dm-text"><strong>Marketing ROI Calculator</strong><span>ROI and profit from campaign spend vs revenue</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <a href="/tools/" class="dm-item">
+      <span class="dm-text"><strong>See all tools</strong><span>SaaS metrics, CAC/LTV, CPA, weekly brief, and more</span></span>
+    </a>
+  </div>
+  </div>
+</div>
+<a href="/integrations/" class="nav-link">Integrations</a>
+<a href="/#how" class="nav-link">How it works</a>
+<a href="/blog/" class="nav-link">Blog</a>
+<a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
+<a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
+<div class="nav-lang" data-duct-lang-menu>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list" aria-label="Language"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<div class="nav-lang-menu" id="nav-lang-list">
+<div class="dropdown-menu-inner">
+<a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
+<a class="nav-lang-item" href="/es/" hreflang="es" lang="es" data-duct-lang-link="es" data-code="ES">Español</a>
+<a class="nav-lang-item" href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-duct-lang-link="pt-br" data-code="PT">Português (Brasil)</a>
+<a class="nav-lang-item" href="/de/" hreflang="de" lang="de" data-duct-lang-link="de" data-code="DE">Deutsch</a>
+<a class="nav-lang-item" href="/ja/" hreflang="ja" lang="ja" data-duct-lang-link="ja" data-code="JA">日本語</a>
+<a class="nav-lang-item" href="/zh-cn/" hreflang="zh-CN" lang="zh-CN" data-duct-lang-link="zh-cn" data-code="ZH">简体中文</a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<main id="main-content">
+<header class="doc-header">
+<p class="tag">Docs · Reference</p>
+<h1>Agent ports and the event contract</h1>
+<div class="doc-meta">
+<span>Updated 2026-12-09</span>
+<span>Shirish Kadam, Claude</span>
+<a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-ports-and-events.md" rel="noopener">Source: docs/engineering/agent-ports-and-events.md</a>
+<a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-ports-and-events.md" rel="noopener">Edit on GitHub</a>
+</div>
+</header>
+<nav class="doc-toc" aria-label="On this page">
+<div class="doc-toc-inner">
+<p class="doc-toc-title">On this page</p>
+<ol>
+<li><a href="#at-a-glance">At a glance</a></li>
+<li><a href="#a-framework-touches-duct-through-six-ports">A framework touches Duct through six ports</a></li>
+<li><a href="#a-port-is-earned-on-the-second-implementation">A port is earned on the second implementation</a></li>
+<li><a href="#why-a-seam-not-a-framework">Why a seam, not a framework</a></li>
+<li><a href="#events-are-mapped-to-ag-ui-never-renamed">Events are mapped to AG-UI, never renamed</a></li>
+<li><a href="#failures-travel-as-a-code-never-an-exception">Failures travel as a code, never an exception</a></li>
+<li><a href="#mid-turn-messages-are-steered-or-queued-never-refused">Mid-turn messages are steered or queued, never refused</a></li>
+<li><a href="#artifacts-not-reports">Artifacts, not reports</a></li>
+<li><a href="#any-openai-compatible-gateway-is-a-config-entry">Any OpenAI-compatible gateway is a config entry</a></li>
+<li><a href="#observability-is-duct-s-job">Observability is Duct&#x27;s job</a></li>
+<li><a href="#reference">Reference</a></li>
+</ol>
+</div>
+</nav>
+
+<article class="prose">
+<p><strong>Status:</strong> implemented. Source of truth is the code: <a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/ports/__init__.py"><code>ports/__init__.py</code></a> declares the ports; <a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/events.py"><code>events.py</code></a> holds the vocabulary and the AG-UI map.</p>
+<p>Duct rents an agent framework and does not marry one. This page explains the six seams that keep that true and publishes the event contract the app reads. For anyone adding a runner, changing an event or swapping frameworks.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<ul>
+<li><strong>Six ports, one framework behind them.</strong> Tools, events, pauses, artifacts, session state and model transport.</li>
+<li><strong>The durable assets never see a framework.</strong> Prompts, tools, schemas and the artifact contract are plain Python.</li>
+<li><strong>Events are mapped to AG-UI, failures travel as a code.</strong> The wire names are the app's contract; exception text never reaches a browser.</li>
+<li><strong>One test holds the line.</strong> A framework import outside the adapters, or an event with no AG-UI meaning, fails the build.</li>
+</ul>
+<h2 id="a-framework-touches-duct-through-six-ports">A framework touches Duct through six ports</h2>
+<p>Inside a port the framework is as framework-shaped as it likes; what crosses it has Duct's shape and follows a multi-vendor standard.</p>
+<div class="table-wrap" role="region" aria-label="Table: Port, What crosses it, Today" tabindex="0"><table>
+<thead><tr><th scope="col">Port</th><th scope="col">What crosses it</th><th scope="col">Today</th></tr></thead>
+<tbody>
+<tr><td><strong>Tools</strong></td><td>A plain function plus its description</td><td>A thin binder per framework</td></tr>
+<tr><td><strong>Events out</strong></td><td>Duct's event vocabulary, via an emitter</td><td>The LangChain stream translator</td></tr>
+<tr><td><strong>Human in the loop</strong></td><td>Pause, ask, return the answer</td><td>An in-process future (audit); a checkpointed interrupt (insights, content)</td></tr>
+<tr><td><strong>Artifacts</strong></td><td>A streaming tag, a parser, a persister</td><td>Framework-neutral by construction</td></tr>
+<tr><td><strong>Session and state</strong></td><td>A live registry; the conversation id as the thread</td><td>A LangGraph checkpointer (Postgres, SQLite, memory)</td></tr>
+<tr><td><strong>Model transport</strong></td><td>Provider, model and engine registries</td><td>Five native packages; one compatible shape for gateways</td></tr>
+</tbody>
+</table></div>
+<h2 id="a-port-is-earned-on-the-second-implementation">A port is earned on the second implementation</h2>
+<blockquote><p><strong>Rule:</strong> write the adapter on the second implementation, not the first. One implementation is a guess; two are a fact.</p></blockquote>
+<p>The pause port is the example. For a year the only way to park a run was an in-process future that dies with its worker. When insights moved onto LangGraph's interrupt, the protocol was declared from two real implementations, and the tools stopped knowing which one they held.</p>
+<p>The checkpointed one survives a redeploy and re-shows the waiting question on resume. Every port now has one adapter; two frameworks have already left through these seams.</p>
+<h2 id="why-a-seam-not-a-framework">Why a seam, not a framework</h2>
+<p>Agent frameworks are the fastest-churning, least-differentiated layer. The deep-agent library Duct rents is 0.x with no stability policy, so it is pinned exactly and gated by a test.</p>
+<p>There is deliberately no shared "harness interface". Frameworks differ in capability, not only in API shape: take the intersection and you lose sub-agents, a filesystem, skills and compaction; take the union and you are writing a framework.</p>
+<p>So the question is how small a surface the framework touches. LangChain is layered: the lower the rung, the firmer the promise.</p>
+<div class="table-wrap" role="region" aria-label="Table: Rung, Runs" tabindex="0"><table>
+<thead><tr><th scope="col">Rung</th><th scope="col">Runs</th></tr></thead>
+<tbody>
+<tr><td>Long-term support (1.x)</td><td>Audit</td></tr>
+<tr><td>Deep-agent library (0.x, pinned)</td><td>Insights, content</td></tr>
+</tbody>
+</table></div>
+<p>Abandon the top rung tomorrow and one file breaks, the shared session loop; the fallback is one rung down, not a rewrite.</p>
+<h2 id="events-are-mapped-to-ag-ui-never-renamed">Events are mapped to AG-UI, never renamed</h2>
+<p>Duct's event names predate AG-UI and mostly agree. Renaming them would break every consumer to buy nothing, so a table maps each event to its AG-UI meaning; domain events no protocol covers map to <code>Custom</code>.</p>
+<p>That table is the whole adapter: an AG-UI endpoint is a short translation over it, and the boundary test fails when an event is missing.</p>
+<h2 id="failures-travel-as-a-code-never-an-exception">Failures travel as a code, never an exception</h2>
+<p>A failed step or run carries a code, a retryable flag and a one-sentence error. One classifier assigns the code from the exception's class and status, looking through wrappers, and decides retries: a rate limit backs off, a rejected key fails at once.</p>
+<p>The app maps the code to copy and an action; the recorder writes run status and error on the conversation, so a thread list badges "Needs you" or "Failed" before anyone opens it.</p>
+<blockquote><p><strong>Why:</strong> the raw message has carried request ids, and once a URL with a key in it. It goes to the log, never the browser.</p></blockquote>
+<h2 id="mid-turn-messages-are-steered-or-queued-never-refused">Mid-turn messages are steered or queued, never refused</h2>
+<p>A session that can steer hands the message to the model at its next call, checkpointed with the thread; one that cannot holds it for the next turn. The app marks the row "queued" until an event names it consumed.</p>
+<h2 id="artifacts-not-reports">Artifacts, not reports</h2>
+<p>The streaming tag is named for artifacts, not reports: content streams plans and post drafts through the same tag, and the store versions them all alike.</p>
+<p>The mechanism (tag, events, parser, persister) says artifact; the value layer (the <code>kind</code> column, the audit schema) says report, because that artifact really is one. Renaming <code>kind</code> would carry no information and cost a data migration.</p>
+<h2 id="any-openai-compatible-gateway-is-a-config-entry">Any OpenAI-compatible gateway is a config entry</h2>
+<p>OpenRouter now runs on its own first-party package, for routing preferences and a reasoning parameter the bare shape cannot carry. The compatible shape is still the port: any other gateway is served as chat completions at its base URL, a config value.</p>
+<p>A self-hosted gateway replaces OpenRouter's interface and key management, not its commercial aggregation. One key reaches dozens of providers; a gateway reaches accounts you already hold. They are complements on one code path.</p>
+<h2 id="observability-is-duct-s-job">Observability is Duct's job</h2>
+<p>LangChain's tracing goes to its own vendor, so Duct emits the OpenTelemetry GenAI spans itself: one per model call, one per tool call, at the choke point all binders share. The attribute names are a pinned copy of an experimental convention; a test keeps the copy honest.</p>
+<blockquote><p><strong>Remember:</strong> the framework is a tenant. Six ports and one test keep it one.</p></blockquote>
+<h2 id="reference">Reference</h2>
+<p>Tables only; the linked code is the source of truth.</p>
+<h3 id="ports-in-code">Ports in code</h3>
+<div class="table-wrap" role="region" aria-label="Table: Port, Contract, Adapters" tabindex="0"><table>
+<thead><tr><th scope="col">Port</th><th scope="col">Contract</th><th scope="col">Adapters</th></tr></thead>
+<tbody>
+<tr><td>Tools</td><td>A plain callable plus its description; <code>ToolBinder</code> in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/ports/__init__.py"><code>ports/__init__.py</code></a></td><td><code>build_memory_tools_lc</code>, <code>build_artifact_tools_lc</code>, <code>build_execution_tools_lc</code>, <code>build_mcp_tools_lc</code>, and the connector, web, audit, content and insights binders listed in <a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_harness_boundaries.py"><code>test_harness_boundaries.py</code></a></td></tr>
+<tr><td>Events out</td><td><code>AgentEvent</code> / <code>EventKind</code> plus <code>Emitter</code></td><td><code>stream_agent</code> in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/lc.py"><code>lc.py</code></a></td></tr>
+<tr><td>Human in the loop</td><td><code>PauseFn</code>: <code>await pause(event, payload)</code> returns the answer (<a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/session.py"><code>session.py</code></a>)</td><td><code>make_future_pause</code>: in-process future, 120 s timeout (audit v1; the slide-render bridge uses its own future). <code>interrupt_pause</code>: LangGraph <code>interrupt()</code>, no timeout (insights v1, content v1)</td></tr>
+<tr><td>Artifacts</td><td><code>&lt;duct_artifact&gt;</code> tag, <code>DuctArtifactStreamParser</code>, <code>ArtifactPersister</code></td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/stream.py"><code>stream.py</code></a>, <a href="https://github.com/5hirish/duct/blob/main/backend/service/artifact_store.py"><code>artifact_store.py</code></a></td></tr>
+<tr><td>Session and state</td><td><code>BaseAgentSession</code> registry (in-process); conversation id as the thread</td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/checkpoint.py"><code>checkpoint.py</code></a>: Postgres, SQLite or in-memory, chosen from <code>DATABASE_URL</code>, degrading to in-memory. <code>DeepSession</code> loop in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/deep_session.py"><code>deep_session.py</code></a></td></tr>
+<tr><td>Model transport</td><td><code>Provider</code> / <code>ModelName</code> / <code>Engine</code> plus <code>get_api_key_kwargs</code></td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/models.py"><code>models.py</code></a>, <a href="https://github.com/5hirish/duct/blob/main/backend/agents/engines.py"><code>engines.py</code></a>; <code>resolve_chat_model</code> in <code>lc.py</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="langchain-rungs">LangChain rungs</h3>
+<div class="table-wrap" role="region" aria-label="Table: Rung, Stability, Used for" tabindex="0"><table>
+<thead><tr><th scope="col">Rung</th><th scope="col">Stability</th><th scope="col">Used for</th></tr></thead>
+<tbody>
+<tr><td><code>init_chat_model</code> plus <code>with_structured_output</code></td><td>1.x, long-term support under semver</td><td>Compaction summaries (<code>compact_thread</code>), memory consolidation, typed one-shot answers (enrichment research, audit draft inference, content reference diagnosis)</td></tr>
+<tr><td><code>create_agent</code></td><td>1.x, long-term support</td><td>The audit runner (<code>build_session_agent</code>), the enrichment research loop (<code>research.py</code>)</td></tr>
+<tr><td><code>deepagents</code></td><td>0.x, no stability policy; pinned exactly in <code>pyproject.toml</code>, gated by <code>test_deepagents_harness.py</code></td><td>The insights and content sessions (<code>build_deep_session_agent</code>): planning, sub-agents, scratch space</td></tr>
+<tr><td>First-party surface in use</td><td>All on the 1.x tier</td><td><code>create_agent</code>, <code>init_chat_model</code>, <code>StructuredTool</code>, the middleware classes, the message classes</td></tr>
+</tbody>
+</table></div>
+<h3 id="standard-behind-each-port">Standard behind each port</h3>
+<div class="table-wrap" role="region" aria-label="Table: Port, Standard, Maturity" tabindex="0"><table>
+<thead><tr><th scope="col">Port</th><th scope="col">Standard</th><th scope="col">Maturity</th></tr></thead>
+<tbody>
+<tr><td>Tools</td><td>MCP, under the Linux Foundation's Agentic AI Foundation since Dec 2025 (OpenAI, Anthropic, Google, Microsoft, AWS, Block)</td><td>The most durable of the four</td></tr>
+<tr><td>Model transport</td><td>OpenAI-compatible chat completions</td><td>De facto universal</td></tr>
+<tr><td>Events out</td><td>AG-UI</td><td>Credible, younger, single-vendor origin</td></tr>
+<tr><td>Observability</td><td>OpenTelemetry GenAI semantic conventions</td><td><code>gen_ai.client</code> settled, <code>gen_ai.agent</code> experimental</td></tr>
+</tbody>
+</table></div>
+<h3 id="live-sse-events-agentevent-to-ag-ui">Live SSE events (<code>AgentEvent</code> to AG-UI)</h3>
+<div class="table-wrap" role="region" aria-label="Table: Duct event, AG-UI, Meaning and payload" tabindex="0"><table>
+<thead><tr><th scope="col">Duct event</th><th scope="col">AG-UI</th><th scope="col">Meaning and payload</th></tr></thead>
+<tbody>
+<tr><td><code>pipeline_started</code></td><td><code>RunStarted</code></td><td>A run began</td></tr>
+<tr><td><code>pipeline_finished</code></td><td><code>RunFinished</code></td><td>A run completed</td></tr>
+<tr><td><code>pipeline_failed</code></td><td><code>RunError</code></td><td>A run failed: <code>code</code>, <code>retryable</code>, <code>error</code></td></tr>
+<tr><td><code>step_started</code></td><td><code>StepStarted</code></td><td>A workflow stage began (<code>step_id</code>, <code>status</code>)</td></tr>
+<tr><td><code>step_finished</code></td><td><code>StepFinished</code></td><td>A workflow stage completed</td></tr>
+<tr><td><code>step_failed</code></td><td><code>StepFinished</code></td><td>AG-UI has no StepFailed; failure rides in <code>status</code> (<code>error</code>). Carries <code>code</code>, <code>retryable</code>, <code>error</code></td></tr>
+<tr><td><code>agent_message_chunk</code></td><td><code>TextMessageContent</code></td><td>Prose token</td></tr>
+<tr><td><code>agent_message</code></td><td><code>TextMessageChunk</code></td><td>A complete message</td></tr>
+<tr><td><code>message_stop</code></td><td><code>TextMessageEnd</code></td><td>Turn boundary</td></tr>
+<tr><td><code>thinking_chunk</code></td><td><code>ReasoningMessageContent</code></td><td>Extended-thinking delta</td></tr>
+<tr><td><code>synthesis_chunk</code></td><td><code>TextMessageContent</code></td><td>Insights synthesis stream (legacy alias on audit)</td></tr>
+<tr><td><code>todo_update</code></td><td><code>ActivitySnapshot</code></td><td>The full todo list; a snapshot, never a delta</td></tr>
+<tr><td><code>questions_required</code></td><td><code>Custom</code></td><td>Pause: the agent needs an answer. <code>interrupt_id</code> on a checkpointed run; <code>replay: true</code> when re-emitted on resume</td></tr>
+<tr><td><code>connection_required</code></td><td><code>Custom</code></td><td>Pause: a connector the project lacks. <code>connector_id</code>, <code>label</code>, <code>auth_kind</code>, <code>authorize_path</code>, <code>reason</code></td></tr>
+<tr><td><code>account_selection_required</code></td><td><code>Custom</code></td><td>Pause: which account, property or site. <code>connector_id</code>, <code>label</code>, <code>candidates</code></td></tr>
+<tr><td><code>tool_approval_required</code></td><td><code>Custom</code></td><td>Pause: a connected MCP tool its server does not mark read-only. Server, tool, reason, argument preview</td></tr>
+<tr><td><code>slide_render_requested</code></td><td><code>Custom</code></td><td>The agent asks the browser to rasterize a slide</td></tr>
+<tr><td><code>artifact_chunk</code></td><td><code>Custom</code></td><td>Token inside <code>&lt;duct_artifact&gt;</code></td></tr>
+<tr><td><code>artifact_version</code></td><td><code>Custom</code></td><td>New version of the primary artifact: full payload, <code>version_id</code>, label</td></tr>
+<tr><td><code>artifact_updated</code></td><td><code>Custom</code></td><td>Compact artifact card for the transcript; no payload</td></tr>
+<tr><td><code>project_draft</code></td><td><code>Custom</code></td><td>Onboarding: fields learned about the site, each with provenance</td></tr>
+<tr><td><code>plan_generated</code></td><td><code>Custom</code></td><td>Content: a plan</td></tr>
+<tr><td><code>post_draft_updated</code></td><td><code>Custom</code></td><td>Content: a post draft</td></tr>
+<tr><td><code>execution_proposed</code></td><td><code>Custom</code></td><td>Staged-execution change set; upsert by <code>change_set_id</code></td></tr>
+<tr><td><code>tool_activity</code></td><td><code>Custom</code></td><td>One allowlisted tool call, emitted as <code>running</code> then <code>success</code> or <code>error</code>; upsert by <code>activity_id</code>. Fields <code>title</code>, <code>subtitle</code>, <code>source</code>, <code>meta</code>; never the output (<a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/activity.py"><code>activity.py</code></a>)</td></tr>
+<tr><td><code>memory_written</code></td><td><code>Custom</code></td><td>Entries this turn stored, with undo</td></tr>
+<tr><td><code>memory_recalled</code></td><td><code>Custom</code></td><td>Entry ids this turn was primed with</td></tr>
+<tr><td><code>model_retrying</code></td><td><code>Custom</code></td><td>Status, not failure; the next token clears it. <code>attempt</code>, <code>max_attempts</code>, <code>code</code>, <code>retry_in</code> (seconds; a duration the client anchors to its own clock)</td></tr>
+<tr><td><code>token_usage</code></td><td><code>Custom</code></td><td>One model call's bill: <code>input_tokens</code>, <code>output_tokens</code>, <code>cache_read_tokens</code>, <code>cache_creation_tokens</code>, <code>context_window</code>, <code>model</code>, <code>scope</code>, <code>cost_usd</code>. Scope is <code>thread</code>, <code>subagent</code>, <code>compaction</code> or <code>helper</code> (a helper the insights chat brought in, kept apart so its chat-wide budget can be summed); all are billed, only <code>thread</code> drives the gauge. Cost comes from <code>PRICING</code>; <code>null</code> for an unpriced model, never a guess</td></tr>
+<tr><td><code>context_compacting</code>, <code>context_compacted</code></td><td><code>Custom</code></td><td>The session is summarising old history, then did. The summariser's tokens never reach the transcript. Also emitted around the one emergency compaction: a request the provider rejects as too long is summarised once and retried from its checkpoint; a second rejection is the ordinary <code>context_window</code> failure</td></tr>
+<tr><td><code>user_input_consumed</code></td><td><code>Custom</code></td><td>A message sent mid-turn reached the model; carries its <code>client_message_id</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="pause-answers">Pause answers</h3>
+<p>One answer endpoint for every pause. <code>interrupt_id</code> is passed back on a checkpointed run; omitted, the only pending pause is assumed. An empty answer always means "carry on without it".</p>
+<div class="table-wrap" role="region" aria-label="Table: Event, Answer" tabindex="0"><table>
+<thead><tr><th scope="col">Event</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td><code>questions_required</code></td><td>Answers keyed by question</td></tr>
+<tr><td><code>connection_required</code></td><td><code>{"skipped": true}</code> to decline; anything else after the sign-in, and the server re-reads the connector rather than trusting the answer</td></tr>
+<tr><td><code>account_selection_required</code></td><td><code>{"account_id": ...}</code>; empty is a skip</td></tr>
+<tr><td><code>tool_approval_required</code></td><td><code>{"approved": true}</code>; anything else is a skip</td></tr>
+</tbody>
+</table></div>
+<h3 id="failure-code">Failure code</h3>
+<div class="table-wrap" role="region" aria-label="Table: Field, Value" tabindex="0"><table>
+<thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td><code>code</code></td><td><code>ErrorCode</code> in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/errors.py"><code>errors.py</code></a>: <code>rate_limited</code>, <code>overloaded</code>, <code>upstream_error</code>, <code>timeout</code>, <code>network</code> (retryable); <code>auth</code>, <code>permission</code>, <code>context_window</code>, <code>bad_request</code>, <code>model_not_found</code>, <code>connector_expired</code>, <code>connector_forbidden</code>, <code>reference_unavailable</code>, <code>cancelled</code>, <code>unknown</code></td></tr>
+<tr><td><code>retryable</code></td><td>Whether the same request may succeed if sent again shortly</td></tr>
+<tr><td><code>error</code></td><td>One code-specific sentence; never the exception text</td></tr>
+<tr><td>Classifier</td><td><code>classify_error</code>, also the retry decision in <code>ReportedRetryMiddleware</code> (<a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/lc.py"><code>lc.py</code></a>)</td></tr>
+<tr><td>App side</td><td><code>errorAction</code> in <a href="https://github.com/5hirish/duct/blob/main/app/src/lib/agentSession.js"><code>agentSession.js</code></a>; codes mirrored in <a href="https://github.com/5hirish/duct/blob/main/app/src/lib/agentEvents.js"><code>agentEvents.js</code></a></td></tr>
+</tbody>
+</table></div>
+<h3 id="run-status-runstatus-on-agent-conversations">Run status (<code>RunStatus</code> on <code>agent_conversations</code>)</h3>
+<p>Written only by <code>ConversationRecorder</code> (<a href="https://github.com/5hirish/duct/blob/main/backend/agents/content/persistence.py"><code>persistence.py</code></a>), derived from the stream; <code>run_error</code> carries <code>{code, retryable, error}</code>. Both ride on the conversation list and the state route.</p>
+<div class="table-wrap" role="region" aria-label="Table: Value, Meaning" tabindex="0"><table>
+<thead><tr><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>idle</code></td><td>Waiting for the user's next message</td></tr>
+<tr><td><code>running</code></td><td>A turn is in flight</td></tr>
+<tr><td><code>paused</code></td><td>Parked on a question, a connect offer or an account pick</td></tr>
+<tr><td><code>failed</code></td><td>The last turn ended in a failure (see <code>run_error</code>)</td></tr>
+<tr><td><code>cancelled</code></td><td>The session closed while a turn was running</td></tr>
+</tbody>
+</table></div>
+<h3 id="persisted-conversation-kinds-eventkind-to-ag-ui">Persisted conversation kinds (<code>EventKind</code> to AG-UI)</h3>
+<div class="table-wrap" role="region" aria-label="Table: Kind, AG-UI, Note" tabindex="0"><table>
+<thead><tr><th scope="col">Kind</th><th scope="col">AG-UI</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td><code>user</code>, <code>assistant</code></td><td><code>MessagesSnapshot</code></td><td></td></tr>
+<tr><td><code>thinking</code></td><td><code>ReasoningMessageContent</code></td><td></td></tr>
+<tr><td><code>tool_use</code></td><td><code>ToolCallStart</code></td><td>Name plus full input</td></tr>
+<tr><td><code>tool_result</code></td><td><code>ToolCallResult</code></td><td>Paired by <code>tool_use_id</code>; output plus <code>is_error</code></td></tr>
+<tr><td><code>question</code>, <code>answer</code></td><td><code>Custom</code></td><td></td></tr>
+<tr><td><code>failure</code></td><td><code>RunError</code></td><td><code>{code, retryable, error}</code> where a turn or run died; <code>code: cancelled</code> for a stop</td></tr>
+<tr><td><code>context</code></td><td><code>Custom</code></td><td>What the model was given: composed turn, blocks, model, system-prompt fingerprint</td></tr>
+<tr><td><code>compacted</code></td><td><code>Custom</code></td><td>The thread was summarised in place: <code>{summary}</code></td></tr>
+<tr><td><code>memory_recalled</code>, <code>memory_written</code></td><td><code>Custom</code></td><td>What memory gave the run and what the run gave memory</td></tr>
+</tbody>
+</table></div>
+<h3 id="mid-turn-input">Mid-turn input</h3>
+<div class="table-wrap" role="region" aria-label="Table: Harness can steer, Delivery, Where" tabindex="0"><table>
+<thead><tr><th scope="col">Harness can steer</th><th scope="col">Delivery</th><th scope="col">Where</th></tr></thead>
+<tbody>
+<tr><td>Yes (<code>steer_queue</code> set)</td><td><code>SteerMiddleware</code>, a <code>before_model</code> hook, so the message is checkpointed with the thread</td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/lc.py"><code>lc.py</code></a></td></tr>
+<tr><td>No</td><td><code>chat_queue</code>; waits for the next turn</td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/session.py"><code>session.py</code></a></td></tr>
+<tr><td>Steer after the last model call</td><td>Becomes the next turn (<code>_leftover_steers</code>)</td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/deep_session.py"><code>deep_session.py</code></a></td></tr>
+</tbody>
+</table></div>
+<h3 id="artifact-vocabulary-by-layer">Artifact vocabulary by layer</h3>
+<div class="table-wrap" role="region" aria-label="Table: Layer, Word, Why" tabindex="0"><table>
+<thead><tr><th scope="col">Layer</th><th scope="col">Word</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>Mechanism: tag, events, parser, persister</td><td>artifact</td><td>Shared by every agent; <code>test_no_live_event_uses_report_vocabulary</code> pins it</td></tr>
+<tr><td>Value: <code>artifacts.kind</code>, the <code>AuditReport</code> schema</td><td>report</td><td>This artifact really is a report</td></tr>
+</tbody>
+</table></div>
+<h3 id="renamed-wire-values">Renamed wire values</h3>
+<div class="table-wrap" role="region" aria-label="Table: Was, Is, Migration" tabindex="0"><table>
+<thead><tr><th scope="col">Was</th><th scope="col">Is</th><th scope="col">Migration</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;duct_report&gt;</code></td><td><code>&lt;duct_artifact&gt;</code></td><td>The parser accepts both tags</td></tr>
+<tr><td><code>report_chunk</code></td><td><code>artifact_chunk</code></td><td>The app accepts both strings (<code>LEGACY_*</code> in <code>agentEvents.js</code>); the backend emits only the new ones, so deploy the app first, then the backend. Python aliases are gone</td></tr>
+<tr><td><code>report_updated</code></td><td><code>artifact_version</code></td><td>As above</td></tr>
+<tr><td><code>artifacts.kind</code></td><td>unchanged: <code>report</code>, <code>document</code>, <code>ticket</code>, <code>image</code></td><td><a href="https://github.com/5hirish/duct/blob/main/backend/models/artifact.py"><code>models/artifact.py</code></a></td></tr>
+</tbody>
+</table></div>
+<h3 id="model-transport">Model transport</h3>
+<div class="table-wrap" role="region" aria-label="Table: Provider, Package, Note" tabindex="0"><table>
+<thead><tr><th scope="col">Provider</th><th scope="col">Package</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td><code>openai</code></td><td>langchain-openai</td><td></td></tr>
+<tr><td><code>google_genai</code></td><td>langchain-google-genai</td><td></td></tr>
+<tr><td><code>anthropic</code></td><td>langchain-anthropic</td><td></td></tr>
+<tr><td><code>openrouter</code></td><td>langchain-openrouter</td><td>Native gateway: routing preferences, unified reasoning parameter. Base URL overridable via <code>openrouter_base_url</code>. A <code>vendor/slug</code> not in the curated list passes through verbatim; a bare name resolves by prefix</td></tr>
+<tr><td><code>xai</code></td><td>langchain-xai</td><td>First-party vendor, not a gateway</td></tr>
+<tr><td>Any other gateway</td><td>OpenAI chat-completions shape at its own base URL</td><td><code>GATEWAY_BASE_URL</code> and <code>NATIVE_GATEWAY_PROVIDERS</code> in <code>models.py</code>; what Ollama, vLLM or LiteLLM would get</td></tr>
+</tbody>
+</table></div>
+<h3 id="self-hosted-gateways-on-the-same-code-path">Self-hosted gateways on the same code path</h3>
+<div class="table-wrap" role="region" aria-label="Table: Gateway, Licence, Runtime, Note" tabindex="0"><table>
+<thead><tr><th scope="col">Gateway</th><th scope="col">Licence</th><th scope="col">Runtime</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td>LiteLLM</td><td>MIT</td><td>Python</td><td>100+ providers, virtual keys, spend control; the default choice</td></tr>
+<tr><td>Bifrost</td><td>Open source</td><td>Go</td><td>About 11 µs routing overhead at 5k requests/s; LiteLLM's Python path climbs sharply past about 500</td></tr>
+<tr><td>Portkey Gateway</td><td>MIT</td><td>Node</td><td>Adds guardrails and observability</td></tr>
+<tr><td>LLM Gateway</td><td>AGPLv3</td><td>Docker</td><td>Closest to OpenRouter's whole platform (dashboard, caching, analytics); check the licence before embedding</td></tr>
+<tr><td>Envoy AI Gateway</td><td>Open source</td><td>Kubernetes</td><td>For a cluster that already runs Envoy</td></tr>
+<tr><td>Ollama, vLLM, llama.cpp</td><td>Open source</td><td>Local</td><td>Model servers, not gateways; same compatible path</td></tr>
+</tbody>
+</table></div>
+<h3 id="enforcement">Enforcement</h3>
+<div class="table-wrap" role="region" aria-label="Table: Test, Fails when" tabindex="0"><table>
+<thead><tr><th scope="col">Test</th><th scope="col">Fails when</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_harness_boundaries.py"><code>test_harness_boundaries.py</code></a></td><td>A framework import appears outside <code>ADAPTERS</code>; an <code>ADAPTERS</code> entry no longer imports one; a <code>FRAMEWORK_FREE</code> module (events, prompts, schemas, registries, the three runners) imports one; an event is missing from the AG-UI maps; an app event mirror names an unknown event, or marks a live one <code>LEGACY_</code>; a live event uses report vocabulary</td></tr>
+<tr><td>Boundary debt, named in that allowlist</td><td><code>routes/chat.py</code> and <code>service/memory_consolidation.py</code> import LangChain from the wrong layer</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_deepagents_harness.py"><code>test_deepagents_harness.py</code></a></td><td>The <code>deepagents</code> pin changes what <code>interrupt()</code> raised inside a tool does</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_telemetry.py"><code>test_telemetry.py</code></a></td><td>The pinned GenAI attribute names drift from the installed package</td></tr>
+</tbody>
+</table></div>
+<h3 id="telemetry">Telemetry</h3>
+<div class="table-wrap" role="region" aria-label="Table: Item, Where" tabindex="0"><table>
+<thead><tr><th scope="col">Item</th><th scope="col">Where</th></tr></thead>
+<tbody>
+<tr><td><code>model_span</code>, <code>tool_span</code></td><td><a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/telemetry.py"><code>telemetry.py</code></a>; attribute names pinned to <code>SEMCONV_VERSION</code>, not imported from the package's private module</td></tr>
+<tr><td>Exporter</td><td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code>; unset means tracing off</td></tr>
+<tr><td>Dependency</td><td><code>opentelemetry-api</code> declared directly, no longer transitive; import guarded, degrades to a no-op</td></tr>
+</tbody>
+</table></div>
+</article>
+<nav class="doc-nav" aria-label="More documentation">
+<a class="doc-nav-prev" href="/docs/data-model">← Data model</a>
+<a class="doc-nav-all" href="/docs/">All docs</a>
+<a class="doc-nav-next" href="/docs/agent-engineering">Building and changing agents →</a>
+</nav>
+</main>
+
+<footer class="footer-expanded">
+<div class="footer-top">
+<div class="footer-brand">
+<a href="/" class="logo" style="font-size:20px">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<p>An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. Open source under the AGPL.</p>
+</div>
+<div class="footer-cols" role="navigation" aria-label="Footer navigation">
+<div class="footer-col">
+<h4>Use Cases</h4>
+<a href="/for-product-intelligence">Product Intelligence</a>
+<a href="/for-organic-growth">Organic Growth</a>
+<a href="/for-paid-ads">Paid Ads Intelligence</a>
+</div>
+<div class="footer-col">
+<h4>Free Tools</h4>
+<a href="/tools/utm-builder">UTM Builder</a>
+<a href="/tools/ctr-calculator">CTR Calculator</a>
+<a href="/tools/cpc-calculator">CPC Calculator</a>
+<a href="/tools/cpm-calculator">CPM Calculator</a>
+<a href="/tools/engagement-rate-calculator">Engagement Rate Calculator</a>
+<a href="/tools/roas-calculator">ROAS Calculator</a>
+<a href="/tools/marketing-roi-calculator">Marketing ROI Calculator</a>
+<a href="/tools/">See all free tools →</a>
+</div>
+<div class="footer-col">
+<h4>Product</h4>
+<a href="/download">Download for Desktop</a>
+<a href="/seo-audit">Free SEO Audit</a>
+<a href="/integrations/">Integrations</a>
+<a href="/connect-agent">Use Duct from your agent</a>
+<a href="/skills">Agent skills</a>
+<a href="/mcp">Your MCP servers in Duct</a>
+<a href="/compare">Compare</a>
+<a href="/changelog/">Changelog</a>
+</div>
+<div class="footer-col">
+<h4>Resources</h4>
+<a href="/blog/">Blog</a>
+<a href="/docs/">Docs</a>
+<a href="/doctrine">Doctrine</a>
+<a href="/open-source">Open source</a>
+<a href="/about">About</a>
+</div>
+<div class="footer-col">
+<h4>Community</h4>
+<a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
+<a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
+<a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+<a href="https://youtube.com/@5hirish" rel="noopener">Ship with AI (YouTube)</a>
+<a href="https://x.com/5hirish" rel="noopener">X / Twitter</a>
+</div>
+</div>
+<div class="footer-bottom-row">
+<span>© 2026 Alleviate Lab · Spain · Built in the open by <a href="https://github.com/5hirish" rel="noopener" style="color:inherit">Shirish Kadam</a>.</span>
+<nav class="footer-legal" aria-label="Legal">
+<a href="https://github.com/5hirish/duct/blob/main/LICENSE" rel="noopener">Licence (AGPL)</a>
+<a href="/privacy">Privacy Policy</a>
+<a href="/terms">Terms of Service</a>
+<a href="#" data-consent-settings>Cookie settings</a>
+</nav>
+<nav class="footer-lang" aria-label="Language">
+<a href="/" hreflang="en" data-duct-lang-link="en">English</a>
+<a href="/es/" hreflang="es" data-duct-lang-link="es">Español</a>
+<a href="/pt-br/" hreflang="pt-BR" data-duct-lang-link="pt-br">Português</a>
+<a href="/de/" hreflang="de" data-duct-lang-link="de">Deutsch</a>
+<a href="/ja/" hreflang="ja" data-duct-lang-link="ja">日本語</a>
+<a href="/zh-cn/" hreflang="zh-CN" data-duct-lang-link="zh-cn">简体中文</a>
+</nav>
+</div>
+</footer>
+
+<script src="../assets/duct.js" defer></script>
+<script src="../assets/duct-download.js" defer></script>
+
+</body>
+</html>

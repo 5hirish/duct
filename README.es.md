@@ -11,13 +11,13 @@
 **Agente de marketing con IA de código abierto: un analista de crecimiento con cada acceso.**
 
 Duct es para profesionales del marketing, dueños de negocio que lo hacen todo solos y equipos pequeños. Conecta Google Ads, GA4,
-Search Console, Mixpanel, Stripe y siete herramientas más, las lee todas a la
+Search Console, Mixpanel, Stripe y nueve herramientas más, las lee todas a la
 vez como lo haría un analista con todos los accesos, recuerda lo que aprende
 sobre tu negocio y, con tu aprobación, cambia cosas en esas herramientas por
 ti. La herramienta de aprobar no existe en la lista que el modelo puede llamar:
 el botón lo pulsas tú.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Backend CI](https://img.shields.io/github/actions/workflow/status/5hirish/duct/backend.yml?branch=main&label=backend&style=flat-square)](.github/workflows/backend.yml)
 [![App CI](https://img.shields.io/github/actions/workflow/status/5hirish/duct/app.yml?branch=main&label=app&style=flat-square)](.github/workflows/app.yml)
 [![Download](https://img.shields.io/badge/download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-orange?style=flat-square)](https://getduct.ai/es/download)
@@ -25,7 +25,7 @@ el botón lo pulsas tú.
 **[⬇️ Descarga la app de escritorio](https://getduct.ai/es/download)** y Duct
 ejecuta el servicio por ti; tus claves de modelo nunca salen de tu equipo.
 ¿Prefieres ejecutar cada parte tú mismo? [Alójalo tú mismo](#-alójalo-tú-mismo).
-El mismo código, MIT en los dos casos.
+El mismo código, de código abierto (AGPL) en los dos casos.
 
 Gratis durante la beta · Sin tarjeta de crédito · Unos 10 minutos para conectar tus herramientas
 
@@ -35,7 +35,7 @@ Gratis durante la beta · Sin tarjeta de crédito · Unos 10 minutos para conect
 | **¿Qué puede hacer el agente sin mí?** | Leer, comparar y proponer. Por defecto, nada cambia en tus cuentas hasta que pulsas Aplicar. [Cómo se garantiza](#-hace-cambios-tú-los-apruebas). |
 | **¿Cuánto cuesta usarlo?** | Duct es gratis durante la beta. El modelo es tuyo: tu propia clave de API, o tu plan de ChatGPT en la app de escritorio. |
 | **¿Puedo ejecutarlo todo yo?** | Sí. [Alójalo tú mismo](#-alójalo-tú-mismo): SQLite en tu disco, sin cuenta, sin que nada salga de tu equipo. |
-| **¿Y si Duct desaparece?** | Es MIT. La versión autoalojada es el mismo código y no necesita nada de nosotros. |
+| **¿Y si Duct desaparece?** | Es de código abierto bajo la AGPL. La versión autoalojada es el mismo código y no necesita nada de nosotros. |
 
 ---
 
@@ -218,7 +218,10 @@ y [Ship with AI](https://youtube.com/@5hirish) en YouTube.
 
 ## 📄 Licencia
 
-MIT, consulta [LICENSE](LICENSE). [NOTICE](NOTICE) enumera lo que la licencia
+GNU AGPL-3.0, consulta [LICENSE](LICENSE). Úsalo, modifícalo y ejecútalo, también
+con fines comerciales; si ofreces una versión modificada como servicio a otros,
+publica tus cambios bajo la misma licencia. Las versiones anteriores al 5 de
+diciembre de 2026 siguen siendo MIT. [NOTICE](NOTICE) enumera lo que la licencia
 no cubre: la documentación de terceros en `docs/guides/` y las marcas
 registradas.
 

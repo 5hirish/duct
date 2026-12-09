@@ -84,5 +84,5 @@ It works in Claude Code, Codex, Cursor and any agent that reads skills.
   [result schema](https://github.com/5hirish/duct/blob/main/cli/schema/launch-check.schema.json)
 - The card's fonts are DM Sans and Gelasio, both under the SIL Open Font
   License 1.1, bundled as outlines in `src/card/fonts/` with their licences.
-- MIT licensed. Part of [Duct](https://getduct.ai), the open-source AI
+- AGPL-3.0 licensed. Part of [Duct](https://getduct.ai), the open-source AI
   marketing agent.

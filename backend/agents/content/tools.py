@@ -38,6 +38,7 @@ import asyncio
 import base64
 import json
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -56,6 +57,7 @@ from agents.content.results import (
     LogMetricsResult,
     MarkPostedResult,
     RenderSlideResult,
+    SeeOpeningResult,
     SubmitPlanResult,
     SubmitPostResult,
 )
@@ -68,7 +70,6 @@ from agents.models import (
     Provider,
     VideoModel,
     image_model_for,
-    video_cost_usd,
     video_model_for,
 )
 from agents.core.events import AgentEvent
@@ -108,7 +109,9 @@ from agents.content.plan_proposal import (
     propose_day_changes,
     revise_held_proposal,
 )
+from agents.content.carousel_brand import look_for_new_post, post_look
 from agents.content.publishing import (
+    RENDER_SIZES,
     SLIDE_RENDER,
     MediaUnreadable,
     PostAlreadyOut,
@@ -116,8 +119,10 @@ from agents.content.publishing import (
     default_account,
     is_queued_at_publisher,
     is_text_only,
+    left_for_tiktok,
     linked_accounts,
     load_media,
+    load_sized,
     metrics_sync,
     no_sync_message,
     not_synced_yet,
@@ -153,7 +158,7 @@ from agents.content.schema import (
     clone_source,
 )
 from agents.content.templates import derive_image_prompts, render_slides_html
-from agents.content.video import VIDEO_POST_TYPE, cut_of, video_takes
+from agents.content.video import MAX_STILL_B64, OPENING_SECONDS, VIDEO_POST_TYPE, cut_of, publish_asset, video_takes
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from service import storage
 from service.content_metrics import metric_value
@@ -210,8 +215,27 @@ _NO_IMAGE_KEY = (
 # The video tool's refusal, on the same principle: every key that would work.
 _NO_VIDEO_KEY = (
     "Video needs an API key from a provider with a video model \u2014 Google Gemini "
-    "(Veo) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
+    "(Omni) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
 )
+
+# see_opening with no browser to sample the clip. After one 45-second wait
+# goes unanswered, calls in the next five minutes return this at once.
+UNSEEN_OPENING = (
+    "No browser sampled the clip in time (no connected session UI). Judge the opening "
+    "from the clip's prompt and first frame, and say it was not seen."
+)
+STILLS_RETRY_AFTER = 300.0
+
+
+def _is_jpeg_b64(frame: object) -> bool:
+    """A still the browser took: base64 of a JPEG, within the size cap."""
+    if not isinstance(frame, str) or not frame.strip() or len(frame) > MAX_STILL_B64:
+        return False
+    try:
+        return base64.b64decode(frame[:16], validate=True).startswith(b"\xff\xd8\xff")
+    except ValueError:
+        return False
+
 
 _PROVIDER_NAMES = {Provider.GOOGLE_GENAI: "Gemini", Provider.OPENROUTER: "OpenRouter"}
 
@@ -234,7 +258,7 @@ def _video_failure(exc: Any, provider: Provider) -> str:
         return (
             "This model won't animate a first frame that shows a realistic person. Use a frame "
             "without a realistic face (the product, hands, a stylised character) or make the clip "
-            "from the prompt alone; a Gemini key's Veo models do take such frames."
+            "from the prompt alone; a Gemini key's Omni model does take such frames."
         )
     if code is VideoErrorCode.TIMEOUT:
         return "The clip wasn't ready after ten minutes, so it was abandoned. Try again, or a shorter clip."
@@ -554,6 +578,10 @@ def _build_post_payload(row: ContentPost, db: Session) -> dict:
         "slide_count":     row.slide_count,
         "slides":          row.slides,
         "slide_versions":  row.slide_versions or {},
+        # Which carousel template draws the slides, and the brand look the
+        # post was made with: the preview draws what will publish.
+        "carousel_template": row.carousel_template or "",
+        "carousel_look":   post_look(row),
         "slides_html":     row.slides_html,
         "caption":         row.caption,
         "replies":         row.replies or [],
@@ -706,10 +734,16 @@ def _downscale_for_vision(data: bytes, mime: str, max_edge: int = 1536) -> tuple
         return base64.b64encode(data).decode("ascii"), mime
 
 
-def _persist_slide_render(project_id: UUID, post_id: UUID, slide_id: str, png: bytes) -> str:
+def _persist_slide_render(
+    project_id: UUID, post_id: UUID, slide_id: str, png: bytes, size: str = RENDER_SIZES[0], render_id: str = "",
+) -> str:
     """Best-effort: write a rasterized slide PNG to object storage + a
     ContentAsset row (asset_type='slide_render'). These composed renders are what
-    both publish paths upload (publishing.pick_media). Returns the public url."""
+    both publish paths upload (publishing.pick_media), each to the platforms
+    whose frame it is. ``render_id`` names the one drawing a slide's frames
+    came from, so publishing never pairs a 4:5 frame with a newer 9:16 one.
+    Returns the public url."""
+    width, height = (int(n) for n in size.split("x"))
     fname = f"{slide_id}-{uuid4().hex[:8]}.png"
     key = f"projects/{project_id}/renders/{fname}"
     url = storage.put_image(key, png, "image/png")
@@ -722,10 +756,35 @@ def _persist_slide_render(project_id: UUID, post_id: UUID, slide_id: str, png: b
             url=url,
             filename=fname,
             mime_type="image/png",
-            params={"slide_id": slide_id, "width": 1080, "height": 1920},
+            params={"slide_id": slide_id, "width": width, "height": height, **({"render_id": render_id} if render_id else {})},
         ))
         db.commit()
     return url
+
+
+def _other_renders(sizes: object) -> list[tuple[str, bytes]]:
+    """The other frames a browser sent with a render, each checked to be a
+    PNG of exactly the size it is filed under. A size Duct does not render at,
+    or a picture of the wrong size, is dropped: it would publish cut."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    out: list[tuple[str, bytes]] = []
+    for size, b64 in (sizes.items() if isinstance(sizes, dict) else []):
+        if size not in RENDER_SIZES[1:] or not isinstance(b64, str) or not b64:
+            continue
+        try:
+            png = base64.b64decode(b64)
+            with Image.open(BytesIO(png)) as img:
+                ok = img.format == "PNG" and f"{img.width}x{img.height}" == size
+        except Exception:
+            ok = False
+        if ok:
+            out.append((size, png))
+        else:
+            logger.warning("render_slide: dropped a %s render that is not a %s PNG", size, size)
+    return out
 
 
 def _load_asset_bytes(asset: ContentAsset) -> bytes | None:
@@ -855,9 +914,10 @@ def build_content_tools_lc(
             ),
         )
         duration_seconds: int = Field(
-            8, ge=4, le=30,
+            8, ge=3, le=30,
             description=(
-                "Clip length. Veo makes 4, 6 or 8 s; Seedance 2.0 Mini 4-15 s; Seedance 2.5 4-30 s. "
+                "Clip length. Gemini Omni makes 3-15 s (3-10 s from a first to a last frame); "
+                "Seedance 2.0 Mini 4-15 s; Seedance 2.5 4-30 s. "
                 "Anything else is fitted to the nearest length the model makes, and the result says so."
             ),
         )
@@ -866,7 +926,7 @@ def build_content_tools_lc(
         )
         resolution: VideoResolution = Field(
             VideoResolution.P720,
-            description="720p by default. 1080p only on Veo, and only for an 8 s clip.",
+            description="720p by default. 1080p only on Gemini Omni (upscaled, about half again the price).",
         )
         first_frame_asset_id: str | None = Field(
             None,
@@ -888,7 +948,7 @@ def build_content_tools_lc(
             ),
         )
         negative_prompt: str | None = Field(
-            None, description="What to keep out of the clip (Veo only), e.g. 'text, warped hands'.",
+            None, description="What to keep out of the clip (Gemini Omni only), e.g. 'text, warped hands'.",
         )
 
     def _image_result(image_blocks: list[dict], m: BaseModel) -> str | list[dict]:
@@ -1049,6 +1109,9 @@ def build_content_tools_lc(
             default_factory=list,
             description="review_post's `hooks`: the openings the panel chose between, the draft's own first.",
         )
+        meant: str = Field(
+            "", description="review_post's `meant`: the one sentence the post set out to leave a reader with.",
+        )
         panel_order: list[str] = Field(
             default_factory=list,
             description="review_post's `panel_order`: the past posts' ids as it ranked them. The server scores it.",
@@ -1074,6 +1137,33 @@ def build_content_tools_lc(
         return _err(
             f"This brand posts on {', '.join(sorted(active))}. Days name {', '.join(strays)}, "
             "which it does not post on: keep every day's platforms within the brand's channels."
+        )
+
+    def _unknown_recuts(days: list[dict]) -> str | None:
+        """The refusal for a re-cut of a post this project never published,
+        or one with no opening to change to: a re-cut points at a posted
+        video listed under "re-cut first", and says what it opens with."""
+        named = {str(d["recut_of"]) for d in days if d.get("recut_of")}
+        if not named:
+            return None
+        with _open_db() as db:
+            found = {
+                str(i) for i in db.exec(
+                    select(ContentPost.id)
+                    .where(ContentPost.project_id == project_id)
+                    .where(ContentPost.id.in_([UUID(i) for i in named]))  # type: ignore[union-attr]
+                    .where(ContentPost.posted_at.is_not(None))  # type: ignore[union-attr]
+                ).all()
+            }
+        problems = [f"{i} is not a post this project published" for i in sorted(named - found)]
+        problems += [
+            f"the re-cut of {d['recut_of']} has no `opening`" for d in days if d.get("recut_of") and not str(d.get("opening") or "").strip()
+        ]
+        if not problems:
+            return None
+        return _err(
+            "Re-cut days: " + "; ".join(problems) + ". A re-cut names a video under \"re-cut first\" "
+            "in <account_performance> and opens with one of its unused openings, verbatim."
         )
 
     def _feed_sources(days: list) -> str | None:
@@ -1145,7 +1235,7 @@ def build_content_tools_lc(
                 live_days = list(row.days or []) if row is not None else None
                 live_id = row.id if row is not None else None
             new_days = [d.model_dump(mode="json") for d in draft.days]
-            stray = _stray_channels(new_days)
+            stray = _stray_channels(new_days) or _unknown_recuts(new_days)
             if stray:
                 return stray
             # A hook only one post tried is a hint, and a plan built on it is
@@ -1509,6 +1599,9 @@ def build_content_tools_lc(
                     # A brand-new post is unsaved — the user's Save flips it
                     # pending → draft (see routes/content.py PATCH + the UI).
                     row = ContentPost(**values, status=ContentStatus.PENDING)
+                    # It keeps the brand look of the day it was made.
+                    proj = db.get(Project, project_id)
+                    row.carousel_look = look_for_new_post(proj.content_brand if proj else None, row.carousel_template)
                     db.add(row)
                 # A draft for a plan day fills that day now, in the same
                 # commit, not when the chat ends: a chat cut off mid-way used
@@ -2274,9 +2367,8 @@ def build_content_tools_lc(
                 logger.warning("content: video generation failed: %s", exc)
                 return _err(_video_failure(exc, provider))
 
-            cost = clip.cost_usd if clip.cost_usd is not None else video_cost_usd(
-                request.model, request.resolution.value, request.duration_seconds,
-            )
+            # Both backends price the clip from what the provider reported.
+            cost = clip.cost_usd
             params = {
                 "duration_seconds": request.duration_seconds,
                 "aspect_ratio": request.aspect_ratio.value,
@@ -2544,6 +2636,7 @@ def build_content_tools_lc(
                     media = await load_media(pick.files)
                 except MediaUnreadable:
                     return _err("Some media for this post couldn't be loaded — try regenerating the images.")
+                sized = await load_sized(db, post, pick, account_ids, spec)
 
                 try:
                     pub = publisher_for(proj.user_id, spec.id, db)
@@ -2556,6 +2649,7 @@ def build_content_tools_lc(
                             targets=[Target(a) for a in account_ids],
                             scheduled_at=due,
                             tiktok_draft=bool(tiktok_draft),
+                            sized=sized,
                         )
                 except PublisherError as exc:
                     logger.warning("content: publish failed: %s", exc, exc_info=True)
@@ -2583,6 +2677,12 @@ def build_content_tools_lc(
                     # post them by hand (a thread's tail, a LinkedIn comment).
                     "replies_to_post_by_hand": unpublished_replies(post, spec),
                     "uncomposed_slides":     pick.uncomposed,   # published as raw photos (no caption)
+                    # A TikTok draft lands without its caption or AI label:
+                    # tell the user, and give them the caption to paste.
+                    "left_for_you_in_tiktok": left_for_tiktok(
+                        spec, resolve_channel(primary_channel(post.platforms)).id,
+                        tiktok_draft=bool(tiktok_draft), files=pick.files,
+                    ),
                 })
         except GraphBubbleUp:
             # The approval card parks the thread by raising; that is the loop
@@ -2677,6 +2777,7 @@ def build_content_tools_lc(
         personas: list | None = None,
         baseline: PersonaReaction | dict | None = None,
         hooks: list | None = None,
+        meant: str = "",
         panel_order: list | None = None,
     ) -> str:
         try:
@@ -2706,7 +2807,7 @@ def build_content_tools_lc(
                     row.slides or [], row.caption or "", row.hashtags or [], scores,
                     replies=row.replies or [], channel=primary_channel(row.platforms),
                     notes=(notes or "").strip(), personas=reactions, baseline=base,
-                    hooks=[str(h) for h in hooks or []],
+                    hooks=[str(h) for h in hooks or []], meant=meant or "",
                     panel_check=panel_check(panel_order or [], past, metric),
                     scored_at=now_iso(),
                 )
@@ -2741,7 +2842,7 @@ def build_content_tools_lc(
                     ],
                     "weakest":       [m.model_dump(mode="json", include={"id", "score", "fix"}) for m in weakest],
                     "personas":      [
-                        r.model_dump(mode="json", include={"persona", "pick", "stop", "comment", "save", "share", "click", "fix"})
+                        r.model_dump(mode="json", include={"persona", "pick", "stop", "comment", "save", "share", "click", "fix", "took_away", "heard"})
                         for r in result.personas
                     ],
                     # How far to trust those reactions, said with them: the
@@ -2785,7 +2886,11 @@ def build_content_tools_lc(
                 "render_id":  render_id,
             })
             try:
-                png_b64 = await asyncio.wait_for(asyncio.shield(fut), timeout=25.0)
+                # The 9:16 render, and (for a post drawn by a carousel
+                # template) the same slide at each feed's frame.
+                rendered = await asyncio.wait_for(asyncio.shield(fut), timeout=25.0)
+                png_b64 = rendered.get("image_base64", "") if isinstance(rendered, dict) else rendered
+                other_sizes = rendered.get("sizes", {}) if isinstance(rendered, dict) else {}
             except asyncio.TimeoutError:
                 return _err(
                     "No browser rendered the slide in time (no connected session UI). "
@@ -2806,9 +2911,14 @@ def build_content_tools_lc(
 
             asset_url = ""
             try:
-                asset_url = _persist_slide_render(project_id, post_id, slide_id, png)
+                asset_url = _persist_slide_render(project_id, post_id, slide_id, png, render_id=render_id)
             except Exception:
                 logger.exception("render_slide: persist failed (returning image anyway)")
+            for size, picture in _other_renders(other_sizes):
+                try:
+                    _persist_slide_render(project_id, post_id, slide_id, picture, size, render_id=render_id)
+                except Exception:
+                    logger.exception("render_slide: persist of the %s render failed", size)
 
             # Persist full-res (for publishing); show the agent a lighter copy.
             return _image_result(
@@ -2821,6 +2931,80 @@ def build_content_tools_lc(
         except Exception as exc:
             logger.exception("render_slide failed")
             return _err(f"render_slide failed: {exc}")
+
+    async def see_opening() -> str | list[dict]:
+        """The current video post's first two seconds as stills, sampled by the
+        browser from the post's cut (the same bridge as render_slide). Saves
+        nothing, so the review sub-agent may call it."""
+        try:
+            if session.post_id is None:
+                return _err("No current post in this session.")
+            if not vision:
+                # Stills a blind model cannot read would cost a browser round
+                # trip and say nothing.
+                return _err(
+                    "This model can't view images, so the opening can't be seen. Judge it from the "
+                    "clip's prompt and say it was not seen."
+                )
+            with _open_db() as db:
+                row, err = _require_post(db, project_id, session.post_id)
+                if err:
+                    return err
+                take = publish_asset(db, row) if row.post_type == VIDEO_POST_TYPE else None
+                if take is None:
+                    return _err("This post has no clip to look at: see_opening is for a video post with a chosen take.")
+                post_id, take_id = row.id, str(take.id)
+
+            if (frames := session.opening_stills.get(take_id)) is None:
+                # 0 is never asked; checked first, since the monotonic clock
+                # starts near 0 on a fresh machine.
+                unanswered = session.stills_unanswered_at
+                if unanswered and time.monotonic() - unanswered < STILLS_RETRY_AFTER:
+                    return _err(UNSEEN_OPENING)
+                frames = await _sample_opening(post_id)
+                if isinstance(frames, str):
+                    return frames
+                session.opening_stills[take_id] = frames
+            return _image_result(
+                [_image_block(f, "image/jpeg") for f in frames],
+                SeeOpeningResult(
+                    seconds=list(OPENING_SECONDS),
+                    note="In order. Most viewers decide in these two seconds: a subject filling the frame "
+                         "at 0, a visible change by 0.6, and six different pictures hold them; a held "
+                         "pose or an empty establishing shot loses them.",
+                ),
+            )
+        except Exception as exc:
+            logger.exception("see_opening failed")
+            return _err(f"see_opening failed: {exc}")
+
+    async def _sample_opening(post_id: UUID) -> list[str] | str:
+        """The browser's stills of the post's cut, or the error to return."""
+        render_id = str(uuid4())
+        fut: asyncio.Future = asyncio.get_event_loop().create_future()
+        session.render_futures[render_id] = fut
+        await emit({
+            "event":      ContentEvent.OPENING_STILLS_REQUESTED,
+            "session_id": session.session_id,
+            "post_id":    str(post_id),
+            "render_id":  render_id,
+            "seconds":    list(OPENING_SECONDS),
+        })
+        try:
+            # Longer than a slide: the browser downloads the clip first.
+            frames = await asyncio.wait_for(asyncio.shield(fut), timeout=45.0)
+        except asyncio.TimeoutError:
+            session.stills_unanswered_at = time.monotonic()
+            return _err(UNSEEN_OPENING)
+        finally:
+            session.render_futures.pop(render_id, None)
+        frames = [f for f in (frames if isinstance(frames, list) else []) if _is_jpeg_b64(f)]
+        if len(frames) != len(OPENING_SECONDS):
+            return _err(
+                "The browser couldn't sample the clip. Judge the opening from the clip's prompt and "
+                "first frame, and say it was not seen."
+            )
+        return frames
 
     async def read_shipped_work(ref: str, path: str = "") -> str:
         from agents.content.feed_read import read_shipped
@@ -3164,6 +3348,13 @@ def build_content_tools_lc(
             "connected session UI; if none responds it times out — then proceed "
             "on the raw photo + structured data.",
             SlideIdArgs,
+        ),
+        _bind(
+            see_opening, ContentTool.SEE_OPENING,
+            "SEE a video post's first two seconds: six stills from its chosen clip, at 0, 0.3, "
+            "0.6, 1, 1.5 and 2 s, where most viewers decide. Use it to judge the opening, never "
+            "the cover alone. Saves nothing. Needs a connected session UI; if none responds it "
+            "times out, and the opening goes unseen.",
         ),
         _bind(
             generate_image, ContentTool.GENERATE_IMAGE,

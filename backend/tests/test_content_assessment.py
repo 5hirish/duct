@@ -34,6 +34,7 @@ from agents.content.assessment import (
 )
 from agents.content.schema import (
     CheckSeverity,
+    Heard,
     MarkerScore,
     PanelFit,
     PersonaReaction,
@@ -309,7 +310,7 @@ def test_persona_reactions_ride_with_the_review_and_never_move_the_score(engine,
     assert [r["persona"] for r in result["personas"]] == ["Priya", "Northside", "Sam"]
     assert result["personas"][0] == {"persona": "Priya", "pick": None, "stop": "yes", "comment": None,
                                      "save": "maybe", "share": None, "click": "no",
-                                     "fix": "Name the tool in the first line."}
+                                     "fix": "Name the tool in the first line.", "took_away": "", "heard": None}
     assert result["panel_check"] is None    # no published posts to check the panel on
     with Session(engine) as db:
         stored = db.get(ContentPost, row.id).last_assessment
@@ -540,7 +541,7 @@ def test_the_board_listing_carries_no_review(engine, member_client):
 APP_MIRROR = Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "contentReview.js"
 
 
-@pytest.mark.parametrize("enum", [ReviewMarker, SanityCheckId, ReviewBand, PersonaVerdict, PanelFit])
+@pytest.mark.parametrize("enum", [ReviewMarker, SanityCheckId, ReviewBand, PersonaVerdict, PanelFit, Heard])
 def test_the_app_words_every_id_the_backend_sends(enum):
     """The backend sends ids and the app owns the words, so an id on one side
     only is a check the panel prints raw, or a label nothing ever shows."""
@@ -623,3 +624,53 @@ def test_only_the_first_review_of_a_new_draft_can_send_it_back(engine, emitted):
 
     second = _submit(session, emitted, {"markers": _wire(_scores(55))})
     assert "draft_check" not in second
+
+
+
+def _reader(name, heard, took_away, **acts):
+    return _persona(name, **acts).model_copy(update={"heard": Heard(heard), "took_away": took_away})
+
+
+def test_readers_who_liked_it_but_cannot_say_what_it_told_them_send_it_back():
+    """Saves and stops are a model being kind; saying the point back is the
+    test a real feed applies. Here three of four readers would act on it, and
+    three of four could not say what it was for."""
+    from agents.content.assessment import draft_verdict
+
+    people = [
+        _reader("Priya", "lost", "Something about hair dye?", save="yes"),
+        _reader("Sam", "drift", "That 1B is a brand of braids", save="yes"),
+        _reader("Jo", "match", "Most natural black hair matches 1B", share="yes"),
+    ]
+    verdict = draft_verdict(_review(80, people, _reader("Anyone scrolling", "lost", "Nothing I can use")))
+
+    assert verdict["audience_miss"] is False and verdict["unclear"] is True and verdict["revise"] is True
+    assert [(h["persona"], h["heard"]) for h in verdict["heard_instead"]] == [
+        ("Anyone scrolling", "lost"), ("Priya", "lost"), ("Sam", "drift"),
+    ]
+
+
+def test_a_review_without_a_playback_never_reads_as_unclear():
+    from agents.content.assessment import draft_verdict
+
+    people = [_persona("Priya", save="yes"), _persona("Sam", stop="yes")]
+    verdict = draft_verdict(_review(80, people))
+
+    assert verdict["unclear"] is False and verdict["heard_instead"] == []
+
+
+def test_the_playback_survives_being_stored_and_a_stray_grade_is_dropped():
+    from agents.content.assessment import assess, reassess
+
+    slides, caption, tags = _complete_post()
+    reader = {**_reader("Priya", "match", "Most black hair is 1B").model_dump(mode="json")}
+    stored = assess(slides, caption, tags, _scores(80), personas=[PersonaReaction.model_validate(reader)],
+                    meant="Most natural black hair matches 1B").model_dump(mode="json")
+    stored["personas"].append({**reader, "persona": "Sam", "heard": "sort of"})
+
+    again = reassess(slides, caption, tags, stored)
+
+    assert again.meant == "Most natural black hair matches 1B"
+    assert [(r.persona, r.heard, r.took_away) for r in again.personas] == [
+        ("Priya", Heard.MATCH, "Most black hair is 1B"), ("Sam", None, "Most black hair is 1B"),
+    ]

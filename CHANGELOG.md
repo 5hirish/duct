@@ -24,6 +24,199 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Changed
+
+- **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
+  source: use it, change it and run it, commercially too. What is new is that
+  anyone who runs a changed Duct as a service for others publishes their
+  changes under the same licence. Every release so far, up to desktop 0.8.1
+  and the `getduct` CLI 0.1.1, stays MIT for good.
+  Contributions now come with a grant that lets the maintainer relicense
+  them, described in `CONTRIBUTING.md`.
+
+## [0.8.1] — 2026-12-06
+
+Content Studio makes carousels and short video for where they are watched: one
+set of slides goes to Instagram at 4:5 and to TikTok at 9:16, a clip can carry
+its words on screen, and a TikTok video is judged on its first three seconds.
+The SEO audit's report is one screen that says what to do next, every growth
+report is drawn the same way on each run, and video on a Gemini key works
+again.
+
+### Added
+
+- **The review checks whether readers got the point, not only whether they
+  liked it.** Each persona says back what the post told them, in their own
+  words, and the review grades it against what the post set out to say. A new
+  draft most readers cannot say back goes back for one rewrite, with what
+  they heard instead. The Review panel shows each reader's take-away and how
+  many got the point.
+- **A video that lost people in its first three seconds is re-cut, not
+  dropped.** The plan lists each one with the openings its review wrote and
+  never used, and gives it a day: the same video, opening another way. A
+  topic whose opening never got viewers to second 3 has not been tested yet.
+- **A TikTok search says whether strangers win on a topic**: how many small
+  accounts (under 10,000 followers) passed 50,000 plays. The plan prefers
+  topics where they do, and calls the rest a niche.
+- **A TikTok video is judged on its first three seconds.** The share of
+  viewers still watching at 3 seconds comes in from Zernio, or is typed in
+  from TikTok's own analytics, and the plan reads it before any other number:
+  which openings held people, 75% or more to repeat and under 60% to re-cut.
+- **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
+  slides** (#657). A carousel post made from now on is drawn by Duct's
+  carousel template: the same caption styles and kinds of slide as before,
+  with no word smaller than 44 px and every word clear of what TikTok draws
+  over a post. When the agent looks at a slide, it is drawn at both sizes;
+  the preview switches between them; and publishing through Zernio sends
+  Instagram the 4:5 slides and every other platform the 9:16, in one post.
+  Posts made before keep the old engine, so nothing already sent looks
+  different. Through PostBridge, every platform gets the 9:16 slides.
+- **Short videos with their text on screen** (#657). A video post that has
+  a hook now offers "Text on screen" above its clip: the hook stands over
+  the first three seconds and the save line over the last, clear of where
+  TikTok, Reels and Shorts draw their own buttons, so the video reads with
+  the sound off. "Save with the words on it" records the clip with its
+  text as one MP4, in the desktop app or Chrome, and makes it the take that
+  publishes; the clip without text stays as a take to go back to. Saving
+  takes as long as the clip.
+- **Carousels in your brand's colors** (#657). In the Brand tab, under your
+  two colors, "Use these colors on carousels" gives new carousel posts your
+  primary color as the ground of text slides and your secondary behind pill
+  captions, with headlines in a sans or a serif. The text color on each is
+  worked out so it always reads, and the tab shows the slides as they will
+  look. It is your version of Duct's carousel template: it keeps working
+  when the template improves, and switching it off goes back to the
+  template's own look.
+- **The review sees a video's first two seconds.** It used to judge a clip's
+  opening from its prompt and one cover frame. The app now takes six stills
+  from the chosen take, at 0 to 2 seconds where most viewers decide, and the
+  review judges the hook on them: something filling the frame at once and
+  changing by the time a thumb moves. After making a clip, the writer looks
+  too, and offers another take when the opening holds still.
+- **The artifact format** (#630): the audit's report is the first thing built
+  as an artifact, one self-contained folder (manifest, layout, data schema,
+  its own blocks, tests and editing notes) that the app draws from a run of
+  data. A run that does not match the artifact's schema is not shown. What
+  the format is: `docs/engineering/artifact-format.md`.
+- **Report runs are counted on the Usage page** (#645). Writing a growth
+  report was the one model run that recorded nothing.
+
+### Changed
+
+- **A TikTok draft says what is left to do in the app.** TikTok drops every
+  post setting from a draft, so a post saved as one used to arrive with no
+  caption. Saving a draft now says to paste the caption, with a button that
+  copies it, and to turn on the AI-generated label when a model made the clip.
+  A generated video posted straight through Zernio now carries the label.
+- **Banned words are caught in their other forms**: banning "unlock" also
+  stops "unlocking", and "game-changer" stops "game-changers".
+- **TikTok's channel guide says what a small account should expect**: a few
+  hundred views is the usual result, one post proves nothing, and the claims
+  repeated everywhere that nothing backs are named, so the plan never passes
+  them on.
+- **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
+  every Veo model down on 22 October, so a Gemini key's clips had failed since.
+  Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
+  from what Google reports for each clip. A saved Veo pick moves to Omni on its
+  own.
+- **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
+  default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
+  it on its own.
+- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
+  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
+  the same price.
+- **The SEO audit's report is one screen that says what to do next** (#630).
+  It opens on the score with the nine areas named around it, one sentence on
+  what is holding the site back, and five fixes in order; the first card says
+  "Start here". "Fix it" on any card hands that one fix to the audit agent,
+  and any change still waits for approval. Every finding, the longer plan and
+  what already works are one press away at the bottom. It replaces a report
+  about thirteen screens long that showed each problem three times, and it
+  follows the theme. Audits already stored open the new way with no new run.
+- **The Search growth report is drawn from a fixed layout** (#645). The agent
+  now returns the numbers and the sentences, and the report's shape is the
+  same on every run. A run that does not fit is sent back once with the exact
+  errors; if it still does not fit it is not stored, and the report you had
+  stays. The Change column is worked out by the app from the two periods'
+  clicks, not written by the model. Reports written before this still open.
+- **Every growth report is drawn the same way** (#646). Growth overview,
+  Social posts and Product now work like Search growth: a fixed layout the
+  agent fills with numbers and sentences, sent back once if it does not fit
+  and never stored half-wrong. Where a report shows a change or a share (a
+  platform's share of views, each funnel step against the first) the app
+  works it out from the figures, not the model. Reports written before this
+  still open, in the same layout; an old one whose numbers cannot be read
+  shows its verdict and asks to be refreshed.
+
+### Fixed
+
+- **A self-hosted desktop build reads its connector notes.** The local
+  backend was built without Duct's notes on how each source reports plausible
+  but wrong numbers (attribution windows, sampling, double counting), so its
+  agents read Google Ads, GA4, Search Console and the rest without them, and
+  nothing said so. The hosted app always had them.
+- A completion rate under 1%, the usual reading on TikTok, was read as a
+  fraction (0.85% as 85%) when the plan ranked post types, so a video almost
+  nobody finished could look like the best format.
+- **Continue with ChatGPT finishes when the browser's request arrives in
+  pieces.** The desktop app read the sign-in callback once and parsed whatever
+  had landed. A request that came in more than one piece was dropped
+  unanswered: the tab showed "connection reset" and the app kept waiting. It
+  now waits for the whole request line, and answers every request it gets.
+
+## [0.8.0] — 2026-12-01
+
+Attach a folder to any chat in the desktop app and Duct works in it: it reads
+your exports, decks and recordings where they are and saves what it makes
+beside them, without uploading them. The Toolbox now opens on what is yours,
+Home on three reports of your site, and the SEO Audit on a free score.
+
+### Added
+
+- **Attach a folder to a chat.** The paperclip in the desktop app is a menu:
+  Files, Folder (your system's own folder picker) and your recent folders, one
+  click each. Duct reads and searches the files there with its own tools and
+  saves what it makes into the folder. It cannot reach anything outside the
+  folders you attach, it never deletes a file, and it only changes files it
+  made itself. Nothing is uploaded: a file Duct reads goes to your own model
+  with the question, as a chat message does.
+- **Your folders in the Toolbox.** Every folder this computer has given Duct is
+  a tile among your connected tools, with Revoke, which takes it from every
+  chat at once. Add a folder from the Toolbox and it is one click away in every
+  chat. A reopened chat keeps its folders; in a browser it shows which folders
+  it worked in and asks you to open the desktop app.
+- **A free SEO score first.** The SEO Audit page opens on one field: Check my
+  site scores twelve checks on your homepage in about ten seconds, with no
+  model connected. The full audit is offered under the score, by what the
+  score could not see.
+- **Home opens on three reports of your site.** Right after the site audit,
+  Home shows the audit first, then two reports chosen by what you are
+  growing, each naming the one tool it needs and building on your own model
+  when you press Build it. A report not yet written is drawn in grey and
+  marked Example. "Reconnect a source" now appears only to someone who had a
+  source before (#619, #624).
+
+### Changed
+
+- **The Toolbox opens on what is yours.** Your connected tools come first, with
+  a problem said in words on the card ("Sign-in expired"), then everything you
+  can still add. The All / Connected / Not connected tabs and the Built by menu
+  are gone: browsing, the pills are Folders, MCP and Needs attention, and the
+  categories appear once you search.
+- **Activity opens on what waits for your yes**, then the trail by day, each
+  change on one line from proposed to applied.
+- **Titles keep their width on a phone.** Rows and cards with a status or
+  buttons beside the title put them above or below it at phone width instead
+  of cutting the title short.
+
+### Security
+
+- **A page a model wrote sends nothing out.** Briefs, HTML artifacts, their
+  thumbnails and the freehand audit report run under a content policy that
+  blocks every request the page could make, and the app's header stops such a
+  page navigating itself to another site. Checked in Chromium and WebKit on
+  every pull request (#622, #627).
+
 ## [0.7.6] — 2026-11-29
 
 Content Studio writes posts that open stronger and checks them before you

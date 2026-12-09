@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"de","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://getduct.ai/de/"},{"@type":"ListItem","position":2,"name":"Integrationen","item":"https://getduct.ai/de/integrations/"},{"@type":"ListItem","position":3,"name":"Google Search Console","item":"https://getduct.ai/de/integrations/google-search-console"}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","mainEntity":[{"@type":"Question","name":"Kann Duct etwas in der Search Console ändern?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es fragt nur Lesezugriff an und hat keine Search Console Änderungsoperation. Es liest Suchanfragen, Seiten und Positionen und kann dir sagen, was du auf deiner Website ändern sollst."}},{"@type":"Question","name":"Warum unterscheidet sich Ducts organische Zahl von der von GA4?","acceptedAnswer":{"@type":"Answer","text":"Search Console zählt Klicks von Google; GA4 zählt Sitzungen von jeder Suchmaschine. Ein GA4-Wert, der ein- bis dreieinhalbmal so hoch ist wie der von Search Console, ist normal. Weit außerhalb davon vermutet Duct Bots oder einen Tagging-Fehler, bevor eine der Zahlen gemeldet wird."}},{"@type":"Question","name":"Wie viel meiner Property liest es?","acceptedAnswer":{"@type":"Answer","text":"Bis zu 50.000 Zeilen pro Fenster, zwei Seiten der Search Console. Danach sind die Zeilen zu klein, um eine Antwort zu ändern."}},{"@type":"Question","name":"Ist es kostenlos?","acceptedAnswer":{"@type":"Answer","text":"Ja. Duct ist kostenlos mit deinen eigenen Modell-Keys oder dem ChatGPT-Plan, den du bereits hast, und der Kern ist MIT-lizenziert. Ein kostenpflichtiger Plan bündelt später die Modelle; nichts, was heute offen ist, wird dahinter verschoben. Was Geld kosten wird."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","mainEntity":[{"@type":"Question","name":"Kann Duct etwas in der Search Console ändern?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es fragt nur Lesezugriff an und hat keine Search Console Änderungsoperation. Es liest Suchanfragen, Seiten und Positionen und kann dir sagen, was du auf deiner Website ändern sollst."}},{"@type":"Question","name":"Warum unterscheidet sich Ducts organische Zahl von der von GA4?","acceptedAnswer":{"@type":"Answer","text":"Search Console zählt Klicks von Google; GA4 zählt Sitzungen von jeder Suchmaschine. Ein GA4-Wert, der ein- bis dreieinhalbmal so hoch ist wie der von Search Console, ist normal. Weit außerhalb davon vermutet Duct Bots oder einen Tagging-Fehler, bevor eine der Zahlen gemeldet wird."}},{"@type":"Question","name":"Wie viel meiner Property liest es?","acceptedAnswer":{"@type":"Answer","text":"Bis zu 50.000 Zeilen pro Fenster, zwei Seiten der Search Console. Danach sind die Zeilen zu klein, um eine Antwort zu ändern."}},{"@type":"Question","name":"Ist es kostenlos?","acceptedAnswer":{"@type":"Answer","text":"Ja. Duct ist kostenlos mit deinen eigenen Modell-Keys oder dem ChatGPT-Plan, den du bereits hast, und der Kern ist AGPL-lizenziert. Ein kostenpflichtiger Plan bündelt später die Modelle; nichts, was heute offen ist, wird dahinter verschoben. Was Geld kosten wird."}}]}
 </script>
 </head>
 <body>
@@ -72,7 +72,7 @@
 <a class="btn btn-orange btn-lg" href="/de/download" data-duct-download>Duct herunterladen ↓</a>
 <a class="btn btn-ghost btn-lg" href="/de/integrations/">Alle Integrationen</a>
 </div>
-<ul class="ig-facts" aria-label="Auf einen Blick"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Mit Google anmelden</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>Liest drei Datensätze</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schreibgeschützt</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>Felder geprüft 24. Sep 2026</span></li></ul>
+<ul class="ig-facts" aria-label="Auf einen Blick"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Mit Google anmelden</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>Liest vier Datensätze</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schreibgeschützt</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>Felder geprüft 1. Dez 2026</span></li></ul>
 
 </div>
 <figure class="ig-mock reveal">
@@ -125,8 +125,9 @@
 <li><b>GSC Suchanfragenleistung</b><span class="ig-fields"><span>Suchanfrage</span><span>Klicks</span><span>Impressionen</span><span>CTR</span><span>durchschn. Position</span></span></li>
 <li><b>GSC Seitenleistung</b><span class="ig-fields"><span>Seite</span><span>Klicks</span><span>Impressionen</span><span>CTR</span><span>durchschn. Position</span></span></li>
 <li><b>GSC Suchanfrage × Seite</b><span class="ig-fields"><span>Suchanfrage</span><span>Seite</span><span>Klicks</span><span>Impressionen</span><span>CTR</span><span>durchschn. Position</span></span></li>
+<li><b>GSC Tagesleistung</b><span class="ig-fields"><span>Datum</span><span>Klicks</span><span>Impressionen</span><span>endgültig</span></span></li>
 </ul>
-<p class="ig-note">Search Console API (searchconsole-v1) · Felder geprüft 24. Sep 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gsc.py" rel="noopener">lies den Quellcode</a></p>
+<p class="ig-note">Search Console API (searchconsole-v1) · Felder geprüft 1. Dez 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gsc.py" rel="noopener">lies den Quellcode</a></p>
 </div>
 <div class="ig-col ig-readonly">
 <h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Was es ändern kann</h3>
@@ -210,7 +211,7 @@
 </details>
 <details class="faq-item">
 <summary class="faq-q">Ist es kostenlos?</summary>
-<p class="faq-a">Ja. Duct ist kostenlos mit deinen eigenen Modell-Keys oder dem ChatGPT-Plan, den du bereits hast, und der Kern ist MIT-lizenziert. Ein kostenpflichtiger Plan bündelt später die Modelle; nichts, was heute offen ist, wird dahinter verschoben. <a href="/de/open-source#pricing">Was Geld kosten wird</a>.</p>
+<p class="faq-a">Ja. Duct ist kostenlos mit deinen eigenen Modell-Keys oder dem ChatGPT-Plan, den du bereits hast, und der Kern ist AGPL-lizenziert. Ein kostenpflichtiger Plan bündelt später die Modelle; nichts, was heute offen ist, wird dahinter verschoben. <a href="/de/open-source#pricing">Was Geld kosten wird</a>.</p>
 </details>
 </div>
 </div>

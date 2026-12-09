@@ -22,6 +22,16 @@ path-traversal question this codebase should not have to answer.
 A tool gives the same progressive disclosure — an index in the cached system
 prompt, bodies on demand — with no filesystem at all, in about thirty lines.
 If ``deepagents`` ever ships a virtual skills backend, this becomes the shim.
+
+``ReadSkill`` (#645) is that same shape for Agent Skills
+----------------------------------------------------
+``build_skill_tools_lc`` mounts one more tool, for a run that fills an
+artifact: it reads a skill Duct ships by name (``agents/artifacts``), the
+``SKILL.md`` or one of the reference files beside it. Same reasoning, same
+guarantee: the skills are strings in a generated module, so there is still no
+path for a tool to walk. A skill here is words only. One that carried a
+script would be code this process runs on a model's say-so, and the artifact
+format refuses it at build time (``checkBundle`` in the app).
 """
 
 from __future__ import annotations
@@ -33,7 +43,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from agents.artifacts import skill, skill_names
 from agents.core.compaction import compact
+from agents.core.connector_tools import choose_only_account
 from agents.core.errors import safe_excerpt
 from agents.core.telemetry import tool_span
 from agents.insights.fetchers import (
@@ -69,6 +81,52 @@ KNOWLEDGE_INDEX: dict[str, str] = {
 }
 
 
+class ReadSkillArgs(BaseModel):
+    name: str = Field(description=f"Which skill to read. One of: {', '.join(skill_names())}.")
+    file: str = Field(
+        default="SKILL.md",
+        description="A reference file the skill names, by its path inside the skill. Leave empty for the skill itself.",
+    )
+
+
+SKILL_DESCRIPTION = (
+    "Read one of Duct's skills: the instructions for a job you are about to do, written "
+    "by the people who built the thing you are filling. Read the skill a plan names "
+    "BEFORE fetching anything; it says which pull fills which part and what to leave out. "
+    "A skill may name reference files beside it; read one by passing its path as `file`."
+)
+
+
+def build_skill_tools_lc(*, log_prefix: str = "agent") -> list:
+    """ReadSkill as a LangChain tool. Nothing to scope: every skill is one
+    Duct ships, the same for every project, and it reads nothing of anyone's.
+
+    Not on ``ACTIVITY_TOOLS``: the only run that mounts it today is the
+    unattended report, which nobody is watching. When a chat mounts it, it
+    gets a mapper there like any other tool.
+    """
+    from langchain_core.tools import StructuredTool
+
+    async def read_skill(name: str, file: str = "SKILL.md") -> str:
+        with tool_span(tool_name="ReadSkill", agent_name=log_prefix):
+            found = skill(name)
+            if found is None:
+                return json.dumps({"status": "no_skill", "name": name, "available": skill_names()})
+            body = found["files"].get((file or "SKILL.md").strip().lstrip("./"))
+            if body is None:
+                return json.dumps({"status": "no_file", "name": name, "file": file, "available": sorted(found["files"])})
+            return body
+
+    return [
+        StructuredTool.from_function(
+            coroutine=read_skill,
+            name="ReadSkill",
+            description=SKILL_DESCRIPTION,
+            args_schema=ReadSkillArgs,
+        )
+    ]
+
+
 class FetchDataArgs(BaseModel):
     entity_id: str = Field(
         description=(
@@ -89,7 +147,7 @@ class ConnectorNotesArgs(BaseModel):
     )
 
 
-FETCH_DESCRIPTION = (
+_FETCH_DESCRIPTION = (
     "Fetch one entity of live data for this project. The account, property or site and "
     "the credentials are resolved server-side from the project's connections — you name "
     "the entity and the window, nothing else. Returns the data plus the exact window it "
@@ -99,10 +157,20 @@ FETCH_DESCRIPTION = (
     "rows. Fetching an entity and "
     "window already fetched this session returns the same result instantly, so re-asking "
     "costs nothing. A non-'ok' status is an "
-    "instruction: 'needs_account' means call SelectAccount first, 'not_connected' means "
+    "instruction: {needs_account}, 'no_project' means this "
+    "chat has no project (say so; it is not a fault), 'not_connected' means "
     "the project lacks that source, 'reauth_required' means the source is dead until the "
     "user reconnects it, 'fetch_failed' means say what you could not read "
     "rather than retrying the same call."
+)
+FETCH_DESCRIPTION = _FETCH_DESCRIPTION.format(needs_account="'needs_account' means call SelectAccount first")
+# With ``auto_account``: the tool says what it now does, and only then.
+CHAT_FETCH_DESCRIPTION = _FETCH_DESCRIPTION.format(
+    needs_account=(
+        "'needs_account' means no account is chosen, so call SelectAccount and "
+        "fetch again (a chat chooses the only account that fits for you and says so in "
+        "`account_chosen`)"
+    )
 )
 
 # Session-scoped cache of successful pulls, keyed on (entity, window). The
@@ -132,6 +200,7 @@ def build_data_tools_lc(
     on_fetch: Callable[[str, dict], Any] | None = None,
     on_fetch_start: Callable[[str, str, str], Any] | None = None,
     replay: dict[tuple[str, str, str], str] | None = None,
+    auto_account: bool = False,
 ) -> list:
     """FetchData + ReadConnectorNotes as LangChain tools.
 
@@ -156,6 +225,13 @@ def build_data_tools_lc(
     ``on_fetch(entity_id, result)`` after it. Both are UI sugar — a pull can
     take a while, and a step that only ever appears finished gives the user
     nothing to watch — and neither can fail the fetch.
+
+    ``auto_account`` is for a live chat: a pull that answers ``needs_account``
+    chooses the account when only one fits, reads again and says which it
+    chose in ``account_chosen``. The same silent choice SelectAccount makes,
+    without the two model calls it took to reach it (22 seconds of a lookup,
+    measured 2026-12-08). Off for an unattended run, which binds nothing to a
+    project with nobody there to see it.
     """
     from langchain_core.tools import StructuredTool
 
@@ -254,18 +330,37 @@ def build_data_tools_lc(
                     await _maybe_await(on_fetch_start(entity_id.strip(), date_from.strip(), date_to.strip()))
                 except Exception:  # noqa: BLE001 — UI sugar, never fatal
                     logger.debug("insights: on_fetch_start hook failed", exc_info=True)
-            try:
-                result = await asyncio.to_thread(
-                    fetch_entity,
-                    entity_id.strip(),
-                    user_id=user_id,
-                    project_id=project_id,
-                    date_from=date_from.strip(),
-                    date_to=date_to.strip(),
+
+            async def pull() -> dict:
+                try:
+                    return await asyncio.to_thread(
+                        fetch_entity,
+                        entity_id.strip(),
+                        user_id=user_id,
+                        project_id=project_id,
+                        date_from=date_from.strip(),
+                        date_to=date_to.strip(),
+                    )
+                except Exception as exc:  # noqa: BLE001 — a payload, never a raise
+                    logger.exception("insights: FetchData(%s) failed", entity_id)
+                    return {"status": "fetch_failed", "entity_id": entity_id, "message": safe_excerpt(exc)}
+
+            result = await pull()
+            if auto_account and result.get("status") == "needs_account":
+                chosen = await choose_only_account(
+                    str(result.get("connector_id") or ""), user_id=user_id, project_id=project_id,
                 )
-            except Exception as exc:  # noqa: BLE001 — a payload, never a raise
-                logger.exception("insights: FetchData(%s) failed", entity_id)
-                result = {"status": "fetch_failed", "entity_id": entity_id, "message": safe_excerpt(exc)}
+                if chosen is not None:
+                    logger.info("%s: FetchData chose the only %s account", log_prefix, chosen.get("connector_id"))
+                    span.set_attribute("duct.account_chosen", True)
+                    result = {
+                        **await pull(),
+                        "account_chosen": {
+                            "account_id": chosen.get("account_id", ""),
+                            "account_name": chosen.get("account_name", ""),
+                            "note": "The only account that fits; chosen for this project. Say which in your answer.",
+                        },
+                    }
 
             if on_fetch is not None:
                 try:
@@ -292,7 +387,7 @@ def build_data_tools_lc(
         StructuredTool.from_function(
             coroutine=fetch_data,
             name="FetchData",
-            description=FETCH_DESCRIPTION,
+            description=CHAT_FETCH_DESCRIPTION if auto_account else FETCH_DESCRIPTION,
             args_schema=FetchDataArgs,
         )
     )

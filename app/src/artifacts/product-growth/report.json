@@ -1,0 +1,213 @@
+{
+  "version": "1.0",
+  "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+  "components": [
+    {
+      "id": "root",
+      "component": "Column",
+      "children": [
+        "summary",
+        "headline",
+        "funnel",
+        "events",
+        "friction",
+        "experiments",
+        "signals",
+        "actions",
+        "sources"
+      ]
+    },
+    {
+      "id": "summary",
+      "component": "Summary",
+      "verdict": {
+        "@path": "/verdict"
+      },
+      "summary": {
+        "@path": "/summary"
+      },
+      "takeaway": {
+        "@path": "/takeaway"
+      },
+      "window": {
+        "@path": "/window"
+      }
+    },
+    {
+      "id": "headline",
+      "component": "KpiStrip",
+      "title": "Product headline",
+      "items": {
+        "@path": "/headline"
+      },
+      "when": {
+        "@path": "/headline"
+      }
+    },
+    {
+      "id": "funnel",
+      "component": "BarList",
+      "title": "Signup funnel",
+      "items": {
+        "@path": "/funnel/items"
+      },
+      "unit": {
+        "@path": "/funnel/unit"
+      },
+      "note": {
+        "@path": "/funnel/note"
+      },
+      "source": {
+        "@path": "/funnel/source"
+      },
+      "when": {
+        "@path": "/funnel/items"
+      },
+      "compare": "first"
+    },
+    {
+      "id": "events",
+      "component": "Chart",
+      "title": "Key events over the period",
+      "data": {
+        "@path": "/events/points"
+      },
+      "unit": {
+        "@path": "/events/unit"
+      },
+      "note": {
+        "@path": "/events/note"
+      },
+      "source": {
+        "@path": "/events/source"
+      },
+      "spec": {
+        "mark": "line",
+        "encoding": {
+          "x": {
+            "field": "date",
+            "type": "temporal"
+          },
+          "y": {
+            "field": "value",
+            "type": "quantitative"
+          }
+        }
+      },
+      "when": {
+        "@path": "/events/points"
+      }
+    },
+    {
+      "id": "friction",
+      "component": "Table",
+      "title": "Where people get stuck",
+      "rows": {
+        "@path": "/friction/rows"
+      },
+      "note": {
+        "@path": "/friction/note"
+      },
+      "source": {
+        "@path": "/friction/source"
+      },
+      "columns": [
+        {
+          "field": "page",
+          "title": "Page"
+        },
+        {
+          "field": "sessions",
+          "title": "Sessions",
+          "format": "number"
+        },
+        {
+          "field": "rage",
+          "title": "Rage clicks",
+          "format": "percent"
+        },
+        {
+          "field": "dead",
+          "title": "Dead clicks",
+          "format": "percent"
+        }
+      ],
+      "when": {
+        "@path": "/friction/rows"
+      }
+    },
+    {
+      "id": "experiments",
+      "component": "Table",
+      "title": "Experiments",
+      "rows": {
+        "@path": "/experiments/rows"
+      },
+      "note": {
+        "@path": "/experiments/note"
+      },
+      "source": {
+        "@path": "/experiments/source"
+      },
+      "columns": [
+        {
+          "field": "experiment",
+          "title": "Experiment"
+        },
+        {
+          "field": "status",
+          "title": "Status",
+          "format": "text"
+        },
+        {
+          "field": "exposed",
+          "title": "Exposed",
+          "format": "number"
+        },
+        {
+          "field": "result",
+          "title": "Result",
+          "format": "text"
+        }
+      ],
+      "when": {
+        "@path": "/experiments/rows"
+      }
+    },
+    {
+      "id": "signals",
+      "component": "SignalList",
+      "title": "What moved",
+      "items": {
+        "@path": "/signals"
+      },
+      "when": {
+        "@path": "/signals"
+      }
+    },
+    {
+      "id": "actions",
+      "component": "ActionList",
+      "title": "What to do next",
+      "items": {
+        "@path": "/actions"
+      },
+      "when": {
+        "@path": "/actions"
+      }
+    },
+    {
+      "id": "sources",
+      "component": "Sources",
+      "sources": {
+        "@path": "/sources"
+      },
+      "gaps": {
+        "@path": "/could_not_check"
+      },
+      "method": {
+        "@path": "/method_note"
+      }
+    }
+  ]
+}

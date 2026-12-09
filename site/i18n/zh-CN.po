@@ -85,8 +85,8 @@ msgstr "构建它因为我的工具无法互通。<0/>开放它因为它<1>读�
 #. meta og:description
 #: about.html
 msgid ""
-"Built by one person in Spain because his tools would not talk. MIT, because a thing that reads your whole business should be readable."
-msgstr "由西班牙的一个人构建，因为他的工具无法互通。采用 MIT 许可，因为一个读取你整个业务的东西应该是可读的。"
+"Built by one person in Spain because his tools would not talk. Open source, because a thing that reads your whole business should be readable."
+msgstr "由西班牙的一个人构建，因为他的工具无法互通。开源，因为一个读取你整个业务的东西应该是可读的。"
 
 #: about.html index.html
 msgid "Content Studio"
@@ -133,9 +133,9 @@ msgstr "主页"
 
 #: about.html
 msgid ""
-"I got tired of carrying numbers between tools by hand, so I built the agent that reads them together. It is MIT licensed, because something that reads your whole business should be readable back."
+"I got tired of carrying numbers between tools by hand, so I built the agent that reads them together. It is open source under the AGPL, because something that reads your whole business should be readable back."
 msgstr ""
-"我厌倦了手动在各个工具间搬运数据，于是构建了这个能将它们结合读取的智能体。它采用 MIT 许可协议开源，因为一个能够读取你整个业务的工具，其本身也应当透明可读。"
+"我厌倦了手动在各个工具间搬运数据，于是构建了这个能将它们结合读取的智能体。它采用 AGPL 许可协议开源，因为一个能够读取你整个业务的工具，其本身也应当透明可读。"
 
 #: about.html
 msgid ""
@@ -158,8 +158,8 @@ msgstr "维护者，位于西班牙"
 #. meta twitter:description
 #: about.html
 msgid ""
-"One person in Spain, tools that would not talk, and an agent that reads all of them. Open source, MIT, so you can read it back."
-msgstr "一个人在西班牙，工具之间无法通信，而一个智能体能读取所有这些工具。开源，MIT 许可，所以你可以回溯阅读。"
+"One person in Spain, tools that would not talk, and an agent that reads all of them. Open source, AGPL, so you can read it back."
+msgstr "一个人在西班牙，工具之间无法通信，而一个智能体能读取所有这些工具。开源，AGPL 许可，所以你可以回溯阅读。"
 
 #: about.html
 msgid "One question, answered from three tools at once."
@@ -511,8 +511,8 @@ msgstr "<0>它的主场：</0> 计划、webhook 和应用触发器。"
 
 #: compare.html
 msgid ""
-"<0>MIT, the whole product.</0> A desktop app for macOS, Windows and Linux, or a self-host build."
-msgstr "<0>MIT，完整产品。</0> 适用于 macOS、Windows 和 Linux 的桌面应用，或自托管版本。"
+"<0>Open source (AGPL), the whole product.</0> A desktop app for macOS, Windows and Linux, or a self-host build."
+msgstr "<0>开源（AGPL），完整产品。</0> 适用于 macOS、Windows 和 Linux 的桌面应用，或自托管版本。"
 
 #: compare.html
 msgid ""
@@ -707,6 +707,12 @@ msgstr ""
 "对于一项工作，是的：找出增长数字变化的原因，并在你的防护措施内进行更改，并支持回滚。对于 Cowork 的其他所有功能，从文档到网页浏览，Duct 并非替代品，也无意成为替代品。同时运行两者是合理的。"
 
 #: compare.html
+msgid ""
+"Fourteen, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, GitHub, RSS feeds, Stripe and RevenueCat. <0>What each one reads</0>."
+msgstr ""
+"内置 14 个：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、GitHub、RSS 订阅源、Stripe 和 RevenueCat。<0>了解每个连接器读取的内容</0>。"
+
+#: compare.html
 msgid "Free to self-host"
 msgstr "可免费自托管"
 
@@ -875,12 +881,6 @@ msgid ""
 msgstr "三款好工具，三种不同任务。按任务进行的公正比较，已对照各供应商官网核实。"
 
 #: compare.html
-msgid ""
-"Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
-msgstr ""
-"内置十二个：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、Stripe 和 RevenueCat。<0>每个读取什么</0>。"
-
-#: compare.html
 msgid "What it is"
 msgstr "是什么"
 
@@ -952,9 +952,9 @@ msgstr "移动数据"
 
 #: compare.html
 msgid ""
-"n8n is fair-code under its Sustainable Use License. The source is public and self-hosting for your own business is free, but commercial resale is restricted, so it is not open source in the OSI sense. Duct is MIT licensed."
+"n8n is fair-code under its Sustainable Use License. The source is public and self-hosting for your own business is free, but commercial resale is restricted, so it is not open source in the OSI sense. Duct is open source under the AGPL."
 msgstr ""
-"n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 MIT 许可。"
+"n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 AGPL 许可。"
 
 #: compare.html
 msgid "n8n is your tool."
@@ -1971,9 +1971,9 @@ msgstr "Duct 在 Mac、Windows 和 Linux 上的原生窗口中运行。已签名
 
 #: download.html
 msgid ""
-"Duct is MIT licensed, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
+"Duct is open source under the AGPL, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
 msgstr ""
-"Duct 采用 MIT 许可，包括应用与之通信的后端。你可以在自己的服务器上托管它，或者构建包含后端捆绑的桌面外壳，循环的每个部分都在你决定之处运行。我们不存储你的账户，不存储你的数据。"
+"Duct 采用 AGPL 许可，包括应用与之通信的后端。你可以在自己的服务器上托管它，或者构建包含后端捆绑的桌面外壳，循环的每个部分都在你决定之处运行。我们不存储你的账户，不存储你的数据。"
 
 #. meta description
 #: download.html
@@ -1993,6 +1993,11 @@ msgstr "每个构建版本都在<0>发布页面</0>，附带 SHA-256 校验和�
 #: download.html
 msgid "Files you upload"
 msgstr "你上传的文件"
+
+#: download.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。"
 
 #: download.html
 msgid "Google sign-in: name, email, avatar"
@@ -2116,11 +2121,6 @@ msgstr "在 Mac、Windows 和 Linux 上，在一个窗口中呈现全貌。已�
 #: download.html
 msgid "The whole picture,<0/>in one <1>window.</1>"
 msgstr "全貌，<0/>在一个<1>窗口</1>中。"
-
-#: download.html
-msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr "十二个连接器。广告、分析、收入和会话回放，汇集起来回答一个问题。"
 
 #: download.html
 msgid "Two ways to run it"
@@ -2288,9 +2288,9 @@ msgstr "询问哪些内容正在转化。Duct 可同时读取 Search Console、G
 
 #: for-organic-growth.html
 msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, MIT."
+"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
 msgstr ""
-"询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。开源，MIT。"
+"询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。开源，AGPL。"
 
 #: for-organic-growth.html
 msgid "Blog → trial CVR dropped to 1.4% this month"
@@ -2373,15 +2373,15 @@ msgstr "测试期间免费 · 无需信用卡 · 适用于 20–200 人的公司
 
 #: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid ""
-"Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
 msgstr ""
-"始终免费，使用你自己的密钥。Duct 采用 MIT 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。<0>哪些功能会收费</0>在开源页面上详细说明。"
+"始终免费，使用你自己的密钥。Duct 采用 AGPL 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。<0>哪些功能会收费</0>在开源页面上详细说明。"
 
 #: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid ""
-"Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
 msgstr ""
-"始终免费，使用你自己的密钥。Duct 采用 MIT 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。哪些功能会收费在开源页面上详细说明。"
+"始终免费，使用你自己的密钥。Duct 采用 AGPL 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。哪些功能会收费在开源页面上详细说明。"
 
 #: for-organic-growth.html for-paid-ads.html for-product-intelligence.html tools/weekly-brief-template.html
 msgid "Frequently asked <0>questions</0>"
@@ -2654,9 +2654,9 @@ msgstr ""
 
 #: for-paid-ads.html
 msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, MIT."
+"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
 msgstr ""
-"询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。开源，MIT。"
+"询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。开源，AGPL。"
 
 #: for-paid-ads.html
 msgid "CPA jumped and four platforms each have a theory."
@@ -2913,9 +2913,9 @@ msgstr "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、Gr
 
 #: for-product-intelligence.html
 msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, MIT."
+"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
 msgstr ""
-"询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。开源，MIT。"
+"询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。开源，AGPL。"
 
 #. meta og:description
 #: for-product-intelligence.html
@@ -3142,6 +3142,11 @@ msgid "A site needs a look."
 msgstr "网站需要检查一下。"
 
 #: index.html
+msgid ""
+"AGPL-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."
+msgstr "适用于跨工具产品和增长分析的 AGPL 许可 AI 营销智能体。作为 Tauri 桌面应用运行，可自带模型密钥，或作为 FastAPI 后端自托管。"
+
+#: index.html
 msgid "AI marketing agent"
 msgstr "AI 营销智能体"
 
@@ -3239,6 +3244,11 @@ msgstr "五个诚实的<0>回答</0>"
 msgid "Four product screens"
 msgstr "四个产品界面"
 
+#: index.html
+msgid ""
+"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。<0>了解每个连接器读取的内容</0>"
+
 #: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "免费工具"
@@ -3273,15 +3283,6 @@ msgstr "它同时读取 Ads、GA4 和 Stripe 数据，并回答它提出的变�
 #: index.html
 msgid "It reads across, not one at a time"
 msgstr "它全面读取，而非逐一读取"
-
-#: index.html
-msgid "MIT licensed. Self-host or run locally at no cost."
-msgstr "MIT 许可。免费自托管或本地运行。"
-
-#: index.html
-msgid ""
-"MIT-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."
-msgstr "适用于跨工具产品和增长分析的 MIT 许可 AI 营销智能体。作为 Tauri 桌面应用运行，可自带模型密钥，或作为 FastAPI 后端自托管。"
 
 #: index.html
 msgid ""
@@ -3324,6 +3325,10 @@ msgstr ""
 #: index.html
 msgid "One Monday, in 30 seconds"
 msgstr "一个周一，30 秒内"
+
+#: index.html
+msgid "Open source under the AGPL. Self-host or run locally at no cost."
+msgstr "AGPL 许可。免费自托管或本地运行。"
 
 #: index.html
 msgid "Open-source AI marketing agent for product and growth teams."
@@ -3382,8 +3387,8 @@ msgstr "销售和 RevOps"
 #. meta twitter:description
 #: index.html
 msgid ""
-"See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. MIT, your own keys."
-msgstr "查看全局视图，即时修复。一个同时读取广告、分析和收入数据的 AI 营销智能体。MIT 许可，使用你自己的密钥。"
+"See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. Open source, your own keys."
+msgstr "查看全局视图，即时修复。一个同时读取广告、分析和收入数据的 AI 营销智能体。开源，使用你自己的密钥。"
 
 #: index.html
 msgid "See the whole picture.<0/><1>Fix it in the same moment.</1>"
@@ -3436,11 +3441,6 @@ msgstr "三个智能体，<0>三项工作。</0>"
 
 #: index.html
 msgid ""
-"Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
-msgstr "十二个连接器。广告、分析、收入和会话回放，汇集在一起回答一个问题。<0>每个连接器读取什么</0>"
-
-#: index.html
-msgid ""
 "Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
 msgstr "正在权衡替代方案？<0>将 Duct 与 Claude Cowork 和 n8n 进行比较 <1/></0>"
 
@@ -3462,9 +3462,9 @@ msgstr "它连接哪些工具？"
 
 #: index.html
 msgid ""
-"Yes. The core is MIT licensed and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+"Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
 msgstr ""
-"是的。核心代码采用 MIT 许可，并将保持不变。你直接向模型提供商付费，或者使用你已有的 ChatGPT 计划登录。托管团队计划稍后推出；核心代码保持开源。"
+"是的。核心代码采用 AGPL 许可，并将保持不变。你直接向模型提供商付费，或者使用你已有的 ChatGPT 计划登录。托管团队计划稍后推出；核心代码保持开源。"
 
 #: index.html
 msgid "Your keys, or your ChatGPT plan"
@@ -3743,7 +3743,7 @@ msgid ""
 "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
 msgstr "只读：Duct 没有 Apple Search Ads 更改操作，并且为 API 用户提供只读角色，因此密钥也无法更改广告系列。"
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "读取三个数据集"
 
@@ -3791,15 +3791,15 @@ msgstr "Duct 为何需要 RevenueCat 或 Stripe 来连接 Apple？"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid ""
-"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. <0>What will cost money</0>."
+"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is open source under the AGPL. A paid plan later bundles the models; nothing open today moves behind it. <0>What will cost money</0>."
 msgstr ""
-"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<0>哪些会收费</0>。"
+"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 AGPL 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<0>哪些会收费</0>。"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid ""
-"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. What will cost money."
+"Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is open source under the AGPL. A paid plan later bundles the models; nothing open today moves behind it. What will cost money."
 msgstr ""
-"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"
+"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 AGPL 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html skills.html
 msgid "duct <0></0>"
@@ -4017,7 +4017,7 @@ msgstr "OpenAI Ads API v1 · 于 2026 年 9 月 29 日对照抓取代码检查 �
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "阅读 Duct 智能体使用的 ChatGPT Ads 笔记 <0/>"
 
-#: integrations/chatgpt-ads.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "读取四个数据集"
 
@@ -4203,7 +4203,7 @@ msgid ""
 "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
 msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。<0>批准工作原理</0>"
 
-#: integrations/ga4.html integrations/google-search-console.html
+#: integrations/ga4.html
 msgid "Fields audited Sep 24, 2026"
 msgstr "字段审计日期：2026 年 9 月 24 日"
 
@@ -4683,6 +4683,10 @@ msgid ""
 msgstr "<0><1/><2></2><3/></0><4>哪些搜索带来了停留的访问者？</4><5>Search Console + GA4 <6/></5>"
 
 #: integrations/google-search-console.html
+msgid "<0>date</0><1>clicks</1><2>impressions</2><3>final</3>"
+msgstr "<0>日期</0><1>点击</1><2>展示</2><3>最终</3>"
+
+#: integrations/google-search-console.html
 msgid "<0>page</0><1>clicks</1><2>impressions</2><3>CTR</3><4>avg. position</4>"
 msgstr "<0>页面</0><1>点击</1><2>展示</2><3>CTR</3><4>平均排名</4>"
 
@@ -4735,9 +4739,17 @@ msgstr ""
 "Duct 读取 Search Console 中的查询和页面数据，以及哪个查询对应哪个页面，然后将其与 GA4 关联。因此它可以说明自然搜索的价值，而不仅仅是其数量。"
 
 #: integrations/google-search-console.html
+msgid "Fields audited Dec 1, 2026"
+msgstr "字段审计日期：2026 年 12 月 1 日"
+
+#: integrations/google-search-console.html
 msgid ""
 "Final data zeroes the newest days, which reads like a cliff. Duct asks for all data, so the week ends where it really ends."
 msgstr "最终数据将最新几天的数据归零，这看起来像一个断崖。Duct 请求所有数据，这样一周的结束才是真正的结束。"
+
+#: integrations/google-search-console.html
+msgid "GSC daily performance"
+msgstr "GSC 每日表现"
 
 #: integrations/google-search-console.html
 msgid "GSC page performance"
@@ -4821,9 +4833,9 @@ msgstr "Search Console AI 分析师：转化查询 | Duct"
 
 #: integrations/google-search-console.html
 msgid ""
-"Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Search Console API (searchconsole-v1) · fields audited Dec 1, 2026 · <0>read the source</0>"
 msgstr ""
-"Search Console API (searchconsole-v1) · 字段审计日期 2026 年 9 月 24 日 · <0>阅读源代码</0>"
+"Search Console API (searchconsole-v1) · 字段审计日期 2026 年 12 月 1 日 · <0>阅读源代码</0>"
 
 #: integrations/google-search-console.html
 msgid ""
@@ -7149,8 +7161,8 @@ msgstr "全部 14 个 →"
 #. meta og:description
 #: open-source.html
 msgid ""
-"An agent that reads your whole business should be one you can read. Duct is MIT end to end: download it, or clone it and run it yourself."
-msgstr "一个能读取你整个业务的智能体，也应该是一个你可以读取的智能体。Duct 是端到端 MIT 许可的：下载它，或者克隆它并自行运行。"
+"An agent that reads your whole business should be one you can read. Duct is open source end to end: download it, or clone it and run it yourself."
+msgstr "一个能读取你整个业务的智能体，也应该是一个你可以读取的智能体。Duct 端到端开源：下载它，或者克隆它并自行运行。"
 
 #: open-source.html
 msgid "Bring a key from"
@@ -7188,8 +7200,8 @@ msgstr "Duct 是开源的"
 #. meta og:title
 #. meta twitter:title
 #: open-source.html
-msgid "Duct is open source — MIT, self-hostable, bring your own keys"
-msgstr "Duct 是开源的——MIT，可自托管，自带密钥"
+msgid "Duct is open source — AGPL, self-hostable, bring your own keys"
+msgstr "Duct 是开源的——AGPL，可自托管，自带密钥"
 
 #: open-source.html
 msgid ""
@@ -7202,8 +7214,8 @@ msgstr "在 Duct 的服务上加密"
 
 #: open-source.html
 msgid ""
-"Every part of Duct is in one public repository under the MIT license. Download it and we run the service, or clone it and run all of it yourself."
-msgstr "Duct 的每一个部分都托管在遵循 MIT 许可证的公开仓库中。下载它，由我们运行服务；或者克隆它，完全由你自己运行。"
+"Every part of Duct is in one public repository under the AGPL license. Download it and we run the service, or clone it and run all of it yourself."
+msgstr "Duct 的每一个部分都托管在遵循 AGPL 许可证的公开仓库中。下载它，由我们运行服务；或者克隆它，完全由你自己运行。"
 
 #: open-source.html
 msgid ""
@@ -7254,12 +7266,6 @@ msgstr "Duct 真的免费吗？"
 msgid "It reads your whole business. <0>So you can read it.</0>"
 msgstr "它读取你的整个业务。<0>以便你能阅读它。</0>"
 
-#. meta twitter:description
-#: open-source.html
-msgid ""
-"MIT end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
-msgstr "端到端 MIT 许可。密钥保留在你的钥匙串中。下载它，我们运行服务；或克隆它，我们不会接触任何东西。免费，自带密钥。"
-
 #: open-source.html
 msgid "None"
 msgstr "无"
@@ -7279,6 +7285,12 @@ msgstr "1 个邀请"
 #: open-source.html partials/footer-expanded.html partials/nav-home.html partials/nav-simple.html
 msgid "Open source"
 msgstr "开源"
+
+#. meta twitter:description
+#: open-source.html
+msgid ""
+"Open source end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+msgstr "端到端开源。密钥保留在你的钥匙串中。下载它，我们运行服务；或克隆它，我们不会接触任何东西。免费，自带密钥。"
 
 #: open-source.html
 msgid "OpenRouter"
@@ -7353,8 +7365,8 @@ msgstr "Duct 为何开源，桌面应用与自托管安装中什么在哪里运�
 #. meta description
 #: open-source.html
 msgid ""
-"Why Duct is open source: MIT licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
-msgstr "Duct 为何开源：MIT 许可证端到端，模型密钥保存在你自己的钥匙串中，五条命令即可自托管，以及关于什么会产生费用的明确答案。"
+"Why Duct is open source: AGPL licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
+msgstr "Duct 为何开源：AGPL 许可证端到端，模型密钥保存在你自己的钥匙串中，五条命令即可自托管，以及关于什么会产生费用的明确答案。"
 
 #: open-source.html
 msgid ""
@@ -7368,18 +7380,20 @@ msgstr "是的。克隆仓库，运行 make setup，添加一个模型密钥并�
 
 #: open-source.html
 msgid ""
-"Yes. Duct is MIT licensed and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
-msgstr "是的。Duct 采用 MIT 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"
+"Yes. Duct is open source under the AGPL and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
+msgstr "是的。Duct 采用 AGPL 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"
 
 #: open-source.html
 msgid ""
-"Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
-msgstr "是的。MIT 许可证允许商业使用、修改和重新分发。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+msgstr ""
+"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
 
 #: open-source.html
 msgid ""
-"Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
-msgstr "是的。MIT 许可证允许商业使用、修改和重新分发。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+msgstr ""
+"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
 
 #: open-source.html
 msgid ""
@@ -7455,8 +7469,8 @@ msgstr "智能体技能"
 
 #: partials/footer-expanded.html
 msgid ""
-"An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. MIT licensed."
-msgstr "Alleviate Lab 的一个开源项目。一个 AI 智能体，可读取你的增长技术栈，经你批准后执行操作，并具备记忆功能。MIT 许可证。"
+"An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. Open source under the AGPL."
+msgstr "Alleviate Lab 的一个开源项目。一个 AI 智能体，可读取你的增长技术栈，经你批准后执行操作，并具备记忆功能。AGPL 许可证。"
 
 #: partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Blog"
@@ -7498,6 +7512,10 @@ msgid "Discussions"
 msgstr "讨论"
 
 #: partials/footer-expanded.html
+msgid "Docs"
+msgstr "文档"
+
+#: partials/footer-expanded.html
 msgid "Download for Desktop"
 msgstr "下载桌面应用"
 
@@ -7529,8 +7547,8 @@ msgid "Legal"
 msgstr "法律"
 
 #: partials/footer-expanded.html
-msgid "Licence (MIT)"
-msgstr "许可证 (MIT)"
+msgid "Licence (AGPL)"
+msgstr "许可证 (AGPL)"
 
 #. div aria-label
 #: partials/footer-expanded.html tools/index.html tools/marketing-roi-calculator.html
@@ -8177,9 +8195,9 @@ msgstr "Duct 的隐私政策：我们访问的 Google 用户数据及其原因�
 
 #: privacy.html
 msgid ""
-"Duct's source code is published under the MIT licence. This policy covers <0>the hosted service we operate</0> at getduct.ai and app.getduct.ai, and the official desktop app we distribute."
+"Duct's source code is published under the GNU AGPL-3.0 licence. This policy covers <0>the hosted service we operate</0> at getduct.ai and app.getduct.ai, and the official desktop app we distribute."
 msgstr ""
-"Duct 的源代码在 MIT 许可下发布。本政策涵盖我们在 getduct.ai 和 app.getduct.ai <0>运营的托管服务</0>，以及我们分发的官方桌面应用。"
+"Duct 的源代码在 GNU AGPL-3.0 许可下发布。本政策涵盖我们在 getduct.ai 和 app.getduct.ai <0>运营的托管服务</0>，以及我们分发的官方桌面应用。"
 
 #: privacy.html
 msgid ""
@@ -8282,9 +8300,9 @@ msgstr ""
 msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr "跟踪当前访问。不属于上述选择范围"
 
-#: privacy.html
-msgid "Last updated: November 5, 2026"
-msgstr "最后更新：2026 年 11 月 5 日"
+#: privacy.html terms.html
+msgid "Last updated: December 8, 2026"
+msgstr "最后更新：2026 年 12 月 8 日"
 
 #. meta og:description
 #. meta twitter:description
@@ -8735,8 +8753,8 @@ msgid "<0/> No account, no card"
 msgstr "<0/> 无需账户，无需银行卡"
 
 #: seo-audit.html
-msgid "<0/> Open source, MIT"
-msgstr "<0/> 开源，MIT 许可"
+msgid "<0/> Open source, AGPL"
+msgstr "<0/> 开源，AGPL 许可"
 
 #: seo-audit.html
 msgid "<0/> The same agent as in the app"
@@ -9161,8 +9179,8 @@ msgstr "在欧洲，<0>download_started</0> 会等待大部分访客从不点击
 #. meta twitter:description
 #: skills.html
 msgid ""
-"Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, MIT."
-msgstr "你的网站准备好发布了吗？问问你的智能体。它会将页面承诺的内容与代码实际执行的操作进行比对。无需账号，MIT 许可。"
+"Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, open source."
+msgstr "你的网站准备好发布了吗？问问你的智能体。它会将页面承诺的内容与代码实际执行的操作进行比对。无需账号，开源。"
 
 #: skills.html
 msgid "It reads the page, then the code behind it."
@@ -9192,8 +9210,8 @@ msgstr "不需要。你的智能体会使用其自带工具进行读取。整个
 
 #: skills.html
 msgid ""
-"Nothing. It is MIT licensed and runs on your agent's own model, reading at most ten pages in about ten minutes."
-msgstr "完全免费。它采用 MIT 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。"
+"Nothing. It is open source under the AGPL and runs on your agent's own model, reading at most ten pages in about ten minutes."
+msgstr "完全免费。它采用 AGPL 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。"
 
 #: skills.html
 msgid ""
@@ -9277,8 +9295,8 @@ msgstr "首要修复仅存在于代码中。"
 
 #: skills.html
 msgid ""
-"Then ask your agent: “Is my site ready to launch?” Free and MIT licensed. No account, nothing sent to Duct, no change without your yes."
-msgstr "然后询问你的智能体：“我的网站准备好上线了吗？”免费且基于 MIT 许可。无需账号，数据不会发送给 Duct，未经你的允许不会进行任何更改。"
+"Then ask your agent: “Is my site ready to launch?” Free and open source (AGPL). No account, nothing sent to Duct, no change without your yes."
+msgstr "然后询问你的智能体：“我的网站准备好上线了吗？”免费且基于 AGPL 许可。无需账号，数据不会发送给 Duct，未经你的允许不会进行任何更改。"
 
 #: skills.html
 msgid "Up to three fixes, on a yes"
@@ -9492,9 +9510,9 @@ msgstr "<0>你对你批准的内容负责。</0> 在批准之前，根据你对�
 
 #: terms.html
 msgid ""
-"<0>You can run every part of it yourself instead.</0> The source is public under the MIT licence and can be built with the backend inside the app, or hosted on your own server. Section 12 governs that, and we hold none of your data when you do"
+"<0>You can run every part of it yourself instead.</0> The source is public under the GNU AGPL-3.0 licence and can be built with the backend inside the app, or hosted on your own server. Section 12 governs that, and we hold none of your data when you do"
 msgstr ""
-"<0>你可以自行运行它的每个部分。</0> 源代码在 MIT 许可下公开，可以在应用内部与后端一起构建，或托管在你自己的服务器上。第 12 节对此进行规定，当你这样做时，我们不持有你的任何数据。"
+"<0>你可以自行运行它的每个部分。</0> 源代码在 GNU AGPL-3.0 许可下公开，可以在应用内部与后端一起构建，或托管在你自己的服务器上。第 12 节对此进行规定，当你这样做时，我们不持有你的任何数据。"
 
 #: terms.html
 msgid ""
@@ -9542,8 +9560,13 @@ msgstr "连接你未获授权访问的账户，或审计你未控制的网站"
 
 #: terms.html
 msgid ""
-"Contributions you submit to the public repository are licensed under the same terms as the project"
-msgstr "你提交到公共仓库的贡献根据与项目相同的条款获得许可"
+"Contributions you submit to the public repository are licensed under the same terms as the project, with the additional relicensing grant described in the repository's CONTRIBUTING.md"
+msgstr "你向公共仓库提交的贡献，按与项目相同的条款授权，并附加仓库 CONTRIBUTING.md 中所述的重新授权许可"
+
+#: terms.html
+msgid ""
+"Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 remain available under the MIT licence they were released with"
+msgstr "v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI，继续按其发布时的 MIT 许可证提供"
 
 #: terms.html
 msgid ""
@@ -9577,8 +9600,9 @@ msgstr "Duct 的公共审计工具会从你提交的网站检索页面。请仅�
 
 #: terms.html
 msgid ""
-"Duct's source code is published under the MIT licence. That licence — not these Terms — governs your rights to copy, modify, and run the code, and it grants those rights without warranty of any kind."
-msgstr "Duct 的源代码在 MIT 许可下发布。该许可（而非本条款）管辖你复制、修改和运行代码的权利，并在不提供任何形式保证的情况下授予这些权利。"
+"Duct's source code is published under the GNU AGPL-3.0 licence. That licence — not these Terms — governs your rights to copy, modify, and run the code, and it grants those rights without warranty of any kind."
+msgstr ""
+"Duct 的源代码在 GNU AGPL-3.0 许可下发布。该许可（而非本条款）管辖你复制、修改和运行代码的权利，并在不提供任何形式保证的情况下授予这些权利。"
 
 #: terms.html
 msgid "Features may change, be added, or be removed without prior notice"
@@ -9607,10 +9631,6 @@ msgstr "如果你使用 Duct 起草、生成或发布内容："
 msgid ""
 "Interfere with or disrupt the service or servers, including by circumventing rate limits"
 msgstr "干扰或破坏服务或服务器，包括规避速率限制。"
-
-#: terms.html
-msgid "Last updated: October 29, 2026"
-msgstr "最后更新：2026 年 10 月 29 日"
 
 #: terms.html
 msgid ""
@@ -9662,14 +9682,14 @@ msgstr "服务条款——Duct"
 
 #: terms.html
 msgid ""
-"The Duct name, branding and design are the property of Alleviate Lab. Rights in the source code are as stated in section 12"
-msgstr "Duct 名称、品牌和设计是 Alleviate Lab 的财产。源代码的权利如第 12 节所述。"
+"The AGPL licence covers the code. It does not grant rights to the Duct and Alleviate Lab names, logos or brand, which remain ours. Do not present a modified deployment in a way that suggests it is operated or endorsed by us"
+msgstr ""
+"AGPL 许可涵盖代码。它不授予 Duct 和 Alleviate Lab 名称、标志或品牌的权利，这些仍归我们所有。不要以暗示其由我们运营或认可的方式展示修改后的部署。"
 
 #: terms.html
 msgid ""
-"The MIT licence covers the code. It does not grant rights to the Duct and Alleviate Lab names, logos or brand, which remain ours. Do not present a modified deployment in a way that suggests it is operated or endorsed by us"
-msgstr ""
-"MIT 许可涵盖代码。它不授予 Duct 和 Alleviate Lab 名称、标志或品牌的权利，这些仍归我们所有。不要以暗示其由我们运营或认可的方式展示修改后的部署。"
+"The Duct name, branding and design are the property of Alleviate Lab. Rights in the source code are as stated in section 12"
+msgstr "Duct 名称、品牌和设计是 Alleviate Lab 的财产。源代码的权利如第 12 节所述。"
 
 #: terms.html
 msgid ""
@@ -12154,6 +12174,210 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。2026 年 12 月 5 日之前发布的版本仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "Versions of the source published before December 5, 2026 remain available under the MIT licence they were released with"
+#~ msgstr "2026 年 12 月 5 日之前发布的源代码版本，继续按其发布时的 MIT 许可证提供"
+
+#~ msgid "AGPL"
+#~ msgstr "AGPL"
+
+#. meta og:description
+#~ msgid ""
+#~ "Built by one person in Spain because his tools would not talk. MIT, because a thing that reads your whole business should be readable."
+#~ msgstr "由西班牙的一个人构建，因为他的工具无法互通。采用 MIT 许可，因为一个读取你整个业务的东西应该是可读的。"
+
+#~ msgid ""
+#~ "I got tired of carrying numbers between tools by hand, so I built the agent that reads them together. It is MIT licensed, because something that reads your whole business should be readable back."
+#~ msgstr ""
+#~ "我厌倦了手动在各个工具间搬运数据，于是构建了这个能将它们结合读取的智能体。它采用 MIT 许可协议开源，因为一个能够读取你整个业务的工具，其本身也应当透明可读。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "One person in Spain, tools that would not talk, and an agent that reads all of them. Open source, MIT, so you can read it back."
+#~ msgstr "一个人在西班牙，工具之间无法通信，而一个智能体能读取所有这些工具。开源，MIT 许可，所以你可以回溯阅读。"
+
+#~ msgid ""
+#~ "<0>MIT, the whole product.</0> A desktop app for macOS, Windows and Linux, or a self-host build."
+#~ msgstr "<0>MIT，完整产品。</0> 适用于 macOS、Windows 和 Linux 的桌面应用，或自托管版本。"
+
+#~ msgid ""
+#~ "n8n is fair-code under its Sustainable Use License. The source is public and self-hosting for your own business is free, but commercial resale is restricted, so it is not open source in the OSI sense. Duct is MIT licensed."
+#~ msgstr ""
+#~ "n8n 在其可持续使用许可下是公平代码。源代码公开，自托管供你自己的业务使用是免费的，但商业转售受限，因此它不是 OSI 意义上的开源。Duct 采用 MIT 许可。"
+
+#~ msgid ""
+#~ "Duct is MIT licensed, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
+#~ msgstr ""
+#~ "Duct 采用 MIT 许可，包括应用与之通信的后端。你可以在自己的服务器上托管它，或者构建包含后端捆绑的桌面外壳，循环的每个部分都在你决定之处运行。我们不存储你的账户，不存储你的数据。"
+
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, MIT."
+#~ msgstr ""
+#~ "询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。开源，MIT。"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+#~ msgstr ""
+#~ "始终免费，使用你自己的密钥。Duct 采用 MIT 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。<0>哪些功能会收费</0>在开源页面上详细说明。"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is MIT licensed: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+#~ msgstr ""
+#~ "始终免费，使用你自己的密钥。Duct 采用 MIT 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。哪些功能会收费在开源页面上详细说明。"
+
+#~ msgid ""
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, MIT."
+#~ msgstr ""
+#~ "询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。开源，MIT。"
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, MIT."
+#~ msgstr ""
+#~ "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。开源，MIT。"
+
+#~ msgid "MIT licensed. Self-host or run locally at no cost."
+#~ msgstr "MIT 许可。免费自托管或本地运行。"
+
+#~ msgid ""
+#~ "MIT-licensed AI marketing agent for cross-tool product and growth analytics. Runs as a Tauri desktop app with bring-your-own model keys, or self-hosted as a FastAPI backend."
+#~ msgstr "适用于跨工具产品和增长分析的 MIT 许可 AI 营销智能体。作为 Tauri 桌面应用运行，可自带模型密钥，或作为 FastAPI 后端自托管。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. MIT, your own keys."
+#~ msgstr "查看全局视图，即时修复。一个同时读取广告、分析和收入数据的 AI 营销智能体。MIT 许可，使用你自己的密钥。"
+
+#~ msgid ""
+#~ "Yes. The core is MIT licensed and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+#~ msgstr ""
+#~ "是的。核心代码采用 MIT 许可，并将保持不变。你直接向模型提供商付费，或者使用你已有的 ChatGPT 计划登录。托管团队计划稍后推出；核心代码保持开源。"
+
+#~ msgid ""
+#~ "Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. <0>What will cost money</0>."
+#~ msgstr ""
+#~ "是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<0>哪些会收费</0>。"
+
+#~ msgid ""
+#~ "Yes. Duct is free with your own model keys or the ChatGPT plan you already have, and the core is MIT licensed. A paid plan later bundles the models; nothing open today moves behind it. What will cost money."
+#~ msgstr ""
+#~ "是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"
+
+#. meta og:description
+#~ msgid ""
+#~ "An agent that reads your whole business should be one you can read. Duct is MIT end to end: download it, or clone it and run it yourself."
+#~ msgstr "一个能读取你整个业务的智能体，也应该是一个你可以读取的智能体。Duct 是端到端 MIT 许可的：下载它，或者克隆它并自行运行。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct is open source — MIT, self-hostable, bring your own keys"
+#~ msgstr "Duct 是开源的——MIT，可自托管，自带密钥"
+
+#~ msgid ""
+#~ "Every part of Duct is in one public repository under the MIT license. Download it and we run the service, or clone it and run all of it yourself."
+#~ msgstr "Duct 的每一个部分都托管在遵循 MIT 许可证的公开仓库中。下载它，由我们运行服务；或者克隆它，完全由你自己运行。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "MIT end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+#~ msgstr "端到端 MIT 许可。密钥保留在你的钥匙串中。下载它，我们运行服务；或克隆它，我们不会接触任何东西。免费，自带密钥。"
+
+#. meta description
+#~ msgid ""
+#~ "Why Duct is open source: MIT licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
+#~ msgstr "Duct 为何开源：MIT 许可证端到端，模型密钥保存在你自己的钥匙串中，五条命令即可自托管，以及关于什么会产生费用的明确答案。"
+
+#~ msgid ""
+#~ "Yes. Duct is MIT licensed and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
+#~ msgstr "是的。Duct 采用 MIT 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"
+
+#~ msgid ""
+#~ "Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr "是的。MIT 许可证允许商业使用、修改和重新分发。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "Yes. The MIT license allows commercial use, changes and redistribution. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr "是的。MIT 许可证允许商业使用、修改和重新分发。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. MIT licensed."
+#~ msgstr "Alleviate Lab 的一个开源项目。一个 AI 智能体，可读取你的增长技术栈，经你批准后执行操作，并具备记忆功能。MIT 许可证。"
+
+#~ msgid "Licence (MIT)"
+#~ msgstr "许可证 (MIT)"
+
+#~ msgid ""
+#~ "Duct's source code is published under the MIT licence. This policy covers <0>the hosted service we operate</0> at getduct.ai and app.getduct.ai, and the official desktop app we distribute."
+#~ msgstr ""
+#~ "Duct 的源代码在 MIT 许可下发布。本政策涵盖我们在 getduct.ai 和 app.getduct.ai <0>运营的托管服务</0>，以及我们分发的官方桌面应用。"
+
+#~ msgid "Last updated: November 5, 2026"
+#~ msgstr "最后更新：2026 年 11 月 5 日"
+
+#~ msgid "<0/> Open source, MIT"
+#~ msgstr "<0/> 开源，MIT 许可"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Is your site ready to launch? Ask your agent. It checks what the page promises against what the code does. No account, MIT."
+#~ msgstr "你的网站准备好发布了吗？问问你的智能体。它会将页面承诺的内容与代码实际执行的操作进行比对。无需账号，MIT 许可。"
+
+#~ msgid ""
+#~ "Nothing. It is MIT licensed and runs on your agent's own model, reading at most ten pages in about ten minutes."
+#~ msgstr "完全免费。它采用 MIT 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。"
+
+#~ msgid ""
+#~ "Then ask your agent: “Is my site ready to launch?” Free and MIT licensed. No account, nothing sent to Duct, no change without your yes."
+#~ msgstr "然后询问你的智能体：“我的网站准备好上线了吗？”免费且基于 MIT 许可。无需账号，数据不会发送给 Duct，未经你的允许不会进行任何更改。"
+
+#~ msgid ""
+#~ "<0>You can run every part of it yourself instead.</0> The source is public under the MIT licence and can be built with the backend inside the app, or hosted on your own server. Section 12 governs that, and we hold none of your data when you do"
+#~ msgstr ""
+#~ "<0>你可以自行运行它的每个部分。</0> 源代码在 MIT 许可下公开，可以在应用内部与后端一起构建，或托管在你自己的服务器上。第 12 节对此进行规定，当你这样做时，我们不持有你的任何数据。"
+
+#~ msgid ""
+#~ "Contributions you submit to the public repository are licensed under the same terms as the project"
+#~ msgstr "你提交到公共仓库的贡献根据与项目相同的条款获得许可"
+
+#~ msgid ""
+#~ "Duct's source code is published under the MIT licence. That licence — not these Terms — governs your rights to copy, modify, and run the code, and it grants those rights without warranty of any kind."
+#~ msgstr "Duct 的源代码在 MIT 许可下发布。该许可（而非本条款）管辖你复制、修改和运行代码的权利，并在不提供任何形式保证的情况下授予这些权利。"
+
+#~ msgid "Last updated: October 29, 2026"
+#~ msgstr "最后更新：2026 年 10 月 29 日"
+
+#~ msgid ""
+#~ "The MIT licence covers the code. It does not grant rights to the Duct and Alleviate Lab names, logos or brand, which remain ours. Do not present a modified deployment in a way that suggests it is operated or endorsed by us"
+#~ msgstr ""
+#~ "MIT 许可涵盖代码。它不授予 Duct 和 Alleviate Lab 名称、标志或品牌的权利，这些仍归我们所有。不要以暗示其由我们运营或认可的方式展示修改后的部署。"
+
+#~ msgid ""
+#~ "Twelve, built in: Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat. <0>What each one reads</0>."
+#~ msgstr ""
+#~ "内置十二个：Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Clarity、GrowthBook、Stripe 和 RevenueCat。<0>每个读取什么</0>。"
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr "十二个连接器。广告、分析、收入和会话回放，汇集起来回答一个问题。"
+
+#~ msgid ""
+#~ "Twelve connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr "十二个连接器。广告、分析、收入和会话回放，汇集在一起回答一个问题。<0>每个连接器读取什么</0>"
+
+#~ msgid ""
+#~ "Search Console API (searchconsole-v1) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Search Console API (searchconsole-v1) · 字段审计日期 2026 年 9 月 24 日 · <0>阅读源代码</0>"
 
 #~ msgid "Fields audited Aug 29, 2026"
 #~ msgstr "字段审计日期：2026 年 8 月 29 日"

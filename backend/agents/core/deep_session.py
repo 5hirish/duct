@@ -68,6 +68,7 @@ from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
 from agents.core.checkpoint import get_checkpointer
+from agents.core.deferred_tools import LOAD_TOOLS
 from agents.core.device import FOLDERS_ROOT
 from agents.core.errors import ErrorCode, classify_error, error_payload, is_retryable, safe_excerpt
 from agents.core.events import AgentEvent, AgentStep, StepStatus
@@ -137,7 +138,10 @@ RECURSION_SLACK = 20
 # Tools whose results the context pruner must never clear. A cleared
 # AskUserQuestion answer reads as the user never having replied, and the
 # agent asks again.
-NEVER_PRUNED = ("AskUserQuestion",)
+# And LoadTools' result is the guidance for a tool set the chat is still
+# holding (agents/core/deferred_tools.py): cleared, the tools stay and the
+# rules for using them go.
+NEVER_PRUNED = ("AskUserQuestion", LOAD_TOOLS)
 
 
 @dataclass(frozen=True)
@@ -318,6 +322,7 @@ def build_deep_session_agent(
     identity: str = "",
     provider: Provider | None = None,
     device: Any = None,
+    middleware: list[Any] | None = None,
 ) -> Any:
     """One deep agent, assembled the way every Duct session needs it.
 
@@ -339,6 +344,11 @@ def build_deep_session_agent(
     run resolves to a tier that can actually serve. A runner that injected its
     own model passes neither: there is no credential of ours to attribute the
     limit to.
+
+    ``middleware`` is what one runner adds for itself, built by this layer's
+    factories (``task_brief_middleware``, ``deferred_tools``): a runner names
+    what it wants and never imports the framework. It goes outermost, so what
+    it changes about a model call holds for every retry and fallback inside.
     """
     # One backend for the whole agent. `create_deep_agent` defaults to its
     # own StateBackend when none is passed, which left the first runner with
@@ -361,6 +371,7 @@ def build_deep_session_agent(
         middleware=[
             # Planning is opt-in since deepagents 0.7, and per runner here —
             # see the docstring for which agent wants it and why.
+            *(middleware or []),
             *([TodoListMiddleware()] if planning else []),
             # Explicit rather than default, to drop the shell tool — see
             # FILESYSTEM_TOOLS.
@@ -474,6 +485,55 @@ class ToolCallBinder(AgentMiddleware):
             return await handler(request)
 
 
+class _TaskBrief(AgentMiddleware):
+    """Adds to the task one named sub-agent is handed (``task_brief_middleware``)."""
+
+    def __init__(self, subagent: str, brief: Callable[[], Awaitable[str]]) -> None:
+        super().__init__()
+        self._subagent = subagent
+        self._brief = brief
+
+    def wrap_tool_call(self, request, handler):
+        # The brief is read off the event loop's database path; a graph driven
+        # synchronously (nothing in Duct is) dispatches the task as written.
+        return handler(request)
+
+    async def awrap_tool_call(self, request, handler):
+        return await handler(await self._briefed(request))
+
+    async def _briefed(self, request: Any) -> Any:
+        try:
+            call = request.tool_call
+            args = dict(call.get("args") or {})
+            if call.get("name") != TASK_TOOL or args.get(TASK_SUBAGENT_ARG) != self._subagent:
+                return request
+            extra = (await self._brief()).strip()
+            if not extra:
+                return request
+            args[TASK_DESCRIPTION_ARG] = f"{args.get(TASK_DESCRIPTION_ARG) or ''}\n\n{extra}".strip()
+            return request.override(tool_call={**call, "args": args})
+        except Exception:  # noqa: BLE001 — the task still runs as the model wrote it
+            logger.warning("deep_session: could not brief the %s sub-agent", self._subagent, exc_info=True)
+            return request
+
+
+def task_brief_middleware(subagent: str, brief: Callable[[], Awaitable[str]]) -> Any:
+    """Append what ``brief()`` returns to every task dispatched to ``subagent``.
+
+    A sub-agent's system prompt is one cached string for every customer, and
+    its user turn is whatever the lead model wrote. Per-project facts the
+    server already holds (which sources a project has, for the verifier) had
+    no way in but the lead model's memory of them, so the sub-agent spent tool
+    calls rediscovering them. This is the same rule the lead's turn follows:
+    per-project text rides in the user turn, and code writes it.
+
+    The addition reaches the sub-agent only: the thread keeps the call as the
+    model made it. ``brief`` runs at dispatch, so it reads the project as it
+    is then; empty or failing, the task goes as written.
+    """
+    return _TaskBrief(subagent, brief)
+
+
 def _tool_call_id(request: Any) -> str:
     try:
         return str(request.tool_call.get("id") or "")
@@ -481,11 +541,50 @@ def _tool_call_id(request: Any) -> str:
         return ""
 
 
+def build_helper_agent(
+    *,
+    llm: Any,
+    tools: list[Any],
+    system_prompt: str,
+    limits: RunLimits,
+    identity: str = "",
+    provider: Provider | None = None,
+) -> Any:
+    """A helper the model asked for at run time (``Spawn``,
+    ``agents/insights/spawn.py``): its own instructions, only the tools its
+    capabilities allow, and the guards every sub-agent mounts.
+
+    deepagents' ``task`` tool dispatches only to sub-agents declared when the
+    graph is built, so a helper whose tools are chosen by the model needs a
+    graph of its own. No thread and no checkpointer: a helper's run is one
+    bounded loop inside one tool call, and it never pauses, because no tool
+    it can be given pauses (``tests/test_spawn.py``).
+    """
+    return create_agent(
+        model=llm,
+        tools=tools,
+        system_prompt=system_prompt,
+        middleware=subagent_middleware(limits, identity=identity, provider=provider),
+    )
+
+
+def _image_middleware(sees_images: bool, provider: Provider | None) -> list[Any]:
+    """How a run whose tools return pictures handles them: the bytes leave
+    state once the model has looked, and a provider that takes images but not
+    inside a tool result sees each one in a user message instead, so a run can
+    check its own work on every vision provider, not only Anthropic."""
+    if not sees_images:
+        return []
+    moved = provider is not None and getattr(provider, "value", provider) not in TOOL_RESULT_IMAGE_PROVIDERS
+    return [SeenImagePruneMiddleware(), *([ToolImagesInUserTurnMiddleware()] if moved else [])]
+
+
 def subagent_middleware(
     limits: RunLimits,
     *,
     identity: str = "",
     provider: Provider | None = None,
+    sees_images: bool = False,
 ) -> list[Any]:
     """What every sub-agent mounts beside deepagents' own stack.
 
@@ -495,8 +594,14 @@ def subagent_middleware(
     error. The same run limits and the same reporting retry as the loop
     (rulebook gap 5); the thread limits are the parent's and are not
     repeated here.
+
+    ``sees_images``: a sub-agent whose tools return pictures (the content
+    review's ``see_opening``) handles them as the loop does. Without it, on a
+    vision model outside Anthropic the stills stayed inside a tool message,
+    which OpenAI's chat API refuses, and every later call re-sent them.
     """
     return [
+        *_image_middleware(sees_images, provider),
         ToolCallBinder(),
         tool_error_middleware(),
         ModelCallLimitMiddleware(run_limit=limits.model_calls_per_run, exit_behavior="end"),
@@ -535,16 +640,7 @@ def session_middleware(
                 )
             ],
         ),
-        *([SeenImagePruneMiddleware()] if prune_seen_images else []),
-        # A provider that takes images but not inside a tool result sees the
-        # picture in a user message instead, so a run can check its own work
-        # on every vision provider, not only Anthropic.
-        *(
-            [ToolImagesInUserTurnMiddleware()]
-            if prune_seen_images and provider is not None
-            and getattr(provider, "value", provider) not in TOOL_RESULT_IMAGE_PROVIDERS
-            else []
-        ),
+        *_image_middleware(prune_seen_images, provider),
         # Every tool body can name the call it runs in; the writers key on
         # it so a run continued from its checkpoint writes once.
         ToolCallBinder(),
@@ -600,6 +696,7 @@ def recorder_tool_hooks(recorder: Any) -> tuple[Callable, Callable]:
 # deepagents' sub-agent dispatch tool and the argument naming which one.
 TASK_TOOL = "task"
 TASK_SUBAGENT_ARG = "subagent_type"
+TASK_DESCRIPTION_ARG = "description"
 _DISPATCH_SUMMARY_CHARS = 160
 _DISPATCH_RESULT_CHARS = 240
 
@@ -950,6 +1047,7 @@ __all__ = [
     "DeepSession",
     "RunLimits",
     "build_deep_session_agent",
+    "build_helper_agent",
     "fallback_chain",
     "inspect_thread",
     "recorder_tool_hooks",

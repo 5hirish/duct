@@ -42,8 +42,15 @@ import { withFramePolicy } from "@/lib/framePolicy";
 import { getProjectById } from "@/lib/projects";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
+import PinLayer from "@/components/artifacts/PinLayer";
+import CanvasBoard from "@/components/canvas/CanvasBoard";
+import BriefWriting from "@/components/insights/BriefWriting";
+import ReportSchedule from "@/components/insights/ReportSchedule";
+import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
-import { getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
+import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
+import { AgentEvent } from "../../lib/agentEvents";
+import { pinPayload, pinThreads } from "../../lib/pins";
 import { InsightsEvent } from "../../lib/insightsEvents";
 import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
 import { Row } from "../../lib/agentSession";
@@ -65,8 +72,18 @@ export default function InsightsWorkspace({
   initialPrompt = "",
   conversationId = "",
   artifactId = "",
+  // The canvas (/canvas, components/canvas/CanvasWorkspace.jsx): the same
+  // session with the right pane as a board of every document, a bar above
+  // the split (its tabs), and a callback that tells it which conversation
+  // this is and whether it waits on the person.
+  board = false,
+  banner = null,
+  onSession = null,
 }) {
   const { t } = useLingui();
+  // onEvent is created once, so it reads the mode from a ref.
+  const boardRef = useRef(board);
+  boardRef.current = board;
   // The brief: every version this session produced, plus the one being written.
   const [versions, setVersions] = useState([]);
   const [selected, setSelected] = useState(-1);   // -1 = follow the latest
@@ -83,6 +100,9 @@ export default function InsightsWorkspace({
   openedGroupRef.current = openedGroup;
   // Bumped when a version lands, so the gallery learns about the new group.
   const [docsRefresh, setDocsRefresh] = useState(0);
+  // A built report to open once openGroup exists (it is declared below
+  // onEvent, which hears of the report first).
+  const [toOpen, setToOpen] = useState("");
   // A later open supersedes an earlier one still loading.
   const openTokenRef = useRef(0);
   // What the pane is waiting on. `opening` is a document's versions on their
@@ -154,9 +174,20 @@ export default function InsightsWorkspace({
           },
         ].sort((a, b) => a.version - b.version));
         setSelected(-1);  // a new version is what you want to be looking at
-        setOpenedGroup(LIVE_GROUP);
+        // On the canvas the board is what you are looking at: the new
+        // version redraws its frame there, and the pane stays where it is.
+        if (!boardRef.current || openedGroupRef.current !== null) setOpenedGroup(LIVE_GROUP);
         setDocsRefresh((n) => n + 1);
         setPane("brief");
+        break;
+      }
+      case AgentEvent.ARTIFACT_UPDATED: {
+        // A report the agent built (BuildReport): open it, as a brief opens.
+        const card = event.artifact || {};
+        if (card.content_type === RUN_TYPE && card.artifact_id) {
+          if (!boardRef.current || openedGroupRef.current !== null) setToOpen(card.artifact_id);
+          setDocsRefresh((n) => n + 1);
+        }
         break;
       }
       default:
@@ -177,6 +208,7 @@ export default function InsightsWorkspace({
   const agent = useAgentSession({
     agentType: AGENT_TYPE,
     notifyAs: t`Insights`,
+    screen: board ? "canvas" : "workspace",
     body,
     handleKey,
     hydrateThreadState: true,
@@ -211,6 +243,17 @@ export default function InsightsWorkspace({
       const ordered = [...rows].sort((a, b) => a.version - b.version);
       const loaded = await Promise.all(
         ordered.map(async (row) => {
+          // A report the agent built is a run: its data is the row itself
+          // (structured_json), drawn by its own layout, never bytes to sniff.
+          if (row.content_type === RUN_TYPE) {
+            let full = row;
+            try {
+              full = await getArtifact(row.id);
+            } catch {
+              /* drawn as "could not be shown" rather than dropped */
+            }
+            return { version: row.version, label: `Version ${row.version}`, title: row.title || "", format: "run", content: "", row: full };
+          }
           let content = "";
           try {
             content = row.has_content ? await getArtifactContent(row.id) : "";
@@ -242,6 +285,12 @@ export default function InsightsWorkspace({
     }
   }, []);
 
+  useEffect(() => {
+    if (!toOpen) return;
+    openGroup(toOpen);
+    setToOpen("");
+  }, [toOpen, openGroup]);
+
   // From the desk, where opening a brief means opening the thread that
   // argued for it: the named document goes straight into the pane.
   useEffect(() => {
@@ -270,7 +319,7 @@ export default function InsightsWorkspace({
         if (cancelled) return;
         const list = Array.isArray(rows) ? rows : [];
         setDocs(list);
-        if (!artifactId && list.length === 1 && openedGroupRef.current === null) {
+        if (!board && !artifactId && list.length === 1 && openedGroupRef.current === null) {
           openGroup(list[0].id);
         }
       })
@@ -281,7 +330,7 @@ export default function InsightsWorkspace({
         if (!cancelled) setDocsPending(false);
       });
     return () => { cancelled = true; };
-  }, [threadId, projectId, artifactId, docsRefresh, openGroup]);
+  }, [threadId, projectId, artifactId, docsRefresh, openGroup, board]);
 
   // The bytes are already here, so saving one is a rename rather than a
   // fetch — which also means a version still streaming could be saved, and a
@@ -310,6 +359,17 @@ export default function InsightsWorkspace({
   }
 
   const shown = versions.length ? versions[selected < 0 ? versions.length - 1 : selected] : null;
+
+  // Comment pins on a built report: a comment goes to the agent with its
+  // address, and the agent revises the report it names (lib/pins.js).
+  const { send: sendToAgent, resolvePin, messages: agentMessages, sessionId: agentSessionId } = agent;
+  const pinOnSend = useCallback(
+    (text, pin) => sendToAgent(text, { artifact_format: loadPreferences().preferred_artifact_format, pin: pinPayload(pin) }),
+    [sendToAgent],
+  );
+  const pinOnResolve = useCallback((pin) => resolvePin(pinPayload(pin)), [resolvePin]);
+  const openThreads = useMemo(() => pinThreads(agentMessages).filter((th) => !th.resolved), [agentMessages]);
+  const pins = { threads: openThreads, onSend: pinOnSend, onResolve: pinOnResolve, disabled: !agentSessionId };
   const hasBrief = Boolean(shown) || Boolean(writing);
   // A document on its way in, or a reopened thread whose list has not come
   // back yet: the pane keeps a brief's shape rather than declaring it empty.
@@ -317,7 +377,10 @@ export default function InsightsWorkspace({
   // The gallery is where the thread's documents live. It opens by itself only
   // when there is a choice to make; with one document the pane shows it, and
   // the header's own button is how you get back to the shelf.
-  const gallery = docs.length > 0 && openedGroup === null && !writing && !opening;
+  const gallery = !board && docs.length > 0 && openedGroup === null && !writing && !opening;
+  // The canvas's board stands where the gallery does, and also while a brief
+  // is being written and before anything is: it is the pane's home.
+  const onBoard = board && openedGroup === null && !opening;
   // The document's name and state. They belong to the pane header rather than
   // to a strip of its own: the strip under the tabs restated the version the
   // picker beside it already showed, and the document paid for both.
@@ -333,10 +396,27 @@ export default function InsightsWorkspace({
   const connectReturnTo = useMemo(() => {
     const cid = agent.conversationId || conversationId;
     if (!cid) return "";
+    // The canvas remembers its own tabs, so coming back to it is enough.
+    if (board) return projectId ? `/canvas?${new URLSearchParams({ project: projectId })}` : "/canvas";
     const qs = new URLSearchParams({ conversation: cid });
     if (projectId) qs.set("project", projectId);
     return `/insights/session?${qs}`;
-  }, [agent.conversationId, conversationId, projectId]);
+  }, [agent.conversationId, conversationId, projectId, board]);
+
+  // The canvas's tab for this session: which conversation it is, and whether
+  // it is waiting on the person (a pause to answer, or a turn that failed).
+  const onSessionRef = useRef(onSession);
+  onSessionRef.current = onSession;
+  const sessionConversation = agent.conversationId || conversationId;
+  const sessionNeedsYou = Boolean(agent.pending) || Boolean(agent.error);
+  const sessionWorking = agent.isRunning || agent.isAgentTyping;
+  useEffect(() => {
+    onSessionRef.current?.({
+      conversationId: sessionConversation,
+      needsYou: sessionNeedsYou,
+      working: sessionWorking,
+    });
+  }, [sessionConversation, sessionNeedsYou, sessionWorking]);
 
   const chat = (
     <AgentChat
@@ -389,13 +469,14 @@ export default function InsightsWorkspace({
         pane={pane}
         onPane={setPane}
         dataCount={sources.reduce((n, g) => n + g.rows.length, 0)}
-        title={gallery ? t`All documents` : docTitle}
-        status={writing ? t`being written` : gallery ? t`${docs.length} in this thread` : ""}
-        docCount={gallery ? 0 : docs.length}
+        title={onBoard ? "" : gallery ? t`All documents` : docTitle}
+        status={onBoard ? "" : writing ? t`being written` : gallery ? t`${docs.length} in this thread` : ""}
+        docCount={gallery || onBoard ? 0 : docs.length}
         onShowGallery={showGallery}
-        onDownload={shown?.content ? downloadBrief : null}
-        onFocus={shown?.content ? () => setFocused(true) : null}
-        versions={gallery ? [] : versions}
+        board={board}
+        onDownload={!onBoard && shown?.content ? downloadBrief : null}
+        onFocus={!onBoard && shown?.content ? () => setFocused(true) : null}
+        versions={gallery || onBoard ? [] : versions}
         selected={selected}
         onSelect={setSelected}
       />
@@ -406,12 +487,22 @@ export default function InsightsWorkspace({
       <div className="min-h-0 flex-1 overflow-hidden">
         {pane !== "brief" ? (
           <DataPane sources={sources} />
+        ) : onBoard ? (
+          <CanvasBoard
+            docs={docs}
+            writing={writing}
+            loading={docsPending}
+            pins={pins}
+            onOpen={(doc) => openGroup(doc.id)}
+            live={shown}
+            onOpenLive={() => setOpenedGroup(LIVE_GROUP)}
+          />
         ) : gallery ? (
           <div className="h-full overflow-y-auto bg-muted/30">
             <ArtifactGallery docs={docs} onOpen={(doc) => openGroup(doc.id)} />
           </div>
         ) : (
-          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} />
+          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} pins={pins} projectId={projectId} />
         )}
       </div>
 
@@ -430,10 +521,11 @@ export default function InsightsWorkspace({
     <SplitWorkspace
       left={chat}
       right={viewport}
-      storageKey="insights_split_w"
+      banner={banner}
+      storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
-      rightLabel={t`Artifact`}
-      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief ? "ready" : "idle"}
+      rightLabel={board ? t`Canvas` : t`Artifact`}
+      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && docs.length > 0) ? "ready" : "idle"}
       rightEmpty={!hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0}
     />
   );
@@ -518,13 +610,16 @@ export function ArtifactPaneHeader({
   versions = [],
   selected = -1,
   onSelect,
+  // On the canvas the first tab is the board, and the way back to it from a
+  // document says so.
+  board = false,
 }) {
   const { t } = useLingui();
   const onBrief = pane === "brief";
   return (
     <div className="flex shrink-0 items-center gap-1 border-b border-border/60 px-2 py-1.5">
       <PaneTab active={onBrief} onClick={() => onPane("brief")}>
-        <Trans>Artifact</Trans>
+        {board ? <Trans>Canvas</Trans> : <Trans>Artifact</Trans>}
       </PaneTab>
       <PaneTab active={pane === "data"} onClick={() => onPane("data")}>
         <Trans>Data</Trans>{dataCount ? ` · ${dataCount}` : ""}
@@ -547,11 +642,11 @@ export function ArtifactPaneHeader({
           <button
             type="button"
             onClick={onShowGallery}
-            aria-label={t`All documents in this thread`}
+            aria-label={board ? t`Back to the canvas` : t`All documents in this thread`}
             className="flex items-center gap-1.5 rounded-md px-2 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <LayoutGrid className="size-3.5" aria-hidden="true" />
-            <span className="hidden @md:inline"><Trans>All documents</Trans></span>
+            <span className="hidden @md:inline">{board ? <Trans>Back to canvas</Trans> : <Trans>All documents</Trans>}</span>
             <span className="tabular-nums">{docCount}</span>
           </button>
         )}
@@ -631,7 +726,10 @@ function PaneTab({ active, onClick, children }) {
 // Exported for /preview only, the UsagePanel/UsageEmpty precedent: these two
 // panes' empty states are the states a reviewer most needs to open and the
 // ones no fixture-free gallery could otherwise reach.
-export function BriefPane({ brief, writing, empty, loading }) {
+// A stored run of an artifact (backend service/artifact_store.py ARTIFACT_RUN_JSON).
+const RUN_TYPE = "application/vnd.duct.artifact-run+json";
+
+export function BriefPane({ brief, writing, empty, loading, pins = null, projectId = "", schedule }) {
   const { t } = useLingui();
   // While it streams there is no parsed version yet, so the front matter has
   // to come off here and the format has to be read from the bytes.
@@ -643,7 +741,9 @@ export function BriefPane({ brief, writing, empty, loading }) {
         {sniffFormat(live) === "markdown" ? (
           <MarkdownView source={live} className="max-w-none px-6 py-5" />
         ) : (
-          <pre className="whitespace-pre-wrap px-6 py-5 text-xs">{live}</pre>
+          // Markup is not something to watch arrive: the title, the section
+          // being written and the page's shape, until the page itself lands.
+          <BriefWriting html={live} className="px-6 py-5" />
         )}
       </DocumentPage>
     );
@@ -673,6 +773,31 @@ export function BriefPane({ brief, writing, empty, loading }) {
             rewritten.
           </Trans>
         </EmptyState>
+      </div>
+    );
+  }
+
+  if (brief.format === "run") {
+    const reportId = brief.row?.id || "";
+    const report = brief.row;
+    const body = <StoredArtifactRun artifact={report} pinnable={Boolean(pins)} className="px-4 py-5 @md:px-6" />;
+    return (
+      <div className="h-full overflow-y-auto">
+        {/* On any version: the schedule names the report, and a refresh
+            fills the newest version's sections. */}
+        <ReportSchedule projectId={projectId} report={report} schedule={schedule} />
+        {pins ? (
+          <PinLayer
+            threads={pins.threads.filter((th) => th.pin.artifact_id === reportId)}
+            artifactId={reportId}
+            title={brief.title || ""}
+            onSend={pins.onSend}
+            onResolve={pins.onResolve}
+            disabled={pins.disabled}
+          >
+            {body}
+          </PinLayer>
+        ) : body}
       </div>
     );
   }

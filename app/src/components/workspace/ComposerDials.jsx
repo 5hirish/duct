@@ -40,7 +40,7 @@
 // backend/agents/thinking.py maps them per model. The menu shows the resolved
 // native value under each rung, which is the honesty clause: the abstraction
 // saves you from learning five dialects, it does not hide which one is in use.
-// A model with no dial (Gemini 2.5, gpt-4o) shows no slider.
+// A model with no dial (gpt-4o) shows no slider.
 
 import { useEffect, useState } from "react";
 import { Anvil, ChevronDown, Feather, Scale } from "lucide-react";
@@ -51,7 +51,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AUTONOMY_OPTIONS, setProjectAutonomy } from "@/lib/projectsApi";
-import { loadPreferences, savePreferences } from "@/lib/userPreferences";
+import { PREFS_DEFAULTS, loadPreferences, savePreferences } from "@/lib/userPreferences";
 import { DEFAULT_ENGINE } from "@/lib/engines";
 import { TIERS } from "@/lib/modelTiers";
 import { NO_THINKING, fetchThinking } from "@/lib/thinking";
@@ -71,7 +71,9 @@ const TIER_ICONS = { heavy: Anvil, standard: Scale, light: Feather };
 function useStoredPreference(key, fallback) {
   const [value, setValue] = useState(fallback);
   useEffect(() => {
-    setValue(loadPreferences()[key] || fallback);
+    // `??`, not `||`: "" is a choice here (Auto on both dials), and falling
+    // back on it would show a stop the person moved away from.
+    setValue(loadPreferences()[key] ?? fallback);
   }, [key, fallback]);
   function save(next) {
     setValue(next);
@@ -262,7 +264,7 @@ export function TierDial({ engine = DEFAULT_ENGINE, deferred = false }) {
   const { t, i18n } = useLingui();
   const dial = useThinkingDial(engine);
   const [tier, saveTier] = useStoredPreference("tier", "");
-  const [thinking, saveThinking] = useStoredPreference("thinking", "");
+  const [thinking, saveThinking] = useStoredPreference("thinking", PREFS_DEFAULTS.thinking);
   const chosen = TIERS.find((option) => option.key === tier);
   const Icon = chosen ? TIER_ICONS[chosen.key] : Scale;
   const label = chosen ? i18n._(chosen.label) : t`Auto`;

@@ -31,6 +31,12 @@ What a scheduled run may do:
 * **One open proposal**: when a run proposes, the run before it, if still
   unanswered, is released with a ``superseded`` plan decision on its thread,
   and the list route's ``waiting`` says whether the newest proposal is held.
+* **A report refresh only reads.** ``insights.refresh_report`` fills a report
+  the agent designed (``agents/artifacts/runtime.py``) again: the same
+  sections, a window as long as the last one, ending yesterday, stored as the
+  report's next version. It proposes nothing and executes nothing
+  (``execute=False``), so there is nothing for the person to answer, and the
+  run's row opens the report, not a conversation.
 """
 
 from __future__ import annotations
@@ -117,6 +123,184 @@ async def content_plan_from_work(claim: Claim) -> JobResult:
                      detail={"feed_days": feed_days, "proposal_id": proposal.proposal_id})
 
 
+# A refreshed report keeps the length of window the person last read, inside
+# what a connector answers without paging for minutes.
+MIN_WINDOW_DAYS = 1
+MAX_WINDOW_DAYS = 90
+
+
+async def insights_refresh_report(claim: Claim) -> JobResult:
+    """A report the agent designed, filled again unattended (C, the canvas
+    plan): its sections fixed, its data fetched for a fresh window, stored as
+    the next version of the same report. A run that still does not fit after
+    its one repair turn stores nothing, and the person keeps last week's."""
+    from agents.core.context import business_context_from_project, format_business_context
+    from agents.core.events import AgentEvent
+    from agents.insights.artifact_run import parse_designed_run
+    from agents.insights.prompts.autonomous import designed_plan_block
+    from agents.insights.setup import InsightsSetupError, data_sources_block, memory_blocks, resolve_run
+    from agents.insights.v1.runner import AutonomousInsightsRunner
+    from agents.registry import AgentType
+    from routes.content_reports import _user_context
+    from service.analytics import capture_event
+    from service.usage import UsagePersister
+    from utils.dates import last_n_days
+
+    head = await asyncio.to_thread(_designed_head, claim.project_id, (claim.config or {}).get("report"))
+    if head is None:
+        return JobResult(Outcome.SKIPPED, Reason.NO_REPORT)
+    keys = borrowed(claim.user_id)
+    try:
+        run = resolve_run(user_id=claim.user_id, project_id=claim.project_id, user_keys=keys)
+    except (ProviderKeyRequired, InsightsSetupError):
+        return JobResult(Outcome.SKIPPED, Reason.NO_KEY, retryable=True)
+    if run.project_id is None:
+        return JobResult(Outcome.SKIPPED, Reason.NOT_MEMBER)
+
+    meta = head.meta or {}
+    sections, schema = meta["sections"], meta.get("schema") or {}
+    previous = head.structured_json if isinstance(head.structured_json, dict) else None
+    date_from, date_to = last_n_days(_window_days(meta))
+    spent = {"cost": 0.0}
+    stored: dict = {}
+
+    async def collect(event: dict) -> None:
+        kind = event.get("event")
+        if kind == AgentEvent.TOKEN_USAGE:
+            spent["cost"] += float(event.get("cost_usd") or 0)
+        elif kind == AgentEvent.ARTIFACT_VERSION:
+            # The runner emits only a run that already fit the sections.
+            fresh = (event.get("payload") or {}).get("run")
+            stored["row"] = await asyncio.to_thread(_store_refresh, claim, head.group_id, head.title, sections, fresh)
+
+    usage = UsagePersister(
+        user_id=claim.user_id,
+        project_id=claim.project_id,
+        agent_type=str(AgentType.INSIGHTS),
+        provider=getattr(run.provider, "value", str(run.provider)),
+        tier=str(getattr(run, "tier", "") or ""),
+    )
+    emit = usage.wrap_emit(collect)
+    business = await asyncio.to_thread(_business_context, claim.project_id, business_context_from_project, format_business_context)
+    memory = await memory_blocks(run, user_id=claim.user_id, query=head.title, emit=emit)
+    runner = AutonomousInsightsRunner(
+        api_key=run.api_key,
+        provider=run.provider,
+        model=run.model,
+        verify_provider=run.verify_provider,
+        verify_model=run.verify_model,
+        verify_api_key=run.verify_api_key,
+    )
+    result = await runner.run_report(
+        emit,
+        prompt=f"Refresh the report \"{head.title}\" for {date_from} to {date_to}.",
+        artifact_plan=designed_plan_block(
+            title=head.title, sections=sections, schema=schema, previous=previous, date_from=date_from, date_to=date_to,
+        ),
+        artifact_id=str(meta.get("artifact_id") or ""),
+        template="",
+        business_context=business,
+        user_context=_user_context(claim.user_id),
+        memory=memory,
+        data_sources=data_sources_block(run, user_id=claim.user_id),
+        project_id=claim.project_id,
+        user_id=claim.user_id,
+        connected_tools=await asyncio.to_thread(_read_connected_tools, claim, previous),
+        start_version=head.version,
+        parse=lambda raw: parse_designed_run(raw, title=head.title, sections=sections),
+    )
+    row = stored.get("row")
+    capture_event("report_refreshed", {
+        "ok": row is not None,
+        "repaired": result.repaired,
+        "sections": len(sections),
+        "adjusted": len(result.adjusted),
+        "provider": getattr(run.provider, "value", str(run.provider)),
+    })
+    if row is None:
+        logger.warning("schedules: refresh of %s did not fit — %s", head.group_id, result.problems[:3])
+        return JobResult(Outcome.FAILED, Reason.REPORT_INVALID, cost_usd=spent["cost"], retryable=True)
+    return JobResult(Outcome.REFRESHED, cost_usd=spent["cost"],
+                     detail={"artifact_id": str(row.id), "version": row.version})
+
+
+def _window_days(meta: dict) -> int:
+    """The last run's window, in days, inside the bounds; a week when the
+    stored dates cannot be read."""
+    from datetime import date
+
+    try:
+        days = (date.fromisoformat(meta["date_to"]) - date.fromisoformat(meta["date_from"])).days + 1
+    except (KeyError, TypeError, ValueError):
+        return DEFAULT_HORIZON_DAYS
+    return min(max(days, MIN_WINDOW_DAYS), MAX_WINDOW_DAYS)
+
+
+def _designed_head(project_id, report) -> object | None:
+    """The newest version of the report a refresh names, while it is still a
+    designed report in this project with sections to fill."""
+    from agents.artifacts.runtime import RUNTIME_KIND
+    from db.session import get_session as db_session
+    from service.artifact_store import resolve_reference
+
+    with next(db_session()) as db:
+        head = resolve_reference(db, project_id, str(report or ""))
+        if head is None or head.kind != RUNTIME_KIND or not (head.meta or {}).get("sections"):
+            return None
+        db.expunge(head)
+        return head
+
+
+def _business_context(project_id, read, render) -> str:
+    from db.session import get_session as db_session
+    from models.project import Project
+
+    with next(db_session()) as db:
+        proj = db.get(Project, project_id)
+        return render(read(proj)) if proj else ""
+
+
+def _read_connected_tools(claim: Claim, previous: dict | None) -> bool:
+    """Mount the person's trusted MCP presets only when the last run read one
+    of them: an unattended run spends nobody's vendor credits by default."""
+    from agents.insights.report_templates import KIND_MCP, source_states
+    from db.session import get_session as db_session
+    from models.project import Project
+
+    read = {str(s.get("id")) for s in (previous or {}).get("sources") or [] if isinstance(s, dict)}
+    if not read:
+        return False
+    with next(db_session()) as db:
+        proj = db.get(Project, claim.project_id)
+        if proj is None:
+            return False
+        states = source_states(db, user_id=claim.user_id, project=proj)
+    return any(s.source.kind == KIND_MCP and s.source.id in read for s in states)
+
+
+def _store_refresh(claim: Claim, group_id, title: str, sections: list[dict], run: dict):
+    """The refreshed run as the report's next version. Built again from the
+    sections so the stored layout and schema are the ones the run fits."""
+    from agents.artifacts.runtime import build_report
+    from agents.registry import AgentType
+    from db.session import get_session as db_session
+    from service.artifact_store import latest_of_group, store_designed_report
+
+    built, problems = build_report(title, sections, run)
+    if built is None:
+        raise ValueError("; ".join(problems))
+    with next(db_session()) as db:
+        return store_designed_report(
+            db,
+            project_id=claim.project_id,
+            user_id=claim.user_id,
+            agent_type=str(AgentType.INSIGHTS),
+            title=title,
+            built=built,
+            head=latest_of_group(db, group_id),
+        )
+
+
 async def release_landed(claim: Claim) -> Probe:
     """The on-release check (#563): one GitHub request for the newest release
     of the project's repository, compared with the tag the schedule last saw.
@@ -196,6 +380,7 @@ def _note(schedule_id, conversation_id) -> None:
 
 JOBS = {
     JobKind.CONTENT_PLAN_FROM_WORK: content_plan_from_work,
+    JobKind.INSIGHTS_REFRESH_REPORT: insights_refresh_report,
 }
 
 # Each job's event check, for a schedule on an event cadence (on_release).

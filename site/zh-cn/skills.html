@@ -34,7 +34,7 @@
 <meta property="og:site_name" content="Duct"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Claude Code 营销技能：launch-check，由 Duct 出品"/>
-<meta name="twitter:description" content="你的网站准备好发布了吗？问问你的智能体。它会将页面承诺的内容与代码实际执行的操作进行比对。无需账号，MIT 许可。"/>
+<meta name="twitter:description" content="你的网站准备好发布了吗？问问你的智能体。它会将页面承诺的内容与代码实际执行的操作进行比对。无需账号，开源。"/>
 <meta name="twitter:image" content="https://getduct.ai/assets/og/skills.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Duct 博客" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"zh-CN","name":"Claude Code 营销技能：launch-check，由 Duct 出品","url":"https://getduct.ai/zh-cn/skills","description":"适用于 Claude Code、Codex 和 Cursor 的开源营销技能。launch-check 读取你的上线网站与代码仓库，为发布评分并对三项修复进行优先级排序。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"支持哪些智能体？","acceptedAnswer":{"@type":"Answer","text":"Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot、Windsurf、Zed，以及任何能够读取 SKILL.md 的智能体。"}},{"@type":"Question","name":"它会把我的网站或代码发送给 Duct 吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。你的智能体会使用其自带工具进行读取。整个过程中无需 Duct 服务器、账号或 API 密钥。"}},{"@type":"Question","name":"得分是如何计算的？","acceptedAnswer":{"@type":"Answer","text":"每个维度初始为 100 分：未通过扣 25 分，警告扣 10 分。85 及以上为已就绪，70 到 84 为修复后就绪，55 到 69 为需改进，低于 55 为未就绪。无法检查的项目标记为未验证，不扣分。"}},{"@type":"Question","name":"我需要打开代码仓库吗？","acceptedAnswer":{"@type":"Answer","text":"不需要，但最有价值的发现来自于代码。如果没有代码，它会检查已上线页面并将其余部分标记为未验证。"}},{"@type":"Question","name":"需要多少费用？","acceptedAnswer":{"@type":"Answer","text":"完全免费。它采用 MIT 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。"}},{"@type":"Question","name":"如何更新或移除它？","acceptedAnswer":{"@type":"Answer","text":"npx skills update 可进行更新，npx skills remove launch-check 可将其移除。安装程序会匿名统计安装量；设置 DO_NOT_TRACK=1 可禁用该功能。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"支持哪些智能体？","acceptedAnswer":{"@type":"Answer","text":"Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot、Windsurf、Zed，以及任何能够读取 SKILL.md 的智能体。"}},{"@type":"Question","name":"它会把我的网站或代码发送给 Duct 吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。你的智能体会使用其自带工具进行读取。整个过程中无需 Duct 服务器、账号或 API 密钥。"}},{"@type":"Question","name":"得分是如何计算的？","acceptedAnswer":{"@type":"Answer","text":"每个维度初始为 100 分：未通过扣 25 分，警告扣 10 分。85 及以上为已就绪，70 到 84 为修复后就绪，55 到 69 为需改进，低于 55 为未就绪。无法检查的项目标记为未验证，不扣分。"}},{"@type":"Question","name":"我需要打开代码仓库吗？","acceptedAnswer":{"@type":"Answer","text":"不需要，但最有价值的发现来自于代码。如果没有代码，它会检查已上线页面并将其余部分标记为未验证。"}},{"@type":"Question","name":"需要多少费用？","acceptedAnswer":{"@type":"Answer","text":"完全免费。它采用 AGPL 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。"}},{"@type":"Question","name":"如何更新或移除它？","acceptedAnswer":{"@type":"Answer","text":"npx skills update 可进行更新，npx skills remove launch-check 可将其移除。安装程序会匿名统计安装量；设置 DO_NOT_TRACK=1 可禁用该功能。"}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"zh-CN","itemListElement":[{"@type":"ListItem","position":1,"name":"主页","item":"https://getduct.ai/zh-cn/"},{"@type":"ListItem","position":2,"name":"智能体技能","item":"https://getduct.ai/zh-cn/skills"}]}
@@ -257,7 +257,7 @@
 <p class="hero-sub">你的代码智能体读取你的网站及其代码，对上线打出满分 100 分的评分，并在得到你的确认后修复最多 3 个问题。</p>
 <div class="cmd">
 <div class="code"><pre>npx skills add 5hirish/duct</pre><button type="button" class="copy" data-copy="hero" aria-label="复制安装命令"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg><span>复制</span></button></div>
-<p class="sk-after">然后询问你的智能体：“我的网站准备好上线了吗？”免费且基于 MIT 许可。无需账号，数据不会发送给 Duct，未经你的允许不会进行任何更改。</p>
+<p class="sk-after">然后询问你的智能体：“我的网站准备好上线了吗？”免费且基于 AGPL 许可。无需账号，数据不会发送给 Duct，未经你的允许不会进行任何更改。</p>
 <div class="agents"><p class="agents-label">适用于</p><ul><li><img src="/assets/icons/claude.svg" width="18" height="18" alt=""/>Claude Code</li><li><img src="/assets/icons/openai-ads.svg" width="18" height="18" alt=""/>Codex</li><li><img src="/assets/icons/cursor.svg" width="18" height="18" alt=""/>Cursor</li><li><img src="/assets/icons/gemini.svg" width="18" height="18" alt=""/>Gemini CLI</li><li><img src="/assets/icons/github-copilot.svg" width="18" height="18" alt=""/>Copilot</li><li><img src="/assets/icons/windsurf.svg" width="18" height="18" alt=""/>Windsurf</li><li><img src="/assets/icons/zed.svg" width="18" height="18" alt=""/>Zed</li></ul></div>
 <details class="sk-more">
 <summary>改用 Claude Code 或 Codex 插件</summary>
@@ -413,7 +413,7 @@ $ grep -rn "capture(" src/
 </details>
 <details class="faq-item">
 <summary class="faq-q">需要多少费用？</summary>
-<p class="faq-a">完全免费。它采用 MIT 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。</p>
+<p class="faq-a">完全免费。它采用 AGPL 许可，运行在你的智能体所使用的模型上，在约 10 分钟内最多读取 10 个页面。</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">如何更新或移除它？</summary>

@@ -23,6 +23,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from service.publishers.base import (
+    FRAME_FOR_PLATFORM,
     Delivery,
     MediaRef,
     Outgoing,
@@ -60,12 +61,15 @@ ZERNIO = PublisherSpec(
         "tiktok", "instagram", "youtube", "facebook", "linkedin", "twitter",
         "threads", "pinterest", "bluesky", "google_business",
     }),
+    ai_label=frozenset({"tiktok"}),
     metrics_notes={
         "twitter": (
             "Zernio keeps X numbers off until you turn them on for the account in Zernio, "
             "because each read costs X's API fee."
         ),
     },
+    # A platform entry's `customMedia` replaces the post's media there.
+    media_per_platform=True,
 )
 
 # Duct's channel ids that Zernio spells differently.
@@ -86,6 +90,15 @@ _STATUS = {
 # A platform entry's own status: pending, processing and uploading are on
 # their way.
 _DELIVERED = {"published": True, "failed": False, "cancelled": False}
+
+# The second a video's opening is judged at: the share still watching then
+# (service/content_metrics.py, "hold_3s").
+HOLD_SECOND = 3
+# Below this many views the hold is not stored. One viewer moves it a point
+# per hundred views, so at 50 views a 40% hold could as well be 30% or 54%
+# (95% interval) and would decide a re-cut on noise. At 100 the interval is
+# about ±10 points around the 60% re-cut line.
+MIN_HOLD_VIEWS = 100
 
 _ANALYTICS_PAGE = 100
 _ANALYTICS_PAGES = 10
@@ -136,9 +149,14 @@ def _media_item(ref: MediaRef) -> dict:
     return {"url": ref.id, "type": "video" if ref.mime_type.startswith("video/") else "image"}
 
 
-def _platform_data(platform: str, caption: str, replies: tuple[str, ...], media: list[dict], *, tiktok_draft: bool) -> dict:
+def _platform_data(
+    platform: str, caption: str, replies: tuple[str, ...], media: list[dict], *, tiktok_draft: bool, made_with_ai: bool,
+) -> dict:
     """What one platform entry carries beyond the shared words: its replies,
-    the shape its platform takes them in, and TikTok's draft switch."""
+    the shape its platform takes them in, TikTok's draft switch and its
+    AI-generated label. The label goes on a video only: TikTok's business
+    photo endpoint has no such field and Zernio refuses a photo post that
+    sends it, so a generated photo's label is set in the app."""
     said = [r for r in replies if r.strip()]
     data: dict[str, Any] = {}
     if platform in _THREAD_PLATFORMS and said:
@@ -152,6 +170,8 @@ def _platform_data(platform: str, caption: str, replies: tuple[str, ...], media:
         data["firstComment"] = said[0]
     if platform == "tiktok" and tiktok_draft:
         data["draft"] = True
+    if platform == "tiktok" and made_with_ai and any(m.get("type") == "video" for m in media):
+        data["videoMadeWithAi"] = True
     return data
 
 
@@ -164,6 +184,9 @@ class ZernioPublisher:
         # The media a fetched post carries, for an edit that rebuilds a
         # thread: its first item must keep the post's pictures.
         self._media_of: dict[str, list[dict]] = {}
+        # The platforms a fetched post is labelled AI-generated on: an edit
+        # rebuilds each entry's platform data and must not drop the label.
+        self._ai_of: dict[str, set[str]] = {}
 
     async def __aenter__(self) -> ZernioPublisher:
         return self
@@ -209,14 +232,19 @@ class ZernioPublisher:
 
     async def create_post(self, post: Outgoing) -> RemotePost:
         media = [_media_item(m) for m in post.media]
+        # The same slides at another frame, for the platforms whose feed
+        # shows a carousel at it (Instagram's 4:5).
+        sized = {size: [_media_item(m) for m in refs] for size, refs in post.media_by_size}
         body: dict[str, Any] = {
             "content": post.caption,
             "platforms": [
                 {
                     "platform": _TO_ZERNIO.get(t.platform, t.platform),
                     "accountId": t.account_id,
+                    **({"customMedia": own} if (own := sized.get(FRAME_FOR_PLATFORM.get(t.platform, ""))) else {}),
                     **({"platformSpecificData": data} if (data := _platform_data(
-                        t.platform, post.caption, post.replies, media, tiktok_draft=post.tiktok_draft,
+                        t.platform, post.caption, post.replies, media,
+                        tiktok_draft=post.tiktok_draft, made_with_ai=post.made_with_ai,
                     )) else {}),
                 }
                 for t in await self._targets(post.targets)
@@ -236,6 +264,10 @@ class ZernioPublisher:
         with _vendor():
             post = await self._z.get_post(post_id)
         self._media_of[post.id] = post.media_items
+        self._ai_of[post.id] = {
+            _platform(t.platform) for t in post.platforms
+            if t.platform_specific_data.get("videoMadeWithAi") or t.platform_specific_data.get("video_made_with_ai")
+        }
         return _remote(post)
 
     async def update_words(self, remote: RemotePost, caption: str, replies: tuple[str, ...]) -> None:
@@ -247,7 +279,8 @@ class ZernioPublisher:
                     "platform": _TO_ZERNIO.get(d.platform, d.platform),
                     "accountId": d.account_id,
                     **({"platformSpecificData": data} if (data := _platform_data(
-                        d.platform, caption, replies, media, tiktok_draft=False,
+                        d.platform, caption, replies, media,
+                        tiktok_draft=False, made_with_ai=d.platform in self._ai_of.get(remote.id, set()),
                     )) else {}),
                 }
                 for d in remote.deliveries
@@ -338,6 +371,16 @@ class ZernioPublisher:
         ]
 
 
+def _hold(share: float | None, views: int) -> float | None:
+    """The share still watching at second 3 as a percent, or None when it is
+    no reading: a share outside (0, 1], since Zernio sends 0 for a point it
+    does not have and a real video never keeps nobody past second 3, or a
+    video with too few views to say (``MIN_HOLD_VIEWS``)."""
+    if share is None or not 0 < share <= 1 or (views or 0) < MIN_HOLD_VIEWS:
+        return None
+    return round(share * 100, 1)
+
+
 def _perf(found: ZernioAnalyticsPost) -> dict[str, Any]:
     """Zernio's numbers as perf keys (service/content_metrics.METRIC_ALIASES).
 
@@ -359,6 +402,8 @@ def _perf(found: ZernioAnalyticsPost) -> dict[str, Any]:
         out["avg_watch_time"] = round(a.ig_reels_avg_watch_time / 1000, 2)   # seconds
     if a.completion_rate:
         out["completion_rate"] = round(a.completion_rate * 100, 2)           # percent
+    if (held := _hold(a.retention_curve.get(HOLD_SECOND), out["views"])) is not None:
+        out["hold_3s"] = held                                                 # percent
     if found.platform_post_url:
         out["share_url"] = found.platform_post_url
     if found.thumbnail_url:

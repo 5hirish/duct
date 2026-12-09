@@ -26,6 +26,9 @@ export const AgentEvent = Object.freeze({
   // read-only. Answered `{ approved: true }` to run it, anything else skips.
   TOOL_APPROVAL_REQUIRED:     "tool_approval_required",
   SLIDE_RENDER_REQUESTED:     "slide_render_requested",
+  // The agent asks to see a video post's first two seconds: the browser
+  // samples the clip and posts the stills back (lib/clipCapture.js).
+  OPENING_STILLS_REQUESTED:   "opening_stills_requested",
   // The agent asks the desktop app to do one thing in a folder attached to
   // the chat (backend agents/core/device.py; answered by lib/deviceBridge.js).
   DEVICE_CALL:                "device_call",
@@ -58,7 +61,7 @@ export const AgentEvent = Object.freeze({
   // attempt / max_attempts / code; the next token clears it.
   MODEL_RETRYING:      "model_retrying",
   // One model call's token bill (input/output/cached, the model's context
-  // window, scope thread|subagent). The reducer keeps the running total.
+  // window, scope thread|subagent|helper|compaction). The reducer keeps the running total.
   TOKEN_USAGE:         "token_usage",
   // The harness is summarising old history to make room, then did.
   CONTEXT_COMPACTING:  "context_compacting",

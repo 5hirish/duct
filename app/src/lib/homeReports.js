@@ -103,9 +103,14 @@ function firstToConnect(state) {
  */
 export function coverFrom(report) {
   const blocks = Array.isArray(report?.blocks) ? report.blocks : [];
-  const kpi = blocks.find((b) => b?.block_type === "kpi_strip")?.kpis?.[0] || null;
-  const series = blocks.find((b) => b?.block_type === "time_series");
-  const values = seriesValues(series);
+  // A run of a growth artifact (#645, #646) has no blocks: its headline is
+  // a named field in all four, and its series is the first part that carries
+  // `points` (clicks, traffic, referrals, events), in the run's own order.
+  const run = !Array.isArray(report?.blocks) && Array.isArray(report?.headline);
+  const kpi = run ? report.headline[0] || null : blocks.find((b) => b?.block_type === "kpi_strip")?.kpis?.[0] || null;
+  const values = run
+    ? (Object.values(report).find((part) => Array.isArray(part?.points))?.points || []).map((p) => Number(p?.value)).filter((n) => Number.isFinite(n))
+    : seriesValues(blocks.find((b) => b?.block_type === "time_series"));
   if (!kpi && values.length < 2) return null;
   return {
     value: kpi ? String(kpi.value ?? "") : "",

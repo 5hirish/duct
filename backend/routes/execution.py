@@ -2,7 +2,9 @@
 
 Two-phase commit over connector mutations:
   POST /api/execute            propose a change set (each change previewed +
-                               guardrail-checked; violations arrive blocked)
+                               guardrail-checked; violations arrive blocked,
+                               and a set with nothing approvable is a 422
+                               that stores nothing)
   POST /api/execute/{id}/approve   human approval (all or a subset)
   POST /api/execute/{id}/apply     perform approved changes, record results +
                                    rollback handles
@@ -42,6 +44,7 @@ from service.execution.service import (
     StateError,
     apply_change_set as apply_core,
     claim_transition,
+    is_approvable,
     log_change_set_transition,
     propose_change_set as propose_core,
     rollback_change_set as rollback_core,
@@ -292,10 +295,8 @@ def approve_change_set(
     updated = []
     for change in row.changes:
         change = dict(change)
-        if change["status"] in ("proposed", "approved") and (wanted is None or change["id"] in wanted):
-            if change.get("preview", {}).get("error"):
-                updated.append(change)
-                continue  # a change whose preview failed cannot be approved
+        # A change held back, or whose preview failed, cannot be approved.
+        if is_approvable(change) and (wanted is None or change["id"] in wanted):
             change["status"] = "approved"
             approved_any = True
         updated.append(change)

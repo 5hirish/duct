@@ -134,18 +134,67 @@ def _fold(text: str) -> str:
     return text.replace("’", "'").replace("‘", "'").lower()
 
 
+# An English word inflects on its end; a part shorter than this ("in", "a") is
+# left as written, so "dive in" never grows into "dive ins".
+_MIN_INFLECTED = 3
+
+
+def _forms(part: str) -> str:
+    """One word of a banned entry as a pattern that also takes its regular
+    English forms: "unlock" catches "unlocks", "unlocked" and "unlocking";
+    "leverage" "leveraging"; "simplify" "simplifies"; "slim" "slimming". A
+    hyphenated word inflects its last piece ("game-changers"). Anything that
+    is not plain ASCII letters (an apostrophe, an accent, a script without
+    suffixes) is matched as written. Irregular forms ("hid", "hidden") are
+    not guessed; a person who means them lists them."""
+    head, _, last = part.rpartition("-")
+    if len(last) < _MIN_INFLECTED or not re.fullmatch(r"[a-z]+", last):
+        return re.escape(part)
+    prefix = re.escape(f"{head}-") if head else ""
+    if last.endswith("e"):
+        tail = f"{last[:-1]}(?:e|es|ed|ing)"
+    elif re.search(r"[^aeiou]y$", last):
+        tail = f"{last[:-1]}(?:y|ies|ied|ying)"
+    else:
+        tail = f"{last}{last[-1]}?(?:s|es|ed|ing)?"
+    return prefix + tail
+
+
+# Words that read as a regular form of a shorter word but are a different
+# word: banning "even" must not refuse "this evening", nor "new" the "news".
+# Only what a person plausibly bans is here; they are matched when listed
+# themselves.
+_NOT_A_FORM = frozenset({
+    "evening", "evenings", "news", "goods", "clothes", "wedding", "weddings",
+    "morning", "mornings", "bearings", "glasses", "pants", "spirits", "customs",
+    "manners", "ceiling", "ceilings", "evens",
+})
+
+
+def _a_real_form(matched: str, parts: list[str]) -> bool:
+    """Whether a pattern's hit is the banned entry or a form of it, rather
+    than a different word that only looks like one (``_NOT_A_FORM``)."""
+    return not any(
+        got != part and got in _NOT_A_FORM for got, part in zip(matched.split(), parts)
+    )
+
+
 def banned_words_in(text: str, words: list[str]) -> list[str]:
     """Each banned word or phrase the text uses, in list order. Matched whole
     and case-blind, with any run of spaces between a phrase's words: "dive
-    in" catches "Dive  in," and leaves "dive into" alone."""
+    in" catches "Dive  in," and "diving in", and leaves "dive into" alone.
+
+    Each word also matches its regular forms (``_forms``): a list that bans
+    "unlock" means "unlocking" too, and matching only the form as listed let
+    every other form through."""
     folded = _fold(text or "")
     found: list[str] = []
     for word in words:
         parts = _fold(word).split()
         if not parts:
             continue
-        pattern = r"(?<!\w)" + r"\s+".join(re.escape(p) for p in parts) + r"(?!\w)"
-        if re.search(pattern, folded):
+        pattern = r"(?<!\w)" + r"\s+".join(_forms(p) for p in parts) + r"(?!\w)"
+        if any(_a_real_form(m.group(0), parts) for m in re.finditer(pattern, folded)):
             found.append(word)
     return found
 
@@ -159,7 +208,10 @@ def render_voice_stanza(rules: VoiceRules, samples: list[str], *, with_rules: bo
         lines = ["## VOICE RULES (this project's own)", ""]
         if rules.banned_words:
             quoted = ", ".join(f'"{w}"' for w in rules.banned_words)
-            lines.append(f"- Banned words and phrases (the writer refuses a post that uses one): {quoted}.")
+            lines.append(
+                "- Banned words and phrases, in any form (the writer refuses a post that uses one, "
+                f"and \"unlock\" covers \"unlocking\"): {quoted}."
+            )
         else:
             lines.append("- No banned words beyond plain good writing.")
         lines.append(

@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"ja","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://getduct.ai/ja/"},{"@type":"ListItem","position":2,"name":"連携機能","item":"https://getduct.ai/ja/integrations/"},{"@type":"ListItem","position":3,"name":"Google Search Console","item":"https://getduct.ai/ja/integrations/google-search-console"}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"DuctはSearch Consoleで何か変更できますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。読み取りアクセスのみを要求し、Search Consoleの変更操作はありません。クエリ、ページ、順位を読み取り、サイトで変更すべき点を伝えることができます。"}},{"@type":"Question","name":"Ductのオーガニック数がGA4の数と異なるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"Search ConsoleはGoogleからのクリック数をカウントし、GA4はすべての検索エンジンからのセッション数をカウントします。GA4の数値がSearch Consoleの1倍から3.5倍であるのは正常です。それを大きく超える場合、Ductはいずれかの数値を報告する前にボットまたはタグ付けの破損を疑います。"}},{"@type":"Question","name":"私のプロパティのどれくらいを読み取りますか？","acceptedAnswer":{"@type":"Answer","text":"1ウィンドウあたり最大50,000行、Search Consoleの2ページ分です。それ以上は、行が小さすぎて回答を変更できません。"}},{"@type":"Question","name":"無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。Ductは、お客様ご自身のモデルキーまたは既存のChatGPTプランで無料でご利用いただけ、コアはMITライセンスです。有料プランでは後日モデルがバンドルされますが、現在オープンなものが有料になることはありません。費用がかかるもの。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"DuctはSearch Consoleで何か変更できますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。読み取りアクセスのみを要求し、Search Consoleの変更操作はありません。クエリ、ページ、順位を読み取り、サイトで変更すべき点を伝えることができます。"}},{"@type":"Question","name":"Ductのオーガニック数がGA4の数と異なるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"Search ConsoleはGoogleからのクリック数をカウントし、GA4はすべての検索エンジンからのセッション数をカウントします。GA4の数値がSearch Consoleの1倍から3.5倍であるのは正常です。それを大きく超える場合、Ductはいずれかの数値を報告する前にボットまたはタグ付けの破損を疑います。"}},{"@type":"Question","name":"私のプロパティのどれくらいを読み取りますか？","acceptedAnswer":{"@type":"Answer","text":"1ウィンドウあたり最大50,000行、Search Consoleの2ページ分です。それ以上は、行が小さすぎて回答を変更できません。"}},{"@type":"Question","name":"無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。Ductは、お客様ご自身のモデルキーまたは既存のChatGPTプランで無料でご利用いただけ、コアはAGPLライセンスです。有料プランでは後日モデルがバンドルされますが、現在オープンなものが有料になることはありません。費用がかかるもの。"}}]}
 </script>
 </head>
 <body>
@@ -72,7 +72,7 @@
 <a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
 <a class="btn btn-ghost btn-lg" href="/ja/integrations/">全ての連携</a>
 </div>
-<ul class="ig-facts" aria-label="概要"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Googleでサインイン</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>3つのデータセットを読み取ります</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>読み取り専用</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>2026年9月24日に監査されたフィールド</span></li></ul>
+<ul class="ig-facts" aria-label="概要"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Googleでサインイン</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>4つのデータセットを読み取ります</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>読み取り専用</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>2026年12月1日に監査されたフィールド</span></li></ul>
 
 </div>
 <figure class="ig-mock reveal">
@@ -125,8 +125,9 @@
 <li><b>GSC クエリパフォーマンス</b><span class="ig-fields"><span>クエリ</span><span>クリック数</span><span>表示回数</span><span>CTR</span><span>平均掲載順位</span></span></li>
 <li><b>GSC ページパフォーマンス</b><span class="ig-fields"><span>ページ</span><span>クリック数</span><span>表示回数</span><span>CTR</span><span>平均掲載順位</span></span></li>
 <li><b>GSC クエリ × ページ</b><span class="ig-fields"><span>クエリ</span><span>ページ</span><span>クリック数</span><span>表示回数</span><span>CTR</span><span>平均掲載順位</span></span></li>
+<li><b>GSC 日次パフォーマンス</b><span class="ig-fields"><span>日付</span><span>クリック数</span><span>表示回数</span><span>確定</span></span></li>
 </ul>
-<p class="ig-note">Search Console API (searchconsole-v1) · 2026年9月24日監査済みフィールド · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gsc.py" rel="noopener">ソースを読む</a></p>
+<p class="ig-note">Search Console API (searchconsole-v1) · 2026年12月1日監査済みフィールド · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gsc.py" rel="noopener">ソースを読む</a></p>
 </div>
 <div class="ig-col ig-readonly">
 <h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>変更可能なもの</h3>
@@ -210,7 +211,7 @@
 </details>
 <details class="faq-item">
 <summary class="faq-q">無料ですか？</summary>
-<p class="faq-a">はい。Ductは、お客様ご自身のモデルキーまたは既存のChatGPTプランで無料でご利用いただけ、コアはMITライセンスです。有料プランでは後日モデルがバンドルされますが、現在オープンなものが有料になることはありません。<a href="/ja/open-source#pricing">費用がかかるもの</a>。</p>
+<p class="faq-a">はい。Ductは、お客様ご自身のモデルキーまたは既存のChatGPTプランで無料でご利用いただけ、コアはAGPLライセンスです。有料プランでは後日モデルがバンドルされますが、現在オープンなものが有料になることはありません。<a href="/ja/open-source#pricing">費用がかかるもの</a>。</p>
 </details>
 </div>
 </div>

@@ -252,7 +252,8 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
     at = datetime(2026, 10, 1, 18, tzinfo=timezone.utc)
     posted = [
         ContentPost(project_id=project, post_dir_slug=f"t{i}", post_type="video", platforms=["tiktok"],
-                    pillar="face", topic=f"tiktok {i}", posted_at=at, perf={"saves": 10 + i})
+                    pillar="face", topic=f"tiktok {i}", posted_at=at, perf={"saves": 10 + i, "hold_3s": 40 + i},
+                    last_assessment={"hooks": [f"own {i}", f"spare {i}"]})
         for i in range(3)
     ] + [
         ContentPost(project_id=project, post_dir_slug=f"l{i}", post_type="text", platforms=["linkedin"],
@@ -267,6 +268,7 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
         {"topic": "x", "pillar": "p", "platforms": ["tiktok"], "post_id": str(posted[0].id), "hook_type": "question"},
         {"topic": "y", "pillar": "p", "platforms": ["linkedin"]},
     ])
+    video_ids = [str(p.id) for p in posted[:3]]
     with Session(engine) as db:
         db.add_all([*posted, draft, older, latest])
         db.commit()
@@ -279,4 +281,39 @@ def test_the_mix_is_loaded_from_published_posts_and_the_latest_plan(engine):
     assert (by["tiktok"].last_days, by["linkedin"].last_days, mix.last_plan_days) == (1, 1, 2)
     assert by["tiktok"].performance.bets["pillar"][0].key == "face"
     assert by["tiktok"].performance.bets["hook_type"][0].key == "question"
+    # Every video held under 60%, and each review's spare opening is on record.
+    assert {(r.post_id, r.unused) for r in by["tiktok"].performance.recuts} == {
+        (video_ids[i], (f"spare {i}",)) for i in range(3)
+    }
     assert sum(c.days for c in mix.channels) == 10
+
+
+def test_a_recut_skips_the_opening_that_aired_and_each_video_is_recut_once(engine):
+    from sqlmodel import Session
+
+    from models.content import ContentPlan, ContentPost
+
+    project = uuid4()
+    at = datetime(2026, 11, 1, 18, tzinfo=timezone.utc)
+
+    def video(slug, headline):
+        return ContentPost(
+            project_id=project, post_dir_slug=slug, post_type="video", platforms=["tiktok"], topic=slug,
+            posted_at=at, perf={"hold_3s": 30}, slides=[{"headline": headline}],
+            last_assessment={"hooks": ["Draft's own", "Winner", "Third"]},
+        )
+
+    # The draft check put the panel's winner on slide 1, so "Winner" aired.
+    swapped, recut, made_from_recut = video("swapped", "Winner"), video("recut", "Draft's own"), video("again", "Winner")
+    plan = ContentPlan(project_id=project, created_at=at, days=[
+        {"topic": "recut", "platforms": ["tiktok"], "recut_of": str(recut.id), "post_id": str(made_from_recut.id)},
+    ])
+    swapped_id = str(swapped.id)
+    with Session(engine) as db:
+        db.add_all([swapped, recut, made_from_recut, plan])
+        db.commit()
+
+    mix = load_channel_mix(project, ["tiktok"], INTENT_GOAL, 7)
+    (only,) = mix.channels[0].performance.recuts
+
+    assert (only.post_id, only.unused) == (swapped_id, ("Draft's own", "Third"))

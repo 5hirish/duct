@@ -711,7 +711,7 @@ def test_image_tool_schemas_constrain_model_and_required_params():
 
     gi = schemas["generate_image"]
     assert gi["required"] == ["prompt"]                                    # only prompt required
-    assert "gemini-3.1-flash-image" in _enum(gi, "model")                  # valid id offered
+    assert "gemini-nano-banana-2.1" in _enum(gi, "model")                  # valid id offered
     assert "gemini-3.1-flash-image-preview" not in _enum(gi, "model")      # the bad id can't be passed
     assert "9:16" in _enum(gi, "aspect_ratio")
 

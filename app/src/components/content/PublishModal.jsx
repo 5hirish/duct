@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { CircleCheck, ExternalLink, Send, TriangleAlert, Type } from "lucide-react";
+import { Check, CircleCheck, Copy, ExternalLink, Send, TriangleAlert, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -511,7 +511,7 @@ function DoneState({ post, accounts, whenText, draft, url }) {
         </p>
         <p className="mx-auto max-w-[40ch] text-sm text-muted-foreground">
           {draft
-            ? <Trans>Open TikTok on {to} to post it yourself.</Trans>
+            ? <Trans>Open TikTok on {to} and paste the caption before you post: TikTok leaves it out of a draft.</Trans>
             : whenText
             ? <Trans>It goes out on {to}. You can change or cancel it from the post until then.</Trans>
             : url
@@ -523,7 +523,40 @@ function DoneState({ post, accounts, whenText, draft, url }) {
         <Cover post={post} className="w-10" />
         <p className="line-clamp-2 min-w-0 flex-1 text-sm">{post?.caption || post?.topic}</p>
       </Card>
+      {draft && post?.caption && <CopyCaption text={post.caption} />}
+      {draft && madeByAModel(post) && (
+        <p className="mx-auto max-w-[40ch] text-xs text-muted-foreground">
+          <Trans>Turn on TikTok's AI-generated label there too: a draft can't carry it.</Trans>
+        </p>
+      )}
     </div>
+  );
+}
+
+// A clip a model made (agents/content/video.cut_of). Older cuts predate the
+// flag; only a generated clip names its model.
+function madeByAModel(post) {
+  if (post?.post_type !== PostType.VIDEO || !post.video) return false;
+  return post.video.generated ?? Boolean(post.video.model);
+}
+
+/** The caption a TikTok draft arrives without, one tap from the clipboard. */
+function CopyCaption({ text }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard refused (permissions, insecure context): the caption is still on the card to select */
+    }
+  }
+  return (
+    <Button type="button" variant="outline" size="sm" onClick={copy}>
+      {copied ? <Check aria-hidden="true" className="size-4 text-success" /> : <Copy aria-hidden="true" className="size-4" />}
+      {copied ? <Trans>Copied</Trans> : <Trans>Copy the caption</Trans>}
+    </Button>
   );
 }
 

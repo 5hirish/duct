@@ -9,7 +9,9 @@
 //                   service/artifact_store.py latest_versions (head
 //                   created_at, newest first)
 //   brief meta      agents/insights/brief.py brief_artifact_version
-//   report meta     agents/insights/report.py report_artifact_version
+//   report meta     the block shape growth reports were stored in until #646
+//                   (report.py, since deleted); the app reads it into its
+//                   artifact with app/src/lib/legacyGrowthReport.js
 //   audit row       service/artifact_store.py audit_report_version
 //   document row    service/artifact_store.py create_artifact_group
 //   activity        routes/activity.py _serialize / list_activity
@@ -47,7 +49,7 @@ const at = (iso) => `${iso}+00:00`;
 // Freehand is the audit agent's default (agents/audit/schema.py ReportMode):
 // the report is the story's HTML document and the library draws its first
 // screen. "template" stores AUDIT_REPORT as structured_data instead, which the
-// viewer draws with AuditReportV1 and the library shows as an icon with the
+// viewer draws with SiteHealthReport and the library shows as an icon with the
 // score on its pill.
 const AUDIT_MODE = "freehand";
 
@@ -401,7 +403,8 @@ export function routes(story) {
   });
 
   // The Analytics tab's report: kind "growth-report", no bytes, the report in
-  // structured_json, no conversation (routes/content_reports.py).
+  // structured_json, no conversation (routes/content_reports.py). Stored in
+  // September, so in the block shape every report had before #646.
   const report = growthReport(STORY);
   const reportV1 = {
     ...report,

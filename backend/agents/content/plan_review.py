@@ -152,6 +152,8 @@ def _day_state(index: int, raw: dict, start: date | None, today: date, by_id: di
         if post.posted_at or status == "posted":
             state = "posted"
             signal, value = _best_signal(post.perf or {})
+            if (held := metric_value(post.perf or {}, "hold_3s")) is not None:
+                signal = f"{held:.0f}% still watching at 3 s" + (f" · {signal}" if signal else "")
         elif post.scheduled_at or status == "scheduled":
             state = "scheduled"
         elif status in ("discarded", "failed"):
@@ -179,7 +181,8 @@ def _best_signal(perf: dict) -> tuple[str, float | None]:
         if value is None:
             continue
         if key == "completion_rate":
-            return f"completion {value:.0%}" if value <= 1 else f"completion {value:.0f}%", float(value)
+            # A percent, as the contract stores it; under 1% is usual on TikTok.
+            return f"completion {value:.1f}%", float(value)
         return f"{key} {int(value):,}", float(value)
     return "", None
 

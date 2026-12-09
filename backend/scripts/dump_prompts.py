@@ -91,14 +91,6 @@ FIXTURE_MEMORY = (
     "</project_memory>"
 )
 
-FIXTURE_DATA_SOURCES = (
-    "<data_sources>\n"
-    "google_ads: bound (Northwind — Search)\n"
-    "ga4: available (no property chosen)\n"
-    "gsc: not_connected\n"
-    "</data_sources>"
-)
-
 FIXTURE_REQUEST = "Why did CPA jump last week?"
 # A fixed day, so the dump stays byte-identical whatever day it is run.
 FIXTURE_TODAY = date(2026, 10, 30)
@@ -186,17 +178,47 @@ def render_insights() -> str:
     from agents.core.voice import user_context_block
     from agents.core.context import format_business_context
     from agents.insights.prompts.autonomous import (
+        CAPABILITIES_UNATTENDED,
         CONNECTED_TOOLS_CAPABILITY,
+        EXECUTION_CAPABILITY,
+        REPORT_CAPABILITY,
+        TOOLSET_CHANGES,
+        TOOLSET_HELPERS,
+        TOOLSET_REPORT,
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
+    from agents.insights.setup import render_data_sources
 
     out = []
-    system = build_insights_system_prompt()
+    # The chat: the lookup lane, and the three rare tool sets behind
+    # LoadTools (agents/core/deferred_tools.py). What the runner builds for a
+    # live session with a project.
+    system = build_insights_system_prompt(
+        can_execute=True, can_build_reports=True, can_spawn=True,
+        sized=True, deferred=(TOOLSET_CHANGES, TOOLSET_REPORT, TOOLSET_HELPERS),
+    )
     out.append(section(
-        f"System prompt · ~{approx_tokens(system):,} tokens",
-        "Cache-stable: identical for every account, so it is the shared prefix.\n\n"
+        f"System prompt, a chat · ~{approx_tokens(system):,} tokens",
+        "Cache-stable: identical for every account, so it is the shared prefix. The entity "
+        "catalog is not in it: what a project can reach rides in its opening turn, below.\n\n"
         + fenced(system),
+    ))
+    # The unattended brief: the prompt as it was before the lookup lane, to
+    # the byte. Nobody to ask, every connector's catalog, and every tool
+    # mounted with its section, since nothing waits on its first answer.
+    unattended = build_insights_system_prompt(capabilities=CAPABILITIES_UNATTENDED, can_execute=True)
+    out.append(section(
+        f"System prompt, an unattended brief · ~{approx_tokens(unattended):,} tokens",
+        "The scheduled brief. Against the chat's: no \"Size the work to the question\" and "
+        "none of the sentences reworded for it, the unattended \"What you can reach\", every "
+        "connector's entity catalog, and the change tools mounted with their section in "
+        "place of the index.\n\n" + fenced(unattended),
+    ))
+    out.append(section(
+        f"Changes, loaded on request · ~{approx_tokens(EXECUTION_CAPABILITY):,} tokens",
+        "What LoadTools returns for `changes`, with the four change tools. The two sections "
+        "after the next are what it returns for `report` and `helpers`.\n\n" + fenced(EXECUTION_CAPABILITY),
     ))
     # Added before memory discipline only when the session's user connected
     # an MCP server (agents/core/mcp_tools.py mounts the two tools then).
@@ -204,47 +226,98 @@ def render_insights() -> str:
         f"Connected MCP servers addition · ~{approx_tokens(CONNECTED_TOOLS_CAPABILITY):,} tokens",
         fenced(CONNECTED_TOOLS_CAPABILITY),
     ))
+    # Added in an interactive chat with a project: the agent may design a
+    # report (agents/insights/report_tools.py), whose description follows.
+    from agents.insights.report_tools import BUILD_REPORT_DESCRIPTION
+
+    out.append(section(
+        f"Building a report addition · ~{approx_tokens(REPORT_CAPABILITY):,} tokens",
+        fenced(REPORT_CAPABILITY) + "\n\nThe BuildReport tool's description:\n\n" + fenced(BUILD_REPORT_DESCRIPTION),
+    ))
+    # Added in an interactive brief chat: the agent may bring in helpers
+    # (agents/insights/spawn_tools.py); each helper gets the prompt below.
+    from agents.insights.prompts.autonomous import SPAWN_CAPABILITY
+    from agents.insights.spawn import helper_prompt
+    from agents.insights.spawn_tools import SPAWN_DESCRIPTION
+
+    out.append(section(
+        f"Helpers addition · ~{approx_tokens(SPAWN_CAPABILITY):,} tokens",
+        fenced(SPAWN_CAPABILITY)
+        + "\n\nThe Spawn tool's description:\n\n" + fenced(SPAWN_DESCRIPTION)
+        + "\n\nA helper's system prompt (read_data, edit_report):\n\n"
+        + fenced(helper_prompt(["read_data", "edit_report"], "r-1")),
+    ))
     turn = build_insights_user_prompt(
         prompt=FIXTURE_REQUEST,
         business_context=format_business_context(_business()),
         user_context=user_context_block(_profile()),
         memory=FIXTURE_MEMORY,
-        data_sources=FIXTURE_DATA_SOURCES,
+        # The chat's block, so the dump shows the catalog a project is sent:
+        # one chosen account, one source authorized with no account yet. An
+        # unattended run's block is the three status lines alone.
+        data_sources=render_data_sources([
+            {"connector_id": "google_ads", "status": "bound", "account_id": "123-456-7890",
+             "account_name": "Northwind — Search"},
+            {"connector_id": "ga4", "status": "available"},
+            {"connector_id": "gsc", "status": "not_connected", "auth_kind": "oauth"},
+        ], chat=True),
         today=FIXTURE_TODAY,
     )
     out.append(section(
-        f"Opening user turn · ~{approx_tokens(turn):,} tokens",
+        f"Opening user turn, a chat · ~{approx_tokens(turn):,} tokens",
         fenced(turn),
     ))
-    out.append(render_insights_report())
+    # The verifier (agents/insights/subagents/verify.py) as a chat runs it:
+    # one static prompt, and the per-project block the runner appends to the
+    # task it is handed.
+    from agents.insights.checks import coverage_block
+    from agents.insights.subagents.verify import CHAT_SYSTEM_PROMPT as VERIFY_PROMPT
+
+    coverage = coverage_block({"search_terms", "campaign_performance", "ga4_landing_pages"})
+    out.append(section(
+        f"Verifier sub-agent · ~{approx_tokens(VERIFY_PROMPT):,} tokens",
+        "Its system prompt in a chat, the same for every account. An unattended run's differs "
+        "in steps 3 and 4 only: it runs every check it has the data for and finds coverage "
+        "by fetching.\n\n" + fenced(VERIFY_PROMPT)
+        + f"\n\nAppended to its task in a chat, per project (~{approx_tokens(coverage):,} tokens): which "
+        "checks the project's sources can answer, so it stops fetching to find out.\n\n" + fenced(coverage),
+    ))
+    out.append(render_insights_run())
     return "\n".join(out)
 
 
-def render_insights_report() -> str:
-    """The Analytics tab's report (agents/insights/report.py) runs the same
-    agent with the report contract in place of the brief's, and the template
-    plan in the user turn."""
-    from agents.insights.prompts.autonomous import REPORT_CONTRACT, report_plan_block
+def render_insights_run() -> str:
+    """A growth report (agents/insights/artifact_run.py): the run contract in
+    place of the brief's, the artifact's plan and data schema in the user
+    turn, and the skill the plan tells the agent to read."""
+    from agents.artifacts import skill, skill_for
+    from agents.insights.prompts.autonomous import RUN_CONTRACT, artifact_plan_block
     from agents.insights.report_templates import SOURCES, STATUS_READY, SourceState, template
 
-    out = [section(
-        f"Report contract · ~{approx_tokens(REPORT_CONTRACT):,} tokens",
-        "Replaces \"Writing the brief\" when the run writes the Analytics tab's report.\n\n"
-        + fenced(REPORT_CONTRACT),
-    )]
-    tmpl = template("growth_overview")
+    tmpl = template("seo")
     chosen = [
         SourceState(SOURCES["gsc"], STATUS_READY, "northwind.example"),
-        SourceState(SOURCES["publishers"], STATUS_READY, "Zernio"),
-        SourceState(SOURCES["posthog"], STATUS_READY, "PostHog"),
+        SourceState(SOURCES["ga4"], STATUS_READY, "Northwind"),
     ]
-    plan = report_plan_block(tmpl, chosen, date_from="2026-10-01", date_to="2026-10-30")
-    out.append(section(
-        f"Report plan block · ~{approx_tokens(plan):,} tokens",
-        "Per project, in the user turn: the template, the sources the person ticked and the blocks to fill.\n\n"
-        + fenced(plan),
-    ))
-    return "\n".join(out)
+    plan = artifact_plan_block(tmpl, chosen, date_from="2026-10-01", date_to="2026-10-30")
+    body = skill(skill_for(tmpl.artifact_id))["files"]["SKILL.md"]
+    return "\n".join([
+        section(
+            f"Run contract · ~{approx_tokens(RUN_CONTRACT):,} tokens",
+            "Replaces \"Writing the brief\" when the template is an artifact: the layout exists, "
+            "and the agent returns the data that fills it.\n\n" + fenced(RUN_CONTRACT),
+        ),
+        section(
+            f"Artifact plan block · ~{approx_tokens(plan):,} tokens",
+            "Per project, in the user turn: the artifact, the sources, the skill to read and the data schema.\n\n"
+            + fenced(plan),
+        ),
+        section(
+            f"Fill skill, read on demand · ~{approx_tokens(body):,} tokens",
+            "What ReadSkill returns for the skill the plan names. Not in any prompt until the agent asks.\n\n"
+            + fenced(body),
+        ),
+    ])
 
 
 def render_audit() -> str:

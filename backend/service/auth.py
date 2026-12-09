@@ -110,6 +110,24 @@ async def get_user_provider_keys(
     }
 
 
+def _user_by_email(session: Session, email: str) -> User | None:
+    """Read the caller's user row, then hand the connection straight back.
+
+    This session belongs to the sign-in check alone, and FastAPI keeps it open
+    until the response is sent. Left holding its connection, every signed-in
+    request needs a second one for its route: enough requests at once each take
+    a first, all of them wait for a second, and the API stands still until the
+    pool's checkout timeout (the hosted API, 2026-12-08). A chat's event stream
+    would hold one for as long as it stays open.
+
+    Closing detaches the row with its columns loaded, so a route reads it
+    freely and may save it on a session of its own.
+    """
+    user = session.execute(select(User).where(User.email == email)).scalars().first()
+    session.close()
+    return user
+
+
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Security(_bearer),
     settings: Configs = Depends(get_configs),
@@ -147,7 +165,7 @@ async def get_current_user(
         # A well-formed token we cannot check. Not the caller's fault and not
         # an authentication failure, so it must not be dressed up as one.
         raise RuntimeError("DATABASE_URL is not configured.")
-    user = session.execute(select(User).where(User.email == email)).scalars().first()
+    user = _user_by_email(session, email)
     if user is None:
         raise HTTPException(status_code=HTTP_401_UNAUTHORIZED, detail="User not found")
     identify_user(user)
@@ -197,7 +215,7 @@ async def get_current_user_optional(
         # No database to check against is not the caller's fault, and this route
         # is allowed to run without a user — degrade rather than blame them.
         return None
-    user = session.execute(select(User).where(User.email == email)).scalars().first()
+    user = _user_by_email(session, email)
     if user is None:
         raise HTTPException(status_code=HTTP_401_UNAUTHORIZED, detail="User not found")
     identify_user(user)

@@ -9,6 +9,7 @@ lock, the events the stream carries, the routes a member calls.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 from types import SimpleNamespace
 from uuid import UUID, uuid4
@@ -171,14 +172,17 @@ def test_the_tool_declines_without_a_video_key_and_names_both_that_would_work(pr
 
 
 def test_a_clip_becomes_the_posts_cut_and_its_cost_is_billed(
-    db, engine, project, post, uploads, fake_videos, monkeypatch,
+    db, engine, project, post, uploads, monkeypatch,
 ):
+    fake = FakeVideos(cost=0.40)
+    monkeypatch.setattr(videos, "video_client_for", fake.client_for)
     events: list[dict] = []
-    result = _generate(_session(project, post), engine, monkeypatch, events, duration_seconds=10)
+    result = _generate(_session(project, post), engine, monkeypatch, events, duration_seconds=20)
 
-    # Veo 3.1 Lite makes 8 s at most, $0.05/s at 720p — and the result says so.
-    assert result["model"] == VideoModel.VEO_3_1_LITE.value
-    assert result["duration_seconds"] == 8 and result["cost_usd"] == 0.40
+    # Omni makes 15 s at most, and the result says so; the cost is the one
+    # the backend priced from Google's usage.
+    assert result["model"] == VideoModel.GEMINI_OMNI_1_2_FLASH.value
+    assert result["duration_seconds"] == 15 and result["cost_usd"] == 0.40
     assert result["notes"] and result["attached_to_post"] == str(post.id)
 
     db.refresh(post)
@@ -208,8 +212,8 @@ def test_the_saved_pick_is_the_model_unless_the_user_named_another(
 ):
     session = _session(project, post, Provider.OPENROUTER, model=VideoModel.OR_SEEDANCE_2_5.value)
     _generate(session, engine, monkeypatch)
-    # A Veo id on an OpenRouter key means "a clip": it becomes that key's model.
-    _generate(session, engine, monkeypatch, model=VideoModel.VEO_3_1.value)
+    # A Gemini id on an OpenRouter key means "a clip": it becomes that key's model.
+    _generate(session, engine, monkeypatch, model=VideoModel.GEMINI_OMNI_1_2_FLASH.value)
     assert [c["request"].model for c in fake_videos.calls] == [
         VideoModel.OR_SEEDANCE_2_5, VideoModel.OR_SEEDANCE_2_0_MINI,
     ]
@@ -384,6 +388,8 @@ def test_publishing_a_video_post_sends_its_cut_and_nothing_else(
     ((name, mime, size),) = post_bridge_fake.uploads
     assert mime == "video/mp4" and name == f"{cut}.mp4" and size == len(CLIP)
     assert [m.id for m in post_bridge_fake.posts[0].media] == ["m1"]
+    # A model made the clip, so the send says so for TikTok's label.
+    assert post_bridge_fake.posts[0].made_with_ai is True
 
 
 def test_a_video_post_with_no_clip_is_not_published(db, engine, owner, project, post, post_bridge_fake):
@@ -421,7 +427,7 @@ def _keys(monkeypatch, available: dict[Provider, str]):
 
 def test_video_goes_to_gemini_first_then_openrouter_then_nowhere(monkeypatch):
     _keys(monkeypatch, {Provider.GOOGLE_GENAI: "g", Provider.OPENROUTER: "o"})
-    assert engines.resolve_video_run().model is VideoModel.VEO_3_1_LITE
+    assert engines.resolve_video_run().model is VideoModel.GEMINI_OMNI_1_2_FLASH
     _keys(monkeypatch, {Provider.OPENROUTER: "o", Provider.OPENAI: "sk"})
     assert engines.resolve_video_run().model is VideoModel.OR_SEEDANCE_2_0_MINI
     _keys(monkeypatch, {Provider.OPENAI: "sk", Provider.ANTHROPIC: "ant"})
@@ -433,7 +439,7 @@ def test_a_saved_pick_is_honoured_when_its_key_is_there_and_skipped_when_not(mon
     picked = engines.resolve_video_run(preferred=VideoModel.OR_SEEDANCE_2_5.value)
     assert (picked.provider, picked.model) == (Provider.OPENROUTER, VideoModel.OR_SEEDANCE_2_5)
     _keys(monkeypatch, {Provider.GOOGLE_GENAI: "g"})
-    assert engines.resolve_video_run(preferred=VideoModel.OR_SEEDANCE_2_5.value).model is VideoModel.VEO_3_1_LITE
+    assert engines.resolve_video_run(preferred=VideoModel.OR_SEEDANCE_2_5.value).model is VideoModel.GEMINI_OMNI_1_2_FLASH
 
 
 def test_the_session_holds_the_resolved_video_run(monkeypatch):
@@ -483,3 +489,158 @@ def test_a_content_turn_makes_at_most_three_clips():
     assert ("generate_video", 3) in LIMITS.per_tool_run_limits
     names = [getattr(m, "name", "") for m in session_middleware(LIMITS)]
     assert "ToolCallLimitMiddleware[generate_video]" in names
+
+
+# --- see_opening: the first two seconds, seen ------------------------------------------
+
+
+def _cut_video_post(engine, project, post, monkeypatch):
+    """A video post with a chosen take, as generate_video leaves it."""
+    _two_takes(engine, project, post, monkeypatch)
+    with Session(engine) as db:
+        row = db.get(ContentPost, post.id)
+        row.post_type = "video"
+        db.add(row)
+        db.commit()
+
+
+# What the browser sends: base64 of a JPEG (canvas.toDataURL, prefix cut).
+STILL = base64.b64encode(b"\xff\xd8\xff\xe0still").decode()
+
+
+def _see(session, engine, monkeypatch, answer, *, vision=True, calls=1):
+    """Call see_opening with a browser that answers `answer` to the request."""
+    from agents.content.video import OPENING_SECONDS
+
+    monkeypatch.setattr(content_tools, "_open_db", lambda: Session(engine))
+    asked: list[dict] = []
+
+    async def emit(event):
+        asked.append(event)
+        if event.get("event") == "opening_stills_requested":
+            assert event["seconds"] == list(OPENING_SECONDS)
+            session.render_futures[event["render_id"]].set_result(answer)
+
+    tools = {t.name: t for t in content_tools.build_content_tools_lc(session.project_id, emit, session, vision=vision)}
+    for _ in range(calls):
+        out = asyncio.run(tools["see_opening"].ainvoke({}))
+    return out, asked
+
+
+def _asked(asked):
+    return [e for e in asked if e.get("event") == "opening_stills_requested"]
+
+
+def test_see_opening_shows_the_six_stills_the_browser_took(engine, project, post, uploads, fake_videos, monkeypatch):
+    _cut_video_post(engine, project, post, monkeypatch)
+    session = _session(project, post)
+
+    out, asked = _see(session, engine, monkeypatch, [STILL] * 6)
+
+    assert [e["event"] for e in asked if e.get("event") == "opening_stills_requested"] == ["opening_stills_requested"]
+    images = [b for b in out if isinstance(b, dict) and b.get("type") == "image"] if isinstance(out, list) else []
+    assert len(images) == 6 and all(b["mime_type"] == "image/jpeg" for b in images)
+    assert session.render_futures == {}
+
+
+def test_see_opening_says_the_opening_went_unseen_when_the_browser_cannot_sample(
+    engine, project, post, uploads, fake_videos, monkeypatch,
+):
+    _cut_video_post(engine, project, post, monkeypatch)
+
+    out, _ = _see(_session(project, post), engine, monkeypatch, [])
+
+    assert json.loads(out)["status"] == "error" and "not seen" in json.loads(out)["message"]
+
+
+def test_a_second_look_at_the_same_take_asks_the_browser_once(engine, project, post, uploads, fake_videos, monkeypatch):
+    _cut_video_post(engine, project, post, monkeypatch)
+
+    monkeypatch.setattr(content_tools.time, "monotonic", lambda: 5.0)  # a machine just booted
+    out, asked = _see(_session(project, post), engine, monkeypatch, [STILL] * 6, calls=2)
+
+    assert len(_asked(asked)) == 1 and isinstance(out, list)
+
+
+def test_stills_that_are_not_jpegs_are_not_shown(engine, project, post, uploads, fake_videos, monkeypatch):
+    _cut_video_post(engine, project, post, monkeypatch)
+
+    out, _ = _see(_session(project, post), engine, monkeypatch, ["c3RpbGw="] * 6)
+
+    assert json.loads(out)["status"] == "error" and "not seen" in json.loads(out)["message"]
+
+
+def test_a_blind_model_or_a_missing_browser_asks_no_browser(engine, project, post, uploads, fake_videos, monkeypatch):
+    import time
+
+    _cut_video_post(engine, project, post, monkeypatch)
+    blind, asked_blind = _see(_session(project, post), engine, monkeypatch, [STILL] * 6, vision=False)
+    unanswered = _session(project, post)
+    unanswered.stills_unanswered_at = time.monotonic()  # the last request went unanswered
+    waited, asked_again = _see(unanswered, engine, monkeypatch, [STILL] * 6)
+
+    assert json.loads(blind)["status"] == "error" and _asked(asked_blind) == []
+    assert json.loads(waited)["status"] == "error" and _asked(asked_again) == []
+
+
+def test_see_opening_asks_no_browser_for_a_post_with_no_clip(engine, project, post, monkeypatch):
+    out, asked = _see(_session(project, post), engine, monkeypatch, [])
+
+    assert json.loads(out)["status"] == "error" and asked == []
+
+
+def test_the_clip_reaches_only_a_member_of_the_sessions_project(
+    db, engine, owner, project, post, uploads, fake_videos, monkeypatch,
+):
+    from agents.core.session import close_session, register_session
+
+    _cut_video_post(engine, project, post, monkeypatch)
+    live = register_session(_session(project, post))
+    stranger = _user(db, "stranger@example.com")
+    try:
+        mine = _client(engine, owner).get(f"/api/content/clip/{live.session_id}", params={"post_id": str(post.id)})
+        theirs = _client(engine, stranger).get(f"/api/content/clip/{live.session_id}", params={"post_id": str(post.id)})
+    finally:
+        close_session(live.session_id)
+
+    assert mine.status_code == 200 and mine.content == CLIP and mine.headers["content-type"] == "video/mp4"
+    assert theirs.status_code == 404
+
+
+def test_the_stills_resolve_the_waiting_request_once(db, engine, owner, project, post):
+    from agents.core.session import close_session, register_session
+
+    live = register_session(_session(project, post))
+    loop = asyncio.new_event_loop()
+    try:
+        fut = loop.create_future()
+        live.render_futures["r1"] = fut
+        api = _client(engine, owner)
+        first = api.post(f"/api/content/opening-stills/{live.session_id}", json={"render_id": "r1", "frames": ["a"] * 6})
+        again = api.post(f"/api/content/opening-stills/{live.session_id}", json={"render_id": "r1", "frames": ["a"] * 6})
+    finally:
+        close_session(live.session_id)
+        loop.close()
+
+    assert first.status_code == 200 and fut.result() == ["a"] * 6
+    assert again.status_code == 400
+
+
+def test_an_oversized_still_is_refused_before_it_reaches_the_session(db, engine, owner, project, post):
+    from agents.content.video import MAX_STILL_B64
+    from agents.core.session import close_session, register_session
+
+    live = register_session(_session(project, post))
+    loop = asyncio.new_event_loop()
+    try:
+        fut = loop.create_future()
+        live.render_futures["r1"] = fut
+        res = _client(engine, owner).post(
+            f"/api/content/opening-stills/{live.session_id}",
+            json={"render_id": "r1", "frames": ["a" * (MAX_STILL_B64 + 1)]},
+        )
+    finally:
+        close_session(live.session_id)
+        loop.close()
+
+    assert res.status_code == 422 and not fut.done()

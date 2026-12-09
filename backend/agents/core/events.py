@@ -64,6 +64,7 @@ class AgentEvent(StrEnum):
     # is a skip (agents/core/mcp_tools.py).
     TOOL_APPROVAL_REQUIRED = "tool_approval_required"
     SLIDE_RENDER_REQUESTED = "slide_render_requested"  # agent asks the browser to rasterize a slide
+    OPENING_STILLS_REQUESTED = "opening_stills_requested"  # agent asks the browser for a clip's first two seconds as stills
     DEVICE_CALL = "device_call"  # agent asks the desktop app to do one thing in an attached folder (agents/core/device.py)
 
     # Progress / todos
@@ -155,6 +156,9 @@ class EventKind(StrEnum):
     ANSWER = "answer"
     TOOL_USE = "tool_use"        # one per tool call: name + full input
     TOOL_RESULT = "tool_result"  # paired by tool_use_id: output + is_error
+    # A comment pin's thread marked done: {thread_id}. The comment itself is
+    # the USER row with a ``pin`` beside its content (agents/core/pins.py).
+    PIN_RESOLVED = "pin_resolved"
     # A turn or run that did not finish: {code, retryable, error}. Stored so a
     # reloaded transcript shows why the last reply is missing, with the same
     # code the live client acted on. A stop is a failure with code "cancelled".
@@ -345,6 +349,7 @@ AG_UI_EVENT: dict[AgentEvent, str] = {
     AgentEvent.ACCOUNT_SELECTION_REQUIRED: "Custom",
     AgentEvent.TOOL_APPROVAL_REQUIRED: "Custom",
     AgentEvent.SLIDE_RENDER_REQUESTED: "Custom",
+    AgentEvent.OPENING_STILLS_REQUESTED: "Custom",
     AgentEvent.DEVICE_CALL: "Custom",
     AgentEvent.ARTIFACT_CHUNK:        "Custom",
     AgentEvent.ARTIFACT_VERSION:      "Custom",
@@ -387,6 +392,7 @@ AG_UI_EVENT_KIND: dict[EventKind, str] = {
     EventKind.MEMORY_WRITTEN:  "Custom",
     EventKind.PLAN_DECISION:   "Custom",
     EventKind.FEED:            "Custom",
+    EventKind.PIN_RESOLVED:    "Custom",
 }
 
 

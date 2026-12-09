@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -302,6 +303,51 @@ def test_the_print_moves_with_every_word_that_goes_out(slideshow):
     assert publish_card(slideshow, spec, ["101"], None, tiktok_draft=False, files=[])["fingerprint"] != before
 
 
+def _clip(generated: bool):
+    from agents.content.publishing import MediaFile
+
+    return [MediaFile(url="/uploads/clip.mp4", name="clip.mp4", mime_type="video/mp4", generated=generated)]
+
+
+def test_a_tiktok_draft_card_says_the_caption_and_the_label_are_left_to_the_app(slideshow):
+    from agents.content.publishing import publish_card
+    from service.publishers.registry import spec_for
+
+    shown = json.loads(publish_card(slideshow, spec_for("zernio"), ["a1"], None, tiktok_draft=True, files=_clip(True))["arguments"])
+
+    assert shown["labelled_ai_generated"] is False
+    assert [step.split(":")[0] for step in shown["left_for_you_in_tiktok"]] == [
+        "Paste the caption", "Turn on the AI-generated label",
+    ]
+
+
+def test_a_direct_tiktok_post_is_labelled_only_where_the_scheduler_can_send_the_label(slideshow):
+    from agents.content.publishing import publish_card
+    from service.publishers.registry import spec_for
+
+    zernio = json.loads(publish_card(slideshow, spec_for("zernio"), ["a1"], None, tiktok_draft=False, files=_clip(True))["arguments"])
+    post_bridge = json.loads(
+        publish_card(slideshow, spec_for("post_bridge"), ["101"], None, tiktok_draft=False, files=_clip(True))["arguments"]
+    )
+    uploaded = json.loads(publish_card(slideshow, spec_for("zernio"), ["a1"], None, tiktok_draft=False, files=_clip(False))["arguments"])
+
+    assert zernio["labelled_ai_generated"] is True and "left_for_you_in_tiktok" not in zernio
+    assert post_bridge["labelled_ai_generated"] is False
+    assert "save it as a draft" in post_bridge["left_for_you_in_tiktok"][0]
+    assert uploaded["labelled_ai_generated"] is False and "left_for_you_in_tiktok" not in uploaded
+
+
+def test_only_a_tiktok_post_is_told_what_is_left_in_tiktok():
+    from agents.content.publishing import left_for_tiktok
+    from service.publishers.registry import spec_for
+
+    spec = spec_for("post_bridge")  # cannot send TikTok's AI label
+    assert left_for_tiktok(spec, "tiktok", tiktok_draft=False, files=_clip(True))
+    for channel in ("instagram", "youtube", "facebook"):
+        assert left_for_tiktok(spec, channel, tiktok_draft=False, files=_clip(True)) == []
+        assert left_for_tiktok(spec, channel, tiktok_draft=True, files=_clip(True)) == []
+
+
 def test_a_no_on_the_card_sends_nothing_and_leaves_the_post_a_draft(
     engine, db, project, slideshow, queue, monkeypatch,
 ):
@@ -408,3 +454,322 @@ def test_a_card_shows_what_the_post_publishes_first_not_its_oldest_picture(db, p
     db.add(slideshow)
     db.commit()
     assert cover_urls(db, [slideshow])[slideshow.id].endswith("/generated/raw-1.png")
+
+
+# --- posts drawn by the carousel template ----------------------------------------
+
+
+def test_a_new_carousel_is_drawn_by_the_template_and_an_old_one_by_the_engine(db, project, slideshow):
+    from agents.content.publishing import drawn_by_template
+    from models.content.post import CAROUSEL_TEMPLATE
+
+    # A post made now takes the template; the migration left every older one "".
+    assert slideshow.carousel_template == CAROUSEL_TEMPLATE
+    assert drawn_by_template(slideshow)
+    slideshow.carousel_template = ""
+    assert not drawn_by_template(slideshow)
+
+    slideshow.carousel_template = CAROUSEL_TEMPLATE
+    # A slide the agent laid out itself is one the template cannot draw.
+    slideshow.slides = [*slideshow.slides, {"slide_id": "slide-03", "kind": "design", "html": "<div></div>"}]
+    assert not drawn_by_template(slideshow)
+    # Nor does it draw a post with no slides, a video or a text post.
+    for post_type, slides in (("slideshow", []), ("video", slideshow.slides[:2]), ("text", slideshow.slides[:2])):
+        slideshow.post_type, slideshow.slides = post_type, slides
+        assert not drawn_by_template(slideshow), post_type
+
+
+def test_a_card_shows_the_9_16_render_even_when_a_4_5_one_is_newer(db, project, r2, slideshow):
+    from agents.content.publishing import cover_urls, render_size
+
+    later = _asset(db, slideshow, r2, "slide-01-4x5.png", slide_id="slide-01", render=True, at=9)
+    later.params = {"slide_id": "slide-01", "width": 1080, "height": 1350}
+    db.add(later)
+    db.commit()
+    assert render_size(later) == "1080x1350"
+    assert cover_urls(db, [slideshow])[slideshow.id].endswith("/renders/slide-01.png")
+
+
+def test_a_slides_pictures_reach_the_template_only_from_files_the_project_holds(db, owner, project, r2, monkeypatch):
+    held = f"{CDN}/generated/held.png"
+    r2[held] = b"\x89PNG held"
+    post = ContentPost(project_id=project.id, post_dir_slug="2026-12-02-002", post_type="slideshow", status="draft",
+                       slides=[{"slide_id": "slide-01", "kind": "collage", "items": [
+                           {"image_url": held},
+                           # The agent writes image_url: none of these is a file of this project.
+                           {"image_url": "http://169.254.169.254/latest/meta-data/"},
+                           {"image_url": "/uploads/../../etc/passwd"},
+                           {"image_url": f"{CDN}/generated/someone-elses.png"},
+                       ]}])
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    db.add(ContentAsset(project_id=project.id, post_id=post.id, url=held, filename="held.png", mime_type="image/png",
+                        asset_type="generated", source="gemini"))
+    db.commit()
+    fetched: list[str] = []
+    import service.storage as storage
+
+    real = storage.get_bytes
+    monkeypatch.setattr(storage, "get_bytes", lambda url: fetched.append(url) or real(url))
+
+    res = _api(db, owner).get(f"/api/content/posts/{post.id}/pictures", params={"slide_id": "slide-01"})
+
+    assert res.status_code == 200, res.text
+    assert fetched == [held]
+    assert list(res.json()["pictures"]) == [held]
+    assert res.json()["pictures"][held].startswith("data:image/png;base64,")
+    # Another project's member gets nothing, and an unknown slide is a 404.
+    stranger = User(email="stranger@example.com")
+    db.add(stranger)
+    db.commit()
+    assert _api(db, stranger).get(f"/api/content/posts/{post.id}/pictures", params={"slide_id": "slide-01"}).status_code == 404
+    assert _api(db, owner).get(f"/api/content/posts/{post.id}/pictures", params={"slide_id": "slide-09"}).status_code == 404
+    # Asked for by url, as a preview of an earlier version asks: the same rule.
+    fetched.clear()
+    res = _api(db, owner).get(f"/api/content/posts/{post.id}/pictures", params={"url": [held, "http://169.254.169.254/latest/meta-data/"]})
+    assert list(res.json()["pictures"]) == [held] and fetched == [held]
+    assert _api(db, owner).get(f"/api/content/posts/{post.id}/pictures").status_code == 400
+
+
+def test_a_reference_url_never_reaches_a_file_outside_the_library(tmp_path, monkeypatch):
+    import service.content_references as refs
+
+    library = tmp_path / "references"
+    (library / "hair").mkdir(parents=True)
+    (library / "hair" / "bob.png").write_bytes(b"png")
+    (tmp_path / "secret.png").write_bytes(b"secret")
+    (library / "hair" / "out.png").symlink_to(tmp_path / "secret.png")
+    monkeypatch.setattr(refs, "_DISK_ROOT", library)
+
+    assert refs.disk_path_for_public_url("/static/references/hair/bob.png") == library / "hair" / "bob.png"
+    # ".." is dropped, so this names a file inside the library, which is not there.
+    assert refs.disk_path_for_public_url("/static/references/../secret.png") == library / "secret.png"
+    # A link inside the library that points out of it is refused.
+    assert refs.disk_path_for_public_url("/static/references/hair/out.png") is None
+
+
+def test_a_render_at_another_frame_is_kept_only_as_a_png_of_that_size():
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    from agents.content.tools import _other_renders
+
+    def png(width, height, fmt="PNG"):
+        buf = BytesIO()
+        Image.new("RGB", (width, height)).save(buf, format=fmt)
+        return base64.b64encode(buf.getvalue()).decode()
+
+    kept = _other_renders({
+        "1080x1350": png(1080, 1350),
+        "1080x1920": png(1080, 1920),      # the main render is not "another" frame
+        "1200x1500": png(1200, 1500),      # a size Duct does not render at
+    })
+    assert [size for size, _ in kept] == ["1080x1350"]
+    assert _other_renders({"1080x1350": png(1080, 1920)}) == []          # filed under the wrong size
+    assert _other_renders({"1080x1350": png(1080, 1350, "JPEG")}) == []  # not a PNG
+    assert _other_renders({"1080x1350": "not base64 at all"}) == []
+    assert _other_renders("nope") == []
+
+
+def test_render_slide_keeps_the_slide_at_both_frames_and_publish_finds_each(engine, db, project, slideshow, monkeypatch):
+    """The browser draws a template's slide at 9:16 and 4:5 and sends both;
+    each is filed under its size, and pick_media finds the 4:5 set whole."""
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+    from sqlmodel import select
+
+    import agents.content.tools as tools_module
+    from agents.content.publishing import pick_media, render_size
+    from agents.content.events import ContentEvent
+
+    def png(width, height):
+        buf = BytesIO()
+        Image.new("RGB", (width, height)).save(buf, format="PNG")
+        return base64.b64encode(buf.getvalue()).decode()
+
+    stored: dict[str, bytes] = {}
+    monkeypatch.setattr(tools_module.storage, "put_image", lambda key, data, _type: stored.setdefault(f"{CDN}/{key}", data) and f"{CDN}/{key}")
+    monkeypatch.setattr(content_tools, "_open_db", lambda: Session(engine))
+    session = make_session("render-1", project.id, "draft_post")
+    session.post_id = slideshow.id
+
+    async def emit(event):
+        # The browser: draws the slide and answers the request it was sent.
+        if event.get("event") == ContentEvent.SLIDE_RENDER_REQUESTED:
+            session.render_futures[event["render_id"]].set_result(
+                {"image_base64": png(1080, 1920), "sizes": {"1080x1350": png(1080, 1350)}},
+            )
+
+    tools = {t.name: t for t in content_tools.build_content_tools_lc(project.id, emit, session)}
+    for slide_id in ("slide-01", "slide-02"):
+        out = asyncio.run(tools["render_slide"].ainvoke({"slide_id": slide_id}))
+        assert "error" not in json.dumps(out).lower()[:200], out
+
+    db.expire_all()
+    renders = [a for a in db.exec(select(ContentAsset).where(ContentAsset.post_id == slideshow.id)).all()
+               if a.asset_type == SLIDE_RENDER and a.source == "render" and a.url.startswith(f"{CDN}/projects/")]
+    assert sorted(render_size(a) for a in renders) == ["1080x1350", "1080x1350", "1080x1920", "1080x1920"]
+    pick = pick_media(db, db.get(ContentPost, slideshow.id), allow_uncomposed=False)
+    assert pick.missing == [] and len(pick.files) == 2 and len(pick.sized["1080x1350"]) == 2
+
+
+# --- a brand's version of the carousel template --------------------------------------
+
+
+def test_a_carousel_look_is_stored_only_in_the_shape_a_template_can_take():
+    from agents.content.carousel_brand import carousel_brand, carousel_problems
+
+    good = {"carousel": {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0",
+                         "values": {"ground": "#8b1a4a", "ink": "#ffffff", "headline": "serif"}}}
+    assert carousel_problems(good) == [] and carousel_brand(good) == good["carousel"]
+    assert carousel_problems({}) == [] and carousel_brand({}) is None and carousel_brand(None) is None
+
+    def bad(**patch):
+        look = {**good["carousel"], **patch}
+        assert carousel_problems({"carousel": look}), patch
+        assert carousel_brand({"carousel": look}) is None, patch
+
+    # A colour ends up in a stylesheet: nothing but six hex digits is one.
+    for ground in ("url(https://x.example/a)", "#8b1a4a; background: red", "red", "#fff", 7, None):
+        bad(values={"ground": ground})
+    bad(values={"headline": "comic"})
+    bad(values={"permissions": {"model": True}})
+    bad(values="#8b1a4a")
+    bad(template="https://x.example/template")
+    bad(template=None)
+    bad(locked="latest")
+    bad(page="<script>")
+    assert carousel_problems({"carousel": "serif"}) == ["The carousel look must be an object."]
+
+
+def test_saving_a_brand_refuses_a_carousel_look_that_is_not_one(db, owner, project):
+    look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"ground": "#8b1a4a", "ink": "#ffffff"}}
+    api = _api(db, owner)
+
+    ok = api.put("/api/content/brand", params={"project_id": str(project.id)}, json={"content_brand": {"carousel": look}})
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["content_brand"]["carousel"] == look
+
+    res = api.put("/api/content/brand", params={"project_id": str(project.id)},
+                  json={"content_brand": {"carousel": {**look, "values": {"ground": "url(https://x.example/a)"}}}})
+    assert res.status_code == 422
+    db.refresh(project)
+    assert project.content_brand["carousel"] == look
+
+
+def test_a_post_keeps_the_carousel_look_it_was_made_with(db, owner, project, monkeypatch):
+    look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"accent": "#c9a96e", "accentInk": "#000000"}}
+    project.content_brand = {"carousel": look}
+    db.add(project)
+    db.commit()
+    api = _api(db, owner)
+
+    made = api.post("/api/content/posts", json={
+        "project_id": str(project.id), "post_dir_slug": "2026-12-02-look", "slides_html": "<div></div>",
+        "slides": [{"slide_id": "slide-01", "kind": "photo", "headline": "Daylight"}],
+    })
+    assert made.status_code == 201, made.text
+    assert made.json()["carousel_look"] == look and made.json()["carousel_template"]
+
+    # The brand changes; the post made before it does not.
+    project.content_brand = {"carousel": {**look, "values": {"ground": "#123456", "ink": "#ffffff"}}}
+    db.add(project)
+    db.commit()
+    session = make_session("run-1", project.id, "draft_post")
+    monkeypatch.setattr(content_routes, "get_session", lambda sid: session if sid == session.session_id else None)
+
+    res = api.get(f"/api/content/slide-run/{session.session_id}", params={"post_id": made.json()["id"], "slide_id": "slide-01"})
+
+    assert res.status_code == 200, res.text
+    assert res.json()["brand"] == look and res.json()["drawn_by_template"] is True
+    # A post made before any look was saved keeps the template's own.
+    post = db.get(ContentPost, UUID(made.json()["id"]))
+    post.carousel_look = None
+    db.add(post)
+    db.commit()
+    res = api.get(f"/api/content/slide-run/{session.session_id}", params={"post_id": str(post.id), "slide_id": "slide-01"})
+    assert res.json()["brand"] is None
+
+
+def test_the_draft_the_agent_shows_names_its_template_and_look(db, project, slideshow):
+    from agents.content.tools import _build_post_payload
+
+    look = {"template": "duct/artifacts/carousel@^1", "locked": "1.1.0", "values": {"headline": "serif"}}
+    slideshow.carousel_look = look
+    shown = _build_post_payload(slideshow, db)
+    assert shown["carousel_template"] == slideshow.carousel_template != ""
+    assert shown["carousel_look"] == look
+    # A look stored out of shape is never handed on.
+    slideshow.carousel_look = {**look, "values": {"ground": "red"}}
+    assert _build_post_payload(slideshow, db)["carousel_look"] is None
+
+
+# --- a take saved with the video's words on it ---------------------------------------
+
+
+def _video_post(db, project, r2) -> tuple[ContentPost, ContentAsset]:
+    post = ContentPost(project_id=project.id, post_dir_slug="2026-12-02-video", post_type="video", status="draft",
+                       hook_text="Your product photos are costing you sales")
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    url = f"{CDN}/video/take-1.mp4"
+    r2[url] = b"\x00\x00\x00\x18ftypmp42 the clip"
+    take = ContentAsset(project_id=project.id, post_id=post.id, url=url, filename="take-1.mp4", mime_type="video/mp4",
+                        asset_type="generated", source="veo", prompt="A candle on a shelf", model="veo-3",
+                        params={"duration_seconds": 8, "aspect_ratio": "9:16", "cost_usd": 0.4})
+    db.add(take)
+    db.commit()
+    db.refresh(take)
+    return post, take
+
+
+def test_a_posts_clip_is_read_only_through_the_post_it_belongs_to(db, owner, project, r2, slideshow):
+    post, take = _video_post(db, project, r2)
+    api = _api(db, owner)
+
+    res = api.get(f"/api/content/posts/{post.id}/clip", params={"asset_id": str(take.id)})
+    assert res.status_code == 200 and res.content == r2[take.url]
+    assert res.headers["content-type"] == "video/mp4"
+    # Another post's id never reaches this post's take, nor a picture as a clip.
+    assert api.get(f"/api/content/posts/{slideshow.id}/clip", params={"asset_id": str(take.id)}).status_code == 404
+    stranger = User(email="stranger2@example.com")
+    db.add(stranger)
+    db.commit()
+    assert _api(db, stranger).get(f"/api/content/posts/{post.id}/clip", params={"asset_id": str(take.id)}).status_code == 404
+
+
+def test_a_take_saved_with_its_words_becomes_the_cut_and_keeps_the_take_it_came_from(db, owner, project, r2, monkeypatch):
+    post, take = _video_post(db, project, r2)
+    stored: dict[str, bytes] = {}
+    monkeypatch.setattr(content_routes.storage, "put_image", lambda key, data, _type: stored.setdefault(key, data) and f"{CDN}/{key}")
+    mp4 = b"\x00\x00\x00\x18ftypmp42" + b"with words" * 10
+    api = _api(db, owner)
+
+    def save(body, **form):
+        return api.post(f"/api/content/posts/{post.id}/video/takes",
+                        data={"from_asset_id": str(take.id), "seconds": "8.1", **form},
+                        files={"file": ("short.mp4", body, "video/mp4")})
+
+    res = save(mp4)
+    assert res.status_code == 201, res.text
+    cut = res.json()["video"]
+    assert cut["words_on_screen"] is True and cut["from_asset_id"] == str(take.id)
+    # What it says of its source is the source's own, not the upload's.
+    assert (cut["prompt"], cut["model"], cut["duration_seconds"]) == ("A candle on a shelf", "veo-3", 8.1)
+    assert list(stored.values()) == [mp4]
+    # The take it came from is still a take: the clip without words can be chosen again.
+    db.expire_all()
+    assert db.get(ContentAsset, take.id) is not None
+    assert {t["asset_id"] for t in res.json()["video_takes"]} >= {str(take.id), cut["asset_id"]}
+
+    # Not an MP4, whatever the header says; a length that is no length; another post's take.
+    assert save(b"<html>not a film</html>").status_code == 400
+    assert save(mp4, seconds="0").status_code == 400
+    assert save(mp4, from_asset_id=str(uuid4())).status_code == 404
+    assert len(stored) == 1

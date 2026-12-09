@@ -7,7 +7,6 @@ import {
   contextActivity,
   activityFromEvent,
   dataSourceRollup,
-  groupActivityRows,
 } from "../toolActivity";
 
 const use = (name, id, input) => ({ kind: "tool_use", data: { name, tool_use_id: id, input } });
@@ -102,6 +101,35 @@ describe("activitiesFromEvents", () => {
   });
 });
 
+describe("what a reopened thread keeps for the row's words", () => {
+  it("names the account a pull chose on the way", () => {
+    const [row] = activitiesFromEvents([
+      use("FetchData", "d1", { entity_id: "ga4_landing_pages" }),
+      result("FetchData", "d1", {
+        status: "ok",
+        entity_id: "ga4_landing_pages",
+        connector_id: "ga4",
+        data: { rows: [1] },
+        account_chosen: { account_id: "properties/1", account_name: "Solo web + app", note: "for the model" },
+      }),
+    ]);
+    expect(row.meta.account).toBe("Solo web + app");
+  });
+
+  it("carries the verifier's report whole, and no other sub-agent's", () => {
+    const report = `**Trust these numbers**\n${Array.from({ length: 12 }, (_, i) => `- Figure ${i}: ${i * 100}, matches its source`).join("\n")}`;
+    const stored = (type, id) => [
+      use("task", id, { subagent_type: type, description: "check" }),
+      { kind: "tool_result", data: { name: "task", tool_use_id: id, result: report, is_error: false } },
+    ];
+    const [verify] = activitiesFromEvents(stored("verify", "v1"));
+    expect(verify.meta.report).toBe(report);
+    expect(verify.meta.summary).toHaveLength(140);
+    const [other] = activitiesFromEvents(stored("general-purpose", "g1"));
+    expect(other.meta.report).toBeUndefined();
+  });
+});
+
 describe("dataSourceRollup", () => {
   it("groups by connector and counts each verdict once", () => {
     const rows = activitiesFromEvents([
@@ -123,23 +151,6 @@ describe("dataSourceRollup", () => {
   });
 });
 
-describe("groupActivityRows", () => {
-  it("folds a burst into one block and leaves the prose either side alone", () => {
-    const grouped = groupActivityRows(
-      [
-        { role: "assistant", text: "Reading your data." },
-        { role: "activity", activity: { id: "1" } },
-        { role: "activity", activity: { id: "2" } },
-        { role: "assistant", text: "Here is what it says." },
-        { role: "activity", activity: { id: "3" } },
-      ],
-      "activity",
-    );
-    expect(grouped).toHaveLength(4);
-    expect(grouped[1].activities.map((a) => a.id)).toEqual(["1", "2"]);
-    expect(grouped[3].activities.map((a) => a.id)).toEqual(["3"]);
-  });
-});
 
 describe("a clip the agent made", () => {
   it("replays as the live card drew it: the clip, its length, what it cost", () => {

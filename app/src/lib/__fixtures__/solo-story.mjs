@@ -865,7 +865,8 @@ export const CONNECTOR_SESSIONS = Object.freeze([
 // the order to do them, a plan in three phases. Same week, same site, same
 // facts as the organic answer (the tax pillar converts, the invoicing pages
 // get the clicks and lose them at the pricing paragraph). Shape is the
-// backend's StructuredAuditData; the app renders it with AuditReportV1.
+// backend's StructuredAuditData; the app draws it as the site-health artifact
+// (components/audit/SiteHealthReport.jsx).
 const U = (url, issue_value) => ({ url, issue_value });
 const F = (id, severity, title, description, tooltip, affected_urls, recommendation, impact, effort) =>
   ({ id, severity, title, description, tooltip, affected_urls, recommendation, impact, effort });

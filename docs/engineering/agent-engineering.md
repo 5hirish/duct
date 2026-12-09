@@ -1,8 +1,8 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-09
 
-Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 37 rules,
+Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 43 rules,
 each naming its primitive and its enforcing test, plus 12 ranked open gaps.
 Read it before adding an agent or changing a prompt, tool, model default,
 middleware or pin.
@@ -153,6 +153,8 @@ are relative to `backend/`.
 | Bound every result, and never cut mid-structure: fold losslessly first. | `agents/core/compaction.py` (called by the insights data binder and the MCP binder); `FilesystemMiddleware` eviction on the deep rung | `tests/test_insights_data.py` (compaction keeps every number a brief could quote); `tests/test_mcp_tools.py` (an oversized result is capped at `MAX_RESULT_CHARS`) |
 | An error is a result that says what to do next, with a code. Never `str(exc)` to a client. | `classify_error`; `ToolErrorMiddleware` with `tool_error_message` (a raise becomes an error result the model reads on) | `tests/test_agent_errors.py`; `test_deep_session.py` |
 | Tool definitions are prompt: they head the cached prefix, so review them like prompt and keep their order deterministic. | none | gap 7 (`make dump-prompts` renders no tools yet) |
+| A tool most turns never call is loaded on request, with its guidance; a tool any turn may need stays mounted. The insights chat defers three sets (`changes`, `report`, `helpers`: six tools, about 2,000 tokens of schema and 600 of prompt) and keeps the data, account, memory and question tools. What a thread has loaded is read from its own messages, so a resume, a second worker and an older thread agree. A load changes the tool list once, which costs one uncached call. | `deferred_tools` (`agents/core/deferred_tools.py`): `LoadTools` plus a model-call middleware | `tests/test_deferred_tools.py` (hidden until asked, present after, nothing else changes); `tests/test_insights_lookup_lane.py` |
+| A choice with one possible answer is made by code, not by a model round trip. A chat's fetch that finds no account chosen takes the only one that fits, reads on and says which. | `choose_only_account` (`agents/core/connector_tools.py`), called by `FetchData` | `tests/test_insights_lookup_lane.py` |
 | Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Label it in the prompt. | none | each agent's system prompt (insights: `BOUNDARIES`) |
 | Arithmetic over rows is Duct's, not the model's. A row report carries `totals`, `rates` (ratios of totals, or weighted means, never a mean of rates) and per-dimension `subtotals`, computed from the catalog's `agg`, `ratio` and `weight`, and says what they cover. | `agents/insights/totals.py`, called by `fetch_entity` | `tests/test_insights_totals.py`; `tests/test_insights_catalog_contract.py`; the eval gate's `must_quote` check |
 
@@ -161,6 +163,8 @@ are relative to `backend/`.
 | Rule | Primitive | Enforced by |
 |---|---|---|
 | Per-user and per-project text goes in the USER turn, never the system prompt. Stable blocks first. | `ContextSpec`, `BLOCK_ORDER` | `tests/test_turn.py` |
+| The prompt describes what this project can reach, not what Duct can. Insights' entity catalog (nine connectors, about 2,600 tokens) left a chat's system prompt on 2026-12-09: a project's turn carries the entities of its connected sources inside `<data_sources>`, and `ListDataSources` returns them again. An unattended run still reads every connector's. | `reachable_catalogs_block` (`agents/insights/setup.py`) | `tests/test_insights_lookup_lane.py` |
+| A sub-agent's per-project facts ride in its task, and code writes them. Its system prompt is one cached string and its user turn is whatever the lead model wrote, so the verifier used to fetch from sources a project never connected to learn they were missing (70 s of a lookup). In a chat; an unattended run's verifier still finds out by fetching. | `task_brief_middleware` (`agents/core/deep_session.py`); `checks.coverage_block` | `tests/test_insights_lookup_lane.py` |
 | Every graph asks for caching. Anthropic caches only a request that says so; Gemini caches implicitly; OpenAI routes by `prompt_cache_key`. | `AnthropicPromptCachingMiddleware` (appended by `create_deep_agent`, by `build_session_agent`, and by `prompt_caching_middleware()` for a one-shot pass); `resolve_chat_model(cache_key=thread)` | `tests/test_agent_assembly.py`; cache share on `TOKEN_USAGE` |
 | Duct owns the final system prompt byte for byte. `deepagents` harness profiles append text per model: 0.7.15 shipped coding-agent guidance ("Never speculate about code you have not opened…") for Haiku 4.5, Sonnet 4.6 and Opus 4.7, plus profiles for OpenAI Codex models; the 0.7.23 pin still does and adds an NVIDIA Nemotron profile. Packages can register more. | `register_harness_profile` | gap 6 |
 | Prune before you summarise, and batch the pruning so each cache break buys something. | `ContextEditingMiddleware` + `ClearToolUsesEdit(clear_at_least=…)` | `RunLimits.__post_init__` (prune trigger below the summarisation floor); `tests/test_deep_session.py`; `tests/test_insights_middleware.py` |
@@ -171,6 +175,9 @@ are relative to `backend/`.
 
 | Rule | Primitive | Enforced by |
 |---|---|---|
+| Size the work to the question. A chat tells a lookup (what a number is) from an analysis (why, whether, what to do) before its first fetch: a lookup is one or two pulls and the figure in chat, with no verifier, no brief and no memory write. One prompt with one mode gave "how many sessions last week" twelve integrity checks and an HTML brief, 137 s for a figure in hand at second 24. An unattended run is always the analysis: the scheduled brief is the product. | `SIZE_PROTOCOL` (`build_insights_system_prompt(sized=…)`) | the eval gate's `insights/solo-sessions-lookup` (five model calls, 150 s, no `task`, no brief); `tests/test_eval_gate.py` runs its plumbing offline |
+| What is changed for one run shape stays in that shape until the other is measured. The chat's wording, in every prompt, took the scheduled brief's eval from about 73% to 1 in 6 on 2026-12-09 with no single sentence shown to be the cause. So an unattended run is built as it was, to the byte: a sentence reworded for a chat is swapped in for a chat only, and the catalog, the verifier's coverage and the loaded tool sets hang off one flag. | `_CHAT_WORDING`, `_reword_for_chat` (`agents/insights/prompts/autonomous.py`); `chat` in the insights runner | `tests/test_insights_lookup_lane.py` |
+| Nothing the person waits through is spent on bookkeeping. Memory is filed after the turn by the consolidation pass and from the stored brief; the agent calls `RememberFact` itself only for what the person said to keep, beside its other calls. What a brief could not check is never filed as a finding. | `service/memory_consolidation.py` | `tests/test_insights_lookup_lane.py` (`_is_gap`) |
 | Every agent declares `RunLimits`: model and tool calls per run and per thread. Recursion is derived, never picked. | `ModelCallLimitMiddleware`, `ToolCallLimitMiddleware` | `RunLimits.__post_init__`, `tests/test_deep_session.py` |
 | Retry in exactly one layer, the one that reports each attempt and honours `Retry-After`. Provider SDKs retry underneath by default (Gemini up to 6 times), invisibly. | `ReportedRetryMiddleware`; SDK `max_retries=0` | gap 2 |
 | A retry says how long, and the provider's `Retry-After` wins. `MODEL_RETRYING` carries `retry_in`, a duration the client anchors to its own clock; a provider asking longer than `MODEL_RETRY_HEADER_MAX_DELAY` is not retried, because the coded failure now beats a countdown that fails anyway. Summariser calls are billed `scope: compaction`: they count toward the total and never drive the gauge. | `retry_delay` (`lc.py`), `retry_after_seconds` (`errors.py`) | `tests/test_insights_session.py`; `tests/test_stream_translation.py` |
@@ -228,6 +235,7 @@ are relative to `backend/`.
 | `ModelFallbackMiddleware` | `session_middleware`, as `ClassifiedFallbackMiddleware` | keep; classified since 2026-10-25 |
 | `ReportedRetryMiddleware` (ours) | `session_middleware` | keep: `ModelRetryMiddleware` has no per-attempt hook and ignores `Retry-After` |
 | `SteerMiddleware`, `SeenImagePruneMiddleware` (ours) | `session_middleware` | keep; no prebuilt equivalent |
+| `deferred_tools`, `task_brief_middleware` (ours) | the insights chat, through `build_deep_session_agent(middleware=…)` | new 2026-12-09. Outermost, so what they change about a call holds for every retry and fallback inside. A runner asks this layer's factories for them and imports no framework |
 | `AnthropicPromptCachingMiddleware` | every graph | keep; measure a 1h TTL for idle chats |
 | `TodoListMiddleware` | content only | keep as measured |
 | `FilesystemMiddleware` | deep rung, no `execute` | keep; never the shell |
@@ -237,7 +245,7 @@ are relative to `backend/`.
 | `ToolErrorMiddleware` | `session_middleware` and every sub-agent | keep; mounted 2026-10-25 |
 | `HumanInTheLoopMiddleware` | not mounted | skip: change-set cards and `policy.py` do this |
 | `PIIMiddleware` | not mounted | skip; `remember()` redacts. Revisit for traces |
-| `LLMToolSelectorMiddleware`, `ProviderToolSearchMiddleware` | not mounted | skip: changing tools per call breaks the cache; tool tokens are small |
+| `LLMToolSelectorMiddleware`, `ProviderToolSearchMiddleware` | not mounted | skip: they change the tools on every call, which breaks the cache every call, and the selector is a model call of its own. `deferred_tools` changes them once per set, on the model's own request |
 | `ModelRetryMiddleware`, `ToolRetryMiddleware`, `LLMToolEmulator` | not mounted | skip: ours reports; `service/rest.py` retries; fakes exist |
 | `ShellToolMiddleware`, `FilesystemFileSearchMiddleware`, Claude-native tool middleware | never | never on a server; a capability the model may lack is a Duct tool |
 

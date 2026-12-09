@@ -7,6 +7,10 @@ import { mediaUrl, selectPostVideo } from "../../lib/contentApi";
 import { formatCost } from "../../lib/usageApi";
 import EmptyState from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { canCarryWords } from "@/lib/shortRun";
+import WordsOnScreen from "./WordsOnScreen";
 
 /**
  * A video post's clip: the player, and every take the agent made.
@@ -22,14 +26,18 @@ import { Spinner } from "@/components/ui/spinner";
  *   - video   — the cut, `{asset_id, url, first_frame_url, duration_seconds,
  *               aspect_ratio, cost_usd}`; null before the first clip.
  *   - takes   — newest first, each shaped like `video` plus `is_cut`.
+ *   - words   — `{ hook, close }`, the post's words for the screen
+ *               (lib/shortRun.js `wordsOf`); a take can be saved with them on it.
  *   - onChange(post) — optional; the server's post after a take is chosen.
  */
-export default function PostVideo({ postId, video, takes = [], onChange }) {
+export default function PostVideo({ postId, video, takes = [], words = null, onChange }) {
   const { t } = useLingui();
   const [cutId, setCutId] = useState(video?.asset_id || "");
   const [shownId, setShownId] = useState(video?.asset_id || "");
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState("");
+  // Whether the take in view is shown with the post's words over it.
+  const [wordsOn, setWordsOn] = useState(false);
 
   // A new clip from the agent is the new cut and the one to watch.
   useEffect(() => {
@@ -51,6 +59,8 @@ export default function PostVideo({ postId, video, takes = [], onChange }) {
   const ratio = String(shown.aspect_ratio || "9:16").replace(":", " / ");
   const seconds = Number.isInteger(shown.duration_seconds) ? shown.duration_seconds : null;
   const cost = formatCost(typeof shown.cost_usd === "number" ? shown.cost_usd : null);
+  // The post has words for the screen, and this take does not carry them yet.
+  const carries = canCarryWords(words, shown);
 
   async function choose() {
     if (!postId || choosing) return;
@@ -69,6 +79,29 @@ export default function PostVideo({ postId, video, takes = [], onChange }) {
 
   return (
     <section className="space-y-3">
+      {carries && (
+        <div className="mx-auto flex max-w-xs items-start justify-between gap-3">
+          <div className="min-w-0">
+            <Label htmlFor="words-on-screen" className="text-sm font-medium"><Trans>Text on screen</Trans></Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              <Trans>Your hook over the first seconds and your save line at the end, so the video reads with the sound off.</Trans>
+            </p>
+          </div>
+          <Switch id="words-on-screen" checked={wordsOn} onCheckedChange={setWordsOn} />
+        </div>
+      )}
+      {carries && wordsOn ? (
+        <WordsOnScreen
+          key={shown.asset_id}
+          postId={postId}
+          take={shown}
+          words={words}
+          onSaved={(updated) => {
+            setWordsOn(false);
+            onChange?.(updated);
+          }}
+        />
+      ) : (
       <div
         className="mx-auto w-full max-w-xs overflow-hidden rounded-xl border bg-black"
         style={{ aspectRatio: ratio }}
@@ -87,12 +120,14 @@ export default function PostVideo({ postId, video, takes = [], onChange }) {
           className="size-full object-contain"
         />
       </div>
+      )}
 
       <div className="mx-auto flex max-w-xs items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>
           {seconds !== null && <Trans>{seconds} s</Trans>}
           {seconds !== null && cost && " · "}
           {cost && <Trans>{cost} to make</Trans>}
+          {shown.words_on_screen && <>{(seconds !== null || cost) && " · "}<Trans>text on screen</Trans></>}
         </span>
         {isCut ? (
           <span className="inline-flex items-center gap-1 font-medium text-success">

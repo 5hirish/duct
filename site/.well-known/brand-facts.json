@@ -7,18 +7,17 @@
   },
   "product": {
     "name": "Duct",
-    "category": "B2B SaaS",
-    "type": "Cross-tool intelligence platform",
-    "tagline": "The intelligence layer your stack was missing.",
-    "description": "Duct synthesizes data across product, marketing, and sales tools into decision-ready briefs and alerts."
+    "category": "Open-source AI marketing agent",
+    "type": "AI marketing agent: a growth analyst with every login",
+    "tagline": "A growth analyst with every login.",
+    "description": "Duct connects Google Ads, GA4, Search Console, Mixpanel, Stripe and nine more tools, reads across all of them at once, finds what needs to change, and changes it when you approve. It remembers what it learns about your business."
   },
   "audience": {
     "primary": [
-      "Product teams",
-      "Growth teams",
-      "Marketing teams"
-    ],
-    "company_size": "20-200 person SaaS companies"
+      "Marketers, fractional or in-house",
+      "Solo business owners",
+      "Small teams"
+    ]
   },
   "links": {
     "home": "https://getduct.ai/",
@@ -28,13 +27,13 @@
     "blog": "https://getduct.ai/blog/",
     "github": "https://github.com/5hirish/duct"
   },
-  "updated_at": "2026-09-03",
+  "updated_at": "2026-12-05",
   "open_source": {
     "repository": "https://github.com/5hirish/duct",
-    "license": "MIT",
+    "license": "AGPL-3.0-only",
     "self_hostable": true,
     "desktop_app": true,
     "bring_your_own_model": true,
-    "description": "The Duct client is open source under MIT. Run the desktop app locally with your own model API keys, or self-host the backend."
+    "description": "Duct is open source under the GNU AGPL-3.0. Run the desktop app locally with your own model API keys, or self-host the backend."
   }
 }

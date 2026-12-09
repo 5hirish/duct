@@ -292,6 +292,53 @@ def test_zernio_numbers_land_in_perf_and_an_unreported_zero_stays_unknown(db, pr
     ]
 
 
+def test_a_tiktok_videos_hold_at_three_seconds_lands_in_perf(db, project, owner, zernio):
+    post = _post(db, project, platforms=("tiktok",), publisher="zernio", publisher_post_id="zp_v", published_via="duct")
+    post.status = "posted"
+    db.add(post)
+    db.commit()
+    # As Zernio sends it: the share still watching, keyed by the second.
+    zernio.analytics["zp_v"] = {
+        "postId": "zp_v", "platform": "tiktok",
+        "analytics": {"views": 223, "likes": 4, "completionRate": 0.0172,
+                      "retentionCurve": {"0": 1, "1": 0.75, "2": 0.49, "3": 0.4, "4": 0.34}},
+    }
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/sync-metrics")
+
+    assert res.status_code == 200, res.text
+    assert metric_value(res.json()["perf"], "hold_3s") == 40.0
+
+
+def test_a_video_shorter_than_three_seconds_has_no_hold_rather_than_zero(db, project, owner, zernio):
+    post = _post(db, project, platforms=("tiktok",), publisher="zernio", publisher_post_id="zp_s", published_via="duct")
+    post.status = "posted"
+    db.add(post)
+    db.commit()
+    zernio.analytics["zp_s"] = {
+        "postId": "zp_s", "platform": "tiktok",
+        "analytics": {"views": 50, "retentionCurve": [1, 0.6, 0.3]},
+    }
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/sync-metrics")
+
+    assert res.status_code == 200, res.text
+    assert metric_value(res.json()["perf"], "hold_3s") is None
+
+
+@pytest.mark.parametrize(("views", "share"), [(500, 0), (500, 1.4), (500, -0.2), (60, 0.4)])
+def test_a_hold_that_is_no_reading_is_not_stored(views, share):
+    from service.zernio.publisher import _hold
+
+    assert _hold(share, views) is None
+
+
+def test_a_hold_on_enough_views_is_a_percent():
+    from service.zernio.publisher import _hold
+
+    assert _hold(0.4, 223) == 40.0 and _hold(1, 100) == 100.0
+
+
 def test_x_numbers_not_synced_yet_say_they_are_opt_in_on_zernio(db, project, owner, zernio):
     post = _post(db, project, platforms=("twitter",), publisher="zernio", publisher_post_id="zp_x", published_via="duct")
     post.status = "posted"
@@ -301,3 +348,158 @@ def test_x_numbers_not_synced_yet_say_they_are_opt_in_on_zernio(db, project, own
     res = _api(db, owner).post(f"/api/content/posts/{post.id}/sync-metrics")
 
     assert res.status_code == 409 and "turn them on" in res.json()["detail"]
+
+
+# --- TikTok's AI-generated label ---------------------------------------------------
+
+
+def test_a_take_saved_with_words_is_labelled_only_when_its_clip_was_generated():
+    # The app's "Save with the words on it" stores source="export" and copies
+    # the source take's model: the person's own footage stays unlabelled.
+    from agents.content.video import made_by_model
+    from models.content import ContentAsset
+
+    def take(source, model=""):
+        return ContentAsset(url="u", mime_type="video/mp4", asset_type="generated", source=source, model=model)
+
+    assert made_by_model(take("seedance", "bytedance/seedance-2")) is True
+    assert made_by_model(take("export", "bytedance/seedance-2")) is True
+    assert made_by_model(take("export")) is False
+    assert made_by_model(take("upload")) is False
+
+
+def test_zernio_labels_a_generated_tiktok_video_and_never_a_photo_post():
+    from service.zernio.publisher import _platform_data
+
+    video = [{"url": "https://cdn.test/clip.mp4", "type": "video"}]
+    photos = [{"url": "https://cdn.test/1.png", "type": "image"}]
+
+    assert _platform_data("tiktok", "c", (), video, tiktok_draft=False, made_with_ai=True) == {"videoMadeWithAi": True}
+    # Zernio refuses a photo post that sends the label: it is set in the app.
+    assert _platform_data("tiktok", "c", (), photos, tiktok_draft=False, made_with_ai=True) == {}
+    assert _platform_data("tiktok", "c", (), video, tiktok_draft=False, made_with_ai=False) == {}
+    assert _platform_data("instagram", "c", (), video, tiktok_draft=False, made_with_ai=True) == {}
+
+
+# --- one set of slides, each platform its own frame -------------------------------
+#
+# A carousel drawn by the template is rendered at 9:16 and at 4:5. Instagram's
+# feed shows a carousel at 4:5 and cuts a 9:16 slide to it, so on Zernio, which
+# takes media per platform, Instagram gets the 4:5 set in the same post.
+
+CDN = "https://media.duct.test/p1"
+
+
+@pytest.fixture
+def r2(monkeypatch) -> dict[str, bytes]:
+    bucket: dict[str, bytes] = {}
+
+    def get(url, **_kwargs):
+        if url not in bucket:
+            return httpx.Response(404, request=httpx.Request("GET", url))
+        return httpx.Response(200, content=bucket[url], request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", get)
+    return bucket
+
+
+def _carousel(db, project, r2, *, renders) -> ContentPost:
+    """A two-slide carousel with a render of each (slide, size) in ``renders``,
+    or (slide, size, drawing): a slide's frames from one drawing share its name."""
+    from datetime import timedelta
+
+    from agents.content.publishing import SLIDE_RENDER
+    from models.content import ContentAsset
+
+    post = ContentPost(
+        project_id=project.id, post_dir_slug="2026-12-02-001", post_type="slideshow", caption="Three fixes",
+        platforms=["tiktok", "instagram"], status="draft",
+        slides=[{"slide_id": "slide-01", "kind": "photo"}, {"slide_id": "slide-02", "kind": "text", "headline": "Daylight"}],
+    )
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    for at, (slide_id, size, *drawing) in enumerate(renders):
+        width, height = (int(n) for n in size.split("x"))
+        drawn = drawing[0] if drawing else f"draw-{slide_id}"
+        url = f"{CDN}/renders/{slide_id}-{drawn}-{size}.png"
+        r2[url] = f"{slide_id} at {size}".encode()
+        db.add(ContentAsset(
+            project_id=project.id, post_id=post.id, url=url, filename=f"{slide_id}-{size}.png", mime_type="image/png",
+            asset_type=SLIDE_RENDER, source="render", params={"slide_id": slide_id, "width": width, "height": height, "render_id": drawn},
+            created_at=WHEN + timedelta(seconds=at),
+        ))
+    db.commit()
+    return post
+
+
+BOTH_FRAMES = [("slide-01", "1080x1920"), ("slide-02", "1080x1920"), ("slide-01", "1080x1350"), ("slide-02", "1080x1350")]
+
+
+def _on_zernio(db, project, zernio, *platforms):
+    for platform in platforms:
+        zernio.accounts.append({"_id": f"acc_{platform}", "platform": platform, "username": "kestrel", "isActive": True})
+        _link(db, project, publisher="zernio", account_id=f"acc_{platform}", platform=platform)
+
+
+def test_one_post_sends_tiktok_the_9_16_slides_and_instagram_the_4_5(db, project, owner, zernio, r2):
+    _on_zernio(db, project, zernio, "tiktok", "instagram")
+    post = _carousel(db, project, r2, renders=BOTH_FRAMES)
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/publish", json={"social_account_ids": ["acc_tiktok", "acc_instagram"]})
+
+    assert res.status_code == 200, res.text
+    assert [u["bytes"] for u in zernio.uploads] == [
+        b"slide-01 at 1080x1920", b"slide-02 at 1080x1920", b"slide-01 at 1080x1350", b"slide-02 at 1080x1350",
+    ]
+    sent = zernio.created()
+    assert [m["url"].rsplit("-", 1)[-1] for m in sent["mediaItems"]] == ["1080x1920.png", "1080x1920.png"]
+    by_platform = {p["platform"]: p for p in sent["platforms"]}
+    assert "customMedia" not in by_platform["tiktok"]
+    assert [m["url"].rsplit("-", 1)[-1] for m in by_platform["instagram"]["customMedia"]] == ["1080x1350.png", "1080x1350.png"]
+
+
+def test_a_post_only_for_tiktok_uploads_no_4_5_slides(db, project, owner, zernio, r2):
+    _on_zernio(db, project, zernio, "tiktok", "instagram")
+    post = _carousel(db, project, r2, renders=BOTH_FRAMES)
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/publish", json={"social_account_ids": ["acc_tiktok"]})
+
+    assert res.status_code == 200, res.text
+    assert len(zernio.uploads) == 2
+    assert all("customMedia" not in p for p in zernio.created()["platforms"])
+
+
+def test_instagram_gets_the_9_16_slides_when_the_4_5_set_is_not_whole(db, project, owner, zernio, r2):
+    # Some slides at 4:5 and the rest at 9:16 would be cut unevenly in the feed.
+    _on_zernio(db, project, zernio, "instagram")
+    post = _carousel(db, project, r2, renders=BOTH_FRAMES[:3])
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/publish", json={"social_account_ids": ["acc_instagram"]})
+
+    assert res.status_code == 200, res.text
+    assert len(zernio.uploads) == 2
+    assert all("customMedia" not in p for p in zernio.created()["platforms"])
+
+
+def test_instagram_gets_the_9_16_slides_when_a_slide_was_redrawn_at_9_16_alone(db, project, owner, zernio, r2):
+    # The 4:5 render of slide-01 is of the slide as it was before the redraw.
+    _on_zernio(db, project, zernio, "instagram")
+    post = _carousel(db, project, r2, renders=[*BOTH_FRAMES, ("slide-01", "1080x1920", "redraw")])
+
+    res = _api(db, owner).post(f"/api/content/posts/{post.id}/publish", json={"social_account_ids": ["acc_instagram"]})
+
+    assert res.status_code == 200, res.text
+    assert len(zernio.uploads) == 2
+    assert all("customMedia" not in p for p in zernio.created()["platforms"])
+
+
+def test_a_scheduler_that_takes_one_set_of_media_sends_every_platform_the_9_16(db, project):
+    from agents.content.publishing import sizes_wanted
+
+    _link(db, project, publisher="post_bridge", account_id="101", platform="instagram")
+    assert POSTBRIDGE.media_per_platform is False and ZERNIO.media_per_platform is True
+    assert sizes_wanted(db, project.id, ["101"], POSTBRIDGE) == []
+    assert sizes_wanted(db, project.id, ["101"], ZERNIO) == ["1080x1350"]
+    # An account the project never linked has no platform known here.
+    assert sizes_wanted(db, project.id, ["999"], ZERNIO) == []

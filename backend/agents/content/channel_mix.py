@@ -54,8 +54,10 @@ from agents.content.performance import (
     bet_key,
     measure,
     planned_bets,
+    spent_recuts,
     summarise,
 )
+from agents.content.panel import opening_line
 from agents.content.schema import POST_TYPES, TEXT_POST_TYPE, VISUAL_POST_TYPES
 
 # One plan moves a channel's share of the days by at most this fraction of
@@ -359,6 +361,14 @@ def mix_snapshot(mix: ChannelMix) -> dict:
     }
 
 
+def _aired(slides: list | None, caption: str | None) -> tuple[str, ...]:
+    """What a published post opened with: slide 1's headline (what a review's
+    openings are written as) and the whole line a feed showed first."""
+    first = next((s for s in slides or [] if isinstance(s, dict)), {})
+    headline = str(first.get("headline") or "").strip()
+    return tuple(t for t in (headline, opening_line(slides, caption)) if t)
+
+
 def load_channel_mix(project_id: UUID, channels: list[str], goal: Goal, days: int) -> ChannelMix:
     """Read the project's published posts and plans, and build the mix.
 
@@ -375,19 +385,27 @@ def load_channel_mix(project_id: UUID, channels: list[str], goal: Goal, days: in
     if engine is None:
         raise RuntimeError("DATABASE_URL is not configured.")
     with Session(engine) as db:
+        # Only the columns a sample reads: the slides' HTML, prompts and the
+        # rest of a full row are most of its weight, read for every plan.
         posts = db.exec(
-            select(ContentPost)
+            select(
+                ContentPost.id, ContentPost.post_type, ContentPost.perf, ContentPost.posted_at,
+                ContentPost.hook_type, ContentPost.platforms, ContentPost.pillar, ContentPost.topic,
+                ContentPost.last_assessment, ContentPost.slides, ContentPost.caption,
+            )
             .where(ContentPost.project_id == project_id)
             .where(ContentPost.posted_at.is_not(None))  # type: ignore[union-attr]
             .order_by(ContentPost.posted_at.desc())  # type: ignore[union-attr]
             .limit(_READ_POSTS)
         ).all()
         plans = db.exec(
-            select(ContentPlan)
+            select(ContentPlan.days, ContentPlan.created_at)
             .where(ContentPlan.project_id == project_id)
             .order_by(ContentPlan.created_at)
         ).all()
-        bets = planned_bets([plan.days for plan in plans])
+        plan_days = [list(p.days or []) for p in plans]
+        bets = planned_bets(plan_days)
+        spent = spent_recuts(plan_days)
         samples = [
             PostSample(
                 post_type=post.post_type or POST_TYPES[0],
@@ -398,10 +416,16 @@ def load_channel_mix(project_id: UUID, channels: list[str], goal: Goal, days: in
                 channel=primary_channel(post.platforms),
                 pillar=post.pillar or "",
                 topic=post.topic or "",
+                post_id=str(post.id),
+                openings=tuple(
+                    h for h in ((post.last_assessment or {}).get("hooks") or []) if isinstance(h, str)
+                ),
+                aired=_aired(post.slides, post.caption),
+                recut_spent=str(post.id) in spent,
             )
             for post in posts
         ]
-        last_plan = next((list(p.days) for p in reversed(plans) if p.days), None)
+        last_plan = next((days for days in reversed(plan_days) if days), None)
     return build_mix(samples, channels, goal, days, last_plan)
 
 

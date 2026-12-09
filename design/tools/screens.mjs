@@ -153,6 +153,29 @@ export const SCREENS = [
       await ctx.page.waitForTimeout(800);
     },
   },
+  {
+    // A blank tab: nothing is created until Start.
+    id: "canvas", group: "Work", title: "Canvas · a blank tab", route: "/canvas", workspace: true,
+    open: async ({ page, app, story }) => {
+      await page.goto(`${app}/canvas?project=${story.project.id}`);
+      await page.getByRole("heading", { name: "What should this session get done?" }).waitFor({ timeout: 60000 });
+    },
+  },
+  {
+    // The insights session under the tab row, its brief as a frame on the board.
+    id: "canvas-session", group: "Work", title: "Canvas · a session and its board", route: "/canvas#session", workspace: true,
+    open: async (ctx) => {
+      const { page } = ctx;
+      await SCREEN.get("canvas").open(ctx);
+      await page.getByLabel("What should this session get done?").fill("Why are signups down when ROAS is up?");
+      await page.getByRole("button", { name: "Start" }).click();
+      await page.getByText("Which matters more this week?", { exact: true }).waitFor({ timeout: 60000 });
+      await page.getByRole("radio", { name: /^Retention/ }).click();
+      await page.getByRole("button", { name: /Continue/ }).click();
+      await page.getByText("Pause Performance Max, keep brand search").first().waitFor({ timeout: 60000 });
+      await page.locator('[role="status"]', { hasText: "Ready" }).first().waitFor({ timeout: 30000 }).catch(() => {});
+    },
+  },
   { id: "seo-audit", group: "Work", title: "SEO Audit", route: "/audit/seo", open: framed("/audit/seo") },
   {
     // The free score after "Check my site": the story's prefetch answer

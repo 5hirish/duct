@@ -22,7 +22,9 @@ from agents.content.performance import (
     UNTESTED,
     PostSample,
     best_posting_times,
+    openings,
     planned_bets,
+    recuts,
     read_metric,
     summarise,
 )
@@ -47,9 +49,10 @@ def test_each_key_convention_reads_the_same_metric():
     assert read_metric({"views": 900}, "views") == 900
     assert read_metric({"save_count": 12}, "saves") == 12
     assert read_metric({"saves": 12}, "saves") == 12
-    # The app's manual form records completion as a percentage; the Perf
-    # schema as a fraction. Both must land on one scale to be compared.
-    assert read_metric({"completion_rate": 0.42}, "completion_rate") == pytest.approx(0.42)
+    # Every writer stores completion as a percent, under either name, and the
+    # signals compare it as a fraction. A small one is usual on TikTok: 0.85%
+    # is not 85%.
+    assert read_metric({"completion_rate": 0.85}, "completion_rate") == pytest.approx(0.0085)
     assert read_metric({"completionRate": 42}, "completion_rate") == pytest.approx(0.42)
 
 
@@ -70,9 +73,9 @@ def test_an_unrecorded_metric_is_unknown_not_zero():
 
 def test_the_proven_leader_is_exploited_and_the_untested_type_is_explored():
     samples = (
-        [_post("video", completion_rate=c, like_count=10) for c in (0.5, 0.4, 0.45)]
+        [_post("video", completion_rate=c, like_count=10) for c in (50, 40, 45)]
         # Slideshow has the likes; likes are not a signal.
-        + [_post("slideshow", completion_rate=c, like_count=5000) for c in (0.2, 0.1, 0.15, 0.3)]
+        + [_post("slideshow", completion_rate=c, like_count=5000) for c in (20, 10, 15, 30)]
     )
     perf = summarise(samples)
 
@@ -87,7 +90,7 @@ def test_the_proven_leader_is_exploited_and_the_untested_type_is_explored():
 def test_a_type_nobody_measured_is_left_to_test_not_ranked_as_zero():
     """Video has three hand-logged completion rates; slideshow has more posts
     and none. Read as 0%, slideshow would look like a proven failure."""
-    samples = [_post("video", completion_rate=0.3) for _ in range(3)] + [
+    samples = [_post("video", completion_rate=30) for _ in range(3)] + [
         _post("slideshow", view_count=5000) for _ in range(6)
     ]
     perf = summarise(samples)
@@ -135,10 +138,10 @@ def test_past_bets_are_graded_on_what_the_posts_earned():
     question = {"hook_type": "question", "funnel_stage": "Awareness", "objective": "saves"}
     curiosity = {"hook_type": "curiosity_gap", "funnel_stage": "conversion", "objective": "clicks"}
     samples = (
-        [_post("video", bet=question, completion_rate=c) for c in (0.5, 0.55, 0.6)]
-        + [_post("video", bet=curiosity, completion_rate=c) for c in (0.1, 0.2)]
+        [_post("video", bet=question, completion_rate=c) for c in (50, 55, 60)]
+        + [_post("video", bet=curiosity, completion_rate=c) for c in (10, 20)]
         # Drafted outside any plan: its own hook still counts.
-        + [_post("video", hook="authority_claim", completion_rate=0.3)]
+        + [_post("video", hook="authority_claim", completion_rate=30)]
     )
     perf = summarise(samples)
 
@@ -152,7 +155,7 @@ def test_past_bets_are_graded_on_what_the_posts_earned():
 
 
 def test_the_published_hook_wins_over_the_planned_one():
-    samples = [_post("video", hook="pattern_interrupt", bet={"hook_type": "question"}, completion_rate=0.4)] * 3
+    samples = [_post("video", hook="pattern_interrupt", bet={"hook_type": "question"}, completion_rate=40)] * 3
     assert [g.key for g in summarise(samples).bets["hook_type"]] == ["pattern_interrupt"]
 
 
@@ -213,7 +216,7 @@ def _block_for(samples: list[PostSample]) -> str:
 
 
 def test_the_block_says_unknown_in_words_and_names_both_choices():
-    samples = [_post("video", completion_rate=0.3, view_count=1000) for _ in range(3)] + [
+    samples = [_post("video", completion_rate=30, view_count=1000) for _ in range(3)] + [
         _post("slideshow", view_count=5000) for _ in range(2)
     ]
     block = _block_for(samples)
@@ -224,6 +227,40 @@ def test_the_block_says_unknown_in_words_and_names_both_choices():
     assert "saves + shares not recorded" in block  # the goal's own measure, unknown here
     assert "exploit: video" in block
     assert "explore: image, slideshow" in block
+
+
+def test_openings_are_judged_on_the_hold_apart_from_the_type_ranking():
+    """The hold is a video's own ruler: a hook is graded on whether people
+    stayed, and a slideshow with no hold never counts as a failed opening."""
+    samples = (
+        [_post("video", hook="their_question", hold_3s=h, saves=0) for h in (78, 80, 76)]
+        + [_post("video", hook="story_moment", hold_3s=h, saves=9) for h in (40, 52)]
+        + [_post("slideshow", saves=30) for _ in range(3)]
+    )
+
+    result = openings(samples)
+
+    assert (result.videos, result.under_recut) == (5, 2)
+    assert result.median == pytest.approx(0.76)
+    assert [g.key for g in result.hooks] == ["their_question", "story_moment"]
+    assert [g.verdict for g in result.hooks] == [PROVEN, UNPROVEN]
+    assert summarise(samples).openings == result
+
+
+def test_no_hold_recorded_means_no_openings_line_rather_than_a_zero():
+    samples = [_post("video", completion_rate=30, view_count=1000) for _ in range(3)]
+
+    assert openings(samples) is None
+    assert "still watching at 3 s" not in _block_for(samples)
+
+
+def test_the_block_names_the_hold_and_the_lines_to_judge_it_by():
+    block = _block_for([_post("video", hook="mistake", hold_3s=h, view_count=220) for h in (40, 30)])
+
+    assert "75.0% or more: an opening to repeat" in block
+    assert "under 60.0%: re-cut the first 3 seconds" in block
+    assert "median 35.0% over 2 videos, 2 under 60.0%" in block
+    assert "mistake still watching at 3 s 35.0% (2) (a hint)" in block
 
 
 def test_the_block_for_no_history_and_for_an_unreadable_one():
@@ -340,3 +377,83 @@ def test_a_hook_one_post_tried_is_graded_a_hint():
     )
     graded = {g.key: g.verdict for g in perf.bets["hook_type"]}
     assert graded == {"transformation_reveal": UNPROVEN, "myth_bust": PROVEN}
+
+
+def test_a_posted_day_in_the_plan_review_reads_its_hold_first_and_a_small_completion_as_a_percent():
+    from datetime import date
+    from types import SimpleNamespace
+
+    from agents.content.plan_review import _day_state
+
+    post = SimpleNamespace(
+        id=uuid4(), status="posted", posted_at=datetime(2026, 12, 1, tzinfo=timezone.utc), scheduled_at=None,
+        hook_type="", perf={"view_count": 223, "completion_rate": 1.72, "hold_3s": 40.0},
+    )
+    day = _day_state(0, {"post_id": str(post.id), "topic": "1 or 1B"}, date(2026, 12, 1), date(2026, 12, 2), {str(post.id): post})
+
+    assert day.signal == "40% still watching at 3 s · completion 1.7%"
+
+
+
+def _video(post_id: str, hold: float, *openings: str, topic: str = "1 or 1B?") -> PostSample:
+    return PostSample(post_type="video", perf={"hold_3s": hold}, post_id=post_id, topic=topic, openings=openings)
+
+
+def test_a_video_under_the_recut_line_is_listed_with_the_openings_it_never_used():
+    samples = [
+        _video("a", 40, "1B isn't jet black", "Most black hair is 1B, not 1.", "1 and 1B look the same indoors."),
+        _video("b", 78, "Held well", "Another"),                      # over the line: nothing to re-cut
+        _video("c", 30),                                              # no review, so no opening on record
+        _video("d", 52, "Same opening", " same   OPENING "),           # its only spare is its own opening
+    ]
+
+    (only,) = recuts(samples)
+
+    assert (only.post_id, only.hold) == ("a", pytest.approx(0.40))
+    assert only.unused == ("Most black hair is 1B, not 1.", "1 and 1B look the same indoors.")
+    assert summarise(samples).recuts == [only]
+
+
+def test_the_block_names_each_recut_with_its_id_and_unused_openings():
+    block = _block_for([_video("p-1", 40, "Own", "Spare one", "Spare two")])
+
+    assert "re-cut first (under 60.0% still watching at 3 s" in block
+    assert '- p-1 "1 or 1B?" 40.0% · unused openings: "Spare one" | "Spare two"' in block
+
+
+def test_a_recut_day_tells_the_writer_what_to_keep_and_the_opening_to_use():
+    from agents.content.prompts import build_post_user_prompt
+    from agents.content.schema import ContentBrandContext, Day
+
+    post = uuid4()
+    day = Day(topic="Re-cut: 1 or 1B?", pillar="hair", post_type="video", recut_of=post, opening="Most black hair is 1B.")
+    turn = build_post_user_prompt(ContentBrandContext(project_id=uuid4(), project_name="Kestrel"), day)
+
+    assert f"RE-CUT of post {post}" in turn and '"Most black hair is 1B."' in turn
+
+
+def test_a_recut_never_offers_the_opening_the_video_went_out_with():
+    from agents.content.performance import unused_openings
+
+    aired_winner = PostSample(post_type="video", perf={"hold_3s": 30}, post_id="a",
+                              openings=("Own", "Winner", "Third"), aired=("winner",))
+    unknown = PostSample(post_type="video", perf={"hold_3s": 30}, post_id="b", openings=("Own", "Winner", "winner "))
+
+    assert unused_openings(aired_winner) == ("Own", "Third")
+    assert unused_openings(unknown) == ("Winner",)  # what aired is unknown: the draft's own did
+
+
+def test_a_video_already_recut_is_not_listed_again():
+    from agents.content.performance import spent_recuts
+
+    spent = spent_recuts([[
+        {"recut_of": "a", "post_id": "a2"},   # drafted: a is spent, and so is its re-cut a2
+        {"recut_of": "b"},                    # planned, not drafted: b can still be listed
+    ]])
+    samples = [
+        PostSample(post_type="video", perf={"hold_3s": 30}, post_id=i, openings=("Own", "Spare"), recut_spent=i in spent)
+        for i in ("a", "a2", "b")
+    ]
+
+    assert spent == {"a", "a2"}
+    assert [r.post_id for r in recuts(samples)] == ["b"]

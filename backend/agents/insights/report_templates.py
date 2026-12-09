@@ -1,12 +1,14 @@
 """What a growth report is made of, and which of a project's sources can feed it.
 
-A template is a question ("how is growth going", "how is search doing") and
-the blocks that answer it, each naming the sources that can fill it. The
-person picks the template and the sources on the Analytics tab; the agent
-gets the plan as a ``<report_plan>`` block in its user turn
-(``prompts/autonomous.report_plan_block``) and decides what to fetch inside
-it. A block none of the chosen sources can fill is left out of the plan,
-never left for the model to fill with a guess.
+A template is a question ("how is growth going", "how is search doing"), the
+sources that can answer it, and the artifact the answer fills (#645, #646).
+The artifact (``app/src/artifacts/<name>/``, read here through
+``agents.artifacts``) holds the layout, the data schema a run must fit and the
+skill that says how to fill it, so a template no longer plans blocks: the
+agent gets the artifact's plan as an ``<artifact_plan>`` block in its user
+turn (``prompts/autonomous.artifact_plan_block``) and returns a run. A part no
+chosen source can fill is ``null`` in the run and named in
+``could_not_check``, never filled with a guess.
 
 Sources are three kinds, because that is how a project reaches them:
 
@@ -73,20 +75,6 @@ MCP_REPORT_SOURCES: frozenset[str] = frozenset({"openseo", "posthog"})
 
 
 @dataclass(frozen=True)
-class BlockPlan:
-    block_id: str
-    block_type: str
-    title: str
-    #: What to put in it, in the words the prompt hands the model.
-    asks: str
-    #: Sources that can fill it; any one suffices. Empty means any source.
-    needs: tuple[str, ...] = ()
-
-    def fillable_by(self, chosen: set[str]) -> bool:
-        return not self.needs or bool(chosen & set(self.needs))
-
-
-@dataclass(frozen=True)
 class ReportTemplate:
     id: str
     label: str
@@ -94,10 +82,9 @@ class ReportTemplate:
     #: The question the agent answers; also the memory query for the run.
     question: str
     sources: tuple[str, ...]
-    blocks: tuple[BlockPlan, ...]
-
-    def plan_for(self, chosen: set[str]) -> list[BlockPlan]:
-        return [b for b in self.blocks if b.fillable_by(chosen)]
+    #: The artifact this template fills (``agents/artifacts``): its layout,
+    #: its data schema and the skill that says how to fill it.
+    artifact_id: str
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -105,12 +92,9 @@ class ReportTemplate:
             "label": self.label,
             "description": self.description,
             "sources": list(self.sources),
+            "artifact": self.artifact_id,
         }
 
-
-_TRAFFIC = ("ga4", "posthog", "gsc")
-_PRODUCT = ("posthog", "mixpanel", "ga4")
-_SEARCH = ("gsc", "openseo")
 
 TEMPLATES: dict[str, ReportTemplate] = {
     t.id: t
@@ -121,29 +105,7 @@ TEMPLATES: dict[str, ReportTemplate] = {
             description="Search, traffic, posts and signups on one page, with what moved and what to do.",
             question="How is growth going across search, traffic, social posts and signups, and what should change?",
             sources=("gsc", "ga4", "posthog", PUBLISHERS_SOURCE, "openseo", "google_ads", "mixpanel"),
-            blocks=(
-                BlockPlan("headline", "kpi_strip", "Headline numbers",
-                          "Four to six numbers that say how the period went, each against the period before: "
-                          "organic clicks, sessions, signups or key events, post views, spend if ads ran."),
-                BlockPlan("traffic", "time_series", "Visits over the period",
-                          "Sessions (or organic clicks when there is no analytics) by day or week, the window "
-                          "and the one before it if the source allows.", _TRAFFIC),
-                BlockPlan("channels", "bar_chart", "Where visitors came from",
-                          "Sessions by channel or source, ranked, at most ten bars.", ("ga4", "posthog")),
-                BlockPlan("queries", "table", "Search: queries and pages that moved",
-                          "The queries or pages with the biggest change in clicks, with impressions, CTR and "
-                          "position; rankings and volumes from OpenSEO where connected.", _SEARCH),
-                BlockPlan("posts", "bar_chart", "Posts by views",
-                          "The top posts in the window by views, with the platform; engagement rate in the note.",
-                          (PUBLISHERS_SOURCE,)),
-                BlockPlan("product", "kpi_strip", "Product",
-                          "Signups, activation and retention or the key events the project tracks.", _PRODUCT),
-                BlockPlan("signals", "signal_list", "What moved",
-                          "Three to six findings ranked by what they are worth, each with its number, "
-                          "window and source."),
-                BlockPlan("actions", "action_list", "What to do next",
-                          "Three to five actions ordered by impact for the effort, each sized and checkable."),
-            ),
+            artifact_id="duct/artifacts/growth-overview",
         ),
         ReportTemplate(
             id="seo",
@@ -151,25 +113,7 @@ TEMPLATES: dict[str, ReportTemplate] = {
             description="Organic clicks, the queries and pages behind them, rankings and what to fix.",
             question="How is organic search doing: which queries and pages gained or lost, and what should be fixed first?",
             sources=("gsc", "openseo", "ga4"),
-            blocks=(
-                BlockPlan("headline", "kpi_strip", "Organic headline",
-                          "Clicks, impressions, CTR and average position against the period before; organic "
-                          "sessions where analytics is connected."),
-                BlockPlan("clicks", "time_series", "Organic clicks over the period",
-                          "Clicks by day or week across the window and the one before it.", ("gsc", "openseo")),
-                BlockPlan("queries", "table", "Queries that moved",
-                          "Queries with the largest change in clicks; impressions, CTR and position beside them.",
-                          _SEARCH),
-                BlockPlan("pages", "table", "Pages that moved",
-                          "Pages with the largest change in clicks, and the landing pages' engagement where "
-                          "analytics has it.", ("gsc", "ga4", "openseo")),
-                BlockPlan("rankings", "bar_chart", "Rankings and volumes",
-                          "Tracked keywords by position or volume from OpenSEO; skip without it.", ("openseo",)),
-                BlockPlan("signals", "signal_list", "What moved",
-                          "Cannibalisation, pages losing position, queries with high impressions and low CTR."),
-                BlockPlan("actions", "action_list", "What to fix first",
-                          "Ranked by clicks at stake for the effort."),
-            ),
+            artifact_id="duct/artifacts/search-growth",
         ),
         ReportTemplate(
             id="social",
@@ -177,20 +121,7 @@ TEMPLATES: dict[str, ReportTemplate] = {
             description="How the posts did, by platform and pillar, and what they sent to the site.",
             question="How did the social posts perform in the window, which platform and kind of post earned the most, and did they send anyone to the site?",
             sources=(PUBLISHERS_SOURCE, "ga4", "posthog"),
-            blocks=(
-                BlockPlan("headline", "kpi_strip", "Posts headline",
-                          "Posts published, views, engagement rate and the social sessions they drove.", ()),
-                BlockPlan("posts", "bar_chart", "Posts by views",
-                          "Top posts by views with the platform; at most ten bars.", (PUBLISHERS_SOURCE,)),
-                BlockPlan("platforms", "pie_chart", "Views by platform",
-                          "Share of views by platform, from the subtotals.", (PUBLISHERS_SOURCE,)),
-                BlockPlan("referrals", "time_series", "Visits from social",
-                          "Sessions from social channels by day across the window.", ("ga4", "posthog")),
-                BlockPlan("signals", "signal_list", "What worked",
-                          "Which posts and platforms earned engagement, and which did not; posting cadence."),
-                BlockPlan("actions", "action_list", "What to post next",
-                          "Formats and platforms to lean into, with the number that says why."),
-            ),
+            artifact_id="duct/artifacts/social-posts",
         ),
         ReportTemplate(
             id="product",
@@ -198,22 +129,7 @@ TEMPLATES: dict[str, ReportTemplate] = {
             description="Signups, activation, retention and the friction in between.",
             question="How is the product side of growth doing: signups, activation, retention, and where people get stuck?",
             sources=("posthog", "mixpanel", "ga4", "clarity", "growthbook"),
-            blocks=(
-                BlockPlan("headline", "kpi_strip", "Product headline",
-                          "Signups, activation rate, retention and the key events, against the period before."),
-                BlockPlan("funnel", "bar_chart", "Signup funnel",
-                          "Visitors to signups to activated, as counts.", _PRODUCT),
-                BlockPlan("events", "time_series", "Key events over the period",
-                          "The project's key events by day or week.", _PRODUCT),
-                BlockPlan("friction", "table", "Where people get stuck",
-                          "Pages by rage and dead clicks, or drop-off steps.", ("clarity", "posthog")),
-                BlockPlan("experiments", "table", "Experiments",
-                          "Running experiments with their exposure and result.", ("growthbook", "posthog")),
-                BlockPlan("signals", "signal_list", "What moved",
-                          "Three to six findings ranked by what they are worth, each with its number and source."),
-                BlockPlan("actions", "action_list", "What to do next",
-                          "Three to five actions ordered by impact for the effort, each sized and checkable."),
-            ),
+            artifact_id="duct/artifacts/product-growth",
         ),
     )
 }
@@ -316,7 +232,6 @@ __all__ = [
     "STATUS_NEEDS_ATTENTION",
     "STATUS_NOT_CONNECTED",
     "STATUS_READY",
-    "BlockPlan",
     "ReportSource",
     "ReportTemplate",
     "SourceState",

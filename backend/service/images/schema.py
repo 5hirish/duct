@@ -4,9 +4,9 @@ One request shape for Gemini, OpenAI and xAI: the content tools build a
 ``GenerateImageRequest`` / ``EditImageRequest`` once and hand it to whichever
 client the run resolved (see ``service/images/client.py``). Each client maps
 the provider-neutral fields — aspect ratio, size, count — onto its own wire
-format, and prunes what its model cannot take (e.g. GEMINI_3_1_FLASH_IMAGE
-collapses LOW/MEDIUM → MINIMAL/HIGH thinking levels; OpenAI wants a pixel
-size, not a ratio). ``service/images/sizing.py`` holds those translations.
+format, and prunes what its model cannot take (e.g. a Gemini image model
+rounds a thinking level it lacks to one it has; OpenAI wants a pixel size,
+not a ratio). ``service/images/sizing.py`` holds those translations.
 
 Every flag is an enum — no bare strings.
 

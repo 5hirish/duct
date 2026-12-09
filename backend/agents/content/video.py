@@ -19,6 +19,16 @@ from sqlmodel import Session, select
 
 from models.content import ContentAsset, ContentPost
 
+#: Where a clip's opening is sampled for see_opening, in seconds. Most people
+#: who leave a short video leave in the first two seconds; six stills across
+#: them show whether something fills the frame at once and changes by the
+#: time a thumb decides, which one cover frame cannot.
+OPENING_SECONDS: tuple[float, ...] = (0.0, 0.3, 0.6, 1.0, 1.5, 2.0)
+#: The longest still (base64) see_opening takes from the browser. It sends
+#: 360x640 JPEGs of a few tens of KB; this is ample room and keeps a forged
+#: request from parking megabytes in the session.
+MAX_STILL_B64 = 400_000
+
 #: How many takes a post lists, newest first. The player shows these; older
 #: ones stay in the media library.
 MAX_TAKES = 6
@@ -28,6 +38,21 @@ VIDEO_POST_TYPE = "video"
 
 def is_video_asset(asset: ContentAsset) -> bool:
     return str(asset.mime_type or "").startswith("video/")
+
+
+def made_by_model(asset: ContentAsset) -> bool:
+    """A model made this file, so TikTok's AI-generated label covers it.
+
+    An upload is the person's own. A take the app exported with the words on
+    it (``source="export"``) copies its source's ``model``, so it is a model's
+    only when the clip under the words was: labelling a person's own footage
+    as AI-made is as wrong as leaving a generated clip unlabelled."""
+    source = asset.source or "upload"
+    if source == "upload":
+        return False
+    if source == "export":
+        return bool(asset.model)
+    return True
 
 
 def cut_of(asset: ContentAsset) -> dict[str, Any]:
@@ -46,6 +71,12 @@ def cut_of(asset: ContentAsset) -> dict[str, Any]:
         "resolution": params.get("resolution"),
         "first_frame_url": params.get("first_frame_url") or "",
         "cost_usd": params.get("cost_usd"),
+        # A model made it, so TikTok's AI-generated label applies.
+        "generated": made_by_model(asset),
+        # A take the app saved with the video's words on it, and the take it
+        # was made from (routes/content.py save_post_take).
+        "words_on_screen": bool(params.get("words_on_screen")),
+        "from_asset_id": params.get("from_asset_id") or "",
     }
 
 

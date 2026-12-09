@@ -1,0 +1,177 @@
+"use client";
+
+/**
+ * The canvas: a session's whole job on one page (/canvas).
+ *
+ * Three parts, none of them new machinery:
+ *  - a row of open sessions (CanvasTabs; which are open is this browser's,
+ *    lib/canvasTabs.js);
+ *  - the session itself, which is the insights workspace with its right pane
+ *    switched to the board (`board` on InsightsWorkspace): the same hook, the
+ *    same chat, the same events, no second agent and no second lifecycle;
+ *  - a start screen on a blank tab (CanvasStart), so a tab costs nothing
+ *    until a message is sent.
+ *
+ * Only the tab on screen is mounted. Leaving a tab mid-run detaches from its
+ * stream and the run goes on (hooks/useAgentSession.js); coming back resumes
+ * the conversation by id. What the other tabs are doing is read from the
+ * conversation list, polled while the page is visible.
+ *
+ * `loadConversations` is a prop so /preview can hand in a fixture.
+ */
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLingui } from "@lingui/react/macro";
+import InsightsWorkspace from "@/components/insights/InsightsWorkspace";
+import { SkeletonDocument } from "@/components/ui/skeleton";
+import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
+import { listAgentConversations } from "@/lib/api";
+import {
+  activeTab,
+  adoptConversation,
+  closeTab,
+  isBlank,
+  openBlank,
+  openConversation,
+  readTabs,
+  recentToOpen,
+  selectTab,
+  startTab,
+  tabSession,
+  writeTabs,
+} from "@/lib/canvasTabs";
+import { pollWhileVisible } from "@/lib/visibility";
+import CanvasStart from "./CanvasStart";
+import CanvasTabs from "./CanvasTabs";
+
+const AGENT_TYPE = "insights";
+// How stale another tab's "Needs you" may be. The tab on screen reports
+// itself and waits on nothing.
+const POLL_MS = 20_000;
+
+function loadInsightsConversations(projectId) {
+  return listAgentConversations(AGENT_TYPE, { projectId });
+}
+
+export default function CanvasWorkspace({
+  projectId = "",
+  loadConversations = loadInsightsConversations,
+}) {
+  const { t } = useLingui();
+  // null until storage is read: the server has none, and the first render
+  // must match it.
+  const [state, setState] = useState(null);
+  const [conversations, setConversations] = useState([]);
+  // What the mounted session says about itself, for its own tab's mark.
+  const [live, setLive] = useState(null);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    setState(readTabs(projectId));
+  }, [projectId]);
+
+  useEffect(() => {
+    if (state) writeTabs(projectId, state);
+  }, [state, projectId]);
+
+  useEffect(() => {
+    if (!projectId) return undefined;
+    let cancelled = false;
+    const tick = () => {
+      loadConversations(projectId)
+        .then((rows) => { if (!cancelled) setConversations(Array.isArray(rows) ? rows : []); })
+        .catch(() => { /* the tabs still work; they just keep their last marks */ });
+    };
+    tick();
+    const stop = pollWhileVisible(tick, POLL_MS);
+    return () => {
+      cancelled = true;
+      stop();
+    };
+  }, [projectId, loadConversations, refresh]);
+
+  // What the workspace under the active tab was mounted with. Held for as
+  // long as that tab stays on screen: giving a running session its own
+  // conversation id as a prop would change its create body and restart it.
+  // Switching away and back reads the tab afresh, by then with its id.
+  const held = useRef({ key: "", session: null });
+
+  const onSession = useCallback((key, info) => {
+    setLive({ needsYou: Boolean(info.needsYou), working: Boolean(info.working) });
+    if (info.conversationId) {
+      setState((s) => {
+        const next = adoptConversation(s, key, info.conversationId);
+        // A session that just got its id has a title on the way.
+        if (next !== s) setRefresh((n) => n + 1);
+        return next;
+      });
+    }
+  }, []);
+
+  if (!state) {
+    return <SkeletonDocument className="p-8" label={t`Loading the canvas`} />;
+  }
+
+  const tab = activeTab(state);
+  const blank = isBlank(tab);
+  if (!blank && held.current.key !== tab.key) {
+    held.current = { key: tab.key, session: tabSession(tab) };
+  }
+
+  const select = (key) => {
+    if (key !== state.active) setLive(null);
+    setState((s) => selectTab(s, key));
+  };
+
+  const tabs = (
+    <CanvasTabs
+      state={state}
+      conversations={conversations}
+      live={live}
+      onSelect={select}
+      onClose={(key) => {
+        if (key === state.active) setLive(null);
+        setState((s) => closeTab(s, key));
+      }}
+      onNew={() => {
+        setLive(null);
+        setState(openBlank);
+      }}
+    />
+  );
+
+  if (blank) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        {tabs}
+        <div className="@container min-h-0 flex-1">
+          <CanvasStart
+            recent={recentToOpen(state, conversations)}
+            onStart={(prompt) => {
+              trackEvent(AnalyticsEvent.CanvasSessionStarted, { tabs: state.tabs.length });
+              setState((s) => startTab(s, tab.key, prompt));
+            }}
+            onOpen={(conv) => {
+              trackEvent(AnalyticsEvent.CanvasSessionOpened, { tabs: state.tabs.length });
+              setLive(null);
+              setState((s) => openConversation(s, conv.id));
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const session = held.current.session;
+  return (
+    <InsightsWorkspace
+      key={tab.key}
+      board
+      banner={tabs}
+      projectId={projectId}
+      initialPrompt={session.initialPrompt}
+      conversationId={session.conversationId}
+      onSession={(info) => onSession(tab.key, info)}
+    />
+  );
+}

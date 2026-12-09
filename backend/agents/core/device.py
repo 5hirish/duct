@@ -86,6 +86,7 @@ class DeviceCode(StrEnum):
     TOO_LARGE = "too_large"
     EXISTS = "exists"                       # write refused: the file is already there
     NO_MATCH = "no_match"                   # edit: old text not found, or found more than once
+    NOT_YOURS = "not_yours"                 # edit: a file Duct did not make; that change is the person's
     REVOKED = "revoked"                     # the person took the folder away
     FAILED = "failed"                       # anything else the shell reports
 
@@ -107,6 +108,10 @@ CODE_WORDS: dict[str, str] = {
     DeviceCode.TOO_LARGE: "That file is too large to read whole. Read it in parts with offset and limit, or search it.",
     DeviceCode.EXISTS: "A file already has that name. Choose another name; files you did not make are not overwritten.",
     DeviceCode.NO_MATCH: "The text to replace was not found exactly once. Read the file again and copy the text exactly.",
+    DeviceCode.NOT_YOURS: (
+        "That file was not made by Duct, so it is not changed here. Write your version as a new "
+        "file beside it, or ask the person to make the change."
+    ),
     DeviceCode.REVOKED: "The person removed this folder from Duct. Do not use it again in this chat.",
     DeviceCode.FAILED: "The computer could not do that.",
 }

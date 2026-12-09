@@ -1,0 +1,68 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/search-growth",
+  "version": "1.0.0",
+  "title": "Search growth",
+  "description": "How organic search is doing over a period against the one before: clicks, the queries and pages that gained or lost, rankings where tracked, and what to fix first. Use when someone asks how search is going, why clicks changed, or which pages and queries moved.",
+  "author": {
+    "name": "Duct",
+    "handle": "duct"
+  },
+  "license": "AGPL-3.0-only",
+  "goals": [
+    "Qualified leads",
+    "Pipeline created",
+    "Bookings",
+    "more organic traffic"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "display": [
+    "tile",
+    "page"
+  ],
+  "app": {
+    "kind": "layout",
+    "entry": "report.json",
+    "data": "data.schema.json"
+  },
+  "permissions": {
+    "connectors": {
+      "required": [
+        {
+          "anyOf": [
+            "duct/connector/gsc",
+            "duct/mcp/openseo"
+          ],
+          "adds": "Organic clicks, queries and pages."
+        }
+      ],
+      "optional": [
+        {
+          "ref": "duct/connector/ga4",
+          "adds": "What visitors from search did after they landed."
+        }
+      ]
+    },
+    "model": false,
+    "actions": false
+  },
+  "skills": [
+    {
+      "ref": "skills/fill-search-growth"
+    }
+  ],
+  "refresh": {
+    "manual": true,
+    "suggestAfter": "P1D",
+    "schedule": null,
+    "compare": "previous"
+  },
+  "sample": "sample.json",
+  "cost": "medium"
+}

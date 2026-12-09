@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -18,6 +18,8 @@ import { useAuditNav } from "../../lib/auditNavContext";
 import { applyProjectDraft } from "../../lib/projectDraft";
 import { PROJECT_EXISTING } from "../../lib/auditSession";
 import { KICKOFF_SOURCES } from "../../lib/signInSources";
+import { ASK_PREFIX, fixAsk } from "../../lib/siteHealth";
+import { pinPayload, pinThreads } from "../../lib/pins";
 import { CornerNotice } from "../ui/corner-notice";
 
 // Re-export so consumers can import Phase from AuditWorkspace if they prefer
@@ -83,7 +85,8 @@ export default function AuditWorkspace({
   // The kickoff fires once, the first time the resume is ready to talk.
   const kickoffSentRef = useRef(false);
   useEffect(() => {
-    const text = KICKOFF_MESSAGES[kickoff];
+    // A named kickoff, or free text from a "Fix it" pressed outside the chat.
+    const text = KICKOFF_MESSAGES[kickoff] || (kickoff?.startsWith(ASK_PREFIX) ? kickoff.slice(ASK_PREFIX.length) : "");
     if (!text || kickoffSentRef.current || phase !== Phase.READY || !agent.attached) return;
     kickoffSentRef.current = true;
     agent.send(text);
@@ -237,6 +240,19 @@ export default function AuditWorkspace({
     agent.send(content, { context_version_id: selectedVersionId });
   }
 
+  // Comment pins on the report: a comment is a message with an address, so
+  // it goes the same way as one typed in the chat (lib/pins.js).
+  const { send: sendToAgent, resolvePin } = agent;
+  const pinOnSend = useCallback(
+    (text, pin) => sendToAgent(text, { context_version_id: selectedVersionId, pin: pinPayload(pin) }),
+    [sendToAgent, selectedVersionId],
+  );
+  const pinOnResolve = useCallback((pin) => resolvePin(pinPayload(pin)), [resolvePin]);
+  const pinThreadsNow = useMemo(() => pinThreads(agent.messages).filter((th) => !th.resolved), [agent.messages]);
+  const pins = publicMode
+    ? null
+    : { threads: pinThreadsNow, onSend: pinOnSend, onResolve: pinOnResolve, disabled: !agent.sessionId };
+
   const showPublicCta = publicMode && phase === Phase.READY && reportVersions.length > 0;
   const rightStatus = reportVersions.length > 0 ? "ready" : phase === Phase.PIPELINE ? "busy" : "idle";
 
@@ -356,6 +372,12 @@ export default function AuditWorkspace({
           onRetry={handleRetry}
           leadToken={leadToken}
           leadEmail={leadEmail}
+          // One fix, handed to the agent in this conversation. While it is
+          // mid-run or mid-answer there is nobody to hand it to, so the
+          // buttons wait.
+          onFix={(fix) => handleSend(fixAsk(fix))}
+          fixBusy={phase !== Phase.READY}
+          pins={pins}
         />
       }
     />

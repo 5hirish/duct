@@ -1,0 +1,69 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/social-posts",
+  "version": "1.0.0",
+  "title": "Social posts",
+  "description": "How the posts did over a period, by platform and kind of post, and whether they sent anyone to the site. Use when someone asks which posts worked, which platform to lean into, or whether social drives visits.",
+  "author": {
+    "name": "Duct",
+    "handle": "duct"
+  },
+  "license": "AGPL-3.0-only",
+  "goals": [
+    "Qualified leads",
+    "Pipeline created",
+    "Retention rate",
+    "Bookings",
+    "more reach on social"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "display": [
+    "tile",
+    "page"
+  ],
+  "app": {
+    "kind": "layout",
+    "entry": "report.json",
+    "data": "data.schema.json"
+  },
+  "permissions": {
+    "connectors": {
+      "required": [
+        {
+          "ref": "duct/connector/publishers",
+          "adds": "Views, likes, comments and shares per post."
+        }
+      ],
+      "optional": [
+        {
+          "anyOf": [
+            "duct/connector/ga4",
+            "duct/mcp/posthog"
+          ],
+          "adds": "The visits social posts sent to the site."
+        }
+      ]
+    },
+    "model": false,
+    "actions": false
+  },
+  "skills": [
+    {
+      "ref": "skills/fill-social-posts"
+    }
+  ],
+  "refresh": {
+    "manual": true,
+    "suggestAfter": "P1D",
+    "schedule": null,
+    "compare": "previous"
+  },
+  "sample": "sample.json",
+  "cost": "medium"
+}

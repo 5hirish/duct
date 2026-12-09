@@ -1,0 +1,53 @@
+{
+  "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+  "id": "duct/artifacts/captioned-short",
+  "version": "1.0.0",
+  "title": "Captioned short",
+  "description": "A short vertical video with its words on screen: a hook over the first seconds and captions timed to the clip, kept clear of where TikTok, Reels and Shorts draw their own buttons. The clip plays under the words. Use for a short video that has to be understood with the sound off.",
+  "author": {
+    "name": "Duct",
+    "handle": "duct"
+  },
+  "license": "AGPL-3.0-only",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "display": [
+    "page"
+  ],
+  "app": {
+    "kind": "static",
+    "entry": "page.html",
+    "data": "data.schema.json"
+  },
+  "stage": {
+    "sizes": [
+      "1080x1920"
+    ],
+    "along": "time",
+    "fps": 30,
+    "length": {
+      "@path": "/duration"
+    },
+    "under": {
+      "@path": "/shots"
+    }
+  },
+  "exports": [
+    "video/mp4",
+    "image/png"
+  ],
+  "permissions": {
+    "connectors": {
+      "required": [],
+      "optional": []
+    },
+    "model": false,
+    "actions": false
+  },
+  "sample": "sample.json"
+}

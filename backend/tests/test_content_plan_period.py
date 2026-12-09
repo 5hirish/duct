@@ -635,3 +635,47 @@ def test_a_drafts_conversation_is_tied_to_the_post_when_the_post_is_born(engine)
     with Session(engine) as db:
         found = find_active_conversation(db, artifact_type="post", artifact_id=drafting.post_id, project_id=project_id)
         assert found is not None and found.id == conv_id
+
+
+def test_a_recut_day_names_a_published_post_and_the_opening_it_changes_to(engine):
+    """A re-cut posts a video again with a new opening (performance.recuts):
+    it must point at a post this project published, and say what it opens
+    with, or the draft run has nothing to keep and nothing to change."""
+    from datetime import datetime, timezone
+
+    from sqlmodel import Session
+
+    from agents.content.schema import make_session
+    from models.content import ContentPost
+
+    session = make_session("s", uuid4(), "plan_month")
+    session.period_start, session.period_days = date(2031, 10, 7), 2
+    with Session(engine) as db:
+        posted = ContentPost(
+            project_id=session.project_id, post_dir_slug="2026-12-01-001", post_type="video",
+            topic="1 or 1B?", status="posted", posted_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        )
+        db.add(posted)
+        db.commit()
+        db.refresh(posted)
+    recut = {"topic": "Re-cut: 1 or 1B?", "pillar": "p", "post_type": "video"}
+    stranger = str(uuid4())
+
+    unknown = _submit(session, [{**recut, "recut_of": stranger, "opening": "Most black hair is 1B."}, *_days(1)])
+    silent = _submit(session, [{**recut, "recut_of": str(posted.id)}, *_days(1)])
+    kept = _submit(session, [{**recut, "recut_of": str(posted.id), "opening": "Most black hair is 1B."}, *_days(1)])
+
+    assert unknown["status"] == "error" and stranger in unknown["message"]
+    assert silent["status"] == "error" and "no `opening`" in silent["message"]
+    assert kept["status"] == "proposed"
+    assert (session.proposal.days[0]["recut_of"], session.proposal.days[0]["opening"]) == (
+        str(posted.id), "Most black hair is 1B.",
+    )
+
+
+def test_a_blank_recut_of_means_not_a_recut():
+    from agents.content.schema import Day
+
+    day = Day.model_validate({"topic": "x", "pillar": "p", "platforms": ["tiktok"], "recut_of": " "})
+
+    assert day.recut_of is None

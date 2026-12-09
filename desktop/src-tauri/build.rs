@@ -46,6 +46,10 @@ fn main() {
             "chatgpt_login_cancel",
             "chatgpt_credential",
             "chatgpt_logout",
+            "device_call",
+            "folder_pick",
+            "folder_grants",
+            "folder_revoke",
         ])),
     )
     .expect("failed to run tauri-build");

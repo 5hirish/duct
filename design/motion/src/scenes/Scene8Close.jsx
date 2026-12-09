@@ -21,7 +21,7 @@ export const Scene8Close = () => {
       </div>
 
       <div style={{ textAlign: "center", fontFamily: FONT.serif, fontSize: 104, lineHeight: 1.06, letterSpacing: "-0.02em" }}>
-        <div style={line1}>Open source. MIT.</div>
+        <div style={line1}>Open source. AGPL.</div>
         <div style={line2}>
           <em style={{ color: C.orange }}>Bring your own keys.</em>
         </div>

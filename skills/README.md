@@ -38,5 +38,5 @@ Disclosed in full, because the agent runs these on your machine:
 ## What's inside
 
 [`launch-check/`](launch-check/) is the skill: the instructions your agent
-follows, and the checklist it scores against. Source, issues and the MIT
+follows, and the checklist it scores against. Source, issues and the AGPL
 licence: [github.com/5hirish/duct](https://github.com/5hirish/duct).

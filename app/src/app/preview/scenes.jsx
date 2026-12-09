@@ -53,6 +53,9 @@ import FirstSourceCelebration from "@/components/connections/FirstSourceCelebrat
 import DeskActivity, { activityGridClass } from "@/components/insights/desk/DeskActivity";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
+import CanvasBoard from "@/components/canvas/CanvasBoard";
+import CanvasStart from "@/components/canvas/CanvasStart";
+import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
 import { activitiesFromEvents, contextActivity, dataSourceRollup } from "@/lib/toolActivity";
@@ -96,16 +99,35 @@ import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
-import AuditReportV1 from "@/components/audit/AuditReportV1";
+import SiteHealthReport from "@/components/audit/SiteHealthReport";
+import PinLayer from "@/components/artifacts/PinLayer";
+import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
+import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
+import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
+import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
+import GROWTH_OVERVIEW_SAMPLE from "@/artifacts/growth-overview/sample.json";
+import SOCIAL_POSTS_SAMPLE from "@/artifacts/social-posts/sample.json";
+import PRODUCT_GROWTH_SAMPLE from "@/artifacts/product-growth/sample.json";
+import PRODUCT_GROWTH_QUIET from "@/artifacts/product-growth/tests/runs/nothing-moved.json";
+import ArtifactView from "@/components/artifacts/host/ArtifactView";
+import StageView from "@/components/artifacts/host/StageView";
+import { sizeRatio } from "@/lib/artifactFormat";
+import { captureSizes } from "@/lib/stageCapture";
+import { exportClip, recordType } from "@/lib/stageExport";
+import { brandValues } from "@/lib/carouselBrand";
+import { SAMPLE_BRAND } from "@/lib/__fixtures__/carouselBrand.mjs";
+import CarouselLook from "@/components/content/CarouselLook";
+import { ARTIFACTS } from "@/artifacts/index.gen";
+import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
+import SAMPLE_SHORT from "@/artifacts/captioned-short/sample.json";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
 import PlanKanban from "@/components/content/PlanKanban";
 import PlanStrategy from "@/components/content/PlanStrategy";
 import PlanDayOne from "@/components/content/PlanDayOne";
 import AccountsTab from "@/components/content/AccountsTab";
 import AnalyticsView, { AnalyticsGate } from "@/components/content/AnalyticsView";
-import AnalyticsReport from "@/components/content/AnalyticsReport";
-import GrowthReportView from "@/components/content/report/GrowthReportView";
-import { GROWTH_REPORT, reportPayload } from "@/lib/__fixtures__/growthReport.mjs";
+import { GROWTH_REPORT } from "@/lib/__fixtures__/growthReport.mjs";
 import { DiscoverGate } from "@/components/content/DiscoverPage";
 import PlanList from "@/components/content/PlanList";
 import PostMiniCard from "@/components/content/PostMiniCard";
@@ -134,7 +156,9 @@ import ActivityDays from "@/components/activity/ActivityDays";
 import WaitingChanges from "@/components/activity/WaitingChanges";
 import UndoEdit from "@/components/activity/UndoEdit";
 import { toEntries } from "@/lib/activityFeed";
-import { TranscriptRow, WorkingIndicator } from "@/components/workspace/AgentChat";
+import { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
+import WorkBurst from "@/components/workspace/WorkBurst";
+import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
 import { Row as ChatRow } from "@/lib/agentSession";
 import { StepStatus } from "@/lib/agentSteps";
@@ -288,6 +312,126 @@ function StarAskScene({ start = StarAskView.ASK }) {
       onNotNow={() => setView(null)}
       onClose={() => setView(null)}
     />
+  );
+}
+
+// Comment pins over the audit report, live: a comment gets a canned answer a
+// moment later, so the waiting pulse and the reply can both be seen. Threads
+// are read off the rows with lib/pins.js, as the workspace does.
+const PIN_TARGET = "site-health@v1";
+const PIN_SEED = [
+  { role: "user", text: "Is 68 bad for a site our size?", pin: { thread_id: "pin-a", artifact_id: PIN_TARGET, block: "overview", pointer: "/score", label: "Overview", title: "the site audit report", x: 0.12, y: 0.3 } },
+  { role: "assistant", text: "It is middling. Most of the gap is the five fixes below: titles, two broken links and a slow hero image. Fix those and it lands near 85." },
+  { role: "user", text: "Why is this one first?", pin: { thread_id: "pin-b", artifact_id: PIN_TARGET, block: "actions", pointer: "/actions", label: "Actions", title: "the site audit report", x: 0.6, y: 0.2 } },
+];
+
+function PinnedReportScene() {
+  const [rows, setRows] = useState(PIN_SEED);
+  const threads = useMemo(() => threadsOn(rows, PIN_TARGET), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Looked at ${pin.label}: here is what the data says.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <PinLayer threads={threads} artifactId={PIN_TARGET} title="the site audit report" onSend={onSend} onResolve={onResolve}>
+      <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} pinnable />
+    </PinLayer>
+  );
+}
+
+// A report the agent built, in the insights pane with comment pins live.
+// The row is the backend's fixture, as stored; a comment gets a canned reply.
+const DESIGNED_ROW = {
+  id: "6c1f5d1e-designed", group_id: "6c1f5d1e-group", title: DESIGNED_FIXTURE.run.title,
+  meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
+};
+
+function DesignedReportScene({ schedule = null }) {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 2 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[44rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <BriefPane
+        brief={{ title: DESIGNED_ROW.title, version: 1, format: "run", content: "", row: DESIGNED_ROW }}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+        projectId="preview"
+        schedule={schedule}
+      />
+    </div>
+  );
+}
+
+// The canvas (/canvas): a session's documents as frames, its sessions as tabs.
+// Fixtures stand in for the three fetches: the document list, each frame's
+// bytes and the conversation list.
+const CANVAS_DOCS = [
+  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
+  { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
+];
+const CANVAS_CONVERSATIONS = [
+  { id: "cv-1", title: "When to stop Google Ads", status: "active", run_status: "running", last_active_at: "2026-12-05T09:12:00Z" },
+  { id: "cv-2", title: "Why trials fell in November", status: "active", run_status: "paused", last_active_at: "2026-12-05T08:41:00Z" },
+  { id: "cv-3", title: "Which landing pages earn their traffic", status: "active", run_status: "completed", last_active_at: "2026-12-03T15:00:00Z" },
+  { id: "cv-4", title: "A longer session title that has to give way to the status beside it", status: "active", run_status: "completed", last_active_at: "2026-11-28T11:00:00Z" },
+];
+const CANVAS_TABS = {
+  tabs: [
+    { key: "t1", conversationId: "cv-1", prompt: "" },
+    { key: "t2", conversationId: "cv-2", prompt: "" },
+    { key: "t3", conversationId: "", prompt: "Which landing pages earn their traffic and which only look busy?" },
+    { key: "t4", conversationId: "", prompt: "" },
+  ],
+  active: "t1",
+};
+
+async function loadCanvasFrame(doc) {
+  if (doc.id === DESIGNED_ROW.id) return { format: "run", row: DESIGNED_ROW };
+  return { format: "markdown", content: BRIEF_MARKDOWN };
+}
+
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false }) {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: `Revising ${pin.label}: version 3 is on its way.` }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container h-[46rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+      <CanvasBoard
+        docs={docs}
+        writing={writing}
+        loading={loading}
+        pins={{ threads, onSend, onResolve, disabled: false }}
+        loadFrame={loadCanvasFrame}
+        onOpen={() => {}}
+      />
+    </div>
+  );
+}
+
+function CanvasTabsScene() {
+  const [state, setState] = useState(CANVAS_TABS);
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <div className="overflow-hidden rounded-xl border border-border">
+        <CanvasTabs
+          state={state}
+          conversations={CANVAS_CONVERSATIONS}
+          live={{ working: true }}
+          onSelect={(key) => setState((s) => ({ ...s, active: key }))}
+          onClose={(key) => setState((s) => ({ ...s, tabs: s.tabs.filter((tab) => tab.key !== key) }))}
+          onNew={() => {}}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -699,6 +843,7 @@ const REVIEW_SCORED = {
   overall: 56, content_score: 67, band: "needs_work", stale: false,
   scored_at: new Date(Date.now() - 4 * 60_000).toISOString(),
   notes: "A strong middle held back by a soft hook and one caption over a face.",
+  meant: "Your undertone, not the dress, decides whether a colour suits you.",
   markers: REVIEW_MARKERS,
   checks: failing({ images_fresh: ["slide-04"], hashtags_unique: ["#colouranalysis"] }),
 };
@@ -713,11 +858,11 @@ const REVIEW_WITH_PERSONAS = {
     "Three weddings, three photos where I looked ill",
     "Your undertone in 10 seconds, with a vein",
   ],
-  baseline: { persona: "Anyone scrolling", scroll_past: "Looks like another colour-season ad.", reaction: "A dress, a colour wheel. I've seen this one.", pick: 1, stop: "maybe", comment: "no", save: "no", share: "no", click: "no", fix: "" },
+  baseline: { persona: "Anyone scrolling", scroll_past: "Looks like another colour-season ad.", reaction: "A dress, a colour wheel. I've seen this one.", pick: 1, stop: "maybe", comment: "no", save: "no", share: "no", click: "no", fix: "", took_away: "Some app does colour seasons.", heard: "lost" },
   personas: [
-    { persona: "Maya, guest at three weddings this year", scroll_past: "If it opens on the app, I'm gone.", reaction: "Wait, that grey dress was my undertone, not the dress? I'm keeping the vein test for Saturday.", pick: 1, stop: "yes", comment: "yes", save: "yes", share: "yes", click: "maybe", fix: "Show the before and after in one frame on slide 1." },
-    { persona: "Tess, stylist with a waiting list", scroll_past: "I tell clients this every week; nothing new for me.", reaction: "Nice for my clients, but I'd want to know the app's accuracy before I send it on.", pick: 2, stop: "yes", comment: "maybe", save: "maybe", share: "no", click: "maybe", fix: "Say how the app reads colour, in one line on slide 5." },
-    { persona: "Jo, sceptical of beauty filters", scroll_past: "Another app telling me my season.", reaction: "Another app telling me my season. Scrolling.", pick: 1, stop: "no", comment: "no", save: "no", share: "no", click: "no", fix: "Open on the $300 appointment it replaced, not the app." },
+    { persona: "Maya, guest at three weddings this year", scroll_past: "If it opens on the app, I'm gone.", reaction: "Wait, that grey dress was my undertone, not the dress? I'm keeping the vein test for Saturday.", pick: 1, stop: "yes", comment: "yes", save: "yes", share: "yes", click: "maybe", fix: "Show the before and after in one frame on slide 1.", took_away: "The grey dress was my undertone, not the dress.", heard: "match" },
+    { persona: "Tess, stylist with a waiting list", scroll_past: "I tell clients this every week; nothing new for me.", reaction: "Nice for my clients, but I'd want to know the app's accuracy before I send it on.", pick: 2, stop: "yes", comment: "maybe", save: "maybe", share: "no", click: "maybe", fix: "Say how the app reads colour, in one line on slide 5.", took_away: "There's an app that does what I do.", heard: "drift" },
+    { persona: "Jo, sceptical of beauty filters", scroll_past: "Another app telling me my season.", reaction: "Another app telling me my season. Scrolling.", pick: 1, stop: "no", comment: "no", save: "no", share: "no", click: "no", fix: "Open on the $300 appointment it replaced, not the app.", took_away: "Nothing I can use.", heard: "lost" },
   ],
   panel_check: { metric: "intent", posts: 8, pairs: 28, agreed: 21, fit: "tracks" },
 };
@@ -740,6 +885,101 @@ const REVIEW_UNSCORED = {
 
 // The run's own notice comes first: it is what the opening turn was built
 // from, before any tool ran.
+// One reply, start to finish, for the chat scenes: the Solo week's question,
+// what Duct read to answer it, a question it asked on the way, what it kept,
+// and a change to approve. The pulls include a first try that stopped for an
+// account, which the chat folds into the pull that followed (lib/transcript.js).
+const REPLY_WINDOW = { date_from: "2026-09-08", date_to: "2026-09-14" };
+const VERIFY_REPORT = [
+  "Checked every figure the brief quotes against its source, 8 to 14 September.",
+  "",
+  "**Trust these numbers**",
+  "- **Signups:** 812, matches Google Analytics",
+  "- **Cost per signup, PMax · Freelancers:** €19.40, matches Google Ads",
+  "- **Cost per signup, Brand search:** €8.70, matches Google Ads",
+  "- **Still here after 7 days, PMax Android:** 31%, matches Google Analytics",
+  "- **MRR:** €18,400, matches Stripe",
+  "- **Rage-click clusters:** 3, matches Microsoft Clarity",
+  "",
+  "**Could not verify**",
+  "- None",
+].join("\n");
+const REPLY_PULLS = [
+  { id: "cr-ads", kind: "data", status: "success", title: "google_ads_campaigns", source: "google_ads", meta: { ...REPLY_WINDOW, rows: 42 } },
+  { id: "cr-ga-wait", kind: "data", status: "error", reason: "needs_account", error: "Call SelectAccount first, then fetch again.", title: "ga4_retention_by_source", source: "ga4", meta: { ...REPLY_WINDOW } },
+  { id: "cr-ga", kind: "data", status: "success", title: "ga4_retention_by_source", source: "ga4", meta: { ...REPLY_WINDOW, rows: 1204 } },
+  { id: "cr-stripe", kind: "data", status: "success", title: "stripe_subscriptions", source: "stripe", meta: { ...REPLY_WINDOW, rows: 96 } },
+  { id: "cr-clarity", kind: "data", status: "success", title: "clarity_rage_clicks", source: "clarity", meta: { ...REPLY_WINDOW, rows: 3 } },
+  { id: "cr-verify", kind: "subagent", tool: "task", status: "success", title: "verify", meta: { summary: VERIFY_REPORT.slice(0, 140), report: VERIFY_REPORT } },
+];
+const REPLY_QUESTION = {
+  event: AgentEvent.QUESTIONS_REQUIRED,
+  interrupt_id: "preview-reply-question",
+  questions: [
+    {
+      question: "Which should the brief lead with?",
+      header: "Lead",
+      multiSelect: false,
+      options: [
+        { label: "Retention", description: "Who is still here after a week, by source." },
+        { label: "Cost per signup", description: "CPA against the €12 target, by campaign." },
+        { label: "Both, briefly", description: "A paragraph each, no deep dive." },
+      ],
+    },
+  ],
+};
+const REPLY_CHANGE_SET = {
+  change_set_id: "cs_reply",
+  connector_type: "google_ads",
+  account_name: "Solo · EU",
+  title: "Pause Performance Max, keep brand search",
+  context: "PMax · Freelancers costs €19.40 a signup against your €12 target.",
+  status: "proposed",
+  source: "agent",
+  applied_by: "",
+  changes: [
+    { id: "r1", op_type: "pause_campaign", diff: "Pause PMax · Freelancers", status: "pending", destructive: true },
+    { id: "r2", op_type: "add_negative_keywords", diff: "Add 14 negative keywords to Brand search", status: "pending" },
+    { id: "r3", op_type: "set_campaign_budget", diff: "Raise Brand search from €40 to €60 a day", status: "blocked",
+      guardrail_violations: ["Over the 25% budget limit on this account"] },
+  ],
+};
+const REASONING = "ROAS rose because spend fell faster than revenue. Check whether the campaign that grew is the one whose users stay.";
+const CHAT_REPLY = [
+  { role: ChatRow.USER, text: "Why are signups down when ROAS is up?" },
+  { role: ChatRow.MEMORY_RECALL, memories: [
+    { id: "m_1a2b3c4d", memory_id: "preview-1", kind: "goal", title: "Target cost per signup is €12" },
+    { id: "m_5e6f7a8b", memory_id: "preview-2", kind: "decision", title: "Leave the Legacy brand campaign alone" },
+    { id: "m_9c0d1e2f", memory_id: "preview-3", kind: "status", title: "PMax · Freelancers launched 1 September" },
+  ] },
+  ...REPLY_PULLS.map((activity) => ({ role: ChatRow.ACTIVITY, activity })),
+  { role: ChatRow.ASSISTANT, text: "One thing before I write this up.", thinking: REASONING, thinkingStartedAt: 1000, thinkingEndedAt: 7000 },
+  { role: ChatRow.PAUSE_ANSWER, pause: REPLY_QUESTION, answers: { [REPLY_QUESTION.questions[0].question]: "Retention" } },
+  { role: ChatRow.MEMORY_NOTE, memories: [{ id: "m_77aa88bb", memory_id: "preview-4", kind: "finding", title: "PMax Android users leave within a week" }] },
+  { role: ChatRow.ASSISTANT, text: "Retention it is. **ROAS is up 14%, and that is the problem:** the campaign driving it brings in Android users who leave within a week. The brief is on the right. One change to approve below." },
+  { role: ChatRow.CHANGE_SET_CARD, changeSet: REPLY_CHANGE_SET },
+  { role: ChatRow.ASSISTANT, text: "The Legacy brand campaign (`Solo · Brand · Legacy`) stays untouched, as you asked in August.", at: Date.now() - 60_000 },
+];
+// A content run reads no connector: its folded line names its steps instead.
+const CONTENT_BURST = [
+  { id: "cb-1", kind: "context", tool: "fetch_brand_context", status: "success", title: "", meta: {} },
+  { id: "cb-2", kind: "context", tool: "fetch_topic_bank", status: "success", title: "", meta: { count: 18 } },
+  { id: "cb-3", kind: "web_search", status: "success", title: "balayage aftercare questions 2026", meta: { source_count: 6 } },
+  { id: "cb-4", kind: "image", status: "success", title: "A stylist's hands holding a printed brief", meta: {} },
+];
+const FAILED_BURST = [
+  REPLY_PULLS[0],
+  { id: "fb-gsc", kind: "data", status: "error", reason: "reauth_required", error: "Token has been expired or revoked.", title: "gsc_queries", source: "gsc", meta: { ...REPLY_WINDOW } },
+  REPLY_PULLS[3],
+];
+// An HTML brief part-way through: the title and two sections have closed.
+const BRIEF_SO_FAR = [
+  '<!doctype html><html><head><title>Signups brief</title><style>.kpi{display:grid}</style></head><body>',
+  "<h1>Signups are down. ROAS is up. Same campaign.</h1>",
+  '<section class="kpi"><h2>The decision</h2><p>Pause PMax &amp; keep brand search.</p></section>',
+  '<section><h2>Findings</h2><div class="card"><p>Android users from PMax',
+].join("");
+
 const ACTIVITIES = [
   contextActivity({ resume: false, blocks: { business_context: "…", user_context: "…", memory: "…", data_sources: "ga4, gsc", artifact_format: "html" } }, "context-1"),
   ...activitiesFromEvents(TOOL_TRAFFIC),
@@ -960,6 +1200,60 @@ const QUESTIONS_EDGES = {
       ],
     },
   ],
+};
+
+// A card after its answer (PauseCard's `answer`): what the person sent, in the
+// shape each card sends it. The same shapes the backend stores as an `answer`
+// row, so these are also what a reopened thread draws.
+const ANSWER_DIRECTION = { [QUESTIONS_DIRECTION.questions[0].question]: "Pivot to cheat sheets" };
+const ANSWER_DIRECTION_OTHER = {
+  [QUESTIONS_DIRECTION.questions[0].question]: "Keep the plan, but move the three cheat sheets to Sundays",
+};
+const ANSWER_QUICK = {
+  [QUESTIONS_QUICK.questions[0].question]: "TikTok",
+  [QUESTIONS_QUICK.questions[1].question]: "Saves, Follows",
+};
+// "Let Duct decide" sends every question back empty.
+const ANSWER_QUICK_LEFT = {
+  [QUESTIONS_QUICK.questions[0].question]: "",
+  [QUESTIONS_QUICK.questions[1].question]: "",
+};
+
+// The agent needs a source the project has not connected (RequestConnection).
+const CONNECTION_REQUEST = {
+  event: AgentEvent.CONNECTION_REQUIRED,
+  interrupt_id: "preview-connection",
+  connector_id: "gsc",
+  label: "Search Console",
+  reason: "To see which searches bring people to the pricing page, and which stopped.",
+  auth_kind: "oauth",
+  authorize_path: "/auth/google/authorize",
+};
+// What a reopened thread knows of it: the call it interrupted, nothing else.
+const CONNECTION_REQUEST_REPLAYED = {
+  event: AgentEvent.CONNECTION_REQUIRED,
+  connector_id: "gsc",
+  reason: CONNECTION_REQUEST.reason,
+};
+
+// The connector is authorized and has more than one property (SelectAccount).
+const ACCOUNT_REQUEST = {
+  event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  interrupt_id: "preview-account",
+  connector_id: "ga4",
+  label: "Google Analytics",
+  candidates: [
+    { account_id: "412338871", account_name: "Sictec — Web" },
+    { account_id: "398110254", account_name: "Sictec — App" },
+    { account_id: "301775620", account_name: "Sictec Schweiz (alte Property, nur lesen)" },
+  ],
+};
+const ACCOUNT_ANSWER = { account_id: "412338871", account_name: "Sictec — Web" };
+// Reopened: only the chosen account was stored, so it is the one chip.
+const ACCOUNT_REQUEST_REPLAYED = {
+  event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  connector_id: "ga4",
+  candidates: [ACCOUNT_ANSWER],
 };
 
 const TOOL_APPROVAL_LONG = {
@@ -1389,15 +1683,13 @@ const MODEL_CATALOGUE = {
     { id: "light", default_model: "gemini-3.5-flash-lite", jobs: ["research", "memory", "recap"] },
   ],
   image_models: [
-    { id: "gemini-3.1-flash-image", label: "Gemini 3.1 Flash Image", provider: "google_genai", default: true },
-    { id: "gemini-3-pro-image", label: "Gemini 3 Pro Image", provider: "google_genai" },
+    { id: "gemini-nano-banana-2.1", label: "Nano Banana 2.1", provider: "google_genai", default: true },
+    { id: "gemini-3-pro-image", label: "Nano Banana Pro", provider: "google_genai" },
     { id: "gpt-image-2.5-flare", label: "GPT Image 2.5 Flare", provider: "openai" },
   ],
   image_provider_order: ["google_genai", "openai", "xai"],
   video_models: [
-    { id: "veo-3.1-lite-generate-preview", label: "Veo 3.1 Lite", provider: "google_genai", default: true },
-    { id: "veo-3.1-fast-generate-preview", label: "Veo 3.1 Fast", provider: "google_genai" },
-    { id: "veo-3.1-generate-preview", label: "Veo 3.1", provider: "google_genai" },
+    { id: "gemini-omni-1.2-flash", label: "Gemini Omni 1.2 Flash", provider: "google_genai", default: true },
     { id: "bytedance/seedance-2.0-mini", label: "Seedance 2.0 Mini", provider: "openrouter", default: true },
     { id: "bytedance/seedance-2.5", label: "Seedance 2.5", provider: "openrouter" },
   ],
@@ -1483,9 +1775,9 @@ function TierSummaryScene({
   previewByTier,
   expanded = false,
   imagePick = "",
-  images = { provider: "google_genai", model: "gemini-3.1-flash-image", source: "env" },
+  images = { provider: "google_genai", model: "gemini-nano-banana-2.1", source: "env" },
   videoPick = "",
-  videos = { provider: "google_genai", model: "veo-3.1-lite-generate-preview", source: "env" },
+  videos = { provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" },
   providersById = MODEL_PROVIDERS,
 }) {
   const [open, setOpen] = useState(expanded);
@@ -1545,6 +1837,37 @@ function previewPost(slides, versions = {}) {
     hashtags: ["#HaircutConsultation"],
   };
 }
+// A post as the agent stores it, every kind of slide the template draws,
+// with the template's own sample pictures (written in, so nothing is fetched).
+const pictureOf = (at, cell) => {
+  const slide = SAMPLE_CAROUSEL.slides[at];
+  return (cell == null ? slide.media : slide.cells[cell].media).uri;
+};
+const TEMPLATE_POST_SLIDES = [
+  { slide_id: "slide-01", kind: "photo", caption_style: "hook", headline: "Your product photos are costing you sales", subtext: "3 fixes that take ten minutes", image_url: pictureOf(0) },
+  { slide_id: "slide-02", kind: "before-after", items: [
+    { label: "Indoor light turns it yellow", image_url: pictureOf(2, 0) },
+    { label: "Daylight keeps the true color", marker: "do", image_url: pictureOf(2, 1) },
+  ] },
+  { slide_id: "slide-03", kind: "collage", headline: "Four angles people save", items: [0, 1, 2, 3].map((i) => ({ label: SAMPLE_CAROUSEL.slides[3].cells[i].label, image_url: pictureOf(3, i) })) },
+  { slide_id: "slide-04", kind: "text", headline: "Lead with the photo\\npeople saved most", subtext: "Your customers already voted" },
+  { slide_id: "slide-05", kind: "photo", caption_style: "cap-pill", headline: "Try one fix on your best seller this week", image_prompt: "The candle packed in its box on a kitchen table, morning light" },
+];
+
+function TemplatePostScene() {
+  return (
+    <div className="h-[64rem] max-w-xl overflow-hidden rounded-xl border border-border">
+      <PostViewport
+        payload={{ ...previewPost(TEMPLATE_POST_SLIDES), carousel_template: "duct/artifacts/carousel@^1" }}
+        idle
+        onSendMessage={() => {}}
+        canPublish
+        onPublish={() => {}}
+      />
+    </div>
+  );
+}
+
 // The publish dialog over stubbed calls: `loading` never answers the reads,
 // the rest answer at once; Post now then sends (and never answers when
 // `sending`), so the sending and done states are one click away.
@@ -1552,9 +1875,12 @@ const PUBLISH_ACCOUNTS = [
   { id: 11, platform: "tiktok", username: "hairbyjo", display_name: "Jo Hair Studio", publisher: "zernio", publisher_label: "Zernio" },
   { id: 12, platform: "instagram", username: "hairbyjo", publisher: "zernio", publisher_label: "Zernio" },
 ];
-function PublishDialogScene({ loading = false, sending = false }) {
+function PublishDialogScene({ loading = false, sending = false, video = false }) {
   const post = {
     ...previewPost(DESIGN_SLIDES),
+    // A clip a model made: a TikTok draft of it lands without its caption or
+    // its AI-generated label, and the done state says so.
+    ...(video ? { post_type: "video", slides: [], slide_count: 0, video: { model: "veo-3.1-lite", generated: true } } : {}),
     caption: "Blunt bob or face-framing layers? Here's what each cut actually changes.\n\nSlide 3 is the question to ask your stylist before the scissors come out. Save it for your next appointment.",
     hashtags: ["#HaircutConsultation", "#BluntBob", "#FaceFramingLayers"],
     thumbnail_url: here("/art/mosaic/salve.webp"),
@@ -1593,6 +1919,12 @@ function PostVideoScene() {
       <PostVideo postId="p0" video={null} takes={[]} />
       <PostVideo postId="p1" video={takes[0]} takes={[{ ...takes[0], is_cut: true }]} />
       <PostVideo postId="p3" video={takes[1]} takes={takes} />
+      <PostVideo
+        postId="p4"
+        video={{ ...takes[0], duration_seconds: 3 }}
+        takes={[{ ...takes[0], duration_seconds: 3, is_cut: true }]}
+        words={{ hook: "Your product photos are costing you sales", close: "Save this for your next shoot" }}
+      />
     </div>
   );
 }
@@ -1659,6 +1991,83 @@ const SAMPLE_CHANGE_SET_REJECTED = {
   status: "rejected",
   updated_at: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
 };
+
+// Stored before the backend began handing a set like this back to the agent:
+// proposed, and not one change a click could approve. The property id was
+// left out, so every preview failed.
+const SAMPLE_CHANGE_SET_DEAD = {
+  change_set_id: "cs_5",
+  connector_type: "ga4",
+  account_name: "",
+  title: "Mark two events as key events",
+  context: "Checkout and trial start are counted as plain events, so no report shows them as conversions.",
+  status: "proposed",
+  source: "agent",
+  applied_by: "",
+  changes: [
+    { id: "c8", op_type: "mark_key_event", summary: "Mark checkout_complete as a key event", status: "pending", preview_error: "property_id is required" },
+    { id: "c9", op_type: "mark_key_event", summary: "Mark trial_start as a key event", status: "blocked",
+      guardrail_violations: ["Key events are changed by the owner only — set on this account"] },
+  ],
+};
+
+// Approved, then the apply never ran (the request failed between the two).
+const SAMPLE_CHANGE_SET_APPROVED = {
+  ...SAMPLE_CHANGE_SET,
+  change_set_id: "cs_6",
+  status: "approved",
+  changes: [
+    { id: "c10", op_type: "add_negative_keyword", diff: 'Add negative: "free crm template"', status: "approved" },
+    { id: "c11", op_type: "add_negative_keyword", diff: 'Add negative: "duct tape"', status: "approved" },
+  ],
+};
+
+// Two proposals to click on. Module-level like every card here: the card takes
+// a new `changeSet` object as a new card and would drop what the click left.
+const SAMPLE_CHANGE_SET_OFFLINE = { ...SAMPLE_CHANGE_SET, change_set_id: "cs_7" };
+const SAMPLE_CHANGE_SET_DECIDED = {
+  ...SAMPLE_CHANGE_SET,
+  change_set_id: "cs_8",
+  changes: SAMPLE_CHANGE_SET.changes.filter((c) => c.status === "pending"),
+};
+
+// The card's requests, failing. Module-level so each keeps its identity: the
+// card reads the stored row again whenever its `api` changes.
+function refuse(status) {
+  return () => Promise.reject(Object.assign(new Error("preview"), { status }));
+}
+// Nothing answers: the click fails and so does the read after it.
+const CHANGE_SET_API_OFFLINE = Object.freeze({
+  get: refuse(0), approve: refuse(0), apply: refuse(0), reject: refuse(0), rollback: refuse(0),
+});
+// Somebody rejected it on /execute first: the click is refused, and the row
+// the card reads back says where it stands. Until the click the read fails
+// like any other in /preview, so the card mounts as the proposal it was sent.
+const CHANGE_SET_DECIDED_ROW = {
+  id: "cs_8",
+  connector_type: "google_ads",
+  account_name: "Sictec — Search",
+  title: SAMPLE_CHANGE_SET.title,
+  context: SAMPLE_CHANGE_SET.context,
+  status: "rejected",
+  applied_by: "",
+  changes: [
+    { id: "c1", op_type: "add_negative_keyword", status: "rejected", preview: { diff: 'Add negative: "free crm template"' } },
+    { id: "c3", op_type: "add_negative_keyword", status: "rejected", preview: { diff: 'Add negative: "duct tape"' } },
+  ],
+};
+let decidedElsewhere = false;
+const CHANGE_SET_API_DECIDED = Object.freeze({
+  ...CHANGE_SET_API_OFFLINE,
+  approve: () => {
+    decidedElsewhere = true;
+    return refuse(409)();
+  },
+  get: () =>
+    decidedElsewhere
+      ? Promise.resolve({ ...CHANGE_SET_DECIDED_ROW, updated_at: new Date(Date.now() - 4 * 60 * 1000).toISOString() })
+      : refuse(0)(),
+});
 
 // What a plan records from the account's history (#224). Evidence strings are
 // the agent's own sentences, so they are shown as written.
@@ -2216,7 +2625,301 @@ const activityRows = () => [
   activityRow(40 * DAY, { target_type: "artifact", target_id: "a9", summary: "Created artifact “SEO audit — solobudget.app” (report)", data: { kind: "report", version: 1 } }),
 ];
 
+// An audit with nothing urgent in it: the story's audit with its problems
+// solved, no ranked priorities and no headline.
+const HEALTHY_AUDIT = {
+  ...STORY_AUDIT,
+  overall_score: 93,
+  score_band: "healthy",
+  headline: "",
+  key_signals: [],
+  top_priorities: [],
+  roadmap: [],
+  strategic_narrative: "",
+  categories: STORY_AUDIT.categories.map((c, i) => ({
+    ...c,
+    score: Math.max(c.score, 90),
+    fail_count: 0,
+    warn_count: i === 1 ? 2 : 0,
+    opp_count: 0,
+    findings: i === 1 ? c.findings.filter((f) => f.severity === "warn").slice(0, 2) : [],
+  })),
+};
+
+// A run that breaks the site-health artifact's data schema.
+const BROKEN_RUN = { site: "example.com", run: { at: "2026-11-02", pages_read: 12, pages_listed: 12 }, connected: [], score: { value: "93", band: "excellent", verdict: "" }, signals: [], areas: [], fixes: [], wins: [], story: "", crawl: null, plan: [] };
+
+// The carousel template (src/artifacts/carousel) and runs to draw it from:
+// its own sample, and the edges.
+const CAROUSEL = ARTIFACTS["duct/artifacts/carousel"];
+// The longest words the template takes, in a language with long ones.
+const CAROUSEL_LONG_RUN = {
+  lang: "de",
+  slides: [
+    {
+      kind: "photo",
+      headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt",
+      subtext: "A headline at the longest the template takes, in a language with long words, with a line under it that is long as well, so the words have to be set smaller to stay inside the safe box.",
+    },
+    { kind: "text", headline: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der Innenstadt", subtext: "The same words on a plain ground." },
+  ],
+};
+// A post being drafted: pictures described, not made yet.
+const CAROUSEL_DRAFT_RUN = {
+  lang: "en",
+  slides: [
+    { kind: "photo", caption: "whisper", headline: "the power of a bob", pending: "A woman with a chin-length bob laughing on a sunny street, shot on a phone" },
+    { kind: "collage", headline: "Which one is you?", cells: [{ label: "Warm", pending: "Gold jewelry on a wrist" }, { label: "Cool", pending: "Silver jewelry on a wrist" }, { label: "Neutral" }, {}] },
+    { kind: "editorial", headline: "Linen, again", subtext: "the shirt that goes with everything", pending: "A linen shirt on a hanger" },
+  ],
+};
+// A brand's version of the template: a deep primary, a light secondary, serif headlines.
+const BRAND_VALUES = brandValues({ ...SAMPLE_BRAND, headline: "serif" });
+
+function CarouselLookScene() {
+  const [on, setOn] = useState(true);
+  const [headline, setHeadline] = useState("serif");
+  return (
+    <div className="@container mx-auto max-w-3xl p-5">
+      <CarouselLook on={on} onOn={setOn} headline={headline} onHeadline={setHeadline} primary={SAMPLE_BRAND.primary} secondary={SAMPLE_BRAND.secondary} />
+    </div>
+  );
+}
+
+// A carousel template from a newer Duct: it runs along time, which this app cannot play yet.
+const STEPPED = { ...CAROUSEL, manifest: { ...CAROUSEL.manifest, id: "duct/artifacts/tap-through", stage: { sizes: ["1080x1920"], along: "steps", length: { "@path": "/steps" } } } };
+
+// The captioned-short template (src/artifacts/captioned-short), its sample
+// words over the preview's own clip.
+const SHORT = ARTIFACTS["duct/artifacts/captioned-short"];
+const SHORT_CLIP = { type: "resource_link", uri: "duct://assets/preview-clip", name: "preview-clip", mimeType: "video/mp4" };
+// The preview's clip is three seconds long, so the sample's nine are played at a third.
+const SHORT_SECONDS = 3;
+const scaled = (seconds) => Math.round((seconds * SHORT_SECONDS * 100) / SAMPLE_SHORT.duration) / 100;
+const SHORT_RUN = {
+  ...SAMPLE_SHORT,
+  duration: SHORT_SECONDS,
+  hook: { ...SAMPLE_SHORT.hook, until: scaled(SAMPLE_SHORT.hook.until) },
+  captions: SAMPLE_SHORT.captions.map((cue) => ({ ...cue, from: scaled(cue.from), to: scaled(cue.to) })),
+  shots: [{ from: 0, to: SHORT_SECONDS, media: SHORT_CLIP }],
+};
+
+function ShortScene({ run = SHORT_RUN }) {
+  // The clip's url on this origin, known only in the browser.
+  const [media, setMedia] = useState(null);
+  useEffect(() => setMedia({ [SHORT_CLIP.uri]: here(CLIP) }), []);
+  if (!media) return null;
+  return (
+    <div className="mx-auto max-w-md p-5">
+      <StageView artifact={SHORT} run={run} media={media} />
+    </div>
+  );
+}
+
+/** The export, run on a button: the clip with its words, as one MP4. Preview only. */
+function ShortExportScene() {
+  const [state, setState] = useState({ step: "idle" });
+  // What this browser records is known only in the browser.
+  const [type, setType] = useState(undefined);
+  useEffect(() => setType(recordType()), []);
+  async function save() {
+    setState({ step: "saving", done: 0, of: SHORT_SECONDS });
+    try {
+      const out = await exportClip({
+        artifact: SHORT,
+        run: SHORT_RUN,
+        media: { [SHORT_CLIP.uri]: here(CLIP) },
+        onProgress: (done, of) => setState({ step: "saving", done, of }),
+      });
+      setState({ step: "done", url: URL.createObjectURL(out.blob), type: out.type, bytes: out.blob.size, seconds: out.seconds });
+    } catch (e) {
+      setState({ step: "failed", why: `${e.code || "failed"}: ${e.detail || e.message}` });
+    }
+  }
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-4 p-5">
+      {type !== undefined && (
+        <p className="text-sm text-muted-foreground" data-record-type={type || "none"}>
+          {type ? `This browser records ${type}.` : "This browser records no MP4, so the export says so and records nothing."}
+        </p>
+      )}
+      <Button onClick={save} disabled={state.step === "saving"}>Save with the words on it</Button>
+      {state.step === "saving" && <p className="text-sm tabular-nums">Recording {state.done.toFixed(1)} of {state.of.toFixed(1)} s</p>}
+      {state.step === "failed" && <p role="alert" data-export="failed" className="text-sm text-destructive">{state.why}</p>}
+      {state.step === "done" && (
+        <div data-export="done" data-bytes={state.bytes} data-type={state.type} className="flex flex-col gap-2">
+          <video src={state.url} controls playsInline className="w-56 rounded-lg border border-border" />
+          <a href={state.url} download="captioned-short.mp4" className="text-sm underline">
+            {state.type} · {(state.bytes / 1e6).toFixed(1)} MB · {state.seconds.toFixed(1)} s
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What a stage would publish: every page drawn to a PNG at each of its
+ * sizes, through the same seek the player uses. Preview only; the publish
+ * flow takes these pictures from `captureStage` itself.
+ */
+function StageStills({ artifact, run, values }) {
+  const [sets, setSets] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        // Every size in one framing of the template, as the agent's
+        // render_slide draws a carousel slide.
+        const out = await captureSizes({ artifact, run, values, sizes: artifact.manifest.stage.sizes });
+        if (live) setSets(out);
+      } catch (e) {
+        if (live) setError(`${e.code || "failed"}: ${e.detail || e.message}`);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [artifact, run, values]);
+  if (error) return <p role="alert" className="p-5 text-sm text-destructive">{error}</p>;
+  if (!sets) return <p className="p-5 text-sm text-muted-foreground">Drawing every slide at every size…</p>;
+  return (
+    <div className="flex flex-col gap-6 p-5">
+      {sets.map(({ stage, frames }) => (
+        <section key={stage.size} data-stills={stage.size} className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">
+            {sizeRatio(stage.size)} <span className="text-muted-foreground">· {stage.size} · {frames.length} pictures</span>
+          </h3>
+          <div className="flex flex-wrap gap-3">
+            {frames.map(({ at, png }) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={at} alt={`Slide ${at + 1} at ${stage.size}`} src={`data:image/png;base64,${png}`} className="w-40 rounded-lg border border-border" />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export const SCENES = [
+  {
+    id: "stage-carousel",
+    group: "Artifacts",
+    title: "A carousel, drawn on a stage",
+    state: "the template's sample post: seven slides, every kind, two frame sizes",
+    note:
+      "The carousel template (src/artifacts/carousel) drawing its own sample. The slide is the template's page in a sandboxed frame at its true 1080 px width, scaled down to fit. What to check: the arrows, the dots, the arrow keys and a swipe all turn the page, and there is no arrow before the first slide or after the last; 9:16 and 4:5 redraw the same slide in the other frame, with the words still clear of the edges; on a photo slide the words sit over the darkened lower part of the picture; nothing here follows the app's theme, because a slide is the brand's.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-long",
+    group: "Artifacts",
+    title: "A carousel whose words are too long for the slide",
+    state: "edge: the longest headline and line the template takes, in German",
+    note: "Words that do not fit the safe box are set smaller a step at a time and stop at 44 px, the smallest a slide may carry. Check both slides at both sizes: no word is cut off, none runs under where TikTok draws its buttons (the right and the bottom at 9:16), and the second slide, a photo slide with no photo yet, has a quiet ground and not a broken picture.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={CAROUSEL_LONG_RUN} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-drafting",
+    group: "Artifacts",
+    title: "A carousel whose pictures are not made yet",
+    state: "drafting: each picture is still a description",
+    note: "Before its pictures are generated, each slide shows what its picture will be, in its place. The collage's fourth cell has no description at all and is a quiet ground. Check that the words of the post (the whisper caption, the collage title and labels) are drawn as they will publish, and that nothing reads as broken.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={CAROUSEL_DRAFT_RUN} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-carousel-brand",
+    group: "Artifacts",
+    title: "A brand's version of the carousel",
+    state: "the sample post in a brand's colors, serif headlines",
+    note: "The same template and the same post, with a brand's values: its primary color is the ground of text slides, the collage and the before and after; its secondary sits behind pill captions (the last slide); headlines are set in the serif. The ink on each color is worked out, never chosen, so it always reads. Words over photos stay white. Check the text slide (5) and the pill slide (7) at both sizes.",
+    render: () => (
+      <>
+        <div className="mx-auto max-w-md p-5">
+          <StageView artifact={CAROUSEL} run={SAMPLE_CAROUSEL} values={BRAND_VALUES} />
+        </div>
+        <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} values={BRAND_VALUES} />
+      </>
+    ),
+  },
+  {
+    id: "carousel-look",
+    group: "Brand",
+    title: "The brand's carousel look, in the Brand tab",
+    state: "switched on: a headline choice and the slides as they will look",
+    note: "One switch and one choice under the brand's two colors. Switched off, only the switch and its sentence show. Switched on, the preview is the template itself drawn with the brand's values: change Headlines and the first slide's headline changes typeface; the second slide's pills take the secondary color.",
+    render: () => <CarouselLookScene />,
+  },
+  {
+    id: "stage-carousel-stills",
+    group: "Artifacts",
+    title: "The pictures a carousel publishes",
+    state: "every slide of the sample, every kind, at 9:16 and at 4:5",
+    note: "Each picture was drawn by asking the template's page for that slide as a still and drawing the still in the app, which is the only way out of a sandboxed frame. What to check: there are seven pictures in each row; each matches the same slide in the player at that size; the photo slides carry their picture.",
+    render: () => <StageStills artifact={CAROUSEL} run={SAMPLE_CAROUSEL} />,
+  },
+  {
+    id: "stage-short",
+    group: "Artifacts",
+    title: "A short video with its words on screen",
+    state: "the template's sample words over the preview's clip",
+    note: "The captioned-short template (src/artifacts/captioned-short) on a stage along time. The clip is the app's own <video>; the words are the template's page in a sandboxed frame with a clear ground, laid over it. Press play: the hook stands for the first second, then three captions come and go with the clip (the preview's clip is three seconds long). Drag the slider: the clip and the words move together. What to check: the words are clear of the top, the bottom and the right, where TikTok draws its own; they follow no theme (look at it dark: the frame must not turn white).",
+    render: () => <ShortScene />,
+  },
+  {
+    id: "stage-short-long",
+    group: "Artifacts",
+    title: "A short video whose words are too long",
+    state: "edge: the longest hook and caption, in German",
+    note: "Words that do not fit are hyphenated, then set smaller, never under 44 px, and never out of their boxes: the hook keeps to the upper part of the frame and the caption to the lower.",
+    render: () => <ShortScene run={{ ...SHORT_RUN, lang: "de", hook: { text: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder, Lastenräder und Elektroroller in der ganzen Innenstadt", until: SHORT_SECONDS }, captions: [{ text: "Geschwindigkeitsbegrenzungen gelten auch für Lieferfahrräder und Elektroroller in der Innenstadt, sagt die Straßenverkehrsordnung", from: 0, to: SHORT_SECONDS }] }} />,
+  },
+  {
+    id: "stage-short-export",
+    group: "Artifacts",
+    title: "A short video saved with its words on it",
+    state: "one button: record the clip with the words over it",
+    note: "The export: every frame is asked of the template as a still, each stretch where the words do not change becomes one picture on a clear ground, and the clip is played onto a canvas under the right picture and recorded with its own sound. It takes as long as the clip. What to check: the saved video is an MP4, as long as the clip, and its words come and go where the preview's do.",
+    render: () => <ShortExportScene />,
+  },
+  {
+    id: "stage-contract-failed",
+    group: "Artifacts",
+    title: "A carousel whose slides break the template's contract",
+    state: "error: a slide of a kind the template has never heard of",
+    note: "The run is held to the template's data schema before anything is framed. Nothing is drawn from one that fails: the person is told, in a sentence.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={CAROUSEL} run={{ slides: [{ kind: "video", headline: "Not a kind of slide" }] }} />
+      </div>
+    ),
+  },
+  {
+    id: "stage-host-too-old",
+    group: "Artifacts",
+    title: "A template this app is too old to play",
+    state: "error: a stage along steps, a way of moving this app has not learned",
+    note: "A template from a newer Duct that moves in a way this app cannot drive (it turns pages and plays time). It is the app that is behind, not the template that is broken, so the person is told to update.",
+    render: () => (
+      <div className="mx-auto max-w-md p-5">
+        <StageView artifact={STEPPED} run={{ steps: 4 }} />
+      </div>
+    ),
+  },
   {
     id: "activity-page-trail",
     state: "every kind of line: an outside agent's edit with Undo, documents, folded scheduled runs, proposals, a failed post, a partial apply, applied changes with their trail, a linked tool, an undone edit, an older month",
@@ -3297,6 +4000,65 @@ export const SCENES = [
     ),
   },
   {
+    id: "questions-answered",
+    state: "a row picked · chips, one of them a multiple choice · an answer typed under Other · left to Duct · as a transcript row",
+    group: "QuestionsCard",
+    title: "The question card after its answer",
+    note: "The same card as a record, which is what the transcript keeps where the question was asked, live and on a reopened thread. The tint is gone, so nothing on it asks for anything; the pick keeps its mark and fill, every other option is dimmed and off, there are no buttons, and the strip at the foot says the answer was theirs. Typed under Other, the answer is text on the card, not a field. Left to Duct, nothing is marked and the strip says so. The last one is drawn through TranscriptRow, the way the chat draws it. Before 2026-12-09 the card vanished on its answer, and a reopened thread showed the question as a line of text with the answer as a bubble under it.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={QUESTIONS_DIRECTION} answer={ANSWER_DIRECTION} />
+        <PauseCard pause={QUESTIONS_QUICK} answer={ANSWER_QUICK} />
+        <PauseCard pause={QUESTIONS_DIRECTION} answer={ANSWER_DIRECTION_OTHER} />
+        <PauseCard pause={QUESTIONS_QUICK} answer={ANSWER_QUICK_LEFT} />
+        <TranscriptRow msg={{ role: ChatRow.PAUSE_ANSWER, pause: QUESTIONS_QUICK, answers: ANSWER_QUICK }} questionsTitle="Before I draft the week" />
+      </div>
+    ),
+  },
+  {
+    id: "tool-approval-answered",
+    state: "approved · skipped, a publish",
+    group: "ToolApproval",
+    title: "The approval card after the yes or the skip",
+    note: "What was asked stays readable and what the person was shown stays one click away, folded; the buttons and the footnote are gone and the strip says which it was. A publish folds once it is decided, because where and when are no longer the decision.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={TOOL_APPROVAL} answer={{ approved: true }} />
+        <PauseCard pause={PUBLISH_APPROVAL} answer={{ approved: false }} />
+      </div>
+    ),
+  },
+  {
+    id: "connection-request",
+    state: "waiting · connected · skipped · connected, on a reopened thread",
+    group: "ConnectionRequest",
+    title: "The agent asks for a source, and the card after the answer",
+    note: "Waiting, the card wears its tint and its buttons, and Skip is a real choice. Answered, it is a plain card with the question, the agent's reason and one line: you connected it, or you skipped it and Duct carried on. The last card is what a reopened thread can rebuild: the stored call names the connector and the reason, never the label, so the name comes from the connector's own.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={CONNECTION_REQUEST} onAnswer={() => {}} />
+        <PauseCard pause={CONNECTION_REQUEST} answer={{ connected: true }} />
+        <PauseCard pause={CONNECTION_REQUEST} answer={{ skipped: true }} />
+        <PauseCard pause={CONNECTION_REQUEST_REPLAYED} answer={{ connected: true }} />
+      </div>
+    ),
+  },
+  {
+    id: "account-select",
+    state: "waiting · chosen · skipped · chosen, on a reopened thread",
+    group: "AccountSelect",
+    title: "The agent asks which account, and the card after the pick",
+    note: "Waiting, pick a chip and Use this account comes on. Chosen, that chip keeps its fill, the others are dimmed and off, and the strip names the account and says it is saved to the project. Skipped, every chip is dimmed. A reopened thread stored only the account that was chosen, so that is the one chip it draws.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={ACCOUNT_REQUEST} onAnswer={() => {}} />
+        <PauseCard pause={ACCOUNT_REQUEST} answer={ACCOUNT_ANSWER} />
+        <PauseCard pause={ACCOUNT_REQUEST} answer={{}} />
+        <PauseCard pause={ACCOUNT_REQUEST_REPLAYED} answer={ACCOUNT_ANSWER} />
+      </div>
+    ),
+  },
+  {
     id: "activity-connected-tools",
     state: "checked · used · skipped · needs approval · too long to show · signed out · unreachable · the server's error · unknown tool · running",
     group: "AgentChat",
@@ -3595,7 +4357,7 @@ export const SCENES = [
     state: "thinking · thought for 6s · from history",
     group: "AgentChat",
     title: "The reasoning fold, with its clock",
-    note: "Three states of one row. Thinking, with the seconds ticking on this client's clock from the first reasoning token; done, saying how long it took before the first word of prose (measured, not a token estimate the client would have to make up); and rebuilt from history, where there is no clock and the row just says Reasoning. The text stays behind the chevron in every state — reasoning is there to be checked, not read by default.",
+    note: "Three states of one row, as the reply draws it when nothing came before it. Thinking, with the seconds ticking on this client's clock from the first reasoning token; done, saying how long it took before the first word of prose (measured, not a token estimate the client would have to make up); and rebuilt from history, where there is no clock and the row just says Reasoning. The text stays behind the chevron in every state: reasoning is there to be checked, not read by default. When the agent also read something, a finished reasoning is the last line of that burst instead (scene work-burst), so there is one place to look for how the answer was reached.",
     render: () => (
       <div className="max-w-xl space-y-4">
         <TranscriptRow msg={{ role: "assistant", text: "", thinking: "The window is 30 days; compare like with like before saying anything about the drop.", streaming: true, thinkingStartedAt: Date.now() - 4000 }} />
@@ -3691,11 +4453,58 @@ export const SCENES = [
     ),
   },
   {
+    id: "chat-reply",
+    state: "the question · what was read, folded · an answered question · what was kept · the answer · a change to approve",
+    group: "AgentChat",
+    title: "A reply, whole",
+    note: "One reply drawn the way the chat draws a thread (TranscriptRows), which is the thing to judge rather than any one row. One text edge: the reply, the reasoning, both cards and every line's label start at the same x, 1.5rem in, with icons in the gutter. One gap, 1rem, between every block. Sentences and cards stop at 28rem, about 68 characters. Two sizes, 14 and 12. Seven rows of work are one line once the answer is in: the logos, Read 4 sources, the dates once, what the check found; click it for the rows, where the first Analytics try that stopped for an account is folded into the pull that followed and the reply's reasoning is the last line. What to check: `__preview.aligned` on the labels and the prose, no line of prose over 75 characters, and nothing smaller than 12px.",
+    render: () => (
+      <div className="max-w-xl">
+        <TranscriptRows messages={CHAT_REPLY} />
+      </div>
+    ),
+  },
+  {
+    id: "work-burst",
+    state: "live · settled, folded · opened · a burst that read no source · one with a failure · a single row",
+    group: "AgentChat",
+    title: "A burst of work: rows while it happens, one line after",
+    note: "The same six rows three ways. Live, every row shows with its own window, because that is what is happening. Settled, they are one line. Opened, the rows come back without their dates (the line above said them once) and the reasoning joins them. A burst that read no connector (a content run reading the brand, the topic bank, the web) leads with how many steps and names the first three. A failure stays on the folded line as a count, so folding never hides that something went wrong. One row is never folded: it is already one line.",
+    render: () => (
+      <div className="max-w-xl">
+        <WorkBurst entries={REPLY_PULLS.filter((a) => a.id !== "cr-ga-wait")} settled={false} />
+        <WorkBurst entries={REPLY_PULLS.filter((a) => a.id !== "cr-ga-wait")} settled />
+        <WorkBurst
+          entries={REPLY_PULLS.filter((a) => a.id !== "cr-ga-wait")}
+          settled
+          defaultOpen
+          reasoning={{ text: REASONING, startedAt: 1000, endedAt: 7000 }}
+        />
+        <WorkBurst entries={CONTENT_BURST} settled />
+        <WorkBurst entries={FAILED_BURST} settled />
+        <WorkBurst entries={[REPLY_PULLS[0]]} settled />
+      </div>
+    ),
+  },
+  {
+    id: "brief-writing",
+    state: "an HTML brief part-way through · before its first heading has closed",
+    group: "InsightsWorkspace",
+    title: "The brief, being written",
+    note: "An HTML brief while it streams. The pane used to print the markup as it arrived, a screen of `<div class=…>` where the document was about to be. It now says what is readable: the brief's own title once its heading has closed, the section the agent is on, and the page's shape in skeleton, so the finished brief swaps texture for words. Only closed headings count: the second one has none yet, and shows a skeleton line where the title will be rather than half a sentence. A markdown brief still streams as itself.",
+    render: () => (
+      <div className="grid max-w-xl gap-6">
+        <div className="bg-card"><BriefWriting html={BRIEF_SO_FAR} className="px-6 py-5" /></div>
+        <div className="bg-card"><BriefWriting html={'<!doctype html><html><head><style>.kpi{display:grid}</style></head><body><h1>Signups are do'} className="px-6 py-5" /></div>
+      </div>
+    ),
+  },
+  {
     id: "activity-rows",
     state: "the context notice · pulls · a search · a page · a sub-agent · memory · sources · a document · a site read · a TikTok search, and one skipped · a publish declined · a publish",
     group: "AgentChat",
     title: "What the agent did, in the transcript",
-    note: "One row per tool call, where it happened. A run used to show none of this — a pull became a line in another tab, a search and an image became nothing — so the reader got ninety seconds of \"Working…\" and then a brief citing a source they never saw it open. One line each until you click: twelve sources would otherwise push the prose off the screen. Every row here is built by lib/toolActivity from recorded tool traffic, the same path a reopened thread takes.",
+    note: "One row per tool call, where it happened, each a TranscriptLine: the mark in the gutter, the label on the text edge, one line until you click. This is the plain list; in a chat the rows show while the agent works and fold to one line once the answer is in (scene work-burst). A run used to show none of this, so the reader got ninety seconds of Working and then a brief citing a source they never saw it open. Every row here is built by lib/toolActivity from recorded tool traffic, the same path a reopened thread takes.",
     render: () => (
       <div className="max-w-xl">
         <ActivityGroup activities={ACTIVITIES} />
@@ -3734,6 +4543,36 @@ export const SCENES = [
     ),
   },
   {
+    id: "activity-helpers",
+    state: "two helpers reading side by side",
+    group: "AgentChat",
+    title: "Helpers the agent brought in",
+    note: "Spawn: the agent names a helper, writes its task and picks what it may read. Each helper is one row; its own tool calls sit under it, indented, while it works. One is still reading, the other has reported back with a short summary.",
+    render: () => (
+      <div className="max-w-xl">
+        <ActivityGroup
+          activities={[
+            {
+              id: "s1", kind: "subagent", tool: "Spawn", status: "running", title: "Google Ads reader",
+              meta: { brief: "Read Google Ads spend and trials for November, by campaign.", capabilities: ["read_data"] },
+              children: [
+                { id: "s1a", kind: "data", status: "success", title: "google_ads_campaigns", source: "google_ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+                { id: "s1b", kind: "data", status: "running", title: "google_ads_search_terms", source: "google_ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+              ],
+            },
+            {
+              id: "s2", kind: "subagent", tool: "Spawn", status: "success", title: "Search Console reader",
+              meta: { summary: "Brand queries held at 2,140 clicks; non-brand fell 12% after Nov 14." },
+              children: [
+                { id: "s2a", kind: "data", status: "success", title: "gsc_queries", source: "gsc", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } },
+              ],
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
     id: "activity-images",
     state: "two images the agent drew",
     group: "AgentChat",
@@ -3763,7 +4602,7 @@ export const SCENES = [
           defaultOpen
           activities={[
             { id: "v1", kind: "video", status: "running", title: "A kettle comes to the boil on a stone counter, slow push-in, morning light", meta: {} },
-            { id: "v2", kind: "video", status: "success", title: "Steam curls off a mug held in two hands, handheld, eye level", meta: { videos: [CLIP], model: "veo-3.1-lite-generate-preview", duration_seconds: 8, cost_usd: 0.4 } },
+            { id: "v2", kind: "video", status: "success", title: "Steam curls off a mug held in two hands, handheld, eye level", meta: { videos: [CLIP], model: "gemini-omni-1.2-flash", duration_seconds: 8, cost_usd: 0.4 } },
             { id: "v3", kind: "video", status: "error", title: "A founder speaks to camera in a sunlit studio", meta: {}, error: "This model won't animate a first frame that shows a realistic person." },
           ]}
         />
@@ -3792,11 +4631,19 @@ export const SCENES = [
     ),
   },
   {
+    id: "post-template",
+    state: "every kind of slide, the last one's picture not made yet",
+    group: "PostViewport",
+    title: "A carousel post drawn by its template",
+    note: "A post made since carousels moved onto the template is drawn by it, in the stage player: 9:16 for TikTok and most platforms, 4:5 for Instagram, switched in the slide header. A post made before keeps the old engine's carousel (scene post-progress). Page through: a hook caption, a before and after with its marks, a collage, a statement whose typed \\n is a line break, and a pill caption whose picture is not made yet, which shows what it will be. No word is under 44 px or in the bottom band TikTok covers.",
+    render: () => <TemplatePostScene />,
+  },
+  {
     id: "post-video",
-    state: "no clip · one take · three takes, an older one publishing",
+    state: "no clip · one take · three takes, an older one publishing · a take the post has words for",
     group: "PostViewport",
     title: "A video post's clip and its takes",
-    note: "What a video post shows where a slideshow shows its slides. Before the first clip, an empty state that says what to do. With takes, the player shows one and the strip under it switches between them; watching a take and choosing it are two separate acts, so comparing never changes what publishes. The tick marks the take that goes out.",
+    note: "What a video post shows where a slideshow shows its slides. Before the first clip, an empty state that says what to do. With takes, the player shows one and the strip under it switches between them; watching a take and choosing it are two separate acts, so comparing never changes what publishes. The tick marks the take that goes out. The last is a post with a hook and a save line: Text on screen shows the take with them over it, and Save with the words on it records the two as one video and makes it the take that publishes (it needs a backend, so here it fails with a sentence).",
     render: () => <PostVideoScene />,
   },
   {
@@ -3808,6 +4655,66 @@ export const SCENES = [
     render: () => (
       <div className="h-[26rem] max-w-3xl overflow-hidden rounded-xl border border-border">
         <BriefPane loading />
+      </div>
+    ),
+  },
+  {
+    id: "brief-designed-report",
+    state: "a report the agent built · pins live",
+    group: "InsightsWorkspace",
+    title: "A report the agent built for one question",
+    note: "Priya asked when to stop Google Ads; no shipped report answers that, so the agent named four sections of Duct's own blocks and filled them (BuildReport). Duct built the layout and the schema; the data is the backend's fixture (lib/__fixtures__/designed-report.json), the same file both validators are tested on. Check: the verdict leads, the Change column is worked out by the app from cost and previous, and Comment drops a pin on any section that goes to the agent with the report's id, so it can revise this report.",
+    render: () => <DesignedReportScene />,
+  },
+  {
+    id: "brief-designed-report-scheduled",
+    state: "a report the agent built · refreshing weekly",
+    group: "InsightsWorkspace",
+    title: "The same report, set to refresh every Monday",
+    note: "After Refresh weekly: the bar says when the next numbers come, in the reader's language, and Manage goes to the Scheduled page, the one place a schedule is paused or deleted. Each Monday the agent fills the same four sections (the bar before it is set says only “Fresh numbers every Monday”: the sections staying put is what the reader assumes, and the longer line wrapped at 390px) for a window as long as this one and stores version 2, 3 and on; a run that does not fit stores nothing. Check: the bar is one line at 390px and never pushes the verdict below the fold.",
+    render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
+  },
+  {
+    id: "canvas-board",
+    state: "a report and a brief, one page",
+    group: "Canvas",
+    title: "The canvas board: everything a session wrote",
+    note: "The right pane of /canvas. Each document the session wrote is a frame at reading size, newest first, with a row of chips to jump between them once there are two. A report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”. The corner control opens the workspace’s own document view: versions, download, the weekly refresh. Check: no frame scrolls inside the page except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
+    render: () => <CanvasBoardScene />,
+  },
+  {
+    id: "canvas-board-writing",
+    state: "a brief arriving",
+    group: "Canvas",
+    title: "The canvas while a brief is being written",
+    note: "The live brief is the first frame, marked “being written”, above the documents already stored. When its closing tag lands it becomes a stored frame in the same place.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
+  },
+  {
+    id: "canvas-board-empty",
+    state: "nothing written yet",
+    group: "Canvas",
+    title: "The canvas before the session writes anything",
+    note: "No button, on purpose: what fills the board is the agent writing something, and the composer that asks for it is beside it. The copy says what will land here and the one thing to do with it.",
+    render: () => <CanvasBoardScene docs={[]} />,
+  },
+  {
+    id: "canvas-tabs",
+    state: "four sessions: working, needs you, started, blank",
+    group: "Canvas",
+    title: "The canvas's open sessions",
+    note: "One tab per session. The active one reports itself (a spinner while it works); the others are read from the conversation list. “Needs you” is an orange dot with the words for a screen reader, on a session parked on a question or stopped on a failure. A tab not yet stored is named by the question that started it; a blank one says “New session”. Closing a tab never stops its run. Check: titles truncate, the row scrolls sideways at 390px, and the plus stays reachable.",
+    render: () => <CanvasTabsScene />,
+  },
+  {
+    id: "canvas-start",
+    state: "a blank tab",
+    group: "Canvas",
+    title: "A blank canvas tab: say what you want done, or pick a session up",
+    note: "Nothing is created until Start: a tab opened and closed costs nothing on the person’s key. Below, the project’s recent sessions that are not already open, each with what it is doing. Check: at 390px the status never pushes the title to zero width.",
+    render: () => (
+      <div className="@container h-[40rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+        <CanvasStart recent={CANVAS_CONVERSATIONS} onStart={() => {}} onOpen={() => {}} />
       </div>
     ),
   },
@@ -4115,16 +5022,31 @@ export const SCENES = [
   },
   {
     id: "change-set-card",
-    state: "proposed with a blocked change · applied, auto-applied · applied with a change held for drift · rejected",
+    state: "waiting, one change left out · applied automatically · applied by the person, one change left out for drift · rejected",
     group: "ChangeSetCard",
     title: "The human review gate",
-    note: "The card an agent's proposed changes arrive inside, and the only place a change is approved, rejected or rolled back — so what it must always show is non-negotiable: the destructive flag, guardrail violations and preview errors in full, and whether a set arrived without a click. Check the status marks read as four distinct states at a glance (they were ✓ ✕ ↺ • as text until this pass) and that a long guardrail line wraps under its icon rather than beside it. The third card is an approval that went stale: the budget moved in Google Ads between approve and apply, so that row was held back and says why. The last two end on the person's own decision, \"You approved this\" or \"You rejected this\" with when, on a tinted strip: it is the one act in a thread only a human makes, so it reads as theirs, not as a badge that changed colour.",
+    note: "The card an agent's proposed changes arrive inside, and the only place a change is approved, rejected or rolled back, so what it must always show is non-negotiable: which change always asks, every guardrail breach and preview error in full, and whether a set arrived without a click. Two shapes. Waiting: the title, where, why in one sentence, only the changes a click will make, and a button that says what it does. The change a rule stopped is not struck out in the list; it is one Left out line under the buttons with the rule in full. Decided: one block, a mark and what happened, with the changes behind Show changes and Roll back beside it. The third card's approval went stale (the budget moved in Google Ads between approve and apply), so that change was left out and the strip says why. Before 2026-12-09 the waiting card had thirteen things to read for one decision and a decided card stayed at full height to say one.",
     render: () => (
       <div style={{ display: "grid", gap: 16 }}>
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET} />
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_APPLIED} />
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DRIFTED} />
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_REJECTED} />
+      </div>
+    ),
+  },
+  {
+    id: "change-set-card-stuck",
+    state: "nothing in it can be applied · approved, not applied yet · a click that will not go through · a click on a set decided elsewhere",
+    group: "ChangeSetCard",
+    title: "When a decision cannot land",
+    note: "The first card is a set stored with nothing a click could approve: it says it can't be applied in one line, Show changes opens each change with its reason, and there is no Approve, only Dismiss to clear it. On 2026-12-08 this card read Waiting for you with a live Approve that answered Nothing approvable and left the card as it was; the backend now hands such a proposal back to the agent instead of storing it. The second was approved and the apply never ran: its line says so and the one button is Apply 2 changes. Press Approve on the third: nothing answers, so a strip stays on the card and the button reads Try again. Press it on the fourth: someone rejected the set elsewhere, so the card says so in the quiet voice (nothing is left to retry) and redraws from the stored row, as rejected, with no buttons.",
+    render: () => (
+      <div style={{ display: "grid", gap: 16 }}>
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DEAD} />
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_APPROVED} />
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_OFFLINE} api={CHANGE_SET_API_OFFLINE} />
+        <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_DECIDED} api={CHANGE_SET_API_DECIDED} />
       </div>
     ),
   },
@@ -4174,7 +5096,7 @@ export const SCENES = [
           picks={MODEL_PICKS}
           previewByTier={MODEL_PREVIEW_OK}
           imagePick="gpt-image-2.5-flare"
-          images={{ provider: "google_genai", model: "gemini-3.1-flash-image", source: "env" }}
+          images={{ provider: "google_genai", model: "gemini-nano-banana-2.1", source: "env" }}
         />
         <TierSummaryScene
           picks={MODEL_PICKS}
@@ -4198,14 +5120,14 @@ export const SCENES = [
         <TierSummaryScene
           picks={MODEL_PICKS}
           previewByTier={MODEL_PREVIEW_OK}
-          videoPick="veo-3.1-generate-preview"
-          videos={{ provider: "google_genai", model: "veo-3.1-generate-preview", source: "env" }}
+          videoPick="gemini-omni-1.2-flash"
+          videos={{ provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" }}
         />
         <TierSummaryScene
           picks={MODEL_PICKS}
           previewByTier={MODEL_PREVIEW_OK}
           videoPick="bytedance/seedance-2.5"
-          videos={{ provider: "google_genai", model: "veo-3.1-lite-generate-preview", source: "env" }}
+          videos={{ provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" }}
         />
         <TierSummaryScene
           picks={MODEL_PICKS}
@@ -4379,6 +5301,14 @@ export const SCENES = [
     title: "While it sends",
     note: "Press Post now: the cover under a spinner, who it is going to, and what is being sent. The dialog cannot be dismissed until the scheduler answers. The done state is the publish-dialog scene after the same click: where it went, a link once live, and Done.",
     render: () => <PublishDialogScene sending />,
+  },
+  {
+    id: "publish-dialog-tiktok-draft",
+    state: "done · a generated clip saved as a TikTok draft",
+    group: "PublishModal",
+    title: "After a TikTok draft",
+    note: "Pick Save as a TikTok draft, then send. TikTok drops every post setting from a draft, so the done state says to paste the caption, with a button that copies it, and to turn on the AI-generated label for a clip a model made.",
+    render: () => <PublishDialogScene video />,
   },
   {
     id: "publish-review-dialog",
@@ -4690,56 +5620,6 @@ export const SCENES = [
       </div>
     ),
   },
-  // The growth report over fixtures: `reads` answers the GET with one state
-  // and the POST with the "generating" one, so every state is a URL.
-  ...[
-    ["no_sources", "nothing connected", "Growth report, nothing to read from", "Every source is a dashed chip with its reason; the panel sends the person to the Toolbox or to a scheduler. Nothing to click that would spend a model run."],
-    ["empty", "sources ready, never written", "Growth report, before the first run", "Ready sources are ticked by default and the one button writes the report. The line under it names what will be read and how long it keeps."],
-    ["generating", "a run writing, no earlier copy", "Growth report being written", "The status line names the sources being read and the skeleton has the loaded layout's shape, so the swap changes texture, not geometry."],
-    ["generating_with_old", "a run writing over a stale copy", "Refreshing a stale report", "The day-old report stays readable, dimmed, while the new one is written; the pickers are disabled for the run."],
-    ["fresh", "written three hours ago", "Growth report, fresh", "The whole report: verdict, KPIs with their deltas, a line, ranked bars, a table, a pie with its legend, signals, actions, and the gaps at the foot."],
-    ["stale", "written forty hours ago", "Growth report, stale", "Served as it is, with the status line saying how old it is and Refresh as the primary button. Nothing regenerates by itself."],
-    ["failed", "the run failed, no earlier copy", "Growth report run failed", "The failure is said in the backend's words with the validation problems under it, and Try again is right there."],
-    ["failed_with_old", "the run failed, an older copy exists", "Refresh failed, old report kept", "A failed refresh never takes away the report the person had; the error sits above it."],
-  ].map(([state, label, title, note]) => ({
-    id: `analytics-report-${state.replace(/_/g, "-")}`,
-    state: label,
-    group: "AnalyticsReport",
-    title,
-    note,
-    render: () => (
-      <div className="p-5">
-        <AnalyticsReport
-          projectId="preview"
-          onLinkAccounts={() => {}}
-          reads={{
-            get: async () => reportPayload(state),
-            generate: async () => reportPayload("generating", { report: reportPayload(state).report }),
-          }}
-        />
-      </div>
-    ),
-  })),
-  {
-    id: "growth-report-view",
-    state: "the stored report alone",
-    group: "GrowthReportView",
-    title: "A growth report, as the artifact library shows it",
-    note: "The same view the Analytics tab draws, with no pickers: this is what opens from the library and the artifact pane.",
-    render: () => <div className="p-5"><GrowthReportView report={GROWTH_REPORT} /></div>,
-  },
-  {
-    id: "growth-report-view-sparse",
-    state: "one KPI block and one gap",
-    group: "GrowthReportView",
-    title: "A report with one block",
-    note: "A run that could read one source writes one block and says what it could not check. The layout holds at the smallest count.",
-    render: () => (
-      <div className="p-5">
-        <GrowthReportView report={{ ...GROWTH_REPORT, blocks: GROWTH_REPORT.blocks.slice(0, 1), sources: GROWTH_REPORT.sources.slice(0, 1), could_not_check: ["Everything but Search Console: no other source was connected."] }} />
-      </div>
-    ),
-  },
   {
     id: "analytics-no-scheduler",
     state: "no scheduler connected",
@@ -4975,7 +5855,7 @@ export const SCENES = [
   },
   {
     id: "schedule-card-states",
-    state: "waiting on you, running, needs you, on release, paused",
+    state: "waiting on you, running, needs you, on release, a report refresh, paused",
     group: "ScheduleCard",
     title: "Scheduled: one card per schedule",
     note: "The Scheduled page. What runs and when, the host it runs on, the state it is in, the last run with its cost and a way into the conversation it left, and the history behind a fold. What to check: the badge never wraps under the name; Needs you says what to do and links there; a paused card shows no next run.",
@@ -5287,13 +6167,136 @@ export const SCENES = [
     render: () => <DeepAuditCard pages={0} hasModel onRun={() => {}} />,
   },
   {
-    id: "audit-report-v1",
+    id: "site-health-report",
     group: "Audit",
-    title: "SEO report (V1)",
-    state: "A full report, so the document decision can be seen",
+    title: "SEO report",
+    state: "Solo's audit: nine areas, five fixes, a plan",
     note:
-      "Solo's audit from the story: nine categories, every finding on a page with a value, five priorities, a three-phase plan. (The lead-magnet page shows the same audit as the document the agent hands over, AUDIT_REPORT_HTML in the story, in the briefs' language; scripts/shots captures that one straight from the HTML.) This is a printed thing rather than app chrome: it declares `color-scheme: light` and redefines the semantic tokens for its own subtree, so it looks the same in a dark app as in a light one. It used to take its ground from the theme while painting sixty fixed hexes inside it, which put the finding titles at 1.11:1 in dark. Open this scene in a DARK frame — that is the whole point of it.",
-    render: () => <AuditReportV1 data={STORY_AUDIT} />,
+      "The site-health artifact (src/artifacts/site-health) drawn from Solo's audit in the story, the same data the old thirteen-screen report was handed. What to check: the first screen holds the score, the verdict and five cards and nothing else; the first card is the largest; each problem appears once. The wheel is the artifact's own block, in a sandboxed frame: hover an arc on a phone-width frame and the caption names it. Open a door at the bottom: it opens in place, and a second door replaces the first. It follows the theme, so look at it dark too.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} />,
+  },
+  {
+    id: "site-health-report-pins",
+    group: "Audit",
+    title: "SEO report, with comment pins",
+    state: "two threads: one answered, one waiting",
+    note:
+      "Press Comment, click any part of the report, type, send: the comment goes to the agent with the part's address. Pin 1 has an answer; pin 2 pulses because Duct is still reading it. A pin sits at the spot it was dropped, as a fraction of its block, so resize the frame and it follows. In comment mode the report's own buttons do not fire. Tick resolves a thread and its pin goes.",
+    render: () => <PinnedReportScene />,
+  },
+  {
+    id: "site-health-report-busy",
+    group: "Audit",
+    title: "SEO report, while the agent is answering",
+    state: "the fix buttons wait",
+    note: "A fix was just handed to the agent, so there is nobody to hand a second one to. The buttons are disabled, not gone: a button that vanishes reads as a bug.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} busy />,
+  },
+  {
+    id: "site-health-report-healthy",
+    group: "Audit",
+    title: "SEO report, a site with nothing urgent",
+    state: "edge: no ranked fixes, no verdict, two findings",
+    note: "An audit that ranked no priorities and wrote no headline (an older report, or a small clean site). The cards are left out, not drawn empty; the page closes up; the doors still open what little was found.",
+    render: () => <SiteHealthReport data={HEALTHY_AUDIT} onFix={() => {}} />,
+  },
+  {
+    id: "site-health-report-stored",
+    group: "Audit",
+    title: "SEO report, nowhere to send a fix",
+    state: "no agent to ask: the cards have no button",
+    note: "An audit with no conversation to return to. The cards still say what to do; they do not offer a button that could do nothing.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} />,
+  },
+  {
+    id: "site-health-report-lead",
+    group: "Audit",
+    title: "SEO report, on the free-audit page",
+    state: "the offer to have the fixes done sits under the report",
+    note: "The free-audit page passes a lead token, and the offer the old report carried in its middle now follows the report. The offer paints its own fixed colours, so check it dark.",
+    render: () => <SiteHealthReport data={STORY_AUDIT} leadToken="preview" email="maya@example.com" onFix={() => {}} />,
+  },
+  {
+    id: "artifact-contract-failed",
+    group: "Audit",
+    title: "An artifact whose data breaks its contract",
+    state: "error: the run is not drawn at all",
+    note: "A run that does not match the artifact's data schema (here the score is a word and the band is one the schema has never heard of). Nothing is drawn from it: a block handed the wrong shape draws something plausible and wrong. The person is told and what to do.",
+    render: () => (
+      <div className="p-5">
+        <ArtifactView artifact={ARTIFACTS["duct/artifacts/site-health"]} run={BROKEN_RUN} />
+      </div>
+    ),
+  },
+  {
+    id: "search-growth-report",
+    group: "Reports",
+    title: "Search growth report",
+    state: "a full run: five numbers, a line, two tables, signals, actions",
+    note:
+      "The Search growth artifact (src/artifacts/search-growth) drawn from its sample run, through the same component a stored report opens in. The agent returned the numbers and the sentences; the layout is the artifact's. What to check: the verdict is the largest type on the page; the Change column is worked out by the app from two numbers the run carries, green up and red down; rankings is absent because this run has none (OpenSEO not connected), not drawn empty; what could not be checked is on the page, not behind a click. Narrow it to a phone: the tables scroll inside their card and the page does not.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_SAMPLE }} />
+    ),
+  },
+  {
+    id: "search-growth-report-quiet",
+    group: "Reports",
+    title: "Search growth report, a month where nothing moved",
+    state: "edge: the numbers, no tables, no signals, no actions",
+    note: "A run with a headline and nothing else to say. Every block with nothing in it is left out and the page closes up; the sources and what could not be checked stay.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/search-growth" }, structured_json: SEARCH_GROWTH_QUIET }} />
+    ),
+  },
+  ...[
+    ["growth-overview", GROWTH_OVERVIEW_SAMPLE, "Growth overview report", "a full run: four numbers, a line, channels, a table, posts, product numbers",
+      "The Growth overview artifact (src/artifacts/growth-overview) drawn from its sample run. What to check: channels show each one's share of the sessions listed, worked out by the app; the second strip of numbers (Product) sits under its own title; the search table's Change column is worked out from two numbers."],
+    ["social-posts", SOCIAL_POSTS_SAMPLE, "Social posts report", "a full run: posts ranked, views by platform, visits from social",
+      "The Social posts artifact (src/artifacts/social-posts). What to check: a post's title wraps rather than clips and its platform sits under it; Views by platform shows each platform's share of the total, not a pie."],
+    ["product-growth", PRODUCT_GROWTH_SAMPLE, "Product report", "a full run: a funnel, key events, friction and experiments",
+      "The Product artifact (src/artifacts/product-growth). What to check: each funnel step shows its share of the first; rage and dead clicks are percentages of the page's sessions; an experiment's status and result read as words, not as a number column."],
+    ["product-growth-quiet", PRODUCT_GROWTH_QUIET, "Product report, a month where nothing moved", "edge: the numbers alone",
+      "Every block with nothing in it is left out; the sources and what could not be checked stay."],
+  ].map(([id, run, title, state, note]) => ({
+    id: `${id}-report`,
+    group: "Reports",
+    title,
+    state,
+    note,
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: `duct/artifacts/${id.replace(/-quiet$/, "")}` }, structured_json: run }} />
+    ),
+  })),
+  {
+    id: "growth-report-stored-before",
+    group: "Reports",
+    title: "A growth report stored in the old shape",
+    state: "a report written in the block shape, read into its artifact",
+    note: "A Growth overview written as blocks and rows, the shape every growth report had until they became artifacts. lib/legacyGrowthReport.js reads it into a run of the Growth overview artifact, so there is one renderer. What to check: the numbers, the line, the channels, the queries, the posts, signals and actions all come through; nothing is drawn that the old report did not have.",
+    render: () => (
+      <StoredArtifactRun className="p-4" legacy artifact={{ meta: { template: "growth_overview" }, structured_json: GROWTH_REPORT }} />
+    ),
+  },
+  {
+    id: "growth-report-stored-unreadable",
+    group: "Reports",
+    title: "A growth report in the old shape that cannot be read",
+    state: "edge: no headline numbers to draw",
+    note: "An old report with no headline numbers cannot fill its artifact, so it is not drawn wrong: the verdict stays, and the person is told to refresh it.",
+    render: () => (
+      <StoredArtifactRun className="p-4" legacy artifact={{ meta: { template: "seo" }, structured_json: { ...GROWTH_REPORT, blocks: [] } }} />
+    ),
+  },
+  {
+    id: "artifact-run-newer",
+    group: "Reports",
+    title: "A report this version of the app does not know",
+    state: "edge: a tab left open across a release",
+    note: "The stored row names an artifact this build does not carry. It is not guessed at from its data: the person is told to reload.",
+    render: () => (
+      <StoredArtifactRun className="p-4" artifact={{ meta: { artifact_id: "duct/artifacts/not-yet" }, structured_json: {} }} />
+    ),
   },
   {
     id: "clone-dialog",
@@ -5449,6 +6452,13 @@ const SCHEDULES = [
   { ...SCHEDULE_BASE, id: "s5", name: "Plan on each release", cadence: "on_release", runs_this_month: 1, waiting: false,
     last: { at: "2026-11-06T14:12:00Z", outcome: "proposed", cost_usd: 0.11, conversation_id: "c5" },
     recent: [{ at: "2026-11-06T14:12:00Z", outcome: "proposed" }, { at: "2026-10-22T10:05:00Z", outcome: "proposed" }] },
+  { ...SCHEDULE_BASE, id: "s6", job: "insights.refresh_report", name: "When to stop Google Ads", runs_this_month: 2,
+    config: { report: "6c1f5d1e-group" }, timezone: "Europe/Madrid",
+    last: { at: "2026-11-09T08:12:00Z", outcome: "refreshed", cost_usd: 0.064, artifact_id: "6c1f5d1e-designed" },
+    recent: [
+      { at: "2026-11-09T08:12:00Z", outcome: "refreshed" }, { at: "2026-11-02T08:27:00Z", outcome: "failed" },
+      { at: "2026-11-02T08:11:00Z", outcome: "failed", will_retry: true },
+    ] },
   { ...SCHEDULE_BASE, id: "s4", name: "Paused experiment", enabled: false, next_run_at: null, cadence: "weekdays",
     runs_this_month: 1, mine: false, last: { at: "2026-11-03T08:05:00Z", outcome: "failed", reason: "rate_limited" },
     recent: [{ at: "2026-11-03T08:05:00Z", outcome: "failed" }, { at: "2026-11-02T08:05:00Z", outcome: "proposed" }] },

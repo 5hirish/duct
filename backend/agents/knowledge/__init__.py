@@ -7,6 +7,8 @@ SYSTEM prompt (never per-request data), so the cached prompt prefix stays
 byte-identical across sessions of the same mode.
 
 Add a pack: drop ``<name>.md`` here and list it in the agent's pack tuple.
+The desktop freeze carries every ``*.md`` in this folder (``datas`` in
+``duct_sidecar.spec``); a pack in any other format needs its own entry there.
 """
 
 from __future__ import annotations

@@ -53,8 +53,8 @@ which the marketing site uses too.
   CI: the `deploy` job in `.github/workflows/app.yml` on merge to main.
   `npm run deploy:cf` exists for the toolchain; never run it by hand.
 - PRs run `app-checks` (typecheck, `check:i18n`, the glossary check, vitest,
-  `check:parity`, build) and `app-layout` (`check:layout` and the agent smoke
-  test).
+  `check:parity`, build) and `app-layout` (`check:layout`,
+  `check:frame-policy`, `check:stills` and the agent smoke test).
 - **Security headers and the CSP** are `SECURITY_HEADERS` and
   `SCRIPT_SOURCES` in `next.config.mjs`, whose comments carry the why. A
   script from a new host means adding the host there. Every `srcDoc` iframe
@@ -62,7 +62,11 @@ which the marketing site uses too.
   added there also governs model-authored HTML. A frame that holds a page a
   model wrote also passes it through `withFramePolicy` (`lib/framePolicy.js`),
   which blocks every request the page could make; a new frame like that does
-  the same. Static assets get theirs from `public/_headers`.
+  the same. The header's `frame-src` stops such a page navigating itself to
+  another site, so a frame from a new host means adding it to
+  `FRAME_SOURCES`. `npm run check:frame-policy` (in the `app-layout` job)
+  holds both in Chromium and WebKit. Static assets get theirs from
+  `public/_headers`.
 
 ## Routes
 
@@ -76,6 +80,7 @@ before changing a route's flow, layout or copy.
 | `(auth)/` | The front door: the free audit (wide half), sign-in (narrow half); `desktop-auth/` relays OAuth codes to the shell |
 | `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
+| `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
@@ -93,6 +98,118 @@ out. Below the gate the first render must match the server's, so read browser
 state (`localStorage`, `isLocalBackendActive()`, `isMac()`) in an effect. The
 check's `ALLOWED` list claims a subtree reaches no backend; it is not a way to
 quiet the check.
+
+## Artifacts
+
+An artifact is one self-contained folder the app draws from a run of data;
+the audit's report is the first (`src/artifacts/site-health/`, #630). What
+the format is and why: [`docs/engineering/artifact-format.md`](../docs/engineering/artifact-format.md).
+The rules as code are `lib/artifactFormat.js`, and each artifact's own
+`AGENTS.md` says what must not change in it.
+
+- **An artifact is real files, and three generated ones follow them.** Edit
+  the folder, then `npm run artifacts:build`: it rewrites the folder's
+  `artifact.lock.json` (a hash of every file), `src/artifacts/index.gen.js`
+  (what the app imports) and `backend/agents/artifacts/_bundle.py` (what the
+  agent that fills it reads: the schema, the sample and the skills).
+  `check:artifacts`, in `check:parity`, fails when any is stale, the way
+  `check:i18n` holds the catalogues.
+- **The data is the contract.** A run is held to the folder's
+  `data.schema.json` before anything is drawn, and `ArtifactView` draws
+  nothing from one that fails. Change the run's shape in the schema, the
+  sample, the fixture runs and whatever builds the run (`lib/siteHealth.js`
+  for the audit) together. A field added later is optional. The backend
+  holds an agent's run to the same schema with a full validator, so the
+  schema may only use keywords `validate` enforces (`SCHEMA_KEYWORDS`); the
+  build refuses any other.
+- **A run quotes; the app works out.** A table column that shows a change
+  names two fields (`field` and `against`) and `DataTable` subtracts. A
+  number the model derived is not something a run carries.
+- **How to fill an artifact is a skill in its folder**
+  (`skills/<name>/SKILL.md`, named by the manifest's `skills`). Markdown
+  only; the build refuses a skill with anything else in it. Change it with
+  the schema, in the same commit.
+- **A carousel or a video is a `stage` on the manifest, never a new kind.**
+  `stageOf`, `stagePositions`, `SEEK` and `fromTemplate` in
+  `lib/artifactFormat.js` are the rules (#657,
+  [`artifact-stage.md`](../docs/engineering/artifact-stage.md)). The template
+  is one page (`app.kind: "static"`), framed by `host/StageView.jsx` at its
+  true size and moved by `lib/stageHost.js`. The first is
+  `src/artifacts/carousel/`. This app turns pages (`DRIVES`); time is not
+  played yet.
+- **A carousel post made since templates is drawn by one.** The post's
+  `carousel_template` names it; `lib/carouselRun.js` maps the agent's stored
+  slides onto the template's run, once, for the preview
+  (`components/content/TemplateSlides.jsx`) and for the agent's
+  `render_slide` (`ContentWorkspace`'s `renderWithTemplate`, which draws
+  every frame the template has and sends the rest as `sizes`). A post with
+  no template, or a slide the agent laid out itself (`kind: "design"`),
+  stays on the old engine (`SlidesCarousel`, `lib/slideDoc.js`);
+  `drawnByTemplate` decides, and the backend's `drawn_by_template` says the
+  same. The template's page loads nothing, so its pictures come as data:
+  URLs from `GET /content/posts/{id}/pictures`, one slide at a time.
+- **A stage along time is words over a clip.** The manifest's
+  `stage.under` names the run's clips (`stageUnder`); `host/TimeStage.jsx`
+  plays the first in its own `<video>` and lays the template's page over it
+  with a clear ground, sending the page the clip's time on every frame (one
+  seek in flight at a time). The page keeps no clock. The second template
+  is `src/artifacts/captioned-short/`. `lib/stageExport.js` saves one as an
+  MP4 by recording a canvas in real time: the clip must be a blob: url or on
+  this origin to be read back, so the app fetches it through
+  `GET /content/posts/{id}/clip`. A video post's own words map onto the
+  template in `lib/shortRun.js` (its hook, its save line); the saved file
+  goes back as a new take (`POST /content/posts/{id}/video/takes`).
+- **A brand's version of a template sets values, never code.** A project
+  keeps its carousel look in `content_brand.carousel` (the template by
+  range, the values), and each post a copy from the day it was made
+  (`carousel_look`): a post is always drawn with its own copy, so a later
+  change never redraws half of it. `lib/carouselBrand.js` works the values out from the
+  brand's two colours and holds a saved version to the template's own
+  `values.schema.json` through `fromTemplate`. One that fails is not used
+  and the template's own look is drawn. A colour ends up in a stylesheet,
+  so it is six hex digits at every step: the schema, the backend
+  (`agents/content/carousel_brand.py`) and the template's page.
+- **A picture of a stage comes from a still, and a still is refused whole.**
+  `lib/stageCapture.js` asks the page for each frame as markup and draws it in
+  the app's own document, where no frame policy applies. So `stillElement`,
+  `stillAttribute` and `stillCss` are an allowlist: add to them deliberately,
+  never strip and draw anyway. `npm run check:stills` (in the `app-layout`
+  job) runs the walk in Chromium and WebKit on stills that each try one way
+  out; add a case there with any rule you add. To see the pictures:
+  `/preview`, scene `stage-carousel-stills`.
+- **A block the app draws goes in `components/artifacts/blocks/`** and in
+  `BLOCKS` in `host/ArtifactView.jsx`. It takes `{ block, ctx }`, is written
+  in tokens and `@`-variants like any component, and gets a `/preview` scene.
+  A layout can name these blocks and cannot bring one.
+- **A block the artifact brings is a page under its `blocks/`**, drawn by
+  `host/OwnBlock.jsx` in a sandboxed frame under `withFramePolicy`. It talks
+  to the host in MCP Apps messages (`UI` in `lib/artifactFormat.js`), holds no
+  words of its own and requests nothing. The block that holds it shows the
+  same data as text when it fails. What a page writes back is clipped data,
+  never an instruction (`clipLog`).
+- **A built-in artifact's words are translated here**: its layout is English,
+  and a table beside `lib/artifactCopy.js` (`siteHealthCopy.js`,
+  `searchGrowthCopy.js`, `growthReportCopy.js`) maps each string to its `msg`. A test fails on a
+  layout string with no entry, and on an entry the layout no longer uses.
+- **A stored run is drawn by the artifact it names**
+  (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
+  `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
+  The layout comes from this build, never from the row, except for a report
+  the agent designed (`duct/artifacts/runtime`, `lib/designedReport.js`):
+  Duct wrote its layout and schema onto the row from catalogue blocks, and
+  `lib/__fixtures__/designed-report.json` holds the two validators to one
+  verdict.
+- **Every growth report is an artifact** (Search growth, Growth overview,
+  Social posts, Product), drawn by `ArtifactView` and nothing else. A report
+  stored in the old block shape is read into its template's artifact by
+  `lib/legacyGrowthReport.js` (`StoredArtifactRun`'s `legacy`); there is no
+  second renderer to add a block to. Their shared parts (`headline`,
+  `signals`, `actions`, `sources`, a series) stay the same shape in all four:
+  Home's tile reads any of them (`coverFrom`), and the backend's
+  `test_artifact_runs.py` fails when they drift.
+- **Its tests travel with it**: `tests/checks.json` says what must hold for
+  each fixture run, and `artifactFormat.test.js` runs every folder's, so a
+  change to a block that breaks an artifact fails `npm test`.
 
 ## Shared modules
 
@@ -296,7 +413,18 @@ Read it before changing any of them.
   workspace file of ~150 lines, not a new `*Chat.jsx`. Two forks of the chat
   had drifted 600 lines apart while rendering the same thing; a third had
   none of the fixes.
-- **A new pause is one entry in `workspace/PauseCard.jsx`.** The reducer, the
+- **A row or a card in the transcript is built from the kit**
+  (`workspace/Transcript.jsx`): `TranscriptLine` for what the agent did,
+  `TranscriptCard` for what asks or records a decision, each in a
+  `TranscriptBlock`. The kit owns the text edge, the gap, the 28rem measure
+  and the two sizes (14 and 12); a row never sets its own. A burst of calls
+  folds to one line once settled (`lib/transcript.js`, `workspace/WorkBurst`),
+  so a new activity kind needs words for its row, not a layout. `/preview`
+  scene `chat-reply` is the whole thing to judge; the rules are in
+  [`app-chat-transcript.md`](../docs/engineering/app-chat-transcript.md).
+- **A new pause is one entry in `workspace/PauseCard.jsx`, drawn in both
+  states**: waiting, and answered (`answer`), which the transcript keeps as a
+  row where it was asked, live and on a reopened thread. The reducer, the
   hook and the backend route already carry any pause event that arrives with
   an `interrupt_id`.
 - **A new protocol event goes in the reducer, with a fixture.**

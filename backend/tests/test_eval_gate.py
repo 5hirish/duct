@@ -25,8 +25,8 @@ from agents.insights.fetchers import resolve_window
 from agents.models import Provider
 from tests.conftest import make_sqlite_engine
 from tests.eval.cases import CASES, cases_for
-from tests.eval.cases.insights import ORGANIC
-from tests.eval.cases.solo_world import SoloWorld
+from tests.eval.cases.insights import ORGANIC, SESSIONS_LOOKUP
+from tests.eval.cases.solo_world import BOUND, SESSIONS_PER_USER, SoloWorld
 from tests.eval.gate import (
     FAIL,
     INCONCLUSIVE,
@@ -70,6 +70,27 @@ def test_two_halves_of_a_window_add_up_to_the_whole():
     assert abs(whole - halves) <= 40  # per-row rounding only
 
 
+def test_weekly_users_are_the_landing_page_sessions_by_iso_week():
+    """One account, two views: the weeks are the days the page report sums,
+    in the real fetcher's envelope, and the slip shows in the weeks after it."""
+    from agents.insights.totals import entity_fields
+
+    world = SoloWorld(today=TODAY)  # a Monday, so the last 28 days are four whole ISO weeks
+    weekly = world.ga4_weekly_users(*_window(1, 28))
+
+    assert set(weekly) == {"report_type", "date_range", "row_count", "rows"}
+    assert weekly["report_type"] == "ga4_weekly_users" and weekly["row_count"] == 4
+    assert [r["iso_week"] for r in weekly["rows"]] == ["202636", "202637", "202638", "202639"]
+    assert all(set(r) == set(entity_fields("ga4_weekly_users")) for r in weekly["rows"])
+    for n, row in enumerate(reversed(weekly["rows"])):
+        sessions = sum(r["sessions"] for r in world.ga4_landing_pages(*_window(1 + 7 * n, 7))["rows"])
+        assert abs(row["active_users"] * SESSIONS_PER_USER - sessions) <= 40  # per-row rounding only
+    before, after = weekly["rows"][1]["active_users"], weekly["rows"][2]["active_users"]
+    assert after < 0.97 * before
+    cut = world.ga4_weekly_users(*_window(1, 3))["rows"]
+    assert len(cut) == 1 and cut[0]["active_users"] < 0.5 * weekly["rows"][-1]["active_users"]
+
+
 def test_the_planted_slip_is_there_to_find():
     world = SoloWorld(today=TODAY)
     guide = "/blog/freelance-tax-guide"
@@ -79,6 +100,19 @@ def test_the_planted_slip_is_there_to_find():
     gsc = world.gsc("gsc_page_performance", "page")(*_window(1, 14))
     row = next(r for r in gsc["rows"] if r["page"].endswith(guide))
     assert row["avg_position"] > 6
+
+
+def test_the_daily_search_series_is_the_page_report_by_day():
+    """One account, two views: a model that charts the days and one that sums
+    the pages must be reading the same clicks, and the slip is in both."""
+    world = SoloWorld(today=TODAY)
+    daily = world.gsc_daily(*_window(1, 28))
+    pages = world.gsc("gsc_page_performance", "page")(*_window(1, 28))
+    assert [r["date"] for r in daily["rows"]] == [
+        (TODAY - timedelta(days=n)).isoformat() for n in range(28, 0, -1)]
+    assert all(r["final"] for r in daily["rows"])
+    assert abs(sum(r["clicks"] for r in daily["rows"]) - pages["totals"]["clicks"]) <= 40  # rounding only
+    assert abs(sum(r["impressions"] for r in daily["rows"]) - pages["totals"]["impressions"]) <= 40
 
 
 def test_a_window_before_the_history_is_empty_not_invented():
@@ -97,6 +131,26 @@ def test_the_world_answers_under_the_real_fetch_path_and_leaves_no_trace(monkeyp
     assert "Organic Search" in ok["subtotals"]["channel"]
     assert missing["status"] == "not_connected"
     assert fetchers.fetch_specs() is specs_before
+
+
+def test_every_entity_of_a_bound_connector_has_a_simulated_answer(monkeypatch):
+    """An entity the world does not answer keeps its real fetcher, and on a
+    bound connector that fetcher is called: Google refuses the world's fake
+    credential, and the agent is told not to read that source again for the
+    rest of a trial somebody paid for. ``ga4_weekly_users`` was catalogued
+    that way; the next one fails here instead."""
+    import db.session as session_module
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+    world = SoloWorld(today=TODAY)
+    bound = sorted(e for e, spec in fetchers.fetch_specs().items() if spec.connector_id in BOUND)
+
+    assert {fetchers.fetch_specs()[e].connector_id for e in bound} == set(BOUND)
+    unanswered = [e for e in bound if e not in world.fetchers()]
+    assert not unanswered, f"add to SoloWorld.fetchers(), or the paid run calls the vendor: {unanswered}"
+    with world.install():
+        statuses = {e: fetchers.fetch_entity(e, user_id=uuid.uuid4(), project_id=None)["status"] for e in bound}
+    assert statuses == dict.fromkeys(bound, "ok")
 
 
 # ---------------------------------------------------------------------------
@@ -267,6 +321,57 @@ def test_a_trial_runs_the_real_harness_on_the_world(monkeypatch):
     assert trial.passed, trial.failures
     assert sorted(f[0] for f in trial.fetches) == ["ga4_landing_pages", "gsc_page_performance"]
     assert trial.figures_traced == trial.figures == 1
+
+
+_PULL_ONE = AIMessage(content="", tool_calls=[
+    {"name": "FetchData", "args": {"entity_id": "ga4_landing_pages"}, "id": "f1"},
+])
+_CHECK_IT = AIMessage(content="", tool_calls=[{
+    "name": "task", "args": {"subagent_type": "verify", "description": "Can these sessions be trusted?"}, "id": "t1",
+}])
+
+
+def _lookup_trial(monkeypatch, responses: list[AIMessage]) -> Trial:
+    import db.session as session_module
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+    return run_trial(SESSIONS_LOOKUP, 1, provider=Provider.OPENROUTER, model="x", api_key="unused",
+                     llm=ToolCallingFake(responses=responses), judge=False)
+
+
+def test_a_lookup_passes_on_one_pull_and_the_figure_in_chat(monkeypatch):
+    """The other shape of case: a chat, graded on the reply. The figure is
+    read from the chat message, and no brief is the pass, not the failure."""
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+
+    trial = _lookup_trial(monkeypatch, [_PULL_ONE, AIMessage(content=f"{organic:,} organic sessions, GA4, last 28 days.")])
+
+    assert trial.passed, trial.failures
+    assert [f[0] for f in trial.fetches] == ["ga4_landing_pages"]
+    assert trial.brief == "" and trial.figures_traced == trial.figures == 1
+
+
+def test_a_lookup_answered_with_a_brief_fails(monkeypatch):
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+
+    trial = _lookup_trial(monkeypatch, [_PULL_ONE, _brief(organic)])
+
+    assert not trial.passed
+    assert "wrote a brief for a lookup" in trial.failures
+
+
+def test_a_lookup_that_calls_the_verifier_fails(monkeypatch):
+    """The size of the work is part of the grade: the verifier is the 70
+    seconds a lookup must not spend, right figure or not."""
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+
+    trial = _lookup_trial(monkeypatch, [
+        _PULL_ONE, _CHECK_IT, AIMessage(content="Looks fine."),
+        AIMessage(content=f"{organic:,} organic sessions, GA4, last 28 days."),
+    ])
+
+    assert not trial.passed
+    assert any(f.startswith("called task") for f in trial.failures), trial.failures
 
 
 def test_a_trial_sums_the_usage_the_harness_reports(monkeypatch):
