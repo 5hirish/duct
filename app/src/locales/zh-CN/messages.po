@@ -212,8 +212,8 @@ msgstr "{0, plural, other {显示其他发布者的 # 个更多内容}}"
 
 #. placeholder {0}: more.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Show # more} other {Show # more}}"
-msgstr "{0, plural, other {显示 # 个更多}}"
+#~ msgid "{0, plural, one {Show # more} other {Show # more}}"
+#~ msgstr "{0, plural, other {显示 # 个更多}}"
 
 #. placeholder {0}: group.items.length
 #: src/components/content/PlanList.jsx
@@ -227,8 +227,8 @@ msgstr "{0, plural, one {幻灯片已准备好发布。} other {所有 # 张幻�
 
 #. placeholder {0}: items.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
-msgstr "{0, plural, other {正在处理 # 项内容}}"
+#~ msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
+#~ msgstr "{0, plural, other {正在处理 # 项内容}}"
 
 #. placeholder {0}: res.tools
 #: src/components/connections/McpConnectDialog.jsx
@@ -751,6 +751,10 @@ msgstr "{more, plural, one {以及另外 # 个页面} other {以及另外 # 个�
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
 msgstr "首字节用时 {ms} ms"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "{n, plural, one {# more waiting} other {# more waiting}}"
+msgstr "{n, plural, other {还有 # 项等待中}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -1622,6 +1626,10 @@ msgstr "一个项目从一个网站开始。Duct 会读取它并起草其余部�
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "起草智能体遵循的配方。说明它适用于什么，然后编写规范。"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A report"
+msgstr "一份报告"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "A reusable recipe — structure, hook rules, image prompt rules — that the drafting agent follows for the media and channels you pick."
 msgstr "一个可复用的配方——结构、钩子规则、图片提示规则——起草智能体根据你选择的媒体和渠道遵循的。"
@@ -1641,6 +1649,10 @@ msgstr "保存的帖子会保留其幻灯片和数字，以便你在规划时使
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "计划会在设定的时间运行一个智能体，并把结果留给你来接受。它在创建它的后端上运行：Duct 云端，或在应用打开时的这台电脑。休眠过的笔记本电脑会在唤醒时补跑一次。"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A scheduled run"
+msgstr "一次计划运行"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run failed"
@@ -1803,7 +1815,6 @@ msgstr "活跃"
 
 #: src/app/(app)/activity/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
 msgstr "活动"
@@ -2071,6 +2082,10 @@ msgstr "所有 {0} 项检查均已通过"
 msgid "all accounts"
 msgstr "所有账户"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "All activity"
+msgstr "所有活动"
+
 #: src/app/(app)/execute/page.jsx
 msgid "All changes"
 msgstr "所有变更"
@@ -2088,8 +2103,8 @@ msgid "All documents in this thread"
 msgstr "此线程中的所有文档"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "All notes"
-msgstr "所有笔记"
+#~ msgid "All notes"
+#~ msgstr "所有笔记"
 
 #: src/components/models/UsagePanel.jsx
 msgid "all on your ChatGPT plan, no key charged"
@@ -2312,6 +2327,7 @@ msgstr "Apple 的 API 访问指南"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applied"
 msgstr "已应用"
 
@@ -2358,6 +2374,10 @@ msgstr "应用失败：{applyError}"
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr "立即应用"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Applying"
+msgstr "正在应用"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Applying changes…"
@@ -2844,6 +2864,10 @@ msgstr "正在生成分享预览…"
 #: src/components/content/PlanViewport.jsx
 msgid "Building your plan"
 msgstr "正在制定你的计划"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Built"
+msgstr "已构建"
 
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Built by"
@@ -4684,8 +4708,8 @@ msgstr "Duct 忘记了你的 Apify 令牌，并停止通过你的账户搜索。
 #~ msgstr "Duct 没有找到读者会注意到的内容，因此没有调用模型，也没有做任何改动。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct found nothing worth your time. Enjoy the quiet."
-msgstr "Duct 没有发现任何值得你关注的内容。享受这份宁静。"
+#~ msgid "Duct found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct 没有发现任何值得你关注的内容。享受这份宁静。"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -4720,8 +4744,8 @@ msgstr "Duct 正在等待你的回答"
 #~ msgstr "Duct 只保留读者会注意到的内容，并问你要讲哪些故事。你接受之前，计划不会改变。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
-msgstr "Duct 上次查看时间为 {lastChecked}，没有发现任何值得你关注的内容。享受这份宁静。"
+#~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct 上次查看时间为 {lastChecked}，没有发现任何值得你关注的内容。享受这份宁静。"
 
 #: src/components/insights/Desk.jsx
 msgid "Duct last looked {since}."
@@ -6046,8 +6070,8 @@ msgid "Hide {rightText}"
 msgstr "隐藏 {rightText}"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Hide activity"
-msgstr "隐藏活动"
+#~ msgid "Hide activity"
+#~ msgstr "隐藏活动"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
@@ -7497,6 +7521,7 @@ msgstr "需要处理"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskQueue.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
 msgstr "需要你"
@@ -8011,8 +8036,8 @@ msgid "Not available right now."
 msgstr "暂不可用。"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "Not confirmed yet"
-msgstr "尚未确认"
+#~ msgid "Not confirmed yet"
+#~ msgstr "尚未确认"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -8148,7 +8173,6 @@ msgstr "不真实"
 #~ msgstr "备注"
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/insights/desk/DeskQueue.jsx
 msgid "Notes"
 msgstr "备注"
 
@@ -8232,6 +8256,10 @@ msgstr "目前未连接任何内容。"
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected yet."
 msgstr "尚未连接任何内容。"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
+msgstr "没有计划中的任务。每周一在你打开任何内容之前，都会收到一份每周简报。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Nothing is waiting for you."
@@ -8334,8 +8362,8 @@ msgid "Nothing yet today"
 msgstr "今天暂无动态"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
-msgstr "暂无内容。每次同步、检查和变更都会在此处显示——包括发现的内容以及如何撤销。"
+#~ msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
+#~ msgstr "暂无内容。每次同步、检查和变更都会在此处显示——包括发现的内容以及如何撤销。"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Nothing yet. Fill in project settings, run an audit or ask the agent a question: what it learns lands here for you to keep or dismiss."
@@ -8362,6 +8390,11 @@ msgid "now"
 msgstr "现在"
 
 #: src/components/schedules/ScheduleCard.jsx
+msgid "Now"
+msgstr "现在"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgctxt "happening at this moment"
 msgid "Now"
 msgstr "现在"
 
@@ -9027,9 +9060,9 @@ msgstr "痛点、目标、动机..."
 msgid "Partially applied"
 msgstr "部分应用"
 
-#: src/components/execution/ChangeSetCard.jsx
-#~ msgid "Partly applied"
-#~ msgstr "部分应用"
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Partly applied"
+msgstr "部分应用"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Partly read"
@@ -9776,8 +9809,8 @@ msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
 msgstr "每页的狂点、无效点击、快速返回和脚本错误。"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "ran on its own"
-msgstr "独立运行"
+#~ msgid "ran on its own"
+#~ msgstr "独立运行"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Ran, proposed nothing"
@@ -10494,6 +10527,7 @@ msgid "Restricted API key"
 msgstr "受限 API 密钥"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "结果"
@@ -11035,6 +11069,10 @@ msgstr "正在扫描热门声音和钩子…"
 msgid "Scatter"
 msgstr "散点图"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Schedule a brief"
+msgstr "安排简报"
+
 #: src/components/content/PublishModal.jsx
 msgid "Schedule for"
 msgstr "定时发布于"
@@ -11052,6 +11090,7 @@ msgid "scheduled"
 msgstr "已安排"
 
 #: src/app/(app)/scheduled/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/contentEnums.js
 #: src/lib/contentSchedule.js
@@ -11275,6 +11314,10 @@ msgstr "安全检查加载失败。请刷新并重试。"
 #: src/app/(auth)/page.js
 msgid "Security verification"
 msgstr "安全验证"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "See all {total}"
+msgstr "查看全部 {total}"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
@@ -12152,8 +12195,8 @@ msgid "Still connecting to the session — try again in a moment."
 msgstr "仍在连接会话——请稍后重试。"
 
 #: src/components/insights/Desk.jsx
-msgid "Still open"
-msgstr "仍开放"
+#~ msgid "Still open"
+#~ msgstr "仍开放"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Still reading…"
@@ -13575,9 +13618,14 @@ msgstr "未经证实的说法"
 msgid "Untitled"
 msgstr "无标题"
 
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
 msgstr "无标题变更集"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Untitled document"
+msgstr "无标题文档"
 
 #: src/components/content/PostCard.jsx
 #: src/components/content/PostViewport.jsx
@@ -13594,11 +13642,12 @@ msgid "Untitled session"
 msgstr "未命名会话"
 
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled thread"
 msgstr "无标题话题"
 
-#: src/components/insights/Desk.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Up next"
 msgstr "接下来"
 
@@ -14003,6 +14052,10 @@ msgstr "观看"
 msgid "Watched to the end (%)"
 msgstr "观看至结束 (%)"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Watching"
+msgstr "正在关注"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Ways to start"
 msgstr "开始方式"
@@ -14285,6 +14338,10 @@ msgstr "向你展示的内容"
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "你的智能体在 Duct 中做什么"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "What’s done"
+msgstr "已完成"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "What’s Going Right"
@@ -14594,6 +14651,10 @@ msgstr "用以下语言给我写信"
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "以 Duct 的方法撰写简报并保存"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Writing"
+msgstr "正在撰写"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"

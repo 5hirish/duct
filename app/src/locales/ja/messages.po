@@ -227,8 +227,8 @@ msgstr "{0, plural, one {他のパブリッシャーからさらに#件表示} o
 
 #. placeholder {0}: more.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Show # more} other {Show # more}}"
-msgstr "{0, plural, other {# 件をさらに表示}}"
+#~ msgid "{0, plural, one {Show # more} other {Show # more}}"
+#~ msgstr "{0, plural, other {# 件をさらに表示}}"
 
 #. placeholder {0}: group.items.length
 #: src/components/content/PlanList.jsx
@@ -242,8 +242,8 @@ msgstr "{0, plural, other {全#枚のスライドの公開準備が完了しま�
 
 #. placeholder {0}: items.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
-msgstr "{0, plural, other {# 件の項目を処理中}}"
+#~ msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
+#~ msgstr "{0, plural, other {# 件の項目を処理中}}"
 
 #. placeholder {0}: res.tools
 #: src/components/connections/McpConnectDialog.jsx
@@ -830,6 +830,10 @@ msgstr "{more, plural, one {他 # ページ} other {他 # ページ}}"
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
 msgstr "最初のバイトまで{ms}ミリ秒"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "{n, plural, one {# more waiting} other {# more waiting}}"
+msgstr "{n, plural, one {他 # 件が待機中} other {他 # 件が待機中}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -1818,6 +1822,10 @@ msgstr "プロジェクトはサイトから始まります。Ductがそれを�
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "ドラフトエージェントが従うレシピ。適用対象を述べ、その後仕様を記述します。"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A report"
+msgstr "レポート"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr "下書きエージェントが従う、再利用可能なレシピ — スライド構造、キャプションスタイル、画像プロンプトルールなど。"
@@ -1841,6 +1849,10 @@ msgstr "保存した投稿はスライドと数値を保持するので、プラ
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "スケジュールは決まった時刻にエージェントを実行し、結果をあなたの承認待ちとして残します。作成したバックエンドで実行されます。Duct クラウド、またはアプリを開いている間のこのコンピュータです。スリープしていたノート PC は、起動したときに一度だけ追いつきます。"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A scheduled run"
+msgstr "予定された実行"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run failed"
@@ -2015,7 +2027,6 @@ msgstr "アクティブ"
 
 #: src/app/(app)/activity/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
 msgstr "アクティビティ"
@@ -2331,6 +2342,10 @@ msgstr "{0}件のチェックがすべてパスしました"
 msgid "all accounts"
 msgstr "すべての広告アカウント"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "All activity"
+msgstr "全アクティビティ"
+
 #: src/app/(app)/execute/page.jsx
 msgid "All changes"
 msgstr "すべての変更"
@@ -2353,8 +2368,8 @@ msgid "All documents in this thread"
 msgstr "このスレッド内のすべてのドキュメント"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "All notes"
-msgstr "すべてのメモ"
+#~ msgid "All notes"
+#~ msgstr "すべてのメモ"
 
 #: src/components/models/UsagePanel.jsx
 msgid "all on your ChatGPT plan, no key charged"
@@ -2593,6 +2608,7 @@ msgstr "AppleのAPIアクセスガイド"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applied"
 msgstr "適用済み"
 
@@ -2639,6 +2655,10 @@ msgstr "適用に失敗しました: {applyError}"
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr "今すぐ適用"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Applying"
+msgstr "適用中"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Applying changes…"
@@ -3194,6 +3214,10 @@ msgstr "共有プレビューを作成しています…"
 #: src/components/content/PlanViewport.jsx
 msgid "Building your plan"
 msgstr "プランを作成中"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Built"
+msgstr "作成済み"
 
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Built by"
@@ -5248,8 +5272,8 @@ msgstr "DuctはApifyトークンを削除し、あなたのアカウント経由
 #~ msgstr "読者の目に留まりそうなものが見つからなかったため、Duct はモデルを呼び出さず、何も変更しませんでした。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct found nothing worth your time. Enjoy the quiet."
-msgstr "Duct はあなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
+#~ msgid "Duct found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct はあなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -5284,8 +5308,8 @@ msgstr "Duct はあなたの回答を待っています"
 #~ msgstr "Duct は読者の目に留まるものだけを残し、どのストーリーを伝えるか尋ねます。承認するまでプランは変わりません。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
-msgstr "Duct は {lastChecked} に最後に確認しましたが、あなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
+#~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct は {lastChecked} に最後に確認しましたが、あなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
 
 #: src/components/insights/Desk.jsx
 msgid "Duct last looked {since}."
@@ -6764,8 +6788,8 @@ msgid "Hide {rightText}"
 msgstr "{rightText}を非表示にする"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Hide activity"
-msgstr "アクティビティを非表示"
+#~ msgid "Hide activity"
+#~ msgstr "アクティビティを非表示"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
@@ -8377,6 +8401,7 @@ msgstr "要修正"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskQueue.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
 msgstr "あなたが必要です"
@@ -8935,8 +8960,8 @@ msgstr "現在利用できません。"
 #~ msgstr "未確認"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "Not confirmed yet"
-msgstr "未確認"
+#~ msgid "Not confirmed yet"
+#~ msgstr "未確認"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -9084,7 +9109,6 @@ msgstr "真実ではない"
 #~ msgstr "注記"
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/insights/desk/DeskQueue.jsx
 msgid "Notes"
 msgstr "注記"
 
@@ -9180,6 +9204,10 @@ msgstr "現在、何も接続されていません。"
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected yet."
 msgstr "まだ何も接続されていません。"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
+msgstr "予定はありません。毎週月曜日、作業を始める前に週次ブリーフが届きます。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Nothing is waiting for you."
@@ -9310,8 +9338,8 @@ msgid "Nothing yet today"
 msgstr "本日はまだありません"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
-msgstr "まだ何もありません。すべての同期、チェック、変更はここに記録されます。何が見つかったか、そして元に戻す方法も含まれます。"
+#~ msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
+#~ msgstr "まだ何もありません。すべての同期、チェック、変更はここに記録されます。何が見つかったか、そして元に戻す方法も含まれます。"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Nothing yet. Fill in project settings, run an audit or ask the agent a question: what it learns lands here for you to keep or dismiss."
@@ -9348,6 +9376,11 @@ msgstr "今"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Now"
 msgstr "今"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgctxt "happening at this moment"
+msgid "Now"
+msgstr "現在"
 
 #: src/lib/mcpServers.js
 msgid "Now asks for a sign-in"
@@ -10088,9 +10121,9 @@ msgstr "ペインポイント、目標、モチベーション..."
 msgid "Partially applied"
 msgstr "部分的に適用済み"
 
-#: src/components/execution/ChangeSetCard.jsx
-#~ msgid "Partly applied"
-#~ msgstr "部分的に適用済み"
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Partly applied"
+msgstr "部分的に適用済み"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Partly read"
@@ -10889,8 +10922,8 @@ msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
 msgstr "レイジクリック、デッドクリック、クイックバック、スクリプトエラー（ページごと）。"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "ran on its own"
-msgstr "自動実行されました"
+#~ msgid "ran on its own"
+#~ msgstr "自動実行されました"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Ran, proposed nothing"
@@ -11654,6 +11687,7 @@ msgid "Restricted API key"
 msgstr "制限付きAPIキー"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "結果"
@@ -12231,6 +12265,10 @@ msgstr "トレンドのサウンドとフックをスキャン中…"
 msgid "Scatter"
 msgstr "散布図"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Schedule a brief"
+msgstr "ブリーフをスケジュール"
+
 #: src/components/content/PublishModal.jsx
 msgid "Schedule for"
 msgstr "予約日時"
@@ -12248,6 +12286,7 @@ msgid "scheduled"
 msgstr "スケジュール済み"
 
 #: src/app/(app)/scheduled/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/contentEnums.js
 #: src/lib/contentSchedule.js
@@ -12479,6 +12518,10 @@ msgstr "セキュリティチェックの読み込みに失敗しました。更
 #: src/app/(auth)/page.js
 msgid "Security verification"
 msgstr "セキュリティ認証"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "See all {total}"
+msgstr "全 {total} 件を表示"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
@@ -13472,8 +13515,8 @@ msgid "Still connecting to the session — try again in a moment."
 msgstr "セッションに接続中です。しばらくしてからもう一度お試しください。"
 
 #: src/components/insights/Desk.jsx
-msgid "Still open"
-msgstr "未解決"
+#~ msgid "Still open"
+#~ msgstr "未解決"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Still reading…"
@@ -15007,9 +15050,14 @@ msgstr "根拠のない通説"
 msgid "Untitled"
 msgstr "無題"
 
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
 msgstr "無題の変更セット"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Untitled document"
+msgstr "無題のドキュメント"
 
 #: src/components/content/PostCard.jsx
 #: src/components/content/PostViewport.jsx
@@ -15026,11 +15074,12 @@ msgid "Untitled session"
 msgstr "無題のセッション"
 
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled thread"
 msgstr "無題のスレッド"
 
-#: src/components/insights/Desk.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Up next"
 msgstr "次"
 
@@ -15459,6 +15508,10 @@ msgstr "視聴"
 msgid "Watched to the end (%)"
 msgstr "最後まで視聴 (%)"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Watching"
+msgstr "監視中"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Ways to start"
 msgstr "開始方法"
@@ -15781,6 +15834,10 @@ msgstr "表示された内容"
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "エージェントが Duct でできること"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "What’s done"
+msgstr "完了した項目"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "What’s Going Right"
@@ -16118,6 +16175,10 @@ msgstr "で私に書いてください"
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "Ductの手法でブリーフを作成して保存します"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Writing"
+msgstr "執筆中"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
