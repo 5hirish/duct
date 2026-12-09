@@ -195,7 +195,7 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.readonly",
     label: "Tag Manager",
-    why: "Reads containers, tags, triggers and variables to see how measurement is wired.",
+    why: "Reads your containers so you can pick one, and their tags and variables so a proposed change is shown beside what is there now.",
     access: "read",
     required: true,
     granted: true,
@@ -203,10 +203,18 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.edit.containers",
     label: "Tag Manager drafts",
-    why: "Stages measurement fixes in a container version. Staged only — nothing reaches your site until it is published.",
+    why: "Stages measurement fixes in a container workspace. Staged only — nothing reaches your site until it is published.",
     access: "write",
     required: false,
     granted: true,
+  },
+  {
+    scope: "tagmanager.edit.containerversions",
+    label: "Tag Manager versions",
+    why: "Saves a staged workspace as a container version, the step Tag Manager requires before anything can be published. A saved version is not live.",
+    access: "write",
+    required: false,
+    granted: false,
   },
   {
     scope: "tagmanager.publish",
