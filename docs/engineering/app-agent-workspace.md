@@ -14,6 +14,8 @@ workspaces"; this is the detail behind them.
   its own events and its copy.
 - The transcript has a fixed row vocabulary every agent gets for free. Live
   and replayed threads build the same rows.
+- Every row is laid out by one kit: one text edge, one gap, one measure, two
+  sizes. A burst of tool calls folds to one line once the answer is in.
 - The status row, the composer and the document pane each say what is
   happening in words, never by animation.
 - `npm run mock:agents` plus the smoke script drive all three workspaces with
@@ -153,6 +155,10 @@ height, which caps a document inside a pane that already has a size.
 - **A markdown brief gets a centred page** (`DocumentPage`), because `card` and
   `background` are the same white in the light theme and something has to say
   "document" next to the chat. An HTML brief is its own white page already.
+- **An HTML brief being written is not shown as markup.** `BriefWriting` draws
+  its title once the heading has closed, "Writing the brief · <section>" as
+  each section's heading lands (`writingProgress` in `lib/brief.js`), and the
+  page in skeleton. A markdown brief still streams as itself.
 - **The strip's two document controls are download and full screen.** The
   download saves the bytes the pane already holds (`briefFile` names the file,
   `lib/download.js` hands it to the browser), never a second fetch for content
@@ -160,12 +166,20 @@ height, which caps a document inside a pane that already has a size.
   the app's dialog. Reading mode keeps only the name, the download and the way
   out, and never grows tabs or a version picker.
 
+## The transcript's layout is one kit
+
+How a row looks is decided once, for every workspace: one text edge, one gap,
+one measure, two sizes, and a burst of tool calls that folds to one line when
+the answer is in. The rules, the parts and how to add a row are in
+[app-chat-transcript.md](app-chat-transcript.md).
+
 ## The transcript's row vocabulary
 
 A run is mostly tool calls, and a harness that renders none of them is a text
 box in front of a black box. `workspace/ActivityRow` draws one row per
 allowlisted call where it happened: connector logo and name, what it read, the
-window, the verdict. One line until clicked, with the kind's own detail behind
+window, the verdict. While the agent works the rows show; afterwards they sit
+behind the burst's one line (above). One line until clicked, with the kind's own detail behind
 the chevron (row counts, source chips with favicons, the picture, the
 sub-agent's answer) and, for a failure, the provider's own sentence plus the
 link that fixes it. It sits beside the other rows of the same register:
@@ -211,7 +225,7 @@ otherwise learn:
 | Row | Says |
 |---|---|
 | `WorkingIndicator` | The running step's label when the ladder has one; "Compacting context" or "Reconnecting" when the harness is doing that; otherwise a few rotating generic verbs. Generic on purpose: a verb naming a step the run is not on is a lie the reader can catch. Still under reduced motion |
-| `ThinkingBlock` | Folds the reasoning under "Thought for 6s", measured on this client between the first reasoning token and the first word of prose (`thinkingStartedAt` / `thinkingEndedAt` on the assistant row), never an estimated token count. A row from history has no clock and says "Reasoning" |
+| `ThinkingBlock` (`workspace/Reasoning`) | Folds the reasoning under "Thought for 6s", measured on this client between the first reasoning token and the first word of prose (`thinkingStartedAt` / `thinkingEndedAt` on the assistant row), never an estimated token count. A row from history has no clock and says "Reasoning". Once it is over and a burst came before the reply, it is the burst's last line (`ReasoningLine`) |
 | `Notice` dividers (`lib/agentSession.js`) | A compaction is a rule across the transcript that learns what it freed from the next thread-scoped `TOKEN_USAGE`, and folds the summary the backend sent (`summary` on `CONTEXT_COMPACTED`, an `EventKind.COMPACTED` row on replay) behind a chevron, in italic: the model's notes, not something said to the person. A run starting on a different model draws "Switched to …" from the `model_label` every `PIPELINE_STARTED` carries (`agents/models.run_model_fields`); replay draws it from the stored CONTEXT rows |
 
 Anything true of everything after it is a divider, not a bubble.
@@ -292,4 +306,5 @@ with Revoke, are tiles among their own sources on the Toolbox
   streams; a per-token parse of the whole reply brings the jitter back.
 
 The one thing to remember: a new agent is a ~150-line workspace over the
-shared hook, chat pane and rows, never a fork of them.
+shared hook, chat pane and rows, never a fork of them, and a new row is built
+from the transcript kit, never styled where it is written.

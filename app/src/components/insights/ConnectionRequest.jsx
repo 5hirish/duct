@@ -176,7 +176,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
           <Trans>Finish signing in in your browser, then come back and press “I’ve connected it”.</Trans>
         </p>
       )}
-      <p className="text-2xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         <Trans>Skipping is fine — Duct will say what it couldn’t check.</Trans>
       </p>
     </div>

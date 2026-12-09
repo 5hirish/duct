@@ -131,8 +131,9 @@ class ProposeChangesArgs(BaseModel):
     context: str = Field(
         default="",
         description=(
-            "Why these changes: the finding or reasoning behind them and the expected "
-            "impact. Shown to the user in the review card."
+            "Why these changes, in one sentence that leads with the figure the decision "
+            "turns on (\"€19.40 a signup against your €12 target\"). The user reads it at "
+            "the top of the review card, above the changes; the detail belongs in your reply."
         ),
     )
     changes: list[dict] = Field(
