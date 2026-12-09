@@ -251,8 +251,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
   built helper and is ignored by default.
 - **Duct's own recorder** (`src-tauri/src/recorder/`, `capabilities.recorder`,
-  #701) records a screen, a window or an app into an attached folder, on a
-  Mac with macOS 15 or later (`mac.rs`); every other platform compiles a
+  #701) records a screen, a window or an app into an attached folder, with
+  the person's voice as a file of its own, on a Mac with macOS 15 or later
+  (`mac.rs`, `mic.rs`); every other platform compiles a
   stand-in that answers "failed" (`other.rs`), so the capability files never
   differ. The plan and its slices:
   `docs/engineering/2026-12-09-shell-recorder-plan.md`. Four rules, each
@@ -274,10 +275,21 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     a link, which the window's guard turns into the stop (`bar_navigation`,
     tested). ⌘⇧2 is registered only while a recording runs.
 
+  A take is the video and the files beside it, named alike: the voice
+  (`.voice.mp4`, the mic alone, on a second stream because Apple's writer
+  would mix it into the video's sound) and the take file (`.take.json`,
+  `take_notes`), which holds how far apart the two began: known only while
+  recording. A voice needs a mic macOS has allowed and this Mac lists, or the
+  start is refused; a voice lost mid-take ends the take as failed, never as a
+  silent one. The meter (`recorder_level`) opens the mic on the first ask and
+  closes it when the page stops asking. `Info.plist` holds the sentence
+  macOS shows when it asks; without it macOS ends the app.
+
   `recorder` is true only in a development build until the camera's slice
   lands. Mac-only code is not compiled by CI: run `cargo test --lib recorder`
-  on a Mac after touching `mac.rs`, and
-  `cargo test --lib the_real_screen -- --ignored` to record the real screen.
+  on a Mac after touching `mac.rs` or `mic.rs`, and the three ignored tests
+  (`the_real_screen`, `the_real_voice`, `the_real_mic`, each with
+  `-- --ignored`) to record the real screen and hear the real mic.
   The capture crate's Swift bridge is built for macOS 13, and the app links
   it on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0
   with it (0.10.0). Do not lower it while that crate is linked.
@@ -297,8 +309,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
 - **`bundle` uses `deny_unknown_fields`**: a mistyped key fails the build, and
   a `"comment"` key fails with `Additional properties are not allowed`. Explain
   overlay settings here or in `README.md`. Keys are camelCase.
-- **Entitlements are per build:** `Entitlements.developerid.plist` is empty,
-  `Entitlements.selfhost.plist` carries the four keys embedded Python needs. An
+- **Entitlements are per build:** `Entitlements.developerid.plist` carries one
+  (the microphone, for the recorder's voice), `Entitlements.selfhost.plist`
+  adds the four keys embedded Python needs. An
   entitlement goes in the official file only beside a named binary that fails
   without it (history: `desktop-release.md`).
 - **Building needs the platform webview libraries** (`README.md`). The

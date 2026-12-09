@@ -25,11 +25,16 @@
 //! Like the editor's jobs, the page starts a recording and then asks how it
 //! is doing (`recorder_status`): asking keeps events out of the capabilities.
 //!
-//! What is here today is the first of three slices
-//! (docs/engineering/2026-12-09-shell-recorder-plan.md): the screen and the
-//! computer's sound. The mic, the camera and clicks answer "none" until their
-//! slices land, and `available` keeps the page's Record off outside a
-//! development build until the last one has.
+//! What is here today (docs/engineering/2026-12-09-shell-recorder-plan.md):
+//! the screen, the computer's sound, and the person's voice as a file of its
+//! own. The camera and clicks answer "none" until their slices land, and
+//! `available` keeps the page's Record off outside a development build until
+//! the last one has.
+//!
+//! A take is the video and the files beside it, named alike: the voice
+//! (`.voice.mp4`) and the take file (`.take.json`), which says what the files
+//! are and how far apart they began. That gap is known only while recording,
+//! which is why the shell writes it down.
 
 // Off a Mac only the stand-in runs, so the pick store, the phases and the
 // bar's names have no caller there. They are kept in one place rather than
@@ -39,6 +44,8 @@
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
+mod mic;
+#[cfg(target_os = "macos")]
 use mac as native;
 
 #[cfg(not(target_os = "macos"))]
@@ -46,6 +53,7 @@ mod other;
 #[cfg(not(target_os = "macos"))]
 use other as native;
 
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -141,8 +149,64 @@ impl Code {
 pub struct StartRequest {
     pub source: String,
     pub grant_id: String,
+    /// The mic to record, by the id `recorder_devices` listed; none for no voice.
+    #[serde(default)]
+    pub mic: Option<String>,
     #[serde(default)]
     pub sound: bool,
+}
+
+/// Where macOS stands on letting Duct use something (`AccessState` on the page).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Access {
+    Allowed,
+    NotYet,
+    Denied,
+}
+
+impl Access {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Access::Allowed => "allowed",
+            Access::NotYet => "not_yet",
+            Access::Denied => "denied",
+        }
+    }
+}
+
+/// One file of a take: where it goes on disk, and its path inside the folder.
+#[derive(Debug, Clone)]
+pub struct Target {
+    pub file: PathBuf,
+    pub rel: String,
+}
+
+/// The files one recording writes. The voice only when a mic is recorded.
+#[derive(Debug, Clone)]
+pub struct Take {
+    pub video: Target,
+    pub voice: Option<Target>,
+    pub notes: Target,
+}
+
+/// The names beside a video: `a.mp4` has `a.voice.mp4` and `a.take.json`.
+pub fn beside(video: &str, ending: &str) -> String {
+    format!("{}.{ending}", video.strip_suffix(".mp4").unwrap_or(video))
+}
+
+fn name_of(rel: &str) -> &str {
+    Path::new(rel).file_name().and_then(|name| name.to_str()).unwrap_or(rel)
+}
+
+/// The take file: what the files are, by name (they sit side by side), and
+/// how long after the video the voice began, in milliseconds. Negative when
+/// the voice began first.
+pub fn take_notes(video: &str, voice: Option<(&str, i64)>) -> Value {
+    let mut notes = json!({ "version": 1, "video": name_of(video) });
+    if let Some((file, after_ms)) = voice {
+        notes["voice"] = json!({ "file": name_of(file), "startsAfterMs": after_ms });
+    }
+    notes
 }
 
 /// One pick, kept until its Start. A new pick replaces the last: the person
@@ -224,6 +288,9 @@ fn view(phase: &Phase, now: Instant) -> Value {
 /// The tracks a request records, in the page's `Track` order.
 pub fn tracks(request: &StartRequest) -> Vec<&'static str> {
     let mut tracks = vec!["screen"];
+    if request.mic.is_some() {
+        tracks.push("mic");
+    }
     if request.sound {
         tracks.push("sound");
     }
@@ -305,17 +372,24 @@ pub fn available() -> bool {
     cfg!(debug_assertions) && native::supported()
 }
 
-/// What macOS lets Duct use: the mic, the camera, clicks. Their slices have
-/// not landed, so nothing is allowed and nothing is asked for.
+/// What macOS lets Duct use: the mic, the camera, clicks. The camera's and
+/// the clicks' slices have not landed, so those are never allowed.
 #[tauri::command(async)]
 pub fn recorder_access() -> Value {
-    json!({ "input": "not_yet", "camera": "not_yet", "mic": "not_yet" })
+    // Where nothing can record, nothing about the mic is asked or told.
+    let mic = if native::supported() { native::mic_access() } else { Access::NotYet };
+    json!({ "input": "not_yet", "camera": "not_yet", "mic": mic.as_str() })
 }
 
-/// Ask macOS for one of them, or open its pane. Nothing to ask for yet.
+/// Ask macOS for one of them: in place the first time, and after a refusal by
+/// opening the pane of System Settings that holds its switch. Answers once
+/// the person has; the page then reads `recorder_access` again. Only the mic
+/// today.
 #[tauri::command(async)]
 pub fn recorder_allow(kind: String) {
-    let _ = kind;
+    if kind == "mic" && native::supported() {
+        native::allow_mic();
+    }
 }
 
 /// Open Apple's picker and wait for the person's choice. Answers with what
@@ -325,18 +399,24 @@ pub fn recorder_pick(app: AppHandle) -> Result<Value, Value> {
     native::pick(&app).map_err(refusal)
 }
 
-/// The cameras and mics there are. None, until their slices land: the page
-/// then shows those pills as having no device.
+/// The cameras and mics there are, the Mac's own choice of mic first. No
+/// cameras until their slice lands: the page shows that pill as having none.
 #[tauri::command(async)]
 pub fn recorder_devices() -> Value {
-    json!({ "camera": [], "mic": [] })
+    let mics = if native::supported() { native::mics() } else { Vec::new() };
+    let mics: Vec<Value> = mics.into_iter().map(|(id, name)| json!({ "id": id, "name": name })).collect();
+    json!({ "camera": [], "mic": mics })
 }
 
-/// The mic's level now, for the meter. Silent until the mic's slice.
+/// The mic's level now, 0 to 1, for the meter. Listening starts with the
+/// first ask and ends by itself when the page stops asking, so the mic is
+/// open only while the set-up shows its meter.
 #[tauri::command(async)]
 pub fn recorder_level(mic: Option<String>) -> f64 {
-    let _ = mic;
-    0.0
+    if !native::supported() {
+        return 0.0;
+    }
+    native::mic_level(mic.as_deref())
 }
 
 /// Start recording the pick into the granted folder. Answers once it is
@@ -352,13 +432,20 @@ pub fn recorder_start(app: AppHandle, request: StartRequest) -> Result<(), Value
     let store = store().ok_or_else(|| refusal(Code::Failed))?;
     let grant = store.get(&request.grant_id).ok_or_else(|| refusal(Code::Revoked))?;
     let root = guard::root(&grant.path).map_err(|_| refusal(Code::Revoked))?;
-    let rel = file_name(&Local::now());
     // The same gate every write into a folder goes through: inside the
     // folder with links resolved, and never over a file that is there.
-    let file = guard::new_file(&root, &rel).map_err(|_| refusal(Code::Failed))?;
-    native::start(&app, &request, &file, &rel).map_err(refusal)?;
-    // Made by Duct here, so the agent may edit it later like any file it wrote.
-    let _ = store.touch(&grant.id, grants::now(), Some(rel));
+    let target = |rel: String| guard::new_file(&root, &rel).map(|file| Target { file, rel }).map_err(|_| refusal(Code::Failed));
+    let video = file_name(&Local::now());
+    let take = Take {
+        voice: request.mic.is_some().then(|| target(beside(&video, "voice.mp4"))).transpose()?,
+        notes: target(beside(&video, "take.json"))?,
+        video: target(video)?,
+    };
+    native::start(&app, &request, &take).map_err(refusal)?;
+    // Made by Duct here, so the agent may edit them later like any file it wrote.
+    for made in [Some(&take.video), take.voice.as_ref(), Some(&take.notes)].into_iter().flatten() {
+        let _ = store.touch(&grant.id, grants::now(), Some(made.rel.clone()));
+    }
     Ok(())
 }
 
@@ -407,6 +494,7 @@ pub fn stop_from_shortcut(app: &AppHandle) {
 pub fn shutdown(app: &AppHandle) {
     native::stop(app);
     native::settle();
+    native::mic_quiet();
 }
 
 #[cfg(test)]
@@ -446,6 +534,19 @@ mod tests {
             let windows = capability["windows"].as_array().expect("a capability names its windows");
             assert!(windows.iter().all(|w| w.as_str().is_some_and(|w| w != BAR_LABEL && !w.contains('*'))));
         }
+    }
+
+    #[test]
+    fn a_take_names_its_files_alike_and_says_how_they_line_up() {
+        let video = "recordings/2026-12-09 at 20.31.07.mp4";
+        assert_eq!(beside(video, "voice.mp4"), "recordings/2026-12-09 at 20.31.07.voice.mp4");
+        assert_eq!(beside(video, "take.json"), "recordings/2026-12-09 at 20.31.07.take.json");
+        // By name, not by path: the files sit side by side, wherever the folder is.
+        assert_eq!(take_notes(video, None), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
+        assert_eq!(
+            take_notes(video, Some((&beside(video, "voice.mp4"), 74))),
+            json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4", "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 } })
+        );
     }
 
     #[test]
@@ -509,6 +610,11 @@ mod tests {
         .unwrap();
         assert_eq!((request.source.as_str(), request.grant_id.as_str(), request.sound), ("p1", "g1", true));
         assert_eq!(tracks(&request), vec!["screen", "sound"]);
+
+        let voiced: StartRequest = serde_json::from_value(json!({ "source": "p1", "grantId": "g1", "mic": "BuiltInMicrophoneDevice", "sound": true })).unwrap();
+        assert_eq!(voiced.mic.as_deref(), Some("BuiltInMicrophoneDevice"));
+        // In the page's `Track` order: the voice comes before the computer's sound.
+        assert_eq!(tracks(&voiced), vec!["screen", "mic", "sound"]);
     }
 
     #[test]

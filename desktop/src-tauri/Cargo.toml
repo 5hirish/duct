@@ -112,6 +112,11 @@ screencapturekit = { version = "6.1", features = ["macos_15_0"] }
 # One shortcut that stops a recording from any app. Registered from Rust only
 # while a recording runs: no `global-shortcut:*` permission exists.
 tauri-plugin-global-shortcut = "2"
+# The microphone's permission and level meter (src/recorder/mic.rs) are asked
+# of AVFoundation through the Objective-C runtime. Both crates are already in
+# the tree under Tauri; naming them here adds no code to the build.
+objc2 = "0.6"
+block2 = "0.6"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # macOS routes a deep link to the already-running app; Windows and Linux instead

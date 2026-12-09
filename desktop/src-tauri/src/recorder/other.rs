@@ -8,7 +8,7 @@ use std::path::Path;
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::{Code, StartRequest};
+use super::{Access, Code, StartRequest, Take};
 
 pub fn supported() -> bool {
     false
@@ -18,9 +18,25 @@ pub fn pick(_app: &AppHandle) -> Result<Value, Code> {
     Err(Code::Failed)
 }
 
-pub fn start(_app: &AppHandle, _request: &StartRequest, _file: &Path, _rel: &str) -> Result<(), Code> {
+pub fn start(_app: &AppHandle, _request: &StartRequest, _take: &Take) -> Result<(), Code> {
     Err(Code::Failed)
 }
+
+pub fn mic_access() -> Access {
+    Access::NotYet
+}
+
+pub fn allow_mic() {}
+
+pub fn mics() -> Vec<(String, String)> {
+    Vec::new()
+}
+
+pub fn mic_level(_mic: Option<&str>) -> f64 {
+    0.0
+}
+
+pub fn mic_quiet() {}
 
 pub fn stop(_app: &AppHandle) {}
 

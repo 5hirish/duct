@@ -83,7 +83,7 @@ recorder. Four rules, each with a test:
 | Risk | Why it matters | How it is settled |
 |---|---|---|
 | The app must still open on macOS 12 | The capture library's own code targets macOS 13, and Duct supported 12 | Settled in slice 1: Duct's minimum is macOS 13 from 0.10.0. A Mac on 12 must not be offered that update |
-| Signed builds need two entitlements | Under Apple's hardened runtime the mic and camera are refused without them, silently | Add both to the official entitlements file, with the reason beside them |
+| Signed builds need two entitlements | Under Apple's hardened runtime the mic and camera are refused without them, silently | The mic's is in, with the voice. The camera's goes in with the camera |
 | CI compiles on Linux only | Mac-only code can rot unseen | A `cargo check` on a Mac runner, on pull requests that touch the recorder |
 | Does Input Monitoring need the restart? | Decides whether the clicks screen can return by itself | One minute at the Mac: flip the switch, choose Later, click |
 | No ffmpeg on the Mac | The camera cannot record | The Camera pill is off, with the reason, until ffmpeg is there |

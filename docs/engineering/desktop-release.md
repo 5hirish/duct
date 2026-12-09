@@ -1,6 +1,6 @@
 # Shipping the desktop app
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-09
 
 How a desktop release is signed, published and updated, and the traps that
 break one quietly. Read it before changing the release workflow, signing, the
@@ -42,8 +42,9 @@ cross-compile; a self-host build also freezes the backend per platform.
   a Developer ID Application certificate, which the notary also requires.
 - **The executable is named `desktop`**, after the Cargo package. Read it from
   the bundle's Info.plist rather than hardcode it.
-- **Entitlements are per build.** The official file is empty; the self-host
-  file holds the four exceptions embedded Python needs. Neither sandboxes.
+- **Entitlements are per build.** The official file holds one, the
+  microphone, for the recorder's voice; the self-host file adds the four
+  exceptions embedded Python needs. Neither sandboxes.
 
 **Why split them:** trimming the one shared file kept thin builds green and
 broke every self-host build at launch. Each key is a hole in the hardened

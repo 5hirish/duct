@@ -3,11 +3,11 @@
 <!--
   Entitlements for the official Developer ID (notarized DMG) build.
 
-  Deliberately empty, and that is the whole point of the file.
+  One entitlement, and keeping it at one is the whole point of the file.
 
   Notarization requires the hardened runtime, which Tauri enables. The hardened
   runtime is a set of restrictions; every entitlement here is a hole punched
-  back through it. A thin client needs none:
+  back through it. A thin client needs none of the code-signing exceptions:
 
     - The window is a WKWebView. Its JavaScript JIT runs in a separate,
       Apple-signed WebContent process with its own entitlements, not in ours —
@@ -32,9 +32,17 @@
   `tauri.selfhost.conf.json`. If a future official build embeds an interpreter
   again, take them from there rather than writing them from memory.
 
-  Keep this empty. An entitlement belongs here only with a named binary that
-  fails without it.
+  Keep it to what is listed. An entitlement belongs here only with a named
+  binary that fails without it.
 -->
 <plist version="1.0">
-<dict/>
+<dict>
+    <!-- The app itself, recording a person's voice (src/recorder/, issue #701).
+         Under the hardened runtime a process without this is handed silence
+         from the microphone, with no error and no prompt: the take would have a
+         voice file with nothing in it. It grants nothing by itself; macOS still
+         asks the person, and they can still say no. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+</dict>
 </plist>

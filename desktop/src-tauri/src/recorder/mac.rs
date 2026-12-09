@@ -9,11 +9,14 @@
 //!   this never lists a person's windows itself.
 //! - A window or an app carries only its own sound, a screen all of it. That
 //!   follows from the pick, so there is no setting for it.
+//! - Apple's writer mixes the mic into the video's one sound track. So the
+//!   voice gets a second stream of the same pick, as small and slow as a
+//!   stream may be, with a writer of its own: the mic alone, in its own file.
 //! - The file begins a moment after capture is asked to start (23 to 683 ms
 //!   in the test). Anything timed against the video is timed from the
 //!   writer's own start signal, never from the ask.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -28,7 +31,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 
-use super::{bar_navigation, bar_url, set_phase, tracks, BarNavigation, Code, Phase, Picks, Saved, StartRequest, BAR_LABEL};
+use super::{bar_navigation, bar_url, mic, set_phase, take_notes, tracks, Access, BarNavigation, Code, Phase, Picks, Saved, StartRequest, Take, BAR_LABEL};
 
 /// The first macOS whose writer saves a stream straight to a file.
 const FIRST_MACOS: u32 = 15;
@@ -58,17 +61,34 @@ struct Picked {
 
 static PICKS: Mutex<Picks<Picked>> = Mutex::new(Picks::new());
 
-/// The recording under way. The stream and its writer live here until the
-/// watcher sees the file finished, since dropping either ends the file early.
+/// The voice's stream is a picture nobody looks at: the smallest and slowest
+/// a stream may be, since only its mic is wanted.
+const VOICE_PICTURE: (u32, u32, u32) = (16, 16, 1);
+
+/// The recording under way. Each stream and its writer live here until the
+/// watcher sees the files finished, since dropping either ends a file early.
 struct Running {
     stream: SCStream,
     _output: SCRecordingOutput,
+    voice: Option<(SCStream, SCRecordingOutput)>,
     shared: Arc<Shared>,
+}
+
+impl Running {
+    fn stop_streams(&self) {
+        let _ = self.stream.stop_capture();
+        if let Some((voice, _)) = &self.voice {
+            let _ = voice.stop_capture();
+        }
+    }
 }
 
 struct Shared {
     /// When the writer said the file began: what the length is measured from.
     began: OnceLock<Instant>,
+    /// When the voice's writer said its file began. The gap between the two
+    /// is what lines the voice up with the picture.
+    voice_began: OnceLock<Instant>,
     /// When Stop was asked for, by the page, the bar or the shortcut.
     asked: OnceLock<Instant>,
     done: AtomicBool,
@@ -76,12 +96,16 @@ struct Shared {
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
 
-/// What the writer and the stream tell the watcher.
+/// What the writers and the stream tell the watcher.
 enum Event {
     Finished,
     Failed,
     /// The stream ended by itself: the window closed, the screen went away.
     StreamEnded,
+    VoiceFinished,
+    /// The voice's file stopped being written: the mic was unplugged, or
+    /// macOS took it away.
+    VoiceFailed,
 }
 
 /// ⌘⇧2, beside macOS's own ⌘⇧3 to 5 for screenshots.
@@ -196,8 +220,8 @@ impl SCStreamDelegateTrait for Ended {
 /// A stream of `filter` with Apple's writer on it, ready to start: the
 /// picture at its own size, the pointer in it, and the computer's sound when
 /// asked for. Never the mic: Apple's writer would mix it into the one sound
-/// track, so the voice gets a stream and a file of its own (the next slice).
-fn capture(filter: &SCContentFilter, size: (u32, u32), sound: bool, file: &Path) -> Result<(SCStream, SCRecordingOutput, Arc<Shared>, mpsc::Receiver<Event>), Code> {
+/// track, so the voice gets a stream and a file of its own (`voice_capture`).
+fn capture(filter: &SCContentFilter, size: (u32, u32), sound: bool, file: &Path, shared: &Arc<Shared>, tx: &mpsc::Sender<Event>) -> Result<(SCStream, SCRecordingOutput), Code> {
     let (width, height) = size;
     let config = SCStreamConfiguration::new()
         .with_width(width)
@@ -210,8 +234,6 @@ fn capture(filter: &SCContentFilter, size: (u32, u32), sound: bool, file: &Path)
         .with_captures_microphone(false);
 
     let output = SCRecordingOutputConfiguration::new().with_output_url(file).with_output_file_type(SCRecordingOutputFileType::MP4);
-    let shared = Arc::new(Shared { began: OnceLock::new(), asked: OnceLock::new(), done: AtomicBool::new(false) });
-    let (tx, rx) = mpsc::channel();
     let (began, finished, failed) = (shared.clone(), tx.clone(), tx.clone());
     let callbacks = RecordingCallbacks::new()
         .on_start(move || {
@@ -225,41 +247,115 @@ fn capture(filter: &SCContentFilter, size: (u32, u32), sound: bool, file: &Path)
         });
     let recording = SCRecordingOutput::new_with_delegate(&output, callbacks).ok_or(Code::Failed)?;
 
-    let mut stream = SCStream::new_with_delegate(filter, &config, Ended(tx));
+    let mut stream = SCStream::new_with_delegate(filter, &config, Ended(tx.clone()));
     stream.add_output_handler(Ignore, SCStreamOutputType::Screen);
     if sound {
         stream.add_output_handler(Ignore, SCStreamOutputType::Audio);
     }
     stream.add_recording_output(&recording).map_err(|_| Code::Failed)?;
-    Ok((stream, recording, shared, rx))
+    Ok((stream, recording))
 }
 
-pub fn start(app: &AppHandle, request: &StartRequest, file: &Path, rel: &str) -> Result<(), Code> {
+/// The voice: a second stream of the same pick that carries `mic` and
+/// nothing else worth keeping, with a writer of its own.
+fn voice_capture(filter: &SCContentFilter, mic: &str, file: &Path, shared: &Arc<Shared>, tx: &mpsc::Sender<Event>) -> Result<(SCStream, SCRecordingOutput), Code> {
+    let (width, height, fps) = VOICE_PICTURE;
+    let config = SCStreamConfiguration::new()
+        .with_width(width)
+        .with_height(height)
+        .with_fps(fps)
+        .with_shows_cursor(false)
+        .with_captures_audio(false)
+        .with_captures_microphone(true)
+        .with_microphone_capture_device_id(mic);
+
+    let output = SCRecordingOutputConfiguration::new().with_output_url(file).with_output_file_type(SCRecordingOutputFileType::MP4);
+    let (began, finished, failed) = (shared.clone(), tx.clone(), tx.clone());
+    let callbacks = RecordingCallbacks::new()
+        .on_start(move || {
+            let _ = began.voice_began.set(Instant::now());
+        })
+        .on_finish(move || {
+            let _ = finished.send(Event::VoiceFinished);
+        })
+        .on_fail(move |_reason| {
+            let _ = failed.send(Event::VoiceFailed);
+        });
+    let recording = SCRecordingOutput::new_with_delegate(&output, callbacks).ok_or(Code::Failed)?;
+
+    let mut stream = SCStream::new(filter, &config);
+    stream.add_output_handler(Ignore, SCStreamOutputType::Screen);
+    stream.add_output_handler(Ignore, SCStreamOutputType::Microphone);
+    stream.add_recording_output(&recording).map_err(|_| Code::Failed)?;
+    Ok((stream, recording))
+}
+
+pub fn mic_access() -> Access {
+    mic::access()
+}
+
+pub fn allow_mic() {
+    mic::allow();
+}
+
+pub fn mics() -> Vec<(String, String)> {
+    mic::devices()
+}
+
+pub fn mic_level(mic: Option<&str>) -> f64 {
+    mic::level(mic)
+}
+
+pub fn mic_quiet() {
+    mic::quiet();
+}
+
+pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(), Code> {
     let mut running = RUNNING.lock().map_err(|_| Code::Failed)?;
     if running.is_some() {
         return Err(Code::Busy);
     }
-    if free_bytes(file).is_some_and(|free| free < ROOM_TO_START) {
+    if free_bytes(&take.video.file).is_some_and(|free| free < ROOM_TO_START) {
         return Err(Code::NoSpace);
+    }
+    // A voice is recorded only from a mic this Mac has and macOS has allowed:
+    // asked for any other way, the capture would put macOS's prompt up
+    // itself, or record a take whose voice is silence.
+    if let Some(mic) = &request.mic {
+        if mic::access() != Access::Allowed || !mic::devices().iter().any(|(id, _)| id == mic) {
+            return Err(Code::Failed);
+        }
     }
     let picked = PICKS.lock().map_err(|_| Code::Failed)?.take(&request.source, Instant::now()).ok_or(Code::Failed)?;
 
-    let (stream, recording, shared, rx) = capture(&picked.filter, picked.size, request.sound, file)?;
+    let shared = Arc::new(Shared { began: OnceLock::new(), voice_began: OnceLock::new(), asked: OnceLock::new(), done: AtomicBool::new(false) });
+    let (tx, rx) = mpsc::channel();
+    let (stream, recording) = capture(&picked.filter, picked.size, request.sound, &take.video.file, &shared, &tx)?;
+    let voice = match (&request.mic, &take.voice) {
+        (Some(mic), Some(target)) => Some(voice_capture(&picked.filter, mic, &target.file, &shared, &tx)?),
+        _ => None,
+    };
+    // The meter has had the mic while the set-up was open; the take has it now.
+    mic::quiet();
 
     // The bar first: a recording with no visible Stop is one this module
     // does not make, so no bar, no recording.
     open_bar(app).map_err(|_| Code::Failed)?;
-    if stream.start_capture().is_err() {
+    let live = Running { stream, _output: recording, voice, shared: shared.clone() };
+    let started = live.stream.start_capture().is_ok() && live.voice.as_ref().is_none_or(|(voice, _)| voice.start_capture().is_ok());
+    if !started {
+        // Whichever did start is stopped, so nothing records without its bar.
+        live.stop_streams();
         close_bar(app);
         return Err(Code::Failed);
     }
     let _ = app.global_shortcut().register(stop_shortcut());
 
     set_phase(Phase::Recording { started: Instant::now() });
-    *running = Some(Running { stream, _output: recording, shared: shared.clone() });
+    *running = Some(live);
     drop(running);
 
-    let watch = Watch { app: app.clone(), shared, file: file.to_path_buf(), rel: rel.to_string(), grant_id: request.grant_id.clone(), tracks: tracks(request) };
+    let watch = Watch { app: app.clone(), shared, take: take.clone(), grant_id: request.grant_id.clone(), tracks: tracks(request) };
     std::thread::spawn(move || watch.until_done(&rx));
     Ok(())
 }
@@ -277,16 +373,15 @@ pub fn stop(_app: &AppHandle) {
         return; // already asked
     }
     set_phase(Phase::Saving);
-    let _ = running.stream.stop_capture();
+    running.stop_streams();
 }
 
-/// What the thread that waits on a recording holds: where the file is and
-/// whose it is, for the moment it ends.
+/// What the thread that waits on a recording holds: where the files are and
+/// whose they are, for the moment it ends.
 struct Watch {
     app: AppHandle,
     shared: Arc<Shared>,
-    file: PathBuf,
-    rel: String,
+    take: Take,
     grant_id: String,
     tracks: Vec<&'static str>,
 }
@@ -294,14 +389,31 @@ struct Watch {
 impl Watch {
     fn until_done(self, events: &mpsc::Receiver<Event>) {
         let mut ended_at: Option<Instant> = None;
+        let (mut video_whole, mut voice_whole, mut voice_lost) = (false, self.take.voice.is_none(), false);
         let outcome = loop {
             match events.recv_timeout(Duration::from_millis(250)) {
-                Ok(Event::Finished) => break Ok(()),
+                Ok(Event::Finished) => video_whole = true,
                 // The writer says why in a sentence of its own; the disk says it in a number.
-                Ok(Event::Failed) => break Err(if free_bytes(&self.file).is_some_and(|free| free < ROOM_TO_START / 16) { Code::NoSpace } else { Code::Failed }),
+                Ok(Event::Failed) => break Err(if free_bytes(&self.take.video.file).is_some_and(|free| free < ROOM_TO_START / 16) { Code::NoSpace } else { Code::Failed }),
                 Ok(Event::StreamEnded) => ended_at = ended_at.or(Some(Instant::now())),
+                Ok(Event::VoiceFinished) => voice_whole = true,
+                // A take that goes on without its voice is the silent
+                // recording nobody asked for. The picture is brought to its
+                // ending instead, and the take is told as failed.
+                Ok(Event::VoiceFailed) => {
+                    voice_lost = true;
+                    ended_at = ended_at.or(Some(Instant::now()));
+                    if let Ok(running) = RUNNING.lock() {
+                        if let Some(running) = running.as_ref() {
+                            running.stop_streams();
+                        }
+                    }
+                }
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => break Err(Code::Failed),
+            }
+            if video_whole && (voice_whole || voice_lost) {
+                break if voice_lost { Err(Code::Failed) } else { Ok(()) };
             }
             // Asked to stop, or ended by itself, and the writer has had its time.
             let since = self.shared.asked.get().copied().or(ended_at);
@@ -321,6 +433,9 @@ impl Watch {
         close_bar(&self.app);
 
         let saved = self.saved();
+        if saved.is_some() {
+            self.write_notes();
+        }
         let asked = self.shared.asked.get().is_some();
         set_phase(match (outcome, asked, saved) {
             (Ok(()), true, Some(file)) => Phase::Saved(file),
@@ -331,13 +446,35 @@ impl Watch {
         });
     }
 
-    /// The file as it ended up, if anything was written.
+    /// The video as it ended up, if anything was written, with the tracks
+    /// that really are on disk beside it.
     fn saved(&self) -> Option<Saved> {
-        let meta = std::fs::metadata(&self.file).ok().filter(|m| m.len() > 0)?;
+        let meta = std::fs::metadata(&self.take.video.file).ok().filter(|m| m.len() > 0)?;
         let began = self.shared.began.get().copied()?;
         let end = self.shared.asked.get().copied().unwrap_or_else(Instant::now);
         let modified_ms = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64);
-        Some(Saved { grant_id: self.grant_id.clone(), path: self.rel.clone(), seconds: end.saturating_duration_since(began).as_secs_f64(), tracks: self.tracks.clone(), modified_ms })
+        let voice = self.voice().is_some();
+        let tracks = self.tracks.iter().copied().filter(|track| *track != "mic" || voice).collect();
+        Some(Saved { grant_id: self.grant_id.clone(), path: self.take.video.rel.clone(), seconds: end.saturating_duration_since(began).as_secs_f64(), tracks, modified_ms })
+    }
+
+    /// The voice's file and how long after the video it began, in
+    /// milliseconds, when there is a voice on disk.
+    fn voice(&self) -> Option<(&str, i64)> {
+        let target = self.take.voice.as_ref()?;
+        std::fs::metadata(&target.file).ok().filter(|m| m.len() > 0)?;
+        let (video, voice) = (self.shared.began.get()?, self.shared.voice_began.get()?);
+        let after = if voice >= video { voice.duration_since(*video).as_millis() as i64 } else { -(video.duration_since(*voice).as_millis() as i64) };
+        Some((&target.rel, after))
+    }
+
+    /// The take file, beside the video. Never over a file that is there.
+    fn write_notes(&self) {
+        use std::io::Write;
+        let notes = take_notes(&self.take.video.rel, self.voice());
+        if let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&self.take.notes.file) {
+            let _ = file.write_all(notes.to_string().as_bytes());
+        }
     }
 }
 
@@ -444,7 +581,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("take.mp4");
 
-        let (stream, _recording, shared, events) = capture(&filter, (display.width() * 2, display.height() * 2), true, &file).unwrap();
+        let shared = Arc::new(Shared { began: OnceLock::new(), voice_began: OnceLock::new(), asked: OnceLock::new(), done: AtomicBool::new(false) });
+        let (tx, events) = mpsc::channel();
+        let (stream, _recording) = capture(&filter, (display.width() * 2, display.height() * 2), true, &file, &shared, &tx).unwrap();
         stream.start_capture().expect("the stream starts");
         std::thread::sleep(Duration::from_secs(2));
         stream.stop_capture().expect("the stream stops");
@@ -455,5 +594,47 @@ mod tests {
         let bytes = std::fs::metadata(&file).unwrap().len();
         println!("{bytes} bytes in {}", file.display());
         assert!(bytes > 10_000);
+    }
+
+    /// The voice beside the picture, against the real screen and the real
+    /// mic: two files, each whole, and the gap between their starts known.
+    /// Ignored by default: it needs what the test above needs, and the
+    /// microphone allowed for whatever runs the tests.
+    ///
+    ///   cargo test --lib the_real_voice -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn the_real_voice_is_a_file_of_its_own() {
+        assert_eq!(mic::access(), Access::Allowed, "the microphone is allowed for this terminal");
+        let (mic, name) = mic::devices().into_iter().next().expect("a microphone");
+        let content = SCShareableContent::get().expect("Screen Recording is allowed for this terminal");
+        let display = content.displays().into_iter().next().expect("a screen, unlocked");
+        let filter = SCContentFilter::create().with_display(&display).with_excluding_windows(&[]).build();
+        let dir = tempfile::tempdir().unwrap();
+        let (video, voice) = (dir.path().join("take.mp4"), dir.path().join("take.voice.mp4"));
+
+        let shared = Arc::new(Shared { began: OnceLock::new(), voice_began: OnceLock::new(), asked: OnceLock::new(), done: AtomicBool::new(false) });
+        let (tx, events) = mpsc::channel();
+        let (stream, _recording) = capture(&filter, (display.width() * 2, display.height() * 2), false, &video, &shared, &tx).unwrap();
+        let (second, _voice_recording) = voice_capture(&filter, &mic, &voice, &shared, &tx).unwrap();
+        stream.start_capture().expect("the stream starts");
+        second.start_capture().expect("the voice's stream starts");
+        std::thread::sleep(Duration::from_secs(2));
+        stream.stop_capture().expect("the stream stops");
+        second.stop_capture().expect("the voice's stream stops");
+
+        let (mut video_whole, mut voice_whole) = (false, false);
+        while !(video_whole && voice_whole) {
+            match events.recv_timeout(SAVE_WAIT).expect("both writers said their file was whole") {
+                Event::Finished => video_whole = true,
+                Event::VoiceFinished => voice_whole = true,
+                Event::Failed | Event::VoiceFailed => panic!("a writer failed"),
+                Event::StreamEnded => {}
+            }
+        }
+        let gap = shared.voice_began.get().unwrap().saturating_duration_since(*shared.began.get().unwrap());
+        println!("{name}: {} bytes of voice, begun {} ms after the video", std::fs::metadata(&voice).unwrap().len(), gap.as_millis());
+        assert!(std::fs::metadata(&voice).unwrap().len() > 1_000);
+        assert!(std::fs::metadata(&video).unwrap().len() > 10_000);
     }
 }

@@ -17,5 +17,11 @@
          macOS app, App Store or not. -->
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.business</string>
+
+    <!-- What macOS shows when Duct first asks for the microphone
+         (src/recorder/mic.rs, issue #701). Without this key macOS ends the app
+         the moment it asks. English only: a bundle carries no other language. -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Duct records your voice when you record a video with the microphone on.</string>
 </dict>
 </plist>
