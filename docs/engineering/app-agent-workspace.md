@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
@@ -16,7 +16,7 @@ workspaces"; this is the detail behind them.
   and replayed threads build the same rows.
 - Every row is laid out by one kit: one text edge, one gap, one measure, two
   sizes. A burst of tool calls folds to one line once the answer is in.
-- The status row, the composer and the document pane each say what is
+- The working line, the composer and the document pane each say what is
   happening in words, never by animation.
 - `npm run mock:agents` plus the smoke script drive all three workspaces with
   no backend.
@@ -104,16 +104,26 @@ are the component halves of the same week.
   for their badge (`DeskLists`, the audit history); the desk routes `paused`
   and `failed` threads to "Needs you" (`lib/desk.js`).
 
-## The status row and the composer
+## The working line and the composer
 
-**The header says what is happening, with a clock**:
-`Working · 1m 12s · Collecting source data`. That is the phase, the elapsed
-time, and the step in progress (or "Reconnecting to the model (2/4)",
-"Compacting context"). A retry counts down (`retrying.until`, anchored on this
-client's clock at receipt). The phase label (`role="status"`) is the one live
-region in each chat shell; streaming tokens and the rotating
-`PipelineProgress` subtitle stay silent, because announcing them talks over
-the user.
+**The pane has no header: its state shows in place, and only while there is
+one.** The header bar named the page, repeated the composer's mode and read
+"Ready" for most of its life, so it went (2026-12-09).
+
+| The agent is | What shows it |
+|---|---|
+| Working | The line under the last row: what it is doing, and a clock after three seconds (`WorkingIndicator`). A reply or a thought being written replaces it |
+| Retrying a model, or compacting | The same line, in those words; a retry counts down (`retrying.until`, anchored on this client's clock at receipt) |
+| Connecting or reconnecting | The composer, where Stop goes, and a strip in the transcript when the link dropped |
+| Waiting for the person | The card |
+| Idle | Nothing |
+
+A condition the run is under (a rate-limited tier, "Not remembering", a mode
+stepped down for the model) is a quiet line above the composer, there only
+when it is true. The phase (`role="status"`, visually hidden) is the one live
+region in each chat shell. It carries no clock, and streaming tokens and the
+rotating `PipelineProgress` subtitle stay silent, because announcing them
+talks over the user.
 
 **The composer** (`workspace/ChatInput`) is the desk composer's card: text on
 top, then a footer.

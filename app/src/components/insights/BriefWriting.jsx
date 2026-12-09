@@ -68,7 +68,7 @@ export default function BriefWriting({ html = "", className = "" }) {
         ) : (
           <Skeleton className="h-6 w-1/2" />
         )}
-        {/* Not a live region: the chat's status row already announces that
+        {/* Not a live region: the chat's live region already announces that
             the agent is working, and a section name per heading would talk
             over the person. */}
         <p className="flex items-center gap-2 text-xs text-muted-foreground">

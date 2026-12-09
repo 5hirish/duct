@@ -405,7 +405,7 @@ Three agents (content, audit, insights) share one session protocol, in
 effects). A workspace composes that hook with `workspace/AgentChat` and
 `workspace/SplitWorkspace` and keeps only its right pane, its own events in
 `onEvent`, and its copy; `components/content/ContentWorkspace.jsx` is the
-reference. How the transcript, composer, status row and document pane work,
+reference. How the transcript, composer, working line and document pane work,
 and why: [`docs/engineering/app-agent-workspace.md`](../docs/engineering/app-agent-workspace.md).
 Read it before changing any of them.
 
