@@ -3,74 +3,101 @@
 **Author:** Shirish Kadam, Claude · **Date:** 2026-12-09
 
 The record screens for #701 are built against a stand-in (#722). Before the
-desktop app's recorder is written, this spike answers five questions on a
-real Mac. Two of the answers can change those screens, so they come first.
+desktop app's recorder is written, this spike answered five questions on a
+real Mac (MacBook Pro, macOS 27.2). **Two answers change the screens: Apple's
+picker replaces our source grid, and the voice needs its own file.**
 
-| # | Question | What the answer decides | Answer |
+| # | Question | Answer | What it changes |
 |---|---|---|---|
-| 1 | Does our own source grid bring macOS 15's repeat "allow to continue" alert, and does Apple's picker record without the Screen Recording grant? | Keep the thumbnail grid in set-up, or swap it for one **Choose what to share** button that opens Apple's picker. Also whether the permission step still leads with Screen Recording | |
-| 2 | With computer sound and the mic both on, does the file hold them as two audio tracks or one mix? | The saved dialog says "each on its own track". The cut needs the voice apart for loudness and fillers; one mix means the mic needs its own writer | |
-| 3 | Does a click track need a permission, and does typing? | Whether the **Clicks and typing** row stays on the permission step, and what it asks for | |
-| 4 | Can the camera be its own file through ffmpeg, which the helper already ships, and how far apart do the two files start? | Whether the shell needs camera code of its own at all | |
-| 5 | Do the clicks land where the video shows them? | Zooms at clicks are only as good as this. Over two frames off needs a fix before the Zooms tab | |
+| 1 | Our own source grid, or Apple's picker? | **Apple's picker.** It recorded picture and computer sound with no Screen Recording grant and no alert | Set-up swaps the thumbnail grid for one **Choose what to share** button. The permission step drops Screen Recording |
+| 2 | Computer sound and mic: two tracks or one mix? | **One mix.** One audio track, the voice inside it | "Each on its own track" is not true yet. The shell writes the mic to its own file |
+| 3 | Does a click track need a permission, and does typing? | **Yes, Input Monitoring, for both.** With it: 34 of 34 clicks and keys heard. Without: none | The **Clicks and typing** row stays. macOS asks for a restart of Duct after the switch |
+| 4 | Can the camera be its own file through ffmpeg? | **Yes**, but the two files start seconds apart | No camera code in the shell. The helper lines the files up each take |
+| 5 | Do clicks land where the video shows them? | **Yes, 2 ms off,** timed from the file's own start | The Zooms tab can be built on this click track |
 
-**At a glance**
+## What each answer means for the build
 
-- The tool is `desktop/spikes/recorder`: a small command-line program, Mac
-  only, never shipped and never merged. It records with ScreenCaptureKit, the
-  same Apple framework the app will use.
-- Everything it makes stays in its `out/` folder.
-- macOS will ask permission for **the terminal**, not for Duct. The prompts'
-  wording differs; whether they appear does not.
-- About an hour, most of it clicking through System Settings.
+**Q1: one button, no Screen Recording step**
 
-## Before you start
+- The picker is Apple's own window, so macOS treats the choice as the
+  permission. Our own grid first sent the person to System Settings.
+- Say it on the screen: a picked window carries only its own app's sound; a
+  picked screen carries all of it.
 
-macOS 15 or later, Xcode (the framework bridge is built with Swift), Rust,
-and ffmpeg (`brew install ffmpeg`). Run everything from
-`desktop/spikes/recorder`. The first `cargo run` takes a few minutes.
+**Q2: the voice needs its own file**
 
-## Run it in this order
+- Apple's writer mixes computer sound and the mic into one track. A mic-only
+  take still gave one track, with the voice in it.
+- The shell keeps Apple's writer for picture and computer sound, and writes
+  the mic apart.
 
-1. **List the microphones**: `cargo run -- mics`. The one marked `*` is the
-   default.
-2. **Q1, Apple's picker first.** Turn Screen Recording off for your terminal
-   in System Settings, Privacy & Security, or run
-   `tccutil reset ScreenCapture com.apple.Terminal` (another terminal app has
-   its own id). Then `cargo run -- pick`, choose a window, and let it record
-   five seconds. Write down: did it record with the grant off, and did any
-   alert appear?
-3. **Q1, our own grid.** `cargo run -- sources`. macOS asks for Screen
-   Recording: allow it, restart the terminal, run it again. Write down every
-   alert's exact wording, and the thumbnail times it prints.
-4. **Q2, the tracks.** `cargo run -- record --seconds 10`. Talk, and play a
-   video with sound. Then run the `ffprobe` line it prints and copy the
-   output: one `audio` row or two?
-5. **Q3, clicks.** Reset Input Monitoring:
-   `tccutil reset ListenEvent com.apple.Terminal`. Run `cargo run -- clicks`,
-   then `cargo run -- clicks --keys`. Write down which one was refused.
-6. **Q4, the camera.** Find the camera's number with
-   `ffmpeg -f avfoundation -list_devices true -i ""`. Start
-   `ffmpeg -f avfoundation -framerate 30 -i "0:none" out/camera.mov` in a
-   second terminal, then `cargo run -- record`, and clap once in view of the
-   camera. The clap's peak in `out/take.mp4` and the hands meeting in
-   `out/camera.mov` give the offset.
-7. **Q5, where clicks land.** Run `record` again and click three things you
-   can see. Open `out/take.mp4` in QuickTime at each `t` in
-   `out/take.clicks.json`: the pointer should be pressing the thing. Write
-   down the worst gap in frames (one frame is 33 ms).
+**Q3: Input Monitoring, then a restart**
 
-## Done means every row has an answer and a decision
+- macOS prompted on its own the first time the app listened. The switch is in
+  System Settings.
+- After the switch macOS says the app "will not be able to monitor input from
+  your keyboard until it is quit", and offers **Quit & Reopen**. Offer this
+  row before a take, never during one.
+- Not tested: whether the grant works without that restart. Every run here
+  took Quit & Reopen.
+- The app checks the grant itself. Without it the listener opens fine, hears
+  nothing and reports no error.
 
-Fill the **Answer** column, then add one line under each with what changes
-(the set-up screen, the permission step, the saved dialog's sentence, the
-shell's camera code). Then #701 gets the decisions, and the shell's recorder
-is planned from this page.
+**Q4: ffmpeg records the camera, and the gap is measured each take**
 
-## Not in this spike
+- The camera took 4.5 s to deliver its first frame. Launched 3.2 s before the
+  take, its file still began 1.3 s after it.
+- Both files carry the same voice, which gives the helper a way to line them
+  up. That step is not built yet.
+- A countdown before the take covers the camera waking up.
 
-- **The stop bar, and keeping Duct's own windows out of the take.** Both are
+**Q5: time clicks from the file's start, not from the request**
+
+- A pointer jump, stamped like a click, showed in the next frame, 2 ms later.
+- The file began 23 to 683 ms after capture was asked to start. Timed from
+  the ask, clicks land up to 20 frames late.
+
+## Found on the way
+
+- **The shell's build needs one extra line.** The capture crate sets the Swift
+  runtime path for itself only; the app binary fails at launch without
+  `-rpath /usr/lib/swift` in its own `build.rs`.
+- **Duct's Info.plist needs two usage strings**, for the microphone and the
+  camera. ffmpeg, started by the app, asks in the app's name.
+- **A rebuilt dev app loses its grants.** Each unsigned rebuild is a new app to
+  macOS. Dev builds need a stable signing identity, or a re-grant every build.
+- **Two crates ship the same Swift bridge.** The linker warns about duplicate
+  symbols, keeps one copy, and the binary works. Pin the version.
+- **File size:** about 27 MB a minute for a still screen at full Retina size
+  (3,024 × 1,964), up to 240 MB when the screen is busy. The camera at 720p is
+  about 14 MB a minute.
+- **Typing never reaches the track on the lock screen**, even with the grant:
+  macOS shields secure fields. Passwords stay out.
+
+## Limits of this spike
+
+- **macOS 15's monthly "allow to continue" alert never showed.** It cannot be
+  triggered on demand, and the picker makes it moot.
+- **One machine, one macOS version.** The picker needs macOS 14, the file
+  writer and mic need 15.
+- **The stop bar, and keeping Duct's own windows out of the take,** are
   decided when the shell code is written.
-- **Prompts that name Duct.** That needs a bundled build. One check at the
-  end, with the dev bundle, is enough.
 - **Windows and Linux** keep using any recorder; the helper reads the file.
+
+## Run it again
+
+From `desktop/spikes/recorder`, with Xcode, Rust and ffmpeg installed.
+Everything it makes stays in `out/`.
+
+- `cargo run -- <command>` uses the terminal's permissions.
+- `./bundle.sh run <command>` runs the spike as its own small app, **Recorder
+  Spike**, so macOS asks in that app's name, the way it will for Duct.
+- `./bundle.sh forget` takes every grant back.
+
+| Question | Command |
+|---|---|
+| 1 | `./bundle.sh run pick`, then `./bundle.sh run sources` |
+| 2 | `cargo run -- record --no-sound` |
+| 3 | `./bundle.sh run clicks --keys`, beside `cargo run -- clicks --keys` |
+| 4 | `cargo run -- camera` |
+| 5 | `cargo run -- record --mark-at 3` |

@@ -3,9 +3,10 @@
 //!
 //! Run from desktop/spikes/recorder with `cargo run -- <command>`. Everything it writes goes to out/.
 //!
+//!   access                       which permissions the host app holds now, without asking for any
 //!   mics                         the microphones ScreenCaptureKit can record from
 //!   sources                      every screen, window and app, with a thumbnail each (Q1: our own grid)
-//!   pick [--seconds 5]           Apple's picker, then a short recording of what was picked (Q1)
+//!   pick [--seconds 5] [--no-mic] [--screen-only]  Apple's picker, then a short recording of what was picked (Q1)
 //!   record [options]             one take: screen, computer sound and mic to one file, clicks beside it (Q2, Q3, Q5)
 //!       --seconds N              how long (default 10)
 //!       --display I              which screen, by its place in `sources` (default 0)
@@ -13,9 +14,17 @@
 //!       --no-sound --no-mic      leave a track out
 //!       --mic ID                 a microphone from `mics`
 //!       --mov                    a .mov instead of an .mp4
+//!       --mark-at S              at S seconds, jump the pointer to the top-left corner for 0.4 s and
+//!                                play out/tone.wav: a mark to find in the picture and the sound (Q5)
 //!   clicks [--seconds 10] [--keys]   only the click track, to see what it needs permission for (Q3)
+//!   camera [--device 0]          the camera as its own file through ffmpeg (out/camera.mov, with the
+//!                                mic), beside a take with a mark at 3 s (Q4)
+//!   poke [--seconds 8]           post a harmless click (button 9) and key (F19) each second, so a
+//!                                `clicks` run in another process has something to hear (Q3)
 //!
 //! Clicks are read with a listen-only event tap (plain CoreGraphics calls at the bottom of this file).
+//! `bundle.sh` wraps the binary in an app with its own identity, so macOS asks for permissions in
+//! its name instead of inheriting the terminal's.
 
 use screencapturekit::content_sharing_picker::{
     SCContentSharingPicker, SCContentSharingPickerConfiguration, SCContentSharingPickerMode, SCPickerOutcome,
@@ -37,15 +46,22 @@ const OUT: &str = "out";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // `open` starts an app in /, so the bundled run is told where the spike lives.
+    if let Some(dir) = std::env::var("SPIKE_DIR").ok().filter(|d| !d.is_empty()) {
+        std::env::set_current_dir(dir).expect("SPIKE_DIR");
+    }
     fs::create_dir_all(OUT).expect("make out/");
     let result = match args.first().map(String::as_str) {
+        Some("access") => access(),
         Some("mics") => mics(),
         Some("sources") => sources(),
-        Some("pick") => pick(seconds(&args, 5)),
+        Some("pick") => pick(seconds(&args, 5), !has(&args, "--no-mic"), has(&args, "--screen-only")),
         Some("record") => record(&args),
         Some("clicks") => clicks_only(seconds(&args, 10), has(&args, "--keys")),
+        Some("poke") => poke(seconds(&args, 8)),
+        Some("camera") => camera(&args),
         _ => {
-            eprintln!("usage: cargo run -- mics | sources | pick | record [--seconds N] | clicks [--keys]");
+            eprintln!("usage: cargo run -- access | mics | sources | pick | record [--seconds N] | clicks [--keys] | poke | camera");
             std::process::exit(2);
         }
     };
@@ -56,6 +72,13 @@ fn main() {
 }
 
 type Res = Result<(), String>;
+
+/// What the host app (the terminal, or the editor running it) holds today. Asks for nothing.
+fn access() -> Res {
+    let (screen, listen) = unsafe { (CGPreflightScreenCaptureAccess(), CGPreflightListenEventAccess()) };
+    println!("Screen Recording: {screen}\nInput Monitoring: {listen}");
+    Ok(())
+}
 
 fn mics() -> Res {
     for d in AudioInputDevice::list() {
@@ -120,13 +143,19 @@ fn thumbnail(filter: &SCContentFilter, w: u32, h: u32, path: &Path) -> Result<u1
 
 /// Q1, Apple's picker: run it with Screen Recording turned off for this terminal and see whether
 /// the take still records. The picker answers on the main run loop, so this pumps it while it waits.
-fn pick(seconds: f64) -> Res {
+fn pick(seconds: f64, mic: bool, screen_only: bool) -> Res {
     let mut config = SCContentSharingPickerConfiguration::new();
-    config.set_allowed_picker_modes(&[
-        SCContentSharingPickerMode::SingleDisplay,
-        SCContentSharingPickerMode::SingleWindow,
-        SCContentSharingPickerMode::SingleApplication,
-    ]);
+    // A window or app pick carries only that app's sound; a screen carries all of it.
+    let modes: &[SCContentSharingPickerMode] = if screen_only {
+        &[SCContentSharingPickerMode::SingleDisplay]
+    } else {
+        &[
+            SCContentSharingPickerMode::SingleDisplay,
+            SCContentSharingPickerMode::SingleWindow,
+            SCContentSharingPickerMode::SingleApplication,
+        ]
+    };
+    config.set_allowed_picker_modes(modes);
     SCContentSharingPicker::set_active(true);
     let (tx, rx) = mpsc::channel();
     SCContentSharingPicker::show(&config, move |outcome| {
@@ -147,7 +176,7 @@ fn pick(seconds: f64) -> Res {
         SCPickerOutcome::Picked(result) => {
             let (w, h) = result.pixel_size();
             println!("picked {:?}, {w}×{h} px", result.source());
-            let opts = Take { seconds, sound: true, mic: true, ..Take::default() };
+            let opts = Take { seconds, sound: true, mic, ..Take::default() };
             take(&result.filter(), (w, h), &opts, "picked")
         }
         SCPickerOutcome::Cancelled => Err("cancelled".into()),
@@ -163,6 +192,7 @@ struct Take {
     mic_id: Option<String>,
     mov: bool,
     keys: bool,
+    mark_at: Option<f64>,
 }
 
 /// Q2 and Q5: one take from our own filter (a screen or a window from `sources`).
@@ -185,8 +215,44 @@ fn record(args: &[String]) -> Res {
         mic_id: value(args, "--mic"),
         mov: has(args, "--mov"),
         keys: false,
+        mark_at: value(args, "--mark-at").and_then(|v| v.parse().ok()),
     };
     take(&filter, size, &opts, "take")
+}
+
+/// Q4: ffmpeg records the camera (and the mic, so the two files share a sound to line up on) as a
+/// child of this process, the way the helper would; a marked take runs beside it.
+fn camera(args: &[String]) -> Res {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let device = value(args, "--device").unwrap_or_else(|| "0".into());
+    let file = Path::new(OUT).join("camera.mov");
+    let _ = fs::remove_file(&file);
+    let spawned = Instant::now();
+    let mut ffmpeg = Command::new("ffmpeg")
+        .args(["-loglevel", "error", "-f", "avfoundation", "-framerate", "30", "-video_size", "1280x720"])
+        .args(["-i", &format!("{device}:0"), "-y"])
+        .arg(&file)
+        .stdin(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("ffmpeg: {e}"))?;
+    run_main_loop(3.0); // the camera needs a moment to wake
+
+    let content = SCShareableContent::get().map_err(|e| format!("list: {e:?}"))?;
+    let d = content.displays().into_iter().next().ok_or("no screen")?;
+    let filter = SCContentFilter::create().with_display(&d).with_excluding_windows(&[]).build();
+    let size = SCShareableContentInfo::for_filter(&filter).map(|i| i.pixel_size()).ok_or("no size for that filter")?;
+    let opts = Take { seconds: 7.0, sound: true, mic: true, mark_at: Some(3.0), ..Take::default() };
+    let took = take(&filter, size, &opts, "take");
+
+    // `q` on stdin is how ffmpeg is asked to finish the file properly.
+    if let Some(mut stdin) = ffmpeg.stdin.take() {
+        let _ = stdin.write_all(b"q");
+    }
+    let status = ffmpeg.wait().map_err(|e| e.to_string())?;
+    let lead = STARTED.get().map(|s| s.duration_since(spawned).as_secs_f64()).unwrap_or(0.0);
+    println!("ffmpeg ended {status}; it was started {lead:.3} s before the take's file began");
+    took
 }
 
 /// Record `opts.seconds` of `filter` straight to a file with SCRecordingOutput, and the clicks
@@ -239,11 +305,21 @@ fn take(filter: &SCContentFilter, (w, h): (u32, u32), opts: &Take, name: &str) -
     }
     stream.add_recording_output(&recording).map_err(|e| format!("add recording output: {e:?}"))?;
 
+    if opts.mark_at.is_some() {
+        tone_file(); // made before the take, so the mark is not late
+    }
     let tap = clicks_start(opts.keys);
     let _ = T0.set(Instant::now());
     stream.start_capture().map_err(|e| format!("start: {e:?}"))?;
     println!("recording {w}×{h} for {} s: sound {}, mic {}. Click around.", opts.seconds, opts.sound, opts.mic);
-    run_main_loop(opts.seconds);
+    match opts.mark_at.filter(|at| *at < opts.seconds) {
+        Some(at) => {
+            run_main_loop(at);
+            mark();
+            run_main_loop(opts.seconds - at - MARK_HOLD);
+        }
+        None => run_main_loop(opts.seconds),
+    }
     stream.stop_capture().map_err(|e| format!("stop: {e:?}"))?;
 
     match done_rx.recv_timeout(Duration::from_secs(10)) {
@@ -284,6 +360,75 @@ static EVENTS: Mutex<Vec<(Instant, u32, f64, f64)>> = Mutex::new(Vec::new());
 
 const MOUSE_DOWN: [u32; 3] = [1, 3, 25]; // left, right, other
 const KEY_DOWN: u32 = 10;
+/// Not an event type: the kind written for `--mark-at`'s pointer jump.
+const MARK: u32 = 0xFFFF;
+const MARK_HOLD: f64 = 0.4;
+const MARK_AT: Point = Point { x: 3.0, y: 3.0 };
+
+/// Jump the pointer to a corner, play a tone, hold, put the pointer back. Stamped like a click, so
+/// the frame where the pointer lands says how far the click track sits from the picture.
+fn mark() {
+    let home = unsafe {
+        let probe = CGEventCreate(std::ptr::null());
+        let at = CGEventGetLocation(probe);
+        CFRelease(probe);
+        at
+    };
+    let tone = std::process::Command::new("afplay").arg(tone_file()).spawn();
+    unsafe { CGWarpMouseCursorPosition(MARK_AT) };
+    if let Ok(mut events) = EVENTS.lock() {
+        events.push((Instant::now(), MARK, MARK_AT.x, MARK_AT.y));
+    }
+    run_main_loop(MARK_HOLD);
+    unsafe { CGWarpMouseCursorPosition(home) };
+    if let Ok(mut child) = tone {
+        let _ = child.wait();
+    }
+}
+
+/// A 0.3 s, 1 kHz tone, made once with ffmpeg.
+fn tone_file() -> PathBuf {
+    let wav = Path::new(OUT).join("tone.wav");
+    if !wav.exists() {
+        let _ = std::process::Command::new("ffmpeg")
+            .args(["-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=1000:duration=0.3", "-ar", "48000"])
+            .arg(&wav)
+            .status();
+    }
+    wav
+}
+
+/// Post a click no app acts on (button 9) and a key with no default use (F19) once a second.
+fn poke(seconds: f64) -> Res {
+    let trusted = unsafe { AXIsProcessTrusted() };
+    println!("Accessibility (needed to post events): {trusted}");
+    let until = Instant::now() + Duration::from_secs_f64(seconds);
+    let mut sent = 0;
+    while Instant::now() < until {
+        unsafe {
+            let probe = CGEventCreate(std::ptr::null());
+            let at = CGEventGetLocation(probe);
+            CFRelease(probe);
+            for kind in [25u32, 26] {
+                // other-button down, then up
+                let e = CGEventCreateMouseEvent(std::ptr::null(), kind, at, 9);
+                CGEventPost(0, e);
+                CFRelease(e);
+            }
+            for down in [true, false] {
+                let e = CGEventCreateKeyboardEvent(std::ptr::null(), F19, down);
+                CGEventPost(0, e);
+                CFRelease(e);
+            }
+        }
+        sent += 1;
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    println!("posted {sent} clicks and {sent} keys");
+    Ok(())
+}
+
+const F19: u16 = 80;
 
 fn clicks_start(keys: bool) -> Option<*const c_void> {
     let allowed = unsafe { CGPreflightListenEventAccess() };
@@ -330,7 +475,11 @@ fn clicks_save(tap: Option<*const c_void>, path: &Path) -> Res {
         .map(|(at, kind, x, y)| {
             // Negative for a click before the file began.
             let t = if *at >= started { at.duration_since(started).as_secs_f64() } else { -started.duration_since(*at).as_secs_f64() };
-            let what = if *kind == KEY_DOWN { "key" } else { "click" };
+            let what = match *kind {
+                KEY_DOWN => "key",
+                MARK => "mark",
+                _ => "click",
+            };
             format!(r#"    {{ "t": {t:.3}, "kind": "{what}", "x": {x:.1}, "y": {y:.1} }}"#)
         })
         .collect();
@@ -358,10 +507,21 @@ type TapCallback = extern "C" fn(*const c_void, u32, *const c_void, *mut c_void)
 
 #[cfg_attr(target_os = "macos", link(name = "CoreGraphics", kind = "framework"))]
 extern "C" {
+    fn CGPreflightScreenCaptureAccess() -> bool;
     fn CGPreflightListenEventAccess() -> bool;
     fn CGRequestListenEventAccess() -> bool;
     fn CGEventTapCreate(tap: u32, place: u32, options: u32, mask: u64, callback: TapCallback, info: *mut c_void) -> *const c_void;
     fn CGEventGetLocation(event: *const c_void) -> Point;
+    fn CGEventCreate(source: *const c_void) -> *const c_void;
+    fn CGEventCreateMouseEvent(source: *const c_void, kind: u32, at: Point, button: u32) -> *const c_void;
+    fn CGEventCreateKeyboardEvent(source: *const c_void, key: u16, down: bool) -> *const c_void;
+    fn CGEventPost(tap: u32, event: *const c_void);
+    fn CGWarpMouseCursorPosition(at: Point) -> i32;
+}
+
+#[cfg_attr(target_os = "macos", link(name = "ApplicationServices", kind = "framework"))]
+extern "C" {
+    fn AXIsProcessTrusted() -> bool;
 }
 
 #[cfg_attr(target_os = "macos", link(name = "CoreFoundation", kind = "framework"))]
@@ -373,6 +533,7 @@ extern "C" {
     fn CFRunLoopGetCurrent() -> *const c_void;
     fn CFRunLoopAddSource(run_loop: *const c_void, source: *const c_void, mode: *const c_void);
     fn CFRunLoopRunInMode(mode: *const c_void, seconds: f64, return_after_source_handled: u8) -> i32;
+    fn CFRelease(object: *const c_void);
 }
 
 // --- Arguments ------------------------------------------------------------------------------------
