@@ -94,7 +94,7 @@ msgid ""
 msgstr ""
 "Construído por uma pessoa na Espanha porque suas ferramentas não se comunicavam. Código aberto, porque algo que lê todo o seu negócio deve ser legível."
 
-#: about.html index.html
+#: about.html
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -153,7 +153,7 @@ msgid ""
 msgstr ""
 "Em todas elas, a resposta para “por que esse número mudou” nunca estava dentro de uma só ferramenta. O Duct é o que eu queria para esse trabalho."
 
-#: about.html index.html
+#: about.html
 msgid "Insights"
 msgstr "Insights"
 
@@ -202,7 +202,7 @@ msgstr ""
 msgid "Read it, run it, break it."
 msgstr "Leia, execute, quebre."
 
-#: about.html for-organic-growth.html index.html
+#: about.html for-organic-growth.html
 msgid "SEO audit"
 msgstr "Auditoria de SEO"
 
@@ -267,6 +267,21 @@ msgstr ""
 
 #: assets/*.js
 msgctxt "js"
+msgid "$1,500 a month"
+msgstr "US$ 1.500 por mês"
+
+#: assets/*.js
+msgctxt "js"
+msgid "$29.00 a month"
+msgstr "US$ 29,00 por mês"
+
+#: assets/*.js
+msgctxt "js"
+msgid "14 new paying customers this month"
+msgstr "14 novos clientes pagantes este mês"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Accept"
 msgstr "Aceitar"
 
@@ -312,6 +327,11 @@ msgstr "Cookies, honestamente"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Cost"
+msgstr "Custo"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Debian and Ubuntu"
 msgstr "Debian e Ubuntu"
 
@@ -334,6 +354,11 @@ msgstr "Baixar para {label} ↓"
 msgctxt "js"
 msgid "Download ↓"
 msgstr "Baixar ↓"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Enabled"
+msgstr "Ativada"
 
 #: assets/*.js
 msgctxt "js"
@@ -387,8 +412,18 @@ msgstr "Menu"
 
 #: assets/*.js
 msgctxt "js"
+msgid "New subscription"
+msgstr "Nova assinatura"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Open navigation menu"
 msgstr "Abrir menu de navegação"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Paused"
+msgstr "Pausada"
 
 #: assets/*.js
 msgctxt "js"
@@ -412,8 +447,23 @@ msgstr "Calculadora de Benchmark de Métricas SaaS"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Search campaign"
+msgstr "Campanha de pesquisa"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Sign-ups"
+msgstr "Cadastros"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Solutions"
 msgstr "Soluções"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Stop this one"
+msgstr "Pare este"
 
 #: assets/*.js
 msgctxt "js"
@@ -444,8 +494,23 @@ msgstr "Windows 10 e posterior"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Your blog"
+msgstr "Seu blog"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Zoom in"
 msgstr "Ampliar"
+
+#: assets/*.js
+msgctxt "js"
+msgid "now"
+msgstr "agora"
+
+#: assets/*.js
+msgctxt "js"
+msgid "what you spend on ads"
+msgstr "o que você gasta com anúncios"
 
 #: assets/*.js
 msgctxt "js"
@@ -651,7 +716,7 @@ msgid ""
 msgstr ""
 "Community Edition gratuito para auto-hospedagem. Cloud Starter €20 e Pro €50 por mês, cobrado anualmente, com preço por execuções de fluxo de trabalho."
 
-#: compare.html partials/footer-expanded.html
+#: compare.html
 msgid "Compare"
 msgstr "Comparar"
 
@@ -724,7 +789,7 @@ msgstr ""
 msgid "Explain why a number moved"
 msgstr "Explique por que um número mudou"
 
-#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
+#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -1780,7 +1845,7 @@ msgstr "Os comentários trazem o porquê."
 msgid "Disagree with one? Say so in public."
 msgstr "Discorda de algum? Fale em público."
 
-#: doctrine.html partials/footer-expanded.html partials/nav-simple.html
+#: doctrine.html partials/nav-simple.html
 msgid "Doctrine"
 msgstr "Doctrine"
 
@@ -2004,13 +2069,13 @@ msgstr ""
 "Um mosaico de soleira romano: uma porta arqueada aberta com água ao fundo, inscrita SALVE"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html index.html
+#: download.html for-paid-ads.html for-product-intelligence.html
 msgid ""
 "A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
 msgstr ""
 "Um cartão de conjunto de alterações: pausar uma campanha, uma alteração bloqueada por uma barreira de segurança, botões Rejeitar e Aplicar"
 
-#: download.html for-product-intelligence.html index.html
+#: download.html for-product-intelligence.html
 msgid "Acts, with your approval"
 msgstr "Age, com sua aprovação"
 
@@ -2123,7 +2188,7 @@ msgid ""
 msgstr ""
 "É também por isso que o app te cumprimenta com um mosaico de soleira romano, <0>SALVE</0>, em vez de um robô, e por que a água corre cheia assim que tudo está em dia. <1>A história completa →</1>"
 
-#: download.html index.html
+#: download.html
 msgid ""
 "It proposes the change, shows what it touches, and applies it only when you press Apply."
 msgstr ""
@@ -2162,15 +2227,15 @@ msgstr "Escolha sua <0>plataforma</0>"
 msgid "Projects, briefs, memories, activity log"
 msgstr "Projetos, resumos, memórias, registro de atividades"
 
-#: download.html index.html
+#: download.html
 msgid "Reads across tools"
 msgstr "Lê entre ferramentas"
 
-#: download.html index.html
+#: download.html
 msgid "Reads across. Acts with approval.<0/><1>Remembers.</1>"
 msgstr "Lê em todas as fontes. Age com aprovação.<0/><1>Lembra.</1>"
 
-#: download.html index.html
+#: download.html
 msgid "Remembers"
 msgstr "Lembra"
 
@@ -2192,7 +2257,7 @@ msgstr "Funciona em qualquer distribuição"
 msgid "Sign in and start"
 msgstr "Entre e comece"
 
-#: download.html index.html
+#: download.html
 msgid "Targets, decisions and what it learned, on a timeline you can correct."
 msgstr ""
 "Metas, decisões e o que aprendeu, em uma linha do tempo que você pode corrigir."
@@ -2205,14 +2270,14 @@ msgstr ""
 "O app para desktop Duct: uma sessão de insights com uma alteração proposta aguardando aprovação à esquerda, o resumo que escreveu à direita"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html index.html
+#: download.html for-paid-ads.html for-product-intelligence.html
 msgid ""
 "The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
 msgstr ""
 "A linha do tempo da Memória: uma meta de CPA, uma decisão, um evento e o que o agente aprendeu esta semana"
 
 #. img alt
-#: download.html index.html
+#: download.html
 msgid "The Toolbox with twelve tools, five of them connected"
 msgstr "A Caixa de ferramentas com doze ferramentas, cinco delas conectadas"
 
@@ -2309,7 +2374,7 @@ msgstr "macOS, Windows e Linux · Gratuito · Sem cartão de crédito"
 msgid "\"ai interior design\" — position 14, rising"
 msgstr "\"ai interior design\" — posição 14, em ascensão"
 
-#: for-organic-growth.html index.html
+#: for-organic-growth.html
 msgid "12 fixes"
 msgstr "12 correções"
 
@@ -2353,15 +2418,15 @@ msgid ""
 msgstr ""
 "<0><1/></0> Você passa as manhãs de segunda-feira puxando à mão dados de ranking, estatísticas de sessão e métricas de conteúdo, só para decidir no que trabalhar."
 
-#: for-organic-growth.html index.html
+#: for-organic-growth.html
 msgid "<0>High</0>63 images without alt text"
 msgstr "<0>Alta</0>63 imagens sem texto alternativo"
 
-#: for-organic-growth.html index.html
+#: for-organic-growth.html
 msgid "<0>High</0>Duplicate titles on 14 pages"
 msgstr "<0>Alta</0>Títulos duplicados em 14 páginas"
 
-#: for-organic-growth.html index.html
+#: for-organic-growth.html
 msgid "<0>Medium</0>No canonical on tagged URLs"
 msgstr "<0>Média</0>Sem canonical em URLs marcadas"
 
@@ -2382,7 +2447,7 @@ msgid "A week of content on a board"
 msgstr "Uma semana de conteúdo em um quadro"
 
 #. img alt
-#: for-organic-growth.html index.html
+#: for-organic-growth.html
 msgid "A week of posts on a board: two published, one drafted, two planned"
 msgstr ""
 "Uma semana de posts em um quadro: dois publicados, um rascunho, dois planejados"
@@ -2613,7 +2678,7 @@ msgstr ""
 msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
 msgstr "Veja qual conteúdo converte de verdade.<0/><1>Corrija na mesma sessão.</1>"
 
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
+#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid "Star on GitHub"
 msgstr "Marcar com estrela no GitHub"
 
@@ -2634,7 +2699,7 @@ msgstr ""
 msgid "The week’s posts are due and the plan is in three places."
 msgstr "Os posts da semana estão atrasados e o plano está em três lugares."
 
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
+#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid "Today"
 msgstr "Hoje"
 
@@ -2661,7 +2726,7 @@ msgstr "Quanto custa o Duct para crescimento orgânico?"
 msgid "What is Duct for organic growth?"
 msgstr "O que é o Duct para crescimento orgânico?"
 
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
+#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid "What it does"
 msgstr "O que ele faz"
 
@@ -2673,7 +2738,7 @@ msgstr "O que ele faz para o <0>orgânico.</0>"
 msgid "What kind of actions does Duct recommend?"
 msgstr "Que tipo de ações o Duct recomenda?"
 
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
+#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid "When"
 msgstr "Quando"
 
@@ -2691,7 +2756,7 @@ msgstr "Qual conteúdo realmente converte?"
 msgid "Who It's For"
 msgstr "Para Quem É"
 
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
+#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
 msgid "With Duct"
 msgstr "Com o Duct"
 
@@ -2711,7 +2776,7 @@ msgstr ""
 msgid "no connection"
 msgstr "sem conexão"
 
-#: for-organic-growth.html index.html
+#: for-organic-growth.html
 msgid "yoursite.com"
 msgstr "seusite.com"
 
@@ -3263,56 +3328,49 @@ msgstr ""
 "Seus dados são criptografados em trânsito via TLS, e os tokens OAuth são criptografados em repouso e nunca expostos ao navegador. O Duct lê suas ferramentas para responder a você e não altera nada nelas, a menos que você aprove uma alteração específica primeiro. O acesso é restrito aos membros do projeto que você convida, e você pode desconectar uma fonte ou excluir seus dados a qualquer momento."
 
 #: index.html
-msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
-msgstr ""
-"<0/>As inscrições caíram quando a campanha de marca foi pausada. Não a página de destino."
+msgid "$1,500 goes in every month. <0>Some of it never arrives.</0>"
+msgstr "US$ 1.500 entram todo mês. <0>Uma parte nunca chega.</0>"
 
 #: index.html
-msgid "<0></0> Free on the ChatGPT plan you already pay for"
-msgstr "<0></0> Grátis no plano do ChatGPT que você já paga"
+msgid "+ more tools"
+msgstr "+ mais ferramentas"
 
 #: index.html
-msgid "<0>Applied</0> Brand search"
-msgstr "<0>Aplicado</0> pesquisa de marca"
-
-#: index.html integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
-msgid "<0>Apply</0><1><2/>Applied</1><3/>"
-msgstr "<0>Aplicar</0><1><2/>Aplicado</1><3/>"
+msgid "<0/>Google Analytics"
+msgstr "<0/>Google Analytics"
 
 #: index.html
-msgid "<0>Proposed</0> Brand search"
-msgstr "<0>Proposto</0> pesquisa de marca"
+msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
+msgstr "<0>14 novos clientes pagantes este mês.</0> Contados pelo Stripe."
 
 #: index.html
-msgid "<0>Resume Brand search</0><1>Touches 1 campaign. Rollback ready.</1>"
-msgstr "<0>Resumo pesquisa de marca</0><1>Afeta 1 campanha. Reversão pronta.</1>"
+msgid "<0></0> Works with your ChatGPT plan"
+msgstr "<0></0> Funciona com seu plano do ChatGPT"
 
-#: index.html
-msgid "<0>Rolled back</0> Meta bid cap"
-msgstr "<0>Revertido</0> limite de lance Meta"
-
-#. video aria-label
 #: index.html
 msgid ""
-"A 30-second film: a teammate asks why signups dropped; Duct reads Ads, GA4 and Stripe together, proposes pausing the campaign that drives churn, applies it on approval, and remembers what it learned."
+"<0>Pause the ad “Booking app”</0><1>Saves about $610 a month. Resume it any time.</1>"
 msgstr ""
-"Um filme de 30 segundos: um colega de equipe pergunta por que as inscrições caíram; o Duct lê Ads, GA4 e Stripe juntos, propõe pausar a campanha que gera churn, aplica-a mediante aprovação, e lembra o que aprendeu."
+"<0>Pausar o anúncio “Booking app”</0><1>Economiza cerca de US$ 610 por mês. Retome quando quiser.</1>"
 
 #: index.html
-msgid "A morning gone. The reply is still a guess."
-msgstr "Uma manhã perdida. A resposta ainda é um palpite."
+msgid ""
+"<0>Your next blog post, drafted</0><1>Built from the post that brought 5 sign-ups last month.</1>"
+msgstr ""
+"<0>Seu próximo post do blog, em rascunho</0><1>Feito a partir do post que trouxe 5 cadastros no mês passado.</1>"
 
 #: index.html
-msgid "A paid tool, or a consultant."
-msgstr "Uma ferramenta paga, ou um consultor."
+msgid ""
+"A free desktop app that reads your Google Ads and Stripe side by side. Nothing changes until you say yes."
+msgstr ""
+"Um app gratuito para desktop que lê seu Google Ads e seu Stripe lado a lado. Nada muda até você dizer sim."
 
+#. img alt
 #: index.html
-msgid "A plan in Notion and five upload boxes."
-msgstr "Um plano no Notion e cinco caixas de upload."
-
-#: index.html
-msgid "A site needs a look."
-msgstr "Um site precisa de uma olhada."
+msgid ""
+"A mosaic of a spring on a hillside, pouring water and gold coins into a stone aqueduct."
+msgstr ""
+"Um mosaico de uma nascente em uma encosta, despejando água e moedas de ouro em um aqueduto de pedra."
 
 #: index.html
 msgid ""
@@ -3321,351 +3379,286 @@ msgstr ""
 "Agente de marketing com IA licenciado pelo AGPL para análise de produto e crescimento entre ferramentas. Funciona como um app para desktop Tauri com suas próprias model keys, ou auto-hospedado como um backend FastAPI."
 
 #: index.html
-msgid "AI marketing agent"
-msgstr "Agente de marketing de IA"
+msgid ""
+"Anyone fitting marketing into the gaps between everything else, with no analyst to ask."
+msgstr ""
+"Para quem encaixa o marketing nas brechas entre todo o resto, sem um analista a quem perguntar."
 
 #: index.html
-msgid "Ads audit"
-msgstr "Auditoria de anúncios"
+msgid "Approve"
+msgstr "Aprovar"
+
+#: index.html
+msgid "Approve & apply"
+msgstr "Aprovar e aplicar"
+
+#: index.html
+msgid "Before your next ad bill, <0>see where the money goes.</0>"
+msgstr ""
+"Antes da sua próxima fatura de anúncios, <0>veja para onde o dinheiro vai.</0>"
+
+#: index.html
+msgid "Booking app spent $610 last month. Google Ads counted no sign-ups from it."
+msgstr ""
+"Booking app gastou US$ 610 no mês passado. O Google Ads não contou nenhum cadastro vindo dele."
 
 #: index.html
 msgid ""
-"Ads, analytics and revenue in one question. \"Why did signups drop last week\" is a join across Google Ads, GA4 and Stripe, not a report from one of them."
+"Built for <0><1>solopreneurs</1><2>small business owners</2><3>online sellers</3><4>marketers</4></0><5>solopreneurs, small business owners, online sellers and marketers.</5>"
 msgstr ""
-"Anúncios, analytics e receita em uma pergunta. \"Por que os cadastros caíram na semana passada\" é uma junção entre Google Ads, GA4 e Stripe, não um relatório de um deles."
+"Feito para <0><1>empreendedores solo</1><2>donos de pequenos negócios</2><3>vendedores online</3><4>profissionais de marketing</4></0><5>empreendedores solo, donos de pequenos negócios, vendedores online e profissionais de marketing.</5>"
 
 #: index.html
-msgid ""
-"An AI marketing agent should read every tool your growth runs on, name the cause with its sources, and change the thing, with a person in between. Three tests, and how Duct meets them."
-msgstr ""
-"Um agente de marketing de IA deve ler todas as ferramentas em que seu crescimento opera, nomear a causa com suas fontes, e mudar a coisa, com uma pessoa no meio. Três testes, e como o Duct os atende."
-
-#. img alt
-#: index.html
-msgid ""
-"An insights session: the question, the sources it read, two findings, and the brief beside it"
-msgstr ""
-"Uma sessão de insights: a pergunta, as fontes que leu, duas constatações, e o resumo ao lado"
-
-#: index.html
-msgid "Built for"
-msgstr "Feito para"
-
-#: index.html
-msgid "Calculators and generators for <0>growth teams</0>"
-msgstr "Calculadoras e geradores para <0>equipes de crescimento</0>"
-
-#: index.html
-msgid "Coming next"
-msgstr "Em breve"
-
-#: index.html
-msgid "Customer Success"
-msgstr "Sucesso do Cliente"
-
-#: index.html
-msgid "Does it change my accounts without asking?"
-msgstr "Ele altera minhas contas sem perguntar?"
+msgid "Does Duct make up numbers like a chatbot?"
+msgstr "O Duct inventa números como um chatbot?"
 
 #: index.html
 msgid "Duct AI"
 msgstr "Duct AI"
 
-#: index.html
-msgid ""
-"Duct AI is an open-source AI marketing agent that reads across Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, and answers questions a single dashboard cannot."
-msgstr ""
-"Duct AI é um agente de marketing de IA de código aberto que lê em Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe e RevenueCat, e responde a perguntas que um único painel não consegue."
-
-#: index.html
-msgid ""
-"Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux."
-msgstr ""
-"Duct AI é um agente de marketing de IA de código aberto. Ele conecta suas ferramentas de produto, marketing e receita, responde a perguntas entre elas, propõe alterações e as aplica quando você aprova. Ele roda como um app para desktop em macOS, Windows e Linux."
-
 #. meta og:title
 #. meta twitter:title
 #: index.html
-msgid "Duct AI — Open-source AI marketing agent, a growth analyst"
-msgstr "Duct AI — Agente de marketing de IA de código aberto, um analista de growth"
+msgid "Duct AI — Free, open-source AI marketing agent"
+msgstr "Duct AI — Agente de marketing de IA gratuito e de código aberto"
 
 #: index.html
 msgid ""
-"Duct is the open-source AI marketing agent: a growth analyst with every login. It reads every tool you run together, finds what needs to change, and changes it when you press Apply."
+"Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux."
 msgstr ""
-"O Duct é o agente de marketing de IA de código aberto: um analista de growth com todos os logins. Ele lê todas as ferramentas que você usa juntas, encontra o que precisa mudar e altera quando você clica em Aplicar."
+"O Duct é um app gratuito para desktop que lê seu Google Ads, a análise do seu site e o Stripe juntos, mostra onde seu dinheiro de marketing é desperdiçado e corrige quando você aprova. É o analista de marketing que um negócio de uma pessoa só não consegue contratar. O Duct é de código aberto e roda em Mac, Windows e Linux."
 
+#. meta description
 #: index.html
-msgid "E-commerce & DTC"
-msgstr "E-commerce e DTC"
+msgid ""
+"Duct is a free, open-source AI marketing agent. It reads Google Ads, Analytics and Stripe together, shows which ads to stop, and acts only when you approve."
+msgstr ""
+"O Duct é um agente de marketing de IA gratuito e de código aberto. Ele lê Google Ads, Analytics e Stripe juntos, mostra quais anúncios parar e só age quando você aprova."
 
 #: index.html
 msgid ""
-"Every AI marketing agent can read your ads.<0/><1>Few can read them next to revenue.</1>"
+"Duct is a free, open-source AI marketing agent. It reads Google Ads, GA4, Search Console, Stripe and ten more tools together, tells you where your marketing money is wasted, and changes nothing until you approve."
 msgstr ""
-"Todo agente de marketing com IA pode ler seus anúncios.<0/><1>Poucos podem lê-los junto com a receita.</1>"
+"O Duct é um agente de marketing de IA gratuito e de código aberto. Ele lê Google Ads, GA4, Search Console, Stripe e mais dez ferramentas juntos, mostra onde seu dinheiro de marketing é desperdiçado e não muda nada até você aprovar."
+
+#: index.html
+msgid "Duct is free and open source."
+msgstr "O Duct é gratuito e de código aberto."
 
 #: index.html
 msgid ""
-"Every change lands in the activity log: who proposed it, who approved it, what was applied or rolled back. An agent that acts on your accounts owes you the receipt."
+"Duct is free to download and use. The core is open source under the AGPL and stays that way, so you can also host it yourself. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later."
 msgstr ""
-"Toda alteração aparece no registro de atividades: quem a propôs, quem a aprovou, o que foi aplicado ou revertido. Um agente que age nas suas contas deve te dar o comprovante."
+"O Duct é gratuito para baixar e usar. O núcleo é de código aberto sob a AGPL e continua assim, então você também pode hospedá-lo por conta própria. Você paga seu provedor de IA diretamente ou entra com o plano do ChatGPT que já tem. Um plano hospedado pago vem depois."
 
 #: index.html
-msgid "Explore free tools →"
-msgstr "Explorar ferramentas gratuitas →"
-
-#: index.html
-msgid "Five honest <0>answers</0>"
-msgstr "Cinco <0>respostas</0> honestas"
-
-#. div aria-label
-#: index.html
-msgid "Four product screens"
-msgstr "Quatro telas de produto"
+msgid "Duct runs on your computer. <0>Send yourself the link →</0>"
+msgstr "O Duct roda no seu computador. <0>Envie o link para você →</0>"
 
 #: index.html
 msgid ""
-"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+"Fourteen, including Google Ads, Meta Ads, Google Analytics, Search Console, Stripe and Mixpanel. Duct also connects to any tool that offers an MCP server, such as Notion, Linear or PostHog. You do not need to run ads: analytics, Search Console and Stripe are enough to start."
 msgstr ""
-"Quatorze conectores. Anúncios, analytics, receita e gravações de sessão, lidos juntos para uma pergunta. <0>O que cada um lê</0>"
+"Catorze, incluindo Google Ads, Meta Ads, Google Analytics, Search Console, Stripe e Mixpanel. O Duct também se conecta a qualquer ferramenta que ofereça um servidor MCP, como Notion, Linear ou PostHog. Você não precisa anunciar: a análise do site, o Search Console e o Stripe bastam para começar."
 
-#: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "Free tools"
-msgstr "Ferramentas gratuitas"
+#: index.html
+msgid ""
+"Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts."
+msgstr ""
+"Gratuito para usar, ou hospede você mesmo. O código é público, então qualquer pessoa pode conferir o que ele faz com suas contas."
 
 #: index.html
 msgid "Free · No account, no credit card · Windows and Linux too"
 msgstr "Gratuito · Sem conta, sem cartão de crédito · Windows e Linux também"
 
 #: index.html
-msgid ""
-"Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, with HubSpot next. The four Google tools connect with OAuth; the rest take a key you paste once. Nothing is exported by hand."
+msgid "Free, open-source AI marketing agent for people who do their own marketing."
 msgstr ""
-"Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe e RevenueCat, com HubSpot em seguida. As quatro ferramentas do Google se conectam com OAuth; o restante precisa de uma chave que você cola uma vez. Nada é exportado manualmente."
-
-#: index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Is it free?"
-msgstr "É gratuito?"
+"Agente de marketing de IA gratuito e de código aberto para quem faz o próprio marketing."
 
 #: index.html
-msgid "It keeps a record you can read"
-msgstr "Ele mantém um registro que você pode ler"
+msgid "How much does Duct cost?"
+msgstr "Quanto custa o Duct?"
 
 #: index.html
-msgid "It proposes, then waits"
-msgstr "Ele propõe e depois espera"
+msgid "It tells you which ad to stop. <0>You decide.</0>"
+msgstr "Ele diz qual anúncio parar. <0>Você decide.</0>"
 
 #: index.html
 msgid ""
-"It reads Ads, GA4 and Stripe together and answers with the change it proposes."
-msgstr "Ele lê Ads, GA4 e Stripe juntos e responde com a alteração que propõe."
-
-#: index.html
-msgid "It reads across, not one at a time"
-msgstr "Ele lê de forma abrangente, não um por um"
-
-#: index.html
-msgid ""
-"Model keys stay in your keychain. Or sign in with ChatGPT and skip the key entirely."
+"No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards."
 msgstr ""
-"As chaves do modelo ficam no seu chaveiro. Ou entre com ChatGPT e pule a chave completamente."
+"Não. O Duct propõe uma alteração, diz o que ela faz e quanto economiza, e espera. Nada muda nas suas contas até você aprovar, e a maioria das alterações pode ser desfeita depois."
 
 #: index.html
 msgid ""
-"Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. <0>Why it's called Duct</0> is on the about page."
+"No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so."
 msgstr ""
-"As chaves do modelo permanecem no chaveiro do seu sistema operacional e viajam com uma solicitação apenas enquanto uma tarefa é executada. As autorizações do conector são armazenadas criptografadas pela API hospedada. O app para desktop é uma camada fina sobre essa API; uma compilação de auto-hospedagem executa tudo na sua própria máquina. <0>Por que se chama Duct</0> está na página 'Sobre'."
+"Não. Cada número em uma resposta do Duct vem de uma ferramenta que você conectou, aparece com a fonte e é conferido uma segunda vez antes de chegar até você. Quando o Duct não encontra um número, ele avisa."
+
+#: index.html
+msgid "Nothing happens until you answer"
+msgstr "Nada acontece até você responder"
+
+#: index.html
+msgid "Nothing is published until you approve"
+msgstr "Nada é publicado até você aprovar"
+
+#: index.html
+msgid "One ad took $610. <0>It brought nobody.</0>"
+msgstr "Um anúncio levou US$ 610. <0>Não trouxe ninguém.</0>"
+
+#: index.html
+msgid "One of your ads spends its share and brings nobody."
+msgstr "Um dos seus anúncios gasta a parte dele e não traz ninguém."
 
 #: index.html
 msgid ""
-"Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. Why it's called Duct is on the about page."
+"One of your blog posts is bringing sign-ups. Duct drafts the next one like it."
 msgstr ""
-"As chaves do modelo permanecem no chaveiro do seu sistema operacional e viajam com uma solicitação apenas enquanto uma tarefa é executada. As autorizações do conector são armazenadas criptografadas pela API hospedada. O app para desktop é uma camada fina sobre essa API; uma compilação de auto-hospedagem executa tudo na sua própria máquina. Por que se chama Duct está na página 'Sobre'."
-
-#: index.html
-msgid "Mon"
-msgstr "Seg"
-
-#. button aria-label
-#: index.html
-msgid "Next screen"
-msgstr "Próxima tela"
-
-#: index.html
-msgid ""
-"No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. <0>The doctrine page</0> links the file that enforces it."
-msgstr ""
-"Não. A geração de relatórios funciona com acesso somente leitura. Uma alteração é proposta com o que ela afeta e aplicada somente quando você pressiona Aplicar. Não existe ferramenta de aprovação na lista que o modelo pode chamar, então ninguém consegue convencê-lo a aplicar nada. Alterações destrutivas são sinalizadas; qualquer coisa acima de um limite é bloqueada até você verificar. <0>A página da doutrina</0> aponta o arquivo que garante isso."
-
-#: index.html
-msgid ""
-"No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. The doctrine page links the file that enforces it."
-msgstr ""
-"Não. A geração de relatórios funciona com acesso somente leitura. Uma alteração é proposta com o que ela afeta e aplicada somente quando você pressiona Aplicar. Não existe ferramenta de aprovação na lista que o modelo pode chamar, então ninguém consegue convencê-lo a aplicar nada. Alterações destrutivas são sinalizadas; qualquer coisa acima de um limite é bloqueada até você verificar. A página da doutrina aponta o arquivo que garante isso."
-
-#: index.html
-msgid "One Monday, in 30 seconds"
-msgstr "Uma segunda-feira, em 30 segundos"
+"Um dos posts do seu blog está trazendo cadastros. O Duct escreve o rascunho do próximo no mesmo estilo."
 
 #: index.html
 msgid "Open source under the AGPL. Self-host or run locally at no cost."
 msgstr "Licença AGPL. Auto-hospede ou execute localmente sem custo."
 
-#: index.html
-msgid "Open-source AI marketing agent for product and growth teams."
-msgstr ""
-"Agente de marketing com IA de código aberto para equipes de produto e crescimento."
-
-#. meta description
-#: index.html
-msgid ""
-"Open-source AI marketing agent: a growth analyst with every login. Duct reads Google Ads, GA4, Stripe and nine more tools together and fixes what you approve."
-msgstr ""
-"Agente de marketing de IA de código aberto: um analista de growth com todos os logins. O Duct lê Google Ads, GA4, Stripe e mais nove ferramentas juntas e corrige o que você aprovar."
-
-#: index.html
-msgid "PMs & growth teams"
-msgstr "PMs e equipes de crescimento"
-
-#: index.html
-msgid "Paste a URL. No account. The fixes come back in priority order."
-msgstr "Cole uma URL. Sem conta. As correções retornam em ordem de prioridade."
-
-#: index.html
-msgid "Performance marketers"
-msgstr "Profissionais de marketing de performance"
-
-#: index.html
-msgid ""
-"Plan on a board, generate, publish to nine networks. The numbers come back to the card."
-msgstr ""
-"Planeje em um quadro, gere, publique em nove redes. Os números retornam para o cartão."
-
 #. button aria-label
 #: index.html
-msgid "Play the film"
-msgstr "Reproduzir o vídeo"
+msgid "Pause the changing words"
+msgstr "Pausar as palavras que mudam"
 
-#. button aria-label
 #: index.html
-msgid "Previous screen"
-msgstr "Tela anterior"
+msgid "Questions about <0>Duct</0>"
+msgstr "Perguntas sobre o <0>Duct</0>"
+
+#: index.html
+msgid "Read it"
+msgstr "Ler"
 
 #: index.html integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid "Reject"
 msgstr "Rejeitar"
 
 #: index.html
-msgid "SEO & content teams"
-msgstr "Equipes de SEO e conteúdo"
-
-#: index.html
-msgid "SaaS benchmarks, paid-spend models, UTM links. No signup."
-msgstr "Benchmarks de SaaS, modelos de gastos pagos, links UTM. Sem cadastro."
-
-#: index.html
-msgid "Sales & RevOps"
-msgstr "Vendas e RevOps"
-
-#. meta twitter:description
-#: index.html
-msgid ""
-"See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. Open source, your own keys."
-msgstr ""
-"Veja o panorama completo, corrija-o no mesmo instante. Um agente de marketing com IA que lê anúncios, análises e receita juntos. Código aberto, suas próprias keys."
-
-#: index.html
-msgid "See the whole picture.<0/><1>Fix it in the same moment.</1>"
-msgstr "Veja o quadro completo.<0/><1>Corrija no mesmo instante.</1>"
-
-#: index.html
-msgid "Someone asks why signups dropped this week."
-msgstr "Alguém pergunta por que os cadastros caíram esta semana."
-
-#: index.html
-msgid "Sound off"
-msgstr "Desativar som"
-
-#: index.html
-msgid "Test one"
-msgstr "Teste um"
-
-#: index.html
-msgid "Test three"
-msgstr "Teste três"
-
-#: index.html
-msgid "Test two"
-msgstr "Teste dois"
-
-#. img alt
-#: index.html
-msgid ""
-"The OpenAI provider card in the desktop app, signed in with a ChatGPT Plus plan"
-msgstr ""
-"O cartão do provedor OpenAI no app para desktop, com sessão iniciada com um plano ChatGPT Plus"
-
-#: index.html
-msgid ""
-"The change arrives as a preview with what it touches. Nothing is applied until you press Apply, and there is no approve tool in the model's list, so it cannot talk itself into one."
-msgstr ""
-"A alteração chega como uma prévia com o que ela afeta. Nada é aplicado até você clicar em Aplicar, e não há ferramenta de aprovação na lista do modelo, então ele não pode se convencer a fazer uma."
+msgid "Roll back"
+msgstr "Reverter"
 
 #. meta og:description
 #: index.html
 msgid ""
-"The open-source AI marketing agent. Duct reads every tool you run together, finds what needs to change, and changes it when you press Apply."
+"See which ad is wasting money and stop paying for it. A free, open-source AI marketing agent that asks before it acts."
 msgstr ""
-"O agente de marketing com IA de código aberto. Duct lê todas as ferramentas que você usa juntas, encontra o que precisa ser alterado e o altera quando você clica em Aplicar."
+"Veja qual anúncio está desperdiçando dinheiro e pare de pagar por ele. Um agente de marketing de IA gratuito e de código aberto que pergunta antes de agir."
 
 #: index.html
-msgid "The week's posts are due."
-msgstr "Os posts da semana estão prontos."
+msgid "See which ad is wasting money. <0>Stop paying for it.</0>"
+msgstr "Veja qual anúncio está desperdiçando dinheiro. <0>Pare de pagar por ele.</0>"
 
+#. meta twitter:description
 #: index.html
-msgid "Three agents, <0>three jobs.</0>"
-msgstr "Três agentes, <0>três tarefas.</0>"
+msgid ""
+"See which ad is wasting money. Stop paying for it. Free and open source, on the ChatGPT plan you already pay for."
+msgstr ""
+"Veja qual anúncio está desperdiçando dinheiro. Pare de pagar por ele. Gratuito e de código aberto, no plano do ChatGPT que você já paga."
 
 #: index.html
 msgid ""
-"Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
+"Sign in with the plan you already pay for, or use your own API key. No second AI bill from Duct."
 msgstr ""
-"Considerando as alternativas? <0>Compare o Duct com Claude Cowork e n8n <1/></0>"
+"Entre com o plano que você já paga ou use sua própria chave de API. Sem uma segunda conta de IA vinda do Duct."
+
+#: index.html
+msgid "Stop paying for the ad that brings nobody. <0>Find it tonight.</0>"
+msgstr ""
+"Pare de pagar pelo anúncio que não traz ninguém. <0>Encontre-o hoje à noite.</0>"
+
+#: index.html
+msgid "The AI"
+msgstr "A IA"
+
+#. img alt
+#: index.html
+msgid "The cracked arch up close, still leaking."
+msgstr "O arco rachado de perto, ainda vazando."
+
+#: index.html
+msgid "The price"
+msgstr "O preço"
+
+#. img alt
+#: index.html
+msgid "The town and its two aqueducts, far off."
+msgstr "A cidade e seus dois aquedutos, ao longe."
+
+#. img alt
+#: index.html
+msgid ""
+"The town between two aqueducts, one for Google Ads and one for your blog, both running full."
+msgstr ""
+"A cidade entre dois aquedutos, um do Google Ads e um do seu blog, os dois cheios de água."
+
+#. img alt
+#: index.html
+msgid "The town with its water tanks full and people in the square."
+msgstr "A cidade com as caixas d'água cheias e gente na praça."
+
+#. img alt
+#: index.html
+msgid ""
+"The whole aqueduct: a long row of arches carrying water toward a town, with one arch leaking."
+msgstr ""
+"O aqueduto inteiro: uma longa fileira de arcos levando água até uma cidade, com um arco vazando."
+
+#: index.html
+msgid "Then do more of <0>what works.</0>"
+msgstr "Depois, faça mais do <0>que funciona.</0>"
+
+#. img alt
+#: index.html
+msgid "Water and gold coins falling to the ground through a crack in one arch."
+msgstr "Água e moedas de ouro caindo no chão por uma rachadura em um arco."
 
 #: index.html
 msgid "What is Duct?"
 msgstr "O que é Duct?"
 
 #: index.html
-msgid "What it's for"
-msgstr "Para que serve"
-
-#: index.html
 msgid "Where do my keys and data live?"
 msgstr "Onde ficam minhas chaves e dados?"
 
+#: index.html integrations/index.html
+msgid "Which tools does Duct connect to?"
+msgstr "A quais ferramentas o Duct se conecta?"
+
 #: index.html
-msgid "Which tools does it connect to?"
-msgstr "A quais ferramentas ele se conecta?"
+msgid "Who it is for"
+msgstr "Para quem é"
+
+#: index.html
+msgid "Will Duct change my ads without asking?"
+msgstr "O Duct vai mudar meus anúncios sem perguntar?"
+
+#: index.html
+msgid "Works with what you already use"
+msgstr "Funciona com o que você já usa"
+
+#: index.html
+msgid "Works with your ChatGPT plan."
+msgstr "Funciona com seu plano do ChatGPT."
 
 #: index.html
 msgid ""
-"Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+"Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine."
 msgstr ""
-"Sim. O núcleo tem licença AGPL e permanece assim. Você paga seu provedor de modelo diretamente, ou entra com o plano ChatGPT que você já tem. Um plano de equipe hospedado virá depois; o núcleo permanece aberto."
+"Sua chave de IA fica no chaveiro do seu computador e acompanha uma solicitação só enquanto um trabalho está em execução. As conexões com suas ferramentas ficam guardadas, criptografadas, no serviço hospedado do Duct. Uma versão auto-hospedada mantém tudo na sua própria máquina."
 
 #: index.html
-msgid "Your keys, or your ChatGPT plan"
-msgstr "Suas chaves, ou seu plano ChatGPT"
+msgid "Your AI marketing coworker. <0>It asks before it acts.</0>"
+msgstr "Seu colega de marketing com IA. <0>Ele pergunta antes de agir.</0>"
 
 #: index.html
-msgid "agent"
-msgstr "agente"
-
-#: index.html
-msgid "you"
-msgstr "você"
+msgid "✓ Applied by you. It is in your log."
+msgstr "✓ Aplicado por você. Está no seu registro."
 
 #: integrations/apple-search-ads.html
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
@@ -3888,6 +3881,10 @@ msgstr "Instalações foram renomeadas."
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Integrations"
 msgstr "Integrações"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
+msgid "Is it free?"
+msgstr "É gratuito?"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid ""
@@ -4315,6 +4312,10 @@ msgid ""
 "<0><1/><2></2><3/></0><4>Is paid traffic tagged, and does it convert?</4><5>GA4 + Google Ads <6/></5>"
 msgstr ""
 "<0><1/><2></2><3/></0><4>O tráfego pago está marcado e converte?</4><5>GA4 + Google Ads <6/></5>"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "<0>Apply</0><1><2/>Applied</1><3/>"
+msgstr "<0>Aplicar</0><1><2/>Aplicado</1><3/>"
 
 #: integrations/ga4.html
 msgid ""
@@ -5905,10 +5906,6 @@ msgstr ""
 #: integrations/index.html
 msgid "Where are my connector credentials stored?"
 msgstr "Onde minhas credenciais de conector são armazenadas?"
-
-#: integrations/index.html
-msgid "Which tools does Duct connect to?"
-msgstr "A quais ferramentas o Duct se conecta?"
 
 #: integrations/index.html
 msgid ""
@@ -10635,6 +10632,10 @@ msgid ""
 msgstr ""
 "Calculadora gratuita que calcula Custo de Aquisição de Cliente (CAC), Valor Vitalício do Cliente (LTV), proporção LTV:CAC e período de retorno do CAC a partir de suas métricas de SaaS, com pontuações de saúde codificadas por cores versus benchmarks da indústria."
 
+#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "Free tools"
+msgstr "Ferramentas gratuitas"
+
 #: tools/cac-ltv-calculator.html
 msgid "Grade churn and trial-to-paid too, or see how fast MRR is compounding."
 msgstr ""
@@ -12935,6 +12936,294 @@ msgstr "← Voltar"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Recomeçar"
+
+#~ msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
+#~ msgstr ""
+#~ "<0/>As inscrições caíram quando a campanha de marca foi pausada. Não a página de destino."
+
+#~ msgid "<0></0> Free on the ChatGPT plan you already pay for"
+#~ msgstr "<0></0> Grátis no plano do ChatGPT que você já paga"
+
+#~ msgid "<0>Applied</0> Brand search"
+#~ msgstr "<0>Aplicado</0> pesquisa de marca"
+
+#~ msgid "<0>Proposed</0> Brand search"
+#~ msgstr "<0>Proposto</0> pesquisa de marca"
+
+#~ msgid "<0>Resume Brand search</0><1>Touches 1 campaign. Rollback ready.</1>"
+#~ msgstr "<0>Resumo pesquisa de marca</0><1>Afeta 1 campanha. Reversão pronta.</1>"
+
+#~ msgid "<0>Rolled back</0> Meta bid cap"
+#~ msgstr "<0>Revertido</0> limite de lance Meta"
+
+#. video aria-label
+#~ msgid ""
+#~ "A 30-second film: a teammate asks why signups dropped; Duct reads Ads, GA4 and Stripe together, proposes pausing the campaign that drives churn, applies it on approval, and remembers what it learned."
+#~ msgstr ""
+#~ "Um filme de 30 segundos: um colega de equipe pergunta por que as inscrições caíram; o Duct lê Ads, GA4 e Stripe juntos, propõe pausar a campanha que gera churn, aplica-a mediante aprovação, e lembra o que aprendeu."
+
+#~ msgid "A morning gone. The reply is still a guess."
+#~ msgstr "Uma manhã perdida. A resposta ainda é um palpite."
+
+#~ msgid "A paid tool, or a consultant."
+#~ msgstr "Uma ferramenta paga, ou um consultor."
+
+#~ msgid "A plan in Notion and five upload boxes."
+#~ msgstr "Um plano no Notion e cinco caixas de upload."
+
+#~ msgid "A site needs a look."
+#~ msgstr "Um site precisa de uma olhada."
+
+#~ msgid "AI marketing agent"
+#~ msgstr "Agente de marketing de IA"
+
+#~ msgid "Ads audit"
+#~ msgstr "Auditoria de anúncios"
+
+#~ msgid ""
+#~ "Ads, analytics and revenue in one question. \"Why did signups drop last week\" is a join across Google Ads, GA4 and Stripe, not a report from one of them."
+#~ msgstr ""
+#~ "Anúncios, analytics e receita em uma pergunta. \"Por que os cadastros caíram na semana passada\" é uma junção entre Google Ads, GA4 e Stripe, não um relatório de um deles."
+
+#~ msgid ""
+#~ "An AI marketing agent should read every tool your growth runs on, name the cause with its sources, and change the thing, with a person in between. Three tests, and how Duct meets them."
+#~ msgstr ""
+#~ "Um agente de marketing de IA deve ler todas as ferramentas em que seu crescimento opera, nomear a causa com suas fontes, e mudar a coisa, com uma pessoa no meio. Três testes, e como o Duct os atende."
+
+#. img alt
+#~ msgid ""
+#~ "An insights session: the question, the sources it read, two findings, and the brief beside it"
+#~ msgstr ""
+#~ "Uma sessão de insights: a pergunta, as fontes que leu, duas constatações, e o resumo ao lado"
+
+#~ msgid "Built for"
+#~ msgstr "Feito para"
+
+#~ msgid "Calculators and generators for <0>growth teams</0>"
+#~ msgstr "Calculadoras e geradores para <0>equipes de crescimento</0>"
+
+#~ msgid "Coming next"
+#~ msgstr "Em breve"
+
+#~ msgid "Customer Success"
+#~ msgstr "Sucesso do Cliente"
+
+#~ msgid "Does it change my accounts without asking?"
+#~ msgstr "Ele altera minhas contas sem perguntar?"
+
+#~ msgid ""
+#~ "Duct AI is an open-source AI marketing agent that reads across Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, and answers questions a single dashboard cannot."
+#~ msgstr ""
+#~ "Duct AI é um agente de marketing de IA de código aberto que lê em Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe e RevenueCat, e responde a perguntas que um único painel não consegue."
+
+#~ msgid ""
+#~ "Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux."
+#~ msgstr ""
+#~ "Duct AI é um agente de marketing de IA de código aberto. Ele conecta suas ferramentas de produto, marketing e receita, responde a perguntas entre elas, propõe alterações e as aplica quando você aprova. Ele roda como um app para desktop em macOS, Windows e Linux."
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct AI — Open-source AI marketing agent, a growth analyst"
+#~ msgstr "Duct AI — Agente de marketing de IA de código aberto, um analista de growth"
+
+#~ msgid ""
+#~ "Duct is the open-source AI marketing agent: a growth analyst with every login. It reads every tool you run together, finds what needs to change, and changes it when you press Apply."
+#~ msgstr ""
+#~ "O Duct é o agente de marketing de IA de código aberto: um analista de growth com todos os logins. Ele lê todas as ferramentas que você usa juntas, encontra o que precisa mudar e altera quando você clica em Aplicar."
+
+#~ msgid "E-commerce & DTC"
+#~ msgstr "E-commerce e DTC"
+
+#~ msgid ""
+#~ "Every AI marketing agent can read your ads.<0/><1>Few can read them next to revenue.</1>"
+#~ msgstr ""
+#~ "Todo agente de marketing com IA pode ler seus anúncios.<0/><1>Poucos podem lê-los junto com a receita.</1>"
+
+#~ msgid ""
+#~ "Every change lands in the activity log: who proposed it, who approved it, what was applied or rolled back. An agent that acts on your accounts owes you the receipt."
+#~ msgstr ""
+#~ "Toda alteração aparece no registro de atividades: quem a propôs, quem a aprovou, o que foi aplicado ou revertido. Um agente que age nas suas contas deve te dar o comprovante."
+
+#~ msgid "Explore free tools →"
+#~ msgstr "Explorar ferramentas gratuitas →"
+
+#~ msgid "Five honest <0>answers</0>"
+#~ msgstr "Cinco <0>respostas</0> honestas"
+
+#. div aria-label
+#~ msgid "Four product screens"
+#~ msgstr "Quatro telas de produto"
+
+#~ msgid ""
+#~ "Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr ""
+#~ "Quatorze conectores. Anúncios, analytics, receita e gravações de sessão, lidos juntos para uma pergunta. <0>O que cada um lê</0>"
+
+#~ msgid ""
+#~ "Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, with HubSpot next. The four Google tools connect with OAuth; the rest take a key you paste once. Nothing is exported by hand."
+#~ msgstr ""
+#~ "Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe e RevenueCat, com HubSpot em seguida. As quatro ferramentas do Google se conectam com OAuth; o restante precisa de uma chave que você cola uma vez. Nada é exportado manualmente."
+
+#~ msgid "It keeps a record you can read"
+#~ msgstr "Ele mantém um registro que você pode ler"
+
+#~ msgid "It proposes, then waits"
+#~ msgstr "Ele propõe e depois espera"
+
+#~ msgid ""
+#~ "It reads Ads, GA4 and Stripe together and answers with the change it proposes."
+#~ msgstr "Ele lê Ads, GA4 e Stripe juntos e responde com a alteração que propõe."
+
+#~ msgid "It reads across, not one at a time"
+#~ msgstr "Ele lê de forma abrangente, não um por um"
+
+#~ msgid ""
+#~ "Model keys stay in your keychain. Or sign in with ChatGPT and skip the key entirely."
+#~ msgstr ""
+#~ "As chaves do modelo ficam no seu chaveiro. Ou entre com ChatGPT e pule a chave completamente."
+
+#~ msgid ""
+#~ "Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. <0>Why it's called Duct</0> is on the about page."
+#~ msgstr ""
+#~ "As chaves do modelo permanecem no chaveiro do seu sistema operacional e viajam com uma solicitação apenas enquanto uma tarefa é executada. As autorizações do conector são armazenadas criptografadas pela API hospedada. O app para desktop é uma camada fina sobre essa API; uma compilação de auto-hospedagem executa tudo na sua própria máquina. <0>Por que se chama Duct</0> está na página 'Sobre'."
+
+#~ msgid ""
+#~ "Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. Why it's called Duct is on the about page."
+#~ msgstr ""
+#~ "As chaves do modelo permanecem no chaveiro do seu sistema operacional e viajam com uma solicitação apenas enquanto uma tarefa é executada. As autorizações do conector são armazenadas criptografadas pela API hospedada. O app para desktop é uma camada fina sobre essa API; uma compilação de auto-hospedagem executa tudo na sua própria máquina. Por que se chama Duct está na página 'Sobre'."
+
+#~ msgid "Mon"
+#~ msgstr "Seg"
+
+#. button aria-label
+#~ msgid "Next screen"
+#~ msgstr "Próxima tela"
+
+#~ msgid ""
+#~ "No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. <0>The doctrine page</0> links the file that enforces it."
+#~ msgstr ""
+#~ "Não. A geração de relatórios funciona com acesso somente leitura. Uma alteração é proposta com o que ela afeta e aplicada somente quando você pressiona Aplicar. Não existe ferramenta de aprovação na lista que o modelo pode chamar, então ninguém consegue convencê-lo a aplicar nada. Alterações destrutivas são sinalizadas; qualquer coisa acima de um limite é bloqueada até você verificar. <0>A página da doutrina</0> aponta o arquivo que garante isso."
+
+#~ msgid ""
+#~ "No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. The doctrine page links the file that enforces it."
+#~ msgstr ""
+#~ "Não. A geração de relatórios funciona com acesso somente leitura. Uma alteração é proposta com o que ela afeta e aplicada somente quando você pressiona Aplicar. Não existe ferramenta de aprovação na lista que o modelo pode chamar, então ninguém consegue convencê-lo a aplicar nada. Alterações destrutivas são sinalizadas; qualquer coisa acima de um limite é bloqueada até você verificar. A página da doutrina aponta o arquivo que garante isso."
+
+#~ msgid "One Monday, in 30 seconds"
+#~ msgstr "Uma segunda-feira, em 30 segundos"
+
+#~ msgid "Open-source AI marketing agent for product and growth teams."
+#~ msgstr ""
+#~ "Agente de marketing com IA de código aberto para equipes de produto e crescimento."
+
+#. meta description
+#~ msgid ""
+#~ "Open-source AI marketing agent: a growth analyst with every login. Duct reads Google Ads, GA4, Stripe and nine more tools together and fixes what you approve."
+#~ msgstr ""
+#~ "Agente de marketing de IA de código aberto: um analista de growth com todos os logins. O Duct lê Google Ads, GA4, Stripe e mais nove ferramentas juntas e corrige o que você aprovar."
+
+#~ msgid "PMs & growth teams"
+#~ msgstr "PMs e equipes de crescimento"
+
+#~ msgid "Paste a URL. No account. The fixes come back in priority order."
+#~ msgstr "Cole uma URL. Sem conta. As correções retornam em ordem de prioridade."
+
+#~ msgid "Performance marketers"
+#~ msgstr "Profissionais de marketing de performance"
+
+#~ msgid ""
+#~ "Plan on a board, generate, publish to nine networks. The numbers come back to the card."
+#~ msgstr ""
+#~ "Planeje em um quadro, gere, publique em nove redes. Os números retornam para o cartão."
+
+#. button aria-label
+#~ msgid "Play the film"
+#~ msgstr "Reproduzir o vídeo"
+
+#. button aria-label
+#~ msgid "Previous screen"
+#~ msgstr "Tela anterior"
+
+#~ msgid "SEO & content teams"
+#~ msgstr "Equipes de SEO e conteúdo"
+
+#~ msgid "SaaS benchmarks, paid-spend models, UTM links. No signup."
+#~ msgstr "Benchmarks de SaaS, modelos de gastos pagos, links UTM. Sem cadastro."
+
+#~ msgid "Sales & RevOps"
+#~ msgstr "Vendas e RevOps"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. Open source, your own keys."
+#~ msgstr ""
+#~ "Veja o panorama completo, corrija-o no mesmo instante. Um agente de marketing com IA que lê anúncios, análises e receita juntos. Código aberto, suas próprias keys."
+
+#~ msgid "See the whole picture.<0/><1>Fix it in the same moment.</1>"
+#~ msgstr "Veja o quadro completo.<0/><1>Corrija no mesmo instante.</1>"
+
+#~ msgid "Someone asks why signups dropped this week."
+#~ msgstr "Alguém pergunta por que os cadastros caíram esta semana."
+
+#~ msgid "Sound off"
+#~ msgstr "Desativar som"
+
+#~ msgid "Test one"
+#~ msgstr "Teste um"
+
+#~ msgid "Test three"
+#~ msgstr "Teste três"
+
+#~ msgid "Test two"
+#~ msgstr "Teste dois"
+
+#. img alt
+#~ msgid ""
+#~ "The OpenAI provider card in the desktop app, signed in with a ChatGPT Plus plan"
+#~ msgstr ""
+#~ "O cartão do provedor OpenAI no app para desktop, com sessão iniciada com um plano ChatGPT Plus"
+
+#~ msgid ""
+#~ "The change arrives as a preview with what it touches. Nothing is applied until you press Apply, and there is no approve tool in the model's list, so it cannot talk itself into one."
+#~ msgstr ""
+#~ "A alteração chega como uma prévia com o que ela afeta. Nada é aplicado até você clicar em Aplicar, e não há ferramenta de aprovação na lista do modelo, então ele não pode se convencer a fazer uma."
+
+#. meta og:description
+#~ msgid ""
+#~ "The open-source AI marketing agent. Duct reads every tool you run together, finds what needs to change, and changes it when you press Apply."
+#~ msgstr ""
+#~ "O agente de marketing com IA de código aberto. Duct lê todas as ferramentas que você usa juntas, encontra o que precisa ser alterado e o altera quando você clica em Aplicar."
+
+#~ msgid "The week's posts are due."
+#~ msgstr "Os posts da semana estão prontos."
+
+#~ msgid "Three agents, <0>three jobs.</0>"
+#~ msgstr "Três agentes, <0>três tarefas.</0>"
+
+#~ msgid ""
+#~ "Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
+#~ msgstr ""
+#~ "Considerando as alternativas? <0>Compare o Duct com Claude Cowork e n8n <1/></0>"
+
+#~ msgid "What it's for"
+#~ msgstr "Para que serve"
+
+#~ msgid "Which tools does it connect to?"
+#~ msgstr "A quais ferramentas ele se conecta?"
+
+#~ msgid ""
+#~ "Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+#~ msgstr ""
+#~ "Sim. O núcleo tem licença AGPL e permanece assim. Você paga seu provedor de modelo diretamente, ou entra com o plano ChatGPT que você já tem. Um plano de equipe hospedado virá depois; o núcleo permanece aberto."
+
+#~ msgid "Your keys, or your ChatGPT plan"
+#~ msgstr "Suas chaves, ou seu plano ChatGPT"
+
+#~ msgid "agent"
+#~ msgstr "agente"
+
+#~ msgid "you"
+#~ msgstr "você"
 
 #~ msgid ""
 #~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="/assets/apple-icon.svg"/>
-<title>Duct AI — Agente de marketing con IA de código abierto, un analista de crecimiento</title>
-<meta name="description" content="Agente de marketing con IA de código abierto: un analista de crecimiento con cada acceso. Duct lee Google Ads, GA4, Stripe y nueve herramientas más a la vez y corrige lo que apruebas."/>
+<title>Duct AI — Agente de marketing de IA gratuito y de código abierto</title>
+<meta name="description" content="Duct es un agente de marketing de IA gratuito y de código abierto. Lee Google Ads, Analytics y Stripe a la vez, te muestra qué anuncios detener y solo actúa cuando lo apruebas."/>
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
 <link rel="canonical" href="https://getduct.ai/es/"/>
 <!-- hreflang:start -->
@@ -26,11 +26,11 @@
 <!-- hreflang:end -->
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://getduct.ai/es/"/>
-<meta property="og:title" content="Duct AI — Agente de marketing con IA de código abierto, un analista de crecimiento"/>
-<meta property="og:description" content="El agente de marketing de IA de código abierto. Duct lee a la vez todas las herramientas que usas, encuentra lo que hay que cambiar y lo cambia cuando pulsas Aplicar."/>
+<meta property="og:title" content="Duct AI — Agente de marketing de IA gratuito y de código abierto"/>
+<meta property="og:description" content="Mira qué anuncio está malgastando dinero y deja de pagarlo. Un agente de marketing de IA gratuito y de código abierto que pregunta antes de actuar."/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Duct AI — Agente de marketing con IA de código abierto, un analista de crecimiento"/>
-<meta name="twitter:description" content="Ve el panorama completo, corrígelo en el mismo momento. Un agente de marketing de IA que lee a la vez anuncios, analítica e ingresos. Código abierto, tus propias claves."/>
+<meta name="twitter:title" content="Duct AI — Agente de marketing de IA gratuito y de código abierto"/>
+<meta name="twitter:description" content="Mira qué anuncio está malgastando dinero. Deja de pagarlo. Gratis y de código abierto, con el plan de ChatGPT que ya pagas."/>
 <meta property="og:image" content="https://getduct.ai/assets/og/index.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
@@ -38,516 +38,436 @@
 <meta name="twitter:image" content="https://getduct.ai/assets/og/index.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Blog de Duct" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
-<!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"Cookies, sinceramente","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"Usamos PostHog para ver qué páginas generan un registro y dónde Duct te dificulta el uso, incluyendo repeticiones de visitas con todo lo que escribes oculto. Rechazar desactiva PostHog, y Duct funciona exactamente igual. Google Analytics también cuenta las visitas y establece sus propias cookies, elijas lo que elijas. No se vende nada.","Privacy Policy":"Política de privacidad","Decline":"Rechazar","Accept":"Aceptar","{n} stars on GitHub":"{n} estrellas en GitHub","UTM Builder":"Constructor de UTM","SaaS Metrics Benchmark Calculator":"Calculadora de comparativa de métricas SaaS","Weekly Marketing Brief Generator":"Generador de informes de marketing semanales","CAC / LTV Calculator":"Calculadora de CAC / LTV","MRR Growth Rate Calculator":"Calculadora de tasa de crecimiento de MRR","Engagement Rate Calculator":"Calculadora de tasa de interacción","CTR Calculator":"Calculadora de CTR","CPM Calculator":"Calculadora de CPM","CPC Calculator":"Calculadora de CPC","CPA Calculator":"Calculadora de CPA","Marketing ROI Calculator":"Calculadora de ROI de marketing","ROAS Calculator":"Calculadora de ROAS","Open navigation menu":"Abrir menú de navegación","Close navigation menu":"Cerrar menú de navegación","Menu":"Menú","Free Tools":"Herramientas gratuitas","Solutions":"Soluciones","Download Duct ↓":"Descargar Duct ↓","Language":"Idioma","Enlarged screenshot":"Captura de pantalla ampliada","Close":"Cerrar","Fit to screen":"Ajustar a la pantalla","Zoom in":"Acercar","Enlarge":"Ampliar","Universal · Apple silicon and Intel":"Universal · Apple silicon e Intel","Windows 10 and later":"Windows 10 y posteriores","Runs on any distribution":"Funciona en cualquier distribución","Debian and Ubuntu":"Debian y Ubuntu","Download ↓":"Descargar ↓","Download for {label} ↓":"Descargar para {label} ↓","Example numbers. Change any field and calculate again for yours.":"Números de ejemplo. Cambia cualquier campo y calcula de nuevo para los tuyos."};</script>
+<!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"Cookies, sinceramente","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"Usamos PostHog para ver qué páginas generan un registro y dónde Duct te dificulta el uso, incluyendo repeticiones de visitas con todo lo que escribes oculto. Rechazar desactiva PostHog, y Duct funciona exactamente igual. Google Analytics también cuenta las visitas y establece sus propias cookies, elijas lo que elijas. No se vende nada.","Privacy Policy":"Política de privacidad","Decline":"Rechazar","Accept":"Aceptar","{n} stars on GitHub":"{n} estrellas en GitHub","UTM Builder":"Constructor de UTM","SaaS Metrics Benchmark Calculator":"Calculadora de comparativa de métricas SaaS","Weekly Marketing Brief Generator":"Generador de informes de marketing semanales","CAC / LTV Calculator":"Calculadora de CAC / LTV","MRR Growth Rate Calculator":"Calculadora de tasa de crecimiento de MRR","Engagement Rate Calculator":"Calculadora de tasa de interacción","CTR Calculator":"Calculadora de CTR","CPM Calculator":"Calculadora de CPM","CPC Calculator":"Calculadora de CPC","CPA Calculator":"Calculadora de CPA","Marketing ROI Calculator":"Calculadora de ROI de marketing","ROAS Calculator":"Calculadora de ROAS","Open navigation menu":"Abrir menú de navegación","Close navigation menu":"Cerrar menú de navegación","Menu":"Menú","Free Tools":"Herramientas gratuitas","Solutions":"Soluciones","Download Duct ↓":"Descargar Duct ↓","Language":"Idioma","Enlarged screenshot":"Captura de pantalla ampliada","Close":"Cerrar","Fit to screen":"Ajustar a la pantalla","Zoom in":"Acercar","Enlarge":"Ampliar","Universal · Apple silicon and Intel":"Universal · Apple silicon e Intel","Windows 10 and later":"Windows 10 y posteriores","Runs on any distribution":"Funciona en cualquier distribución","Debian and Ubuntu":"Debian y Ubuntu","Download ↓":"Descargar ↓","Download for {label} ↓":"Descargar para {label} ↓","Example numbers. Change any field and calculate again for yours.":"Números de ejemplo. Cambia cualquier campo y calcula de nuevo para los tuyos.","Enabled":"Habilitada","Paused":"En pausa","Search campaign":"Campaña de búsqueda","Cost":"Coste","Sign-ups":"Registros","Stop this one":"Detén este","New subscription":"Nueva suscripción","$29.00 a month":"29,00 $ al mes","now":"ahora","$1,500 a month":"1500 $ al mes","what you spend on ads":"lo que gastas en anuncios","Your blog":"Tu blog","14 new paying customers this month":"14 clientes de pago nuevos este mes"};</script>
 <script src="/assets/config.js" defer></script>
 <style>
 /* ── INDEX-ONLY STYLES ── */
 
-/* Hero: copy, then the film in a window frame */
-.hero { padding: 96px 52px 96px; min-height: 0; }
-.hero h1 { font-size: clamp(44px, 6.4vw, 76px); max-width: 980px; margin-bottom: 22px; }
-.hero .hero-sub { max-width: 560px; }
-.hero .hero-pill { margin-bottom: 28px; }
-.hero-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; animation: fadeUp .5s .24s ease both; }
-.film {
-  width: 100%; max-width: 1160px; margin: 56px auto 0;
-  border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden;
-  background: var(--white); box-shadow: 0 24px 64px rgba(13,15,26,.10);
-  animation: fadeUp .6s .36s ease both;
-}
-.film-bar { display: flex; align-items: center; gap: 7px; padding: 10px 16px; background: var(--off); border-bottom: 1px solid var(--border); }
-.film-dot { width: 10px; height: 10px; border-radius: 50%; }
-.film-label { font-size: 12px; color: var(--navy-3); margin-left: 8px; }
-.film-sound {
-  margin-left: auto; font: inherit; font-size: 12px; font-weight: 500; color: var(--navy);
-  background: var(--white); border: 1px solid var(--border); border-radius: var(--pill);
-  padding: 4px 12px; cursor: pointer; transition: border-color .2s;
-}
-.film-sound:hover, .film-sound[aria-pressed="true"] { border-color: var(--orange); }
-.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: #f7f4f0; }
-/* A play button over the poster whenever the film is not running. Autoplay
-   is refused by Safari in Low Power Mode, by "Reduce motion", and by some
-   browser settings; without this the poster looked like a still image. */
-.film { position: relative; }
-.film-play {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -30%);
-  width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer;
-  background: var(--orange); color: #fff; box-shadow: 0 14px 40px rgba(13,15,26,.28);
-  display: flex; align-items: center; justify-content: center; transition: transform .2s, background .2s;
-}
-.film-play .ic { width: 34px; height: 34px; margin-left: 4px; }
-.film-play:hover { transform: translate(-50%, -30%) scale(1.06); background: var(--orange-h, #e65300); }
-.film.is-playing .film-play { display: none; }
+/* The story, in six pictures. Each beat is one mosaic picture with its words over the sky.
+   --u is one pixel of the 1440 x 900 drawing, so type and cards keep their place at any width. */
+.hb { position: relative; container-type: inline-size; max-width: 1680px; margin: 0 auto; aspect-ratio: 16 / 10; overflow: hidden; background: var(--white); --u: calc(100cqw / 1440); }
+.hb-pic, .hb-pic img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.hb-pic img { object-fit: cover; }
+.hb-cap { position: absolute; z-index: 1; }
+.hb h1, .hb h2 { font-family: var(--serif); color: var(--navy); margin: 0; max-width: none; animation: none; }
+.hb h1 { font-size: calc(52 * var(--u)); line-height: 1.04; letter-spacing: calc(-1.4 * var(--u)); margin-bottom: calc(20 * var(--u)); }
+.hb h2 { font-size: calc(38 * var(--u)); line-height: 1.1; letter-spacing: calc(-0.5 * var(--u)); }
+.hb h1 em, .hb h2 em { white-space: nowrap; }
+.hb p.sub { margin: calc(8 * var(--u)) 0 0; font-size: max(13px, calc(17 * var(--u))); font-weight: 400; line-height: 1.75; color: var(--navy-2); }
+.hb .hero-pill { margin-bottom: calc(22 * var(--u)); padding: calc(5 * var(--u)) calc(14 * var(--u)); font-size: max(11px, calc(12 * var(--u))); animation: none; }
+.hb .hb-go { margin-top: calc(26 * var(--u)); }
+.hb .hb-go .btn { padding: calc(15 * var(--u)) calc(34 * var(--u)); font-size: max(13px, calc(15 * var(--u))); }
+.hb-1 p.sub { margin-top: 0; max-width: calc(520 * var(--u)); }
+/* Duct is a desktop app: on a touch screen the button is joined by a way to carry the link to a computer */
+.hb-send { display: none; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--navy-3); }
+.hb-send a { display: inline-block; padding: 9px 0; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: none) and (pointer: coarse) { .hb-send { display: block; } }
+.hb-1 .hb-cap { left: calc(140 * var(--u)); top: calc(138 * var(--u)); width: calc(600 * var(--u)); }
+.hb-2 .hb-cap { left: calc(140 * var(--u)); top: calc(128 * var(--u)); width: calc(620 * var(--u)); }
+.hb-2 h2 { font-size: calc(44 * var(--u)); }
+.hb-2 p.sub { margin-top: calc(12 * var(--u)); max-width: calc(460 * var(--u)); }
+.hb-3 .hb-cap { left: calc(140 * var(--u)); top: calc(76 * var(--u)); width: calc(900 * var(--u)); }
+.hb-3 p.sub { margin-top: calc(6 * var(--u)); }
+.hb-4 .hb-cap { right: calc(70 * var(--u)); top: calc(150 * var(--u)); width: calc(520 * var(--u)); padding: calc(30 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)); background: var(--white); border: calc(3 * var(--u)) solid #1c2026; }
+.hb-4 h2 { font-size: calc(36 * var(--u)); margin-bottom: calc(22 * var(--u)); }
+.hb-5 .hb-cap { left: calc(140 * var(--u)); top: calc(92 * var(--u)); width: calc(1180 * var(--u)); }
+.hb-5 h2 { max-width: calc(620 * var(--u)); }
+.hb-5 p.sub { max-width: calc(560 * var(--u)); }
+.hb-5 .hb-card { position: absolute; left: calc(700 * var(--u)); top: calc(4 * var(--u)); width: calc(440 * var(--u)); }
+.hb-6 .hb-cap { left: calc(400 * var(--u)); top: calc(88 * var(--u)); width: calc(640 * var(--u)); }
+.hb-6 h2 { font-size: calc(40 * var(--u)); }
+.hb-6 .hb-count { display: none; }
 
-/* What it does: four product screens on a horizontal strip. In a four-column grid each shot
-   was a 250px thumbnail of a 1,100px screen and nothing in it could be read; here a card is
-   620px wide, the shots show close to their native size, and the strip bleeds to the right edge
-   so the next card peeks in. It scrolls natively; the arrows are for a mouse without a sideways
-   wheel. */
-.what { padding: 100px 0; background: var(--off); border-top: 1px solid var(--border); }
-.what-inner { max-width: 1264px; margin: 0 auto; padding: 0 52px; }
-.what-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.what-nav { display: flex; gap: 8px; flex: none; }
-.what-nav[hidden] { display: none; }
-.what-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--white); color: var(--navy); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color .2s ease-out, transform .2s ease-out, opacity .2s ease-out; }
-.what-arrow .ic { width: 18px; height: 18px; }
-.what-arrow[data-what-prev] .ic { transform: rotate(180deg); }
-.what-arrow:hover:not(:disabled) { border-color: var(--navy); transform: translateY(-2px); }
-.what-arrow:disabled { opacity: .35; cursor: default; }
-.what-arrow:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.what-strip {
-  --edge: max(52px, calc((100% - 1160px) / 2));
-  display: flex; gap: 20px; margin-top: 44px; padding: 4px var(--edge) 8px;
-  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge);
-  overscroll-behavior-x: contain; scrollbar-width: none;
-}
-.what-strip::-webkit-scrollbar { display: none; }
-.what-strip:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
-.what-tile { flex: 0 0 min(620px, 84%); scroll-snap-align: start; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; }
-.what-shot { aspect-ratio: 6 / 5; background: #f7f4f0; border-bottom: 1px solid var(--border); overflow: hidden; }
-.what-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-/* The Connections page is twice as wide as it is tall; filling the height and keeping the left
-   edge shows the first two columns at a readable size instead of all three at a squint. */
-.what-shot.is-wide img { object-position: left top; }
-.what-body { padding: 22px 26px 28px; display: flex; flex-direction: column; gap: 8px; }
-.what-body a { color: var(--navy); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--orange); white-space: nowrap; }
-.what-tile h3 { font-family: var(--serif); font-size: 22px; color: var(--navy); letter-spacing: -.2px; line-height: 1.2; }
-.what-tile p { font-size: 15px; color: var(--navy-3); line-height: 1.7; max-width: 46ch; }
+/* The approval card, as the app draws it: a hairline border, 12px corners, a soft shadow. Words only; nothing here is a control. */
+.hb-card { border: 1px solid #e8e6e2; border-radius: calc(12 * var(--u)); background: var(--white); overflow: hidden; box-shadow: 0 1px 2px rgba(28, 32, 38, .07), 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(28, 32, 38, .13); }
+.hb-card-head { display: flex; align-items: flex-start; gap: calc(14 * var(--u)); padding: calc(22 * var(--u)) calc(24 * var(--u)) calc(14 * var(--u)); }
+.hb-card-icon { flex: none; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: var(--off); display: flex; align-items: center; justify-content: center; }
+.hb-card-icon img { width: calc(20 * var(--u)); height: calc(20 * var(--u)); display: block; }
+.hb-card-title b { display: block; font-size: max(13px, calc(17 * var(--u))); font-weight: 600; line-height: 1.3; color: var(--navy); }
+.hb-card-title span { font-size: max(11px, calc(13 * var(--u))); color: var(--navy-3); }
+.hb-card-foot { padding: calc(14 * var(--u)) calc(24 * var(--u)); border-top: 1px solid #efedea; font-size: max(11px, calc(13 * var(--u))); color: var(--navy-3); }
+.hb-card-btns { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); }
+.hb-card-btns span { padding: calc(10 * var(--u)) calc(18 * var(--u)); border-radius: var(--pill); font-size: max(11.5px, calc(14 * var(--u))); font-weight: 500; color: #1c2026; }
+.hb-card-btns .is-go { background: #1c2026; color: #fff; }
+.hb-card-done { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: calc(94 * var(--u)); align-items: center; justify-content: space-between; gap: calc(12 * var(--u)); padding: 0 calc(24 * var(--u)); border-top: 1px solid #efedea; background: var(--white); font-size: max(11px, calc(13 * var(--u))); color: #14532d; }
+.hb-card-undo { padding: calc(10 * var(--u)) calc(18 * var(--u)); border-radius: var(--pill); font-size: max(11.5px, calc(14 * var(--u))); font-weight: 500; color: #1c2026; }
 
-/* What an AI marketing agent is: three tests, each proved by a CSS mock above the copy. No shot
-   exists for a tool list or a policy file, and a screenshot of code reads worse than the lines. */
-.agent { padding: 100px 52px; background: var(--white); border-top: 1px solid var(--border); }
-.agent-inner { max-width: 1160px; margin: 0 auto; }
-.agent-inner .sub { max-width: 66ch; margin-top: 14px; }
-.agent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 52px; }
-/* Subgrid rows so the three mocks end on one line whatever each holds; a browser without it
-   falls back to auto rows and each card simply sizes itself. */
-.agent-tile { border: 1.5px solid var(--border); border-radius: var(--r-lg); background: var(--white); overflow: hidden; display: grid; grid-template-rows: subgrid; grid-row: span 2; }
-.agent-body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 10px; }
-.agent-num { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); }
-.agent-tile h3 { font-family: var(--serif); font-size: 20px; color: var(--navy); letter-spacing: -.2px; line-height: 1.2; text-wrap: balance; }
-.agent-tile p { font-size: 14px; color: var(--navy-3); line-height: 1.7; }
-.agent-note { margin-top: 32px; font-size: 15px; color: var(--navy-3); }
-.agent-note a { font-weight: 600; color: var(--navy); text-decoration: none; border-bottom: 2px solid var(--orange); padding-bottom: 2px; }
-.agent-note .ic { width: 1em; height: 1em; vertical-align: -.15em; margin-left: 4px; }
-
-/* The mocks share one frame: off-white panel, one idea each. Connector logos are the files in
-   assets/icons shown bare; a bordered tile around them read as a redrawn copy of the app. */
-.agent-mock { flex: none; padding: 26px 24px; background: var(--off); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; gap: 14px; font-size: 13px; color: var(--navy); }
-.agent-mock .ic { width: 14px; height: 14px; flex: none; }
-.agent-mock img { display: block; flex: none; }
-.am-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; }
-
-/* Test 1: three sources, one channel, one answer */
-.am-sources { display: flex; justify-content: center; gap: 32px; }
-.am-flow { display: block; margin: -8px auto; overflow: visible; }
-.am-flow path { fill: none; stroke-width: 2; stroke-linecap: round; }
-.am-flow-bed path { stroke: var(--navy); opacity: .18; }
-.am-flow-water path { stroke: var(--orange); stroke-dasharray: 4 6; }
-.am-result { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; background: var(--orange); color: #fff; border-radius: var(--r); line-height: 1.5; font-weight: 500; }
-
-/* Test 2: the change waits on a person */
-.am-change { display: flex; align-items: center; gap: 12px; }
-.am-change b { display: block; font-weight: 500; }
-.am-change s { display: block; font-size: 11px; color: var(--navy-3); text-decoration: none; }
-.am-actions { display: flex; gap: 8px; }
-.am-btn { flex: 1; text-align: center; font-size: 12px; font-weight: 600; border-radius: var(--pill); padding: 8px 12px; border: 1px solid var(--border); background: var(--white); color: var(--navy); }
-.am-btn-apply { position: relative; background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 6px 16px rgba(255,92,0,.25); }
-.am-btn-apply::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--orange); opacity: 0; pointer-events: none; }
-.am-apply-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; opacity: 0; }
-.am-cursor { position: absolute; left: 56%; top: 46%; width: 22px; height: 22px; opacity: 0; pointer-events: none;
-  fill: #fff; stroke: var(--navy); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(13,15,26,.3)); }
-
-/* Test 3: the Activity page, one row per transition, each naming who did it. Badge colours are
-   the app's own: agent green, you grey. */
-.am-log { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); }
-.am-log-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 12px; line-height: 1.4; }
-.am-log-row:last-child { border-bottom: 0; }
-.am-log-row span { flex: 1; min-width: 0; color: var(--navy-3); }
-.am-log-row span b { font-weight: 500; color: var(--navy); }
-.am-who { flex: none; font-size: 11px; font-weight: 600; border-radius: var(--pill); padding: 2px 8px; background: #eef0f3; color: var(--navy-3); }
-.am-who.is-agent { background: #e6f4ea; color: #1a7f37; }
-.am-log-row time { flex: none; min-width: 3.2em; text-align: right; font-size: 11px; color: var(--navy-3); }
-
-/* Choreography: each mock plays its proof once, when its card reveals, and the three read as one
-   story on a wide screen: the sources join into an answer, a person presses Apply, and the log
-   records it. Every step is transform or opacity, under .4s, ease-out. The one loop is the water
-   in the channels, the same flow as the aqueduct under the hero. Keyframes fill backwards, so
-   nothing is hidden before .in arrives and a visitor without scripts, or with reduced motion,
-   gets the finished frame. */
-@keyframes am-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes am-slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@keyframes am-drop { from { opacity: 0; transform: translateY(-10px) scale(.85); } to { opacity: 1; transform: none; } }
-@keyframes am-pop { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.2); } 100% { transform: scale(1); } }
-@keyframes am-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes am-water { to { stroke-dashoffset: -20; } }
-@keyframes am-show { from { opacity: 0; } to { opacity: 1; } }
-@keyframes am-hide { to { opacity: 0; } }
-@keyframes am-dim { to { opacity: .45; } }
-@keyframes am-ring { from { opacity: .6; transform: scale(1); } to { opacity: 0; transform: scale(1.08, 1.5); } }
-@keyframes am-cursor { from { opacity: 0; transform: translate(40px, 34px); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
-@keyframes am-press { 50% { transform: scale(.94); } }
-@keyframes am-fresh { from { background: rgba(255,92,0,.12); } to { background: transparent; } }
-@media (prefers-reduced-motion: no-preference) {
-  .agent-tile.in .am-sources img { animation: am-drop .35s ease-out both; }
-  .agent-tile.in .am-sources img:nth-child(1) { animation-delay: .25s; }
-  .agent-tile.in .am-sources img:nth-child(2) { animation-delay: .37s; }
-  .agent-tile.in .am-sources img:nth-child(3) { animation-delay: .49s; }
-  .am-flow-bed path { stroke-dasharray: 1; }
-  .agent-tile.in .am-flow-bed path { animation: am-draw .5s ease-out .65s both; }
-  .agent-tile.in .am-flow-water { animation: am-show .3s ease-out 1.1s both; }
-  .agent-tile.in .am-flow-water path { animation: am-water 1.2s linear 1.1s infinite; }
-  .agent-tile.in .am-result { animation: am-in .35s ease-out 1.2s both; }
-  .agent-tile.in .am-result .ic { animation: am-pop .4s ease-out 1.45s both; }
-
-  .agent-tile.in .am-change { animation: am-in .35s ease-out .3s both; }
-  .agent-tile.in .am-actions { animation: am-in .35s ease-out .45s both; }
-  .agent-tile.in .am-btn-apply::after { animation: am-ring 1.1s ease-out .9s 2; }
-  .agent-tile.in .am-cursor { animation: am-cursor .6s ease-out 2.4s both, am-hide .3s ease-out 4s forwards; }
-  .agent-tile.in .am-btn-apply { animation: am-press .25s ease-out 3.15s; }
-  .agent-tile.in .am-apply-idle { animation: am-hide .2s ease-out 3.25s forwards; }
-  .agent-tile.in .am-apply-done { animation: am-show .25s ease-out 3.25s both; }
-  .agent-tile.in .am-btn-reject { animation: am-dim .3s ease-out 3.25s forwards; }
-
-  .agent-tile.in .am-log-row:nth-child(3) { animation: am-in .35s ease-out .35s both; }
-  .agent-tile.in .am-log-row:nth-child(2) { animation: am-in .35s ease-out .55s both; }
-  .agent-tile.in .am-log-row:nth-child(1) { animation: am-slide .35s ease-out 3.55s both, am-fresh 1.2s ease-out 3.55s both; }
-  /* One column: each card reveals on its own scroll, so the log no longer waits on a click the
-     reader has already scrolled past. */
-  @media (max-width: 1100px) {
-    .agent-tile.in .am-log-row:nth-child(1) { animation-delay: .9s, .9s; }
-  }
+/* Narrower than the drawing can hold: the words, then the picture, then the rest. */
+@media (max-width: 1179px) {
+  .hb { --u: 1px; aspect-ratio: auto; overflow: visible; display: flex; flex-direction: column; max-width: 720px; padding: 64px 24px 0; }
+  .hb-1 { padding-top: 110px; }
+  .hb-cap { display: contents; }
+  .hb-cap > * { order: 3; }
+  .hb-cap > h1, .hb-cap > h2, .hb-cap > .hero-pill { order: 1; }
+  /* the first screen says what Duct is and what to do before it shows the picture */
+  .hb-1 .hb-cap > * { order: 1; }
+  .hb-1 p.sub { margin-top: 16px; }
+  .hb .hero-pill { align-self: flex-start; }
+  .hb h1 { font-size: clamp(30px, 6vw, 40px); line-height: 1.08; letter-spacing: -.8px; margin: 0; }
+  .hb h2, .hb-2 h2, .hb-4 h2, .hb-6 h2 { font-size: clamp(25px, 4.6vw, 32px); line-height: 1.14; margin: 0; }
+  .hb h1 em, .hb h2 em { display: block; white-space: normal; }
+  .hb-pic { order: 2; position: relative; height: auto; margin: 22px -24px 0; width: auto; }
+  .hb-pic img { position: static; height: auto; }
+  .hb p.sub, .hb-2 p.sub, .hb-3 p.sub, .hb-5 p.sub { margin: 18px 0 0; max-width: 34em; font-size: 16px; }
+  .hb .hb-go { margin-top: 22px; }
+  .hb-card, .hb-5 .hb-card { position: static; width: auto; max-width: 460px; margin-top: 20px; }
+  .hb-6 .hb-count { display: block; }
 }
 
-/* Three agents, three jobs: the SEO audit has no shot yet, so its card is a CSS mock */
-.job-mock { height: 100%; padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.job-mock-url { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--white); border-radius: var(--r); padding: 10px 12px; font-size: 13px; color: var(--navy-3); }
-.job-mock-url b { margin-left: auto; font-weight: 600; color: var(--white); background: var(--orange); border-radius: var(--pill); padding: 3px 10px; font-size: 11px; }
-.job-mock-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--navy); }
-.job-mock-sev { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 6px; background: #ffeaea; color: #b53838; }
-.job-mock-sev.med { background: #fff4dd; color: #8a5a00; }
-.chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
-.chips-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--navy-3); margin-right: 4px; }
-.chip { font-size: 12px; color: var(--navy-3); border: 1px solid var(--border); background: var(--off); border-radius: var(--pill); padding: 5px 12px; text-decoration: none; transition: color .2s, border-color .2s; }
-a.chip:hover { color: var(--navy); border-color: var(--navy); }
-.chip.soon { background: var(--white); }
-
-/* Free tools teaser → /tools/ */
-.tools-teaser { padding: 100px 52px; border-top: 1px solid var(--border); background: var(--white); }
-.tools-teaser-inner { max-width: 1160px; margin: 0 auto; }
-.tools-teaser-card { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 36px 40px; background: var(--off); }
-.tools-teaser-card .tag { margin-bottom: 12px; }
-.tools-teaser-card h2 { font-size: clamp(26px, 3.5vw, 36px); margin: 0 0 14px; }
-.tools-teaser-card .sub { margin: 0 0 20px; max-width: 62ch; font-size: 15px; }
-.tools-teaser-link { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--navy); text-decoration: none; border-bottom: 2px solid var(--orange); padding-bottom: 2px; }
-
-/* Responsive */
-@media (max-width: 1100px) {
-  /* Three tiles narrower than 300px squeeze the mocks; one wide tile per row, mock beside copy */
-  .agent-grid { grid-template-columns: 1fr; }
-  .agent-tile { display: flex; flex-direction: row; }
-  .agent-mock { width: 44%; border-bottom: 0; border-right: 1px solid var(--border); }
-  .agent-body { flex: 1; justify-content: center; }
-}
+/* After the story: three cards, what it works with, the questions, the close. */
+.hk { padding: 104px 52px 72px; }
+.hk-inner, .hw-inner { max-width: 1160px; margin: 0 auto; }
+.hk h2, .hclose h2 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -.8px; }
+.hk-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.hk-card { border: 1px solid #e8e6e2; border-radius: var(--r); padding: 26px 28px 30px; background: var(--white); box-shadow: 0 1px 2px rgba(13, 15, 26, .04), 0 8px 24px -12px rgba(13, 15, 26, .10); }
+.hk-card small { display: block; font-size: 13px; font-weight: 600; letter-spacing: .2px; color: var(--navy-3); margin-bottom: 12px; }
+.hk-card h3 { font-family: var(--serif); font-size: 28px; line-height: 1.18; letter-spacing: -.4px; min-height: 2.36em; margin: 0 0 14px; text-wrap: balance; color: var(--navy); }
+.hk-card p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--navy-2); }
+/* The one word that changes. It rests on the first word, so it is never blank without motion. */
+.hk-rot { display: block; position: relative; height: 1.18em; overflow: hidden; }
+.hk-rot i { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--orange); font-style: italic; opacity: 0; animation: hk-rot 10s infinite; }
+.hk-rot i:nth-child(1) { opacity: 1; animation-delay: -.4s; }
+.hk-rot i:nth-child(2) { animation-delay: 2.1s; }
+.hk-rot i:nth-child(3) { animation-delay: 4.6s; }
+.hk-rot i:nth-child(4) { animation-delay: 7.1s; }
+@keyframes hk-rot { 0% { opacity: 0; transform: translateY(70%); } 4% { opacity: 1; transform: none; } 25% { opacity: 1; transform: none; } 29% { opacity: 0; transform: translateY(-70%); } 100% { opacity: 0; transform: translateY(-70%); } }
+@media (prefers-reduced-motion: reduce) { .hk-rot i { animation: none; } .hk-pause { display: none; } }
+/* WCAG 2.2.2: words that keep changing can be stopped. Stopped, the first word stays. */
+.hk-rot.is-paused i { animation: none; }
+.hk-card { position: relative; }
+.hk-pause { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--white); cursor: pointer; }
+.hk-pause::before { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 10px; margin: -5px 0 0 -5px; background: var(--navy-2); box-shadow: 7px 0 0 var(--navy-2); }
+.hk-pause[aria-pressed="true"]::before { width: 0; height: 0; margin: -6px 0 0 -3px; background: none; box-shadow: none; border-style: solid; border-width: 6px 0 6px 9px; border-color: transparent transparent transparent var(--navy-2); }
+.hk-pause:hover { border-color: var(--navy-3); }
+.hk-pause:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.hw { padding: 0 52px 88px; }
+.hw-label { font-size: 15px; color: var(--navy-3); margin: 0 0 14px; }
+.hw ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.hw li { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 12px; border: 1px solid #e8e6e2; border-radius: 20px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.hw li img { width: 19px; height: 19px; }
+.hw li.more { padding: 0; background: var(--off); border-color: transparent; }
+.hw li.more a { display: inline-flex; align-items: center; height: 100%; padding: 0 16px; border-radius: inherit; color: var(--navy-2); text-decoration: none; }
+.hw li.more a:hover { color: var(--navy); text-decoration: underline; }
+.faq-inner h2 { margin-bottom: 36px; }
+.hclose { padding: 104px 0 0; text-align: center; background: var(--white); }
+.hclose h2 { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+.hclose .btn { margin-top: 28px; }
+.hclose .cta-note { margin-top: 14px; font-size: 13.5px; }
+.hclose-band { display: block; width: 100%; max-width: 1680px; height: auto; margin: 40px auto 0; }
 @media (max-width: 860px) {
-  /* The rule above wins over duct.css's 24px phone padding, so restore it here: at 52px a
-     360px phone gives the headline 256px, one word per line, and the pill clips. */
-  .hero { padding: 80px 24px 64px; }
-  .agent, .tools-teaser { padding-left: 24px; padding-right: 24px; }
-  .what { padding-top: 64px; padding-bottom: 64px; }
-  .what-inner { padding: 0 24px; }
-  .what-strip { --edge: 24px; gap: 14px; margin-top: 32px; }
-  .what-tile { flex-basis: calc(100% - 28px); }
-  .what-shot { aspect-ratio: 1 / 1; }
-  /* A phone swipes; two round buttons would only crowd the heading. */
-  .what-nav { display: none; }
-  .agent-tile { flex-direction: column; }
-  .agent-mock { width: auto; border-right: 0; border-bottom: 1px solid var(--border); }
-  .film { margin-top: 40px; }
-  .film-label { display: none; }
-  .film-play { width: 64px; height: 64px; }
-  .film-play .ic { width: 26px; height: 26px; }
+  .hk { padding: 64px 24px 48px; }
+  .hk-three { grid-template-columns: 1fr; gap: 16px; margin-top: 28px; }
+  .hk-card h3 { min-height: 0; font-size: 25px; }
+  .hw { padding: 0 24px 64px; }
+  .hclose { padding-top: 64px; }
+  .hclose-band { height: 130px; object-fit: cover; margin-top: 28px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-actions, .film { animation: none; }
-}
+
+/* ── THE FILM (wide screens with motion on; built by assets/home-film.js) ──
+   The six beats above are the page without it. With it, their words move into one sticky stage, the
+   mosaic world is drawn behind them, and the scroll inside .story walks the 30 second film. Each
+   animation below is paused and set to the film's time by the script: percentages are of 30 seconds. */
+/* .film-run holds the pinned stage and everything it stays behind: the story's scroll (.story), the
+   pull-back (.film-out), then the page's last sections, which scroll up over the receding town. Where the
+   run ends, the stage's skyline rests on the footer, in the place the close's still skyline takes without it. */
+.film-run { position: relative; }
+.film-track { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 0; }
+.film { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--white); }
+.film-run > :not(.film-track) { position: relative; z-index: 1; }
+.story.film-on { height: 820vh; pointer-events: none; }
+.film-out { height: 55vh; pointer-events: none; }
+.film-run .faq, .film-run .hclose { background: transparent; }
+.film-run .hclose-band { visibility: hidden; }
+/* each block of text carries a soft white cloud behind it, feathered at the edges, so the skyline can stay
+   in view while the words pass over it */
+.film-run .hk-inner, .film-run .hw-inner, .film-run .faq-inner, .film-run .hclose-inner { position: relative; isolation: isolate; }
+.film-run .hk-inner::before, .film-run .hw-inner::before, .film-run .faq-inner::before, .film-run .hclose-inner::before {
+  content: ""; position: absolute; inset: -24px -40px; z-index: -1; border-radius: 56px; pointer-events: none;
+  background: rgba(255, 255, 255, .95); box-shadow: 0 0 60px 46px rgba(255, 255, 255, .95); }
+.film-run .hclose-inner { display: inline-block; padding: 0 24px; }
+.film-gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.film-world { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.film-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+.film, .film *, .film *::before, .film *::after { animation-play-state: paused !important; }
+.film-on .hb { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; max-width: none; margin: 0; padding: 0; aspect-ratio: auto; overflow: visible; display: block; container-type: normal; background: transparent; --u: 1px; opacity: 0; pointer-events: none; will-change: opacity, transform; }
+.film-on .hb.is-on { pointer-events: auto; }
+.film-on .hb-pic { display: none; }
+/* where the film will run, the stills it replaces are not fetched (a lazy image that is not shown is not loaded);
+   the first one stays, as the picture until the film is ready. The class comes off if the film cannot start. */
+.film-wanted .hb:not(.hb-1) .hb-pic { display: none; }
+.film-on .hb-cap { display: block; }
+.film-on .hb-6 .hb-count { display: none; }
+.wdom { position: absolute; left: 0; top: 0; width: 10px; height: 10px; transform-origin: 0 0; will-change: transform; font-family: var(--sans); }
+.wdom > * { position: absolute; }
+.wdom .pigeon { display: block; height: auto; }
+.wdom .src-tag { left: 440px; top: 500px; width: 150px; padding-right: 9px; text-align: right; border-right: 2px solid #1c2026; color: #14171c; animation: srctag 30s linear both; }
+.wdom .src-tag b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.2px; line-height: 1.2; }
+.wdom .src-tag span { display: block; font-size: 11px; color: #4a4f57; line-height: 1.35; }
+@keyframes srctag { 0%, 13% { opacity: 1; } 16%, 100% { opacity: 0; } }
+/* the campaign under the leaking arch, drawn like a card from the ads tool she already knows */
+.wdom .plaques { left: 1750px; top: 1242px; width: 300px; display: flex; align-items: flex-start; }
+.wdom .plaque { flex: 0 0 300px; display: flex; justify-content: center; animation: tab1 30s linear both; }
+@keyframes tab1 { 0%, 16% { opacity: 0; translate: 0 -14px; } 17.4% { opacity: 1; translate: 0 3px; } 18.2%, 100% { opacity: 1; translate: 0 0; } }
+.tab { position: relative; width: 160px; transform: scale(var(--ls, 1)); transform-origin: 50% 0; color: #202124; text-align: center; }
+.gc { background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 7px 8px; text-align: left; font-family: Roboto, var(--sans); box-shadow: 0 1px 2px rgba(60, 64, 67, .28), 0 1px 3px 1px rgba(60, 64, 67, .14); animation: shake 30s linear both; }
+.gc span { display: inline; }
+.gc-top { display: flex; justify-content: space-between; align-items: center; font-size: 8px; line-height: 1; color: #5f6368; }
+.gc .gc-src { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; }
+.gc .gc-src img { width: 9px; height: 9px; }
+.gc .gc-st { position: relative; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: -.1px; min-width: 76px; }
+.gc .gc-st .a, .gc .gc-st .b { display: inline-flex; align-items: center; }
+.gc .gc-st .a { color: #1e8e3e; animation: before2 30s linear both; }
+.gc .gc-st .b { position: absolute; left: 29px; top: 50%; translate: 0 -50%; color: #5f6368; opacity: 0; animation: after2 30s linear both; }
+.gc-sw { position: relative; display: inline-block; flex: none; width: 24px; height: 13px; border-radius: 7px; background: #1e8e3e; text-decoration: none; animation: swt 30s linear both; }
+.gc-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 1px rgba(0, 0, 0, .4); transform: translateX(11px); animation: swk 30s linear both; }
+.tab .gc-name { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; line-height: 1.2; color: #1a73e8; }
+.gc .gc-type { display: block; margin-top: 1px; font-size: 8.5px; color: #5f6368; }
+.gc .gc-mark { display: none; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.gc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; padding-top: 5px; border-top: 1px solid #e8eaed; }
+.gc-cols > span { display: block; }
+.gc-cols em { display: block; font-style: normal; font-size: 8px; color: #5f6368; white-space: nowrap; }
+.gc-cols strong { display: block; font-size: 13px; font-weight: 500; line-height: 1.3; color: #202124; font-variant-numeric: tabular-nums; }
+.gc-cols strong.zero { color: #d93025; }
+.tab .flip { position: relative; display: block; height: 31px; margin-top: 6px; }
+.tab .say { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 600; font-style: normal; line-height: 1.25; background: #1c2026; color: #fff; animation: ask4 30s linear both; }
+/* how much the card says depends on how close the camera is */
+.far .gc .gc-mark { display: inline-block; }
+.far .gc .gc-top, .far .gc .gc-type, .far .tab .flip, .mid .gc .gc-type, .mid .tab .flip { display: none; }
+.far .tab .gc-name { margin-top: 0; }
+@keyframes swt { 0%, 60.5% { background: #1e8e3e; } 61.2%, 100% { background: #9aa0a6; } }
+@keyframes swk { 0%, 60.5% { transform: translateX(11px); } 61.05% { transform: translateX(-1px); } 61.3%, 100% { transform: translateX(0); } }
+@keyframes shake { 0%, 60.3% { transform: none; } 60.55% { transform: translateX(-5px) rotate(-1.6deg); } 60.8% { transform: translateX(5px) rotate(1.6deg); } 61.05% { transform: translateX(-4px) rotate(-1.1deg); } 61.3% { transform: translateX(4px) rotate(1deg); } 61.55% { transform: translateX(-2px) rotate(-.5deg); } 61.8% { transform: translateX(2px) rotate(.3deg); } 62%, 100% { transform: none; } }
+@keyframes before2 { 0%, 60.6% { opacity: 1; } 61.1%, 100% { opacity: 0; } }
+@keyframes after2 { 0%, 61.1% { opacity: 0; } 61.8%, 100% { opacity: 1; } }
+/* the answer, acted out: a cursor comes to Approve and clicks, the row turns into "Applied by you",
+   and only then does the card under the arch switch off */
+.film .cur { position: absolute; left: -5px; top: -3px; width: 26px; height: 26px; z-index: 3; opacity: 0; transform-origin: 5px 3px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); animation: cur4 30s linear both; }
+.film .cur svg { display: block; }
+.film .cur::before { content: ""; position: absolute; left: -11px; top: -13px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #1e585f; opacity: 0; animation: rip4 30s linear both; }
+@keyframes cur4 { 0%, 51.8% { opacity: 0; transform: translate(470px, 372px); } 52.4% { opacity: 1; transform: translate(470px, 372px); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 54.4%, 55.1% { opacity: 1; transform: translate(240px, 279px); } 55.5% { opacity: 1; transform: translate(240px, 279px) scale(.84); } 56%, 57.6% { opacity: 1; transform: translate(240px, 279px); } 58.6%, 100% { opacity: 0; transform: translate(240px, 279px); } }
+@keyframes rip4 { 0%, 55.45% { opacity: 0; transform: scale(.2); } 55.55% { opacity: .7; transform: scale(.3); } 56.8%, 100% { opacity: 0; transform: scale(1.9); } }
+.film-on .hb-4 .hb-card { position: relative; }
+.film-on .hb-4 .hb-card-btns .is-go { animation: go4 30s linear both; }
+.film-on .hb-4 .hb-card-foot { animation: ask4 30s linear both; }
+.film-on .hb-4 .hb-card-done { display: flex; animation: done4 30s linear both; }
+@keyframes go4 { 0%, 55.1% { transform: none; background: #1c2026; } 55.5% { transform: scale(.93); background: #1e585f; } 55.9% { transform: scale(1.04); background: #1e585f; } 56.2%, 100% { transform: none; background: #1e585f; } }
+@keyframes ask4 { 0%, 56.2% { opacity: 1; } 56.7%, 100% { opacity: 0; } }
+@keyframes done4 { 0%, 56.6% { opacity: 0; transform: translateY(8px); } 57.3%, 100% { opacity: 1; transform: none; } }
+/* every duct carries its channel's name when the camera pulls back at the town */
+.wdom .pl { height: 32px; display: flex; align-items: center; white-space: nowrap; transform: scale(var(--ls, 1)); transform-origin: 0 100%; color: #14171c; animation: pl 30s linear both; }
+.wdom .pl b { box-sizing: border-box; height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px 0 10px; border-radius: 16px; font-size: 15px; font-weight: 600; letter-spacing: -.1px; line-height: 1; background: #fff; border: 1px solid #e8e6e2; box-shadow: 0 1px 2px rgba(28, 32, 38, .07), 0 5px 14px rgba(28, 32, 38, .12); }
+.wdom .pl b img, .wdom .pl b svg { width: 17px; height: 17px; flex: none; }
+.wdom .pl::after { content: ""; position: absolute; left: 19px; top: 100%; width: 2px; height: 8px; background: #14171c; border-radius: 1px; }
+@keyframes pl { 0%, 68% { opacity: 0; } 71.5%, 83% { opacity: 1; } 85.5%, 100% { opacity: 0; } }
+/* what arrived, the way she hears about it: Stripe's notifications stacking like a phone stacks them */
+.wdom .notes { left: 4590px; top: 1238px; width: 300px; height: 10px; }
+.notes .nstack { position: relative; width: 300px; height: 90px; transform: scale(var(--ls, 1)); transform-origin: 50% 0; }
+.nt { position: absolute; left: 0; top: 0; width: 300px; box-sizing: border-box; display: flex; align-items: center; gap: 9px; padding: 8px 11px; background: #fff; border: 1px solid #e8e6e2; border-radius: 12px; box-shadow: 0 1px 2px rgba(28, 32, 38, .07), 0 6px 16px rgba(28, 32, 38, .12); opacity: 0; transform-origin: 50% 100%; }
+.nt img { width: 22px; height: 22px; flex: none; }
+.nt b { display: block; font-size: 12.5px; font-weight: 700; color: #14171c; line-height: 1.25; }
+.nt small { display: block; font-size: 11px; color: #5f6368; line-height: 1.3; white-space: nowrap; }
+.nt i { margin-left: auto; align-self: flex-start; font-style: normal; font-size: 10px; color: #8a8f98; }
+.ncount { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 11.5px; font-weight: 600; color: #3b4048; white-space: nowrap; opacity: 0; animation: ncount 30s linear both; }
+@keyframes ncount { 0%, 95.2% { opacity: 0; } 96%, 100% { opacity: 1; } }
+.nt.n1 { z-index: 1; animation: nt1 30s linear both; } .nt.n2 { z-index: 2; animation: nt2 30s linear both; } .nt.n3 { z-index: 3; animation: nt3 30s linear both; }
+.nt.n4 { z-index: 4; animation: nt4 30s linear both; } .nt.n5 { z-index: 5; animation: nt5 30s linear both; }
+@keyframes nt1 { 0%, 88.3% { opacity: 0; transform: translateY(-16px); } 88.8% { opacity: 1; transform: translateY(2px); } 89.1%, 89.9% { opacity: 1; transform: none; } 90.4%, 91.5% { opacity: 1; transform: translateY(7px) scale(.955); } 92%, 93.1% { opacity: 1; transform: translateY(14px) scale(.91); } 93.6%, 100% { opacity: 0; transform: translateY(21px) scale(.865); } }
+@keyframes nt2 { 0%, 89.9% { opacity: 0; transform: translateY(-16px); } 90.4% { opacity: 1; transform: translateY(2px); } 90.7%, 91.5% { opacity: 1; transform: none; } 92%, 93.1% { opacity: 1; transform: translateY(7px) scale(.955); } 93.6%, 94.7% { opacity: 1; transform: translateY(14px) scale(.91); } 95.2%, 100% { opacity: 0; transform: translateY(21px) scale(.865); } }
+@keyframes nt3 { 0%, 91.5% { opacity: 0; transform: translateY(-16px); } 92% { opacity: 1; transform: translateY(2px); } 92.3%, 93.1% { opacity: 1; transform: none; } 93.6%, 94.7% { opacity: 1; transform: translateY(7px) scale(.955); } 95.2%, 100% { opacity: 1; transform: translateY(14px) scale(.91); } }
+@keyframes nt4 { 0%, 93.1% { opacity: 0; transform: translateY(-16px); } 93.6% { opacity: 1; transform: translateY(2px); } 93.9%, 94.7% { opacity: 1; transform: none; } 95.2%, 100% { opacity: 1; transform: translateY(7px) scale(.955); } }
+@keyframes nt5 { 0%, 94.7% { opacity: 0; transform: translateY(-16px); } 95.2% { opacity: 1; transform: translateY(2px); } 95.5%, 100% { opacity: 1; transform: none; } }
 </style>
+
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","inLanguage":"es","name":"Duct","alternateName":"Duct AI","url":"https://getduct.ai","description":"Agente de marketing de IA de código abierto para equipos de producto y crecimiento.","publisher":{"@type":"Organization","name":"Duct","alternateName":["Duct AI","getduct"],"url":"https://getduct.ai","logo":"https://getduct.ai/assets/icon.svg","sameAs":["https://github.com/5hirish/duct","https://youtube.com/@5hirish","https://x.com/5hirish"],"founder":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com","sameAs":["https://github.com/5hirish","https://x.com/5hirish","https://youtube.com/@5hirish"]},"contactPoint":{"@type":"ContactPoint","email":"hello@getduct.ai"}}}
+{"@context":"https://schema.org","@type":"WebSite","inLanguage":"es","name":"Duct","alternateName":"Duct AI","url":"https://getduct.ai","description":"Agente de marketing de IA gratuito y de código abierto para quienes hacen su propio marketing.","publisher":{"@type":"Organization","name":"Duct","alternateName":["Duct AI","getduct"],"url":"https://getduct.ai","logo":"https://getduct.ai/assets/icon.svg","sameAs":["https://github.com/5hirish/duct","https://youtube.com/@5hirish","https://x.com/5hirish"],"founder":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com","sameAs":["https://github.com/5hirish","https://x.com/5hirish","https://youtube.com/@5hirish"]},"contactPoint":{"@type":"ContactPoint","email":"hello@getduct.ai"}}}
 </script>
+
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Qué es Duct?","acceptedAnswer":{"@type":"Answer","text":"Duct AI es un agente de marketing de IA de código abierto. Conecta tus herramientas de producto, marketing e ingresos, responde preguntas que cruzan sus datos, propone cambios y los aplica cuando apruebas. Se ejecuta como una app de escritorio en macOS, Windows y Linux."}},{"@type":"Question","name":"¿Es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. El núcleo tiene licencia AGPL y así se mantiene. Pagas a tu proveedor de modelos directamente, o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de equipo alojado llegará más tarde; el núcleo permanece abierto."}},{"@type":"Question","name":"¿Cambia mis cuentas sin preguntar?","acceptedAnswer":{"@type":"Answer","text":"No. Los informes funcionan con acceso de solo lectura. Se propone un cambio con lo que afecta, y se aplica solo cuando pulsas Aplicar. No hay ninguna herramienta de aprobación en la lista que el modelo pueda usar, así que no se le puede convencer de aplicar nada. Los cambios destructivos se marcan; todo lo que supere un límite de seguridad se bloquea hasta que lo revises. La página de la doctrina enlaza el archivo que lo garantiza."}},{"@type":"Question","name":"¿A qué herramientas se conecta?","acceptedAnswer":{"@type":"Answer","text":"Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe y RevenueCat, y próximamente HubSpot. Las cuatro herramientas de Google se conectan con OAuth; el resto requiere una clave que pegas una vez. Nada se exporta manualmente."}},{"@type":"Question","name":"¿Dónde se guardan mis claves y mis datos?","acceptedAnswer":{"@type":"Answer","text":"Las claves del modelo permanecen en el llavero de tu sistema operativo y viajan con una solicitud solo mientras se ejecuta un trabajo. La API alojada guarda cifradas las autorizaciones de los conectores. La app de escritorio es una capa delgada sobre esa API; una compilación autoalojada ejecuta todo en tu propia máquina. Por qué se llama Duct se explica en la página Acerca de."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Qué es Duct?","acceptedAnswer":{"@type":"Answer","text":"Duct es una app de escritorio gratuita que lee tu Google Ads, la analítica de tu web y Stripe a la vez, te dice dónde se pierde tu dinero de marketing y lo arregla cuando lo apruebas. Es el analista de marketing que un negocio de una sola persona no puede contratar. Duct es de código abierto y funciona en Mac, Windows y Linux."}},{"@type":"Question","name":"¿Duct cambiará mis anuncios sin preguntar?","acceptedAnswer":{"@type":"Answer","text":"No. Duct propone un cambio, explica qué hace y cuánto ahorra, y espera. Nada cambia en tus cuentas hasta que lo apruebas, y la mayoría de los cambios se pueden revertir después."}},{"@type":"Question","name":"¿Duct se inventa los números como un chatbot?","acceptedAnswer":{"@type":"Answer","text":"No. Cada cifra de una respuesta de Duct sale de una herramienta que conectaste, se muestra con su fuente y se comprueba una segunda vez antes de que la veas. Cuando Duct no encuentra un número, lo dice."}},{"@type":"Question","name":"¿Cuánto cuesta Duct?","acceptedAnswer":{"@type":"Answer","text":"Duct se descarga y se usa gratis. El núcleo es de código abierto bajo la AGPL y seguirá siéndolo, así que también puedes alojarlo tú. Pagas directamente a tu proveedor de IA, o inicias sesión con el plan de ChatGPT que ya tienes. Más adelante habrá un plan alojado de pago."}},{"@type":"Question","name":"¿A qué herramientas se conecta Duct?","acceptedAnswer":{"@type":"Answer","text":"Catorce, entre ellas Google Ads, Meta Ads, Google Analytics, Search Console, Stripe y Mixpanel. Duct también se conecta a cualquier herramienta que ofrezca un servidor MCP, como Notion, Linear o PostHog. No hace falta que tengas anuncios: con la analítica, Search Console y Stripe basta para empezar."}},{"@type":"Question","name":"¿Dónde se guardan mis claves y mis datos?","acceptedAnswer":{"@type":"Answer","text":"Tu clave de IA se queda en el llavero de tu ordenador y viaja con una solicitud solo mientras se ejecuta un trabajo. Las conexiones con tus herramientas las guarda cifradas el servicio alojado de Duct. Una versión autoalojada lo mantiene todo en tu propia máquina."}}]}
 </script>
+
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","inLanguage":"es","name":"Duct","alternateName":"Duct AI","applicationCategory":"BusinessApplication","applicationSubCategory":"Analytics","operatingSystem":"macOS, Windows, Linux, Web","license":"https://www.gnu.org/licenses/agpl-3.0.html","isAccessibleForFree":true,"codeRepository":"https://github.com/5hirish/duct","author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com","sameAs":["https://github.com/5hirish","https://x.com/5hirish","https://youtube.com/@5hirish"]},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Licencia AGPL. Autoalójalo o ejecútalo localmente sin costo."},"description":"Duct AI es un agente de marketing de IA de código abierto que lee a la vez Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe y RevenueCat, y responde preguntas que ningún panel por sí solo puede responder."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","inLanguage":"es","name":"Duct","alternateName":"Duct AI","applicationCategory":"BusinessApplication","applicationSubCategory":"Analytics","operatingSystem":"macOS, Windows, Linux, Web","license":"https://www.gnu.org/licenses/agpl-3.0.html","isAccessibleForFree":true,"codeRepository":"https://github.com/5hirish/duct","author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com","sameAs":["https://github.com/5hirish","https://x.com/5hirish","https://youtube.com/@5hirish"]},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Licencia AGPL. Autoalójalo o ejecútalo localmente sin costo."},"description":"Duct es un agente de marketing de IA gratuito y de código abierto. Lee Google Ads, GA4, Search Console, Stripe y diez herramientas más a la vez, te dice dónde se pierde tu dinero de marketing y no cambia nada hasta que lo apruebas."}
 </script>
+
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareSourceCode","inLanguage":"es","name":"Duct","codeRepository":"https://github.com/5hirish/duct","url":"https://getduct.ai","license":"https://www.gnu.org/licenses/agpl-3.0.html","programmingLanguage":["Python","JavaScript","Rust"],"runtimePlatform":["Python 3.12","Node 20","Tauri v2"],"author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com","sameAs":["https://github.com/5hirish","https://x.com/5hirish","https://youtube.com/@5hirish"]},"description":"Agente de marketing de IA con licencia AGPL para análisis de producto y crecimiento entre herramientas. Se ejecuta como una app de escritorio Tauri con tus propias claves de modelo, o autoalojado como un backend FastAPI."}
 </script>
+
+<script>
+// Where the film will run (a wide screen, motion on), the five stills it replaces are not fetched:
+// this runs before the browser reaches them. If the film cannot start, the loader below takes it back.
+(function () { var mm = window.matchMedia; if (mm && mm('(min-width: 1180px)').matches && !mm('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('film-wanted'); })();
+</script>
+
 </head>
 <body>
 
 <a href="#main-content" class="skip-link">Saltar al contenido</a>
 
-<!-- EXPERIMENT: product-led home. Hypothesis: a 30 s film of one real job plus ≤600 words converts
-     better than 7,700 px of feature copy. Measured by download clicks per visit (PostHog).
-     Hero, 2026-09-22: the value loop (see the whole picture, fix it in the same moment) over the
-     workflow-pain line. The home hero names no channel; the outcome each audience values is the
-     for-* hero's job. Measured the same way, split by referrer.
-     Sub and title, 2026-11-11: the category line (open-source AI marketing agent: a growth analyst
-     with every login), the same words as the README and the GitHub description, so a visitor who
-     copies the one-liner from any of the three copies the same one. The H1 stays: it is the variable
-     the 09-22 test measures. -->
+<!-- EXPERIMENT: one story for one reader (#709). Hypothesis: a page that follows the solo founder's own
+     question (where did the ad money go, which ad do I stop, is it safe to say yes, what do I do more of)
+     in six pictures and about 600 words sends more visitors to /download than the three-product page it
+     replaces. Judged by the share of homepage visitors who reach /download, eight weeks after against
+     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing. -->
 
 <!-- NAV (shared: site/partials/nav-home.html) -->
 <div data-duct-partial="/es/partials/nav-home.html"></div>
 
 <main id="main-content">
 
-<!-- HERO -->
-<section class="hero" id="hero">
-<div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Gratis con el plan de ChatGPT que ya pagas</div>
-<h1>Mira el panorama completo.<br/><em>Corrígelo en el mismo momento.</em></h1>
-<p class="hero-sub">Duct es el agente de marketing con IA de código abierto: un analista de crecimiento con cada acceso. Lee todas las herramientas que usas a la vez, detecta lo que hay que cambiar y lo cambia cuando pulsas Aplicar.</p>
-<div class="hero-actions">
-<a class="btn btn-orange btn-lg" href="/es/download" data-duct-download data-duct-download-name>Descargar Duct ↓</a>
-<a class="btn btn-ghost btn-lg" href="https://github.com/5hirish/duct" rel="noopener">Estrella en GitHub</a>
-</div>
-<p class="hero-footnote">Gratis · Sin cuenta, sin tarjeta de crédito · También para Windows y Linux</p>
-
-<div class="film" id="film">
-<div class="film-bar">
-<span class="film-dot" style="background:#ff5f57" aria-hidden="true"></span>
-<span class="film-dot" style="background:#febc2e" aria-hidden="true"></span>
-<span class="film-dot" style="background:#28c840" aria-hidden="true"></span>
-<span class="film-label">Un lunes, en 30 segundos</span>
-<button class="film-sound" id="film-sound" type="button" aria-pressed="false" aria-controls="hero-film">Sin sonido</button>
-</div>
-<video id="hero-film" muted loop playsinline preload="none" poster="/assets/media/demo-poster.webp" width="1600" height="1000" aria-label="Un video de 30 segundos: un compañero de equipo pregunta por qué cayeron los registros; Duct lee Ads, GA4 y Stripe juntos, propone pausar la campaña que genera abandono, lo aplica al aprobar y recuerda lo que aprendió.">
-<source src="/assets/media/demo.mp4" type="video/mp4"/>
-<source src="/assets/media/demo.webm" type="video/webm"/>
-</video>
-<button class="film-play" id="film-play" type="button" aria-controls="hero-film" aria-label="Reproducir el vídeo"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play"/></svg></button>
+<!-- THE STORY: six beats of one film, drawn once and shown here as stills. The mock cards inside a beat are
+     illustration: data-nosnippet keeps their made-up numbers out of search results. -->
+<div class="story">
+<section class="hb hb-1" id="hero">
+<picture class="hb-pic">
+<source media="(max-width: 700px)" srcset="/assets/home/beat-1-phone.webp" width="780" height="800"/>
+<img src="/assets/home/beat-1-1440.webp" srcset="/assets/home/beat-1-1440.webp 1440w, /assets/home/beat-1-2160.webp 2160w" sizes="(max-width: 1680px) 100vw, 1680px" width="1440" height="900" fetchpriority="high" alt="Un mosaico de un manantial en una ladera que vierte agua y monedas de oro en un acueducto de piedra."/>
+</picture>
+<div class="hb-cap">
+<div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Funciona con tu plan de ChatGPT</div>
+<h1>Mira qué anuncio está malgastando dinero. <em>Deja de pagarlo.</em></h1>
+<p class="sub">Una app de escritorio gratuita que lee tu Google Ads y tu Stripe a la vez. Nada cambia hasta que dices que sí.</p>
+<div class="hb-go"><a class="btn btn-orange btn-lg" href="/es/download" data-duct-download data-duct-download-name>Descargar Duct ↓</a></div>
+<p class="hb-send">Duct funciona en tu ordenador. <a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>Envíate el enlace →</a></p>
 </div>
 </section>
 
-<div class="channel" aria-hidden="true"></div>
-
-<!-- WHAT IT DOES -->
-<section class="what" id="what">
-<div class="what-inner">
-<div class="what-head reveal">
-<div>
-<p class="tag">Qué hace</p>
-<h2>Lo lee todo junto. Actúa con tu aprobación.<br/><em>Recuerda.</em></h2>
-</div>
-<div class="what-nav" hidden>
-<button class="what-arrow" type="button" data-what-prev aria-controls="what-strip" aria-label="Pantalla anterior"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
-<button class="what-arrow" type="button" data-what-next aria-controls="what-strip" aria-label="Siguiente pantalla"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
-</div>
-</div>
-</div>
-<div class="what-strip reveal" id="what-strip" role="region" aria-label="Cuatro pantallas de producto" tabindex="0" style="transition-delay:.1s">
-<article class="what-tile">
-<div class="what-shot is-wide"><img src="/assets/media/connectors.webp" srcset="/assets/media/connectors-768.webp 768w, /assets/media/connectors-1536.webp 1536w, /assets/media/connectors.webp 2208w" sizes="(max-width: 860px) 150vw, 1020px" decoding="async" width="2208" height="1134" loading="lazy" alt="La Caja de herramientas con doce herramientas, cinco de ellas conectadas"/></div>
-<div class="what-body">
-<h3>Lee todas tus herramientas</h3>
-<p>Catorce conectores. Anuncios, analítica, ingresos y reproducciones de sesión, leídos juntos para una sola pregunta. <a href="/es/integrations/">Qué lee cada uno</a></p>
-</div>
-</article>
-<article class="what-tile">
-<div class="what-shot"><img src="/assets/media/review-card.webp" srcset="/assets/media/review-card-768.webp 768w, /assets/media/review-card.webp 1088w" sizes="(max-width: 860px) 84vw, 620px" decoding="async" width="1088" height="936" loading="lazy" alt="Una tarjeta de conjunto de cambios: pausar una campaña, un cambio bloqueado por una barrera de seguridad, botones Rechazar y Aplicar"/></div>
-<div class="what-body">
-<h3>Actúa, con tu aprobación</h3>
-<p>Propone el cambio, muestra lo que afecta y lo aplica solo cuando pulsas Aplicar.</p>
-</div>
-</article>
-<article class="what-tile">
-<div class="what-shot"><img src="/assets/media/memory-timeline.webp" srcset="/assets/media/memory-timeline-768.webp 768w, /assets/media/memory-timeline-1536.webp 1536w, /assets/media/memory-timeline.webp 2008w" sizes="(max-width: 860px) 84vw, 620px" decoding="async" width="2008" height="1990" loading="lazy" alt="La línea de tiempo de la memoria: un objetivo de CPA, una decisión, un evento y lo que el agente aprendió esta semana"/></div>
-<div class="what-body">
-<h3>Recuerda</h3>
-<p>Objetivos, decisiones y lo que aprendió, en una línea de tiempo que puedes corregir.</p>
-</div>
-</article>
-<article class="what-tile">
-<div class="what-shot"><img src="/assets/media/chatgpt-card.webp" srcset="/assets/media/chatgpt-card-768.webp 768w, /assets/media/chatgpt-card.webp 1216w" sizes="(max-width: 860px) 84vw, 620px" decoding="async" width="1216" height="1100" loading="lazy" alt="La tarjeta del proveedor OpenAI en la app de escritorio, con sesión iniciada con un plan ChatGPT Plus"/></div>
-<div class="what-body">
-<h3>Tus claves, o tu plan de ChatGPT</h3>
-<p>Las claves del modelo permanecen en tu llavero. O inicia sesión con ChatGPT y omite la clave por completo.</p>
-</div>
-</article>
+<section class="hb hb-2">
+<picture class="hb-pic">
+<source media="(max-width: 700px)" srcset="/assets/home/beat-2-phone.webp" width="780" height="800"/>
+<img src="/assets/home/beat-2-1440.webp" srcset="/assets/home/beat-2-1440.webp 1440w, /assets/home/beat-2-2160.webp 2160w" sizes="(max-width: 1680px) 100vw, 1680px" width="1440" height="900" loading="lazy" decoding="async" alt="El acueducto entero: una larga fila de arcos que lleva agua hacia una ciudad, con un arco que pierde agua."/>
+</picture>
+<div class="hb-cap">
+<h2>Cada mes entran 1500 $. <em>Una parte nunca llega.</em></h2>
+<p class="sub">Uno de tus anuncios gasta su parte y no trae a nadie.</p>
 </div>
 </section>
 
-<!-- WHAT AN AI MARKETING AGENT IS. The category term buyers search for; the site never said it
-     before 2026-09-28. Three tests in the site's voice, each with a CSS mock that plays its proof once on reveal, and the
-     compare page for the ones weighing alternatives. The log rows follow the summaries that
-     backend/service/execution/service.py writes and the app's Activity page shows. -->
-<section class="agent" id="ai-marketing-agent">
-<div class="agent-inner">
-<div class="reveal">
-<p class="tag">Agente de marketing de IA</p>
-<h2>Cualquier agente de marketing de IA puede leer tus anuncios.<br/><em>Pocos pueden leerlos junto a los ingresos.</em></h2>
-<p class="sub">Un agente de marketing de IA debería leer cada herramienta en la que se basa tu crecimiento, nombrar la causa con sus fuentes y hacer el cambio, con una persona de por medio. Tres pruebas y cómo Duct las cumple.</p>
-</div>
-<div class="agent-grid">
-<article class="agent-tile reveal" style="transition-delay:.05s">
-<div class="agent-mock" aria-hidden="true">
-<div class="am-sources">
-<img src="/assets/icons/google-ads.svg" width="30" height="30" alt=""/>
-<img src="/assets/icons/googleanalytics.svg" width="30" height="30" alt=""/>
-<img src="/assets/icons/stripe.svg" width="30" height="30" alt=""/>
-</div>
-<svg class="am-flow" viewBox="0 0 154 30" width="154" height="30"><g class="am-flow-bed"><path pathLength="1" d="M15 0C15 16 77 14 77 30"/><path pathLength="1" d="M77 0V30"/><path pathLength="1" d="M139 0C139 16 77 14 77 30"/></g><g class="am-flow-water"><path d="M15 0C15 16 77 14 77 30"/><path d="M77 0V30"/><path d="M139 0C139 16 77 14 77 30"/></g></svg>
-<div class="am-result"><svg class="ic"><use href="/assets/icons.svg#sparkles"/></svg>Los registros cayeron cuando se pausó la campaña de marca. No fue la página de destino.</div>
-</div>
-<div class="agent-body">
-<span class="agent-num">Primera prueba</span>
-<h3>Lo lee todo junto, no herramienta por herramienta</h3>
-<p>Anuncios, analítica e ingresos en una sola pregunta. "¿Por qué cayeron los registros la semana pasada?" es un cruce de Google Ads, GA4 y Stripe, no un informe de uno solo.</p>
-</div>
-</article>
-<article class="agent-tile reveal" style="transition-delay:.1s">
-<div class="agent-mock" aria-hidden="true">
-<div class="am-card am-change"><img src="/assets/icons/google-ads.svg" width="22" height="22" alt=""/><span><b>Reanudar búsqueda de marca</b><s>Afecta a 1 campaña. Reversión lista.</s></span></div>
-<div class="am-actions"><span class="am-btn am-btn-reject">Rechazar</span><span class="am-btn am-btn-apply"><span class="am-apply-idle">Aplicar</span><span class="am-apply-done"><svg class="ic"><use href="/assets/icons.svg#check"/></svg>Aplicado</span><svg class="am-cursor"><use href="/assets/icons.svg#mouse-pointer-click"/></svg></span></div>
-</div>
-<div class="agent-body">
-<span class="agent-num">Segunda prueba</span>
-<h3>Propone y espera</h3>
-<p>El cambio llega como una vista previa con lo que afecta. Nada se aplica hasta que pulses Aplicar, y no hay ninguna herramienta de aprobación en la lista del modelo, así que no puede convencerse a sí mismo de aplicarlo.</p>
-</div>
-</article>
-<article class="agent-tile reveal" style="transition-delay:.15s">
-<div class="agent-mock" aria-hidden="true">
-<div class="am-log">
-<div class="am-log-row"><img src="/assets/icons/google-ads.svg" width="16" height="16" alt=""/><span><b>Aplicado</b> Búsqueda de marca</span><b class="am-who">tú</b><time>9:14</time></div>
-<div class="am-log-row"><img src="/assets/icons/google-ads.svg" width="16" height="16" alt=""/><span><b>Propuesto</b> Búsqueda de marca</span><b class="am-who is-agent">agente</b><time>9:02</time></div>
-<div class="am-log-row"><img src="/assets/icons/meta.svg" width="16" height="16" alt=""/><span><b>Revertido</b> Límite de puja de Meta</span><b class="am-who">tú</b><time>Lun</time></div>
-</div>
-</div>
-<div class="agent-body">
-<span class="agent-num">Tercera prueba</span>
-<h3>Mantiene un registro que puedes leer</h3>
-<p>Cada cambio queda en el historial de actividad: quién lo propuso, quién lo aprobó, qué se aplicó o se revirtió. Un agente que actúa en tus cuentas tiene que dejar constancia.</p>
-</div>
-</article>
-</div>
-<p class="agent-note">¿Sopesando las alternativas? <a href="/es/compare">Compara Duct con Claude Cowork y n8n <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
+<section class="hb hb-3">
+<picture class="hb-pic">
+<source media="(max-width: 700px)" srcset="/assets/home/beat-3-phone.webp" width="780" height="800"/>
+<img src="/assets/home/beat-3-1440.webp" srcset="/assets/home/beat-3-1440.webp 1440w, /assets/home/beat-3-2160.webp 2160w" sizes="(max-width: 1680px) 100vw, 1680px" width="1440" height="900" loading="lazy" decoding="async" alt="Agua y monedas de oro que caen al suelo por una grieta en un arco."/>
+</picture>
+<div class="hb-cap">
+<h2>Un anuncio se llevó 610 $. <em>No trajo a nadie.</em></h2>
+<p class="sub">Booking app gastó 610 $ el mes pasado. Google Ads no contó ningún registro.</p>
 </div>
 </section>
 
-<!-- THREE AGENTS, THREE JOBS -->
-<section class="jobs" id="use-cases">
-<div class="jobs-inner">
-<div class="reveal">
-<p class="tag">Para qué sirve</p>
-<h2>Tres agentes, <em>tres tareas.</em></h2>
-</div>
-<div class="job-grid">
-<article class="job reveal" style="transition-delay:.05s">
-<div class="job-shot"><img src="/assets/media/insights-session.webp" srcset="/assets/media/insights-session-768.webp 768w, /assets/media/insights-session-1536.webp 1536w, /assets/media/insights-session.webp 3072w" sizes="(max-width: 860px) calc(100vw - 48px), 360px" decoding="async" width="3072" height="2052" loading="lazy" alt="Una sesión de hallazgos: la pregunta, las fuentes que leyó, dos hallazgos y el informe a su lado"/></div>
-<div class="job-body">
-<h3>Hallazgos</h3>
-<dl>
-<dt>Cuándo</dt><dd>Alguien pregunta por qué disminuyeron los registros esta semana.</dd>
-<dt>Hoy</dt><dd>Una mañana perdida. La respuesta sigue siendo una suposición.</dd>
-<dt>Con Duct</dt><dd class="with">Lee Ads, GA4 y Stripe en conjunto y responde con el cambio que propone.</dd>
-</dl>
-</div>
-</article>
-<article class="job reveal" style="transition-delay:.1s">
-<div class="job-shot">
-<div class="job-mock" aria-hidden="true">
-<div class="job-mock-url"><span>yoursite.com</span><b>12 correcciones</b></div>
-<div class="job-mock-row"><span class="job-mock-sev">Alta</span>Títulos duplicados en 14 páginas</div>
-<div class="job-mock-row"><span class="job-mock-sev">Alta</span>63 imágenes sin texto alternativo</div>
-<div class="job-mock-row"><span class="job-mock-sev med">Media</span>Sin URL canónica en URLs etiquetadas</div>
-</div>
-</div>
-<div class="job-body">
-<h3>Auditoría SEO</h3>
-<dl>
-<dt>Cuándo</dt><dd>Un sitio necesita una revisión.</dd>
-<dt>Hoy</dt><dd>Una herramienta de pago o un consultor.</dd>
-<dt>Con Duct</dt><dd class="with">Pega una URL. Sin cuenta. Recibes las correcciones por orden de prioridad.</dd>
-</dl>
-</div>
-</article>
-<article class="job reveal" style="transition-delay:.15s">
-<div class="job-shot"><img src="/assets/media/content-plan.webp" srcset="/assets/media/content-plan-768.webp 768w, /assets/media/content-plan-1536.webp 1536w, /assets/media/content-plan.webp 2208w" sizes="(max-width: 860px) calc(100vw - 48px), 360px" decoding="async" width="2208" height="1532" loading="lazy" alt="Una semana de publicaciones en un tablero: dos publicadas, una en borrador, dos planificadas"/></div>
-<div class="job-body">
-<h3>Content Studio</h3>
-<dl>
-<dt>Cuándo</dt><dd>Las publicaciones de la semana están pendientes.</dd>
-<dt>Hoy</dt><dd>Un plan en Notion y cinco casillas para subir archivos.</dd>
-<dt>Con Duct</dt><dd class="with">Planifica en un tablero, genera, publica en nueve redes. Las métricas vuelven a la tarjeta.</dd>
-</dl>
-</div>
-</article>
-</div>
-<div class="chips reveal" style="transition-delay:.2s">
-<span class="chips-label">Próximamente</span>
-<span class="chip soon">Auditoría de Ads</span>
-<span class="chip soon">Ventas y RevOps</span>
-<span class="chip soon">Comercio electrónico y DTC</span>
-<span class="chip soon">Éxito del cliente</span>
-</div>
-<div class="chips reveal" style="transition-delay:.25s">
-<span class="chips-label">Diseñado para</span>
-<a class="chip" href="/es/for-product-intelligence">PMs y equipos de crecimiento</a>
-<a class="chip" href="/es/for-organic-growth">Equipos de SEO y contenido</a>
-<a class="chip" href="/es/for-paid-ads">Especialistas en marketing de rendimiento</a>
+<section class="hb hb-4">
+<picture class="hb-pic">
+<source media="(max-width: 700px)" srcset="/assets/home/beat-4-phone.webp" width="780" height="800"/>
+<img src="/assets/home/beat-4-1440.webp" srcset="/assets/home/beat-4-1440.webp 1440w, /assets/home/beat-4-2160.webp 2160w" sizes="(max-width: 1680px) 100vw, 1680px" width="1440" height="900" loading="lazy" decoding="async" alt="El arco agrietado de cerca, todavía con la fuga."/>
+</picture>
+<div class="hb-cap">
+<h2>Te dice qué anuncio detener. <em>Tú decides.</em></h2>
+<div class="hb-card" data-nosnippet>
+<div class="hb-card-head"><span class="hb-card-icon"><img src="/assets/icons/google-ads.svg" width="20" height="20" alt=""/></span><span class="hb-card-title"><b>Pausar el anuncio «Booking app»</b><span>Ahorra unos 610 $ al mes. Puedes reanudarlo cuando quieras.</span></span></div>
+<div class="hb-card-foot">No pasa nada hasta que respondas<div class="hb-card-btns" aria-hidden="true"><span>Rechazar</span><span class="is-go">Aprobar y aplicar</span></div></div>
+<div class="hb-card-done" aria-hidden="true"><span>✓ Aplicado por ti. Queda en tu registro.</span><span class="hb-card-undo">Revertir</span></div>
 </div>
 </div>
 </section>
 
-<!-- FREE TOOLS (teaser → /tools/) -->
-<section class="tools-teaser" id="free-tools">
-<div class="tools-teaser-inner">
-<div class="tools-teaser-card reveal">
-<p class="tag">Herramientas gratuitas</p>
-<h2>Calculadoras y generadores para <em>equipos de crecimiento</em></h2>
-<p class="sub">Benchmarks de SaaS, modelos de inversión publicitaria, enlaces UTM. Sin registro.</p>
-<a href="/es/tools/" class="tools-teaser-link">Explorar herramientas gratuitas →</a>
+<section class="hb hb-5">
+<picture class="hb-pic">
+<source media="(max-width: 700px)" srcset="/assets/home/beat-5-phone.webp" width="780" height="800"/>
+<img src="/assets/home/beat-5-1440.webp" srcset="/assets/home/beat-5-1440.webp 1440w, /assets/home/beat-5-2160.webp 2160w" sizes="(max-width: 1680px) 100vw, 1680px" width="1440" height="900" loading="lazy" decoding="async" alt="La ciudad entre dos acueductos, uno para Google Ads y otro para tu blog, los dos llenos de agua."/>
+</picture>
+<div class="hb-cap">
+<h2>Después, haz más de <em>lo que funciona.</em></h2>
+<p class="sub">Uno de tus artículos del blog está trayendo registros. Duct redacta el siguiente como ese.</p>
+<div class="hb-card" data-nosnippet>
+<div class="hb-card-head"><span class="hb-card-icon"><img src="/assets/icons/googleanalytics.svg" width="20" height="20" alt=""/></span><span class="hb-card-title"><b>Tu próximo artículo del blog, en borrador</b><span>Hecho a partir del artículo que trajo 5 registros el mes pasado.</span></span></div>
+<div class="hb-card-foot">No se publica nada hasta que lo apruebes<div class="hb-card-btns" aria-hidden="true"><span>Leerlo</span><span class="is-go">Aprobar</span></div></div>
 </div>
 </div>
 </section>
 
-<!-- FAQ -->
+<section class="hb hb-6">
+<picture class="hb-pic">
+<source media="(max-width: 700px)" srcset="/assets/home/beat-6-phone.webp" width="780" height="800"/>
+<img src="/assets/home/beat-6-1440.webp" srcset="/assets/home/beat-6-1440.webp 1440w, /assets/home/beat-6-2160.webp 2160w" sizes="(max-width: 1680px) 100vw, 1680px" width="1440" height="900" loading="lazy" decoding="async" alt="La ciudad con sus depósitos de agua llenos y gente en la plaza."/>
+</picture>
+<div class="hb-cap">
+<h2>Deja de pagar el anuncio que no trae a nadie. <em>Encuéntralo esta noche.</em></h2>
+<p class="sub hb-count" data-nosnippet><strong>14 clientes de pago nuevos este mes.</strong> Contados por Stripe.</p>
+<div class="hb-go"><a class="btn btn-orange btn-lg" href="/es/download" data-duct-download data-duct-download-name>Descargar Duct ↓</a></div>
+</div>
+</section>
+</div>
+
+<!-- THREE CARDS: the price, the AI it runs on, who it is for -->
+<section class="hk" id="what">
+<div class="hk-inner">
+<h2>Tu compañero de marketing con IA. <em>Pregunta antes de actuar.</em></h2>
+<div class="hk-three">
+<div class="hk-card"><small>El precio</small><h3>Duct es gratis y de código abierto.</h3><p>Gratis para usar, o alójalo tú. El código es público, así que cualquiera puede comprobar qué hace con tus cuentas.</p></div>
+<div class="hk-card"><small>La IA</small><h3>Funciona con tu plan de ChatGPT.</h3><p>Inicia sesión con el plan que ya pagas, o usa tu propia clave de API. Sin una segunda factura de IA por parte de Duct.</p></div>
+<div class="hk-card"><small>Para quién es</small><button type="button" class="hk-pause" aria-pressed="false" aria-label="Pausar las palabras que cambian" hidden></button><h3>Hecho para <span class="hk-rot" aria-hidden="true"><i>emprendedores en solitario</i><i>dueños de pequeños negocios</i><i>vendedores online</i><i>profesionales del marketing</i></span><span class="sr-only">emprendedores en solitario, dueños de pequeños negocios, vendedores online y profesionales del marketing.</span></h3><p>Para quien hace el marketing en los huecos que deja todo lo demás, sin un analista a quien preguntar.</p></div>
+</div>
+</div>
+</section>
+
+<!-- WORKS WITH -->
+<section class="hw">
+<div class="hw-inner">
+<p class="hw-label">Funciona con lo que ya usas</p>
+<ul>
+<li><img src="/assets/icons/google-ads.svg" width="19" height="19" alt=""/>Google Ads</li>
+<li><img src="/assets/icons/googleanalytics.svg" width="19" height="19" alt=""/>Google Analytics</li>
+<li><img src="/assets/icons/googlesearchconsole.svg" width="19" height="19" alt=""/>Search Console</li>
+<li><img src="/assets/icons/stripe.svg" width="19" height="19" alt=""/>Stripe</li>
+<li class="more"><a href="/es/integrations/">+ más herramientas</a></li>
+</ul>
+</div>
+</section>
+
+<!-- FAQ: each answer names Duct and stands alone, because an answer engine lifts one out without the rest.
+     The FAQPage block in the head and the questions in llms.txt repeat these word for word. -->
 <section class="faq" id="faq">
 <div class="faq-inner">
-<div class="reveal">
-<p class="tag">FAQ</p>
-<h2>Cinco <em>respuestas</em> honestas</h2>
-</div>
-<div class="faq-list reveal" style="transition-delay:.08s">
-<details class="faq-item">
+<h2>Preguntas sobre <em>Duct</em></h2>
+<div class="faq-list">
+<details class="faq-item" open>
 <summary class="faq-q">¿Qué es Duct?</summary>
-<p class="faq-a">Duct AI es un agente de marketing de IA de código abierto. Conecta tus herramientas de producto, marketing e ingresos, responde preguntas que cruzan sus datos, propone cambios y los aplica cuando apruebas. Se ejecuta como una app de escritorio en macOS, Windows y Linux.</p>
+<p class="faq-a">Duct es una app de escritorio gratuita que lee tu Google Ads, la analítica de tu web y Stripe a la vez, te dice dónde se pierde tu dinero de marketing y lo arregla cuando lo apruebas. Es el analista de marketing que un negocio de una sola persona no puede contratar. Duct es de código abierto y funciona en Mac, Windows y Linux.</p>
+</details>
+<details class="faq-item" open>
+<summary class="faq-q">¿Duct cambiará mis anuncios sin preguntar?</summary>
+<p class="faq-a">No. Duct propone un cambio, explica qué hace y cuánto ahorra, y espera. Nada cambia en tus cuentas hasta que lo apruebas, y la mayoría de los cambios se pueden revertir después.</p>
+</details>
+<details class="faq-item" open>
+<summary class="faq-q">¿Duct se inventa los números como un chatbot?</summary>
+<p class="faq-a">No. Cada cifra de una respuesta de Duct sale de una herramienta que conectaste, se muestra con su fuente y se comprueba una segunda vez antes de que la veas. Cuando Duct no encuentra un número, lo dice.</p>
 </details>
 <details class="faq-item">
-<summary class="faq-q">¿Es gratis?</summary>
-<p class="faq-a">Sí. El núcleo tiene licencia AGPL y así se mantiene. Pagas a tu proveedor de modelos directamente, o inicias sesión con el plan de ChatGPT que ya tienes. Un plan de equipo alojado llegará más tarde; el núcleo permanece abierto.</p>
+<summary class="faq-q">¿Cuánto cuesta Duct?</summary>
+<p class="faq-a">Duct se descarga y se usa gratis. El núcleo es de código abierto bajo la AGPL y seguirá siéndolo, así que también puedes alojarlo tú. Pagas directamente a tu proveedor de IA, o inicias sesión con el plan de ChatGPT que ya tienes. Más adelante habrá un plan alojado de pago.</p>
 </details>
 <details class="faq-item">
-<summary class="faq-q">¿Cambia mis cuentas sin preguntar?</summary>
-<p class="faq-a">No. Los informes funcionan con acceso de solo lectura. Se propone un cambio con lo que afecta, y se aplica solo cuando pulsas Aplicar. No hay ninguna herramienta de aprobación en la lista que el modelo pueda usar, así que no se le puede convencer de aplicar nada. Los cambios destructivos se marcan; todo lo que supere un límite de seguridad se bloquea hasta que lo revises. <a href="/es/doctrine">La página de la doctrina</a> enlaza el archivo que lo garantiza.</p>
-</details>
-<details class="faq-item">
-<summary class="faq-q">¿A qué herramientas se conecta?</summary>
-<p class="faq-a">Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe y RevenueCat, y próximamente HubSpot. Las cuatro herramientas de Google se conectan con OAuth; el resto requiere una clave que pegas una vez. Nada se exporta manualmente.</p>
+<summary class="faq-q">¿A qué herramientas se conecta Duct?</summary>
+<p class="faq-a">Catorce, entre ellas Google Ads, Meta Ads, Google Analytics, Search Console, Stripe y Mixpanel. Duct también se conecta a cualquier herramienta que ofrezca un servidor MCP, como Notion, Linear o PostHog. No hace falta que tengas anuncios: con la analítica, Search Console y Stripe basta para empezar.</p>
 </details>
 <details class="faq-item">
 <summary class="faq-q">¿Dónde se guardan mis claves y mis datos?</summary>
-<p class="faq-a">Las claves del modelo permanecen en el llavero de tu sistema operativo y viajan con una solicitud solo mientras se ejecuta un trabajo. La API alojada guarda cifradas las autorizaciones de los conectores. La app de escritorio es una capa delgada sobre esa API; una compilación autoalojada ejecuta todo en tu propia máquina. <a href="/es/about">Por qué se llama Duct</a> se explica en la página Acerca de.</p>
+<p class="faq-a">Tu clave de IA se queda en el llavero de tu ordenador y viaja con una solicitud solo mientras se ejecuta un trabajo. Las conexiones con tus herramientas las guarda cifradas el servicio alojado de Duct. Una versión autoalojada lo mantiene todo en tu propia máquina.</p>
 </details>
 </div>
 </div>
 </section>
 
-<!-- FINAL CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/es/partials/cta-home.html"></div>
+<!-- CLOSE -->
+<section class="hclose" id="cta">
+<div class="hclose-inner">
+<h2>Antes de tu próxima factura de anuncios, <em>mira adónde va el dinero.</em></h2>
+<a class="btn btn-orange btn-lg" href="/es/download" data-duct-download>Descargar Duct ↓</a>
+<p class="cta-note">Gratis · Sin cuenta, sin tarjeta de crédito · También para Windows y Linux</p>
+<p class="hb-send">Duct funciona en tu ordenador. <a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>Envíate el enlace →</a></p>
+</div>
+<img class="hclose-band" src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="La ciudad y sus dos acueductos, a lo lejos."/>
+</section>
 
 </main>
 
@@ -556,77 +476,34 @@ a.chip:hover { color: var(--navy); border-color: var(--navy); }
 
 <script src="/assets/duct-partials.js"></script>
 <script>
-// The film starts when it scrolls into view and pauses when it leaves, so a
-// visitor who bounces never downloads it (no autoplay attribute: a fetching
-// media element also delays the page's load event). Muted is the only
-// autoplay browsers allow; the button unmutes on a click. Reduced-motion
-// visitors get the poster and the native controls stay one tap away.
+// The film (assets/home-film.js) is fetched only where it will run. Everywhere else, and wherever it
+// cannot start (no WebGL, software rendering, a failed download), the six stills above are the page.
 (function () {
-  var film = document.getElementById('hero-film');
-  if (!film) return;
-  // A phone draws the film 340px wide; the 1600px encode is 2 MB of pixels it
-  // never shows. Under 860px the 720px cut plays instead, at a quarter of the
-  // bytes. The sources are swapped before anything is fetched (preload=none).
-  if (window.matchMedia && window.matchMedia('(max-width: 860px)').matches) {
-    // mp4 first, as in the markup: Safari says it can play WebM and then
-    // stalls on it without ever falling back to the next source.
-    var cut = film.canPlayType('video/mp4') ? 'demo-phone.mp4' : 'demo-phone.webm';
-    while (film.firstChild) film.removeChild(film.firstChild);
-    film.src = 'assets/media/' + cut;
+  var root = document.documentElement;
+  function stills() { root.classList.remove('film-wanted'); }
+  if (root.classList.contains('film-wanted')) {
+    var s = document.createElement('script'); s.src = '/assets/home-film.js'; s.defer = true; s.onerror = stills; document.body.appendChild(s);
+    setTimeout(function () { if (!document.querySelector('.film-on')) stills(); }, 6000);
   }
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce && 'IntersectionObserver' in window) {
-    var inView = false;
-    var attempt = function () { if (!inView) return; var p = film.play(); if (p && p.catch) p.catch(function () {}); };
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { inView = e.isIntersecting; if (inView) attempt(); else film.pause(); });
-    }, { threshold: 0.05 }).observe(film);
-    // Safari drops a play() issued while the page is still loading and never
-    // comes back to it: the poster sat there as a still. Ask again after load.
-    window.addEventListener('load', function () { setTimeout(attempt, 300); });
+  // the pause control for the changing audience word
+  var pause = document.querySelector('.hk-pause'), rot = document.querySelector('.hk-rot');
+  if (pause && rot) {
+    pause.hidden = false;
+    pause.addEventListener('click', function () {
+      var on = pause.getAttribute('aria-pressed') !== 'true';
+      pause.setAttribute('aria-pressed', on ? 'true' : 'false'); rot.classList.toggle('is-paused', on);
+    });
   }
-  // The play button is the one path that works everywhere: a click is a user
-  // gesture, which every autoplay policy allows.
-  var wrap = film.parentNode, play = document.getElementById('film-play');
-  film.addEventListener('playing', function () { wrap.classList.add('is-playing'); });
-  film.addEventListener('pause', function () { if (film.ended || film.currentTime === 0) wrap.classList.remove('is-playing'); });
-  if (play) play.addEventListener('click', function () { var p = film.play(); if (p && p.catch) p.catch(function () {}); });
-  var btn = document.getElementById('film-sound');
-  if (!btn) return;
-  btn.addEventListener('click', function () {
-    film.muted = !film.muted;
-    btn.setAttribute('aria-pressed', film.muted ? 'false' : 'true');
-    btn.textContent = film.muted ? 'Sound off' : 'Sound on';
-    if (!film.muted) { var p = film.play(); if (p && p.catch) p.catch(function () {}); }
+  // "Send yourself the link": the phone's share sheet where there is one, the plain mailto otherwise
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-duct-send]') : null;
+    if (!a) return;
+    if (window.ductTrack) window.ductTrack('download_link_shared', { placement: a.closest('.hclose') ? 'close' : 'hero' });
+    if (!navigator.share) return;
+    e.preventDefault();
+    var box = a.closest('.hb-cap, .hclose-inner'), dl = box && box.querySelector('[data-duct-download]');
+    navigator.share({ title: document.title, url: dl ? dl.href : location.origin + '/download' }).catch(function () {});
   });
-})();
-// The What strip scrolls natively: trackpad, touch, and the arrow keys once it has focus. The
-// buttons are for a mouse with no sideways wheel; they stay hidden without scripts, move one
-// card at a time, and go inert at either end.
-(function () {
-  var strip = document.getElementById('what-strip');
-  var nav = document.querySelector('.what-nav');
-  if (!strip || !nav) return;
-  var prev = nav.querySelector('[data-what-prev]'), next = nav.querySelector('[data-what-next]');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  nav.hidden = false;
-  var step = function () {
-    var card = strip.querySelector('.what-tile');
-    var gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
-    return card ? card.getBoundingClientRect().width + gap : strip.clientWidth;
-  };
-  var sync = function () {
-    prev.disabled = strip.scrollLeft <= 2;
-    // Done once the last card is fully in view, not at the last pixel of the trailing gutter.
-    var last = strip.lastElementChild;
-    next.disabled = last.getBoundingClientRect().right <= strip.getBoundingClientRect().right + 1;
-  };
-  var go = function (dir) { strip.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' }); };
-  prev.addEventListener('click', function () { go(-1); });
-  next.addEventListener('click', function () { go(1); });
-  strip.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('resize', sync);
-  sync();
 })();
 </script>
 <script src="/assets/duct.js" defer></script>
