@@ -19,6 +19,10 @@
 //   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
 //   render  { edit, out, encoder? }  the edit plan to a video file
 //
+// A recording made by Duct's own recorder keeps the voice and the camera in files of their own beside the
+// video (lib/take.mjs). A request names the video only: `transcribe` and `cut` listen to the voice, and
+// `render` puts both back, the camera in a corner unless the plan places it.
+//
 // Three rules hold for every job, and lib/guard.mjs is where they are kept:
 //   - it reads and writes only inside the attached folder (its own working files go in `.duct/` there);
 //   - it takes a plan, never ffmpeg arguments, and refuses any key it does not know;
@@ -39,7 +43,8 @@ import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, short
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
-import { buildTimeline, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
+import { buildTimeline, canvasOf, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
 
 /** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
@@ -65,7 +70,8 @@ function probeJob(req, { root }) {
     width: info.width,
     height: info.height,
     fps: info.rate ? Number(parseRate(info.rate).value.toFixed(3)) : null,
-    audioStreams: info.audioStreams,
+    // A take's voice is a track of it, wherever it is kept: with the computer's sound off it is the only one.
+    audioStreams: info.audioStreams + (readTake(root, file).voice ? 1 : 0),
     bytes: statSync(file).size,
   };
 }
@@ -143,9 +149,9 @@ function isPlainFile(file) {
 // 48 kbit/s is what the transcripts behind the cut list were made from; a five-minute piece is 1.8 MB.
 function audioJob(req, { root, emit }) {
   fields(req, "request", ["path", "stream"]);
-  const { file, stream, info } = voiceOf(req, root);
-  const st = statSync(file);
-  const dir = workDir(root, "audio", hash([file, st.size, Math.round(st.mtimeMs), stream]));
+  const { file, spoken, stream, info } = voiceOf(req, root);
+  const st = statSync(spoken);
+  const dir = workDir(root, "audio", hash([spoken, st.size, Math.round(st.mtimeMs), stream]));
   const chunks = planChunks(info.duration);
   const out = [];
   for (const c of chunks) {
@@ -158,7 +164,7 @@ function audioJob(req, { root, emit }) {
     }
     if (!made) {
       const tmp = `${target}.part.mp3`;
-      run(["-ss", String(c.start), "-t", String(c.duration), "-i", file, "-map", `0:a:${stream}`, "-vn", "-ar", "16000", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", tmp]);
+      run(["-ss", String(c.start), "-t", String(c.duration), "-i", spoken, "-map", `0:a:${stream}`, "-vn", "-ar", "16000", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", tmp]);
       renameSync(tmp, target);
     }
     out.push({ index: c.index, file: relative(root, target), start: c.start, seconds: c.duration, ownStart: c.ownStart, ownEnd: c.ownEnd, last: c.last });
@@ -167,14 +173,35 @@ function audioJob(req, { root, emit }) {
   return { path: relative(root, file), seconds: info.duration, pieces: out };
 }
 
-/** The recording a request names and the audio stream in it that holds the voice. */
+/**
+ * The recording a request names, and where its voice is: `spoken` is the file to listen to and `stream`
+ * the audio stream in it. That is the recording itself, or for a take with a voice of its own, that
+ * voice on the video's clock, so every time read from it is a time in the video. A request that names
+ * a stream means one in the recording.
+ */
 function voiceOf(req, root) {
   const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
   const stream = req.stream ?? 0;
   if (!Number.isInteger(stream) || stream < 0 || stream > 31) throw new PlanError("stream", "must be a whole number from 0 to 31");
   const info = probe(file);
+  const { voice } = req.stream === undefined ? readTake(root, file) : {};
+  if (voice) return { file, spoken: lineUp(voice, info.duration, root), stream: 0, info };
   if (stream >= info.audioStreams) throw new PlanError("stream", `the recording has ${info.audioStreams} audio stream(s)`, "no_audio");
-  return { file, stream, info };
+  return { file, spoken: file, stream, info };
+}
+
+/** A take's voice as a file that starts and ends with the video, made once. 16 kHz mono is what listens to it. */
+function lineUp(voice, seconds, root) {
+  if (!probe(voice.path).audioStreams) throw new PlanError("path", "the voice file has no sound in it", "no_audio");
+  const st = statSync(voice.path);
+  const target = path.join(workDir(root, "voice"), `${hash([voice.path, st.size, Math.round(st.mtimeMs), voice.offset, seconds])}.flac`);
+  if (!isPlainFile(target)) {
+    const tmp = `${target}.part.flac`;
+    rmSync(tmp, { force: true });
+    run(["-i", voice.path, "-map", "0:a:0", "-vn", "-af", onVideoClock(voice.offset, seconds), "-ac", "1", "-ar", "16000", "-c:a", "flac", tmp]);
+    renameSync(tmp, target);
+  }
+  return target;
 }
 
 // What the speech model said no with, as a code the page can act on. The model's own words are not
@@ -223,7 +250,7 @@ async function transcribeJob(req, { root, emit }) {
 // timings. So the same list gives the same ranges every time, and the page never places a cut itself.
 function cutJob(req, { root }) {
   fields(req, "request", ["path", "stream", "captions", "spec"]);
-  const { file, stream, info } = voiceOf(req, root);
+  const { file, spoken, stream, info } = voiceOf(req, root);
   const captions = guardCaptions(req.captions);
   const spec = guardCutSpec(req.spec, captions.length);
   let why;
@@ -235,7 +262,7 @@ function cutJob(req, { root }) {
   }
   if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
   const fps = info.rate ? parseRate(info.rate).value : 30;
-  const { env, threshold } = loudness(file, stream);
+  const { env, threshold } = loudness(spoken, stream);
   const { keep, dropped } = shortPieces(shortenGaps(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), env, threshold, spec.gaps), captions, why, 2 / fps);
   for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
   const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3) }));
@@ -271,6 +298,14 @@ function renderJob(req, { root, assets, emit }) {
   const encoder = req.encoder ?? (process.platform === "darwin" ? "hw" : "x264");
   if (!ENCODERS.includes(encoder)) throw new PlanError("encoder", `must be one of ${ENCODERS.join(", ")}`);
   let edit = guardEdit(req.edit, { root });
+  // What was recorded beside each video. A camera the plan names itself is the plan's choice.
+  const taken = [];
+  for (const source of Object.values(edit.sources)) {
+    const { voice, camera, warnings: left } = readTake(root, source.path);
+    if (voice && source.audioStream === undefined) source.voice = voice;
+    if (camera && !source.camera) source.camera = camera;
+    taken.push(...left);
+  }
   const hasCamera = Boolean(edit.camera || edit.webcam || Object.values(edit.sources).some((s) => s.camera));
 
   // The style is ours, not the plan's: the plan only names it. Its library files come from the asset
@@ -294,6 +329,7 @@ function renderJob(req, { root, assets, emit }) {
     edit = applyStyle({ ...edit, style });
   }
 
+  if (!edit.camera && !edit.webcam && Object.values(edit.sources).some((s) => s.camera)) edit.camera = cornerCamera(canvasOf(edit));
   if (edit.camera && !Object.keys(edit.camera.states ?? {}).length) throw new PlanError("edit.camera.states", "a camera needs at least one state, its own or its style's");
   // Last of the checks, because it makes the output's folder: a refused plan leaves nothing behind.
   const out = guardOutput(root, req.out);
@@ -325,7 +361,7 @@ function renderJob(req, { root, assets, emit }) {
     rendered: summary.rendered,
     elapsed: summary.elapsed,
     loudness: summary.loudness,
-    warnings: [...warnings, ...summary.warnings],
+    warnings: [...taken, ...warnings, ...summary.warnings],
   };
 }
 

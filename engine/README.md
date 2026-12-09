@@ -55,6 +55,10 @@ echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs rende
 | `cut` | `{ path, stream?, captions, spec }` | A cut list to the ranges that are kept, each join moved to a quiet moment in the audio, plus chapter times |
 | `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress |
 
+A take from Duct's own recorder keeps the voice and the camera in files beside the video, listed in
+`<name>.take.json`. Name the video and the helper finds the rest: `transcribe` and `cut` listen to the
+voice, and `render` puts both back, the camera in a corner unless the plan places it.
+
 It reads and writes only inside `--root`, refuses any plan key it does not know (free ffmpeg text among
 them), and never replaces a file. Why, and what that means when you add a key: [AGENTS.md](AGENTS.md).
 

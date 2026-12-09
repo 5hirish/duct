@@ -14,6 +14,8 @@
 //     "p1": { "path": "public/0004/raw/part1-screen.mp4",
 //             "camera": { "path": "public/0004/raw/part1-cam.mp4", "offset": 0 } }   // webcam recorded as its
 //   },                                          // own file (Recordly): a camera layer with no `source` uses it
+//                                               // "voice": { "path", "offset" } is a mic recorded as its own
+//                                               // file (Duct's recorder), mixed with the recording's sound
 //   "ranges": [ { "source": "obs", "start": 12.3, "end": 45.6, "speed": 1, "note": "intro" } ],
 //                                               // "mute": true silences a range's voice (a sped-up wait)
 //   "camera": { ... }, "screen": { ... }, "background": { ... }, "layout": [ ... ]
@@ -174,16 +176,26 @@ function itemsToChildren(items, rate, toClip) {
   return children;
 }
 
+/** The recording an edit opens on: what sets its size and frame rate when the edit does not. */
+const firstSource = (edit) => edit.sources[edit.ranges[0].source] ?? Object.values(edit.sources)[0];
+
+/** The output's size: the edit's own, or its first recording's (cropped) picture. */
+export function canvasOf(edit) {
+  if (edit.canvas) return edit.canvas;
+  const first = firstSource(edit);
+  if (first.crop) return [first.crop[0], first.crop[1]];
+  const info = probe(first.path);
+  return [info.width, info.height];
+}
+
 /** edit.json → OTIO Timeline object with every anchor resolved to output frames. */
 export function buildTimeline(edit, { name = "edit" } = {}) {
   const sourceIds = Object.keys(edit.sources ?? {});
   if (!sourceIds.length) throw new Error("edit.json has no sources");
   if (!edit.ranges?.length) throw new Error("edit.json has no ranges");
-  const first = edit.sources[edit.ranges[0].source] ?? edit.sources[sourceIds[0]];
-  const info = probe(first.path);
-  const rate = parseRate(edit.fps ?? info.rate);
+  const rate = parseRate(edit.fps ?? probe(firstSource(edit).path).rate);
   const fps = rate.value;
-  const canvas = edit.canvas ?? (first.crop ? [first.crop[0], first.crop[1]] : [info.width, info.height]);
+  const canvas = canvasOf(edit);
   for (const r of edit.ranges) if (!edit.sources[r.source]) throw new Error(`Range uses unknown source "${r.source}"`);
 
   const laid = layoutRanges(edit.ranges, fps);
@@ -266,7 +278,7 @@ export function buildTimeline(edit, { name = "edit" } = {}) {
   for (const id of sourceIds) {
     const s = edit.sources[id];
     const cam = typeof s.camera === "string" ? { path: s.camera } : (s.camera ?? null);
-    sources[id] = { path: s.path, crop: s.crop ?? null, aspect: s.aspect ?? null, audioStream: s.audioStream ?? 0, camera: cam && { path: cam.path, offset: cam.offset ?? 0 } };
+    sources[id] = { path: s.path, crop: s.crop ?? null, aspect: s.aspect ?? null, audioStream: s.audioStream ?? 0, camera: cam && { path: cam.path, offset: cam.offset ?? 0 }, voice: s.voice ? { path: s.voice.path, offset: s.voice.offset ?? 0 } : null };
   }
 
   const tracks = [track("V1 base", "Video", base)];

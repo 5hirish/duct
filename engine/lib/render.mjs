@@ -31,6 +31,7 @@ import {
   transitionEnds,
 } from "./layout.mjs";
 import { ensureMattes } from "./matte.mjs";
+import { onVideoClock } from "./take.mjs";
 
 const AUDIO_RATE = 48000;
 const s = (x) => Number(x.toFixed(6));
@@ -400,11 +401,19 @@ function renderBatch(plan, batch, { work, encoder, segments, mattes, log }) {
 
 function extractAudio(plan, sourceId, work) {
   const src = plan.sources[sourceId];
-  const key = hash({ sig: signature(src.path), stream: src.audioStream });
+  const { voice } = src;
+  const key = hash({ sig: signature(src.path), stream: src.audioStream, ...(voice ? { voice: signature(voice.path), offset: voice.offset } : {}) });
   const out = path.join(work, `src-${sourceId}-${key}.flac`);
   if (existsSync(out)) return out;
   const info = probe(src.path);
-  if (!info.audioStreams) {
+  if (voice) {
+    // Both at half, so two loud tracks cannot clip where they meet; mastering sets the level afterwards.
+    const spoken = `[1:a:0]${onVideoClock(voice.offset, info.duration)},aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[voice]`;
+    const graph = info.audioStreams
+      ? `${spoken};[0:a:${src.audioStream ?? 0}]aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[own];[voice][own]amix=inputs=2:normalize=0:duration=longest[a]`
+      : `${spoken};[voice]anull[a]`;
+    run(["-i", src.path, "-i", voice.path, "-filter_complex", graph, "-map", "[a]", "-t", String(s(info.duration)), "-c:a", "flac", out]);
+  } else if (!info.audioStreams) {
     run(["-f", "lavfi", "-i", `anullsrc=r=${AUDIO_RATE}:cl=stereo`, "-t", String(info.duration), "-c:a", "flac", out]);
   } else {
     run(["-i", src.path, "-map", `0:a:${src.audioStream ?? 0}`, "-vn", "-ac", "2", "-ar", String(AUDIO_RATE), "-c:a", "flac", out]);

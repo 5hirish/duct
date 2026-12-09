@@ -1,0 +1,79 @@
+// A take made by Duct's own recorder is a video and the files beside it: the voice alone, the camera
+// alone, and `<name>.take.json`, which says which files those are and how far apart they began
+// (`take_notes` in desktop/src-tauri/src/recorder/mod.rs writes it).
+//
+//   { "version": 1, "video": "a.mp4",
+//     "voice":  { "file": "a.voice.mp4",  "startsAfterMs": 78 },
+//     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 }, "clicks": [...] }
+//
+// A plan still names one recording, the video. The helper looks here for the rest, so a take is cut
+// with its voice and its camera without the page knowing they are separate files.
+//
+// The take file is a file in someone's folder, so it is read like a plan, not like our own data: it
+// names files by name only, beside the video, and each one goes through the same guard as any path.
+// A take file that cannot be read is no take file: the video is still a video.
+import { readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { VIDEO_EXT, existingFile } from "./guard.mjs";
+
+/** The take file's format this engine reads. A newer one is left alone rather than half understood. */
+const VERSION = 1;
+// A click is about 30 bytes, so this is hours of clicking.
+const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_GAP_MS = 600_000;
+
+/**
+ * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, warnings }`, each
+ * track `{ path, offset }`. `offset` is what to add to a time in the video to get the same moment in
+ * that file, in seconds, which is how a source's `camera.offset` counts.
+ */
+export function readTake(root, video) {
+  const take = { warnings: [] };
+  const beside = (name) => path.relative(root, path.join(path.dirname(video), name)).split(path.sep).join("/");
+  let notes;
+  try {
+    const file = existingFile(root, beside(`${path.basename(video, path.extname(video))}.take.json`), "take", [".json"]);
+    if (statSync(file).size > MAX_BYTES) return take;
+    notes = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return take;
+  }
+  if (notes?.version !== VERSION || notes.video !== path.basename(video)) return take;
+  for (const track of ["voice", "camera"]) {
+    const said = notes[track];
+    if (!said) continue;
+    const { file, startsAfterMs } = said;
+    const plain = typeof file === "string" && file === path.basename(file) && !file.includes("\\");
+    if (!plain || !Number.isFinite(startsAfterMs) || Math.abs(startsAfterMs) > MAX_GAP_MS) {
+      take.warnings.push(`the take file's ${track} could not be read, so it was left out`);
+      continue;
+    }
+    try {
+      // `|| 0` because a file that began with the video would otherwise be off by minus zero.
+      take[track] = { path: existingFile(root, beside(file), `take.${track}`, VIDEO_EXT), offset: -startsAfterMs / 1000 || 0 };
+    } catch {
+      take.warnings.push(`the ${track} recorded with this video is not beside it any more, so it was left out`);
+    }
+  }
+  return take;
+}
+
+/** Filters that put a file's sound on the video's clock: starting with it and `seconds` long. Pure. */
+export function onVideoClock(offset, seconds) {
+  const shift = offset > 0 ? `atrim=start=${offset.toFixed(3)},asetpts=PTS-STARTPTS` : `adelay=${Math.round(-offset * 1000)}:all=1`;
+  return `${shift},apad=whole_dur=${seconds.toFixed(3)},atrim=end=${seconds.toFixed(3)}`;
+}
+
+/**
+ * Where a camera sits when nobody has placed it: a circle in the bottom right corner, a quarter of the
+ * picture's height across. Sized from the canvas, because a take is as big as the screen it was made on.
+ */
+export function cornerCamera([width, height]) {
+  const side = 2 * Math.round(Math.min(width, height) / 8);
+  const margin = Math.round(Math.min(width, height) * 0.035);
+  return {
+    states: {
+      corner: { rect: [width - side - margin, height - side - margin, side, side], shape: "circle", border: { width: Math.max(2, Math.round(side / 60)), color: "#FFFFFF" }, shadow: true },
+    },
+  };
+}

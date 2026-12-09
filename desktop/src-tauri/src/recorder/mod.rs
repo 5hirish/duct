@@ -271,7 +271,8 @@ fn name_of(rel: &str) -> &str {
 /// long after the video the voice and the camera each began, in milliseconds
 /// (negative when that one began first), and the clicks (`clicks_in_video`)
 /// when they were listened for. An empty list means nobody clicked; no list
-/// means clicks were off.
+/// means clicks were off. The render helper reads it (`engine/lib/take.mjs`):
+/// change both together.
 pub fn take_notes(video: &str, voice: Option<(&str, i64)>, camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>) -> Value {
     let mut notes = json!({ "version": 1, "video": name_of(video) });
     for (track, beside) in [("voice", voice), ("camera", camera)] {

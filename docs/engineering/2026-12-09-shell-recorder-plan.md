@@ -5,8 +5,8 @@
 The record screens are built (#722), and [a real Mac](2026-12-09-native-recorder-spike.md)
 has answered what they rest on. This plans the part that records, in slices.
 
-**Version 0.10.0 waits for the fourth**: until then Editor Studio opens only
-the screen's video, so an edited take has no voice and no camera.
+**Version 0.10.0 waits for the fourth**: without it an edited take has no
+voice and no camera.
 
 | Slice | A person can | Ships with |
 |---|---|---|
@@ -80,7 +80,8 @@ recorder. Four rules, each with a test:
 
 1. The helper finds the files named in the take file, beside the video.
 2. Words come from the voice; a cut lands on every file; the camera sits in a
-   corner. Proved by: a recorded take, cut and rendered, with both in it.
+   corner. Proved by: made-up takes, cut and rendered. A recorded one is the
+   hands-on run.
 
 ## Five things to settle before or during slice 1
 

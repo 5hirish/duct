@@ -30,8 +30,9 @@ published without one. The same script, with no arguments, holds
   later, Editor Studio has a recorder of its own: pick a screen, a window or
   an app, and Duct counts down from three and records it with the computer's
   sound. Stop from the small bar on top, or with ⌘⇧2. Turn your camera and
-  your microphone on and each is saved as a file of its own beside the video,
-  with how they line up written down. Duct also notes where you clicked. Only
+  your microphone on and each is saved as a file of its own beside the video.
+  Edit the recording and all of it is cut together: your voice is what Duct
+  reads, and your camera sits in a corner. Duct also notes where you clicked. Only
   clicks: nothing you type reaches Duct. Everything stays in the folder you chose.
 
 ### Changed

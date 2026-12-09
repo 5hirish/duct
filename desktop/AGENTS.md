@@ -283,9 +283,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   only) and the take file (`.take.json`, `take_notes`), which holds how far
   apart they began and where each click landed, in the video's own pixels
   (`clicks_in_video`): both known only while recording. The camera begins
-  first, during the countdown, so its `startsAfterMs` is negative; the
-  engine's `camera.offset` is that number with its sign turned, in seconds. A
-  voice or a camera needs a device macOS has allowed and this Mac lists, or the
+  first, during the countdown, so its `startsAfterMs` is negative. The render
+  helper reads the take file (`engine/lib/take.mjs`), so the page only ever
+  names the video. A voice or a camera needs a device macOS has allowed and this Mac lists, or the
   start is refused; one lost mid-take ends the take as failed, never as one
   without it. The meter (`recorder_level`) opens the mic on the first ask and
   closes it when the page stops asking. `Info.plist` holds the sentences
