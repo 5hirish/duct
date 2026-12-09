@@ -5917,6 +5917,14 @@ export const SCENES = [
     render: () => <RecordSetupScene pick={RECORDER_PICKS[SourceKind.SCREEN]} />,
   },
   {
+    id: "editor-record-screen-unnamed",
+    state: "edge: a screen as the desktop app hands it back, with no name and no picture",
+    group: "Editor Studio",
+    title: "Record · set up, a screen with no name",
+    note: "The desktop app holds no words of its own, so a screen arrives with its size and no name. The card says Screen in the reader's language, with the size under it, and never an empty line.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS.unnamed} />,
+  },
+  {
     id: "editor-record-clicks",
     state: "from the Clicks pill: the way to the switch in System Settings",
     group: "Editor Studio",

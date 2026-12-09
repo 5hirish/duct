@@ -260,7 +260,8 @@ function ChooseSource({ picking, onChoose }) {
 
 // What was picked, as the shell names it: its picture where the shell took
 // one, its kind's mark where it did not (small, so an empty frame never reads
-// as a broken picture). A long window title is cut to a line.
+// as a broken picture). A long window title is cut to a line. The shell holds
+// no words of its own, so a screen comes with no name: its kind is the name.
 function Picked({ source, picking, onChange }) {
   const Icon = KIND_ICON[source.kind] || Monitor;
   return (
@@ -275,8 +276,8 @@ function Picked({ source, picking, onChange }) {
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{source.name}</span>
-        <span className="block truncate text-xs text-muted-foreground">{source.detail || <KindName kind={source.kind} />}</span>
+        <span className="block truncate text-sm font-medium">{source.name || <KindName kind={source.kind} />}</span>
+        <span className="block truncate text-xs text-muted-foreground">{source.detail || (source.name && <KindName kind={source.kind} />)}</span>
       </span>
       <Button size="sm" variant="outline" onClick={onChange} disabled={picking}>
         {picking && <Spinner />} <Trans>Change</Trans>

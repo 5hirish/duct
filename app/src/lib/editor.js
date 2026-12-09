@@ -77,13 +77,15 @@ export function topReasons(byReason, limit = 4) {
  * The recordings in a folder that are not a video yet, newest first by the
  * date the shell gives (`stats[path].modified`). A shell that lists names
  * only gets latest name first: a screen recorder names its files by date, so
- * that is usually the same order.
+ * that is usually the same order. Duct's own renders are left out, and so is
+ * the voice Duct's recorder writes beside a take (`a.voice.mp4` beside
+ * `a.mp4`): it is part of that take, not a take of its own.
  */
 export function notEditedYet(files, rows, grantId, stats = {}) {
   const taken = new Set((rows || []).filter((row) => row.folder?.grant_id === grantId).map((row) => row.path));
   const changed = (file) => stats[file]?.modified || 0;
   return (files || [])
-    .filter((file) => !taken.has(file) && !/\.edited(-\d+)?\.mp4$/i.test(file))
+    .filter((file) => !taken.has(file) && !/\.(edited(-\d+)?|voice)\.mp4$/i.test(file))
     .sort((a, b) => changed(b) - changed(a) || b.localeCompare(a, undefined, { numeric: true }));
 }
 

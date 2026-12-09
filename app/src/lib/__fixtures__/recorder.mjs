@@ -20,6 +20,8 @@ export const RECORDER_PICKS = Object.freeze({
   [SourceKind.WINDOW]: { id: "pick-window", kind: SourceKind.WINDOW, name: "Safari", detail: "Envelopes", image: editorFrame("takes/tax-pot-walkthrough.mov"), canTrim: true },
   [SourceKind.APP]: { id: "pick-app", kind: SourceKind.APP, name: "Keynote", detail: "2 windows", image: SLIDES },
   bare: { id: "pick-bare", kind: SourceKind.APP, name: "Figma" },
+  // A screen as the shell really hands it back: no name, the size as its detail.
+  unnamed: { id: "pick-unnamed", kind: SourceKind.SCREEN, detail: "3024 × 1964" },
   long: { id: "pick-long", kind: SourceKind.WINDOW, name: "Google Chrome", detail: "Quarterly envelope planning for freelancers and small studios, draft 14 (shared with Maya)", canTrim: true },
 });
 

@@ -87,6 +87,11 @@ describe("the list of videos", () => {
     expect(notEditedYet(files, rows, "g")).toEqual(["takes/a.mov", "takes/2026-12-08.mov", "takes/2026-12-01.mov"]);
   });
 
+  it("leaves out the voice Duct's recorder saves beside a take, which is part of that take", () => {
+    const files = ["recordings/2026-12-09 at 20.31.07.mp4", "recordings/2026-12-09 at 20.31.07.voice.mp4", "takes/voice.mp4"];
+    expect(notEditedYet(files, rows, "g")).toEqual(["takes/voice.mp4", "recordings/2026-12-09 at 20.31.07.mp4"]);
+  });
+
   it("puts the newest recording first where the shell says when each was made", () => {
     const files = ["takes/a.mov", "takes/e.mov", "takes/d.mov", "takes/undated.mov"];
     const stats = { "takes/a.mov": { modified: 300 }, "takes/e.mov": { modified: 100 }, "takes/d.mov": { modified: 200 } };
