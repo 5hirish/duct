@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-08T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-09T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Data model — Duct docs"/>
 <meta name="twitter:description" content="Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories."/>
@@ -33,7 +33,7 @@
   "headline": "Data model",
   "description": "Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories.",
   "url": "https://getduct.ai/docs/data-model",
-  "dateModified": "2026-12-08T00:00:00+00:00",
+  "dateModified": "2026-12-09T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -239,7 +239,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Data model</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-08</span>
+<span>Updated 2026-12-09</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/data-model.md" rel="noopener">Source: docs/engineering/data-model.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/data-model.md" rel="noopener">Edit on GitHub</a>
@@ -339,7 +339,7 @@
 <div class="table-wrap" role="region" aria-label="Table: Table, Holds" tabindex="0"><table>
 <thead><tr><th scope="col">Table</th><th scope="col">Holds</th></tr></thead>
 <tbody>
-<tr><td><code>editor_videos</code></td><td>one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, and where the render went. Who pressed Apply is an <code>activity_logs</code> row (category <code>editor</code>), never a column here</td></tr>
+<tr><td><code>editor_videos</code></td><td>one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, where the render went, and where that file was published (the account, the scheduler's name for the file it was sent, the post and its link). Who pressed Apply and who published are <code>activity_logs</code> rows (category <code>editor</code>), never columns here</td></tr>
 </tbody>
 </table></div>
 <h3 id="growth-experiments">Growth experiments</h3>
