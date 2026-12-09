@@ -548,6 +548,27 @@ async def test_an_ads_id_typed_with_dashes_binds_the_customer(db, user, project,
     assert bridge.events == []
 
 
+async def test_a_client_under_a_manager_is_bound_with_the_manager_to_sign_in_as(
+    db, user, project, cfg, bridge, monkeypatch,
+):
+    """A read of a manager's client is refused unless it signs in as the
+    manager, so the bound account's own row keeps which (2026-12-09)."""
+    _store(db, user, "google_ads", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"account_id": "6069421587", "account_name": "Own"},
+        {"account_id": "3135020397", "account_name": "Duct", "login_customer_id": "3057629945"},
+    ])
+
+    result = await _select_account("google_ads", "313-502-0397", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "selected"
+    creds = connector_access.resolve_read_credentials(
+        db, user_id=user.id, project_id=project.id, connector_type="google_ads",
+    )
+    assert creds["login_customer_id"] == "3057629945"
+    assert creds["refresh_token"] == "t"
+
+
 async def test_an_ambiguous_name_is_not_a_match(db, user, project, cfg, bridge, monkeypatch):
     _store(db, user, "ga4", "", {"refresh_token": "t"})
     _live(monkeypatch, [
