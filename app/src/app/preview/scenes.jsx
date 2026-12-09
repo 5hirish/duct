@@ -435,6 +435,36 @@ function CanvasTabsScene() {
   );
 }
 
+/** A chat alone until "Write the brief" puts a document beside it. */
+function SplitArrives() {
+  const [written, setWritten] = useState(false);
+  return (
+    <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
+      <SplitWorkspace
+        storageKey="preview_split_arrives"
+        leftLabel="Chat"
+        rightLabel="Artifact"
+        rightEmpty={!written}
+        rightStatus={written ? "ready" : "idle"}
+        left={
+          <div className="flex flex-col items-start gap-3 p-4 text-sm text-muted-foreground">
+            Spend was €1,240 over the last 12 months, for 3,180 clicks and 41 conversions.
+            <Button size="sm" variant="outline" onClick={() => setWritten((w) => !w)}>
+              {written ? "Close the brief" : "Write the brief"}
+            </Button>
+          </div>
+        }
+        right={
+          <BriefPane
+            brief={written ? { title: "Paid search, last 12 months", version: 1, format: "markdown", content: BRIEF_MARKDOWN } : null}
+            empty={!written}
+          />
+        }
+      />
+    </div>
+  );
+}
+
 function Row({ children }) {
   return <div className="flex flex-wrap items-center gap-4">{children}</div>;
 }
@@ -4861,6 +4891,14 @@ export const SCENES = [
         />
       </div>
     ),
+  },
+  {
+    id: "split-workspace-arrives",
+    state: "chat alone · then a document arrives",
+    group: "SplitWorkspace",
+    title: "The viewport opens when there is something in it",
+    note: "Until a document exists the chat takes the whole width: a lookup that only pulled data answers in chat, and an empty \"Nothing written yet\" pane beside it was the emptiest thing on the screen. When one arrives the pane slides in over 200 ms and the chat eases to its width; the fold button gets the same motion. Off under reduced motion, and never while the divider is being dragged.",
+    render: () => <SplitArrives />,
   },
   {
     id: "context-ring-tones",
