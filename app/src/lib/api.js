@@ -288,15 +288,25 @@ export async function createAgentSession(agentType, params) {
   // The provider headers ride on session creation for every agent, not just
   // insights: the backend resolves the run's key here, and a request without
   // them is a request the hosted deployment has no key it is allowed to spend.
-  const res = await fetch(`${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions`, {
-    method: "POST",
-    headers: {
-      ...backendAuthedHeaders({ "Content-Type": "application/json" }),
-      ...(await providerKeyHeaders()),
-    },
-    body: JSON.stringify(params),
-    signal: controlCallSignal(),
-  });
+  const headers = {
+    ...backendAuthedHeaders({ "Content-Type": "application/json" }),
+    ...(await providerKeyHeaders()),
+  };
+  const create = (body) =>
+    fetch(`${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: controlCallSignal(),
+    });
+  let res = await create(params);
+  // A backend from before Content took the composer's dials refuses the field
+  // by name: this app deploys first, and someone's own server can be older
+  // still. A session at the default effort beats none.
+  if (res.status === 422 && params?.user_preferences && /user_preferences/.test(await res.clone().text())) {
+    const { user_preferences: _dials, ...rest } = params;
+    res = await create(rest);
+  }
   if (!res.ok) {
     throw await sessionCreateError(res);
   }
@@ -360,8 +370,10 @@ export async function sendAgentMessage(agentType, sessionId, message) {
       method: "POST",
       headers: {
         ...backendAuthedHeaders({ "Content-Type": "application/json" }),
-        // A plan token is good for an hour; the session may be older.
-        ...(await planCredentialHeaders()),
+        // A plan token is good for an hour; the session may be older. A chat
+        // message carries the keys too: it may ask for a tier whose key was
+        // added since the session started.
+        ...(await (message?.type === "chat" ? providerKeyHeaders() : planCredentialHeaders())),
       },
       body: JSON.stringify(message),
       signal: controlCallSignal(),

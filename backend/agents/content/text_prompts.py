@@ -274,9 +274,10 @@ FIELD RULES:
 """
 
 
-def text_system_prompt(playbook: str) -> str:
-    """The base, then the channel's playbook, then the draft shape."""
-    return f"{TEXT_ORCHESTRATOR_BASE_PROMPT}\n\n{PLAYBOOKS[playbook]}\n\n{TEXT_POSTDRAFT_SHAPE}"
+def text_system_prompt(playbook: str, *, base: str = TEXT_ORCHESTRATOR_BASE_PROMPT) -> str:
+    """The base, then the channel's playbook, then the draft shape. ``base``
+    is the shared one unless a live chat reworded it (``agents/content/chat.py``)."""
+    return f"{base}\n\n{PLAYBOOKS[playbook]}\n\n{TEXT_POSTDRAFT_SHAPE}"
 
 
 def text_post_user_prompt(

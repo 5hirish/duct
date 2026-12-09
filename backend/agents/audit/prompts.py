@@ -12,11 +12,12 @@ Prompts:
 from __future__ import annotations
 
 import json
+from datetime import date
 
 from agents.audit.schema import AuditBusinessContext, AuditResearchContext, CrawlResult, PageSignals
 from agents.audit.scoring import scoring_rules_block
-from agents.core.prompts import MEMORY_DISCIPLINE, xml_block
-from agents.core.turn import TurnContext, build_turn, spec_for
+from agents.core.prompts import MEMORY_DISCIPLINE, connected_tools_section, xml_block
+from agents.core.turn import TurnContext, build_turn, current_date_block, spec_for
 from agents.preferences import UserPreferences
 from agents.registry import AgentType
 
@@ -433,6 +434,16 @@ If neither is connected, audit from the crawl alone and do not mention FetchData
 
 # The shared stanza (agents/core/prompts.py) plus the one audit-specific note:
 # a first audit is where the durable conclusions about a site come from.
+# For a run that mounts the person's own tools. The last bullet is the audit's:
+# its first turn is one long run that ends in a report, and a card waiting in
+# the middle of it holds the report up.
+_CONNECTED_TOOLS_SECTION = (
+    connected_tools_section("the crawl, Search Console and GA4 do not cover") + """
+- While you write the first report, call only tools listed with \
+`asks_first: false`, and only where the answer changes a finding. A call that \
+waits for approval holds the whole report up: offer it afterwards, in chat."""
+)
+
 _MEMORY_SECTION = MEMORY_DISCIPLINE + (
     "\nA first audit of a site is exactly when those durable conclusions get "
     "written down.\n"
@@ -594,6 +605,7 @@ def build_unified_system_prompt(
     template_id: str = "",
     knowledge_packs: tuple[str, ...] = (),
     with_data: bool = False,
+    connected_tools: bool = False,
 ) -> str:
     """Unified system prompt — single-session artifact pattern.
 
@@ -607,6 +619,9 @@ def build_unified_system_prompt(
     with_data: the in-depth audit of a project, which mounts FetchData. Two
     fixed variants, so the prefix still caches; the flag must match the tools
     the agent was built with, or the prompt promises a tool that is not there.
+
+    connected_tools: the person connected tools over MCP and this run mounts
+    them. The same kind of switch, for the same reason.
     """
     from agents.core.persona import with_confidentiality
     from agents.knowledge import knowledge_block
@@ -618,6 +633,8 @@ def build_unified_system_prompt(
     )
     if with_data:
         prompt = f"{prompt}\n\n---\n\n{_CONNECTED_DATA_SECTION}"
+    if connected_tools:
+        prompt = f"{prompt}\n\n{_CONNECTED_TOOLS_SECTION}"
     packs = knowledge_block(knowledge_packs)
     if packs:
         prompt = f"{prompt}\n\n{packs}"
@@ -654,6 +671,8 @@ def build_audit_user_prompt(
     #: ``language``/``notes`` pair: both were fields of this object, passed
     #: separately, which is how ``display_name`` never arrived.
     profile: "object | None" = None,
+    #: Pins the date the turn states. None is today, which is what a run wants.
+    today: "date | None" = None,
 ) -> str:
     """The USER turn for an audit run.
 
@@ -699,6 +718,7 @@ def build_audit_user_prompt(
     # pre-rendered from the route (``_project_memory_blocks``), which is the
     # only caller allowed to decide what this user may read.
     ctx.set("project_memory", extra_context)
+    ctx.set("current_date", current_date_block(today))
 
     parts: list[str] = []
     prefix = build_turn(spec=spec, context=ctx)

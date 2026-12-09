@@ -55,7 +55,7 @@ UNGATED: dict[str, str] = {
     # account has done, so they leak nothing about a user. All are behind
     # validate_api_key, which keeps them off the open internet.
     "GET /api/engines/status": "capability catalogue; reports presence, never a key",
-    "GET /api/engines/thinking": "static catalogue of thinking levels per model",
+    "GET /api/engines/thinking": "names the model a tier runs on; reads only the caller's own saved map and keys",
     "GET /api/insights/modes": "static list of insight modes",
     "GET /api/models/catalogue": "static model catalogue",
     "POST /api/models/preview": "resolves a tier map to model names; no stored data",
