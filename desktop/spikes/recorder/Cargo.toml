@@ -1,0 +1,14 @@
+[package]
+name = "recorder-spike"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Throwaway: answers the native recorder spike's questions (#701) on a Mac. Never shipped."
+license = "AGPL-3.0-only"
+
+# Its own workspace, so the shell's build and lockfile never see it.
+[workspace]
+
+[dependencies]
+# macos_15_0: SCRecordingOutput (a file straight from the stream) and microphone capture.
+screencapturekit = { version = "6.0.1", features = ["macos_15_0"] }
