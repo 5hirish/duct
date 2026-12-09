@@ -1,6 +1,6 @@
 "use client";
 import React, { useMemo, useState } from 'react';
-import { Sparkles, PenLine, Languages, ArrowRight, X, Check } from 'lucide-react';
+import { ArrowRight, Check, FileCode, Handshake, Languages, PenLine, X } from 'lucide-react';
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Spinner } from "@/components/ui/spinner";
@@ -27,7 +27,7 @@ const SERVICES = [
   {
     key: 'ai_ready_fixes',
     label: msg`AI-ready fixes`,
-    Icon: Sparkles,
+    Icon: FileCode,
     blurb: msg`Schema, meta titles & descriptions, llms.txt and FAQ markup — generated and ready to paste.`,
     // Findings in these categories are auto-generatable with no CMS access
     cats: ['on_page_seo', 'structured_data', 'geo_aio', 'open_graph', 'technical_foundation'],
@@ -100,7 +100,7 @@ export function ExecutionOfferBlock({ services, onOpen }) {
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-semibold tracking-wide"
               style={{ background: 'rgba(255,92,0,0.16)', color: DUCT_ORANGE }}
             >
-              <Sparkles size={12} /> <Trans>DONE FOR YOU</Trans>
+              <Handshake size={12} aria-hidden="true" /> <Trans>DONE FOR YOU</Trans>
             </span>
           </div>
 
