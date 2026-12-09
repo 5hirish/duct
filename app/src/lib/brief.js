@@ -52,10 +52,24 @@ export function sniffFormat(body) {
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
 
-/** A heading's markup as the words in it. */
+/**
+ * A heading's markup as the words in it. The result is only ever drawn as
+ * text (React escapes it), so this is reading, not sanitising: an escaped
+ * `&lt;b&gt;` in a heading is meant to show as "<b>", and does.
+ *
+ * The loop changes nothing for this pattern (the leftmost `<` with a `>`
+ * after it always starts the match, so one pass leaves no whole tag), but
+ * CodeQL's multi-character sanitisation rule cannot prove that, and its alert
+ * blocks a merge. Stripping to a fixed point is the form it accepts.
+ */
 function headingText(html) {
-  return html
-    .replace(/<[^>]*>/g, "")
+  let text = html;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, "");
+  } while (text !== previous);
+  return text
     .replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, name) => ENTITIES[name])
     .replace(/\s+/g, " ")
     .trim();
