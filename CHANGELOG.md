@@ -26,6 +26,9 @@ published without one. The same script, with no arguments, holds
 
 ### Fixed
 
+- **Duct hears the buttons on a changes card.** Apply a change and it carries
+  on from there by itself; reject one and it knows when you next write. Before,
+  it found out only from your next message, so you had to type "applied".
 - **Connecting Tag Manager asks for the permission a publish needs.** Tag
   Manager publishes a saved version, and saving a draft as a version takes its
   own permission, which Duct never asked for. Connecting now asks for it too.

@@ -70,7 +70,8 @@ PROPOSE_DESCRIPTION = (
     "non-destructive changes may auto-apply only when the user has set this "
     "project's autonomy to 'assisted' or 'auto'; raising autonomy never widens "
     "what may apply. The result tells you what happened: status 'proposed' = "
-    "waiting for the user's review (tell them, then move on — do not poll); "
+    "waiting for the user's review (tell them, then move on; do not poll, and "
+    "do not ask them to report back: Duct tells you what they decide); "
     "status 'applied' with applied_by 'auto' = done, report the results; "
     "status 'error' with code 'nothing_approvable' = no change could be "
     "approved, so the user was shown nothing: correct each change as its `fix` "
@@ -81,8 +82,9 @@ PROPOSE_DESCRIPTION = (
 STATUS_DESCRIPTION = (
     "Fetch the current status of one change set you proposed earlier — overall "
     "status (proposed/approved/applied/partial/failed/rejected/rolled_back) "
-    "plus per-change results and rollback availability. Use it when the user "
-    "says they approved/applied something, or before proposing a rollback. "
+    "plus per-change results, the error of a change that failed, and rollback "
+    "availability. Use it when you are told a set failed or partly applied, or "
+    "before proposing a rollback. "
     "Do not poll it while waiting for approval."
 )
 
@@ -157,6 +159,12 @@ class ChangeSetArgs(BaseModel):
 # Card
 # ---------------------------------------------------------------------------
 
+def _outcome_error(change: dict) -> str:
+    result = change.get("result") or {}
+    text = result.get("rollback_error") or result.get("error") or ""
+    return safe_excerpt(ValueError(text), _PROBLEM_CHARS) if text else ""
+
+
 def change_set_card(row, *, registry=None) -> dict:
     """Compact change-set payload for EXECUTION_PROPOSED SSE cards + tool results."""
     if registry is None:
@@ -174,6 +182,9 @@ def change_set_card(row, *, registry=None) -> dict:
                 "warnings": (change.get("preview") or {}).get("warnings", []),
                 "guardrail_violations": change.get("guardrail_violations", []),
                 "preview_error": (change.get("preview") or {}).get("error", ""),
+                # Why an approved change did not land, or did not come back:
+                # an agent told "1 failed" has to be able to say what to fix.
+                "error": _outcome_error(change),
                 "destructive": bool(spec.destructive) if spec else False,
                 "drifted": bool(change.get("drift")),
             }
@@ -430,8 +441,8 @@ async def _propose(
     payload["next_step"] = (
         "Applied automatically — report the per-change results to the user."
         if auto_applied
-        else "Waiting for the user's approval in the review card — tell them what you "
-             "proposed and why, then continue. Do not poll."
+        else "Waiting for the user's approval in the review card. Tell them what you "
+             "proposed and why, then continue. Do not poll: you are told what they decide."
     )
     return payload
 

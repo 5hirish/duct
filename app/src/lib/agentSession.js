@@ -445,6 +445,11 @@ function reduceEvent(state, event, at = 0) {
       // The model has the message now: the "queued" mark comes off its row.
       return { ...state, messages: releaseQueued(state.messages, event.client_message_id) };
 
+    case AgentEvent.TURN_STARTED:
+      // The agent went back to work without a message (a change was applied on
+      // its card). From READY that is a turn like any other; mid-run it is not news.
+      return state.phase === Phase.READY ? { ...state, phase: Phase.CHATTING, isAgentTyping: true } : state;
+
     case AgentEvent.PIPELINE_STARTED:
       return afterModelSwitch(state, event, {
         ...state,
