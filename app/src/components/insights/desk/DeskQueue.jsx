@@ -7,6 +7,7 @@
 // headline clamped to its lines, an optional number and an age, and a missing
 // part leaves the row the same shape. Which item leads, how many rows show and
 // what is filed away is decided in lib/desk.js (`arrangeDesk`), never here.
+// Up next and What's done, the other two lists on Home, are DeskNextDone.jsx.
 //
 // The mark is the personality: a tinted tile whose glyph says what kind of
 // thing this is, or the connector's own logo when the item came from one —
@@ -17,8 +18,7 @@ import Link from "next/link";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
-  Activity, Archive, ChartLine, CircleDashed, Eye, Flag, Lightbulb, ListChecks,
-  MessageCircleQuestion, RotateCcw, Scale, ShieldCheck, Target, TrendingDown, TrendingUp, TriangleAlert,
+  Activity, Archive, ListChecks, MessageCircleQuestion, RotateCcw, TrendingDown, TrendingUp, TriangleAlert,
 } from "lucide-react";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { ClampTooltipContent, clampClass } from "@/components/ui/clamp-text";
@@ -26,27 +26,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Section } from "@/components/ui/page";
 import { LOGOS } from "@/components/connections/logos";
+import { moreTarget } from "@/lib/desk";
 import { formatDelta, formatMeasure } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useRelativeTime } from "./useRelativeTime";
 
-// What each kind of item looks like. Waiting items by what you would do about
-// them, findings by what kind of fact they are. Tints stay in their families
-// so the desk reads in three colours, not eleven.
+// What each waiting item looks like, by what you would do about it. Tints
+// stay in their families so the desk reads in three colours, not eleven.
 const LOOK = {
   answer: { Icon: MessageCircleQuestion, tile: "bg-info/12 text-info" },
   approve: { Icon: ListChecks, tile: "bg-primary/12 text-brand" },
   review: { Icon: TriangleAlert, tile: "bg-warning/15 text-warning" },
   retry: { Icon: RotateCcw, tile: "bg-muted text-muted-foreground" },
-  metric: { Icon: ChartLine, tile: "bg-primary/12 text-brand" },
-  conclusion: { Icon: Lightbulb, tile: "bg-warning/15 text-warning" },
-  rule: { Icon: ShieldCheck, tile: "bg-info/12 text-info" },
-  goal: { Icon: Target, tile: "bg-success/12 text-success" },
-  outcome: { Icon: Flag, tile: "bg-success/12 text-success" },
-  decision: { Icon: Scale, tile: "bg-info/12 text-info" },
   status: { Icon: Activity, tile: "bg-info/12 text-info" },
-  watch: { Icon: Eye, tile: "bg-muted text-muted-foreground" },
-  incident: { Icon: TriangleAlert, tile: "bg-warning/15 text-warning" },
 };
 
 // The words for lib/desk.js's codes; it runs under plain Node and carries none.
@@ -95,7 +87,7 @@ function ItemMark({ item, size = "sm" }) {
       </span>
     );
   }
-  const look = LOOK[item.verb] || LOOK[item.kind] || LOOK.status;
+  const look = LOOK[item.verb] || LOOK.status;
   const { Icon } = look;
   return (
     <span className={cn("flex shrink-0 items-center justify-center", box, look.tile)} aria-hidden>
@@ -214,18 +206,16 @@ function LeadEyebrow({ item }) {
 }
 
 /** One row: mark, verb, headline on one line, number and age on the right. */
-function Row({ item, quiet = false, verb = true, note = false }) {
-  const { t, i18n } = useLingui();
+function Row({ item, quiet = false }) {
+  const { i18n } = useLingui();
   const titleOf = useTitle();
   const ago = useRelativeTime();
   const title = titleOf(item);
-  const unsure = note && (item.detailCode === "unconfirmed" || item.detailCode === "low");
-  const hasVerb = verb && VERB[item.verb];
+  const hasVerb = VERB[item.verb];
   // Rendered twice, one copy hidden by width: at the row's end from @md, on
   // the verb's line below it, the way a mail list puts the time by the sender.
   const trail = (
     <>
-      {unsure && <CircleDashed className="size-3.5" aria-label={t`Not confirmed yet`} role="img" />}
       <Copies n={item.copies} />
       <span className="tabular-nums">{ago(item.at)}</span>
     </>
@@ -265,7 +255,7 @@ function Row({ item, quiet = false, verb = true, note = false }) {
           </span>
         </Link>
       </TooltipTrigger>
-      <ClampTooltipContent text={unsure ? `${title} · ${t`Not confirmed yet`}` : title} />
+      <ClampTooltipContent text={title} />
     </Tooltip>
   );
 }
@@ -282,26 +272,53 @@ function RowList({ items, ...rowProps }) {
 }
 
 /**
- * The waiting items after the lead. Bounded by `arrangeDesk`; the rest are
- * one click away and still never more than the person asked to see.
+ * Needs you: the lead card and the rows under it, under one heading, at most
+ * NEEDS_LIMIT together (`arrangeDesk` decides). Past that the card's last row
+ * counts the rest and offers them: the change-set review when every one is a
+ * change set, otherwise the rest opened in place, since no one screen lists
+ * waiting threads, incidents and changes together.
  */
-export function DeskRows({ rows, more, filed, title }) {
+export function DeskNeeds({ lead, rows, more, filed }) {
   const [showMore, setShowMore] = useState(false);
   const shown = showMore ? [...rows, ...more] : rows;
+  const total = (lead ? 1 : 0) + rows.length + more.length;
+  const target = moreTarget(more);
+  const n = more.length;
   return (
-    <Section title={title} count={rows.length + more.length}>
-      {shown.length > 0 && <RowList items={shown} />}
-      {more.length > 0 && (
-        <div>
-          <Button variant="ghost" size="sm" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore}>
-            {showMore ? <Trans>Show fewer</Trans> : <Plural value={more.length} one="Show # more" other="Show # more" />}
-          </Button>
-        </div>
+    <Section title={<Trans>Needs you</Trans>} count={total} data-desk="needs">
+      {lead && <DeskLead item={lead} />}
+      {(shown.length > 0 || n > 0) && (
+        <Card className="gap-0 divide-y overflow-hidden p-0">
+          {shown.map((item) => (
+            <Row key={item.id} item={item} />
+          ))}
+          {n > 0 && target === "changes" && (
+            <Link href="/execute" data-desk="more" className={MORE_ROW}>
+              <span><Plural value={n} one="# more waiting" other="# more waiting" /></span>
+              <span className="font-medium text-foreground"><Trans>See all {total}</Trans></span>
+            </Link>
+          )}
+          {n > 0 && target === "expand" && (
+            <button type="button" data-desk="more" className={MORE_ROW} onClick={() => setShowMore((v) => !v)} aria-expanded={showMore}>
+              {showMore ? (
+                <span className="font-medium text-foreground"><Trans>Show fewer</Trans></span>
+              ) : (
+                <>
+                  <span><Plural value={n} one="# more waiting" other="# more waiting" /></span>
+                  <span className="font-medium text-foreground"><Trans>See all {total}</Trans></span>
+                </>
+              )}
+            </button>
+          )}
+        </Card>
       )}
       {filed.length > 0 && <DeskFiled items={filed} />}
     </Section>
   );
 }
+
+const MORE_ROW =
+  "flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50";
 
 /**
  * Waiting items too old to be news. Filed, not deleted, and counted out loud
@@ -326,42 +343,5 @@ export function DeskFiled({ items }) {
       </div>
       {open && <RowList items={items} quiet />}
     </div>
-  );
-}
-
-/** What Duct knows: a few notes, ranked, the rest on the memory page. */
-export function DeskNotes({ notes, total, projectId }) {
-  return (
-    <Section
-      title={<Trans>Notes</Trans>}
-      count={total}
-      actions={
-        projectId && total > notes.length ? (
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/project/${projectId}/memory`}>
-              <Trans>All notes</Trans>
-            </Link>
-          </Button>
-        ) : null
-      }
-    >
-      <RowList items={notes} verb={false} note />
-    </Section>
-  );
-}
-
-/**
- * What Duct is doing, as a count in the header. Work in progress is ambient:
- * it never takes a card, so it can never be the empty box on the page.
- */
-export function DeskWorking({ items }) {
-  if (!items.length) return null;
-  return (
-    <Button asChild variant="outline" size="sm">
-      <Link href={itemHref(items[0])}>
-        <span className="size-2 rounded-full bg-info" aria-hidden />
-        <Plural value={items.length} one="Working on # thing" other="Working on # things" />
-      </Link>
-    </Button>
   );
 }

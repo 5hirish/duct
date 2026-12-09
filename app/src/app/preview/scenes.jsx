@@ -50,7 +50,6 @@ import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
 import FirstSourceCelebration from "@/components/connections/FirstSourceCelebration";
-import DeskActivity, { activityGridClass } from "@/components/insights/desk/DeskActivity";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
@@ -586,23 +585,6 @@ function AgentAccessScene({
 function DialsScene() {
   const [autonomy, setAutonomy] = useState(AUTONOMY_ASK);
   return <ComposerDials projectId="p1" autonomy={autonomy} onAutonomyChange={setAutonomy} deferred />;
-}
-
-function DeskActivityCollapseScene() {
-  const [collapsed, setCollapsed] = useState(true);
-  return (
-    <div className={`grid gap-y-8 ${activityGridClass(collapsed)}`}>
-      <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-        The content column. It takes the rail&rsquo;s width back when the rail folds, which is
-        the whole point of the control — so this stand-in is here to be watched, not read.
-      </div>
-      <DeskActivity
-        items={DESK_ACTIVITY}
-        collapsed={collapsed}
-        onToggle={() => setCollapsed((v) => !v)}
-      />
-    </div>
-  );
 }
 
 // The whole right pane, wired: the tabs switch, the shelf button opens the
@@ -4402,18 +4384,6 @@ export const SCENES = [
     render: () => <DeskRaceScene />,
   },
   {
-    id: "desk-activity-long-summary",
-    state: "content",
-    group: "Desk",
-    title: "Activity rail, a long entry",
-    note: "The right rail from the Organic Growth desk. It sizes off its own column, not the window — this scene is deliberately narrow to prove that.",
-    render: () => (
-      <div className="max-w-[288px]">
-        <DeskActivity items={DESK_ACTIVITY} />
-      </div>
-    ),
-  },
-  {
     id: "insights-panes-empty",
     state: "empty · empty with a CTA",
     group: "InsightsWorkspace",
@@ -4891,14 +4861,6 @@ export const SCENES = [
         />
       </div>
     ),
-  },
-  {
-    id: "desk-activity-collapsed",
-    state: "collapsed, with the real toggle",
-    group: "Desk",
-    title: "Activity rail, folded away",
-    note: "Click the strip to expand and the header control to fold it back — this is the desk's own control and its own grid, imported rather than retyped. Collapsing is @3xl-only: fold it, then drag this frame below 48rem and the rail comes back whole, because a 2.75rem strip in a stacked full-width column saves nothing.",
-    render: () => <DeskActivityCollapseScene />,
   },
   {
     id: "context-ring-tones",

@@ -232,8 +232,8 @@ msgstr "{0, plural, one {Show # more from other publishers} other {Show # more f
 
 #. placeholder {0}: more.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Show # more} other {Show # more}}"
-msgstr "{0, plural, one {Show # more} other {Show # more}}"
+#~ msgid "{0, plural, one {Show # more} other {Show # more}}"
+#~ msgstr "{0, plural, one {Show # more} other {Show # more}}"
 
 #. placeholder {0}: group.items.length
 #: src/components/content/PlanList.jsx
@@ -247,8 +247,8 @@ msgstr "{0, plural, one {The slide is ready to publish.} other {All # slides are
 
 #. placeholder {0}: items.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
-msgstr "{0, plural, one {Working on # thing} other {Working on # things}}"
+#~ msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
+#~ msgstr "{0, plural, one {Working on # thing} other {Working on # things}}"
 
 #. placeholder {0}: res.tools
 #: src/components/connections/McpConnectDialog.jsx
@@ -851,6 +851,10 @@ msgstr "{more, plural, one {and # more page} other {and # more pages}}"
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
 msgstr "{ms} ms to the first byte"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "{n, plural, one {# more waiting} other {# more waiting}}"
+msgstr "{n, plural, one {# more waiting} other {# more waiting}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -1843,6 +1847,10 @@ msgstr "A project starts from a site. Duct reads it and drafts the rest — name
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A report"
+msgstr "A report"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
@@ -1866,6 +1874,10 @@ msgstr "A saved post keeps its slides and numbers, so they're there when you pla
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A scheduled run"
+msgstr "A scheduled run"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run failed"
@@ -2040,7 +2052,6 @@ msgstr "Active"
 
 #: src/app/(app)/activity/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
 msgstr "Activity"
@@ -2356,6 +2367,10 @@ msgstr "All {0} checks pass"
 msgid "all accounts"
 msgstr "all accounts"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "All activity"
+msgstr "All activity"
+
 #: src/app/(app)/execute/page.jsx
 msgid "All changes"
 msgstr "All changes"
@@ -2378,8 +2393,8 @@ msgid "All documents in this thread"
 msgstr "All documents in this thread"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "All notes"
-msgstr "All notes"
+#~ msgid "All notes"
+#~ msgstr "All notes"
 
 #: src/components/models/UsagePanel.jsx
 msgid "all on your ChatGPT plan, no key charged"
@@ -2618,6 +2633,7 @@ msgstr "Apple's API access guide"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applied"
 msgstr "Applied"
 
@@ -2672,6 +2688,10 @@ msgstr "Apply {count, plural, one {# change} other {# changes}} to {connector}?"
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr "Apply now"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Applying"
+msgstr "Applying"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Applying changes…"
@@ -3227,6 +3247,10 @@ msgstr "Building the share preview…"
 #: src/components/content/PlanViewport.jsx
 msgid "Building your plan"
 msgstr "Building your plan"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Built"
+msgstr "Built"
 
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Built by"
@@ -5296,8 +5320,8 @@ msgstr "Duct forgets your Apify token and stops searching through your account. 
 #~ msgstr "Duct found nothing a reader would notice, so it made no model call and changed nothing."
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct found nothing worth your time. Enjoy the quiet."
-msgstr "Duct found nothing worth your time. Enjoy the quiet."
+#~ msgid "Duct found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct found nothing worth your time. Enjoy the quiet."
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -5332,8 +5356,8 @@ msgstr "Duct is waiting on your answer"
 #~ msgstr "Duct keeps what a reader would notice and asks which stories to tell. Your plan changes only when you accept."
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
-msgstr "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
+#~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
 
 #: src/components/insights/Desk.jsx
 msgid "Duct last looked {since}."
@@ -6816,8 +6840,8 @@ msgid "Hide {rightText}"
 msgstr "Hide {rightText}"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Hide activity"
-msgstr "Hide activity"
+#~ msgid "Hide activity"
+#~ msgstr "Hide activity"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
@@ -8433,6 +8457,7 @@ msgstr "Needs work"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskQueue.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
 msgstr "Needs you"
@@ -8995,8 +9020,8 @@ msgstr "Not available right now."
 #~ msgstr "Not confirmed"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "Not confirmed yet"
-msgstr "Not confirmed yet"
+#~ msgid "Not confirmed yet"
+#~ msgstr "Not confirmed yet"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -9148,7 +9173,6 @@ msgstr "Not true"
 #~ msgstr "Note"
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/insights/desk/DeskQueue.jsx
 msgid "Notes"
 msgstr "Notes"
 
@@ -9244,6 +9268,10 @@ msgstr "Nothing is connected right now."
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected yet."
 msgstr "Nothing is connected yet."
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
+msgstr "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
 
 #: src/app/(app)/execute/page.jsx
 msgid "Nothing is waiting for you."
@@ -9374,8 +9402,8 @@ msgid "Nothing yet today"
 msgstr "Nothing yet today"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
-msgstr "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
+#~ msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
+#~ msgstr "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Nothing yet. Fill in project settings, run an audit or ask the agent a question: what it learns lands here for you to keep or dismiss."
@@ -9410,6 +9438,11 @@ msgid "now"
 msgstr "now"
 
 #: src/components/schedules/ScheduleCard.jsx
+msgid "Now"
+msgstr "Now"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgctxt "happening at this moment"
 msgid "Now"
 msgstr "Now"
 
@@ -10152,9 +10185,9 @@ msgstr "Pain points, goals, motivations..."
 msgid "Partially applied"
 msgstr "Partially applied"
 
-#: src/components/execution/ChangeSetCard.jsx
-#~ msgid "Partly applied"
-#~ msgstr "Partly applied"
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Partly applied"
+msgstr "Partly applied"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Partly read"
@@ -10953,8 +10986,8 @@ msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
 msgstr "Rage clicks, dead clicks, quick-backs and script errors, per page."
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "ran on its own"
-msgstr "ran on its own"
+#~ msgid "ran on its own"
+#~ msgstr "ran on its own"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Ran, proposed nothing"
@@ -11721,6 +11754,7 @@ msgstr "Restored an earlier version of a slide"
 msgid "Restricted API key"
 msgstr "Restricted API key"
 
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "Result"
@@ -12308,6 +12342,10 @@ msgstr "Scanning trending sounds & hooks…"
 msgid "Scatter"
 msgstr "Scatter"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Schedule a brief"
+msgstr "Schedule a brief"
+
 #: src/components/content/PublishModal.jsx
 msgid "Schedule for"
 msgstr "Schedule for"
@@ -12325,6 +12363,7 @@ msgid "scheduled"
 msgstr "scheduled"
 
 #: src/app/(app)/scheduled/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/contentEnums.js
 #: src/lib/contentSchedule.js
@@ -12556,6 +12595,10 @@ msgstr "Security check failed to load. Refresh and try again."
 #: src/app/(auth)/page.js
 msgid "Security verification"
 msgstr "Security verification"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "See all {total}"
+msgstr "See all {total}"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
@@ -13549,8 +13592,8 @@ msgid "Still connecting to the session — try again in a moment."
 msgstr "Still connecting to the session — try again in a moment."
 
 #: src/components/insights/Desk.jsx
-msgid "Still open"
-msgstr "Still open"
+#~ msgid "Still open"
+#~ msgstr "Still open"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Still reading…"
@@ -15096,9 +15139,14 @@ msgstr "Unproven claims"
 msgid "Untitled"
 msgstr "Untitled"
 
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
 msgstr "Untitled change set"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Untitled document"
+msgstr "Untitled document"
 
 #: src/components/content/PostCard.jsx
 #: src/components/content/PostViewport.jsx
@@ -15115,11 +15163,12 @@ msgid "Untitled session"
 msgstr "Untitled session"
 
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled thread"
 msgstr "Untitled thread"
 
-#: src/components/insights/Desk.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Up next"
 msgstr "Up next"
 
@@ -15548,6 +15597,10 @@ msgstr "Watch"
 msgid "Watched to the end (%)"
 msgstr "Watched to the end (%)"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Watching"
+msgstr "Watching"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Ways to start"
 msgstr "Ways to start"
@@ -15891,6 +15944,10 @@ msgstr "What you were shown"
 msgid "What your agent does with Duct"
 msgstr "What your agent does with Duct"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "What’s done"
+msgstr "What’s done"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "What’s Going Right"
 #~ msgstr "What’s Going Right"
@@ -16231,6 +16288,10 @@ msgstr "Write to me in"
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "Writes briefs with Duct's method and saves them"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Writing"
+msgstr "Writing"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"

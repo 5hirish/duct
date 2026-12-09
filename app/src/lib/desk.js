@@ -239,22 +239,27 @@ export function buildDesk({ memories = [], changeSets = [], conversations = [] }
 // instead (DESIGN.md, "Content awareness"):
 //
 //   - a state, which picks the headline, from a closed set of sentences;
-//   - at most one lead item, picked by a score this module computes;
-//   - at most QUEUE_LIMIT rows under it, then a count of the rest;
-//   - what Duct knows as at most NOTES_LIMIT notes, the rest a link away;
-//   - what Duct is doing as a count, never a card.
+//   - three lists, one per tense, each decided by who holds the item:
+//     Needs you (waiting on the person: at most NEEDS_LIMIT, the first as the
+//     lead, then a count of the rest), Up next (what Duct does without them:
+//     at most NEXT_LIMIT, soonest first) and What's done (at most DONE_LIMIT,
+//     newest first).
+//
+// What Duct merely knows (a goal, a metric) is not on Home: the project's
+// memory page holds it. A watch is something Duct will do, so it is Up next;
+// an outcome is something that happened, so it is done.
 //
 // Age and repetition are rules, not judgement: a waiting item older than
 // FILE_AFTER_DAYS is filed (and counted), restatements of one fact merge.
 
-/** Rows shown under the lead before the rest is counted. */
-export const QUEUE_LIMIT = 4;
-/** Findings shown on the desk; the project's memory page holds the rest. */
-export const NOTES_LIMIT = 3;
+/** Waiting items shown on Home, lead included, before the rest is counted. */
+export const NEEDS_LIMIT = 5;
+/** Up next: running now, then scheduled runs, then what Duct is watching. */
+export const NEXT_LIMIT = 3;
+/** What's done: the newest few; the activity log holds the rest. */
+export const DONE_LIMIT = 3;
 /** A waiting item this old is filed away rather than shown. */
 export const FILE_AFTER_DAYS = 14;
-/** A finding this old is no longer news. */
-export const NOTE_FRESH_DAYS = 30;
 /** Duct not having looked for this long is the first thing worth saying. */
 export const STALE_AFTER_DAYS = 7;
 
@@ -272,7 +277,6 @@ export const DESK_STATE = {
 // a question is the most blocked thing there is; a failed run can be retried
 // whenever, so it ranks below a problem in the data.
 const URGENCY = { waiting: 30, changes_to_approve: 28, unclosed: 20, failed: 10 };
-const SURE = { checked: 2, fair: 1, low: 0, unconfirmed: 0 };
 // The verb a row leads with, by what the person would do about it. A code: the
 // component owns the word.
 const VERB = { waiting: "answer", changes_to_approve: "approve", unclosed: "review", failed: "retry" };
@@ -363,21 +367,95 @@ export function elapsed(iso, { now = Date.now(), locale } = {}) {
   return rtf.format(-Math.floor(days / 30), "month");
 }
 
+/** A schedule that will run by itself: switched on and with a next run. */
+function isUpcoming(schedule) {
+  return Boolean(schedule?.enabled) && !schedule.running && !Number.isNaN(Date.parse(schedule.next_run_at || ""));
+}
+
+const newestFirst = (a, b) => String(b.at || "").localeCompare(String(a.at || ""));
+
+/**
+ * Up next: what Duct will do without the person, as codes. Running now first
+ * (`writing` for a report, a thread or a scheduled run under way, `applying`
+ * for approved changes), newest start first; then scheduled runs, soonest
+ * first (`scheduled`, `at` the next run); then what Duct is watching
+ * (`watching`), newest first. A schedule's `title` is its own name; with
+ * none, `job` names it and the component says what the job is.
+ */
+function upNext({ inProgress, schedules, writing, memories }) {
+  const running = [
+    ...writing.map((w) => ({
+      id: `report:${w.template}`, type: "report", code: "writing", template: w.template, title: "", at: w.at || "",
+    })),
+    ...schedules
+      .filter((s) => s?.enabled && s.running)
+      .map((s) => ({ id: `schedule:${s.id}`, type: "schedule", code: "writing", title: s.name || "", job: s.job || "", at: s.last_run_at || "" })),
+    ...inProgress
+      .filter((i) => WORKING_CODES.has(i.detailCode))
+      .map((i) => ({ ...i, code: i.type === "change_set" ? "applying" : "writing" })),
+  ].sort(newestFirst);
+  const scheduled = schedules
+    .filter(isUpcoming)
+    .map((s) => ({ id: `schedule:${s.id}`, type: "schedule", code: "scheduled", title: s.name || "", job: s.job || "", at: s.next_run_at }))
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const watching = memories
+    .filter((m) => isLiveMemory(m) && m.kind === "watch")
+    .map((m) => ({
+      id: `memory:${m.id}`, type: "memory", kind: m.kind, code: "watching", title: m.title || "",
+      at: m.recorded_at || m.observed_at || "", conversationId: m.conversation_id || "", memoryId: m.id,
+    }))
+    .sort(newestFirst);
+  return [...running, ...scheduled, ...watching];
+}
+
+/**
+ * What's done, newest first, as codes: `applied` for a change set Duct
+ * applied (`partial` true when only some of it went through), `built` for a
+ * document, `result` for an outcome Duct measured.
+ */
+function whatsDone({ changeSets, artifacts, memories }) {
+  return [
+    ...changeSets
+      .filter((set) => set?.status === "applied" || set?.status === "partial")
+      .map((set) => ({
+        id: `change_set:${set.id}`, type: "change_set", code: "applied", partial: set.status === "partial",
+        title: set.title || "", titleCode: set.title ? "" : "untitled_change_set",
+        at: set.applied_at || set.updated_at || set.created_at || "", changeSetId: set.id,
+      })),
+    ...artifacts
+      .filter((doc) => doc?.id)
+      .map((doc) => ({ id: `artifact:${doc.id}`, type: "artifact", code: "built", title: doc.title || "", at: doc.created_at || "", artifactId: doc.id })),
+    ...memories
+      .filter((m) => isLiveMemory(m) && m.kind === "outcome")
+      .map((m) => ({
+        id: `memory:${m.id}`, type: "memory", kind: m.kind, code: "result", title: m.title || "",
+        at: m.recorded_at || m.observed_at || "", conversationId: m.conversation_id || "", memoryId: m.id,
+      })),
+  ].sort(newestFirst);
+}
+
 /**
  * The whole desk, arranged.
  *
- * Takes what `loadDesk` returns and answers everything the page draws, so the
- * page holds no rule of its own and every rule here can be asserted on in
- * plain Node against generated content (`lib/__fixtures__/deskScenarios.mjs`).
+ * Takes what `loadDesk` returns, plus the reports being written (`writing`,
+ * `[{ template, at }]`, from Home's report row), and answers everything the
+ * page draws, so the page holds no rule of its own and every rule here can be
+ * asserted on in plain Node against generated content
+ * (`lib/__fixtures__/deskScenarios.mjs`).
  *
- * Returns `{ state, lead, rows, more, filed, notes, notesTotal, working,
- * waiting, lookedAt, hasRun, readSource, sourceCount }`. `lead` is an item or null;
- * `rows` are at most QUEUE_LIMIT; `more` is the rest of the queue, `filed`
- * the waiting items too old to show. `waiting` counts what the headline says
- * needs you: shown and counted, never filed.
+ * Returns `{ state, lead, rows, more, filed, next, nextTotal, done, known,
+ * working, waiting, lookedAt, hasRun, readSource, sourceCount }`. Needs you is
+ * `lead` (an item or null) and `rows`, together at most NEEDS_LIMIT; `more`
+ * is the rest of the queue, `filed` the waiting items too old to show.
+ * `waiting` counts what the headline says needs you: shown and counted,
+ * never filed. `next` and `done` are at most NEXT_LIMIT and DONE_LIMIT;
+ * `known` counts what Duct holds as findings, which Home no longer lists.
  */
 export function arrangeDesk(
-  { memories = [], changeSets = [], conversations = [], activity = [], sourceCount = 0 } = {},
+  {
+    memories = [], changeSets = [], conversations = [], artifacts = [], activity = [], schedules = [],
+    writing = [], sourceCount = 0,
+  } = {},
   { now = Date.now() } = {}
 ) {
   const desk = buildDesk({ memories, changeSets, conversations });
@@ -393,21 +471,9 @@ export function arrangeDesk(
   const queue = merged.filter((i) => !i.at || ageDays(i.at, now) <= FILE_AFTER_DAYS);
   const filed = merged.filter((i) => i.at && ageDays(i.at, now) > FILE_AFTER_DAYS);
 
-  // A note that restates a waiting item adds nothing: the waiting item says it.
-  const waitingFindings = merged.filter((i) => i.type === "memory");
-  const allNotes = mergeAlike(
-    desk.found
-      .map((item) => ({
-        ...item,
-        score: (item.weight ?? 5) * 2 + (SURE[item.detailCode] ?? 0) - ageDays(item.at, now) / 2,
-      }))
-      .sort((a, b) => b.score - a.score)
-  ).filter((note) => !waitingFindings.some((w) => sameFinding(w, note)));
-  const notes = allNotes
-    .filter((n) => !n.at || ageDays(n.at, now) <= NOTE_FRESH_DAYS)
-    .slice(0, NOTES_LIMIT);
-
   const working = desk.inProgress.filter((i) => WORKING_CODES.has(i.detailCode));
+  const next = upNext({ inProgress: desk.inProgress, schedules, writing, memories });
+  const done = whatsDone({ changeSets, artifacts, memories });
 
   // When Duct last looked: its newest activity, or the newest thing it wrote,
   // whichever is later — a finding recorded in yesterday's chat is a look.
@@ -442,19 +508,23 @@ export function arrangeDesk(
 
   // The lead is a waiting item only when waiting items are the news. In the
   // other states the page leads with its own card (connect, a fresh look),
-  // and the queue is plain rows under it.
+  // and the queue is plain rows under it. Either way Home shows NEEDS_LIMIT
+  // waiting items at most, and the rest only as a count.
   const leadFromQueue = state === DESK_STATE.NEEDS_YOU;
   const lead = leadFromQueue ? queue[0] : null;
   const rest = leadFromQueue ? queue.slice(1) : queue;
+  const rowLimit = NEEDS_LIMIT - (lead ? 1 : 0);
 
   return {
     state,
     lead,
-    rows: rest.slice(0, QUEUE_LIMIT),
-    more: rest.slice(QUEUE_LIMIT),
+    rows: rest.slice(0, rowLimit),
+    more: rest.slice(rowLimit),
     filed,
-    notes,
-    notesTotal: allNotes.length,
+    next: next.slice(0, NEXT_LIMIT),
+    nextTotal: next.length,
+    done: done.slice(0, DONE_LIMIT),
+    known: desk.found.length,
     working,
     waiting: queue.length,
     lookedAt,
@@ -462,6 +532,32 @@ export function arrangeDesk(
     readSource,
     sourceCount,
   };
+}
+
+/**
+ * Where "See all" on Home's waiting list goes, as a code: `changes` (the
+ * change-set review, /execute) when everything not shown is a change set;
+ * otherwise `expand`, the rest shown in place, because no one screen lists
+ * waiting threads, incidents and changes together.
+ */
+export function moreTarget(more) {
+  return more.length > 0 && more.every((i) => i.type === "change_set") ? "changes" : "expand";
+}
+
+/**
+ * When a scheduled run happens, in the interface language: the time alone
+ * today, the weekday and time within the week ("Mon 08:00"), else the date.
+ * `""` when there is no usable timestamp.
+ */
+export function nextRunLabel(iso, { now = Date.now(), locale } = {}) {
+  const t = Date.parse(iso || "");
+  if (Number.isNaN(t)) return "";
+  const lang = locale || undefined;
+  const when = new Date(t);
+  const time = when.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+  if (new Date(now).toDateString() === when.toDateString()) return time;
+  if (t - now < 6 * DAY) return `${when.toLocaleDateString(lang, { weekday: "short" })} ${time}`;
+  return when.toLocaleDateString(lang, { day: "numeric", month: "short" });
 }
 
 // ---------------------------------------------------------------------------
