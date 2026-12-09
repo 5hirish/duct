@@ -18,29 +18,32 @@
 //! - **The file goes into a granted folder**, through `folders::guard`: the
 //!   page names a grant id, never a path, and a recording never replaces a
 //!   file that is there.
-//! - **Clicks only, when clicks come** (the next slice): the listener asks
-//!   macOS for mouse presses and nothing from the keyboard. The page's
-//!   clicks screen promises it; keep it true.
+//! - **Clicks only**: the listener (`clicks.rs`) asks macOS for mouse presses
+//!   and nothing from the keyboard. The page's clicks screen promises it, and
+//!   a test there holds it.
 //!
 //! Like the editor's jobs, the page starts a recording and then asks how it
 //! is doing (`recorder_status`): asking keeps events out of the capabilities.
 //!
 //! What is here today (docs/engineering/2026-12-09-shell-recorder-plan.md):
-//! the screen, the computer's sound, and the person's voice as a file of its
-//! own. The camera and clicks answer "none" until their slices land, and
-//! `available` keeps the page's Record off outside a development build until
-//! the last one has.
+//! the screen, the computer's sound, the person's voice as a file of its own,
+//! and where they clicked. The camera answers "none" until its slice lands,
+//! and `available` keeps the page's Record off outside a development build
+//! until it has.
 //!
 //! A take is the video and the files beside it, named alike: the voice
 //! (`.voice.mp4`) and the take file (`.take.json`), which says what the files
-//! are and how far apart they began. That gap is known only while recording,
-//! which is why the shell writes it down.
+//! are, how far apart they began, and where each click landed in the
+//! picture. Both are known only while recording, which is why the shell
+//! writes them down.
 
 // Off a Mac only the stand-in runs, so the pick store, the phases and the
 // bar's names have no caller there. They are kept in one place rather than
 // behind `cfg`s, so the tests below run on the Linux machines CI has.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
+#[cfg(target_os = "macos")]
+mod clicks;
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
@@ -154,6 +157,49 @@ pub struct StartRequest {
     pub mic: Option<String>,
     #[serde(default)]
     pub sound: bool,
+    /// Where the person clicks, for zooms. Mouse presses only.
+    #[serde(default)]
+    pub clicks: bool,
+}
+
+/// The most clicks one take keeps: an hour of steady clicking. The take
+/// file stays small enough for the page to read whole.
+pub const MAX_CLICKS: usize = 10_000;
+
+/// A part of the screen in points, as macOS measures it (from the top left of
+/// the main screen), with the picture's pixels per point.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Area {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    pub scale: f64,
+}
+
+impl Area {
+    fn holds(&self, x: f64, y: f64) -> bool {
+        x >= self.x && y >= self.y && x < self.x + self.width && y < self.y + self.height
+    }
+}
+
+/// The clicks as the take file holds them: milliseconds into the video, and
+/// where, in the video's own pixels. A click before the video began or after
+/// it ended, outside what was recorded, or on the stop bar is not one the
+/// editor can zoom to, so it is left out.
+///
+/// `heard` is each click's time relative to the video's start, in
+/// milliseconds, with its place on the screen in points.
+pub fn clicks_in_video(heard: &[(i64, f64, f64)], length_ms: i64, area: Area, bar: Option<Area>) -> Vec<Value> {
+    heard
+        .iter()
+        .filter(|(ms, x, y)| (0..=length_ms).contains(ms) && area.holds(*x, *y) && !bar.is_some_and(|bar| bar.holds(*x, *y)))
+        .take(MAX_CLICKS)
+        .map(|(ms, x, y)| {
+            let (px, py) = ((x - area.x) * area.scale, (y - area.y) * area.scale);
+            json!({ "ms": ms, "x": px.round() as u32, "y": py.round() as u32 })
+        })
+        .collect()
 }
 
 /// Where macOS stands on letting Duct use something (`AccessState` on the page).
@@ -198,13 +244,18 @@ fn name_of(rel: &str) -> &str {
     Path::new(rel).file_name().and_then(|name| name.to_str()).unwrap_or(rel)
 }
 
-/// The take file: what the files are, by name (they sit side by side), and
-/// how long after the video the voice began, in milliseconds. Negative when
-/// the voice began first.
-pub fn take_notes(video: &str, voice: Option<(&str, i64)>) -> Value {
+/// The take file: what the files are, by name (they sit side by side), how
+/// long after the video the voice began, in milliseconds (negative when the
+/// voice began first), and the clicks (`clicks_in_video`) when they were
+/// listened for. An empty list means nobody clicked; no list means clicks
+/// were off.
+pub fn take_notes(video: &str, voice: Option<(&str, i64)>, clicks: Option<Vec<Value>>) -> Value {
     let mut notes = json!({ "version": 1, "video": name_of(video) });
     if let Some((file, after_ms)) = voice {
         notes["voice"] = json!({ "file": name_of(file), "startsAfterMs": after_ms });
+    }
+    if let Some(clicks) = clicks {
+        notes["clicks"] = Value::Array(clicks);
     }
     notes
 }
@@ -294,6 +345,9 @@ pub fn tracks(request: &StartRequest) -> Vec<&'static str> {
     if request.sound {
         tracks.push("sound");
     }
+    if request.clicks {
+        tracks.push("clicks");
+    }
     tracks
 }
 
@@ -372,23 +426,33 @@ pub fn available() -> bool {
     cfg!(debug_assertions) && native::supported()
 }
 
-/// What macOS lets Duct use: the mic, the camera, clicks. The camera's and
-/// the clicks' slices have not landed, so those are never allowed.
+/// What macOS lets Duct use: the mic, the camera, clicks. The camera's slice
+/// has not landed, so it is never allowed. Clicks are allowed or not yet:
+/// macOS does not say whether a person switched them off or never on, and
+/// either way the switch is in System Settings.
 #[tauri::command(async)]
 pub fn recorder_access() -> Value {
-    // Where nothing can record, nothing about the mic is asked or told.
-    let mic = if native::supported() { native::mic_access() } else { Access::NotYet };
-    json!({ "input": "not_yet", "camera": "not_yet", "mic": mic.as_str() })
+    // Where nothing can record, nothing is asked or told.
+    if !native::supported() {
+        return json!({ "input": "not_yet", "camera": "not_yet", "mic": "not_yet" });
+    }
+    let input = if native::input_allowed() { Access::Allowed } else { Access::NotYet };
+    json!({ "input": input.as_str(), "camera": "not_yet", "mic": native::mic_access().as_str() })
 }
 
 /// Ask macOS for one of them: in place the first time, and after a refusal by
 /// opening the pane of System Settings that holds its switch. Answers once
-/// the person has; the page then reads `recorder_access` again. Only the mic
-/// today.
+/// the person has; the page then reads `recorder_access` again. Clicks have
+/// no prompt in place: their pane is opened. Not the camera yet.
 #[tauri::command(async)]
 pub fn recorder_allow(kind: String) {
-    if kind == "mic" && native::supported() {
-        native::allow_mic();
+    if !native::supported() {
+        return;
+    }
+    match kind.as_str() {
+        "mic" => native::allow_mic(),
+        "input" => native::allow_input(),
+        _ => {}
     }
 }
 
@@ -542,11 +606,34 @@ mod tests {
         assert_eq!(beside(video, "voice.mp4"), "recordings/2026-12-09 at 20.31.07.voice.mp4");
         assert_eq!(beside(video, "take.json"), "recordings/2026-12-09 at 20.31.07.take.json");
         // By name, not by path: the files sit side by side, wherever the folder is.
-        assert_eq!(take_notes(video, None), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
+        assert_eq!(take_notes(video, None, None), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
         assert_eq!(
-            take_notes(video, Some((&beside(video, "voice.mp4"), 74))),
-            json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4", "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 } })
+            take_notes(video, Some((&beside(video, "voice.mp4"), 74)), Some(vec![])),
+            json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4", "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 }, "clicks": [] })
         );
+    }
+
+    #[test]
+    fn a_click_lands_in_the_videos_own_pixels_or_not_at_all() {
+        // A window at (100, 50), 800 × 600 points, on a 2× screen; the stop bar above it.
+        let window = Area { x: 100.0, y: 50.0, width: 800.0, height: 600.0, scale: 2.0 };
+        let bar = Area { x: 400.0, y: 44.0, width: 168.0, height: 44.0, scale: 1.0 };
+        let heard = [
+            (1_000, 100.0, 50.0),  // the window's top-left corner
+            (2_000, 500.25, 350.0),  // its middle, rounded to a pixel
+            (-40, 500.0, 350.0),   // before the video began
+            (9_000, 500.0, 350.0), // after it ended
+            (3_000, 50.0, 350.0),  // beside the window
+            (4_000, 480.0, 60.0),  // on the stop bar, which is over the window
+            (5_000, 900.0, 650.0), // just past the far corner
+        ];
+        assert_eq!(
+            clicks_in_video(&heard, 8_000, window, Some(bar)),
+            vec![json!({ "ms": 1_000, "x": 0, "y": 0 }), json!({ "ms": 2_000, "x": 801, "y": 600 })]
+        );
+        // Bounded however long the take.
+        let many = vec![(10, 500.0, 350.0); MAX_CLICKS + 5];
+        assert_eq!(clicks_in_video(&many, 8_000, window, None).len(), MAX_CLICKS);
     }
 
     #[test]
@@ -615,6 +702,9 @@ mod tests {
         assert_eq!(voiced.mic.as_deref(), Some("BuiltInMicrophoneDevice"));
         // In the page's `Track` order: the voice comes before the computer's sound.
         assert_eq!(tracks(&voiced), vec!["screen", "mic", "sound"]);
+
+        let clicked: StartRequest = serde_json::from_value(json!({ "source": "p1", "grantId": "g1", "clicks": true })).unwrap();
+        assert_eq!(tracks(&clicked), vec!["screen", "clicks"]);
     }
 
     #[test]

@@ -38,6 +38,12 @@ pub fn mic_level(_mic: Option<&str>) -> f64 {
 
 pub fn mic_quiet() {}
 
+pub fn input_allowed() -> bool {
+    false
+}
+
+pub fn allow_input() {}
+
 pub fn stop(_app: &AppHandle) {}
 
 pub fn reveal(_file: &Path) -> bool {

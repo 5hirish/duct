@@ -14,7 +14,12 @@
 //!   stream may be, with a writer of its own: the mic alone, in its own file.
 //! - The file begins a moment after capture is asked to start (23 to 683 ms
 //!   in the test). Anything timed against the video is timed from the
-//!   writer's own start signal, never from the ask.
+//!   writer's own start signal, never from the ask: the voice's gap and the
+//!   clicks both are.
+//! - macOS measures a click and the picked area the same way, in points from
+//!   the top left of the main screen, so a click maps to the video's pixels
+//!   by the area alone. The area is read when the take starts: a window
+//!   moved during a take puts its later clicks where it was.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -31,7 +36,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 
-use super::{bar_navigation, bar_url, mic, set_phase, take_notes, tracks, Access, BarNavigation, Code, Phase, Picks, Saved, StartRequest, Take, BAR_LABEL};
+use super::{bar_navigation, bar_url, clicks, clicks_in_video, mic, set_phase, take_notes, tracks, Access, Area, BarNavigation, Code, Phase, Picks, Saved, StartRequest, Take, BAR_LABEL};
 
 /// The first macOS whose writer saves a stream straight to a file.
 const FIRST_MACOS: u32 = 15;
@@ -95,6 +100,9 @@ struct Shared {
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
+
+/// Where the stop bar sits on the screen, so a click on Stop is not a zoom.
+static BAR_AREA: Mutex<Option<Area>> = Mutex::new(None);
 
 /// What the writers and the stream tell the watcher.
 enum Event {
@@ -310,6 +318,20 @@ pub fn mic_quiet() {
     mic::quiet();
 }
 
+pub fn input_allowed() -> bool {
+    clicks::allowed()
+}
+
+pub fn allow_input() {
+    clicks::allow();
+}
+
+/// Where the pick is on the screen now, and its pixels per point.
+fn area_of(filter: &SCContentFilter) -> Area {
+    let rect = filter.content_rect();
+    Area { x: rect.origin.x, y: rect.origin.y, width: rect.size.width, height: rect.size.height, scale: f64::from(filter.point_pixel_scale()) }
+}
+
 pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(), Code> {
     let mut running = RUNNING.lock().map_err(|_| Code::Failed)?;
     if running.is_some() {
@@ -327,6 +349,7 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
         }
     }
     let picked = PICKS.lock().map_err(|_| Code::Failed)?.take(&request.source, Instant::now()).ok_or(Code::Failed)?;
+    let area = area_of(&picked.filter);
 
     let shared = Arc::new(Shared { began: OnceLock::new(), voice_began: OnceLock::new(), asked: OnceLock::new(), done: AtomicBool::new(false) });
     let (tx, rx) = mpsc::channel();
@@ -342,10 +365,17 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
     // does not make, so no bar, no recording.
     open_bar(app).map_err(|_| Code::Failed)?;
     let live = Running { stream, _output: recording, voice, shared: shared.clone() };
+    // Clicks are listened for only where macOS allows it, so a take never
+    // lists a click track that heard nothing. Listening starts before the
+    // video does; what came before the video's first frame is left out.
+    let listening = request.clicks && clicks::allowed() && clicks::start();
     let started = live.stream.start_capture().is_ok() && live.voice.as_ref().is_none_or(|(voice, _)| voice.start_capture().is_ok());
     if !started {
         // Whichever did start is stopped, so nothing records without its bar.
         live.stop_streams();
+        if listening {
+            clicks::stop();
+        }
         close_bar(app);
         return Err(Code::Failed);
     }
@@ -355,7 +385,7 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
     *running = Some(live);
     drop(running);
 
-    let watch = Watch { app: app.clone(), shared, take: take.clone(), grant_id: request.grant_id.clone(), tracks: tracks(request) };
+    let watch = Watch { app: app.clone(), shared, take: take.clone(), grant_id: request.grant_id.clone(), tracks: tracks(request), area, listening };
     std::thread::spawn(move || watch.until_done(&rx));
     Ok(())
 }
@@ -384,6 +414,8 @@ struct Watch {
     take: Take,
     grant_id: String,
     tracks: Vec<&'static str>,
+    area: Area,
+    listening: bool,
 }
 
 impl Watch {
@@ -432,9 +464,10 @@ impl Watch {
         let _ = self.app.global_shortcut().unregister(stop_shortcut());
         close_bar(&self.app);
 
+        let heard = if self.listening { clicks::stop() } else { Vec::new() };
         let saved = self.saved();
-        if saved.is_some() {
-            self.write_notes();
+        if let Some(saved) = &saved {
+            self.write_notes(saved, &heard);
         }
         let asked = self.shared.asked.get().is_some();
         set_phase(match (outcome, asked, saved) {
@@ -454,7 +487,12 @@ impl Watch {
         let end = self.shared.asked.get().copied().unwrap_or_else(Instant::now);
         let modified_ms = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64);
         let voice = self.voice().is_some();
-        let tracks = self.tracks.iter().copied().filter(|track| *track != "mic" || voice).collect();
+        let tracks = self.tracks.iter().copied().filter(|track| match *track {
+            "mic" => voice,
+            "clicks" => self.listening,
+            _ => true,
+        });
+        let tracks = tracks.collect();
         Some(Saved { grant_id: self.grant_id.clone(), path: self.take.video.rel.clone(), seconds: end.saturating_duration_since(began).as_secs_f64(), tracks, modified_ms })
     }
 
@@ -469,9 +507,20 @@ impl Watch {
     }
 
     /// The take file, beside the video. Never over a file that is there.
-    fn write_notes(&self) {
+    fn write_notes(&self, saved: &Saved, heard: &[(Instant, f64, f64)]) {
         use std::io::Write;
-        let notes = take_notes(&self.take.video.rel, self.voice());
+        let clicks = self.listening.then(|| {
+            let began = self.shared.began.get().copied();
+            let since = |at: Instant| match began {
+                Some(began) if at >= began => at.duration_since(began).as_millis() as i64,
+                Some(began) => -(began.duration_since(at).as_millis() as i64),
+                None => -1,
+            };
+            let heard: Vec<(i64, f64, f64)> = heard.iter().map(|(at, x, y)| (since(*at), *x, *y)).collect();
+            let bar = BAR_AREA.lock().ok().and_then(|bar| *bar);
+            clicks_in_video(&heard, (saved.seconds * 1000.0) as i64, self.area, bar)
+        });
+        let notes = take_notes(&self.take.video.rel, self.voice(), clicks);
         if let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&self.take.notes.file) {
             let _ = file.write_all(notes.to_string().as_bytes());
         }
@@ -509,7 +558,11 @@ fn open_bar(app: &AppHandle) -> tauri::Result<()> {
         });
     if let Ok(Some(monitor)) = app.primary_monitor() {
         let width = monitor.size().width as f64 / monitor.scale_factor();
-        builder = builder.position((width - BAR_SIZE.0) / 2.0, BAR_TOP);
+        let x = (width - BAR_SIZE.0) / 2.0;
+        builder = builder.position(x, BAR_TOP);
+        if let Ok(mut bar) = BAR_AREA.lock() {
+            *bar = Some(Area { x, y: BAR_TOP, width: BAR_SIZE.0, height: BAR_SIZE.1, scale: 1.0 });
+        }
     }
     builder.build()?;
     Ok(())

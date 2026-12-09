@@ -278,18 +278,27 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   A take is the video and the files beside it, named alike: the voice
   (`.voice.mp4`, the mic alone, on a second stream because Apple's writer
   would mix it into the video's sound) and the take file (`.take.json`,
-  `take_notes`), which holds how far apart the two began: known only while
-  recording. A voice needs a mic macOS has allowed and this Mac lists, or the
+  `take_notes`), which holds how far apart the two began and where each
+  click landed, in the video's own pixels (`clicks_in_video`): both known
+  only while recording. A voice needs a mic macOS has allowed and this Mac lists, or the
   start is refused; a voice lost mid-take ends the take as failed, never as a
   silent one. The meter (`recorder_level`) opens the mic on the first ask and
   closes it when the page stops asking. `Info.plist` holds the sentence
   macOS shows when it asks; without it macOS ends the app.
 
+  Clicks (`clicks.rs`) are a listen-only event tap whose mask is the three
+  mouse-downs and nothing else: **never add a keyboard event to it**, the
+  clicks screen promises a person their typing never reaches Duct, and
+  `the_tap_hears_mouse_presses_and_never_the_keyboard` holds it. The tap
+  runs only during a take, only where Input Monitoring is on (without it a
+  tap is made and hears nothing), and a click on the stop bar is left out.
+
   `recorder` is true only in a development build until the camera's slice
   lands. Mac-only code is not compiled by CI: run `cargo test --lib recorder`
-  on a Mac after touching `mac.rs` or `mic.rs`, and the three ignored tests
-  (`the_real_screen`, `the_real_voice`, `the_real_mic`, each with
-  `-- --ignored`) to record the real screen and hear the real mic.
+  on a Mac after touching `mac.rs`, `mic.rs` or `clicks.rs`, and the four ignored tests
+  (`the_real_screen`, `the_real_voice`, `the_real_mic`, `the_real_clicks`,
+  each with `-- --ignored`) to record the real screen, hear the real mic
+  and click.
   The capture crate's Swift bridge is built for macOS 13, and the app links
   it on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0
   with it (0.10.0). Do not lower it while that crate is linked.

@@ -31,7 +31,9 @@ published without one. The same script, with no arguments, holds
   later, the app can record a screen, a window or an app with the computer's
   sound into an attached folder, with its own stop bar and ⌘⇧2 to stop. Your
   voice is saved as a file of its own beside the video, so it can be cleaned
-  up or cut without touching the computer's sound. Nothing shows it yet:
+  up or cut without touching the computer's sound, and where you clicked is
+  saved with the take, so the editor can zoom there. Only clicks: nothing
+  you type reaches Duct. Nothing shows it yet:
   Record appears when the camera lands.
 
 ### Changed
