@@ -526,7 +526,15 @@ export default function InsightsWorkspace({
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
       rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && docs.length > 0) ? "ready" : "idle"}
-      rightEmpty={!hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0}
+      // The pane is for documents. A pull alone used to open it on an empty
+      // "Nothing written yet": a lookup answers in chat, and its rows are
+      // already there. The canvas keeps its board as long as there is
+      // anything to put on it.
+      rightEmpty={
+        board
+          ? !hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0
+          : !hasBrief && !opening && !artifactId && docs.length === 0
+      }
     />
   );
 }
