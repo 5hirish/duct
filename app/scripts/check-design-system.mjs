@@ -168,6 +168,8 @@ const RULES = [
       ["components/content/PostViewport.jsx", "a workspace pane's own title strip, not a page"],
       ["components/workspace/ChatMarkdown.jsx", "markdown the agent wrote"],
       ["components/content/MarkdownSpec.jsx", "markdown the agent wrote"],
+      ["lib/brief.js", "reads the heading out of an HTML brief as it streams (a regex over markup); draws nothing"],
+      ["lib/__tests__/brief.test.js", "the HTML that reader is tested on"],
     ]),
   },
   {
@@ -210,7 +212,7 @@ const RULES = [
     re: /\brounded-(?:lg|xl|2xl|3xl|4xl)\b(?=[^"'`]*\bbg-card\b)(?=[^"'`]*\bborder\b)/g,
     // A burn-down, not an allowlist: the boxes that existed when the rule
     // arrived. Lower it when you replace one; it can never go up.
-    budget: 37,
+    budget: 36,
     allow: new Map(),
   },
   {

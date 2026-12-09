@@ -466,3 +466,145 @@ async def test_manual_connectors_offer_no_link(db, user, project, cfg, bridge):
 
     assert bridge.events[0]["auth_kind"] == "manual"
     assert bridge.events[0]["authorize_path"] == ""
+
+
+# ---------------------------------------------------------------------------
+# A named account is matched against the real list, never stored as an id
+# ---------------------------------------------------------------------------
+
+def _live(monkeypatch, accounts):
+    """The provider's own listing, without the network."""
+    import agents.core.connector_tools as ct
+
+    monkeypatch.setattr(ct, "_live_accounts_sync", lambda *a, **k: accounts)
+
+
+async def test_a_named_site_binds_the_property_it_names(db, user, project, cfg, bridge, monkeypatch):
+    """Told "use getduct.ai", the model passed the domain as the id, and Duct
+    bound an account no read could use (2026-12-08)."""
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "Lefties shop"},
+    ])
+
+    result = await _select_account("ga4", "getduct.ai", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "selected"
+    assert result["account_id"] == "properties/1"
+    assert _source(db, user, project, "ga4").account_id == "properties/1"
+    assert bridge.events == []
+
+
+async def test_a_domain_names_its_search_console_property(db, user, project, cfg, bridge, monkeypatch):
+    _store(db, user, "gsc", "", {"refresh_token": "t"})
+    _live(monkeypatch, [{"id": "sc-domain:getduct.ai", "name": "sc-domain:getduct.ai"}])
+
+    result = await _select_account("gsc", "https://www.getduct.ai/", **_kwargs(bridge, user, project))
+
+    assert result["account_id"] == "sc-domain:getduct.ai"
+
+
+async def test_a_name_that_matches_nothing_asks_instead_of_binding(db, user, project, cfg, bridge, monkeypatch):
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "Lefties shop"},
+    ])
+
+    task = asyncio.create_task(
+        _select_account("ga4", "example.com", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer({"account_id": "properties/1", "account_name": "getduct.ai"})
+    result = await task
+
+    assert bridge.events[0]["event"] == AgentEvent.ACCOUNT_SELECTION_REQUIRED
+    assert result["account_id"] == "properties/1"
+
+
+async def test_a_name_that_cannot_be_checked_binds_nothing(db, user, project, cfg, bridge, monkeypatch):
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [])
+
+    result = await _select_account("ga4", "getduct.ai", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "needs_setup"
+    assert _source(db, user, project, "ga4").account_id == ""
+
+
+async def test_an_ads_id_typed_with_dashes_binds_the_customer(db, user, project, cfg, bridge, monkeypatch):
+    """People copy "313-502-0397" from the Ads UI; the API lists 3135020397.
+    The rows are the adapter's own shape, canonical keys and all (2026-12-09)."""
+    _store(db, user, "google_ads", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"account_id": "3135020397", "account_name": "Duct", "customer_id": "3135020397"},
+        {"account_id": "9723262372", "account_name": "Agency MCC", "customer_id": "9723262372"},
+    ])
+
+    result = await _select_account("google_ads", "313-502-0397", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "selected"
+    assert _source(db, user, project, "google_ads").account_id == "3135020397"
+    assert bridge.events == []
+
+
+async def test_a_client_under_a_manager_is_bound_with_the_manager_to_sign_in_as(
+    db, user, project, cfg, bridge, monkeypatch,
+):
+    """A read of a manager's client is refused unless it signs in as the
+    manager, so the bound account's own row keeps which (2026-12-09)."""
+    _store(db, user, "google_ads", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"account_id": "6069421587", "account_name": "Own"},
+        {"account_id": "3135020397", "account_name": "Duct", "login_customer_id": "3057629945"},
+    ])
+
+    result = await _select_account("google_ads", "313-502-0397", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "selected"
+    creds = connector_access.resolve_read_credentials(
+        db, user_id=user.id, project_id=project.id, connector_type="google_ads",
+    )
+    assert creds["login_customer_id"] == "3057629945"
+    assert creds["refresh_token"] == "t"
+
+
+async def test_an_ambiguous_name_is_not_a_match(db, user, project, cfg, bridge, monkeypatch):
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai web"},
+        {"id": "properties/2", "name": "getduct.ai app"},
+    ])
+
+    result = await _select_account(
+        "ga4", "getduct.ai", user_id=user.id, project_id=project.id, pause=None,
+    )
+
+    assert result["status"] == "no_match"
+    assert {c["account_id"] for c in result["candidates"]} == {"properties/1", "properties/2"}
+
+
+async def test_listing_sources_outside_a_project_says_so(db, user, cfg, bridge):
+    """Without a project there is no SelectAccount to call; the listing says why
+    rather than leaving the model to call it a fault."""
+    from agents.core.connector_tools import _sources_sync
+
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+
+    result = _sources_sync(user_id=user.id, project_id=None)
+
+    assert result["project"] is None
+    assert "not in a project" in result["note"]
+
+
+def test_a_fetch_outside_a_project_says_so(db, user, cfg, bridge):
+    """It used to say "this project has not chosen an account. Call
+    SelectAccount": there was no project and no such tool."""
+    from agents.insights.fetchers import fetch_entity
+
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+
+    result = fetch_entity("ga4_landing_pages", user_id=user.id, project_id=None)
+
+    assert result["status"] == "no_project"
+    assert "not in a project" in result["message"]

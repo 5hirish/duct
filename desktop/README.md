@@ -137,8 +137,9 @@ needs no code change.
 
 ## Build your own
 
-The repository is MIT and the shell is meant to be forked. Five things
-identify Duct's build, and all of them are configuration.
+The repository is AGPL and the shell is meant to be forked; a fork you ship to
+others carries its source under the same licence. Five things identify Duct's
+build, and all of them are configuration.
 
 1. **Ship a backend.** Freeze the sidecar first
    ([above](#add-the-local-backend-sidecar)); the overlay restores the

@@ -328,6 +328,26 @@ describe("answering a pause", () => {
     expect(s.messages.at(-1)).toMatchObject({ role: Row.SEND_ERROR });
   });
 
+  it("keeps the answered card in the transcript, with what was chosen", () => {
+    const answers = { "Which goal?": "Signups" };
+    const s = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers, at: 5000 });
+    expect(s.pauses).toEqual([]);
+    expect(s.messages.at(-1)).toEqual({ role: Row.PAUSE_ANSWER, pause, answers, at: 5000 });
+  });
+
+  it("keeps a skip too: an empty answer is still an answer", () => {
+    const s = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers: {} });
+    expect(s.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, answers: {} });
+  });
+
+  it("takes the answered row back out when the answer could not be sent", () => {
+    const sent = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers: { q: "a" } });
+    const s = reduceAgentSession(sent, { type: Action.ANSWER_FAILED, pause, error: "offline" });
+    expect(s.pauses).toEqual([pause]);
+    expect(s.messages.some((m) => m.role === Row.PAUSE_ANSWER)).toBe(false);
+    expect(s.messages.at(-1)).toMatchObject({ role: Row.SEND_ERROR });
+  });
+
   it("stays waiting if PIPELINE_FINISHED lands while a card is up", () => {
     const s = replayEvents([{ event: AgentEvent.PIPELINE_FINISHED }], parked);
     expect(s.phase).toBe(Phase.QUESTIONS);
@@ -752,5 +772,24 @@ describe("tier step-down", () => {
       feed([STEP_DOWN])
     );
     expect(state.tierStepDown).toBe(null);
+  });
+});
+
+describe("a helper the agent brought in (Spawn)", () => {
+  const row = (id, extra = {}) => ({
+    event: AgentEvent.TOOL_ACTIVITY, activity_id: id, kind: "data", tool: "FetchData", status: "running", title: "google_ads_campaigns", ...extra,
+  });
+
+  it("draws the helper's calls under its row, updated in place, and never as rows of their own", () => {
+    const { state } = drive([
+      { event: AgentEvent.TOOL_ACTIVITY, activity_id: "spawn-1", kind: "subagent", tool: "Spawn", status: "running", title: "Ads reader" },
+      row("c1", { parent_id: "spawn-1" }),
+      row("c2", { parent_id: "spawn-1" }),
+      row("c1", { parent_id: "spawn-1", status: "success" }),
+      row("orphan", { parent_id: "spawn-9" }),
+    ]);
+    const rows = state.messages.filter((m) => m.role === Row.ACTIVITY);
+    expect(rows.map((m) => m.activity.id)).toEqual(["spawn-1"]);
+    expect(rows[0].activity.children.map((c) => [c.id, c.status])).toEqual([["c1", "success"], ["c2", "running"]]);
   });
 });

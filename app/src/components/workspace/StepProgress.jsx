@@ -2,6 +2,7 @@
 
 import { StepStatus } from "../../lib/agentSteps";
 import { Spinner } from "@/components/ui/spinner";
+import { LineIcon } from "./Transcript";
 
 // A sub-agent dispatch is a step whose id is "<prefix>:<name>"; the ladder
 // filters those out, because the transcript draws them.
@@ -23,7 +24,7 @@ export default function StepProgress({ steps, labels = {} }) {
   const rows = (steps || []).filter((s) => !s.step_id?.startsWith(DISPATCH_PREFIX));
   if (!rows.length) return null;
   return (
-    <div className="space-y-1.5 border-b border-border/60 px-4 py-3">
+    <div className="space-y-1.5 border-b border-border/60 pb-3">
       {rows.map((s, i) => (
         <StepRow key={`${s.step_id}-${i}`} step={s} labels={labels} />
       ))}
@@ -35,7 +36,9 @@ function StepRow({ step, labels }) {
   const label = step.label || labels[step.step_id] || step.step_id;
   return (
     <div className="flex items-center gap-2 text-xs">
-      <StatusDot status={step.status} />
+      {/* The dot takes a transcript line's icon slot, so a step's label
+          starts on the same edge as every row under the ladder. */}
+      <LineIcon><StatusDot status={step.status} /></LineIcon>
       <span className={step.status === StepStatus.RUNNING ? "text-foreground" : "text-muted-foreground"}>
         {label}
       </span>

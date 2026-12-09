@@ -19,6 +19,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/format";
 import { MEMORY_KIND_ICONS, deleteMemory } from "@/lib/memoryApi";
 import { getActiveProject } from "@/lib/projects";
+import { LineDetail, TranscriptLine } from "./Transcript";
 
 /** Deep link to one entry in the project timeline, which fetches and highlights
  * it regardless of the filters in force there. */
@@ -26,7 +27,7 @@ function memoryHref(projectId, memory) {
   return `/project/${projectId}/memory?m=${encodeURIComponent(memory.memory_id)}`;
 }
 
-/** The quiet "Remembered: …" line under a turn that wrote project memory.
+/** The quiet "Remembered …" line under a turn that wrote project memory.
  * Deliberately understated — memory should feel like a side effect the user can
  * see and undo, not an announcement. Each entry links to its timeline row, and
  * Undo deletes what this turn just wrote: the cheapest possible off-ramp, right
@@ -47,16 +48,19 @@ export function MemoryNote({ memories }) {
   const live = (memories || []).filter((m) => !undone.has(m.memory_id));
   if (!memories?.length) return null;
 
+  if (live.length === 0) {
+    return <TranscriptLine icon={<Brain aria-hidden="true" />} lead={<Trans>Forgotten</Trans>} />;
+  }
   return (
-    <div className="my-1.5 flex flex-wrap items-center gap-1.5 px-1 text-xs text-muted-foreground">
-      <Brain size={13} aria-hidden="true" />
-      {live.length === 0 ? (
-        <span><Trans>Forgotten.</Trans></span>
-      ) : (
+    <TranscriptLine
+      icon={<Brain aria-hidden="true" />}
+      lead={<Trans>Remembered</Trans>}
+      // Titles are sentences and there can be three: they wrap, not truncate.
+      wrap
+      detail={
         <>
-          <span><Trans>Remembered:</Trans></span>
           {live.map((m, i) => (
-            <span key={m.memory_id || m.id || i} className="inline-flex items-center gap-1">
+            <span key={m.memory_id || m.id || i}>
               {projectId && m.memory_id ? (
                 <a
                   href={memoryHref(projectId, m)}
@@ -67,7 +71,7 @@ export function MemoryNote({ memories }) {
               ) : (
                 m.title
               )}
-              {i < live.length - 1 ? "," : ""}
+              {i < live.length - 1 ? ", " : " "}
             </span>
           ))}
           {projectId && live.some((m) => m.memory_id) && (
@@ -80,8 +84,8 @@ export function MemoryNote({ memories }) {
             </button>
           )}
         </>
-      )}
-    </div>
+      }
+    />
   );
 }
 
@@ -101,13 +105,13 @@ function SeenAt({ memory }) {
   });
   if (memory.freshness === "verify") {
     return (
-      <span className="ml-auto shrink-0 text-warning">
+      <span className="shrink-0 text-warning">
         <Trans>as of {date} · may have changed</Trans>
       </span>
     );
   }
   return (
-    <span className="ml-auto shrink-0 opacity-70">
+    <span className="shrink-0 opacity-70">
       <Trans>as of {date}</Trans>
     </span>
   );
@@ -117,9 +121,10 @@ function SeenAt({ memory }) {
  * entry: what it remembered, a link to its row, and Forget. An answer should
  * always be traceable to the facts behind it, and forgetting one should not
  * require going looking for it. */
-export function MemoryRecall({ memories, open = false }) {
+export function MemoryRecall({ memories, open: startOpen = false }) {
   const { t } = useLingui();
   const projectId = getActiveProject()?.id;
+  const [open, setOpen] = useState(startOpen);
   const [forgotten, setForgotten] = useState(() => new Set());
   const { confirm, dialog } = useConfirm();
   if (!memories?.length) return null;
@@ -143,14 +148,16 @@ export function MemoryRecall({ memories, open = false }) {
   }
 
   return (
-    <>
+    <div>
       {dialog}
-      <details open={open} className="my-1.5 px-1 text-xs text-muted-foreground">
-      <summary className="cursor-pointer select-none hover:text-foreground">
-        <Brain size={13} className="mr-1 inline-block align-[-2px]" aria-hidden="true" />
-        <Plural value={recalledCount} one="Recalled # memory" other="Recalled # memories" />
-      </summary>
-      <ul className="mt-1 flex flex-col gap-1">
+      <TranscriptLine
+        icon={<Brain aria-hidden="true" />}
+        lead={<Plural value={recalledCount} one="Recalled # memory" other="Recalled # memories" />}
+        open={open}
+        onToggle={() => setOpen((x) => !x)}
+      >
+      <LineDetail>
+      <ul className="flex flex-col gap-1">
         {memories.map((m) => (
           <li
             key={m.memory_id || m.id}
@@ -172,7 +179,7 @@ export function MemoryRecall({ memories, open = false }) {
               )}
               <SeenAt memory={m} />
             </span>
-            <span className="font-mono text-2xs opacity-70">{m.id}</span>
+            <span className="font-mono opacity-70">{m.id}</span>
             {projectId && m.memory_id && !forgotten.has(m.memory_id) && (
               <button
                 type="button"
@@ -186,11 +193,12 @@ export function MemoryRecall({ memories, open = false }) {
         ))}
       </ul>
       {projectId && (
-        <a href={`/project/${projectId}/memory`} className="mt-1 inline-block underline underline-offset-2 hover:text-foreground">
+        <a href={`/project/${projectId}/memory`} className="inline-block underline underline-offset-2 hover:text-foreground">
           <Trans>Open the project timeline</Trans>
         </a>
       )}
-    </details>
-    </>
+      </LineDetail>
+      </TranscriptLine>
+    </div>
   );
 }

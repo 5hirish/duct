@@ -105,6 +105,43 @@ async def test_data_pull_is_two_events_running_then_the_verdict():
 
 
 @pytest.mark.asyncio
+async def test_a_pull_that_chose_the_only_account_says_which():
+    body = json.dumps({
+        "status": "ok",
+        "entity_id": "ga4_landing_pages",
+        "connector_id": "ga4",
+        "data": {"rows": [1]},
+        "account_chosen": {"account_id": "properties/1", "account_name": "Solo web + app", "note": "for the model"},
+    })
+    events, _ = await run_call("FetchData", {"entity_id": "ga4_landing_pages"}, body)
+    meta = events[1]["meta"]
+    assert meta["account"] == "Solo web + app"
+    assert "note" not in json.dumps(meta), "the note is written for the model, not the row"
+
+
+@pytest.mark.asyncio
+async def test_the_verifiers_report_rides_whole_and_no_other_sub_agents_does():
+    from agents.core.activity import REPORT_CHARS, TITLE_CHARS, VERIFY_SUBAGENT
+    from agents.insights.subagents.verify import VERIFY_SUBAGENT_NAME
+
+    assert VERIFY_SUBAGENT == VERIFY_SUBAGENT_NAME
+    report = "**Trust these numbers**\n" + "\n".join(f"- Figure {i}: {i * 100}, matches its source" for i in range(12))
+    assert len(report) > TITLE_CHARS
+
+    events, _ = await run_call("task", {"subagent_type": VERIFY_SUBAGENT_NAME, "description": "check"}, report)
+    meta = events[1]["meta"]
+    # The app counts the figures and draws the list from this text.
+    assert meta["report"] == report and len(meta["summary"]) == TITLE_CHARS
+
+    long_answer = "x" * (REPORT_CHARS + 50)
+    events, _ = await run_call("task", {"subagent_type": VERIFY_SUBAGENT_NAME}, long_answer)
+    assert len(events[1]["meta"]["report"]) == REPORT_CHARS
+
+    events, _ = await run_call("task", {"subagent_type": "general-purpose"}, report)
+    assert "report" not in events[1]["meta"]
+
+
+@pytest.mark.asyncio
 async def test_failed_pull_keeps_the_providers_sentence_and_its_status():
     body = json.dumps({
         "status": "reauth_required",

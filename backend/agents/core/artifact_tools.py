@@ -141,6 +141,16 @@ def build_artifact_tools_lc(
             return None, f"No artifact matching {ref!r} in this project."
         if head.kind == "report":
             return None, "Reports are revised through the report flow, not the artifact write tools."
+        # A row these tools could not have written (a growth report's run, a
+        # brief) is held to a contract a text edit would skip: revise_artifact
+        # only parses JSON and carries the old structured_json forward.
+        from service.artifact_store import AGENT_WRITABLE_TYPES
+
+        if head.content_type not in AGENT_WRITABLE_TYPES:
+            return None, (
+                f"{head.title or ref!r} is a {head.content_type} artifact, which these tools "
+                "cannot edit: it is revised by the run that made it."
+            )
         return head, None
 
     # -- reads ---------------------------------------------------------------

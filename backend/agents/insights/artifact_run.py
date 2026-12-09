@@ -73,24 +73,51 @@ class ParsedRun:
         return self.run is not None
 
 
+def _read_payload(raw: str) -> tuple[str, dict | None, list[str]]:
+    """The front-matter title and the JSON object of one payload, or why
+    there is no object."""
+    fields, body = _front_matter(_TAGS.sub("", raw or ""))
+    title = (fields.get("title") or "").strip()
+    text = _strip_code_fence(body.strip())
+    if not text:
+        return title, None, ["the payload is empty"]
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        return title, None, [f"not valid JSON: {exc.msg} at character {exc.pos}"]
+    if not isinstance(data, dict):
+        return title, None, ["the payload must be a JSON object"]
+    if title and not data.get("title"):
+        data["title"] = title
+    return title, data, []
+
+
+def parse_designed_run(raw: str, *, title: str, sections: list[dict]) -> ParsedRun:
+    """Read one payload as a fresh run of a report the agent designed: the
+    same sections, held to the schema they derive. Never raises.
+
+    Problems read ``run/path: what``, as BuildReport's do, so the runner's
+    one repair turn reads the same for both kinds of report.
+    """
+    from agents.artifacts.runtime import build_report
+
+    head, data, problems = _read_payload(raw)
+    if data is None:
+        return ParsedRun(None, head, problems)
+    built, problems = build_report(title, sections, data)
+    if built is None:
+        return ParsedRun(None, head, problems)
+    return ParsedRun(built["run"], str(built["run"].get("title") or head), [], built["adjusted"])
+
+
 def parse_run(raw: str, artifact_id: str) -> ParsedRun:
     """Read one ``<duct_artifact>`` payload as a run of ``artifact_id``. Never raises."""
     spec = artifact(artifact_id)
     if spec is None:
         return ParsedRun(None, "", [f"no artifact named {artifact_id!r}"])
-    fields, body = _front_matter(_TAGS.sub("", raw or ""))
-    title = (fields.get("title") or "").strip()
-    text = _strip_code_fence(body.strip())
-    if not text:
-        return ParsedRun(None, title, ["the payload is empty"])
-    try:
-        data = json.loads(text)
-    except ValueError as exc:
-        return ParsedRun(None, title, [f"not valid JSON: {exc.msg} at character {exc.pos}"])
-    if not isinstance(data, dict):
-        return ParsedRun(None, title, ["the payload must be a JSON object"])
-    if title and not data.get("title"):
-        data["title"] = title
+    title, data, problems = _read_payload(raw)
+    if data is None:
+        return ParsedRun(None, title, problems)
     run, adjusted = fit_run(spec["schema"], data)
     problems = check_run(spec["schema"], run)
     if problems:
@@ -175,4 +202,12 @@ def run_artifact_version(body: dict) -> ArtifactVersion:
     )
 
 
-__all__ = ["ARTIFACT_KIND", "ParsedRun", "RUN_FORMAT", "parse_run", "run_artifact_version", "run_source_text"]
+__all__ = [
+    "ARTIFACT_KIND",
+    "ParsedRun",
+    "RUN_FORMAT",
+    "parse_designed_run",
+    "parse_run",
+    "run_artifact_version",
+    "run_source_text",
+]

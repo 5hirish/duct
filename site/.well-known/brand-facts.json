@@ -30,10 +30,10 @@
   "updated_at": "2026-12-05",
   "open_source": {
     "repository": "https://github.com/5hirish/duct",
-    "license": "MIT",
+    "license": "AGPL-3.0-only",
     "self_hostable": true,
     "desktop_app": true,
     "bring_your_own_model": true,
-    "description": "The Duct client is open source under MIT. Run the desktop app locally with your own model API keys, or self-host the backend."
+    "description": "Duct is open source under the GNU AGPL-3.0. Run the desktop app locally with your own model API keys, or self-host the backend."
   }
 }

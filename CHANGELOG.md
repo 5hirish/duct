@@ -34,6 +34,13 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
+  source: use it, change it and run it, commercially too. What is new is that
+  anyone who runs a changed Duct as a service for others publishes their
+  changes under the same licence. Every release so far, up to desktop 0.8.1
+  and the `getduct` CLI 0.1.1, stays MIT for good.
+  Contributions now come with a grant that lets the maintainer relicense
+  them, described in `CONTRIBUTING.md`.
 - **The privacy policy and the connect dialog say exactly what each Google
   permission is used for.** The policy now names the short list of reversible
   changes a project owner can let apply without a click, and no longer

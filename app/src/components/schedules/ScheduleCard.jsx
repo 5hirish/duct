@@ -5,7 +5,7 @@ import Link from "next/link";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-  ArrowRight, Check, ChevronDown, Cloud, Laptop, Minus, Pause, Play, RotateCcw, SkipForward, Tag, Trash2, X, Zap,
+  ArrowRight, Check, ChevronDown, Cloud, Laptop, Minus, Pause, Play, RefreshCw, RotateCcw, SkipForward, Tag, Trash2, X, Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate, formatTime, relativeTime } from "@/lib/format";
 import {
-  Cadence, Outcome, ScheduleState, capPips, runConversationHref, runCost, runStrip, scheduleState,
+  Cadence, JobKind, Outcome, ScheduleState, capPips, runCost, runHref, runStrip, scheduleState,
 } from "@/lib/schedules";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +28,7 @@ const STATE = {
 
 const OUTCOMES = {
   [Outcome.PROPOSED]: msg`Proposed a plan`,
+  [Outcome.REFRESHED]: msg`Refreshed the report`,
   [Outcome.NOTHING_NEW]: msg`Nothing new, no model call`,
   [Outcome.NO_PROPOSAL]: msg`Ran, proposed nothing`,
   [Outcome.FAILED]: msg`Failed`,
@@ -39,6 +40,7 @@ const OUTCOMES = {
 // for a plan proposed, a dash for a quiet week, a cross for a failure.
 const OUTCOME_ICONS = {
   [Outcome.PROPOSED]: Check,
+  [Outcome.REFRESHED]: RefreshCw,
   [Outcome.NOTHING_NEW]: Minus,
   [Outcome.NO_PROPOSAL]: Minus,
   [Outcome.FAILED]: X,
@@ -59,6 +61,14 @@ const REASONS = {
   error: msg`error`,
   unknown_job: msg`unknown job`,
   no_repository: msg`no repository to watch`,
+  no_report: msg`the report was deleted`,
+  report_invalid: msg`the new numbers did not fit the report`,
+};
+
+// A schedule with no name of its own is called by what it runs.
+export const JOB_NAMES = {
+  [JobKind.CONTENT_PLAN_FROM_WORK]: msg`Plan from your work`,
+  [JobKind.INSIGHTS_REFRESH_REPORT]: msg`Report refresh`,
 };
 
 // What to do about a "Needs you", and where.
@@ -67,6 +77,7 @@ const FIXES = {
   monthly_cap: { text: msg`It will run again next month, or raise the limit.`, href: null, action: null },
   not_member: { text: msg`Runs act as their creator. Recreate it from your account.`, href: null, action: null },
   no_repository: { text: msg`Connect a GitHub repository so there are releases to watch.`, href: "/connections?connector=github", action: msg`Toolbox` },
+  no_report: { text: msg`The report it refreshed is gone. Delete this schedule, or ask for the report again.`, href: null, action: null },
 };
 
 function useTrigger(s) {
@@ -106,7 +117,8 @@ export default function ScheduleCard({ schedule: s, onRunNow, onToggle, onDelete
   const meta = STATE[state];
   const trigger = useTrigger(s);
   const last = s.last;
-  const lastHref = runConversationHref(last?.conversation_id);
+  const lastHref = runHref(last);
+  const refreshes = s.job === JobKind.INSIGHTS_REFRESH_REPORT;
   const fix = s.needs_reason ? FIXES[s.needs_reason] : null;
   const runs = s.runs_this_month || 0;
   const cap = s.monthly_cap || 0;
@@ -135,7 +147,7 @@ export default function ScheduleCard({ schedule: s, onRunNow, onToggle, onDelete
               leaf on the left, the name had three words a line on a phone.
               Stretched, so a long unbroken name wraps at the card's width. */}
           <div className="flex flex-col gap-1.5 @md:flex-row @md:justify-between @md:gap-3">
-            <p className="min-w-0 text-sm font-semibold break-words">{s.name || t`Plan from your work`}</p>
+            <p className="min-w-0 text-sm font-semibold break-words">{s.name || i18n._(JOB_NAMES[s.job] || JOB_NAMES[JobKind.CONTENT_PLAN_FROM_WORK])}</p>
             <Badge variant={meta.variant} className="order-first shrink-0 self-start @md:order-none">
               {state === ScheduleState.RUNNING && <Spinner className="size-3" />}
               {i18n._(meta.label)}
@@ -182,7 +194,7 @@ export default function ScheduleCard({ schedule: s, onRunNow, onToggle, onDelete
             </Button>
           ) : (
             <Link className="text-xs font-medium text-brand underline-offset-2 hover:underline" href={lastHref}>
-              <Trans>Open the run</Trans>
+              {refreshes ? <Trans>Open the report</Trans> : <Trans>Open the run</Trans>}
             </Link>
           ))}
         </div>
@@ -325,7 +337,7 @@ function History({ rows }) {
   return (
     <ul className="-mt-1 flex flex-col text-xs">
       {rows.map((r, i) => {
-        const href = runConversationHref(r.conversation_id);
+        const href = runHref(r);
         const when = new Date(r.at);
         const Icon = OUTCOME_ICONS[r.outcome] || Minus;
         return (

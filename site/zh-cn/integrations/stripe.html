@@ -46,7 +46,7 @@
 {"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"zh-CN","itemListElement":[{"@type":"ListItem","position":1,"name":"主页","item":"https://getduct.ai/zh-cn/"},{"@type":"ListItem","position":2,"name":"集成","item":"https://getduct.ai/zh-cn/integrations/"},{"@type":"ListItem","position":3,"name":"Stripe","item":"https://getduct.ai/zh-cn/integrations/stripe"}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 可以在 Stripe 中转移资金或编辑客户信息吗？","acceptedAnswer":{"@type":"Answer","text":"不。它通过只读权限的受限密钥连接，并且 Duct 没有 Stripe 变更操作。它只读取订阅和交易并报告相关信息。"}},{"@type":"Question","name":"Duct 需要哪些 Stripe 权限？","acceptedAnswer":{"@type":"Answer","text":"对 Subscriptions、Charges、Invoices、Customers、Products 和 Prices 的只读访问权限。如果缺少其中一项，Duct 会在你连接时指出，而不是将数据中的缺失报告为零。"}},{"@type":"Question","name":"为什么 Stripe 与我的广告平台报告不符？","acceptedAnswer":{"@type":"Answer","text":"因为每个平台都根据自己的归因窗口统计其归因的购买，而且其中几个平台会声称是同一笔销售。预计平台总数将是 Stripe 结算金额的 1.5 到 3 倍。Duct 会根据 Stripe 核对平台数据，而不是反过来。"}},{"@type":"Question","name":"免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 可以在 Stripe 中转移资金或编辑客户信息吗？","acceptedAnswer":{"@type":"Answer","text":"不。它通过只读权限的受限密钥连接，并且 Duct 没有 Stripe 变更操作。它只读取订阅和交易并报告相关信息。"}},{"@type":"Question","name":"Duct 需要哪些 Stripe 权限？","acceptedAnswer":{"@type":"Answer","text":"对 Subscriptions、Charges、Invoices、Customers、Products 和 Prices 的只读访问权限。如果缺少其中一项，Duct 会在你连接时指出，而不是将数据中的缺失报告为零。"}},{"@type":"Question","name":"为什么 Stripe 与我的广告平台报告不符？","acceptedAnswer":{"@type":"Answer","text":"因为每个平台都根据自己的归因窗口统计其归因的购买，而且其中几个平台会声称是同一笔销售。预计平台总数将是 Stripe 结算金额的 1.5 到 3 倍。Duct 会根据 Stripe 核对平台数据，而不是反过来。"}},{"@type":"Question","name":"免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 AGPL 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。哪些会收费。"}}]}
 </script>
 </head>
 <body>
@@ -210,7 +210,7 @@
 </details>
 <details class="faq-item">
 <summary class="faq-q">免费吗？</summary>
-<p class="faq-a">是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 MIT 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<a href="/zh-cn/open-source#pricing">哪些会收费</a>。</p>
+<p class="faq-a">是的。Duct 可免费使用你自己的模型密钥或你已有的 ChatGPT 套餐，核心部分采用 AGPL 许可。付费套餐稍后会捆绑模型；目前开源的部分不会转为付费。<a href="/zh-cn/open-source#pricing">哪些会收费</a>。</p>
 </details>
 </div>
 </div>

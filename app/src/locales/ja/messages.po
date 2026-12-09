@@ -95,6 +95,16 @@ msgstr "{0, plural, other {# 呼び出し}}"
 msgid "{0, plural, one {# change to approve} other {# changes to approve}}"
 msgstr "{0, plural, other {# 件の変更を承認する}}"
 
+#. placeholder {0}: approvable.length
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{0, plural, one {# change} other {# changes}}"
+msgstr "{0, plural, one {# 件の変更} other {# 件の変更}}"
+
+#. placeholder {0}: tally.unchecked
+#: src/components/workspace/ActivityRow.jsx
+msgid "{0, plural, one {# could not be checked} other {# could not be checked}}"
+msgstr "{0, plural, one {# 件をチェックできませんでした} other {# 件をチェックできませんでした}}"
+
 #. placeholder {0}: notice.count
 #: src/components/content/DailyDraftsReminder.jsx
 msgid "{0, plural, one {# draft ready} other {# drafts ready}}"
@@ -105,10 +115,25 @@ msgstr "{0, plural, one {# 件の下書きが準備完了} other {# 件の下書
 msgid "{0, plural, one {# draft waiting for you} other {# drafts waiting for you}}"
 msgstr "{0, plural, one {# 件の下書きがあなたを待っています} other {# 件の下書きがあなたを待っています}}"
 
+#. placeholder {0}: facts.failed
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {# failed} other {# failed}}"
+msgstr "{0, plural, one {# 件失敗} other {# 件失敗}}"
+
 #. placeholder {0}: -row.change
 #: src/components/content/PlanStrategy.jsx
 msgid "{0, plural, one {# fewer than last plan} other {# fewer than last plan}}"
 msgstr "{0, plural, other {# 前回のプランより少ない}}"
+
+#. placeholder {0}: tally.matched
+#: src/components/workspace/ActivityRow.jsx
+msgid "{0, plural, one {# figure matches its source} other {# figures match their sources}}"
+msgstr "{0, plural, one {# 件の数値がソースと一致} other {# 件の数値がソースと一致}}"
+
+#. placeholder {0}: tally.matched
+#: src/components/workspace/ActivityRow.jsx
+msgid "{0, plural, one {# figure matches its source} other {All # figures match their sources}}"
+msgstr "{0, plural, one {# 件の数値がソースと一致} other {全 # 件の数値がソースと一致}}"
 
 #. placeholder {0}: audit.findings
 #: src/components/insights/desk/DeskReports.jsx
@@ -155,6 +180,11 @@ msgstr "{0, plural, other {# プル}}"
 msgid "{0, plural, one {# source} other {# sources}}"
 msgstr "{0, plural, other {# ソース}}"
 
+#. placeholder {0}: facts.steps
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {# step} other {# steps}}"
+msgstr "{0, plural, one {# ステップ} other {# ステップ}}"
+
 #. placeholder {0}: wins.length
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{0, plural, one {# thing to leave alone} other {# things to leave alone}}"
@@ -185,6 +215,11 @@ msgstr "{0, plural, other {Duct はこれを # 回記録しました}}"
 msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
 msgstr "{0, plural, other {その日に#回実行}}"
 
+#. placeholder {0}: facts.sources.length
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {Read # source} other {Read # sources}}"
+msgstr "{0, plural, one {# 件のソースを読み込み} other {# 件のソースを読み込み}}"
+
 #. placeholder {0}: catalog.total
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "{0, plural, one {Search # source} other {Search # sources}}"
@@ -197,8 +232,8 @@ msgstr "{0, plural, one {他のパブリッシャーからさらに#件表示} o
 
 #. placeholder {0}: more.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Show # more} other {Show # more}}"
-msgstr "{0, plural, other {# 件をさらに表示}}"
+#~ msgid "{0, plural, one {Show # more} other {Show # more}}"
+#~ msgstr "{0, plural, other {# 件をさらに表示}}"
 
 #. placeholder {0}: group.items.length
 #: src/components/content/PlanList.jsx
@@ -212,8 +247,8 @@ msgstr "{0, plural, other {全#枚のスライドの公開準備が完了しま�
 
 #. placeholder {0}: items.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
-msgstr "{0, plural, other {# 件の項目を処理中}}"
+#~ msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
+#~ msgstr "{0, plural, other {# 件の項目を処理中}}"
 
 #. placeholder {0}: res.tools
 #: src/components/connections/McpConnectDialog.jsx
@@ -314,9 +349,29 @@ msgstr "{agent} は接続済みです"
 msgid "{agent} wasn't connected"
 msgstr "{agent} は接続されませんでした"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{amount} a day"
+msgstr "1日あたり {amount}"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "{applied} applied, {failed} didn't"
 msgstr "{applied}件適用、{failed}件失敗"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{appliedCount, plural, one {# change applied automatically} other {# changes applied automatically}}"
+msgstr "{appliedCount, plural, one {# 件の変更を自動適用しました} other {# 件の変更を自動適用しました}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{appliedCount, plural, one {# change applied} other {# changes applied}}"
+msgstr "{appliedCount, plural, one {# 件の変更を適用しました} other {# 件の変更を適用しました}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{appliedCount} of {total} changes applied"
+msgstr "{appliedCount} / {total} 件の変更を適用済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
+msgstr "{total} 件中 {appliedCount} 件の変更を適用しました。適用されなかった理由は以下に表示されています。"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
@@ -349,6 +404,10 @@ msgstr "{changed, plural, other {Ductは#日に変更を提案しています。
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "{charCount, plural, one {# char} other {# chars}}"
 #~ msgstr "{charCount, plural, other {# 文字}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{chosenCount, plural, one {Approve # change} other {Approve # changes}}"
+msgstr "{chosenCount, plural, one {# 件の変更を承認する} other {# 件の変更を承認する}}"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
@@ -418,6 +477,10 @@ msgstr "{count, plural, other {選択した#件のプロジェクト}}"
 #: src/components/content/FeedSummary.jsx
 #~ msgid "{count, plural, one {# source} other {# sources}}"
 #~ msgstr "{count, plural, other {# 件のソース}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{count, plural, one {Apply # change} other {Apply # changes}}"
+msgstr "{count, plural, one {# 件の変更を適用する} other {# 件の変更を適用する}}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
@@ -542,6 +605,14 @@ msgstr "{found, plural, one {# 件の指摘事項} other {# 件の指摘事項}}
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} ～ {to}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{goingCount, plural, one {Apply # change} other {Apply # changes}}"
+msgstr "{goingCount, plural, one {# 件の変更を適用する} other {# 件の変更を適用する}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{goingCount, plural, one {Approve # change} other {Approve # changes}}"
+msgstr "{goingCount, plural, one {# 件の変更を承認する} other {# 件の変更を承認する}}"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{got} of {total} could say what it told them."
@@ -733,6 +804,14 @@ msgstr "{linkedHere, plural, other {# アカウント}}（{primaryLabel}経由�
 msgid "{llmsLines} lines"
 msgstr "{llmsLines} 行"
 
+#: src/components/workspace/WorkBurst.jsx
+msgid "{matched, plural, one {the figure matches} other {all # figures match}}"
+msgstr "{matched, plural, one {数値が一致} other {全 # 件の数値が一致}}"
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "{matched} of {total} figures checked"
+msgstr "{matched} / {total} 件の数値をチェック済み"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{maxDays, plural, one {Up to # post} other {Up to # posts}}"
 msgstr "{maxDays, plural, one {最大#件の投稿} other {最大#件の投稿}}"
@@ -773,6 +852,10 @@ msgstr "{more, plural, one {他 # ページ} other {他 # ページ}}"
 msgid "{ms} ms to the first byte"
 msgstr "最初のバイトまで{ms}ミリ秒"
 
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "{n, plural, one {# more waiting} other {# more waiting}}"
+msgstr "{n, plural, one {他 # 件が待機中} other {他 # 件が待機中}}"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
 msgstr "{n} 文字"
@@ -805,6 +888,10 @@ msgstr "{name} が完了しました"
 msgid "{name} is not on this computer"
 msgstr "{name} はこのコンピューター上にありません"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} is working"
+msgstr "{name} が作業中"
+
 #: src/hooks/useAgentNotifications.js
 msgid "{name} needs your input"
 msgstr "{name} に入力が必要です"
@@ -828,6 +915,10 @@ msgstr "{name} プレビュー"
 #: src/hooks/useAgentNotifications.js
 msgid "{name} ran into a problem"
 msgstr "{name} で問題が発生しました"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "{name} reported back"
+msgstr "{name} が報告しました"
 
 #: src/components/workspace/ChatInput.jsx
 msgid "{name} was not attached — send images, PDFs or text files."
@@ -1047,8 +1138,8 @@ msgid "{ready} of {total} slides ready · slide {nextN} needs a picture"
 msgstr "{total}枚中{ready}枚のスライドの準備完了 · スライド{nextN}に画像が必要です"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "{ready} of {total} will apply · {blocked, plural, one {# needs a person} other {# need a person}}"
-msgstr "{ready} / {total} が適用されます · {blocked, plural, other {# 人による対応が必要}}"
+#~ msgid "{ready} of {total} will apply · {blocked, plural, one {# needs a person} other {# need a person}}"
+#~ msgstr "{ready} / {total} が適用されます · {blocked, plural, other {# 人による対応が必要}}"
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "{recalledCount, plural, one {Recalled # memory} other {Recalled # memories}}"
@@ -1323,6 +1414,10 @@ msgstr "{waiting} 件があなたを待っています"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {ほかに確認したい項目が1件あります。} other {ほかに確認したい項目が#件あります。}}"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{where} · Approved, not applied yet"
+msgstr "{where} · 承認済み、未適用"
+
 #: src/components/GoogleAdsReport.js
 msgid "{windowCurrent} vs {windowPrevious}"
 msgstr "{windowCurrent} 対 {windowPrevious}"
@@ -1395,6 +1490,10 @@ msgstr "↺ もう一度試す"
 #: src/components/ProjectSwitcher.jsx
 msgid "+ New project"
 msgstr "+ 新しいプロジェクト"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "+{more} more"
+msgstr "さらに +{more} 件"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "×{n}"
@@ -1525,12 +1624,12 @@ msgstr "<0>日時:</0> {occurredAt}"
 #~ msgstr "約3分"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
-msgstr "⛔ 承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
+#~ msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
+#~ msgstr "⛔ 承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Guardrail: {rule}"
-msgstr "⛔ ガードレール: {rule}"
+#~ msgid "⛔ Guardrail: {rule}"
+#~ msgstr "⛔ ガードレール: {rule}"
 
 #: src/components/workspace/CodeBlock.jsx
 msgid "✓ copied"
@@ -1697,6 +1796,10 @@ msgid "A guess until it has been tested on five of your published posts."
 msgstr "公開済みの投稿5件でテストされるまでは推測に過ぎません。"
 
 #: src/components/workspace/ActivityRow.jsx
+msgid "A helper"
+msgstr "ヘルパー"
+
+#: src/components/workspace/ActivityRow.jsx
 msgid "A helper agent answered"
 msgstr "ヘルパーエージェントが回答しました"
 
@@ -1744,6 +1847,10 @@ msgstr "プロジェクトはサイトから始まります。Ductがそれを�
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "ドラフトエージェントが従うレシピ。適用対象を述べ、その後仕様を記述します。"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A report"
+msgstr "レポート"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr "下書きエージェントが従う、再利用可能なレシピ — スライド構造、キャプションスタイル、画像プロンプトルールなど。"
@@ -1768,6 +1875,10 @@ msgstr "保存した投稿はスライドと数値を保持するので、プラ
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "スケジュールは決まった時刻にエージェントを実行し、結果をあなたの承認待ちとして残します。作成したバックエンドで実行されます。Duct クラウド、またはアプリを開いている間のこのコンピュータです。スリープしていたノート PC は、起動したときに一度だけ追いつきます。"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A scheduled run"
+msgstr "予定された実行"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run failed"
 msgstr "スケジュール実行が失敗しました"
@@ -1783,6 +1894,10 @@ msgstr "スケジュール実行でプランが提案されました"
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run read your work and proposed nothing"
 msgstr "スケジュール実行で作業内容が確認されましたが提案はありませんでした"
+
+#: src/components/activity/ActivityEntry.jsx
+msgid "A scheduled run refreshed a report"
+msgstr "スケジュール実行でレポートを更新しました"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run was cut short"
@@ -1937,7 +2052,6 @@ msgstr "アクティブ"
 
 #: src/app/(app)/activity/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
 msgstr "アクティビティ"
@@ -2253,6 +2367,10 @@ msgstr "{0}件のチェックがすべてパスしました"
 msgid "all accounts"
 msgstr "すべての広告アカウント"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "All activity"
+msgstr "全アクティビティ"
+
 #: src/app/(app)/execute/page.jsx
 msgid "All changes"
 msgstr "すべての変更"
@@ -2275,8 +2393,8 @@ msgid "All documents in this thread"
 msgstr "このスレッド内のすべてのドキュメント"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "All notes"
-msgstr "すべてのメモ"
+#~ msgid "All notes"
+#~ msgstr "すべてのメモ"
 
 #: src/components/models/UsagePanel.jsx
 msgid "all on your ChatGPT plan, no key charged"
@@ -2367,6 +2485,10 @@ msgstr "接続されたツールも読み取り、重要な情報をメモリに
 #: src/components/audit/AuditStepProgress.jsx
 msgid "alt ×{missingAlt}"
 msgstr "alt ×{missingAlt}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "always asks you"
+msgstr "常に確認します"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Always say"
@@ -2511,14 +2633,21 @@ msgstr "AppleのAPIアクセスガイド"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applied"
 msgstr "適用済み"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied {decidedAt}."
+msgstr "{decidedAt} に適用しました。"
+
 #: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
 msgid "Applied automatically"
 msgstr "自動的に適用済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied automatically {decidedAt}."
+msgstr "{decidedAt} に自動適用しました。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Applied in part"
@@ -2553,14 +2682,18 @@ msgid "Apply {count, plural, one {# change} other {# changes}} to {connector}?"
 msgstr "{count, plural, one {# 変更} other {# 変更}}を{connector}に適用しますか？"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Apply failed: {applyError}"
-msgstr "適用に失敗しました: {applyError}"
+#~ msgid "Apply failed: {applyError}"
+#~ msgstr "適用に失敗しました: {applyError}"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr "今すぐ適用"
 
-#: src/app/(app)/execute/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Applying"
+msgstr "適用中"
+
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Applying changes…"
 msgstr "変更を適用中…"
 
@@ -2580,12 +2713,12 @@ msgid "Approve"
 msgstr "承認する"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Approve {selectedCount} selected"
-msgstr "{selectedCount} 件を選択済みを承認"
+#~ msgid "Approve {selectedCount} selected"
+#~ msgstr "{selectedCount} 件を選択済みを承認"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "Approve & apply"
-msgstr "承認して適用"
+#~ msgid "Approve & apply"
+#~ msgstr "承認して適用"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Approve a draft and it goes out at its best time. No copying and pasting."
@@ -2615,6 +2748,10 @@ msgstr "承認済み"
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
 msgstr "承認済み — 適用準備完了"
+
+#: src/components/execution/ChangeSetCard.jsx
+#~ msgid "Approved, not applied yet"
+#~ msgstr "承認済み、未適用"
 
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Approved, waiting to run"
@@ -2909,6 +3046,10 @@ msgstr "レビュー待ち"
 msgid "Back"
 msgstr "戻る"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to canvas"
+msgstr "キャンバスに戻る"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Back to Duct's defaults"
 msgstr "Duct のデフォルトに戻す"
@@ -2933,6 +3074,10 @@ msgstr "プロジェクトに戻る"
 #: src/app/(public)/layout.jsx
 msgid "Back to site"
 msgstr "サイトに戻る"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Back to the canvas"
+msgstr "キャンバスに戻る"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -2962,6 +3107,7 @@ msgstr "基本スタイル"
 msgid "Behind the app"
 msgstr "アプリの裏側"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "being written"
 msgstr "作成中"
@@ -3102,6 +3248,10 @@ msgstr "共有プレビューを作成しています…"
 msgid "Building your plan"
 msgstr "プランを作成中"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Built"
+msgstr "作成済み"
+
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Built by"
 #~ msgstr "作成者"
@@ -3214,6 +3364,14 @@ msgstr "Googleに見つけてもらえますか？"
 msgid "Can read"
 msgstr "読み取り可能"
 
+#: src/app/(app)/execute/page.jsx
+msgid "Can’t be applied"
+msgstr "適用できません"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied: none of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr "適用不可: これらの変更は実行できないため、承認する項目がありません。Duct に再試行を依頼してください。"
+
 #: src/components/ConnectionBanner.jsx
 msgid "Can't reach Duct"
 msgstr "Ductに到達できません"
@@ -3245,6 +3403,11 @@ msgstr "キャンセル"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Canonical"
 msgstr "カノニカル"
+
+#: src/components/insights/InsightsWorkspace.jsx
+#: src/lib/navigation.js
+msgid "Canvas"
+msgstr "キャンバス"
 
 #: src/components/content/PostViewport.jsx
 msgid "Caption"
@@ -3313,12 +3476,13 @@ msgstr "サイト全体をブロックしないよう、robots.txtを変更し�
 msgid "change set {id}"
 msgstr "変更セット {id}"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Changes"
@@ -3431,6 +3595,10 @@ msgstr "接続済みツールを確認しました"
 msgid "Checked the numbers"
 msgstr "数値を確認しました"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Checking for a schedule…"
+msgstr "スケジュールを確認しています…"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Checking image descriptions…"
 msgstr "画像の説明を確認しています…"
@@ -3494,6 +3662,10 @@ msgstr "いずれかを選択"
 msgid "Choose repositories on GitHub"
 msgstr "GitHubでリポジトリを選択"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Choose the account in the Toolbox →"
+msgstr "ツールボックスでアカウントを選択 →"
+
 #: src/app/(app)/connections/page.jsx
 msgid "Choose the repositories on GitHub. Duct gets read-only access to those and nothing else."
 msgstr "GitHubでリポジトリを選択してください。Ductには、選択したリポジトリへの読み取り専用アクセスだけが付与されます。"
@@ -3514,6 +3686,14 @@ msgstr "ハッシュタグを選択中…"
 msgid "Chores, CI and tests"
 msgstr "メンテナンス、CI、テスト"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "chose {account}, then pulled {entity}"
+msgstr "{account} を選択し、{entity} を取得しました"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "chose your account, then pulled {entity}"
+msgstr "アカウントを選択し、{entity} を取得しました"
+
 #: src/app/(app)/connections/page.jsx
 msgid "Clarity Data Export API docs"
 msgstr "ClarityデータエクスポートAPIドキュメント"
@@ -3533,6 +3713,10 @@ msgstr "クリア"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Clear filters"
 msgstr "フィルターをクリア"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a part to comment"
+msgstr "コメントする部分をクリック"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -3565,10 +3749,23 @@ msgstr "TikTokをクローン"
 msgid "Cloning a TikTok"
 msgstr "TikTokをクローン中"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "閉じる"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close {title}"
+msgstr "{title} を閉じる"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close a tab to open another session"
+msgstr "別のセッションを開くにはタブを閉じてください"
+
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Close this tab. The session keeps running and stays in Home."
+msgstr "このタブを閉じます。セッションは動き続け、ホームに残ります。"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Closed"
@@ -3621,6 +3818,22 @@ msgstr "Codex 用コマンド"
 #: src/components/settings/AgentAccess.jsx
 msgid "Commands for OpenCode"
 msgstr "OpenCode 用のコマンド"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment"
+msgstr "コメント"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment {n} on {label}"
+msgstr "{label} へのコメント {n}"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Comment on {openLabel}"
+msgstr "{openLabel} へのコメント"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Comment on {pinLabel}"
+msgstr "{pinLabel} へのコメント"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -4193,9 +4406,22 @@ msgstr "記憶できませんでした"
 msgid "Could not save that."
 msgstr "保存できませんでした。"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Could not set the refresh. Try again."
+msgstr "更新を設定できませんでした。もう一度お試しください。"
+
 #: src/app/(start)/start/page.jsx
 msgid "Could only read the front page — the audit will use that"
 msgstr "フロントページのみ読み取れました — 監査ではそれを使用します"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t apply this one. Technical details has the error."
+msgstr "これを適用できませんでした。エラーは技術的詳細に記載されています。"
+
+#: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t be applied. Nothing was changed."
+msgstr "適用できませんでした。変更はありません。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
@@ -4264,6 +4490,10 @@ msgstr "これは読み取れませんでした。フル監査で再度試しま
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
 msgstr "Googleアカウントを読み取れませんでした"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t roll this one back. Technical details has the error."
+msgstr "これをロールバックできませんでした。エラーは技術的詳細に記載されています。"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Couldn't save the plan. Try again."
@@ -4387,8 +4617,8 @@ msgid "Current growth stage (milestone-based)"
 msgstr "現在の成長段階（マイルストーンベース）"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Current state (snapshot before change)"
-msgstr "現在の状態（変更前のスナップショット）"
+#~ msgid "Current state (snapshot before change)"
+#~ msgstr "現在の状態（変更前のスナップショット）"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Currently mapped to {foreignName} — a teammate's connector."
@@ -4618,17 +4848,16 @@ msgid "Describe your brand"
 msgstr "ブランドを説明"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
-msgstr "すべて選択解除（{selectedCount}/{approvableCount}件選択済み）"
+#~ msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "すべて選択解除（{selectedCount}/{approvableCount}件選択済み）"
 
 #: src/lib/connectorCatalog.js
 msgid "Design"
 msgstr "デザイン"
 
 #: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
-msgid "destructive"
-msgstr "破壊的"
+#~ msgid "destructive"
+#~ msgstr "破壊的"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Destructive operations change what is live for every visitor."
@@ -4775,6 +5004,8 @@ msgid "Discover what's working"
 msgstr "何が機能しているかを発見する"
 
 #: src/components/connections/FirstSourceCelebration.jsx
+#: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Dismiss"
 msgstr "閉じる"
@@ -4953,6 +5184,7 @@ msgstr "画像を生成しました"
 msgid "Drop to attach"
 msgstr "ドロップして添付"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5016,6 +5248,10 @@ msgstr "Ductは数値を信頼する前に確認します。"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Duct cloud"
 msgstr "Duct クラウド"
+
+#: src/lib/changeSets.js
+msgid "Duct couldn’t check this change against your account."
+msgstr "Duct はこの変更をアカウントと照合して確認できませんでした。"
 
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
@@ -5084,8 +5320,8 @@ msgstr "DuctはApifyトークンを削除し、あなたのアカウント経由
 #~ msgstr "読者の目に留まりそうなものが見つからなかったため、Duct はモデルを呼び出さず、何も変更しませんでした。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct found nothing worth your time. Enjoy the quiet."
-msgstr "Duct はあなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
+#~ msgid "Duct found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct はあなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -5107,6 +5343,10 @@ msgstr "Duct が現在確認中です。"
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Ductが現在読み込んでいます。その間に最初の質問をしてください。"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Duct is reading your comment…"
+msgstr "Duct がコメントを読んでいます…"
+
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
 msgstr "Duct はあなたの回答を待っています"
@@ -5116,8 +5356,8 @@ msgstr "Duct はあなたの回答を待っています"
 #~ msgstr "Duct は読者の目に留まるものだけを残し、どのストーリーを伝えるか尋ねます。承認するまでプランは変わりません。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
-msgstr "Duct は {lastChecked} に最後に確認しましたが、あなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
+#~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct は {lastChecked} に最後に確認しましたが、あなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
 
 #: src/components/insights/Desk.jsx
 msgid "Duct last looked {since}."
@@ -5126,6 +5366,10 @@ msgstr "Duct が最後に確認したのは {since} です。"
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
 msgstr "Ductには接続が必要です。あなたの作業は保存されており、ここに残っています。"
+
+#: src/lib/changeSets.js
+msgid "Duct needs more access to this account before it can make this change."
+msgstr "Duct がこの変更を行うには、このアカウントへの追加のアクセス権限が必要です。"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -5589,6 +5833,10 @@ msgstr "このプランのすべての投稿には下書きがあります。"
 msgid "Every post, every account"
 msgstr "すべての投稿、すべてのアカウント"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "このセッションが書くレポートとブリーフはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
+
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct が作成するすべてのレポートはここに保存され、各バージョンが保持されます。"
@@ -5739,7 +5987,6 @@ msgstr "失敗"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/execution/ChangeSetCard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 #: src/components/workspace/ActivityRow.jsx
@@ -5982,8 +6229,12 @@ msgid "Forget \"{title}\"?"
 msgstr "「{title}」を忘れますか？"
 
 #: src/components/workspace/MemoryRows.jsx
-msgid "Forgotten."
-msgstr "忘れました。"
+msgid "Forgotten"
+msgstr "忘却済み"
+
+#: src/components/workspace/MemoryRows.jsx
+#~ msgid "Forgotten."
+#~ msgstr "忘れました。"
 
 #: src/components/content/PlanChanges.jsx
 #: src/components/content/SynthesisPanel.jsx
@@ -6031,6 +6282,10 @@ msgstr "創業者 / CEO"
 msgid "Frame size"
 msgstr "フレームサイズ"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Frames on this canvas"
+msgstr "このキャンバスのフレーム"
+
 #: src/lib/userProfile.js
 msgid "Français"
 msgstr "Français"
@@ -6046,6 +6301,10 @@ msgstr "無料で、アカウントは不要です。"
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "無料、アカウント不要、他の接続もなし。"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Fresh numbers every Monday."
+msgstr "毎週月曜に新しい数値で。"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Friendly"
@@ -6336,6 +6595,10 @@ msgstr "おはようございます、{name}"
 msgid "Google Ads"
 msgstr "Google Ads"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Google Ads costs me $1,500 a month. When do I stop?"
+msgstr "Google Ads に月 1,500 ドルかかっています。いつやめるべきですか？"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads、GA4、またはMixpanel。これはすべてを変えるステップです。見えない数値は確認できません。"
@@ -6431,6 +6694,7 @@ msgstr "{accountName}のデータに基づいています"
 #~ msgid "Growth"
 #~ msgstr "グロース"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
 msgstr "グロースブリーフ"
@@ -6576,10 +6840,11 @@ msgid "Hide {rightText}"
 msgstr "{rightText}を非表示にする"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Hide activity"
-msgstr "アクティビティを非表示"
+#~ msgid "Hide activity"
+#~ msgstr "アクティビティを非表示"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Hide changes"
 msgstr "変更を非表示にする"
 
@@ -6875,16 +7140,16 @@ msgid "in your second color"
 msgstr "セカンダリカラーで"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Include {name}"
-msgstr "{name}を含める"
+#~ msgid "Include {name}"
+#~ msgstr "{name}を含める"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Included"
 msgstr "含まれています"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "Includes a change that always waits for you. It can be rolled back from here."
-msgstr "常に承認を待つ変更が含まれています。ここからロールバックできます。"
+#~ msgid "Includes a change that always waits for you. It can be rolled back from here."
+#~ msgstr "常に承認を待つ変更が含まれています。ここからロールバックできます。"
 
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "Includes a pause. It can be rolled back from here."
@@ -7178,6 +7443,10 @@ msgstr "アプリを閉じるまでのみ保持され、あなたなしで実行
 msgid "Kept:"
 msgstr "保持されたもの:"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Key event"
+msgstr "キーイベント"
+
 #: src/lib/growthReportCopy.js
 msgid "Key events over the period"
 msgstr "期間中の主要イベント"
@@ -7314,6 +7583,10 @@ msgstr "このプロジェクトを離れる"
 #: src/components/ProjectMembers.jsx
 msgid "Leave this project?"
 msgstr "このプロジェクトを離れますか？"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Left out:"
+msgstr "対象外:"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Let Claude Code, Codex or Cursor set up your projects from the repo you are working in."
@@ -7463,6 +7736,10 @@ msgstr "読み込み中"
 msgid "Loading {many}…"
 msgstr "{many}を読み込み中…"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Loading {title}"
+msgstr "{title} を読み込み中"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Loading accounts"
 msgstr "アカウントを読み込み中"
@@ -7557,6 +7834,12 @@ msgstr "アーティファクトを読み込み中"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Loading the brief"
 msgstr "ブリーフを読み込み中"
+
+#: src/app/(app)/canvas/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/canvas/CanvasWorkspace.jsx
+msgid "Loading the canvas"
+msgstr "キャンバスを読み込み中"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
@@ -7728,6 +8011,10 @@ msgstr "保存されたキーで画像を生成します。プロバイダーか
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
 msgstr "動画クリップを作成中"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Manage"
+msgstr "管理"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Manage Apify in Toolbox"
@@ -8167,7 +8454,10 @@ msgstr "要修正"
 #~ msgstr "要改善"
 
 #: src/components/audit/PreviousAudits.jsx
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskQueue.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
 msgstr "あなたが必要です"
@@ -8238,6 +8528,10 @@ msgstr "新規プロジェクト"
 msgid "New project — audit a site"
 msgstr "新規プロジェクト — サイトを監査"
 
+#: src/components/canvas/CanvasTabs.jsx
+msgid "New session"
+msgstr "新しいセッション"
+
 #: src/components/insights/desk/DeskComposer.jsx
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/ContextRing.jsx
@@ -8304,6 +8598,10 @@ msgstr "「{query}」に一致する{many}はありません。"
 #: src/components/connections/ProjectEntitySelect.jsx
 msgid "No {many} reachable with this connection."
 msgstr "この接続で到達可能な{many}はありません。"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "no account chosen yet"
+msgstr "アカウントがまだ選択されていません"
 
 #: src/app/(start)/start/page.jsx
 msgid "No account needed. Nothing is sent anywhere but your own model provider."
@@ -8668,6 +8966,10 @@ msgstr "{total} 件の投稿はどれも公開されませんでした。必要�
 msgid "None of these — start a new one"
 msgstr "これら以外 — 新しいものを開始する"
 
+#: src/components/execution/ChangeSetCard.jsx
+#~ msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+#~ msgstr "どの変更も進められないため、承認するものはありません。Ductに再試行を依頼してください。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "転送はありません"
@@ -8692,6 +8994,10 @@ msgstr "まだありません。Ductはあなたが何で知られたいかを�
 msgid "North Star metric"
 msgstr "ノーススターメトリック"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not a key event"
+msgstr "キーイベント以外"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Not a key we can use"
 msgstr "使用できないキーです"
@@ -8714,8 +9020,8 @@ msgstr "現在利用できません。"
 #~ msgstr "未確認"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "Not confirmed yet"
-msgstr "未確認"
+#~ msgid "Not confirmed yet"
+#~ msgstr "未確認"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -8745,6 +9051,10 @@ msgstr "見つかりません"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Not granted"
 msgstr "許可されていません"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not included"
+msgstr "対象外"
 
 #: src/lib/contentEnums.js
 msgid "Not interesting"
@@ -8863,7 +9173,6 @@ msgstr "真実ではない"
 #~ msgstr "注記"
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/insights/desk/DeskQueue.jsx
 msgid "Notes"
 msgstr "注記"
 
@@ -8960,6 +9269,10 @@ msgstr "現在、何も接続されていません。"
 msgid "Nothing is connected yet."
 msgstr "まだ何も接続されていません。"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
+msgstr "予定はありません。毎週月曜日、作業を始める前に週次ブリーフが届きます。"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Nothing is waiting for you."
 msgstr "あなたを待っているものはありません。"
@@ -8995,6 +9308,10 @@ msgstr "投稿にするほどの新しい内容はまだありません"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Nothing new, no model call"
 msgstr "新しい内容なし、モデル呼び出しなし"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Nothing on the canvas yet"
+msgstr "キャンバスにはまだ何もありません"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Nothing picked = any media"
@@ -9085,8 +9402,8 @@ msgid "Nothing yet today"
 msgstr "本日はまだありません"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
-msgstr "まだ何もありません。すべての同期、チェック、変更はここに記録されます。何が見つかったか、そして元に戻す方法も含まれます。"
+#~ msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
+#~ msgstr "まだ何もありません。すべての同期、チェック、変更はここに記録されます。何が見つかったか、そして元に戻す方法も含まれます。"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Nothing yet. Fill in project settings, run an audit or ask the agent a question: what it learns lands here for you to keep or dismiss."
@@ -9123,6 +9440,11 @@ msgstr "今"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Now"
 msgstr "今"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgctxt "happening at this moment"
+msgid "Now"
+msgstr "現在"
 
 #: src/lib/mcpServers.js
 msgid "Now asks for a sign-in"
@@ -9191,6 +9513,10 @@ msgstr "Ollamaが応答していないか、ツールを呼び出せるモデル
 #: src/components/AppSidebar.jsx
 msgid "On"
 msgstr "オン"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "On <0>{openLabel}</0>"
+msgstr "<0>{openLabel}</0> について"
 
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
@@ -9314,6 +9640,10 @@ msgstr "1文"
 msgid "One sentence on what you do."
 msgstr "あなたの業務内容を一行で。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+msgstr "1 つのセッションがツールを読み、レポートを書き、修正を提案します。書いたものはすべてこのページに並び、どの部分もクリックして直せます。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "One site or account. Everything I check hangs off it."
 #~ msgstr "1つのサイトまたはアカウント。私がチェックするすべてはそれに紐づいています。"
@@ -9374,6 +9704,10 @@ msgstr "{projectName}のみ"
 msgid "Only on days with no draft yet."
 msgstr "まだ下書きがない日のみ。"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Only one account fits, so Duct used {account} and saved it to this project."
+msgstr "該当するアカウントが1つのみのため、Duct は {account} を使用してこのプロジェクトに保存しました。"
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Only the ones I pick"
 msgstr "選択したもののみ"
@@ -9426,6 +9760,10 @@ msgstr "{name}を開く"
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Open {scheduler} →"
 #~ msgstr "{scheduler} を開く →"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open {title}"
+msgstr "{title} を開く"
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "Open {vendor}"
@@ -9501,6 +9839,10 @@ msgstr "投稿を開く"
 msgid "Open report"
 msgstr "レポートを開く"
 
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Open sessions"
+msgstr "開いているセッション"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "コマンドパレットを開く"
@@ -9524,6 +9866,10 @@ msgstr "プランボードを開く"
 #: src/components/workspace/MemoryRows.jsx
 msgid "Open the project timeline"
 msgstr "プロジェクトタイムラインを開く"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Open the report"
+msgstr "レポートを開く"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Open the run"
@@ -9561,6 +9907,10 @@ msgstr "再試行するために開く"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "{dayLabel}の週を開く"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Open: versions, download, full screen"
+msgstr "開く：バージョン、ダウンロード、全画面"
 
 #: src/components/connections/logos.jsx
 msgid "OpenAI"
@@ -9699,6 +10049,10 @@ msgstr "または、他のエージェントにこのヘッダーを同じアド
 msgid "or paste an API key"
 msgstr "またはAPIキーを貼り付ける"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Or pick one up"
+msgstr "または続きから"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
 msgstr "またはChatGPTプランを使用する"
@@ -9831,7 +10185,7 @@ msgstr "ペインポイント、目標、モチベーション..."
 msgid "Partially applied"
 msgstr "部分的に適用済み"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Partly applied"
 msgstr "部分的に適用済み"
 
@@ -9908,6 +10262,7 @@ msgstr "一時停止"
 msgid "Pause remembering"
 msgstr "メモリを一時停止する"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Paused"
 msgstr "一時停止中"
@@ -10286,8 +10641,7 @@ msgstr "設定"
 msgid "Preview"
 msgstr "プレビュー"
 
-#: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Preview failed: {previewError}"
 msgstr "プレビューに失敗しました: {previewError}"
 
@@ -10496,8 +10850,8 @@ msgid "Proposed changes to the plan"
 msgstr "プランへの変更案"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Proposed target + payload"
-msgstr "提案されたターゲット + ペイロード"
+#~ msgid "Proposed target + payload"
+#~ msgstr "提案されたターゲット + ペイロード"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Protect the edge"
@@ -10632,8 +10986,8 @@ msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
 msgstr "レイジクリック、デッドクリック、クイックバック、スクリプトエラー（ページごと）。"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "ran on its own"
-msgstr "自動実行されました"
+#~ msgid "ran on its own"
+#~ msgstr "自動実行されました"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Ran, proposed nothing"
@@ -10667,6 +11021,10 @@ msgstr "{count}ページを読み込みました"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read a memory"
 msgstr "メモリを読み込みました"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Read all of it"
+msgstr "すべて読む"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Read and write pages in your Notion workspace."
@@ -10871,7 +11229,7 @@ msgstr "実際のサインアップ数：118件、164件ではありません。
 #~ msgid "Real upgrades: 13, not 36."
 #~ msgstr "実際のアップグレード: 13、36ではありません。"
 
-#: src/components/workspace/AgentChat.jsx
+#: src/components/workspace/Reasoning.jsx
 msgid "Reasoning"
 msgstr "推論中"
 
@@ -10998,6 +11356,18 @@ msgstr "数値を更新"
 #~ msgid "Refresh report"
 #~ msgstr "レポートを更新"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refresh weekly"
+msgstr "毎週更新"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Refreshed the report"
+msgstr "レポートを更新しました"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, with this week's numbers."
+msgstr "毎週{day}の{time}に、その週の数値で更新します。"
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr "ライブデータを更新中..."
@@ -11010,14 +11380,13 @@ msgstr "更新中..."
 msgid "Region"
 msgstr "地域"
 
-#: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Reject"
 msgstr "却下"
 
 #: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
 msgid "Rejected"
 msgstr "却下済み"
 
@@ -11089,13 +11458,17 @@ msgstr "このキーをDuctに記憶する"
 #~ msgid "Remember this session"
 #~ msgstr "このセッションを記憶する"
 
+#: src/components/workspace/MemoryRows.jsx
+msgid "Remembered"
+msgstr "記憶済み"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remembered ✓"
 msgstr "記憶済み ✓"
 
 #: src/components/workspace/MemoryRows.jsx
-msgid "Remembered:"
-msgstr "記憶済み:"
+#~ msgid "Remembered:"
+#~ msgstr "記憶済み:"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Remembering is paused. Nothing new is saved; everything below stays readable and still reaches the agents."
@@ -11173,6 +11546,10 @@ msgstr "{providerName}キーを削除しますか？"
 msgid "removed"
 msgstr "削除"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Removed"
+msgstr "削除済み"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Rendered a slide"
 msgstr "スライドをレンダリング"
@@ -11205,6 +11582,10 @@ msgstr "{endedOn}に置き換え済み"
 msgid "Replaces:"
 msgstr "置き換え:"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Reply"
+msgstr "返信"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
 msgstr "返信{n}"
@@ -11228,6 +11609,10 @@ msgstr "バグを報告"
 #: src/components/audit/ShareReport.jsx
 msgid "Report link"
 msgstr "レポートリンク"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "Report refresh"
+msgstr "レポートの更新"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Report template"
@@ -11337,6 +11722,10 @@ msgstr "リセット中…"
 msgid "Resize panes"
 msgstr "ペインのサイズを変更"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "Resolve"
+msgstr "解決"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Resolved: {resolvedFindings}"
 msgstr "解決済み: {resolvedFindings}"
@@ -11365,7 +11754,7 @@ msgstr "スライドの以前のバージョンを復元しました"
 msgid "Restricted API key"
 msgstr "制限付きAPIキー"
 
-#: src/app/(app)/execute/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "結果"
@@ -11547,6 +11936,7 @@ msgstr "robots.txtがすべてのクローラーを締め出しています"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Roll back"
 msgstr "ロールバック"
 
@@ -11559,22 +11949,33 @@ msgid "Rollback asked for"
 msgstr "ロールバック要求済み"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback failed: {rollbackError}"
-msgstr "ロールバックに失敗しました: {rollbackError}"
+#~ msgid "Rollback failed: {rollbackError}"
+#~ msgstr "ロールバックに失敗しました: {rollbackError}"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback result"
-msgstr "ロールバック結果"
+#~ msgid "Rollback result"
+#~ msgstr "ロールバック結果"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back"
 msgstr "ロールバック済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolled back {decidedAt}. Your account is as it was before."
+msgstr "{decidedAt} にロールバックされました。アカウントは以前の状態に戻っています。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Rolled back {decidedWhen}"
+msgstr "{decidedWhen} にロールバックしました"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Rolled back in part"
 msgstr "一部ロールバック済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolling back puts these back the way they were."
+msgstr "ロールバックすると、これらは元の状態に戻ります。"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -11645,6 +12046,7 @@ msgstr "これらをターミナルで実行してください。2番目のコ�
 msgid "Run this in your terminal."
 msgstr "ターミナルでこれを実行します。"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Running"
 msgstr "実行中"
@@ -11738,6 +12140,10 @@ msgstr "セールス主導"
 #: src/lib/projectsApi.js
 msgid "Same allowlist as Assisted, fewer questions; assumptions go in the brief."
 msgstr "Assisted と同じ許可リストで、質問は少なく、前提条件はブリーフに含まれます。"
+
+#: src/components/insights/ReportSchedule.jsx
+#~ msgid "Same sections, fresh numbers, every Monday."
+#~ msgstr "同じセクションを、毎週月曜に新しい数値で。"
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -11936,6 +12342,10 @@ msgstr "トレンドのサウンドとフックをスキャン中…"
 msgid "Scatter"
 msgstr "散布図"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Schedule a brief"
+msgstr "ブリーフをスケジュール"
+
 #: src/components/content/PublishModal.jsx
 msgid "Schedule for"
 msgstr "予約日時"
@@ -11953,6 +12363,7 @@ msgid "scheduled"
 msgstr "スケジュール済み"
 
 #: src/app/(app)/scheduled/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/contentEnums.js
 #: src/lib/contentSchedule.js
@@ -12185,6 +12596,10 @@ msgstr "セキュリティチェックの読み込みに失敗しました。更
 msgid "Security verification"
 msgstr "セキュリティ認証"
 
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "See all {total}"
+msgstr "全 {total} 件を表示"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "すべての投稿の成果を確認"
@@ -12226,8 +12641,8 @@ msgstr "プランを表示するには、サイドバーでプロジェクトを
 #~ msgstr "設定を編集するか、既存のプロジェクトを安全に管理するには、プロジェクトを選択してください。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Select all ({selectedCount}/{approvableCount} selected)"
-msgstr "すべて選択 ({selectedCount}/{approvableCount} 選択済み)"
+#~ msgid "Select all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "すべて選択 ({selectedCount}/{approvableCount} 選択済み)"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Select business model..."
@@ -12289,6 +12704,10 @@ msgstr "クラッシュレポートと利用状況データを送信"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "招待を送信"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Send to Duct"
+msgstr "Duct に送信"
 
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
@@ -12551,6 +12970,7 @@ msgid "Show all {count}"
 msgstr "すべて表示 {count}"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Show changes"
 msgstr "変更を表示"
 
@@ -13082,6 +13502,10 @@ msgstr "GitHubでDuctに星を付ける"
 msgid "Star on GitHub"
 msgstr "GitHubで星を付ける"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Start"
+msgstr "開始"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "新しい会話を開始"
@@ -13168,8 +13592,8 @@ msgid "Still connecting to the session — try again in a moment."
 msgstr "セッションに接続中です。しばらくしてからもう一度お試しください。"
 
 #: src/components/insights/Desk.jsx
-msgid "Still open"
-msgstr "未解決"
+#~ msgid "Still open"
+#~ msgstr "未解決"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Still reading…"
@@ -13199,6 +13623,10 @@ msgstr "停止済み"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "stopped by a restart"
 msgstr "再起動により停止"
+
+#: src/lib/changeSets.js
+msgid "Stopped by your guardrail: “{rule}”"
+msgstr "ガードレールにより停止されました: “{rule}”"
 
 #: src/lib/agentHistory.js
 msgid "Stopped here — the turn was interrupted."
@@ -13446,6 +13874,10 @@ msgstr "teammate@company.com"
 msgid "Technical"
 msgstr "テクニカル"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Technical details"
+msgstr "技術的詳細"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Tell us who you are and what you do. This anchors every audit and report we generate."
 msgstr "お客様がどのような方で、何をされているか教えてください。これは、当社が生成するすべての監査とレポートの基礎となります。"
@@ -13529,6 +13961,10 @@ msgstr "接続できませんでした。しばらくしてからもう一度お
 #: src/app/(app)/connections/page.jsx
 msgid "That didn't disconnect. Try again."
 msgstr "接続を解除できませんでした。もう一度お試しください。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr "処理を完了できませんでした。接続を確認して再試行してください。"
 
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
@@ -13808,6 +14244,10 @@ msgstr "モデルプロバイダーがエラーを返しました。もう一度
 msgid "The model took too long to answer. Try again."
 msgstr "モデルの応答に時間がかかりすぎました。もう一度お試しください。"
 
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the new numbers did not fit the report"
+msgstr "新しい数値がレポートに合いませんでした"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "The next plan leans on your own best posts and posting times."
 msgstr "次のプランは、あなた自身の好成績の投稿と投稿時間をもとに作られます。"
@@ -13875,6 +14315,14 @@ msgstr "準備ができたら返信できます。"
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "The report could not be written."
 #~ msgstr "レポートを作成できませんでした。"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "The report it refreshed is gone. Delete this schedule, or ask for the report again."
+msgstr "更新対象のレポートが削除されました。このスケジュールを削除するか、レポートをもう一度依頼してください。"
+
+#: src/components/schedules/ScheduleCard.jsx
+msgid "the report was deleted"
+msgstr "レポートが削除されました"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The research agent cites what you saved when it proposes topics."
@@ -13951,6 +14399,10 @@ msgstr "シグナル、その背後にある数値、次に何をすべきか"
 #: src/app/(start)/start/page.jsx
 msgid "The site answered <0>{httpStatus}</0> to our crawler, so this audit will be thin — it may sit behind a bot wall."
 msgstr "サイトがクローラーに<0>{httpStatus}</0>と応答したため、この監査は内容が薄くなります — ボットウォールの背後にある可能性があります。"
+
+#: src/components/audit/AuditReport.jsx
+msgid "the site audit report"
+msgstr "サイト監査レポート"
 
 #: src/components/content/StyleGallery.jsx
 msgid "the slide styles"
@@ -14074,14 +14526,19 @@ msgid "Thinking"
 msgstr "思考"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Thinking · {seconds}s"
-msgstr "思考中 · {seconds}秒"
+#~ msgid "Thinking · {seconds}s"
+#~ msgstr "思考中 · {seconds}秒"
+
+#: src/components/workspace/Reasoning.jsx
+msgid "Thinking · {took}s"
+msgstr "思考中 · {took}秒"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Thinking: {label}"
 #~ msgstr "思考中: {label}"
 
 #: src/components/workspace/AgentChat.jsx
+#: src/components/workspace/Reasoning.jsx
 msgid "Thinking…"
 msgstr "思考中…"
 
@@ -14108,6 +14565,10 @@ msgstr "このブラウザでは動画を保存できません。Chrome また�
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
 msgstr "これには1分ほどかかる場合があります。"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
+msgstr "これを適用できません: どの変更も実行できません。チャットで Duct に再提案を依頼してください。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "This computer"
@@ -14208,6 +14669,10 @@ msgstr "今月の上限に達した"
 #: src/app/(app)/execute/page.jsx
 msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "これはライブアカウントを変更します。適用された変更はロールバックハンドルを記録します。"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "This one could not be loaded. Open it to try again."
+msgstr "読み込めませんでした。開いてもう一度お試しください。"
 
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
@@ -14364,6 +14829,10 @@ msgstr "このバージョンのDuctではサインインを完了できませ�
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "この動画のテキストはテンプレートが想定する形式ではないため、表示されません。"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr "これは他の場所ですでに決定されました。カードに現在の状態が表示されています。"
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr "今週"
@@ -14377,8 +14846,12 @@ msgid "Those numbers didn’t save. Check them and try again."
 msgstr "数値が保存されませんでした。確認してもう一度お試しください。"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Thought for {seconds}s"
-msgstr "{seconds}秒間思考しました"
+#~ msgid "Thought for {seconds}s"
+#~ msgstr "{seconds}秒間思考しました"
+
+#: src/components/workspace/Reasoning.jsx
+msgid "Thought for {took}s"
+msgstr "{took}秒間思考しました"
 
 #: src/components/connections/BringAnyTool.jsx
 msgid "Thousands of tools have an MCP server, and Duct’s chat can use any of them. Find yours by name, or paste its address."
@@ -14531,6 +15004,7 @@ msgstr "信頼性シグナル"
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "再試行"
@@ -14660,13 +15134,19 @@ msgstr "根拠のない通説"
 #~ msgid "Unspecified industry"
 #~ msgstr "未指定の業界"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Untitled"
 msgstr "無題"
 
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
 msgstr "無題の変更セット"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Untitled document"
+msgstr "無題のドキュメント"
 
 #: src/components/content/PostCard.jsx
 #: src/components/content/PostViewport.jsx
@@ -14678,12 +15158,17 @@ msgstr "無題の投稿"
 msgid "Untitled project"
 msgstr "無題のプロジェクト"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Untitled session"
+msgstr "無題のセッション"
+
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled thread"
 msgstr "無題のスレッド"
 
-#: src/components/insights/Desk.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Up next"
 msgstr "次"
 
@@ -14859,6 +15344,7 @@ msgstr "v{0}"
 msgid "v{id} — {label}"
 msgstr "v{id} — {label}"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version}"
 msgstr "v{version}"
@@ -14874,6 +15360,10 @@ msgstr "v{version} — {label}"
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "v{version} · {versionCount, plural, one {# version} other {# versions}}"
 #~ msgstr "v{version} · {versionCount, plural, one {# バージョン} other {# バージョン}}"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "v{version} · {when}"
+msgstr "v{version} · {when}"
 
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version} of {versionCount}"
@@ -15044,7 +15534,6 @@ msgid "Waiting for agent…"
 msgstr "エージェントを待機中…"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/execution/ChangeSetCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
 msgstr "あなたを待機中"
@@ -15107,6 +15596,10 @@ msgstr "視聴"
 #: src/components/content/PostMetricsForm.jsx
 msgid "Watched to the end (%)"
 msgstr "最後まで視聴 (%)"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Watching"
+msgstr "監視中"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Ways to start"
@@ -15186,6 +15679,10 @@ msgstr "{from} の週"
 msgid "Weekdays at {time}, {zone}"
 msgstr "平日 {time}（{zone}）"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Weekly refresh is paused."
+msgstr "毎週の更新は一時停止中です。"
+
 #: src/components/insights/desk/DeskCards.jsx
 msgid "Welcome back. Take a fresh look?"
 msgstr "おかえりなさい。再確認しますか？"
@@ -15205,6 +15702,10 @@ msgstr "何を伸ばしますか？"
 #: src/app/(app)/execute/page.jsx
 msgid "What autonomy allows"
 msgstr "自律性が可能にすること"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What changed"
+msgstr "変更内容"
 
 #: src/app/(app)/activity/page.jsx
 #~ msgid "What changed on {projectName}, and who did it"
@@ -15298,9 +15799,21 @@ msgstr "できること"
 msgid "What it is for"
 msgstr "用途"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it tried to change"
+msgstr "変更を試みた内容"
+
 #: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "送信する内容"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would change"
+msgstr "変更される内容"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would have changed"
+msgstr "変更される予定だった内容"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "What kind of memory"
@@ -15323,6 +15836,10 @@ msgstr "変動のあった項目"
 msgid "What shipped"
 msgstr "リリースした内容"
 
+#: src/components/artifacts/PinLayer.jsx
+msgid "What should change here?"
+msgstr "ここで何を変えるべきですか？"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "スライド {n} のどこを変更しますか？"
@@ -15338,6 +15855,10 @@ msgstr "Ductはあなたを何と呼ぶべきですか？"
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "サイトのどこを最初に修正すべきですか？"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should this session get done?"
+msgstr "このセッションで何を仕上げますか？"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
@@ -15395,6 +15916,10 @@ msgstr "記憶する内容"
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr "観察されたこと、それが重要な理由、適用方法。"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What was rolled back"
+msgstr "ロールバックされた内容"
+
 #: src/lib/growthReportCopy.js
 msgid "What worked"
 msgstr "効果のあった施策"
@@ -15411,9 +15936,17 @@ msgstr "あなたが公開したもの: ブログ、Substack、変更履歴ペ�
 msgid "What you uniquely offer."
 msgstr "あなたが独自に提供するもの。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr "表示された内容"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "エージェントが Duct でできること"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "What’s done"
+msgstr "完了した項目"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "What’s Going Right"
@@ -15572,6 +16105,10 @@ msgstr "投稿の対象者。公開前レビューでは各自を再現し、ス
 msgid "Why did my search clicks change this month?"
 msgstr "今月、検索クリック数が変動した理由は？"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Why Duct suggests it"
+msgstr "Duct が提案する理由"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr "重要な理由"
@@ -15677,6 +16214,8 @@ msgstr "フォルダで作業"
 #~ msgid "Work still moving — mine or yours. Nothing here waits on you."
 #~ msgstr "作業は進行中 — あなたのものでも私のものでも。ここでは何もあなたを待ちません。"
 
+#: src/components/canvas/CanvasStart.jsx
+#: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "Working"
 msgstr "作業中"
@@ -15750,6 +16289,10 @@ msgstr "で私に書いてください"
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "Ductの手法でブリーフを作成して保存します"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Writing"
+msgstr "執筆中"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
 msgstr "作成中…"
@@ -15765,6 +16308,14 @@ msgstr "執筆サンプル"
 #: src/lib/contentEvents.js
 msgid "Writing slide copy"
 msgstr "スライドコピーを書き込み中"
+
+#: src/components/insights/BriefWriting.jsx
+msgid "Writing the brief"
+msgstr "ブリーフを執筆中"
+
+#: src/components/insights/BriefWriting.jsx
+msgid "Writing the brief · {section}"
+msgstr "ブリーフを執筆中 · {section}"
 
 #: src/components/content/PostViewport.jsx
 msgid "Writing the caption…"
@@ -15791,6 +16342,7 @@ msgstr "レポートを作成中…"
 msgid "writing…"
 msgstr "書き込み中…"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Writing…"
 msgstr "書き込み中…"
@@ -15828,6 +16380,7 @@ msgstr "昨日"
 #~ msgid "you"
 #~ msgstr "あなた"
 
+#: src/components/artifacts/PinLayer.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "あなた"
@@ -15835,6 +16388,10 @@ msgstr "あなた"
 #: src/components/insights/ToolApproval.jsx
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "あなたは{serverName}をアドレスで追加したため、Ductはそれへの呼び出しごとに尋ねます。スキップすると、エージェントはそれなしで続行します。"
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr "回答済み"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
@@ -15844,9 +16401,17 @@ msgstr "{thing} を適用しました"
 msgid "You approved {thing}"
 msgstr "{thing} を承認しました"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr "これを承認しました"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "You approved this {appliedWhen}"
+msgstr "{appliedWhen} に承認しました"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You approved this. It hasn’t been applied yet."
+msgstr "これを承認しました。まだ適用されていません。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
@@ -15864,9 +16429,21 @@ msgstr "このタブを閉じてエージェントに戻ることができます
 msgid "You can close this tab."
 msgstr "このタブを閉じることができます。"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You can roll these back afterwards."
+msgstr "これらは後からロールバックできます。"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr "できることを選択できます。「設定」でいつでも変更可能です。"
+
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr "{chosenName}を選択しました。このプロジェクトに保存されました。"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr "{label}を接続しました"
 
 #: src/components/content/PublishModal.jsx
 #~ msgid "You don't have any social accounts connected yet. Ask your admin to connect a TikTok / Instagram / YouTube account."
@@ -15888,6 +16465,10 @@ msgstr "このサイトには複数のプロジェクトがあります。この
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "プロジェクトがまだありません。「すべて」を選択すると、最初のプロジェクトをセットアップできます。"
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
+msgstr "Ductに任せました"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to <0>{entity}</0>"
 msgstr "{connector} を <0>{entity}</0> に連携しました"
@@ -15905,8 +16486,20 @@ msgid "You put back the project's {restored}"
 msgstr "プロジェクトの {restored} を元に戻しました"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "You rejected this"
-msgstr "これを却下しました"
+#~ msgid "You rejected this"
+#~ msgstr "これを却下しました"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You rejected this {decidedAt}. Nothing was changed."
+msgstr "{decidedAt} にこれを却下しました。何も変更されていません。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "You rejected this {decidedWhen}. Nothing was changed."
+msgstr "{decidedWhen} に拒否しました。変更はありません。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "You rejected this. Nothing was changed."
+msgstr "拒否しました。変更はありません。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
@@ -15915,6 +16508,15 @@ msgstr "{thing} をロールバックしました"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "ChatGPTからサインアウトしたか、Ductを削除しました。再度サインインすると、Ductは中断したところから再開します。"
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr "スキップしました"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
+msgstr "スキップしました。Ductはこれなしで処理を継続しました。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"

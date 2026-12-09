@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-01
+**Author:** Shirish Kadam · **Updated:** 2026-12-09
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -74,8 +74,9 @@ stay identity-only.
 
 | Route | What it is |
 |---|---|
-| `insights/organic-growth/` + `[slug]/` + `generate/` | The Desk, stored insights, the generate entry. Home opens on three reports (#619): the site audit, then two report templates chosen by the project's North Star, each with its own connect ask (`desk/DeskReports.jsx`, rules in `lib/homeReports.js`). They lead a project with no insights work yet, in place of the old checklist and connect card, and sit under the queue once there is work. Reading them never starts a run; Build it does |
+| `insights/organic-growth/` + `[slug]/` + `generate/` | The Desk, stored insights, the generate entry. Home opens on three reports (#619): the site audit, then two report templates chosen by the project's North Star, each with its own connect ask (`desk/DeskReports.jsx`, rules in `lib/homeReports.js`). They lead a project with no insights work yet, in place of the old checklist and connect card, and sit under the three lists once there is work. Reading them never starts a run; Build it does. Under the headline Home has three lists, one per tense (`arrangeDesk` in `lib/desk.js`): Needs you (the lead card and up to four rows; past five, a last row "N more waiting · See all N" opens `/execute` when the rest are all change sets, and the rest in place otherwise), Up next (running now, scheduled runs soonest first, what Duct watches; three at most, link to `/scheduled`) and What's done (applied changes, documents built, measured results; three at most, link to `/activity`). Notes and the Activity rail left Home in December 2026: the memory page and `/activity` hold them |
 | `insights/session/` | The insights agent workspace |
+| `canvas/` | The canvas: the insights session with every document it wrote as frames on one board, several sessions in tabs. Below |
 | `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace. The hub opens on a free, no-model score: one centred field (`Page width="focus"`) reads the homepage through the onboarding prefetch, twelve checks fill in, then the score (`components/audit/QuickCheck.jsx`, the checks in `backend/agents/audit/quick_check.py`). The full audit is offered under it, reuses its `crawl_id`, and with no model connected its card opens `ProviderStep` in place The report in the workspace's right pane is the site-health artifact (#630): one screen that says what to do next, drawn from the stored audit by `SiteHealthReport`, with five fix cards whose "Fix it" sends that one fix to the agent in the same conversation. The same component draws a stored audit on `artifacts/[artifactId]`, where "Fix it" reopens the audit's conversation first. What an artifact is: [artifact-format.md](artifact-format.md). |
 | `content/` | Content Studio hub; `content/plan/` is the planner board on its own full-bleed route |
 | `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
@@ -86,6 +87,31 @@ stay identity-only.
 | `settings/models/`, `settings/profile/`, `settings/agents/` | Tiers, providers and usage; profile; connect your AI agent |
 | `projects/`, `project/[projectId]/` (+ `members/`, `memory/`) | Project list; Project context; members and invitations; project memory |
 | `generate/` | The retired wizard: a bare redirect to `/insights/session` |
+
+### The canvas (`canvas/`)
+
+One session's whole job on one page: the chat on the left, and on the right
+every report and brief the session wrote, each a frame at reading size
+(`components/canvas/`). It is the insights workspace with `board` set, so
+there is one session hook, one chat and one set of events.
+
+- **A tab is a conversation, and which are open is the browser's**
+  (`lib/canvasTabs.js`, per project, at most eight). No table knows a tab
+  exists. Closing one never stops its run.
+- **A blank tab creates nothing.** The session starts with the first message,
+  so a tab opened and closed costs nothing on the person's key.
+- **Only the tab on screen is mounted.** Leaving a tab mid-run detaches from
+  its stream and the run goes on; coming back resumes the conversation by id.
+  The other tabs' marks ("Needs you", working) are read from the conversation
+  list's `run_status`, polled while the page is visible.
+- **A report frame takes comment pins**, the same `PinLayer` as the document
+  pane. Opening a frame is the workspace's own document view (versions,
+  download, the weekly refresh); the board draws no second one.
+- **Approval cards stay in the chat.** A change set drawn twice would be two
+  copies with their own state.
+
+What it is for and what it measures:
+[2026-12-05-canvas-plan.md](2026-12-05-canvas-plan.md).
 
 ### Content Studio plans
 

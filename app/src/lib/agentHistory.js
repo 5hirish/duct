@@ -12,7 +12,7 @@
 // rows they were live; everything else is still dropped, still forensics.
 
 import { msg } from "@lingui/core/macro";
-import { ErrorCode } from "./agentEvents";
+import { AgentEvent, ErrorCode } from "./agentEvents";
 import { Notice, Row, TURN_FAILED, friendlyErrorMessage, planNotice } from "./agentSession";
 import { describeContent } from "./attachments";
 import { activityCallIndex, activityFromStored, contextActivity } from "./toolActivity";
@@ -48,6 +48,37 @@ function changeSetFromStored(e) {
   return result?.change_set_id ? result : null;
 }
 
+// The tools that park a run on a card that is not a question, and the pause
+// each raises (backend agents/core/connector_tools.py). The card itself is
+// not stored: the call it interrupted says what was asked, and the `answer`
+// row after it says what the person chose.
+const PAUSE_TOOLS = Object.freeze({
+  RequestConnection: AgentEvent.CONNECTION_REQUIRED,
+  SelectAccount: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+});
+
+/** The pause a parked call raised, as far as the stored rows can say: the
+ *  connector and the agent's reason, and for an account pick the one account
+ *  that was chosen (the candidates it was chosen from were never stored). */
+function pauseFromCall(call, answers) {
+  const connector_id = call.input?.connector_id || "";
+  if (call.event === AgentEvent.CONNECTION_REQUIRED) {
+    return { event: call.event, connector_id, reason: call.input?.reason || "" };
+  }
+  const account_id = answers.account_id || "";
+  return {
+    event: call.event,
+    connector_id,
+    candidates: account_id ? [{ account_id, account_name: answers.account_name || "" }] : [],
+  };
+}
+
+/** An answer that is a decision on a card (connect, skip, approve, an account)
+ *  rather than words: it carries a flag or an account, never a sentence. */
+function isDecision(answers) {
+  return "account_id" in answers || Object.values(answers).some((v) => typeof v === "boolean");
+}
+
 /** The last segment of `sessionId`'s run these stored rows cover, or 0.
  *
  *  The recorder stamps every live event with the segment it belongs to and
@@ -74,14 +105,32 @@ export function mapEventsToMessages(events) {
   // divider the live transcript draws.
   let lastModel = "";
   let lastPlan = "";
+  // What the thread is parked on as the rows go by: a question not yet
+  // answered (and where its row sits), or a call that pauses on a card.
+  let openQuestion = null;
+  let openCall = null;
   // The row's clock is when it was written, so a reopened thread shows the
   // same "2 days ago" on hover that the live one would have.
   const stamp = (e) => (e.created_at ? { at: Date.parse(e.created_at) || undefined } : {});
   for (const e of events || []) {
     switch (e.kind) {
       case "user": {
+        // A message typed while a card waited starts a new turn: the card was
+        // never answered, so a later answer is not about it.
+        openQuestion = null;
+        openCall = null;
         const { text, attachments } = describeContent(e.data?.content);
-        out.push({ role: "user", text, ...(attachments.length ? { attachments } : {}), ...stamp(e) });
+        const pin = e.data?.pin;
+        out.push({ role: "user", text, ...(attachments.length ? { attachments } : {}), ...(pin ? { pin } : {}), ...stamp(e) });
+        break;
+      }
+      case "pin_resolved": {
+        // A comment pin's thread marked done (lib/pins.js): every row of it
+        // carries the mark, as the live reducer does.
+        const id = e.data?.thread_id;
+        for (let i = 0; i < out.length; i += 1) {
+          if (out[i].pin?.thread_id === id) out[i] = { ...out[i], pin: { ...out[i].pin, resolved: true } };
+        }
         break;
       }
       case "thinking":
@@ -100,11 +149,44 @@ export function mapEventsToMessages(events) {
       case "question": {
         const qs = (e.data?.questions || []).map((q) => q?.question).filter(Boolean).join(" · ");
         if (pendingThinking) { out.push({ role: "assistant", text: "", thinking: pendingThinking }); pendingThinking = ""; }
-        if (qs) out.push({ role: "assistant", text: `**Quick question:** ${qs}` });
+        if (qs) {
+          // Until it is answered this is all a reopened thread can say; the
+          // card itself comes back from the thread's state while it waits.
+          out.push({ role: "assistant", text: `**Quick question:** ${qs}` });
+          openQuestion = { index: out.length - 1, questions: e.data.questions };
+        }
         break;
       }
+      case "tool_use":
+        if (PAUSE_TOOLS[e.data?.name]) {
+          openCall = { id: e.data.tool_use_id || "", event: PAUSE_TOOLS[e.data.name], input: e.data.input };
+        }
+        break;
       case "answer": {
-        const ans = Object.values(e.data?.answers || {}).filter(Boolean).join(", ");
+        const answers = e.data?.answers && typeof e.data.answers === "object" ? e.data.answers : {};
+        // The same row the live transcript kept when the card was answered
+        // (Row.PAUSE_ANSWER): the card, showing what was chosen. An answered
+        // question takes the place of its "Quick question" line.
+        if (openQuestion) {
+          out[openQuestion.index] = {
+            role: Row.PAUSE_ANSWER,
+            pause: { event: AgentEvent.QUESTIONS_REQUIRED, questions: openQuestion.questions },
+            answers,
+            ...stamp(e),
+          };
+          openQuestion = null;
+          break;
+        }
+        if (openCall) {
+          out.push({ role: Row.PAUSE_ANSWER, pause: pauseFromCall(openCall, answers), answers, ...stamp(e) });
+          openCall = null;
+          break;
+        }
+        // A decision with no card to draw it on (an approval: the tool's own
+        // row says whether it ran) is not something the person typed. It used
+        // to come back as a bubble reading "true".
+        if (isDecision(answers)) break;
+        const ans = Object.values(answers).filter(Boolean).join(", ");
         if (ans) out.push({ role: "user", text: ans });
         break;
       }
@@ -134,6 +216,7 @@ export function mapEventsToMessages(events) {
         break;
       }
       case "tool_result": {
+        if (openCall && openCall.id === (e.data?.tool_use_id || "")) openCall = null;
         const card = changeSetFromStored(e);
         if (card) {
           // Same upsert-by-id as live: a rollback's result replaces the card

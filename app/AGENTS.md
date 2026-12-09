@@ -80,6 +80,7 @@ before changing a route's flow, layout or copy.
 | `(auth)/` | The front door: the free audit (wide half), sign-in (narrow half); `desktop-auth/` relays OAuth codes to the shell |
 | `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
+| `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
@@ -193,7 +194,11 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
 - **A stored run is drawn by the artifact it names**
   (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
   `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
-  The layout comes from this build, never from the row.
+  The layout comes from this build, never from the row, except for a report
+  the agent designed (`duct/artifacts/runtime`, `lib/designedReport.js`):
+  Duct wrote its layout and schema onto the row from catalogue blocks, and
+  `lib/__fixtures__/designed-report.json` holds the two validators to one
+  verdict.
 - **Every growth report is an artifact** (Search growth, Growth overview,
   Social posts, Product), drawn by `ArtifactView` and nothing else. A report
   stored in the old block shape is read into its template's artifact by
@@ -408,7 +413,18 @@ Read it before changing any of them.
   workspace file of ~150 lines, not a new `*Chat.jsx`. Two forks of the chat
   had drifted 600 lines apart while rendering the same thing; a third had
   none of the fixes.
-- **A new pause is one entry in `workspace/PauseCard.jsx`.** The reducer, the
+- **A row or a card in the transcript is built from the kit**
+  (`workspace/Transcript.jsx`): `TranscriptLine` for what the agent did,
+  `TranscriptCard` for what asks or records a decision, each in a
+  `TranscriptBlock`. The kit owns the text edge, the gap, the 28rem measure
+  and the two sizes (14 and 12); a row never sets its own. A burst of calls
+  folds to one line once settled (`lib/transcript.js`, `workspace/WorkBurst`),
+  so a new activity kind needs words for its row, not a layout. `/preview`
+  scene `chat-reply` is the whole thing to judge; the rules are in
+  [`app-chat-transcript.md`](../docs/engineering/app-chat-transcript.md).
+- **A new pause is one entry in `workspace/PauseCard.jsx`, drawn in both
+  states**: waiting, and answered (`answer`), which the transcript keeps as a
+  row where it was asked, live and on a reopened thread. The reducer, the
   hook and the backend route already carry any pause event that arrives with
   an `interrupt_id`.
 - **A new protocol event goes in the reducer, with a fixture.**
