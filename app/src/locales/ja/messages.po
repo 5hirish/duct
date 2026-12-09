@@ -95,6 +95,11 @@ msgstr "{0, plural, other {# 呼び出し}}"
 msgid "{0, plural, one {# change to approve} other {# changes to approve}}"
 msgstr "{0, plural, other {# 件の変更を承認する}}"
 
+#. placeholder {0}: approvable.length
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{0, plural, one {# change} other {# changes}}"
+msgstr "{0, plural, one {# 件の変更} other {# 件の変更}}"
+
 #. placeholder {0}: tally.unchecked
 #: src/components/workspace/ActivityRow.jsx
 msgid "{0, plural, one {# could not be checked} other {# could not be checked}}"
@@ -344,6 +349,10 @@ msgstr "{agent} は接続済みです"
 msgid "{agent} wasn't connected"
 msgstr "{agent} は接続されませんでした"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{amount} a day"
+msgstr "1日あたり {amount}"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "{applied} applied, {failed} didn't"
 msgstr "{applied}件適用、{failed}件失敗"
@@ -359,6 +368,10 @@ msgstr "{appliedCount, plural, one {# 件の変更を適用しました} other {
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{appliedCount} of {total} changes applied"
 msgstr "{appliedCount} / {total} 件の変更を適用済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
+msgstr "{total} 件中 {appliedCount} 件の変更を適用しました。適用されなかった理由は以下に表示されています。"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
@@ -391,6 +404,10 @@ msgstr "{changed, plural, other {Ductは#日に変更を提案しています。
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "{charCount, plural, one {# char} other {# chars}}"
 #~ msgstr "{charCount, plural, other {# 文字}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{chosenCount, plural, one {Approve # change} other {Approve # changes}}"
+msgstr "{chosenCount, plural, one {# 件の変更を承認する} other {# 件の変更を承認する}}"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
@@ -460,6 +477,10 @@ msgstr "{count, plural, other {選択した#件のプロジェクト}}"
 #: src/components/content/FeedSummary.jsx
 #~ msgid "{count, plural, one {# source} other {# sources}}"
 #~ msgstr "{count, plural, other {# 件のソース}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{count, plural, one {Apply # change} other {Apply # changes}}"
+msgstr "{count, plural, one {# 件の変更を適用する} other {# 件の変更を適用する}}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
@@ -1466,6 +1487,10 @@ msgstr "↺ もう一度試す"
 msgid "+ New project"
 msgstr "+ 新しいプロジェクト"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "+{more} more"
+msgstr "さらに +{more} 件"
+
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "×{n}"
 msgstr "×{n}"
@@ -1595,12 +1620,12 @@ msgstr "<0>日時:</0> {occurredAt}"
 #~ msgstr "約3分"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
-msgstr "⛔ 承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
+#~ msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
+#~ msgstr "⛔ 承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Guardrail: {rule}"
-msgstr "⛔ ガードレール: {rule}"
+#~ msgid "⛔ Guardrail: {rule}"
+#~ msgstr "⛔ ガードレール: {rule}"
 
 #: src/components/workspace/CodeBlock.jsx
 msgid "✓ copied"
@@ -2596,9 +2621,17 @@ msgstr "AppleのAPIアクセスガイド"
 msgid "Applied"
 msgstr "適用済み"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied {decidedAt}."
+msgstr "{decidedAt} に適用しました。"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Applied automatically"
 msgstr "自動的に適用済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied automatically {decidedAt}."
+msgstr "{decidedAt} に自動適用しました。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Applied in part"
@@ -2633,14 +2666,14 @@ msgid "Apply {count, plural, one {# change} other {# changes}} to {connector}?"
 msgstr "{count, plural, one {# 変更} other {# 変更}}を{connector}に適用しますか？"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Apply failed: {applyError}"
-msgstr "適用に失敗しました: {applyError}"
+#~ msgid "Apply failed: {applyError}"
+#~ msgstr "適用に失敗しました: {applyError}"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr "今すぐ適用"
 
-#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Applying changes…"
 msgstr "変更を適用中…"
 
@@ -2660,8 +2693,8 @@ msgid "Approve"
 msgstr "承認する"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Approve {selectedCount} selected"
-msgstr "{selectedCount} 件を選択済みを承認"
+#~ msgid "Approve {selectedCount} selected"
+#~ msgstr "{selectedCount} 件を選択済みを承認"
 
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "Approve & apply"
@@ -3419,12 +3452,13 @@ msgstr "サイト全体をブロックしないよう、robots.txtを変更し�
 msgid "change set {id}"
 msgstr "変更セット {id}"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Changes"
@@ -4356,7 +4390,12 @@ msgstr "更新を設定できませんでした。もう一度お試しくださ
 msgid "Could only read the front page — the audit will use that"
 msgstr "フロントページのみ読み取れました — 監査ではそれを使用します"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t apply this one. Technical details has the error."
+msgstr "これを適用できませんでした。エラーは技術的詳細に記載されています。"
+
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Couldn’t be applied. Nothing was changed."
 msgstr "適用できませんでした。変更はありません。"
 
@@ -4427,6 +4466,10 @@ msgstr "これは読み取れませんでした。フル監査で再度試しま
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
 msgstr "Googleアカウントを読み取れませんでした"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t roll this one back. Technical details has the error."
+msgstr "これをロールバックできませんでした。エラーは技術的詳細に記載されています。"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Couldn't save the plan. Try again."
@@ -4550,8 +4593,8 @@ msgid "Current growth stage (milestone-based)"
 msgstr "現在の成長段階（マイルストーンベース）"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Current state (snapshot before change)"
-msgstr "現在の状態（変更前のスナップショット）"
+#~ msgid "Current state (snapshot before change)"
+#~ msgstr "現在の状態（変更前のスナップショット）"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Currently mapped to {foreignName} — a teammate's connector."
@@ -4781,16 +4824,16 @@ msgid "Describe your brand"
 msgstr "ブランドを説明"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
-msgstr "すべて選択解除（{selectedCount}/{approvableCount}件選択済み）"
+#~ msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "すべて選択解除（{selectedCount}/{approvableCount}件選択済み）"
 
 #: src/lib/connectorCatalog.js
 msgid "Design"
 msgstr "デザイン"
 
 #: src/app/(app)/execute/page.jsx
-msgid "destructive"
-msgstr "破壊的"
+#~ msgid "destructive"
+#~ msgstr "破壊的"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Destructive operations change what is live for every visitor."
@@ -4938,6 +4981,7 @@ msgstr "何が機能しているかを発見する"
 
 #: src/components/connections/FirstSourceCelebration.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Dismiss"
 msgstr "閉じる"
@@ -5181,6 +5225,10 @@ msgstr "Ductは数値を信頼する前に確認します。"
 msgid "Duct cloud"
 msgstr "Duct クラウド"
 
+#: src/lib/changeSets.js
+msgid "Duct couldn’t check this change against your account."
+msgstr "Duct はこの変更をアカウントと照合して確認できませんでした。"
+
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr "Ductはサインインを完了するためにブラウザを開けませんでした。デフォルトブラウザが設定されていることを確認し、もう一度お試しください。"
@@ -5294,6 +5342,10 @@ msgstr "Duct が最後に確認したのは {since} です。"
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
 msgstr "Ductには接続が必要です。あなたの作業は保存されており、ここに残っています。"
+
+#: src/lib/changeSets.js
+msgid "Duct needs more access to this account before it can make this change."
+msgstr "Duct がこの変更を行うには、このアカウントへの追加のアクセス権限が必要です。"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -7064,8 +7116,8 @@ msgid "in your second color"
 msgstr "セカンダリカラーで"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Include {name}"
-msgstr "{name}を含める"
+#~ msgid "Include {name}"
+#~ msgstr "{name}を含める"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Included"
@@ -7366,6 +7418,10 @@ msgstr "アプリを閉じるまでのみ保持され、あなたなしで実行
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "保持されたもの:"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Key event"
+msgstr "キーイベント"
 
 #: src/lib/growthReportCopy.js
 msgid "Key events over the period"
@@ -8913,6 +8969,10 @@ msgstr "まだありません。Ductはあなたが何で知られたいかを�
 msgid "North Star metric"
 msgstr "ノーススターメトリック"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not a key event"
+msgstr "キーイベント以外"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Not a key we can use"
 msgstr "使用できないキーです"
@@ -8966,6 +9026,10 @@ msgstr "見つかりません"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Not granted"
 msgstr "許可されていません"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not included"
+msgstr "対象外"
 
 #: src/lib/contentEnums.js
 msgid "Not interesting"
@@ -10165,6 +10229,7 @@ msgstr "一時停止"
 msgid "Pause remembering"
 msgstr "メモリを一時停止する"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Paused"
 msgstr "一時停止中"
@@ -10543,8 +10608,7 @@ msgstr "設定"
 msgid "Preview"
 msgstr "プレビュー"
 
-#: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Preview failed: {previewError}"
 msgstr "プレビューに失敗しました: {previewError}"
 
@@ -10753,8 +10817,8 @@ msgid "Proposed changes to the plan"
 msgstr "プランへの変更案"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Proposed target + payload"
-msgstr "提案されたターゲット + ペイロード"
+#~ msgid "Proposed target + payload"
+#~ msgstr "提案されたターゲット + ペイロード"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Protect the edge"
@@ -11283,9 +11347,9 @@ msgstr "更新中..."
 msgid "Region"
 msgstr "地域"
 
-#: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Reject"
 msgstr "却下"
 
@@ -11448,6 +11512,10 @@ msgstr "{providerName}キーを削除しますか？"
 #: src/components/content/PlanChanges.jsx
 msgid "removed"
 msgstr "削除"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Removed"
+msgstr "削除済み"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Rendered a slide"
@@ -11653,7 +11721,6 @@ msgstr "スライドの以前のバージョンを復元しました"
 msgid "Restricted API key"
 msgstr "制限付きAPIキー"
 
-#: src/app/(app)/execute/page.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "結果"
@@ -11835,6 +11902,7 @@ msgstr "robots.txtがすべてのクローラーを締め出しています"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Roll back"
 msgstr "ロールバック"
 
@@ -11847,17 +11915,21 @@ msgid "Rollback asked for"
 msgstr "ロールバック要求済み"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback failed: {rollbackError}"
-msgstr "ロールバックに失敗しました: {rollbackError}"
+#~ msgid "Rollback failed: {rollbackError}"
+#~ msgstr "ロールバックに失敗しました: {rollbackError}"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback result"
-msgstr "ロールバック結果"
+#~ msgid "Rollback result"
+#~ msgstr "ロールバック結果"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 msgid "Rolled back"
 msgstr "ロールバック済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolled back {decidedAt}. Your account is as it was before."
+msgstr "{decidedAt} にロールバックされました。アカウントは以前の状態に戻っています。"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back {decidedWhen}"
@@ -11866,6 +11938,10 @@ msgstr "{decidedWhen} にロールバックしました"
 #: src/components/activity/ActivityEntry.jsx
 msgid "Rolled back in part"
 msgstr "一部ロールバック済み"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolling back puts these back the way they were."
+msgstr "ロールバックすると、これらは元の状態に戻ります。"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -11936,6 +12012,7 @@ msgstr "これらをターミナルで実行してください。2番目のコ�
 msgid "Run this in your terminal."
 msgstr "ターミナルでこれを実行します。"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Running"
 msgstr "実行中"
@@ -12521,8 +12598,8 @@ msgstr "プランを表示するには、サイドバーでプロジェクトを
 #~ msgstr "設定を編集するか、既存のプロジェクトを安全に管理するには、プロジェクトを選択してください。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Select all ({selectedCount}/{approvableCount} selected)"
-msgstr "すべて選択 ({selectedCount}/{approvableCount} 選択済み)"
+#~ msgid "Select all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "すべて選択 ({selectedCount}/{approvableCount} 選択済み)"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Select business model..."
@@ -13504,6 +13581,10 @@ msgstr "停止済み"
 msgid "stopped by a restart"
 msgstr "再起動により停止"
 
+#: src/lib/changeSets.js
+msgid "Stopped by your guardrail: “{rule}”"
+msgstr "ガードレールにより停止されました: “{rule}”"
+
 #: src/lib/agentHistory.js
 msgid "Stopped here — the turn was interrupted."
 msgstr "ここで停止しました — ターンが中断されました。"
@@ -13749,6 +13830,10 @@ msgstr "teammate@company.com"
 #: src/lib/userProfile.js
 msgid "Technical"
 msgstr "テクニカル"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Technical details"
+msgstr "技術的詳細"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Tell us who you are and what you do. This anchors every audit and report we generate."
@@ -14437,6 +14522,10 @@ msgstr "このブラウザでは動画を保存できません。Chrome また�
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
 msgstr "これには1分ほどかかる場合があります。"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
+msgstr "これを適用できません: どの変更も実行できません。チャットで Duct に再提案を依頼してください。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "This computer"
@@ -15561,6 +15650,10 @@ msgstr "何を伸ばしますか？"
 msgid "What autonomy allows"
 msgstr "自律性が可能にすること"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What changed"
+msgstr "変更内容"
+
 #: src/app/(app)/activity/page.jsx
 #~ msgid "What changed on {projectName}, and who did it"
 #~ msgstr "{projectName}で何が変更され、誰が変更したか"
@@ -15653,9 +15746,21 @@ msgstr "できること"
 msgid "What it is for"
 msgstr "用途"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it tried to change"
+msgstr "変更を試みた内容"
+
 #: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "送信する内容"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would change"
+msgstr "変更される内容"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would have changed"
+msgstr "変更される予定だった内容"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "What kind of memory"
@@ -15757,6 +15862,10 @@ msgstr "記憶する内容"
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "What was observed, why it matters, how to apply it."
 #~ msgstr "観察されたこと、それが重要な理由、適用方法。"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What was rolled back"
+msgstr "ロールバックされた内容"
 
 #: src/lib/growthReportCopy.js
 msgid "What worked"
@@ -15938,6 +16047,10 @@ msgstr "投稿の対象者。公開前レビューでは各自を再現し、ス
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Why did my search clicks change this month?"
 msgstr "今月、検索クリック数が変動した理由は？"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Why Duct suggests it"
+msgstr "Duct が提案する理由"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
@@ -16235,6 +16348,10 @@ msgstr "これを承認しました"
 msgid "You approved this {appliedWhen}"
 msgstr "{appliedWhen} に承認しました"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You approved this. It hasn’t been applied yet."
+msgstr "これを承認しました。まだ適用されていません。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
 msgstr "{thing} のロールバックを要求しました"
@@ -16250,6 +16367,10 @@ msgstr "このタブを閉じてエージェントに戻ることができます
 #: src/app/(auth)/desktop-auth/page.js
 msgid "You can close this tab."
 msgstr "このタブを閉じることができます。"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You can roll these back afterwards."
+msgstr "これらは後からロールバックできます。"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "You choose what it can do. Change it any time in Settings."
@@ -16306,6 +16427,10 @@ msgstr "プロジェクトの {restored} を元に戻しました"
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "You rejected this"
 #~ msgstr "これを却下しました"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You rejected this {decidedAt}. Nothing was changed."
+msgstr "{decidedAt} にこれを却下しました。何も変更されていません。"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "You rejected this {decidedWhen}. Nothing was changed."

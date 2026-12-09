@@ -44,6 +44,7 @@ const DIALOG_SCREENS = {
   "components/insights/InsightsWorkspace.jsx": "insights-focus",
   "components/audit/ShareReport.jsx": "audit-share",
   "app/(app)/execute/page.jsx": "change-set",
+  "components/execution/ChangeSetSheet.jsx": "change-set",
   "components/connections/ConnectorDialog.jsx": "toolbox-oauth",
   "components/content/FeedPlanDialog.jsx": "feed-sheet",
   "components/content/PublishModal.jsx": "publish-post",

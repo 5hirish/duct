@@ -99,6 +99,7 @@ import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
+import ChangeSetSheet from "@/components/execution/ChangeSetSheet";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
 import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
@@ -2530,6 +2531,95 @@ function FormatEditorScene({ initial }) {
         onSaved={() => setOpen(false)}
         save={async () => {}}
       />
+    </div>
+  );
+}
+
+// The /execute review sheet's change sets, as routes/execution.py serialises
+// them: Solo's Performance Max week, each diff the line its executor writes.
+const SHEET_OPS = Object.fromEntries(
+  [
+    ["google_ads.pause_campaign", "Pause campaign", true],
+    ["google_ads.add_negative_keywords", "Add negative keywords", false],
+    ["google_ads.set_campaign_budget", "Set campaign daily budget", true],
+    ["ga4.create_key_event", "Register GA4 key event", false],
+    ["ga4.create_audience", "Create GA4 audience", false],
+  ].map(([op_type, label, destructive]) => [op_type, { op_type, label, destructive, supports_rollback: true }]),
+);
+const SHEET_NEGATIVES = ["free", "jobs", "login", "salary", "course", "template", "pdf", "reddit", "review", "vs", "alternative", "open source", "cheap", "discount"]
+  .map((text) => ({ text, match_type: "PHRASE" }));
+const SHEET_PAUSE = {
+  id: "sc-1", op_type: "google_ads.pause_campaign", summary: "Pause PMax · Freelancers", status: "proposed",
+  target: { customer_id: "1234567890", campaign_id: "1834" }, payload: {},
+  current: { status: "ENABLED" }, preview: { diff: "Campaign 1834: ENABLED → PAUSED", warnings: [] },
+};
+const SHEET_NEG = {
+  id: "sc-2", op_type: "google_ads.add_negative_keywords", summary: "Block 14 search terms on Brand search", status: "proposed",
+  target: { customer_id: "1234567890", campaign_id: "2207" }, payload: { keywords: SHEET_NEGATIVES },
+  current: { existing_negative_count: 31 },
+  preview: { diff: "Add 14 negative keyword(s) to campaign 2207: " + SHEET_NEGATIVES.map((k) => `[PHRASE] ${k.text}`).join(", "), warnings: [] },
+};
+const SHEET_BUDGET_HELD = {
+  id: "sc-3", op_type: "google_ads.set_campaign_budget", summary: "Raise Brand search’s budget", status: "blocked",
+  target: { customer_id: "1234567890", campaign_id: "2207" }, payload: { daily_budget: 60 },
+  guardrail_violations: ["Never raise a daily budget by more than 25% at once"],
+  preview: { diff: "Campaign 2207 (Brand search) daily budget: 40 → 60", warnings: [] },
+};
+const SHEET_BASE = {
+  id: "cs-sheet-1", connector_type: "google_ads", account_id: "1234567890", account_name: "Solo · EU",
+  title: "Pause Performance Max, keep brand search",
+  context: "PMax · Freelancers costs €19.40 a signup against your €12 target, and its Android signups leave within a week. Brand search costs €8.70, so it stays on.",
+  source: "agent", applied_by: "", created_at: agoIso(12), updated_at: agoIso(12),
+};
+const SHEET_WAITING = { ...SHEET_BASE, status: "proposed", changes: [SHEET_PAUSE, SHEET_NEG] };
+const SHEET_WAITING_HELD = { ...SHEET_BASE, status: "proposed", changes: [SHEET_PAUSE, SHEET_NEG, SHEET_BUDGET_HELD] };
+const SHEET_REJECTED = {
+  ...SHEET_BASE, status: "rejected", created_at: agoIso(60 * 26), updated_at: agoIso(12),
+  // A reject moves the set and not its changes: the bug this sheet fixes.
+  changes: [SHEET_PAUSE, SHEET_NEG, SHEET_BUDGET_HELD],
+};
+const SHEET_APPLIED = {
+  id: "cs-sheet-2", connector_type: "ga4", account_id: "properties/31415", account_name: "Solo web + app",
+  title: "Count bank links as a key event",
+  context: "41% of people who link a bank subscribe within 30 days, against 6% who don’t. As a key event it shows in every acquisition report.",
+  source: "agent", applied_by: "user", status: "applied", created_at: agoIso(60 * 30), applied_at: agoIso(60 * 29), updated_at: agoIso(60 * 29),
+  changes: [{
+    id: "sc-4", op_type: "ga4.create_key_event", summary: "Count connect_bank as a key event", status: "applied",
+    target: { property_id: "31415" }, payload: { event_name: "connect_bank", counting_method: "ONCE_PER_EVENT" },
+    preview: { diff: "Register 'connect_bank' as a key event (counting: ONCE_PER_EVENT) on property 31415", warnings: [] },
+    result: { name: "properties/31415/keyEvents/88" },
+  }],
+};
+const SHEET_PARTIAL = {
+  ...SHEET_BASE, status: "partial", applied_by: "user", applied_at: agoIso(40), updated_at: agoIso(40),
+  changes: [
+    { ...SHEET_PAUSE, status: "applied", result: { resource_name: "customers/1234567890/campaigns/1834" } },
+    { ...SHEET_NEG, status: "failed", result: { error: "RESOURCE_EXHAUSTED: Too many requests. Retry in 30 seconds." } },
+  ],
+};
+const SHEET_STUCK = {
+  id: "cs-sheet-3", connector_type: "ga4", account_id: "", account_name: "Solo web + app",
+  title: "Create a “Bank linked” audience",
+  context: "People who link a bank in their first week convert at seven times the rate of the rest. An audience lets your ads find more like them.",
+  source: "agent", applied_by: "", status: "proposed", created_at: agoIso(120), updated_at: agoIso(120),
+  changes: [{
+    id: "sc-5", op_type: "ga4.create_audience", summary: "Create the audience “Bank linked in week 1”", status: "proposed",
+    target: {}, payload: { display_name: "Bank linked in week 1" },
+    preview: { error: "change.target.property_id is required for ga4.create_audience" },
+  }],
+};
+const SHEET_LONG = {
+  ...SHEET_WAITING,
+  title: "Pause the Performance Max campaign for freelancers in Spain, Portugal and Italy while brand search keeps running at its current budget",
+  context: Array(5).fill(SHEET_BASE.context).join(" "),
+};
+
+function ChangeSetSheetScene({ cs }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="p-5">
+      <Button size="sm" onClick={() => setOpen(true)}>Open the change set</Button>
+      {open && <ChangeSetSheet cs={cs} ops={SHEET_OPS} onClose={() => setOpen(false)} onAction={() => {}} />}
     </div>
   );
 }
@@ -5034,6 +5124,62 @@ export const SCENES = [
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_REJECTED} />
       </div>
     ),
+  },
+  {
+    id: "change-set-sheet-waiting",
+    state: "waiting · two changes",
+    group: "ChangeSetSheet",
+    title: "The review sheet, waiting",
+    note: "Title first, one line of where and when, then the changes, each with its fact as a picture (now → after, or the first blocked terms and +11 more). No status badge: while a set waits the buttons are the status. Why Duct suggests it is set apart in grey, because its figures are the model's and the chips are read from the account. One Technical details for the whole sheet. What to check: the whole row toggles its checkbox and is at least 44px tall; on a phone the two buttons share the width at 44px.",
+    render: () => <ChangeSetSheetScene cs={SHEET_WAITING} />,
+  },
+  {
+    id: "change-set-sheet-held",
+    state: "waiting · one change stopped by a guardrail",
+    group: "ChangeSetSheet",
+    title: "What Approve leaves out",
+    note: "The budget raise breaks the account's 25% guardrail, so it is under Not included with the rule in the person's own words, and Approve counts only what it will make. Untick a change and the button says Approve 1 change.",
+    render: () => <ChangeSetSheetScene cs={SHEET_WAITING_HELD} />,
+  },
+  {
+    id: "change-set-sheet-rejected",
+    state: "rejected",
+    group: "ChangeSetSheet",
+    title: "Rejected: one line says so",
+    note: "Before 2026-12-09 this sheet said Rejected in its title and Awaiting review on every change, because a reject moves the set's status and not its changes'. Now there is one status, a muted line, and each change reads as a record. No footer: nothing is left to do.",
+    render: () => <ChangeSetSheetScene cs={SHEET_REJECTED} />,
+  },
+  {
+    id: "change-set-sheet-applied",
+    state: "applied",
+    group: "ChangeSetSheet",
+    title: "Applied, then Roll back",
+    note: "A green line with when, the change with its mark, and Roll back with what it does beside it.",
+    render: () => <ChangeSetSheetScene cs={SHEET_APPLIED} />,
+  },
+  {
+    id: "change-set-sheet-partial",
+    state: "partly applied · one change failed",
+    group: "ChangeSetSheet",
+    title: "Partly applied",
+    note: "The amber line says how many landed; the change that did not says so in words, and its raw error is under Technical details.",
+    render: () => <ChangeSetSheetScene cs={SHEET_PARTIAL} />,
+  },
+  {
+    id: "change-set-sheet-stuck",
+    state: "nothing in it can be applied",
+    group: "ChangeSetSheet",
+    title: "Can’t be applied",
+    note: "Every preview failed, so there is no Approve: the line says what to do (ask Duct again) and Dismiss clears it. The executor's error is under Technical details, not in the reading path.",
+    render: () => <ChangeSetSheetScene cs={SHEET_STUCK} />,
+  },
+  {
+    id: "change-set-sheet-long",
+    state: "a long title and a long reason",
+    group: "ChangeSetSheet",
+    title: "Content it was not drawn for",
+    note: "The title wraps under the close button's column and the reason scrolls with the list; the footer stays pinned.",
+    render: () => <ChangeSetSheetScene cs={SHEET_LONG} />,
   },
   {
     id: "change-set-card-stuck",
