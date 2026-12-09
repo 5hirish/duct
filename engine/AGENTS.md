@@ -13,7 +13,7 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 | Path | What it holds |
 |------|---------------|
 | `cli.mjs` | The commands: `timeline`, `render`, `cut`, `align`, `retime`, `gaps`, `cursor`, `blur-bg`, `drift`, `sheet` |
-| `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `recordly`, `ffmpeg` |
+| `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `ffmpeg` |
 | `styles/` | A look as data: background, camera shapes, music and sound roles |
 | `formats/` | How one kind of video is put together from a style |
 | `transcribe/` | Speech to text on the user's own OpenRouter key |

@@ -54,7 +54,7 @@ def ibeam(height=96):
 
 
 def spotlight(size=240, color=(37, 99, 235)):
-    # Soft blue disc with a brighter rim: Recordly's "spotlight" click.
+    # Soft blue disc with a brighter rim: the click spotlight.
     S = size * SS
     img = Image.new("RGBA", (S, S), color + (0,))  # transparent blue, so the blur adds no dark fringe
     d = ImageDraw.Draw(img)

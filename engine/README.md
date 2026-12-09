@@ -83,7 +83,7 @@ moved here yet, so it builds an edit but its cue clips do not render.
 
 | Read | For |
 |---|---|
-| [Framing](docs/framing.md) | screen and webcam states, background removal, the Recordly look (cursor, zooms) |
+| [Framing](docs/framing.md) | screen and webcam states, background removal, the pointer and zooms at clicks |
 | [Cutting](docs/cutting.md) | `cuts.json`, forced alignment, trims, which tics to keep |
 | [Rendering and exporting](docs/export.md) | the YouTube master, social clips, the 8 GB Air |
 
