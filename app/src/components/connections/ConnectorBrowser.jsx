@@ -227,8 +227,10 @@ function Browse({ view, renderFeatured, trailing, labelOf, set, extras, viewing 
 
       {featured.length > 0 && (
         <Section title={<Trans>Start with these</Trans>}>
-          {/* Two across at most: a starter tile carries a sentence and a
-              button, and four across cut the sentence to an ellipsis. */}
+          {/* The connected card's shape, Connect beside the name. Two
+              across: four across cut every name short beside its button.
+              The card is compact, so two by two no longer outweighs the
+              hero the way four tall boxes with a footer did. */}
           <TileGrid cols={2}>{featured.map((e) => renderFeatured?.(e.id) ?? e.render())}</TileGrid>
         </Section>
       )}
