@@ -2894,12 +2894,12 @@ msgid "Asking whether search engines are welcome…"
 msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks freely · nothing applies without you"
-msgstr ""
+#~ msgid "Asks freely · nothing applies without you"
+#~ msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks when it matters · allowlisted changes apply on their own"
-msgstr ""
+#~ msgid "Asks when it matters · allowlisted changes apply on their own"
+#~ msgstr ""
 
 #: src/lib/projectsApi.js
 msgid "Assisted"
@@ -7199,8 +7199,8 @@ msgid "Interrupted"
 msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Interrupts rarely · same allowlist as Assisted"
-msgstr ""
+#~ msgid "Interrupts rarely · same allowlist as Assisted"
+#~ msgstr ""
 
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Invalid or expired link"
@@ -11286,8 +11286,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Reconnecting to the model"
-msgstr ""
+#~ msgid "Reconnecting to the model"
+#~ msgstr ""
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Reconnecting to the model ({attempt}/{attempts})"
@@ -16211,6 +16211,7 @@ msgstr ""
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Working"
 msgstr ""
 

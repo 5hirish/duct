@@ -2900,12 +2900,12 @@ msgid "Asking whether search engines are welcome…"
 msgstr "検索エンジンを歓迎しているか確認しています…"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks freely · nothing applies without you"
-msgstr "自由に質問します · 承認なしに適用されることはありません"
+#~ msgid "Asks freely · nothing applies without you"
+#~ msgstr "自由に質問します · 承認なしに適用されることはありません"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks when it matters · allowlisted changes apply on their own"
-msgstr "重要なときに質問します · 許可された変更は自動的に適用されます"
+#~ msgid "Asks when it matters · allowlisted changes apply on their own"
+#~ msgstr "重要なときに質問します · 許可された変更は自動的に適用されます"
 
 #: src/lib/projectsApi.js
 msgid "Assisted"
@@ -7205,8 +7205,8 @@ msgid "Interrupted"
 msgstr "中断"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Interrupts rarely · same allowlist as Assisted"
-msgstr "ほとんど中断しません · Assistedと同じ許可リスト"
+#~ msgid "Interrupts rarely · same allowlist as Assisted"
+#~ msgstr "ほとんど中断しません · Assistedと同じ許可リスト"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Invalid or expired link"
@@ -11292,8 +11292,8 @@ msgstr "このソースを再接続 →"
 #~ msgstr "再接続してアカウントに保存してください。"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Reconnecting to the model"
-msgstr "モデルに再接続中"
+#~ msgid "Reconnecting to the model"
+#~ msgstr "モデルに再接続中"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Reconnecting to the model ({attempt}/{attempts})"
@@ -16217,6 +16217,7 @@ msgstr "フォルダで作業"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Working"
 msgstr "作業中"
 

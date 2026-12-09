@@ -2900,12 +2900,12 @@ msgid "Asking whether search engines are welcome…"
 msgstr "Perguntando se os buscadores são bem-vindos…"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks freely · nothing applies without you"
-msgstr "Pergunta livremente · nada se aplica sem você"
+#~ msgid "Asks freely · nothing applies without you"
+#~ msgstr "Pergunta livremente · nada se aplica sem você"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks when it matters · allowlisted changes apply on their own"
-msgstr "Pergunta quando importa · alterações permitidas aplicam-se por conta própria"
+#~ msgid "Asks when it matters · allowlisted changes apply on their own"
+#~ msgstr "Pergunta quando importa · alterações permitidas aplicam-se por conta própria"
 
 #: src/lib/projectsApi.js
 msgid "Assisted"
@@ -7205,8 +7205,8 @@ msgid "Interrupted"
 msgstr "Interrompida"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Interrupts rarely · same allowlist as Assisted"
-msgstr "Interrompe raramente · mesma lista de permissões que Assistido"
+#~ msgid "Interrupts rarely · same allowlist as Assisted"
+#~ msgstr "Interrompe raramente · mesma lista de permissões que Assistido"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Invalid or expired link"
@@ -11292,8 +11292,8 @@ msgstr "Reconectar esta fonte →"
 #~ msgstr "Reconecte para salvá-lo na sua conta."
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Reconnecting to the model"
-msgstr "Reconectando ao modelo"
+#~ msgid "Reconnecting to the model"
+#~ msgstr "Reconectando ao modelo"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Reconnecting to the model ({attempt}/{attempts})"
@@ -16217,6 +16217,7 @@ msgstr "Trabalhar em uma pasta"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Working"
 msgstr "Trabalhando"
 
