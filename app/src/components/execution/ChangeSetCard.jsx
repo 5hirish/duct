@@ -21,10 +21,19 @@
  * card that exists to make a calm decision read as an alarm. Colour is now
  * spent once per row at most; the words carry the rest, and the summary line
  * above the buttons says how many changes are waiting on a person.
+ *
+ * And a click always changes the card. A decision that lands ends it on the
+ * person's own line ("You approved this"). One that does not land leaves a
+ * strip on the card saying so, the button reading "Try again", and the card
+ * redrawn from the stored row, because a failure usually means the row moved
+ * (applied from /execute, rejected in another tab). On 2026-12-08 a set whose
+ * every preview had failed sat reading "Waiting for you" with a live Approve
+ * that could only answer "Nothing approvable", and the card stayed exactly as
+ * it was. Such a set now says it can't be applied and offers no Approve.
  */
 
 import { useState, useEffect } from "react";
-import { Ban, Check, RotateCcw, TriangleAlert, UserCheck, UserX, X, Zap } from "lucide-react";
+import { Ban, Check, Info, RotateCcw, TriangleAlert, X, Zap } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Badge } from "@/components/ui/badge";
@@ -36,8 +45,23 @@ import {
   rejectChangeSet,
   rollbackChangeSet,
 } from "@/lib/executionApi";
-import { relativeTime, titleCase } from "@/lib/format";
+import { titleCase } from "@/lib/format";
 import { CONNECTOR_NAMES } from "@/components/connections/logos";
+import DecisionLine from "@/components/workspace/DecisionLine";
+
+// The requests the card makes. A prop with the real ones as its default, so a
+// `/preview` scene can hand in ones that fail. Pass one object that keeps its
+// identity: the card reads the stored row again whenever this changes.
+const EXECUTION_API = Object.freeze({
+  get: getChangeSet,
+  approve: approveChangeSet,
+  apply: applyChangeSet,
+  reject: rejectChangeSet,
+  rollback: rollbackChangeSet,
+});
+
+// The API's answer when the row is no longer in the state the click assumed.
+const HTTP_CONFLICT = 409;
 
 /**
  * The per-change mark. Four states, four lucide glyphs — it was ✓ ✕ ↺ •, which
@@ -90,6 +114,9 @@ export function apiToCard(cs, prevCard) {
 // Descriptors, rendered with `i18n._` — a module-level `t` is fixed at load.
 const SET_STATUS = {
   proposed: { label: msg`Waiting for you`, className: "bg-warning/10 text-warning" },
+  // Approved and not applied: the apply never ran, or failed before it began.
+  approved: { label: msg`Approved, not applied yet`, className: "bg-info/10 text-info" },
+  applying: { label: msg`Applying…`, className: "bg-info/10 text-info" },
   applied: { label: msg`Applied`, className: "bg-success/10 text-success" },
   partial: { label: msg`Partly applied`, className: "bg-warning/10 text-warning" },
   failed: { label: msg`Failed`, className: "bg-destructive/10 text-destructive" },
@@ -112,11 +139,13 @@ function Note({ icon: Icon, tone, children }) {
  * allowlisted, guardrail-clean sets may arrive already auto-applied (assisted
  * or auto autonomy — the allowlist is the same at both); everything else waits
  * here for Approve & apply. Destructive changes are flagged and always wait. */
-export default function ChangeSetCard({ changeSet: initial }) {
+export default function ChangeSetCard({ changeSet: initial, api = EXECUTION_API }) {
   const { t, i18n } = useLingui();
   const [cs, setCs] = useState(initial);
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
+  // The click that did not land: { action, conflict }. Part of the card's
+  // state until the next click, not a line that comes and goes.
+  const [failure, setFailure] = useState(null);
 
   // A later SSE upsert (e.g. rollback via agent tool) replaces the card data.
   useEffect(() => setCs(initial), [initial]);
@@ -130,25 +159,32 @@ export default function ChangeSetCard({ changeSet: initial }) {
     let live = true;
     // Deferred so a synchronous throw (no API base, as in /preview) lands in the catch.
     Promise.resolve()
-      .then(() => getChangeSet(id))
+      .then(() => api.get(id))
       // A row with no status is not a change set (a proxy's empty answer, an
       // older API): keep the stored card rather than throw on its badge.
       .then((row) => { if (live && row?.status) setCs((prev) => apiToCard(row, prev)); })
       .catch(() => {}); // keep the stored card: a stale badge beats an error in the transcript
     return () => { live = false; };
-  }, [id]);
+  }, [id, api]);
 
   if (!cs) return null;
   const changes = cs.changes || [];
   const autoApplied = cs.applied_by === "auto";
   const canReview = cs.status === "proposed";
+  // Approved but never applied (the apply request failed): one click finishes it.
+  const canApply = cs.status === "approved";
   const canRollback = ["applied", "partial"].includes(cs.status);
   const blocked = changes.filter((c) => c.status === "blocked" || c.preview_error).length;
   const total = changes.length;
   const ready = total - blocked;
+  // Proposed, and not one change a click could approve. Sets like this were
+  // stored before the backend began handing them back to the agent
+  // (service/execution NothingApprovable); they are not waiting on anyone.
+  const dead = canReview && ready === 0;
   // An unknown status falls through as the raw enum: it is not copy we wrote.
-  const setStatus =
-    autoApplied && cs.status === "applied"
+  const setStatus = dead
+    ? { label: t`Can’t be applied`, className: "bg-muted text-muted-foreground" }
+    : autoApplied && cs.status === "applied"
       ? { label: t`Applied automatically`, className: SET_STATUS.applied.className }
       : SET_STATUS[cs.status]
         ? { label: i18n._(SET_STATUS[cs.status].label), className: SET_STATUS[cs.status].className }
@@ -158,9 +194,9 @@ export default function ChangeSetCard({ changeSet: initial }) {
   // its own rather than a badge that quietly changed colour.
   const decision =
     cs.status === "rejected"
-      ? { icon: UserX, text: t`You rejected this`, at: cs.updated_at }
+      ? { declined: true, text: t`You rejected this`, at: cs.updated_at }
       : cs.applied_by === "user"
-        ? { icon: UserCheck, text: t`You approved this`, at: cs.applied_at || cs.approved_at }
+        ? { declined: false, text: t`You approved this`, at: cs.applied_at || cs.approved_at }
         : null;
   // The product's own name where there is one: titleCase made "gtm" into "Gtm".
   const connectorName = CONNECTOR_NAMES[cs.connector_type]
@@ -170,14 +206,24 @@ export default function ChangeSetCard({ changeSet: initial }) {
     .filter(Boolean)
     .join(" · ");
 
-  const run = async (label, fn) => {
-    setBusy(label);
-    setError("");
+  const run = async (action, fn) => {
+    setBusy(action);
+    setFailure(null);
     try {
       const result = await fn();
       setCs((prev) => apiToCard(result, prev));
     } catch (err) {
-      setError(err.message || String(err));
+      setFailure({ action, conflict: err?.status === HTTP_CONFLICT });
+      // Where the row stands now is the card's state, whatever the click
+      // hoped for: an approve that went through before the apply failed, a
+      // set somebody already decided. No answer leaves the card as it was,
+      // under the strip that says the click did not land.
+      try {
+        const row = await api.get(cs.change_set_id);
+        if (row?.status) setCs((prev) => apiToCard(row, prev));
+      } catch {
+        // Unreachable: the strip already says to try again.
+      }
     } finally {
       setBusy("");
     }
@@ -185,12 +231,12 @@ export default function ChangeSetCard({ changeSet: initial }) {
 
   const onApprove = () =>
     run("approve", async () => {
-      await approveChangeSet(cs.change_set_id);
-      return applyChangeSet(cs.change_set_id);
+      if (cs.status === "proposed") await api.approve(cs.change_set_id);
+      return api.apply(cs.change_set_id);
     });
-  const onReject = () => run("reject", () => rejectChangeSet(cs.change_set_id));
-  const onRollback = () =>
-    run("rollback", () => rollbackChangeSet(cs.change_set_id));
+  const onReject = () => run("reject", () => api.reject(cs.change_set_id));
+  const onRollback = () => run("rollback", () => api.rollback(cs.change_set_id));
+  const retry = (action) => failure?.action === action && !failure.conflict;
 
   return (
     // @container: the card sits in a chat column, so its own width decides.
@@ -258,24 +304,39 @@ export default function ChangeSetCard({ changeSet: initial }) {
         })}
       </ul>
 
-      {decision && (
-        <p className="flex items-center gap-2 border-t border-border/60 bg-muted/40 px-4 py-2.5 text-xs font-medium">
-          <decision.icon className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
-          <span>{decision.text}</span>
-          {decision.at && (
-            <span className="font-normal text-muted-foreground">
-              · {relativeTime(decision.at, { locale: i18n.locale })}
-            </span>
+      {decision && <DecisionLine declined={decision.declined} at={decision.at}>{decision.text}</DecisionLine>}
+
+      {/* Decided elsewhere is news, not a fault: nothing is left to retry, so
+          it is said in the quiet voice. Only a click that can be tried again
+          spends the red. */}
+      {failure && (
+        <p
+          role="alert"
+          className={`flex items-start gap-2 border-t px-4 py-2.5 text-xs ${
+            failure.conflict ? "border-border/60 text-muted-foreground" : "border-destructive/30 bg-destructive/5 text-destructive"
+          }`}
+        >
+          {failure.conflict ? (
+            <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
           )}
+          <span>
+            {failure.conflict ? (
+              <Trans>This was already decided somewhere else. The card now shows where it stands.</Trans>
+            ) : (
+              <Trans>That didn’t go through. Check your connection and try again.</Trans>
+            )}
+          </span>
         </p>
       )}
 
-      {error && <p className="px-4 pb-2 pt-3 text-xs text-destructive break-words">{error}</p>}
-
-      {(canReview || canRollback) && (
+      {(canReview || canApply || canRollback) && (
         <div className="flex items-center gap-2 border-t border-border/60 px-4 py-3">
           <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-            {canReview && blocked > 0 ? (
+            {dead ? (
+              <Trans>None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again.</Trans>
+            ) : canReview && blocked > 0 ? (
               <Trans>
                 {ready} of {total} will apply ·{" "}
                 <Plural value={blocked} one="# needs a person" other="# need a person" />
@@ -286,19 +347,35 @@ export default function ChangeSetCard({ changeSet: initial }) {
               ""
             )}
           </p>
-          {canReview && (
-            <>
-              <Button size="sm" variant="ghost" onClick={onReject} disabled={!!busy}>
-                {busy === "reject" ? <Trans>Rejecting…</Trans> : <Trans>Reject</Trans>}
-              </Button>
-              <Button size="sm" onClick={onApprove} disabled={!!busy}>
-                {busy === "approve" ? <Trans>Applying…</Trans> : <Trans>Approve & apply</Trans>}
-              </Button>
-            </>
+          {(canReview || canApply) && (
+            <Button size="sm" variant="ghost" onClick={onReject} disabled={!!busy}>
+              {busy === "reject" ? <Trans>Rejecting…</Trans> : retry("reject") ? <Trans>Try again</Trans> : <Trans>Reject</Trans>}
+            </Button>
+          )}
+          {/* A set with nothing to approve gets no Approve at all: a button
+              that is there and off still reads as a decision to make. */}
+          {(canReview || canApply) && !dead && (
+            <Button size="sm" onClick={onApprove} disabled={!!busy}>
+              {busy === "approve" ? (
+                <Trans>Applying…</Trans>
+              ) : retry("approve") ? (
+                <Trans>Try again</Trans>
+              ) : canApply ? (
+                <Trans>Apply</Trans>
+              ) : (
+                <Trans>Approve & apply</Trans>
+              )}
+            </Button>
           )}
           {canRollback && (
             <Button size="sm" variant="outline" onClick={onRollback} disabled={!!busy}>
-              {busy === "rollback" ? <Trans>Rolling back…</Trans> : <><RotateCcw aria-hidden="true" /> <Trans>Roll back</Trans></>}
+              {busy === "rollback" ? (
+                <Trans>Rolling back…</Trans>
+              ) : retry("rollback") ? (
+                <Trans>Try again</Trans>
+              ) : (
+                <><RotateCcw aria-hidden="true" /> <Trans>Roll back</Trans></>
+              )}
             </Button>
           )}
         </div>

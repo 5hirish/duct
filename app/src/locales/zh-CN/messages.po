@@ -2276,6 +2276,7 @@ msgid "Applies to the bundled backend next time you open Duct."
 msgstr "适用于下次你打开 Duct 时捆绑的后端。"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Apply"
 msgstr "应用"
 
@@ -2342,6 +2343,10 @@ msgstr "已批准"
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
 msgstr "已批准——准备应用"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Approved, not applied yet"
+msgstr "已批准，尚未应用"
 
 #: src/components/audit/PreviousAudits.jsx
 msgid "Archive"
@@ -2880,6 +2885,11 @@ msgstr "Google 能找到它吗？"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
 msgstr "可读取"
+
+#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied"
+msgstr "无法应用"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Can't reach Duct"
@@ -7861,6 +7871,10 @@ msgstr "其 {total} 篇帖子均未发布。如果你需要，想法仍在下方
 msgid "None of these — start a new one"
 msgstr "都不是——另起一个"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr "这些变更均无法进行，因此没有可批准的内容。请让 Duct 重试。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "进入时没有跳转"
@@ -12359,6 +12373,10 @@ msgstr "未连接成功。请稍后重试。"
 msgid "That didn't disconnect. Try again."
 msgstr "未断开连接。请重试。"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr "操作未成功。请检查你的连接并重试。"
+
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
 #: src/components/activity/UndoEdit.jsx
@@ -13169,6 +13187,10 @@ msgstr "此版本的 Duct 无法完成登录。请从 <0>getduct.ai/download</0>
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "此视频的文字不符合其模板要求的格式，因此未显示。"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr "此项已在其他地方做出决定。卡片现已显示最新状态。"
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr "本周"
@@ -13324,6 +13346,7 @@ msgstr "信任信号"
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "重试"
@@ -14142,6 +14165,10 @@ msgstr "你发布的内容：博客、Substack、更新日志页面、YouTube �
 msgid "What you uniquely offer."
 msgstr "你的独特之处。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr "向你展示的内容"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "你的智能体在 Duct 中做什么"
@@ -14543,6 +14570,10 @@ msgstr "你"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "你通过地址添加了 {serverName}，因此 Duct 在每次调用前都会询问。跳过，智能体会继续运行，但不使用它。"
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr "你已回答"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
 msgstr "你应用了 {thing}"
@@ -14552,6 +14583,7 @@ msgid "You approved {thing}"
 msgstr "你批准了 {thing}"
 
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr "你批准了此项"
 
@@ -14575,6 +14607,14 @@ msgstr "你可以关闭此标签页。"
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr "由你选择它的权限。可随时在“设置”中修改。"
 
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr "你选择了 {chosenName}。已保存至此项目。"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr "你已连接 {label}"
+
 #: src/app/(start)/start/page.jsx
 msgid "You have more than one project for this site. Which should this audit update?"
 msgstr "此站点你有多个项目。此审计应更新哪个项目？"
@@ -14586,6 +14626,10 @@ msgstr "此站点你有多个项目。此审计应更新哪个项目？"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "你目前尚无项目。选择“全部”，它可以协助设置你的第一个项目。"
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
+msgstr "你已交由 Duct 处理"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to <0>{entity}</0>"
@@ -14614,6 +14658,15 @@ msgstr "你回滚了 {thing}"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "你已退出登录 ChatGPT 或从中移除了 Duct。请再次登录，Duct 会从上次中断的地方继续。"
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr "你已跳过"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
+msgstr "你已跳过。Duct 已在没有它的情况下继续进行。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"

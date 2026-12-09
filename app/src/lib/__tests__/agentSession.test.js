@@ -328,6 +328,26 @@ describe("answering a pause", () => {
     expect(s.messages.at(-1)).toMatchObject({ role: Row.SEND_ERROR });
   });
 
+  it("keeps the answered card in the transcript, with what was chosen", () => {
+    const answers = { "Which goal?": "Signups" };
+    const s = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers, at: 5000 });
+    expect(s.pauses).toEqual([]);
+    expect(s.messages.at(-1)).toEqual({ role: Row.PAUSE_ANSWER, pause, answers, at: 5000 });
+  });
+
+  it("keeps a skip too: an empty answer is still an answer", () => {
+    const s = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers: {} });
+    expect(s.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, answers: {} });
+  });
+
+  it("takes the answered row back out when the answer could not be sent", () => {
+    const sent = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers: { q: "a" } });
+    const s = reduceAgentSession(sent, { type: Action.ANSWER_FAILED, pause, error: "offline" });
+    expect(s.pauses).toEqual([pause]);
+    expect(s.messages.some((m) => m.role === Row.PAUSE_ANSWER)).toBe(false);
+    expect(s.messages.at(-1)).toMatchObject({ role: Row.SEND_ERROR });
+  });
+
   it("stays waiting if PIPELINE_FINISHED lands while a card is up", () => {
     const s = replayEvents([{ event: AgentEvent.PIPELINE_FINISHED }], parked);
     expect(s.phase).toBe(Phase.QUESTIONS);

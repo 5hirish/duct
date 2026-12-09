@@ -81,6 +81,11 @@ reference; `routes/content.py` declares `get_current_user` on the router, and
   `live`.** A `skipif` on the key is not a gate: `get_configs()` reads
   `backend/.env.local`, so a developer with a key there fires a paid call from
   a plain `pytest`.
+- **The offline suite needs no env file, and `make test` runs it without
+  one** (`DUCT_ENV_FILE=/dev/null`), as CI does. A plain `pytest` loads
+  `backend/.env.local`, so a test that leans on a key there (encrypting a
+  credential, say) passes on your machine and fails in CI. A test that needs
+  a key makes its own: `Configs(credentials_encryption_key=...)`.
 - **The offline suite cannot open a socket** (`no_network` in `conftest.py`,
   loopback included). A test that forgets to fake its transport fails naming
   the seam.

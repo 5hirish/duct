@@ -2557,6 +2557,7 @@ msgid "Applies to the bundled backend next time you open Duct."
 msgstr "Applies to the bundled backend next time you open Duct."
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Apply"
 msgstr "Apply"
 
@@ -2631,6 +2632,10 @@ msgstr "Approved"
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
 msgstr "Approved — ready to apply"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Approved, not applied yet"
+msgstr "Approved, not applied yet"
 
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Approved, waiting to run"
@@ -3238,6 +3243,11 @@ msgstr "Can Google find it?"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
 msgstr "Can read"
+
+#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied"
+msgstr "Can’t be applied"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Can't reach Duct"
@@ -8781,6 +8791,10 @@ msgstr "None of its {total} posts went out. The ideas are still below if you wan
 msgid "None of these — start a new one"
 msgstr "None of these — start a new one"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "None on the way in"
@@ -13715,6 +13729,10 @@ msgstr "That didn't connect. Try again in a moment."
 msgid "That didn't disconnect. Try again."
 msgstr "That didn't disconnect. Try again."
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr "That didn’t go through. Check your connection and try again."
+
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
 #: src/components/activity/UndoEdit.jsx
@@ -14569,6 +14587,10 @@ msgstr "This version of Duct can’t complete sign-in. Update the app from <0>ge
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "This video's words are not in the shape their template expects, so they are not shown."
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr "This was already decided somewhere else. The card now shows where it stands."
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr "This week"
@@ -14736,6 +14758,7 @@ msgstr "Trust signals"
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "Try again"
@@ -15638,6 +15661,10 @@ msgstr "What you published: a blog, a Substack, a changelog page, YouTube upload
 msgid "What you uniquely offer."
 msgstr "What you uniquely offer."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr "What you were shown"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "What your agent does with Duct"
@@ -16067,6 +16094,10 @@ msgstr "You"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr "You answered this"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
 msgstr "You applied {thing}"
@@ -16076,6 +16107,7 @@ msgid "You approved {thing}"
 msgstr "You approved {thing}"
 
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr "You approved this"
 
@@ -16099,6 +16131,14 @@ msgstr "You can close this tab."
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr "You choose what it can do. Change it any time in Settings."
 
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr "You chose {chosenName}. It’s saved to this project."
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr "You connected {label}"
+
 #: src/components/content/PublishModal.jsx
 #~ msgid "You don't have any social accounts connected yet. Ask your admin to connect a TikTok / Instagram / YouTube account."
 #~ msgstr "You don't have any social accounts connected yet. Ask your admin to connect a TikTok / Instagram / YouTube account."
@@ -16118,6 +16158,10 @@ msgstr "You have more than one project for this site. Which should this audit up
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "You have no projects yet. Choose All, and it can set up your first one."
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
+msgstr "You left this to Duct"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to <0>{entity}</0>"
@@ -16146,6 +16190,15 @@ msgstr "You rolled back {thing}"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr "You skipped this"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
+msgstr "You skipped this. Duct carried on without it."
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"

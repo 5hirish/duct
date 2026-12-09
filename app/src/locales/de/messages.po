@@ -2557,6 +2557,7 @@ msgid "Applies to the bundled backend next time you open Duct."
 msgstr "Gilt für das gebündelte Backend, wenn du Duct das nächste Mal öffnest."
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -2631,6 +2632,10 @@ msgstr "Freigegeben"
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
 msgstr "Freigegeben – bereit zum Anwenden"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Approved, not applied yet"
+msgstr "Freigegeben, noch nicht angewendet"
 
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Approved, waiting to run"
@@ -3238,6 +3243,11 @@ msgstr "Kann Google sie finden?"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
 msgstr "Kann lesen"
+
+#: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied"
+msgstr "Kann nicht angewendet werden"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Can't reach Duct"
@@ -8780,6 +8790,10 @@ msgstr "Keiner seiner {total} Beiträge wurde veröffentlicht. Die Ideen sind im
 msgid "None of these — start a new one"
 msgstr "Keines davon — starte ein neues"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr "Keine dieser Änderungen kann durchgeführt werden, daher gibt es nichts freizugeben. Bitte Duct, es erneut zu versuchen."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "Keine auf dem Weg"
@@ -13714,6 +13728,10 @@ msgstr "Das hat nicht verbunden. Versuche es gleich noch einmal."
 msgid "That didn't disconnect. Try again."
 msgstr "Das Trennen hat nicht geklappt. Versuch es noch einmal."
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr "Das hat nicht geklappt. Überprüfe deine Verbindung und versuche es erneut."
+
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
 #: src/components/activity/UndoEdit.jsx
@@ -14568,6 +14586,10 @@ msgstr "Diese Version von Duct kann die Anmeldung nicht abschließen. Aktualisie
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "Der Text dieses Videos hat nicht die Form, die seine Vorlage erwartet. Deshalb wird er nicht angezeigt."
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr "Das wurde bereits an anderer Stelle entschieden. Die Karte zeigt jetzt den aktuellen Stand."
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr "Diese Woche"
@@ -14735,6 +14757,7 @@ msgstr "Vertrauenssignale"
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -15637,6 +15660,10 @@ msgstr "Was du veröffentlicht hast: ein Blog, ein Substack, eine Changelog-Seit
 msgid "What you uniquely offer."
 msgstr "Was du einzigartig anbietest."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr "Was dir angezeigt wurde"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "Was dein Agent mit Duct macht"
@@ -16066,6 +16093,10 @@ msgstr "Du"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "Du hast {serverName} per Adresse hinzugefügt, daher fragt Duct vor jedem Aufruf. Überspringe, und der Agent fährt ohne ihn fort."
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr "Du hast das beantwortet"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
 msgstr "Du hast {thing} angewendet"
@@ -16075,6 +16106,7 @@ msgid "You approved {thing}"
 msgstr "Du hast {thing} freigegeben"
 
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr "Du hast dies freigegeben"
 
@@ -16098,6 +16130,14 @@ msgstr "Du kannst diesen Tab schließen."
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr "Du wählst, was es tun kann. Ändere es jederzeit in den Einstellungen."
 
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr "Du hast {chosenName} gewählt. Es ist für dieses Projekt gespeichert."
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr "Du hast {label} verbunden"
+
 #: src/components/content/PublishModal.jsx
 #~ msgid "You don't have any social accounts connected yet. Ask your admin to connect a TikTok / Instagram / YouTube account."
 #~ msgstr "Du hast noch keine Social-Media-Konten verbunden. Bitte deinen Admin, ein TikTok-/Instagram-/YouTube-Konto zu verbinden."
@@ -16117,6 +16157,10 @@ msgstr "Du hast mehr als ein Projekt für diese Website. Welches soll dieses Aud
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "Du hast noch keine Projekte. Wähle Alle, damit es dein erstes einrichten kann."
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
+msgstr "Du hast das Duct überlassen"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to <0>{entity}</0>"
@@ -16145,6 +16189,15 @@ msgstr "Du hast {thing} zurückgenommen"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "Du hast dich von ChatGPT abgemeldet oder Duct daraus entfernt. Melde dich erneut an und Duct macht dort weiter, wo es aufgehört hat."
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr "Du hast das übersprungen"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
+msgstr "Du hast das übersprungen. Duct hat ohne weitergemacht."
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"
