@@ -71,6 +71,7 @@ fn main() {
             "recorder_stop",
             "recorder_status",
             "recorder_reveal",
+            "recording_open",
         ])),
     )
     .expect("failed to run tauri-build");

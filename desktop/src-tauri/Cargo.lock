@@ -888,6 +888,7 @@ dependencies = [
  "keyring",
  "libc",
  "objc2",
+ "percent-encoding",
  "reqwest",
  "screencapturekit",
  "serde",

@@ -34,6 +34,11 @@ published without one. The same script, with no arguments, holds
   Edit the recording and all of it is cut together: your voice is what Duct
   reads, and your camera sits in a corner. Duct also notes where you clicked. Only
   clicks: nothing you type reaches Duct. Everything stays in the folder you chose.
+- **Watch a recording in Editor Studio** (#701). On a Mac, the video's page now
+  plays it: seek, mute, change the speed, fill the screen. Once cuts are
+  proposed each kind has its own colour on the bar, and "Skip the cuts" plays
+  it without them before anything is cut. Click a time in the transcript to
+  play from there.
 
 ### Changed
 

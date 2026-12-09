@@ -96,6 +96,9 @@ tauri-plugin-updater = { version = "2", optional = true }
 tauri-plugin-dialog = "2"
 walkdir = "2"
 glob = "0.3"
+# A recording's name in the address the player is given (src/media.rs).
+# Already in the tree through tauri.
+percent-encoding = "2"
 
 [target.'cfg(unix)'.dependencies]
 # `killpg`, to stop a render: the helper and the ffmpeg it started share one

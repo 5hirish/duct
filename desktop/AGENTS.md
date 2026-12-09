@@ -313,6 +313,20 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   The capture crate's Swift bridge is built for macOS 13, and the app links
   it on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0
   with it (0.10.0). Do not lower it while that crate is linked.
+- **Playing a recording in the page** (`src-tauri/src/media.rs`,
+  `capabilities.playRecordings`, #701). `recording_open` takes a grant id and a
+  name, and answers with `duct-media://` addresses for the video and, for a
+  take of Duct's own, its voice and camera with how far apart they began. Four
+  rules:
+  - **Every request goes through `folders::guard` again**, not only the first:
+    a folder detached while a video plays stops it.
+  - **Only video and sound are served**, by the file's ending, at most 1 MiB a
+    request, so a long recording is never read into memory.
+  - **No CORS header, on purpose**: the page can play a file and `fetch` cannot
+    read it. A script can still draw a playing frame to a canvas, so this is
+    for the app's own origin and no other.
+  - **On a Mac only.** It was proven in WKWebView from the app's real origin;
+    the flag is false on Windows and Linux until somebody tries it there.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

@@ -19,6 +19,7 @@
 mod chatgpt;
 mod editor;
 mod folders;
+mod media;
 mod recorder;
 mod sidecar;
 mod telemetry;
@@ -254,6 +255,10 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // Studio (issue #701). A probe, never a literal: it is a Mac on
                     // macOS 15 or later. Everywhere else the commands answer "failed".
                     "recorder": recorder::available(),
+                    // `recording_open` exists and this window plays what it answers
+                    // with (src/media.rs): the web app may show a player for a
+                    // recording in an attached folder. A Mac's does.
+                    "playRecordings": media::available(),
                     // `open_notification_settings` exists *and* this OS has a page for
                     // it to open. False on Linux, where it does not — the web app then
                     // offers no "open settings" affordance rather than one that errors.
@@ -1271,6 +1276,10 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     let builder = builder.register_uri_scheme_protocol(recorder::BAR_SCHEME, |_context, request| recorder::bar_response(request.uri().path()));
 
+    // A recording in an attached folder, for the player in the window
+    // (src/media.rs). Registered everywhere, offered where it plays.
+    let builder = builder.register_asynchronous_uri_scheme_protocol(media::SCHEME, |_context, request, responder| media::serve(request, responder));
+
     // The recorder's one shortcut (src/recorder/). The plugin is told what a
     // press means here; the recorder registers the key only while a recording
     // runs, so at any other time the keys are whoever else's they were.
@@ -1448,7 +1457,8 @@ pub fn run() {
             recorder::recorder_start,
             recorder::recorder_stop,
             recorder::recorder_status,
-            recorder::recorder_reveal
+            recorder::recorder_reveal,
+            media::recording_open
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

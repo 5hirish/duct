@@ -48,6 +48,7 @@
     "allow-recorder-start",
     "allow-recorder-stop",
     "allow-recorder-status",
-    "allow-recorder-reveal"
+    "allow-recorder-reveal",
+    "allow-recording-open"
   ]
 }
