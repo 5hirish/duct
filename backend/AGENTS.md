@@ -205,6 +205,11 @@ Each is a one-line rule; the module named carries the detail.
   `service/project_draft.merge_draft`, never a direct column write; the one
   exception is the person's own edit through MCP `update_project`
   (`edit_fields`). Before adding a writer: that module's docstring.
+- **A request holds one database connection at a time.** A dependency that
+  reads on a session of its own closes it before it returns
+  (`service/auth._user_by_email`): held to the end of the request, it makes
+  every route need a second connection, and enough requests at once stop the
+  API until the pool times out (`tests/test_auth_releases_connection.py`).
 - **Rate limits:** key an address with `client_address(request)`, never
   `request.client.host`, which on the hosted API is the proxy. A guest is a
   user anyone can mint, so a per-user limit carries a per-address one beside
