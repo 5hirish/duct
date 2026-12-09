@@ -23,7 +23,7 @@ use serde_json::{json, Value};
 use super::helper::{self, Found};
 
 /// The jobs a page may start. `version` is the shell's own question.
-const JOBS: [&str; 6] = ["probe", "thumbnail", "audio", "transcribe", "cut", "render"];
+pub const JOBS: [&str; 7] = ["probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"];
 /// A render uses every core; two at once only make both slower.
 const MAX_RUNNING: usize = 2;
 /// A look at a folder's recordings: a second or two, started by opening a page
