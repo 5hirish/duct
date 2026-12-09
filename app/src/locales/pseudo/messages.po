@@ -5717,6 +5717,10 @@ msgstr ""
 msgid "Edit in chat"
 msgstr ""
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Edit it"
+msgstr ""
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Edit project context"
 msgstr ""
@@ -8751,6 +8755,10 @@ msgstr ""
 msgid "New project — audit a site"
 msgstr ""
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "New recording"
+msgstr ""
+
 #: src/components/canvas/CanvasTabs.jsx
 msgid "New session"
 msgstr ""
@@ -9316,6 +9324,7 @@ msgstr ""
 msgid "Not my voice"
 msgstr ""
 
+#: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -17369,6 +17378,10 @@ msgstr ""
 
 #: src/app/(start)/start/page.jsx
 msgid "Your model"
+msgstr ""
+
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Your new recording is here"
 msgstr ""
 
 #: src/components/settings/AgentAccess.jsx

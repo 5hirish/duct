@@ -87,6 +87,23 @@ export function notEditedYet(files, rows, grantId, stats = {}) {
     .sort((a, b) => changed(b) - changed(a) || b.localeCompare(a, undefined, { numeric: true }));
 }
 
+/**
+ * The take that landed since the person last looked: the newest of the
+ * shelf's recordings (`{ path, modified? }`) written after `since`
+ * (milliseconds since 1970). Null when there is none, and always where the
+ * shell gives no dates, because "new" then cannot be told. Whatever made the
+ * file (a screen recorder, a phone, a camera's card) is the same to this.
+ */
+export function newTake(recordings, since) {
+  if (!Number.isFinite(since)) return null;
+  let newest = null;
+  for (const recording of recordings || []) {
+    const at = Number(recording?.modified);
+    if (at > since && (!newest || at > newest.modified)) newest = recording;
+  }
+  return newest;
+}
+
 /** Whether a recording is sound only, by its name (`AUDIO_EXT` in `engine/lib/guard.mjs`). */
 export function isAudioPath(path) {
   return /\.(mp3|wav|m4a|flac|aac|ogg)$/i.test(String(path || ""));

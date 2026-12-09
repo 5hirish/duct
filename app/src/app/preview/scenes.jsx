@@ -54,6 +54,7 @@ import NewVideoDialog from "@/components/editor/NewVideoDialog";
 import PublishControls from "@/components/editor/PublishControls";
 import RecordingShelf from "@/components/editor/RecordingShelf";
 import RecordingThumb from "@/components/editor/RecordingThumb";
+import NewTakeNotice from "@/components/editor/NewTakeNotice";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { notEditedYet } from "@/lib/editor";
@@ -5756,6 +5757,24 @@ export const SCENES = [
         <RecordingThumb path="takes/damaged.mov" glance={{ seconds: 12.4, width: 1920, height: 1080, image: null }} />
       </div>
     ),
+  },
+  {
+    id: "editor-new-take",
+    state: "a take that landed since the last look; a long name; while it is measured; no picture yet",
+    group: "Editor Studio",
+    title: "A new recording, offered",
+    note: "Whatever recorded it, a file written to an attached folder after the person last looked is offered here, one press from a proposed cut. The folder is read again when the window comes to the front, never on a timer. What to check: the button stays on the row from 28rem and goes under the picture below; a long name is cut to one line, never pushes the button; the close button never sits on the words.",
+    render: () => {
+      const take = (path) => ({ grant: EDITOR_FOLDER, path, modified: Date.now() });
+      return (
+        <div className="app-main flex w-full max-w-3xl flex-col gap-4 bg-background p-6">
+          <NewTakeNotice take={take("takes/tax-pot-walkthrough.mov")} glance={editorGlance("takes/tax-pot-walkthrough.mov")} onEdit={() => {}} onDismiss={() => {}} />
+          <NewTakeNotice take={take("Screen Recording 2026-12-09 at 14.02.11 with the client call about the September changelog.mov")} glance={{ image: null }} onEdit={() => {}} onDismiss={() => {}} />
+          <NewTakeNotice take={take("takes/pricing-page-tour.mov")} glance={editorGlance("takes/pricing-page-tour.mov")} adding onEdit={() => {}} onDismiss={() => {}} />
+          <NewTakeNotice take={take("phone/IMG_0042.MOV")} glance={undefined} onEdit={() => {}} onDismiss={() => {}} />
+        </div>
+      );
+    },
   },
   {
     id: "editor-desk-measuring",

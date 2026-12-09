@@ -180,6 +180,12 @@ export const AnalyticsEvent = {
   // click from the paperclip menu); the reuse rate is recent over all.
   FolderAttached: "folder_attached",
 
+  // A take that landed in an attached folder, offered on Editor Studio
+  // (#701): how often people come from recording straight to a cut, whatever
+  // recorded it. `method` is "offered" (the card was shown, once a take) or
+  // "opened" (Edit it was pressed).
+  EditorNewTake: "editor_new_take",
+
   // The GitHub star ask (#539, components/StarAsk.jsx). Three events because
   // the one question is shown → starred, and whether the second showing
   // ever earns its place. `method` on a star is where it came from
@@ -195,7 +201,7 @@ export const AnalyticsEvent = {
  * every event that carries one. Adding a param means adding it here.
  */
 export const AnalyticsParam = {
-  Method: "method",       // how they signed up: "google"; how an MCP server signs in: "oauth" | "key" | "none"; a star ask answered
+  Method: "method",       // how they signed up: "google"; how an MCP server signs in: "oauth" | "key" | "none"; a star ask answered; a new take: "offered" | "opened"
   Provider: "provider",   // connector id: "ga4" | "google_ads" | "meta_ads" | ...
   Agent: "agent",         // agent_type that produced an artifact
   Kind: "kind",           // artifact kind, or change-set kind
