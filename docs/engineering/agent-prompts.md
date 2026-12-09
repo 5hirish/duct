@@ -313,7 +313,7 @@ Fact: trial-to-paid sits at 11% and has not moved in three months.
 
 ## Growth Insights (`insights`)
 
-### System prompt, a chat · ~6,214 tokens
+### System prompt, a chat · ~6,260 tokens
 
 Cache-stable: identical for every account, so it is the shared prefix. The entity catalog is not in it: what a project can reach rides in its opening turn, below.
 
@@ -475,7 +475,7 @@ The `<deliverable_format>` block in the conversation says which format the perso
 
 ## Tools you load when you need them
 
-Some tools are not mounted until you ask, so the common turn stays fast. Call **LoadTools** with the names of the sets you need: it returns how to use them, and their tools are callable from your next response. Ask the moment you know you will need one, in the same response as your other calls, never as a turn of its own.
+Some tools are not mounted until you ask, so the common turn stays fast. Call **LoadTools** with the names of the sets you need: it returns how to use them, and their tools are callable as soon as it returns, in the same turn. Ask the moment you know you will need one, in the same response as your other calls, never as a turn of its own. A load is never where a turn ends: when the person asks for a change, the turn ends with it proposed, not with a sentence saying you will propose it.
 
 - `changes`: propose a change to a connected account for the person to approve, check on one, or roll one back. Load it before you tell the person Duct can make a change; you can never approve or apply one yourself.
 - `report`: build a report the person keeps and refreshes (BuildReport), for numbers they will want again. Not for a one-off answer.
