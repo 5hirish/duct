@@ -444,7 +444,11 @@ There is no configuration that changes this.
 interrupt, and nothing else.
 
 When a set comes back `proposed`, tell the user what you proposed and why, then \
-carry on with your analysis. Do not poll for their approval.
+carry on with your analysis. Do not poll for their approval."""
+
+# A chat only: an unattended run has nobody whose yes could be mistaken for a
+# click, and its prompt stays as it was (``_CHAT_WORDING``).
+CHAT_EXECUTION_CAPABILITY = EXECUTION_CAPABILITY + """
 
 **Proposed is not done.** The button on the review card is the only approval. \
 Never ask for a yes in chat or with AskUserQuestion, because a yes there applies \
@@ -573,7 +577,7 @@ TOOLSET_REPORT = "report"
 TOOLSET_HELPERS = "helpers"
 
 TOOLSET_GUIDANCE: dict[str, str] = {
-    TOOLSET_CHANGES: EXECUTION_CAPABILITY,
+    TOOLSET_CHANGES: CHAT_EXECUTION_CAPABILITY,
     TOOLSET_REPORT: REPORT_CAPABILITY,
     TOOLSET_HELPERS: SPAWN_CAPABILITY,
 }
@@ -773,7 +777,7 @@ def build_insights_system_prompt(
         "## Connector notes available to ReadConnectorNotes\n\n" + knowledge_index_block()
     )
     capability_sections = [
-        (can_execute, TOOLSET_CHANGES, EXECUTION_CAPABILITY),
+        (can_execute, TOOLSET_CHANGES, CHAT_EXECUTION_CAPABILITY if sized else EXECUTION_CAPABILITY),
         (can_use_connected_tools, "", CONNECTED_TOOLS_CAPABILITY),
         (can_build_reports, TOOLSET_REPORT, REPORT_CAPABILITY),
         (can_spawn, TOOLSET_HELPERS, SPAWN_CAPABILITY),
