@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 10 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Sound to the last second</title>
+      <link>https://getduct.ai/changelog/#2026-12-11</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.10.1 fixes videos that went silent part way. With 0.10.0, some cuts came out with the sound of their first piece only and then nothing. If you made a video with it, play it through: if it goes quiet, update Duct, open the video in Editor Studio and press Render again on the Publish tab. Your recording and your cuts are not affected, and Duct now checks a video's sound before it hands you the file.</description>
+    </item>
     <item>
       <title>From recording to finished video</title>
       <link>https://getduct.ai/changelog/#2026-12-10</link>
