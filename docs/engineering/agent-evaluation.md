@@ -1,6 +1,6 @@
 # Agent output QA
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-11-10
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-10
 
 Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.
 
@@ -18,6 +18,9 @@ Duct's agents write briefs, audits and posts, so no test can assert the one righ
 | 0 | Every PR, offline, free | The request sent: system prompt and tool schemas byte-stable across calls, history append-only; the gate's own arithmetic; model, tier, effort and run limits in the prompt dump | `tests/test_request_invariants.py`, `tests/test_eval_gate.py`, `make dump-prompts` |
 | 1 | PRs touching agent code, memory, profile or the lock, and merges to main that do. Shadow (reports, never blocks) until an A/A window on main shows no false FAIL | Each case on a synthetic account: three trials on a PR, six on main, a verdict against its baseline | `make agent-eval`, `agent-eval.yml` |
 | 2 | Nightly and weekly | Provider matrix, harder capability cases, private replays | Not built; see the [design record](2026-09-27-agent-eval-gating-design.md#design) |
+
+To judge a whole conversation by hand, or find what to improve, use the
+[QA agent](qa-agent.md); it is never a gate.
 
 ## A case plants a story; a trial must find it
 

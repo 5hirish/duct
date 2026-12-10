@@ -7,7 +7,8 @@
   },
   "scripts": {
     "window": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec window.test.mjs",
-    "models": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec models.test.mjs"
+    "models": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec models.test.mjs",
+    "qa": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec qa.test.mjs"
   },
   "devDependencies": {
     "webdriverio": "^10.2.0"
