@@ -143,9 +143,9 @@ session-replay: ## Re-run a bundled session on its own data with today's prompt/
 agent-eval: ## Paid eval gate, k=3 on synthetic accounts (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging): make agent-eval [ARGS="-k 1 --agent insights"]
 	cd backend && poetry run python scripts/agent_eval.py $(ARGS)
 
-qa: ## Paid: the QA agent talks to one of Duct's agents and judges it: make qa SCENARIO=<name>, REVIEW=<conversation id>, or neither to list
+qa: ## Paid: the QA agent talks to one of Duct's agents and judges it: make qa SCENARIO=<name>, REVIEW=<conversation id>, RECORDING=<name>, DRAFT="<idea>", or none to list
 	cd backend && poetry run python -W ignore scripts/qa_agent.py \
-		$(if $(SCENARIO),run $(SCENARIO),$(if $(REVIEW),review $(REVIEW),list)) $(ARGS)
+		$(if $(SCENARIO),run $(SCENARIO),$(if $(REVIEW),review $(REVIEW),$(if $(RECORDING),cuts $(RECORDING),$(if $(DRAFT),draft "$(DRAFT)",list)))) $(ARGS)
 
 # Run after ANY change to user-facing copy in app/ or site/, before `make check`.
 # Extracts the new and changed strings, translates only what is missing (needs
