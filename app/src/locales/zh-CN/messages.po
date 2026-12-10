@@ -2591,12 +2591,12 @@ msgid "Asking whether search engines are welcome…"
 msgstr "正在确认搜索引擎是否受欢迎…"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks freely · nothing applies without you"
-msgstr "自由提问 · 未经你同意不应用任何内容"
+#~ msgid "Asks freely · nothing applies without you"
+#~ msgstr "自由提问 · 未经你同意不应用任何内容"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks when it matters · allowlisted changes apply on their own"
-msgstr "在重要时提问 · 允许列表中的变更会自动应用"
+#~ msgid "Asks when it matters · allowlisted changes apply on their own"
+#~ msgstr "在重要时提问 · 允许列表中的变更会自动应用"
 
 #: src/lib/projectsApi.js
 msgid "Assisted"
@@ -6447,8 +6447,8 @@ msgid "Interrupted"
 msgstr "已中断"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Interrupts rarely · same allowlist as Assisted"
-msgstr "很少中断 · 与 Assisted 使用相同的允许列表"
+#~ msgid "Interrupts rarely · same allowlist as Assisted"
+#~ msgstr "很少中断 · 与 Assisted 使用相同的允许列表"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Invalid or expired link"
@@ -10149,8 +10149,8 @@ msgid "Reconnect this source →"
 msgstr "重新连接此来源 →"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Reconnecting to the model"
-msgstr "正在重新连接模型"
+#~ msgid "Reconnecting to the model"
+#~ msgstr "正在重新连接模型"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Reconnecting to the model ({attempt}/{attempts})"
@@ -14693,6 +14693,7 @@ msgstr "在文件夹中工作"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Working"
 msgstr "正在工作"
 

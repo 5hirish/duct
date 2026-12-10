@@ -624,9 +624,11 @@ def deferred_toolsets_block(toolsets: tuple[str, ...]) -> str:
         "",
         "Some tools are not mounted until you ask, so the common turn stays fast. "
         "Call **LoadTools** with the names of the sets you need: it returns how to "
-        "use them, and their tools are callable from your next response. Ask the "
-        "moment you know you will need one, in the same response as your other "
-        "calls, never as a turn of its own.",
+        "use them, and their tools are callable as soon as it returns, in the same "
+        "turn. Ask the moment you know you will need one, in the same response as "
+        "your other calls, never as a turn of its own. A load is never where a turn "
+        "ends: when the person asks for a change, the turn ends with it proposed, "
+        "not with a sentence saying you will propose it.",
         "",
         *(f"- `{name}`: {_TOOLSET_WHEN[name]}" for name in listed),
     ]

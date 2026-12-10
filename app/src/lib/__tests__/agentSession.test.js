@@ -685,6 +685,15 @@ describe("input while the agent is busy", () => {
     expect(s.messages.at(-1).queued).toBe(false);
   });
 
+  it("TURN_STARTED puts an idle chat back to work and leaves a busy one alone", () => {
+    const ready = replayEvents([{ event: AgentEvent.PIPELINE_FINISHED }], working);
+    const woken = replayEvents([{ event: AgentEvent.TURN_STARTED }], ready);
+    expect(woken.phase).toBe(Phase.CHATTING);
+    expect(woken.isAgentTyping).toBe(true);
+    expect(woken.messages).toEqual(ready.messages);
+    expect(replayEvents([{ event: AgentEvent.TURN_STARTED }], working)).toEqual(working);
+  });
+
   it("a failed send hands the text back rather than leaving it looking sent", () => {
     const sent = reduceAgentSession(working, { type: Action.USER_SENT, text: "x", clientId: "m4" });
     const failed = reduceAgentSession(sent, { type: Action.SEND_FAILED, error: "boom", content: "x", clientId: "m4" });

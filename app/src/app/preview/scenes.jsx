@@ -156,7 +156,7 @@ import ActivityDays from "@/components/activity/ActivityDays";
 import WaitingChanges from "@/components/activity/WaitingChanges";
 import UndoEdit from "@/components/activity/UndoEdit";
 import { toEntries } from "@/lib/activityFeed";
-import { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
+import AgentChat, { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
 import WorkBurst from "@/components/workspace/WorkBurst";
 import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
@@ -195,7 +195,7 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.readonly",
     label: "Tag Manager",
-    why: "Reads containers, tags, triggers and variables to see how measurement is wired.",
+    why: "Reads your containers so you can pick one, and their tags and variables so a proposed change is shown beside what is there now.",
     access: "read",
     required: true,
     granted: true,
@@ -203,10 +203,18 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.edit.containers",
     label: "Tag Manager drafts",
-    why: "Stages measurement fixes in a container version. Staged only — nothing reaches your site until it is published.",
+    why: "Stages measurement fixes in a container workspace. Staged only — nothing reaches your site until it is published.",
     access: "write",
     required: false,
     granted: true,
+  },
+  {
+    scope: "tagmanager.edit.containerversions",
+    label: "Tag Manager versions",
+    why: "Saves a staged workspace as a container version, the step Tag Manager requires before anything can be published. A saved version is not live.",
+    access: "write",
+    required: false,
+    granted: false,
   },
   {
     scope: "tagmanager.publish",
@@ -431,6 +439,36 @@ function CanvasTabsScene() {
           onNew={() => {}}
         />
       </div>
+    </div>
+  );
+}
+
+/** A chat alone until "Write the brief" puts a document beside it. */
+function SplitArrives() {
+  const [written, setWritten] = useState(false);
+  return (
+    <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
+      <SplitWorkspace
+        storageKey="preview_split_arrives"
+        leftLabel="Chat"
+        rightLabel="Artifact"
+        rightEmpty={!written}
+        rightStatus={written ? "ready" : "idle"}
+        left={
+          <div className="flex flex-col items-start gap-3 p-4 text-sm text-muted-foreground">
+            Spend was €1,240 over the last 12 months, for 3,180 clicks and 41 conversions.
+            <Button size="sm" variant="outline" onClick={() => setWritten((w) => !w)}>
+              {written ? "Close the brief" : "Write the brief"}
+            </Button>
+          </div>
+        }
+        right={
+          <BriefPane
+            brief={written ? { title: "Paid search, last 12 months", version: 1, format: "markdown", content: BRIEF_MARKDOWN } : null}
+            empty={!written}
+          />
+        }
+      />
     </div>
   );
 }
@@ -2875,6 +2913,20 @@ function StageStills({ artifact, run, values }) {
   );
 }
 
+const PANE_ROWS = [
+  { role: "user", text: "Why did signups drop last week?" },
+  { role: "assistant", text: "Signups fell 18%, and all of it is the pricing page on organic search. Paid and direct are level." },
+];
+
+/** One agent's chat pane at a workspace's height, with no session behind it. */
+function ChatPaneScene(props) {
+  return (
+    <div className="h-96 overflow-hidden rounded-xl border border-border">
+      <AgentChat title="Insights" onSendMessage={() => {}} onStop={() => {}} inputPlaceholder="Ask about your growth data…" {...props} />
+    </div>
+  );
+}
+
 export const SCENES = [
   {
     id: "stage-carousel",
@@ -4428,15 +4480,37 @@ export const SCENES = [
   },
   {
     id: "working-indicator",
-    state: "generic · on a step · compacting",
+    state: "generic · on a step · past three seconds, with the clock",
     group: "AgentChat",
     title: "The wait, in words",
-    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
+    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The clock joins after three seconds, so a quick reply never shows one. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
     render: () => (
       <div className="max-w-xl space-y-3">
         <WorkingIndicator />
         <WorkingIndicator label="Collecting source data" />
-        <WorkingIndicator label="Compacting context" />
+        <WorkingIndicator label="Compacting context" elapsed={72} />
+      </div>
+    ),
+  },
+  {
+    id: "chat-pane",
+    state: "ready · working · reconnecting · with notices",
+    group: "AgentChat",
+    title: "The chat pane, whole",
+    note: "The pane has no header. It had one naming the page, the mode (the composer's dial says it) and the state, which read \"Ready\" whenever nothing was happening. Now the state shows where it matters and only while it does: the working line under the last row with its clock, the strip when the link drops, the card when it waits on the person. Idle shows nothing. A screen reader still hears each change from a live region. What used to sit at the header's right edge is above the composer, and only when it is true: a tier that is rate limited, a run that is not remembered.",
+    render: () => (
+      <div className="grid gap-4 @3xl:grid-cols-2">
+        <ChatPaneScene phase="ready" messages={PANE_ROWS} />
+        <ChatPaneScene phase="chatting" isStreaming messages={[...PANE_ROWS, { role: "user", text: "And on mobile?" }]} />
+        <ChatPaneScene phase="chatting" reconnecting messages={PANE_ROWS} />
+        <ChatPaneScene
+          phase="ready"
+          messages={PANE_ROWS}
+          remembering={false}
+          tierStepDown={{ ran: "standard", requested: "heavy", detail: "The heavy tier's provider is out of quota", until: Date.now() + 600000 }}
+          onStartFresh={() => {}}
+          canStartFresh
+        />
       </div>
     ),
   },
@@ -4590,7 +4664,7 @@ export const SCENES = [
     state: "mid-call",
     group: "AgentChat",
     title: "A tool call in flight",
-    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the status row to say \"Working\".",
+    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the working line to say \"Working\".",
     render: () => (
       <div className="max-w-xl">
         <ActivityGroup
@@ -4863,11 +4937,19 @@ export const SCENES = [
     ),
   },
   {
+    id: "split-workspace-arrives",
+    state: "chat alone · then a document arrives",
+    group: "SplitWorkspace",
+    title: "The viewport opens when there is something in it",
+    note: "Until a document exists the chat takes the whole width: a lookup that only pulled data answers in chat, and an empty \"Nothing written yet\" pane beside it was the emptiest thing on the screen. When one arrives the pane slides in over 200 ms and the chat eases to its width; the fold button gets the same motion. Off under reduced motion, and never while the divider is being dragged.",
+    render: () => <SplitArrives />,
+  },
+  {
     id: "context-ring-tones",
     state: "neutral · amber · destructive, each with usage details",
     group: "ContextRing",
     title: "Context ring, the three tones",
-    note: "The gauge beside every agent workspace's status row. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
+    note: "The gauge in every agent workspace's composer. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
     render: () => (
       <Row>
         {[

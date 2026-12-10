@@ -68,6 +68,7 @@ from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
 from agents.core.checkpoint import get_checkpointer
+from agents.core.decisions import NEWS_WAKE, WAKE_FOR_DECISION, take_decision_notice
 from agents.core.deferred_tools import LOAD_TOOLS
 from agents.core.device import FOLDERS_ROOT
 from agents.core.errors import ErrorCode, classify_error, error_payload, is_retryable, safe_excerpt
@@ -899,17 +900,21 @@ class DeepSession:
     async def _leftover_steers(self, pauses: Pauses) -> Pauses:
         """A message that arrived after the turn's last model call never met
         the steer middleware. It becomes the next turn now, not a surprise at
-        the top of whatever the user asks next."""
+        the top of whatever the user asks next. So does an approval: people
+        click a card while the agent is still writing the sentence under it."""
         while not pauses and self.session is not None:
             items = drain_steers(self.session.steer_queue)
-            if not items:
+            wake = self.session.decision_news == NEWS_WAKE
+            news = await take_decision_notice(self.session) if wake else ""
+            if not items and not news:
                 return pauses
             for _, client_id in items:
                 if client_id:
                     await self.emit({"event": AgentEvent.USER_INPUT_CONSUMED, "client_message_id": client_id})
-            content = merge_chat_contents([chat_message_content(item) for item, _ in items])
+            content = merge_chat_contents([news, *(chat_message_content(item) for item, _ in items)])
             if not content:
                 return pauses
+            await self.emit({"event": AgentEvent.TURN_STARTED})
             pauses = await self.turn(content)
         return pauses
 
@@ -965,7 +970,8 @@ class DeepSession:
         """Stay open for follow-ups until idle or closed.
 
         An answer to a parked card arrives as ``{"resume": {id: answer}}`` and
-        becomes a ``Command``; anything else is the next user turn. One bad
+        becomes a ``Command``; a card approved while idle arrives as
+        ``WAKE_FOR_DECISION``; anything else is the next user turn. One bad
         turn must not end the session — the user can rephrase — so a failure
         is a STEP_FAILED with its code, never an exception out of here.
         """
@@ -993,6 +999,12 @@ class DeepSession:
             try:
                 if isinstance(chat_msg, dict) and "resume" in chat_msg:
                     pauses = await self.turn(Command(resume=chat_msg["resume"]))
+                elif chat_msg == WAKE_FOR_DECISION:
+                    news = await take_decision_notice(session)
+                    if not news:  # a message sent just after the click already said it
+                        continue
+                    await self.emit({"event": AgentEvent.TURN_STARTED})
+                    pauses = await self.turn(news)
                 else:
                     pauses = await self.turn(chat_message_content(chat_msg))
                 await self._finish_opening(pauses)

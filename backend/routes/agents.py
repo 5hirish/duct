@@ -53,10 +53,8 @@ from agents.content.persistence import (
     archive_conversation,
     build_reprime_context,
     get_conversation,
-    last_user_turn_at,
     list_conversations,
     load_events,
-    plan_decisions_since,
     resolve_or_create_conversation,
 )
 from agents.content.schema import DraftPostRequest, PlanRequest
@@ -72,6 +70,7 @@ from agents.core import device
 from agents.core import session as _core_session
 from agents.core.context import format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
+from agents.core.decisions import take_decisions
 from agents.models import Provider, run_model_fields
 from agents.core.events import AgentEvent, StepStatus
 from agents.core.errors import error_payload
@@ -725,7 +724,7 @@ async def send_message(
     # Read before this message is recorded: "since the last thing they said".
     # Off the event loop: this runs on every message of every agent, and two
     # synchronous queries here stall every other open stream while they run.
-    decisions = await asyncio.to_thread(_decisions_block, session)
+    decisions = await take_decisions(session)
 
     # Persist the raw user text (before the XML working-context wrapper) so chat
     # history rehydrates as the user actually typed it.
@@ -1056,54 +1055,6 @@ async def _refresh_memory(session: Any, user_id: UUID | None, text: str, *, emit
         "This is the current version; where it disagrees with an earlier one, it wins.\n"
         f"{context.text}\n\n"
     )
-
-
-def _decisions_block(session: Any) -> str:
-    """What the person did on this thread's review cards since they last wrote.
-
-    An agent that proposes a change set is told to wait and not poll, so the
-    click that approves, rejects or rolls it back lands in the execution log and
-    nowhere the model reads. Without this, the next turn talks about a proposal
-    as still pending, or offers again what was just rejected. Stateless on
-    purpose: the cursor is the conversation's previous user row, so a resumed
-    session and a decision made on /execute are covered alike.
-    """
-    conversation_id = getattr(session, "conversation_id", None)
-    if not conversation_id:
-        return ""
-    from service.activity import user_decisions_since
-
-    try:
-        with next(db_session()) as db:
-            since = last_user_turn_at(db, conversation_id)
-            rows = user_decisions_since(db, conversation_id, since)
-            plans = plan_decisions_since(db, conversation_id, since)
-    except Exception:  # noqa: BLE001 — a missing reminder must never block a message
-        logger.warning("agents: change-set decisions unavailable", exc_info=True)
-        return ""
-    out = ""
-    if rows:
-        lines = "\n".join(f"- {r.created_at:%Y-%m-%d %H:%M} UTC: {r.summary}" for r in rows)
-        out += xml_block(
-            "change_set_decisions",
-            "The user acted on your proposed change sets since their last message. "
-            "Take these as settled; call GetChangeSetStatus for per-change detail.\n" + lines,
-        ) + "\n\n"
-    if plans:
-        # Accept sends no message (it used to send "Carry on", and the agent
-        # went on to draft posts in the plan's pane), so this is how it hears.
-        lines = "\n".join(
-            f"- {r.created_at:%Y-%m-%d %H:%M} UTC: {(r.data or {}).get('decision', '')} "
-            f"\"{(r.data or {}).get('name', '')}\""
-            for r in plans
-        )
-        out += xml_block(
-            "plan_decisions",
-            "The user decided on the plan you proposed since their last message. Take it as "
-            "settled: an accepted plan is saved and on their board, so do not propose it again "
-            "or start drafting its posts unless they ask.\n" + lines,
-        ) + "\n\n"
-    return out
 
 
 def _inject_working_context(session: Any, content: str | list, version_id: int | None) -> str | list:
@@ -2126,6 +2077,10 @@ async def _start_insights(
             )
 
     is_resume = bool(req.resume and conv_id is not None)
+    # Read before the prompt is recorded, as send_message does: a chat reopened
+    # with a question is that question's "next message", and once its row is
+    # written the cursor has moved past every click made while it was closed.
+    decisions = await take_decisions(session) if is_resume and req.prompt else ""
     if recorder is not None:
         emit_fn = recorder.wrap_emit(emit_fn)
         # The opening prompt is the first user turn; on a resume it is a
@@ -2180,29 +2135,45 @@ async def _start_insights(
             # follow-up (or nothing, from the desk), so the digest went unread
             # — while its MEMORY_RECALLED row landed in the transcript between
             # the restored history and the next message, attached to no turn.
-            if not is_resume:
-                memory = await insights_memory_blocks(
-                    run,
-                    user_id=owner_id,
-                    user_preferences=req.user_preferences,
-                    query=req.prompt,
-                    remember=req.remember,
-                    emit=emit_fn,
-                    conversation_id=conv_id,
-                )
-            elif req.prompt:
-                # A resume that carries a question runs it as the opening turn,
-                # so the staleness check that send_message makes happens here.
-                memory = await _refresh_memory(session, owner_id, req.prompt, emit=emit_fn)
-            else:
+            async def recall() -> str:
+                if not is_resume:
+                    return await insights_memory_blocks(
+                        run,
+                        user_id=owner_id,
+                        user_preferences=req.user_preferences,
+                        query=req.prompt,
+                        remember=req.remember,
+                        emit=emit_fn,
+                        conversation_id=conv_id,
+                    )
+                if req.prompt:
+                    # A resume that carries a question runs it as the opening
+                    # turn, so the staleness check send_message makes happens here.
+                    # The decisions ride with it, at the head of that turn.
+                    return decisions + await _refresh_memory(session, owner_id, req.prompt, emit=emit_fn)
                 # No question yet: the first message makes the check.
-                memory = ""
-            # Answered before the first model call, so the agent's opening
-            # action is a fetch rather than a lookup of what it could fetch.
-            # The chat's block: it carries the catalog of what this project
-            # can reach, which a chat's system prompt no longer does.
-            data_sources = "" if is_resume else await asyncio.to_thread(
-                insights_data_sources, run, user_id=owner_id, chat=True
+                return ""
+
+            async def no_sources() -> str:
+                return ""
+
+            # The memory digest, the connector list and the profile do not
+            # depend on each other, so they are read at once: one after
+            # another, each a round trip to a remote database, they were the
+            # wait before the first model call. The profile read was also on
+            # the event loop, stalling every other stream while it ran.
+            #
+            # The connector list is answered before the first model call, so
+            # the agent's opening action is a fetch rather than a lookup of
+            # what it could fetch. The chat's block: it carries the catalog of
+            # what this project can reach, which a chat's system prompt no
+            # longer does.
+            memory, data_sources, profile = await asyncio.gather(
+                recall(),
+                no_sources() if is_resume else asyncio.to_thread(
+                    insights_data_sources, run, user_id=owner_id, chat=True
+                ),
+                asyncio.to_thread(resolve_profile, owner_id, req.user_preferences),
             )
             # run_session emits PIPELINE_FINISHED itself once the opening turn
             # lands, then stays open for follow-ups — so the route must not
@@ -2217,9 +2188,7 @@ async def _start_insights(
                 # from the saved profile, which is why it is read here rather
                 # than taken from the request: the browser's copy is a cache,
                 # and a scheduled run has no browser to send one.
-                user_context=user_context_block(
-                    resolve_profile(owner_id, req.user_preferences)
-                ),
+                user_context=user_context_block(profile),
                 memory=memory,
                 data_sources=data_sources,
                 project_id=project_uuid,
