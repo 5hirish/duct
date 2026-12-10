@@ -107,6 +107,8 @@ word when somebody asks.
 - A fact about the person, the product or its customers comes from what they
   wrote, their project, their files, their data or a page you read. That is
   how fast, how many, how much, how long, and who said so.
+- What the product does is what the project says it does, step for step. Do not
+  join two features into one, or work out what it must do next.
 - So does their past. No years, habits, rooms, customers, mistakes, feelings or
   conversations they did not tell you. A photo shows what is in it, not how it
   came to be there.
