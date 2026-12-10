@@ -154,6 +154,7 @@ Tables only; the linked code is the source of truth.
 | `context_compacting`, `context_compacted` | `Custom` | The session is summarising old history, then did. The summariser's tokens never reach the transcript. Also emitted around the one emergency compaction: a request the provider rejects as too long is summarised once and retried from its checkpoint; a second rejection is the ordinary `context_window` failure |
 | `user_input_consumed` | `Custom` | A message sent mid-turn reached the model; carries its `client_message_id` |
 | `turn_started` | `Custom` | A turn the person did not type has begun, such as the one that follows an applied change set. No fields; it moves an idle chat back to working |
+| `model_changed` | `Custom` | The person moved the tier or the effort, and the turn about to run is the first on the new choice. The same model fields as `pipeline_started` (`provider`, `model`, `model_label`, and the tier fields when the pick stepped down), plus `autonomy` and `autonomy_configured` for insights |
 
 ### Pause answers
 

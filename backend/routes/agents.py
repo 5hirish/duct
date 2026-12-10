@@ -71,11 +71,13 @@ from agents.core import session as _core_session
 from agents.core.context import format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
 from agents.core.decisions import take_decisions
+from agents.core.dials import arm, redial
 from agents.models import Provider, run_model_fields
 from agents.core.events import AgentEvent, StepStatus
 from agents.core.errors import error_payload
 from agents.core.session import CLIENT_MESSAGE_ID
 from db.session import get_session as db_session
+from agents.preferences import UserPreferences
 from agents.registry import AgentCapability, AgentType, get_spec, list_specs
 from agents.core.prompts import xml_block
 from models.auth import User
@@ -630,6 +632,12 @@ class AgentMessage(BaseModel):
     # mid-conversation reaches the agent at this message rather than the next
     # session. Optional: the session's own preference stands when absent.
     artifact_format: str | None = None
+    # The composer's dials at send time: the message is answered on this tier
+    # and at this effort, whatever the session opened with
+    # (agents/core/dials.py). Absent from an older client, which keeps what the
+    # session has; an unknown word is ignored, as it is at the start.
+    tier: str | None = Field(default=None, max_length=32)
+    thinking: str | None = Field(default=None, max_length=32)
     # A comment dropped on one part of an artifact (agents/core/pins.py). On a
     # chat it addresses the comment; on type="resolve" it names the thread
     # being marked done, and nothing reaches the model.
@@ -725,6 +733,12 @@ async def send_message(
     # Off the event loop: this runs on every message of every agent, and two
     # synchronous queries here stall every other open stream while they run.
     decisions = await take_decisions(session)
+
+    # Before the posture below, which follows from the model.
+    await redial(
+        session, tier=msg.tier, thinking=msg.thinking,
+        keys={**(getattr(session, "lent_keys", None) or {}), **(user_keys or {})},
+    )
 
     # Persist the raw user text (before the XML working-context wrapper) so chat
     # history rehydrates as the user actually typed it.
@@ -1442,12 +1456,17 @@ def _create_session_for(agent_type: str, session_id: str, body: dict):
         mode = body.get("mode", "plan_month")
         if mode not in ("plan_month", "draft_post"):
             raise HTTPException(422, f"invalid mode {mode!r}")
+        try:
+            dials = UserPreferences.model_validate(body.get("user_preferences") or {})
+        except ValidationError as exc:
+            raise HTTPException(422, f"Invalid user_preferences: {exc}") from exc
 
         # Resolve the conversation inside an open session and read every field we
         # need before the session closes (commit expires the ORM instance).
         # Persistence is best-effort: if the DB is unavailable the agent still
         # runs, just without chat history / resume (conv_* stay None).
         conv_id = conv_mode = conv_artifact_type = conv_artifact_id = None
+        conv_meta: dict = {}
         is_resume = False
         try:
             with next(db_session()) as db:
@@ -1466,6 +1485,7 @@ def _create_session_for(agent_type: str, session_id: str, body: dict):
                 conv_mode = conv.mode
                 conv_artifact_type = conv.artifact_type
                 conv_artifact_id = conv.artifact_id
+                conv_meta = dict(conv.meta or {})
         except Exception:
             logger.warning("agents: conversation persistence unavailable for %s — "
                            "running without history", session_id, exc_info=True)
@@ -1475,11 +1495,18 @@ def _create_session_for(agent_type: str, session_id: str, body: dict):
             session = create_draft_session(session_id, project_id, plan_id=_as_uuid(body.get("plan_id")))
         else:
             session = create_plan_session(session_id, project_id)
+        # The composer's dials (agents/preferences.py), as insights and the
+        # audit take them. On the session, because the worker that resolves
+        # the model has only its id; a scheduled run never sets them and stays
+        # on the provider's own default.
+        session.preferences = dials
 
         if conv_id is not None:
             session.conversation_id = conv_id
             session.recorder = ConversationRecorder(conv_id, session_id=session_id)
             session.resume = is_resume
+            # A reopened chat works in the folders it was given (#603).
+            session.folders = device.folders_from_meta(conv_meta)
             # Derive the working artifact from the conversation so the runner's
             # _content_context_xml + PIPELINE_FINISHED see the right id on resume.
             if conv_artifact_type == "post" and conv_artifact_id:
@@ -1624,10 +1651,13 @@ async def _start_tiktok_studio(
     from routes.content import _requested_period, _run_draft_worker, _run_plan_worker
 
     mode = body.get("mode", "plan_month")
-    # `mode` is a dispatch discriminator, and the conversation/resume fields are
-    # consumed by _create_session_for — strip them all before validating against
-    # the extra="forbid" request models (which would otherwise reject the body).
-    _control_fields = {"mode", "conversation_id", "resume", "start_fresh", "artifact_type", "artifact_id"}
+    # `mode` is a dispatch discriminator, and the conversation/resume fields and
+    # the composer's dials are consumed by _create_session_for. Strip them all
+    # before validating against the extra="forbid" request models, which would
+    # otherwise reject the body.
+    _control_fields = {
+        "mode", "conversation_id", "resume", "start_fresh", "artifact_type", "artifact_id", "user_preferences",
+    }
     config = {k: v for k, v in body.items() if k not in _control_fields}
 
     # Persist the conversation by wrapping the emit callback (the runner already
@@ -1694,8 +1724,26 @@ async def _start_seo_audit(
         auto_fallback=settings.auto_fallback,
         duct_pays=req.lead_magnet,
         log_prefix="audit",
+        # The composer's lift, never on the teaser: that run is on Duct's key.
+        tier_override="" if req.lead_magnet else req.user_preferences.tier,
     )
     provider, model, api_key = run.provider, run.model, run.api_key
+    if not req.lead_magnet:
+        # The same resolution again, for a dial moved while the chat is open.
+        def _audit_on(tier: str, keys: dict) -> Any:
+            saved = get_model_settings(owner_id)
+            return resolve_job_run(
+                Job.AUDIT,
+                engine_override=req.engine or saved.engine,
+                user_keys=keys,
+                stored_keys=stored_keys_for(owner_id),
+                tier_map=req.tiers or saved.tiers,
+                auto_fallback=saved.auto_fallback,
+                log_prefix="audit",
+                tier_override=tier,
+            )
+
+        arm(session, tier=req.user_preferences.tier, thinking=req.user_preferences.thinking, resolve_run=_audit_on)
     if run.source in ("cloud", "subscription"):
         logger.info(
             "audit: run billed to Duct (%s/%s, lead_magnet=%s)",
@@ -1916,13 +1964,18 @@ async def _start_seo_audit(
     # Project memory (digest + prior report summaries + stored agent context)
     # rides in the initial user prompt — the agent starts knowing what past
     # audits found, what is currently broken, and what the targets are.
-    extra_context = await _project_memory_blocks(query=url)
-    if req.draft_project:
-        # The onboarding audit is the one run where asking for Search Console
-        # has a reason the user can see: the report they just read. Said in
-        # the user turn, not the system prompt, so the cached prefix stays
-        # identical across every other audit.
-        extra_context = f"{extra_context}\n{_ONBOARDING_SOURCES_NOTE}".strip()
+    async def _extra_context() -> str:
+        blocks = await _project_memory_blocks(query=url)
+        if req.draft_project:
+            # The onboarding audit is the one run where asking for Search Console
+            # has a reason the user can see: the report they just read. Said in
+            # the user turn, not the system prompt, so the cached prefix stays
+            # identical across every other audit.
+            blocks = f"{blocks}\n{_ONBOARDING_SOURCES_NOTE}".strip()
+        return blocks
+
+    # Read while the site is crawled, not before it: the crawl does not need it.
+    extra_context = asyncio.create_task(_extra_context())
 
     async def pipeline() -> None:
         try:
@@ -2017,6 +2070,21 @@ async def _start_insights(
         # mid-conversation can be noticed and applied at the next turn.
         session.autonomy = run.autonomy
         session.autonomy_model = getattr(model, "value", str(model))
+
+        # The same resolution again, for a dial moved while the chat is open.
+        # The posture is stepped down for the model, so it follows.
+        def _insights_on(tier: str, keys: dict) -> Any:
+            moved = resolve_insights_run(
+                engine_override=req.engine,
+                user_id=owner_id,
+                project_id=req.project_id,
+                user_keys=keys,
+                tier_override=tier,
+            )
+            session.autonomy_model = getattr(moved.model, "value", str(moved.model))
+            return moved
+
+        arm(session, tier=req.user_preferences.tier, thinking=req.user_preferences.thinking, resolve_run=_insights_on)
         # The brief format, likewise. A fresh thread and a resume with a
         # follow-up read it in their opening turn; a resume without one has
         # been told nothing yet, and `_refresh_format` says it at the first

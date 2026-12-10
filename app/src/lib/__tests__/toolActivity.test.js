@@ -35,6 +35,19 @@ describe("activityFromEvent", () => {
 });
 
 describe("activitiesFromEvents", () => {
+  it("names a file brought out of a folder, never its path, and not why it failed", () => {
+    const rows = activitiesFromEvents([
+      use("import_from_folder", "f1", { path: "/folders/Launch/raw/hero.jpg" }),
+      result("import_from_folder", "f1", { status: "ok", asset_id: "a1" }),
+      use("import_from_folder", "f2", { path: "/folders/Launch/demo.mov" }),
+      result("import_from_folder", "f2", { status: "error", message: "Ask for an MP4." }),
+    ]);
+    expect(rows.map((r) => [r.title, r.status, r.error])).toEqual([
+      ["hero.jpg", StepStatus.SUCCESS, ""],
+      ["demo.mov", StepStatus.ERROR, ""],
+    ]);
+  });
+
   it("rebuilds a pull from the stored call and its envelope", () => {
     const rows = activitiesFromEvents([
       use("FetchData", "t1", { entity_id: "ga4_landing_pages", date_from: "2026-08-18" }),

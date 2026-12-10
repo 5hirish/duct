@@ -18,6 +18,7 @@ import {
 import { throwForStatus } from "./authFetch.js";
 import { cached, invalidate } from "./contentCache.js";
 import { feedRequest } from "./contentFeed.js";
+import { loadPreferences } from "./userPreferences.js";
 
 /** Unified agent-type id for this workspace (see backend agents/registry.py). */
 const AGENT_TYPE = "tiktok_studio";
@@ -91,14 +92,18 @@ function resumeFields({ conversationId, resume, startFresh, artifactType, artifa
  *   plan_month: { projectId, startDate?, days?, feed? }
  *   draft_post: { projectId, planId?, dayIndex?, topic?, pillar?, channel? }
  * plus the resume fields (conversationId, resume, startFresh, artifactType,
- * artifactId) in either mode.
+ * artifactId) in either mode, and the composer's dials (which tier, how hard
+ * it thinks), as insights and the audit send them.
  */
 export function contentSessionBody(mode, context = {}) {
   const {
     projectId, startDate, days, planId, dayIndex, topic, pillar, channel, cloneUrl, feed,
     conversationId, resume, startFresh, artifactType, artifactId,
   } = context;
-  const resumeBody = resumeFields({ conversationId, resume, startFresh, artifactType, artifactId });
+  const shared = {
+    ...resumeFields({ conversationId, resume, startFresh, artifactType, artifactId }),
+    user_preferences: loadPreferences(),
+  };
   if (mode === "plan_month") {
     return {
       mode,
@@ -107,7 +112,7 @@ export function contentSessionBody(mode, context = {}) {
       ...(days ? { days } : {}),
       // A plan from shipped work (#561): the setup sheet's answers.
       ...(feed ? { feed: feedRequest(feed) } : {}),
-      ...resumeBody,
+      ...shared,
     };
   }
   return {
@@ -120,7 +125,7 @@ export function contentSessionBody(mode, context = {}) {
     ...(channel ? { channel } : {}),
     // A draft modelled on a TikTok post; the server validates it again.
     ...(cloneUrl ? { clone_url: cloneUrl } : {}),
-    ...resumeBody,
+    ...shared,
   };
 }
 

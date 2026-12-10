@@ -212,7 +212,10 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     `not_yours`. Deleting is the person's call, on an approval card.
   - **Everything is bounded** (read size, line length, entries, files visited,
     matches, each with `truncated`), because a folder can be a whole home
-    directory. Search is literal text, never a regex.
+    directory. Search is literal text, never a regex. A picture or a clip
+    leaves in pieces (`bytes`: 512 KB each, nothing over 200 MB); a shell
+    without that op answers `failed`, so a new op needs a release before the
+    backend can count on it.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

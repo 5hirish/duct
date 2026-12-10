@@ -76,6 +76,7 @@ from agents.core.deep_session import (
 )
 from agents.core import device
 from agents.core.device_backend import DeviceBackend
+from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.events import AgentEvent, StepStatus, run_context
 from agents.core.lc import (
     build_ask_user_tool,
@@ -577,6 +578,7 @@ class AutonomousInsightsRunner:
             # there is nobody to cool down when the provider says no.
             identity="" if injected_llm else credential_identity(self._api_key),
             provider=None if injected_llm else self.provider,
+            model=None if injected_llm else self.model,
             # Folders the person attached (issue #603): only a live chat has a
             # desktop app on the other end to answer, and a replay reaches
             # nothing outside its bundle.
@@ -645,21 +647,41 @@ class AutonomousInsightsRunner:
         ``service/execution/policy.py`` at propose time, not from this string.
         """
         system_prompt_used = {"text": ""}
-        agent = self.build_agent(
-            llm=llm,
-            session=session,
-            session_id=session_id,
-            emit=emit,
-            project_id=project_id,
-            user_id=user_id,
-            conversation_id=conversation_id,
-            remember=remember,
-            compress=compress,
-            on_system_prompt=lambda text: system_prompt_used.update(text=text),
-            replay=replay,
-            interactive=interactive,
-            execute=execute,
-        )
+
+        def _build() -> Any:
+            return self.build_agent(
+                llm=llm,
+                session=session,
+                session_id=session_id,
+                emit=emit,
+                project_id=project_id,
+                user_id=user_id,
+                conversation_id=conversation_id,
+                remember=remember,
+                compress=compress,
+                on_system_prompt=lambda text: system_prompt_used.update(text=text),
+                replay=replay,
+                interactive=interactive,
+                execute=execute,
+            )
+
+        async def _rebuild(following: NextRun) -> Rebuilt:
+            with moving(self):
+                run = following.run
+                self.provider, self.model, self._api_key = run.provider, run.model, run.api_key
+                self._thinking = following.dials.thinking
+                self._verify = (
+                    (run.verify_provider, run.verify_model, run.verify_api_key or run.api_key)
+                    if run.verify_provider is not None and run.verify_model is not None
+                    else None
+                )
+                return Rebuilt(
+                    agent=_build(), provider=self.provider, model=self.model,
+                    summariser=self._summariser_model(llm), system_prompt=system_prompt_used["text"],
+                    thinking=self._thinking, api_key=self._api_key,
+                )
+
+        agent = _build()
 
         # Three jobs, one pair of hooks, wrapped outermost first: the recorder
         # writes the forensics, the sub-agent hooks move the ladder, and
@@ -695,6 +717,7 @@ class AutonomousInsightsRunner:
             on_artifact_close=_on_artifact,
             on_tool_use=on_tool_use,
             on_tool_result=on_tool_result,
+            rebuild=_rebuild,
         )
         # A resumed thread takes the raw prompt as a follow-up (or nothing, which
         # is what opening a thread from the desk asks for); a fresh one takes the
