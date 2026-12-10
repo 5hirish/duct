@@ -450,13 +450,12 @@ class SoloWorld:
             (access, "list_data_sources"): access.list_data_sources,
             (fetchers, "last_n_days"): fetchers.last_n_days,
         }
-        sources = {s["connector_id"]: s for s in self.data_sources()}
         world_yesterday = self.today - timedelta(days=1)
         real_last_n_days = fetchers.last_n_days
 
         def get_data_source(_db, connector_id, **_kw):
-            src = sources.get(connector_id)
-            return _Source(src) if src else None
+            # Asked each time: a world may have its account chosen mid-chat.
+            return next((_Source(s) for s in self.data_sources() if s["connector_id"] == connector_id), None)
 
         fetchers._specs = specs
         access.get_data_source = get_data_source
@@ -487,4 +486,6 @@ class _Source:
         self.account_name = row.get("account_name", "")
 
     def as_dict(self) -> dict[str, Any]:
-        return dict(self._row)
+        from agents.core.connector_tools import _label
+
+        return {"label": _label(self.connector_id), **self._row}

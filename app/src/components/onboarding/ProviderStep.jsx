@@ -19,7 +19,7 @@
 // first turn would be.
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, ExternalLink, Eye, EyeOff, Sparkles } from "lucide-react";
+import { Check, CreditCard, ExternalLink, Eye, EyeOff } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
@@ -247,7 +247,7 @@ export default function ProviderStep({ onVerified, onSkip, className }) {
         <div className="start-plan">
           <div className="start-plan-text">
             <p className="text-sm font-semibold">
-              <Sparkles className="mr-1.5 inline size-4 text-brand" aria-hidden />
+              <CreditCard className="mr-1.5 inline size-4 text-brand" aria-hidden />
               {connectedPlan ? (
                 <Trans>Signed in to {planName}</Trans>
               ) : (

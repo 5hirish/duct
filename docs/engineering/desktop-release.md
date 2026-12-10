@@ -1,6 +1,6 @@
 # Shipping the desktop app
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 How a desktop release is signed, published and updated, and the traps that
 break one quietly. Read it before changing the release workflow, signing, the
@@ -10,6 +10,8 @@ updater or an installer name.
 
 - **One workflow ships every platform**, from main only: it builds macOS,
   Windows and Linux and publishes one GitHub release.
+- **No version bump, no release.** The run skips the builds and stays green
+  with a warning, so it never holds up a backend deploy.
 - **The updater key cannot be replaced.** Lose it and no installed copy ever
   accepts another update.
 - **Installer names are a contract with the site.** Six fixed names; renaming

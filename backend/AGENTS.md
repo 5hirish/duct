@@ -388,6 +388,11 @@ designing a lifecycle feature (pauses, errors, steering, compaction), read
   prompt and a sample turn to `docs/engineering/agent-prompts.md`; its output
   stays deterministic (no timestamps, no run ids), or `--check` fails on every
   unrelated PR.
+- **After a change to how an agent reasons, plans or lays out its work**, offer a
+  QA run (`make qa SCENARIO=<name>`, five to ten minutes and real money): an
+  agent plays a customer and judges the result
+  ([`qa-agent.md`](../docs/engineering/qa-agent.md)). Ask before spending; read
+  a first FAIL yourself before acting on it.
 - **To review a real run**, `make session-bundle ID=<id>` pulls it, the
   `session-audit` skill is the procedure, and `make session-replay
   BUNDLE=<dir>` re-runs it on its own data with today's prompt (a real model

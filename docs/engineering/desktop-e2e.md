@@ -28,6 +28,10 @@ between models: a browser test misses what only the desktop app does.
    its own API from this checkout.
 4. `npm --prefix desktop run e2e`, or `e2e:models` for the real models.
 
+For a judgement call, such as whether an answer reasons well, put the
+[QA agent](qa-agent.md) in the same window:
+`SCENARIO=insights-fewer-visitors npm --prefix desktop run e2e:qa`.
+
 A failed check saves a picture of the window in `desktop/e2e/shots/`.
 
 To use your ChatGPT sign-in, build with your own certificate, or macOS asks for
