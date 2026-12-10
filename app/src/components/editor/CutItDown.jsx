@@ -1,9 +1,9 @@
 "use client";
 
 // A recording with no cut list yet: how hard to cut, and the one button that
-// starts it. Transcribing runs on the person's own key, so where this
-// computer has none, the card says so before anything is pressed and the
-// button is the way to add one.
+// starts it. The words come from a speech model on one of the person's own
+// keys. Where none of theirs can do it, the card says which would before
+// anything is pressed, and the button is the way to add one.
 
 import Link from "next/link";
 import { KeyRound } from "lucide-react";
@@ -11,15 +11,18 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import LevelPicker from "./LevelPicker";
+import SpeechKeys from "./SpeechKeys";
 import { PROVIDERS_HREF } from "./copy";
 
 /**
  * @param transcribed  Whether the words are already there, and only the cut list is missing.
  * @param canEdit      False in a browser: the card then only says where it stands.
- * @param needsKey     Whether this computer has no key to transcribe with.
+ * @param needsKey     Whether none of this person's keys can transcribe.
+ * @param speech       `speechReady()`'s answer, or null until it is in.
  */
-export default function CutItDown({ transcribed, canEdit, needsKey, level, onLevel, onStart }) {
+export default function CutItDown({ transcribed, canEdit, needsKey, speech, level, onLevel, onStart }) {
   const { t } = useLingui();
+  const provider = speech?.label;
   return (
     <Card size="sm">
       <div className="flex flex-col gap-1">
@@ -36,17 +39,20 @@ export default function CutItDown({ transcribed, canEdit, needsKey, level, onLev
       {canEdit && needsKey && (
         <div className="flex items-start gap-2 border-t pt-4">
           <KeyRound className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-          <p><Trans>Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet.</Trans></p>
+          <p><SpeechKeys works={speech?.works_with} /></p>
         </div>
       )}
       {canEdit && (needsKey ? (
         <Button asChild className="w-full">
-          <Link href={PROVIDERS_HREF}><Trans>Add your OpenRouter key</Trans></Link>
+          <Link href={PROVIDERS_HREF}><Trans>Add a key</Trans></Link>
         </Button>
       ) : (
-        <Button className="w-full" onClick={onStart}>
-          {transcribed ? <Trans>Propose cuts</Trans> : <Trans>Transcribe and propose cuts</Trans>}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button className="w-full" onClick={onStart}>
+            {transcribed ? <Trans>Propose cuts</Trans> : <Trans>Transcribe and propose cuts</Trans>}
+          </Button>
+          {!transcribed && provider && <p className="text-center text-xs text-muted-foreground"><Trans>Transcribed on your {provider} key</Trans></p>}
+        </div>
       ))}
     </Card>
   );

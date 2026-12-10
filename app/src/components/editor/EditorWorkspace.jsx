@@ -13,12 +13,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Scissors } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { EditorPhase, speechKeyIsSet } from "@/hooks/useEditorVideo";
+import { EditorPhase, TRANSCRIBE_STEP } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
 import { useVideoName } from "@/hooks/useVideoName";
 import { addCut, appliedIsCurrent, clock, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
+import { speechReady } from "@/lib/editorApi";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
 import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
 import { Button } from "@/components/ui/button";
@@ -49,11 +50,11 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param canUpload  Whether the helper here can send a file; read from the shell unless given (the preview gives it).
  * @param glanceWith  `{ glance, can }` for the video's picture, in place of the shell's (the preview gives it).
  * @param openWith   What to play, in place of the shell's (the preview gives it).
- * @param hasSpeechKey  Whether this computer has a key to transcribe with; read from its keychain unless given.
+ * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, hasSpeechKey = speechKeyIsSet, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
   const { t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -89,12 +90,12 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   // Whether a transcription could start. Unknown is taken as yes: pressing
   // the button asks again, and says so if not.
   const asksKey = canEdit && !cut && !words;
-  const [keyed, setKeyed] = useState(true);
+  const [speech, setSpeech] = useState(null);
   useEffect(() => {
     if (!asksKey) return;
-    hasSpeechKey().then(setKeyed, () => setKeyed(true));
-  }, [asksKey, hasSpeechKey]);
-  const needsKey = asksKey && (!keyed || problem?.code === JobCode.NO_KEY);
+    askSpeech().then(setSpeech, () => setSpeech(null));
+  }, [asksKey, askSpeech]);
+  const needsKey = asksKey && ((speech && !speech.provider) || problem?.code === JobCode.NO_KEY);
 
   let status = [source, video.folder?.name].filter(Boolean).join(" · ");
   if (applied) status = t`${clock(video.applied.compiled.seconds.cut)} from ${source}`;
@@ -130,7 +131,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   }
 
   const retry = {
-    [EditorJob.TRANSCRIBE]: () => actions.transcribe(level),
+    [TRANSCRIBE_STEP]: () => actions.transcribe(level),
     propose: () => actions.propose(level),
     [EditorJob.CUT]: actions.apply,
     [EditorJob.RENDER]: actions.render,
@@ -177,6 +178,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 transcribed={Boolean(words)}
                 canEdit={canEdit}
                 needsKey={needsKey}
+                speech={speech}
                 level={level}
                 onLevel={setLevel}
                 onStart={() => (words ? actions.propose(level) : actions.transcribe(level))}

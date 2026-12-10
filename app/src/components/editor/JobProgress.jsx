@@ -43,7 +43,7 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
   let title;
   let detail = null;
   if (phase === EditorPhase.TRANSCRIBING) {
-    title = progress?.stage === "transcribe" ? t`Transcribing on your OpenRouter key` : t`Getting the audio ready`;
+    title = progress?.stage === "transcribe" ? t`Writing down what you say` : t`Getting the audio ready`;
     if (pieces) detail = t`Part ${piece} of ${pieces}`;
   } else if (phase === EditorPhase.PROPOSING) {
     title = t`Reading the transcript for cuts`;

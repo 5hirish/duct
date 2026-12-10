@@ -2010,7 +2010,6 @@ msgid "Add a first comment"
 msgstr "添加第一条评论"
 
 #: src/components/connections/ToolboxHero.jsx
-#: src/components/editor/NewVideoDialog.jsx
 msgid "Add a folder"
 msgstr "添加文件夹"
 
@@ -2021,6 +2020,11 @@ msgstr "添加护栏"
 #: src/components/content/PostViewport.jsx
 msgid "Add a hashtag"
 msgstr "添加话题标签"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Add a key"
+msgstr "添加密钥"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Add a pitch deck, a positioning doc or a brief, and Duct drafts your project from those too."
@@ -2115,6 +2119,11 @@ msgstr "添加支柱"
 msgid "Add pillars"
 msgstr "添加支柱"
 
+#: src/components/editor/FirstVideo.jsx
+#: src/components/editor/StartTile.jsx
+msgid "Add recordings"
+msgstr "添加录制内容"
+
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Add the folder your recordings are in. Duct reads them there and saves the edit beside them. Nothing uploads."
 msgstr "添加存放录制文件的文件夹。Duct 会在原处读取，并把剪辑结果保存在旁边。不会上传任何内容。"
@@ -2128,8 +2137,8 @@ msgid "Add to Cursor"
 msgstr "添加到 Cursor"
 
 #: src/components/editor/CutItDown.jsx
-msgid "Add your OpenRouter key"
-msgstr "添加你的 OpenRouter 密钥"
+#~ msgid "Add your OpenRouter key"
+#~ msgstr "添加你的 OpenRouter 密钥"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Add your site"
@@ -2955,7 +2964,7 @@ msgstr "条形图"
 msgid "Base styles"
 msgstr "基础样式"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a habit word in a sample transcript"
 msgid "Basically,"
 msgstr "基本上，"
@@ -5043,12 +5052,16 @@ msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct 在此文件夹中找不到可用的渲染文件名。"
 
 #: src/components/editor/copy.js
-msgid "Duct could not reach OpenRouter. Check your connection, then try again."
-msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
+#~ msgid "Duct could not reach OpenRouter. Check your connection, then try again."
+#~ msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
 
 #: src/components/editor/copy.js
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
 msgstr "Duct 无法连接调度器来发送视频。请检查网络连接，然后重新发布。"
+
+#: src/components/editor/copy.js
+msgid "Duct could not reach your speech model. Check your connection, then try again."
+msgstr "Duct 无法连接到你的语音模型。请检查网络连接，然后重试。"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Duct could not see a screen. Turn recording on again in System Settings."
@@ -5167,6 +5180,10 @@ msgstr "Duct 上次查看时间为 {since}。"
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct listens to the recording on this computer, then proposes what to cut. Nothing is cut until you apply."
 #~ msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Duct marks the ums, retakes and long pauses. You keep or drop each one, and your computer makes the video."
+msgstr "Duct 会标出口头禅、重录和长停顿。每一处由你决定去留，视频在你的电脑上生成。"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
@@ -5662,7 +5679,7 @@ msgstr "Duct 编写的每份报告都会在此处显示，并保留每个版本�
 msgid "Every star helps the next team find Duct."
 msgstr "每个星标都能帮助更多团队发现 Duct。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "every time an invoice is paid, Solo moves a slice of it here."
 msgstr "每收到一笔发票款，Solo 都会把其中一部分转到这里。"
 
@@ -5701,7 +5718,7 @@ msgstr "证据：{evidence}"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -6126,6 +6143,10 @@ msgstr "从"
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "from {source}"
 #~ msgstr "原长 {source}"
+
+#: src/components/editor/StartTile.jsx
+msgid "From a folder on this computer"
+msgstr "来自此电脑上的文件夹"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
@@ -6627,7 +6648,7 @@ msgstr "协助设置我的项目"
 msgid "Helps Duct fit its answers to your job"
 msgstr "帮助 Duct 根据你的工作调整其答案"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "Hi, I'm Maya from Solo."
 msgstr "大家好，我是 Solo 的 Maya。"
 
@@ -6716,7 +6737,7 @@ msgstr "每小时"
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "内部规则、你真正关心的指标、你希望被反驳的方式。当与上述设置冲突时，此项优先。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how a freelancer sets tax aside without thinking about it."
 msgstr "自由职业者怎样不用操心就把税款留出来。"
 
@@ -6762,7 +6783,7 @@ msgstr "帖子听起来如何，以及它们必须（或不得）说什么。"
 msgid "How this was computed"
 msgstr "计算方式"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how you can,"
 msgstr "你可以怎么，"
 
@@ -7799,6 +7820,10 @@ msgstr "制作了视频片段"
 msgid "Made by {model}"
 msgstr "由 {model} 制作"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Made with any recorder, or your phone. The video stays on this computer."
+msgstr "可用任何录制工具或手机录制。视频留在此电脑上。"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
 msgstr "制作"
@@ -8710,8 +8735,8 @@ msgid "No tokens yet."
 msgstr "暂无令牌。"
 
 #: src/app/(app)/editor/page.jsx
-msgid "No videos yet"
-msgstr "还没有视频"
+#~ msgid "No videos yet"
+#~ msgstr "还没有视频"
 
 #: src/components/content/ContentWorkspace.jsx
 msgid "No viewport configured."
@@ -8764,6 +8789,11 @@ msgstr "都不是——另起一个"
 #: src/components/editor/PublishCard.jsx
 #~ msgid "None of this project's linked accounts can take a long video. Link a channel through {carriers}, then come back."
 #~ msgstr "此项目关联的账号都无法接收长视频。请通过 {carriers} 关联一个频道，然后再回来。"
+
+#: src/components/editor/copy.js
+#: src/components/editor/SpeechKeys.jsx
+msgid "None of your keys can transcribe a recording yet."
+msgstr "你的密钥目前都无法转写录制内容。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
@@ -9147,8 +9177,8 @@ msgid "Nothing to report yet."
 msgstr "尚未有可报告的内容。"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Nothing uploads"
-msgstr "不会上传任何内容"
+#~ msgid "Nothing uploads"
+#~ msgstr "不会上传任何内容"
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
@@ -9718,12 +9748,12 @@ msgid "OpenRouter"
 msgstr "OpenRouter"
 
 #: src/components/editor/copy.js
-msgid "OpenRouter did not accept your key. Check it in Settings."
-msgstr "OpenRouter 未接受你的密钥。请在设置中检查。"
+#~ msgid "OpenRouter did not accept your key. Check it in Settings."
+#~ msgstr "OpenRouter 未接受你的密钥。请在设置中检查。"
 
 #: src/components/editor/copy.js
-msgid "OpenRouter is rate limiting your key. Try again in a minute."
-msgstr "OpenRouter 正在对你的密钥限流。请一分钟后重试。"
+#~ msgid "OpenRouter is rate limiting your key. Try again in a minute."
+#~ msgstr "OpenRouter 正在对你的密钥限流。请一分钟后重试。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Operation types"
@@ -10061,7 +10091,6 @@ msgstr "图片轮播和视频都支持。克隆始终是轮播。"
 msgid "Pick a color"
 msgstr "选择颜色"
 
-#: src/app/(app)/editor/page.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Pick a recording and Duct proposes the cuts. Nothing is cut until you apply."
 msgstr "选择一个录制文件，Duct 会提议删减。在你应用之前，不会删减任何内容。"
@@ -11066,6 +11095,11 @@ msgstr "正在重新连接…"
 msgid "Record"
 msgstr "录制"
 
+#: src/components/editor/StartTile.jsx
+msgid "Record a new one"
+msgstr "录制新的"
+
+#: src/components/editor/FirstVideo.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Record a video"
 msgstr "录制视频"
@@ -12263,6 +12297,10 @@ msgstr "屏幕"
 #~ msgid "Screen and computer sound"
 #~ msgstr "屏幕和电脑声音"
 
+#: src/components/editor/StartTile.jsx
+msgid "Screen, camera and voice"
+msgstr "屏幕、摄像头和语音"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr "搜索"
@@ -13114,7 +13152,7 @@ msgstr "别名必须是小写字母、数字和连字符的组合。"
 msgid "SMB"
 msgstr "中小企业"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "So this is the tax pot."
 msgstr "这就是税款罐。"
 
@@ -13828,6 +13866,10 @@ msgstr "税款的 12% 规则"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The account behind this key has no credit."
 msgstr "此密钥对应的账户没有余额。"
+
+#: src/components/editor/copy.js
+msgid "The account behind your speech model is out of credit. Top it up, then try again."
+msgstr "你的语音模型账户余额不足。请充值后重试。"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The address that serves OpenAI’s API, usually ending in /v1. One on your own network works here."
@@ -14767,6 +14809,10 @@ msgstr "从这台电脑经 {scheduler} 发送到 {account}。Duct 从不保存�
 msgid "To date"
 msgstr "迄今为止"
 
+#: src/components/editor/SpeechKeys.jsx
+msgid "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
+msgstr "要找出可剪掉的词，Duct 需要 {names} 的密钥。Claude 和 ChatGPT 无法标出每个词的时间。"
+
 #: src/components/editor/PublishControls.jsx
 msgid "To publish from here, connect {carriers}."
 msgstr "要从这里发布，请连接 {carriers}。"
@@ -14787,7 +14833,7 @@ msgstr "今天"
 msgid "Today {time}"
 msgstr "今天 {time}"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "today I want to show you"
 msgstr "今天我想给大家看看"
 
@@ -14854,25 +14900,29 @@ msgstr "请先转录视频。"
 msgid "Transcribed"
 msgstr "已转录"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribed on your {provider} key"
+msgstr "使用你的 {provider} 密钥转写"
+
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Transcribed. Ready for a cut list."
 #~ msgstr "已转录。可以生成删减清单了。"
 
 #: src/components/editor/JobProgress.jsx
-msgid "Transcribing on your OpenRouter key"
-msgstr "正在用你的 OpenRouter 密钥转录"
+#~ msgid "Transcribing on your OpenRouter key"
+#~ msgstr "正在用你的 OpenRouter 密钥转录"
 
 #: src/components/editor/CutItDown.jsx
-msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
-msgstr "转录功能需要使用你的 OpenRouter 密钥，而这台电脑尚未配置密钥。"
+#~ msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
+#~ msgstr "转录功能需要使用你的 OpenRouter 密钥，而这台电脑尚未配置密钥。"
 
 #: src/components/editor/copy.js
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
-msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。"
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
+#~ msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
-msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。<0>在设置中添加</0>"
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
+#~ msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。<0>在设置中添加</0>"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
@@ -14933,6 +14983,10 @@ msgstr "再试一次也无济于事——此版本未附带该连接器的凭据
 msgid "Trying again won't help. Connect GitHub with a fine-grained token from the GitHub card instead."
 msgstr "再试一次也无济于事。请改用 GitHub 卡片中的细粒度令牌连接 GitHub。"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Turn a recording into a finished video"
+msgstr "把录制内容变成成品视频"
+
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on"
 msgstr "开启"
@@ -14969,7 +15023,7 @@ msgstr "类型"
 msgid "Type your answer…"
 msgstr "输入你的答案…"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a filler word in a sample transcript"
 msgid "Um,"
 msgstr "呃，"
@@ -16181,6 +16235,10 @@ msgstr "以 Duct 的方法撰写简报并保存"
 msgid "Writing"
 msgstr "正在撰写"
 
+#: src/components/editor/JobProgress.jsx
+msgid "Writing down what you say"
+msgstr "正在写下你说的话"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
 msgstr "正在撰写…"
@@ -16690,8 +16748,8 @@ msgid "Your opening"
 msgstr "你的开头"
 
 #: src/components/editor/copy.js
-msgid "Your OpenRouter account is out of credit. Top it up, then try again."
-msgstr "你的 OpenRouter 账户余额不足。充值后重试。"
+#~ msgid "Your OpenRouter account is out of credit. Top it up, then try again."
+#~ msgstr "你的 OpenRouter 账户余额不足。充值后重试。"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your own account and API key, stored encrypted. Duct posts only when you ask it to."
@@ -16757,6 +16815,10 @@ msgstr "你的调度器未发布它：{failureReason}"
 msgid "your schedules"
 msgstr "你的计划"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Your screen, camera and voice. The video stays on this computer."
+msgstr "你的屏幕、摄像头和语音。视频留在此电脑上。"
+
 #: src/app/(auth)/page.js
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."
 msgstr "你的会话已结束。请重新登录，我们会带你回到之前的位置。"
@@ -16776,6 +16838,18 @@ msgstr "你的网站有一个问题列表。<0>Duct 大约三分钟就能找到�
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"
 msgstr "你的社交账号"
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not accept its key. Check it in Settings."
+msgstr "你的语音模型未接受密钥。请在设置中检查。"
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not answer. Try again."
+msgstr "你的语音模型没有响应。请重试。"
+
+#: src/components/editor/copy.js
+msgid "Your speech model is limiting your key. Try again in a minute."
+msgstr "你的语音模型正在限制密钥的使用。请一分钟后重试。"
 
 #: src/components/models/TierSummary.jsx
 msgid "Your three tiers run on different keys — open Customise to see which."

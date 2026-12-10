@@ -5,9 +5,8 @@
  *
  * The page is the go-between. The recording is on this computer, so the
  * helper (through the desktop shell) does everything that touches it:
- * transcribe, compile a cut list into ranges, render. The backend holds the
- * words and the list, and writes the two things a model writes. Each step
- * here is "run a job on the computer, then tell the backend what it made",
+ * take the voice out, compile a cut list into ranges, render. The backend
+ * holds the words and the list, and asks the models. Each step here is "run a job on the computer, then tell the backend what it made",
  * or the other way round.
  *
  * **Apply is the person's click and nothing else.** `apply` runs only from a
@@ -35,7 +34,6 @@ import {
   publishVideo,
   putCut,
   putKit,
-  putTranscript,
   recordRender,
   uploadTicket,
   writeKit as requestKit,
@@ -54,8 +52,8 @@ import {
   startJob,
   watchJob,
 } from "../lib/editorShell";
+import { cancelTranscription, transcribeRecording, transcribing } from "../lib/editorSpeech";
 import { notifyIfAway } from "../lib/notify";
-import { getProviderKey } from "../lib/providerKeys";
 import { pollWhileVisible } from "../lib/visibility";
 
 /** What the page is doing for the video right now. */
@@ -81,7 +79,6 @@ export const EditorProblem = Object.freeze({
 });
 
 const PHASE_OF_JOB = {
-  [EditorJob.TRANSCRIBE]: EditorPhase.TRANSCRIBING,
   [EditorJob.CUT]: EditorPhase.APPLYING,
   [EditorJob.RENDER]: EditorPhase.RENDERING,
   [EditorJob.UPLOAD]: EditorPhase.UPLOADING,
@@ -91,16 +88,8 @@ const PHASE_OF_JOB = {
 const SAVE_AFTER_MS = 600;
 // How many names a render tries before giving up on a folder full of them.
 const RENDER_NAMES = 20;
-const SPEECH_PROVIDER = "openrouter";
-
-/**
- * Whether this computer has the key a transcription runs on. Here and not
- * inline where it is a default: a function made on each render would have an
- * effect ask the keychain again each time.
- */
-export async function speechKeyIsSet() {
-  return Boolean(await getProviderKey(SPEECH_PROVIDER));
-}
+/** The step that gets a recording's words. Not a job of the helper's: `lib/editorSpeech.js`. */
+export const TRANSCRIBE_STEP = "transcribe";
 
 // A platform takes a minute or more to take in a video once the scheduler has it.
 const LANDED_POLL_MS = 15000;
@@ -210,12 +199,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
   // What to do with a job's answer, by job. `record` is what was remembered
   // when it started: the level for a transcript, the list's id for a compile.
   const finish = useCallback(async (record, result) => {
-    if (record.job === EditorJob.TRANSCRIBE) {
-      keep(await putTranscript(videoId, { model: result.model, seconds: result.seconds, captions: result.captions }));
-      setPhase(EditorPhase.PROPOSING);
-      setProgress(null);
-      keep(await proposeCut(videoId, record.level));
-    } else if (record.job === EditorJob.CUT) {
+    if (record.job === EditorJob.CUT) {
       keep(await applyCut(videoId, record.listId, compiledBody(result)));
     } else if (record.job === EditorJob.RENDER) {
       keep(await recordRender(videoId, result.out, result.seconds));
@@ -249,7 +233,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
         return;
       }
       if (step === PUBLISH_STEP || error?.reason === EditorRefusal.STALE || error?.reason === EditorRefusal.HAS_CUTS) keep(await getVideo(videoId).catch(() => videoRef.current));
-      setProblem(apiProblem(step === EditorJob.TRANSCRIBE ? "propose" : step, error));
+      setProblem(apiProblem(step, error));
     }
   }, [videoId, finish, idle, keep]);
 
@@ -271,19 +255,34 @@ export function useEditorVideo(videoId, { notices } = {}) {
     setProblem(error instanceof JobError ? jobProblem(step, error) : apiProblem(step, error));
   }, [idle]);
 
-  /** Transcribe on this computer with the person's speech key, then ask for a cut list. */
+  /**
+   * Get the recording's words on whichever of the person's keys can, then ask
+   * for a cut list. Joins the run this tab left going, if there is one; where
+   * the person has gone by the time the words are in, the list waits for them
+   * to ask.
+   */
   const transcribe = useCallback(async (level) => {
     const current = videoRef.current;
     if (!current || jobRef.current) return;
-    const key = await getProviderKey(SPEECH_PROVIDER);
-    if (!key) return setProblem({ step: EditorJob.TRANSCRIBE, code: JobCode.NO_KEY });
+    setProblem(null);
+    setPhase(EditorPhase.TRANSCRIBING);
+    setProgress(null);
+    setStartedAt(Date.now());
+    let step = TRANSCRIBE_STEP;
     try {
-      // The key is not remembered with the job: it goes to the shell once.
-      await follow(await begin(EditorJob.TRANSCRIBE, { path: current.path, key }, { level }));
+      const recording = { grantId: current.folder.grant_id, path: current.path, level };
+      keep(await transcribeRecording(videoId, recording, { onProgress: setProgress, signal: leaving.current?.signal }));
+      step = "propose";
+      setPhase(EditorPhase.PROPOSING);
+      setProgress(null);
+      keep(await proposeCut(videoId, level));
+      idle();
     } catch (error) {
-      refuse(EditorJob.TRANSCRIBE, error);
+      if (error instanceof JobError && error.code === JobCode.DETACHED) return;
+      if (error instanceof JobError && error.code === JobCode.CANCELLED) return idle();
+      refuse(step, error);
     }
-  }, [begin, follow, refuse]);
+  }, [videoId, keep, idle, refuse]);
 
   /** Ask for a cut list at `level`. It replaces the list on screen and cuts nothing. */
   const propose = useCallback(async (level) => {
@@ -340,9 +339,10 @@ export function useEditorVideo(videoId, { notices } = {}) {
 
   /** Stop the job that is running. A model call has nothing to stop. */
   const cancel = useCallback(async () => {
+    cancelTranscription(videoId);
     const record = jobRef.current;
     if (record) await cancelJob(record.jobId);
-  }, []);
+  }, [videoId]);
 
   // ---- the kit ------------------------------------------------------------
 
@@ -423,13 +423,18 @@ export function useEditorVideo(videoId, { notices } = {}) {
       setLoadError(error?.message || "failed");
       return;
     }
+    const speaking = transcribing(videoId);
+    if (speaking) {
+      transcribe(speaking.level);
+      return;
+    }
     const record = recallJob(videoId);
     if (!record || jobRef.current) return;
     jobRef.current = record;
     setPhase(PHASE_OF_JOB[record.job] || null);
     setStartedAt(record.startedAt || null);
     follow(record);
-  }, [videoId, keep, follow]);
+  }, [videoId, keep, follow, transcribe]);
 
   useEffect(() => {
     leaving.current = new AbortController();

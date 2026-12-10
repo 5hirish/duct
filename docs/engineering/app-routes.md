@@ -199,12 +199,12 @@ codes in `lib/schedules.js`.
 A recording stays on the person's computer. The page is the go-between: the
 desktop shell's render helper does everything that touches the file
 (`lib/editorShell.js`), the backend holds the words and the cut list and
-writes the two things a model writes (`lib/editorApi.js`), and
+writes the three things a model writes (`lib/editorApi.js`), and
 `hooks/useEditorVideo.js` is the steps in order.
 
 | Step | Who does it | What the page sends on |
 |---|---|---|
-| Transcribe | The helper, on the person's OpenRouter key | The words, to the backend |
+| Transcribe | The helper takes the voice out; the backend asks the person's speech model (`lib/editorSpeech.js`, `backend/service/speech.py`) | Five minutes of voice at a time, then the words |
 | Propose cuts | One model call in the backend, on the person's key | Nothing: the list comes back |
 | Review | The person, on the transcript | Each edit, saved a moment later |
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
@@ -216,12 +216,16 @@ What each screen leads with:
 
 | Screen | Leads with | Then |
 |---|---|---|
+| The list, with nothing in it | What the editor does and the ways in (`FirstVideo`): Record where this computer can, then a folder | An example transcript with its cuts |
 | The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
-| New video | The recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
+| New video | Record a new one, then the recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
 | A recording with no cuts yet | The recording, ready to play (`RecordingPlayer`) | How hard to cut and one button beside it (`CutItDown`) |
 | Cut | The recording with the cuts on its bar, and the transcript beside it | Apply |
 | Publish | A frame of the rendered video (`VideoFrame`) with its title under it (`VideoTitle`) | Who can see it and one button (`PublishControls`); the description, chapters and tags beside it (`KitDetails`) |
 
+- **Any key that can do it transcribes**: OpenRouter, Google Gemini or xAI, on
+  this computer or saved to the account (`GET /editor/speech` says which). The
+  voice passes through the backend and is not kept; the video never leaves.
 - **The list's title is the sentence that matters**: "11 cuts are ready to
   review" while a list waits, the plain name otherwise. The hero's button is
   then the one filled button and New video steps down to an outline.

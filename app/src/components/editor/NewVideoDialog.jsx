@@ -11,11 +11,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FolderPlus, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { speechKeyIsSet } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
-import { addVideo } from "@/lib/editorApi";
+import { addVideo, speechReady } from "@/lib/editorApi";
 import { probeBody, titleFromPath } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
 import { EditorJob, GLANCE_BATCH, JobError, listRecordings, runJob } from "@/lib/editorShell";
@@ -29,6 +28,8 @@ import { cn } from "@/lib/utils";
 import EditorProblemNotice from "./EditorProblemNotice";
 import LevelPicker from "./LevelPicker";
 import RecordingThumb, { RecordedWhen } from "./RecordingThumb";
+import SpeechKeys from "./SpeechKeys";
+import { FolderTile, RecordTile } from "./StartTile";
 import { PROVIDERS_HREF } from "./copy";
 
 // Past this many recordings a list is searched, not scanned.
@@ -48,7 +49,8 @@ export async function probeRecording(grantId, path) {
  * @param projectId           The project the video is added to.
  * @param folders             `useFolderGrants()`: the grants and `add`.
  * @param onCreated           (video, level) => void, once the video exists.
- * @param listFiles, glance, canGlance, probe, hasSpeechKey  The shell's side,
+ * @param onRecord            Opens Record instead; omit where this computer cannot.
+ * @param listFiles, glance, canGlance, probe, askSpeech  The shell's side and the backend's,
  *                            replaceable so the preview can draw every state without a shell.
  */
 export default function NewVideoDialog({
@@ -57,11 +59,12 @@ export default function NewVideoDialog({
   projectId,
   folders,
   onCreated,
+  onRecord,
   listFiles = listRecordings,
   glance,
   canGlance,
   probe = probeRecording,
-  hasSpeechKey = speechKeyIsSet,
+  askSpeech = speechReady,
 }) {
   const { i18n, t } = useLingui();
   const grants = useMemo(() => (folders?.grants || []).filter((g) => g.available), [folders?.grants]);
@@ -72,7 +75,8 @@ export default function NewVideoDialog({
   const [filter, setFilter] = useState("");
   const [path, setPath] = useState("");
   const [level, setLevel] = useState(CutLevel.MEDIUM);
-  const [keyed, setKeyed] = useState(true);
+  // Which key can transcribe; null until the answer is in, which is not a no.
+  const [speech, setSpeech] = useState(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
 
@@ -83,8 +87,8 @@ export default function NewVideoDialog({
 
   useEffect(() => {
     if (!open) return;
-    hasSpeechKey().then(setKeyed, () => setKeyed(true));
-  }, [open, hasSpeechKey]);
+    askSpeech().then(setSpeech, () => setSpeech(null));
+  }, [open, askSpeech]);
 
   useEffect(() => {
     if (!open || !grantId) return undefined;
@@ -118,6 +122,7 @@ export default function NewVideoDialog({
     return q ? (files || []).filter((f) => f.toLowerCase().includes(q)) : files || [];
   }, [files, filter]);
 
+  const keyless = Boolean(speech) && !speech.provider;
   const folder = grants.find((g) => g.grant_id === grantId);
   const folderName = folder?.name;
 
@@ -181,7 +186,8 @@ export default function NewVideoDialog({
               <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t`Filter by name`} aria-label={t`Filter recordings by name`} />
             )}
             {/* Padded so a tile's focus ring is not clipped by the scroll box. */}
-            <div role="radiogroup" aria-label={t`Recordings in this folder`} className={cn("-m-1 grid grid-cols-1 gap-2 overflow-y-auto p-1 @md:grid-cols-2 @xl:grid-cols-3", glances ? "max-h-104" : "max-h-64")}>
+            <div role="radiogroup" aria-label={t`Recordings in this folder`} className={cn("-m-1 grid auto-rows-max grid-cols-1 gap-2 overflow-y-auto p-1 @md:grid-cols-2 @xl:grid-cols-3", glances ? "max-h-104" : "max-h-64")}>
+              {onRecord && !filter && <RecordTile onClick={onRecord} disabled={busy} className="rounded-lg" />}
               {shown.map((file, index) => (
                 <button
                   key={file}
@@ -203,15 +209,7 @@ export default function NewVideoDialog({
                   </span>
                 </button>
               ))}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={addFolder}
-                className="flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-3 py-2 text-center outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30"
-              >
-                <span className="flex items-center gap-1.5 text-sm font-medium"><FolderPlus className="size-4" aria-hidden="true" /> <Trans>Add a folder</Trans></span>
-                <span className="text-xs text-muted-foreground"><Trans>Nothing uploads</Trans></span>
-              </button>
+              <FolderTile onClick={addFolder} disabled={busy} className="rounded-lg" />
             </div>
 
             {grants.length === 0 ? (
@@ -240,12 +238,10 @@ export default function NewVideoDialog({
             <LevelPicker value={level} onChange={setLevel} label={t`How hard to cut`} disabled={busy} layout="row" />
           </div>
 
-          {!keyed && (
+          {keyless && (
             <p className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs">
-              <Trans>
-                Transcription runs on your OpenRouter key, and there is none on this computer.{" "}
-                <Link href={PROVIDERS_HREF} className="font-medium underline underline-offset-2">Add one in Settings</Link>
-              </Trans>
+              <SpeechKeys works={speech.works_with} />{" "}
+              <Link href={PROVIDERS_HREF} className="font-medium underline underline-offset-2"><Trans>Add a key</Trans></Link>
             </p>
           )}
           <EditorProblemNotice problem={problem} />
@@ -259,7 +255,7 @@ export default function NewVideoDialog({
             <Trans>On your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
           </p>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}><Trans>Cancel</Trans></Button>
-          <Button onClick={submit} disabled={!path || busy || !keyed}>
+          <Button onClick={submit} disabled={!path || busy || keyless}>
             {busy && <Spinner />} <Trans>Propose cuts</Trans>
           </Button>
         </DialogFooter>

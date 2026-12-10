@@ -77,11 +77,12 @@ export const HELPER_SAYS = {
 
 /** A step that did not finish, in words the person can act on. */
 export const PROBLEM_SAYS = {
-  [JobCode.NO_KEY]: msg`Transcription runs on your OpenRouter key, and there is none on this computer.`,
-  [JobCode.BAD_KEY]: msg`OpenRouter did not accept your key. Check it in Settings.`,
-  [JobCode.NO_CREDIT]: msg`Your OpenRouter account is out of credit. Top it up, then try again.`,
-  [JobCode.RATE_LIMITED]: msg`OpenRouter is rate limiting your key. Try again in a minute.`,
-  [JobCode.OFFLINE]: msg`Duct could not reach OpenRouter. Check your connection, then try again.`,
+  [JobCode.NO_KEY]: msg`None of your keys can transcribe a recording yet.`,
+  [JobCode.BAD_KEY]: msg`Your speech model did not accept its key. Check it in Settings.`,
+  [JobCode.NO_CREDIT]: msg`The account behind your speech model is out of credit. Top it up, then try again.`,
+  [JobCode.RATE_LIMITED]: msg`Your speech model is limiting your key. Try again in a minute.`,
+  [JobCode.OFFLINE]: msg`Duct could not reach your speech model. Check your connection, then try again.`,
+  [JobCode.SPEECH_FAILED]: msg`Your speech model did not answer. Try again.`,
   [JobCode.NO_SPEECH]: msg`No speech was found in this recording.`,
   [JobCode.NO_AUDIO]: msg`This recording has no audio to transcribe.`,
   [JobCode.NOT_FOUND]: msg`The recording is no longer in its folder. Put it back, or add it again.`,

@@ -2216,7 +2216,6 @@ msgid "Add a first comment"
 msgstr ""
 
 #: src/components/connections/ToolboxHero.jsx
-#: src/components/editor/NewVideoDialog.jsx
 msgid "Add a folder"
 msgstr ""
 
@@ -2226,6 +2225,11 @@ msgstr ""
 
 #: src/components/content/PostViewport.jsx
 msgid "Add a hashtag"
+msgstr ""
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Add a key"
 msgstr ""
 
 #: src/components/onboarding/DocumentPicker.jsx
@@ -2337,6 +2341,11 @@ msgstr ""
 msgid "Add pillars"
 msgstr ""
 
+#: src/components/editor/FirstVideo.jsx
+#: src/components/editor/StartTile.jsx
+msgid "Add recordings"
+msgstr ""
+
 #: src/app/(app)/memory/page.jsx
 #~ msgid "Add something about how you work"
 #~ msgstr ""
@@ -2362,8 +2371,8 @@ msgid "Add to Cursor"
 msgstr ""
 
 #: src/components/editor/CutItDown.jsx
-msgid "Add your OpenRouter key"
-msgstr ""
+#~ msgid "Add your OpenRouter key"
+#~ msgstr ""
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Add your site"
@@ -3287,7 +3296,7 @@ msgstr ""
 #~ msgid "Base styles the slide builder inlines for this format. Browse them in Library → Styles."
 #~ msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a habit word in a sample transcript"
 msgid "Basically,"
 msgstr ""
@@ -5597,11 +5606,15 @@ msgid "Duct could not find a free name for the render in this folder."
 msgstr ""
 
 #: src/components/editor/copy.js
-msgid "Duct could not reach OpenRouter. Check your connection, then try again."
-msgstr ""
+#~ msgid "Duct could not reach OpenRouter. Check your connection, then try again."
+#~ msgstr ""
 
 #: src/components/editor/copy.js
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Duct could not reach your speech model. Check your connection, then try again."
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
@@ -5725,6 +5738,10 @@ msgstr ""
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct listens to the recording on this computer, then proposes what to cut. Nothing is cut until you apply."
 #~ msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Duct marks the ums, retakes and long pauses. You keep or drop each one, and your computer makes the video."
+msgstr ""
 
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
@@ -6276,7 +6293,7 @@ msgstr ""
 msgid "Every star helps the next team find Duct."
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "every time an invoice is paid, Solo moves a slice of it here."
 msgstr ""
 
@@ -6327,7 +6344,7 @@ msgstr ""
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -6793,6 +6810,10 @@ msgstr ""
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "from {source}"
 #~ msgstr ""
+
+#: src/components/editor/StartTile.jsx
+msgid "From a folder on this computer"
+msgstr ""
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
@@ -7339,7 +7360,7 @@ msgstr ""
 msgid "Helps Duct fit its answers to your job"
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "Hi, I'm Maya from Solo."
 msgstr ""
 
@@ -7436,7 +7457,7 @@ msgstr ""
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how a freelancer sets tax aside without thinking about it."
 msgstr ""
 
@@ -7486,7 +7507,7 @@ msgstr ""
 msgid "How this was computed"
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how you can,"
 msgstr ""
 
@@ -8619,6 +8640,10 @@ msgstr ""
 msgid "Made by {model}"
 msgstr ""
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Made with any recorder, or your phone. The video stays on this computer."
+msgstr ""
+
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
 msgstr ""
@@ -9616,8 +9641,8 @@ msgid "No tokens yet."
 msgstr ""
 
 #: src/app/(app)/editor/page.jsx
-msgid "No videos yet"
-msgstr ""
+#~ msgid "No videos yet"
+#~ msgstr ""
 
 #: src/components/content/ContentWorkspace.jsx
 msgid "No viewport configured."
@@ -9678,6 +9703,11 @@ msgstr ""
 #: src/components/editor/PublishCard.jsx
 #~ msgid "None of this project's linked accounts can take a long video. Link a channel through {carriers}, then come back."
 #~ msgstr ""
+
+#: src/components/editor/copy.js
+#: src/components/editor/SpeechKeys.jsx
+msgid "None of your keys can transcribe a recording yet."
+msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
@@ -10113,8 +10143,8 @@ msgid "Nothing to report yet."
 msgstr ""
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Nothing uploads"
-msgstr ""
+#~ msgid "Nothing uploads"
+#~ msgstr ""
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
@@ -10757,12 +10787,12 @@ msgid "OpenRouter"
 msgstr ""
 
 #: src/components/editor/copy.js
-msgid "OpenRouter did not accept your key. Check it in Settings."
-msgstr ""
+#~ msgid "OpenRouter did not accept your key. Check it in Settings."
+#~ msgstr ""
 
 #: src/components/editor/copy.js
-msgid "OpenRouter is rate limiting your key. Try again in a minute."
-msgstr ""
+#~ msgid "OpenRouter is rate limiting your key. Try again in a minute."
+#~ msgstr ""
 
 #: src/app/(app)/execute/page.jsx
 msgid "Operation types"
@@ -11116,7 +11146,6 @@ msgstr ""
 msgid "Pick a color"
 msgstr ""
 
-#: src/app/(app)/editor/page.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Pick a recording and Duct proposes the cuts. Nothing is cut until you apply."
 msgstr ""
@@ -12203,6 +12232,11 @@ msgstr ""
 msgid "Record"
 msgstr ""
 
+#: src/components/editor/StartTile.jsx
+msgid "Record a new one"
+msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Record a video"
 msgstr ""
@@ -13457,6 +13491,10 @@ msgstr ""
 #~ msgid "Screen and computer sound"
 #~ msgstr ""
 
+#: src/components/editor/StartTile.jsx
+msgid "Screen, camera and voice"
+msgstr ""
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr ""
@@ -14412,7 +14450,7 @@ msgstr ""
 msgid "SMB"
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "So this is the tax pot."
 msgstr ""
 
@@ -15177,6 +15215,10 @@ msgstr ""
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The account behind this key has no credit."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "The account behind your speech model is out of credit. Top it up, then try again."
 msgstr ""
 
 #: src/components/connections/EndpointProviderCard.jsx
@@ -16165,6 +16207,10 @@ msgstr ""
 msgid "To date"
 msgstr ""
 
+#: src/components/editor/SpeechKeys.jsx
+msgid "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
+msgstr ""
+
 #: src/components/editor/PublishControls.jsx
 msgid "To publish from here, connect {carriers}."
 msgstr ""
@@ -16185,7 +16231,7 @@ msgstr ""
 msgid "Today {time}"
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "today I want to show you"
 msgstr ""
 
@@ -16256,25 +16302,29 @@ msgstr ""
 msgid "Transcribed"
 msgstr ""
 
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribed on your {provider} key"
+msgstr ""
+
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Transcribed. Ready for a cut list."
 #~ msgstr ""
 
 #: src/components/editor/JobProgress.jsx
-msgid "Transcribing on your OpenRouter key"
-msgstr ""
+#~ msgid "Transcribing on your OpenRouter key"
+#~ msgstr ""
 
 #: src/components/editor/CutItDown.jsx
-msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
-msgstr ""
+#~ msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
+#~ msgstr ""
 
 #: src/components/editor/copy.js
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
-msgstr ""
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
+#~ msgstr ""
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
-msgstr ""
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
+#~ msgstr ""
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
@@ -16339,6 +16389,10 @@ msgstr ""
 msgid "Trying again won't help. Connect GitHub with a fine-grained token from the GitHub card instead."
 msgstr ""
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Turn a recording into a finished video"
+msgstr ""
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Turn off to audit a different business or competitor — only the fields below are used."
 #~ msgstr ""
@@ -16383,7 +16437,7 @@ msgstr ""
 msgid "Type your answer…"
 msgstr ""
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a filler word in a sample transcript"
 msgid "Um,"
 msgstr ""
@@ -17699,6 +17753,10 @@ msgstr ""
 msgid "Writing"
 msgstr ""
 
+#: src/components/editor/JobProgress.jsx
+msgid "Writing down what you say"
+msgstr ""
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
 msgstr ""
@@ -18240,8 +18298,8 @@ msgid "Your opening"
 msgstr ""
 
 #: src/components/editor/copy.js
-msgid "Your OpenRouter account is out of credit. Top it up, then try again."
-msgstr ""
+#~ msgid "Your OpenRouter account is out of credit. Top it up, then try again."
+#~ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your own account and API key, stored encrypted. Duct posts only when you ask it to."
@@ -18315,6 +18373,10 @@ msgstr ""
 msgid "your schedules"
 msgstr ""
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Your screen, camera and voice. The video stays on this computer."
+msgstr ""
+
 #: src/app/(auth)/page.js
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."
 #~ msgstr ""
@@ -18337,6 +18399,18 @@ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not accept its key. Check it in Settings."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not answer. Try again."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Your speech model is limiting your key. Try again in a minute."
 msgstr ""
 
 #: src/components/models/TierSummary.jsx

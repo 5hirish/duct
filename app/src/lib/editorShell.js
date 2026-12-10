@@ -24,7 +24,7 @@ import { getShellInfo } from "./shell.js";
 export const EditorJob = Object.freeze({
   PROBE: "probe",
   THUMBNAIL: "thumbnail",
-  TRANSCRIBE: "transcribe",
+  AUDIO: "audio",
   CUT: "cut",
   RENDER: "render",
   UPLOAD: "upload",
@@ -54,6 +54,7 @@ export const JobCode = Object.freeze({
   BAD_KEY: "bad_key",
   NO_CREDIT: "no_credit",
   RATE_LIMITED: "rate_limited",
+  SPEECH_FAILED: "speech_failed",
   OFFLINE: "offline",
   EXISTS: "exists",
   // The person said no when the computer asked whether this folder may send to a new address.

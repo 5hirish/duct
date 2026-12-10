@@ -2222,7 +2222,6 @@ msgid "Add a first comment"
 msgstr "最初のコメントを追加"
 
 #: src/components/connections/ToolboxHero.jsx
-#: src/components/editor/NewVideoDialog.jsx
 msgid "Add a folder"
 msgstr "フォルダを追加"
 
@@ -2233,6 +2232,11 @@ msgstr "ガードレールを追加"
 #: src/components/content/PostViewport.jsx
 msgid "Add a hashtag"
 msgstr "ハッシュタグを追加"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Add a key"
+msgstr "キーを追加"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Add a pitch deck, a positioning doc or a brief, and Duct drafts your project from those too."
@@ -2343,6 +2347,11 @@ msgstr "ピラーを追加"
 msgid "Add pillars"
 msgstr "ピラーを追加"
 
+#: src/components/editor/FirstVideo.jsx
+#: src/components/editor/StartTile.jsx
+msgid "Add recordings"
+msgstr "録画を追加"
+
 #: src/app/(app)/memory/page.jsx
 #~ msgid "Add something about how you work"
 #~ msgstr "働き方について追加する"
@@ -2368,8 +2377,8 @@ msgid "Add to Cursor"
 msgstr "Cursor に追加"
 
 #: src/components/editor/CutItDown.jsx
-msgid "Add your OpenRouter key"
-msgstr "OpenRouterキーを追加"
+#~ msgid "Add your OpenRouter key"
+#~ msgstr "OpenRouterキーを追加"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Add your site"
@@ -3293,7 +3302,7 @@ msgstr "基本スタイル"
 #~ msgid "Base styles the slide builder inlines for this format. Browse them in Library → Styles."
 #~ msgstr "このフォーマットのためにスライドビルダーがインライン化する基本スタイルです。ライブラリ → スタイルで閲覧できます。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a habit word in a sample transcript"
 msgid "Basically,"
 msgstr "基本的に、"
@@ -5603,12 +5612,16 @@ msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct はこのフォルダ内でレンダリング用の空いているファイル名を見つけられませんでした。"
 
 #: src/components/editor/copy.js
-msgid "Duct could not reach OpenRouter. Check your connection, then try again."
-msgstr "Duct は OpenRouter に接続できませんでした。接続を確認して、もう一度お試しください。"
+#~ msgid "Duct could not reach OpenRouter. Check your connection, then try again."
+#~ msgstr "Duct は OpenRouter に接続できませんでした。接続を確認して、もう一度お試しください。"
 
 #: src/components/editor/copy.js
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
 msgstr "動画を送るためのスケジューラーに Duct が接続できませんでした。接続を確認して、もう一度公開してください。"
+
+#: src/components/editor/copy.js
+msgid "Duct could not reach your speech model. Check your connection, then try again."
+msgstr "Duct は音声モデルに接続できませんでした。接続を確認して、もう一度お試しください。"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Duct could not see a screen. Turn recording on again in System Settings."
@@ -5731,6 +5744,10 @@ msgstr "Duct が最後に確認したのは {since} です。"
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct listens to the recording on this computer, then proposes what to cut. Nothing is cut until you apply."
 #~ msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Duct marks the ums, retakes and long pauses. You keep or drop each one, and your computer makes the video."
+msgstr "Duct が「えー」や言い直し、長い間に印を付けます。残すか切るかはあなたが決め、動画はこのコンピュータで作成されます。"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
@@ -6282,7 +6299,7 @@ msgstr "Duct が作成するすべてのレポートはここに保存され、�
 msgid "Every star helps the next team find Duct."
 msgstr "すべての星が、次のチームがDuctを見つけるのに役立ちます。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "every time an invoice is paid, Solo moves a slice of it here."
 msgstr "請求書の入金があるたびに、Solo がその一部をここに移します。"
 
@@ -6333,7 +6350,7 @@ msgstr "証拠: {evidence}"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -6799,6 +6816,10 @@ msgstr "から"
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "from {source}"
 #~ msgstr "元は {source}"
+
+#: src/components/editor/StartTile.jsx
+msgid "From a folder on this computer"
+msgstr "このコンピュータのフォルダから"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
@@ -7345,7 +7366,7 @@ msgstr "プロジェクトのセットアップを支援"
 msgid "Helps Duct fit its answers to your job"
 msgstr "Ductがあなたの仕事に合った回答をするのに役立ちます。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "Hi, I'm Maya from Solo."
 msgstr "こんにちは、Solo の Maya です。"
 
@@ -7442,7 +7463,7 @@ msgstr "毎時"
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "ハウスルール、実際に重視する指標、議論の仕方。これは上記のどの設定と矛盾しても優先されます。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how a freelancer sets tax aside without thinking about it."
 msgstr "フリーランスが意識せずに税金分を取り分けておく方法です。"
 
@@ -7492,7 +7513,7 @@ msgstr "投稿のトーンと、何を言うべきか（または言うべきで
 msgid "How this was computed"
 msgstr "計算方法"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how you can,"
 msgstr "どうすれば、"
 
@@ -8625,6 +8646,10 @@ msgstr "動画クリップを作成しました"
 msgid "Made by {model}"
 msgstr "作成元: {model}"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Made with any recorder, or your phone. The video stays on this computer."
+msgstr "どの録画アプリでも、スマートフォンでも構いません。動画はこのコンピュータに残ります。"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
 msgstr "作成"
@@ -9622,8 +9647,8 @@ msgid "No tokens yet."
 msgstr "まだトークンがありません。"
 
 #: src/app/(app)/editor/page.jsx
-msgid "No videos yet"
-msgstr "動画はまだありません"
+#~ msgid "No videos yet"
+#~ msgstr "動画はまだありません"
 
 #: src/components/content/ContentWorkspace.jsx
 msgid "No viewport configured."
@@ -9684,6 +9709,11 @@ msgstr "これら以外 — 新しいものを開始する"
 #: src/components/editor/PublishCard.jsx
 #~ msgid "None of this project's linked accounts can take a long video. Link a channel through {carriers}, then come back."
 #~ msgstr "このプロジェクトにリンクされたアカウントには、長い動画を受け取れるものがありません。{carriers} でチャンネルをリンクしてから戻ってきてください。"
+
+#: src/components/editor/copy.js
+#: src/components/editor/SpeechKeys.jsx
+msgid "None of your keys can transcribe a recording yet."
+msgstr "録画を文字起こしできるキーがまだありません。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
@@ -10119,8 +10149,8 @@ msgid "Nothing to report yet."
 msgstr "まだ報告することはありません。"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Nothing uploads"
-msgstr "アップロードはされません"
+#~ msgid "Nothing uploads"
+#~ msgstr "アップロードはされません"
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
@@ -10763,12 +10793,12 @@ msgid "OpenRouter"
 msgstr "OpenRouter"
 
 #: src/components/editor/copy.js
-msgid "OpenRouter did not accept your key. Check it in Settings."
-msgstr "OpenRouter がキーを受け付けませんでした。設定で確認してください。"
+#~ msgid "OpenRouter did not accept your key. Check it in Settings."
+#~ msgstr "OpenRouter がキーを受け付けませんでした。設定で確認してください。"
 
 #: src/components/editor/copy.js
-msgid "OpenRouter is rate limiting your key. Try again in a minute."
-msgstr "OpenRouter がキーのリクエスト数を制限しています。1 分後にもう一度お試しください。"
+#~ msgid "OpenRouter is rate limiting your key. Try again in a minute."
+#~ msgstr "OpenRouter がキーのリクエスト数を制限しています。1 分後にもう一度お試しください。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Operation types"
@@ -11122,7 +11152,6 @@ msgstr "写真カルーセルと動画の両方に対応しています。クロ
 msgid "Pick a color"
 msgstr "色を選択"
 
-#: src/app/(app)/editor/page.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Pick a recording and Duct proposes the cuts. Nothing is cut until you apply."
 msgstr "録画を選ぶと、Duct がカットを提案します。適用するまで何もカットされません。"
@@ -12209,6 +12238,11 @@ msgstr "再接続中…"
 msgid "Record"
 msgstr "録画"
 
+#: src/components/editor/StartTile.jsx
+msgid "Record a new one"
+msgstr "新しく録画"
+
+#: src/components/editor/FirstVideo.jsx
 #: src/components/editor/RecordSetup.jsx
 msgid "Record a video"
 msgstr "動画を録画"
@@ -13463,6 +13497,10 @@ msgstr "画面"
 #~ msgid "Screen and computer sound"
 #~ msgstr "画面とパソコンの音"
 
+#: src/components/editor/StartTile.jsx
+msgid "Screen, camera and voice"
+msgstr "画面、カメラ、音声"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr "検索"
@@ -14418,7 +14456,7 @@ msgstr "スラッグは小文字の英字、数字、ハイフンのみを使用
 msgid "SMB"
 msgstr "SMB"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "So this is the tax pot."
 msgstr "これが税金用のポットです。"
 
@@ -15184,6 +15222,10 @@ msgstr "税金に関する12%ルール"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The account behind this key has no credit."
 msgstr "このキーのアカウントにクレジットがありません。"
+
+#: src/components/editor/copy.js
+msgid "The account behind your speech model is out of credit. Top it up, then try again."
+msgstr "音声モデルのアカウントの残高がありません。チャージしてから、もう一度お試しください。"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The address that serves OpenAI’s API, usually ending in /v1. One on your own network works here."
@@ -16171,6 +16213,10 @@ msgstr "このコンピューターから {scheduler} を通して {account} へ
 msgid "To date"
 msgstr "現在まで"
 
+#: src/components/editor/SpeechKeys.jsx
+msgid "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
+msgstr "カットする言葉を見つけるには、Duct に {names} のキーが必要です。Claude と ChatGPT は単語ごとの時刻を出せません。"
+
 #: src/components/editor/PublishControls.jsx
 msgid "To publish from here, connect {carriers}."
 msgstr "ここから公開するには、{carriers} を接続してください。"
@@ -16191,7 +16237,7 @@ msgstr "現状"
 msgid "Today {time}"
 msgstr "今日 {time}"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "today I want to show you"
 msgstr "今日お見せしたいのは、"
 
@@ -16262,25 +16308,29 @@ msgstr "先に動画を文字起こししてください。"
 msgid "Transcribed"
 msgstr "文字起こし済み"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribed on your {provider} key"
+msgstr "{provider} のキーで文字起こしします"
+
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Transcribed. Ready for a cut list."
 #~ msgstr "文字起こし済み。カットリストを作成できます。"
 
 #: src/components/editor/JobProgress.jsx
-msgid "Transcribing on your OpenRouter key"
-msgstr "あなたの OpenRouter キーで文字起こししています"
+#~ msgid "Transcribing on your OpenRouter key"
+#~ msgstr "あなたの OpenRouter キーで文字起こししています"
 
 #: src/components/editor/CutItDown.jsx
-msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
-msgstr "文字起こしの実行にはOpenRouterキーが必要ですが、このコンピューターにはまだ設定されていません。"
+#~ msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
+#~ msgstr "文字起こしの実行にはOpenRouterキーが必要ですが、このコンピューターにはまだ設定されていません。"
 
 #: src/components/editor/copy.js
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
-msgstr "文字起こしはあなたの OpenRouter キーで動作しますが、このコンピュータにはキーがありません。"
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
+#~ msgstr "文字起こしはあなたの OpenRouter キーで動作しますが、このコンピュータにはキーがありません。"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
-msgstr "文字起こしはあなたの OpenRouter キーで動作しますが、このコンピュータにはキーがありません。<0>設定で追加する</0>"
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
+#~ msgstr "文字起こしはあなたの OpenRouter キーで動作しますが、このコンピュータにはキーがありません。<0>設定で追加する</0>"
 
 #: src/components/audit/ExecutionOffer.jsx
 msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
@@ -16345,6 +16395,10 @@ msgstr "再試行しても解決しません — このビルドはそのコネ�
 msgid "Trying again won't help. Connect GitHub with a fine-grained token from the GitHub card instead."
 msgstr "もう一度試しても解決しません。代わりにGitHubカードからFine-grainedトークンで接続してください。"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Turn a recording into a finished video"
+msgstr "録画を完成した動画に"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Turn off to audit a different business or competitor — only the fields below are used."
 #~ msgstr "別のビジネスや競合他社を監査するにはオフにしてください — 以下のフィールドのみが使用されます。"
@@ -16389,7 +16443,7 @@ msgstr "タイプ"
 msgid "Type your answer…"
 msgstr "回答を入力してください…"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a filler word in a sample transcript"
 msgid "Um,"
 msgstr "えーと、"
@@ -17705,6 +17759,10 @@ msgstr "Ductの手法でブリーフを作成して保存します"
 msgid "Writing"
 msgstr "執筆中"
 
+#: src/components/editor/JobProgress.jsx
+msgid "Writing down what you say"
+msgstr "話した内容を書き起こしています"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
 msgstr "作成中…"
@@ -18246,8 +18304,8 @@ msgid "Your opening"
 msgstr "あなたのオープニング"
 
 #: src/components/editor/copy.js
-msgid "Your OpenRouter account is out of credit. Top it up, then try again."
-msgstr "OpenRouter アカウントのクレジットが不足しています。チャージしてから、もう一度お試しください。"
+#~ msgid "Your OpenRouter account is out of credit. Top it up, then try again."
+#~ msgstr "OpenRouter アカウントのクレジットが不足しています。チャージしてから、もう一度お試しください。"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your own account and API key, stored encrypted. Duct posts only when you ask it to."
@@ -18321,6 +18379,10 @@ msgstr "スケジューラーが公開しませんでした: {failureReason}"
 msgid "your schedules"
 msgstr "スケジュール"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Your screen, camera and voice. The video stays on this computer."
+msgstr "画面、カメラ、音声を録画します。動画はこのコンピュータに残ります。"
+
 #: src/app/(auth)/page.js
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."
 #~ msgstr "セッションが終了しました。再度サインインすると、元の場所に戻ります。"
@@ -18344,6 +18406,18 @@ msgstr "あなたのサイトには問題リストがあります。<0>Ductは�
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"
 msgstr "ソーシャルアカウント"
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not accept its key. Check it in Settings."
+msgstr "音声モデルがキーを受け付けませんでした。設定で確認してください。"
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not answer. Try again."
+msgstr "音声モデルから応答がありませんでした。もう一度お試しください。"
+
+#: src/components/editor/copy.js
+msgid "Your speech model is limiting your key. Try again in a minute."
+msgstr "音声モデルがキーの使用を制限しています。1 分ほどしてからもう一度お試しください。"
 
 #: src/components/models/TierSummary.jsx
 msgid "Your three tiers run on different keys — open Customise to see which."

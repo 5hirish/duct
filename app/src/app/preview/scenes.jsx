@@ -48,6 +48,7 @@ import { DEFAULT_FEED } from "@/lib/contentFeed";
 import FeedSummary from "@/components/content/FeedSummary";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
 import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import FirstVideo from "@/components/editor/FirstVideo";
 import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
 import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import JobProgress from "@/components/editor/JobProgress";
@@ -2967,15 +2968,16 @@ const editorPlays = async () => ({ media: EDITOR_TAKE_MEDIA });
 const editorNoPlayer = async () => null;
 const editorLost = async () => ({ code: JobCode.NOT_FOUND });
 const editorUnplayable = async () => ({ code: JobCode.FAILED });
-const editorHasKey = async () => true;
-const editorNoKey = async () => false;
+const SPEECH_WORKS_WITH = ["OpenRouter", "Google Gemini", "xAI"];
+const editorHasKey = async () => ({ provider: "google_genai", label: "Google Gemini", works_with: SPEECH_WORKS_WITH });
+const editorNoKey = async () => ({ provider: null, label: null, works_with: SPEECH_WORKS_WITH });
 
 function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
   const [video, setVideo] = useState(initial);
   const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} hasSpeechKey={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -3004,14 +3006,14 @@ const editorCanGlance = () => true;
 const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
 const editorCannotGlance = () => false;
 
-function NewVideoScene({ pictures = true }) {
+function NewVideoScene({ pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true }) {
   const [open, setOpen] = useState(true);
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
-      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={folders} onCreated={() => setOpen(false)} onRecord={record ? () => setOpen(false) : undefined}
         listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
-        probe={editorProbe} hasSpeechKey={editorHasKey} />
+        probe={editorProbe} askSpeech={speech} />
     </>
   );
 }
@@ -3030,7 +3032,7 @@ function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
   return (
     <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
       <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
-      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} onRecord={() => {}} />
       <div className="flex flex-col gap-3">
         {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
       </div>
@@ -3039,6 +3041,7 @@ function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
 }
 
 const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
+const EDITOR_NO_FOLDERS = { ...EDITOR_FOLDERS, grants: [] };
 
 // The recorder's screens (#701) on the stand-in shell. The saved recording's
 // picture is the tax pot's, where the helper would take a frame from the file.
@@ -6626,6 +6629,27 @@ export const SCENES = [
         </div>
       </div>
     ),
+  },
+  {
+    id: "editor-first",
+    state: "a Mac that can record, over a computer that cannot",
+    group: "Editor Studio",
+    title: "Editor Studio with nothing in it yet",
+    note: "The first visit: what it does, the ways in, and the transcript with its cuts as an example. Where Duct can record, Record leads and the folder is second; on Windows, Linux or an older macOS the folder is the one way in and is filled. The header has no buttons of its own here, because it would only repeat these. What to check: one filled button in each; the example sits beside the words from 56rem and under them below.",
+    render: () => (
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-6">
+        <FirstVideo onRecord={() => {}} onAdd={() => {}} />
+        <FirstVideo onAdd={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-video-first",
+    state: "no folder yet, and no key that can transcribe",
+    group: "Editor Studio",
+    title: "New video before anything is attached",
+    note: "Two ways in and nothing to pick. The line about the key names every provider that would do, from the backend, so it never sends somebody to open an account they do not need.",
+    render: () => <NewVideoScene folders={EDITOR_NO_FOLDERS} speech={editorNoKey} />,
   },
   {
     id: "editor-new-video",

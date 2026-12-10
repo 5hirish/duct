@@ -3,16 +3,18 @@
 // Editor Studio (#599), from the app's side: /api/editor/*. A video here is
 // text about a recording that stays on the person's computer, so nothing in
 // this file carries a file: a finished video goes to a scheduler from the
-// computer itself, and these calls only ask where and say when to post. No localStorage mirror: the list a person applied
-// is the server's record, and a stale copy of it would be a wrong cut.
+// computer itself, and these calls only ask where and say when to post. The one
+// exception is a recording's voice, a few minutes at a time, on its way to the
+// person's speech model. No localStorage mirror: the list a person applied is the
+// server's record, and a stale copy of it would be a wrong cut.
 
 import { authedFetch, authedRequest } from "./authFetch";
 import { providerKeyHeaders } from "./providerKeys";
 
 const PATH = "/api/editor/videos";
 
-// The two calls a model answers (the cut list, the kit) run on the person's
-// own provider key, which travels as a header from this computer's keychain.
+// The calls a model answers (the words, the cut list, the kit) run on the
+// person's own provider key, which travels as a header from this computer's keychain.
 async function onOwnKey(path, body) {
   const res = await authedFetch(path, { method: "POST", body, headers: await providerKeyHeaders() });
   return res.json();
@@ -38,6 +40,21 @@ export function deleteVideo(id) {
 }
 
 /** The words this computer transcribed: `{ model, seconds, captions }`. */
+/**
+ * Which of the person's keys a transcript would run on: `{ provider, label,
+ * works_with }`, `provider` null when none of theirs can. `works_with` is the
+ * providers that would do, by name.
+ */
+export async function speechReady() {
+  const res = await authedFetch("/api/editor/speech", { headers: await providerKeyHeaders() });
+  return res.json();
+}
+
+/** The words in one piece of a recording's voice (base64 MP3), timed from its start: `{ model, words }`. */
+export function speechPiece(mp3) {
+  return onOwnKey("/api/editor/speech", { mp3 });
+}
+
 export function putTranscript(id, transcript) {
   return authedRequest(`${PATH}/${id}/transcript`, { method: "PUT", body: transcript });
 }

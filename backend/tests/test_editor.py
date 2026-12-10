@@ -565,6 +565,8 @@ def test_every_route_is_covered_by_the_stranger_test_and_demands_a_signed_in_cal
     # A route added later has to join `_calls`, or this fails.
     covered = {(m.upper(), u.replace(str(video.id), "{video_id}")) for m, u, _ in _calls(video.id)}
     covered |= {("GET", "/api/editor/videos"), ("POST", "/api/editor/videos")}
+    # These two reach no project: a person's own key and their own voice (test_editor_speech.py).
+    covered |= {("GET", "/api/editor/speech"), ("POST", "/api/editor/speech")}
     declared = {(m, f"/api{r.path}") for r in routes for m in r.methods}
     assert declared == covered
 

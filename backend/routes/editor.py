@@ -1,7 +1,8 @@
 """Editor Studio endpoints: /api/editor/* (Bearer JWT), issue #599.
 
-The recording stays on the person's computer, so nothing here takes or serves
-a file. The page reports what the desktop shell's render helper did (probe,
+The recording stays on the person's computer, so nothing here keeps or serves
+a file; a transcript's voice passes through a few minutes at a time on its way
+to the person's own speech model. The page reports what the desktop shell's render helper did (probe,
 transcript, compiled cut, render) and asks for the two things a model writes
 (the cut list and the publishing kit), each on the caller's own provider key. Publishing follows the same split: the
 computer sends the finished file to the scheduler itself, and these routes
@@ -16,6 +17,8 @@ route: see ``service/editor.py``.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 from typing import Annotated
 from uuid import UUID
@@ -38,6 +41,7 @@ from models.editor import EditorVideo, PublishState
 from models.project import Project
 from service import editor as videos
 from service import editor_publish as publishing
+from service import speech
 from service.analytics import capture_event
 from service.auth import get_current_user, get_user_provider_keys
 from service.membership import get_project_for_user, get_project_row_for_user
@@ -57,6 +61,12 @@ _MODEL_CALLS_DETAIL = "That is a lot of cut lists in a row. Try again in a few m
 # sends a video or two; a page stuck in a loop asks for hundreds.
 _TICKETS_PER_USER = RateLimit(limit=12, window_seconds=600.0)
 _TICKETS_DETAIL = "That is a lot of uploads in a row. Try again in a few minutes."
+
+# A piece is five minutes of voice, so this is ten hours of recording in ten minutes.
+_PIECES_PER_USER = RateLimit(limit=120, window_seconds=600.0)
+_PIECES_DETAIL = "That is a lot of audio in a row. Try again in a few minutes."
+# The helper's five-minute piece is 1.8 MB (48 kbit/s); the JSON carries it as base64.
+MAX_PIECE_CHARS = 8_000_000
 
 # What a compile or a transcript may carry. The helper holds the same lines
 # for its own input (engine/lib/guard.mjs); these stop a page sending more.
@@ -419,6 +429,52 @@ def delete_video(
 # ---------------------------------------------------------------------------
 
 
+class Piece(_Body):
+    """A few minutes of the recording's voice, as the helper's ``audio`` job cut it."""
+
+    mp3: Annotated[str, StringConstraints(min_length=1, max_length=MAX_PIECE_CHARS)]
+
+
+def _speaker(user: User, user_keys: dict) -> tuple[speech.Speaker, str] | None:
+    return speech.choose(user_keys, stored_keys_for(user.id))
+
+
+@router.get("/speech")
+def speech_ready(user: User = Depends(get_current_user), user_keys: dict = Depends(get_user_provider_keys)) -> dict:
+    """Which of this person's keys a transcript would run on, and which
+    providers would do when they have none."""
+    chosen = _speaker(user, user_keys)
+    return {
+        "provider": chosen[0].provider.value if chosen else None,
+        "label": chosen[0].label if chosen else None,
+        "works_with": [s.label for s in speech.SPEAKERS],
+    }
+
+
+@router.post("/speech")
+async def transcribe_piece(
+    body: Piece,
+    user: User = Depends(get_current_user),
+    user_keys: dict = Depends(get_user_provider_keys),
+) -> dict:
+    """The words in one piece, timed from its start. The audio is passed to the
+    provider and dropped (``service/speech.py``)."""
+    chosen = _speaker(user, user_keys)
+    if chosen is None:
+        raise HTTPException(HTTP_409_CONFLICT, detail={"reason": "no_key", "message": "No key here can transcribe a recording."})
+    _PIECES_PER_USER.enforce(str(user.id), _PIECES_DETAIL)
+    try:
+        mp3 = base64.b64decode(body.mp3, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(422, detail={"reason": "bad_audio", "message": "That is not audio."}) from exc
+    speaker, key = chosen
+    try:
+        words = await speech.transcribe(speaker, key, mp3)
+    except speech.SpeechError as exc:
+        raise HTTPException(HTTP_502_BAD_GATEWAY, detail={"reason": exc.code, "message": "The recording could not be transcribed."}) from exc
+    return {"model": speaker.model, "words": [{"text": w.text, "start": w.start, "end": w.end} for w in words]}
+
+
 @router.put("/videos/{video_id}/transcript")
 def put_transcript(
     video_id: UUID,
@@ -426,8 +482,7 @@ def put_transcript(
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict:
-    """The words, transcribed on the person's computer with their own key.
-    The audio never came here; only this text does."""
+    """The words of the whole recording, put together by the page from its pieces."""
     video = _video(session, user, video_id)
     try:
         video = videos.set_transcript(
