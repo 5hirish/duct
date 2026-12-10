@@ -56,6 +56,11 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **The first screen starts with your website.** Type your address and
+  press "Check my site"; sign-in is a card under it, on the same screen, for
+  anyone who already has an account. The page keeps the same two columns as
+  the steps after it, so nothing but the right side changes when you press the
+  button.
 - **The free SEO check on the site asks for nothing.** Paste your address on
   getduct.ai/seo-audit and it goes straight to the free check, with no email
   and no account. The page now answers the question people search for, "why

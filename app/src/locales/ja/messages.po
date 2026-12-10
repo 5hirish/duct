@@ -2033,6 +2033,10 @@ msgstr "発話 約 {0} をカット、長い間（ま）も短縮"
 msgid "About {0} of talking, plus the long pauses."
 msgstr "発話 約 {0} と、長い間（ま）。"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "About ten seconds."
+msgstr "約10秒で終わります。"
+
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "About the growth report"
 #~ msgstr "成長レポートについて"
@@ -2545,6 +2549,10 @@ msgstr "すでに計画に含まれている"
 msgid "Already said"
 msgstr "既に言及済み"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Already use Duct?"
+msgstr "すでにDuctをお使いですか？"
+
 #: src/app/(auth)/page.js
 #~ msgid "Already using Duct?"
 #~ msgstr "すでにDuctをご利用ですか？"
@@ -2657,6 +2665,10 @@ msgstr "回答"
 #: src/components/workspace/AgentChat.jsx
 msgid "Answer above, or leave a note for after"
 msgstr "上記に回答、または後でメモを残す"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "Answers first, asks second"
+msgstr "まず答えを出し、質問はそのあとです"
 
 #: src/components/connections/logos.jsx
 msgid "Anthropic"
@@ -3078,8 +3090,8 @@ msgid "Audit failed"
 msgstr "監査に失敗しました"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Audit my site"
-msgstr "サイトを監査"
+#~ msgid "Audit my site"
+#~ msgstr "サイトを監査"
 
 #: src/app/(start)/start/page.jsx
 msgid "Audits it in about three minutes"
@@ -3413,7 +3425,7 @@ msgstr "{publisher}提供"
 msgid "By agent"
 msgstr "エージェント別"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "続行することで、<0>利用規約</0>と<1>プライバシーポリシー</1>に同意するものとします。"
 
@@ -3688,6 +3700,7 @@ msgstr "接続を確認"
 #~ msgstr "接続を確認"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "サイトをチェック"
 
@@ -6544,6 +6557,10 @@ msgstr "このキャンバスのフレーム"
 msgid "Français"
 msgstr "Français"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No account"
+msgstr "無料 · アカウント不要"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
 msgstr "ベータ期間中は無料で、あなた自身のモデルキーで動作します。録画とレンダリング結果はあなたのコンピュータに残ります。"
@@ -6553,8 +6570,8 @@ msgstr "ベータ期間中は無料で、あなた自身のモデルキーで動
 #~ msgstr "無料SEO監査"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free, and no account needed."
-msgstr "無料で、アカウントは不要です。"
+#~ msgid "Free, and no account needed."
+#~ msgstr "無料で、アカウントは不要です。"
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
@@ -6875,8 +6892,8 @@ msgstr "Google Ads に月 1,500 ドルかかっています。いつやめるべ
 #~ msgstr "Google Ads、GA4、またはMixpanel。これはすべてを変えるステップです。見えない数値は確認できません。"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
-msgstr "Google Ads、GA4、Search Console、Meta Adsは後で接続します — 読み取り専用で、選択したもののみです。"
+#~ msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
+#~ msgstr "Google Ads、GA4、Search Console、Meta Adsは後で接続します — 読み取り専用で、選択したもののみです。"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
@@ -7750,7 +7767,7 @@ msgstr "保持する"
 msgid "Keep it separate — start a new project instead"
 msgstr "分離したままにする — 代わりに新しいプロジェクトを開始する"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Keep me signed in for 30 days"
 msgstr "30日間サインインしたままにする"
 
@@ -10463,6 +10480,10 @@ msgstr "オプション。1つリンクすると、プランはあなたの結�
 msgid "Options"
 msgstr "オプション"
 
+#: src/app/(auth)/page.js
+msgid "or"
+msgstr "または"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or add it by hand"
 msgstr "手動で追加する"
@@ -11666,6 +11687,10 @@ msgstr "接続されたツールを読み取り、Ductの集計値を表示し�
 #: src/app/(start)/start/page.jsx
 msgid "Reads what a search engine sees"
 msgstr "検索エンジンが見るものを読み込みます"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "Reads your site the way Google does"
+msgstr "Googleと同じようにサイトを読み取ります"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/components/models/TierCard.jsx
@@ -13151,6 +13176,10 @@ msgstr "すべての投稿の成果を確認"
 msgid "see more"
 msgstr "もっと見る"
 
+#: src/app/(auth)/page.js
+msgid "See what Google sees."
+msgstr "Googleに見えているものを確認しましょう。"
+
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "See what we’d do"
 #~ msgstr "提案を見る"
@@ -13601,6 +13630,10 @@ msgstr "サインイン"
 #: src/components/connections/ProviderCard.jsx
 msgid "Sign in again"
 msgstr "再度サインイン"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Sign in and pick up where you left off."
+msgstr "サインインして、前回の続きから始められます。"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Sign in and share"
@@ -14099,6 +14132,10 @@ msgstr "これらから始める"
 #: src/components/insights/Desk.jsx
 msgid "Start with your site audit."
 msgstr "サイト監査から始めましょう。"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Start with your website."
+msgstr "まずはウェブサイトから始めましょう。"
 
 #: src/app/(start)/start/page.jsx
 msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
@@ -14782,9 +14819,14 @@ msgstr "この録画が入っているフォルダは、このコンピュータ
 msgid "The folders did not save. Try again."
 msgstr "フォルダを保存できませんでした。もう一度お試しください。"
 
+#: src/app/(auth)/page.js
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "フル監査"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "The full audit in about three minutes"
+msgstr "約3分でフル監査が完了します"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
@@ -15077,6 +15119,10 @@ msgstr "テーマ: {themeLabel}"
 #: src/components/settings/AgentConsent.jsx
 msgid "Then back to {agent} on this computer."
 msgstr "その後、このコンピューターの{agent}に戻ります。"
+
+#: src/app/(auth)/page.js
+msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+msgstr "そのあとGoogle AdsとStripeを接続すると、どの広告が費用を無駄にしているかをDuctがお見せします。"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."
@@ -17338,6 +17384,11 @@ msgstr "あなたのエージェント"
 msgid "your agents and tokens"
 msgstr "エージェントとトークン"
 
+#: src/app/(auth)/page.js
+msgid "Your AI"
+msgstr "AI"
+
+#: src/app/(auth)/page.js
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "回答"
@@ -17612,7 +17663,7 @@ msgstr "スケジュール"
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."
 #~ msgstr "セッションが終了しました。再度サインインすると、元の場所に戻ります。"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."
 msgstr "セッションが終了しました。もう一度サインインしてください。以前の場所に戻ります。"
 
@@ -17625,8 +17676,8 @@ msgid "Your site audit"
 msgstr "サイト監査"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
-msgstr "あなたのサイトには問題リストがあります。<0>Ductは約3分でそれを見つけます。</0>"
+#~ msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
+#~ msgstr "あなたのサイトには問題リストがあります。<0>Ductは約3分でそれを見つけます。</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"

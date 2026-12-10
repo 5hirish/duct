@@ -1825,6 +1825,10 @@ msgstr "删减约 {0} 的讲话，外加长停顿"
 msgid "About {0} of talking, plus the long pauses."
 msgstr "约 {0} 的讲话，外加长停顿。"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "About ten seconds."
+msgstr "大约十秒。"
+
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "About the growth report"
 #~ msgstr "关于增长报告"
@@ -2280,6 +2284,10 @@ msgstr "已在计划中"
 msgid "Already said"
 msgstr "已说过"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Already use Duct?"
+msgstr "已经在用 Duct？"
+
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Already working"
 msgstr "正常运行中"
@@ -2376,6 +2384,10 @@ msgstr "回答"
 #: src/components/workspace/AgentChat.jsx
 msgid "Answer above, or leave a note for after"
 msgstr "在上方回答，或留下稍后处理的笔记"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "Answers first, asks second"
+msgstr "先给答案，再提问题"
 
 #: src/components/connections/logos.jsx
 msgid "Anthropic"
@@ -2761,8 +2773,8 @@ msgid "Audit failed"
 msgstr "审计失败"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Audit my site"
-msgstr "审计我的网站"
+#~ msgid "Audit my site"
+#~ msgstr "审计我的网站"
 
 #: src/app/(start)/start/page.jsx
 msgid "Audits it in about three minutes"
@@ -3059,7 +3071,7 @@ msgstr "由 {publisher}"
 msgid "By agent"
 msgstr "按智能体"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "继续即表示你同意<0>条款</0>和<1>隐私政策</1>。"
 
@@ -3318,6 +3330,7 @@ msgid "Check connection"
 msgstr "检查连接"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "检查我的网站"
 
@@ -5875,6 +5888,10 @@ msgstr "此画布上的框架"
 msgid "Français"
 msgstr "法语"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No account"
+msgstr "免费 · 无需账号"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
 msgstr "测试期间免费，使用你自己的模型密钥。录制文件和渲染结果都留在你的电脑上。"
@@ -5884,8 +5901,8 @@ msgstr "测试期间免费，使用你自己的模型密钥。录制文件和渲
 #~ msgstr "免费 SEO 审计"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free, and no account needed."
-msgstr "免费，无需账户。"
+#~ msgid "Free, and no account needed."
+#~ msgstr "免费，无需账户。"
 
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
@@ -6173,8 +6190,8 @@ msgid "Google Ads costs me $1,500 a month. When do I stop?"
 msgstr "Google Ads 每月花我 1,500 美元。我该什么时候停？"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
-msgstr "Google Ads、GA4、Search Console 和 Meta Ads 稍后连接——只读，仅限你选择的。"
+#~ msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
+#~ msgstr "Google Ads、GA4、Search Console 和 Meta Ads 稍后连接——只读，仅限你选择的。"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
@@ -6984,7 +7001,7 @@ msgstr "保留"
 msgid "Keep it separate — start a new project instead"
 msgstr "保持独立——而是启动一个新项目"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Keep me signed in for 30 days"
 msgstr "保持登录 30 天"
 
@@ -9410,6 +9427,10 @@ msgstr "可选。关联一个，计划将从你的结果和发布时间中学习
 msgid "Options"
 msgstr "选项"
 
+#: src/app/(auth)/page.js
+msgid "or"
+msgstr "或"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or add it by hand"
 msgstr "或手动添加"
@@ -10549,6 +10570,10 @@ msgstr "读取你连接的工具，并附加 Duct 的汇总数据"
 #: src/app/(start)/start/page.jsx
 msgid "Reads what a search engine sees"
 msgstr "读取搜索引擎看到的内容"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "Reads your site the way Google does"
+msgstr "像 Google 一样读取你的网站"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/components/models/TierCard.jsx
@@ -11947,6 +11972,10 @@ msgstr "查看每篇帖子表现如何"
 msgid "see more"
 msgstr "查看更多"
 
+#: src/app/(auth)/page.js
+msgid "See what Google sees."
+msgstr "看看 Google 看到了什么。"
+
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "See what we’d do"
 #~ msgstr "查看我们会怎么做"
@@ -12337,6 +12366,10 @@ msgstr "登录"
 #: src/components/connections/ProviderCard.jsx
 msgid "Sign in again"
 msgstr "再次登录"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Sign in and pick up where you left off."
+msgstr "登录后从上次停下的地方继续。"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Sign in and share"
@@ -12779,6 +12812,10 @@ msgstr "从这些开始"
 #: src/components/insights/Desk.jsx
 msgid "Start with your site audit."
 msgstr "从网站审计开始。"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Start with your website."
+msgstr "从你的网站开始。"
 
 #: src/app/(start)/start/page.jsx
 msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
@@ -13414,9 +13451,14 @@ msgstr "此录制文件所在的文件夹已不再附加到此电脑。请从该
 msgid "The folders did not save. Try again."
 msgstr "文件夹未能保存。请重试。"
 
+#: src/app/(auth)/page.js
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "完整审计"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "The full audit in about three minutes"
+msgstr "大约三分钟完成完整审计"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
@@ -13701,6 +13743,10 @@ msgstr "主题：{themeLabel}"
 #: src/components/settings/AgentConsent.jsx
 msgid "Then back to {agent} on this computer."
 msgstr "然后返回此电脑上的 {agent}。"
+
+#: src/app/(auth)/page.js
+msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+msgstr "然后连接 Google Ads 和 Stripe，Duct 会告诉你哪条广告在浪费钱。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Then sign in from duct's entry in Cursor's MCP settings."
@@ -15798,6 +15844,11 @@ msgstr "你的智能体"
 msgid "your agents and tokens"
 msgstr "你的智能体和令牌"
 
+#: src/app/(auth)/page.js
+msgid "Your AI"
+msgstr "你的 AI"
+
+#: src/app/(auth)/page.js
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "你的答案"
@@ -16044,7 +16095,7 @@ msgstr "你的调度器未发布它：{failureReason}"
 msgid "your schedules"
 msgstr "你的计划"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."
 msgstr "你的会话已结束。请重新登录，我们会带你回到之前的位置。"
 
@@ -16057,8 +16108,8 @@ msgid "Your site audit"
 msgstr "你的网站审计"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
-msgstr "你的网站有一个问题列表。<0>Duct 大约三分钟就能找到它。</0>"
+#~ msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
+#~ msgstr "你的网站有一个问题列表。<0>Duct 大约三分钟就能找到它。</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"

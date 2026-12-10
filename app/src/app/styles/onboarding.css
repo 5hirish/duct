@@ -120,6 +120,20 @@
   flex-shrink: 0;
 }
 
+/* A terracotta tessera for a bullet, where the promise needs no icon of its
+   own: three icons in a row say "feature list", three tiles say "the same
+   floor". Used by the shared story column (`Threshold`). */
+.start-promises--tiles li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 0.25rem;
+  border-radius: 2px 1px 2px 1px;
+  background: var(--tessera-terracotta);
+  transform: rotate(8deg);
+}
+
 .start-aqueduct {
   width: 100%;
   max-width: 30rem;
