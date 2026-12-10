@@ -131,7 +131,7 @@ top, then a footer.
 | Footer side | Holds | Why there |
 |---|---|---|
 | Left | Attach, and the shell's `composerTools` (`workspace/ComposerDials` for insights: the posture, Ask / Assisted / Auto, folded to the current choice and unfolding on hover, focus or a tap) | The posture applies to the next message, so it is inline |
-| Right | `composerAside` (`TierDial`: the model tier as quiet text; its popover holds the tier list and thinking as a stepped slider), the context ring, Send | Tier and thinking bind at the next session, so they are one tap away. The tier is the choice people look for by name, so it stands at the corner like every chat app's model name; thinking is a property of it, so it lives under it |
+| Right | `composerAside` (`TierDial`: the model tier as quiet text; its popover holds the tier list and thinking as a stepped slider), the context ring, Send | Tier and thinking ride on every message (`messageDials`), so the next one is answered on the new choice, and a divider names the model when it changed. They are one tap away because few people move them often; the panel's last line names the model the tier runs on. The tier is the choice people look for by name, so it stands at the corner like every chat app's model name; thinking is a property of it, so it lives under it. Every agent's chat has the dial, the audit's public teaser excepted |
 
 - **The tier panel is a `ui/popover`, not a menu**: a menu swallows Tab, and a
   slider inside one is mouse-only.
@@ -286,7 +286,7 @@ folder, never a directory (`setSessionFolders`); the shell owns where a grant
 points (#603).
 
 Attaching one is `hooks/useChatFolders`, which a workspace whose agent has the
-`ATTACHED_FOLDERS` capability (Insights) passes to `AgentChat` as
+`ATTACHED_FOLDERS` capability (Insights, Content) passes to `AgentChat` as
 `composerFolders`. In the desktop app the paperclip becomes a menu (Files,
 Folder, Recent folders) and each folder is a chip with ×; every change is a PUT
 of the whole list, and the chips show what the backend says it mounted. The
@@ -294,7 +294,9 @@ conversation keeps the list in `meta.folders`, so a reopened thread seeds the
 chips from it, and in a browser they still show which folders the chat used,
 with a line saying to open the desktop app. The folders a computer has granted,
 with Revoke, are tiles among their own sources on the Toolbox
-(`components/connections/FolderTiles.jsx`).
+(`components/connections/FolderTiles.jsx`). In Content the agent can also bring
+a picture or an MP4 from the folder into the post; the row names the file,
+never its path (`/preview` scene `content-chat`).
 
 ## Notifications and streaming markdown
 

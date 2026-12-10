@@ -1,0 +1,181 @@
+import { expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
+import { atempoChain, audioGraph, fitCrop, planBatches, render, voiceGroupGraph, voiceGroups, zoomCap, zoomExpressions } from "../lib/render.mjs";
+import { analyse } from "../lib/speech.mjs";
+import { buildTimeline, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "../lib/timeline.mjs";
+
+test("ranges snap to the frame grid and lay end to end, with speed changing the output length", () => {
+  const laid = layoutRanges(
+    [
+      { source: "a", start: 1.01, end: 2.0 },
+      { source: "a", start: 5, end: 9, speed: 2 },
+    ],
+    30,
+  );
+  expect(laid.map((r) => [r.srcStart, r.srcEnd, r.outStart, r.frames])).toEqual([
+    [30, 60, 0, 30],
+    [150, 270, 30, 60],
+  ]);
+});
+
+test("source instants map onto the cut, and cut footage maps to null", () => {
+  const laid = layoutRanges([{ source: "a", start: 10, end: 12 }, { source: "a", start: 20, end: 24, speed: 2 }], 30);
+  expect(mapSourceTime(laid, 30, "a", 11)).toBeCloseTo(1, 6);
+  expect(mapSourceTime(laid, 30, "a", 22)).toBeCloseTo(3, 6); // 2 s in + (2 s of source at 2x = 1 s)
+  expect(mapSourceTime(laid, 30, "a", 15)).toBeNull();
+  expect(mapSourceTime(laid, 30, "b", 11)).toBeNull();
+});
+
+test("captions are retimed onto the cut; words whose midpoint was cut are dropped", () => {
+  const laid = layoutRanges([{ source: "a", start: 1, end: 2 }, { source: "a", start: 3, end: 4 }], 30);
+  const caps = [
+    { text: "keep", startMs: 1100, endMs: 1400, timestampMs: 1250, confidence: null },
+    { text: "gone", startMs: 2200, endMs: 2600, timestampMs: 2400, confidence: null },
+    { text: "late", startMs: 3500, endMs: 3900, timestampMs: 3700, confidence: null },
+  ];
+  expect(retimeCaptions(caps, laid, 30, "a").map((c) => [c.text, c.startMs, c.endMs])).toEqual([
+    ["keep", 100, 400],
+    ["late", 1500, 1900],
+  ]);
+});
+
+test("crops are narrowed to the canvas aspect instead of stretched", () => {
+  expect(fitCrop([640, 400, 0, 0], [320, 200])).toEqual([640, 400, 0, 0]);
+  expect(fitCrop([640, 400, 0, 0], [640, 360])).toEqual([640, 360, 0, 20]);
+  expect(fitCrop([2560, 1600, 0, 0], [1080, 1920])).toEqual([900, 1600, 830, 0]);
+});
+
+test("zooms are capped at the source's own resolution and absent outside their window", () => {
+  expect(zoomCap(2560, 1920)).toBeCloseTo(1.333, 3);
+  expect(zoomCap(1920, 1920)).toBe(1);
+  const z = [{ start: 10, dur: 3, rect: [0, 0, 640, 400], ramp: 0.5 }];
+  expect(zoomExpressions(z, 0, 5, [2560, 1600, 0, 0], [1920, 1200])).toBeNull();
+  const hit = zoomExpressions(z, 9, 5, [2560, 1600, 0, 0], [1920, 1200]);
+  expect(hit.filter).toContain("zoompan=");
+  expect(hit.warnings[0]).toContain("capped");
+});
+
+test("long ranges are split so batches stay near the target length", () => {
+  const plan = { fps: 30, ranges: layoutRanges([{ source: "a", start: 0, end: 200 }, { source: "a", start: 300, end: 310 }], 30) };
+  const batches = planBatches(plan, 60);
+  expect(batches.map((b) => b.frames)).toEqual([1800, 1800, 1800, 900]);
+  expect(batches.flatMap((b) => b.pieces).reduce((n, p) => n + p.frames, 0)).toBe(6300);
+});
+
+test("atempo is chained when the speed is outside one instance's range", () => {
+  expect(atempoChain(1)).toBe("");
+  expect(atempoChain(2)).toBe("atempo=2,");
+  expect(atempoChain(0.25)).toBe("atempo=0.5,atempo=0.5,");
+});
+
+test("ducked beds get a sidechain compressor keyed by the voice", () => {
+  const plan = {
+    fps: 30,
+    totalFrames: 300,
+    crossfadeMs: 30,
+    ranges: layoutRanges([{ source: "a", start: 0, end: 5 }, { source: "a", start: 6, end: 11 }], 30),
+    audio: [
+      { start: 0, frames: 300, file: "bed.wav", gainDb: -18, duck: true, fadeIn: 1, fadeOut: 2 },
+      { start: 90, frames: 9, file: "pop.wav", gainDb: -6, duck: false },
+    ],
+  };
+  const { graph, inputs } = audioGraph(plan, { a: "a.flac" });
+  expect(graph).toContain("sidechaincompress");
+  expect(graph).toContain("afade=t=out:st=5:d=0.03"); // first range fades out over the crossfade tail
+  expect(graph).toContain("afade=t=in:d=0.03"); // second range fades in
+  expect(inputs.filter((x) => x === "-i")).toHaveLength(4);
+});
+
+test("speech analysis finds gaps above the measured floor", () => {
+  const env = [...Array(50).fill(-70), ...Array(100).fill(-20), ...Array(40).fill(-68), ...Array(100).fill(-22), ...Array(50).fill(-70)];
+  const r = analyse(env, 10, 250);
+  expect(r.speechFound).toBe(true);
+  expect(r.onset).toBeCloseTo(0.5, 6);
+  expect(r.decay).toBeCloseTo(2.9, 6);
+  expect(r.gaps).toEqual([{ start: 1.5, end: 1.9, duration: 0.4 }]);
+  expect(analyse(Array(100).fill(-60), 10, 250).speechFound).toBe(false);
+});
+
+test.skipIf(!hasFfmpeg())(
+  "renders a cut with speed, zoom, webcam, alpha overlay and ducked music; re-renders only what changed",
+  () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "edit-engine-"));
+    try {
+      const src = path.join(dir, "src.mp4");
+      const ov = path.join(dir, "ov.mov");
+      const bed = path.join(dir, "bed.wav");
+      run([
+        "-f", "lavfi", "-i", "testsrc2=s=640x400:r=30:d=8",
+        "-f", "lavfi", "-i", "smptebars=s=320x180:r=30:d=8",
+        "-f", "lavfi", "-i", "aevalsrc='if(lt(mod(t,2),1.4),0.4*sin(2*PI*220*t),0)':s=48000:d=8",
+        "-filter_complex", "[0:v]pad=960:400:0:0:black[a];[a][1:v]overlay=640:110[v]",
+        "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-g", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", src,
+      ]);
+      run([
+        "-f", "lavfi", "-i", "color=black@0.0:s=320x200:r=30:d=1,format=rgba",
+        "-f", "lavfi", "-i", "color=yellow:s=120x60:r=30:d=1,format=rgba",
+        "-filter_complex", "[0][1]overlay=40:40,format=yuva444p10le",
+        "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", ov,
+      ]);
+      run(["-f", "lavfi", "-i", "sine=f=440:d=10:sample_rate=48000", bed]);
+      const edit = {
+        canvas: [320, 200],
+        sources: { obs: { path: src, crop: [640, 400, 0, 0] } },
+        ranges: [
+          { source: "obs", start: 0.5, end: 2.5 },
+          { source: "obs", start: 3, end: 5, speed: 2 },
+          { source: "obs", start: 6, end: 7.5 },
+        ],
+        webcam: { source: "obs", crop: [320, 180, 640, 110], rect: [240, 110, 70, 70], shape: "circle" },
+        zooms: [{ at: { sec: 0.4 }, dur: 1, rect: [160, 100, 320, 200], ramp: 0.3 }],
+        overlays: [{ file: ov, at: { source: "obs", t: 3.4 } }],
+        audio: [{ file: bed, at: { sec: 0 }, dur: 4.5, gainDb: -12, role: "music", duck: true, fadeOut: 1 }],
+      };
+      const { timeline } = buildTimeline(edit);
+      const plan = readTimeline(timeline);
+      expect(plan.totalFrames).toBe(60 + 30 + 45);
+      expect(plan.overlays[0].start).toBe(60 + 6); // source 3.4 s is 0.4 s into a 2x range → 0.2 s → 6 frames
+
+      const out = path.join(dir, "final.mp4");
+      const logs = [];
+      const first = render(plan, { out, encoder: "x264", batchSec: 1.5, log: (l) => logs.push(l) });
+      expect(first.rendered).toBe(first.batches);
+      expect(countFrames(out)).toBe(135);
+      expect(probe(out).audioStreams).toBe(1);
+      expect(Math.abs(first.loudness.lufs + 14)).toBeLessThan(1.5);
+
+      const again = render(plan, { out, encoder: "x264", batchSec: 1.5, log: () => {} });
+      expect(again.rendered).toBe(0);
+
+      // Moving the overlay re-renders only the batches it touches.
+      const moved = readTimeline(buildTimeline({ ...edit, overlays: [{ file: ov, at: { sec: 4.0 } }] }).timeline);
+      const third = render(moved, { out, encoder: "x264", batchSec: 1.5, log: () => {} });
+      expect(third.rendered).toBeGreaterThan(0);
+      expect(third.rendered).toBeLessThan(third.batches);
+
+      // The moved overlay is drawn at 4.2 s: the yellow box from the alpha clip lands on the cut.
+      const px = (x, y) =>
+        [...execFileSync("ffmpeg", ["-v", "error", "-ss", "4.2", "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
+      const [r, g, b] = px(80, 60);
+      expect(r).toBeGreaterThan(200);
+      expect(g).toBeGreaterThan(200);
+      expect(b).toBeLessThan(80);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+  120_000,
+);
+
+test("every apad states its length (an open-ended apad after amix never ends in ffmpeg 9)", () => {
+  const ranges = layoutRanges(Array.from({ length: 30 }, (_, i) => ({ source: "a", start: i * 2, end: i * 2 + 1 })), 30);
+  const plan = { fps: 30, totalFrames: 900, crossfadeMs: 30, ranges, audio: [{ start: 0, frames: 900, file: "bed.wav", gainDb: -18, duck: true }] };
+  const groups = voiceGroups(plan);
+  expect(groups.map((g) => [g.from, g.to])).toEqual([[0, 24], [24, 30]]);
+  const graphs = [audioGraph(plan, { a: "a.flac" }).graph, ...groups.map((g) => voiceGroupGraph(plan, { a: "a.flac" }, g).graph)];
+  for (const g of graphs) expect(g).not.toMatch(/apad(?!=whole_dur)/);
+});

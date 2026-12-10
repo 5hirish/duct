@@ -28,6 +28,8 @@ symlinks resolved, because a check made in the cloud cannot see the disk.
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import logging
 import re
 from dataclasses import dataclass
@@ -69,6 +71,11 @@ class DeviceOp(StrEnum):
     EDIT = "edit"
     GLOB = "glob"
     GREP = "grep"
+    # A piece of a file as it is, base64: a picture or a clip, which READ
+    # refuses as not text. Asked for by ``fetch_file`` alone, never by a file
+    # tool, so no model call carries the bytes. Shells from before 0.8.2
+    # answer ``failed``.
+    BYTES = "bytes"
 
 
 class DeviceCode(StrEnum):
@@ -293,6 +300,65 @@ async def call_device(
     finally:
         futures.pop(call_id, None)
     return normalise_result(result)
+
+
+# How much of a file one BYTES call carries. In base64 it is two thirds of what
+# the session route takes in one answer, and the shell caps it the same.
+FETCH_CHUNK_BYTES = 512 * 1024
+# Calls in flight at once. A clip is a couple of hundred of them, and the
+# person's upload is the slow part, not the disk.
+FETCH_PARALLEL = 4
+
+
+async def fetch_file(session: Any, emit: EmitFn, path: str, *, max_bytes: int) -> dict:
+    """One file out of an attached folder, whole: ``{"ok": True, "data": bytes,
+    "name": ...}`` or a failure from ``device_error``.
+
+    ``path`` is what the agent writes, ``/folders/<mount>/...``. The first
+    piece says how large the file is, so one past ``max_bytes`` costs a single
+    call; the rest come in parallel. A file that changed size on the way is
+    refused rather than stitched together from two versions.
+    """
+    try:
+        mount, rel = split_path(str(path or "").strip().removeprefix(FOLDERS_ROOT.rstrip("/")))
+    except DevicePathError as err:
+        return device_error(err.code)
+    if not rel:
+        return device_error(DeviceCode.IS_DIRECTORY if mount else DeviceCode.NOT_ATTACHED)
+
+    async def piece(offset: int) -> tuple[bytes, int] | dict:
+        result = await call_device(
+            session, emit, DeviceOp.BYTES, mount=mount, path=rel, offset=offset, limit=FETCH_CHUNK_BYTES,
+        )
+        if not result.get("ok"):
+            return result
+        try:
+            return base64.b64decode(str(result.get("data") or ""), validate=True), int(result["size"])
+        except (binascii.Error, KeyError, TypeError, ValueError):
+            return device_error(DeviceCode.FAILED)
+
+    first = await piece(0)
+    if isinstance(first, dict):
+        return first
+    head, size = first
+    if size > max_bytes:
+        return device_error(DeviceCode.TOO_LARGE)
+    gate = asyncio.Semaphore(FETCH_PARALLEL)
+
+    async def rest(offset: int) -> tuple[bytes, int] | dict:
+        async with gate:
+            return await piece(offset)
+
+    pieces = await asyncio.gather(*(rest(at) for at in range(len(head), size, FETCH_CHUNK_BYTES))) if head else []
+    data = [head]
+    for got in pieces:
+        if isinstance(got, dict):
+            return got
+        data.append(got[0])
+    whole = b"".join(data)
+    if len(whole) != size or any(not isinstance(got, dict) and got[1] != size for got in pieces):
+        return device_error(DeviceCode.FAILED, "the file changed while it was being read")
+    return {"ok": True, "data": whole, "name": rel.rsplit("/", 1)[-1]}
 
 
 def normalise_result(result: Any) -> dict:
