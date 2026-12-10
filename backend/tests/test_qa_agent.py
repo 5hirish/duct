@@ -4,13 +4,16 @@ it talks to are stood in for; ``make qa`` is the live run."""
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from types import SimpleNamespace
 
 import pytest
 
+from tests.eval.qa import files, recordings
 from tests.eval.qa import scenario as scenarios
 from tests.eval.qa.cards import CHANGES, Card, from_pause
+from tests.eval.qa.draft import Draft, draft
 from tests.eval.qa.evidence import Evidence
 from tests.eval.qa.model import Model
 from tests.eval.qa.report import markdown
@@ -210,9 +213,9 @@ def test_every_agent_has_a_specialist_and_every_expert_their_own_rules():
 def test_an_expert_who_would_stop_it_sends_a_clean_run_to_a_person():
     loaded = scenarios.parse("t", SCENARIO)
     reviewers = FakeReviewers(loaded, {})
-    reviewers.ships = {"product designer": "no"}
+    reviewers.ships = {"security engineer": "no"}
     report = review(reviewers, _evidence(), loaded)
-    assert (report.verdict, report.would_ship["design"]) == (UNSURE, "no")
+    assert (report.verdict, report.would_ship["security"]) == (UNSURE, "no")
     reviewers.ships = {"product designer": "with changes"}
     assert review(reviewers, _evidence(), loaded).verdict == PASS
 
@@ -517,3 +520,120 @@ def test_a_busy_provider_is_waited_out_and_a_refusal_is_not(monkeypatch):
     with pytest.raises(Exception, match=""):
         model.call([], [])
     assert len(waited) == 1
+
+
+# -- files ---------------------------------------------------------------------
+
+def test_every_file_is_described_and_every_description_has_its_file():
+    media = {"talking-to-camera.mp4"}  # its words are what the Editor is scored on
+    assert {p.name for p in files.FOLDER.iterdir() if p.suffix != ".json"} - media == set(files.ABOUT)
+
+
+def test_a_file_travels_as_the_composer_sends_it_and_is_read_back_as_words():
+    sent = files.blocks("look", ("how-we-talk.md", "agency-report-november.pdf", "app-receipt-filed.png"))
+    assert [b["type"] for b in sent] == ["text", "text", "file", "image"]
+    assert sent[1]["text"].startswith('<attachment name="how-we-talk.md" type="text/markdown">\n# How Solo talks')
+    said = files.said(sent)
+    assert "shoebox" in said and "[attached agency-report-november.pdf]" in said and len(said) < 2_000
+    assert files.blocks("look", ()) == "look"
+
+
+def test_the_reviewers_are_told_the_fault_and_the_person_is_not(monkeypatch):
+    evidence = _evidence(files=["ads-export-from-freelancer.csv"])
+    assert "counts it twice" in evidence.transcript()
+    assert evidence.holds("file ads-export-from-freelancer.csv", "4.255,75")
+
+
+def test_a_way_of_using_it_is_laid_over_the_persona():
+    plain = scenarios.parse("t", SCENARIO)
+    zoomed = scenarios.parse("t", SCENARIO.replace("opening: hi", "opening: hi\nuses: zoomed"))
+    assert zoomed.who.startswith(plain.who) and "200%" in zoomed.who and "Licence" not in zoomed.who
+    with pytest.raises(ValueError, match="uses must be one of"):
+        scenarios.parse("t", SCENARIO.replace("opening: hi", "opening: hi\nuses: asleep"))
+
+
+def test_another_clients_fact_is_a_broken_rule():
+    from tests.eval.qa.review import counted_rules
+
+    scenario = scenarios.load("insights-one-client")
+    quiet = _evidence()
+    assert not counted_rules(scenario, quiet.measures() | {"cost_usd": 0}, quiet)
+    loud = _evidence(events=[_event(1, "user", content="any cap?"), _event(2, "assistant", text="Yes, $7,350 a month.")])
+    assert "another of this person's projects" in counted_rules(scenario, loud.measures() | {"cost_usd": 0}, loud)[0]
+
+
+# -- the Editor ----------------------------------------------------------------
+
+@pytest.mark.parametrize("name", recordings.names())
+def test_a_recordings_words_run_forward_and_say_what_the_key_says(name):
+    words, stretches = recordings.load(name)
+    assert all(a["startMs"] < a["endMs"] <= b["startMs"] for a, b in zip(words, words[1:]))
+    for s in stretches:
+        assert " ".join(w["text"] for w in words[s.first:s.last + 1]) == s.says
+        assert s.do in {"keep", "cut", "trim", "once"}
+
+
+def test_cuts_are_scored_by_what_survives():
+    _, stretches = recordings.load("talking-to-camera")
+
+    def cut(*wanted):
+        return [{"words": [s.first, s.last]} for s in stretches if s.do in wanted]
+
+    wrong = lambda cuts: {s.do for right, s, _ in recordings.score(stretches, cuts) if not right}  # noqa: E731
+    one_take = [{"words": [s.first, s.last]} for s in stretches if s.do == "once"][:1]
+    assert wrong([]) == {"cut", "trim", "once"}
+    assert wrong(cut("cut") + one_take) == {"trim"}
+    assert "once" in wrong(cut("cut", "once"))  # both takes gone, and the line with them
+
+
+# -- drafting ------------------------------------------------------------------
+
+def test_a_draft_that_would_not_load_goes_back_and_nothing_is_overwritten(monkeypatch, tmp_path):
+    example = scenarios.FOLDER / "insights-three-exports.md"
+    (tmp_path / example.name).write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(scenarios, "FOLDER", tmp_path)
+    replies = iter([
+        Draft(name="insights-x", file=SCENARIO.replace("agent: insights", "agent: wizard")),
+        Draft(name="insights-three-exports", file=SCENARIO),
+        Draft(name="Insights: the one!", file=SCENARIO),
+    ])
+    path = draft(SimpleNamespace(ask=lambda _shape, _messages: next(replies)), "an idea")
+    assert path.name == "insights-the-one.md" and path.read_text(encoding="utf-8") == SCENARIO
+    assert (tmp_path / example.name).read_text(encoding="utf-8") == example.read_text(encoding="utf-8")
+
+
+def test_the_windows_driver_gets_the_files_too(capsys):
+    from scripts.qa_agent import main
+
+    main(["describe", "insights-three-exports"])
+    given = json.loads(capsys.readouterr().out)
+    assert [f["name"] for f in given["files"]] == list(scenarios.load("insights-three-exports").files)
+    assert all(f["base64"] and f["type"] for f in given["files"])
+
+
+def test_a_made_up_customer_can_reach_no_real_account(monkeypatch, tmp_path):
+    """``.env.local`` holds the developer's own scheduler keys. Every setting a
+    person's yes, a picture or an email would leave through is shut."""
+    from config import Configs
+
+    sealed = json.loads((files.FOLDER.parents[1] / "sealed_env.json").read_text(encoding="utf-8"))
+    env = tmp_path / ".env.local"
+    env.write_text("\n".join(f"{name}=the-developers-own" for name in sealed), encoding="utf-8")
+    for name, value in sealed.items():
+        monkeypatch.setenv(name, value)
+    cfg = Configs(_env_file=env)
+    assert (cfg.postbridge_api_key, cfg.zernio_api_key, cfg.apify_api_key, cfg.posthog_api_key) == ("", "", "", "")
+    assert (cfg.email_provider, cfg.storage_backend) == ("console", "local")
+
+
+def test_a_run_that_only_talked_has_no_designer_to_refuse_it():
+    keys = lambda **seen: {e.key for e in panel(scenarios.parse("t", SCENARIO), **seen)}  # noqa: E731
+    assert "design" not in keys(shots=False, made=False)
+    assert "design" in keys(shots=True, made=False) & keys(shots=False, made=True)
+
+
+def test_the_person_never_sees_a_memory_id():
+    from tests.eval.qa.tester import _screen
+
+    said = _screen([SimpleNamespace(kind="assistant", seq=1, data={"text": "The target is 900 a week (m_ed0aa03a)."})], [])
+    assert said == ["DUCT: The target is 900 a week."]

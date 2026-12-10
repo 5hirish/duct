@@ -2033,6 +2033,10 @@ msgstr "About {0} of talking cut, plus the long pauses"
 msgid "About {0} of talking, plus the long pauses."
 msgstr "About {0} of talking, plus the long pauses."
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "About ten seconds."
+msgstr "About ten seconds."
+
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "About the growth report"
 #~ msgstr "About the growth report"
@@ -2545,6 +2549,10 @@ msgstr "Already on a plan"
 msgid "Already said"
 msgstr "Already said"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Already use Duct?"
+msgstr "Already use Duct?"
+
 #: src/app/(auth)/page.js
 #~ msgid "Already using Duct?"
 #~ msgstr "Already using Duct?"
@@ -2657,6 +2665,10 @@ msgstr "Answer"
 #: src/components/workspace/AgentChat.jsx
 msgid "Answer above, or leave a note for after"
 msgstr "Answer above, or leave a note for after"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "Answers first, asks second"
+msgstr "Answers first, asks second"
 
 #: src/components/connections/logos.jsx
 msgid "Anthropic"
@@ -3078,8 +3090,8 @@ msgid "Audit failed"
 msgstr "Audit failed"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Audit my site"
-msgstr "Audit my site"
+#~ msgid "Audit my site"
+#~ msgstr "Audit my site"
 
 #: src/app/(start)/start/page.jsx
 msgid "Audits it in about three minutes"
@@ -3413,7 +3425,7 @@ msgstr "by {publisher}"
 msgid "By agent"
 msgstr "By agent"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 
@@ -3688,6 +3700,7 @@ msgstr "Check connection"
 #~ msgstr "Check connections"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "Check my site"
 
@@ -6544,6 +6557,10 @@ msgstr "Frames on this canvas"
 msgid "Français"
 msgstr "Français"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No account"
+msgstr "Free · No account"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
 msgstr "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
@@ -6553,8 +6570,8 @@ msgstr "Free during the beta, on your own model keys. Recordings and renders sta
 #~ msgstr "Free SEO Audit"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free, and no account needed."
-msgstr "Free, and no account needed."
+#~ msgid "Free, and no account needed."
+#~ msgstr "Free, and no account needed."
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
@@ -6875,8 +6892,8 @@ msgstr "Google Ads costs me $1,500 a month. When do I stop?"
 #~ msgstr "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
-msgstr "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
+#~ msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
+#~ msgstr "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
@@ -7324,6 +7341,10 @@ msgstr "I have an account"
 msgid "I have an API key"
 msgstr "I have an API key"
 
+#: src/components/UpdateToast.jsx
+msgid "I have macOS {needsMacos} or later"
+msgstr "I have macOS {needsMacos} or later"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "I'll do this later"
 msgstr "I'll do this later"
@@ -7746,7 +7767,7 @@ msgstr "Keep it"
 msgid "Keep it separate — start a new project instead"
 msgstr "Keep it separate — start a new project instead"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Keep me signed in for 30 days"
 msgstr "Keep me signed in for 30 days"
 
@@ -10459,6 +10480,10 @@ msgstr "Optional. Link one and the plan learns from your own results and posting
 msgid "Options"
 msgstr "Options"
 
+#: src/app/(auth)/page.js
+msgid "or"
+msgstr "or"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or add it by hand"
 msgstr "Or add it by hand"
@@ -11662,6 +11687,10 @@ msgstr "Reads the tools you connected, with Duct's totals"
 #: src/app/(start)/start/page.jsx
 msgid "Reads what a search engine sees"
 msgstr "Reads what a search engine sees"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "Reads your site the way Google does"
+msgstr "Reads your site the way Google does"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/components/models/TierCard.jsx
@@ -13147,6 +13176,10 @@ msgstr "See how every post did"
 msgid "see more"
 msgstr "see more"
 
+#: src/app/(auth)/page.js
+msgid "See what Google sees."
+msgstr "See what Google sees."
+
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "See what we’d do"
 #~ msgstr "See what we’d do"
@@ -13597,6 +13630,10 @@ msgstr "Sign in"
 #: src/components/connections/ProviderCard.jsx
 msgid "Sign in again"
 msgstr "Sign in again"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Sign in and pick up where you left off."
+msgstr "Sign in and pick up where you left off."
 
 #: src/components/audit/ShareReport.jsx
 msgid "Sign in and share"
@@ -14095,6 +14132,10 @@ msgstr "Start with these"
 #: src/components/insights/Desk.jsx
 msgid "Start with your site audit."
 msgstr "Start with your site audit."
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Start with your website."
+msgstr "Start with your website."
 
 #: src/app/(start)/start/page.jsx
 msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
@@ -14778,9 +14819,14 @@ msgstr "The folder this recording is in is no longer attached on this computer. 
 msgid "The folders did not save. Try again."
 msgstr "The folders did not save. Try again."
 
+#: src/app/(auth)/page.js
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "The full audit"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "The full audit in about three minutes"
+msgstr "The full audit in about three minutes"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
@@ -15073,6 +15119,10 @@ msgstr "Theme: {themeLabel}"
 #: src/components/settings/AgentConsent.jsx
 msgid "Then back to {agent} on this computer."
 msgstr "Then back to {agent} on this computer."
+
+#: src/app/(auth)/page.js
+msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+msgstr "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."
@@ -15442,6 +15492,10 @@ msgstr "This template needs a newer Duct. Update Duct to see these slides."
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This template needs a newer Duct. Update Duct to see this video."
 msgstr "This template needs a newer Duct. Update Duct to see this video."
+
+#: src/components/UpdateToast.jsx
+msgid "This version needs macOS {needsMacos} or later and will not open on an older one. To check yours: Apple menu, About This Mac."
+msgstr "This version needs macOS {needsMacos} or later and will not open on an older one. To check yours: Apple menu, About This Mac."
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."
@@ -17330,6 +17384,11 @@ msgstr "Your agent"
 msgid "your agents and tokens"
 msgstr "your agents and tokens"
 
+#: src/app/(auth)/page.js
+msgid "Your AI"
+msgstr "Your AI"
+
+#: src/app/(auth)/page.js
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "Your answer"
@@ -17604,7 +17663,7 @@ msgstr "your schedules"
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."
 #~ msgstr "Your session ended. Sign in again and we'll take you back to where you were."
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."
 msgstr "Your session ended. Sign in again and we’ll take you back to where you were."
 
@@ -17617,8 +17676,8 @@ msgid "Your site audit"
 msgstr "Your site audit"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
-msgstr "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
+#~ msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
+#~ msgstr "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"

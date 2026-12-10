@@ -21,6 +21,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
+import Aqueduct, { STEP_TODO } from "@/components/onboarding/Aqueduct";
+import { MOSAIC } from "@/components/MosaicPanel";
+import SignInCard from "@/components/onboarding/SignInCard";
+import Threshold from "@/components/onboarding/Threshold";
 import DocumentPicker, { DocumentState } from "@/components/onboarding/DocumentPicker";
 import AgentAccess from "@/components/settings/AgentAccess";
 import AgentConsent, {
@@ -37,6 +41,7 @@ import ChatInput from "@/components/workspace/ChatInput";
 import { DropHint } from "@/components/workspace/Attachments";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { CornerNotice } from "@/components/ui/corner-notice";
+import { UpdateNotice } from "@/components/UpdateToast";
 import { CalendarPlus, FolderOpen, Plus, RefreshCw } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { StarAskNotice, StarAskView } from "@/components/StarAsk";
@@ -491,14 +496,36 @@ function Row({ children }) {
   return <div className="flex flex-wrap items-center gap-4">{children}</div>;
 }
 
-/** The front door owns its field, so give the scene somewhere to type. The
- *  `.landing-start` wrapper is not decoration: it carries `--start-ground`, and
- *  a panel written for that ground says nothing useful on `--background`. */
-function FrontDoorScene({ error = "" }) {
+/** The front door as the page lays it out: the story column, then the stage
+ *  with the offer, "or" and the sign-in card. The frame is the unit to judge,
+ *  because the point of it is that `/start` stands on the same one. An ended
+ *  session puts the card first. */
+function FrontDoorScene({ error = "", expired = false, notice = null }) {
   const [url, setUrl] = useState("");
+  const [remember, setRemember] = useState(true);
+  const steps = [
+    { key: "answer", label: "Your answer", state: STEP_TODO },
+    { key: "ai", label: "Your AI", state: STEP_TODO },
+    { key: "audit", label: "The full audit", state: STEP_TODO },
+  ];
+  const offer = <FrontDoor key="offer" url={url} onUrlChange={setUrl} error={error} onSubmit={(e) => e.preventDefault()} />;
+  const or = <p key="or" className="start-or"><span>or</span></p>;
+  const signIn = (
+    <SignInCard key="signin" expired={expired} remember={remember} onRemember={setRemember} onSignIn={() => {}} notice={notice} />
+  );
   return (
-    <div className="landing-start">
-      <FrontDoor url={url} onUrlChange={setUrl} error={error} onSubmit={(e) => e.preventDefault()} />
+    <div className="start-frame">
+      <Threshold
+        panel={MOSAIC.fons}
+        className="front-threshold"
+        headline="See what Google sees."
+        lede="Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+      >
+        <Aqueduct steps={steps} water={0} className="start-aqueduct" />
+      </Threshold>
+      <section className="start-stage">
+        <div className="start-stage-inner front-stage">{expired ? [signIn, or, offer] : [offer, or, signIn]}</div>
+      </section>
     </div>
   );
 }
@@ -3210,16 +3237,40 @@ export const SCENES = [
     state: "default — signed out, nothing typed",
     group: "FrontDoor",
     title: "The signed-out front door",
-    note: "Check it in dark before anything else: this panel paints on `--start-ground`, which flips with the theme, and it previously used the fixed `--navy` brand hexes for ink — headline 1.05:1, body 2.94:1, both effectively invisible. Then drag the frame through 64rem: the mosaic should move from under the field into a second column beside it, and never sit between the headline and the button. The headline carries no accent colour on purpose — the submit button is the page's one accent.",
+    note: "The same two columns as `/start`: the story on the left, the stage on the right. Check three things. One filled button on the page, the offer's; Google's button is its light one so it does not outweigh it. Drag the frame under 64rem: the story column goes and the stage is the page, with no dry aqueduct above the headline. And dark: every colour here is a token, the story column on `--start-ground`.",
     render: () => <FrontDoorScene />,
   },
   {
     id: "front-door-error",
-    state: "submitted empty — the field's error replaces the reassurance line",
+    state: "submitted empty — the error takes the slot under the field",
     group: "FrontDoor",
     title: "The signed-out front door",
-    note: "One line does two jobs, so check the swap does not move the layout: the hint and the error are the same element, and the error takes `role=\"alert\"` plus `aria-describedby` off the input. The reassurance it replaces (\"Free, no account, and nothing else connected\") is the page's answer to the fear that pointing Duct at a site hands over an ad account, so it must come back the moment the error clears.",
+    note: "The slot under the field is the error's alone: it appears with `role=\"alert\"` and the input's `aria-describedby` moves to it from the eyebrow. \"Free · No account\" is above the headline, so it stays on screen while the error shows. Check that the card below moves down by one line and nothing else moves.",
     render: () => <FrontDoorScene error="Enter your website address." />,
+  },
+  {
+    id: "front-door-expired",
+    state: "an ended session — sign-in leads",
+    group: "FrontDoor",
+    title: "The signed-out front door",
+    note: "Someone bounced here by an expired session came back for one thing, so the card is first, in the DOM as well as on screen, and its line says why they are here. The offer stays under it: the page is still the front door for anyone else on that machine.",
+    render: () => <FrontDoorScene expired />,
+  },
+  {
+    id: "front-door-notice",
+    state: "the one notice slot, filled",
+    group: "FrontDoor",
+    title: "The signed-out front door",
+    note: "One slot under the checkbox, never a stack. Here it holds the longest notice the page has. The legal line stays last and the button does not move.",
+    render: () => (
+      <FrontDoorScene
+        notice={
+          <p className="front-signin-note">
+            Google will also ask to share Search Console and Analytics with Duct: read-only, and either box can be left unticked.
+          </p>
+        }
+      />
+    ),
   },
   {
     id: "document-picker",
@@ -3619,6 +3670,14 @@ export const SCENES = [
         </p>
       </CornerNotice>
     ),
+  },
+  {
+    id: "update-notice",
+    state: "a release this Mac might be too old to open",
+    group: "UpdateToast",
+    title: "An update that needs a newer macOS",
+    note: "UpdateToast asks the desktop shell, so it never appears in a browser. This is the prompt on a shell from before 0.9.0, on a Mac that cannot show it runs macOS 13: the update would replace a working app with one that does not open, so the button is the person's answer, not Restart to update. Check that the sentence is read before the button, and that the button still fits beside Later.",
+    render: () => <UpdateNotice update={{ version: "0.10.0", currentVersion: "0.8.1" }} askMacos={13} onInstall={() => {}} onDismiss={() => {}} />,
   },
   {
     id: "star-ask",

@@ -21,6 +21,7 @@ import httpx
 from sqlmodel import Session, select
 
 from tests.eval.qa.cards import APPROVE, CHANGES, Card, waiting
+from tests.eval.qa.files import blocks
 from tests.eval.qa.scenario import Scenario
 from tests.eval.qa.worlds import WORLDS
 
@@ -83,11 +84,21 @@ class Chat:
             self._http.headers["X-API-Key"] = key
         token = self._post("/auth/guest", {"install_id": str(uuid.uuid4())})["token"]
         self._http.headers["Authorization"] = f"Bearer {token}"
-        project = self._post("/api/user/projects", WORLDS[scenario.world].project)["id"]
+        world = WORLDS[scenario.world]
+        for other, fact in world.others:
+            self._remember(self._post("/api/user/projects", other)["id"], fact)
+        project = self._post("/api/user/projects", world.project)["id"]
+        for fact in world.remembers:
+            self._remember(project, fact)
         body: dict[str, Any] = {"project_id": project, "user_preferences": {"tier": tier}}
         # Content and the audit open on a post and a site; what the person says
         # is the topic of the one and the first message after the other.
-        if scenario.agent == "insights":
+        # A file travels in a message, so a chat that begins with one is
+        # opened empty first, as the app does it.
+        opens_empty = bool(scenario.files) and scenario.agent != "audit"
+        if opens_empty:
+            body |= {"mode": "draft_post", "channel": scenario.channel or None} if scenario.agent == "content" else {}
+        elif scenario.agent == "insights":
             body["prompt"] = scenario.opening
         elif scenario.agent == "content":
             body |= {"mode": "draft_post", "topic": scenario.opening, "channel": scenario.channel or None}
@@ -97,9 +108,12 @@ class Chat:
         started = self._post(f"/api/agents/{scenario.agent_type}/sessions", body)
         self.session_id: str = started["session_id"]
         self.conversation = UUID(started["conversation_id"])
-        self.rest()
-        if scenario.agent == "audit":
-            self.say(scenario.opening)
+        self.rest(quiet=opens_empty)
+        if opens_empty or scenario.agent == "audit":
+            self.say(blocks(scenario.opening, scenario.files))
+
+    def _remember(self, project: str, fact: str) -> None:
+        self._post(f"/api/user/projects/{project}/memory", {"kind": "rule", "title": fact, "body": fact})
 
     def _post(self, path: str, body: dict) -> dict:
         res = self._http.post(path, json=body)
@@ -107,7 +121,7 @@ class Chat:
             raise RuntimeError(f"POST {path} answered {res.status_code}: {res.text[:300]}")
         return res.json()
 
-    def say(self, text: str) -> None:
+    def say(self, text: str | list) -> None:
         self._act([("/messages", {"type": "chat", "content": text})])
 
     def cards(self) -> list[Card]:

@@ -27,7 +27,10 @@ none of them, it waits.
    out loud: what they click first, what they misread, where they would close the tab.
 3. **Use their words.** Each page lists the words they use and the words that lose them.
    Copy is written in the first list.
-4. **Check the moments.** Each persona lists the moments that decide whether they stay: the
+4. **Change how they hold it.** [Ways of using a computer](ways-of-using.md) has four to lay
+   over any persona: zoomed in, by keyboard and screen reader, dyslexic, and interrupted in a
+   second language.
+5. **Check the moments.** Each persona lists the moments that decide whether they stay: the
    first ten minutes, the first brief, the first approval. Design reviews walk those.
 
 ## Where the evidence comes from

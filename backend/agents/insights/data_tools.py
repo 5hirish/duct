@@ -48,6 +48,7 @@ from agents.core.compaction import compact
 from agents.core.connector_tools import choose_only_account
 from agents.core.errors import safe_excerpt
 from agents.core.telemetry import tool_span
+from agents.core.third_party import label
 from agents.insights.fetchers import (
     MAX_RESPONSE_CHARS,
     fetch_entity,
@@ -371,7 +372,7 @@ def build_data_tools_lc(
             # Off the loop: compaction is CPU-bound Rust, tens of ms on the
             # largest payloads, and this runs inside a server holding other
             # customers' streams open.
-            body = await asyncio.to_thread(_truncate, result, compress=compress)
+            body = await asyncio.to_thread(_truncate, label(result), compress=compress)
             # Only a pull that worked is worth remembering — a failure should
             # be retried when the agent narrows the window or the token is
             # refreshed, not replayed.

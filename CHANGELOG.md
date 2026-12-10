@@ -31,6 +31,11 @@ published without one. The same script, with no arguments, holds
   post. Where a photo was taken is removed before it is saved.
 - **The SEO audit uses the tools you connected.** An SEO or analytics tool
   connected to Duct now reaches an in-depth audit, as it already did insights.
+- **Three new free calculators on the site.** A break-even ROAS calculator
+  says the ROAS where your ads stop losing money; a Google Ads budget
+  calculator works back from the customers you want to a daily budget; a
+  Facebook ads cost calculator carries your CPM and click rate to what one
+  customer costs. Each answers in a sentence first, then the numbers.
 
 ### Fixed
 
@@ -51,6 +56,11 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **The first screen starts with your website.** Type your address and
+  press "Check my site"; sign-in is a card under it, on the same screen, for
+  anyone who already has an account. The page keeps the same two columns as
+  the steps after it, so nothing but the right side changes when you press the
+  button.
 - **The free SEO check on the site asks for nothing.** Paste your address on
   getduct.ai/seo-audit and it goes straight to the free check, with no email
   and no account. The page now answers the question people search for, "why

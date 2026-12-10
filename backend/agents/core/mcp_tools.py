@@ -47,6 +47,7 @@ from agents.core.compaction import compact
 from agents.core.events import AgentEvent
 from agents.core.session import PauseFn
 from agents.core.telemetry import tool_span
+from agents.core.third_party import NOTE, NOTE_KEY
 from service.mcp import client as mcp_client
 from service.mcp.client import McpCallError, ToolInfo
 from service.mcp.store import ServerAccess
@@ -354,13 +355,15 @@ class ConnectedTools:
         except McpCallError as exc:
             return _error(exc, access)
         return {
+            # First, so a result cut to size keeps it; on an error too, whose
+            # words are the server's.
+            NOTE_KEY: NOTE,
             "status": "tool_error" if result.is_error else "ok",
             "server": access.key,
             "name": access.name,
             "tool": found.name,
             "content": result.text,
             "structured": result.structured,
-            "note": DATA_NOTE,
         }
 
 

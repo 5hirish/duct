@@ -8,7 +8,7 @@ Duct is built and maintained by Shirish Kadam in Spain. It answers questions a s
 
 - [Insights](https://getduct.ai/): Ask a question across ads, analytics and revenue. Duct reads Google Ads, GA4, Stripe and the rest together, names the cause with its sources, writes a brief that is saved and versioned, and proposes the change (pause a campaign, add negatives, track an event). Nothing is applied until a human approves; there is no agent-facing apply tool, the boundary is in code.
 - [Free SEO check](https://getduct.ai/seo-audit): Answers "why isn't my website showing up on Google?". Paste an address and in about ten seconds see whether Google can find the site, is let in, and has enough to read, with a fix for each of 12 checks. Free, no account, no email. The full audit, which compares a site with three rivals and says which pages to write next, runs in the Duct app.
-- [Content Studio](https://getduct.ai/for-organic-growth): A plan on a board, a post per card, slides and images generated for each, and one click to publish to TikTok, Instagram, LinkedIn, YouTube, Threads, X, Facebook, Pinterest and Bluesky. Results come back onto the card so the next plan learns from the last one.
+- [Content Studio](https://getduct.ai/about): A plan on a board, a post per card, slides and images generated for each, and one click to publish to TikTok, Instagram, LinkedIn, YouTube, Threads, X, Facebook, Pinterest and Bluesky. Results come back onto the card so the next plan learns from the last one.
 
 ## How it works
 
@@ -27,9 +27,6 @@ Duct is built and maintained by Shirish Kadam in Spain. It answers questions a s
 - [Your MCP servers in Duct](https://getduct.ai/mcp): Connect your own tools to Duct's agent over MCP: OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare in one click, any other public Streamable HTTP server by its address. Read-only tools run straight away; anything else waits for approval. Used by the insights chat today.
 - [Use Duct from your agent](https://getduct.ai/connect-agent): Duct's own MCP server, https://mcp.getduct.ai/mcp, for Claude Code, Codex, Cursor, Gemini CLI, VS Code, OpenCode, Claude and ChatGPT, running on the AI plan the person already pays for; Duct calls no model for it. Add the address, sign in with the browser, choose what the agent may do and on which projects, and click Allow; a token works where there is no browser. Project setup is always allowed; working alongside the person is opt-in: reading connected tools with totals Duct reconciled, searching and adding to memory, and writing briefs with Duct's playbook (start_run, or the insights_brief slash command in Claude Code and Gemini CLI) that are saved in Duct. Proposing changes to ad and tag accounts, drafting posts and making images on the person's own keys stay off until turned on. Whatever is allowed, an agent can never approve or apply a change, publish, connect a tool or see a password or key, and changes it proposes wait for approval in Duct. Google Analytics, Search Console, Google Ads and Tag Manager data stay inside Duct's own agent for now.
 - [Agent skills](https://getduct.ai/skills): Duct's open-source skills for Claude Code, Codex, Cursor and other coding agents, installed with `npx skills add 5hirish/duct`, or as a Claude Code or Codex plugin from Duct's own catalogue (`claude plugin marketplace add 5hirish/duct`, `codex plugin marketplace add 5hirish/duct`). The first, launch-check, reads a live site and the repository behind it, checks what the page promises against what the code does, scores six areas out of 100 (measurement 25, claims 20, search 20, social card 15, answer engines 10, first impression 10) and ranks three fixes, each applied only on a yes. No account, nothing sent to Duct.
-- [For product teams](https://getduct.ai/for-product-intelligence): See why the number moved, from Mixpanel, Clarity, GrowthBook and GA4 read together, and fix it before the standup.
-- [For SEO and content teams](https://getduct.ai/for-organic-growth): See which content actually converts, from Search Console, GA4 and Clarity, and fix it in the same sitting; the free audit; the content plan.
-- [For performance marketers](https://getduct.ai/for-paid-ads): See what your ad spend bought, from Google Ads, Meta, GA4 and Stripe read together, and move it in the same moment; the pause or the shift, applied on approval.
 - [Free SEO check](https://getduct.ai/seo-audit): See whether Google can find and read any site.
 - [Doctrine](https://getduct.ai/doctrine): The seven opinions the project is built on, each linked to the file that enforces it.
 - [About](https://getduct.ai/about): Who builds it and why it went open source. Duct is Latin ductus, "a leading", the word inside aquaeductus.
@@ -53,29 +50,26 @@ The blog and the changelog are English only.
 ## Frequently asked questions
 
 **What is Duct?**
-Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux.
+Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux.
 
-**Is it free?**
-Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open.
+**Will Duct change my ads without asking?**
+No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards.
 
-**Does it change my accounts without asking?**
-No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look.
+**Does Duct make up numbers like a chatbot?**
+No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so.
 
-**Which tools does it connect to?**
-Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, with HubSpot next. The four Google tools connect with OAuth; the rest take a key you paste once. Nothing is exported by hand.
+**How much does Duct cost?**
+Duct is free to download and use. The core is open source under the AGPL and stays that way, so you can also host it yourself. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later.
+
+**Which tools does Duct connect to?**
+Fourteen, including Google Ads, Meta Ads, Google Analytics, Search Console, Stripe and Mixpanel. Duct also connects to any tool that offers an MCP server, such as Notion, Linear or PostHog. You do not need to run ads: analytics, Search Console and Stripe are enough to start.
 
 **Where do my keys and data live?**
-Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine.
-
-**Which models does it use?**
-Whichever you bring: an OpenAI, Anthropic or Google API key, or a ChatGPT subscription signed in through the desktop app. Heavy, standard and light tiers can each be pointed at a different model.
-
-**How do I self-host it?**
-Clone https://github.com/5hirish/duct and follow the open-source page: the FastAPI backend, the agents and the Next.js app run on your own machine or server, with your own database and keys.
+Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine.
 
 ## Free tools
 
-Calculators and generators that run in the browser, no account: [SaaS metrics benchmarks](https://getduct.ai/tools/saas-metrics-calculator), [CAC and LTV](https://getduct.ai/tools/cac-ltv-calculator), [MRR growth](https://getduct.ai/tools/mrr-growth-calculator), [CTR](https://getduct.ai/tools/ctr-calculator), [CPM](https://getduct.ai/tools/cpm-calculator), [CPC](https://getduct.ai/tools/cpc-calculator), [CPA](https://getduct.ai/tools/cpa-calculator), [ROAS](https://getduct.ai/tools/roas-calculator), [marketing ROI](https://getduct.ai/tools/marketing-roi-calculator), [engagement rate](https://getduct.ai/tools/engagement-rate-calculator), a [UTM builder](https://getduct.ai/tools/utm-builder) and a [weekly brief template](https://getduct.ai/tools/weekly-brief-template). Index at https://getduct.ai/tools/.
+Calculators and generators that run in the browser, no account: [SaaS metrics benchmarks](https://getduct.ai/tools/saas-metrics-calculator), [CAC and LTV](https://getduct.ai/tools/cac-ltv-calculator), [MRR growth](https://getduct.ai/tools/mrr-growth-calculator), [CTR](https://getduct.ai/tools/ctr-calculator), [CPM](https://getduct.ai/tools/cpm-calculator), [CPC](https://getduct.ai/tools/cpc-calculator), [CPA](https://getduct.ai/tools/cpa-calculator), [ROAS](https://getduct.ai/tools/roas-calculator), [break-even ROAS](https://getduct.ai/tools/break-even-roas-calculator), a [Google Ads budget calculator](https://getduct.ai/tools/google-ads-budget-calculator), a [Facebook ads cost calculator](https://getduct.ai/tools/facebook-ads-cost-calculator), [marketing ROI](https://getduct.ai/tools/marketing-roi-calculator), [engagement rate](https://getduct.ai/tools/engagement-rate-calculator), a [UTM builder](https://getduct.ai/tools/utm-builder) and a [weekly brief template](https://getduct.ai/tools/weekly-brief-template). Index at https://getduct.ai/tools/.
 
 ## Integrations
 

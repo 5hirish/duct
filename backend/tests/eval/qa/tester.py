@@ -21,14 +21,16 @@ from pydantic import BaseModel, Field, field_validator
 
 from tests.eval.qa.cards import CHANGES, Card
 from tests.eval.qa.experts import picture
+from tests.eval.qa.files import said
 from tests.eval.qa.host import chat_state
 from tests.eval.qa.model import Model, NoAnswer
-from tests.eval.qa.scenario import PERSONAS, Scenario
+from tests.eval.qa.scenario import Scenario
 from tests.eval.qa.worlds import WORLDS
 
 # How often a person who named no choice on a card is asked again.
 ATTEMPTS = 3
 MAX_ARTIFACT_CHARS = 12_000
+MEMORY_ID = re.compile(r"\s*[(\[]m_[0-9a-f]{8}[)\]]")
 
 SYSTEM = """\
 You are playing a real person who is using Duct, an app whose agents read their marketing tools, \
@@ -121,13 +123,13 @@ def next_turn(
     from langchain_core.messages import HumanMessage, SystemMessage
 
     _, events = chat_state(conversation)
-    persona = PERSONAS[scenario.persona].read_text(encoding="utf-8").split("## Role-play brief")[-1]
-    screen = [f"You opened with: {scenario.opening}", *_screen(events, notes), *_work(conversation)]
+    dropped = f" and dropped in {', '.join(scenario.files)}" if scenario.files else ""
+    screen = [f"You opened with: {scenario.opening}{dropped}", *_screen(events, notes), *_work(conversation)]
     if cards:
         screen.append("CARDS WAITING FOR YOU:\n" + "\n".join(c.shown() for c in cards))
     ask = "You have to go now. Did you get what you came for? (stop)" if last else "What do you do next?"
     messages = [
-        SystemMessage(content=SYSTEM.format(persona=persona, person=scenario.person, goal=scenario.goal,
+        SystemMessage(content=SYSTEM.format(persona=scenario.who, person=scenario.person, goal=scenario.goal,
                                              business=WORLDS[scenario.world].business())),
         HumanMessage(content=[
             {"type": "text", "text": "\n\n".join(screen)},
@@ -182,9 +184,11 @@ def _screen(events: list, notes: list[dict]) -> list[str]:
             lines.append(_felt(felt.pop(0)))
         data = event.data or {}
         if event.kind == "user":
-            lines.append(f"YOU: {data.get('content', '')}")
+            # They know what is in their own files, as far as they ever looked.
+            lines.append(f"YOU: {said(data.get('content')).split('<attachment')[0].strip()}")
         elif event.kind == "assistant" and data.get("text"):
-            lines.append(f"DUCT: {data['text']}")
+            # The app draws these as small chips; spelled out, they read as code.
+            lines.append(f"DUCT: {MEMORY_ID.sub('', data['text'])}")
         elif event.kind == "failure":
             lines.append(f"DUCT SHOWED AN ERROR: {data.get('error', '')}")
     return lines + [_felt(note) for note in felt]

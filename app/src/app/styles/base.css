@@ -145,8 +145,7 @@ html[data-shell="desktop"] body {
     scroll-behavior: auto;
   }
 
-  .logo-mark,
-  .signin-logo .logo-mark {
+  .logo-mark {
     animation: none;
   }
 
