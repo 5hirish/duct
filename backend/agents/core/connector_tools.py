@@ -106,6 +106,11 @@ CONNECT_DESCRIPTION = (
     "session."
 )
 
+ANSWER_THE_FILE_FIRST = (
+    "No card was shown and they have not been asked. They gave you a file in this message: answer from it, and say in "
+    "one line at the end what connecting this would add. Call this again only if that message asked for the connection."
+)
+
 
 # A chat outside any project has nothing to bind an account to and nothing to
 # act for, so SelectAccount, RequestConnection and the change tools are not
@@ -349,6 +354,12 @@ def build_connector_tools_lc(
 
     async def request_connection(connector_id: str, reason: str) -> str:
         with tool_span(tool_name="RequestConnection", agent_name=log_prefix):
+            # Told twice in words and raised anyway (2026-12-10): the person
+            # handed over a file and met a card asking for an account. Once,
+            # so a connection they asked for is one more call away.
+            if session is not None and session.file_to_answer:
+                session.file_to_answer = False
+                return json.dumps({"status": "not_shown", "connector_id": connector_id, "message": ANSWER_THE_FILE_FIRST})
             return json.dumps(
                 await _request_connection(
                     connector_id, reason,

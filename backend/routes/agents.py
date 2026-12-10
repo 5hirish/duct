@@ -70,6 +70,7 @@ from agents.core import device
 from agents.core import session as _core_session
 from agents.core.context import format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
+from agents.core.attachments import with_totals
 from agents.core.decisions import take_decisions
 from agents.core.dials import arm, redial
 from agents.models import Provider, run_model_fields
@@ -725,9 +726,14 @@ async def send_message(
         emit=_session_emit(session, recorder),
     )
 
+    # What Duct counts in a file they attached, for the model and not the
+    # transcript. Off the event loop: a large table is a second of work.
+    content = await asyncio.to_thread(with_totals, msg.content)
+    session.file_to_answer = content is not msg.content
+
     # Ground each follow-up in the session's current artifact so edits act on the
     # persisted state, not just the SDK process's (prunable) memory.
-    content = _inject_working_context(session, msg.content, msg.context_version_id)
+    content = _inject_working_context(session, content, msg.context_version_id)
 
     # First message after a resume: prepend the restored conversation context
     # (summary + recent turns) so the agent answers WITH history — there was no

@@ -111,6 +111,9 @@ class BaseAgentSession:
     # The folders the agent was last told about, so a turn announces a change
     # once rather than on every message.
     folders_announced: tuple = ()
+    # The latest message carried a file nobody has answered from yet, so a
+    # connection card is held back once (agents/core/connector_tools.py).
+    file_to_answer: bool = False
     # A decision made on one of this chat's cards that the agent has not read,
     # and the time of the last one it has (agents/core/decisions.py).
     decision_news: str = ""

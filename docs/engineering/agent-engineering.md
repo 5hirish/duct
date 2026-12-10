@@ -87,13 +87,15 @@ alone knew today's date, loaded rare tools on request and read the person's
 folders. Content and the audit had fallen behind, and no test said so.
 
 `tests/test_agent_defaults.py` and `tests/test_dials.py` now fail for an active
-agent missing any of the first five. The last three are for its review.
+agent missing any of the first six but the attached table, which is in the
+shared route. The last three are for its review.
 
 "Free" comes with the shared assembly. "Yours" is wired in the new runner.
 
 | A live agent | | How |
 |---|---|---|
 | knows today's date | Free | `build_turn`, and `DeepSession` on the first message of a new day. Switch it off with `ContextSpec(current_date=False)` |
+| gets an attached table counted, and is told to read a file before asking for an account | Free | `with_totals` in the messages route (`agents/core/attachments.py`); the transcript keeps the message as it was sent |
 | can ask, remember and search memory | Yours | the question and memory binders in `agents/core/` |
 | answers on the composer's tier and effort, changed mid-chat too | Yours | open on `UserPreferences`, `arm` the session in the route, and give `DeepSession` a `rebuild`. The app sends Medium until the person moves the dial |
 | reaches the tools the person connected | Yours | `agents/core/mcp_tools.py`; mounted, and named in the prompt, only when they connected a server |
