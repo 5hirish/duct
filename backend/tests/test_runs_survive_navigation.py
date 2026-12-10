@@ -126,15 +126,16 @@ async def test_a_fresh_stream_skips_nothing():
 
 
 async def test_a_quiet_stream_is_flushed_at_once_and_only_then_kept_alive(monkeypatch):
-    """WebKit shows a small last event only once more bytes follow it, so one
-    ping goes out right after the stream falls quiet, and the next waits its turn."""
-    monkeypatch.setattr(agents_routes, "_FLUSH_SECONDS", 0.01)
+    """WebKit shows a small last event only once more bytes follow it, so a few
+    pings go out right after the stream falls quiet, and the next waits its turn."""
+    monkeypatch.setattr(agents_routes, "_FLUSH_SECONDS", (0.01, 0.01))
     monkeypatch.setattr(agents_routes, "_PING_SECONDS", 0.3)
     queue: asyncio.Queue = asyncio.Queue()
     queue.put_nowait({"event": "a"})
     stream = agents_routes._sse_stream(queue)
     assert '"event": "a"' in await anext(stream)
-    assert await asyncio.wait_for(anext(stream), 0.2) == ": ping\n\n"
+    for _ in range(2):
+        assert await asyncio.wait_for(anext(stream), 0.2) == ": ping\n\n"
     with pytest.raises(asyncio.TimeoutError):
         await asyncio.wait_for(anext(stream), 0.1)
 

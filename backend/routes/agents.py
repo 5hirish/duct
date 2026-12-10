@@ -30,7 +30,7 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Iterator
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -248,11 +248,13 @@ async def _emit_to_queue(queue: asyncio.Queue, body: dict[str, Any]) -> None:
 
 # How long a live stream may say nothing before a ping proves it is still there.
 _PING_SECONDS = 15.0
-# And how soon after its last event one follows it. WebKit (the desktop app,
-# Safari) holds a small last piece of a response until more bytes arrive, so
-# without this the end of an answer, sometimes all of it, sat unseen until the
-# next ping: measured in the desktop window at up to 15 s on 2026-12-10.
-_FLUSH_SECONDS = 0.1
+# And the pings that follow its last event, by the seconds before each. WebKit
+# (the desktop app, Safari) holds a small last piece of a response until more
+# bytes arrive, so without these the end of an answer, sometimes all of it, sat
+# unseen until the next ping: up to 15 s in the desktop window on 2026-12-10.
+# Three, because the first can arrive with the event and be held along with it:
+# with one alone, about one answer in twenty still waited the full 15 s.
+_FLUSH_SECONDS = (0.1, 0.4, 1.5)
 
 
 async def _sse_stream(event_queue: asyncio.Queue, *, skip_through: int = 0) -> AsyncGenerator[str, None]:
@@ -264,15 +266,14 @@ async def _sse_stream(event_queue: asyncio.Queue, *, skip_through: int = 0) -> A
     show each finished reply twice. An event with no segment (emitted
     outside the recorder) is never skipped.
     """
-    wait = _PING_SECONDS
+    flushes: Iterator[float] = iter(())
     while True:
         try:
-            payload = await asyncio.wait_for(event_queue.get(), timeout=wait)
+            payload = await asyncio.wait_for(event_queue.get(), timeout=next(flushes, _PING_SECONDS))
         except asyncio.TimeoutError:
-            wait = _PING_SECONDS
             yield ": ping\n\n"
             continue
-        wait = _FLUSH_SECONDS
+        flushes = iter(_FLUSH_SECONDS)
         if payload is None:  # sentinel — session closed
             break
         segment = payload.get(SEGMENT_FIELD) if skip_through else None
