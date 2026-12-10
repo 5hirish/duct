@@ -1,8 +1,8 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
-Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 43 rules,
+Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 46 rules,
 each naming its primitive and its enforcing test, plus 12 ranked open gaps.
 Read it before adding an agent or changing a prompt, tool, model default,
 middleware or pin.
@@ -59,7 +59,7 @@ them are under Sources.
 A runner (`agents/<type>/v1/runner.py`) owns tools, prompts, limits and hooks;
 `tests/test_harness_boundaries.py` keeps frameworks out.
 
-## Add an agent in nine steps
+## Add an agent in ten steps
 
 Each step ends with its Reference rule group.
 
@@ -72,12 +72,40 @@ Each step ends with its Reference rule group.
 4. **Declare run limits and a context spec.** The loop; Context and caching.
 5. **Name every sub-agent's tools**, the general-purpose one included,
    read-only. Shape.
-6. **Wire `activity_hooks` and record the CONTEXT row** for session review
+6. **Give it what every live agent gets**, the list below.
+7. **Wire `activity_hooks` and record the CONTEXT row** for session review
    (`tests/test_tool_activity.py`). Evals.
-7. **Classify failures** through the one error classifier. Tools.
-8. **Render and judge it.** `make dump-prompts`, a rubric in
+8. **Classify failures** through the one error classifier. Tools.
+9. **Render and judge it.** `make dump-prompts`, a rubric in
    `backend/tests/eval/rubrics/`, a case in `backend/tests/eval/cases/`. Evals.
-9. **Run `make check`.**
+10. **Run `make check`.**
+
+## What every live agent gets
+
+An improvement to one agent is owed to all of them. Until 2026-12-09 insights
+alone knew today's date, loaded rare tools on request and read the person's
+folders. Content and the audit had fallen behind, and no test said so.
+
+`tests/test_agent_defaults.py` and `tests/test_dials.py` now fail for an active
+agent missing any of the first five. The last three are for its review.
+
+"Free" comes with the shared assembly. "Yours" is wired in the new runner.
+
+| A live agent | | How |
+|---|---|---|
+| knows today's date | Free | `build_turn`, and `DeepSession` on the first message of a new day. Switch it off with `ContextSpec(current_date=False)` |
+| can ask, remember and search memory | Yours | the question and memory binders in `agents/core/` |
+| answers on the composer's tier and effort, changed mid-chat too | Yours | open on `UserPreferences`, `arm` the session in the route, and give `DeepSession` a `rebuild`. The app sends Medium until the person moves the dial |
+| reaches the tools the person connected | Yours | `agents/core/mcp_tools.py`; mounted, and named in the prompt, only when they connected a server |
+| works in attached folders | Yours, if it claims it | `DeviceBackend` over the session, and `ATTACHED_FOLDERS` in the registry. Claiming one without the other fails |
+| loads rare tools on request | Yours, if most turns use a few of many | `deferred_tools`; a set's rules leave the prompt with its tools |
+| sizes the work to the message | Yours, if it takes follow-ups | a size protocol ahead of the operating loop |
+| starts without waiting in line | Yours | load project, profile and memory side by side (`asyncio.gather`), never one after another |
+
+**Sizing, tools on request and folders stay in chats**, behind one flag: the
+scheduled brief fell from about 73% to 1 in 6 when it shared the chat's
+wording. The audit does neither of the first two yet: nobody has measured what
+its follow-up questions cost.
 
 ## Change one thing, then prove it
 
@@ -153,9 +181,9 @@ are relative to `backend/`.
 | Bound every result, and never cut mid-structure: fold losslessly first. | `agents/core/compaction.py` (called by the insights data binder and the MCP binder); `FilesystemMiddleware` eviction on the deep rung | `tests/test_insights_data.py` (compaction keeps every number a brief could quote); `tests/test_mcp_tools.py` (an oversized result is capped at `MAX_RESULT_CHARS`) |
 | An error is a result that says what to do next, with a code. Never `str(exc)` to a client. | `classify_error`; `ToolErrorMiddleware` with `tool_error_message` (a raise becomes an error result the model reads on) | `tests/test_agent_errors.py`; `test_deep_session.py` |
 | Tool definitions are prompt: they head the cached prefix, so review them like prompt and keep their order deterministic. | none | gap 7 (`make dump-prompts` renders no tools yet) |
-| A tool most turns never call is loaded on request, with its guidance; a tool any turn may need stays mounted. The insights chat defers three sets (`changes`, `report`, `helpers`: six tools, about 2,000 tokens of schema and 600 of prompt) and keeps the data, account, memory and question tools. What a thread has loaded is read from its own messages, so a resume, a second worker and an older thread agree. A load changes the tool list once, which costs one uncached call. | `deferred_tools` (`agents/core/deferred_tools.py`): `LoadTools` plus a model-call middleware | `tests/test_deferred_tools.py` (hidden until asked, present after, nothing else changes); `tests/test_insights_lookup_lane.py` |
+| A tool most turns never call is loaded on request, with its guidance; a tool any turn may need stays mounted. The insights chat defers three sets (`changes`, `report`, `helpers`: six tools, about 2,000 tokens of schema and 600 of prompt) and keeps the data, account, memory and question tools. A Content chat defers four (`images`, `video`, `publish`, and the other mode's writers): of 22,000 tokens of schema about 14,000 stay in a draft and 12,000 in a plan. The rules are cut out of the one base prompt by their headings, never copied, and a heading that moved raises. What a thread has loaded is read from its own messages, so a resume, a second worker and an older thread agree. A load changes the tool list once, which costs one uncached call. | `deferred_tools` (`agents/core/deferred_tools.py`): `LoadTools` plus a model-call middleware | `tests/test_deferred_tools.py` (hidden until asked, present after, nothing else changes); `tests/test_insights_lookup_lane.py`; `tests/test_content_chat.py` |
 | A choice with one possible answer is made by code, not by a model round trip. A chat's fetch that finds no account chosen takes the only one that fits, reads on and says which. | `choose_only_account` (`agents/core/connector_tools.py`), called by `FetchData` | `tests/test_insights_lookup_lane.py` |
-| Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Label it in the prompt. | none | each agent's system prompt (insights: `BOUNDARIES`) |
+| Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Say it twice: in every agent's prompt, and first in the result itself, where a sub-agent reads it too. Say what the text *is* (typed by a person, never a notice from Duct), not only what to ignore. | `agents/core/third_party.py`: `label`, `THIRD_PARTY_RULE` | `tests/test_third_party_text.py` |
 | Arithmetic over rows is Duct's, not the model's. A row report carries `totals`, `rates` (ratios of totals, or weighted means, never a mean of rates) and per-dimension `subtotals`, computed from the catalog's `agg`, `ratio` and `weight`, and says what they cover. | `agents/insights/totals.py`, called by `fetch_entity` | `tests/test_insights_totals.py`; `tests/test_insights_catalog_contract.py`; the eval gate's `must_quote` check |
 
 ### Context and caching
@@ -175,17 +203,21 @@ are relative to `backend/`.
 
 | Rule | Primitive | Enforced by |
 |---|---|---|
-| Size the work to the question. A chat tells a lookup (what a number is) from an analysis (why, whether, what to do) before its first fetch: a lookup is one or two pulls and the figure in chat, with no verifier, no brief and no memory write. One prompt with one mode gave "how many sessions last week" twelve integrity checks and an HTML brief, 137 s for a figure in hand at second 24. An unattended run is always the analysis: the scheduled brief is the product. | `SIZE_PROTOCOL` (`build_insights_system_prompt(sized=…)`) | the eval gate's `insights/solo-sessions-lookup` (five model calls, 150 s, no `task`, no brief); `tests/test_eval_gate.py` runs its plumbing offline |
-| What is changed for one run shape stays in that shape until the other is measured. The chat's wording, in every prompt, took the scheduled brief's eval from about 73% to 1 in 6 on 2026-12-09 with no single sentence shown to be the cause. So an unattended run is built as it was, to the byte: a sentence reworded for a chat is swapped in for a chat only, and the catalog, the verifier's coverage and the loaded tool sets hang off one flag. | `_CHAT_WORDING`, `_reword_for_chat` (`agents/insights/prompts/autonomous.py`); `chat` in the insights runner | `tests/test_insights_lookup_lane.py` |
+| Size the work to the question. A chat tells a lookup (what a number is) from an analysis (why, whether, what to do) before its first fetch: a lookup is one or two pulls and the figure in chat, with no verifier, no brief and no memory write. One prompt with one mode gave "how many sessions last week" twelve integrity checks and an HTML brief, 137 s for a figure in hand at second 24. An unattended run is always the analysis: the scheduled brief is the product. Content sorts a message into a change, a question or a piece of work, so "shorter hook on slide 3" is one call with no todo list and no research. | `SIZE_PROTOCOL` (`build_insights_system_prompt(sized=…)`; `agents/content/chat.py`) | the eval gate's `insights/solo-sessions-lookup` (five model calls, 150 s, no `task`, no brief); `tests/test_eval_gate.py` runs its plumbing offline; content has no eval case yet, only `tests/test_content_chat.py` |
+| What is changed for one run shape stays in that shape until the other is measured. The chat's wording, in every prompt, took the scheduled brief's eval from about 73% to 1 in 6 on 2026-12-09 with no single sentence shown to be the cause. So an unattended run is built as it was, to the byte: a sentence reworded for a chat is swapped in for a chat only, and the catalog, the verifier's coverage and the loaded tool sets hang off one flag. | `_CHAT_WORDING`, `_reword_for_chat` (`agents/insights/prompts/autonomous.py`); `chat` in the insights runner; `chat=True` in `build_orchestrator_system_prompt` | `tests/test_insights_lookup_lane.py`; `tests/test_content_chat.py` |
 | Nothing the person waits through is spent on bookkeeping. Memory is filed after the turn by the consolidation pass and from the stored brief; the agent calls `RememberFact` itself only for what the person said to keep, beside its other calls. What a brief could not check is never filed as a finding. | `service/memory_consolidation.py` | `tests/test_insights_lookup_lane.py` (`_is_gap`) |
 | Every agent declares `RunLimits`: model and tool calls per run and per thread. Recursion is derived, never picked. | `ModelCallLimitMiddleware`, `ToolCallLimitMiddleware` | `RunLimits.__post_init__`, `tests/test_deep_session.py` |
 | Retry in exactly one layer, the one that reports each attempt and honours `Retry-After`. Provider SDKs retry underneath by default (Gemini up to 6 times), invisibly. | `ReportedRetryMiddleware`; SDK `max_retries=0` | gap 2 |
 | A retry says how long, and the provider's `Retry-After` wins. `MODEL_RETRYING` carries `retry_in`, a duration the client anchors to its own clock; a provider asking longer than `MODEL_RETRY_HEADER_MAX_DELAY` is not retried, because the coded failure now beats a countdown that fails anyway. Summariser calls are billed `scope: compaction`: they count toward the total and never drive the gauge. | `retry_delay` (`lc.py`), `retry_after_seconds` (`errors.py`) | `tests/test_insights_session.py`; `tests/test_stream_translation.py` |
 | Fall back only on transient failures. `ModelFallbackMiddleware` falls back on every exception, auth and overflow included. | `ClassifiedFallbackMiddleware` in `deep_session.py` | `tests/test_deep_session.py` (rejected key stays rejected; a 429 falls back) |
 | Input typed mid-turn is steered or queued, never refused (no 409 for a busy session). The route decides; the runner reports `user_input_consumed` when it dequeues, so the client drops the "queued" mark. | `SteerMiddleware` + the session's `steer_queue`, else `chat_queue` | `tests/test_insights_session.py`; `tests/test_stream_translation.py` |
+| A click on a card is heard, not only recorded. The activity log is the one record; the click publishes a signal and the log is read when the model is about to look, so a lost signal costs a delay and never the fact. Mid-turn the agent is told before its next model call; idle, an apply (or a rollback that left something live) gets a turn of its own; a reject waits for the next message, because stop is not a request for a reply. Until 2026-12-09 only the next message carried it, so people typed "Added" to be heard. | `signal_decision`, `read_decisions` (`agents/core/decisions.py`) | `tests/test_change_set_decisions.py` |
 | What the person sent is what the model receives, on every way in: the idle follow-up, a message steered mid-turn, one that missed the turn's last call, the first message of a resumed thread. A turn takes the content blocks, never a text projection; a new entry path gets a row. From 2026-09-05 to 11-27 an idle follow-up lost its pictures and every suite was green. | `chat_message_content`, `_turn_input`, `steer_messages` | `tests/test_model_input_contract.py` (posts through the real route into a real loop and reads what the fake model was sent) |
 | A tool the provider runs inside its own call (Anthropic's `web_search`) is reported through the same hooks as Duct's, so its card, its transcript row and a session audit look the same on every provider. | `_server_tool_traffic` in `_dispatch_updates` | `tests/test_stream_translation.py::test_a_provider_side_web_search_is_reported_like_ours` |
 | A pause is a checkpointed `interrupt()` and survives a redeploy. Work before the interrupt is idempotent, because the node reruns on resume. | `langgraph.types.interrupt`, `Command(resume=…)` | `tests/test_deepagents_harness.py` |
+| The model a message is answered by is the one the composer names when it is sent. A moved dial, or a model changed in Settings, is resolved the way the session's first was and the runner builds its agent again on the same thread before the next turn. Never patched in place: the prompt, the search tool, the sub-agents, the fallback and the quota record all follow from the model. A turn in progress, and an answer to a card, finish on the model that began them. A choice with no key leaves the chat where it was. Until 2026-12-10 the dial moved and the model did not. | `redial`, `arm` (`agents/core/dials.py`); `DeepSession(rebuild=…)` | `tests/test_dials.py` (every agent, through the real routes) |
+| A thread one provider began is readable by the next. A reply from another provider is sent as its words and its calls, without reasoning no other model can read; its call ids are made safe; and a model known to be blind is not handed an old picture. Claude to Claude is left alone: the API drops a block it cannot read. | `portable_history` (`agents/core/lc.py`), in `session_middleware` | `tests/test_dials.py` |
+| A session on the Future bridge shows one card at a time. It has one Future, and a model may call two pausing tools in one step: the second card used to replace the first's Future, so the first answer reached nobody. The second now waits for the first. | `pause_lock` in `bridge_user_input` (`agents/core/session.py`) | `tests/test_audit_v1_runner.py` |
 | A writer survives the replay a cut run makes. A run continued from its checkpoint executes the in-flight tool call again, with the same call id; change sets and artifacts are keyed on it (one row per conversation and call, held by a partial unique index) and memories dedupe by content hash, so the second execution reads what the first wrote. | `ToolCallBinder` (`deep_session.py`), `agents/core/tool_calls.py`, `change_set_for_tool_call`, `artifact_for_tool_call` | `tests/test_writer_idempotency.py`; `tests/test_deep_session.py` (the loop names the call to the tool) |
 | A thread is keyed on the conversation, never the session. | checkpointer `thread_id` | [`backend/AGENTS.md`](../../backend/AGENTS.md) |
 | Run status comes from the stream, in the recorder. A dead process's `running` rows are cancelled at the next boot. | `ConversationRecorder`, `cancel_orphaned_runs` | `tests/test_conversation_run_status.py` |
@@ -235,7 +267,7 @@ are relative to `backend/`.
 | `ModelFallbackMiddleware` | `session_middleware`, as `ClassifiedFallbackMiddleware` | keep; classified since 2026-10-25 |
 | `ReportedRetryMiddleware` (ours) | `session_middleware` | keep: `ModelRetryMiddleware` has no per-attempt hook and ignores `Retry-After` |
 | `SteerMiddleware`, `SeenImagePruneMiddleware` (ours) | `session_middleware` | keep; no prebuilt equivalent |
-| `deferred_tools`, `task_brief_middleware` (ours) | the insights chat, through `build_deep_session_agent(middleware=…)` | new 2026-12-09. Outermost, so what they change about a call holds for every retry and fallback inside. A runner asks this layer's factories for them and imports no framework |
+| `deferred_tools` (ours), and `task_brief_middleware` for insights | the insights and Content chats, through `build_deep_session_agent(middleware=…)` | new 2026-12-09. Outermost, so what they change about a call holds for every retry and fallback inside. A runner asks this layer's factories for them and imports no framework |
 | `AnthropicPromptCachingMiddleware` | every graph | keep; measure a 1h TTL for idle chats |
 | `TodoListMiddleware` | content only | keep as measured |
 | `FilesystemMiddleware` | deep rung, no `execute` | keep; never the shell |

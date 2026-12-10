@@ -1,7 +1,7 @@
 """Log the message instead of sending it.
 
 The fallback when nothing else is configured, and the reason a fresh clone runs
-the full invitation and lead-report flows with no vendor account. It reports
+the full invitation flow with no vendor account. It reports
 ``delivered=True`` deliberately: callers treat a False as a fault worth warning
 about, and "no provider configured" is a choice, not a fault.
 """

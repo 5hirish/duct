@@ -37,6 +37,7 @@ import ChatInput from "@/components/workspace/ChatInput";
 import { DropHint } from "@/components/workspace/Attachments";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { CornerNotice } from "@/components/ui/corner-notice";
+import { UpdateNotice } from "@/components/UpdateToast";
 import { CalendarPlus, FolderOpen, Plus, RefreshCw } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { StarAskNotice, StarAskView } from "@/components/StarAsk";
@@ -46,6 +47,20 @@ import FeedPlanDialog from "@/components/content/FeedPlanDialog";
 import { DEFAULT_FEED } from "@/lib/contentFeed";
 import FeedSummary from "@/components/content/FeedSummary";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
+import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
+import EditorWorkspace from "@/components/editor/EditorWorkspace";
+import JobProgress from "@/components/editor/JobProgress";
+import NewVideoDialog from "@/components/editor/NewVideoDialog";
+import RecordingShelf from "@/components/editor/RecordingShelf";
+import RecordingThumb from "@/components/editor/RecordingThumb";
+import VideoCard from "@/components/editor/VideoCard";
+import VideoHero from "@/components/editor/VideoHero";
+import { notEditedYet } from "@/lib/editor";
+import { glanceId } from "@/hooks/useRecordingGlances";
+import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
+import { JobCode } from "@/lib/editorShell";
+import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
@@ -156,7 +171,7 @@ import ActivityDays from "@/components/activity/ActivityDays";
 import WaitingChanges from "@/components/activity/WaitingChanges";
 import UndoEdit from "@/components/activity/UndoEdit";
 import { toEntries } from "@/lib/activityFeed";
-import { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
+import AgentChat, { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
 import WorkBurst from "@/components/workspace/WorkBurst";
 import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
@@ -620,6 +635,21 @@ function AgentAccessScene({
 
 /** Autonomy is controlled from the parent in the real Desk — stub that here
  *  so picking an option actually round-trips back into the trigger's label. */
+// What GET /api/engines/thinking answers: the model a tier runs on, and the
+// efforts that model takes.
+const TIER_MODELS = { heavy: "Claude Opus 5.5", standard: "Claude Sonnet 5.5", light: "Claude Haiku 5.5" };
+const loadTierModel = async (_engine, { tier } = {}) => ({
+  supported: true,
+  dial: "effort",
+  model_label: TIER_MODELS[tier] || TIER_MODELS.heavy,
+  levels: [
+    { level: "quick", label: "Quick", blurb: "Answers fast. Best for a lookup or a number you already trust." },
+    { level: "balanced", label: "Balanced", blurb: "Thinks before it answers." },
+    { level: "deep", label: "Deep", blurb: "Takes its time." },
+    { level: "exhaustive", label: "Exhaustive", blurb: "Leaves nothing unchecked. Slowest." },
+  ],
+});
+
 function DialsScene() {
   const [autonomy, setAutonomy] = useState(AUTONOMY_ASK);
   return <ComposerDials projectId="p1" autonomy={autonomy} onAutonomyChange={setAutonomy} deferred />;
@@ -2913,6 +2943,90 @@ function StageStills({ artifact, run, values }) {
   );
 }
 
+// Editor Studio (#599). The workspace takes its video and its steps as props,
+// so a scene can hold a video in state and let the cut list be edited with no
+// backend and no shell: a click on a cut really toggles it here.
+const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, dismissProblem() {} };
+
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null }) {
+  const [video, setVideo] = useState(initial);
+  const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  return (
+    <div className="app-main w-full bg-background p-6">
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} actions={actions} initialTab={tab} />
+    </div>
+  );
+}
+
+// Stable across renders: the dialog lists the folder again whenever its
+// loader changes, so an inline function here would list it for ever.
+const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
+const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
+const editorProbe = async () => ({ seconds: 70.3 });
+const editorHasKey = async () => true;
+// The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
+const editorGlanceAll = (_grantId, items) =>
+  new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
+const editorCanGlance = () => true;
+const editorCannotGlance = () => false;
+
+function NewVideoScene({ pictures = true }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
+        listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
+        probe={editorProbe} hasSpeechKey={editorHasKey} />
+    </>
+  );
+}
+
+// The list page's three parts as the desktop app draws them: the video whose
+// cuts wait, the recordings nobody has edited, and the rest.
+// `pictures`: "seen" once the helper has looked, "looking" while it does, and
+// "none" where the helper is from before it could (names only, no dates).
+function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
+  const rows = [EDITOR_NEW, EDITOR_PROPOSED, { ...EDITOR_RENDERED, id: "rendered", title: "Tax pot walkthrough · short cut" }].map(editorSummary);
+  const stats = pictures === "none" ? {} : editorStats();
+  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id, stats).map((path) => ({ grant: EDITOR_FOLDER, path, modified: stats[path]?.modified }));
+  const seen = Object.fromEntries(EDITOR_RECORDINGS.map((path) => [glanceId(EDITOR_FOLDER.grant_id, path), editorGlance(path)]));
+  const glances = { seen, looking: {}, none: null }[pictures];
+  const glanceOf = (video) => glances?.[glanceId(video.folder.grant_id, video.path)];
+  return (
+    <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
+      <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} />
+      <div className="flex flex-col gap-3">
+        {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
+      </div>
+    </div>
+  );
+}
+
+const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
+
+const FOLDER_IMPORTS = activitiesFromEvents([
+  use("import_from_folder", "f1", { path: "/folders/Launch shoot/kettle-hero.jpg", slide_id: "s1" }),
+  returned("import_from_folder", "f1", { status: "ok", kind: "picture", asset_id: "a1", attached_to: "s1" }),
+  use("import_from_folder", "f2", { path: "/folders/Launch shoot/demo.mov" }),
+  returned("import_from_folder", "f2", { status: "error", message: "demo.mov is not a file this can bring in." }),
+]);
+
+const PANE_ROWS = [
+  { role: "user", text: "Why did signups drop last week?" },
+  { role: "assistant", text: "Signups fell 18%, and all of it is the pricing page on organic search. Paid and direct are level." },
+];
+
+/** One agent's chat pane at a workspace's height, with no session behind it. */
+function ChatPaneScene(props) {
+  return (
+    <div className="h-96 overflow-hidden rounded-xl border border-border">
+      <AgentChat title="Insights" onSendMessage={() => {}} onStop={() => {}} inputPlaceholder="Ask about your growth data…" {...props} />
+    </div>
+  );
+}
+
 export const SCENES = [
   {
     id: "stage-carousel",
@@ -3364,7 +3478,7 @@ export const SCENES = [
     state: "inside a running session — dials deferred, ring beside Send",
     group: "DeskComposer",
     title: "The session composer",
-    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel say the choice lands at the next session and the posture tooltips say next message — check that line is there, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
+    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel name the model the next message runs on, and the posture tooltips say next message. Pick another tier and check that line changes with it, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
     render: () => (
       <div className="max-w-[720px]">
         <ChatInput
@@ -3376,7 +3490,7 @@ export const SCENES = [
           tools={<DialsScene />}
           status={
             <>
-              <TierDial deferred />
+              <TierDial deferred load={loadTierModel} />
               <ContextRing
                 used={0.34}
                 details={{
@@ -3506,6 +3620,14 @@ export const SCENES = [
         </p>
       </CornerNotice>
     ),
+  },
+  {
+    id: "update-notice",
+    state: "a release this Mac might be too old to open",
+    group: "UpdateToast",
+    title: "An update that needs a newer macOS",
+    note: "UpdateToast asks the desktop shell, so it never appears in a browser. This is the prompt on a shell from before 0.9.0, on a Mac that cannot show it runs macOS 13: the update would replace a working app with one that does not open, so the button is the person's answer, not Restart to update. Check that the sentence is read before the button, and that the button still fits beside Later.",
+    render: () => <UpdateNotice update={{ version: "0.10.0", currentVersion: "0.8.1" }} askMacos={13} onInstall={() => {}} onDismiss={() => {}} />,
   },
   {
     id: "star-ask",
@@ -4466,15 +4588,66 @@ export const SCENES = [
   },
   {
     id: "working-indicator",
-    state: "generic · on a step · compacting",
+    state: "generic · on a step · past three seconds, with the clock",
     group: "AgentChat",
     title: "The wait, in words",
-    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
+    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The clock joins after three seconds, so a quick reply never shows one. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
     render: () => (
       <div className="max-w-xl space-y-3">
         <WorkingIndicator />
         <WorkingIndicator label="Collecting source data" />
-        <WorkingIndicator label="Compacting context" />
+        <WorkingIndicator label="Compacting context" elapsed={72} />
+      </div>
+    ),
+  },
+  {
+    id: "chat-pane",
+    state: "ready · working · reconnecting · with notices",
+    group: "AgentChat",
+    title: "The chat pane, whole",
+    note: "The pane has no header. It had one naming the page, the mode (the composer's dial says it) and the state, which read \"Ready\" whenever nothing was happening. Now the state shows where it matters and only while it does: the working line under the last row with its clock, the strip when the link drops, the card when it waits on the person. Idle shows nothing. A screen reader still hears each change from a live region. What used to sit at the header's right edge is above the composer, and only when it is true: a tier that is rate limited, a run that is not remembered.",
+    render: () => (
+      <div className="grid gap-4 @3xl:grid-cols-2">
+        <ChatPaneScene phase="ready" messages={PANE_ROWS} />
+        <ChatPaneScene phase="chatting" isStreaming messages={[...PANE_ROWS, { role: "user", text: "And on mobile?" }]} />
+        <ChatPaneScene phase="chatting" reconnecting messages={PANE_ROWS} />
+        <ChatPaneScene
+          phase="ready"
+          messages={PANE_ROWS}
+          remembering={false}
+          tierStepDown={{ ran: "standard", requested: "heavy", detail: "The heavy tier's provider is out of quota", until: Date.now() + 600000 }}
+          onStartFresh={() => {}}
+          canStartFresh
+        />
+      </div>
+    ),
+  },
+  {
+    id: "content-chat",
+    state: "a folder attached · a picture brought in · a clip that could not be",
+    group: "AgentChat",
+    title: "Content Studio's chat, with a folder",
+    note: "Content's composer carries what Insights' does: the folder chips with the paperclip's Folder item, and the tier and thinking dial on the right (Medium until someone moves it). There is no autonomy dial on the left, because nothing this agent does is staged for approval. A file brought out of a folder is a row naming the file, never its path, and one that could not be brought in says so rather than claiming it came.",
+    render: () => (
+      <div className="h-[32rem] max-w-xl overflow-hidden rounded-xl border border-border">
+        <AgentChat
+          title="Drafting post"
+          phase="ready"
+          onSendMessage={() => {}}
+          onStop={() => {}}
+          inputPlaceholder="Ask Duct to refine the plan or post…"
+          composerAside={<TierDial agent="tiktok_studio" deferred load={loadTierModel} />}
+          composerFolders={{
+            ...SCENE_FOLDERS, canAttach: true, canRemove: true, busy: false, error: "",
+            attached: [{ grant_id: "g1", name: "Launch shoot" }],
+            attach: () => {}, pick: () => {}, remove: () => {}, refreshGrants: () => {},
+          }}
+          messages={[
+            { role: "user", text: "Put the kettle photo on the first slide and use my demo clip." },
+            ...FOLDER_IMPORTS.map((activity) => ({ role: "activity", activity })),
+            { role: "assistant", text: "The kettle photo is on slide 1. Your demo is a MOV file; export it as MP4 and I'll bring it in." },
+          ]}
+        />
       </div>
     ),
   },
@@ -4628,7 +4801,7 @@ export const SCENES = [
     state: "mid-call",
     group: "AgentChat",
     title: "A tool call in flight",
-    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the status row to say \"Working\".",
+    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the working line to say \"Working\".",
     render: () => (
       <div className="max-w-xl">
         <ActivityGroup
@@ -4913,7 +5086,7 @@ export const SCENES = [
     state: "neutral · amber · destructive, each with usage details",
     group: "ContextRing",
     title: "Context ring, the three tones",
-    note: "The gauge beside every agent workspace's status row. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
+    note: "The gauge in every agent workspace's composer. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
     render: () => (
       <Row>
         {[
@@ -6023,6 +6196,151 @@ export const SCENES = [
     ),
   },
   {
+    id: "editor-review",
+    state: "cuts proposed, one switched off, nothing applied",
+    group: "Editor Studio",
+    title: "Reviewing a cut list on the transcript",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a cut to keep it, click two kept words to cut between them, flip a reason's switch to keep all of that kind. What to check: the one primary button is Apply cuts; the summary's counts follow every click; below 56rem the summary sits above the transcript, not beside it.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-publish",
+    state: "applied and rendered, kit written",
+    group: "Editor Studio",
+    title: "The render and the publishing kit",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: no primary button is left once the render matches the list; Or use swaps a title in without losing the others.",
+    render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" />,
+  },
+  {
+    id: "editor-start",
+    state: "added, not transcribed",
+    group: "Editor Studio",
+    title: "A video before anything is heard",
+    note: "What a video shows when its transcription was cancelled or never started. One card, the level, one button. What to check: it says nothing is cut until Apply.",
+    render: () => <EditorScene video={EDITOR_NEW} />,
+  },
+  {
+    id: "editor-browser",
+    state: "a browser: read-only",
+    group: "Editor Studio",
+    title: "The same video where there is no editor",
+    note: "A browser can read the words and the list (they are the backend's) and cannot touch the recording. What to check: no Apply, no Render, no switches that work; one sentence says where to go.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} canEdit={false} />,
+  },
+  {
+    id: "editor-steps",
+    state: "audio, transcribing, proposing, applying, rendering at 62%",
+    group: "Editor Studio",
+    title: "A step in progress",
+    note: "One card for every wait. The helper's steps carry a share and a Cancel; the model's carry neither, and say how long they take. Time left appears only once there is a pace to guess from. What to check: the title never wraps under the detail; Cancel render is the only button that names what it stops.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 2, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.PROPOSING} />
+        <JobProgress phase={EditorPhase.APPLYING} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.RENDERING} progress={{ stage: "video", done: 1302, total: 2100 }} startedAt={0} now={290_000} onCancel={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-problems",
+    state: "no key, out of credit, recording moved, list changed, model failed",
+    group: "Editor Studio",
+    title: "A step that did not finish",
+    note: "The helper and the backend answer with a code; these are the sentences. A problem a key fixes links to the keys; one that trying again can fix offers that; the model's own words, when there are any, sit under ours in mono. What to check: every sentence says what to do next.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_KEY }} />
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_CREDIT }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: JobCode.NOT_FOUND }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: "stale" }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "propose", code: EditorProblem.MODEL_FAILED, message: "The provider is busy. Try again in a moment." }} onRetry={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-desk",
+    state: "cuts waiting, three recordings not edited, two other videos",
+    group: "Editor Studio",
+    title: "Editor Studio in the desktop app",
+    note: "The list page's parts. The hero is the video whose cuts wait: a frame of it, what Duct proposed in a few numbers, and the screen's one filled button. Before Apply only the talking that goes is known, so the bar says about, and the pauses are named beside it. The shelf is the recordings in this project's folders that are not a video yet, newest first, each with a frame, its length and when it was made; the frames are taken on this computer and never leave it. What to check: the hero's picture sits beside its words from 48rem and over them below; a voiceover has an icon, not an empty box; a shelf tile's Edit buttons share one line whatever the names' lengths; the last tile opens New video.",
+    render: () => <EditorDeskScene />,
+  },
+  {
+    id: "editor-desk-looking",
+    state: "the pictures are on their way",
+    group: "Editor Studio",
+    title: "Editor Studio while the helper looks at the recordings",
+    note: "The page draws at once from names and dates; the helper takes about a second a recording the first time and keeps what it made. What to check: every picture's box is already its final size, so nothing moves when the frames arrive; the length is missing only where no video row knows it.",
+    render: () => <EditorDeskScene pictures="looking" />,
+  },
+  {
+    id: "editor-desk-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "Editor Studio with a helper that cannot look",
+    note: "An older helper has no thumbnail job and an older app lists no dates. The page then draws no picture boxes at all, rather than boxes that never fill. What to check: the hero's figures sit beside its title from 48rem and under it below; a shelf tile is a name, where it is, and Edit.",
+    render: () => <EditorDeskScene pictures="none" />,
+  },
+  {
+    id: "recording-thumb",
+    state: "looking, a frame, a tall recording, a voiceover, a frame that would not decode",
+    group: "Editor Studio",
+    title: "A recording's picture",
+    note: "The box is 16:9 whatever the recording is, so a row of tiles lines up, and a tall recording is shown whole inside it. What to check: the length sits in the corner on every state that knows it, readable over a light or a dark frame; an icon says video or sound where there is no frame.",
+    render: () => (
+      <div className="grid w-full grid-cols-2 gap-4 bg-background p-6 @2xl:grid-cols-5">
+        <RecordingThumb path="takes/onboarding-retake.mov" glance={undefined} />
+        <RecordingThumb path="takes/tax-pot-walkthrough.mov" glance={editorGlance("takes/tax-pot-walkthrough.mov")} />
+        <RecordingThumb path="shorts/tax-pot.mov" glance={{ seconds: 42, width: 1080, height: 1920, image: EDITOR_TALL_FRAME }} />
+        <RecordingThumb path="voiceover/pricing-page.m4a" glance={editorGlance("voiceover/pricing-page.m4a")} />
+        <RecordingThumb path="takes/damaged.mov" glance={{ seconds: 12.4, width: 1920, height: 1080, image: null }} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-desk-measuring",
+    state: "a recording being measured, and one that could not be",
+    group: "Editor Studio",
+    title: "The shelf while a recording is opened",
+    note: "Edit measures the recording (a second or two) and opens it. What to check: only the pressed tile spins, every other way in is off meanwhile, and a recording that could not be read says so under the shelf.",
+    render: () => <EditorDeskScene adding={`${EDITOR_FOLDER.grant_id}/takes/pricing-page-tour.mov`} problem={{ step: "probe", code: JobCode.NOT_FOUND }} />,
+  },
+  {
+    id: "editor-list",
+    state: "the desktop hero over three videos",
+    group: "Editor Studio",
+    title: "Editor Studio in a browser",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied.",
+    render: () => (
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-4">
+        <EditorDesktopHero />
+        <div className="flex flex-col gap-3">
+          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
+            <VideoCard key={n} video={editorSummary(video)} onDelete={() => {}} />
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-video",
+    state: "a folder attached, five recordings, newest first",
+    group: "Editor Studio",
+    title: "New video",
+    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings, newest first, each with a frame, its length and when it was made; the page never holds a path on the disk. What to check: the tiles shimmer at their final size and then fill; Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
+    render: () => <NewVideoScene />,
+  },
+  {
+    id: "editor-new-video-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "New video with a helper that cannot look",
+    note: "The same dialog where the helper has no thumbnail job and the app lists no dates: a tile is a name and where it is, in the shorter list it had before.",
+    render: () => <NewVideoScene pictures={false} />,
+  },
+  {
     id: "plan-list-month",
     state: "a fresh 30-day plan, every post pending",
     group: "PlanList",
@@ -6361,14 +6679,6 @@ export const SCENES = [
     state: "no agent to ask: the cards have no button",
     note: "An audit with no conversation to return to. The cards still say what to do; they do not offer a button that could do nothing.",
     render: () => <SiteHealthReport data={STORY_AUDIT} />,
-  },
-  {
-    id: "site-health-report-lead",
-    group: "Audit",
-    title: "SEO report, on the free-audit page",
-    state: "the offer to have the fixes done sits under the report",
-    note: "The free-audit page passes a lead token, and the offer the old report carried in its middle now follows the report. The offer paints its own fixed colours, so check it dark.",
-    render: () => <SiteHealthReport data={STORY_AUDIT} leadToken="preview" email="maya@example.com" onFix={() => {}} />,
   },
   {
     id: "artifact-contract-failed",

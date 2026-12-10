@@ -320,7 +320,7 @@ function withoutPauseAnswer(messages, pause) {
 // ---------------------------------------------------------------------------
 
 /**
- * A tier step-down off PIPELINE_STARTED, or null when the run got what it asked
+ * A tier step-down off PIPELINE_STARTED or MODEL_CHANGED, or null when the run got what it asked
  * for.
  *
  * Null on the happy path is the contract the chip is gated on: transparency
@@ -445,6 +445,11 @@ function reduceEvent(state, event, at = 0) {
       // The model has the message now: the "queued" mark comes off its row.
       return { ...state, messages: releaseQueued(state.messages, event.client_message_id) };
 
+    case AgentEvent.TURN_STARTED:
+      // The agent went back to work without a message (a change was applied on
+      // its card). From READY that is a turn like any other; mid-run it is not news.
+      return state.phase === Phase.READY ? { ...state, phase: Phase.CHATTING, isAgentTyping: true } : state;
+
     case AgentEvent.PIPELINE_STARTED:
       return afterModelSwitch(state, event, {
         ...state,
@@ -454,6 +459,16 @@ function reduceEvent(state, event, at = 0) {
         // arrives, so the working state shows immediately.
         phase: state.phase === Phase.STARTING ? Phase.PIPELINE : state.phase,
       });
+
+    case AgentEvent.MODEL_CHANGED: {
+      // Insights' posture is stepped down for the model, so it moves with it.
+      const { autonomy, autonomy_configured } = event;
+      return afterModelSwitch(state, event, {
+        ...state,
+        started: autonomy ? { ...state.started, autonomy, autonomy_configured } : state.started,
+        tierStepDown: readStepDown(event, at),
+      });
+    }
 
     case AgentEvent.STEP_STARTED:
       return {

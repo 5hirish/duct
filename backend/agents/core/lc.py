@@ -66,13 +66,14 @@ from langchain.chat_models import init_chat_model
 from langchain_anthropic import ChatAnthropic
 from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langgraph.config import get_stream_writer
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from agents.core.codex import build_codex_chat, is_subscription_credential
+from agents.core.decisions import read_decision_notice, take_decision_notice, take_waiting_changes
 from agents.core.errors import ErrorCode, classify_error, is_retryable, retry_after_seconds
 from agents.core.quota import note_exhausted
 from agents.core.events import AgentEvent, StepStatus
@@ -98,6 +99,7 @@ from agents.models import (
     is_compatible_model,
     is_ollama_model,
     langchain_provider,
+    model_is_blind,
     ollama_model_id,
     ollama_tag,
     takes_temperature,
@@ -201,7 +203,11 @@ def build_ask_user_tool(
                 "The user did not answer in time. Continue using the information "
                 "you already have; do not ask again."
             )
-        return "\n".join(f"{k}: {v}" for k, v in answers.items())
+        said = "\n".join(f"{k}: {v}" for k, v in answers.items())
+        # "Shall I apply it?" answered yes has applied nothing. The model has
+        # to read that beside the yes, or it reports a change nobody made.
+        waiting = await take_waiting_changes(session)
+        return f"{said}\n\n{waiting}".rstrip() if waiting else said
 
     return StructuredTool.from_function(
         coroutine=ask_user_question,
@@ -1314,6 +1320,118 @@ class ToolImagesInUserTurnMiddleware(AgentMiddleware):
         return handler(self._moved(request))
 
 
+# What each provider's LangChain class writes in ``response_metadata``. The two
+# OpenAI shapes share one class, so they share one name.
+_MESSAGE_PROVIDER: dict[Provider, str] = {
+    Provider.ANTHROPIC: "anthropic",
+    Provider.GOOGLE_GENAI: "google_genai",
+    Provider.OPENAI: "openai",
+    Provider.OPENAI_COMPATIBLE: "openai",
+    Provider.OPENROUTER: "openrouter",
+    Provider.XAI: "xai",
+    Provider.OLLAMA: "ollama",
+}
+
+UNSEEN_IMAGE_NOTE = "[an image was here; this model cannot see pictures]"
+_TOOL_CALL_ID_UNSAFE = re.compile(r"[^a-zA-Z0-9_-]")
+
+
+def portable_history(messages: list, provider: Provider, model: ModelName | str | None = None) -> list:
+    """A thread another provider wrote part of, as this one will accept it.
+
+    A chat can change provider between two turns: the person moved the dial
+    (``agents/core/dials.py``), or a tier stepped down since they last wrote.
+    What one provider's model leaves behind is not all portable. Gemini's
+    thinking has the same shape as Claude's, so it was sent to Claude under
+    Gemini's signature, which Claude refuses; and a gateway's call ids can hold
+    characters Claude refuses too. So a reply from elsewhere is carried as what
+    it said and what it called: the reasoning, which no other model can use,
+    stays in the thread and out of the request.
+
+    Pictures go too when the model is one Duct knows cannot see: a text-only
+    model refuses the whole request over one image three turns back. An id Duct
+    does not know keeps them, since the person's own endpoint may well see.
+
+    Only the request changes. The thread keeps every reply as written, so a
+    chat moved back finds its own reasoning where it left it.
+    """
+    ours = _MESSAGE_PROVIDER.get(provider, "")
+    blind = model is not None and model_is_blind(model)
+    out: list = []
+    renamed: dict[str, str] = {}
+    used: set[str] = set()
+    for message in messages:
+        if isinstance(message, AIMessage):
+            theirs = str((message.response_metadata or {}).get("model_provider") or "")
+            if theirs and ours and theirs != ours:
+                message, ids = _carried(message, used)
+                renamed |= ids
+                if message is None:
+                    continue
+            else:
+                for call in message.tool_calls:
+                    used.add(str(call.get("id") or ""))
+                    renamed.pop(str(call.get("id") or ""), None)
+        elif isinstance(message, ToolMessage) and message.tool_call_id in renamed:
+            message = message.model_copy(update={"tool_call_id": renamed[message.tool_call_id]})
+        if blind and isinstance(message.content, list) and any(_pictures(b) for b in message.content):
+            message = message.model_copy(update={"content": [
+                {"type": "text", "text": UNSEEN_IMAGE_NOTE} if _pictures(b) else b for b in message.content
+            ]})
+        out.append(message)
+    return out
+
+
+def _pictures(block: Any) -> bool:
+    return isinstance(block, dict) and block.get("type") in ("image", "image_url", "input_image")
+
+
+def _carried(message: AIMessage, used: set[str]) -> tuple[AIMessage | None, dict[str, str]]:
+    """Another provider's reply as words and calls, and its renamed call ids.
+    None for a reply that was only reasoning."""
+    words = [
+        {"type": "text", "text": block if isinstance(block, str) else block.get("text", "")}
+        for block in ([message.content] if isinstance(message.content, str) else message.content)
+        if isinstance(block, str) or (isinstance(block, dict) and block.get("type") == "text")
+    ]
+    words = [block for block in words if block["text"]]
+    ids: dict[str, str] = {}
+    calls = []
+    for call in message.tool_calls:
+        old = str(call.get("id") or "")
+        stem = _TOOL_CALL_ID_UNSAFE.sub("_", old)[:48] or "call"
+        new, n = stem, 1
+        while new in used:
+            n += 1
+            new = f"{stem}_{n}"
+        used.add(new)
+        ids[old] = new
+        calls.append({**call, "id": new})
+    if not words and not calls:
+        return None, ids
+    return AIMessage(content=words or "", tool_calls=calls, id=message.id, name=message.name), ids
+
+
+class PortableHistoryMiddleware(AgentMiddleware):
+    """``portable_history`` on every model call. A thread one provider wrote
+    throughout passes through untouched, so its cached prefix holds."""
+
+    def __init__(self, provider: Provider, model: ModelName | str | None = None) -> None:
+        super().__init__()
+        self.provider = provider
+        self.model = model
+
+    def _ported(self, request):
+        messages = portable_history(list(request.messages), self.provider, self.model)
+        return request.override(messages=messages) if messages != list(request.messages) else request
+
+    async def awrap_model_call(self, request, handler):  # type: ignore[override]
+        return await handler(self._ported(request))
+
+    def wrap_model_call(self, request, handler):  # type: ignore[override]
+        return handler(self._ported(request))
+
+
 class SteerMiddleware(AgentMiddleware):
     """Hand the model what the user typed while it was working.
 
@@ -1325,23 +1443,30 @@ class SteerMiddleware(AgentMiddleware):
 
     What arrives after the turn's last model call is not lost: the runner
     checks the queue when a turn ends and starts a follow-up with it.
+
+    A click on one of the thread's cards is handed over the same way, ahead of
+    anything typed (``agents/core/decisions.py``).
     """
 
     def __init__(self, session: Any) -> None:
         super().__init__()
         self.session = session
 
-    def _drain(self) -> dict | None:
-        messages = steer_messages(drain_steers(getattr(self.session, "steer_queue", None)))
+    def _drain(self, news: str) -> dict | None:
+        messages = [HumanMessage(content=news)] if news else []
+        messages += steer_messages(drain_steers(getattr(self.session, "steer_queue", None)))
         return {"messages": messages} if messages else None
+
+    def _has_news(self) -> bool:
+        return bool(getattr(self.session, "decision_news", ""))
 
     def before_model(self, state, runtime):  # type: ignore[override]
         del state, runtime
-        return self._drain()
+        return self._drain(read_decision_notice(self.session) if self._has_news() else "")
 
     async def abefore_model(self, state, runtime):  # type: ignore[override]
         del state, runtime
-        return self._drain()
+        return self._drain(await take_decision_notice(self.session) if self._has_news() else "")
 
 
 class ReportedRetryMiddleware(AgentMiddleware):

@@ -65,8 +65,8 @@ const STEP_WRITE_REPORT = "write_report";
 const STAGE_META = [
   { id: AuditStep.FETCH_SITEMAP,    label: msg`Mapping your site structure`,          virtual: false },
   { id: AuditStep.CRAWL_PAGES,      label: msg`Reading and parsing your pages`,       virtual: false },
-  // conditional: enrichment is skipped for the lead-magnet flow (no business
-  // context), so only render this stage once the backend actually emits it.
+  // conditional: enrichment is skipped when a run has no business context,
+  // so only render this stage once the backend actually emits it.
   { id: AuditStep.ENRICHING,        label: msg`Researching competitors`,              virtual: false, conditional: true },
   { id: AuditStep.SYNTHESIZE_AUDIT, label: msg`Scoring signals & building findings`,  virtual: false },
   { id: STEP_WRITE_REPORT,          label: msg`Generating report`,                    virtual: true  },
@@ -253,8 +253,6 @@ export default function AuditReport({
   streamingHtml,
   errorMsg,
   onRetry,
-  leadToken = null,
-  leadEmail = null,
   // `(fix)` when a card's "Fix it" is pressed: the workspace sends it to the
   // audit agent in this conversation. `fixBusy` holds the buttons while the
   // agent is working.
@@ -360,10 +358,10 @@ export default function AuditReport({
                       onResolve={pins.onResolve}
                       disabled={pins.disabled}
                     >
-                      <SiteHealthReport data={structuredData} leadToken={leadToken} email={leadEmail} onFix={onFix} busy={fixBusy} pinnable />
+                      <SiteHealthReport data={structuredData} onFix={onFix} busy={fixBusy} pinnable />
                     </PinLayer>
                   ) : (
-                    <SiteHealthReport data={structuredData} leadToken={leadToken} email={leadEmail} onFix={onFix} busy={fixBusy} />
+                    <SiteHealthReport data={structuredData} onFix={onFix} busy={fixBusy} />
                   )}
                 </Suspense>
               </div>

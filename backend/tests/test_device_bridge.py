@@ -16,6 +16,7 @@ The desktop app is a fake that answers from a dict; the shell's own checks
 from __future__ import annotations
 
 import asyncio
+import base64
 import uuid
 from dataclasses import dataclass, field
 
@@ -153,6 +154,12 @@ class FakeDesktop:
             start = args["offset"] + 1
             return {"ok": True, "content": "\n".join(window), "start_line": start,
                     "end_line": start + len(window) - 1, "total_lines": len(lines)}
+        if op == DeviceOp.BYTES:
+            if key not in self.files:
+                return {"ok": False, "code": "not_found"}
+            data = self.files[key]
+            window = data[args["offset"]: args["offset"] + args["limit"]]
+            return {"ok": True, "data": base64.b64encode(window).decode(), "size": len(data)}
         if op == DeviceOp.WRITE:
             if key in self.files:
                 return {"ok": False, "code": "exists"}
@@ -246,6 +253,47 @@ def test_an_unknown_code_from_the_shell_reads_as_a_plain_failure():
     result = asyncio.run(run())
     assert result["code"] == DeviceCode.FAILED
     assert "/Users/" not in result["message"]
+
+
+def test_a_files_bytes_come_whole_and_in_order_and_a_large_one_costs_one_call():
+    s = _session_with("Launch")
+    clip = bytes(range(256)) * 5000        # three pieces
+    desk = FakeDesktop(s, {"grant-launch:q4/demo.mp4": clip})
+
+    got = asyncio.run(device.fetch_file(s, desk.emit, "/folders/Launch/q4/demo.mp4", max_bytes=len(clip)))
+    assert got == {"ok": True, "data": clip, "name": "demo.mp4"}
+    assert [e["args"]["offset"] for e in desk.events] == [0, device.FETCH_CHUNK_BYTES, 2 * device.FETCH_CHUNK_BYTES]
+
+    desk.events.clear()
+    got = asyncio.run(device.fetch_file(s, desk.emit, "/folders/Launch/q4/demo.mp4", max_bytes=len(clip) - 1))
+    assert got["code"] == DeviceCode.TOO_LARGE and len(desk.events) == 1
+
+
+def test_a_file_that_changes_on_the_way_is_refused_not_stitched():
+    s = _session_with("Launch")
+    desk = FakeDesktop(s, {"grant-launch:demo.mp4": b"a" * (device.FETCH_CHUNK_BYTES + 10)})
+    real = desk._do
+
+    def shrinks(event):
+        out = real(event)
+        desk.files["grant-launch:demo.mp4"] = b"b" * (device.FETCH_CHUNK_BYTES + 5)
+        return out
+
+    desk._do = shrinks
+    got = asyncio.run(device.fetch_file(s, desk.emit, "/folders/Launch/demo.mp4", max_bytes=10**9))
+    assert not got["ok"] and got["code"] == DeviceCode.FAILED
+
+
+@pytest.mark.parametrize("path, code", [
+    ("/folders/Launch/../other/x.png", DeviceCode.OUTSIDE_FOLDER),
+    ("/folders/Launch", DeviceCode.IS_DIRECTORY),
+    ("/folders/Nope/x.png", DeviceCode.NOT_ATTACHED),
+    ("/folders/Launch/gone.png", DeviceCode.NOT_FOUND),
+])
+def test_a_file_that_cannot_be_fetched_says_which_way(path, code):
+    s = _session_with("Launch")
+    got = asyncio.run(device.fetch_file(s, FakeDesktop(s).emit, path, max_bytes=10))
+    assert not got["ok"] and got["code"] == code
 
 
 # ---------------------------------------------------------------------------
@@ -571,6 +619,32 @@ def test_a_reopened_chat_comes_back_with_its_folders(stored):
         close_session(fresh.session_id)
     finally:
         close_session(first)
+        close_session(again)
+
+
+def test_a_reopened_content_chat_comes_back_with_its_folders(stored):
+    """Content builds its session on its own path, so it is held on its own."""
+    from sqlmodel import Session as DbSession
+
+    from models.content.conversation import AgentConversation
+
+    with next(agent_routes.db_session()) as db:
+        assert isinstance(db, DbSession)
+        conv = AgentConversation(
+            agent_type="tiktok_studio", project_id=stored["project_id"], mode="draft_post",
+            meta={"folders": [{"grant_id": "g1", "name": "Launch"}]},
+        )
+        db.add(conv)
+        db.commit()
+        conv_id = conv.id
+    again = str(uuid.uuid4())
+    try:
+        reopened = agent_routes._create_session_for("tiktok_studio", again, {
+            "mode": "draft_post", "project_id": str(stored["project_id"]),
+            "conversation_id": str(conv_id), "resume": True,
+        })
+        assert {n: f.grant_id for n, f in reopened.folders.items()} == {"Launch": "g1"}
+    finally:
         close_session(again)
 
 

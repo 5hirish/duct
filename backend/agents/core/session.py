@@ -31,6 +31,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Protocol
 
 from agents.core.events import AgentEvent
@@ -84,6 +85,10 @@ class BaseAgentSession:
     # so a client that reattaches after the frame went by can put the card
     # back. None once answered.
     parked_on: dict | None = None
+    # One card at a time on the Future bridge. It has one Future, and a model
+    # may call two pausing tools at once: the second card's Future would
+    # replace the first's, whose answer then reaches nobody.
+    pause_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Input that arrives while a turn is running. A harness that can inject a
     # message at its next model call (LangGraph, through SteerMiddleware in
     # agents/core/lc.py) sets this to a queue; the route steers into it. Left
@@ -106,6 +111,16 @@ class BaseAgentSession:
     # The folders the agent was last told about, so a turn announces a change
     # once rather than on every message.
     folders_announced: tuple = ()
+    # A decision made on one of this chat's cards that the agent has not read,
+    # and the time of the last one it has (agents/core/decisions.py).
+    decision_news: str = ""
+    decisions_read_at: datetime | None = None
+    # The composer's dials (agents/core/dials.py): what this session runs on,
+    # how to resolve another choice (None for a session that cannot be moved),
+    # and the resolved run waiting for the next turn.
+    dials: Any | None = None
+    resolve_run: Callable[..., Any] | None = None
+    next_run: Any | None = None
 
 
 CLIENT_MESSAGE_ID = "client_message_id"
@@ -143,11 +158,27 @@ def register_session(session: BaseAgentSession) -> BaseAgentSession:
     return session
 
 
+def latest_session_for(conversation_id: Any, user_id: Any) -> BaseAgentSession | None:
+    """This person's live session on a conversation, or None.
+
+    The most recently active one when two tabs hold the same thread: they share
+    a checkpoint, so only one may be given something to say.
+    """
+    if conversation_id is None or user_id is None:
+        return None
+    found = [
+        s for s in list(_sessions.values())
+        if str(getattr(s, "conversation_id", None)) == str(conversation_id)
+        and str(getattr(s, "user_id", None)) == str(user_id)
+    ]
+    return max(found, key=lambda s: s.last_activity, default=None)
+
+
 def live_session_count(user_id: Any) -> int:
     """How many registered sessions belong to ``user_id``.
 
     Ownership is the ``user_id`` routes/agents.py stamps at creation. A session
-    without one — the legacy content streams, the anonymous teaser — belongs to
+    without one — the legacy content streams — belongs to
     nobody and is never counted, and neither is anything for a None user.
     """
     if user_id is None:
@@ -222,19 +253,19 @@ async def bridge_user_input(
     is ``interrupt_pause`` in ``agents/core/lc.py``; the route and the frontend
     cannot tell them apart, which is the point (see ``agents/core/ports``).
     """
-    loop = asyncio.get_event_loop()
-    fut: asyncio.Future = loop.create_future()
-    session.answer_future = fut
-    session.parked_on = {"event": event, **payload}
-    await emit({"event": event, "session_id": session_id, **payload})
-    try:
-        return await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
-    except asyncio.TimeoutError:
-        logger.warning("%s: %s timed out for session %s", log_prefix, event, session_id)
-        return {}
-    finally:
-        session.answer_future = None
-        session.parked_on = None
+    async with session.pause_lock:
+        fut: asyncio.Future = asyncio.get_running_loop().create_future()
+        session.answer_future = fut
+        session.parked_on = {"event": event, **payload}
+        await emit({"event": event, "session_id": session_id, **payload})
+        try:
+            return await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
+        except asyncio.TimeoutError:
+            logger.warning("%s: %s timed out for session %s", log_prefix, event, session_id)
+            return {}
+        finally:
+            session.answer_future = None
+            session.parked_on = None
 
 
 def make_future_pause(

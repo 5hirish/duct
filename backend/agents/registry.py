@@ -15,6 +15,11 @@ context, its memory and its prior reports without asking. Narrow it only where a
 block genuinely does not bear on the work — the cost of one extra block is a few
 hundred tokens, and the cost of a missing one is an agent that does not know who
 it is answering. See ``agents/core/turn.py``.
+
+What else a live agent must have (effort, tools on demand, connected tools,
+folders) is the list "What every live agent gets" in
+``docs/engineering/agent-engineering.md``; ``tests/test_agent_defaults.py``
+fails for an active entry here that lacks any of it.
 """
 
 from __future__ import annotations
@@ -172,6 +177,9 @@ def _tiktok_studio_spec() -> AgentSpec:
             AgentCapability.VERSIONED_OUTPUT,
             AgentCapability.CHAT,
             AgentCapability.FILE_UPLOAD,
+            # Its live chats mount DeviceBackend and import_from_folder
+            # (agents/content/v1/runner.py, agents/content/folder_import.py).
+            AgentCapability.ATTACHED_FOLDERS,
         ],
         config_schema=PlanRequest.model_json_schema(),
         # Content writes in the brand's voice from the organic side of the

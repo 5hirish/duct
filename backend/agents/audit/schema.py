@@ -451,7 +451,7 @@ class AuditRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     url: str
-    # Project scoping — when set (and not lead_magnet), report versions persist
+    # Project scoping — when set, report versions persist
     # to the artifact store under this project. None = ephemeral session.
     project_id: str | None = None
     # Persisted-conversation controls (mirror the content agent's semantics).
@@ -480,10 +480,6 @@ class AuditRequest(BaseModel):
     remember: bool = True
     report_mode: ReportMode = ReportMode.freehand
     template_id: str = "seo_v1"
-    # Lightweight lead-magnet (public) audit: forces enrichment off and extended
-    # thinking off, independent of the other tuning params, so the teaser stays
-    # fast. The full app audit leaves this false.
-    lead_magnet: bool = False
     # Onboarding. ``crawl_id`` names a crawl ``/api/audit/prefetch`` already ran
     # while the user was connecting a provider; present and live, the pipeline
     # starts at enrichment instead of crawling again. ``draft_project`` asks the
@@ -546,6 +542,3 @@ class AuditSession(BaseAgentSession):
     report_versions: list[VersionedReport] = field(default_factory=list)
     report_mode: str = "freehand"
     template_id: str = ""
-    # True for the lead-magnet teaser, which runs on Duct's key. Stamped by
-    # routes/agents.py at creation; the messages route caps follow-ups on it.
-    duct_funded: bool = False

@@ -108,7 +108,8 @@ def test_empty_blocks_never_render_as_empty_tags():
     ctx = TurnContext()
     ctx.set("business_context", "")
     ctx.set("user_context", "   ")
-    assert build_turn(context=ctx, request="go").strip() == "<request>\ngo\n</request>"
+    out = build_turn(spec=ContextSpec(current_date=False), context=ctx, request="go")
+    assert out.strip() == "<request>\ngo\n</request>"
 
 
 def test_the_request_falls_back_when_the_user_said_nothing():
@@ -118,7 +119,7 @@ def test_the_request_falls_back_when_the_user_said_nothing():
 
 def test_wrap_request_false_leaves_the_ask_untagged():
     out = build_turn(context=TurnContext(), request="already composed", wrap_request=False)
-    assert out == "already composed"
+    assert out.endswith("</current_date>\n\nalready composed")
 
 
 # ---------------------------------------------------------------------------
@@ -237,3 +238,21 @@ def test_a_resumed_thread_is_told_the_date_again():
     opening = _resumed_opening("And this week?", "")
     assert (date.today() - timedelta(days=1)).isoformat() in opening
     assert opening.endswith("And this week?")
+
+
+def test_every_agent_is_told_the_date_without_asking_for_it():
+    """The default, for an agent nobody has written yet: a caller that sets no
+    date block still gets today's, once, right before the ask."""
+    from datetime import date
+
+    out = build_turn(spec=spec_for("an-agent-nobody-has-written"), context=TurnContext(), request="go")
+    assert out.count("<current_date>") == 1 and date.today().isoformat() in out
+    assert out.index("<current_date>") < out.index("<request>")
+
+
+def test_a_pinned_date_is_kept_and_a_spec_can_switch_it_off():
+    ctx = TurnContext().set("current_date", "<current_date>pinned</current_date>")
+    assert build_turn(context=ctx, request="go").count("<current_date>") == 1
+    assert "pinned" in build_turn(context=ctx, request="go")
+    off = build_turn(spec=ContextSpec(current_date=False), context=ctx, request="go")
+    assert "<current_date>" not in off

@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -9,8 +9,8 @@ and not repeated.
 
 **At a glance**
 
-- Four route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
-  the signed-in shell, `(public)` the token-gated lead-magnet audit.
+- Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
+  the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
   `authorize/`, `open/audit/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
@@ -82,6 +82,7 @@ stay identity-only.
 | `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
 | `execute/` | Change-set review queue: diffs, approve, apply, roll back |
 | `scheduled/` | Runs nobody starts by hand |
+| `editor/` + `[videoId]/` | Editor Studio: a recording on this computer, a cut list a person approves, the render and the publishing kit. Below |
 | `connections/` | The Toolbox |
 | `artifacts/` + `[artifactId]/`, `activity/`, `usage/`, `memory/` | Library, cross-agent feed, usage, memory |
 | `settings/models/`, `settings/profile/`, `settings/agents/` | Tiers, providers and usage; profile; connect your AI agent |
@@ -192,6 +193,83 @@ codes in `lib/schedules.js`.
 - This page and the feed surfaces share `styles/feed.css`: a source is a stone
   in its kind's mosaic colour (`FeedKind.jsx`), and a read is a sieve of kept
   against left-out stones.
+
+### Editor Studio (`editor/`, #599)
+
+A recording stays on the person's computer. The page is the go-between: the
+desktop shell's render helper does everything that touches the file
+(`lib/editorShell.js`), the backend holds the words and the cut list and
+writes the two things a model writes (`lib/editorApi.js`), and
+`hooks/useEditorVideo.js` is the steps in order.
+
+| Step | Who does it | What the page sends on |
+|---|---|---|
+| Transcribe | The helper, on the person's OpenRouter key | The words, to the backend |
+| Propose cuts | One model call in the backend, on the person's key | Nothing: the list comes back |
+| Review | The person, on the transcript | Each edit, saved a moment later |
+| **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
+| Render | The helper | Where the file is inside the folder |
+| Publishing kit | One model call in the backend | Nothing: the kit comes back |
+
+What each screen leads with:
+
+| Screen | Leads with | Then |
+|---|---|---|
+| The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
+| New video | The recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
+| Cut | The transcript with the cuts marked | Apply |
+| Publish | The file, and what the cut came to (`CutStats`) | The kit beside it, chapters included |
+
+- **The list's title is the sentence that matters**: "11 cuts are ready to
+  review" while a list waits, the plain name otherwise. The hero's button is
+  then the one filled button and New video steps down to an outline.
+- **The hero reads a row, never a transcript.** `GET /editor/videos` counts
+  the cuts that are on, by reason, with the seconds of talk they remove
+  (`_cut_counts`), so the list needs no words to draw it.
+- **The shelf is what the person has not started**: recordings in the folders
+  this project's videos came from (two folders at most), minus the ones
+  already videos and Duct's own `.edited` files, newest first. Edit measures
+  the file and goes straight to the proposal.
+- **A recording is told apart by a frame, a length and a date**
+  (`RecordingThumb`), because a folder of screen recordings is a list of
+  names that differ by a timestamp. The helper's `thumbnail` job takes the
+  frame and the length (`glanceRecordings`, twelve recordings a job, kept for
+  the tab); the shell's glob gives the date when asked with `stat`.
+- **A frame never leaves the computer.** It goes from the helper to the page
+  as a `data:` URL and is never sent to the backend, so the browser's list
+  has no pictures. The helper keeps what it made in the folder's
+  `.duct/thumbs`.
+- **Pictures decorate; they never gate.** The page draws from names at once
+  and a picture's box is its final size while the frame is on its way. A
+  helper with no `thumbnail` job (`helperHas`) or a shell that lists no dates
+  gets the same screens without the boxes, never boxes that stay empty.
+- **Apply is the approval and only a click runs it.** Before it nothing is
+  cut. It sends the id of the list the computer compiled, so a list changed
+  in another tab is refused (`stale`) and shown again, never applied unseen.
+- **Gated on the shell's `editorStudio` capability and the helper's own
+  status**, never on `isDesktopShell()`. A browser, or a desktop app from
+  before 0.9.0, gets `EditorDesktopHero` and the project's videos to read.
+  The hero promises what this version does: it says nothing of recording,
+  zooms or posting until they exist. Its picture is the real `CutTranscript`
+  over four invented lines, in an `ExampleFrame` so it reads as an example.
+- **The page never holds a path on the disk.** A recording is a folder grant
+  and a name inside it (`lib/folders.js`); New video lists the folder through
+  the shell's `device_call` glob.
+- **How a word is drawn says what happens to it** (`CutTranscript.jsx`):
+  struck in a dashed box is Duct's suggestion, struck in a solid box is the
+  person's own cut, a dotted underline is a suggestion switched off. Struck
+  text goes and plain text stays, so colour never carries it alone.
+- **A job outlives the page.** The shell runs it, so its id is kept for the
+  tab (`rememberJob`) with what its answer is for. Leaving a render and
+  coming back picks it up; quitting the app stops it, and the card says to
+  keep Duct open.
+- **One primary button, always the next step**: Apply cuts while a list waits,
+  Render once one is applied, none when the file matches the list.
+- **Every failure is a code with a sentence** (`components/editor/copy.js`).
+  The helper's own words (a local path, an OS error) never reach the page.
+- Not here yet, on purpose: recording (#701), the live preview and timeline
+  (#604) and publishing to a channel. The kit's Copy buttons are how a video
+  is published for now.
 
 ### The Toolbox (`connections/`)
 

@@ -155,10 +155,9 @@ def test_connected_data_is_mounted_only_for_an_in_depth_project_audit(crawl_resu
     assert {"FetchData", "ReadConnectorNotes"} <= set(_tool_names(in_depth))
     assert "FetchData" not in _tool_names(quick)
 
-    assert mounts_connected_data(project, lead_magnet=False, crawl_depth="deep")
-    assert not mounts_connected_data(project, lead_magnet=False, crawl_depth="light")
-    assert not mounts_connected_data(project, lead_magnet=True, crawl_depth="deep")
-    assert not mounts_connected_data(None, lead_magnet=False, crawl_depth="deep")
+    assert mounts_connected_data(project, crawl_depth="deep")
+    assert not mounts_connected_data(project, crawl_depth="light")
+    assert not mounts_connected_data(None, crawl_depth="deep")
 
 
 # ---------------------------------------------------------------------------
@@ -489,7 +488,7 @@ def test_the_runner_still_answers_the_call_the_routes_make():
 
     pipeline = inspect.signature(LangChainAuditRunner.run_pipeline).parameters
     assert {"session_id", "url", "business_context", "emit", "report_mode",
-            "template_id", "chat_idle_timeout", "lead_magnet"} <= set(pipeline)
+            "template_id", "chat_idle_timeout"} <= set(pipeline)
 
     resume = inspect.signature(LangChainAuditRunner.run_resume).parameters
     assert {"session_id", "url", "emit", "chat_idle_timeout", "report_mode"} <= set(resume)
@@ -774,14 +773,14 @@ def test_the_audit_thread_is_keyed_on_the_conversation(emitted, monkeypatch):
     assert seen["thread_id"] == str(conversation_id)
 
     ephemeral = BaseAgentSession(
-        session_id="audit-teaser", agent_type="audit_seo",
+        session_id="audit-no-project", agent_type="audit_seo",
         event_queue=asyncio.Queue(), chat_queue=asyncio.Queue(),
     )
     runner._session_loop(
-        object(), object(), ephemeral, emitted, "audit-teaser",
+        object(), object(), ephemeral, emitted, "audit-no-project",
         on_artifact_close=lambda *_a, **_k: None, announce_finish=True,
     )
-    assert seen["thread_id"] == "audit-teaser"
+    assert seen["thread_id"] == "audit-no-project"
 
 
 # ---------------------------------------------------------------------------
@@ -1112,3 +1111,100 @@ async def test_the_system_prompt_carries_the_connector_knowledge(emitted, monkey
     assert knowledge_block(("gsc", "google_ads", "ga4", "gtm")) in with_execution
     # One variant per configuration: no run's own text in it.
     assert with_execution == system_prompt_for("template", "seo_v1", with_data=True, execution=True)
+
+
+# ---------------------------------------------------------------------------
+# What the insights agent had and the audit did not (Dec 2026)
+# ---------------------------------------------------------------------------
+
+async def test_only_an_audit_that_reads_connected_data_reaches_the_persons_own_tools(session, emitted, monkeypatch):
+    import agents.core.mcp_tools as mcp_tools
+    from agents.audit.v1.runner import connected_tools, system_prompt_for
+
+    monkeypatch.setattr(mcp_tools, "user_has_servers", lambda _user: True)
+
+    def mounted(**kw):
+        args = {"user_id": uuid.uuid4(), "with_data": True, **kw}
+        return {t.name for t in connected_tools(session, session.session_id, emitted, **args)}
+
+    assert mounted() == {mcp_tools.LIST_TOOL, mcp_tools.CALL_TOOL}
+    assert not mounted(with_data=False) and not mounted(user_id=None)
+
+    plain = system_prompt_for("template", "seo_v1", with_data=True, execution=True)
+    told = system_prompt_for("template", "seo_v1", with_data=True, execution=True, connected_tools=True)
+    assert mcp_tools.CALL_TOOL not in plain and mcp_tools.CALL_TOOL in told
+
+
+async def test_two_cards_raised_at_once_are_each_answered(session, emitted):
+    """The bridge holds one Future. Two tools pausing in the same step used to
+    replace it, and the first one's answer reached nobody until it timed out."""
+    from agents.core.session import bridge_user_input
+
+    def ask(event):
+        return asyncio.create_task(bridge_user_input(
+            session, session.session_id, event=event, payload={}, emit=emitted, timeout=2,
+        ))
+
+    first, second = ask("first"), ask("second")
+    await _wait_for_event(emitted.events)
+    await asyncio.sleep(0.02)
+    assert [e["event"] for e in emitted.events] == ["first"], "one card on screen at a time"
+    session.answer_future.set_result({"n": 1})
+    assert await first == {"n": 1}
+    while len(emitted.events) < 2:
+        await asyncio.sleep(0.01)
+    session.answer_future.set_result({"n": 2})
+    assert await second == {"n": 2}
+
+
+async def test_the_memory_is_read_while_the_site_is_crawled_and_still_reaches_the_turn(emitted, monkeypatch):
+    import agents.audit.crawl as audit_crawl
+    import agents.audit.v1.runner as v1
+    from agents.audit.schema import AuditBusinessContext
+
+    order, crawled = [], asyncio.Event()
+
+    async def crawl(_url, **_kwargs):
+        order.append("crawl started")
+        await asyncio.sleep(0)
+        crawled.set()
+        return _crawled()
+
+    async def memory():
+        await crawled.wait()          # would wait for ever if the crawl waited for it
+        order.append("memory read")
+        return "<project_memory>they sell kettles</project_memory>"
+
+    llm = RecordingFake(responses=_template_responses())
+    monkeypatch.setattr(audit_crawl, "run_crawl", crawl)
+    monkeypatch.setattr(v1, "resolve_chat_model", lambda *_a, **_k: llm)
+    await asyncio.wait_for(v1.LangChainAuditRunner(api_key="unused-no-network").run_pipeline(
+        session_id=f"offline-audit-{uuid.uuid4()}", url="https://getduct.ai",
+        business_context=AuditBusinessContext(), emit=emitted, report_mode="template",
+        extra_context=asyncio.create_task(memory()),
+    ), timeout=5)
+    assert order == ["crawl started", "memory read"]
+    assert any("they sell kettles" in str(m.content) for m in llm.requests[0]["messages"])
+
+
+async def test_the_composers_tier_lifts_an_audit(emitted, monkeypatch):
+    import routes.agents as agent_routes
+
+    class Stop(Exception):
+        pass
+
+    seen = {}
+
+    def resolve(_job, **kwargs):
+        seen.update(kwargs)
+        raise Stop
+
+    monkeypatch.setattr(agent_routes, "resolve_job_run", resolve)
+    monkeypatch.setattr(agent_routes, "stored_keys_for", lambda _owner: {})
+    with pytest.raises(Stop):
+        await agent_routes._start_seo_audit(f"audit-{uuid.uuid4()}", {
+            "url": "https://getduct.ai", "user_preferences": {"tier": "heavy"},
+        }, emitted)
+    assert seen["tier_override"] == "heavy"
+    # No request path may put a run on Duct's key (the teaser did, #123).
+    assert not seen.get("duct_pays")

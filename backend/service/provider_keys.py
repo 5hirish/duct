@@ -116,6 +116,20 @@ def stored_keys_for(user_id: UUID | None) -> dict[Provider, str]:
         return {}
 
 
+def stored_providers_for(user_id: UUID | None) -> set[Provider]:
+    """Whose keys this user has saved, opening a session only if there is one
+    to open, and empty rather than an error when the database is down: the same
+    two guarantees as ``stored_keys_for``, without decrypting anything."""
+    if user_id is None:
+        return set()
+    try:
+        with next(db_session()) as db:
+            return has_stored_provider_keys(db, user_id)
+    except Exception:
+        logger.warning("provider_keys: could not read which keys are saved", exc_info=True)
+        return set()
+
+
 def has_stored_provider_keys(session: Session, user_id: UUID | None) -> set[Provider]:
     """Which providers have a saved key, without decrypting any of them."""
     if user_id is None:
