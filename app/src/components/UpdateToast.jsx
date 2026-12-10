@@ -26,10 +26,10 @@ import {
   dismiss,
   installUpdate,
   isDismissed,
+  unverifiedMacos,
 } from "@/lib/updater";
 
 export default function UpdateToast() {
-  const { t } = useLingui();
   const [update, setUpdate] = useState(null);
   const [installing, setInstalling] = useState(false);
   const [error, setError] = useState("");
@@ -76,7 +76,17 @@ export default function UpdateToast() {
   }, [update]);
 
   if (!update) return null;
+  return <UpdateNotice update={update} askMacos={unverifiedMacos(update)} installing={installing} error={error} onInstall={onInstall} onDismiss={onDismiss} />;
+}
 
+/**
+ * The prompt itself, apart from when it appears, so /preview can show it.
+ *
+ * @param askMacos  The macOS this release needs, where nothing has checked that
+ *                  this Mac has it (`unverifiedMacos`). Then the button is the answer.
+ */
+export function UpdateNotice({ update, askMacos: needsMacos = null, installing = false, error = "", onInstall, onDismiss }) {
+  const { t } = useLingui();
   const version = update.version;
   return (
     <CornerNotice
@@ -93,6 +103,8 @@ export default function UpdateToast() {
                 <Spinner className="size-3.5" />
                 <Trans>Installing…</Trans>
               </>
+            ) : needsMacos ? (
+              <Trans>I have macOS {needsMacos} or later</Trans>
             ) : (
               <Trans>Restart to update</Trans>
             )}
@@ -106,6 +118,11 @@ export default function UpdateToast() {
       <p className="mt-0.5 text-xs text-muted-foreground">
         <Trans>You’re on {update.currentVersion}. Updating restarts the app.</Trans>
       </p>
+      {needsMacos ? (
+        <p className="mt-2 text-xs">
+          <Trans>This version needs macOS {needsMacos} or later and will not open on an older one. To check yours: Apple menu, About This Mac.</Trans>
+        </p>
+      ) : null}
       {update.notes ? (
         <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">{update.notes}</p>
       ) : null}

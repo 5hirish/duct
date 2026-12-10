@@ -10275,7 +10275,7 @@ msgstr "Ductの仕組み →"
 msgid "How long a typical customer stays — use 1 ÷ churn rate if unsure"
 msgstr "一般的な顧客の滞在期間 — 不明な場合は1 ÷チャーン率を使用"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "Is my data sent anywhere?"
 msgstr "データがどこかに送信されることはありますか？"
 
@@ -10310,7 +10310,7 @@ msgstr "月間新規顧客数"
 msgid "More free calculators"
 msgstr "その他の無料計算ツール"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "No. The math runs in your browser. Nothing is sent or stored."
 msgstr "いいえ。計算はお使いのブラウザ上で実行されます。送信や保存が行われることはありません。"
 
@@ -10383,7 +10383,7 @@ msgstr "これが意味すること"
 msgid "Why does payback ask for gross margin?"
 msgstr "ペイバック期間の計算で売上総利益率が必要な理由は？"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "With the example numbers"
 msgstr "例の数値を使用した場合"
 
@@ -10397,7 +10397,7 @@ msgstr ""
 msgid "Your Results"
 msgstr "結果"
 
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "<0></0> Free tool · No signup required"
 msgstr "<0></0> 無料ツール · サインアップ不要"
 
@@ -10595,14 +10595,45 @@ msgid ""
 msgstr "有料トラフィックの品質は、クリック費用と同じくらい信頼性があります。明確な効率シナリオと予算しきい値でCPCを計算し、スプレッドシートの整理は不要です。"
 
 #: tools/cpm-calculator.html
-msgid "CPM Calculator <0>for media planning</0>"
-msgstr "CPM計算ツール <0>メディアプランニング向け</0>"
+msgid "5,330 at target"
+msgstr "目標CPMで5,330"
+
+#: tools/cpm-calculator.html
+msgid "6.10 to fit the cap"
+msgstr "上限内に収めるには6.10"
+
+#: tools/cpm-calculator.html
+msgid "7.93 CPM"
+msgstr "CPM 7.93"
+
+#: tools/cpm-calculator.html
+msgid "<0><1>Spend</1><2>Impressions</2></0><3>×</3>1,000"
+msgstr "<0><1>費用</1><2>インプレッション数</2></0><3>×</3>1,000"
+
+#: tools/cpm-calculator.html
+msgid "<0>Target CPM × Impressions</0><1>1,000</1>"
+msgstr "<0>目標CPM × インプレッション数</0><1>1,000</1>"
 
 #. meta og:title
 #. meta twitter:title
 #: tools/cpm-calculator.html
-msgid "CPM Calculator — Free Tool by Duct"
-msgstr "CPM計算ツール — Ductの無料ツール"
+msgid "CPM Calculator: Cost per 1,000 Impressions"
+msgstr "CPM計算ツール：1,000インプレッションあたりの費用"
+
+#: tools/cpm-calculator.html
+msgid "CPM calculator. <0>And the CPM your budget allows.</0>"
+msgstr "CPM計算ツール。<0>予算内に収まるCPMも算出。</0>"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "CPM equals spend divided by impressions, times 1,000"
+msgstr "CPMは、費用をインプレッション数で割り、1,000を掛けた値です"
+
+#: tools/cpm-calculator.html
+msgid ""
+"CPM is what 1,000 impressions cost. CPC is what one click costs. A low CPM with few clicks can still mean expensive clicks."
+msgstr ""
+"CPMは1,000インプレッションあたりの費用、CPCは1クリックあたりの費用です。CPMが低くてもクリックが少なければ、クリック単価は高くなることがあります。"
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -10626,14 +10657,26 @@ msgstr "CPM効率をCTR、エンゲージメント品質、および成長トレ
 
 #: tools/cpm-calculator.html
 msgid ""
+"Cost per 1,000 impressions from spend and impressions, plus what the same reach costs at a target CPM and the CPM a budget cap allows."
+msgstr ""
+"費用とインプレッション数から1,000インプレッションあたりの費用を算出します。目標CPMで同じリーチを得た場合の費用と、予算上限内に収まるCPMもわかります。"
+
+#: tools/cpm-calculator.html
+msgid ""
+"Divide what you spent by the impressions you got, then multiply by 1,000. 6,500 spent on 820,000 impressions is a CPM of 7.93."
+msgstr "費用を獲得したインプレッション数で割り、1,000を掛けます。費用6,500でインプレッション数820,000なら、CPMは7.93です。"
+
+#: tools/cpm-calculator.html
+msgid ""
 "Duct reads CPM beside click quality, conversion rate and revenue by channel, and proposes where the reach is worth paying for."
 msgstr "Ductは、クリック品質、コンバージョン率、チャネル別収益とともにCPMを読み取り、どのリーチに費用をかける価値があるかを提案します。"
 
 #. meta description
 #: tools/cpm-calculator.html
 msgid ""
-"Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
-msgstr "広告主および成長チーム向けの無料CPM計算ツール。1,000インプレッションあたりの費用、予測費用、および目標CPMシナリオを即座に計算します。"
+"Free CPM calculator. Enter spend and impressions to get cost per 1,000 impressions, the spend at your target CPM and the CPM a budget cap allows."
+msgstr ""
+"無料のCPM計算ツール。費用とインプレッション数を入力すると、1,000インプレッションあたりの費用、目標CPMでの費用、予算上限内に収まるCPMがわかります。"
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -10646,9 +10689,33 @@ msgid ""
 "Free cost-per-mille calculator for campaign planning and paid media diagnostics."
 msgstr "キャンペーン計画および有料メディア診断のための無料CPM計算ツール。"
 
+#: tools/cpm-calculator.html
+msgid "How CPM is calculated"
+msgstr "CPMの計算方法"
+
+#: tools/cpm-calculator.html
+msgid "How do you calculate CPM?"
+msgstr "CPMはどのように計算しますか？"
+
 #: tools/cpm-calculator.html tools/ctr-calculator.html
 msgid "Impressions"
 msgstr "インプレッション数"
+
+#: tools/cpm-calculator.html
+msgid "Is a CPM of 20 high?"
+msgstr "CPM 20は高いですか？"
+
+#: tools/cpm-calculator.html
+msgid ""
+"It depends on the platform and the audience: LinkedIn usually costs several times what Meta or TikTok does, and a narrow audience costs more than a broad one. The colors in the results (5 and under efficient, above 12 expensive) are a rough guide. Your own CPM last month is the better yardstick."
+msgstr ""
+"プラットフォームとオーディエンスによって異なります。LinkedInは通常、MetaやTikTokの数倍の費用がかかり、狭いオーディエンスは広いオーディエンスより高くなります。結果の色分け（5以下は効率的、12超は高い）はおおよその目安です。前月の自社のCPMと比較するのがより適切な基準です。"
+
+#: tools/cpm-calculator.html
+msgid ""
+"On this calculator, yes: anything above 12 is graded expensive. Whether it is too high depends on what the reach brings back. A CPM of 20 that reaches buyers beats a CPM of 4 that reaches nobody who buys."
+msgstr ""
+"この計算ツールでは高いと判定されます。12を超えるとすべて「高い」になります。高すぎるかどうかは、そのリーチが何をもたらすかによります。購入者に届くCPM 20は、買わない人にしか届かないCPM 4より価値があります。"
 
 #: tools/cpm-calculator.html
 msgid "One CPM, once. The question is whether the reach did anything."
@@ -10659,8 +10726,21 @@ msgid "Projected spend at this target efficiency"
 msgstr "この目標効率での予測費用"
 
 #: tools/cpm-calculator.html
+msgid "Questions about CPM"
+msgstr "CPMに関するよくある質問"
+
+#: tools/cpm-calculator.html
 msgid "Required CPM to stay in budget at current impressions"
 msgstr "現在のインプレッション数で予算内に収めるための必要なCPM"
+
+#: tools/cpm-calculator.html
+msgid "Spend at target"
+msgstr "目標CPMでの費用"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "Spend at target equals target CPM times impressions, divided by 1,000"
+msgstr "目標CPMでの費用は、目標CPMにインプレッション数を掛け、1,000で割った値です"
 
 #: tools/cpm-calculator.html
 msgid "Target CPM (optional)"
@@ -10676,8 +10756,16 @@ msgstr "お客様の通貨での合計キャンペーン費用"
 
 #: tools/cpm-calculator.html
 msgid ""
-"Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
-msgstr "リーチ経済性は、インプレッション費用と同じくらい明確です。明確な予算シナリオと効率しきい値でCPMを計算し、スプレッドシートの整理は不要です。"
+"Use spend and impressions from the same campaigns and the same dates. Mixed sources give a CPM nobody paid."
+msgstr "費用とインプレッション数は、同じキャンペーン・同じ期間のものを使用してください。データソースが混在すると、実際には誰も支払っていないCPMになります。"
+
+#: tools/cpm-calculator.html
+msgid "What is a good CPM?"
+msgstr "良好なCPMの目安は？"
+
+#: tools/cpm-calculator.html
+msgid "What is the difference between CPM and CPC?"
+msgstr "CPMとCPCの違いは何ですか？"
 
 #: tools/ctr-calculator.html
 msgid "2.60% CTR"
@@ -10698,8 +10786,8 @@ msgstr "<0><1>目標クリック数</1><2>インプレッション数</2></0><3>
 #. meta og:title
 #. meta twitter:title
 #: tools/ctr-calculator.html
-msgid "CTR Calculator — Free Tool by Duct"
-msgstr "CTR計算ツール — Ductの無料ツール"
+msgid "CTR Calculator: Click-Through Rate and Formula"
+msgstr "CTR計算ツール：クリック率と計算式"
 
 #: tools/ctr-calculator.html
 msgid "CTR calculator. <0>Plus the rate your goal needs.</0>"
@@ -10743,8 +10831,8 @@ msgstr "Google Adsやオーガニック検索でも使えますか？"
 #. meta description
 #: tools/ctr-calculator.html
 msgid ""
-"Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
-msgstr "マーケターとグロースチーム向けの無料CTR計算ツール。インプレッション数とクリック数を入力すると、クリック率、予測クリック数、必要なリフトが得られます。"
+"Free CTR calculator. Enter clicks and impressions to get your click-through rate, the formula worked through, and the CTR a click goal needs."
+msgstr "無料のCTR計算ツール。クリック数とインプレッション数を入力すると、クリック率、計算式の手順、クリック目標に必要なCTRがわかります。"
 
 #: tools/ctr-calculator.html
 msgid ""
@@ -11953,16 +12041,17 @@ msgstr "DuctはGA4を広告費用、コンバージョン、メールと連携�
 msgid "Fill in Website URL, Source, Medium and Campaign to generate your UTM link."
 msgstr "ウェブサイトURL、ソース、メディア、キャンペーンを入力してUTMリンクを生成してください。"
 
+#. meta description
+#: tools/utm-builder.html
+msgid ""
+"Free UTM builder for Google Analytics 4. Build a campaign URL with a live preview, catch the tagging mistakes that split GA4 reports, and copy the link."
+msgstr ""
+"Google Analytics 4向けの無料UTMビルダー。ライブプレビューでキャンペーンURLを作成し、GA4レポートを分断するタグ付けミスを見つけて、リンクをコピーできます。"
+
 #. meta twitter:description
 #: tools/utm-builder.html
 msgid "Free UTM builder with live URL preview and GA4 compliance validation."
 msgstr "ライブURLプレビューとGA4準拠の検証機能を備えた無料のUTMビルダー。"
-
-#. meta description
-#: tools/utm-builder.html
-msgid ""
-"Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
-msgstr "ライブURLプレビューとGA4準拠の検証機能を備えた無料のUTMビルダー。数秒でUTMキャンペーンリンクを作成してコピーできます。サインアップ不要。"
 
 #: tools/utm-builder.html
 msgid ""
@@ -12047,8 +12136,8 @@ msgstr "UTMビルダー <0>ライブプレビュー付き</0>"
 #. meta og:title
 #. meta twitter:title
 #: tools/utm-builder.html
-msgid "UTM Builder — Free Tool by Duct"
-msgstr "UTMビルダー — Ductによる無料ツール"
+msgid "UTM Builder: Free GA4 Campaign URL Builder"
+msgstr "UTMビルダー：GA4キャンペーンURL作成ツール（無料）"
 
 #: tools/utm-builder.html
 msgid ""
@@ -12436,6 +12525,43 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "CPM Calculator <0>for media planning</0>"
+#~ msgstr "CPM計算ツール <0>メディアプランニング向け</0>"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CPM Calculator — Free Tool by Duct"
+#~ msgstr "CPM計算ツール — Ductの無料ツール"
+
+#. meta description
+#~ msgid ""
+#~ "Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
+#~ msgstr "広告主および成長チーム向けの無料CPM計算ツール。1,000インプレッションあたりの費用、予測費用、および目標CPMシナリオを即座に計算します。"
+
+#~ msgid ""
+#~ "Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
+#~ msgstr "リーチ経済性は、インプレッション費用と同じくらい明確です。明確な予算シナリオと効率しきい値でCPMを計算し、スプレッドシートの整理は不要です。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CTR Calculator — Free Tool by Duct"
+#~ msgstr "CTR計算ツール — Ductの無料ツール"
+
+#. meta description
+#~ msgid ""
+#~ "Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
+#~ msgstr "マーケターとグロースチーム向けの無料CTR計算ツール。インプレッション数とクリック数を入力すると、クリック率、予測クリック数、必要なリフトが得られます。"
+
+#. meta description
+#~ msgid ""
+#~ "Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
+#~ msgstr "ライブURLプレビューとGA4準拠の検証機能を備えた無料のUTMビルダー。数秒でUTMキャンペーンリンクを作成してコピーできます。サインアップ不要。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "UTM Builder — Free Tool by Duct"
+#~ msgstr "UTMビルダー — Ductによる無料ツール"
 
 #~ msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
 #~ msgstr "<0/>ブランドキャンペーンが一時停止されたとき、サインアップは減少しました。ランディングページではありません。"
