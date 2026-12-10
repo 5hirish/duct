@@ -296,6 +296,10 @@ Each is a one-line rule; the module named carries the detail.
 - **Vendors:** a new user-facing vendor key is one `VendorKey`
   (`service/vendor_keys.py`); a request spends the project owner's key, and
   the instance's only where `allow_server_provider_keys()` holds.
+- **A figure in a post has a source**, or the writer sends the draft back once
+  and then names it (`agents/content/claims.py`). What a session was told comes
+  off its thread through `tool_sources_middleware`, and the agent's own words
+  are never in it: a tool that quotes the post back joins `OWN_WORDS`.
 - **Schedulers:** a new one is an adapter, a `PublisherSpec`, a `VendorKey` and
   a transport fake (`service/publishers/__init__.py`). Nothing goes live
   without the person's click.
