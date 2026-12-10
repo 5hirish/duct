@@ -307,12 +307,11 @@ def _owned_session(session_id: str, agent_type: str, user: User | None):
     - ``user_id`` — set by ``create_session`` from the Bearer token. Must match.
     - ``project_id`` — the legacy ``/api/content/*/stream`` entry points create
       sessions directly and never set ``user_id``, so fall back to membership.
-    - neither — let through, as it always was. The anonymous teaser audit
-      was the one route that made such a session, and it is gone (#123): every
-      route that creates one now stamps a user or a project, so nothing in
-      production reaches this branch. It stays open only because a score of
-      tests drive sessions they built with no owner; closing it is its own
-      change.
+    - neither — refused, like any other session that is not the caller's.
+      The anonymous teaser audit was the one route that made such a session,
+      and it is gone (#123): every route that creates one now stamps a user or
+      a project. A session with no handle is one a new route forgot to stamp,
+      and nobody can be shown to own it, so nobody drives it.
 
     Session ids are unguessable, but unguessable is not a permission: an id
     reaches a log, a shared URL, an error report. It should not also be
@@ -331,12 +330,11 @@ def _owned_session(session_id: str, agent_type: str, user: User | None):
         return session
 
     project_id = getattr(session, "project_id", None)
-    if project_id is not None:
-        if user is None:
+    if project_id is None or user is None:
+        raise HTTPException(404, f"Session {session_id!r} not found.")
+    with next(db_session()) as db:
+        if member_role(project_id, user.id, db) is None:
             raise HTTPException(404, f"Session {session_id!r} not found.")
-        with next(db_session()) as db:
-            if member_role(project_id, user.id, db) is None:
-                raise HTTPException(404, f"Session {session_id!r} not found.")
     return session
 
 
