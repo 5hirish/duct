@@ -24,21 +24,75 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.10.0] — unreleased
+
+Duct records your screen. On a Mac with macOS 15 or later, press Record in
+Editor Studio, talk, press Stop, and the recording is ready to cut. You can
+also watch a recording in Duct now, and play it with the cuts skipped before
+anything is cut.
+
 ### Added
 
 - **Record your screen in the desktop app** (#701). On a Mac with macOS 15 or
-  later, Editor Studio has a recorder of its own: pick a screen, a window or
-  an app, and Duct counts down from three and records it with the computer's
-  sound. Stop from the small bar on top, or with ⌘⇧2. Turn your camera and
-  your microphone on and each is saved as a file of its own beside the video.
-  Edit the recording and all of it is cut together: your voice is what Duct
-  reads, and your camera sits in a corner. Duct also notes where you clicked. Only
-  clicks: nothing you type reaches Duct. Everything stays in the folder you chose.
-- **Watch a recording in Editor Studio** (#701). On a Mac, the video's page now
+  later, pick a screen, a window or an app. Duct counts down from three and
+  records it with your computer's sound. Stop from the small bar on top, or
+  with ⌘⇧2. On Windows, Linux or an older Mac, keep using any recorder and
+  save into your folder.
+- **Your voice and your camera are files of their own.** Turn on the
+  microphone or the camera and each is saved beside the video. When you edit
+  the recording, all of it is cut together: Duct reads your voice, and your
+  camera sits in a corner.
+- **Duct can note where you click, and never what you type.** It is off until
+  you allow it in System Settings. For now the clicks are only saved beside
+  the recording. Everything you record stays in the folder you chose.
+- **Watch a recording in Editor Studio** (#701). On a Mac, the video's page
   plays it: seek, mute, change the speed, fill the screen. Once cuts are
   proposed each kind has its own colour on the bar, and "Skip the cuts" plays
-  it without them before anything is cut. Click a time in the transcript to
-  play from there.
+  the recording without them. Click a time in the transcript to play from
+  there.
+
+### Changed
+
+- **Duct for Mac now needs macOS 13 or later** (#701). It was macOS 12. The
+  recorder is built on a part of macOS that starts at 13, and the app carries
+  it on every Mac. If your Mac is on macOS 12, stay on the version you have.
+
+## [0.9.0] — unreleased
+
+Editor Studio turns a recording into a finished video. Duct reads what you
+said, marks what to cut and why, and your own computer renders the video once
+you press Apply. Chats answer a quick question quickly, Home says what needs
+you, and you can point at any part of a report to have it fixed.
+
+### Added
+
+- **Editor Studio: cut a recording by reading it** (#599). Pick a recording
+  from a folder on your computer and how hard to cut: light, medium or heavy.
+  Duct transcribes it and strikes through the fillers, retakes, false starts,
+  habit words, stumbles and early sign-offs it would remove, each with its
+  kind. Click a phrase to keep it, pick more words to cut, or switch a whole
+  kind off. Nothing is cut until you press Apply, and your recording is never
+  changed. You need the desktop app, an OpenRouter key for the transcript and
+  a model for the cuts. It works best on recordings in English.
+- **Your computer renders the video.** The finished file is saved beside the
+  recording, with its sound evened out. The video never goes to Duct. To
+  transcribe, its audio goes to the speech model on your own key, and the
+  words go to the model you picked.
+- **The title, description, chapters and tags come with it.** Duct writes
+  three titles, a description and tags from what is still said after the cuts,
+  each with a copy button. Chapters are checked against what YouTube accepts.
+- **Publish to YouTube from Editor Studio.** With Zernio connected, the
+  finished video goes from your computer to the scheduler and on to your
+  channel. It starts as Private until you choose otherwise, and Duct asks
+  before it sends the first file from a folder.
+- **A new recording is offered when it lands.** Record with any app into a
+  folder Duct watches, and Editor Studio shows the new take the next time you
+  open it, with "Edit it" one click away.
+- **Comment on any part of a report.** Press Comment, click the part you mean
+  and say what is wrong. Duct answers there, about the data in that part.
+- **A report for the question you asked.** When none of the built-in reports
+  answers it, Duct builds one in the chat. "Refresh weekly" runs the same
+  report again with new numbers.
 - **Attach a folder in Content Studio.** In the desktop app Duct reads the
   notes in a folder you attach, and brings a picture or an MP4 from it into the
   post. Where a photo was taken is removed before it is saved.
@@ -61,12 +115,25 @@ published without one. The same script, with no arguments, holds
   own permission, which Duct never asked for. Connecting now asks for it too.
   If you connected Tag Manager before, reconnect it once before publishing
   from Duct; staging a tag and rolling a publish back need nothing new.
+- **An answer shows its last words at once.** In the desktop app and Safari
+  the end of an answer could stay hidden for up to 15 seconds.
+- **Clients under a Google Ads manager account can be picked.** Duct used to
+  list only the manager, which Google refuses to report on.
+- **A change that cannot be applied is never put in front of you.** Duct fixes
+  the proposal first, and fills in the account this project already uses.
+- **Disconnecting your last Google tool also removes Duct from your Google
+  account.** Before, Google went on listing Duct with every permission.
 
 ### Changed
 
-- **Duct for Mac now needs macOS 13 or later** (#701). It was macOS 12. The
-  recorder is built on a part of macOS that starts at 13, and the app carries
-  it on every Mac. If your Mac is on macOS 12, stay on the version you have.
+- **A quick question gets a quick answer.** Ask for one figure and Duct pulls
+  it and says which dates and source it came from, without writing a brief
+  first. A new chat thinks at Balanced unless you chose another setting.
+- **Home is three lists**: what needs you, what is up next, and what is done.
+- **A change to approve shows before and after.** The review screen leads with
+  what will change, says why Duct suggests it, and lets you untick any part.
+- **The work behind an answer folds to one line** once the answer is there,
+  and opens again when you click it.
 - **The chat has no header any more.** The bar above it named the page, the
   mode and a state that nearly always read "Ready". Now the chat says what is
   happening only while something is: working, reconnecting, or waiting for you.
