@@ -439,7 +439,12 @@ export function atempoChain(speed) {
 }
 
 // Every apad states its length (whole_dur): an open-ended apad after amix never ends in ffmpeg 9, even
-// with atrim behind it, and wrote a 350 GB WAV. Audio outputs also carry -t as a backstop.
+// with atrim behind it, and wrote a 350 GB WAV.
+//
+// And no graph below trims. In ffmpeg 9 a piece that an atrim ends, behind two amixes with an atrim after
+// them, can end the whole mix with it: a third of random cuts came out silent after their first piece
+// (2026-12-10, 0.10.0). So an input is read to its length (-t before -i), a piece is silent past its own
+// end because it has faded out, and -t on the output is where the sound stops.
 
 /** Ranges [from, to) laid on a track that starts at output time t0 (s); each piece fades across its joins. Pure. */
 function voiceChains(plan, flacBySource, from, to, t0, inputs) {
@@ -456,7 +461,7 @@ function voiceChains(plan, flacBySource, from, to, t0, inputs) {
     const srcSpan = (dur + tail) * r.speed;
     inputs.push("-ss", String(s(r.srcStart / fps)), "-t", String(s(srcSpan + 0.25)), "-i", flacBySource[r.source]);
     const idx = inputs.filter((x) => x === "-i").length - 1;
-    let c = `[${idx}:a]asetpts=PTS-STARTPTS,${atempoChain(r.speed)}apad=whole_dur=${s(dur + tail)},atrim=end=${s(dur + tail)}${r.mute ? ",volume=0" : ""}`;
+    let c = `[${idx}:a]asetpts=PTS-STARTPTS,${atempoChain(r.speed)}apad=whole_dur=${s(dur + tail)}${r.mute ? ",volume=0" : ""}`;
     if (i > 0) c += `,afade=t=in:d=${s(xf)}`;
     if (!isLast) c += `,afade=t=out:st=${s(dur)}:d=${s(xf)}`;
     c += `,adelay=${Math.round((r.outStart / fps - t0) * 1000)}:all=1[r${i}]`;
@@ -488,7 +493,7 @@ export function voiceGroups(plan) {
 export function voiceGroupGraph(plan, flacBySource, g) {
   const inputs = [];
   const { chains, labels } = voiceChains(plan, flacBySource, g.from, g.to, g.t0, inputs);
-  chains.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=longest,apad=whole_dur=${s(g.dur)},atrim=end=${s(g.dur)}[g]`);
+  chains.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=longest,apad=whole_dur=${s(g.dur)}[g]`);
   return { inputs, graph: chains.join(";") };
 }
 
@@ -513,15 +518,15 @@ export function audioGraph(plan, flacBySource, voiceParts = null) {
     ({ chains, labels: voice } = voiceChains(plan, flacBySource, 0, plan.ranges.length, 0, inputs));
   }
   const vf = plan.voiceFilters ? `,${plan.voiceFilters}` : "";
-  chains.push(`${voice.join("")}amix=inputs=${voice.length}:normalize=0:duration=longest,apad=whole_dur=${total},atrim=end=${total}${vf}[voice]`);
+  chains.push(`${voice.join("")}amix=inputs=${voice.length}:normalize=0:duration=longest,apad=whole_dur=${total}${vf}[voice]`);
 
   const beds = [];
   const fx = [];
   plan.audio.forEach((a, j) => {
     const dur = a.frames / fps;
-    inputs.push("-i", a.file);
+    inputs.push("-t", String(s(dur)), "-i", a.file);
     const idx = inputs.filter((x) => x === "-i").length - 1;
-    let c = `[${idx}:a]aresample=${AUDIO_RATE},aformat=channel_layouts=stereo,atrim=end=${s(dur)},asetpts=PTS-STARTPTS,volume=${a.gainDb}dB`;
+    let c = `[${idx}:a]aresample=${AUDIO_RATE},aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS,volume=${a.gainDb}dB`;
     if (a.fadeIn) c += `,afade=t=in:d=${s(a.fadeIn)}`;
     if (a.fadeOut) c += `,afade=t=out:st=${s(Math.max(0, dur - a.fadeOut))}:d=${s(a.fadeOut)}`;
     c += `,adelay=${Math.round((a.start / fps) * 1000)}:all=1[a${j}]`;
@@ -537,15 +542,15 @@ export function audioGraph(plan, flacBySource, voiceParts = null) {
     // The voice keys the compressor: music dips under speech and comes back up in pauses.
     // The key is level-normalised (dynaudnorm) so a quiet take still crosses the threshold; it only
     // drives the compressor and is never heard.
-    chains.push(`[vkey]dynaudnorm=f=150:g=15,apad=whole_dur=${total},atrim=end=${total}[vkeyp]`);
-    chains.push(`${bed}apad=whole_dur=${total},atrim=end=${total}[bedp]`);
+    chains.push(`[vkey]dynaudnorm=f=150:g=15,apad=whole_dur=${total}[vkeyp]`);
+    chains.push(`${bed}apad=whole_dur=${total}[bedp]`);
     chains.push(`[bedp][vkeyp]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=600[ducked]`);
     mix.push("[ducked]");
   } else {
     chains.push(`[voice]anull[vmain]`);
   }
   mix.push(...fx);
-  chains.push(`${mix.join("")}amix=inputs=${mix.length}:normalize=0:duration=first,atrim=end=${total}[mix]`);
+  chains.push(`${mix.join("")}amix=inputs=${mix.length}:normalize=0:duration=first[mix]`);
   return { inputs, graph: chains.join(";") };
 }
 
@@ -623,6 +628,9 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
   let loudness = null;
   if (!existsSync(mastered)) {
     run([...ag.inputs, ...filterGraphArgs(ag.graph, path.join(work, "audio.graph.txt")), "-map", "[mix]", "-t", String(s(plan.totalFrames / plan.fps)), "-ar", String(AUDIO_RATE), "-c:a", "pcm_s16le", mixed]);
+    // A video that goes quiet part way looks finished, so nobody would know until somebody had watched it.
+    const heard = probe(mixed).duration;
+    if (heard < plan.totalFrames / plan.fps - 0.1) throw new Error(`the sound ended after ${heard.toFixed(1)}s of a ${(plan.totalFrames / plan.fps).toFixed(1)}s video`);
     loudness = masterAudio(mixed, mastered, plan.loudness);
     log(`audio mastered: ${loudness.lufs} LUFS, true peak ${loudness.peak} dBTP`);
   } else {
