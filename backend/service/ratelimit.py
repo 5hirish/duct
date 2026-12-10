@@ -1,8 +1,8 @@
 """Fixed-window limits for the routes that spend before a caller has proven much.
 
-Some routes run before sign-in: guest creation, the lead-magnet capture, the
-OAuth entry points, the crawl prefetch and the audit teaser. Others take a
-user, but a guest is a user anyone can mint. Either way nothing else stands
+Some routes run before sign-in: guest creation, the OAuth entry points and
+the crawl prefetch. Others take a user, but a guest is a user anyone can
+mint. Either way nothing else stands
 between a script and a database row, a crawl of someone's site, or a model
 call on Duct's key. A per-key window is enough: the cost we are bounding is
 ours, not the caller's, and the honest failure is a 429 with a retry time
@@ -16,10 +16,8 @@ Key an address with ``client_address(request)``, never ``request.client.host``,
 which on the hosted API is the proxy in front of it. A guest is a user anyone
 can mint, so a route that spends on a per-user limit carries a per-address one
 beside it. Session starts also cap live sessions per user
-(``agents/core/session.live_session_count``), and the teaser, the one run on
-Duct's key, is held to its lead token, its address and a follow-up budget
-(``routes/agents.py``). ``tests/conftest.py::fresh_rate_limits`` empties every
-window between tests.
+(``agents/core/session.live_session_count``, ``routes/agents.py``).
+``tests/conftest.py::fresh_rate_limits`` empties every window between tests.
 """
 
 from __future__ import annotations

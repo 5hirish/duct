@@ -485,12 +485,12 @@ msgid "{count, plural, one {# change} other {# changes}} on {connector}"
 msgstr "{count, plural, one {# cambio} other {# cambios}} en {connector}"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
-msgstr "{count, plural, one {# solución que podemos generar} other {# soluciones que podemos generar}}"
+#~ msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
+#~ msgstr "{count, plural, one {# solución que podemos generar} other {# soluciones que podemos generar}}"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "{count, plural, one {# fix} other {# fixes}}"
-msgstr "{count, plural, one {# solución} other {# soluciones}}"
+#~ msgid "{count, plural, one {# fix} other {# fixes}}"
+#~ msgstr "{count, plural, one {# solución} other {# soluciones}}"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "{count, plural, one {# post} other {# posts}}"
@@ -2426,8 +2426,8 @@ msgstr "La síntesis de IA finalizó, pero no se generó ningún informe."
 #~ msgstr "Publicaciones de blog redactadas por IA a partir de hallazgos de auditoría."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "AI-ready fixes"
-msgstr "Soluciones listas para IA"
+#~ msgid "AI-ready fixes"
+#~ msgstr "Soluciones listas para IA"
 
 #: src/app/(app)/content/page.jsx
 msgid "all"
@@ -2687,12 +2687,12 @@ msgid "Anything else Duct should know"
 msgstr "Cualquier otra cosa que Duct deba saber"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Anything specific (optional)"
-msgstr "Algo específico (opcional)"
+#~ msgid "Anything specific (optional)"
+#~ msgstr "Algo específico (opcional)"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Anything specific? (optional)"
-msgstr "¿Algo específico? (opcional)"
+#~ msgid "Anything specific? (optional)"
+#~ msgstr "¿Algo específico? (opcional)"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -3176,8 +3176,8 @@ msgid "Back to projects"
 msgstr "Volver a proyectos"
 
 #: src/app/(public)/layout.jsx
-msgid "Back to site"
-msgstr "Volver al sitio"
+#~ msgid "Back to site"
+#~ msgstr "Volver al sitio"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Back to the canvas"
@@ -3882,7 +3882,6 @@ msgid "Cloning a TikTok"
 msgstr "Clonando un TikTok"
 
 #: src/components/artifacts/PinLayer.jsx
-#: src/components/audit/ExecutionOffer.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "Cerrar"
@@ -5248,10 +5247,9 @@ msgid "Does it look good when shared?"
 msgstr "¿Se ve bien al compartirlo?"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
-msgstr "¿No tienes tiempo para arreglar esto? Duct puede ejecutar <0>{totalFixes}</0> de ellos por ti."
+#~ msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
+#~ msgstr "¿No tienes tiempo para arreglar esto? Duct puede ejecutar <0>{totalFixes}</0> de ellos por ti."
 
-#: src/components/audit/ExecutionOffer.jsx
 #: src/components/content/PublishModal.jsx
 #: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
@@ -5259,8 +5257,8 @@ msgid "Done"
 msgstr "Hecho"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "DONE FOR YOU"
-msgstr "HECHO PARA TI"
+#~ msgid "DONE FOR YOU"
+#~ msgstr "HECHO PARA TI"
 
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Doubling down on"
@@ -6151,8 +6149,8 @@ msgid "Executive (CMO, VP, Director)"
 msgstr "Ejecutivo (CMO, VP, Director)"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Expand into new markets"
-msgstr "Expandirse a nuevos mercados"
+#~ msgid "Expand into new markets"
+#~ msgstr "Expandirse a nuevos mercados"
 
 #: src/components/content/PlanChanges.jsx
 #: src/lib/growthReportCopy.js
@@ -6551,8 +6549,8 @@ msgid "Free during the beta, on your own model keys. Recordings and renders stay
 msgstr "Gratis durante la beta, con tus propias claves de modelo. Las grabaciones y los renderizados se quedan en tu equipo."
 
 #: src/app/(public)/layout.jsx
-msgid "Free SEO Audit"
-msgstr "Auditoría SEO gratuita"
+#~ msgid "Free SEO Audit"
+#~ msgstr "Auditoría SEO gratuita"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Free, and no account needed."
@@ -6712,8 +6710,8 @@ msgid "Get a key from {providerName} →"
 msgstr "Obtener una clave de {providerName} →"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "Get a new free audit →"
-msgstr "Obtén una nueva auditoría gratuita →"
+#~ msgid "Get a new free audit →"
+#~ msgstr "Obtén una nueva auditoría gratuita →"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -6729,8 +6727,8 @@ msgid "Get the desktop app →"
 msgstr "Obtén la app de escritorio →"
 
 #: src/components/audit/AuditWorkspace.jsx
-msgid "Get the full audit →"
-msgstr "Obtén la auditoría completa →"
+#~ msgid "Get the full audit →"
+#~ msgstr "Obtén la auditoría completa →"
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "Get your key from {vendor}"
@@ -7034,8 +7032,8 @@ msgid "Hashtags"
 msgstr "Hashtags"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Have Duct execute your fixes"
-msgstr "Haz que Duct ejecute tus correcciones"
+#~ msgid "Have Duct execute your fixes"
+#~ msgstr "Haz que Duct ejecute tus correcciones"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
@@ -7534,8 +7532,8 @@ msgstr "Interrumpida"
 #~ msgstr "Interrumpe rara vez · misma lista de permitidos que Asistido"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "Invalid or expired link"
-msgstr "Enlace inválido o caducado"
+#~ msgid "Invalid or expired link"
+#~ msgstr "Enlace inválido o caducado"
 
 #: src/components/ProjectMembers.jsx
 msgid "Invitation sent to {sentTo}."
@@ -9038,8 +9036,8 @@ msgid "No commands match “{query}”."
 msgstr "Ningún comando coincide con “{query}”."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "No commitment — we’ll scope it and follow up."
-msgstr "Sin compromiso — lo evaluaremos y te contactaremos."
+#~ msgid "No commitment — we’ll scope it and follow up."
+#~ msgstr "Sin compromiso — lo evaluaremos y te contactaremos."
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "No competitor research was returned for this audit."
@@ -9182,8 +9180,8 @@ msgid "No other tag repeats across these posts."
 msgstr "Ninguna otra etiqueta se repite en estas publicaciones."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "No payment now — we’ll scope and quote first."
-msgstr "Ningún pago ahora; primero definiremos el alcance y cotizaremos."
+#~ msgid "No payment now — we’ll scope and quote first."
+#~ msgstr "Ningún pago ahora; primero definiremos el alcance y cotizaremos."
 
 #: src/components/content/AnalyticsView.jsx
 msgid "No pillar-attributed posts yet."
@@ -9942,8 +9940,8 @@ msgid "on its own"
 msgstr "por sí solo"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "On request"
-msgstr "Bajo petición"
+#~ msgid "On request"
+#~ msgstr "Bajo petición"
 
 #. placeholder {0}: meta.attached_to
 #: src/components/workspace/ActivityRow.jsx
@@ -9975,8 +9973,8 @@ msgid "On-page"
 msgstr "En la página"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "On-page content rewrites"
-msgstr "Reescrituras de contenido en la página"
+#~ msgid "On-page content rewrites"
+#~ msgstr "Reescrituras de contenido en la página"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "On: <0>{summary}</0>"
@@ -10817,8 +10815,8 @@ msgstr "Elige los que Duct puede usar, hasta {MAX_MODELS}. Se suman a los select
 #~ msgstr "Retoma donde lo dejaste"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Pick what you’d like done. We’ll scope it and follow up."
-msgstr "Elige lo que te gustaría hacer. Lo definiremos y haremos seguimiento."
+#~ msgid "Pick what you’d like done. We’ll scope it and follow up."
+#~ msgstr "Elige lo que te gustaría hacer. Lo definiremos y haremos seguimiento."
 
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
@@ -12164,8 +12162,8 @@ msgid "Reports, briefs and exports for {projectName}"
 msgstr "Informes, informes y exportaciones para {projectName}"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Request execution"
-msgstr "Solicitar ejecución"
+#~ msgid "Request execution"
+#~ msgstr "Solicitar ejecución"
 
 #: src/lib/onboardingApi.js
 msgid "Request failed ({status})."
@@ -12949,8 +12947,8 @@ msgid "Schema"
 msgstr "Esquema"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Schema, meta titles & descriptions, llms.txt and FAQ markup — generated and ready to paste."
-msgstr "Esquema, meta títulos y descripciones, llms.txt y marcado de preguntas frecuentes — generados y listos para pegar."
+#~ msgid "Schema, meta titles & descriptions, llms.txt and FAQ markup — generated and ready to paste."
+#~ msgstr "Esquema, meta títulos y descripciones, llms.txt y marcado de preguntas frecuentes — generados y listos para pegar."
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "score {score}"
@@ -13153,8 +13151,8 @@ msgid "see more"
 msgstr "ver más"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "See what we’d do"
-msgstr "Ver qué haríamos"
+#~ msgid "See what we’d do"
+#~ msgstr "Ver qué haríamos"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your keys or passwords"
@@ -13257,7 +13255,6 @@ msgstr "Enviar a Duct"
 msgid "Sending the post."
 msgstr "Enviando la publicación."
 
-#: src/components/audit/ExecutionOffer.jsx
 #: src/components/content/PublishModal.jsx
 msgid "Sending…"
 msgstr "Enviando…"
@@ -14495,8 +14492,8 @@ msgid "Thank you"
 msgstr "Gracias"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
-msgstr "Gracias. Nos pondremos en contacto contigo en <0>{contact}</0> para definir el alcance."
+#~ msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
+#~ msgstr "Gracias. Nos pondremos en contacto contigo en <0>{contact}</0> para definir el alcance."
 
 #: src/app/(app)/connections/page.jsx
 #~ msgid "That connection came back incomplete — please try again."
@@ -14549,8 +14546,8 @@ msgid "That didn't save — your selection has been put back. Try again."
 msgstr "Eso no se guardó — tu selección ha sido restaurada. Inténtalo de nuevo."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "That didn’t send — your choices are still here. Try again."
-msgstr "Eso no se envió — tus opciones siguen aquí. Inténtalo de nuevo."
+#~ msgid "That didn’t send — your choices are still here. Try again."
+#~ msgstr "Eso no se envió — tus opciones siguen aquí. Inténtalo de nuevo."
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "That didn’t work."
@@ -14701,8 +14698,8 @@ msgstr "La auditoría"
 #~ msgstr "La auditoría no se inició. Revisa la dirección e inténtalo de nuevo."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
-msgstr "La auditoría corre por nuestra cuenta. Nuestros agentes convierten estos hallazgos en soluciones listas para entregar, para que entregues el trabajo, no solo la lista de tareas."
+#~ msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
+#~ msgstr "La auditoría corre por nuestra cuenta. Nuestros agentes convierten estos hallazgos en soluciones listas para entregar, para que entregues el trabajo, no solo la lista de tareas."
 
 #: src/components/ConnectionBanner.jsx
 msgid "The backend that runs inside the app is not answering. Quitting and reopening Duct restarts it."
@@ -15133,8 +15130,8 @@ msgid "They’ll get an email with a link that works only for this address. Coll
 msgstr "Recibirán un correo electrónico con un enlace que funciona solo para esta dirección. Los colaboradores pueden editar el proyecto y ejecutar agentes; solo tú puedes invitar a personas o eliminarlo."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Thin or weak page and blog copy rewritten for search intent and your keywords."
-msgstr "Contenido de página y blog débil o escaso reescrito para la intención de búsqueda y tus palabras clave."
+#~ msgid "Thin or weak page and blog copy rewritten for search intent and your keywords."
+#~ msgstr "Contenido de página y blog débil o escaso reescrito para la intención de búsqueda y tus palabras clave."
 
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/ComposerDials.jsx
@@ -15171,8 +15168,8 @@ msgid "This artifact has no stored content to render."
 msgstr "Este artefacto no tiene contenido almacenado para renderizar."
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
-msgstr "Este enlace de auditoría ya no es válido. Los enlaces caducan después de 24 horas. Ingresa tu sitio web de nuevo para obtener una nueva auditoría."
+#~ msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
+#~ msgstr "Este enlace de auditoría ya no es válido. Los enlaces caducan después de 24 horas. Ingresa tu sitio web de nuevo para obtener una nueva auditoría."
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "This browser can't save video. Open Duct in Chrome or in the desktop app."
@@ -15259,8 +15256,8 @@ msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in
 msgstr "Esta invitación fue enviada a <0>{invitedEmail}</0>, pero has iniciado sesión como <1>{viewerEmail}</1>."
 
 #: src/components/audit/AuditWorkspace.jsx
-msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
-msgstr "Este es un escaneo rápido. Regístrate para una auditoría más profunda con análisis de la competencia, brechas de palabras clave y un plan de acción priorizado."
+#~ msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
+#~ msgstr "Este es un escaneo rápido. Regístrate para una auditoría más profunda con análisis de la competencia, brechas de palabras clave y un plan de acción priorizado."
 
 #: src/components/LoadError.jsx
 msgid "This is usually temporary — try again in a moment."
@@ -15658,12 +15655,12 @@ msgid "Transcription runs on your OpenRouter key, and there is none on this comp
 msgstr "La transcripción funciona con tu clave de OpenRouter, y no hay ninguna en este equipo. <0>Añade una en Configuración</0>"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
-msgstr "Metadatos traducidos y un mapa hreflang completo para que puedas posicionarte en nuevos mercados."
+#~ msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
+#~ msgstr "Metadatos traducidos y un mapa hreflang completo para que puedas posicionarte en nuevos mercados."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Translation & localization"
-msgstr "Traducción y localización"
+#~ msgid "Translation & localization"
+#~ msgstr "Traducción y localización"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Trend feed"
@@ -16093,8 +16090,8 @@ msgid "Verify & save"
 msgstr "Verificar y guardar"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "Verifying your access…"
-msgstr "Verificando tu acceso…"
+#~ msgid "Verifying your access…"
+#~ msgstr "Verificando tu acceso…"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Verifying…"
@@ -16253,16 +16250,16 @@ msgstr "Esperándote"
 #~ msgstr "Esperando tu respuesta"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Want Duct to execute these fixes for you?"
-msgstr "¿Quieres que Duct ejecute estas correcciones por ti?"
+#~ msgid "Want Duct to execute these fixes for you?"
+#~ msgstr "¿Quieres que Duct ejecute estas correcciones por ti?"
 
 #: src/components/audit/AuditWorkspace.jsx
-msgid "Want the full picture?"
-msgstr "¿Quieres la imagen completa?"
+#~ msgid "Want the full picture?"
+#~ msgstr "¿Quieres la imagen completa?"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Want these done for you? Request execution →"
-msgstr "¿Quieres que se hagan por ti? Solicitar ejecución →"
+#~ msgid "Want these done for you? Request execution →"
+#~ msgstr "¿Quieres que se hagan por ti? Solicitar ejecución →"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "WARN"
@@ -17297,8 +17294,8 @@ msgid "You’re on {0}. Updating restarts the app."
 msgstr "Estás en la versión {0}. Actualizar reinicia la app."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "You're on the list"
-msgstr "Estás en la lista"
+#~ msgid "You're on the list"
+#~ msgstr "Estás en la lista"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "You’re signed in"
@@ -17458,8 +17455,8 @@ msgid "Your edits are still here, but they didn't save. Try again."
 msgstr "Tus ediciones siguen aquí, pero no se guardaron. Intenta de nuevo."
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "your email"
-msgstr "tu correo electrónico"
+#~ msgid "your email"
+#~ msgstr "tu correo electrónico"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."

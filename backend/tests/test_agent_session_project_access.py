@@ -178,7 +178,7 @@ def test_the_resume_controls_go_with_the_scope(db, project, stranger):
 
 
 def test_an_anonymous_audit_runs_unscoped(db, project):
-    """The lead-magnet teaser is anonymous by design and owns no project."""
+    """A caller who is not signed in owns no project."""
     body = _body(project.id)
     agent_routes._scope_body_to_authorized_project(AUDIT, body, None)
     assert "project_id" not in body

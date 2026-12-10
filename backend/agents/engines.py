@@ -364,9 +364,9 @@ def resolve_provider_key(
        says the env file belongs to the user running it, or the call site
        explicitly declared ``duct_pays``
 
-    ``duct_pays`` is for flows Duct deliberately funds — the lead-magnet teaser
-    audit is demand gen, not a customer's run. Pass it as an expression at the
-    call site (``duct_pays=req.lead_magnet``) so the condition stays readable.
+    ``duct_pays`` is for a run Duct deliberately funds: today only the eval
+    script (``scripts/agent_eval.py``); no request path passes it. Pass it as
+    an expression at the call site so the condition stays readable.
 
     ``plan_ok=False`` says this particular call cannot spend a ChatGPT plan,
     whatever the provider would accept elsewhere. Only images pass it today:
@@ -463,7 +463,7 @@ def web_search_key(
     built-in search (``agents/core/web_tools.py``), or "" for no search.
 
     The caller's own Gemini key, header before saved. This instance's only for
-    a run Duct already pays for (the lead-magnet audit) or where the env file is
+    a run Duct already pays for or where the env file is
     the user's own (``allow_server_provider_keys``). Grounded search is billed
     per query, and every audit on the hosted deployment used to search on
     Duct's key whatever key the caller brought.

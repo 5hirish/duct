@@ -51,7 +51,7 @@ and safe to write:
 - **npm only for the Playwright tests** (`site/package.json`, installed by
   `make setup-site`). Nothing a page loads comes from npm.
 - **Runtime config lives in `assets/config.js`** (`DUCT_CONFIG`: the PostHog
-  token and hosts, the API and app URLs, the Turnstile key). The site reads no
+  token and hosts, and the app's URL). The site calls no API and reads no
   environment variables.
 - **Page-specific styles go in an inline `<style>` block** on that page;
   `duct.css` holds only what pages share.

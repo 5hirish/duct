@@ -136,14 +136,6 @@ export const SCREENS = [
     },
   },
   {
-    id: "lead-audit", group: "Front door", title: "Free SEO audit · from the emailed link", route: "/lead/seo-audit", signedOut: true, workspace: true,
-    open: async ({ page, app, story }) => {
-      await page.goto(`${app}/lead/seo-audit?${new URLSearchParams({ token: "lead-solo", url: `https://${story.company.site}` })}`);
-      await page.getByText("Your report is on the right").waitFor({ timeout: 45000 }).catch(() => {});
-      await page.waitForTimeout(1500);
-    },
-  },
-  {
     id: "authorize", group: "Front door", title: "Agent sign-in · consent", route: "/authorize",
     open: async ({ page, app }) => {
       await page.goto(`${app}/authorize?request=r1`, { waitUntil: "domcontentloaded" });
