@@ -34,7 +34,9 @@ ACTIVITY_SOURCES = {"user", "agent", "auto"}
 # profile through the MCP server, which the person should be able to see.
 # "content" is a scheduled post its scheduler failed to publish, and its reason,
 # which the post's card reads back (routes/content.py, _failure_reasons).
-ACTIVITY_CATEGORIES = {"execution", "artifact", "conversation", "connector", "project", "content"}
+# "editor" is a person pressing Apply on a cut list, and a finished render
+# (service/editor.py): the approval itself has no other record.
+ACTIVITY_CATEGORIES = {"execution", "artifact", "conversation", "connector", "project", "content", "editor"}
 
 
 class ActivityLog(SQLModel, table=True):

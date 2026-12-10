@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
