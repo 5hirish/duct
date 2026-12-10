@@ -132,14 +132,16 @@ export const SCREENS = [
     },
   },
   {
-    id: "start-found", group: "Front door", title: "Start · found your site", route: "/start", signedOut: true,
+    id: "start-found", group: "Front door", title: "Start · found your site, and the answer", route: "/start", signedOut: true,
     open: async ({ page, app, story }) => {
       // Typed after hydration: the backend gate holds it, and a value filled
       // into the server's HTML is reset when React takes the field over.
       await page.goto(`${app}/start`, { waitUntil: "networkidle" });
       await page.locator("input").first().fill(story.company.site);
-      await page.getByRole("button", { name: /Read my site/i }).click();
-      await page.getByRole("heading", { name: "Found it." }).waitFor({ timeout: 30000 });
+      await page.getByRole("button", { name: /Check my site/i }).click();
+      // The twelve stones first, then the answer: wait for the card itself.
+      await page.getByRole("heading", { name: /Found it\. Here/ }).waitFor({ timeout: 30000 });
+      await page.getByText("Your link on Google").waitFor({ timeout: 30000 });
     },
   },
   {
