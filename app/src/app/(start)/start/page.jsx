@@ -19,7 +19,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowRight, Check, ClipboardCheck, FolderOpen, Globe, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ClipboardCheck, FolderOpen, Globe, PenLine } from "lucide-react";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
@@ -390,7 +390,7 @@ function StartPageContent() {
               <span><Trans>Reads what a search engine sees</Trans></span>
             </li>
             <li>
-              <Sparkles className="size-4" aria-hidden />
+              <PenLine className="size-4" aria-hidden />
               <span><Trans>Drafts your project from what it finds</Trans></span>
             </li>
             <li>

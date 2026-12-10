@@ -129,12 +129,9 @@ const RULES = [
   },
   {
     id: "no-sparkle-icon",
-    why: "DESIGN.md has listed the sparkle as a tell since the anti-slop table was written, and it still arrived on Editor Studio's kit button on 2026-12-08, because nothing checked. A sparkle says \"AI\" and nothing about what the button does (NN/g, \"The AI sparkles icon problem\").",
-    fix: "An icon for what the control does (PenLine to write, RotateCw to do it again), or no icon. That Duct does the work is said by the label and by what happens next.",
-    re: /\b(?:Sparkles?|WandSparkles|Wand2?)\b(?=[^\n]*(?:lucide-react|\/>|className|size=|aria-hidden))/g,
-    // A burn-down, not an allowlist: the ones outside Editor Studio that were
-    // here when the rule arrived. Lower it when you replace one; it can never go up.
-    budget: 19,
+    why: "DESIGN.md has listed the sparkle as a tell since the anti-slop table was written, and nineteen of them were still in the app on 2026-12-09, because nothing checked. A sparkle says \"AI\" and nothing about what the control does (NN/g, \"The AI sparkles icon problem\").",
+    fix: "An icon for what the control does (PenLine to write or revise, ImagePlus to make an image, Lightbulb for an idea or a guess, RotateCw to do it again), or no icon. That Duct does the work is said by the label and by what happens next.",
+    re: /\b(?:Sparkles?|WandSparkles|Wand2?)\b/g,
     allow: new Map(),
   },
   {
