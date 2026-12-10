@@ -16,6 +16,7 @@ with next(get_session()) as db:
         project_id=UUID(sys.argv[1]),
         post_dir_slug="e2e",
         platforms=["twitter"],
+        post_type="text",
         hook_text="Print the roast date on every bag",
         caption="A best-by date hides it. The roast date does not.",
     )

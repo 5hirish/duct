@@ -45,7 +45,7 @@ export async function liveApi() {
   const python = join(cwd, ".venv/bin/python");
   const dir = mkdtempSync(join(tmpdir(), "duct-e2e-"));
   const file = join(dir, "duct.db");
-  const env = { ...process.env, DUCT_DATA_DIR: dir, DATABASE_URL: `sqlite:///${file}`, POSTHOG_API_KEY: "" };
+  const env = { ...process.env, DUCT_DATA_DIR: dir, DATABASE_URL: `sqlite:///${file}`, UPLOADS_DIR: join(dir, "uploads"), POSTHOG_API_KEY: "" };
   // Only a local install builds its own tables, and the server should run as
   // `make serve-backend` runs it, so the tables come first and on their own.
   execFileSync(python, ["-c", "from db.migrate import ensure_schema; ensure_schema()"], {
