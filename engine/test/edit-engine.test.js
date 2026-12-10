@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, FFMPEG, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
+import { countFrames, FFMPEG, FFPROBE, hasFfmpeg, probe, run, runForLog } from "../lib/ffmpeg.mjs";
 import { atempoChain, audioGraph, fitCrop, planBatches, render, voiceGroupGraph, voiceGroups, zoomCap, zoomExpressions } from "../lib/render.mjs";
 import { analyse } from "../lib/speech.mjs";
 import { buildTimeline, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "../lib/timeline.mjs";
@@ -171,11 +171,46 @@ test.skipIf(!hasFfmpeg())(
   120_000,
 );
 
-test("every apad states its length (an open-ended apad after amix never ends in ffmpeg 9)", () => {
+// Only pieces of a few seconds show it: 0.10.0 gave these cuts their first piece's sound and then silence.
+test.skipIf(!hasFfmpeg())(
+  "every piece is heard, with music and without, however long the pieces are",
+  () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "edit-sound-"));
+    try {
+      const src = path.join(dir, "src.mp4");
+      const bed = path.join(dir, "bed.wav");
+      run(["-f", "lavfi", "-i", "testsrc2=d=40:s=160x90:r=30", "-f", "lavfi", "-i", "anoisesrc=d=40:r=48000:a=0.3:c=pink", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", src]);
+      run(["-f", "lavfi", "-i", "sine=f=220:d=20", bed]);
+      const cuts = [[[0.91, 3.96], [5.92, 10.91]], [[0.91, 3.96], [5.92, 10.91], [12, 16]], [[1, 8], [9, 9.4], [12, 30], [31, 39]]];
+      for (const music of [false, true]) {
+        cuts.forEach((pieces, k) => {
+          const out = path.join(dir, `${k}-${music}.mp4`);
+          const { timeline } = buildTimeline(
+            { fps: 30, sources: { a: { path: src } }, ranges: pieces.map(([start, end]) => ({ source: "a", start, end })), ...(music && { audio: [{ file: bed, at: { sec: 0 }, dur: 4.5, gainDb: -12, role: "music", duck: true }] }) },
+          );
+          const plan = readTimeline(timeline);
+          const { seconds } = render(plan, { out, work: path.join(dir, `w-${k}-${music}`), encoder: "draft", log: () => {} });
+          const levels = plan.ranges.map((r) => {
+            const log = runForLog(["-ss", String(r.outStart / 30 + 0.1), "-t", String(r.frames / 30 - 0.2), "-i", out, "-vn", "-af", "volumedetect", "-f", "null", "-"]);
+            return Number(log.match(/mean_volume: (-?[\d.]+) dB/)?.[1] ?? -91);
+          });
+          expect(Math.min(...levels)).toBeGreaterThan(-40);
+          const sound = execFileSync(FFPROBE, ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "csv=p=0", out], { encoding: "utf8" });
+          expect(Math.abs(Number(sound) - seconds)).toBeLessThan(0.05);
+        });
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+  120_000,
+);
+
+test("every apad states its length and nothing is trimmed inside a graph (either one loses or never ends the sound in ffmpeg 9)", () => {
   const ranges = layoutRanges(Array.from({ length: 30 }, (_, i) => ({ source: "a", start: i * 2, end: i * 2 + 1 })), 30);
   const plan = { fps: 30, totalFrames: 900, crossfadeMs: 30, ranges, audio: [{ start: 0, frames: 900, file: "bed.wav", gainDb: -18, duck: true }] };
   const groups = voiceGroups(plan);
   expect(groups.map((g) => [g.from, g.to])).toEqual([[0, 24], [24, 30]]);
   const graphs = [audioGraph(plan, { a: "a.flac" }).graph, ...groups.map((g) => voiceGroupGraph(plan, { a: "a.flac" }, g).graph)];
-  for (const g of graphs) expect(g).not.toMatch(/apad(?!=whole_dur)/);
+  for (const g of graphs) expect(g).not.toMatch(/apad(?!=whole_dur)|atrim/);
 });

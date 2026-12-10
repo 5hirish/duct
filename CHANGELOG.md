@@ -24,6 +24,20 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-11
+
+Fixes finished videos that went silent part way.
+
+### Fixed
+
+- **A finished video keeps its sound to the end** (#599). In 0.10.0, some cuts
+  came out with the sound of their first piece only and then silence, with no
+  warning. If you made a video with 0.10.0, play it through. If it goes quiet,
+  update, open it in Editor Studio and press Render again on the Publish tab.
+  Your recording and your cuts are not affected.
+- **Duct never hands over a video that has lost its sound.** It checks the
+  sound is as long as the picture, and says the render failed if it is not.
+
 ## [0.10.0] — 2026-12-10
 
 Duct records your screen and turns the recording into a finished video. Press
