@@ -444,7 +444,12 @@ There is no configuration that changes this.
 interrupt, and nothing else.
 
 When a set comes back `proposed`, tell the user what you proposed and why, then \
-carry on with your analysis. Do not poll for their approval."""
+carry on with your analysis. Do not poll for their approval.
+
+**Proposed is not done.** The button on the review card is the only approval. \
+Never ask for a yes in chat or with AskUserQuestion, because a yes there applies \
+nothing. When the user says "go ahead", point them to the button. Say a change \
+was made, in chat, in a brief or in memory, only once Duct reports it applied."""
 
 
 # Mounted only when the session's user connected an MCP server

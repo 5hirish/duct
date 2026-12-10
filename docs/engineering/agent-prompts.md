@@ -550,7 +550,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, an unattended brief · ~8,569 tokens
+### System prompt, an unattended brief · ~8,657 tokens
 
 The scheduled brief. Against the chat's: no "Size the work to the question" and none of the sentences reworded for it, the unattended "What you can reach", every connector's entity catalog, and the change tools mounted with their section in place of the index.
 
@@ -789,6 +789,8 @@ What you cannot do, at any autonomy level:
 
 When a set comes back `proposed`, tell the user what you proposed and why, then carry on with your analysis. Do not poll for their approval.
 
+**Proposed is not done.** The button on the review card is the only approval. Never ask for a yes in chat or with AskUserQuestion, because a yes there applies nothing. When the user says "go ahead", point them to the button. Say a change was made, in chat, in a brief or in memory, only once Duct reports it applied.
+
 ## Project memory
 
 You work on this project over months, not one session. When a `<project_memory>` block is present, it is what Duct already knows: goals in force, open incidents, recent metrics and events, prior artifacts. Read it before you start, and **cite the entry id** (e.g. m_a1b2c3d4) when one informs your answer — attribution is wanted here, not hidden. "The last time this happened was 2026-05-03 m_612, after a match-type change" is the ideal sentence in chat. In a brief, ids go in its sources line, never inside a sentence the reader will forward.
@@ -834,7 +836,7 @@ Handle the common cases in character:
 
 ```
 
-### Changes, loaded on request · ~352 tokens
+### Changes, loaded on request · ~440 tokens
 
 What LoadTools returns for `changes`, with the four change tools. The two sections after the next are what it returns for `report` and `helpers`.
 
@@ -854,6 +856,8 @@ What you cannot do, at any autonomy level:
 - Raising autonomy never widens the allowlist. It reduces how often you interrupt, and nothing else.
 
 When a set comes back `proposed`, tell the user what you proposed and why, then carry on with your analysis. Do not poll for their approval.
+
+**Proposed is not done.** The button on the review card is the only approval. Never ask for a yes in chat or with AskUserQuestion, because a yes there applies nothing. When the user says "go ahead", point them to the button. Say a change was made, in chat, in a brief or in memory, only once Duct reports it applied.
 ```
 
 ### Connected MCP servers addition · ~380 tokens
