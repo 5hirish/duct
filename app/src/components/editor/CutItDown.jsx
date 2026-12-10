@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { KeyRound } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useExpectedCost } from "@/hooks/useExpectedCost";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import LevelPicker from "./LevelPicker";
@@ -19,10 +20,12 @@ import { PROVIDERS_HREF } from "./copy";
  * @param canEdit      False in a browser: the card then only says where it stands.
  * @param needsKey     Whether none of this person's keys can transcribe.
  * @param speech       `speechReady()`'s answer, or null until it is in.
+ * @param seconds      The recording's length, for what it will cost.
  */
-export default function CutItDown({ transcribed, canEdit, needsKey, speech, level, onLevel, onStart }) {
+export default function CutItDown({ transcribed, canEdit, needsKey, speech, seconds, level, onLevel, onStart }) {
   const { t } = useLingui();
   const provider = speech?.label;
+  const cost = useExpectedCost()(speech, seconds, { transcribed });
   return (
     <Card size="sm">
       <div className="flex flex-col gap-1">
@@ -51,7 +54,10 @@ export default function CutItDown({ transcribed, canEdit, needsKey, speech, leve
           <Button className="w-full" onClick={onStart}>
             {transcribed ? <Trans>Propose cuts</Trans> : <Trans>Transcribe and propose cuts</Trans>}
           </Button>
-          {!transcribed && provider && <p className="text-center text-xs text-muted-foreground"><Trans>Transcribed on your {provider} key</Trans></p>}
+          <p className="text-center text-xs text-muted-foreground empty:hidden">
+            {cost && (transcribed ? <Trans>{cost} on your own key</Trans> : <Trans>{cost} in all, transcribed on your {provider} key</Trans>)}
+            {!cost && !transcribed && provider && <Trans>Transcribed on your {provider} key</Trans>}
+          </p>
         </div>
       ))}
     </Card>

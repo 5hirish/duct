@@ -160,3 +160,16 @@ def test_a_stranger_transcribes_nothing():
     with Session(make_sqlite_engine()) as db:
         api = client(db)
         assert api.post("/api/editor/speech", json=BODY).status_code in (401, 403)
+
+
+def test_what_it_will_cost_is_said_before_it_is_spent(person, vendor):
+    """Both steps, per minute of recording. Unknown is None and never zero: a
+    page that cannot say shows no figure at all."""
+    both = person({Provider.OPENROUTER: "o"}).get("/api/editor/speech").json()["usd_per_minute"]
+    assert both["transcribe"] == pytest.approx(0.09 / 60)
+    # Well under a cent a minute of cutting on any priced model, and not nothing.
+    assert 0 < both["cuts"] < 0.05
+    cannot_listen = person({Provider.ANTHROPIC: "sk-ant-api03-x"}).get("/api/editor/speech").json()["usd_per_minute"]
+    assert cannot_listen["transcribe"] is None and cannot_listen["cuts"] > 0
+    assert person().get("/api/editor/speech").json()["usd_per_minute"] == {"transcribe": None, "cuts": None}
+    assert vendor.requests == []

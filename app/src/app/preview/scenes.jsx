@@ -58,6 +58,7 @@ import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import JobProgress from "@/components/editor/JobProgress";
 import NewVideoDialog from "@/components/editor/NewVideoDialog";
 import PublishControls from "@/components/editor/PublishControls";
+import RecordingDrop from "@/components/editor/RecordingDrop";
 import RecordingShelf from "@/components/editor/RecordingShelf";
 import RecordingThumb from "@/components/editor/RecordingThumb";
 import NewTakeNotice from "@/components/editor/NewTakeNotice";
@@ -70,6 +71,7 @@ import { RecordCode, RecordPhase, SourceKind, Track } from "@/lib/recorder";
 import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDED_PATH, RECORDER_PICKS, standInRecorder } from "@/lib/__fixtures__/recorder.mjs";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
+import { keptByWords } from "@/lib/cutTimeline";
 import { notEditedYet } from "@/lib/editor";
 import { glanceId } from "@/hooks/useRecordingGlances";
 import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
@@ -3023,16 +3025,44 @@ const editorNoPlayer = async () => null;
 const editorLost = async () => ({ code: JobCode.NOT_FOUND });
 const editorUnplayable = async () => ({ code: JobCode.FAILED });
 const SPEECH_WORKS_WITH = ["OpenRouter", "Google Gemini", "xAI"];
-const editorHasKey = async () => ({ provider: "google_genai", label: "Google Gemini", works_with: SPEECH_WORKS_WITH });
+const editorHasKey = async () => ({ provider: "google_genai", label: "Google Gemini", works_with: SPEECH_WORKS_WITH, usd_per_minute: { transcribe: 0.19 / 60, cuts: 0.012 } });
 const editorNoKey = async () => ({ provider: null, label: null, works_with: SPEECH_WORKS_WITH });
 
-function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
-  const [video, setVideo] = useState(initial);
-  const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
-  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+// The helper's two answers the live player needs, from the drawn take: its sound
+// as samples, and the pieces a list leaves (the long pauses are still in them).
+const editorListens = async () => {
+  const bytes = await (await fetch(EDITOR_TAKE_MEDIA.video.url)).arrayBuffer();
+  const rate = 24000;
+  const heard = await new OfflineAudioContext(1, rate, rate).decodeAudioData(bytes);
+  const pcm = Int16Array.from(heard.getChannelData(0), (v) => Math.max(-1, Math.min(1, v)) * 32767);
+  return { source: { rate, read: async (offset, length) => new Uint8Array(pcm.buffer.slice(offset, offset + length)) } };
+};
+const editorCompiles = async (video) => {
+  const ranges = keptByWords(video.cut, video.transcript.captions, video.probe.seconds);
+  const cut = ranges.reduce((sum, range) => sum + range.end - range.start, 0);
+  return { fps: 30, ranges, seconds: { source: video.probe.seconds, cut }, counts: {}, chapters: null, chapterProblem: null };
+};
+const editorCannotListen = async () => null;
+const specOf = (cut) => cut && { cuts: cut.cuts.filter((c) => !c.off).map((c) => ({ words: c.words })) };
+
+function DropScene({ busy = false }) {
+  const [here, setHere] = useState(false);
+  useEffect(() => setHere(true), []);
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <RecordingShelf recordings={EDITOR_RECORDINGS.slice(0, 2).map((path) => ({ grant: EDITOR_FOLDER, path }))} total={2} onEdit={() => {}} onBrowse={() => {}} drop />
+      {here && <RecordingDrop over={!busy} busy={busy} />}
+    </div>
+  );
+}
+
+function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
+  const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
+  const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
+  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  return (
+    <div className="app-main w-full bg-background p-6">
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={editorCompiles} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -3050,7 +3080,8 @@ function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLE
 
 // Stable across renders: the dialog lists the folder again whenever its
 // loader changes, so an inline function here would list it for ever.
-const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
+const EDITOR_RECORDED_HERE = [EDITOR_RECORDINGS[0]];
+const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), recorded: EDITOR_RECORDED_HERE, truncated: false });
 const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
 const editorProbe = async () => ({ seconds: 70.3 });
 // The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
@@ -3061,12 +3092,16 @@ const editorCanGlance = () => true;
 const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
 const editorCannotGlance = () => false;
 
-function NewVideoScene({ pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true }) {
+// One file by itself, as the shell from 0.11.0 on a Mac offers it.
+const EDITOR_ADDER = { canChoose: true, canDrop: true, busy: false, failed: false, choose() {}, drop() {} };
+const EDITOR_CHOSEN = { grant: EDITOR_FOLDER, path: EDITOR_RECORDINGS[1] };
+
+function NewVideoScene({ adder, chosen, pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true }) {
   const [open, setOpen] = useState(true);
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
-      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={folders} onCreated={() => setOpen(false)} onRecord={record ? () => setOpen(false) : undefined}
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={folders} onCreated={() => setOpen(false)} onRecord={record ? () => setOpen(false) : undefined} adder={adder} chosen={chosen}
         listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
         probe={editorProbe} askSpeech={speech} />
     </>
@@ -3080,14 +3115,14 @@ function NewVideoScene({ pictures = true, folders = EDITOR_FOLDERS, speech = edi
 function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
   const rows = [EDITOR_NEW, EDITOR_PROPOSED, { ...EDITOR_RENDERED, id: "rendered", title: "Tax pot walkthrough · short cut" }].map(editorSummary);
   const stats = pictures === "none" ? {} : editorStats();
-  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id, stats).map((path) => ({ grant: EDITOR_FOLDER, path, modified: stats[path]?.modified }));
+  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id, stats).map((path) => ({ grant: EDITOR_FOLDER, path, modified: stats[path]?.modified, recorded: pictures !== "none" && EDITOR_RECORDED_HERE.includes(path) }));
   const seen = Object.fromEntries(EDITOR_RECORDINGS.map((path) => [glanceId(EDITOR_FOLDER.grant_id, path), editorGlance(path)]));
   const glances = { seen, looking: {}, none: null }[pictures];
   const glanceOf = (video) => glances?.[glanceId(video.folder.grant_id, video.path)];
   return (
     <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
       <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
-      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} onRecord={() => {}} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} onRecord={() => {}} drop={pictures !== "none"} />
       <div className="flex flex-col gap-3">
         {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
       </div>
@@ -6421,8 +6456,16 @@ export const SCENES = [
     state: "cuts proposed, one switched off, nothing applied",
     group: "Editor Studio",
     title: "Reviewing a cut list on the transcript",
-    note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it with Skip the cuts on to hear the edit before anything is cut. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it: Cut is the edited video before anything is cut or rendered, Original the recording with every cut marked, and going between them keeps the moment. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
     render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-review-old-app",
+    state: "cuts proposed, in the Mac app before 0.11.0",
+    group: "Editor Studio",
+    title: "Reviewing a cut list with the earlier player",
+    note: "The same screen where the desktop app cannot hand over the recording's sound. The player plays the recording and can skip the cuts, with a short gap at each. What to check: nothing moves against editor-review but the player's one switch.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} live={false} />,
   },
   {
     id: "editor-review-no-player",
@@ -6746,16 +6789,33 @@ export const SCENES = [
   },
   {
     id: "editor-first",
-    state: "a Mac that can record, over a computer that cannot",
+    state: "a Mac that can record, a computer that cannot, an app from before one file could be added",
     group: "Editor Studio",
     title: "Editor Studio with nothing in it yet",
-    note: "The first visit: what it does, the ways in, and the transcript with its cuts as an example. Where Duct can record, Record leads and the folder is second; on Windows, Linux or an older macOS the folder is the one way in and is filled. The header has no buttons of its own here, because it would only repeat these. What to check: one filled button in each; the example sits beside the words from 56rem and under them below.",
+    note: "The first visit: what it does, the ways in, and the transcript with its cuts as an example. Where Duct can record, Record leads and one file is second, with the folder a line under them; on Windows, Linux or an older macOS the file is the one way in and is filled, and only a Mac says it can be dropped. The third is the app before 0.11.0: the folder alone. The header has no buttons of its own here, because it would only repeat these. What to check: one filled button in each; the example sits beside the words from 56rem and under them below.",
     render: () => (
       <div className="app-main flex w-full flex-col gap-6 bg-background p-6">
+        <FirstVideo onRecord={() => {}} onAdd={() => {}} onFile={() => {}} drop />
+        <FirstVideo onAdd={() => {}} onFile={() => {}} />
         <FirstVideo onRecord={() => {}} onAdd={() => {}} />
-        <FirstVideo onAdd={() => {}} />
       </div>
     ),
+  },
+  {
+    id: "editor-drop",
+    state: "a file over the page",
+    group: "Editor Studio",
+    title: "Dropping a recording",
+    note: "The whole window takes a drop, the New video dialog included, and one line says what will happen. What to check: it covers the window and not only the page's column; the page behind still reads as the page; nothing here can be clicked.",
+    render: () => <DropScene />,
+  },
+  {
+    id: "editor-drop-adding",
+    state: "a large recording being copied",
+    group: "Editor Studio",
+    title: "Adding a dropped recording",
+    note: "A copy on the same disk is instant, so this is only seen for a file from another one. What to check: the same box in the same place as before the drop.",
+    render: () => <DropScene busy />,
   },
   {
     id: "editor-new-video-first",
@@ -6767,11 +6827,11 @@ export const SCENES = [
   },
   {
     id: "editor-new-video",
-    state: "a folder attached, five recordings, newest first",
+    state: "a folder attached, five recordings, newest first, one just added and picked",
     group: "Editor Studio",
     title: "New video",
-    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings, newest first, each with a frame, its length and when it was made; the page never holds a path on the disk. What to check: the tiles shimmer at their final size and then fill; Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
-    render: () => <NewVideoScene />,
+    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings, newest first, each with a frame, its length and when it was made; the page never holds a path on the disk. What to check: the tiles shimmer at their final size and then fill; Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says about what it will cost once a recording is picked, and what leaves the computer; a recording Duct made says so in place of its file name.",
+    render: () => <NewVideoScene adder={EDITOR_ADDER} chosen={EDITOR_CHOSEN} />,
   },
   {
     id: "editor-new-video-names",

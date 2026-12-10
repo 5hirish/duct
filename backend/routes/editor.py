@@ -34,6 +34,7 @@ from agents.editor import kit as kit_writer
 from agents.editor.schema import CutLevel, CutReason
 from agents.editor.transcript import kept_text
 from agents.engines import JobRun, ProviderKeyRequired, resolve_job_run
+from agents.models import served_model
 from agents.tiers import Job
 from db.session import get_session
 from models.auth import User
@@ -335,6 +336,10 @@ def _model_run(user: User, user_keys: dict) -> JobRun:
     """The model and key a cut list or a kit runs on: the caller's own, by the
     same resolution as every other run (``resolve_job_run``)."""
     _MODEL_CALLS_PER_USER.enforce(str(user.id), _MODEL_CALLS_DETAIL)
+    return _resolve_run(user, user_keys)
+
+
+def _resolve_run(user: User, user_keys: dict) -> JobRun:
     settings = get_model_settings(user.id)
     run = resolve_job_run(
         Job.EDITING,
@@ -450,15 +455,31 @@ def _speaker(user: User, user_keys: dict) -> tuple[speech.Speaker, str] | None:
     return speech.choose(user_keys, stored_keys_for(user.id))
 
 
+def _cuts_usd_per_minute(user: User, user_keys: dict) -> float | None:
+    """About what a cut list costs this person for a minute of recording. Zero
+    on a ChatGPT plan, None when no model is set up or Duct has no price for it."""
+    try:
+        run = _resolve_run(user, user_keys)
+    except ProviderKeyRequired:
+        return None
+    model, plan = served_model(run.provider, run.model, run.api_key)
+    return 0.0 if plan else cut_list.usd_per_minute(model)
+
+
 @router.get("/speech")
 def speech_ready(user: User = Depends(get_current_user), user_keys: dict = Depends(get_user_provider_keys)) -> dict:
     """Which of this person's keys a transcript would run on, and which
-    providers would do when they have none."""
+    providers would do when they have none. ``usd_per_minute`` is about what
+    each step costs per minute of recording, None where that is not known."""
     chosen = _speaker(user, user_keys)
     return {
         "provider": chosen[0].provider.value if chosen else None,
         "label": chosen[0].label if chosen else None,
         "works_with": [s.label for s in speech.SPEAKERS],
+        "usd_per_minute": {
+            "transcribe": chosen[0].usd_per_hour / 60 if chosen else None,
+            "cuts": _cuts_usd_per_minute(user, user_keys),
+        },
     }
 
 

@@ -55,6 +55,10 @@ A recording from Duct's recorder is a take: the video, and the voice and the cam
 
 `cut` is where a cut list becomes ranges. The list says which words go; the helper decides where each join falls, on the audio, so the page never places a cut itself and the same list always gives the same ranges.
 
+`listen` writes down everything heard in a recording as plain samples (16-bit mono, in `.duct/listen/`), so the page can play the edit before anything is rendered. It mixes with the render's own code (`soundOf` in `lib/render.mjs`), because a preview that sounds different from the file is worse than none. It stays under the 200 MB the shell will read out, at a lower rate past an hour, and a file nobody used for two weeks is removed.
+
+The page also runs `cut` after every edit, only to hear the exact joins: it must keep writing nothing but its own cache. The page lays the ranges out by itself, and `app/src/lib/__tests__/cutTimeline.test.js` holds that to `layoutRanges` here.
+
 Three things follow when you change the engine:
 
 - **A new key in `edit.json` is invisible to Duct until `guardEdit` names it**, with its type and range. That is the point: add it there on purpose, with a test for what it refuses.

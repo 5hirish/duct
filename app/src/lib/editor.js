@@ -400,6 +400,19 @@ export function publishIsCurrent(video) {
   return Boolean(video?.publish && renderIsCurrent(video) && video.publish.list_id === video.render.list_id);
 }
 
+/**
+ * About what this recording will cost on the person's own keys, in dollars:
+ * the transcript (unless it is there already) and the cut list. `speech` is
+ * `speechReady()`'s answer. Null where any part of it is not known, because
+ * half a price is a wrong one.
+ */
+export function expectedCost(speech, seconds, { transcribed = false } = {}) {
+  const { transcribe, cuts } = speech?.usd_per_minute || {};
+  const steps = transcribed ? [cuts] : [transcribe, cuts];
+  if (!(seconds > 0) || !steps.every(Number.isFinite)) return null;
+  return steps.reduce((sum, usd) => sum + usd, 0) * (seconds / 60);
+}
+
 /** A job's progress as a share from 0 to 100, or null when the helper has not said. */
 export function percent(progress) {
   const total = Number(progress?.total) || 0;

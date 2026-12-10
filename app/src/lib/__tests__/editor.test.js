@@ -17,6 +17,7 @@ import {
   publishCard,
   publishIsCurrent,
   recordedAt,
+  expectedCost,
   renderIsCurrent,
   renderOut,
   renderRequest,
@@ -315,5 +316,23 @@ describe("a word spelled right", () => {
     const cut = { chapters: [{ word: 0, title: "One" }] };
     expect(chaptersOf({ probe: { seconds: 11 }, cut })).toEqual([]);
     expect(chaptersOf({ probe: { seconds: 70 }, cut })).toHaveLength(1);
+  });
+});
+
+describe("what it will cost", () => {
+  const speech = { usd_per_minute: { transcribe: 0.0015, cuts: 0.01 } };
+
+  it("is both steps for a new recording, and the cut list alone once it is transcribed", () => {
+    expect(expectedCost(speech, 600)).toBeCloseTo(0.115);
+    expect(expectedCost(speech, 600, { transcribed: true })).toBeCloseTo(0.1);
+  });
+
+  it("is nothing at all when any part is not known: half a price is a wrong one", () => {
+    expect(expectedCost({ usd_per_minute: { transcribe: null, cuts: 0.01 } }, 600)).toBe(null);
+    expect(expectedCost({ usd_per_minute: { transcribe: null, cuts: 0.01 } }, 600, { transcribed: true })).toBeCloseTo(0.1);
+    expect(expectedCost(speech, undefined)).toBe(null);
+    // A backend from before prices, and no answer yet.
+    expect(expectedCost({ provider: "xai" }, 600)).toBe(null);
+    expect(expectedCost(null, 600)).toBe(null);
   });
 });

@@ -77,6 +77,8 @@ export const EditorProblem = Object.freeze({
   SCHEDULER_REFUSED: "scheduler_refused",
   UPLOAD_OFFLINE: "upload_offline",
   PUBLISH_FAILED: "publish_failed",
+  // One file was chosen or dropped, and is not a recording or could not be copied.
+  NOT_ADDED: "not_added",
 });
 
 const PHASE_OF_JOB = {

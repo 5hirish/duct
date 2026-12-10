@@ -7,6 +7,9 @@
 //! own dialog (`folder_pick`), so the page can name a grant and never a
 //! directory, and the person can take any grant back (`folder_revoke`).
 //!
+//! A single recording gets in without its folder being granted: it is copied
+//! into the project's own (`add.rs`).
+//!
 //! Three things this module will not do, whatever it is asked: run a program,
 //! delete a file for good, or overwrite one. Those are the reasons the
 //! commands take an op from a fixed list rather than anything like a command
@@ -14,6 +17,7 @@
 //! only after the person's yes on a card in the chat (`backend/agents/core/
 //! device_backend.py` asks; this side carries out).
 
+pub mod add;
 pub mod grants;
 pub mod guard;
 pub mod ops;

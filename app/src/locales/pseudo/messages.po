@@ -298,6 +298,11 @@ msgstr ""
 msgid "{0} from {source}"
 msgstr ""
 
+#. placeholder {0}: clock(now.seconds)
+#: src/components/editor/EditorWorkspace.jsx
+#~ msgid "{0} from {source} · not applied yet"
+#~ msgstr ""
+
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{0} in this thread"
@@ -472,6 +477,18 @@ msgstr ""
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{contentGaps, plural, one {# gap} other {# gaps}}"
+msgstr ""
+
+#: src/components/editor/CutItDown.jsx
+msgid "{cost} in all, transcribed on your {provider} key"
+msgstr ""
+
+#: src/components/editor/CutItDown.jsx
+msgid "{cost} on your own key"
+msgstr ""
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "{cost} on your own model keys. Audio and transcript leave this computer, the video stays."
 msgstr ""
 
 #: src/components/content/PostVideo.jsx
@@ -764,6 +781,10 @@ msgstr ""
 #~ msgid "{issues, plural, one {# error} other {# errors}}"
 #~ msgstr ""
 
+#: src/components/editor/EditorWorkspace.jsx
+msgid "{kept} from {source} · not applied yet"
+msgstr ""
+
 #: src/components/content/FeedSummary.jsx
 msgid "{kept} of {total} kept"
 msgstr ""
@@ -1031,7 +1052,7 @@ msgstr ""
 msgid "{notesLeft, plural, one {# character left} other {# characters left}}"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "{now} of {total}"
 msgstr ""
 
@@ -2144,6 +2165,10 @@ msgstr ""
 #~ msgid "About {0} of talking, plus the long pauses."
 #~ msgstr ""
 
+#: src/hooks/useExpectedCost.js
+msgid "About {price}"
+msgstr ""
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "About a cent an audit with OpenAI."
 msgstr ""
@@ -2278,6 +2303,7 @@ msgid "Add a first comment"
 msgstr ""
 
 #: src/components/connections/ToolboxHero.jsx
+#: src/components/editor/NewVideoDialog.jsx
 msgid "Add a folder"
 msgstr ""
 
@@ -2416,6 +2442,10 @@ msgstr ""
 msgid "Add the folder your recordings are in. Duct reads them there and saves the edit beside them. Nothing uploads."
 msgstr ""
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Add their folder"
+msgstr ""
+
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Add this to <0>~/.codex/config.toml</0>."
 #~ msgstr ""
@@ -2454,6 +2484,10 @@ msgstr ""
 
 #: src/components/models/UsagePanel.jsx
 msgid "Adding it up…"
+msgstr ""
+
+#: src/components/editor/RecordingDrop.jsx
+msgid "Adding your recording"
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
@@ -3972,6 +4006,11 @@ msgstr ""
 msgid "Choose {entity} for {projectName}"
 msgstr ""
 
+#: src/components/editor/FirstVideo.jsx
+#: src/components/editor/StartTile.jsx
+msgid "Choose a file"
+msgstr ""
+
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Choose a folder"
 msgstr ""
@@ -3999,6 +4038,10 @@ msgstr ""
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
+msgstr ""
+
+#: src/components/editor/RecordingShelf.jsx
+msgid "Choose one, or drop it here"
 msgstr ""
 
 #: src/app/(app)/connections/page.jsx
@@ -5067,6 +5110,11 @@ msgstr ""
 msgid "Cut"
 msgstr ""
 
+#: src/components/editor/CutPlayer.jsx
+msgctxt "the edited video, as opposed to the original"
+msgid "Cut"
+msgstr ""
+
 #: src/components/editor/CutPanel.jsx
 msgid "Cut {name}"
 msgstr ""
@@ -5625,6 +5673,10 @@ msgstr ""
 msgid "Drew an image"
 msgstr ""
 
+#: src/components/editor/RecordingDrop.jsx
+msgid "Drop it to edit it"
+msgstr ""
+
 #: src/components/workspace/Attachments.jsx
 msgid "Drop to attach"
 msgstr ""
@@ -5692,6 +5744,10 @@ msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Duct cloud"
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Duct could not add that file. It takes a video or a sound: mp4, mov, m4v, mkv, webm, mp3, m4a or wav."
 msgstr ""
 
 #: src/components/editor/PublishControls.jsx
@@ -6842,6 +6898,10 @@ msgstr ""
 msgid "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 msgstr ""
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "For many recordings"
+msgstr ""
+
 #: src/components/workspace/MemoryRows.jsx
 msgid "Forget"
 msgstr ""
@@ -6976,6 +7036,10 @@ msgstr ""
 msgid "From any folder on this computer"
 msgstr ""
 
+#: src/components/editor/StartTile.jsx
+msgid "From anywhere on this computer"
+msgstr ""
+
 #: src/app/(app)/connections/page.jsx
 msgid "From Clarity → Settings → Data Export"
 msgstr ""
@@ -7022,7 +7086,7 @@ msgstr ""
 #~ msgid "From your work · {span}"
 #~ msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Full screen"
 msgstr ""
 
@@ -7443,6 +7507,10 @@ msgstr ""
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Have Duct execute your fixes"
 #~ msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Have many?"
+msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
@@ -8349,7 +8417,7 @@ msgstr ""
 msgid "Learned"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr ""
@@ -8372,6 +8440,10 @@ msgstr ""
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
+msgstr ""
+
+#: src/hooks/useExpectedCost.js
+msgid "Less than a cent"
 msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
@@ -9240,7 +9312,7 @@ msgstr ""
 msgid "Moved or deleted since it was attached, so chats that had it cannot reach it."
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Mute"
 msgstr ""
 
@@ -11106,6 +11178,14 @@ msgstr ""
 msgid "Or add it by hand"
 msgstr ""
 
+#: src/components/editor/StartTile.jsx
+msgid "Or drop one here"
+msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Or drop one here. Have many?"
+msgstr ""
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or have any other agent send this header to the same address:"
 msgstr ""
@@ -11148,6 +11228,11 @@ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 msgid "Organization settings → Service Accounts → Add. Grant it the project(s) Duct should read. Project tokens and API secrets cannot read the Query API."
+msgstr ""
+
+#: src/components/editor/CutPlayer.jsx
+msgctxt "the recording, as opposed to the cut"
+msgid "Original"
 msgstr ""
 
 #: src/app/(app)/project/[projectId]/page.jsx
@@ -11347,7 +11432,7 @@ msgid "pasted image"
 msgstr ""
 
 #: src/components/artifacts/host/TimeStage.jsx
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr ""
@@ -11598,7 +11683,7 @@ msgid "Plans, briefs and every post are written in it."
 msgstr ""
 
 #: src/components/artifacts/host/TimeStage.jsx
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Play"
 msgstr ""
 
@@ -11606,7 +11691,7 @@ msgstr ""
 msgid "Play from {time}"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Play the recording"
 msgstr ""
 
@@ -12529,7 +12614,12 @@ msgstr ""
 msgid "Recorded {recordedAgo}"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/NewTakeNotice.jsx
+#: src/components/editor/RecordingThumb.jsx
+msgid "Recorded in Duct"
+msgstr ""
+
+#: src/components/editor/PlayerFrame.jsx
 msgid "Recording"
 msgstr ""
 
@@ -13952,7 +14042,7 @@ msgstr ""
 msgid "See your projects and what Duct knows about each"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Seek"
 msgstr ""
 
@@ -14842,7 +14932,7 @@ msgstr ""
 #~ msgid "Spec document (Markdown)"
 #~ msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Speed, now {speed} times"
 msgstr ""
 
@@ -16349,7 +16439,7 @@ msgstr ""
 msgid "this project's memory"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "This recording does not play here. Editing it still works."
 msgstr ""
 
@@ -16872,7 +16962,7 @@ msgstr ""
 #~ msgid "Unlisted: anyone with the link can watch. It is not in search or on your channel."
 #~ msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Unmute"
 msgstr ""
 
@@ -17308,7 +17398,7 @@ msgstr ""
 msgid "Voice rules"
 msgstr ""
 
-#: src/components/editor/RecordingPlayer.jsx
+#: src/components/editor/PlayerFrame.jsx
 msgid "Volume"
 msgstr ""
 
@@ -17698,6 +17788,10 @@ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "What to know about this channel"
+msgstr ""
+
+#: src/components/editor/CutPlayer.jsx
+msgid "What to play"
 msgstr ""
 
 #: src/lib/growthReportCopy.js

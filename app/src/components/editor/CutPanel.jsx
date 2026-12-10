@@ -4,8 +4,8 @@
 // each reason with a switch, so "keep all my habit words" is one click and not
 // forty. A reason's square is the colour its cuts have on the player's bar and
 // around the struck words; pointing at a row picks its cuts out on the bar.
-// Before Apply the time is the words' own; the pauses Duct also shortens are
-// measured on the audio, so the finished length appears once it is applied.
+// The finished length is measured on the audio, pauses and all. Until the
+// helper has (a second after a click), the time is the words' own.
 
 import { Trans, Plural, useLingui } from "@lingui/react/macro";
 import { chaptersOf, clock, cutTotals } from "@/lib/editor";
@@ -18,16 +18,17 @@ import { REASON_ROWS, cutColor } from "./copy";
 /**
  * @param video     The video (its `cut`, `transcript`, `applied`).
  * @param applied   Whether the list on screen is the one applied.
+ * @param compiled  What the helper says the list on screen comes to, applied or not; null until it has.
  * @param onReason  (reason, off) => void: switch a whole reason.
  * @param onLight   (reason or null) => void: the row being pointed at; omit with no player.
  * @param disabled  While a step runs.
  * @param children  The foot of the card: `ProposeAgain`, where the list can be replaced.
  */
-export default function CutPanel({ video, applied, onReason, onLight, disabled, children }) {
+export default function CutPanel({ video, applied, compiled, onReason, onLight, disabled, children }) {
   const { i18n, t } = useLingui();
   const cut = video.cut;
   const totals = cutTotals(cut, video.transcript?.captions);
-  const lengths = applied ? video.applied.compiled.seconds : null;
+  const lengths = applied ? video.applied.compiled.seconds : compiled?.seconds;
   const all = (cut?.cuts || []).reduce((by, c) => ({ ...by, [c.why]: (by[c.why] || 0) + 1 }), {});
   const cuts = totals.on;
   const found = cut?.cuts?.length || 0;
@@ -119,11 +120,11 @@ export function ProposeAgain({ level, onLevel, onPropose, disabled }) {
   );
 }
 
-/** The chapters that came with the list: where each starts once it is applied. */
-export function ChapterList({ video, applied }) {
+/** The chapters that came with the list, and where each starts once `compiled` says. */
+export function ChapterList({ video, compiled }) {
   const chapters = chaptersOf(video);
-  const lines = applied ? video.applied.compiled.chapters : null;
-  const problem = applied ? video.applied.compiled.chapterProblem : null;
+  const lines = compiled?.chapters;
+  const problem = compiled?.chapterProblem;
   if (!chapters.length) return null;
   return (
     <section className="flex flex-col gap-2 border-t pt-4 text-sm">
@@ -142,7 +143,7 @@ export function ChapterList({ video, applied }) {
           <Trans>YouTube would not take these as chapters. It needs three or more, at least ten seconds apart, none starting on a cut word. The cut itself is fine.</Trans>
         </p>
       )}
-      {!applied && (
+      {!compiled && (
         <p className="text-xs text-muted-foreground"><Trans>Their times appear once the cuts are applied.</Trans></p>
       )}
     </section>

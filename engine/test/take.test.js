@@ -2,7 +2,7 @@
 // names the video only, so these drive the helper with the requests the page really sends.
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
@@ -194,3 +194,21 @@ test.skipIf(!ffmpeg)("a camera the plan places goes where the plan says", async 
   const { rect: [x, y, side] } = cornerCamera([640, 360]).states.corner;
   expect(Math.max(...pixel(at(result.out), 0.5, x + side / 2, y + side / 2))).toBeLessThan(30);
 }, 120_000);
+
+test.skipIf(!ffmpeg)("what the page plays while editing is the sound a render cuts: the computer and the voice, on the video's clock", async () => {
+  const { result } = await job("listen", { path: "recordings/a.mp4" });
+  expect(result).toMatchObject({ path: "recordings/a.mp4", rate: 24000 });
+  const samples = statSync(at(result.file)).size / 2;
+  expect(samples / result.rate).toBeCloseTo(SECONDS, 1);
+  // As a file ffmpeg can listen to; the job's own has no header.
+  const heard = at("heard.wav");
+  run(["-f", "s16le", "-ar", String(result.rate), "-ac", "1", "-i", at(result.file), heard]);
+  // The voice sounds for the first 0.6 s of every second of the video, and the computer all through.
+  expect(loud(heard, 1500, 3.1, 3.5)).toBeGreaterThan(-25);
+  expect(loud(heard, 1500, 3.7, 3.95)).toBeLessThan(-45);
+  expect(loud(heard, 440, 3.7, 3.95)).toBeGreaterThan(-35);
+  // Asked again it is the same file, and a path outside the folder is refused like any other.
+  expect((await job("listen", { path: "recordings/a.mp4" })).result).toEqual(result);
+  expect((await job("listen", { path: "../a.mp4" })).code).toBe(1);
+  expect((await job("listen", { path: "recordings/a.mp4", rate: 8 })).error).toMatchObject({ where: "request.rate" });
+});

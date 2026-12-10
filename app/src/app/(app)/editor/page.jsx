@@ -19,8 +19,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Circle, Plus, Square } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
 import FirstVideo from "@/components/editor/FirstVideo";
 import NewTakeNotice from "@/components/editor/NewTakeNotice";
+import RecordingDrop from "@/components/editor/RecordingDrop";
 import NewVideoDialog, { probeRecording } from "@/components/editor/NewVideoDialog";
 import RecordDialog from "@/components/editor/RecordDialog";
 import RecordingShelf, { SHELF_TILES } from "@/components/editor/RecordingShelf";
@@ -32,6 +34,8 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Page, PageHeader, Section } from "@/components/ui/page";
 import { SkeletonList } from "@/components/ui/skeleton";
+import { useAddRecording } from "@/hooks/useAddRecording";
+import { EditorProblem } from "@/hooks/useEditorVideo";
 import { useFolderGrants } from "@/hooks/useFolderGrants";
 import { recordingsHome } from "@/lib/folders";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
@@ -76,7 +80,7 @@ function markSeen(projectId, at) {
 
 /**
  * The recordings in this project's folders that are not a video yet, as
- * `[{ grant, path, modified? }]`, newest first where the shell gives a date.
+ * `[{ grant, path, modified?, recorded? }]`, newest first where the shell gives a date.
  * Empty until the shell has answered, and where it cannot (a folder since
  * revoked): the shelf is a shortcut, never the only way in, so a folder that
  * does not answer is left out without a word.
@@ -104,8 +108,8 @@ function useNotEditedYet(rows, grants, enabled, tick = 0) {
     Promise.all(
       wanted.split(",").map(async (grantId) => {
         const grant = grants.find((g) => g.grant_id === grantId);
-        const { files, stats = {} } = await listRecordings(grantId).catch(() => ({ files: [] }));
-        return notEditedYet(files, rows, grantId, stats).map((path) => ({ grant, path, modified: stats[path]?.modified }));
+        const { files, stats = {}, recorded = [] } = await listRecordings(grantId).catch(() => ({ files: [] }));
+        return notEditedYet(files, rows, grantId, stats).map((path) => ({ grant, path, modified: stats[path]?.modified, recorded: recorded.includes(path) }));
       }),
     ).then((lists) => alive && setFound(lists.flat().sort((a, b) => (b.modified || 0) - (a.modified || 0))));
     return () => {
@@ -139,6 +143,19 @@ export default function EditorPage() {
   // The grant of this project's own recordings folder, once Record has asked for it.
   const [home, setHome] = useState(null);
   const recording = useRecorder(recorder);
+
+  // One recording from anywhere: New video opens with it picked, so how hard to
+  // cut is still the person's to say.
+  const [chosen, setChosen] = useState(null);
+  const adder = useAddRecording({
+    project: getProjectById(projectId)?.name,
+    onAdded: async (added) => {
+      await folders.refresh();
+      setChosen(added);
+      setRecordOpen(false);
+      setAdding(true);
+    },
+  });
 
   const load = useCallback(async (id) => {
     try {
@@ -344,6 +361,9 @@ export default function EditorPage() {
     if ((folders?.grants || []).some((g) => g.available) || (await folders.add())) setAdding(true);
   }
 
+  // Not while one is being opened, or recorded: the page is about to change under the drop.
+  const droppable = ready && adder.canDrop && Boolean(projectId) && !recordingNow && !measuring;
+
   const cuts = waiting?.cuts?.on || 0;
   const videos = <Plural value={count} one="# video" other="# videos" />;
 
@@ -374,6 +394,8 @@ export default function EditorPage() {
         )}
       />
       {dialog}
+      <RecordingDrop enabled={droppable} busy={adder.busy} onDrop={adder.drop} />
+      <EditorProblemNotice problem={adder.failed && !adding ? { step: "add", code: EditorProblem.NOT_ADDED } : null} onRetry={adder.canChoose ? adder.choose : undefined} />
       {noEditor && <EditorDesktopHero outdated={isDesktopShell()} />}
       {helper && !ready && !noEditor && (
         <p role="status" className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
@@ -414,6 +436,7 @@ export default function EditorPage() {
               onEdit={edit}
               onBrowse={() => setAdding(true)}
               onRecord={record}
+              drop={droppable}
             />
           )}
           {list && (waiting || recordings.length > 0 ? <Section title={waiting ? t`Other videos` : t`Videos`}>{list}</Section> : list)}
@@ -428,10 +451,19 @@ export default function EditorPage() {
           problem={shelfProblem}
           onEdit={edit}
           onBrowse={() => setAdding(true)}
-              onRecord={record}
+          onRecord={record}
+          drop={droppable}
         />
       ) : (
-        ready && <FirstVideo onRecord={recorder ? openRecord : undefined} onAdd={addRecordings} disabled={!projectId || recordingNow} />
+        ready && (
+          <FirstVideo
+            onRecord={recorder ? openRecord : undefined}
+            onAdd={addRecordings}
+            onFile={adder.canChoose ? adder.choose : undefined}
+            drop={adder.canDrop}
+            disabled={!projectId || recordingNow || adder.busy}
+          />
+        )
       )}
 
       {ready && projectId && recorder && (
@@ -449,7 +481,12 @@ export default function EditorPage() {
       {ready && projectId && (
         <NewVideoDialog
           open={adding}
-          onOpenChange={setAdding}
+          onOpenChange={(open) => {
+            setAdding(open);
+            if (!open) setChosen(null);
+          }}
+          chosen={chosen}
+          adder={adder}
           projectId={projectId}
           folders={folders}
           onRecord={record}

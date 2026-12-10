@@ -292,6 +292,7 @@ const RULES = [
       ["components/ui/sheet.tsx", "the primitive's own overlay"],
       ["components/ui/alert-dialog.tsx", "the primitive's own overlay"],
       ["app/preview/system.jsx", "a scene note naming the anti-pattern"],
+      ["components/editor/RecordingDrop.jsx", "not a dialog: a hint shown while a file is dragged over the window, portalled to the body, that takes no click and no focus"],
     ]),
   },
   {
