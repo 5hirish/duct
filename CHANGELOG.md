@@ -31,6 +31,11 @@ published without one. The same script, with no arguments, holds
   post. Where a photo was taken is removed before it is saved.
 - **The SEO audit uses the tools you connected.** An SEO or analytics tool
   connected to Duct now reaches an in-depth audit, as it already did insights.
+- **Three new free calculators on the site.** A break-even ROAS calculator
+  says the ROAS where your ads stop losing money; a Google Ads budget
+  calculator works back from the customers you want to a daily budget; a
+  Facebook ads cost calculator carries your CPM and click rate to what one
+  customer costs. Each answers in a sentence first, then the numbers.
 
 ### Fixed
 
