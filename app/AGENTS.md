@@ -78,12 +78,12 @@ before changing a route's flow, layout or copy.
 |---|---|
 | `(start)/start` | Onboarding: the audit is the onboarding. Mints a guest; writes nothing until the site card is confirmed |
 | `(auth)/` | The front door: the free audit (wide half), sign-in (narrow half); `desktop-auth/` relays OAuth codes to the shell |
-| `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
 | `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
+| `(app)/editor/[videoId]` | Editor Studio: a recording on this computer, a cut list a person approves, the render and its publishing kit |
 | `(app)/connections` | The Toolbox (the old name stays: OAuth callbacks and the shell's deep link land there) |
 | `(app)/artifacts`, `activity`, `usage`, `memory` | Library, cross-agent feed, usage, memory |
 | `(app)/settings/models`, `profile`, `agents` | Tiers and providers; profile; connect your AI agent |

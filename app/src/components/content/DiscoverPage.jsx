@@ -9,6 +9,7 @@ import {
   Hash,
   Heart,
   Images,
+  Lightbulb,
   MessageCircle,
   Music2,
   Play,
@@ -16,7 +17,6 @@ import {
   RotateCcw,
   Search,
   Share2,
-  Sparkles,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -83,7 +83,7 @@ function DiscoverHeader({ aside }) {
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Sparkles className="h-4 w-4 text-brand" /> <Trans>Discover what&apos;s working</Trans>
+          <TrendingUp className="h-4 w-4 text-brand" aria-hidden="true" /> <Trans>Discover what&apos;s working</Trans>
         </h2>
         <p className="mt-0.5 max-w-prose text-xs text-muted-foreground">
           <Trans>
@@ -359,7 +359,7 @@ export function DiscoverGate({ isOwner = true }) {
       benefits={[
         { icon: Search, title: t`Search your niche`, text: t`The top posts for any hashtag, ranked by plays, saves or engagement.` },
         { icon: Bookmark, title: t`Save what's worth studying`, text: t`A saved post keeps its slides and numbers, so they're there when you plan.` },
-        { icon: Sparkles, title: t`Topics from real winners`, text: t`The research agent cites what you saved when it proposes topics.` },
+        { icon: Lightbulb, title: t`Topics from real winners`, text: t`The research agent cites what you saved when it proposes topics.` },
       ]}
       action={<ApifyGateAction isOwner={isOwner} />}
       footnote={t`Searches run on your own Apify account, so the scraping is billed to you. The same search again within 30 minutes costs nothing.`}

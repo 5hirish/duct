@@ -178,7 +178,7 @@ def live_session_count(user_id: Any) -> int:
     """How many registered sessions belong to ``user_id``.
 
     Ownership is the ``user_id`` routes/agents.py stamps at creation. A session
-    without one — the legacy content streams, the anonymous teaser — belongs to
+    without one — the legacy content streams — belongs to
     nobody and is never counted, and neither is anything for a None user.
     """
     if user_id is None:

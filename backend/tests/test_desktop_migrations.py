@@ -129,6 +129,36 @@ def test_legacy_create_all_install_is_adopted_and_upgraded(clean_env, tmp_path):
             " created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,"
             " CONSTRAINT uq_content_social_links_project_account UNIQUE (project_id, external_account_id))"
         ))
+        # A later migration drops these two (#123). Today's models no longer
+        # build them, so the legacy state gets them back as they shipped, with
+        # a row in each: an install that ran the gated audit has both.
+        conn.execute(sa.text(
+            "CREATE TABLE lead_magnets (id CHAR(32) NOT NULL PRIMARY KEY, email VARCHAR NOT NULL,"
+            " website_url VARCHAR NOT NULL, magnet_type VARCHAR NOT NULL, access_token VARCHAR NOT NULL,"
+            " created_at DATETIME NOT NULL, report_json JSON, report_generated_at DATETIME,"
+            " email_sent_at DATETIME, CONSTRAINT lead_magnets_access_token_key UNIQUE (access_token))"
+        ))
+        conn.execute(sa.text("CREATE UNIQUE INDEX ix_lead_magnets_access_token ON lead_magnets (access_token)"))
+        conn.execute(sa.text("CREATE INDEX ix_lead_magnets_email ON lead_magnets (email)"))
+        conn.execute(sa.text(
+            "CREATE INDEX ix_lead_magnets_report_generated_at ON lead_magnets (report_generated_at)"
+        ))
+        conn.execute(sa.text(
+            "CREATE TABLE execution_interest (id CHAR(32) NOT NULL PRIMARY KEY, lead_magnet_id CHAR(32) NOT NULL"
+            " REFERENCES lead_magnets (id), email VARCHAR NOT NULL, website_url VARCHAR NOT NULL,"
+            " services JSON NOT NULL, finding_ids JSON, note VARCHAR, created_at DATETIME NOT NULL)"
+        ))
+        conn.execute(sa.text(
+            "CREATE INDEX ix_execution_interest_lead_magnet_id ON execution_interest (lead_magnet_id)"
+        ))
+        conn.execute(sa.text(
+            "INSERT INTO lead_magnets (id, email, website_url, magnet_type, access_token, created_at)"
+            " VALUES ('a', 'lead@example.com', 'https://example.com', 'seo_audit', 'tok', '2026-06-01')"
+        ))
+        conn.execute(sa.text(
+            "INSERT INTO execution_interest (id, lead_magnet_id, email, website_url, services, created_at)"
+            " VALUES ('b', 'a', 'lead@example.com', 'https://example.com', '[]', '2026-06-02')"
+        ))
 
     assert "alembic_version" not in set(inspect(engine).get_table_names())
     assert "memory_paused" not in _columns(engine, "projects")
@@ -164,6 +194,8 @@ def test_legacy_create_all_install_is_adopted_and_upgraded(clean_env, tmp_path):
     assert {"publisher", "publisher_post_id", "publisher_metrics_id"} <= posts
     assert "publisher" in _columns(engine, "content_social_links")
     assert not {"tiktok_title", "tiktok_url"} & posts
+    # The gated audit's two tables are gone, rows and all.
+    assert not {"lead_magnets", "execution_interest"} & set(inspect(engine).get_table_names())
     assert _stamped_revision(engine) is not None
 
 

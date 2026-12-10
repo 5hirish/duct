@@ -1,4 +1,4 @@
-"""Branded PDF report generator for Duct SEO audit lead emails.
+"""Branded PDF report generator for a stored Duct SEO audit.
 
 Reads from AuditReport / StructuredAuditData JSON (the same source as AuditReportV1
 on the frontend) so content is always consistent. Renders using reportlab — pure Python,
@@ -106,7 +106,7 @@ def _styles() -> dict[str, ParagraphStyle]:
 def generate_report_pdf(report_json: dict[str, Any]) -> bytes:
     """Build a branded Duct PDF from an AuditReport JSON dict.
 
-    Accepts the full AuditReport dict (as stored in lead_magnets.report_json).
+    Accepts the full AuditReport dict (an audit artifact's ``structured_json``).
     Extracts StructuredAuditData from the ``structured_data`` key when present;
     falls back to treating the dict itself as StructuredAuditData (future-proofing).
     Returns raw PDF bytes.

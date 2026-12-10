@@ -1,17 +1,11 @@
 <!DOCTYPE html>
-
-<!-- EXPERIMENT: URL first, email second. The visitor gives a URL before anything is asked of
-     them, watches the scan, then trades an email for the report they can already see. Hypothesis:
-     a lead who has seen their own domain in the scanner converts at a higher rate than one asked
-     for an email cold. Measured by seo_audit_scan → seo_audit_lead in GTM. -->
-
 <html lang="ja">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="/assets/apple-icon.svg"/>
-<title>無料SEO監査 — ランキングを妨げている原因を正確に把握 | Duct</title>
+<title>サイトがGoogleに表示されない理由がわかる無料SEOチェック</title>
 <link rel="canonical" href="https://getduct.ai/ja/seo-audit"/>
 <!-- hreflang:start -->
 <link rel="alternate" hreflang="x-default" href="https://getduct.ai/seo-audit"/>
@@ -28,977 +22,475 @@
 <meta property="og:locale:alternate" content="de_DE"/>
 <meta property="og:locale:alternate" content="zh_CN"/>
 <!-- hreflang:end -->
-<meta name="description" content="URLを貼り付けるだけで、数分で実際のSEO監査結果が得られます。スコア、ページ上のすべての問題、そして修正順序。無料、アカウント不要、オープンソース。"/>
+<meta name="description" content="アドレスを貼り付けると、Googleがサイトを見つけて読めるかが約10秒でわかります。12項目のチェックと、それぞれの修正方法。無料、アカウント不要、メール不要です。"/>
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://getduct.ai/ja/seo-audit"/>
-<meta property="og:title" content="無料SEO監査 — ランキングを妨げている原因を正確に把握"/>
-<meta property="og:description" content="URLを貼り付け、クロールを監視し、レポートを入手：スコア、各ページの問題点、修正の順序。無料、オープンソース、アカウント不要です。"/>
+<meta property="og:title" content="あなたのサイトがGoogleに表示されないのはなぜ？"/>
+<meta property="og:description" content="Googleがあなたのサイトをどう見ているか、何を直せばよいかがわかる無料チェック。約10秒、アカウント不要、メール不要です。"/>
 <meta property="og:image" content="https://getduct.ai/assets/og/seo-audit.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="無料SEO監査 — ランキングを妨げている原因を正確に把握"/>
-<meta name="twitter:description" content="数分であなたのサイトの本格的なSEO監査: スコア、ページ上の問題点、修正順序。無料、アカウント不要、オープンソース。"/>
+<meta name="twitter:title" content="あなたのサイトがGoogleに表示されないのはなぜ？"/>
+<meta name="twitter:description" content="Googleがあなたのサイトをどう見ているか、何を直せばよいかがわかる無料チェック。約10秒、アカウント不要、メール不要です。"/>
 <meta name="twitter:image" content="https://getduct.ai/assets/og/seo-audit.jpg"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
-<!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"クッキーについて、正直に","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"PostHogを使用して、どのページでサインアップが発生し、Ductがどこでユーザーの妨げになっているかを確認します。これには、入力されたすべての情報が非表示にされた訪問のリプレイも含まれます。拒否するとPostHogはオフになり、Ductはまったく同じように機能します。Google Analyticsも訪問数をカウントし、どちらを選択しても独自のクッキーを設定します。データを販売することはありません。","Privacy Policy":"プライバシーポリシー","Decline":"拒否する","Accept":"同意する","{n} stars on GitHub":"GitHubで{n}個のスター","UTM Builder":"UTMビルダー","SaaS Metrics Benchmark Calculator":"SaaSメトリクスベンチマーク計算ツール","Weekly Marketing Brief Generator":"週次マーケティングブリーフ生成ツール","CAC / LTV Calculator":"CAC / LTV計算ツール","MRR Growth Rate Calculator":"MRR成長率計算ツール","Engagement Rate Calculator":"エンゲージメント率計算ツール","CTR Calculator":"CTR計算ツール","CPM Calculator":"CPM計算ツール","CPC Calculator":"CPC計算ツール","CPA Calculator":"CPA計算ツール","Marketing ROI Calculator":"マーケティングROI計算ツール","ROAS Calculator":"ROAS計算ツール","Break-Even ROAS Calculator":"損益分岐ROAS計算ツール","Google Ads Budget Calculator":"Google Ads予算計算ツール","Facebook Ads Cost Calculator":"Facebook広告費計算ツール","Open navigation menu":"ナビゲーションメニューを開く","Close navigation menu":"ナビゲーションメニューを閉じる","Menu":"メニュー","Free Tools":"無料ツール","Solutions":"ソリューション","Download Duct ↓":"Ductをダウンロード ↓","Language":"言語","Enlarged screenshot":"拡大されたスクリーンショット","Close":"閉じる","Fit to screen":"画面に合わせる","Zoom in":"ズームイン","Enlarge":"拡大","Universal · Apple silicon and Intel":"ユニバーサル · AppleシリコンおよびIntel","Windows 10 and later":"Windows 10以降","Runs on any distribution":"あらゆるディストリビューションで動作します","Debian and Ubuntu":"DebianとUbuntu","Download ↓":"ダウンロード ↓","Download for {label} ↓":"{label}版をダウンロード ↓","Example numbers. Change any field and calculate again for yours.":"数値例です。任意のフィールドを変更して、ご自身の数値で再計算してください。"};</script>
+<!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"クッキーについて、正直に","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"PostHogを使用して、どのページでサインアップが発生し、Ductがどこでユーザーの妨げになっているかを確認します。これには、入力されたすべての情報が非表示にされた訪問のリプレイも含まれます。拒否するとPostHogはオフになり、Ductはまったく同じように機能します。Google Analyticsも訪問数をカウントし、どちらを選択しても独自のクッキーを設定します。データを販売することはありません。","Privacy Policy":"プライバシーポリシー","Decline":"拒否する","Accept":"同意する","{n} stars on GitHub":"GitHubで{n}個のスター","UTM Builder":"UTMビルダー","SaaS Metrics Benchmark Calculator":"SaaSメトリクスベンチマーク計算ツール","Weekly Marketing Brief Generator":"週次マーケティングブリーフ生成ツール","CAC / LTV Calculator":"CAC / LTV計算ツール","MRR Growth Rate Calculator":"MRR成長率計算ツール","Engagement Rate Calculator":"エンゲージメント率計算ツール","CTR Calculator":"CTR計算ツール","CPM Calculator":"CPM計算ツール","CPC Calculator":"CPC計算ツール","CPA Calculator":"CPA計算ツール","Marketing ROI Calculator":"マーケティングROI計算ツール","ROAS Calculator":"ROAS計算ツール","Break-Even ROAS Calculator":"損益分岐ROAS計算ツール","Google Ads Budget Calculator":"Google Ads予算計算ツール","Facebook Ads Cost Calculator":"Facebook広告費計算ツール","Open navigation menu":"ナビゲーションメニューを開く","Close navigation menu":"ナビゲーションメニューを閉じる","Menu":"メニュー","Free Tools":"無料ツール","Solutions":"ソリューション","Download Duct ↓":"Ductをダウンロード ↓","Language":"言語","Enlarged screenshot":"拡大されたスクリーンショット","Close":"閉じる","Fit to screen":"画面に合わせる","Zoom in":"ズームイン","Enlarge":"拡大","Universal · Apple silicon and Intel":"ユニバーサル · AppleシリコンおよびIntel","Windows 10 and later":"Windows 10以降","Runs on any distribution":"あらゆるディストリビューションで動作します","Debian and Ubuntu":"DebianとUbuntu","Download ↓":"ダウンロード ↓","Download for {label} ↓":"{label}版をダウンロード ↓","Example numbers. Change any field and calculate again for yours.":"数値例です。任意のフィールドを変更して、ご自身の数値で再計算してください。","Enabled":"有効","Paused":"一時停止中","Search campaign":"検索キャンペーン","Cost":"費用","Sign-ups":"サインアップ","Stop this one":"これを止める","New subscription":"新規サブスクリプション","$29.00 a month":"月額29.00ドル","now":"たった今","$1,500 a month":"月1,500ドル","what you spend on ads":"広告に使っている金額","Your blog":"あなたのブログ","14 new paying customers this month":"今月の新規有料顧客14人"};</script>
 <script src="/assets/config.js"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","inLanguage":"ja","name":"Ductによる無料SEO監査","url":"https://getduct.ai/ja/seo-audit","description":"URLを貼り付けるだけで、数分で実際のSEO監査レポートが手に入ります。スコア、各ページの問題点、修正の順序が示されます。無料、アカウント不要、オープンソースのDuct監査エージェントによるものです。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
+{"@context":"https://schema.org","@type":"WebPage","inLanguage":"ja","name":"Ductの無料SEOチェック","url":"https://getduct.ai/ja/seo-audit","description":"アドレスを貼り付けると、Googleがサイトを見つけて読めるかが約10秒でわかります。12項目のチェックと、それぞれの修正方法。無料、アカウント不要、メール不要です。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"本当に無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。当社のキーで実行されます。お客様のメールアドレスでレポートをお届けします。それがすべてです。"}},{"@type":"Question","name":"どれくらい時間がかかりますか？","acceptedAnswer":{"@type":"Answer","text":"サイトマップに記載されているページ数に応じて、2〜4分かかります。"}},{"@type":"Question","name":"私のメールアドレスをどうしますか？","acceptedAnswer":{"@type":"Answer","text":"レポートの要約をお送りします。いつでも購読解除できます。販売したり、共有したりすることはありません。"}},{"@type":"Question","name":"アプリ内の監査と同じですか？","acceptedAnswer":{"@type":"Answer","text":"同じオープンソースエージェントです。アプリでは、お客様自身のキーで実行され、レポートが保存されます。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"なぜ自分のサイトがGoogleに表示されないのですか？","acceptedAnswer":{"@type":"Answer","text":"理由は4つのどれかです。Googleがまだ見つけていない、何かがGoogleを締め出している、Googleが読める内容が少ない、表示はされるが埋もれている。無料チェックで、最初の3つのどれかがわかります。"}},{"@type":"Question","name":"Googleにサイトが登録されているか確認するには？","acceptedAnswer":{"@type":"Answer","text":"Googleで site:yoursite.com と検索します。ページが表示されればGoogleに登録されており、問題は順位です。"}},{"@type":"Question","name":"費用はいくらですか？","acceptedAnswer":{"@type":"Answer","text":"チェックは無料で、アカウントも不要です。フル監査はあなた自身のAIで動きます。デスクトップアプリならChatGPTのプラン、ブラウザならAPIキーで、1回あたり約1セントです。"}},{"@type":"Question","name":"Googleに変更が反映されるまでどのくらいかかりますか？","acceptedAnswer":{"@type":"Answer","text":"Googleによると、クロールには数日から数週間かかることがあります。Search Consoleでページの再クロールを依頼すると早まることがあります。"}},{"@type":"Question","name":"Ductはサイトを変更しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。公開ページを読むだけです。変更はあなたが行います。"}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"ja","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://getduct.ai/ja/"},{"@type":"ListItem","position":2,"name":"無料のSEOチェック","item":"https://getduct.ai/ja/seo-audit"}]}
 </script>
 <style>
-/* ── SEO Audit lead magnet — page-specific styles ── */
-/* The accent, and only the accent: terracotta, one shade warmer than the
-   site's orange, so the page reads as Duct's and as its own thing. */
-:root { --orange: #c0543c; --orange-h: #a84430; }
+/* ── The free SEO check (#123). The accent, and only the accent: terracotta,
+   one shade warmer than the site's orange, so the page reads as Duct's and as
+   its own thing. Google's own colours (#1a0dab links, #4d5156 grey, Arial)
+   appear only inside the drawn search results. ── */
+:root { --orange: #c0543c; --orange-h: #a84430; --g-link: #1a0dab; --g-grey: #4d5156; --g-ink: #202124; --sand: #f6f0e6; --sand-line: #e3d8c5; --bad-bg: #fbe4dc; --bad-ink: #7c2d12; --good: #15803d; --good-bg: #e3f5e8; }
 .skip-link { position: absolute; top: -100px; left: 16px; z-index: 200; padding: 10px 16px; background: var(--navy); color: #fff; border-radius: 8px; }
 .skip-link:focus { top: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* ── State machine: the page is one of four things at a time ── */
-[data-lm-state="idle"] .lm-scanning,
-[data-lm-state="idle"] .lm-gate { display: none; }
-[data-lm-state="scanning"] .lm-hero,
-[data-lm-state="scanning"] .lm-gate { display: none; }
-[data-lm-state="gate"] .lm-hero,
-[data-lm-state="gate"] .lm-scanning,
-[data-lm-state="submitting"] .lm-hero,
-[data-lm-state="submitting"] .lm-scanning { display: none; }
-
-/* ── Hero: the ask on the left, the reward on the right ── */
+/* ── Hero ── */
 .lm-hero { padding: 120px 52px 40px; }
 .lm-hero-inner { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
-.lm-hero h1 { font-size: clamp(38px, 4.6vw, 58px); line-height: 1.06; letter-spacing: -1.5px; margin: 22px 0 18px; }
-.lm-hero .sub { max-width: 40ch; margin: 0 0 28px; }
+.lm-hero h1 { font-size: clamp(36px, 4.3vw, 54px); line-height: 1.06; letter-spacing: -1.5px; margin: 22px 0 18px; }
+.lm-hero .sub { max-width: 44ch; margin: 0 0 28px; text-wrap: balance; }
+
+/* ── The address field, in the hero and the closing band ── */
+.lm-url-form { display: flex; align-items: center; max-width: 580px; margin: 0 auto 12px; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.07); transition: border-color .15s, box-shadow .15s; }
 .lm-hero .lm-url-form { margin-left: 0; }
-.lm-hero-shot { position: relative; margin: 0; }
-/* The report is taller than the copy beside it. Show its top, the score and
-   the first findings, fading out: there is more, and a click opens all of it. */
-.lm-hero-shot-crop { aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--r-lg); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-.lm-hero-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.lm-hero-shot figcaption { margin-top: 10px; font-size: 13px; color: var(--navy-3); text-align: center; }
-
-/* URL input */
-.lm-url-form {
-  display: flex;
-  align-items: center;
-  max-width: 580px;
-  margin: 0 auto 12px;
-  background: #fff;
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0,0,0,.07);
-  transition: border-color .15s, box-shadow .15s;
-}
-.lm-url-form:focus-within {
-  border-color: var(--orange);
-  box-shadow: 0 2px 16px rgba(192,84,60,.18);
-}
-.lm-url-prefix {
-  flex-shrink: 0;
-  padding: 0 0 0 18px;
-  font-size: 15px;
-  color: var(--navy-3);
-  font-weight: 500;
-  pointer-events: none;
-  user-select: none;
-}
-.lm-url-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  padding: 16px 12px;
-  font-size: 16px; /* ≥16px prevents iOS Safari auto-zoom on focus */
-  background: transparent;
-  color: var(--navy);
-  min-width: 0;
-}
+.lm-url-form:focus-within { border-color: var(--orange); box-shadow: 0 2px 16px rgba(192,84,60,.18); }
+.lm-url-prefix { flex-shrink: 0; padding: 0 0 0 18px; font-size: 15px; font-weight: 500; color: var(--navy-3); pointer-events: none; user-select: none; }
+.lm-url-input { flex: 1; min-width: 0; padding: 16px 12px; border: none; outline: none; background: transparent; font-size: 16px; /* 16px keeps iOS Safari from zooming on focus */ color: var(--navy); }
 .lm-url-input::placeholder { color: #b0bac5; }
-.lm-url-btn {
-  flex-shrink: 0;
-  margin: 7px;
-  padding: 10px 20px;
-  background: var(--orange);
-  color: #fff;
-  border: none;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background .15s, box-shadow .15s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+.lm-url-btn { flex-shrink: 0; display: flex; align-items: center; gap: 6px; margin: 7px; padding: 10px 20px; border: none; border-radius: 9px; background: var(--orange); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s, box-shadow .15s; }
 .lm-url-btn:hover { background: var(--orange-h); box-shadow: 0 4px 14px rgba(192,84,60,.3); }
-.lm-url-btn svg { flex-shrink: 0; }
+.lm-url-error { margin: 0 0 4px; font-size: 13px; color: #c0392b; }
+.lm-url-error[hidden] { display: none; }
+.lm-footnote { margin: 10px 0 0; font-size: 12px; color: var(--navy-3); }
 
-/* Mobile: stack button below input */
-@media (max-width: 540px) {
-  .lm-url-form {
-    flex-direction: column;
-    border-radius: 14px;
-    overflow: visible;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    gap: 10px;
-  }
-  .lm-url-form:focus-within {
-    border-color: transparent;
-    box-shadow: none;
-  }
-  .lm-url-form .lm-url-prefix {
-    display: none;
-  }
-  .lm-url-input {
-    width: 100%;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    background: #fff;
-    padding: 16px 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.06);
-    transition: border-color .15s;
-    box-sizing: border-box;
-  }
-  .lm-url-input:focus { border-color: var(--orange); outline: none; }
-  .lm-url-btn {
-    width: 100%;
-    margin: 0;
-    border-radius: 12px;
-    padding: 16px 20px;
-    justify-content: center;
-  }
-}
-.lm-btn-checking { display: none; opacity: .75; }
-.lm-url-btn.is-checking .lm-btn-idle { display: none; }
-.lm-url-btn.is-checking .lm-btn-checking { display: inline; }
-.lm-url-error {
-  font-size: 13px;
-  color: #c0392b;
-  min-height: 20px;
-  margin-bottom: 4px;
-}
-.lm-footnote {
-  font-size: 13px;
-  color: var(--navy-3);
-  margin: 0;
-}
+/* ── The example card: a customer's search, with her site on page 2 ── */
+.ex { margin: 0; }
+.ex-card { padding: 22px 28px 24px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 18px 48px rgba(13,15,26,.10); }
+.ex-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding-bottom: 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--navy-3); }
+.ex-head b { font-weight: 600; color: var(--navy); }
+.eg { margin: 0; padding: 3px 10px; border: 1px solid var(--border); border-radius: 100px; background: var(--off); font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--navy-3); white-space: nowrap; }
+.ex figcaption { margin-top: 12px; font-size: 13px; color: var(--navy-3); text-align: center; }
+.gq { display: flex; align-items: center; gap: 10px; margin: 18px 0 14px; padding: 9px 16px; border-radius: 100px; box-shadow: 0 1px 6px rgba(32,33,36,.14); font-family: Arial, sans-serif; font-size: 14.5px; color: var(--g-ink); }
+.gq .ic { flex: 0 0 auto; font-size: 16px; color: #4285f4; }
+.gq span { display: inline-block; white-space: nowrap; overflow: hidden; }
+.sr { list-style: none; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+.sr li { display: grid; grid-template-columns: 26px 1fr; gap: 0 10px; align-items: center; padding: 7px 0; }
+.sr i { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 50%; background: #f1f3f4; font-style: normal; font-size: 12px; font-weight: 700; line-height: 26px; text-align: center; color: #5f6368; }
+.sr small { font-size: 12px; line-height: 1.3; color: var(--g-grey); }
+.sr b { font-size: 16.5px; font-weight: 400; line-height: 1.3; color: var(--g-link); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pages { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 10px; padding-top: 10px; border-top: 1px solid #ebebeb; font-family: Arial, sans-serif; font-size: 14px; color: var(--g-link); }
+.pages span { min-width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; }
+.pages .on { background: #fdf5f0; box-shadow: inset 0 0 0 1.5px var(--orange); color: var(--bad-ink); font-weight: 700; }
+.pages .next { min-width: 0; margin-left: 8px; }
+.sr .you { grid-template-rows: auto auto auto; margin: 0 -10px; padding: 8px 10px; border-radius: 8px; background: #fdf5f0; box-shadow: inset 0 0 0 1.5px var(--orange); }
+.sr .you i { grid-row: 1 / 4; align-self: start; margin-top: 3px; background: var(--orange); color: #fff; }
+.sr .you small { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sr .you small span { padding: 1px 8px; border-radius: 100px; background: var(--orange); color: #fff; font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.sr .you em { grid-column: 2; font-style: normal; font-size: 13px; line-height: 1.45; color: var(--g-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-kicker { margin: 20px 0 8px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--orange); }
+.ex h3 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.25; font-weight: 400; color: var(--navy); text-wrap: balance; }
+.ex-next { margin: 14px 0 0; font-size: 14px; color: var(--navy-3); }
+.ex-next b { font-weight: 600; color: var(--navy); }
 
-.lm-footnote { font-size: 12px; color: var(--navy-3); margin: 10px 0 0; }
+/* ── Shared by the three sections below ── */
+.sa { padding: 96px 52px; }
+.sa-in { max-width: 1160px; margin: 0 auto; }
+.sa h2 { margin: 0 0 12px; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.12; color: var(--navy); }
+.sa-lead { max-width: 56ch; margin: 0; font-size: 17px; line-height: 1.6; color: var(--navy-3); }
+/* A result drawn the way Google draws it */
+.g-site { display: flex; align-items: center; gap: 10px; margin: 0; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.3; color: var(--g-ink); }
+.g-site i { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #f1f3f4; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; font-weight: 700; color: #5f6368; }
+.g-site small { display: block; font-size: 12px; color: var(--g-grey); }
+.g-title { margin: 8px 0 4px; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.3; color: var(--g-link); }
+.g-desc { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.58; color: var(--g-grey); }
+mark { padding: 1px 0; background: none; color: inherit; }
+mark.bad { background: var(--bad-bg); box-shadow: 0 2px 0 var(--orange); color: var(--bad-ink); }
+mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: #14532d; }
 
-/* ── Scanning section ── */
-.lm-scanning {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 60px 24px 72px;
-  text-align: center;
-}
-.lm-scanning-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--navy-3);
-  margin: 0 0 8px;
-  letter-spacing: .01em;
-}
-.lm-scanning-url {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--navy);
-  margin: 0 0 32px;
-}
+/* ── Four places Google gets stuck ── */
+.sa-path { background: var(--off); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.steps > li { display: flex; flex-direction: column; }
+.step-hd { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; margin-bottom: 16px; }
+.step-hd img { display: block; width: 84px; height: 84px; border-radius: 4px; box-shadow: 0 4px 12px rgba(13,15,26,.14); }
+.step-n { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--navy-3); }
+.step-n b { font-family: var(--serif); font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--orange); }
+.steps h3 { margin: 6px 0 0; font-family: var(--serif); font-size: 19px; line-height: 1.25; font-weight: 400; color: var(--navy); }
+.seen { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.seen-pic { height: 176px; padding: 14px; background: #faf7f1; border-bottom: 1px solid var(--border); }
+.seen-what { margin: 14px 16px 2px; font-size: 15.5px; font-weight: 600; line-height: 1.35; color: var(--navy); }
+.seen-why { margin: 0 16px 16px; font-size: 14px; line-height: 1.45; color: var(--navy-3); }
+/* A small search results page */
+.ms { box-sizing: border-box; width: 100%; min-height: 146px; padding: 10px 12px 12px; background: #fff; border: 1px solid #e2dccf; border-radius: 8px; box-shadow: 0 2px 6px rgba(80,60,30,.08); font-family: Arial, sans-serif; }
+.ms p { margin: 0; }
+.ms .ms-q { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; padding: 5px 11px; border-radius: 100px; box-shadow: 0 1px 4px rgba(32,33,36,.18); font-size: 12.5px; color: var(--g-ink); white-space: nowrap; overflow: hidden; }
+.ms-q .ic { flex: 0 0 auto; font-size: 13px; color: #4285f4; }
+.ms-site { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--g-grey); }
+.ms-site i { width: 16px; height: 16px; border-radius: 50%; background: #f1f3f4; font-style: normal; font-size: 9px; font-weight: 700; line-height: 16px; text-align: center; color: #5f6368; }
+.ms .ms-t { margin-top: 3px; font-size: 15px; line-height: 1.3; color: var(--g-link); }
+.ms .ms-d { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--g-grey); }
+.ms .ms-none { margin-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--g-grey); }
+.ms-rank { list-style: none; margin: 0; padding: 0; }
+.ms-rank li { padding: 1px 0; font-size: 13px; color: var(--g-link); }
+.ms .ms-pg { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 4px 0 5px; padding-top: 4px; border-top: 1px solid #ebebeb; font-size: 11.5px; color: var(--g-link); }
+.ms-pg span { min-width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; }
+.ms-pg .on { background: #fdf5f0; box-shadow: inset 0 0 0 1.5px var(--orange); color: var(--bad-ink); font-weight: 700; }
+.ms .ms-you { padding: 3px 8px; border-radius: 5px; background: #fdf5f0; box-shadow: inset 0 0 0 1.5px var(--orange); font-size: 13px; color: var(--g-link); }
+/* Which checks see which place */
+.covers { display: grid; grid-template-columns: 3fr 1fr; gap: 20px; margin-top: 26px; }
+.covers p { position: relative; margin: 0; padding-top: 14px; text-align: center; font-size: 13.5px; color: var(--navy); }
+.covers p::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; border: 2px solid var(--navy); border-bottom: 0; border-radius: 3px 3px 0 0; opacity: .55; }
+.covers p.is-full::before { border-color: var(--orange); opacity: .8; }
+.covers b { font-weight: 600; }
 
-/* Browser mockup */
-.lm-browser {
-  background: #fff;
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 4px 32px rgba(0,0,0,.09);
-  position: relative;
-  max-width: 720px;
-  margin: 0 auto 32px;
-}
-.lm-browser-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: #f7f8fa;
-  border-bottom: 1px solid var(--border);
-}
-.lm-browser-dots {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.lm-browser-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.lm-browser-addr {
-  flex: 1;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 12px;
-  color: var(--navy-3);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.lm-browser-body {
-  position: relative;
-  height: 280px;
-  overflow: hidden;
-  background: #fafbfc;
-}
+/* ── Every problem comes with its fix ── */
+.sa-fix .sa-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; }
+.fix-do { max-width: 46ch; margin: 24px 0 0; padding: 16px 18px; background: #faf7f1; border: 1px solid #ebe2d3; border-radius: 10px; }
+.fix-do span { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--orange); }
+.fix-do b { font-family: var(--serif); font-size: 19px; font-weight: 400; line-height: 1.35; color: var(--navy); }
+.fix-res { margin: 0; padding: 24px 28px 22px; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 18px 48px rgba(13,15,26,.10); }
+.fix-res figcaption { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.fix-note { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; }
+/* Before and after share one cell, so the card never changes height */
+.fix-swap { display: grid; }
+.fix-swap > span { grid-area: 1 / 1; }
+.now { color: var(--navy-3); } .fix-note .now { color: #9a3412; }
+.then { color: var(--good); }
+.fix-res .g-desc { min-height: 48px; }
+.fix-again { display: none; margin: 14px 0 0 auto; padding: 6px 12px; border: 1px solid var(--border); border-radius: 100px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; }
+.fix-again:hover { border-color: var(--navy-3); }
+/* Without the script, or with reduced motion, the card shows the after. The
+   script arms it (is-armed: shows the before) and plays it once in view. */
+.now, .fix-old { opacity: 0; visibility: hidden; }
+.fix.is-armed .fix-again { display: block; }
+.fix.is-armed .now, .fix.is-armed .fix-old { opacity: 1; visibility: visible; }
+.fix.is-armed .then, .fix.is-armed .fix-new { opacity: 0; }
+.fix.is-armed .fix-old { text-decoration: line-through; text-decoration-color: transparent; }
+.fix.is-armed.is-play .fix-new { opacity: 1; }
+.fix-new mark.good { background: linear-gradient(var(--good-bg), var(--good-bg)) no-repeat 0 0 / 100% 100%; }
 
-/* Generic website placeholder content */
-.lm-site-mock {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.lm-mock-nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-.lm-mock-logo  { width: 80px;  height: 12px; background: #dde2e8; border-radius: 4px; }
-.lm-mock-link  { width: 48px;  height: 10px; background: #eaecef; border-radius: 3px; }
-.lm-mock-hero-text { width: 65%; height: 18px; background: #dde2e8; border-radius: 5px; }
-.lm-mock-hero-sub  { width: 50%; height: 12px; background: #eaecef; border-radius: 4px; }
-.lm-mock-btn       { width: 100px; height: 28px; background: #d4d9df; border-radius: 6px; }
-.lm-mock-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px;
-}
-.lm-mock-card {
-  height: 60px;
-  background: #eaecef;
-  border-radius: 8px;
-}
+/* ── Listed but buried ── */
+.sa-full { background: var(--sand); border-top: 1px solid #ebe2d3; border-bottom: 1px solid #ebe2d3; }
+.sa-full .sa-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; }
+.cost { max-width: 46ch; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--sand-line); font-size: 15px; line-height: 1.6; color: var(--navy); }
+.cost b { font-weight: 600; }
+.gaps { margin: 0; overflow: hidden; background: #fff; border: 1px solid var(--sand-line); border-radius: 12px; box-shadow: 0 18px 44px rgba(80,60,30,.12); }
+.gaps-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 16px 22px; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--navy-3); }
+.gaps-head b { font-weight: 600; color: var(--navy); }
+.gaps table { width: 100%; border-collapse: collapse; }
+.gaps th, .gaps td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+.gaps thead th { padding-top: 14px; padding-bottom: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--navy-3); }
+.gaps thead .you { color: var(--navy); }
+.gaps tbody th { padding-left: 22px; text-align: left; font-family: var(--serif); font-size: 16.5px; font-weight: 400; color: var(--navy); }
+.gaps tbody tr:last-child th, .gaps tbody tr:last-child td { border-bottom: 0; }
+.gaps tr.is-gap th { color: var(--bad-ink); }
+.gaps td.act { width: 92px; padding-right: 22px; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--orange); white-space: nowrap; }
+.gaps .col-you { background: #fbf8f2; }
+/* A tessera: one stone for each site that has a page on the topic */
+.ts { display: inline-block; width: 20px; height: 20px; border-radius: 3px; vertical-align: middle; background: #c9a46a; box-shadow: inset 0 -2px 0 rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); }
+.ts.b { background: #b8915a; } .ts.c { background: #d4b27c; } .ts.d { background: #a8855a; }
+.ts.no { background: transparent; box-shadow: none; border: 1.5px dashed #cfc3ad; }
+.ts.miss { background: transparent; box-shadow: none; border: 2px dashed var(--orange); }
+.gaps-key { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 10px 22px 14px; font-size: 12.5px; color: var(--navy-3); }
+.gaps-key span { display: inline-flex; align-items: center; gap: 7px; }
+.gaps-key .ts { width: 14px; height: 14px; }
+.gaps-foot { margin: 0; padding: 14px 22px; background: #fdf5f0; border-top: 1px solid #f1dccf; font-size: 14px; line-height: 1.5; color: var(--navy); }
+.gaps-foot b { font-weight: 600; color: #9a3412; }
 
-/* Scan-line animation */
-.lm-scan-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent 0%, rgba(192,84,60,.7) 30%, rgba(192,84,60,1) 50%, rgba(192,84,60,.7) 70%, transparent 100%);
-  box-shadow: 0 0 18px 6px rgba(192,84,60,.35);
-  animation: lm-scan 1.6s linear infinite;
-  pointer-events: none;
-  z-index: 2;
-}
-@keyframes lm-scan {
-  0%   { top: -4px; }
-  100% { top: 100%; }
-}
+/* ── Closing band ── */
+.lm-cta { padding: 104px 52px; text-align: center; background: var(--off); border-top: 1px solid var(--border); }
+.lm-cta h2 { margin-bottom: 34px; font-size: clamp(34px, 5vw, 54px); color: var(--navy); }
 
-/* Scan overlay gradient (bottom fade) */
-.lm-browser-body::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 60%, rgba(250,251,252,.9) 100%);
-  pointer-events: none;
-  z-index: 1;
+/* ── Motion: each moment plays once, under four seconds; none with reduced motion ── */
+@media (prefers-reduced-motion: no-preference) {
+  .ex .gq span { animation: type 1.1s steps(26, end) .3s both; }
+  .ex .sr li { animation: up .3s ease-out both; animation-delay: calc(1.55s + var(--i) * .22s); }
+  .ex .pages { animation: up .3s ease-out 2.35s both; }
+  .ex .pages .on { animation: ring .45s cubic-bezier(.2, 1.6, .4, 1) 2.6s both; }
+  .ex .sr .you { animation: drop .5s cubic-bezier(.2, 1.3, .4, 1) 2.95s both; }
+  .ex .ex-kicker, .ex h3, .ex .ex-next { animation: up .35s ease-out 3.45s both; }
+  .fix.is-play .fix-do { animation: pulse .7s ease-out .5s both; }
+  .fix.is-play .fix-old { animation: strike .8s ease-in .9s both; }
+  .fix.is-play .now { animation: off .3s ease-out 1.5s both; }
+  .fix.is-play .then { animation: up .35s ease-out 1.7s both; }
+  .fix.is-play .fix-new { animation: wipe .9s cubic-bezier(.3, 0, .3, 1) 1.7s both; }
+  .fix.is-play .fix-new mark.good { animation: sweep .5s ease-out 2.6s both; }
 }
-
-/* Step indicators */
-.lm-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 380px;
-  margin: 0 auto;
-}
-.lm-step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--navy-3);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity .4s ease, transform .4s ease, color .3s, border-color .3s;
-}
-.lm-step.visible { opacity: 1; transform: translateY(0); }
-.lm-step.done {
-  color: var(--navy);
-  border-color: #c8e6d6;
-  background: #f4fbf7;
-}
-.lm-step.done .lm-step-icon { color: #2e9e6b; }
-.lm-step-spinner {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--orange);
-  border-top-color: transparent;
-  animation: lm-spin .75s linear infinite;
-  flex-shrink: 0;
-}
-@keyframes lm-spin { to { transform: rotate(360deg); } }
-.lm-step-icon { font-size: 15px; flex-shrink: 0; }
-
-/* ── Gate: the real report, blurred, with the unlock card over it ── */
-.lm-gate { position: relative; overflow: hidden; }
-.lm-gate-wrap { position: relative; }
-/* Capped and faded at the foot: enough report to want, not a second page of blur
-   to scroll past, and the unlock card lands in the first screen. */
-.lm-report-blur { filter: blur(7px) saturate(.95); pointer-events: none; user-select: none; padding: 92px clamp(20px, 7vw, 88px) 0; max-height: 720px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
-.lm-report-blur img { display: block; width: 100%; max-width: 1000px; height: auto; margin: 0 auto; border-radius: var(--r-lg); }
-/* Lock overlay — a light scrim that lets the blurred report show through around
-   the unlock card (rather than a near-solid sheet that hides it). The card below
-   carries the contrast for the form, so this stays mostly see-through. */
-.lm-lock-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(120% 80% at 50% 50%, rgba(250,248,245,.32) 0%, rgba(250,248,245,.62) 100%);
-  padding: 28px;
-}
-/* Frosted unlock card — opaque enough for a crisp, readable form, floating over
-   the blurred report. */
-.lm-lock-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 460px;
-  padding: 36px 30px 30px;
-  border-radius: 16px;
-  background: rgba(255,255,255,.97);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--border);
-  box-shadow: 0 12px 48px rgba(13,17,23,.20);
-}
-.lm-lock-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--orange);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(192,84,60,.35);
-}
-.lm-lock-headline {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--navy);
-  margin: 0 0 6px;
-}
-.lm-lock-sub {
-  font-size: 14px;
-  color: var(--navy-3);
-  margin: 0 0 24px;
-}
-
-.lm-lock-icon .ic { font-size: 22px; color: #fff; }
-/* Email form in gate */
-.lm-email-form {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  max-width: 440px;
-  background: #fff;
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0,0,0,.07);
-  transition: border-color .15s;
-}
-.lm-email-form:focus-within { border-color: var(--orange); }
-.lm-email-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  padding: 14px 14px;
-  font-size: 16px; /* ≥16px prevents iOS Safari auto-zoom on focus */
-  background: transparent;
-  color: var(--navy);
-  min-width: 0;
-}
-.lm-email-input::placeholder { color: #b0bac5; }
-.lm-email-btn {
-  flex-shrink: 0;
-  margin: 6px;
-  padding: 10px 18px;
-  background: var(--orange);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background .15s;
-}
-.lm-email-btn:hover:not(:disabled) { background: var(--orange-h); }
-.lm-email-btn:disabled { opacity: .6; cursor: not-allowed; }
-
-/* Mobile: stack email button below input */
-@media (max-width: 480px) {
-  .lm-email-form {
-    flex-direction: column;
-    border-radius: 14px;
-    overflow: visible;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    gap: 10px;
-    width: 100%;
-    max-width: 100%;
-  }
-  .lm-email-form:focus-within {
-    border-color: transparent;
-  }
-  .lm-email-input {
-    width: 100%;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    background: #fff;
-    padding: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.06);
-    transition: border-color .15s;
-    box-sizing: border-box;
-  }
-  .lm-email-input:focus { border-color: var(--orange); outline: none; }
-  .lm-email-btn {
-    width: 100%;
-    margin: 0;
-    border-radius: 12px;
-    padding: 16px 20px;
-  }
-}
-
-.lm-turnstile-wrap { margin: 14px 0 4px; display: flex; justify-content: center; }
-.lm-gate-error { font-size: 13px; color: #c0392b; margin: 8px 0 0; min-height: 20px; }
-.lm-gate-note { font-size: 12px; color: var(--navy-3); margin: 10px 0 0; }
-
-/* ── What the report says: four cards, one line each ── */
-.lm-what { padding: 88px 52px; background: var(--off); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.lm-what-inner { max-width: 1160px; margin: 0 auto; }
-.lm-what-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
-.lm-feat { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 26px 24px; }
-.lm-feat-icon { font-size: 28px; color: var(--orange); display: block; margin-bottom: 14px; }
-.lm-feat h3 { font-family: var(--serif); font-size: 20px; line-height: 1.25; margin: 0 0 8px; color: var(--navy); }
-.lm-feat p { font-size: 14.5px; color: var(--navy-3); line-height: 1.6; margin: 0; }
-
-/* ── Trust strip ── */
-.lm-trust { display: flex; justify-content: center; gap: 12px 36px; flex-wrap: wrap; padding: 26px 24px; border-bottom: 1px solid var(--border); }
-.lm-trust span { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--navy); }
-.lm-trust .ic { font-size: 17px; color: var(--orange); }
-
-/* ── Closing form on navy ── */
-.lm-cta { padding: 104px 52px; text-align: center; background: var(--navy); }
-.lm-cta h2 { color: #fff; font-size: clamp(34px, 5vw, 54px); margin-bottom: 34px; }
-.lm-cta h2 em { color: var(--orange); }
-.lm-cta .lm-url-form { border-color: transparent; }
-.lm-cta .lm-footnote { color: rgba(255,255,255,.55); }
-.lm-cta .lm-url-error { color: #ffb4a6; }
+@keyframes type { from { max-width: 0; } to { max-width: 26ch; } }
+@keyframes up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes ring { from { background: transparent; box-shadow: inset 0 0 0 1.5px transparent; color: var(--g-link); transform: scale(.7); } }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgba(192,84,60,.45); } to { box-shadow: 0 0 0 14px rgba(192,84,60,0); } }
+@keyframes strike { 0% { opacity: 1; text-decoration-color: transparent; } 45% { opacity: 1; text-decoration-color: var(--orange); } 100% { opacity: 0; text-decoration-color: var(--orange); visibility: hidden; } }
+@keyframes off { to { opacity: 0; visibility: hidden; } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes sweep { from { background-size: 0% 100%; box-shadow: 0 2px 0 transparent; } to { background-size: 100% 100%; box-shadow: 0 2px 0 var(--good); } }
 
 @media (max-width: 1000px) {
   .lm-hero-inner { grid-template-columns: 1fr; gap: 36px; }
-  .lm-what-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 960px) {
+  .sa { padding: 64px 24px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .covers { grid-template-columns: 1fr; }
+  .sa-fix .sa-in, .sa-full .sa-in { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 860px) {
   .lm-hero { padding: 100px 24px 32px; }
-  .lm-what, .lm-cta { padding: 64px 24px; }
+  .lm-cta { padding: 64px 24px; }
 }
 @media (max-width: 600px) {
-  .lm-what-grid { grid-template-columns: 1fr; }
-  .lm-hero-shot-crop { aspect-ratio: 4 / 3; }
+  .ex-card { padding: 18px 20px 20px; }
+  .ex-head .ex-when { display: none; }
+  .sr b { font-size: 15px; }
+  .steps { grid-template-columns: 1fr; }
+  .seen-pic { height: auto; }
+  .ms { min-height: 0; }
+  .gaps td.act, .gaps thead th:last-child { display: none; }
+  .gaps tbody th { padding-left: 16px; font-size: 15px; }
+  .gaps th, .gaps td { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 540px) {
+  /* The field and its button stack */
+  .lm-url-form { flex-direction: column; gap: 10px; overflow: visible; background: transparent; border: none; box-shadow: none; }
+  .lm-url-form:focus-within { border-color: transparent; box-shadow: none; }
+  .lm-url-form .lm-url-prefix { display: none; }
+  .lm-url-input { box-sizing: border-box; width: 100%; padding: 16px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: border-color .15s; }
+  .lm-url-input:focus { border-color: var(--orange); outline: none; }
+  .lm-url-btn { width: 100%; margin: 0; padding: 16px 20px; border-radius: 12px; justify-content: center; }
 }
 </style>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"ja","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://getduct.ai/ja/"},{"@type":"ListItem","position":2,"name":"無料SEO監査","item":"https://getduct.ai/ja/seo-audit"}]}
-</script>
 </head>
-<body data-lm-state="idle">
+<body>
 <a href="#main-content" class="skip-link">コンテンツへスキップ</a>
+
+<!-- EXPERIMENT: the question she types, answered without a gate. Someone searching "why is my
+     website not showing up on google" (480 US searches a month, and 480 more for the "my site"
+     wording) pastes an address and lands in the app's free 12-check score at /start, with no
+     account and no email. Hypothesis: one in five visitors starts a check. Measured by
+     seo_check_started (ductTrack, behind the consent gate) over page views, and the Search
+     Console position for both phrases. Judged 8 weeks after it ships. -->
 
 <!-- NAV (this page only: site/partials/nav-seo-audit.html) -->
 <div data-duct-partial="/ja/partials/nav-seo-audit.html"></div>
 
 <main id="main-content">
 
-<!-- HERO (state: idle) -->
 <section class="lm-hero">
 <div class="lm-hero-inner">
 <div>
-<div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> 無料 · オープンソース</div>
-<h1>ランキングを妨げている原因を<em>正確に把握。</em></h1>
-<p class="sub">URLを貼り付けてください。Ductがすべてのページをクロールし、スコアを付け、修正の順序をお渡しします。</p>
-<div class="lm-url-form" role="group" aria-label="ウェブサイトURL">
+<div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> 無料・アカウント不要・10秒</div>
+<h1>あなたのサイトが<em>Googleに表示されない</em>のはなぜ？</h1>
+<p class="sub">アドレスを貼り付けるだけ。Googleに見えているものと、直すべき点がわかります。</p>
+<form class="lm-url-form" data-check-form data-from="hero" novalidate>
 <span class="lm-url-prefix" aria-hidden="true">https://</span>
-<input type="url" id="lmUrl" class="lm-url-input" placeholder="your-site.com" aria-label="お客様のウェブサイトURL" autocomplete="url" autocapitalize="off" spellcheck="false"/>
-<button class="lm-url-btn" id="lmUrlBtn" onclick="lmStartScan(&#x27;lmUrl&#x27;)" aria-label="サイトを監査する">
-<span class="lm-btn-idle">サイトを監査する <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
-<span class="lm-btn-checking" aria-hidden="true">確認中…</span>
-</button>
+<input type="text" inputmode="url" name="url" id="lmUrl1" class="lm-url-input" placeholder="your-site.com" aria-label="サイトのアドレス" autocomplete="url" autocapitalize="off" spellcheck="false"/>
+<button class="lm-url-btn" type="submit">サイトをチェック <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
+</form>
+<p class="lm-url-error" role="alert" data-check-error hidden>サイトのアドレスを入力してください（例：your-site.com）。</p>
+<p class="lm-footnote">メール不要、インストール不要です。</p>
 </div>
-<p class="lm-url-error" id="lmUrlError" role="alert" aria-live="polite"></p>
-<p class="lm-footnote">無料 · クレジットカード不要 · 2〜4分</p>
+<!-- A made-up site, drawn the way Google draws results. It plays once on load (CSS only). -->
+<figure class="ex">
+<div class="ex-card">
+<p class="ex-head"><span><b>solobudget.app</b><span class="ex-when">・お客さまが検索したとき</span></span><span class="eg">例</span></p>
+<p class="gq" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg><span>フリーランス 家計簿アプリ</span></p>
+<ol class="sr" aria-label="「フリーランス 家計簿アプリ」の検索結果、1ページ目">
+<li style="--i:0"><i aria-hidden="true">R</i><small>レビューサイト</small><b>フリーランス向け家計簿アプリおすすめ7選</b></li>
+<li style="--i:1"><i aria-hidden="true">B</i><small>大手の競合</small><b>フリーランス向け予算プランナー</b></li>
+<li style="--i:2"><i aria-hidden="true">F</i><small>掲示板のスレッド</small><b>みんなはどの家計簿アプリを使ってる？</b></li>
+</ol>
+<p class="pages" aria-hidden="true"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span><span class="next">次へ</span></p>
+<ol class="sr" aria-label="2ページ目"><li class="you"><i aria-hidden="true">S</i><small>solobudget.app<span>あなたのサイト</span></small><b>Solo Budget</b><em>ホーム 機能 料金 ログイン 無料で始める 家計簿 …</em></li></ol>
+<p class="ex-kicker">答え</p>
+<h3>Googleはsolobudget.appを見つけられます。ただ、読む内容がほとんどありません。</h3>
+<p class="ex-next"><b>修正は3つ</b>。まずは、サイトが誰のためのものかを1文で書くことから。</p>
 </div>
-<figure class="lm-hero-shot" data-zoom>
-<div class="lm-hero-shot-crop">
-<img src="/assets/media/audit-report.webp" srcset="/assets/media/audit-report-768.webp 768w, /assets/media/audit-report-1536.webp 1536w, /assets/media/audit-report.webp 1712w" sizes="(max-width: 860px) calc(100vw - 48px), 760px" fetchpriority="high" data-zoom-src="assets/media/audit-report-full.webp" width="1712" height="1712" alt="solobudget.app の Duct によるSEO監査レポート：100点中68点のスコアリング、読み取った情報源、3つの主要なシグナル、ページ1からページ3までの順位マップ上の6つのキーワードクラスター" fetchpriority="high"/>
-</div>
-<figcaption>架空のサイトのサンプルレポートです。クリックすると全文が表示されます。お客様のレポートもこのように表示されます。</figcaption>
+<figcaption>架空のサイトによる例です。</figcaption>
 </figure>
 </div>
 </section>
 
-<!-- SCANNING (state: scanning) -->
-<section class="lm-scanning" aria-live="polite" aria-label="サイトをスキャン中">
-  <p class="lm-scanning-label">スキャン中</p>
-  <p class="lm-scanning-url" id="lmScanningUrl"></p>
-  <!-- Browser mockup -->
-  <div class="lm-browser" role="img" aria-label="スキャンアニメーション付きブラウザプレビュー">
-    <div class="lm-browser-bar">
-      <div class="lm-browser-dots" aria-hidden="true">
-        <span class="lm-browser-dot" style="background:#ff5f57"></span>
-        <span class="lm-browser-dot" style="background:#febc2e"></span>
-        <span class="lm-browser-dot" style="background:#28c840"></span>
-      </div>
-      <div class="lm-browser-addr" id="lmBrowserAddr" aria-label="URLバー">your-site.com</div>
-    </div>
-    <div class="lm-browser-body">
-      <!-- Scan line -->
-      <div class="lm-scan-line" aria-hidden="true"></div>
-      <!-- Generic placeholder website layout -->
-      <div class="lm-site-mock" aria-hidden="true">
-        <div class="lm-mock-nav">
-          <div class="lm-mock-logo"></div>
-          <div class="lm-mock-link"></div>
-          <div class="lm-mock-link"></div>
-          <div class="lm-mock-link"></div>
-        </div>
-        <div class="lm-mock-hero-text"></div>
-        <div class="lm-mock-hero-sub"></div>
-        <div class="lm-mock-btn" style="margin-top:4px"></div>
-        <div class="lm-mock-row" style="margin-top:18px">
-          <div class="lm-mock-card"></div>
-          <div class="lm-mock-card"></div>
-          <div class="lm-mock-card"></div>
-        </div>
-        <div class="lm-mock-row">
-          <div class="lm-mock-card"></div>
-          <div class="lm-mock-card"></div>
-          <div class="lm-mock-card"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Step indicators -->
-  <div class="lm-steps" role="list" aria-label="スキャン進行状況">
-    <div class="lm-step" id="lmStep1" role="listitem">
-      <div class="lm-step-spinner" aria-hidden="true"></div>
-      <span>サイト構造のマッピング</span>
-    </div>
-    <div class="lm-step" id="lmStep2" role="listitem">
-      <div class="lm-step-spinner" aria-hidden="true"></div>
-      <span>ページとシグナルの読み取り</span>
-    </div>
-    <div class="lm-step" id="lmStep3" role="listitem">
-      <div class="lm-step-spinner" aria-hidden="true"></div>
-      <span>スコアリングとレポート作成</span>
-    </div>
-  </div>
-</section>
-
-<!-- EMAIL GATE (state: gate | submitting) -->
-<section class="lm-gate" aria-label="SEOレポートのロックを解除">
-  <div class="lm-gate-wrap">
-    <div class="lm-report-blur" aria-hidden="true">
-      <img src="/assets/media/audit-report.webp" srcset="/assets/media/audit-report-768.webp 768w, /assets/media/audit-report-1536.webp 1536w, /assets/media/audit-report.webp 1712w" sizes="(max-width: 860px) calc(100vw - 48px), 760px" decoding="async" width="1712" height="1712" alt="" loading="lazy"/>
-    </div>
-    <div class="lm-lock-overlay" id="lmLockOverlay">
-      <div class="lm-lock-card">
-        <div class="lm-lock-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg></div>
-        <p class="lm-lock-headline" id="lmLockHeadline">レポートの準備ができました</p>
-        <p class="lm-lock-sub">お客様のメールアドレスでここで開き、コピーを入手できます。</p>
-        <div class="lm-email-form" role="group" aria-label="レポートのロックを解除するためのメール">
-          <input type="email" id="lmEmail" class="lm-email-input" placeholder="you@company.com" aria-label="お客様のメールアドレス" autocomplete="email" autocapitalize="off" spellcheck="false"/>
-          <button class="lm-email-btn" id="lmEmailBtn" onclick="lmSubmitLead()">レポートを解除 →</button>
-        </div>
-        <div class="lm-turnstile-wrap"><div id="lmTurnstile" aria-label="セキュリティ検証"></div></div>
-        <p class="lm-gate-error" id="lmGateError" role="alert" aria-live="polite"></p>
-        <p class="lm-gate-note">スパムなし。いつでも購読解除できます。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <div class="channel" aria-hidden="true"></div>
 
-<!-- WHAT THE REPORT SAYS -->
-<section class="lm-what reveal">
-<div class="lm-what-inner">
-<p class="tag">得られるもの</p>
-<h2>スコアではありません。<em>修正のリストです。</em></h2>
-<div class="lm-what-grid">
-<div class="lm-feat">
-<span class="lm-feat-icon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg></span>
-<h3>すべての問題、そのページに</h3>
-<p>各指摘事項には、それが存在するURLが記載されています。</p>
-</div>
-<div class="lm-feat">
-<span class="lm-feat-icon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-column"/></svg></span>
-<h3>カテゴリ別スコア</h3>
-<p>クロールの健全性、オンページ、コンテンツ、構造化データ、Core Web Vitals。</p>
-</div>
-<div class="lm-feat">
-<span class="lm-feat-icon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#zap"/></svg></span>
-<h3>修正の順序</h3>
-<p>まずエラー、次に警告、そして改善の機会。</p>
-</div>
-<div class="lm-feat">
-<span class="lm-feat-icon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span>
-<h3>サイト全体</h3>
-<p>入力したページだけでなく、サイトマップ内のすべてのページ。</p>
-</div>
+<section class="sa sa-path reveal">
+<div class="sa-in">
+<h2>Googleがつまずくのは4か所のどれかです。</h2>
+<p class="sa-lead">サイトは、見つけられ、中に入れられ、読まれ、順位がつく必要があります。無料チェックで、どこで止まっているかがわかります。</p>
+<ol class="steps">
+<li>
+<div class="step-hd"><img src="/assets/art/cdiv.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>1</b>見つける</p><h3>Googleがまだ見つけていない</h3></div></div>
+<div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>solobudget.app</p><p class="ms-none"><mark class="bad">一致する情報は見つかりませんでした。</mark></p></div></div><p class="seen-what">自分の名前で検索しても何も出ない</p><p class="seen-why">Google向けのページ一覧が見つかりませんでした。</p></div>
+</li>
+<li>
+<div class="step-hd"><img src="/assets/art/cave-canem.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>2</b>入れる</p><h3>何かがGoogleを締め出している</h3></div></div>
+<div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>solo budget app</p><p class="ms-site"><i>S</i>solobudget.app</p><p class="ms-t">Solo Budget</p><p class="ms-d"><mark class="bad">このページに関する情報はありません。</mark></p></div></div><p class="seen-what">表示されるが、リンクの下に何もない</p><p class="seen-why">サイトの設定がGoogleを締め出しています。</p></div>
+</li>
+<li>
+<div class="step-hd"><img src="/assets/art/nihil.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>3</b>読む</p><h3>Googleが読める内容が少ない</h3></div></div>
+<div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>solo budget app</p><p class="ms-site"><i>S</i>solobudget.app</p><p class="ms-t">Solo Budget</p><p class="ms-d"><mark class="bad">ホーム 機能 料金 ログイン 無料で始める</mark> 家計簿 …</p></div></div><p class="seen-what">売り文句があるべき場所にメニュー</p><p class="seen-why">38語で見出しなし。読む内容が少なすぎます。</p></div>
+</li>
+<li>
+<div class="step-hd"><img src="/assets/art/infra.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>4</b>順位</p><h3>表示はされるが埋もれている</h3></div></div>
+<div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>フリーランス 家計簿アプリ</p><ol class="ms-rank"><li>競合A</li><li>競合B</li><li>競合C</li></ol><p class="ms-pg"><span>1</span><span class="on">2</span><span>3</span><span>次へ</span></p><p class="ms-you">Solo Budget</p></div></div><p class="seen-what">競合が上に来る</p><p class="seen-why">フル監査で、競合のページにあってあなたのページにない内容がわかります。</p></div>
+</li>
+</ol>
+<div class="covers">
+<p><b>無料チェック</b>・10秒・この3つを確認</p>
+<p class="is-full"><b>フル監査</b>・約3分</p>
 </div>
 </div>
 </section>
 
-<div class="lm-trust reveal" aria-label="貼り付ける前に知っておくべきこと">
-<span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#github"/></svg> オープンソース、AGPL</span>
-<span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg> アカウント不要、カード情報不要</span>
-<span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sparkles"/></svg> アプリと同じエージェント</span>
+<section class="sa sa-fix fix reveal">
+<div class="sa-in">
+<div>
+<h2>どの問題にも修正方法がついてきます。</h2>
+<p class="sa-lead">チェックは、何を変えればよいかをわかりやすい言葉で伝えます。同じ検索結果の、修正1つ前と後です。</p>
+<p class="fix-do"><span>修正方法</span><b>サイトが誰のためのものかを1文で書きましょう。</b></p>
 </div>
+<figure class="fix-res">
+<figcaption class="fix-swap"><span class="now" aria-hidden="true">現在のGoogle上のsolobudget.app</span><span class="then">修正後のGoogle上のsolobudget.app</span></figcaption>
+<p class="g-site"><i>S</i><span>Solo Budget<small>https://solobudget.app</small></span></p>
+<p class="g-title">Solo Budget</p>
+<p class="g-desc fix-swap"><span class="fix-old" aria-hidden="true"><mark class="bad">ホーム 機能 料金 ログイン 無料で始める</mark> 自分で働く人のための家計簿 …</span><span class="fix-new"><mark class="good">自分で働く人のための家計簿。稼いだ額を確認し、税金を取り分け、使えるお金がわかります。</mark></span></p>
+<p class="fix-note fix-swap"><span class="now" aria-hidden="true">↑ Googleはこの言葉をメニューから拾いました。</span><span class="then">↑ あなたの文が、リンクの下に。</span></p>
+<button type="button" class="fix-again" data-fix-again>もう一度再生</button>
+</figure>
+</div>
+</section>
 
-<!-- FAQ (shared .faq styles) -->
+<section class="sa sa-full reveal">
+<div class="sa-in">
+<div>
+<h2>表示はされても埋もれている？上位のサイトが何を扱っているかを確認しましょう。</h2>
+<p class="sa-lead">フル監査は、あなたのサイトと競合3社の全ページを読み、次に書くべきページを教えます。</p>
+<p class="cost"><b>約3分。</b>無料のデスクトップアプリではChatGPTのプランで動きます。ブラウザではAPIキーを使い、費用は約1セントです。</p>
+</div>
+<figure class="gaps">
+<p class="gaps-head"><span><b>solobudget.app</b>と競合3社の比較</span><span class="eg">例</span></p>
+<table>
+<caption class="sr-only">各サイトがページを持つトピック</caption>
+<thead><tr><td></td><th scope="col" class="you col-you">あなた</th><th scope="col">競合A</th><th scope="col">競合B</th><th scope="col">競合C</th><td></td></tr></thead>
+<tbody>
+<tr><th scope="row">請求書テンプレート</th><td class="col-you"><i class="ts"></i></td><td><i class="ts b"></i></td><td><i class="ts c"></i></td><td><i class="ts d"></i></td><td class="act"></td></tr>
+<tr class="is-gap"><th scope="row">支払い遅延の督促状</th><td class="col-you"><i class="ts miss"></i></td><td><i class="ts c"></i></td><td><i class="ts"></i></td><td><i class="ts b"></i></td><td class="act">次に書く</td></tr>
+<tr class="is-gap"><th scope="row">税金の取り分け</th><td class="col-you"><i class="ts miss"></i></td><td><i class="ts d"></i></td><td><i class="ts b"></i></td><td><i class="ts no"></i></td><td class="act">次に書く</td></tr>
+<tr><th scope="row">仕事の値付け</th><td class="col-you"><i class="ts b"></i></td><td><i class="ts"></i></td><td><i class="ts no"></i></td><td><i class="ts c"></i></td><td class="act"></td></tr>
+</tbody>
+</table>
+<p class="gaps-key"><span><i class="ts"></i>ページあり</span><span><i class="ts no"></i>ページなし</span><span><i class="ts miss"></i>足りないページ</span></p>
+<p class="gaps-foot"><b>次に書くもの：</b>支払い遅延の督促状と、税金の取り分け方ガイド。前者は競合3社すべてにページがあります。</p>
+</figure>
+</div>
+</section>
+
 <section class="faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
-<h2>4つの<em>質問</em></h2>
+<h2>質問</h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.1s">
-<details class="faq-item">
-<summary class="faq-q">本当に無料ですか？</summary>
-<p class="faq-a">はい。当社のキーで実行されます。お客様のメールアドレスでレポートをお届けします。それがすべてです。</p>
+<details class="faq-item" open>
+<summary class="faq-q">なぜ自分のサイトがGoogleに表示されないのですか？</summary>
+<p class="faq-a">理由は4つのどれかです。Googleがまだ見つけていない、何かがGoogleを締め出している、Googleが読める内容が少ない、表示はされるが埋もれている。無料チェックで、最初の3つのどれかがわかります。</p>
 </details>
 <details class="faq-item">
-<summary class="faq-q">どれくらい時間がかかりますか？</summary>
-<p class="faq-a">サイトマップに記載されているページ数に応じて、2〜4分かかります。</p>
+<summary class="faq-q">Googleにサイトが登録されているか確認するには？</summary>
+<p class="faq-a">Googleで site:yoursite.com と検索します。ページが表示されればGoogleに登録されており、問題は順位です。</p>
 </details>
 <details class="faq-item">
-<summary class="faq-q">私のメールアドレスをどうしますか？</summary>
-<p class="faq-a">レポートの要約をお送りします。いつでも購読解除できます。販売したり、共有したりすることはありません。</p>
+<summary class="faq-q">費用はいくらですか？</summary>
+<p class="faq-a">チェックは無料で、アカウントも不要です。フル監査はあなた自身のAIで動きます。デスクトップアプリならChatGPTのプラン、ブラウザならAPIキーで、1回あたり約1セントです。</p>
 </details>
 <details class="faq-item">
-<summary class="faq-q">アプリ内の監査と同じですか？</summary>
-<p class="faq-a">同じオープンソースエージェントです。アプリでは、お客様自身のキーで実行され、レポートが保存されます。</p>
+<summary class="faq-q">Googleに変更が反映されるまでどのくらいかかりますか？</summary>
+<p class="faq-a">Googleによると、クロールには数日から数週間かかることがあります。Search Consoleでページの再クロールを依頼すると早まることがあります。</p>
+</details>
+<details class="faq-item">
+<summary class="faq-q">Ductはサイトを変更しますか？</summary>
+<p class="faq-a">いいえ。公開ページを読むだけです。変更はあなたが行います。</p>
 </details>
 </div>
 </div>
 </section>
 
-<!-- CLOSING FORM -->
 <section class="lm-cta reveal" id="cta">
-<h2>Ductはあなたのサイトで<em>何を見つけるでしょうか？</em></h2>
-<div class="lm-url-form" role="group" aria-label="ウェブサイトURL">
+<h2>あなたのサイトはGoogleにどう見えていますか？</h2>
+<form class="lm-url-form" data-check-form data-from="cta" novalidate>
 <span class="lm-url-prefix" aria-hidden="true">https://</span>
-<input type="url" id="lmUrl2" class="lm-url-input" placeholder="your-site.com" aria-label="お客様のウェブサイトURL" autocomplete="url" autocapitalize="off" spellcheck="false"/>
-<button class="lm-url-btn" id="lmUrl2Btn" onclick="lmStartScan(&#x27;lmUrl2&#x27;)" aria-label="サイトを監査する">
-<span class="lm-btn-idle">サイトを監査する <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
-<span class="lm-btn-checking" aria-hidden="true">確認中…</span>
-</button>
-</div>
-<p class="lm-url-error" id="lmUrl2Error" role="alert" aria-live="polite"></p>
-<p class="lm-footnote">無料 · クレジットカード不要 · 2〜4分</p>
+<input type="text" inputmode="url" name="url" id="lmUrl2" class="lm-url-input" placeholder="your-site.com" aria-label="サイトのアドレス" autocomplete="url" autocapitalize="off" spellcheck="false"/>
+<button class="lm-url-btn" type="submit">サイトをチェック <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
+</form>
+<p class="lm-url-error" role="alert" data-check-error hidden>サイトのアドレスを入力してください（例：your-site.com）。</p>
+<p class="lm-footnote">無料・アカウント不要・10秒</p>
 </section>
 
 </main>
 
-<!-- FOOTER -->
 <div data-duct-partial="/ja/partials/footer-expanded.html"><div class="legal-fallback"><a href="/ja/">Duct</a><a href="/ja/about">について</a><a href="/ja/privacy">プライバシーポリシー</a><a href="/ja/terms">利用規約</a></div></div>
 
-<!-- LEAD MAGNET STATE MACHINE -->
 <script>
 (function () {
-  'use strict';
+  // The check runs in the app: /start takes ?url=, reads the site as a guest
+  // and shows the free 12-check score. No account, no email.
+  var appUrl = (window.DUCT_CONFIG && window.DUCT_CONFIG.app_url) || 'https://app.getduct.ai';
 
-  var capturedUrl = '';
-  var turnstileWidgetId = null;
-
-  // ── Helpers ────────────────────────────────────────────────────────────────
-
-  function setState(s) {
-    document.body.setAttribute('data-lm-state', s);
-  }
-
-  function showStepVisible(id) {
-    var el = document.getElementById(id);
-    if (el) el.classList.add('visible');
-  }
-
-  function showStepDone(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.classList.add('visible', 'done');
-    var spinner = el.querySelector('.lm-step-spinner');
-    if (spinner) {
-      var icon = document.createElement('span');
-      icon.className = 'lm-step-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.innerHTML = '<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg>';
-      spinner.parentNode.replaceChild(icon, spinner);
-    }
-  }
-
-  // GTM and PostHog read these; without them the funnel is a page view and
-  // nothing else. ductTrack (assets/duct.js) feeds both behind the consent gate.
-  function track(event) {
-    if (window.ductTrack) window.ductTrack(event);
-  }
-
-  function normalizeUrl(raw) {
-    raw = raw.trim();
-    if (!raw) return '';
-    if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
-    return raw;
-  }
-
-  function extractDomain(url) {
+  function normalize(raw) {
+    var s = (raw || '').trim();
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
     try {
-      return new URL(url).hostname.replace(/^www\./, '');
-    } catch (e) {
-      return url;
-    }
+      var u = new URL(s);
+      return u.hostname.indexOf('.') > 0 ? u.href : '';
+    } catch (e) { return ''; }
   }
 
-  // ── Phase 1: URL → scan animation ─────────────────────────────────────────
-
-  // Two forms call this, the hero's and the closing one's: `inputId` names
-  // the input, and its button and error line share the id as a prefix.
-  window.lmStartScan = function (inputId) {
-    inputId = inputId || 'lmUrl';
-    var input = document.getElementById(inputId);
-    var raw = input.value;
-    var errEl = document.getElementById(inputId + 'Error');
-    var btn = document.getElementById(inputId + 'Btn');
-    errEl.textContent = '';
-
-    var url = normalizeUrl(raw);
-    if (!url || !/^https?:\/\/.+\..+/.test(url)) {
-      errEl.textContent = 'Please enter a valid website URL (e.g. your-site.com)';
-      input.focus();
-      return;
-    }
-
-    // Quick reachability pre-flight — swap button to "Checking…" state
-    btn.disabled = true;
-    btn.classList.add('is-checking');
-
-    var apiUrl = (window.DUCT_CONFIG && window.DUCT_CONFIG.api_url) || 'http://localhost:8002';
-    fetch(apiUrl + '/api/lead-magnet/check-url?url=' + encodeURIComponent(url))
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        btn.disabled = false;
-        btn.classList.remove('is-checking');
-        if (!data.ok) {
-          errEl.textContent = data.reason || 'We couldn\'t reach that site. Please double-check the URL.';
-          input.focus();
-          return;
-        }
-        lmRunScan(url);
-      })
-      .catch(function () {
-        // If the check itself fails (network error, offline), proceed anyway
-        btn.disabled = false;
-        btn.classList.remove('is-checking');
-        lmRunScan(url);
-      });
-  };
-
-  function lmRunScan(url) {
-    capturedUrl = url;
-    var domain = extractDomain(url);
-
-    // Fill scanning section UI
-    document.getElementById('lmScanningUrl').textContent = domain;
-    document.getElementById('lmBrowserAddr').textContent = domain;
-
-    // Transition to scanning state. The closing form sits at the foot of the
-    // page; the scan plays at the top, so go there.
-    setState('scanning');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    track('seo_audit_scan');
-
-    // Reveal steps with stagger
-    setTimeout(function () { showStepVisible('lmStep1'); }, 400);
-    setTimeout(function () { showStepDone('lmStep1'); showStepVisible('lmStep2'); }, 1600);
-    setTimeout(function () { showStepDone('lmStep2'); showStepVisible('lmStep3'); }, 2800);
-    setTimeout(function () { showStepDone('lmStep3'); }, 4200);
-
-    // Transition to gate after 5 seconds
-    setTimeout(function () { lmShowGate(domain); }, 5000);
-  }
-
-  function lmShowGate(domain) {
-    // Update gate headline with domain
-    var headline = document.getElementById('lmLockHeadline');
-    if (headline) headline.textContent = 'See what we found on ' + domain;
-
-    setState('gate');
-
-    // Initialize Turnstile if not already done
-    lmInitTurnstile();
-  }
-
-  // ── Turnstile ──────────────────────────────────────────────────────────────
-
-  function lmInitTurnstile() {
-    // Skip on localhost — Cloudflare rejects tokens from non-registered hostnames;
-    // backend also bypasses verification locally (app_env == "local")
-    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
-    var siteKey = (window.DUCT_CONFIG && window.DUCT_CONFIG.turnstile_site_key) || '';
-    if (!siteKey || turnstileWidgetId !== null) return;
-
-    if (window.turnstile) {
-      _renderTurnstile(siteKey);
-    } else {
-      // Load Turnstile script
-      var script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=lmOnTurnstileLoad';
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-      window.lmOnTurnstileLoad = function () { _renderTurnstile(siteKey); };
-    }
-  }
-
-  function _renderTurnstile(siteKey) {
-    if (turnstileWidgetId !== null) return;
-    turnstileWidgetId = window.turnstile.render('#lmTurnstile', {
-      sitekey: siteKey,
-      theme: 'light',
-      appearance: 'always',
-      callback: function () { /* token available via getResponse */ },
-      'expired-callback': function () { turnstileWidgetId = null; },
-      'error-callback': function () {
-        document.getElementById('lmGateError').textContent = 'Security check failed. Please refresh and try again.';
-      },
-    });
-  }
-
-  // ── Phase 2: Email submit → backend → redirect ─────────────────────────────
-
-  window.lmSubmitLead = function () {
-    var email = document.getElementById('lmEmail').value.trim();
-    var errEl = document.getElementById('lmGateError');
-    errEl.textContent = '';
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errEl.textContent = 'Please enter a valid email address.';
-      document.getElementById('lmEmail').focus();
-      return;
-    }
-
-    var turnstileToken = '';
-    if (window.turnstile && turnstileWidgetId !== null) {
-      turnstileToken = window.turnstile.getResponse(turnstileWidgetId) || '';
-    }
-
-    // Disable form while submitting
-    var btn = document.getElementById('lmEmailBtn');
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    setState('submitting');
-
-    var apiUrl = (window.DUCT_CONFIG && window.DUCT_CONFIG.api_url) || 'http://localhost:8002';
-    var appUrl = (window.DUCT_CONFIG && window.DUCT_CONFIG.app_url) || 'http://localhost:3003';
-
-    fetch(apiUrl + '/api/lead-magnet/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: email,
-        website_url: capturedUrl,
-        turnstile_token: turnstileToken,
-        magnet_type: 'seo_audit',
-      }),
-    })
-      .then(function (res) {
-        if (!res.ok) {
-          return res.json().then(function (data) {
-            throw new Error(data.detail || 'Submission failed. Please try again.');
-          });
-        }
-        return res.json();
-      })
-      .then(function (data) {
-        track('seo_audit_lead');
-        window.location.href =
-          appUrl +
-          '/lead/seo-audit?url=' +
-          encodeURIComponent(capturedUrl) +
-          '&token=' +
-          encodeURIComponent(data.token);
-      })
-      .catch(function (err) {
-        setState('gate');
-        btn.disabled = false;
-        btn.textContent = 'Unlock report →';
-        errEl.textContent = err.message || 'Something went wrong. Please try again.';
-        // Reset Turnstile
-        if (window.turnstile && turnstileWidgetId !== null) {
-          window.turnstile.reset(turnstileWidgetId);
-        }
-      });
-  };
-
-  // Allow Enter key in email field
-  document.addEventListener('DOMContentLoaded', function () {
-    var emailInput = document.getElementById('lmEmail');
-    if (emailInput) {
-      emailInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') window.lmSubmitLead();
-      });
-    }
-    ['lmUrl', 'lmUrl2'].forEach(function (id) {
-      var urlInput = document.getElementById(id);
-      if (urlInput) {
-        urlInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') window.lmStartScan(id);
-        });
-      }
+  document.querySelectorAll('[data-check-form]').forEach(function (form) {
+    var err = form.nextElementSibling;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var url = normalize(form.elements.url.value);
+      err.hidden = !!url;
+      if (!url) { form.elements.url.focus(); return; }
+      if (window.ductTrack) window.ductTrack('seo_check_started', { from: form.getAttribute('data-from') });
+      window.location.href = appUrl + '/start?url=' + encodeURIComponent(url);
     });
   });
-})();
-</script>
 
+  // The fix plays once, when its card is in view. Without the observer, or
+  // with reduced motion, the card stays on the after and nothing moves.
+  var fix = document.querySelector('.fix');
+  if (!fix || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fix.classList.add('is-armed');
+  var io = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    fix.classList.add('is-play');
+    io.disconnect();
+  }, { threshold: 0.7 });
+  io.observe(fix.querySelector('.fix-res'));
+  fix.querySelector('[data-fix-again]').addEventListener('click', function () {
+    fix.classList.remove('is-play');
+    void fix.offsetWidth;
+    fix.classList.add('is-play');
+  });
+}());
+</script>
 <script src="/assets/duct-partials.js"></script>
 <script src="/assets/duct.js" defer></script>
-<script src="/assets/duct-download.js" defer></script>
-
 </body>
 </html>

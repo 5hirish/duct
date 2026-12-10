@@ -7,8 +7,8 @@
 //                 backend/.env.local, on a database made for the run
 
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, openSync, rmSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -40,19 +40,26 @@ export async function fixtureApi() {
   return { stop, messages: () => fetch(`${URL_}/__mock/messages`).then((res) => res.json()) };
 }
 
-export async function liveApi() {
+/** `world` is a made-up business from backend/tests/eval/qa/worlds.py; without
+ *  one the project has nothing connected. */
+export async function liveApi({ world = "" } = {}) {
   const cwd = join(root, "backend");
   const python = join(cwd, ".venv/bin/python");
   const dir = mkdtempSync(join(tmpdir(), "duct-e2e-"));
   const file = join(dir, "duct.db");
-  const env = { ...process.env, DUCT_DATA_DIR: dir, DATABASE_URL: `sqlite:///${file}`, UPLOADS_DIR: join(dir, "uploads"), POSTHOG_API_KEY: "" };
+  // backend/.env.local holds the developer's own scheduler keys too, and a test must never post with them.
+  const sealed = JSON.parse(readFileSync(join(cwd, "tests/eval/sealed_env.json"), "utf8"));
+  const env = { ...process.env, ...sealed, DUCT_DATA_DIR: dir, DATABASE_URL: `sqlite:///${file}`, UPLOADS_DIR: join(dir, "uploads") };
   // Only a local install builds its own tables, and the server should run as
   // `make serve-backend` runs it, so the tables come first and on their own.
   execFileSync(python, ["-c", "from db.migrate import ensure_schema; ensure_schema()"], {
     cwd, env: { ...env, DUCT_LOCAL: "1" }, stdio: "ignore",
   });
   const log = openSync(join(dir, "api.log"), "a");
-  const stop = await start(python, ["-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", String(PORT)], {
+  const server = world
+    ? ["scripts/qa_agent.py", "serve", "--world", world, "--port", String(PORT)]
+    : ["-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", String(PORT)];
+  const stop = await start(python, server, {
     cwd, env, stdio: ["ignore", log, log],
   }, "/health");
   const db = new DatabaseSync(file, { readOnly: true });
@@ -66,8 +73,12 @@ export async function liveApi() {
     dir,
     /** The model companies there is a key for. */
     companies: () => run("companies.py").split("\n"),
+    qa: (...args) => qaAgent(args, env),
+    url: URL_,
+    /** What a chat is parked on: the cards the agent is waiting behind. */
+    paused: (chat) => fetch(`${URL_}/qa/pauses/${chat}`).then((res) => res.json()),
     /** A saved draft for a Content chat to open on. Returns its id. */
-    post: (project) => run("seed_post.py", project),
+    post: (project, ...words) => run("seed_post.py", project, ...words),
     // A dev build mounts a page twice, so a chat is opened twice and the first
     // is cancelled at once.
     chat: (agent) => all("select id from agent_conversations where agent_type = ? and run_status <> 'cancelled' order by created_at desc limit 1", agent)[0]?.id,
@@ -93,4 +104,15 @@ export async function liveApi() {
       if (!keep) rmSync(dir, { recursive: true, force: true });
     },
   };
+}
+
+/** One command of the QA agent (backend/scripts/qa_agent.py), as JSON. */
+export function qaAgent(args, env = process.env) {
+  const cwd = join(root, "backend");
+  const { status, stdout, stderr } = spawnSync(join(cwd, ".venv/bin/python"), ["-W", "ignore", "scripts/qa_agent.py", ...args], {
+    cwd, env, encoding: "utf8", maxBuffer: 32 << 20,
+  });
+  const said = stdout.trim().split("\n").at(-1);
+  assert(said?.startsWith("{"), `the QA agent stopped (${status}): ${stderr.slice(-800)}`);
+  return JSON.parse(said);
 }

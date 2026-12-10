@@ -75,6 +75,8 @@ const ROUTES = process.env.ROUTES
       "/artifacts", "/activity", "/usage", "/projects", `/project/${P}`,
       "/settings/models", "/settings/profile", "/settings/agents",
       "/memory", `/project/${P}/memory`,
+      // Editor Studio as a browser draws it: the list, and one video read-only.
+      "/editor", `/editor/${fixtures.SHOWCASE.editorVideoId}`,
     ];
 // The design canvas's sizes (design/tools/screens.mjs VARIANTS). WebKit runs
 // where WebKit ships: the phone and the iPad (Safari) and the desktop app's

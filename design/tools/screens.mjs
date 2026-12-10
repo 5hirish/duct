@@ -52,6 +52,55 @@ const toTop = (page) => page.evaluate(() => {
   document.querySelectorAll('[role="dialog"], [role="dialog"] *, [role="alertdialog"], [role="alertdialog"] *').forEach((el) => { el.scrollTop = 0; });
 });
 
+// Editor Studio works on recordings that are on the person's computer, so its
+// screens exist only in the desktop app. This stands the shell in for them:
+// the commands the editor asks (lib/editorShell.js, lib/folders.js) answered
+// from the story, every other command answered with nothing, as a shell too
+// old to know it would. Set before the page loads; one context per shot, so
+// it never reaches another screen.
+const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript(({ folder, recordings, looks }) => {
+  // The helper sends a frame as a JPEG in base64url. The story's frames are
+  // drawings, so each is painted here and sent the same way.
+  const jpeg = async (svg) => {
+    const picture = new Image();
+    picture.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    await picture.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height });
+    canvas.getContext("2d").drawImage(picture, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.85).split(",")[1].replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  };
+  const glance = async (path) => {
+    const look = looks[path];
+    if (!look) return { path, code: "not_found" };
+    return { path, seconds: look.seconds, width: look.width, height: look.height, bytes: look.size, image: look.frame ? await jpeg(look.frame) : null };
+  };
+  const jobs = new Map();
+  const answers = {
+    get_shell_info: () => ({ version: "0.9.0", capabilities: { editorStudio: true, attachedFolders: true } }),
+    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render"] }),
+    folder_grants: () => [{ grant_id: folder.grant_id, name: folder.name, available: true, last_used: 1 }],
+    get_provider_key: ({ provider }) => (provider === "openrouter" ? "story" : ""),
+    device_call: ({ request }) => {
+      const pattern = new RegExp(`^${String(request.args?.pattern || "").replace(/[.\\]/g, "\\$&").replaceAll("*", ".*")}$`);
+      const dated = (path) => (request.args?.stat && looks[path] ? { size: looks[path].size, modified: Date.now() - looks[path].minutesAgo * 60_000 } : {});
+      return { ok: true, matches: recordings.filter((path) => pattern.test(path)).map((path) => ({ path, is_dir: false, ...dated(path) })), truncated: false };
+    },
+    // Only the look at the recordings runs here; no screen in the set starts another job.
+    editor_start: ({ request }) => {
+      if (request.job !== "thumbnail") return { ok: false, code: "failed" };
+      const id = `job-${jobs.size + 1}`;
+      jobs.set(id, Promise.all(request.request.paths.map(glance)));
+      return { ok: true, job_id: id };
+    },
+    editor_job: async ({ jobId }) => (jobs.has(jobId) ? { state: "done", result: { items: await jobs.get(jobId) } } : null),
+  };
+  window.__TAURI__ = { core: { invoke: async (command, args) => (answers[command] ? answers[command](args || {}) : null) } };
+  // The desktop app keeps its session under its own key (lib/authFetch.js),
+  // so the story's sign-in is carried across to it.
+  const session = localStorage.getItem("duct_auth_token");
+  if (session) localStorage.setItem("duct_auth_token__desktop", session);
+}, { folder, recordings, looks });
+
 export const SCREENS = [
   // --- Front door ---------------------------------------------------------------
   {
@@ -84,14 +133,6 @@ export const SCREENS = [
     open: async ({ page, app }) => {
       await page.goto(`${app}/invite/tok1`, { waitUntil: "domcontentloaded" });
       await page.getByRole("button").first().waitFor({ timeout: 20000 });
-    },
-  },
-  {
-    id: "lead-audit", group: "Front door", title: "Free SEO audit · from the emailed link", route: "/lead/seo-audit", signedOut: true, workspace: true,
-    open: async ({ page, app, story }) => {
-      await page.goto(`${app}/lead/seo-audit?${new URLSearchParams({ token: "lead-solo", url: `https://${story.company.site}` })}`);
-      await page.getByText("Your report is on the right").waitFor({ timeout: 45000 }).catch(() => {});
-      await page.waitForTimeout(1500);
     },
   },
   {
@@ -224,6 +265,45 @@ export const SCREENS = [
     },
   },
   { id: "scheduled", group: "Work", title: "Scheduled", route: "/scheduled", open: framed("/scheduled") },
+  {
+    id: "editor", group: "Work", title: "Editor Studio", route: "/editor",
+    open: async (ctx) => {
+      await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
+      await framed("/editor")(ctx);
+    },
+  },
+  {
+    id: "editor-new", group: "Work", title: "Editor Studio · new video", route: "/editor#new",
+    open: async (ctx) => {
+      await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
+      await framed("/editor#new")(ctx);
+      await dialog(ctx.page);
+      await ctx.page.getByRole("radio", { name: /tax-pot-walkthrough/ }).click();
+      await toTop(ctx.page);
+    },
+  },
+  {
+    id: "editor-video", group: "Work", title: "Editor Studio · reviewing the cuts", route: "/editor/:id",
+    link: ({ fixtures }) => `/editor/${fixtures.SHOWCASE.editorVideoId}`,
+    open: async (ctx) => {
+      await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
+      await framed(`/editor/${ctx.fixtures.SHOWCASE.editorVideoId}`)(ctx);
+      await ctx.page.getByRole("button", { name: "Apply cuts" }).waitFor({ timeout: 20000 });
+    },
+  },
+  {
+    id: "editor-publish", group: "Work", title: "Editor Studio · the render and the publishing kit", route: "/editor/:id#publish",
+    link: ({ fixtures }) => `/editor/${fixtures.SHOWCASE.editorRenderedId}`,
+    open: async (ctx) => {
+      await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
+      await framed(`/editor/${ctx.fixtures.SHOWCASE.editorRenderedId}`)(ctx);
+      await ctx.page.getByRole("tab", { name: "Publish" }).click();
+      await ctx.page.getByLabel("Title").waitFor({ timeout: 20000 });
+    },
+  },
+  // A browser has no recordings to edit: the page says what the desktop app
+  // does and lists the project's videos to read.
+  { id: "editor-web", group: "Work", title: "Editor Studio · in a browser", route: "/editor", open: framed("/editor") },
   { id: "toolbox", group: "Work", title: "Toolbox", route: "/connections", open: framed("/connections") },
   {
     id: "toolbox-oauth", group: "Work", title: "Toolbox · a connected tool", route: "/connections#ga4",
