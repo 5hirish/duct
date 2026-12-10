@@ -23,8 +23,7 @@ A turn in progress keeps the model it began with, so a message steered into one
 is answered by that model and the turn after it moves. An answer to a card
 never moves it either: it continues a tool call the old model made.
 
-A session with no ``resolve_run`` cannot be moved: the public teaser, which is
-on Duct's key, and every scheduled run.
+A session with no ``resolve_run`` cannot be moved: every scheduled run.
 """
 
 from __future__ import annotations

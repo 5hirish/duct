@@ -73,7 +73,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from agents.core.codex import build_codex_chat, is_subscription_credential
-from agents.core.decisions import read_decision_notice, take_decision_notice
+from agents.core.decisions import read_decision_notice, take_decision_notice, take_waiting_changes
 from agents.core.errors import ErrorCode, classify_error, is_retryable, retry_after_seconds
 from agents.core.quota import note_exhausted
 from agents.core.events import AgentEvent, StepStatus
@@ -203,7 +203,11 @@ def build_ask_user_tool(
                 "The user did not answer in time. Continue using the information "
                 "you already have; do not ask again."
             )
-        return "\n".join(f"{k}: {v}" for k, v in answers.items())
+        said = "\n".join(f"{k}: {v}" for k, v in answers.items())
+        # "Shall I apply it?" answered yes has applied nothing. The model has
+        # to read that beside the yes, or it reports a change nobody made.
+        waiting = await take_waiting_changes(session)
+        return f"{said}\n\n{waiting}".rstrip() if waiting else said
 
     return StructuredTool.from_function(
         coroutine=ask_user_question,

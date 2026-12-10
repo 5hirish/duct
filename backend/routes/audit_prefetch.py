@@ -63,7 +63,7 @@ class PrefetchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     url: str
-    # The lead magnet's crawl depth; the app audit's default is deep.
+    # The quick audit's crawl depth; the app audit's default is deep.
     light: bool = False
 
 

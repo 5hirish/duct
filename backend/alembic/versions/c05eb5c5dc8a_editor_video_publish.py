@@ -6,7 +6,7 @@ it, and what became of the post. One nullable JSON column, like the row's
 other steps; a video that was never published has none.
 
 Revision ID: c05eb5c5dc8a
-Revises: 3da9b8af600f
+Revises: 788483a2664c
 Create Date: 2026-12-08 23:53:02.997345
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'c05eb5c5dc8a'
-down_revision = '3da9b8af600f'
+down_revision = '788483a2664c'
 branch_labels = None
 depends_on = None
 

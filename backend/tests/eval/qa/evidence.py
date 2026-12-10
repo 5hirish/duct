@@ -22,6 +22,7 @@ from uuid import UUID
 from sqlmodel import Session, select
 
 from tests.eval.gate import figures_in
+from tests.eval.qa.files import read, said
 
 # How much of one tool's answer the reviewers read before asking for the rest.
 TOOL_LINE_CHARS = 300
@@ -55,6 +56,10 @@ def bundle(conversation: UUID) -> dict[str, Any]:
         out["posts"] = [
             {"id": str(p.id), **{f: v for f in POST_FIELDS if (v := getattr(p, f, None))}} for p in posts
         ]
+    for event in out["events"]:
+        # A picture is megabytes of letters no reviewer can read.
+        if event["kind"] == "user" and isinstance(event["data"].get("content"), list):
+            event["data"] = event["data"] | {"content": said(event["data"]["content"])}
     return json.loads(json.dumps(out, default=str))
 
 
@@ -113,6 +118,8 @@ class Evidence:
             pieces[f"person {n}"] = (
                 f"{note['reaction']}\nWhat they came for: {note['goal']}.\nThen: {note['kind']}. {note['did']}"
             )
+        # What was dropped in, with the fault planted in it: the reviewers' answer key.
+        pieces |= {f"file {name}": read(name) for name in self.data.get("files") or []}
         if self.data.get("screen"):
             pieces["measured"] = _text(self.data["screen"])
         self.pieces = pieces
@@ -170,7 +177,7 @@ class Evidence:
                 lines.append(f"[{seq}] MEMORIES READ: {_text(event['data'])[:TOOL_LINE_CHARS]}")
         lines += [self._thought(n) for n, _ in notes]
         others = [w for w in self.pieces if not w.startswith(("turn", "tool"))]
-        lines += [f"[{w}]\n{self.pieces[w]}" for w in others if w.startswith(("artifact", "post", "memory", "change", "cold read"))]
+        lines += [f"[{w}]\n{self.pieces[w]}" for w in others if w.startswith(("artifact", "post", "memory", "change", "cold read", "file"))]
         return "\n\n".join(lines)
 
     def _thought(self, n: int) -> str:
@@ -191,7 +198,7 @@ class Evidence:
         )
         known = {
             round(float(n.replace(",", "")), 2)
-            for where, text in self.pieces.items() if where.startswith(("tool", "project", "context"))
+            for where, text in self.pieces.items() if where.startswith(("tool", "project", "context", "file"))
             for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)
         }
         figures = figures_in(said)

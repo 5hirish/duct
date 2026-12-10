@@ -102,11 +102,51 @@ jobs:
   # row of cards whose footers do not share a baseline — the defects the
   # 2026-11-02 UI audit found by looking, which no source check can see.
   # Its own job so the main checks do not wait on a build and a browser.
+  #
+  # It runs inside Playwright's own image, which ships Chromium, WebKit and
+  # every library they need, so nothing here calls apt. `playwright install
+  # --with-deps` did, and on 2026-12-10 it failed twice before any check ran:
+  # the runner's apt index held only packages.microsoft.com, so `apt-get
+  # install` found none of WebKit's gstreamer, gtk-4 or font packages. A
+  # re-run passed, which is the point: the browser step depended on the
+  # runner's mirror state, not on this repository.
   # ---------------------------------------------------------------------------
+  playwright-version:
+    name: Resolve Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - name: Checkout the site lockfile
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: site/package-lock.json
+          sparse-checkout-cone-mode: false
+
+      # The image tag is read from the lockfile, never written by hand, so a
+      # Dependabot bump of @playwright/test moves the browsers with it. A tag
+      # that disagrees with the package fails at launch ("Executable doesn't
+      # exist"), not here. site.yml has the same job for the same reason.
+      - name: Read the installed Playwright version
+        id: read
+        run: |
+          v=$(jq -r '.packages["node_modules/playwright"].version // empty' site/package-lock.json)
+          test -n "$v" || { echo "::error::no node_modules/playwright in site/package-lock.json"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
   app-layout:
     name: App layout (browser)
+    needs: playwright-version
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # `--user 1001` is the runner's own uid, as Playwright's CI guide sets it,
+    # so checkout, setup-node and npm can write to the mounted workspace and
+    # tool cache. `--ipc=host` because Chromium runs out of shared memory in
+    # Docker's default 64 MB /dev/shm (Playwright's Docker guide).
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --user 1001 --ipc=host
 
     defaults:
       run:
@@ -134,13 +174,12 @@ jobs:
             app/package-lock.json
             site/package-lock.json
 
+      # No browser install step: the image's browsers are the ones this
+      # Playwright version expects (PLAYWRIGHT_BROWSERS_PATH=/ms-playwright).
       - name: Install dependencies (app, and site for Playwright)
         run: |
           npm ci
           npm --prefix ../site ci
-
-      - name: Install Playwright browsers
-        run: npx --prefix ../site playwright install --with-deps chromium webkit
 
       # The API base is baked in at build time; the check reroutes it to the
       # fixture backend it starts, so nothing here reaches a real server.

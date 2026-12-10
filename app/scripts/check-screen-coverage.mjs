@@ -57,9 +57,6 @@ const DIALOG_SCREENS = {
   "components/ProjectMembers.jsx": null,
   "components/connections/ProviderCard.jsx": null,
   "components/connections/OAuthConnectorCard.jsx": null,
-  // Drawn only inside the structured audit report on the free-audit page,
-  // which is being retired (#123); the story renders the template report.
-  "components/audit/ExecutionOffer.jsx": null,
 };
 
 const failures = [];

@@ -8,8 +8,9 @@ ids reach logs, shared URLs and error reports.
 Ownership rather than membership, because a session is in-memory and not always
 project-scoped. The three cases that exist are covered here: a session stamped
 with its creator (the normal path), a legacy `/api/content/*/stream` session
-that only knows its project, and an anonymous lead-magnet audit that belongs to
-nobody and must keep working signed out.
+that only knows its project, and a session with neither. The teaser audit made
+those and is gone (#123), so no route creates one any more; the branch is held
+as it was until the tests that build ownerless sessions stop doing so.
 """
 
 from __future__ import annotations
@@ -186,12 +187,12 @@ def test_a_project_scoped_session_falls_back_to_membership(db, session, project,
 
 
 # ---------------------------------------------------------------------------
-# The anonymous one, which has to keep working
+# A session nobody owns
 # ---------------------------------------------------------------------------
 
-def test_the_lead_magnet_audit_still_runs_signed_out(db, session):
-    """No user and no project: the teaser audit on the marketing site. It holds
-    nothing belonging to anyone, and there is no identity to compare against."""
+def test_a_session_with_no_owner_and_no_project_is_let_through(db, session):
+    """No user and no project. Nothing in it belongs to anyone and there is no
+    identity to compare against; no route creates one since the teaser went."""
     sid = session(user_id=None, project_id=None)
     assert client(db).get(_base(sid)).status_code == 200
 

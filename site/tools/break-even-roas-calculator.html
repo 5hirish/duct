@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="../assets/apple-icon.svg"/>
+<title>Break-Even ROAS Calculator: Free, No Signup</title>
+<link rel="canonical" href="https://getduct.ai/tools/break-even-roas-calculator"/>
+<!-- hreflang:start -->
+<link rel="alternate" hreflang="x-default" href="https://getduct.ai/tools/break-even-roas-calculator"/>
+<link rel="alternate" hreflang="en" href="https://getduct.ai/tools/break-even-roas-calculator"/>
+<link rel="alternate" hreflang="es" href="https://getduct.ai/es/tools/break-even-roas-calculator"/>
+<link rel="alternate" hreflang="pt-BR" href="https://getduct.ai/pt-br/tools/break-even-roas-calculator"/>
+<link rel="alternate" hreflang="de" href="https://getduct.ai/de/tools/break-even-roas-calculator"/>
+<link rel="alternate" hreflang="ja" href="https://getduct.ai/ja/tools/break-even-roas-calculator"/>
+<link rel="alternate" hreflang="zh-CN" href="https://getduct.ai/zh-cn/tools/break-even-roas-calculator"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:locale:alternate" content="es_ES"/>
+<meta property="og:locale:alternate" content="pt_BR"/>
+<meta property="og:locale:alternate" content="de_DE"/>
+<meta property="og:locale:alternate" content="ja_JP"/>
+<meta property="og:locale:alternate" content="zh_CN"/>
+<!-- hreflang:end -->
+<meta name="description" content="Free break-even ROAS calculator. Enter what a sale brings in and what it costs you to see the ROAS where ads stop losing money, and the most to pay per sale."/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://getduct.ai/tools/break-even-roas-calculator"/>
+<meta property="og:title" content="Break-Even ROAS Calculator: Where Your Ads Stop Losing Money"/>
+<meta property="og:description" content="Enter what one sale brings in and what it costs you. Get the ROAS you need to break even, and the most you can pay in ads for one sale."/>
+<meta property="og:image" content="https://getduct.ai/assets/og/tools-break-even-roas-calculator.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Break-Even ROAS Calculator: Where Your Ads Stop Losing Money"/>
+<meta name="twitter:description" content="Enter what one sale brings in and what it costs you. Get the ROAS you need to break even, and the most you can pay in ads for one sale."/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/tools-break-even-roas-calculator.jpg"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","inLanguage":"en","name":"Break-Even ROAS Calculator","url":"https://getduct.ai/tools/break-even-roas-calculator","description":"Free calculator that finds the ROAS at which ads break even from what a sale brings in and what it costs, and the most to pay in ads for one sale.","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Organization","name":"Duct","url":"https://getduct.ai"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"en","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://getduct.ai/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"https://getduct.ai/tools/"},{"@type":"ListItem","position":3,"name":"Break-Even ROAS Calculator","item":"https://getduct.ai/tools/break-even-roas-calculator"}]}
+</script>
+<link rel="stylesheet" href="../assets/duct.css"/>
+<script src="../assets/config.js"></script>
+<style>
+  .skip-link { position:absolute; top:-100%; left:16px; z-index:300; padding:10px 20px; background:var(--navy); color:#fff; font-size:14px; font-weight:500; border-radius:var(--r); text-decoration:none; transition:top .15s; }
+  .skip-link:focus { top:16px; }
+  :root { --orange:#2563EB; --orange-h:#1D4ED8; }
+  .btn-orange:hover { box-shadow:0 8px 24px rgba(37,99,235,.28); }
+  .tool-hero { padding:80px 24px 48px; text-align:center; max-width:760px; margin:0 auto; }
+  .tool-hero h1 { font-family:var(--serif); font-size:clamp(32px,5vw,52px); color:var(--navy); margin:16px 0; line-height:1.15; }
+  .tool-hero h1 em { color:var(--orange); font-style:italic; }
+  .tool-hero p { font-size:17px; color:var(--navy-3); font-weight:300; line-height:1.6; margin:0; }
+  .tool-wrap { max-width:900px; margin:0 auto 80px; padding:0 24px; }
+  .tool-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; box-shadow:0 4px 32px rgba(0,0,0,.06); }
+  .tool-inputs { padding:36px 40px; display:grid; grid-template-columns:1fr 1fr; gap:24px 32px; }
+  @media (max-width:640px) { .tool-inputs { grid-template-columns:1fr; padding:24px; } }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label { font-size:13px; font-weight:500; color:var(--navy); }
+  .field .field-hint { font-size:11px; color:var(--navy-3); margin-top:-2px; }
+  .field input { padding:11px 16px; border:1.5px solid var(--border); border-radius:var(--r); font-size:15px; font-family:var(--sans); color:var(--navy); outline:none; }
+  .field input:focus { border-color:var(--orange); }
+  .tool-action { padding:0 40px 36px; display:flex; align-items:center; gap:16px; }
+  @media (max-width:640px) { .tool-action { padding:0 24px 24px; flex-direction:column; align-items:stretch; } }
+  .tool-results { border-top:1px solid var(--border); padding:36px 40px; display:none; }
+  @media (max-width:640px) { .tool-results { padding:24px; } }
+  .tool-results.visible { display:block; }
+  .results-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:28px; }
+  .result-card { border:1.5px solid var(--border); border-radius:var(--r); padding:20px; }
+  .result-card.green { border-color:#22c55e; background:#f0fdf4; }
+  .result-card.amber { border-color:#f59e0b; background:#fffbeb; }
+  .result-card.red { border-color:#ef4444; background:#fef2f2; }
+  .result-card.neutral { border-color:var(--border); background:var(--off); }
+  .result-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--navy-3); margin-bottom:6px; }
+  .result-value { font-size:26px; font-family:var(--serif); color:var(--navy); margin-bottom:4px; }
+  .result-badge { display:inline-flex; font-size:11px; font-weight:500; padding:2px 9px; border-radius:100px; margin-bottom:8px; }
+  .result-badge.green { background:#dcfce7; color:#15803d; }
+  .result-badge.amber { background:#fef3c7; color:#92400e; }
+  .result-badge.red { background:#fee2e2; color:#991b1b; }
+  .result-badge.neutral { background:#f1f5f9; color:var(--navy-3); }
+  .result-context { font-size:12px; color:var(--navy-3); line-height:1.5; margin:0; }
+  .tool-cta { margin-top:24px; background:var(--navy); border-radius:var(--r); padding:28px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .tool-cta-text p:first-child { font-size:16px; font-weight:500; color:var(--white); margin:0 0 4px; }
+  .tool-cta-text p:last-child { font-size:13px; color:rgba(255,255,255,.55); margin:0; }
+  .insight-panel { margin-top:24px; background:#eff6ff; border:1px solid rgba(37,99,235,.18); border-left:3px solid #2563EB; border-radius:var(--r); padding:20px 24px; }
+  .insight-label { font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#2563EB; margin-bottom:10px; }
+  .insight-panel p { font-size:14px; color:var(--navy-3); line-height:1.7; margin:0 0 8px; }
+
+  /* Formula drawn as math and the example worked through. Same block as the
+     other calculators that carry it; the width follows this page's .tool-wrap. */
+  .math { max-width: 900px; margin: 0 auto 64px; padding: 0 24px; }
+  .math h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; margin: 0 0 20px; }
+  .math-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+  @media (max-width: 760px) { .math-grid { grid-template-columns: 1fr; } }
+  .formulas { padding: 32px; background: var(--off); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; justify-content: center; gap: 20px; min-width: 0; }
+  @media (max-width: 600px) { .formulas { padding: 24px 20px; } }
+  .eq { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0; font-family: var(--serif); font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; color: var(--navy); }
+  .eq.is-small { font-size: clamp(16px, 1.6vw, 18px); color: var(--navy-2); padding-top: 18px; border-top: 1px solid var(--border); }
+  .eq-name { font-weight: 700; white-space: nowrap; }
+  .eq .op { color: var(--navy-3); }
+  .eq .rhs { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  .eq .paren { font-size: 2.1em; font-weight: 300; line-height: .9; color: var(--navy-3); }
+  .eq .rhs sup { font-size: .55em; align-self: flex-start; margin-left: -8px; white-space: nowrap; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; }
+  .frac > span { padding: 0 6px; align-self: stretch; }
+  .frac > span:first-child { padding-bottom: 4px; }
+  .frac > span:last-child { padding-top: 4px; border-top: 2px solid currentColor; }
+  .frac .nb, .lin .nb { display: inline-block; white-space: nowrap; }
+  .frac > span:has(.nb) { white-space: normal; }
+  .worked { padding: 28px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); min-width: 0; }
+  @media (max-width: 600px) { .worked { padding: 24px 20px; } }
+  .worked ul { list-style: none; margin: 0; padding: 0; }
+  .worked li { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--navy-3); font-variant-numeric: tabular-nums; }
+  .worked li strong { font-family: var(--serif); font-size: 20px; font-weight: 400; color: var(--navy); white-space: nowrap; margin-left: auto; }
+  .worked li sup { font-size: .7em; }
+  .worked-note { font-size: 14px; line-height: 1.6; color: var(--navy-3); margin: 12px 0 0; max-width: 60ch; }
+  .worked h3 { font-size: 13px; font-weight: 600; color: var(--navy-3); margin: 0 0 12px; }
+  /* The bridge link is a standalone target: give it 24px of height (WCAG 2.5.8). */
+  .duct-bridge-link { display: inline-block; padding: 4px 0; }
+  .faq-a { max-width: 68ch; }
+
+  /* New on these three: the answer as a sentence, above the numbers. */
+  .answer { font-family: var(--serif); font-size: clamp(22px, 2.7vw, 30px); line-height: 1.25; color: var(--navy); margin: 0 0 22px; max-width: 30em; text-wrap: balance; }
+  .answer b { font-weight: 400; color: var(--orange); white-space: nowrap; }
+  .answer.is-bad b { color: #b91c1c; }
+  .answer small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--navy-3); }
+  .results-row { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  @media (max-width: 640px) { .results-row { grid-template-columns: 1fr 1fr; } .result-card { padding: 16px; } .result-value { font-size: 24px; } }
+  .tool-hero h1 { text-wrap: balance; }
+</style>
+</head>
+<body>
+
+<!-- EXPERIMENT: Break-even ROAS as a way in for the solo founder asking "when do I stop this ad". Search: "break even roas calculator", about 760 US searches a month, difficulty 0, page one held by small sites (OpenSEO, 8 Dec 2026). Measured by Search Console position for that phrase and Download clicks from the navy box. Judged 12 weeks after it ships. -->
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+<div data-duct-partial="/partials/nav-home.html"></div>
+<main id="main-content">
+<div class="tool-hero">
+  <h1>Break-even ROAS calculator. <em>Where your ads stop losing money.</em></h1>
+  <p>Enter what one sale brings in and what it costs you. Get the ROAS you need to break even, and the most you can pay in ads for one sale.</p>
+</div>
+<div class="tool-wrap">
+  <div class="tool-card" role="region" aria-label="Break-even ROAS calculator">
+    <div class="tool-inputs">
+      <div class="field">
+        <label for="inp-price">What one sale brings in</label>
+        <span class="field-hint">One order, or one month of a subscription, in your currency</span>
+        <input type="number" id="inp-price" placeholder="e.g. 80" min="0" step="any" inputmode="decimal"/>
+      </div>
+      <div class="field">
+        <label for="inp-cost">What that sale costs you</label>
+        <span class="field-hint">Product, shipping and payment fees. Leave the ads out</span>
+        <input type="number" id="inp-cost" placeholder="e.g. 48" min="0" step="any" inputmode="decimal"/>
+      </div>
+      <div class="field">
+        <label for="inp-roas">Your ROAS today (optional)</label>
+        <span class="field-hint">Revenue from ads ÷ ad spend. 3.2 means 3.20 back per 1.00 spent</span>
+        <input type="number" id="inp-roas" placeholder="e.g. 3.2" min="0" step="any" inputmode="decimal"/>
+      </div>
+      <div class="field">
+        <label for="inp-spend">Monthly ad spend (optional)</label>
+        <span class="field-hint">To see what the ads make or lose in a month</span>
+        <input type="number" id="inp-spend" placeholder="e.g. 1500" min="0" step="any" inputmode="decimal"/>
+      </div>
+    </div>
+    <div class="tool-action">
+      <button class="btn btn-orange btn-lg" id="calc-btn" aria-controls="results-section">Find my break-even →</button>
+      <button class="btn btn-ghost" id="reset-btn" style="display:none">Reset</button>
+    </div>
+    <div id="calc-form-error" class="tool-form-error" role="alert" aria-live="assertive"></div>
+    <div class="tool-results" id="results-section" role="region" aria-live="polite">
+      <p class="answer" id="answer"></p>
+      <div class="results-row" id="results-row"></div>
+      <div class="tool-cta">
+        <div class="tool-cta-text">
+          <p>One break-even, for the whole account. The question is which ad is under it.</p>
+          <p>Duct reads your ads, analytics and revenue tools, answers that question, and proposes the change. You approve it.</p>
+        </div>
+        <a href="/download" class="btn btn-orange" data-duct-download>Download Duct&nbsp;↓</a>
+      </div>
+      <div id="insight-panel" class="insight-panel" hidden>
+        <p class="insight-label">What this means</p>
+        <div id="insight-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="math reveal" aria-labelledby="math-heading">
+  <h2 id="math-heading">How break-even ROAS is calculated</h2>
+  <div class="math-grid">
+    <div class="formulas">
+      <p class="eq" role="math" aria-label="Break-even ROAS equals what a sale brings in, divided by what it brings in minus what it costs"><span class="eq-name">Break-even ROAS</span><span class="op">=</span><span class="rhs"><span class="frac"><span>Sale</span><span>Sale − its costs</span></span></span></p>
+      <p class="eq is-small" role="math" aria-label="The most to pay for a sale equals what it brings in minus what it costs"><span class="eq-name">Most to pay for a sale</span><span class="op">=</span><span class="rhs">Sale − its costs</span></p>
+    </div>
+    <div class="worked">
+      <h3>With the example numbers</h3>
+      <ul>
+        <li><span>80 ÷ (80 − 48)</span><strong>2.50× to break even</strong></li>
+        <li><span>80 − 48</span><strong>32.00 most per sale</strong></li>
+        <li><span>3.2 × 32 ÷ 80 − 1</span><strong>0.28 kept per 1.00</strong></li>
+        <li><span>1,500 × 0.28</span><strong>420 a month</strong></li>
+      </ul>
+      <p class="worked-note">ROAS counts money coming in, not money kept. That is why a ROAS of 2 can still lose money: at these numbers you keep 40 of every 100, so you need 2.50 back to cover 1.00 of ads.</p>
+    </div>
+  </div>
+</section>
+
+<section class="duct-bridge reveal" aria-label="About Duct">
+  <div class="duct-bridge-inner">
+    <div class="duct-bridge-text">
+      <p class="duct-bridge-headline">Break-even tells you where the line is. It doesn't tell you which ad is under it.</p>
+      <p class="duct-bridge-body">Duct reads each campaign's spend beside what it brought in, costs it against your target, and proposes the pause or the budget shift. Nothing changes until you approve it.</p>
+      <a href="/" class="duct-bridge-link">How Duct works&nbsp;→</a>
+    </div>
+    <figure class="shot-frame duct-bridge-shot">
+      <img src="../assets/media/paid-session.webp" srcset="../assets/media/paid-session-768.webp 768w, ../assets/media/paid-session-1536.webp 1536w, ../assets/media/paid-session.webp 3072w" sizes="(max-width: 860px) calc(100vw - 96px), 620px" decoding="async" width="3072" height="2052" alt="An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"/>
+      <figcaption>Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and waits for your yes.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="related-tools-banner reveal" id="related-tools" aria-labelledby="related-tools-heading">
+  <div class="related-tools-banner-inner">
+    <p class="tag">Also free</p>
+    <h2 id="related-tools-heading">Explore related <em>tools</em></h2>
+    <p class="related-tools-banner-desc">Check the ROAS you have against this line, then see what a click and a customer cost you.</p>
+    <div class="insight-links related-tools" data-related-tools data-current-tool="break-even-roas-calculator" data-related-limit="3"></div>
+  </div>
+</section>
+<section class="faq" id="faq">
+<div class="faq-inner">
+<div class="reveal">
+  <h2>Questions about break-even ROAS</h2>
+</div>
+<div class="faq-list reveal" style="transition-delay:.1s">
+  <details class="faq-item" open>
+    <summary class="faq-q">What is break-even ROAS?</summary>
+    <p class="faq-a">It is the return on ad spend at which your ads pay for themselves and nothing more. Above it, each sale from ads leaves money. Below it, each sale loses money, even though revenue is coming in.</p>
+  </details>
+  <details class="faq-item" open>
+    <summary class="faq-q">How do you calculate break-even ROAS?</summary>
+    <p class="faq-a">Divide what a sale brings in by what is left after its costs. A sale of 80 that costs you 48 leaves 32, and 80 ÷ 32 is 2.50. It is the same as 1 divided by your margin: 1 ÷ 0.40.</p>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">Is a ROAS of 2 good?</summary>
+    <p class="faq-a">It depends on your margin. If you keep 40 of every 100 you sell, break-even is 2.50 and a ROAS of 2 loses money. If you keep 60, break-even is 1.67 and a ROAS of 2 makes a little.</p>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">What is the difference between break-even ROAS and target ROAS?</summary>
+    <p class="faq-a">Break-even is the floor: the ROAS where ads stop costing you money. Target ROAS is the number you aim for, which has to sit above the floor to leave a profit.</p>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">Is my data sent anywhere?</summary>
+    <p class="faq-a">No. The math runs in your browser. Nothing is sent or stored.</p>
+  </details>
+</div>
+</div>
+</section>
+
+<!-- CTA (shared: site/partials/cta-tools.html) -->
+<div data-duct-partial="/partials/cta-tools.html"></div>
+</main>
+<div data-duct-partial="/partials/footer-expanded.html"></div>
+<script src="../assets/tool-validation.js"></script>
+<script>
+(function () {
+  var ERR = 'calc-form-error';
+  var fieldIds = ["inp-price", "inp-cost", "inp-roas", "inp-spend"];
+  DuctToolFormError.bindClear(ERR, fieldIds);
+  function num(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function card(label, display, level, badge, context) {
+    var c = document.createElement('div'); c.className = 'result-card ' + level;
+    var l = document.createElement('div'); l.className = 'result-label'; l.textContent = label;
+    var v = document.createElement('div'); v.className = 'result-value'; v.textContent = display;
+    var b = document.createElement('span'); b.className = 'result-badge ' + level; b.textContent = badge;
+    var x = document.createElement('p'); x.className = 'result-context'; x.textContent = context;
+    c.appendChild(l); c.appendChild(v); c.appendChild(b); c.appendChild(x); return c;
+  }
+  function val(id) { var raw = document.getElementById(id).value; return raw === '' ? NaN : parseFloat(raw); }
+  function fail(msg, ids) { DuctToolFormError.show(ERR, msg, ids); document.getElementById(ids[0]).focus(); }
+  function answer(html, bad) { var a = document.getElementById('answer'); a.innerHTML = html; a.className = 'answer' + (bad ? ' is-bad' : ''); }
+  function addP(node, text) { var p = document.createElement('p'); p.textContent = text; node.appendChild(p); }
+  document.getElementById('calc-btn').addEventListener('click', function () {
+    DuctToolFormError.clear(ERR, fieldIds);
+    var row = document.getElementById('results-row');
+    var body = document.getElementById('insight-body');
+    var price = val('inp-price'), cost = val('inp-cost'), roas = val('inp-roas'), spend = val('inp-spend');
+    if (isNaN(price) || price <= 0) return fail('Enter what one sale brings in, greater than zero.', ['inp-price']);
+    if (isNaN(cost) || cost < 0) return fail('Enter what that sale costs you (zero or more).', ['inp-cost']);
+    if (cost >= price) return fail('At these numbers every sale loses money before any ad runs, so no ROAS breaks even. Check the cost.', ['inp-cost']);
+    var kept = price - cost, margin = kept / price, be = 1 / margin;
+    while (row.firstChild) row.removeChild(row.firstChild);
+    while (body.firstChild) body.removeChild(body.firstChild);
+    row.appendChild(card('Break-even ROAS', num(be, 2) + '×', 'neutral', 'The line', 'Below this, each sale from ads loses money.'));
+    row.appendChild(card('Most to pay for a sale', num(kept, 2), 'neutral', 'Break-even cost', 'You keep ' + num(margin * 100, 0) + '% of a sale. Pay more than this in ads for one and it loses money.'));
+    if (!isNaN(roas) && roas > 0) {
+      var per = roas * margin - 1, ok = per >= 0;
+      row.appendChild(card(ok ? 'Kept per 1.00 of ads' : 'Lost per 1.00 of ads', num(Math.abs(per), 2), ok ? 'green' : 'red', ok ? 'Profit' : 'Loss', 'After the sale\'s costs and the ad that brought it.'));
+      if (!isNaN(spend) && spend > 0) row.appendChild(card(ok ? 'Made from ads a month' : 'Lost on ads a month', num(Math.abs(per * spend), 0), ok ? 'green' : 'red', ok ? 'Profit' : 'Loss', 'At ' + num(spend, 0) + ' a month of ad spend.'));
+      answer('You break even at a ROAS of <b>' + num(be, 2) + '×</b>.<small>You are at ' + num(roas, 2) + '×, so your ads ' + (ok ? 'make money.' : 'lose money.') + '</small>', !ok);
+      addP(body, ok ? 'You are above the line for the account as a whole. One strong ad can hide a weak one, so check each ad against ' + num(be, 2) + '× before you raise the budget.' : 'You are below the line. Either the ads bring in more per sale, the sale costs you less, or the weakest ad gets paused. Start with the ad furthest under ' + num(be, 2) + '×.');
+    } else {
+      answer('You break even at a ROAS of <b>' + num(be, 2) + '×</b>.<small>Below that, every sale from ads loses money.</small>');
+      addP(body, 'Add your ROAS today to see which side of the line you are on.');
+    }
+    addP(body, 'This counts one sale. If customers come back or stay subscribed, use what a customer brings in over that time, and the line drops.');
+    document.getElementById('insight-panel').removeAttribute('hidden');
+    document.getElementById('results-section').classList.add('visible');
+    document.getElementById('reset-btn').style.display = '';
+  });
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    DuctToolFormError.clear(ERR, fieldIds);
+    fieldIds.forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('results-section').classList.remove('visible');
+    document.getElementById('reset-btn').style.display = 'none';
+  });
+  DuctToolExample.seed(fieldIds, 'calc-btn', 'results-section');
+}());
+</script>
+<script src="../assets/duct-partials.js"></script>
+<script src="../assets/duct.js" defer></script>
+<script src="../assets/duct-download.js" defer></script>
+</body>
+</html>
