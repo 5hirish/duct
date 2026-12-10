@@ -25,7 +25,7 @@ on:
       - '!engine/**.md'
       - 'desktop/scripts/*-editor.mjs'
       - 'desktop/src-tauri/tauri.conf.json'
-      - 'desktop/src-tauri/tauri.editor.conf.json'
+      - 'desktop/src-tauri/tauri.*.conf.json'
       - '.github/actions/editor-programs/**'
       - '.github/workflows/editor-bundle.yml'
   workflow_dispatch:
@@ -122,15 +122,15 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: '1'
         run: |
           set -euo pipefail
-          (cd desktop && npm run tauri -- build --config src-tauri/tauri.editor.conf.json --config src-tauri/tauri.unsigned.conf.json --verbose --bundles deb,appimage)
+          (cd desktop && npm run tauri -- build --config src-tauri/tauri.editor-linux.conf.json --config src-tauri/tauri.unsigned.conf.json --verbose --bundles deb,appimage)
           BUNDLE="$PWD/desktop/src-tauri/target/release/bundle"
           ls -lh "$BUNDLE"/deb/*.deb "$BUNDLE"/appimage/*.AppImage
           dpkg-deb -x "$BUNDLE"/deb/*.deb "$RUNNER_TEMP/deb"
-          node desktop/scripts/check-editor.mjs "$RUNNER_TEMP/deb/usr/bin"
+          node desktop/scripts/check-editor.mjs "$RUNNER_TEMP/deb/usr/libexec/duct"
           APPIMAGE="$(ls "$BUNDLE"/appimage/*.AppImage)"
           cd "$RUNNER_TEMP"
           "$APPIMAGE" --appimage-extract >/dev/null
-          node "$GITHUB_WORKSPACE/desktop/scripts/check-editor.mjs" squashfs-root/usr/bin
+          node "$GITHUB_WORKSPACE/desktop/scripts/check-editor.mjs" squashfs-root/usr/libexec/duct
 
       - name: Windows installer
         if: runner.os == 'Windows'

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gather the three programs the video editor runs, where `tauri build` takes
-// them from (`bundle.externalBin` in tauri.editor.conf.json).
+// them from (tauri.editor.conf.json, or tauri.editor-linux.conf.json on Linux).
 //
 //   engine/ffmpeg/build.sh aarch64-apple-darwin desktop/src-tauri/binaries
 //   node desktop/scripts/prepare-editor.mjs aarch64-apple-darwin
@@ -59,5 +59,9 @@ if (wanted === UNIVERSAL) {
   for (const name of ["duct-engine", "duct-ffmpeg", "duct-ffprobe"]) {
     run("lipo", ["-create", ...MAC.map((t) => file(name, t)), "-output", file(name, UNIVERSAL)]);
   }
+}
+if (wanted.includes("linux")) {
+  // The Linux packages copy plain files, whose names cannot depend on the chip.
+  for (const name of ["duct-engine", "duct-ffmpeg", "duct-ffprobe"]) copyFileSync(file(name, wanted), join(out, name));
 }
 console.log(`the editor's programs for ${wanted} are in ${out}`);

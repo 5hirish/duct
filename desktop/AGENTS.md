@@ -228,10 +228,11 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   program for a web page: `editor_status`, `editor_start`, `editor_job`,
   `editor_cancel`. `folders/` still runs nothing. Seven rules, each tested in
   the module:
-  - **The program is the helper beside the app.** It and its ffmpeg ship
-    inside every installer (`tauri.editor.conf.json`, an overlay, so a plain
-    build and `cargo check` need neither). `helper.rs` looks nowhere else in a
-    release build, and one that came without them answers `not_published`.
+  - **The program is the helper inside the app.** It and its ffmpeg ship
+    inside every installer (`tauri.editor.conf.json` and its Linux twin,
+    overlays, so a plain build and `cargo check` need neither). `helper.rs`
+    looks nowhere else in a release build, and one that came without them
+    answers `not_published`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
     `npm --prefix engine run build`) and then the ffmpeg on the machine.
     How they are built: `engine/ffmpeg/README.md`.

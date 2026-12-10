@@ -427,17 +427,17 @@ jobs:
           # Ships crash reporting on by default. Set only here, so a
           # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
-        run: npm run tauri -- build --config src-tauri/tauri.editor.conf.json --features crash-reporting --bundles deb,appimage,updater
+        run: npm run tauri -- build --config src-tauri/tauri.editor-linux.conf.json --features crash-reporting --bundles deb,appimage,updater
 
-      # The AppImage's packager rewrites library paths inside the programs it
-      # packs, so its copy is the one to try.
+      # The AppImage's packager rewrites the programs it finds in bin and lib,
+      # which broke the ARM engine once, so its copy is the one to try.
       - name: The editor in the AppImage renders
         run: |
           set -euo pipefail
           APPIMAGE="$(ls "$PWD"/desktop/src-tauri/target/release/bundle/appimage/*.AppImage)"
           cd "$RUNNER_TEMP"
           "$APPIMAGE" --appimage-extract >/dev/null
-          node "$GITHUB_WORKSPACE/desktop/scripts/check-editor.mjs" squashfs-root/usr/bin
+          node "$GITHUB_WORKSPACE/desktop/scripts/check-editor.mjs" squashfs-root/usr/libexec/duct
 
       # The source of the ffmpeg in the installers, published beside them: that
       # is how the GPL's offer is kept (engine/ffmpeg/NOTICE.txt says where).

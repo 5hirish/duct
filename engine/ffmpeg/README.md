@@ -12,7 +12,9 @@ runs are packed with the app and signed with it.
    signing key is on the machine. ffmpeg takes minutes, so it is cached until
    its script changes.
 2. **An overlay adds them to the bundle** (`tauri.editor.conf.json`). Without
-   it the app builds as before and the editor says it is not included.
+   it the app builds as before and the editor says it is not included. Linux
+   has its own (`tauri.editor-linux.conf.json`): the AppImage's packager breaks
+   the ARM engine if it finds it among the app's programs.
 3. **`check-editor.mjs` renders a video** with the copy in the finished bundle,
    because packagers rewrite the programs they pack.
 

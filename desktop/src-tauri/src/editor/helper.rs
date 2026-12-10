@@ -1,7 +1,10 @@
 //! Where the render helper and its ffmpeg are.
 //!
 //! Both come inside the app (`tauri.editor.conf.json`): three programs beside
-//! this one, signed and notarized with it on a Mac. They used to be a separate
+//! this one, signed and notarized with it on a Mac. On Linux they are in
+//! `libexec/duct` (`tauri.editor-linux.conf.json`), because the AppImage's
+//! packager rewrites every program in `bin` and `lib`, and the engine it
+//! rewrote for ARM no longer started. They used to be a separate
 //! download kept in the data directory, which needed a list of hashes to be
 //! safe and left a person waiting the first time they opened the editor. A
 //! program that arrives with the app is as trusted as the app.
@@ -10,9 +13,6 @@
 //! |---|---|
 //! | `duct-engine` | The engine (`engine/helper.mjs`), compiled to one file |
 //! | `duct-ffmpeg`, `duct-ffprobe` | ffmpeg from its own source (`engine/ffmpeg/build.sh`) |
-//!
-//! The names carry `duct-` because the Linux package puts them in `/usr/bin`,
-//! where a distribution's own `ffmpeg` lives.
 //!
 //! A build without them (`cargo run`, a plain `tauri build`) answers
 //! `not_published`, the word the web app already has for "this version of
@@ -62,16 +62,18 @@ pub fn locate() -> Result<Found, &'static str> {
         return Ok(Found { helper, ffmpeg: find_program("ffmpeg", &dirs), ffprobe: find_program("ffprobe", &dirs) });
     }
     let program = std::env::current_exe().map_err(|_| "failed")?;
-    bundled(program.parent().ok_or("failed")?).ok_or("not_published")
+    let beside = program.parent().ok_or("failed")?;
+    let found = if cfg!(target_os = "linux") { bundled(&beside.join("../libexec/duct")) } else { bundled(beside) };
+    found.ok_or("not_published")
 }
 
-/// The three programs beside this one. ffmpeg is named even when its file is
+/// The three programs in `dir`. ffmpeg is named even when its file is
 /// missing: the helper then says it has none, where a blank would send it to
 /// whatever `ffmpeg` the PATH finds first.
 fn bundled(dir: &Path) -> Option<Found> {
-    let beside = |name: &str| dir.join(format!("{name}{EXE}"));
-    let helper = beside("duct-engine");
-    helper.is_file().then(|| Found { helper, ffmpeg: Some(beside("duct-ffmpeg")), ffprobe: Some(beside("duct-ffprobe")) })
+    let program = |name: &str| dir.join(format!("{name}{EXE}"));
+    let helper = program("duct-engine");
+    helper.is_file().then(|| Found { helper, ffmpeg: Some(program("duct-ffmpeg")), ffprobe: Some(program("duct-ffprobe")) })
 }
 
 fn dev_override() -> Option<PathBuf> {
@@ -157,10 +159,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_helper_is_the_one_beside_the_app_and_brings_its_own_ffmpeg() {
+    fn the_helper_is_the_one_in_the_app_and_brings_its_own_ffmpeg() {
         let dir = tempfile::tempdir().unwrap();
         assert!(bundled(dir.path()).is_none());
-        // Somebody else's ffmpeg beside the app is not the editor.
+        // Somebody else's ffmpeg there is not the editor.
         std::fs::write(dir.path().join(format!("ffmpeg{EXE}")), b"").unwrap();
         assert!(bundled(dir.path()).is_none());
 
