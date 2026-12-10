@@ -257,6 +257,11 @@ Each is a one-line rule; the module named carries the detail.
   and no shell, and a failure reaches the model as a code. A chat's folders
   are kept in its conversation's `meta`, so a reopened chat has them again
   (`agents/core/device.py`, `tests/test_device_bridge.py`).
+- **Editor Studio:** the recording stays on the person's computer, so a video
+  row is text: never the file, never a path outside the attached folder. A
+  cut list is a proposal until a member's `POST .../apply`, which names the
+  list their computer compiled and is refused when the list on record is
+  another (`service/editor.py`, `tests/test_editor.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
   `service/connectors.py`; no Google token reaches a client.
@@ -304,6 +309,8 @@ agents/
 ├── insights/  — paid ads and organic growth briefs; v1/ is the deepagents runner
 ├── audit/     — the SEO audit; v1/ is the create_agent-rung runner
 ├── content/   — Content Studio: plans, posts, images, video, publishing; v1/ runner
+├── editor/    — Editor Studio: the cut list for a recording and its publishing kit;
+│                one structured call each, no loop, every cut held to its words
 └── tools/     — the staged-execution tools (propose, inspect, roll back)
 ```
 

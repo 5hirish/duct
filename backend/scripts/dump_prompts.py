@@ -481,6 +481,31 @@ def render_content_clone() -> str:
     return "\n".join(out)
 
 
+def render_editor() -> str:
+    """Editor Studio's two prompts. Not an agent: each is one structured call
+    whose whole input is this text, so the recording's words ride in it, fenced."""
+    from agents.editor.cuts import build_cut_prompt
+    from agents.editor.kit import build_kit_prompt
+    from agents.editor.schema import CutLevel
+
+    spoken = (
+        "So um today the hook, the quality of the hook is what decides it. "
+        "Actually let me show you. Thanks for watching. One more thing before we stop."
+    )
+    words, at = [], 0
+    for i, text in enumerate(spoken.split()):
+        at += 1400 if i in (14, 22) else 40
+        words.append({"text": text, "startMs": at, "endMs": at + 200})
+        at += 200
+    out = []
+    for level in CutLevel:
+        prompt = build_cut_prompt(words, level, 0, len(words))
+        out.append(section(f"Cut list · level={level.value} · ~{approx_tokens(prompt):,} tokens", fenced(prompt)))
+    kit = build_kit_prompt("Today the quality of the hook is what decides it. Let me show you.", ["0:00 Why the hook decides it"])
+    out.append(section(f"Publishing kit · ~{approx_tokens(kit):,} tokens", fenced(kit)))
+    return "\n".join(out)
+
+
 RENDERERS = {
     "insights": ("Growth Insights", render_insights),
     "audit_seo": ("SEO Audit", render_audit),
@@ -547,6 +572,9 @@ def build_document() -> str:
     for agent_type, (label, render) in sorted(RENDERERS.items()):
         parts.append(f"\n---\n\n## {label} (`{agent_type}`)\n")
         parts.append(render())
+
+    parts.append("\n---\n\n## Editor Studio (one structured call each, no agent)\n")
+    parts.append(render_editor())
 
     return "\n".join(parts).rstrip() + "\n"
 

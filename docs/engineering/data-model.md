@@ -1,6 +1,6 @@
 # Data model
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-11-25
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-08
 
 Every table the backend owns, what it records, and which one answers a given
 question. The models in [`backend/models/`](../../backend/models/) are the
@@ -94,6 +94,12 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 | `content_formats` | a project's library of post formats |
 | `content_avatars` | a project's library of avatars |
 | `content_social_links` | social accounts linked for publishing, each at the scheduler that holds it (`publisher`: PostBridge, Zernio) |
+
+### Editor studio
+
+| Table | Holds |
+|---|---|
+| `editor_videos` | one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, and where the render went. Who pressed Apply is an `activity_logs` row (category `editor`), never a column here |
 
 ### Growth experiments
 
