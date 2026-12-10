@@ -569,6 +569,14 @@ msgstr "{dayCount, plural, other {# 日}}"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# 日} other {# 日}}"
 
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{descriptionLength} characters, Google cuts it near 155"
+#~ msgstr ""
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{descriptionLength} characters, room to say more"
+#~ msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 msgid "{destructiveCount, plural, one {# destructive change} other {# destructive changes}} — {destructiveNames}."
 msgstr "{destructiveCount, plural, other {# 破壊的な変更}} — {destructiveNames}."
@@ -636,6 +644,10 @@ msgstr "{fails, plural, one {すぐに直したい項目が1件あります。} 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
 msgstr "{fieldLabel} (任意)"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{fine} fine."
+msgstr "{fine}件は問題ありません。"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding across {areaCount} areas} other {# findings across {areaCount} areas}}"
@@ -831,13 +843,23 @@ msgstr "残り{left}件"
 msgid "{length} characters"
 msgstr "{length}文字"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "{length} characters, Google cuts it near 155"
 msgstr "{length}文字。Googleでは155文字前後で切れます"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "{length} characters, Google cuts it near 60"
+msgstr "{length}文字。Googleでは60文字前後で切れます"
+
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "{length} characters, room to say more"
 msgstr "{length}文字。まだ書き足せます"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{length} characters, too short to say much"
+msgstr "{length}文字。短すぎて内容が伝わりません"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "{linkedCount, plural, one {# linked style} other {# linked styles}}"
@@ -894,6 +916,10 @@ msgstr "{more, plural, other {変更ページに他#件あり}}"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{more, plural, one {and # more page} other {and # more pages}}"
 msgstr "{more, plural, one {他 # ページ} other {他 # ページ}}"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{more} more to look at, {fine} fine."
+msgstr "ほかに要確認が{more}件、問題なしが{fine}件です。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
@@ -1390,6 +1416,14 @@ msgstr "{tierName} のジョブは <0>{servesName}</0> で実行されます —
 msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 msgstr "{tierName} のジョブは、キーを追加するまで <0>{servesName}</0> で実行されます。"
 
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{titleLength} characters, Google cuts it near 60"
+#~ msgstr ""
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{titleLength} characters, too short to say much"
+#~ msgstr ""
+
 #: src/components/models/UsagePanel.jsx
 msgid "{tokens} tokens · {calls, plural, one {# call} other {# calls}}"
 msgstr "{tokens} トークン · {calls, plural, one {# 呼び出し} other {# 呼び出し}}"
@@ -1692,9 +1726,17 @@ msgstr "<0>柱:</0> {pillars}"
 msgid "<0>Route:</0> {route}"
 msgstr "<0>ルート:</0> {route}"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "<0>That empty space is yours to fill.</0> Until you do, Google writes its own line."
+msgstr "<0>この空欄は、ご自身で埋められます。</0>埋めるまでは、Googleが自動で説明文を作成します。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "<0>When:</0> {occurredAt}"
 msgstr "<0>日時:</0> {occurredAt}"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "<0>You wrote this line for link previews.</0> Google needs it here too."
+msgstr "<0>この説明文は、リンクプレビュー用にご自身で書いたものです。</0>Googleの検索結果にも必要です。"
 
 #: src/components/audit/AuditReport.jsx
 #: src/components/audit/AuditStepProgress.jsx
@@ -1842,6 +1884,14 @@ msgstr "続行するには接続が必要です。"
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr "フォールバックモデル"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Claude."
+msgstr "Claudeなら1回の監査あたり数セント。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Grok."
+msgstr "Grokなら1回の監査あたり数セント。"
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "A few things are holding this site back in search."
@@ -2048,6 +2098,10 @@ msgstr "発話 約 {0} をカット、長い間（ま）も短縮"
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
 msgstr "発話 約 {0} と、長い間（ま）。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "About a cent an audit with OpenAI."
+msgstr "OpenAIなら1回の監査あたり約1セント。"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "About ten seconds."
@@ -3118,8 +3172,8 @@ msgstr "監査に失敗しました"
 #~ msgstr "サイトを監査"
 
 #: src/app/(start)/start/page.jsx
-msgid "Audits it in about three minutes"
-msgstr "約3分で監査します"
+#~ msgid "Audits it in about three minutes"
+#~ msgstr "約3分で監査します"
 
 #: src/lib/siteHealthCopy.js
 msgid "Authority"
@@ -3701,6 +3755,11 @@ msgstr "ChatGPTプラン"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "このアカウントでは現在ChatGPTへのサインインは利用できません"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+msgstr "ChatGPTでのサインインは、Mac、Windows、Linux向けの無料デスクトップアプリで使えます。APIキー不要、追加料金なし。"
+
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Check"
 msgstr "チェック"
@@ -3725,6 +3784,7 @@ msgstr "接続を確認"
 #~ msgstr "接続を確認"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "サイトをチェック"
@@ -3865,8 +3925,8 @@ msgid "Clarity Data Export API docs"
 msgstr "ClarityデータエクスポートAPIドキュメント"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Claude · a few cents per audit"
-msgstr "Claude · 監査あたり数セント"
+#~ msgid "Claude · a few cents per audit"
+#~ msgstr "Claude · 監査あたり数セント"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Claude Code on my laptop"
@@ -4131,8 +4191,8 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "監視するリリースがあるように、GitHub リポジトリを接続してください。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Connect a model"
-msgstr "モデルを接続"
+#~ msgid "Connect a model"
+#~ msgstr "モデルを接続"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Connect a model to go deeper"
@@ -5382,8 +5442,8 @@ msgid "Drafts share the lesson, never the exact prompt, model or sequence that's
 msgstr "下書きは教訓を共有しますが、機能している正確なプロンプト、モデル、またはシーケンスは共有しません。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Drafts your project from what it finds"
-msgstr "見つけたものからプロジェクトを下書きします"
+#~ msgid "Drafts your project from what it finds"
+#~ msgstr "見つけたものからプロジェクトを下書きします"
 
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
@@ -5460,8 +5520,8 @@ msgid "Duct cannot find it where it was. Revoke it, then add the folder again fr
 msgstr "Ductが元の場所でフォルダを見つけられません。取り消してから、新しい場所からフォルダを再度追加してください。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct checks a number before it trusts it."
-msgstr "Ductは数値を信頼する前に確認します。"
+#~ msgid "Duct checks a number before it trusts it."
+#~ msgstr "Ductは数値を信頼する前に確認します。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Duct cloud"
@@ -5565,6 +5625,10 @@ msgstr "Duct が読める作業がありませんでした。このプロジェ�
 msgid "Duct has a quick question"
 msgstr "Ductから簡単な質問があります"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Duct has read {pages} pages."
+msgstr "Ductは{pages}ページを読み取りました。"
+
 #: src/components/AppSidebar.jsx
 msgid "duct home"
 msgstr "Ductホーム"
@@ -5580,6 +5644,10 @@ msgstr "Ductが現在読み込んでいます。その間に最初の質問を�
 #: src/components/artifacts/PinLayer.jsx
 msgid "Duct is reading your comment…"
 msgstr "Duct がコメントを読んでいます…"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Duct is still reading the rest."
+msgstr "Ductは残りのページをまだ読み取っています。"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -5694,8 +5762,8 @@ msgid "Duct role-plays the personas in your Brand settings. Advice, not a measur
 msgstr "Ductはブランド設定のペルソナをロールプレイします。計測値ではなくアドバイスです。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
-msgstr "Ductはお客様自身のアカウントで実行されるため、監査にかかる費用はわずかです。また、Ductがお客様のデータを二度見ることはありません。"
+#~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
+#~ msgstr "Ductはお客様自身のアカウントで実行されるため、監査にかかる費用はわずかです。また、Ductがお客様のデータを二度見ることはありません。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
@@ -6386,6 +6454,14 @@ msgstr "モデルを探す"
 msgid "Find stories"
 msgstr "ストーリーを探す"
 
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches I could win"
+msgstr "上位を狙える検索を探す"
+
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches you could win"
+msgstr "上位を狙える検索を見つけましょう"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Find what's working on TikTok right now"
 msgstr "いま TikTok で伸びている投稿を見つける"
@@ -6589,6 +6665,14 @@ msgstr "検出"
 msgid "Found it."
 msgstr "見つけました。"
 
+#: src/app/(start)/start/page.jsx
+msgid "Found it. Here’s your answer."
+msgstr "見つかりました。こちらが回答です。"
+
+#: src/app/(start)/start/page.jsx
+msgid "Found it. Reading it now."
+msgstr "見つかりました。いま読み取っています。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Found, but it lists no pages"
 msgstr "見つかりましたが、ページが1つも載っていません"
@@ -6712,8 +6796,12 @@ msgid "Funnel stage"
 msgstr "ファネルステージ"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Gemini · a free tier covers a first audit"
-msgstr "Gemini · 無料枠で最初の監査をカバー"
+#~ msgid "Gemini · a free tier covers a first audit"
+#~ msgstr "Gemini · 無料枠で最初の監査をカバー"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Gemini's free tier covers a first audit."
+msgstr "Geminiの無料枠で最初の監査をまかなえます。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Generate an EC P-256 key pair, upload the PUBLIC half at ads.apple.com → Account Settings → API, then paste the private key here. Apple has no browser sign-in for this — key material is the official method."
@@ -6790,6 +6878,10 @@ msgstr "デスクトップ版Ductを入手"
 #: src/lib/breadcrumbs.js
 msgid "Get started"
 msgstr "開始する"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Get the desktop app"
+msgstr "デスクトップアプリを入手"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Get the desktop app →"
@@ -6984,10 +7076,18 @@ msgstr "Googleが永続的なアクセスを許可しませんでした"
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Google is told to stay away"
+msgstr "Googleを拒否する設定になっています"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Google Search Console"
 msgstr "Google Search Console"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Google sees an almost empty page"
+msgstr "Googleにはほぼ空のページに見えます"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google sent no refresh token, which happens when you've approved Duct before. Try again and approve the access screen."
@@ -7019,16 +7119,16 @@ msgid "Got the point"
 msgstr "要点が伝わった"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "GPT · about a cent per audit"
-msgstr "GPT · 監査あたり約1セント"
+#~ msgid "GPT · about a cent per audit"
+#~ msgstr "GPT · 監査あたり約1セント"
 
 #: src/components/onboarding/ProviderStep.jsx
 #~ msgid "GPT-5.6 · about a cent per audit"
 #~ msgstr "GPT-5.6 · 監査あたり約1セント"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Grok · a few cents per audit"
-msgstr "Grok · 監査あたり数セント"
+#~ msgid "Grok · a few cents per audit"
+#~ msgstr "Grok · 監査あたり数セント"
 
 #: src/components/ChatSidebar.jsx
 msgid "Grounded in the data from {accountName}"
@@ -7190,6 +7290,10 @@ msgstr "プロジェクトのセットアップを支援"
 msgid "Helps Duct fit its answers to your job"
 msgstr "Ductがあなたの仕事に合った回答をするのに役立ちます。"
 
+#: src/app/(start)/start/page.jsx
+msgid "Here is what a search engine sees, in about ten seconds, with no account. If you want more, Duct goes further with your say-so."
+msgstr "検索エンジンに見えているものを、約10秒で、アカウントなしでお見せします。さらに知りたい場合は、あなたの許可を得たうえでDuctがもっと詳しく調べます。"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Hi, I'm Maya from Solo."
 msgstr "こんにちは、Solo の Maya です。"
@@ -7226,6 +7330,10 @@ msgstr "キーを非表示にする"
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "Hide superseded"
 #~ msgstr "置き換えられたものを非表示にする"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Hide the checks"
+msgstr "チェックを非表示にする"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Hide the token form"
@@ -8786,6 +8894,10 @@ msgstr "{title} のその他の操作"
 #~ msgid "More sources"
 #~ msgstr "その他のソース"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "More than one headline on the page"
+msgstr "ページに主見出しが複数あります"
+
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "More tools"
 msgstr "その他のツール"
@@ -9091,6 +9203,10 @@ msgstr "APIキーは不要です"
 #~ msgid "No base styles available."
 #~ msgstr "利用可能な基本スタイルはありません。"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "No bill from Duct."
+msgstr "Ductからの請求はありません。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
 msgstr "ブラウザがない場合：トークンを使用"
@@ -9144,6 +9260,10 @@ msgstr "日付なし"
 msgid "No day changed."
 msgstr "変更された日はありません。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No description under your link"
+msgstr "リンクの下に説明文がありません"
+
 #: src/app/(app)/artifacts/page.jsx
 msgid "No documents yet"
 msgstr "まだドキュメントはありません"
@@ -9196,6 +9316,10 @@ msgstr "ハッシュタグなし"
 msgid "No headline on {at}"
 msgstr "{at} に見出しなし"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No headline on the page"
+msgstr "ページに主見出しがありません"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "No image on {at}"
 msgstr "{at} に画像なし"
@@ -9240,6 +9364,10 @@ msgstr "これらのモデルにはまだキーが設定されていません。
 #~ msgid "No kit yet, so it goes out under the video's name with no description. Write the kit first to send a title, a description and tags."
 #~ msgstr "キットがまだないため、動画の名前で、説明なしで公開されます。タイトル、説明、タグを送るには、先にキットを作成してください。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No line under your link on Google"
+msgstr "Googleでリンクの下に説明文が出ません"
+
 #: src/components/editor/PublishControls.jsx
 msgid "No linked account can take a long video."
 msgstr "リンクされたアカウントには、長い動画を受け取れるものがありません。"
@@ -9247,6 +9375,10 @@ msgstr "リンクされたアカウントには、長い動画を受け取れる
 #: src/components/editor/PublishControls.jsx
 msgid "No linked account can take a long video. Link a channel through {carriers}."
 msgstr "リンクされたアカウントには、長い動画を受け取れるものがありません。{carriers} でチャンネルをリンクしてください。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No list of your pages for Google"
+msgstr "Google向けのページ一覧がありません"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "No main heading"
@@ -9389,9 +9521,14 @@ msgstr "これらのバージョン間にテキストの変更はありません
 #~ msgid "No threads yet. Ask something below and one starts."
 #~ msgstr "まだスレッドがありません。以下で何か質問すると、スレッドが開始されます。"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "No title"
 msgstr "タイトルなし"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No title on your link"
+msgstr "リンクにタイトルがありません"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "No tokens yet."
@@ -9548,12 +9685,16 @@ msgid "Not interesting"
 msgstr "面白くない"
 
 #: src/app/(start)/start/page.jsx
-msgid "Not it — try another"
-msgstr "違います — 別のものを試してください"
+#~ msgid "Not it — try another"
+#~ msgstr "違います — 別のものを試してください"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Not listed? Any remote MCP server connects by its address."
 msgstr "リストにありませんか？任意のリモートMCPサーバーは、そのアドレスで接続します。"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not my site"
+msgstr "自分のサイトではない"
 
 #: src/lib/contentEnums.js
 msgid "Not my voice"
@@ -9565,6 +9706,10 @@ msgstr "私の声ではない"
 #: src/components/StarAsk.jsx
 msgid "Not now"
 msgstr "今はしない"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not now, keep my answer"
+msgstr "今はやめて、回答だけ残す"
 
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
@@ -9874,6 +10019,10 @@ msgstr "未設定のため、各サイトが表示内容を推測します"
 msgid "Nothing stored yet."
 msgstr "まだ何も保存されていません。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Nothing tells Google your name and logo"
+msgstr "Googleに名前とロゴが伝わっていません"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Nothing tells search engines to stay away"
 msgstr "検索エンジンを拒否する設定はありません"
@@ -10113,8 +10262,12 @@ msgid "One Google sign-in does both: it saves this project to an account and let
 msgstr "1回のGoogleサインインで両方が行われます。このプロジェクトをアカウントに保存し、DuctがSearch ConsoleとAnalyticsを読み取れるようになります。読み取り専用であり、Googleでどちらか一方のチェックを外すことができます。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "One key, hundreds of models"
-msgstr "1つのキーで、数百のモデル"
+msgid "One key for hundreds of models."
+msgstr "1つのキーで数百のモデル。"
+
+#: src/components/onboarding/ProviderStep.jsx
+#~ msgid "One key, hundreds of models"
+#~ msgstr "1つのキーで、数百のモデル"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "One line, with its number or date if it has one."
@@ -10622,6 +10775,10 @@ msgstr "または続きから"
 msgid "Or use your ChatGPT plan"
 msgstr "またはChatGPTプランを使用する"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "or, here in your browser"
+msgstr "または、このブラウザで"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Organic"
 msgstr "オーガニック"
@@ -10802,6 +10959,10 @@ msgstr "成功した投稿を貼り付けてください。Ductがその成功�
 msgid "Paste a post you wrote and liked, exactly as it went out."
 msgstr "あなたが書いて気に入った投稿を、公開された通りに貼り付けてください。"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Paste an API key"
+msgstr "APIキーを貼り付ける"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Paste an API key to connect with one."
 msgstr "APIキーを貼り付けて接続します。"
@@ -10969,6 +11130,10 @@ msgstr "切り口を選んでいます…"
 #: src/components/content/PostViewport.jsx
 msgid "Picking the hook…"
 msgstr "フックを選択中..."
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Pictures have no description"
+msgstr "画像に説明がありません"
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PlanChanges.jsx
@@ -11692,8 +11857,8 @@ msgid "Read full screen"
 msgstr "全画面表示で読む"
 
 #: src/app/(start)/start/page.jsx
-msgid "Read my site"
-msgstr "サイトを読み込む"
+#~ msgid "Read my site"
+#~ msgstr "サイトを読み込む"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Read only"
@@ -11842,8 +12007,8 @@ msgid "Reads the tools you connected, with Duct's totals"
 msgstr "接続されたツールを読み取り、Ductの集計値を表示します"
 
 #: src/app/(start)/start/page.jsx
-msgid "Reads what a search engine sees"
-msgstr "検索エンジンが見るものを読み込みます"
+#~ msgid "Reads what a search engine sees"
+#~ msgstr "検索エンジンが見るものを読み込みます"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "Reads your site the way Google does"
@@ -11911,8 +12076,8 @@ msgid "Recipes the drafting agent follows. Each one says which media and channel
 msgstr "ドラフトエージェントが従うレシピ。それぞれがどのメディアとチャネル向けかを示し、組み込みはカスタマイズ可能です。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Recommended"
-msgstr "おすすめ"
+#~ msgid "Recommended"
+#~ msgstr "おすすめ"
 
 #: src/components/insight-blocks/ActionListBlock.jsx
 msgid "Recommended actions"
@@ -12100,8 +12265,12 @@ msgstr "記憶する"
 #~ msgstr "記憶する"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
-msgstr "Ductに暗号化して記憶します。これにより、更新後も保持され、スケジュールされたチェックに利用できます。"
+#~ msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+#~ msgstr "Ductに暗号化して記憶します。これにより、更新後も保持され、スケジュールされたチェックに利用できます。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
+msgstr "暗号化してDuctに保存し、次回の監査で再入力を不要にします。"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remember selection"
@@ -13323,6 +13492,10 @@ msgstr "セキュリティ認証"
 msgid "See all {total}"
 msgstr "全 {total} 件を表示"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "See all {total} checks"
+msgstr "全{total}件のチェックを表示"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "すべての投稿の成果を確認"
@@ -13332,6 +13505,7 @@ msgid "see more"
 msgstr "もっと見る"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "Googleに見えているものを確認しましょう。"
 
@@ -13648,6 +13822,10 @@ msgstr "共有時"
 #: src/app/(app)/projects/page.jsx
 msgid "Shared by {owner}"
 msgstr "{owner}が共有"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Shared links show no picture"
+msgstr "共有リンクに画像が表示されません"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Shared with everyone on {name}."
@@ -14280,6 +14458,10 @@ msgstr "Ollamaを設定したマシンで起動してください（<0>ダウン
 msgid "Start over"
 msgstr "やり直す"
 
+#: src/app/(start)/start/page.jsx
+msgid "Start the full audit"
+msgstr "フル監査を開始"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Start with a question"
 #~ msgstr "質問から始める"
@@ -14300,13 +14482,14 @@ msgstr "これらから始める"
 msgid "Start with your site audit."
 msgstr "サイト監査から始めましょう。"
 
+#: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Start with your website."
 msgstr "まずはウェブサイトから始めましょう。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
-msgstr "ウェブサイトから始めましょう。Ductがサイトを読み込み、監査し、見つけたものからプロジェクトを構築します。アカウントは、保持する価値のあるものが見つかるまで待つことができます。"
+#~ msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
+#~ msgstr "ウェブサイトから始めましょう。Ductがサイトを読み込み、監査し、見つけたものからプロジェクトを構築します。アカウントは、保持する価値のあるものが見つかるまで待つことができます。"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Starting audit…"
@@ -14334,12 +14517,20 @@ msgid "Stay connected"
 msgstr "接続を維持"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step I of III · Your site"
-msgstr "ステップ I/III · あなたのサイト"
+msgid "Step I of III · Your answer"
+msgstr "ステップ I/III · 回答"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step II of III · Your model"
-msgstr "ステップ II/III · あなたのモデル"
+#~ msgid "Step I of III · Your site"
+#~ msgstr "ステップ I/III · あなたのサイト"
+
+#: src/app/(start)/start/page.jsx
+msgid "Step II of III · Your AI"
+msgstr "ステップ II/III · AI"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "Step II of III · Your model"
+#~ msgstr "ステップ II/III · あなたのモデル"
 
 #: src/hooks/useAgentSession.js
 msgid "Still connecting to the session — try again in a moment."
@@ -14846,6 +15037,10 @@ msgstr "ここまでで1ページです。Ductが残りのページを数えて�
 msgid "That was 1 page. Your sitemap lists {listed}."
 msgstr "ここまでで1ページです。サイトマップには{listed}ページ掲載されています。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "That was your homepage."
+msgstr "チェックしたのはトップページです。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "That was your homepage. The full audit follows its links to the rest."
 msgstr "チェックしたのはトップページです。フル監査はリンクをたどって残りのページも調べます。"
@@ -14855,8 +15050,8 @@ msgid "That's a share link. Open it, then copy the full address from your browse
 msgstr "それはシェアリンクです。開いてから、ブラウザから完全なアドレスをコピーしてください。"
 
 #: src/app/(start)/start/page.jsx
-msgid "That's us — continue"
-msgstr "私たちです — 続行"
+#~ msgid "That's us — continue"
+#~ msgstr "私たちです — 続行"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "The 12% rule for tax money"
@@ -14865,6 +15060,10 @@ msgstr "税金に関する12%ルール"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The account behind this key has no credit."
 msgstr "このキーのアカウントにクレジットがありません。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The address is not secure"
+msgstr "アドレスが安全ではありません"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The address that serves OpenAI’s API, usually ending in /v1. One on your own network works here."
@@ -14903,8 +15102,8 @@ msgid "The assistant isn't connected. Ask your admin to finish setup."
 msgstr "アシスタントは接続されていません。管理者にセットアップの完了を依頼してください。"
 
 #: src/app/(start)/start/page.jsx
-msgid "The audit"
-msgstr "監査"
+#~ msgid "The audit"
+#~ msgstr "監査"
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "The audit didn't start. Check the address and try again."
@@ -15007,9 +15206,18 @@ msgid "The folders did not save. Try again."
 msgstr "フォルダを保存できませんでした。もう一度お試しください。"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "フル監査"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The full audit finds the searches you could win, and the page to write for each."
+msgstr "フル監査では、上位を狙える検索と、それぞれに書くべきページを見つけます。"
+
+#: src/app/(start)/start/page.jsx
+msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
+msgstr "フル監査では、Ductが{host}で読み取ったすべてのページを確認します。所要時間は約3分です。実行方法を選んでください。"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
@@ -15034,6 +15242,14 @@ msgstr "キーは有効ですが、アカウントにクレジットがありま
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "The last turn failed"
 #~ msgstr "前回の実行は失敗しました"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The line under your link gets cut off"
+msgstr "リンクの下の説明文が途中で切れます"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The line under your link says too little"
+msgstr "リンクの下の説明文が短すぎます"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "The list is full"
@@ -15094,6 +15310,10 @@ msgstr "このページは検索エンジンに掲載しないよう求めてい
 #: src/components/audit/QuickCheck.jsx
 msgid "The page is empty until scripts run"
 msgstr "スクリプトが実行されるまでページは空です"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The page is slow to answer"
+msgstr "ページの応答が遅いです"
 
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
@@ -15274,6 +15494,14 @@ msgstr "テンプレートがスライドの描画中に停止したため、こ
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The template stopped while drawing this video's words, so they are not shown."
 msgstr "テンプレートがこの動画のテキストの描画中に停止したため、表示されません。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The title gets cut off"
+msgstr "タイトルが途中で切れます"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The title says too little"
+msgstr "タイトルが短すぎます"
 
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
@@ -15838,6 +16066,7 @@ msgid "To publish from here, connect a scheduler."
 msgstr "ここから公開するには、スケジューラーを接続してください。"
 
 #: src/components/activity/ActivityDays.jsx
+#: src/components/audit/QuickAnswer.jsx
 msgid "Today"
 msgstr "現状"
 
@@ -16271,6 +16500,10 @@ msgstr "このテイクを使用する"
 msgid "Use this version"
 msgstr "このバージョンを使用"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Use your ChatGPT plan"
+msgstr "ChatGPTプランを使う"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Used {tool}"
 msgstr "{tool}を使用しました"
@@ -16481,6 +16714,10 @@ msgstr "投稿先にかかわらず、再生数・いいね・コメント・シ
 #: src/components/content/PostMetricsForm.jsx
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
 msgstr "表示回数、いいね、コメント、シェアは自動更新されます。残りはプラットフォームの分析から追加してください。同期で入力値が変更されることはありません。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Visitors take a detour to reach you"
+msgstr "訪問者が遠回りしてたどり着いています"
 
 #: src/lib/growthReportCopy.js
 msgid "Visits from social"
@@ -16761,8 +16998,12 @@ msgid "What goes out, and when"
 msgstr "何をいつ公開するか"
 
 #: src/app/(start)/start/page.jsx
-msgid "What happens next"
-msgstr "次に何が起こるか"
+msgid "What Google sees on {host}"
+msgstr "{host}でGoogleに見えているもの"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "What happens next"
+#~ msgstr "次に何が起こるか"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "What I found"
@@ -16881,6 +17122,7 @@ msgstr "次に行うべきこと"
 msgid "What to expect"
 msgstr "期待できること"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"
 msgstr "最初に修正すべき項目"
@@ -16979,8 +17221,8 @@ msgid "Where do new signups get stuck?"
 msgstr "新規ユーザーはどこで離脱していますか？"
 
 #: src/app/(start)/start/page.jsx
-msgid "Where does the data come from?"
-msgstr "データはどこから来ていますか？"
+#~ msgid "Where does the data come from?"
+#~ msgstr "データはどこから来ていますか？"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Where it applies"
@@ -17210,6 +17452,10 @@ msgstr "すべてのカットをオフにしても、適用すると長い間（
 #: src/components/editor/PublishCard.jsx
 #~ msgid "With the description, chapters and tags from the kit above."
 #~ msgstr "上のキットの説明、チャプター、タグが付きます。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "With the line you already wrote"
+msgstr "すでに書いた説明文を使うと"
 
 #: src/lib/navigation.js
 msgid "Work"
@@ -17646,10 +17892,13 @@ msgid "your agents and tokens"
 msgstr "エージェントとトークン"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 msgid "Your AI"
 msgstr "AI"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "回答"
@@ -17815,6 +18064,14 @@ msgstr "過去{widest}日間で、{earlierCalls, plural, one {# モデル呼び�
 msgid "Your last change was not saved. Check your connection."
 msgstr "最後の変更は保存されませんでした。接続を確認してください。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Your link on Google"
+msgstr "Googleに表示されるリンク"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Your list of pages for Google is empty"
+msgstr "Google向けのページ一覧が空です"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Your Mac didn’t let Duct read this key. Choose Try again, and when your Mac asks for your password, pick <0>Always Allow</0> so it won’t ask again. Or paste the key again and save."
 msgstr "MacがこのキーをDuctに読み取らせませんでした。「再試行」を選び、Macからパスワードを求められたら<0>常に許可</0>を選んでください。以後は確認されなくなります。または、キーをもう一度貼り付けて保存してください。"
@@ -17829,8 +18086,8 @@ msgid "Your memory"
 msgstr "メモリ"
 
 #: src/app/(start)/start/page.jsx
-msgid "Your model"
-msgstr "モデル"
+#~ msgid "Your model"
+#~ msgstr "モデル"
 
 #: src/components/editor/NewTakeNotice.jsx
 msgid "Your new recording is here"
@@ -17933,8 +18190,8 @@ msgid "Your session ended. Sign in again and we’ll take you back to where you 
 msgstr "セッションが終了しました。もう一度サインインしてください。以前の場所に戻ります。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Your site"
-msgstr "サイト"
+#~ msgid "Your site"
+#~ msgstr "サイト"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Your site audit"
