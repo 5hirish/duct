@@ -51,6 +51,11 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **The first screen starts with your website.** Type your address and
+  press "Check my site"; sign-in is a card under it, on the same screen, for
+  anyone who already has an account. The page keeps the same two columns as
+  the steps after it, so nothing but the right side changes when you press the
+  button.
 - **The chat has no header any more.** The bar above it named the page, the
   mode and a state that nearly always read "Ready". Now the chat says what is
   happening only while something is: working, reconnecting, or waiting for you.

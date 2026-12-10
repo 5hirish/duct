@@ -1,26 +1,35 @@
 "use client";
 
 /**
- * The front door: the free audit (`FrontDoor`, the wide half) and sign-in for
- * someone who already has an account (the narrow dark half). It passes a
- * guest's link code to the authorize URL so the account keeps their work,
- * and `sources=onboarding` only when `lib/signInSources.js` has armed it.
+ * The front door: the free check first, sign-in under it, on the same
+ * two-column frame as `/start` (story on the left, stage on the right), so
+ * pressing "Check my site" changes only the stage. It passes a guest's link
+ * code to the authorize URL so the account keeps their work, and
+ * `sources=onboarding` only when `lib/signInSources.js` has armed it.
  *
- * The sign-in half is one heading, one button and one line of legal, and each
- * thing missing was removed on purpose: the "Already using Duct?" kicker and
- * the "Continue with your Google account" sub-line (back only for an expired
- * session, which carries something the button cannot), and four of the five
- * notices that could stack under the button, now one slot (`signInNotice()`).
- * "Keep me signed in for 30 days" was removed on the same argument and put
- * back on request: a deliberate keep, so leave it.
+ * The stage holds two things in one column. First the offer (`FrontDoor`):
+ * an address and the page's one filled button. Then the sign-in card, for
+ * someone who already has an account. It was a dark half of its own on the
+ * left, which made "Sign in" the first words a new visitor read. An ended
+ * session swaps the two, because that visitor came back for exactly one
+ * thing.
+ *
+ * The card is one heading, one line, one button, one checkbox and the legal
+ * line. Notices under the button share one slot (`signInNotice()`), never a
+ * stack. "Keep me signed in for 30 days" was removed once and put back on
+ * request: a deliberate keep, so leave it.
+ *
+ * The aqueduct stands dry at the foot of the story column. `FrontDoor` once
+ * cut it as "a progress bar with no progress"; it is back because the frame
+ * is shared now: the arches are where the water arrives when the button is
+ * pressed, and their labels name what she gets, not what she has to do.
  *
  * Turnstile renders `appearance: "interaction-only"`, so the box exists only
  * for a visitor actually challenged, and the button is never disabled waiting
  * for a token (`awaitTurnstileToken` holds the click): a disabled sign-in
- * button on first paint is indistinguishable from a broken one. Its ink is
- * semantic tokens only; the ground is `--start-ground`, which flips with the
- * theme, and the fixed `--navy` hexes it used to paint with measured 1.05:1 on
- * it in dark.
+ * button on first paint is indistinguishable from a broken one. Every colour
+ * here is a semantic token; the story column's ground is `--start-ground`,
+ * which flips with the theme.
  */
 
 import { Suspense, useEffect, useState, useCallback, useRef } from "react";
@@ -30,10 +39,11 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { BASE } from "../../lib/api";
 import { isDesktopShell, getShellInfo, openExternal } from "../../lib/shell";
 import { isLocalBackendActive } from "../../lib/localBackend.js";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+import Aqueduct, { STEP_TODO } from "@/components/onboarding/Aqueduct";
 import FrontDoor from "@/components/onboarding/FrontDoor";
-import MosaicPanel, { MOSAIC } from "@/components/MosaicPanel";
-import { Checkbox } from "@/components/ui/checkbox";
+import SignInCard from "@/components/onboarding/SignInCard";
+import Threshold from "@/components/onboarding/Threshold";
+import { MOSAIC } from "@/components/MosaicPanel";
 import {
   POST_SIGNIN_REDIRECT_KEY,
   SIGN_IN_NOW_PARAM,
@@ -53,6 +63,9 @@ import { clearSessionHint } from "@/lib/sessionHint";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 const DEFAULT_LANDING = "/insights/organic-growth";
+// The wordmark is a name, not copy: the literal-string check lets "Duct"
+// through by name and this is the same word set in the logo's lowercase.
+const WORDMARK = "duct";
 
 /**
  * Where to go once signed in. The invite page parks its own path here before
@@ -483,97 +496,88 @@ function SignInContent() {
     );
   }
 
+  // The three steps ahead, none reached: the water starts on `/start`.
+  const steps = [
+    { key: "answer", label: t`Your answer`, state: STEP_TODO },
+    { key: "ai", label: t`Your AI`, state: STEP_TODO },
+    { key: "audit", label: t`The full audit`, state: STEP_TODO },
+  ];
+
+  const offer = (
+    <FrontDoor
+      key="offer"
+      url={startUrl}
+      onUrlChange={(value) => {
+        setStartUrl(value);
+        if (startError) setStartError("");
+      }}
+      error={startError}
+      onSubmit={handleStartSubmit}
+    />
+  );
+
+  const signIn = (
+    <SignInCard
+      key="signin"
+      expired={sessionExpired}
+      remember={rememberMe}
+      onRemember={setRememberMe}
+      onSignIn={handleSignIn}
+      busy={isSigningIn}
+      loadingLabel={awaitingBrowser ? t`Continue in your browser…` : t`Signing in...`}
+      turnstile={
+        requiresTurnstile ? (
+          <div ref={turnstileContainerRef} className="cf-turnstile" aria-label={t`Security verification`} />
+        ) : null
+      }
+      notice={signInNotice({
+        shellBlocked,
+        turnstileFailed,
+        turnstilePending,
+        awaitingBrowser,
+        sourcesArmed,
+      })}
+    />
+  );
+
+  const or = (
+    <p key="or" className="start-or">
+      <span>
+        <Trans>or</Trans>
+      </span>
+    </p>
+  );
+
   return (
-    <main
-      id="main-content"
-      className={`landing-split${sessionExpired ? " landing-split--auth-first" : ""}`}
-      tabIndex={-1}
-    >
-      {/* ── Sign in: the returning-user path, narrow and secondary ── */}
-      <div className="landing-auth">
-        <div className="landing-auth-inner">
-          {/* One line, not three. This was "Already using Duct?" over "Sign in"
-              over "Continue with your Google account": a kicker, a heading and
-              a sub-line all introducing a single button that says what it does
-              on its face. The sub-line earns its place only when it carries
-              something the button cannot — why you are back here. */}
-          <h2 id="signin-heading">
-            <Trans>Sign in</Trans>
-          </h2>
-          {sessionExpired && (
-            <p className="signin-form-sub">
-              <Trans>Your session ended. Sign in again and we&rsquo;ll take you back to where you were.</Trans>
-            </p>
-          )}
-
-          {requiresTurnstile && <div ref={turnstileContainerRef} className="cf-turnstile" aria-label={t`Security verification`} />}
-
-          <label htmlFor="signin-remember-me" className="landing-remember">
-            <Checkbox
-              id="signin-remember-me"
-              checked={rememberMe}
-              onCheckedChange={setRememberMe}
-              disabled={isSigningIn}
-            />
-            <Trans>Keep me signed in for 30 days</Trans>
-          </label>
-
-          <GoogleSignInButton
-            onClick={handleSignIn}
-            disabled={isSigningIn}
-            isLoading={isSigningIn}
-            loadingLabel={awaitingBrowser ? t`Continue in your browser…` : t`Signing in...`}
-          />
-
-          {signInNotice({
-            shellBlocked,
-            turnstileFailed,
-            turnstilePending,
-            awaitingBrowser,
-            sourcesArmed,
-          })}
-
-          <p className="signin-legal">
-            <Trans>
-              By continuing you agree to the{" "}
-              <a href="https://getduct.ai/terms" target="_blank" rel="noopener noreferrer">
-                Terms
-              </a>{" "}
-              and{" "}
-              <a href="https://getduct.ai/privacy" target="_blank" rel="noopener noreferrer">
-                Privacy Policy
-              </a>
-              .
-            </Trans>
-          </p>
-
-          {/* The art lives here now, not in the offer half. A 280px panel
-              beside that copy only fits above 1280px, and the rule that hid it
-              below that blanked it across the whole band the desktop window
-              occupies — 1200px by default, 900px minimum — so the desktop app
-              never showed it once. This column has room at every width, and it
-              had space going spare after the kicker and the sub-line were cut.
-              Last, not between the button and the legal: that line is what the
-              press agrees to and it has to stay next to the thing pressed.
-              Decorative and aria-hidden — it carries nothing the markup above
-              does not already say. */}
-          <MosaicPanel name={MOSAIC.fons} size={240} className="landing-auth-mosaic" />
-        </div>
-      </div>
-
-      {/* ── The offer: an audit, no account needed — the real first impression ── */}
-      <div className="landing-start">
-        <FrontDoor
-          url={startUrl}
-          onUrlChange={(value) => {
-            setStartUrl(value);
-            if (startError) setStartError("");
-          }}
-          error={startError}
-          onSubmit={handleStartSubmit}
-        />
-      </div>
-    </main>
+    <div className="front">
+      {/* The same bar `/start` has, so the frame does not move when the button
+          is pressed. The language menu is the (auth) layout's, fixed in this
+          bar's right corner; the padding keeps "Sign in" clear of it. */}
+      <header className="front-header">
+        <span className="logo">
+          {WORDMARK}
+          <span className="logo-mark" aria-hidden="true" />
+        </span>
+        <a href="#signin-card" className="front-header-signin">
+          <Trans>Sign in</Trans>
+        </a>
+      </header>
+      <main id="main-content" className="start-frame" tabIndex={-1}>
+        <Threshold
+          panel={MOSAIC.fons}
+          className="front-threshold"
+          headline={<Trans>See what Google sees.</Trans>}
+          lede={<Trans>Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money.</Trans>}
+        >
+          <Aqueduct steps={steps} water={0} className="start-aqueduct" />
+        </Threshold>
+        <section className="start-stage">
+          {/* An ended session came back for one thing, so sign-in leads. In
+              the DOM, not only on screen: the tab order has to follow. */}
+          <div className="start-stage-inner front-stage">{sessionExpired ? [signIn, or, offer] : [offer, or, signIn]}</div>
+        </section>
+      </main>
+    </div>
   );
 }
 
@@ -593,7 +597,7 @@ function signInNotice({
   awaitingBrowser,
   sourcesArmed,
 }) {
-  const error = (node) => <p className="landing-auth-note landing-auth-note-error">{node}</p>;
+  const error = (node) => <p className="front-signin-note front-signin-note-error">{node}</p>;
 
   if (shellBlocked === "outdated") {
     return error(
@@ -635,7 +639,7 @@ function signInNotice({
   }
   if (awaitingBrowser) {
     return (
-      <p className="landing-auth-note">
+      <p className="front-signin-note">
         <Trans>
           Finish signing in with Google in your browser — this window will continue
           automatically.
@@ -652,7 +656,7 @@ function signInNotice({
   }
   if (sourcesArmed) {
     return (
-      <p className="landing-auth-note">
+      <p className="front-signin-note">
         <Trans>
           Google will also ask to share Search Console and Analytics with Duct
           &mdash; read-only, and either box can be left unticked.
