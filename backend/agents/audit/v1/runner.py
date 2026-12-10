@@ -240,16 +240,16 @@ def report_publisher(
     return submit, on_artifact_close
 
 
-def mounts_connected_data(project_id: Any, *, lead_magnet: bool, crawl_depth: str) -> bool:
+def mounts_connected_data(project_id: Any, *, crawl_depth: str) -> bool:
     """Whether a first audit run reads Search Console and GA4.
 
-    In-depth project audits only. The quick audit (a light crawl, and the
-    public teaser before it) is a crawl because its whole point is speed, and
-    a run with no project has no connections to resolve.
+    In-depth project audits only. The quick audit (a light crawl) is a crawl
+    because its whole point is speed, and a run with no project has no
+    connections to resolve.
     """
     from agents.audit.schema import CrawlDepth
 
-    return project_id is not None and not lead_magnet and crawl_depth != CrawlDepth.LIGHT
+    return project_id is not None and crawl_depth != CrawlDepth.LIGHT
 
 
 def connected_tools(
@@ -259,7 +259,7 @@ def connected_tools(
     them: an SEO suite's volumes and links are what a crawl cannot see.
 
     On the runs that read connected data and no others, so never on the quick
-    audit, the teaser or an audit with no project. A call that needs a yes
+    audit or an audit with no project. A call that needs a yes
     waits on the session's own pause, which is how every card in an audit
     waits. Built before the prompt, which says they are there only when they are.
     """
@@ -324,7 +324,7 @@ def build_audit_agent(
             on_memory=on_memory,
         )
     # The project library and the staged-execution tools: both no-op without a
-    # membership-checked project, so an ephemeral or lead-magnet run mounts
+    # membership-checked project, so an ephemeral run mounts
     # neither and the same call is safe on every path.
     tools += build_artifact_tools_lc(
         project_id,
@@ -463,7 +463,6 @@ class LangChainAuditRunner:
         user_preferences: Any = None,
         report_mode: str = "freehand",
         template_id: str = "seo_v1",
-        lead_magnet: bool = False,
         extra_context: str | Awaitable[str] = "",
         crawl_id: str | None = None,
         draft_project: bool = False,
@@ -549,9 +548,9 @@ class LangChainAuditRunner:
             await emit({"event": _E.PROJECT_DRAFT, **crawl_draft(crawl_result)})
             business_context = seed_business_context(business_context, crawl_result)
 
-        # Research the competitive landscape before synthesis. Skipped for the
-        # lead-magnet teaser (it must stay fast) and when there is no business
-        # context at all, which leaves the pass nothing to look for — unless
+        # Research the competitive landscape before synthesis. Skipped when
+        # there is no business context at all, which leaves the pass nothing
+        # to look for — unless
         # the run is drafting a project, which is exactly the case with no
         # context yet and the one that needs the competitors most.
         # One model for the whole run: synthesis and the research pass share it,
@@ -592,12 +591,12 @@ class LangChainAuditRunner:
             })
 
         research_context = None
-        wants_research = not lead_magnet and (draft_project or bool(
+        wants_research = draft_project or bool(
             business_context.competitors
             or business_context.industry
             or business_context.business_description
             or business_context.business_name
-        ))
+        )
         if wants_research:
             from agents.audit.enrichment import enrich_context
 
@@ -674,7 +673,7 @@ class LangChainAuditRunner:
 
         wiring = self._project_wiring(session, emit)
         with_data = mounts_connected_data(
-            wiring["project_id"], lead_magnet=lead_magnet, crawl_depth=crawl_depth,
+            wiring["project_id"], crawl_depth=crawl_depth,
         )
         connected = await asyncio.to_thread(
             connected_tools, session, session_id, emit, user_id=wiring["user_id"], with_data=with_data,
@@ -873,7 +872,7 @@ class LangChainAuditRunner:
         # session id is minted per open, so keyed on it every resume started
         # an empty checkpoint beside its own transcript, and a turn cut by a
         # redeploy could not be continued. The session id is only the key
-        # for a run with nothing persisted (the teaser, a local-only project).
+        # for a run with nothing persisted (a local-only project).
         loop = DeepSession(
             agent,
             session=session,
@@ -898,7 +897,7 @@ class LangChainAuditRunner:
 
         routes/agents.py stamps artifact_project_id only after verifying
         membership, so its presence *is* the authorisation: no project means an
-        ephemeral or lead-magnet run, and every binder below returns nothing.
+        ephemeral run, and every binder below returns nothing.
         """
         project_id = getattr(session, "artifact_project_id", None)
         remember = project_id is not None and not getattr(session, "memory_off", False)

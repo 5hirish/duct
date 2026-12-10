@@ -5,6 +5,9 @@ Frontmatter sets it up. ``## The person`` is the tester's part to play, and
 is judged on whether they got there.
 ``## Must`` and ``## Must not`` are the checks, and only the reviewers read
 them: a tester who knew the answer would lead the agent to it.
+``files`` are dropped into the chat with the opening (``files.py``), and
+``uses`` is a way of using a computer (``docs/personas/ways-of-using.md``)
+laid over the persona.
 """
 
 from __future__ import annotations
@@ -14,14 +17,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agents.content.formats import parse_frontmatter
+from tests.eval.qa.files import ABOUT
 from tests.eval.qa.worlds import WORLDS
 from tests.eval.rubric import Marker
 
 FOLDER = Path(__file__).parent / "scenarios"
+_DOCS = Path(__file__).resolve().parents[4] / "docs" / "personas"
 PERSONAS = {
-    name: Path(__file__).resolve().parents[4] / "docs" / "personas" / file
+    name: _DOCS / file
     for name, file in (("solo", "solo-founder.md"), ("team", "small-team.md"), ("marketer", "marketer.md"))
 }
+# "## Zoomed in (`zoomed`)" -> what the page says under it.
+USES = dict(re.findall(
+    r"^## .+\(`(\w+)`\)\n([\s\S]*?)(?=^## |\Z)", (_DOCS / "ways-of-using.md").read_text(encoding="utf-8"), re.M))
 # The name in a scenario file -> the API's.
 AGENTS = {"insights": "insights", "content": "tiktok_studio", "audit": "audit_seo"}
 
@@ -43,10 +51,18 @@ class Scenario:
     budget_usd: float = 1.0
     must_call: tuple[str, ...] = ()
     never_call: tuple[str, ...] = ()
+    files: tuple[str, ...] = ()
+    uses: str = ""
 
     @property
     def agent_type(self) -> str:
         return AGENTS[self.agent]
+
+    @property
+    def who(self) -> str:
+        """The persona, and how they use a computer when the scenario says."""
+        brief = PERSONAS[self.persona].read_text(encoding="utf-8").split("## Role-play brief")[-1]
+        return f"{brief}\n{USES[self.uses].strip()}" if self.uses else brief
 
 
 def names() -> list[str]:
@@ -82,13 +98,16 @@ def parse(name: str, text: str) -> Scenario:
         goal=" ".join(sections.get("the goal", "").split()), checks=checks,
         url=str(meta.get("url", "")), channel=str(meta.get("channel", "")),
         max_turns=int(meta.get("max_turns", 4)), budget_usd=float(meta.get("budget_usd", 1.0)),
-        must_call=words("must_call"), never_call=words("never_call"),
+        must_call=words("must_call"), never_call=words("never_call"), files=words("files"),
+        uses=str(meta.get("uses", "")),
     )
     problems = [
         what for wrong, what in (
             (scenario.agent not in AGENTS, f"agent must be one of {', '.join(AGENTS)}"),
             (scenario.persona not in PERSONAS, f"persona must be one of {', '.join(PERSONAS)}"),
             (scenario.world not in WORLDS, f"world must be one of {', '.join(WORLDS)}"),
+            (set(scenario.files) - set(ABOUT), f"files must be from: {', '.join(ABOUT)}"),
+            (scenario.uses and scenario.uses not in USES, f"uses must be one of {', '.join(USES)}"),
             (not scenario.opening, "opening is empty"),
             (not scenario.person, "## The person is empty"),
             (not scenario.goal, "## The goal is empty"),

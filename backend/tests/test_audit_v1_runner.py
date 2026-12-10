@@ -155,10 +155,9 @@ def test_connected_data_is_mounted_only_for_an_in_depth_project_audit(crawl_resu
     assert {"FetchData", "ReadConnectorNotes"} <= set(_tool_names(in_depth))
     assert "FetchData" not in _tool_names(quick)
 
-    assert mounts_connected_data(project, lead_magnet=False, crawl_depth="deep")
-    assert not mounts_connected_data(project, lead_magnet=False, crawl_depth="light")
-    assert not mounts_connected_data(project, lead_magnet=True, crawl_depth="deep")
-    assert not mounts_connected_data(None, lead_magnet=False, crawl_depth="deep")
+    assert mounts_connected_data(project, crawl_depth="deep")
+    assert not mounts_connected_data(project, crawl_depth="light")
+    assert not mounts_connected_data(None, crawl_depth="deep")
 
 
 # ---------------------------------------------------------------------------
@@ -489,7 +488,7 @@ def test_the_runner_still_answers_the_call_the_routes_make():
 
     pipeline = inspect.signature(LangChainAuditRunner.run_pipeline).parameters
     assert {"session_id", "url", "business_context", "emit", "report_mode",
-            "template_id", "chat_idle_timeout", "lead_magnet"} <= set(pipeline)
+            "template_id", "chat_idle_timeout"} <= set(pipeline)
 
     resume = inspect.signature(LangChainAuditRunner.run_resume).parameters
     assert {"session_id", "url", "emit", "chat_idle_timeout", "report_mode"} <= set(resume)
@@ -774,14 +773,14 @@ def test_the_audit_thread_is_keyed_on_the_conversation(emitted, monkeypatch):
     assert seen["thread_id"] == str(conversation_id)
 
     ephemeral = BaseAgentSession(
-        session_id="audit-teaser", agent_type="audit_seo",
+        session_id="audit-no-project", agent_type="audit_seo",
         event_queue=asyncio.Queue(), chat_queue=asyncio.Queue(),
     )
     runner._session_loop(
-        object(), object(), ephemeral, emitted, "audit-teaser",
+        object(), object(), ephemeral, emitted, "audit-no-project",
         on_artifact_close=lambda *_a, **_k: None, announce_finish=True,
     )
-    assert seen["thread_id"] == "audit-teaser"
+    assert seen["thread_id"] == "audit-no-project"
 
 
 # ---------------------------------------------------------------------------
@@ -1188,8 +1187,7 @@ async def test_the_memory_is_read_while_the_site_is_crawled_and_still_reaches_th
     assert any("they sell kettles" in str(m.content) for m in llm.requests[0]["messages"])
 
 
-@pytest.mark.parametrize("lead_magnet, lifted", [(False, "heavy"), (True, "")])
-async def test_the_composers_tier_lifts_an_audit_but_never_one_duct_pays_for(lead_magnet, lifted, emitted, monkeypatch):
+async def test_the_composers_tier_lifts_an_audit(emitted, monkeypatch):
     import routes.agents as agent_routes
 
     class Stop(Exception):
@@ -1205,6 +1203,8 @@ async def test_the_composers_tier_lifts_an_audit_but_never_one_duct_pays_for(lea
     monkeypatch.setattr(agent_routes, "stored_keys_for", lambda _owner: {})
     with pytest.raises(Stop):
         await agent_routes._start_seo_audit(f"audit-{uuid.uuid4()}", {
-            "url": "https://getduct.ai", "lead_magnet": lead_magnet, "user_preferences": {"tier": "heavy"},
+            "url": "https://getduct.ai", "user_preferences": {"tier": "heavy"},
         }, emitted)
-    assert seen["tier_override"] == lifted
+    assert seen["tier_override"] == "heavy"
+    # No request path may put a run on Duct's key (the teaser did, #123).
+    assert not seen.get("duct_pays")

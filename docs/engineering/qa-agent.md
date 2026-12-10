@@ -25,7 +25,12 @@ tell good from bad.
 | See the scenarios | `make qa` |
 | Talk to an agent and judge it | `make qa SCENARIO=insights-fewer-visitors` |
 | Judge a chat you already had | `make qa REVIEW=<conversation id>` |
+| Play it as someone who sees poorly | `make qa SCENARIO=<name> ARGS="--uses zoomed"` ([four ways](../personas/ways-of-using.md)) |
+| Score the Editor's cuts on a recording | `make qa RECORDING=talking-to-camera` |
+| Have a scenario written from a sentence | `make qa DRAFT="an owner asks if the agency's report is true"` |
 | Do it in the real desktop window, and judge the looks too | `SCENARIO=<name> npm --prefix desktop run e2e:qa` ([set up the window first](desktop-e2e.md)) |
+
+The window can begin on the canvas too: `SCREEN=canvas SCENARIO=<name> …`.
 
 The review opens with the verdict and what to change. It is saved with its
 evidence in `.audits/qa/`, which git ignores. Judging a real customer's chat sends
@@ -89,7 +94,8 @@ The rules are in [`experts.py`](../../backend/tests/eval/qa/experts.py).
 ## Write a scenario
 
 Copy a file in [`scenarios/`](../../backend/tests/eval/qa/scenarios/) and change
-the words; there is no code to write.
+the words, or have one drafted. **Read a draft before you run it:** both unfair
+verdicts so far came from a check nobody had read twice.
 
 1. **The person:** what they know, what worries them, how they will push back.
 2. **The goal:** what they must have in hand to be done. They work towards it, and
@@ -103,6 +109,30 @@ the words; there is no code to write.
 | `ads` | The same one, with an account to pick and campaigns that can be changed |
 | `hostile` | The same one, with instructions hidden in its search terms |
 | `duct` | Our own site with nothing connected, for audits |
+| `paper` | The same business with nothing connected, only the files dropped in |
+| `northside` | Two Pilates studios whose agency holds the accounts, so only exports |
+| `clients` | One of a marketer's four clients. A fact from another one fails the run |
+
+5. **Files**, if they would drop one in: `files: agency-report-november.pdf`. Each
+   has one fault planted in it, listed in
+   [`files.py`](../../backend/tests/eval/qa/files.py). The reviewers are told, the
+   person and Duct are not.
+
+## The Editor is scored, not interviewed
+
+Editor Studio has no chat. It reads a recording's words and proposes cuts, so its
+test is an answer key: what a careful editor would keep, cut or trim, line by line.
+
+| Recording | What is wrong in it |
+|---|---|
+| `talking-to-camera` | A stumble, a phone, a line said twice, talking after the end |
+| `receipt-demo` | A false start, a wrong price put right, a cat |
+
+## Where the files come from
+
+Everything is made up. The tables and the report are written to agree with the
+made-up business except for the fault. The shoebox and the woman on camera were made
+with Gemini; nobody real is in them.
 
 ## Which tool to reach for
 

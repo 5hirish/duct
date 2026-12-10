@@ -84,7 +84,7 @@ def panel(scenario: Scenario | None, *, agent: str = "", shots: bool, made: bool
         if scenario else
         "By the end, the person has a usable answer to what they asked, or a plain statement of why there can't be one."
     )
-    return [
+    seats = [
         Expert("goal", "The specialist", who, f"""\
 Would you have told this person the same thing? First work out from the tool results what you would have \
 said. Only then read what Duct said.
@@ -196,6 +196,8 @@ numbers line up by digit.
                    _no("padding", "Has a section, sentence, row or decoration that gives this person nothing."),
                ), sees="work"),
     ]
+    # Handed an empty table, the designer refused to ship it.
+    return [seat for seat in seats if seat.sees == "run" or made or shots]
 
 
 class ColdRead(BaseModel):
@@ -260,7 +262,7 @@ def cold_read(model: Model, evidence: Evidence, scenario: Scenario | None, shots
     Their words become the piece the usability researcher grades."""
     from langchain_core.messages import HumanMessage, SystemMessage
 
-    persona = PERSONAS[scenario.persona if scenario else "solo"].read_text(encoding="utf-8").split("## Role-play brief")[-1]
+    persona = scenario.who if scenario else PERSONAS["solo"].read_text(encoding="utf-8").split("## Role-play brief")[-1]
     business = WORLDS[scenario.world].business() if scenario else evidence.pieces.get("project", "")
     asked = next((t for w, t in evidence.pieces.items() if w.startswith("turn") and not evidence.by_duct(w)), "")
     # With pictures of the work they see it as it looks.

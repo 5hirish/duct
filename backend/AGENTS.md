@@ -238,7 +238,9 @@ Each is a one-line rule; the module named carries the detail.
   descriptions, to the byte. The brief eval fell from about 73% to 1 in 6
   with the chat's wording in every prompt (2026-12-09), so a sentence
   reworded for a chat goes in `_CHAT_WORDING`, never into the shared
-  constant, and anything else hangs off the runner's `chat` flag. Content
+  constant, and anything else hangs off the runner's `chat` flag. One rule is
+  in every prompt on purpose, `THIRD_PARTY_RULE` (`agents/core/third_party.py`):
+  an unattended run reads the same strangers' words with nobody watching. Content
   keeps one base prompt and cuts the chat's out of it by its headings, so
   renaming a heading there raises.
 - **What a chat's project can reach rides in its turn**: the entity catalog

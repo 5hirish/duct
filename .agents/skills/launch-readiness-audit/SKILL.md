@@ -20,7 +20,7 @@ verdict.
 Examples:
 
 ```
-/launch-readiness-audit site/for-paid-ads.html
+/launch-readiness-audit site/seo-audit.html
 /launch-readiness-audit site/blog/post.html "SEO operators in SaaS"
 ```
 

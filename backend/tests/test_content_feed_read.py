@@ -100,7 +100,7 @@ def test_the_brief_body_is_the_why_without_the_template_and_the_launch_line_is_k
     ("blog post: people waited until now for Windows builds", False, True),
     ("changelog only, not a blog post", False, False),
     ("none, nothing to post", False, False),
-    ("changelog only | post #<n> | integration page | for-<page> section, because …", False, False),
+    ("changelog only | post #<n> | integration page | <page> section, because …", False, False),
 ])
 def test_a_launch_line_that_says_wait_is_held_and_one_that_names_an_outlet_is_meant(launch, held, outlet):
     assert launch_held(launch) is held

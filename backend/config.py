@@ -95,8 +95,6 @@ class Configs(BaseSettings):
 
     # CORS / OAuth redirect target
     frontend_origin: str = Field(default="http://localhost:3003")
-    # Marketing site origin (getduct.ai) — allowed for public lead-magnet endpoints
-    site_origin: str = Field(default="https://getduct.ai")
 
     # Public origin of this API (scheme + host [+ port], no path). Used to build OAuth redirect
     # URIs when GOOGLE_OAUTH_REDIRECT_URI / GOOGLE_SIGNIN_REDIRECT_URI are unset.
@@ -234,13 +232,6 @@ class Configs(BaseSettings):
     # email seam (service/email/providers/). See `email_provider` below.
     cloudflare_email_api_token: str = ""
     cloudflare_account_id: str = ""
-    # Sender for lead audit reports; falls back to `email_from` when unset.
-    # Kept separate so a reply to a cold marketing email does not land wherever
-    # project invitations reply to.
-    lead_email_from: str = ""
-    # Comma-separated internal CC for lead audit reports. Empty by default and
-    # supplied via LEAD_EMAIL_CC — real addresses must not ship in source.
-    lead_email_cc: str = ""
 
     # Protects /api/* routes (header X-API-Key). Same value the Next app sends as X-API-Key.
     duct_api_key: str = ""
@@ -532,10 +523,11 @@ def allow_server_provider_keys() -> bool:
         with no caller key of its own must fail closed rather than quietly
         bill us.
 
-    Deliberate demand-gen exceptions (the lead-magnet teaser audit) pass
-    ``duct_pays=True`` to ``agents.engines.resolve_provider_key`` instead of
-    widening this predicate: "Duct pays for this" is then a decision written at
-    one visible call site rather than a fallback nobody can see.
+    A run Duct deliberately funds (today only the eval script,
+    ``scripts/agent_eval.py``) passes ``duct_pays=True`` to
+    ``agents.engines.resolve_provider_key`` instead of widening this
+    predicate: "Duct pays for this" is then a decision written at one visible
+    call site rather than a fallback nobody can see.
     """
     cfg = get_configs()
     return bool(cfg.duct_local) or cfg.app_env == "local"
@@ -575,7 +567,7 @@ def cors_kwargs(cfg: Configs) -> dict[str, Any]:
     elif cfg.duct_local:
         kwargs["allow_origin_regex"] = DESKTOP_CORS_ORIGIN_REGEX
     else:
-        kwargs["allow_origins"] = [
-            o for o in [cfg.frontend_origin, cfg.site_origin] if o
-        ]
+        # The app only. The marketing site was allowed while its SEO audit
+        # form posted here; it hands off to the app now and calls nothing (#123).
+        kwargs["allow_origins"] = [o for o in [cfg.frontend_origin] if o]
     return kwargs

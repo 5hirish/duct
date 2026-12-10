@@ -491,12 +491,12 @@ msgid "{count, plural, one {# change} other {# changes}} on {connector}"
 msgstr "{connector} の{count, plural, one {# 件の変更} other {# 件の変更}}"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
-msgstr "{count, plural, other {# 生成可能な修正}}"
+#~ msgid "{count, plural, one {# fix we can generate} other {# fixes we can generate}}"
+#~ msgstr "{count, plural, other {# 生成可能な修正}}"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "{count, plural, one {# fix} other {# fixes}}"
-msgstr "{count, plural, other {# 修正}}"
+#~ msgid "{count, plural, one {# fix} other {# fixes}}"
+#~ msgstr "{count, plural, other {# 修正}}"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "{count, plural, one {# post} other {# posts}}"
@@ -2100,6 +2100,10 @@ msgstr "約{0}の発話と、長い一時停止"
 #~ msgid "About {0} of talking, plus the long pauses."
 #~ msgstr "発話 約 {0} と、長い間（ま）。"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "About ten seconds."
+msgstr "約10秒で終わります。"
+
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "About the growth report"
 #~ msgstr "成長レポートについて"
@@ -2506,8 +2510,8 @@ msgstr "AI合成は完了しましたが、レポートは生成されません�
 #~ msgstr "監査の指摘事項からAIが作成したブログ投稿"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "AI-ready fixes"
-msgstr "AI対応の修正"
+#~ msgid "AI-ready fixes"
+#~ msgstr "AI対応の修正"
 
 #: src/app/(app)/content/page.jsx
 msgid "all"
@@ -2633,6 +2637,10 @@ msgstr "すでに計画に含まれている"
 msgid "Already said"
 msgstr "既に言及済み"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Already use Duct?"
+msgstr "すでにDuctをお使いですか？"
+
 #: src/app/(auth)/page.js
 #~ msgid "Already using Duct?"
 #~ msgstr "すでにDuctをご利用ですか？"
@@ -2746,6 +2754,10 @@ msgstr "回答"
 msgid "Answer above, or leave a note for after"
 msgstr "上記に回答、または後でメモを残す"
 
+#: src/components/onboarding/Threshold.jsx
+msgid "Answers first, asks second"
+msgstr "まず答えを出し、質問はそのあとです"
+
 #: src/components/connections/logos.jsx
 msgid "Anthropic"
 msgstr "Anthropic"
@@ -2779,12 +2791,12 @@ msgid "Anything else Duct should know"
 msgstr "Ductが知っておくべきその他のこと"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Anything specific (optional)"
-msgstr "具体的な内容（任意）"
+#~ msgid "Anything specific (optional)"
+#~ msgstr "具体的な内容（任意）"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Anything specific? (optional)"
-msgstr "具体的な内容はありますか？（任意）"
+#~ msgid "Anything specific? (optional)"
+#~ msgstr "具体的な内容はありますか？（任意）"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -3181,8 +3193,8 @@ msgid "Audit failed"
 msgstr "監査に失敗しました"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Audit my site"
-msgstr "サイトを監査"
+#~ msgid "Audit my site"
+#~ msgstr "サイトを監査"
 
 #: src/app/(start)/start/page.jsx
 msgid "Audits it in about three minutes"
@@ -3279,8 +3291,8 @@ msgid "Back to projects"
 msgstr "プロジェクトに戻る"
 
 #: src/app/(public)/layout.jsx
-msgid "Back to site"
-msgstr "サイトに戻る"
+#~ msgid "Back to site"
+#~ msgstr "サイトに戻る"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Back to the canvas"
@@ -3520,7 +3532,7 @@ msgstr "{publisher}提供"
 msgid "By agent"
 msgstr "エージェント別"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 msgstr "続行することで、<0>利用規約</0>と<1>プライバシーポリシー</1>に同意するものとします。"
 
@@ -3812,6 +3824,7 @@ msgstr "接続を確認"
 #~ msgstr "接続を確認"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "サイトをチェック"
 
@@ -4055,7 +4068,6 @@ msgid "Cloning a TikTok"
 msgstr "TikTokをクローン中"
 
 #: src/components/artifacts/PinLayer.jsx
-#: src/components/audit/ExecutionOffer.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -5457,10 +5469,9 @@ msgid "Does it look good when shared?"
 msgstr "共有したときの見た目は良いですか？"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
-msgstr "これらを修正する時間がありませんか？Ductが<0>{totalFixes}</0>件を代わりに実行できます。"
+#~ msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
+#~ msgstr "これらを修正する時間がありませんか？Ductが<0>{totalFixes}</0>件を代わりに実行できます。"
 
-#: src/components/audit/ExecutionOffer.jsx
 #: src/components/content/PublishModal.jsx
 #: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
@@ -5468,8 +5479,8 @@ msgid "Done"
 msgstr "完了"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "DONE FOR YOU"
-msgstr "代行します"
+#~ msgid "DONE FOR YOU"
+#~ msgstr "代行します"
 
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Doubling down on"
@@ -6412,8 +6423,8 @@ msgid "Executive (CMO, VP, Director)"
 msgstr "エグゼクティブ（CMO、VP、ディレクター）"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Expand into new markets"
-msgstr "新規市場への拡大"
+#~ msgid "Expand into new markets"
+#~ msgstr "新規市場への拡大"
 
 #: src/components/content/PlanChanges.jsx
 #: src/lib/growthReportCopy.js
@@ -6819,17 +6830,21 @@ msgstr "このキャンバスのフレーム"
 msgid "Français"
 msgstr "Français"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No account"
+msgstr "無料 · アカウント不要"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
 msgstr "ベータ期間中は無料で、あなた自身のモデルキーで動作します。録画とレンダリング結果はあなたのコンピュータに残ります。"
 
 #: src/app/(public)/layout.jsx
-msgid "Free SEO Audit"
-msgstr "無料SEO監査"
+#~ msgid "Free SEO Audit"
+#~ msgstr "無料SEO監査"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free, and no account needed."
-msgstr "無料で、アカウントは不要です。"
+#~ msgid "Free, and no account needed."
+#~ msgstr "無料で、アカウントは不要です。"
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
@@ -6993,8 +7008,8 @@ msgid "Get a key from {providerName} →"
 msgstr "{providerName}からキーを取得 →"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "Get a new free audit →"
-msgstr "新しい無料監査を取得 →"
+#~ msgid "Get a new free audit →"
+#~ msgstr "新しい無料監査を取得 →"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -7010,8 +7025,8 @@ msgid "Get the desktop app →"
 msgstr "デスクトップアプリを取得 →"
 
 #: src/components/audit/AuditWorkspace.jsx
-msgid "Get the full audit →"
-msgstr "完全な監査を取得 →"
+#~ msgid "Get the full audit →"
+#~ msgstr "完全な監査を取得 →"
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "Get your key from {vendor}"
@@ -7163,8 +7178,8 @@ msgstr "Google Ads に月 1,500 ドルかかっています。いつやめるべ
 #~ msgstr "Google Ads、GA4、またはMixpanel。これはすべてを変えるステップです。見えない数値は確認できません。"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
-msgstr "Google Ads、GA4、Search Console、Meta Adsは後で接続します — 読み取り専用で、選択したもののみです。"
+#~ msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
+#~ msgstr "Google Ads、GA4、Search Console、Meta Adsは後で接続します — 読み取り専用で、選択したもののみです。"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
@@ -7320,8 +7335,8 @@ msgid "Hashtags"
 msgstr "ハッシュタグ"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Have Duct execute your fixes"
-msgstr "Ductに修正を実行させる"
+#~ msgid "Have Duct execute your fixes"
+#~ msgstr "Ductに修正を実行させる"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
@@ -7836,8 +7851,8 @@ msgstr "中断"
 #~ msgstr "ほとんど中断しません · Assistedと同じ許可リスト"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "Invalid or expired link"
-msgstr "無効なリンクまたは期限切れのリンク"
+#~ msgid "Invalid or expired link"
+#~ msgstr "無効なリンクまたは期限切れのリンク"
 
 #: src/components/ProjectMembers.jsx
 msgid "Invitation sent to {sentTo}."
@@ -8066,7 +8081,7 @@ msgstr "保持する"
 msgid "Keep it separate — start a new project instead"
 msgstr "分離したままにする — 代わりに新しいプロジェクトを開始する"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Keep me signed in for 30 days"
 msgstr "30日間サインインしたままにする"
 
@@ -9409,8 +9424,8 @@ msgid "No commands match “{query}”."
 msgstr "「{query}」に一致するコマンドはありません。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "No commitment — we’ll scope it and follow up."
-msgstr "コミットメントなし — 範囲を定め、フォローアップします。"
+#~ msgid "No commitment — we’ll scope it and follow up."
+#~ msgstr "コミットメントなし — 範囲を定め、フォローアップします。"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "No competitor research was returned for this audit."
@@ -9573,8 +9588,8 @@ msgid "No other tag repeats across these posts."
 msgstr "これらの投稿には、他に繰り返されるタグはありません。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "No payment now — we’ll scope and quote first."
-msgstr "今は支払いはありません — まず範囲を決定し、見積もりを提示します。"
+#~ msgid "No payment now — we’ll scope and quote first."
+#~ msgstr "今は支払いはありません — まず範囲を決定し、見積もりを提示します。"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "No pillar-attributed posts yet."
@@ -10369,8 +10384,8 @@ msgid "on its own"
 msgstr "単独で"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "On request"
-msgstr "リクエストに応じて"
+#~ msgid "On request"
+#~ msgstr "リクエストに応じて"
 
 #. placeholder {0}: meta.attached_to
 #: src/components/workspace/ActivityRow.jsx
@@ -10402,8 +10417,8 @@ msgid "On-page"
 msgstr "オンページ"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "On-page content rewrites"
-msgstr "ページ内コンテンツの書き換え"
+#~ msgid "On-page content rewrites"
+#~ msgstr "ページ内コンテンツの書き換え"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "On: <0>{summary}</0>"
@@ -10911,6 +10926,10 @@ msgstr "オプション。1つリンクすると、プランはあなたの結�
 msgid "Options"
 msgstr "オプション"
 
+#: src/app/(auth)/page.js
+msgid "or"
+msgstr "または"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or add it by hand"
 msgstr "手動で追加する"
@@ -11276,8 +11295,8 @@ msgstr "Duct が使えるモデルを最大 {MAX_MODELS} 個選んでくださ�
 #~ msgstr "表示するものを選んでください。カメラ、声、音はそれぞれ別のトラックに保存されます。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Pick what you’d like done. We’ll scope it and follow up."
-msgstr "ご希望の作業を選択してください。内容を検討し、後ほどご連絡いたします。"
+#~ msgid "Pick what you’d like done. We’ll scope it and follow up."
+#~ msgstr "ご希望の作業を選択してください。内容を検討し、後ほどご連絡いたします。"
 
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
@@ -12174,6 +12193,10 @@ msgstr "接続されたツールを読み取り、Ductの集計値を表示し�
 msgid "Reads what a search engine sees"
 msgstr "検索エンジンが見るものを読み込みます"
 
+#: src/components/onboarding/Threshold.jsx
+msgid "Reads your site the way Google does"
+msgstr "Googleと同じようにサイトを読み取ります"
+
 #: src/components/content/PlanDayOne.jsx
 #: src/components/models/TierCard.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -12708,8 +12731,8 @@ msgid "Reports, briefs and exports for {projectName}"
 msgstr "{projectName}のレポート、ブリーフ、エクスポート"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Request execution"
-msgstr "実行をリクエスト"
+#~ msgid "Request execution"
+#~ msgstr "実行をリクエスト"
 
 #: src/lib/onboardingApi.js
 msgid "Request failed ({status})."
@@ -13493,8 +13516,8 @@ msgid "Schema"
 msgstr "スキーマ"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Schema, meta titles & descriptions, llms.txt and FAQ markup — generated and ready to paste."
-msgstr "スキーマ、メタタイトルとディスクリプション、llms.txt、FAQマークアップ — 生成され、貼り付け準備ができています。"
+#~ msgid "Schema, meta titles & descriptions, llms.txt and FAQ markup — generated and ready to paste."
+#~ msgstr "スキーマ、メタタイトルとディスクリプション、llms.txt、FAQマークアップ — 生成され、貼り付け準備ができています。"
 
 #: src/app/(app)/artifacts/page.jsx
 #~ msgid "score {score}"
@@ -13716,9 +13739,13 @@ msgstr "すべての投稿の成果を確認"
 msgid "see more"
 msgstr "もっと見る"
 
+#: src/app/(auth)/page.js
+msgid "See what Google sees."
+msgstr "Googleに見えているものを確認しましょう。"
+
 #: src/components/audit/ExecutionOffer.jsx
-msgid "See what we’d do"
-msgstr "提案を見る"
+#~ msgid "See what we’d do"
+#~ msgstr "提案を見る"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your keys or passwords"
@@ -13833,7 +13860,6 @@ msgstr "このコンピューターから送信中"
 msgid "Sending the post."
 msgstr "投稿を送信中。"
 
-#: src/components/audit/ExecutionOffer.jsx
 #: src/components/content/PublishModal.jsx
 msgid "Sending…"
 msgstr "送信中…"
@@ -14192,6 +14218,10 @@ msgstr "サインイン"
 #: src/components/connections/ProviderCard.jsx
 msgid "Sign in again"
 msgstr "再度サインイン"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Sign in and pick up where you left off."
+msgstr "サインインして、前回の続きから始められます。"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Sign in and share"
@@ -14715,6 +14745,10 @@ msgstr "これらから始める"
 msgid "Start with your site audit."
 msgstr "サイト監査から始めましょう。"
 
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Start with your website."
+msgstr "まずはウェブサイトから始めましょう。"
+
 #: src/app/(start)/start/page.jsx
 msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
 msgstr "ウェブサイトから始めましょう。Ductがサイトを読み込み、監査し、見つけたものからプロジェクトを構築します。アカウントは、保持する価値のあるものが見つかるまで待つことができます。"
@@ -15125,8 +15159,8 @@ msgid "Thank you"
 msgstr "ありがとうございます"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
-msgstr "ありがとうございます！<0>{contact}</0>にご連絡し、詳細を検討させていただきます。"
+#~ msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
+#~ msgstr "ありがとうございます！<0>{contact}</0>にご連絡し、詳細を検討させていただきます。"
 
 #: src/components/editor/copy.js
 msgid "That account is no longer linked to this project. Pick another, or link it again."
@@ -15183,8 +15217,8 @@ msgid "That didn't save — your selection has been put back. Try again."
 msgstr "保存されませんでした。選択内容は元に戻されました。もう一度お試しください。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "That didn’t send — your choices are still here. Try again."
-msgstr "送信されませんでした。選択内容はまだここにあります。もう一度お試しください。"
+#~ msgid "That didn’t send — your choices are still here. Try again."
+#~ msgstr "送信されませんでした。選択内容はまだここにあります。もう一度お試しください。"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "That didn’t work."
@@ -15343,8 +15377,8 @@ msgstr "監査"
 #~ msgstr "監査が開始されませんでした。アドレスを確認して、もう一度お試しください。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
-msgstr "監査はDuctが行います。Ductのエージェントがこれらの指摘事項をすぐに適用できる修正に変換するため、お客様はToDoリストではなく、作業を完了できます。"
+#~ msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
+#~ msgstr "監査はDuctが行います。Ductのエージェントがこれらの指摘事項をすぐに適用できる修正に変換するため、お客様はToDoリストではなく、作業を完了できます。"
 
 #: src/components/ConnectionBanner.jsx
 msgid "The backend that runs inside the app is not answering. Quitting and reopening Duct restarts it."
@@ -15442,9 +15476,14 @@ msgstr "この録画が入っているフォルダは、このコンピュータ
 msgid "The folders did not save. Try again."
 msgstr "フォルダを保存できませんでした。もう一度お試しください。"
 
+#: src/app/(auth)/page.js
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "フル監査"
+
+#: src/components/onboarding/Threshold.jsx
+msgid "The full audit in about three minutes"
+msgstr "約3分でフル監査が完了します"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
@@ -15778,6 +15817,10 @@ msgstr "テーマ: {themeLabel}"
 msgid "Then back to {agent} on this computer."
 msgstr "その後、このコンピューターの{agent}に戻ります。"
 
+#: src/app/(auth)/page.js
+msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+msgstr "そのあとGoogle AdsとStripeを接続すると、どの広告が費用を無駄にしているかをDuctがお見せします。"
+
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."
 #~ msgstr "次に、<0>opencode mcp auth duct</0>を実行します。"
@@ -15831,8 +15874,8 @@ msgid "They’ll get an email with a link that works only for this address. Coll
 msgstr "このアドレスでのみ有効なリンクが記載されたメールが届きます。共同作業者はプロジェクトの編集とエージェントの実行ができますが、招待や削除ができるのはあなただけです。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Thin or weak page and blog copy rewritten for search intent and your keywords."
-msgstr "検索意図とキーワードに合わせて書き換えられた、内容の薄いまたは弱いページおよびブログのコピー。"
+#~ msgid "Thin or weak page and blog copy rewritten for search intent and your keywords."
+#~ msgstr "検索意図とキーワードに合わせて書き換えられた、内容の薄いまたは弱いページおよびブログのコピー。"
 
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/ComposerDials.jsx
@@ -15869,8 +15912,8 @@ msgid "This artifact has no stored content to render."
 msgstr "このアーティファクトには、レンダリングする保存されたコンテンツがありません。"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
-msgstr "この監査リンクは無効です。リンクは24時間で期限切れになります。新しい監査を受けるには、もう一度ウェブサイトを入力してください。"
+#~ msgid "This audit link is no longer valid. Links expire after 24 hours. Please enter your website again to get a fresh audit."
+#~ msgstr "この監査リンクは無効です。リンクは24時間で期限切れになります。新しい監査を受けるには、もう一度ウェブサイトを入力してください。"
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "This browser can't save video. Open Duct in Chrome or in the desktop app."
@@ -15961,8 +16004,8 @@ msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in
 msgstr "この招待は<0>{invitedEmail}</0>に送信されましたが、あなたは<1>{viewerEmail}</1>としてサインインしています。"
 
 #: src/components/audit/AuditWorkspace.jsx
-msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
-msgstr "これはクイックスキャンです。競合分析、キーワードギャップ、優先順位付けされたアクションプランを含む、より詳細な監査についてはサインアップしてください。"
+#~ msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
+#~ msgstr "これはクイックスキャンです。競合分析、キーワードギャップ、優先順位付けされたアクションプランを含む、より詳細な監査についてはサインアップしてください。"
 
 #: src/components/LoadError.jsx
 msgid "This is usually temporary — try again in a moment."
@@ -16408,12 +16451,12 @@ msgstr "{provider} のキーで文字起こしします"
 #~ msgstr "文字起こしはあなたの OpenRouter キーで動作しますが、このコンピュータにはキーがありません。<0>設定で追加する</0>"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
-msgstr "翻訳されたメタデータと完全なhreflangマップにより、新しい市場でランク付けできます。"
+#~ msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
+#~ msgstr "翻訳されたメタデータと完全なhreflangマップにより、新しい市場でランク付けできます。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Translation & localization"
-msgstr "翻訳とローカリゼーション"
+#~ msgid "Translation & localization"
+#~ msgstr "翻訳とローカリゼーション"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Trend feed"
@@ -16877,8 +16920,8 @@ msgid "Verify & save"
 msgstr "確認して保存"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
-msgid "Verifying your access…"
-msgstr "アクセスを確認中…"
+#~ msgid "Verifying your access…"
+#~ msgstr "アクセスを確認中…"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Verifying…"
@@ -17045,16 +17088,16 @@ msgstr "あなたを待っています"
 #~ msgstr "回答をお待ちしています"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Want Duct to execute these fixes for you?"
-msgstr "Ductにこれらの修正を実行させますか？"
+#~ msgid "Want Duct to execute these fixes for you?"
+#~ msgstr "Ductにこれらの修正を実行させますか？"
 
 #: src/components/audit/AuditWorkspace.jsx
-msgid "Want the full picture?"
-msgstr "全体像を把握しますか？"
+#~ msgid "Want the full picture?"
+#~ msgstr "全体像を把握しますか？"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "Want these done for you? Request execution →"
-msgstr "これらをDuctに実行させますか？実行をリクエスト →"
+#~ msgid "Want these done for you? Request execution →"
+#~ msgstr "これらをDuctに実行させますか？実行をリクエスト →"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "WARN"
@@ -18130,8 +18173,8 @@ msgid "You’re on {0}. Updating restarts the app."
 msgstr "{0} を使用中です。更新するとアプリが再起動します。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "You're on the list"
-msgstr "リストに載っています"
+#~ msgid "You're on the list"
+#~ msgstr "リストに載っています"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "You’re signed in"
@@ -18173,6 +18216,11 @@ msgstr "あなたのエージェント"
 msgid "your agents and tokens"
 msgstr "エージェントとトークン"
 
+#: src/app/(auth)/page.js
+msgid "Your AI"
+msgstr "AI"
+
+#: src/app/(auth)/page.js
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "回答"
@@ -18291,8 +18339,8 @@ msgid "Your edits are still here, but they didn't save. Try again."
 msgstr "あなたの編集はまだここにありますが、保存されませんでした。もう一度お試しください。"
 
 #: src/components/audit/ExecutionOffer.jsx
-msgid "your email"
-msgstr "メールアドレス"
+#~ msgid "your email"
+#~ msgstr "メールアドレス"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."
@@ -18463,7 +18511,7 @@ msgstr "画面、カメラ、音声を録画します。動画はこのコンピ
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."
 #~ msgstr "セッションが終了しました。再度サインインすると、元の場所に戻ります。"
 
-#: src/app/(auth)/page.js
+#: src/components/onboarding/SignInCard.jsx
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."
 msgstr "セッションが終了しました。もう一度サインインしてください。以前の場所に戻ります。"
 
@@ -18476,8 +18524,8 @@ msgid "Your site audit"
 msgstr "サイト監査"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
-msgstr "あなたのサイトには問題リストがあります。<0>Ductは約3分でそれを見つけます。</0>"
+#~ msgid "Your site has a problem list.<0>Duct finds it in about three minutes.</0>"
+#~ msgstr "あなたのサイトには問題リストがあります。<0>Ductは約3分でそれを見つけます。</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"

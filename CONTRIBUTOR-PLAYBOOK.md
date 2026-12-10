@@ -12,7 +12,7 @@ designer, PM or marketer with an opinion worth landing; engineers start at
 | Fix or flag something on the website | Serve `site/` locally, then open a [design feedback issue](../../issues/new?template=design_feedback.yml) or fix the page |
 | Check an app screen or component | Open `/preview`: one component, every state, no sign-in |
 | Propose a feature | An idea goes in [Discussions](../../discussions); a scoped change in a [feature request](../../issues/new?template=feature_request.yml) |
-| Test a new audience or angle | A landing page, built by the `new-page` skill |
+| Test a new job or angle | A job page, built by the `new-page` skill |
 | Publish a post or a release note | The `add-blog-post` and `add-changelog-entry` skills |
 | Stop repeating yourself | Write the instruction down once, as a skill |
 
@@ -54,9 +54,9 @@ myself".
 situation on purpose: the fix is often not the one first imagined. Open-ended
 ideas go in [Discussions](../../discussions).
 
-**A new audience or campaign angle is a landing page, not a spec.** Each
-`site/for-*.html` page tests one hypothesis for one audience, A/B'd by URL.
-Give the `new-page` skill an audience slug, a headline and a subtext and it
+**A new job or campaign angle is a landing page, not a spec.** Each job page
+tests one hypothesis for one job people search for (#147).
+Give the `new-page` skill a job slug, a headline and a subtext and it
 builds the page on the same design system. If you can write the three
 sentences, an agent can build the page.
 
@@ -67,7 +67,7 @@ sentences, an agent can build the page.
 | You want | Skill | It does |
 |---|---|---|
 | A blog post | `add-blog-post` | Plans, writes and files an Insights post; updates the index and the sitemap |
-| A landing page | `new-page` | One audience-specific page on the shared design system |
+| A landing page | `new-page` | One page for one job people search for, on the shared design system |
 | A release note | `add-changelog-entry` | Turns what shipped into a readable entry, an RSS item and a sitemap update |
 
 [`site/AGENTS.md`](site/AGENTS.md) says what each content type is for:
