@@ -1,0 +1,280 @@
+"""What Duct adds to a message that carries a file: counts, and how to read it.
+
+A table dropped into a chat reaches the model as text. Asked who cancels, it
+counted 449 rows by eye, got 80 where the file holds 81, and answered with a
+share of the cancellations because nobody had counted the sign-ups behind
+them (2026-12-10). Duct adds up every pull for the same reason
+(``agents/insights/totals.py``), so it adds up a file too: rows, sums, how
+often each value appears, and how often the half-empty columns are filled for
+each of them, which is a rate.
+
+Everything here is worked out from the file and nothing is guessed about what
+a column means. :func:`with_totals` is called where a message arrives
+(``routes/agents.py``), after the person's own words are stored, so it serves
+every agent and the transcript still shows what they sent. The guidance rides
+with the file, so a chat without one reads nothing new.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import logging
+import re
+from collections import Counter
+from collections.abc import Iterable
+from datetime import date, datetime
+
+logger = logging.getLogger(__name__)
+
+# How the composer wraps a text file (``textBlock`` in app/src/lib/attachments.js).
+_TEXT_FILE = re.compile(r'<attachment name="([^"]*)" type="([^"]*)">\n?([\s\S]*?)\n?</attachment>')
+_TABLES = {"text/csv": "", "text/tab-separated-values": "\t", "application/vnd.ms-excel": ""}
+
+# A column is worth grouping by while its values still fit a short list.
+MAX_GROUPS = 12
+MAX_GROUPED = 6
+MAX_FILLS = 4
+MAX_ROWS = 100_000
+MAX_VALUE_CHARS = 60
+MAX_REPEATS = 5
+# Below this, a "column" of a few numbers says nothing about the rest.
+_MOSTLY = 0.9
+# Adding these up gives a number that means nothing.
+_NOT_SUMMED = re.compile(r"(^|[\W_])(id|ids|year|zip|phone|rate|ctr|cpc|cpa|cpm|roas|avg|average|position|percent)([\W_]|$)|%", re.I)
+# A column of answers rather than measurements.
+_SELF_REPORTED = re.compile(r"hear|heard|survey|self.?report|feedback", re.I)
+_DATES = ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d.%m.%Y", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S")
+
+GUIDANCE = """\
+The person gave you this to read, so answer from it first.
+- Do not ask to connect an account, or which source to use, before you have answered what the file can answer. If a \
+connection would add something they need, say so in one line after the answer.
+- Check it before you trust it: a total that does not match, a claim with nothing behind it, and, in a report somebody \
+wrote to be judged by, the figure it leaves out. Tell the person what is missing."""
+
+# Only where there is a table to count.
+TABLE_GUIDANCE = """\
+- Where <file_totals> has a figure, quote it. Never count or add up rows yourself. Dividing one of its figures by \
+another is fine.
+- "Who does this most" is a rate, not a share: how many of a group did it, out of how many are in it. A share of the \
+total only says which group is big.
+- Two tools count the same person twice. Put their figures side by side, never add them together."""
+
+# Last, and about this file: a general rule further up was followed about half
+# the time, the same thing said with the file's own figures is hard to skip.
+SAY_THIS = "Wherever your answer uses a figure these are about, it must say so beside it, in plain words:"
+
+
+def with_totals(content: str | list) -> str | list:
+    """``content`` with Duct's own counts of its files, when it has any."""
+    if not isinstance(content, list):
+        return content
+    tables: list[str] = []
+    caveats: list[str] = []
+    carries = False
+    for block in content:
+        if not isinstance(block, dict):
+            continue
+        if block.get("type") == "file":
+            carries = True
+        for name, kind, text in _TEXT_FILE.findall(str(block.get("text") or "")):
+            carries = True
+            if kind in _TABLES:
+                try:
+                    found, say = _read(text, _TABLES[kind])
+                except Exception:  # noqa: BLE001 — a file nobody can parse is still a file the model can read
+                    logger.warning("attachments: could not read a table", exc_info=True)
+                    continue
+                if found:
+                    tables.append("\n".join([f'<file_totals name="{name}">', *found, "</file_totals>"]))
+                    caveats += [f"- {line}" for line in say]
+    if not carries:
+        return content
+    return [*content, {"type": "text", "text": "\n".join(
+        ["<about_the_files>", GUIDANCE, *([TABLE_GUIDANCE, *tables] if tables else []),
+         *([SAY_THIS, *caveats] if caveats else []), "</about_the_files>"])}]
+
+
+def describe(text: str, delimiter: str = "") -> str:
+    """A table in lines a model can quote, or "" when it is not one."""
+    return "\n".join(line for part in _read(text, delimiter) for line in part)
+
+
+def _read(text: str, delimiter: str) -> tuple[list[str], list[str]]:
+    """What a table holds, and what nobody should quote it without saying."""
+    header, rows = _parse(text, delimiter)
+    if len(header) < 2 or not rows:
+        return [], []
+    rows, total = _split_total(header, rows)
+    if not rows:
+        return [], []
+    caveats: list[str] = []
+    unique = list(dict.fromkeys(rows))
+    lines = [f"Counted by Duct: {len(rows):,} rows, {len(header)} columns."]
+    if len(unique) < len(rows):
+        repeats = [(row, n) for row, n in Counter(rows).items() if n > 1]
+        lines.append(
+            f"{len(rows) - len(unique):,} row(s) repeat another exactly: "
+            + "; ".join(f"{_show(' | '.join(row), 160)} (in it {n} times)" for row, n in repeats[:MAX_REPEATS])
+            + ("; …" if len(repeats) > MAX_REPEATS else "")
+            + ". Totals below are given both ways; the groups count every row."
+        )
+        caveats.append(f"{len(rows) - len(unique):,} row(s) are in the file twice, so a plain sum counts them twice.")
+    columns = list(zip(*rows))
+    numbers = {i: parsed for i, name in enumerate(header)
+               if not _NOT_SUMMED.search(name) and (parsed := _numbers(columns[i])) is not None}
+    once = list(zip(*unique))
+    for i, values in numbers.items():
+        line = f"- {header[i]}: {_num(sum(v or 0 for v in values))} in all"
+        if len(unique) < len(rows):
+            line += f", {_num(sum(v or 0 for v in _numbers(once[i], like=columns[i]) or []))} without the repeats"
+        lines.append(line)
+    if total is not None:
+        lines.append(f"- The file's own last row gives a total, left out above: {_show(' | '.join(total), 160)}")
+    lines += _groups(header, columns, numbers)
+    return lines, caveats + _self_reported(header, columns) + _too_new(header, columns, numbers)
+
+
+def _self_reported(header: list[str], columns: list[tuple[str, ...]]) -> list[str]:
+    said = []
+    for name, column in zip(header, columns):
+        if _SELF_REPORTED.search(name) and (blank := sum(not v for v in column)) < len(column):
+            left = f", and {blank:,} of {len(column):,} rows have none" if blank else ""
+            said.append(f"{name} is what each person answered, not something tracked{left}: a hint, never proof.")
+    return said
+
+
+def _too_new(header: list[str], columns: list[tuple[str, ...]], numbers: dict[int, list[float | None]]) -> list[str]:
+    """Rows that started last have had the least time for anything to happen."""
+    happened = _partly(header, columns, numbers)
+    for i, name in enumerate(header):
+        months = _months(columns[i]) if i not in numbers and i not in happened else None
+        if not months or len(set(months)) < 2:
+            continue
+        first, last = min(m for m in months if m), max(months)
+        for j in _distinct_fill(happened, columns)[:1]:
+            rate = {m: _share(columns[j], months, m) for m in (first, last)}
+            if rate[last] < rate[first] / 2:
+                return [f"The {name} rows from {last} have had the least time: {header[j]} is filled in for "
+                        f"{rate[last]:.0%} of them, against {rate[first]:.0%} from {first}. Every rate here will still rise."]
+    return []
+
+
+def _share(column: tuple[str, ...], months: list[str], month: str) -> float:
+    cells = [v for v, m in zip(column, months) if m == month]
+    return sum(bool(v) for v in cells) / len(cells)
+
+
+def _partly(header: list[str], columns: list[tuple[str, ...]], numbers: dict[int, list[float | None]]) -> list[int]:
+    """Columns filled for some and blank for others: something that happened
+    to a row. A question left unanswered is not."""
+    return [i for i, column in enumerate(columns)
+            if i not in numbers and not _SELF_REPORTED.search(header[i]) and 0 < sum(bool(v) for v in column) < len(column) * _MOSTLY]
+
+
+def _parse(text: str, delimiter: str) -> tuple[list[str], list[tuple[str, ...]]]:
+    text = text.strip("﻿\n\r ")
+    first = text.split("\n", 1)[0]
+    delimiter = delimiter or max(",;\t|", key=first.count)
+    read = [tuple(cell.strip() for cell in row) for row in csv.reader(io.StringIO(text), delimiter=delimiter) if any(row)]
+    if not read or len(read) > MAX_ROWS:
+        return [], []
+    header = [_show(name) or f"column {n}" for n, name in enumerate(read[0], 1)]
+    width = len(header)
+    return header, [(*row, *[""] * (width - len(row)))[:width] for row in read[1:]]
+
+
+def _split_total(header: list[str], rows: list[tuple[str, ...]]) -> tuple[list[tuple[str, ...]], tuple[str, ...] | None]:
+    """The table without a total at its foot, and that total. It is one when
+    it is the only row with a word for "total" where the others have a name."""
+    last = rows[-1]
+    word = re.compile(r"^(grand )?(total|totals|sum|gesamt|summe|suma|totale)\b", re.I)
+    if len(rows) > 2 and any(word.match(cell) for cell in last) and not any(word.match(c) for r in rows[:-1] for c in r):
+        return rows[:-1], last
+    return rows, None
+
+
+def _numbers(values: Iterable[str], like: Iterable[str] | None = None) -> list[float | None] | None:
+    """A column as numbers, blanks as None, or None when it isn't one.
+    ``like``: the whole column, when ``values`` is only part of it."""
+    values = list(values)
+    sample = [v for v in (list(like) if like is not None else values) if v]
+    # "1.234,56" and "250,03" against "1,234.56": what stands last decides.
+    comma = any(re.search(r",\d{1,2}$", _bare(v)) for v in sample) and not any(re.search(r"\.\d{1,2}$", _bare(v)) for v in sample)
+    out: list[float | None] = []
+    for value in values:
+        bare = _bare(value)
+        bare = bare.replace(".", "").replace(",", ".") if comma else bare.replace(",", "")
+        try:
+            out.append(float(bare) if bare else None)
+        except ValueError:
+            return None
+    return out if any(v is not None for v in out) else None
+
+
+def _bare(value: str) -> str:
+    return re.sub(r"[\s$€£]|^(USD|EUR|GBP)|(USD|EUR|GBP)$", "", value)
+
+
+def _months(values: tuple[str, ...]) -> list[str] | None:
+    """A date column as its months. Day first or month first is settled by the
+    whole column, and left alone when the column can't say."""
+    filled = [v for v in values if v]
+    fits = [f for f in _DATES if filled and all(_date(v, f) for v in filled)]
+    if len(fits) != 1:
+        return None
+    return [day.strftime("%Y-%m") if (day := _date(v, fits[0])) else "" for v in values]
+
+
+def _date(value: str, form: str) -> date | None:
+    try:
+        return datetime.strptime(value, form).date()  # noqa: DTZ007 — a day in a file has no zone
+    except ValueError:
+        return None
+
+
+def _groups(header: list[str], columns: list[tuple[str, ...]], numbers: dict[int, list[float | None]]) -> list[str]:
+    count = len(columns[0])
+    partly = _partly(header, columns, numbers)
+    lines: list[str] = []
+    grouped = 0
+    for i, name in enumerate(header):
+        if i in numbers or grouped >= MAX_GROUPED:
+            continue
+        months = _months(columns[i])
+        keys = months or list(columns[i])
+        seen = Counter(keys)
+        if not 1 < len(seen) <= MAX_GROUPS or len(seen) > count / 2:
+            continue
+        grouped += 1
+        lines.append(f"By {name}{' (month)' if months else ''}:")
+        for key, n in (sorted(seen.items()) if months else seen.most_common()):
+            at = [r for r, k in enumerate(keys) if k == key]
+            parts = [f"{header[j]} {_num(sum(numbers[j][r] or 0 for r in at))}" for j in numbers]
+            # Grouped by a half-empty column, every rate is none or all.
+            parts += [f"{header[j]} filled in {(k := sum(bool(columns[j][r]) for r in at)):,} of {n:,} ({k / n:.0%})"
+                      for j in ([] if i in partly else _distinct_fill(partly, columns)[:MAX_FILLS])]
+            lines.append(f"- {_show(key) or '(blank)'}: {n:,} rows" + "".join(f"; {p}" for p in parts))
+    return lines
+
+
+def _distinct_fill(partly: list[int], columns: list[tuple[str, ...]]) -> list[int]:
+    """One column for each pattern of blanks: a date and its reason share one."""
+    patterns: dict[tuple[bool, ...], int] = {}
+    for j in partly:
+        patterns.setdefault(tuple(bool(v) for v in columns[j]), j)
+    return list(patterns.values())
+
+
+def _show(value: str, limit: int = MAX_VALUE_CHARS) -> str:
+    """A cell as it is quoted: one line, short, and unable to close a tag."""
+    value = " ".join(re.sub(r"[<>]", " ", value).split())
+    return value if len(value) <= limit else value[: limit - 1] + "…"
+
+
+def _num(value: float) -> str:
+    return f"{value:,.2f}".rstrip("0").rstrip(".")
+
+
+__all__ = ["GUIDANCE", "SAY_THIS", "TABLE_GUIDANCE", "describe", "with_totals"]

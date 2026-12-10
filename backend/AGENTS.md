@@ -256,7 +256,9 @@ Each is a one-line rule; the module named carries the detail.
   goes through `structured_output`.
 - **Duct adds up a pull; the model quotes the sum.** A new averaged catalog
   field declares `ratio` or `weight`, or `tests/test_insights_totals.py`
-  fails (`agents/insights/totals.py`).
+  fails (`agents/insights/totals.py`). The same for a table a person attaches to
+  any chat (`agents/core/attachments.py`): the counts and how to read them ride
+  with the message, never in a system prompt.
 - **No approve or apply tool**, in any harness or on the MCP server. Autonomy
   changes how often an agent interrupts, never what may auto-apply:
   `service/execution/policy.py` decides and does not consult the model.

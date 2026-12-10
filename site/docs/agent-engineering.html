@@ -278,12 +278,13 @@
 </ol>
 <h2 id="what-every-live-agent-gets">What every live agent gets</h2>
 <p>An improvement to one agent is owed to all of them. Until 2026-12-09 insights alone knew today's date, loaded rare tools on request and read the person's folders. Content and the audit had fallen behind, and no test said so.</p>
-<p><code>tests/test_agent_defaults.py</code> and <code>tests/test_dials.py</code> now fail for an active agent missing any of the first five. The last three are for its review.</p>
+<p><code>tests/test_agent_defaults.py</code> and <code>tests/test_dials.py</code> now fail for an active agent missing any of the first six but the attached table, which is in the shared route. The last three are for its review.</p>
 <p>"Free" comes with the shared assembly. "Yours" is wired in the new runner.</p>
 <div class="table-wrap" role="region" aria-label="Table: A live agent, , How" tabindex="0"><table>
 <thead><tr><th scope="col">A live agent</th><th scope="col"></th><th scope="col">How</th></tr></thead>
 <tbody>
 <tr><td>knows today's date</td><td>Free</td><td><code>build_turn</code>, and <code>DeepSession</code> on the first message of a new day. Switch it off with <code>ContextSpec(current_date=False)</code></td></tr>
+<tr><td>gets an attached table counted, and is told to read a file before asking for an account</td><td>Free</td><td><code>with_totals</code> in the messages route (<code>agents/core/attachments.py</code>); the transcript keeps the message as it was sent</td></tr>
 <tr><td>can ask, remember and search memory</td><td>Yours</td><td>the question and memory binders in <code>agents/core/</code></td></tr>
 <tr><td>answers on the composer's tier and effort, changed mid-chat too</td><td>Yours</td><td>open on <code>UserPreferences</code>, <code>arm</code> the session in the route, and give <code>DeepSession</code> a <code>rebuild</code>. The app sends Medium until the person moves the dial</td></tr>
 <tr><td>reaches the tools the person connected</td><td>Yours</td><td><code>agents/core/mcp_tools.py</code>; mounted, and named in the prompt, only when they connected a server</td></tr>
