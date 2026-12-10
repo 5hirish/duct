@@ -26,7 +26,8 @@ exact archives it compiled, and the notice inside the app points there.
 ## Try a change before a release
 
 Open a pull request or run `editor-bundle.yml` by hand: it builds every
-installer unsigned and renders from each.
+installer unsigned and renders from each. Its run page also has **Duct Test**,
+a Mac app to try the change by hand, kept for a week.
 
 Moving ffmpeg to a new version means a new number and SHA-256 in `build.sh`.
 Take the hash from a file whose signature you checked.
