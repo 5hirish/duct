@@ -196,6 +196,30 @@ class Rendered(_Body):
 # ---------------------------------------------------------------------------
 
 
+def _cut_counts(video: EditorVideo) -> dict | None:
+    """The list on screen in a few numbers, so the list of videos can say
+    "11 cuts are ready to review" without carrying a transcript per row:
+    the cuts that are on, by reason, and how long the person talks in them.
+    The pauses that also go are measured on the audio, at Apply."""
+    if not video.cut:
+        return None
+    words = (video.transcript or {}).get("captions") or []
+    on = [c for c in video.cut.get("cuts", []) if not c.get("off")]
+    by_reason: dict[str, int] = {}
+    spoken_ms = 0
+    for c in on:
+        by_reason[c["why"]] = by_reason.get(c["why"], 0) + 1
+        first, last = c["words"]
+        if 0 <= first <= last < len(words):
+            spoken_ms += max(0, words[last]["endMs"] - words[first]["startMs"])
+    return {"on": len(on), "by_reason": by_reason, "spoken_seconds": round(spoken_ms / 1000, 1)}
+
+
+def _kept_seconds(video: EditorVideo) -> float | None:
+    """How long the applied cut is, as the computer measured it at Apply."""
+    return ((video.applied or {}).get("compiled") or {}).get("seconds", {}).get("cut")
+
+
 def _summary(video: EditorVideo) -> dict:
     """A row of the list: everything but the words."""
     return {
@@ -207,6 +231,8 @@ def _summary(video: EditorVideo) -> dict:
         "path": video.path,
         "probe": video.probe,
         "words": len(video.transcript["captions"]) if video.transcript else 0,
+        "cuts": _cut_counts(video),
+        "kept_seconds": _kept_seconds(video),
         "render": video.render,
         "created_at": video.created_at.isoformat(),
         "updated_at": video.updated_at.isoformat(),
