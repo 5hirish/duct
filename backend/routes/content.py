@@ -104,6 +104,7 @@ from agents.content.v1.runner import (
     create_plan_session,
     get_session,
 )
+from agents.core.dials import arm
 from agents.core.errors import error_payload
 from agents.engines import (
     JobRun,
@@ -113,6 +114,7 @@ from agents.engines import (
     resolve_video_run,
     web_search_key,
 )
+from agents.preferences import UserPreferences
 from agents.tiers import Job
 from agents.content.channels import Platform
 from agents.content.channels import OFFERED
@@ -215,7 +217,7 @@ async def _prune_stale_sessions() -> None:
 
 
 def _resolve_run_model(
-    session_id: str = "", user_keys: dict | None = None, owner_id=None
+    session_id: str = "", user_keys: dict | None = None, owner_id=None, *, tier: str = ""
 ) -> JobRun:
     """Which model a content run drives, on whose key.
 
@@ -232,6 +234,8 @@ def _resolve_run_model(
     about tiers — so a user who set three models watched Content Studio ignore
     all three. A tier map that governs one agent out of three is worse than no
     tier map, because it is a control that appears to work.
+
+    ``tier`` is the composer's lift for this one session, as in insights.
 
     ``session_id`` is how a background worker finds the owner: the request that
     created the session is long gone by the time the worker runs.
@@ -252,6 +256,7 @@ def _resolve_run_model(
         tier_map=settings.tiers,
         auto_fallback=settings.auto_fallback,
         log_prefix="content",
+        tier_override=tier,
     )
     if not run.api_key:
         raise ProviderKeyRequired(
@@ -447,11 +452,25 @@ def _link_conversation_artifact(session_id: str, kind: str) -> None:
 
 
 def _runner_for(session_id: str, user_keys: dict | None) -> ContentRunner:
-    run = _resolve_run_model(session_id, user_keys)
+    # What the composer's dials said when this session was opened; a scheduled
+    # run has none, so it keeps Duct's tier and the model's own effort.
+    session = get_session(session_id)
+    dials = getattr(session, "preferences", None) or UserPreferences()
+    run = _resolve_run_model(session_id, user_keys, tier=dials.tier)
+    if not getattr(session, "unattended", False):
+        # The same resolution again, for a dial moved while the chat is open.
+        def _content_on(tier: str, keys: dict) -> JobRun:
+            moved = _resolve_run_model(session_id, keys, tier=tier)
+            _attach_search_key(session_id, moved, keys)
+            return moved
+
+        arm(session, tier=dials.tier, thinking=dials.thinking, resolve_run=_content_on)
     _attach_image_run(session_id, user_keys)
     _attach_video_run(session_id, user_keys)
     _attach_search_key(session_id, run, user_keys)
-    return ContentRunner(api_key=run.api_key, provider=run.provider, model=run.model)
+    return ContentRunner(
+        api_key=run.api_key, provider=run.provider, model=run.model, thinking=dials.thinking,
+    )
 
 
 def _requested_period(req: PlanRequest) -> PlanPeriod | None:

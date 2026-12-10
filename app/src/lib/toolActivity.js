@@ -73,11 +73,15 @@ export const ACTIVITY_TOOLS = Object.freeze({
   submit_post_draft: ActivityKind.ACTION,
   edit_slide: ActivityKind.ACTION,
   restore_slide: ActivityKind.ACTION,
+  import_from_folder: ActivityKind.ACTION,
   submit_assessment: ActivityKind.ACTION,
   publish_post: ActivityKind.ACTION,
   mark_posted: ActivityKind.ACTION,
   log_metrics: ActivityKind.ACTION,
 });
+
+/** A picture or a clip out of an attached folder, into the post. */
+export const FOLDER_IMPORT_TOOL = "import_from_folder";
 
 // The runner's own notice that the turn was enriched, not a tool the model
 // called (agents/core/activity.PROJECT_CONTEXT_TOOL).
@@ -316,6 +320,12 @@ function replayRow({ tool, id, args, env, raw, isError }) {
       meta: { artifact_id: env?.artifact_id || args.artifact_id || "", kind: env?.kind || "", version: typeof env?.version === "number" ? env.version : null },
       error: found ? "" : (typeof raw === "string" && !env ? raw.trim() : String(env?.message || "")),
     };
+  }
+  if (tool === FOLDER_IMPORT_TOOL) {
+    // The backend's `_import_finish`: the file by its own name, never a path,
+    // and no reason, because the tool's sentence is written for the model.
+    const name = String(args.path || "").replace(/\/+$/, "").split("/").pop();
+    return { ...base, status: verdictOf(env, isError) ? StepStatus.SUCCESS : StepStatus.ERROR, title: name };
   }
   if (kind === ActivityKind.ACTION) {
     const meta = {};

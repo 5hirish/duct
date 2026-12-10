@@ -225,17 +225,30 @@ Each is a one-line rule; the module named carries the detail.
   is always a brief. Before changing either: `SIZE_PROTOCOL` in
   `agents/insights/prompts/autonomous.py` and `agents/core/deferred_tools.py`
   (`tests/test_insights_lookup_lane.py`, `tests/test_deferred_tools.py`).
+  A Content chat does the same (`agents/content/chat.py`,
+  `tests/test_content_chat.py`): a change is one call, and pictures, video,
+  publishing and the other mode's writers load on request.
+- **An improvement to one agent is owed to every agent**: the date, the
+  composer's effort, the person's connected tools and folders. The list, and
+  what a new agent wires for it, is "What every live agent gets" in
+  `docs/engineering/agent-engineering.md` (`tests/test_agent_defaults.py`).
 - **What a chat changes stays in the chat.** An unattended insights run (a
   scheduled brief, a report, a replay) is built as it was before the chat
   learned to size its work: its prompt, its turn, its verifier and its tool
   descriptions, to the byte. The brief eval fell from about 73% to 1 in 6
   with the chat's wording in every prompt (2026-12-09), so a sentence
   reworded for a chat goes in `_CHAT_WORDING`, never into the shared
-  constant, and anything else hangs off the runner's `chat` flag.
+  constant, and anything else hangs off the runner's `chat` flag. Content
+  keeps one base prompt and cuts the chat's out of it by its headings, so
+  renaming a heading there raises.
 - **What a chat's project can reach rides in its turn**: the entity catalog
   of its connected sources is inside `<data_sources>`, not in the chat's
   system prompt, and the verifier's per-project facts are appended to its
   task by code (`task_brief_middleware`).
+- **The composer's tier and effort answer the message they are sent with**, in
+  every agent and mid-chat: the route calls `redial`, and the runner builds its
+  agent again on the same thread. A new agent calls `arm` where it resolves its
+  model (`agents/core/dials.py`, `tests/test_dials.py`).
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.
@@ -256,7 +269,11 @@ Each is a one-line rule; the module named carries the detail.
   `device_call` on an in-process Future, never an interrupt; there is no delete
   and no shell, and a failure reaches the model as a code. A chat's folders
   are kept in its conversation's `meta`, so a reopened chat has them again
-  (`agents/core/device.py`, `tests/test_device_bridge.py`).
+  (`agents/core/device.py`, `tests/test_device_bridge.py`). The insights and
+  Content chats have them. A picture or clip comes out only through Content's
+  `import_from_folder`, which saves it beside what Duct generates; a picture is
+  redrawn first, which drops where it was taken
+  (`agents/content/folder_import.py`).
 - **Editor Studio:** the recording stays on the person's computer, so a video
   row is text: never the file, never a path outside the attached folder. A
   cut list is a proposal until a member's `POST .../apply`, which names the

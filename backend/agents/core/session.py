@@ -85,6 +85,10 @@ class BaseAgentSession:
     # so a client that reattaches after the frame went by can put the card
     # back. None once answered.
     parked_on: dict | None = None
+    # One card at a time on the Future bridge. It has one Future, and a model
+    # may call two pausing tools at once: the second card's Future would
+    # replace the first's, whose answer then reaches nobody.
+    pause_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Input that arrives while a turn is running. A harness that can inject a
     # message at its next model call (LangGraph, through SteerMiddleware in
     # agents/core/lc.py) sets this to a queue; the route steers into it. Left
@@ -111,6 +115,12 @@ class BaseAgentSession:
     # and the time of the last one it has (agents/core/decisions.py).
     decision_news: str = ""
     decisions_read_at: datetime | None = None
+    # The composer's dials (agents/core/dials.py): what this session runs on,
+    # how to resolve another choice (None for a session that cannot be moved),
+    # and the resolved run waiting for the next turn.
+    dials: Any | None = None
+    resolve_run: Callable[..., Any] | None = None
+    next_run: Any | None = None
 
 
 CLIENT_MESSAGE_ID = "client_message_id"
@@ -243,19 +253,19 @@ async def bridge_user_input(
     is ``interrupt_pause`` in ``agents/core/lc.py``; the route and the frontend
     cannot tell them apart, which is the point (see ``agents/core/ports``).
     """
-    loop = asyncio.get_event_loop()
-    fut: asyncio.Future = loop.create_future()
-    session.answer_future = fut
-    session.parked_on = {"event": event, **payload}
-    await emit({"event": event, "session_id": session_id, **payload})
-    try:
-        return await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
-    except asyncio.TimeoutError:
-        logger.warning("%s: %s timed out for session %s", log_prefix, event, session_id)
-        return {}
-    finally:
-        session.answer_future = None
-        session.parked_on = None
+    async with session.pause_lock:
+        fut: asyncio.Future = asyncio.get_running_loop().create_future()
+        session.answer_future = fut
+        session.parked_on = {"event": event, **payload}
+        await emit({"event": event, "session_id": session_id, **payload})
+        try:
+            return await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
+        except asyncio.TimeoutError:
+            logger.warning("%s: %s timed out for session %s", log_prefix, event, session_id)
+            return {}
+        finally:
+            session.answer_future = None
+            session.parked_on = None
 
 
 def make_future_pause(
