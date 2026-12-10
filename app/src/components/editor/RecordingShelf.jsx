@@ -9,17 +9,16 @@
 // shell and helper can say them. Where they cannot (a desktop app from before
 // either), it has a name and nothing else, and still works.
 
-import { FolderSearch } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { glanceId } from "@/hooks/useRecordingGlances";
 import { titleFromPath } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
-import { Card, CardFooter, cardLinkClass } from "@/components/ui/card";
+import { Card, CardFooter } from "@/components/ui/card";
 import { Section, TileGrid } from "@/components/ui/page";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
 import EditorProblemNotice from "./EditorProblemNotice";
 import RecordingThumb, { RecordedWhen } from "./RecordingThumb";
+import { FolderTile, RecordTile } from "./StartTile";
 
 // The shelf is a way in, not the folder: the rest are behind "Another recording".
 export const SHELF_TILES = 3;
@@ -33,8 +32,9 @@ export const SHELF_TILES = 3;
  * @param problem     A step that did not finish, for `EditorProblemNotice`.
  * @param onEdit      (recording) => void.
  * @param onBrowse    Opens New video, for any other recording.
+ * @param onRecord    Opens Record; omit where this computer cannot. Its tile takes a recording's place.
  */
-export default function RecordingShelf({ recordings, total, glances = null, adding, problem, onEdit, onBrowse }) {
+export default function RecordingShelf({ recordings, total, glances = null, adding, problem, onEdit, onBrowse, onRecord }) {
   const { i18n, t } = useLingui();
   if (!recordings?.length) return null;
   const folderName = recordings[0].grant.name;
@@ -48,7 +48,8 @@ export default function RecordingShelf({ recordings, total, glances = null, addi
       {/* Four across sooner than a set of four usually goes: a tile is a small picture and a name, and
           at the desktop app's own width two across made each picture half the window. */}
       <TileGrid cols={4} className="@3xl:grid-cols-4">
-        {recordings.slice(0, SHELF_TILES).map((recording) => {
+        {onRecord && <RecordTile onClick={onRecord} disabled={Boolean(adding)} />}
+        {recordings.slice(0, SHELF_TILES - (onRecord ? 1 : 0)).map((recording) => {
           const key = `${recording.grant.grant_id}/${recording.path}`;
           const title = titleFromPath(recording.path);
           const where = oneFolder ? recording.path : `${recording.grant.name} · ${recording.path}`;
@@ -69,15 +70,7 @@ export default function RecordingShelf({ recordings, total, glances = null, addi
             </Card>
           );
         })}
-        <Card variant="interactive" size="sm" className="items-center justify-center border-dashed text-center">
-          <FolderSearch className="size-5 text-muted-foreground" aria-hidden="true" />
-          <div className="flex flex-col gap-1">
-            <button type="button" data-card-link className={cn(cardLinkClass, "font-medium")} disabled={Boolean(adding)} onClick={onBrowse}>
-              <Trans>Another recording</Trans>
-            </button>
-            <p className="text-xs text-muted-foreground"><Trans>From any folder on this computer</Trans></p>
-          </div>
-        </Card>
+        <FolderTile onClick={onBrowse} disabled={Boolean(adding)} title={<Trans>Another recording</Trans>} says={<Trans>From any folder on this computer</Trans>} />
       </TileGrid>
       <EditorProblemNotice problem={problem} />
     </Section>

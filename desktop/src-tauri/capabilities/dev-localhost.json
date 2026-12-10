@@ -34,7 +34,22 @@
     "allow-chatgpt-logout",
     "allow-device-call",
     "allow-folder-pick",
+    "allow-folder-home",
     "allow-folder-grants",
-    "allow-folder-revoke"
+    "allow-folder-revoke",
+    "allow-editor-status",
+    "allow-editor-start",
+    "allow-editor-job",
+    "allow-editor-cancel",
+    "allow-recorder-access",
+    "allow-recorder-allow",
+    "allow-recorder-pick",
+    "allow-recorder-devices",
+    "allow-recorder-level",
+    "allow-recorder-start",
+    "allow-recorder-stop",
+    "allow-recorder-status",
+    "allow-recorder-reveal",
+    "allow-recording-open"
   ]
 }

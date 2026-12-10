@@ -20,12 +20,14 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlmodel import Session
 
 from agents.editor.cuts import helper_spec
+from agents.editor.transcript import text_of
 from models.auth import User
 from models.editor import EditorStatus, EditorVideo, PublishState
 from service.activity import log_activity
@@ -118,6 +120,77 @@ def words_of(video: EditorVideo) -> list[dict]:
     if not video.transcript:
         raise EditorConflict("no_transcript", "the video has no transcript yet")
     return video.transcript["captions"]
+
+
+_EDGES = re.compile(r"^\W+|\W+$")
+
+
+def _core(text: str) -> str:
+    """A word without the punctuation around it: ``Tact.`` is ``Tact``."""
+    return _EDGES.sub("", text)
+
+
+def _respelled(value, renames: dict[str, str]):
+    """``value`` with each old spelling replaced where it stands as a word of
+    its own, in every string inside it."""
+    if isinstance(value, str):
+        for old, new in renames.items():
+            value = re.sub(rf"(?<!\w){re.escape(old)}(?!\w)", lambda _m, new=new: new, value)
+        return value
+    if isinstance(value, list):
+        return [_respelled(v, renames) for v in value]
+    if isinstance(value, dict):
+        return {k: _respelled(v, renames) for k, v in value.items()}
+    return value
+
+
+def correct_words(session: Session, video: EditorVideo, fixes: dict[int, str]) -> EditorVideo:
+    """The person's spelling for words the speech model got wrong, by place.
+
+    A word keeps its time, so no cut moves: the list, what was applied, the
+    render and the post all stay what they were, under the list's new id (an id
+    is made from the words a cut removes). A spelling that is gone from the
+    transcript is also corrected in what was written from it, the chapters and
+    the publishing kit; one still said elsewhere is left there, because the
+    person fixed one word and not the other."""
+    words = words_of(video)
+    if any(not 0 <= at < len(words) for at in fixes):
+        raise ValueError("that word is not in the transcript")
+    fixed = [{**w, "text": fixes[n]} if n in fixes else w for n, w in enumerate(words)]
+    said = {_core(w["text"]) for w in fixed}
+    renames = {
+        old: new
+        for old, new in ((_core(words[at]["text"]), _core(text)) for at, text in fixes.items())
+        if old and new and old != new and old not in said
+    }
+    video.transcript = {**video.transcript, "captions": fixed}
+
+    def relisted(cut: dict) -> dict:
+        return {
+            **cut,
+            "cuts": [{**c, "text": text_of(fixed, *c["words"])} for c in cut["cuts"]],
+            "chapters": _respelled(cut["chapters"], renames),
+        }
+
+    ids: dict[str, str] = {}
+    if video.cut:
+        was = spec_id(spec_of(video))
+        video.cut = relisted(video.cut)
+        ids[was] = spec_id(spec_of(video))
+    if video.applied:
+        cut = relisted(video.applied["cut"])
+        ids[video.applied["list_id"]] = spec_id(helper_spec(cut))
+        video.applied = {
+            **video.applied, "cut": cut, "list_id": ids[video.applied["list_id"]],
+            "compiled": {**video.applied["compiled"], "chapters": _respelled(video.applied["compiled"].get("chapters"), renames)},
+        }
+    for step in ("render", "publish"):
+        held = getattr(video, step)
+        if held and held.get("list_id") in ids:
+            setattr(video, step, {**held, "list_id": ids[held["list_id"]]})
+    if video.kit:
+        video.kit = _respelled(video.kit, renames)
+    return _save(session, video)
 
 
 def set_cut(session: Session, video: EditorVideo, cut: dict) -> EditorVideo:

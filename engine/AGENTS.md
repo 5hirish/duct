@@ -6,6 +6,13 @@ Turns a recording and a list of decisions into a finished video, with ffmpeg and
 edit.json ──timeline──▶ timeline.otio ──render──▶ final.mp4
 ```
 
+It has two doors, and which one a change touches decides how careful it has to be:
+
+| Door | Who uses it | What it trusts |
+|------|-------------|----------------|
+| `cli.mjs` | The person at the keyboard, on their own recordings | Everything they type |
+| `helper.mjs` | The desktop shell, with a plan that came from a hosted page | Nothing: one folder, a checked plan, no ffmpeg text |
+
 It was written for one YouTube channel and moved here as it was, so the code is proven on real episodes but still carries that channel's habits. [What still falls short](#what-still-falls-short) lists them; read it before trusting a default.
 
 ## Where things are
@@ -13,21 +20,48 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 | Path | What it holds |
 |------|---------------|
 | `cli.mjs` | The commands: `timeline`, `render`, `cut`, `align`, `retime`, `gaps`, `cursor`, `blur-bg`, `drift`, `sheet` |
-| `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `ffmpeg` |
+| `helper.mjs` | The render helper: `version`, `probe`, `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`, as JSON in and JSON lines out. This is the file that is compiled and shipped |
+| `lib/guard.mjs` | What a plan from outside may say: every key, every number's range, every path |
+| `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `take`, `ffmpeg` |
 | `styles/` | A look as data: background, camera shapes, music and sound roles |
 | `formats/` | How one kind of video is put together from a style |
 | `transcribe/` | Speech to text on the user's own OpenRouter key |
 | `align/`, `matte/`, `cursor/` | The Python steps: word alignment (ONNX), background removal (MediaPipe), cursor sprites |
+| `ffmpeg/` | The script that compiles the ffmpeg inside Duct from its official source, and the notice that ships with it |
 | `docs/` | Cutting, framing and export, for a person |
 | `test/` | `bun:test`; the render tests drive a real ffmpeg |
 
 ## Rules
 
-- **No runtime dependencies.** `node:` built-ins and ffmpeg only. The plan is to ship this as one compiled file (`bun build --compile`), and a dependency is one more thing to audit in a binary that runs on someone's computer.
+- **No runtime dependencies.** `node:` built-ins and ffmpeg only. It ships as one compiled file (`bun build --compile`), and a dependency is one more thing to audit in a binary that runs on someone's computer.
 - **Cuts are exact to the frame.** A range snaps to the output frame grid and the output has exactly the sum of the ranges' frames. `test/edit-engine.test.js` counts them; a change that makes it flaky is wrong.
 - **The source transcript is never rewritten.** Cues point at word indices in it. Fix a caption in `retime` or the edit's `fixes`, never in the transcript.
 - **`cut` writes everything or nothing.** A cut whose expected `text` no longer matches the words fails the run instead of cutting the wrong ones.
 - **A model or sprite in git says where it came from.** `matte/models/README.md` is the pattern, and `NOTICE` lists anything that is not ours.
+
+## The helper refuses what it does not know
+
+A render started from Duct is a web page asking a program to run on someone's files, so the helper holds three lines, all in `lib/guard.mjs` and all tested in `test/guard.test.js` and `test/helper.test.js`:
+
+- **It works in one folder.** The shell passes the attached folder as `--root`; every path in a request is relative to it, must exist, and must still be inside it once links are followed. Working files go in `.duct/` there. It never replaces a file.
+- **It takes a plan, never ffmpeg text.** The guard copies out the keys it knows and refuses the rest, so `voiceFilters`, `camera.filter` and `camera.matte` (whose `command` backend runs a shell) never arrive. A number must be a number: the renderer writes them straight into filter graphs.
+- **ffmpeg opens only plain media.** `setSafeInputs` holds every input to media containers on the local disk, so a text file named `clip.mp4` is not read as a list of other files to open.
+
+Two jobs reach the network. `transcribe` sends the recording's voice to OpenRouter's speech endpoint, on the person's own key. The address and the model are written in the code, never taken from a request. The key arrives on stdin, is used for that call and is kept nowhere: `test/helper-words.test.js` looks for it in every file the job leaves and every line it prints. What the speech model answers comes back as a code (`bad_key`, `no_credit`, `rate_limited`, `no_speech`, `offline`), never as the model's own text.
+
+`upload` is the other, and the only job whose request names where bytes go: it PUTs one finished video (`.mp4` or `.mov`, inside the folder) to the address a scheduler gave the page for it, so Duct's servers never hold the file. A page could name any address, so `lib/upload.mjs` holds it to https on port 443 at a host name whose every address is public, connects to the address it checked, follows no redirect, and sends only the headers a storage service asks for (`content-type`, `x-amz-*`, `x-goog-*`, `x-ms-*`), never a cookie or an authorization. What comes back is a byte count or a code (`offline`, `upload_refused`), never the address's own text. Whether a folder may send to a host at all is asked of the person by the shell. `test/upload.test.js` holds each line.
+
+A recording from Duct's recorder is a take: the video, and the voice and the camera in files beside it (`lib/take.mjs`). The page names the video only, and the helper finds the rest, so **a time in a request or an answer is always a time in the video**; the files' own clocks stay in here. The take file is somebody's file, not ours: it names files by name, beside the video, and each goes through `existingFile`. Its format is written by `take_notes` in `desktop/src-tauri/src/recorder/mod.rs`; change both together.
+
+`cut` is where a cut list becomes ranges. The list says which words go; the helper decides where each join falls, on the audio, so the page never places a cut itself and the same list always gives the same ranges.
+
+Three things follow when you change the engine:
+
+- **A new key in `edit.json` is invisible to Duct until `guardEdit` names it**, with its type and range. That is the point: add it there on purpose, with a test for what it refuses.
+- **A new place that starts ffmpeg goes through `run`, `runForLog`, `guardInputs` or `probeArgs`**, or its input skips the allowlists.
+- **A style is built in** (`BUILT_IN` in `lib/style.mjs`), because the compiled helper has no `styles/` folder beside it. `test/compiled.test.js` builds the binary and renders through it; `test/edit-style.test.js` fails when a style file is not registered.
+
+The request and answer shapes are a contract with shipped desktop apps. Changing one means a new `PROTOCOL` number in `helper.mjs`.
 
 ## Check
 
@@ -37,14 +71,25 @@ make check-engine
 
 It needs `bun` and `ffmpeg` on the path and fails without them, because the render tests skip themselves when ffmpeg is missing and a green run that rendered nothing proves nothing. `.github/workflows/engine.yml` runs the same thing. The Python steps (`align`, `matte`) have no tests yet.
 
+`npm run build` (in `engine/`) compiles the helper to `dist/duct-engine`, about 110 MB on Linux, nearly all of it Bun's runtime.
+
+**The ffmpeg people get is not the one on your machine.** `ffmpeg/build.sh` compiles it with x264, LAME and dav1d and nothing else, so a filter or codec that comes from another library (`drawtext`, `libwebp`) works here and fails in Duct. `.github/workflows/editor-bundle.yml` runs these tests with that build and renders from inside each installer.
+
 ## What still falls short
 
-Each of these is fine for the author's own episodes and wrong for a product. They are fixed where the engine meets the desktop shell, not here by default.
+The helper closes the gaps that mattered for safety. These are what is left.
 
 | What | Why it matters |
 |------|----------------|
-| `voiceFilters` and `camera.filter` take free ffmpeg text | Anything that writes an `edit.json` can run any ffmpeg filter, including ones that read other files. The render helper must reject them before a plan reaches ffmpeg |
-| Styles name files under `public/library/`, relative to where the command runs | The music and sounds are not in this repository. A style needs an asset folder it can be pointed at |
+| The author's command line still takes free ffmpeg text, a matte command and any output path | Right for a person on their own files, and the reason nothing but the helper may be reached from the desktop shell |
+| The helper cannot be cancelled from inside | ffmpeg runs each step to its end before the helper hears anything. The shell has to end the helper's whole process group; finished batches are kept, so the next render resumes |
+| Nothing clears `.duct/` | Rendered batches and audio pieces stay in the attached folder for the next render to reuse, and a long recording leaves gigabytes there |
+| Styles name files under `public/library/` that are in no repository | The helper takes an asset folder (`--assets`) and refuses a style whose files are missing, so `plain` works today and `sky-card` does not until its files are published somewhere |
+| No background removal or blur in the helper | `removeBg` needs MediaPipe in Python, which the compiled file does not carry |
+| The helper has no `align` or `retime` yet | Cuts sit on the speech model's word timings, moved to the nearest quiet 10 ms. Forced alignment (Python and a 122 MB model) took Ep 0004 from about 75 audible problems to 21, so it is the next thing the helper needs |
+| A take's voice and the computer's sound are mixed as they were recorded | Loud music from the computer can cover a quiet voice. Music the plan adds is ducked under speech; the computer's own sound is not |
+| `upload` does not use a proxy | It connects straight to the address it checked, so behind a proxy that is the only way out it answers `offline`. `transcribe` goes through `fetch`, which does |
+| `upload` sends in one request | A dropped connection starts the file again from the first byte. Storage services take one PUT up to 5 GB; resumable parts are a different request shape per service |
+| No test calls the real speech model | It is faked at `fetch`. The request shape is the one that transcribed Ep 0003 and Ep 0004, but a change at OpenRouter would show up in use first |
 | `formats/tech-demo.mjs` renders cue clips by running `npm --prefix hyperframes` | That project did not move. The format builds an edit, but its animated cues do not render yet |
 | `lib/caption-fixes.mjs` ships one channel's ASR fixes as the default | "cloud code" becomes "Claude Code" for everybody. Defaults should come from the project's own words |
-| Output paths are not confined | `--out` writes wherever it is told. The helper must keep output inside the folder the user attached |

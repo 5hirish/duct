@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from sqlmodel import Session, select
@@ -200,16 +201,18 @@ def test_the_pruner_leaves_a_running_turn_alone(monkeypatch):
 
 
 async def test_the_session_state_says_whether_a_turn_is_in_flight():
-    session = _session("anonymous-run", turn_active=True)
+    owner = SimpleNamespace(id=uuid.uuid4())
+    session = _session("owned-run", turn_active=True)
+    session.user_id = owner.id
     try:
-        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        state = await agents_routes.get_session_state("insights", "owned-run", user=owner)
         assert state["running"] is True
         session.turn_active = False
-        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        state = await agents_routes.get_session_state("insights", "owned-run", user=owner)
         assert state["running"] is False
         assert state["opened"] is False
         session.opened = True
-        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        state = await agents_routes.get_session_state("insights", "owned-run", user=owner)
         assert state["opened"] is True
     finally:
-        close_session("anonymous-run")
+        close_session("owned-run")

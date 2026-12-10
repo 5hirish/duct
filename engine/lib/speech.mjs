@@ -4,7 +4,7 @@
 // noise floor, so the same numbers work for a quiet room and a noisy one.
 // Approach adapted from veedstudio/open-edit `speech-probe` (Apache-2.0).
 import { execFileSync } from "node:child_process";
-import { FFMPEG } from "./ffmpeg.mjs";
+import { FFMPEG, guardInputs } from "./ffmpeg.mjs";
 
 const RATE = 16000;
 /** Below this much floor-to-peak range there is no speech to separate from the floor. */
@@ -64,7 +64,7 @@ export function probeSpeech(path, { from = 0, to = null, windowMs = 10, gapMs = 
   const args = ["-v", "error", "-ss", String(from)];
   if (to != null) args.push("-t", String(to - from));
   args.push("-i", path, "-map", `0:a:${audioStream}`, "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-");
-  const raw = execFileSync(FFMPEG, args, { maxBuffer: 1024 * 1024 * 1024 });
+  const raw = execFileSync(FFMPEG, guardInputs(args), { maxBuffer: 1024 * 1024 * 1024 });
   const pcm = new Int16Array(raw.buffer, raw.byteOffset, Math.floor(raw.length / 2));
   return analyse(envelopeOf(pcm, Math.round((RATE * windowMs) / 1000)), windowMs, gapMs, from);
 }

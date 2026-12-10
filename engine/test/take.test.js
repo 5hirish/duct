@@ -1,0 +1,196 @@
+// A take made by Duct's own recorder: the video, and the voice and the camera in files beside it. The page
+// names the video only, so these drive the helper with the requests the page really sends.
+import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
+import { cornerCamera, onVideoClock, readTake } from "../lib/take.mjs";
+import { runJob } from "../helper.mjs";
+
+const ffmpeg = hasFfmpeg();
+const KEY = "sk-or-v1-0123456789abcdef0123456789abcdef";
+const realFetch = globalThis.fetch;
+const SECONDS = 12;
+// How far apart the files began, far enough that a sign or a file mixed up cannot pass: the voice half a
+// second after the video, the camera a second and a half before it.
+const VOICE_MS = 500;
+const CAMERA_MS = -1500;
+let root;
+
+async function job(name, request) {
+  const events = [];
+  const code = await runJob([name, "--root", root], JSON.stringify(request), (e) => events.push(e));
+  const last = events.at(-1);
+  return { code, result: last?.result, error: last?.event === "error" ? last : null };
+}
+
+const at = (...parts) => path.join(root, ...parts);
+const notes = (name, more = {}) => ({
+  version: 1, video: `${name}.mp4`, voice: { file: `${name}.voice.mp4`, startsAfterMs: VOICE_MS }, camera: { file: `${name}.camera.mov`, startsAfterMs: CAMERA_MS }, clicks: [], ...more,
+});
+const write = (name, value) => writeFileSync(at("recordings", `${name}.take.json`), typeof value === "string" ? value : JSON.stringify(value));
+
+/** How loud one tone is in a stretch of a file, in dB: each sound below has a pitch of its own. */
+function loud(file, hz, from, to) {
+  const { stderr } = Bun.spawnSync([FFMPEG, "-v", "info", "-ss", String(from), "-t", String(to - from), "-i", file, "-af", `bandpass=f=${hz}:w=40,bandpass=f=${hz}:w=40,volumedetect`, "-f", "null", "-"]);
+  return Number(/mean_volume: (-?[\d.]+) dB/.exec(stderr.toString())?.[1] ?? -91);
+}
+const pixel = (file, sec, x, y) => [...execFileSync(FFMPEG, ["-v", "error", "-ss", String(sec), "-i", file, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
+
+beforeAll(() => {
+  if (!ffmpeg) return;
+  root = realpathSync(mkdtempSync(path.join(tmpdir(), "helper-take-")));
+  mkdirSync(at("recordings"));
+  const x264 = ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"];
+  // The screen: black, with the computer's sound at 440 Hz all through.
+  run(["-f", "lavfi", "-i", `color=c=black:s=640x360:r=30:d=${SECONDS}`, "-f", "lavfi", "-i", `sine=f=440:d=${SECONDS}:sample_rate=48000`, ...x264, "-c:a", "aac", at("recordings", "a.mp4")]);
+  // The voice: 1500 Hz for the first 0.6 s of every second on the video's clock, so it is 0.5 s ahead in its own file.
+  const own = VOICE_MS / 1000;
+  run(["-f", "lavfi", "-i", `aevalsrc=0.5*sin(2*PI*1500*t)*lt(mod(t+${own}\\,1)\\,0.6):d=${SECONDS - own}:s=48000`, "-c:a", "aac", at("recordings", "a.voice.mp4")]);
+  // The camera: red until the video's sixth second, blue after it.
+  const turn = 6 - CAMERA_MS / 1000;
+  run(["-f", "lavfi", "-i", `color=c=red:s=320x180:r=30:d=${turn}`, "-f", "lavfi", "-i", `color=c=blue:s=320x180:r=30:d=${SECONDS - 6}`, "-filter_complex", "[0][1]concat=n=2:v=1:a=0[v]", "-map", "[v]", ...x264, at("recordings", "a.camera.mov")]);
+  write("a", notes("a"));
+  // The same screen with the computer's sound off, and only a voice beside it.
+  run(["-i", at("recordings", "a.mp4"), "-an", "-c:v", "copy", at("recordings", "quiet.mp4")]);
+  write("quiet", { version: 1, video: "quiet.mp4", voice: { file: "a.voice.mp4", startsAfterMs: VOICE_MS } });
+}, 60_000);
+afterAll(() => {
+  if (root) rmSync(root, { recursive: true, force: true });
+});
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+test("a file that began first is trimmed to the video and one that began later waits for it", () => {
+  expect(onVideoClock(0.25, 10)).toBe("atrim=start=0.250,asetpts=PTS-STARTPTS,apad=whole_dur=10.000,atrim=end=10.000");
+  expect(onVideoClock(-0.078, 10)).toBe("adelay=78:all=1,apad=whole_dur=10.000,atrim=end=10.000");
+});
+
+test("a camera nobody placed is a circle inside the bottom right corner, whatever the picture's shape", () => {
+  for (const [w, h] of [[1920, 1080], [3024, 1964], [1080, 1920], [640, 360]]) {
+    const { rect: [x, y, rw, rh], shape } = cornerCamera([w, h]).states.corner;
+    expect(shape).toBe("circle");
+    expect(rw).toBe(rh);
+    expect(x).toBeGreaterThan(w / 2);
+    expect(y).toBeGreaterThan(h / 2);
+    expect(x + rw).toBeLessThan(w);
+    expect(y + rh).toBeLessThan(h);
+  }
+});
+
+test.skipIf(!ffmpeg)("a take file is read like a plan: files by name beside the video, and nothing else", () => {
+  const video = at("recordings", "a.mp4");
+  try {
+    expect(readTake(root, video)).toEqual({
+      voice: { path: at("recordings", "a.voice.mp4"), offset: -0.5 }, camera: { path: at("recordings", "a.camera.mov"), offset: 1.5 }, warnings: [],
+    });
+    expect(readTake(root, at("recordings", "a.voice.mp4"))).toEqual({ warnings: [] });
+    for (const bad of ["not json", "[]", "null", notes("a", { version: 2 }), notes("b")]) {
+      write("a", bad);
+      expect(readTake(root, video)).toEqual({ warnings: [] });
+    }
+    writeFileSync(at("private.mp4"), "x");
+    symlinkSync("/etc/hosts", at("recordings", "link.mp4"));
+    for (const file of ["../private.mp4", "/etc/hosts", "..\\private.mp4", "link.mp4", "gone.mp4", "a.take.json", 7, null]) {
+      write("a", { version: 1, video: "a.mp4", voice: { file, startsAfterMs: 0 } });
+      const take = readTake(root, video);
+      expect(take.voice).toBeUndefined();
+      expect(take.warnings).toHaveLength(1);
+    }
+    for (const startsAfterMs of ["0", null, 1e9]) {
+      write("a", { version: 1, video: "a.mp4", voice: { file: "a.voice.mp4", startsAfterMs } });
+      expect(readTake(root, video).voice).toBeUndefined();
+    }
+  } finally {
+    write("a", notes("a"));
+  }
+});
+
+test.skipIf(!ffmpeg)("a voice beside a silent video counts as its sound", async () => {
+  expect((await job("probe", { path: "recordings/quiet.mp4" })).result.audioStreams).toBe(1);
+  expect((await job("probe", { path: "recordings/a.mp4" })).result.audioStreams).toBe(2);
+});
+
+test.skipIf(!ffmpeg)("the speech model hears the voice alone, on the video's clock", async () => {
+  let heard;
+  globalThis.fetch = async (_url, init) => {
+    heard = Buffer.from(JSON.parse(init.body).input_audio.data, "base64");
+    return Response.json({ words: [{ word: "hello", start: 1, end: 1.6 }] });
+  };
+  const { error, result } = await job("transcribe", { path: "recordings/a.mp4", key: KEY });
+  expect(error).toBeNull();
+  // The words belong to the recording the page knows, not to a file it has never heard of.
+  expect(result).toMatchObject({ path: "recordings/a.mp4", captions: [{ text: "hello", startMs: 1000, endMs: 1600 }] });
+  const file = at("heard.mp3");
+  writeFileSync(file, heard);
+  expect(loud(file, 1500, 2.1, 2.5)).toBeGreaterThan(-25);
+  expect(loud(file, 1500, 2.7, 2.95)).toBeLessThan(-45);
+  expect(loud(file, 440, 2, 5)).toBeLessThan(-45);
+});
+
+test.skipIf(!ffmpeg)("silences are found in the voice, though the computer's sound never stops", async () => {
+  const captions = Array.from({ length: SECONDS }, (_, i) => ({ text: `w${i}`, startMs: i * 1000, endMs: i * 1000 + 600 }));
+  const { error, result } = await job("cut", { path: "recordings/a.mp4", captions, spec: { cuts: [{ words: [4, 4], text: "w4", why: "yours" }], gaps: { maxSec: 0.2 } } });
+  expect(error).toBeNull();
+  expect(result.path).toBe("recordings/a.mp4");
+  // Every pause between words is 0.4 s of the voice's own silence, so each is shortened and makes a join.
+  expect(result.ranges.length).toBeGreaterThan(8);
+  for (const { start, end } of result.ranges) {
+    // No join falls inside a word: those run from each whole second to 0.6 past it, on the video's clock.
+    for (const t of [start, end]) if (t > 0 && t < SECONDS - 0.5) expect(t % 1 > 0.58 || t % 1 < 0.02).toBe(true);
+  }
+});
+
+test.skipIf(!ffmpeg)("a render holds the screen, the voice, the computer's sound and the camera, all cut together", async () => {
+  // Exactly what the page sends: the video's path and the kept ranges.
+  const edit = { fps: 30, sources: { a: { path: "recordings/a.mp4" } }, ranges: [{ source: "a", start: 1, end: 3 }, { source: "a", start: 5, end: 8 }] };
+  const { error, result } = await job("render", { edit, out: "recordings/a.edited.mp4", encoder: "draft" });
+  expect(error).toBeNull();
+  expect(result.warnings).toEqual([]);
+  const out = at(result.out);
+  expect(countFrames(out)).toBe(150);
+  // The voice speaks for the first 0.6 s of each of the video's seconds; both cuts fall on whole ones.
+  for (const sec of [0, 1, 2, 3, 4]) {
+    expect(loud(out, 1500, sec + 0.1, sec + 0.5)).toBeGreaterThan(-30);
+    expect(loud(out, 1500, sec + 0.7, sec + 0.95)).toBeLessThan(-45);
+  }
+  expect(loud(out, 440, 0.5, 4.5)).toBeGreaterThan(-35);
+  // The camera turns blue at the video's 6.0, which is 3.0 in the cut.
+  const { rect: [x, y, side] } = cornerCamera([640, 360]).states.corner;
+  const face = (sec) => pixel(out, sec, x + side / 2, y + side / 2);
+  for (const sec of [0.1, 1.9, 2.1, 2.9]) expect(face(sec)[0]).toBeGreaterThan(150);
+  for (const sec of [3.1, 4.8]) expect(face(sec)[2]).toBeGreaterThan(150);
+  expect(Math.max(...pixel(out, 1, 100, 100))).toBeLessThan(30); // the screen, untouched by the camera
+}, 120_000);
+
+test.skipIf(!ffmpeg)("a voice is heard over a silent video, and a camera that is gone is said and left out", async () => {
+  const edit = (name) => ({ fps: 30, sources: { a: { path: `recordings/${name}.mp4` } }, ranges: [{ source: "a", start: 0, end: 2 }] });
+  const quiet = await job("render", { edit: edit("quiet"), out: "recordings/quiet.edited.mp4", encoder: "draft" });
+  expect(quiet.error).toBeNull();
+  expect(loud(at(quiet.result.out), 1500, 1.1, 1.5)).toBeGreaterThan(-30);
+  renameSync(at("recordings", "a.camera.mov"), at("moved.mov"));
+  try {
+    const { error, result } = await job("render", { edit: edit("a"), out: "recordings/a.edited-2.mp4", encoder: "draft" });
+    expect(error).toBeNull();
+    expect(result.warnings).toEqual([expect.stringContaining("camera")]);
+    const { rect: [x, y, side] } = cornerCamera([640, 360]).states.corner;
+    expect(Math.max(...pixel(at(result.out), 1, x + side / 2, y + side / 2))).toBeLessThan(30);
+  } finally {
+    renameSync(at("moved.mov"), at("recordings", "a.camera.mov"));
+  }
+}, 120_000);
+
+test.skipIf(!ffmpeg)("a camera the plan places goes where the plan says", async () => {
+  const edit = {
+    fps: 30, sources: { a: { path: "recordings/a.mp4" } }, ranges: [{ source: "a", start: 0, end: 1 }],
+    camera: { states: { left: { rect: [0, 0, 200, 200] } } },
+  };
+  const { error, result } = await job("render", { edit, out: "recordings/placed.mp4", encoder: "draft" });
+  expect(error).toBeNull();
+  expect(pixel(at(result.out), 0.5, 100, 100)[0]).toBeGreaterThan(150);
+  const { rect: [x, y, side] } = cornerCamera([640, 360]).states.corner;
+  expect(Math.max(...pixel(at(result.out), 0.5, x + side / 2, y + side / 2))).toBeLessThan(30);
+}, 120_000);

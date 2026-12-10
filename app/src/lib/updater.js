@@ -39,7 +39,7 @@ export async function checkForUpdate() {
   }
 }
 
-// The releases that raised the oldest macOS Duct opens on. A shell from 0.9.0
+// The releases that raised the oldest macOS Duct opens on. A shell from 0.10.0
 // on reads the minimum from the release itself and never reports an update its
 // Mac cannot open (`checked_macos` on what it answers). An older one reports
 // every release, and installing 0.10.0 on macOS 12 would leave an app that does

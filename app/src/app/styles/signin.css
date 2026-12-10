@@ -36,7 +36,8 @@ html[data-session="member"] .front {
 }
 
 /* An outlined button, not grey text: this corner is where someone coming back
-   looks first. It jumps to the card, which holds the real button. */
+   looks first. Here it jumps to the card, which holds the real button; /start's
+   header wears the same one and links back to this page. */
 .front-header-signin {
   display: inline-flex;
   align-items: center;

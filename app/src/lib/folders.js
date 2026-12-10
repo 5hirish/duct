@@ -46,6 +46,19 @@ export async function pickFolder() {
   return grant ? toFolder(grant) : null;
 }
 
+/**
+ * The folder a project's recordings go into by themselves
+ * (`Movies/duct/<project>`), made and granted if it was not. Null where the
+ * shell is from before it, and then the person attaches one.
+ */
+export async function recordingsHome(project) {
+  try {
+    return (await invoke("folder_home", { project })) || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Every folder this computer has granted, most recently used first. */
 export async function listGrants() {
   const grants = await invoke("folder_grants");

@@ -20,7 +20,11 @@
 compile_error!("`e2e` lets any local program drive a signed-in window; it is for debug builds only");
 
 mod chatgpt;
+mod editor;
 mod folders;
+mod macos;
+mod media;
+mod recorder;
 mod sidecar;
 mod telemetry;
 
@@ -244,6 +248,21 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // the web app may offer Folder in the composer's attach menu
                     // and answer the agent's file operations here (issue #603).
                     "attachedFolders": true,
+                    // The `editor_*` commands exist (src/editor/): the web app may ask
+                    // whether this computer can edit video and run the render helper
+                    // in an attached folder (issue #599). The flag says the commands
+                    // are there, not that a helper is installed: `editor_status`
+                    // answers that, with the reason when it is not.
+                    "editorStudio": true,
+                    // The `recorder_*` commands exist (src/recorder/) *and* this
+                    // computer can record: the web app may offer Record in Editor
+                    // Studio (issue #701). A probe, never a literal: it is a Mac on
+                    // macOS 15 or later. Everywhere else the commands answer "failed".
+                    "recorder": recorder::available(),
+                    // `recording_open` exists and this window plays what it answers
+                    // with (src/media.rs): the web app may show a player for a
+                    // recording in an attached folder. A Mac's does.
+                    "playRecordings": media::available(),
                     // `open_notification_settings` exists *and* this OS has a page for
                     // it to open. False on Linux, where it does not — the web app then
                     // offers no "open settings" affordance rather than one that errors.
@@ -365,12 +384,18 @@ async fn check_for_update(app: AppHandle) -> Result<Option<serde_json::Value>, S
 
     let updater = app.updater().map_err(|e| e.to_string())?;
     let update = updater.check().await.map_err(|e| e.to_string())?;
+    // A release this Mac cannot open is no update (src/macos.rs).
+    let update = update.filter(|u| macos::opens_here(&u.raw_json));
     Ok(update.map(|u| {
         serde_json::json!({
             "version": u.version,
             "currentVersion": u.current_version,
             "notes": u.body,
             "date": u.date.map(|d| d.to_string()),
+            // Tells the page there is nothing left to ask about macOS. A shell
+            // from before this answers without it (`unverifiedMacos` in
+            // app/src/lib/updater.js).
+            "checked_macos": true,
         })
     }))
 }
@@ -385,11 +410,23 @@ async fn check_for_update(app: AppHandle) -> Result<Option<serde_json::Value>, S
 async fn install_update(app: AppHandle) -> Result<(), String> {
     use tauri_plugin_updater::UpdaterExt;
 
-    let updater = app.updater().map_err(|e| e.to_string())?;
+    // On Windows the installer replaces the files of this app, and this process
+    // ends without `RunEvent::Exit`. A render still going holds `duct-ffmpeg.exe`
+    // open, which would leave the old one behind under the new app.
+    let handle = app.clone();
+    let updater = app
+        .updater_builder()
+        .on_before_exit(move || {
+            editor::shutdown();
+            handle.cleanup_before_exit();
+        })
+        .build()
+        .map_err(|e| e.to_string())?;
     let update = updater
         .check()
         .await
         .map_err(|e| e.to_string())?
+        .filter(|u| macos::opens_here(&u.raw_json))
         .ok_or_else(|| "no update available".to_string())?;
 
     update
@@ -1256,6 +1293,30 @@ pub fn run() {
     #[cfg(feature = "updater")]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
+    // The recorder's stop bar is a page of the shell's own, under a scheme of
+    // its own (`recorder::BAR_SCHEME` says why).
+    #[cfg(target_os = "macos")]
+    let builder = builder.register_uri_scheme_protocol(recorder::BAR_SCHEME, |_context, request| recorder::bar_response(request.uri().path()));
+
+    // A recording in an attached folder, for the player in the window
+    // (src/media.rs). Registered everywhere, offered where it plays.
+    let builder = builder.register_asynchronous_uri_scheme_protocol(media::SCHEME, |_context, request, responder| media::serve(request, responder));
+
+    // The recorder's one shortcut (src/recorder/). The plugin is told what a
+    // press means here; the recorder registers the key only while a recording
+    // runs, so at any other time the keys are whoever else's they were.
+    #[cfg(target_os = "macos")]
+    let builder = builder.plugin(
+        tauri_plugin_global_shortcut::Builder::new()
+            .with_handler(|app, _shortcut, event| {
+                if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                    let app = app.clone();
+                    std::thread::spawn(move || recorder::stop_from_shortcut(&app));
+                }
+            })
+            .build(),
+    );
+
     // Automation for desktop/e2e, in builds that asked for it (Cargo.toml).
     #[cfg(feature = "e2e")]
     let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
@@ -1408,8 +1469,23 @@ pub fn run() {
             chatgpt::chatgpt_logout,
             folders::device_call,
             folders::folder_pick,
+            folders::folder_home,
             folders::folder_grants,
-            folders::folder_revoke
+            folders::folder_revoke,
+            editor::editor_status,
+            editor::editor_start,
+            editor::editor_job,
+            editor::editor_cancel,
+            recorder::recorder_access,
+            recorder::recorder_allow,
+            recorder::recorder_pick,
+            recorder::recorder_devices,
+            recorder::recorder_level,
+            recorder::recorder_start,
+            recorder::recorder_stop,
+            recorder::recorder_status,
+            recorder::recorder_reveal,
+            media::recording_open
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -1417,6 +1493,10 @@ pub fn run() {
             // The sidecar's lifetime is the app window's: no orphaned Python
             // process holding a loopback port after the user quits.
             if matches!(event, tauri::RunEvent::Exit) {
+                // And no ffmpeg left encoding for a window that is gone.
+                editor::shutdown();
+                // And no recording left without its ending.
+                recorder::shutdown(app);
                 sidecar::shutdown(app);
             }
         });

@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { useVideoName } from "@/hooks/useVideoName";
 import { clock } from "@/lib/editor";
 import { EditorStatus } from "@/lib/editorEnums";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +31,7 @@ const STATUS_VARIANT = {
  */
 export default function VideoCard({ video, thumb = false, glance, onDelete }) {
   const { i18n, t } = useLingui();
-  const title = video.title || video.path;
+  const title = useVideoName()(video);
   // How long the cut is: measured at Apply, and again by the render.
   const kept = video.kept_seconds ?? video.render?.seconds;
   const cuts = video.cuts?.on || 0;

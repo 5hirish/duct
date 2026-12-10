@@ -31,6 +31,7 @@ import {
   transitionEnds,
 } from "./layout.mjs";
 import { ensureMattes } from "./matte.mjs";
+import { onVideoClock } from "./take.mjs";
 
 const AUDIO_RATE = 48000;
 const s = (x) => Number(x.toFixed(6));
@@ -400,11 +401,19 @@ function renderBatch(plan, batch, { work, encoder, segments, mattes, log }) {
 
 function extractAudio(plan, sourceId, work) {
   const src = plan.sources[sourceId];
-  const key = hash({ sig: signature(src.path), stream: src.audioStream });
+  const { voice } = src;
+  const key = hash({ sig: signature(src.path), stream: src.audioStream, ...(voice ? { voice: signature(voice.path), offset: voice.offset } : {}) });
   const out = path.join(work, `src-${sourceId}-${key}.flac`);
   if (existsSync(out)) return out;
   const info = probe(src.path);
-  if (!info.audioStreams) {
+  if (voice) {
+    // Both at half, so two loud tracks cannot clip where they meet; mastering sets the level afterwards.
+    const spoken = `[1:a:0]${onVideoClock(voice.offset, info.duration)},aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[voice]`;
+    const graph = info.audioStreams
+      ? `${spoken};[0:a:${src.audioStream ?? 0}]aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[own];[voice][own]amix=inputs=2:normalize=0:duration=longest[a]`
+      : `${spoken};[voice]anull[a]`;
+    run(["-i", src.path, "-i", voice.path, "-filter_complex", graph, "-map", "[a]", "-t", String(s(info.duration)), "-c:a", "flac", out]);
+  } else if (!info.audioStreams) {
     run(["-f", "lavfi", "-i", `anullsrc=r=${AUDIO_RATE}:cl=stereo`, "-t", String(info.duration), "-c:a", "flac", out]);
   } else {
     run(["-i", src.path, "-map", `0:a:${src.audioStream ?? 0}`, "-vn", "-ac", "2", "-ar", String(AUDIO_RATE), "-c:a", "flac", out]);
@@ -557,7 +566,7 @@ export function masterAudio(input, output, { i = -14, tp = -1.5 } = {}) {
 }
 
 /** Render a timeline plan to `out`. Returns a summary. */
-export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, log = console.log } = {}) {
+export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, log = console.log, progress = () => {} } = {}) {
   mkdirSync(work, { recursive: true });
   mkdirSync(path.dirname(out), { recursive: true });
   const t0 = Date.now();
@@ -574,12 +583,19 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
   const warnings = new Set();
   const files = [];
   let rendered = 0;
+  // `progress` is told where the render is, in output frames, so a caller can draw a bar that moves with
+  // the video's length rather than with the number of batches (which differ in size).
+  let framesDone = 0;
+  progress({ stage: "video", done: 0, total: plan.totalFrames });
   for (const b of batches) {
     const r = renderBatch(plan, b, { work, encoder, segments, mattes, log });
     r.warnings.forEach((w) => warnings.add(w));
     files.push(r.file);
     if (!r.cached) rendered++;
+    framesDone += b.frames;
+    progress({ stage: "video", done: framesDone, total: plan.totalFrames });
   }
+  progress({ stage: "audio" });
   const list = path.join(work, "batches.txt");
   writeFileSync(list, files.map((f) => `file '${path.resolve(f).replace(/'/g, "'\\''")}'`).join("\n") + "\n");
 
@@ -613,6 +629,7 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
     log("audio: cached");
   }
   const total = plan.totalFrames / plan.fps;
+  progress({ stage: "join" });
   run(["-f", "concat", "-safe", "0", "-i", list, "-i", mastered, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
     // Stream-copied concat drops the per-batch BT.709 tags; write them into the bitstream so players and YouTube agree on colour.
     ...(encoder === "youtube" ? ["-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0"] : []),

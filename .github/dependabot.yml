@@ -157,7 +157,9 @@ updates:
   # Worth keeping current: these run with repository secrets, and a stale
   # third-party action is a supply-chain surface.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: monthly
     open-pull-requests-limit: 3

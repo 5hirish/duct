@@ -16,7 +16,7 @@
 // 10 ms near the word boundary, and silences are measured on the waveform (ASR word ends run on through
 // pauses), so a cut never slices a phoneme and a "gap" is a real gap.
 import { execFileSync } from "node:child_process";
-import { FFMPEG } from "./ffmpeg.mjs";
+import { FFMPEG, guardInputs } from "./ffmpeg.mjs";
 import { envelopeOf, percentile } from "./speech.mjs";
 
 const RATE = 16000;
@@ -25,7 +25,7 @@ export const FILLER = /^(u+m+|u+h+|uhm+|e+r+m+|h+m+|m+h*m+|a+h+)[.,?!…]*$/i;
 
 /** Whole-file loudness envelope (dBFS per 10 ms) and the voiced threshold, as speech.mjs sets it. */
 export function loudness(path, audioStream = 0) {
-  const raw = execFileSync(FFMPEG, ["-v", "error", "-i", path, "-map", `0:a:${audioStream}`, "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], {
+  const raw = execFileSync(FFMPEG, guardInputs(["-v", "error", "-i", path, "-map", `0:a:${audioStream}`, "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"]), {
     maxBuffer: 2 * 1024 * 1024 * 1024,
   });
   const pcm = new Int16Array(raw.buffer, raw.byteOffset, Math.floor(raw.length / 2));

@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FFMPEG, FFPROBE, probe, run } from "./ffmpeg.mjs";
+import { FFMPEG, FFPROBE, probe, probeArgs, run } from "./ffmpeg.mjs";
 import { needsMatte } from "./layout.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -135,7 +135,7 @@ export function ensureMattes(plan, segments, { work, log = console.log }) {
  * rate, where r_frame_rate is a timebase (1000/1) or 0/0; the average rate is the real one. Falls back to 30.
  */
 export function cfrRate(input) {
-  const outp = execFileSync(FFPROBE, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate,r_frame_rate", "-of", "json", input], { encoding: "utf8" });
+  const outp = execFileSync(FFPROBE, probeArgs(["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate,r_frame_rate", "-of", "json"], input), { encoding: "utf8" });
   const st = JSON.parse(outp).streams?.[0] ?? {};
   for (const r of [st.avg_frame_rate, st.r_frame_rate]) {
     const [n, d] = String(r ?? "0/0").split("/").map(Number);

@@ -9,7 +9,7 @@
  * which the shell passes on stdin and keeps no copy of.
  *
  * Gated on the shell's `editorStudio` capability, never on `isDesktopShell()`
- * alone: a shell from before 0.9.0 has none of these commands, and there the
+ * alone: a shell from before 0.10.0 has none of these commands, and there the
  * editor shows the same "get Duct for desktop" page a browser does.
  *
  * A job is started and then asked about (`editor_job`); the shell sends no
@@ -24,7 +24,7 @@ import { getShellInfo } from "./shell.js";
 export const EditorJob = Object.freeze({
   PROBE: "probe",
   THUMBNAIL: "thumbnail",
-  TRANSCRIBE: "transcribe",
+  AUDIO: "audio",
   CUT: "cut",
   RENDER: "render",
   UPLOAD: "upload",
@@ -54,6 +54,7 @@ export const JobCode = Object.freeze({
   BAD_KEY: "bad_key",
   NO_CREDIT: "no_credit",
   RATE_LIMITED: "rate_limited",
+  SPEECH_FAILED: "speech_failed",
   OFFLINE: "offline",
   EXISTS: "exists",
   // The person said no when the computer asked whether this folder may send to a new address.
@@ -89,7 +90,7 @@ export class JobError extends Error {
   }
 }
 
-/** Whether this window can edit video at all: the desktop app, 0.9.0 or later. */
+/** Whether this window can edit video at all: the desktop app, 0.10.0 or later. */
 export async function editorSupported(shellInfo = getShellInfo) {
   try {
     const info = await shellInfo();

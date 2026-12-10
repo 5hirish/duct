@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recorder-reveal"
+description = "Enables the recorder_reveal command without any pre-configured scope."
+commands.allow = ["recorder_reveal"]
+
+[[permission]]
+identifier = "deny-recorder-reveal"
+description = "Denies the recorder_reveal command without any pre-configured scope."
+commands.deny = ["recorder_reveal"]

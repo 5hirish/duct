@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-folder-home"
+description = "Enables the folder_home command without any pre-configured scope."
+commands.allow = ["folder_home"]
+
+[[permission]]
+identifier = "deny-folder-home"
+description = "Denies the folder_home command without any pre-configured scope."
+commands.deny = ["folder_home"]
