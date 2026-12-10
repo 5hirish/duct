@@ -298,9 +298,34 @@ What each screen leads with:
   The voice is never moved while it plays: each seek costs it up to half a
   second of silence. WebKit's clock cannot be believed for about a second
   after a start or a seek, so nothing is corrected before that (`SETTLE_MS`).
-- **"Skip the cuts" is the edit, heard before anything is cut.** It jumps by
-  the words' own times, with a short wait at each cut, so it is close to the
-  render and not equal to it.
+- **Play plays the edit, before anything is cut or rendered** (#604,
+  `CutPlayer`). Switch a cut off and it is heard at once; Original plays the
+  recording from the same moment. Nothing is applied: the header says the new
+  length and still says "not applied yet".
+- **The sound is the clock, and the pictures follow it** (`lib/cutPlayer.js`).
+  A `<video>` cannot be the clock: WebKit leaves about 0.6 s of silence and
+  loses half a second of speech each time one jumps. So the helper writes the
+  sound out as samples (`listen`), the page plays exactly the kept ones with
+  the render's own crossfade, and three muted videos take turns, the next
+  already rolling when its join comes.
+- **An edit is heard at once, and exact a second later** (`useLiveCut`). A click
+  moves the pieces by the words' own times; then the helper's `cut` job
+  answers with the joins Apply would make, and they take over. That job is a
+  question, not Apply: nothing goes to the backend.
+- **A desktop app before 0.11.0 has no `listen` job** and keeps
+  `RecordingPlayer`, whose "Skip the cuts" jumps by the words' times with a
+  gap at each cut.
+- **What plays is what exists**: cuts, pauses, the camera's place and the
+  sound's mix. Zooms, captions and visuals join the preview when Duct makes
+  them.
+- **One file can be added without attaching its folder** (`useAddRecording`,
+  the shell's `addRecording`): chosen, or on a Mac dropped anywhere on the
+  page. The shell copies it into the project's own folder.
+- **What it will cost is said before the button is pressed**
+  (`useExpectedCost`). `GET /editor/speech` gives dollars a minute for the
+  speech model and for the model that proposes the cuts, worked out from
+  their price lists; the page multiplies by the length. It says "about", and
+  says nothing where a price is not known.
 - **Each kind of cut has one colour** (`styles/editor.css`): on the player's
   bar, beside its name and around the struck words. The six were picked with
   a colour-blindness checker; change one and check all six again.

@@ -71,6 +71,14 @@ fn kind_of(path: &Path) -> Option<&'static str> {
     })
 }
 
+/// The endings a recording can have: every one `kind_of` knows.
+pub const ENDINGS: [&str; 11] = ["mp4", "mov", "m4v", "mkv", "webm", "mp3", "wav", "m4a", "flac", "aac", "ogg"];
+
+/// Whether a file is a recording, by its name.
+pub fn is_recording(path: &Path) -> bool {
+    kind_of(path).is_some()
+}
+
 /// A recording in a granted folder: where it is now, and what kind it is.
 fn recording(store: &grants::Store, grant_id: &str, rel: &str) -> Result<(PathBuf, &'static str), Code> {
     let grant = store.get(grant_id).ok_or(Code::Revoked)?;
@@ -268,6 +276,12 @@ mod tests {
             }
             answer(Some(&self.store), &request.body(Vec::new()).unwrap())
         }
+    }
+
+    #[test]
+    fn every_ending_offered_in_the_dialog_is_one_that_plays() {
+        assert!(ENDINGS.iter().all(|ending| is_recording(Path::new(&format!("a.{ending}")))));
+        assert!(!is_recording(Path::new("a.txt")) && !is_recording(Path::new("mp4")));
     }
 
     #[test]

@@ -34,6 +34,7 @@ from agents.editor.schema import (
     ProposedCut,
 )
 from agents.editor.transcript import Word, is_filler, norm, numbered, pause_before, removed_indices, text_of
+from agents.models import cost_usd
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,14 @@ TIC_MAX_WORDS = 2
 # this is cut off in the player.
 MAX_CHAPTERS = 30
 CHAPTER_TITLE_CHARS = 60
+
+# What a list is expected to cost, before there is a transcript to count. People
+# talk at about 150 words a minute. A numbered word is five tokens (measured on
+# `numbered` with o200k_base), and a list comes back at about three for every
+# word read, its thinking included: that one is a guess, rounded up.
+_WORDS_PER_MINUTE = 150
+_TOKENS_IN_PER_WORD = 5
+_TOKENS_OUT_PER_WORD = 3
 
 _LEVEL_BRIEF = {
     CutLevel.LIGHT: (
@@ -273,6 +282,16 @@ async def propose(llm: Any, words: list[Word], level: CutLevel) -> dict:
         "chapters": place_chapters(words, proposed_chapters, cuts),
         "notes": notes,
     }
+
+
+def usd_per_minute(model: str) -> float | None:
+    """About what a list costs for each minute of recording on ``model``'s list
+    price, or None when Duct has no price for it."""
+    return cost_usd(
+        model,
+        input_tokens=_WORDS_PER_MINUTE * _TOKENS_IN_PER_WORD,
+        output_tokens=_WORDS_PER_MINUTE * _TOKENS_OUT_PER_WORD,
+    )
 
 
 class CutProposalFailed(Exception):

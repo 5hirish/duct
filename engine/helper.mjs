@@ -15,6 +15,7 @@
 //   probe   { path }                 a recording's length, size, frame rate and audio streams
 //   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
+//   listen  { path }                 everything heard in a recording as plain samples, for a page that plays the edit live
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
 //   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
 //   render  { edit, out, encoder? }  the edit plan to a video file
@@ -39,12 +40,12 @@
 // anything. The shell cancels by ending the helper's whole process group, and the next render picks up
 // from the batches that finished (they are cached by content).
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
 import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
-import { render } from "./lib/render.mjs";
+import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
 import { buildTimeline, canvasOf, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
@@ -53,7 +54,7 @@ import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpe
 
 /** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
 export const PROTOCOL = 1;
-export const JOBS = ["version", "probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"];
+export const JOBS = ["version", "probe", "thumbnail", "audio", "listen", "transcribe", "cut", "render", "upload"];
 
 const hash = (value) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
@@ -175,6 +176,41 @@ function audioJob(req, { root, emit }) {
     emit({ event: "progress", stage: "audio", done: c.index + 1, total: chunks.length });
   }
   return { path: relative(root, file), seconds: info.duration, pieces: out };
+}
+
+// What the page plays while somebody edits: the sound a render would cut, as samples, so a kept range is
+// a slice of the file and a join falls on the sample. 24 kHz mono is speech as a person hears it in a
+// preview; 2.9 MB a minute. The shell reads a file out in pieces up to 200 MB, so past an hour the rate
+// drops to keep a long recording under that.
+const LISTEN_RATES = [24000, 16000, 8000];
+const LISTEN_MAX_BYTES = 190 * 1024 * 1024;
+// Left alone this long, a file here is made again the next time it is wanted.
+const LISTEN_KEPT_MS = 14 * 24 * 3600 * 1000;
+
+function listenJob(req, { root }) {
+  fields(req, "request", ["path"]);
+  const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
+  const info = probe(file);
+  const { voice } = readTake(root, file);
+  if (!info.audioStreams && !voice) throw new PlanError("path", "the recording has no sound in it", "no_audio");
+  const rate = LISTEN_RATES.find((hz) => info.duration * hz * 2 <= LISTEN_MAX_BYTES);
+  if (!rate) throw new PlanError("path", "is too long to play while it is edited");
+  const st = [file, ...(voice ? [voice.path] : [])].map((f) => statSync(f));
+  const dir = workDir(root, "listen");
+  const target = path.join(dir, `${hash([file, voice?.offset ?? null, rate, ...st.map((one) => [one.size, Math.round(one.mtimeMs)])])}.pcm`);
+  for (const name of readdirSync(dir)) {
+    const old = path.join(dir, name);
+    if (old !== target && isPlainFile(old) && Date.now() - statSync(old).mtimeMs > LISTEN_KEPT_MS) rmSync(old, { force: true });
+  }
+  if (isPlainFile(target)) {
+    utimesSync(target, new Date(), new Date());
+  } else {
+    const tmp = `${target}.part`;
+    rmSync(tmp, { force: true });
+    run([...soundOf({ path: file, voice }, info), "-ac", "1", "-ar", String(rate), "-c:a", "pcm_s16le", "-f", "s16le", tmp]);
+    renameSync(tmp, target);
+  }
+  return { path: relative(root, file), file: relative(root, target), rate, seconds: info.duration };
 }
 
 /**
@@ -416,7 +452,7 @@ export async function runJob(argv, stdin, emit, transport = {}) {
     }
     setSafeInputs(true);
     const ctx = { root, assets, emit, transport };
-    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob, upload: uploadJob }[job];
+    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, listen: listenJob, transcribe: transcribeJob, cut: cutJob, render: renderJob, upload: uploadJob }[job];
     const result = await handler(req, ctx);
     emit({ event: "done", result });
     return 0;

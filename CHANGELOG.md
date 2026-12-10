@@ -24,6 +24,34 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.11.0] — unreleased
+
+Press Play and hear the finished video before Duct has made it. Keep a phrase
+or cut a word and the player plays the change straight away. A single
+recording can be added from anywhere on your computer, and Duct says what the
+work will cost before it starts.
+
+### Added
+
+- **Hear the edit before it is made** (#604). The player in Editor Studio
+  plays your cuts as the finished video will have them, with your camera in
+  its corner. Switch a cut off and you hear it come back, with nothing applied
+  and nothing rendered. Original plays your recording from the same moment, so
+  you can compare. Zooms and captions are not part of it yet.
+- **The new length as you edit.** The page says how long the video will be
+  after every click, pauses included, and when each chapter starts.
+- **Add one recording, from anywhere** (#599). Choose a file, or on a Mac drop
+  it on the page. Duct works on a copy in your project's own folder: your file
+  stays as it is, and Duct never sees the rest of the folder it came from.
+- **What it will cost, before you start.** Duct shows about what transcribing
+  and proposing cuts will come to on your own key, from the recording's length.
+- **Recordings made in Duct say so** in the list.
+
+### Fixed
+
+- **No more gap at each cut while you listen.** The player paused for over half
+  a second at every cut and lost the first words after it.
+
 ## [0.10.1] — 2026-12-11
 
 Fixes finished videos that went silent part way.

@@ -59,6 +59,32 @@ export async function recordingsHome(project) {
   }
 }
 
+/** Whether one recording can be added by itself: `{ choose, drop }`. Neither in a browser or an older shell. */
+export async function addingSupported(shellInfo = getShellInfo) {
+  try {
+    const { capabilities = {} } = (await shellInfo()) || {};
+    return { choose: Boolean(capabilities.addRecording), drop: Boolean(capabilities.addRecording && capabilities.dropRecording) };
+  } catch {
+    return { choose: false, drop: false };
+  }
+}
+
+/**
+ * One recording, put where Duct can work on it: `{ grant, path }`. With a
+ * `File` that was just dropped, that one: the shell finds it by the name, size
+ * and date the page was given, which is all a page is told. Without, the
+ * system's dialog asks. Null when the person closes it; throws when it could
+ * not be added (not a recording, or no room for a copy).
+ */
+export async function addRecording(project, file, call = invoke) {
+  const dropped = file ? { name: file.name, size: file.size, modified: file.lastModified } : null;
+  const added = await call("recording_add", { project: project || "", dropped });
+  if (!added) return null;
+  const grant = added.ok ? toFolder(added.grant) : null;
+  if (!grant || !added.path) throw new Error(added.code || "failed");
+  return { grant, path: added.path };
+}
+
 /** Every folder this computer has granted, most recently used first. */
 export async function listGrants() {
   const grants = await invoke("folder_grants");

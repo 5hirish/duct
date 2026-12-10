@@ -1,35 +1,27 @@
 "use client";
 
-// The one player Editor Studio has: a recording on this computer, played from
-// its folder. It does what any video player does, and two things more: the
-// cuts are marked on its bar in their own colours, and "Skip the cuts" plays
-// the recording as it would be without them, before anything is cut.
+// A recording on this computer, played from its folder as the files are. It
+// does what any video player does, and two things more: the cuts are marked on
+// its bar in their own colours, and "Skip the cuts" jumps over them.
+//
+// Where the render helper can hand over the recording's sound, `CutPlayer`
+// plays the edit itself and this is not used. It stays for a desktop app from
+// before that (0.10.0), whose jump over a cut loses half a second of sound.
 //
 // A take from Duct's recorder is up to three files (the screen with the
 // computer's sound, the voice, the camera). They are played side by side and
 // heard and seen as one: the screen leads, the other two are held to its
 // clock. The camera sits where the render puts it.
-//
-// Every control is neutral ink. Playing is never the page's next step, so it
-// never wears the colour that is.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { AudioLines, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
-import { Trans, useLingui } from "@lingui/react/macro";
-import { clock, isAudioPath } from "@/lib/editor";
+import { Trans } from "@lingui/react/macro";
+import { isAudioPath } from "@/lib/editor";
 import { JobCode } from "@/lib/editorShell";
-import { cutAt, marksOn, pastCuts } from "@/lib/recordingPlayer";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Slider, sliderAt } from "@/components/ui/slider";
+import { marksOn, pastCuts } from "@/lib/recordingPlayer";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
-import { PROBLEM_SAYS, REASON_LABEL, cutColor } from "./copy";
+import PlayerFrame, { FULL_VOLUME, usePlayerSettings } from "./PlayerFrame";
 
 const NO_CUTS = [];
-const STEP_SECONDS = 5;
-const SPEEDS = [1, 1.5, 2];
-const FULL_VOLUME = 100;
 // How far apart the files may be while they play: less is not noticed.
 const DRIFT_SECONDS = 0.12;
 // Sped up, the voice starts so unevenly that chasing a small gap makes a
@@ -50,8 +42,6 @@ const LATE_START_SECONDS = 1;
 const DRAW_MS = 100;
 // This close to the end is the end.
 const END_SECONDS = 0.05;
-// How near the pointer has to be to a mark to name it, as a share of the bar.
-const NEAR_SHARE = 0.008;
 const WIDESCREEN = 16 / 9;
 
 /**
@@ -63,9 +53,7 @@ const WIDESCREEN = 16 / 9;
  * @param playhead  `createPlayhead()`: told where it is, and asked to play from a moment.
  */
 export default function RecordingPlayer({ answer, path, seconds, width, height, cuts = NO_CUTS, lit, playhead, className }) {
-  const { i18n, t } = useLingui();
   const skipId = useId();
-  const root = useRef(null);
   const screen = useRef(null);
   const voice = useRef(null);
   const camera = useRef(null);
@@ -81,16 +69,11 @@ export default function RecordingPlayer({ answer, path, seconds, width, height, 
   const [playing, setPlaying] = useState(false);
   const [touched, setTouched] = useState(false);
   const [broken, setBroken] = useState(false);
-  const [speed, setSpeed] = useState(SPEEDS[0]);
-  const [volume, setVolume] = useState(FULL_VOLUME);
-  const [muted, setMuted] = useState(false);
+  const settings = usePlayerSettings();
+  const { speed, volume, silent } = settings;
   const [skipping, setSkipping] = useState(true);
-  const [pointed, setPointed] = useState(null);
-  const [full, setFull] = useState(false);
-  const [canFill, setCanFill] = useState(false);
 
   const media = answer?.media;
-  const silent = muted || volume === 0;
   const listening = isAudioPath(path);
   const hasCuts = cuts.some((span) => !span.off);
 
@@ -279,217 +262,68 @@ export default function RecordingPlayer({ answer, path, seconds, width, height, 
     };
   }, [media]);
 
-  // ---- full screen ----------------------------------------------------------
-
-  useEffect(() => {
-    setCanFill(Boolean(document.fullscreenEnabled));
-    const onChange = () => setFull(document.fullscreenElement === root.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-
-  function fill() {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else root.current?.requestFullscreen?.().catch(() => {});
-  }
-
-  // ---- controls -------------------------------------------------------------
-
-  function mute() {
-    if (silent && volume === 0) setVolume(FULL_VOLUME);
-    setMuted(!silent);
-  }
-
-  // Only while the focus is inside the player, so a page with a transcript to
-  // type and click in keeps its own keys. Captured, so the bar moves by five
-  // seconds and not by the slider's own tenth of one.
-  function onKey(event) {
-    if (event.metaKey || event.ctrlKey || event.altKey || !media) return;
-    const onVolume = Boolean(event.target.closest("[data-volume]"));
-    const does = {
-      " ": event.target.closest("button") ? null : toggle,
-      ArrowLeft: onVolume ? null : () => go(at - STEP_SECONDS),
-      ArrowRight: onVolume ? null : () => go(at + STEP_SECONDS),
-      m: mute,
-      f: canFill ? fill : null,
-    }[event.key.length === 1 ? event.key.toLowerCase() : event.key];
-    if (!does) return;
-    event.preventDefault();
-    does();
-  }
-
-  function onPoint(event) {
-    const box = event.currentTarget.getBoundingClientRect();
-    setPointed(Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)));
-  }
-
   const marks = useMemo(() => marksOn(cuts, length), [cuts, length]);
-  const under = pointed == null ? null : cutAt(marks, pointed * length, length * NEAR_SHARE);
-  const problem = answer?.code || (broken ? JobCode.FAILED : null);
-  const now = clock(at);
-  const total = clock(length);
-
   return (
-    <div
-      ref={root}
-      role="group"
-      aria-label={t`Recording`}
-      tabIndex={-1}
-      onKeyDownCapture={onKey}
-      className={cn("recording-player flex min-w-0 flex-col gap-2 outline-none", className)}
-      style={{ "--ratio": ratio }}
-    >
-      {problem ? (
-        <div role="alert" className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed px-6 text-center text-sm text-muted-foreground">
-          {problem === JobCode.FAILED ? (
-            <p className="max-w-sm text-balance"><Trans>This recording does not play here. Editing it still works.</Trans></p>
-          ) : (
-            <p className="max-w-sm text-balance">{i18n._(PROBLEM_SAYS[problem])}</p>
-          )}
-        </div>
-      ) : (
+    <PlayerFrame
+      className={className}
+      ready={Boolean(media)}
+      problem={answer?.code || (broken ? JobCode.FAILED : null)}
+      listening={listening}
+      ratio={ratio}
+      at={at}
+      length={length}
+      playing={playing}
+      touched={touched}
+      marks={marks}
+      lit={lit}
+      dim={!skipping}
+      settings={settings}
+      onToggle={toggle}
+      onGo={(to) => {
+        setTouched(true);
+        go(to);
+      }}
+      control={hasCuts && (
         <>
-          <div
-            className={cn("overflow-hidden rounded-xl bg-black/90", listening ? "relative flex h-40 items-center justify-center" : "recording-stage", media && "cursor-pointer")}
-            onClick={media ? toggle : undefined}
-          >
-            {!media && <Skeleton className="absolute inset-0 rounded-none" />}
-            {media && (
-              <div className={listening ? "contents" : "recording-picture overflow-hidden"}>
-                <video
-                  ref={screen}
-                  src={media.video.url}
-                  preload="auto"
-                  playsInline
-                  className={listening ? "hidden" : "size-full object-contain"}
-                  onLoadedMetadata={(event) => {
-                    const el = event.currentTarget;
-                    if (Number.isFinite(el.duration) && el.duration > 0) setLength(el.duration);
-                    if (el.videoWidth && el.videoHeight) setRatio(el.videoWidth / el.videoHeight);
-                  }}
-                  onPlay={() => {
-                    setPlaying(true);
-                    align(false);
-                    begin();
-                  }}
-                  onPause={() => {
-                    setPlaying(false);
-                    align(false);
-                  }}
-                  onWaiting={() => align(false)}
-                  onPlaying={() => align(false)}
-                  onSeeked={() => align(false)}
-                  onTimeUpdate={(event) => look(event.timeStamp)}
-                  onError={() => setBroken(true)}
-                />
-                {media.camera && (
-                  <video ref={camera} src={media.camera.url} preload="auto" playsInline muted aria-hidden="true" className="recording-camera" onLoadedMetadata={() => align(true)} />
-                )}
-              </div>
-            )}
-            {media?.voice && <audio ref={voice} src={media.voice.url} preload="auto" onLoadedMetadata={() => align(true)} />}
-            {listening && <AudioLines className="size-10 text-white/60" aria-hidden="true" />}
-            {media && !playing && !touched && (
-              <button
-                type="button"
-                aria-label={t`Play the recording`}
-                className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-black/75 text-white shadow-lg hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <Play className="ml-0.5 size-6 fill-current" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-
-          <div className="relative" onPointerMove={onPoint} onPointerLeave={() => setPointed(null)}>
-            {pointed != null && media && (
-              <p
-                className="pointer-events-none absolute bottom-full z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-md bg-foreground px-2 py-0.5 text-xs whitespace-nowrap tabular-nums text-background"
-                style={{ left: `clamp(3.5rem, ${pointed * 100}%, 100% - 3.5rem)` }}
-              >
-                {under && <span className="size-2 rounded-xs ring-1 ring-background" style={{ background: cutColor(under.why) }} />}
-                {clock(pointed * length)}
-                {under && ` · ${i18n._(REASON_LABEL[under.why])}`}
-              </p>
-            )}
-            <Slider
-              tone="neutral"
-              className="h-6 cursor-pointer"
-              min={0}
-              max={Math.max(length, 0.1)}
-              step={0.1}
-              value={[Math.min(at, length)]}
-              disabled={!media}
-              aria-label={t`Seek`}
-              aria-valuetext={t`${now} of ${total}`}
-              onValueChange={([to]) => {
-                setTouched(true);
-                go(to);
-              }}
-            >
-              {marks.map((span) => (
-                <span
-                  key={`${span.start}-${span.why}`}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1 h-4 min-w-1.5 rounded-xs ring-1 ring-background transition-opacity motion-reduce:transition-none"
-                  style={{
-                    left: sliderAt(span.start / length),
-                    width: `calc((100% - 1rem) * ${(span.end - span.start) / length})`,
-                    background: cutColor(span.why),
-                    opacity: lit ? (span.why === lit ? 1 : 0.15) : skipping ? 1 : 0.45,
-                  }}
-                />
-              ))}
-            </Slider>
-          </div>
-
-          <div className="@container flex items-center gap-1">
-            <Button type="button" size="icon" disabled={!media} onClick={toggle} aria-label={playing ? t`Pause` : t`Play`} className="rounded-full bg-foreground text-background hover:bg-foreground/85">
-              {playing ? <Pause className="fill-current" aria-hidden="true" /> : <Play className="ml-px fill-current" aria-hidden="true" />}
-            </Button>
-            <p className="ml-2 text-sm whitespace-nowrap tabular-nums">
-              {now}{/* The narrowest window keeps the controls and drops the length, which the status line says. */}
-              <span className="hidden text-muted-foreground @sm:inline"> / {total}</span>
-            </p>
-            <span className="flex-1" />
-            {hasCuts && (
-              <span className="mr-1 flex items-center gap-2">
-                <Switch id={skipId} size="sm" checked={skipping} onCheckedChange={setSkipping} />
-                <label htmlFor={skipId} className="cursor-pointer text-xs whitespace-nowrap"><Trans>Skip the cuts</Trans></label>
-              </span>
-            )}
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="min-w-10 px-1 text-xs tabular-nums"
-              aria-label={t`Speed, now ${speed} times`}
-              onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
-            >
-              {speed}×
-            </Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label={silent ? t`Unmute` : t`Mute`} onClick={mute}>
-              {silent ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-            </Button>
-            <span data-volume className="hidden w-18 @md:block">
-              <Slider
-                tone="neutral"
-                className="h-6 cursor-pointer"
-                value={[silent ? 0 : volume]}
-                aria-label={t`Volume`}
-                onValueChange={([to]) => {
-                  setVolume(to);
-                  setMuted(false);
-                }}
-              />
-            </span>
-            {canFill && !listening && (
-              <Button type="button" size="icon-sm" variant="ghost" aria-label={full ? t`Leave full screen` : t`Full screen`} onClick={fill}>
-                {full ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-              </Button>
-            )}
-          </div>
+          <Switch id={skipId} size="sm" checked={skipping} onCheckedChange={setSkipping} />
+          <label htmlFor={skipId} className="cursor-pointer text-xs whitespace-nowrap"><Trans>Skip the cuts</Trans></label>
         </>
       )}
-    </div>
+    >
+      {media && (
+        <div className={listening ? "contents" : "recording-picture overflow-hidden"}>
+          <video
+            ref={screen}
+            src={media.video.url}
+            preload="auto"
+            playsInline
+            className={listening ? "hidden" : "size-full object-contain"}
+            onLoadedMetadata={(event) => {
+              const el = event.currentTarget;
+              if (Number.isFinite(el.duration) && el.duration > 0) setLength(el.duration);
+              if (el.videoWidth && el.videoHeight) setRatio(el.videoWidth / el.videoHeight);
+            }}
+            onPlay={() => {
+              setPlaying(true);
+              align(false);
+              begin();
+            }}
+            onPause={() => {
+              setPlaying(false);
+              align(false);
+            }}
+            onWaiting={() => align(false)}
+            onPlaying={() => align(false)}
+            onSeeked={() => align(false)}
+            onTimeUpdate={(event) => look(event.timeStamp)}
+            onError={() => setBroken(true)}
+          />
+          {media.camera && (
+            <video ref={camera} src={media.camera.url} preload="auto" playsInline muted aria-hidden="true" className="recording-camera" onLoadedMetadata={() => align(true)} />
+          )}
+        </div>
+      )}
+      {media?.voice && <audio ref={voice} src={media.voice.url} preload="auto" onLoadedMetadata={() => align(true)} />}
+    </PlayerFrame>
   );
 }

@@ -2,9 +2,9 @@
 
 // A way in, drawn as a tile so it can stand beside the recordings it adds to:
 // "Record a new one" first, the files already on this computer last. The same
-// two in the first visit, the shelf and New video.
+// ones in the shelf and New video.
 
-import { FolderOpen } from "lucide-react";
+import { FileVideo, FolderOpen } from "lucide-react";
 import { Trans } from "@lingui/react/macro";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +41,18 @@ function RecordDot() {
 
 export function RecordTile(props) {
   return <StartTile icon={<RecordDot />} title={<Trans>Record a new one</Trans>} says={<Trans>Screen, camera and voice</Trans>} {...props} />;
+}
+
+/** One file from anywhere. `drop`: it can be dropped here too. */
+export function FileTile({ drop, ...props }) {
+  return (
+    <StartTile
+      icon={<FileVideo className="size-6 text-muted-foreground" aria-hidden="true" />}
+      title={<Trans>Choose a file</Trans>}
+      says={drop ? <Trans>Or drop one here</Trans> : <Trans>From anywhere on this computer</Trans>}
+      {...props}
+    />
+  );
 }
 
 export function FolderTile(props) {

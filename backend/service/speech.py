@@ -58,6 +58,10 @@ class Speaker:
     provider: Provider
     label: str
     model: str
+    #: List price of an hour of audio, read off the provider's pricing page on
+    #: 2026-12-10. It feeds the "about" figure a person sees before they start
+    #: and nothing else, so a stale one is a wrong estimate, never a wrong call.
+    usd_per_hour: float
     transcribe: Callable[[httpx.AsyncClient, str, str, bytes], Awaitable[list[Word]]]
 
 
@@ -153,10 +157,11 @@ async def _xai(http: httpx.AsyncClient, key: str, model: str, mp3: bytes) -> lis
 # Best first. Parakeet leads because it is the one measured on real recordings
 # (11 models, September 2026: the only one that kept the fillers); Gemini and
 # xAI document both behaviours and have not been through that comparison.
+# OpenRouter's price is the dearer of the two hosts it may pick.
 SPEAKERS: tuple[Speaker, ...] = (
-    Speaker(Provider.OPENROUTER, "OpenRouter", "nvidia/parakeet-tdt-0.6b-v3", _openrouter),
-    Speaker(Provider.GOOGLE_GENAI, "Google Gemini", "gemini-transcribe-1", _gemini),
-    Speaker(Provider.XAI, "xAI", "grok-voice-transcribe-2.0", _xai),
+    Speaker(Provider.OPENROUTER, "OpenRouter", "nvidia/parakeet-tdt-0.6b-v3", 0.09, _openrouter),
+    Speaker(Provider.GOOGLE_GENAI, "Google Gemini", "gemini-transcribe-1", 0.19, _gemini),
+    Speaker(Provider.XAI, "xAI", "grok-voice-transcribe-2.0", 0.10, _xai),
 )
 
 

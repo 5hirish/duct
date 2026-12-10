@@ -16,7 +16,9 @@ import { Scissors } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase, TRANSCRIBE_STEP } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
+import { useLiveCut } from "@/hooks/useLiveCut";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
+import { useRecordingSound } from "@/hooks/useRecordingSound";
 import { useVideoName } from "@/hooks/useVideoName";
 import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
@@ -29,6 +31,7 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import CutItDown from "./CutItDown";
+import CutPlayer from "./CutPlayer";
 import CutPanel, { ChapterList, ProposeAgain } from "./CutPanel";
 import CutTranscript from "./CutTranscript";
 import EditorProblemNotice from "./EditorProblemNotice";
@@ -52,11 +55,13 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param canUpload  Whether the helper here can send a file; read from the shell unless given (the preview gives it).
  * @param glanceWith  `{ glance, can }` for the video's picture, in place of the shell's (the preview gives it).
  * @param openWith   What to play, in place of the shell's (the preview gives it).
+ * @param listenWith  The recording's sound, in place of the helper's (the preview gives it).
+ * @param compileWith  The exact joins after an edit, in place of the helper's (the preview gives it).
  * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, listenWith, compileWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
   const { t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -86,23 +91,27 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const answer = useRecordingMedia(canEdit ? grantId : null, video.path, openWith);
   const player = canEdit && answer !== null;
   const playhead = useMemo(() => createPlayhead(), []);
+  // Where the helper can hand over the sound, the player plays the edit itself; null where it cannot.
+  const sound = useRecordingSound(player && !answer?.code ? grantId : null, video.path, listenWith);
+  const now = useLiveCut(video, { enabled: canEdit, compile: compileWith });
   const spans = useMemo(() => cutSpans(cut, words), [cut, words]);
   const [lit, setLit] = useState(null);
   const name = useVideoName()(video);
 
   // Whether a transcription could start. Unknown is taken as yes: pressing
   // the button asks again, and says so if not.
-  const asksKey = canEdit && !cut && !words;
+  const asksKey = canEdit && !cut;
   const [speech, setSpeech] = useState(null);
   useEffect(() => {
     if (!asksKey) return;
     askSpeech().then(setSpeech, () => setSpeech(null));
   }, [asksKey, askSpeech]);
-  const needsKey = asksKey && ((speech && !speech.provider) || problem?.code === JobCode.NO_KEY);
+  const needsKey = asksKey && !words && ((speech && !speech.provider) || problem?.code === JobCode.NO_KEY);
 
+  const kept = clock(now?.seconds);
   let status = [source, video.folder?.name].filter(Boolean).join(" · ");
   if (applied) status = t`${clock(video.applied.compiled.seconds.cut)} from ${source}`;
-  else if (cut && cuts) status = t`${source} · not applied yet`;
+  else if (cut && cuts) status = now?.exact ? t`${kept} from ${source} · not applied yet` : t`${source} · not applied yet`;
 
   async function proposeAgain() {
     const edited = (cut?.cuts || []).some((c) => c.off || c.why === "yours");
@@ -153,7 +162,22 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
     <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={STOPPABLE.includes(phase) ? actions.cancel : undefined} />
   );
 
-  const watch = (
+  const watch = answer !== null && !answer?.code && sound !== null ? (
+    <CutPlayer
+      key={video.path}
+      media={answer?.media}
+      sound={sound}
+      path={video.path}
+      seconds={video.probe?.seconds}
+      width={video.probe?.width}
+      height={video.probe?.height}
+      fps={now?.compiled?.fps || video.probe?.fps}
+      laid={now?.laid}
+      cuts={spans}
+      lit={lit}
+      playhead={playhead}
+    />
+  ) : (
     <RecordingPlayer
       key={video.path}
       answer={answer}
@@ -191,6 +215,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 canEdit={canEdit}
                 needsKey={needsKey}
                 speech={speech}
+                seconds={video.probe?.seconds}
                 level={level}
                 onLevel={setLevel}
                 onStart={() => (words ? actions.propose(level) : actions.transcribe(level))}
@@ -220,6 +245,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 <CutPanel
                   video={video}
                   applied={applied}
+                  compiled={now?.compiled}
                   onReason={(why, off) => actions.edit(setReason(cut, why, off))}
                   onLight={player ? setLit : undefined}
                   disabled={!canEdit || busy}
@@ -237,7 +263,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                   onFix={actions.correct}
                   playhead={player && answer?.media ? playhead : undefined}
                 />
-                <ChapterList video={video} applied={applied} />
+                <ChapterList video={video} compiled={now?.compiled || (applied ? video.applied.compiled : null)} />
               </div>
             </div>
           </TabsContent>

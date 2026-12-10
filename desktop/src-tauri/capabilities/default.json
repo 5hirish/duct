@@ -35,6 +35,7 @@
     "allow-device-call",
     "allow-folder-pick",
     "allow-folder-home",
+    "allow-recording-add",
     "allow-folder-grants",
     "allow-folder-revoke",
     "allow-editor-status",

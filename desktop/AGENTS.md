@@ -203,7 +203,7 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   #603): the web app hands each of the cloud agent's file operations to
   `device_call` (`app/src/lib/deviceBridge.js`), which runs it in one granted
   folder and answers with a code from the backend's `DeviceCode` list
-  (`test_device_bridge.py` holds the two equal). Four rules, each tested in
+  (`test_device_bridge.py` holds the two equal). Five rules, each tested in
   the module:
   - **A folder is granted only in the system's own dialog** (`folder_pick`,
     the dialog plugin reached from Rust, so no `dialog:*` permission), or is the
@@ -215,6 +215,13 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     followed, and the result must sit inside the folder's canonical root, so a
     link to `~/.ssh` is refused like any other way out. Walks never follow
     links. The backend's spelling check is the first gate; this one counts.
+  - **One file is added by copying it** (`add.rs`, `recording_add`,
+    `capabilities.addRecording`). A person who picks a recording in Downloads
+    has not given Duct Downloads, so the file is copied into the project's own
+    folder (a clone on a Mac's disk: instant, no space) and its folder is
+    never granted. A file dropped on the window (`dropRecording`, a Mac) is
+    looked up on the system's drag clipboard, and taken only when its name,
+    size and date are the ones the page was told: the page never names a path.
   - **No delete for good, no program, no overwrite.** A write uses
     `create_new`; an edit touches only a file Duct made there (`made` on the
     grant), else `not_yours`, unless the request carries `approved`; `trash`
@@ -240,8 +247,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
     `npm --prefix engine run build`) and then the ffmpeg on the machine.
     How they are built: `engine/ffmpeg/README.md`.
-  - **The folder is a grant id, the job is one of seven names** (`probe`,
-    `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`), and
+  - **The folder is a grant id, the job is one of eight names** (`probe`,
+    `thumbnail`, `audio`, `listen`, `transcribe`, `cut`, `render`, `upload`), and
     everything else is a JSON plan on the helper's stdin, never an argument.
     The helper checks the plan ([`engine/AGENTS.md`](../engine/AGENTS.md));
     the shell reads one, an upload's, and only for the host. `transcribe`
@@ -253,7 +260,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   - **Two jobs at a time, and a glance beside them.** A render uses every
     core, so a third job answers `busy`. `thumbnail` is counted on its own, one
     at a time: opening a page starts it, and it must never be why a render a
-    person clicked will not start.
+    person clicked will not start. The page starts `listen` and `cut` by itself
+    too (`runQuietly` in `app/src/lib/editorShell.js`) and stops them when a
+    person's own job finds no room.
   - **A job can always be stopped.** The helper leads its own process group;
     `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
     and quitting the app or updating it stops every job. Nothing is signalled

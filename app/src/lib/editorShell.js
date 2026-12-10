@@ -25,6 +25,7 @@ export const EditorJob = Object.freeze({
   PROBE: "probe",
   THUMBNAIL: "thumbnail",
   AUDIO: "audio",
+  LISTEN: "listen",
   CUT: "cut",
   RENDER: "render",
   UPLOAD: "upload",
@@ -177,11 +178,70 @@ export function watchJob(jobId, { onProgress, signal, invoke = tauri, pollMs = P
   });
 }
 
-/** Start a job and follow it. `onStart` gets the id, for Cancel and for `rememberJob`. */
+// The quiet jobs running now (`runQuietly`), by id.
+const quiet = new Set();
+
+/**
+ * Start a job and follow it. `onStart` gets the id, for Cancel and for `rememberJob`.
+ * Somebody pressed a button for it, so where the shell has no room left a quiet job makes way.
+ */
 export async function runJob(spec, { onStart, onProgress, signal, invoke = tauri, pollMs } = {}) {
-  const jobId = await startJob(spec, { invoke });
+  const jobId = await startJob(spec, { invoke }).catch(async (error) => {
+    if (error.code !== JobCode.BUSY || !quiet.size) throw error;
+    await Promise.all([...quiet].map((id) => cancelJob(id, { invoke })));
+    return startJob(spec, { invoke });
+  });
   onStart?.(jobId);
   return watchJob(jobId, { onProgress, signal, invoke, pollMs });
+}
+
+const BUSY_AGAIN_MS = 2000;
+
+/**
+ * Run a job nobody pressed a button for (the sound for the player, the exact
+ * joins after an edit). The shell runs two at a time and a person's own come
+ * first: one refused for that, or stopped to make way, is asked for again.
+ * Aborting `signal` stops the job too, since nobody else is waiting for it.
+ */
+export async function runQuietly(spec, { signal, invoke = tauri, pollMs = GLANCE_POLL_MS, againMs = BUSY_AGAIN_MS } = {}) {
+  for (;;) {
+    let jobId;
+    try {
+      jobId = await startJob(spec, { invoke });
+      quiet.add(jobId);
+      return await watchJob(jobId, { signal, invoke, pollMs });
+    } catch (error) {
+      if (error.code === JobCode.DETACHED) cancelJob(jobId, { invoke });
+      if (error.code !== JobCode.BUSY && error.code !== JobCode.CANCELLED) throw error;
+    } finally {
+      quiet.delete(jobId);
+    }
+    await new Promise((resolve) => setTimeout(resolve, againMs));
+    if (signal?.aborted) throw new JobError(JobCode.DETACHED);
+  }
+}
+
+/**
+ * Everything heard in a recording, for `lib/cutPlayer.js`: `{ source }`, with
+ * `source` `{ rate, read(offset, length) }` over 16-bit mono samples the
+ * helper wrote beside it, or null for a recording with no sound. Resolves
+ * null where the helper has no such job (a desktop app before 0.11.0).
+ */
+export async function listenTo(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
+  if (!has(EditorJob.LISTEN)) return null;
+  let made;
+  try {
+    made = await runQuietly({ job: EditorJob.LISTEN, grantId, request: { path } }, { signal, invoke });
+  } catch (error) {
+    if (error instanceof JobError && error.code === JobCode.NO_AUDIO) return { source: null };
+    throw error;
+  }
+  const read = async (offset, limit) => {
+    const part = await invoke("device_call", { request: { op: "bytes", grant_id: grantId, path: made.file, args: { offset, limit } } });
+    if (!part?.ok) throw new JobError(knownCode(part?.code));
+    return Uint8Array.from(atob(part.data || ""), (c) => c.charCodeAt(0));
+  };
+  return { source: { rate: made.rate, read } };
 }
 
 /** Stop a job. The helper and its ffmpeg end with it. */
@@ -242,20 +302,18 @@ function anyCase(ext) {
 
 /**
  * Every recording in a granted folder, as paths inside it, sorted by name.
- * `{ files, stats, truncated }`; throws a `JobError` (`revoked` when the
+ * `{ files, stats, recorded, truncated }`; throws a `JobError` (`revoked` when the
  * folder is no longer granted). `stats[path]` is `{ size, modified }` (bytes,
  * milliseconds since 1970) where the shell says them: one from before it
- * could answers with names only, and `stats` is then empty. The helper's own
+ * could answers with names only, and `stats` is then empty. `recorded` is the
+ * files Duct's own recorder made: each has a take file beside it. The helper's own
  * `.duct` working folder is left out: the audio pieces in it are not
  * recordings.
  */
 export async function listRecordings(grantId, { invoke = tauri } = {}) {
   // Asked together: each is one walk of the folder, and the shell runs them side by side.
-  const answers = await Promise.all(
-    RECORDING_EXT.map((ext) =>
-      invoke("device_call", { request: { op: "glob", grant_id: grantId, path: "", args: { pattern: `*.${anyCase(ext)}`, stat: true } } }).catch(() => null),
-    ),
-  );
+  const ask = (pattern) => invoke("device_call", { request: { op: "glob", grant_id: grantId, path: "", args: { pattern, stat: true } } }).catch(() => null);
+  const [takes, ...answers] = await Promise.all([ask("*.take.json"), ...RECORDING_EXT.map((ext) => ask(`*.${anyCase(ext)}`))]);
   const found = new Set();
   const stats = {};
   let truncated = false;
@@ -270,7 +328,10 @@ export async function listRecordings(grantId, { invoke = tauri } = {}) {
       if (Number.isFinite(match.modified)) stats[path] = { size: Number(match.size) || 0, modified: match.modified };
     }
   }
-  return { files: [...found].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), stats, truncated };
+  // Only a label hangs on these, so a walk that did not answer is none.
+  const named = new Set((takes?.matches || []).map((match) => String(match?.path || "").replaceAll("\\", "/").replace(/\.take\.json$/, "")));
+  const recorded = [...found].filter((path) => named.has(path.replace(/\.[^./]+$/, "")));
+  return { files: [...found].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), stats, recorded, truncated };
 }
 
 // ---------------------------------------------------------------------------
