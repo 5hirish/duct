@@ -55,6 +55,7 @@ import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from agents.core.third_party import label
 from agents.models import ModelName, Provider
 from service.crawl.fetcher import SSRFError, fetch, make_client, validate_public_url
 
@@ -196,7 +197,7 @@ def build_web_fetch_tool_lc(
         payload = await fetch_page_text(url)
         if on_fetch is not None:
             await on_fetch(url, payload.get("status") == "ok")
-        return json.dumps(payload)
+        return json.dumps(label(payload))
 
     return StructuredTool.from_function(
         coroutine=web_fetch,
@@ -241,7 +242,7 @@ def build_web_search_tool_lc(
         payload = await search_web(gemini_api_key, query)
         if on_search is not None:
             await on_search(query, payload.get("status") == "ok")
-        return json.dumps(payload)
+        return json.dumps(label(payload))
 
     return StructuredTool.from_function(
         coroutine=web_search,
