@@ -18,15 +18,18 @@
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
 //   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
 //   render  { edit, out, encoder? }  the edit plan to a video file
+//   upload  { path, url, headers? }  a finished video, sent to the address a scheduler gave for it
 //
 // Three rules hold for every job, and lib/guard.mjs is where they are kept:
 //   - it reads and writes only inside the attached folder (its own working files go in `.duct/` there);
 //   - it takes a plan, never ffmpeg arguments, and refuses any key it does not know;
 //   - it never replaces a file: a render goes to a name that is not taken yet.
 //
-// One job reaches the network: `transcribe` sends the voice pieces to OpenRouter's speech endpoint, and
-// nowhere else. The address is written here, never taken from a request, and the key is used for that
-// call and not kept: not in a file, not in a log line, not in an error.
+// Two jobs reach the network. `transcribe` sends the voice pieces to OpenRouter's speech endpoint, and
+// nowhere else: the address is written here, never taken from a request, and the key is used for that
+// call and not kept, not in a file, not in a log line, not in an error. `upload` sends one video to the
+// address in its request, which is the one job where a request names where bytes go; lib/upload.mjs is
+// what that address is held to, and the shell asks the person before a folder sends to a new one.
 //
 // It cannot be cancelled from inside: ffmpeg runs to the end of each step before this program hears
 // anything. The shell cancels by ending the helper's whole process group, and the next render picks up
@@ -39,12 +42,13 @@ import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, short
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
+import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
 import { buildTimeline, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
 
 /** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
 export const PROTOCOL = 1;
-export const JOBS = ["version", "probe", "thumbnail", "audio", "transcribe", "cut", "render"];
+export const JOBS = ["version", "probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"];
 
 const hash = (value) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
@@ -329,6 +333,18 @@ function renderJob(req, { root, assets, emit }) {
   };
 }
 
+// A finished video goes to the scheduler that will post it, straight from this computer: Duct's servers
+// never hold the file. The page brings the address from the scheduler's own answer; nothing of the
+// answer's body comes back, only that it worked and how many bytes went.
+async function uploadJob(req, { root, emit, transport }) {
+  fields(req, "request", ["path", "url", "headers"]);
+  const file = existingFile(root, req.path, "path", UPLOAD_EXT);
+  const url = guardUploadUrl(req.url);
+  const headers = guardUploadHeaders(req.headers);
+  const { bytes } = await putFile({ file, url, headers, emit, ...transport });
+  return { path: relative(root, file), bytes, host: url.hostname };
+}
+
 function parseFlags(argv) {
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
@@ -341,9 +357,10 @@ function parseFlags(argv) {
 
 /**
  * Run one job. `argv` is [job, ...flags], `stdin` the request text, `emit` receives each event.
- * Resolves to the exit code. Never rejects: every failure is an `error` event.
+ * Resolves to the exit code. Never rejects: every failure is an `error` event. `transport` is for
+ * tests: the connection and the name lookup `upload` uses.
  */
-export async function runJob(argv, stdin, emit) {
+export async function runJob(argv, stdin, emit, transport = {}) {
   try {
     const [job, ...rest] = argv;
     if (!JOBS.includes(job)) throw new PlanError("job", `must be one of ${JOBS.join(", ")}`, "bad_request");
@@ -362,8 +379,8 @@ export async function runJob(argv, stdin, emit) {
       throw new PlanError("request", "is not JSON", "bad_request");
     }
     setSafeInputs(true);
-    const ctx = { root, assets, emit };
-    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob }[job];
+    const ctx = { root, assets, emit, transport };
+    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob, upload: uploadJob }[job];
     const result = await handler(req, ctx);
     emit({ event: "done", result });
     return 0;

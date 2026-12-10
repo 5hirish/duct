@@ -20,7 +20,7 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 | Path | What it holds |
 |------|---------------|
 | `cli.mjs` | The commands: `timeline`, `render`, `cut`, `align`, `retime`, `gaps`, `cursor`, `blur-bg`, `drift`, `sheet` |
-| `helper.mjs` | The render helper: `version`, `probe`, `thumbnail`, `audio`, `transcribe`, `cut`, `render`, as JSON in and JSON lines out. This is the file that is compiled and shipped |
+| `helper.mjs` | The render helper: `version`, `probe`, `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`, as JSON in and JSON lines out. This is the file that is compiled and shipped |
 | `lib/guard.mjs` | What a plan from outside may say: every key, every number's range, every path |
 | `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `ffmpeg` |
 | `styles/` | A look as data: background, camera shapes, music and sound roles |
@@ -46,7 +46,9 @@ A render started from Duct is a web page asking a program to run on someone's fi
 - **It takes a plan, never ffmpeg text.** The guard copies out the keys it knows and refuses the rest, so `voiceFilters`, `camera.filter` and `camera.matte` (whose `command` backend runs a shell) never arrive. A number must be a number: the renderer writes them straight into filter graphs.
 - **ffmpeg opens only plain media.** `setSafeInputs` holds every input to media containers on the local disk, so a text file named `clip.mp4` is not read as a list of other files to open.
 
-One job reaches the network, and only one place: `transcribe` sends the recording's voice to OpenRouter's speech endpoint, on the person's own key. The address and the model are written in the code, never taken from a request. The key arrives on stdin, is used for that call and is kept nowhere: `test/helper-words.test.js` looks for it in every file the job leaves and every line it prints. What the speech model answers comes back as a code (`bad_key`, `no_credit`, `rate_limited`, `no_speech`, `offline`), never as the model's own text.
+Two jobs reach the network. `transcribe` sends the recording's voice to OpenRouter's speech endpoint, on the person's own key. The address and the model are written in the code, never taken from a request. The key arrives on stdin, is used for that call and is kept nowhere: `test/helper-words.test.js` looks for it in every file the job leaves and every line it prints. What the speech model answers comes back as a code (`bad_key`, `no_credit`, `rate_limited`, `no_speech`, `offline`), never as the model's own text.
+
+`upload` is the other, and the only job whose request names where bytes go: it PUTs one finished video (`.mp4` or `.mov`, inside the folder) to the address a scheduler gave the page for it, so Duct's servers never hold the file. A page could name any address, so `lib/upload.mjs` holds it to https on port 443 at a host name whose every address is public, connects to the address it checked, follows no redirect, and sends only the headers a storage service asks for (`content-type`, `x-amz-*`, `x-goog-*`, `x-ms-*`), never a cookie or an authorization. What comes back is a byte count or a code (`offline`, `upload_refused`), never the address's own text. Whether a folder may send to a host at all is asked of the person by the shell. `test/upload.test.js` holds each line.
 
 `cut` is where a cut list becomes ranges. The list says which words go; the helper decides where each join falls, on the audio, so the page never places a cut itself and the same list always gives the same ranges.
 
@@ -80,6 +82,8 @@ The helper closes the gaps that mattered for safety. These are what is left.
 | Styles name files under `public/library/` that are in no repository | The helper takes an asset folder (`--assets`) and refuses a style whose files are missing, so `plain` works today and `sky-card` does not until its files are published somewhere |
 | No background removal or blur in the helper | `removeBg` needs MediaPipe in Python, which the compiled file does not carry |
 | The helper has no `align` or `retime` yet | Cuts sit on the speech model's word timings, moved to the nearest quiet 10 ms. Forced alignment (Python and a 122 MB model) took Ep 0004 from about 75 audible problems to 21, so it is the next thing the helper needs |
+| `upload` does not use a proxy | It connects straight to the address it checked, so behind a proxy that is the only way out it answers `offline`. `transcribe` goes through `fetch`, which does |
+| `upload` sends in one request | A dropped connection starts the file again from the first byte. Storage services take one PUT up to 5 GB; resumable parts are a different request shape per service |
 | No test calls the real speech model | It is faked at `fetch`. The request shape is the one that transcribed Ep 0003 and Ep 0004, but a change at OpenRouter would show up in use first |
 | `formats/tech-demo.mjs` renders cue clips by running `npm --prefix hyperframes` | That project did not move. The format builds an edit, but its animated cues do not render yet |
 | `lib/caption-fixes.mjs` ships one channel's ASR fixes as the default | "cloud code" becomes "Claude Code" for everybody. Defaults should come from the project's own words |

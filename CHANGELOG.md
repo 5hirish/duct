@@ -24,8 +24,42 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.9.0] — unreleased
+
+Editor Studio turns a recording into a finished video. Duct reads what you
+said, marks what to cut and why, and your own computer renders the video once
+you press Apply. Chats answer a quick question quickly, Home says what needs
+you, and you can point at any part of a report to have it fixed.
+
 ### Added
 
+- **Editor Studio: cut a recording by reading it** (#599). Pick a recording
+  from a folder on your computer and how hard to cut: light, medium or heavy.
+  Duct transcribes it and strikes through the fillers, retakes, false starts,
+  habit words, stumbles and early sign-offs it would remove, each with its
+  kind. Click a phrase to keep it, pick more words to cut, or switch a whole
+  kind off. Nothing is cut until you press Apply, and your recording is never
+  changed. You need the desktop app, an OpenRouter key for the transcript and
+  a model for the cuts. It works best on recordings in English.
+- **Your computer renders the video.** The finished file is saved beside the
+  recording, with its sound evened out. The video never goes to Duct. To
+  transcribe, its audio goes to the speech model on your own key, and the
+  words go to the model you picked.
+- **The title, description, chapters and tags come with it.** Duct writes
+  three titles, a description and tags from what is still said after the cuts,
+  each with a copy button. Chapters are checked against what YouTube accepts.
+- **Publish to YouTube from Editor Studio.** With Zernio connected, the
+  finished video goes from your computer to the scheduler and on to your
+  channel. It starts as Private until you choose otherwise, and Duct asks
+  before it sends the first file from a folder.
+- **A new recording is offered when it lands.** Record with any app into a
+  folder Duct watches, and Editor Studio shows the new take the next time you
+  open it, with "Edit it" one click away.
+- **Comment on any part of a report.** Press Comment, click the part you mean
+  and say what is wrong. Duct answers there, about the data in that part.
+- **A report for the question you asked.** When none of the built-in reports
+  answers it, Duct builds one in the chat. "Refresh weekly" runs the same
+  report again with new numbers.
 - **Attach a folder in Content Studio.** In the desktop app Duct reads the
   notes in a folder you attach, and brings a picture or an MP4 from it into the
   post. Where a photo was taken is removed before it is saved.
@@ -48,9 +82,25 @@ published without one. The same script, with no arguments, holds
   own permission, which Duct never asked for. Connecting now asks for it too.
   If you connected Tag Manager before, reconnect it once before publishing
   from Duct; staging a tag and rolling a publish back need nothing new.
+- **An answer shows its last words at once.** In the desktop app and Safari
+  the end of an answer could stay hidden for up to 15 seconds.
+- **Clients under a Google Ads manager account can be picked.** Duct used to
+  list only the manager, which Google refuses to report on.
+- **A change that cannot be applied is never put in front of you.** Duct fixes
+  the proposal first, and fills in the account this project already uses.
+- **Disconnecting your last Google tool also removes Duct from your Google
+  account.** Before, Google went on listing Duct with every permission.
 
 ### Changed
 
+- **A quick question gets a quick answer.** Ask for one figure and Duct pulls
+  it and says which dates and source it came from, without writing a brief
+  first. A new chat thinks at Balanced unless you chose another setting.
+- **Home is three lists**: what needs you, what is up next, and what is done.
+- **A change to approve shows before and after.** The review screen leads with
+  what will change, says why Duct suggests it, and lets you untick any part.
+- **The work behind an answer folds to one line** once the answer is there,
+  and opens again when you click it.
 - **The chat has no header any more.** The bar above it named the page, the
   mode and a state that nearly always read "Ready". Now the chat says what is
   happening only while something is: working, reconnecting, or waiting for you.
