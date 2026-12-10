@@ -154,8 +154,8 @@ primary breakpoint, 640/600 for tool internals. The checkable residue:
 
 ## Accent variants — one override, not a repaint
 
-Landing experiments re-tint the accent (blue on `/for-paid-ads` and the
-tools, green on `/for-organic-growth`, terracotta on `/seo-audit`). Three
+Landing experiments re-tint the accent (blue on the tools, terracotta on
+`/seo-audit`). Three
 strategies coexist today; only one is right:
 
 **Redefine `--orange` and `--orange-h` in the page's inline `<style>` —
@@ -224,8 +224,9 @@ Rules, checkable in review:
 - **The founder test**: would you say it out loud? "Join growth
   intelligence beta" fails it; "That's me — download Duct ↓" (the
   site's best CTA — canonical for audience-fit sections) passes.
-- **Don't reuse a headline template thrice.** The three `for-*` pages run
-  "Built for X who *move fast*" with a swapped noun — the third copy of a
+- **Don't reuse a headline template thrice.** The three `for-*` pages
+  (retired in #708) ran "Built for X who *move fast*" with a swapped noun —
+  the third copy of a
   headline is a template, and templates read as generated. Each experiment
   earns its own line.
 - **First two words carry the meaning** (NN/g): "Google Ads settings",
@@ -248,7 +249,7 @@ Rules, checkable in review:
   the words — concise text is the most measurable usability win there is
   (NN/g), and visitors read ~28% of them.
 - **Break the uniform grid.** The home page runs four consecutive
-  equal-cell grids and the `for-*` pages three more; nothing is ever
+  equal-cell grids; nothing is ever
   featured, sized up, or pulled out of line. Slop reads as "every element
   the same weight" — give each page one deliberately heavier element (the
   hero brief-card mock is the model) and let one card in a grid be wider

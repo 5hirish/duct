@@ -48,7 +48,7 @@ msgid ""
 "A long sandy beach and green headlands on the Asturias coast, in the north of Spain, under a clear sky"
 msgstr "スペイン北部、アストゥリアス海岸の長い砂浜と緑の岬、澄んだ空の下"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "About"
 msgstr "について"
 
@@ -132,7 +132,7 @@ msgid ""
 msgstr ""
 "ご自身のキー、または既にご契約中のChatGPTプランがあれば無料で使用できます。役立ったらリポジトリにスターを、問題があればIssueを作成してください。"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "ホーム"
 
@@ -180,7 +180,7 @@ msgid ""
 "Plan posts on a board and publish to nine networks. The results come back to each card."
 msgstr "ボード上で投稿を計画し、9つのネットワークに公開します。結果は各カードに反映されます。"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Privacy Policy"
 msgstr "プライバシーポリシー"
 
@@ -193,7 +193,7 @@ msgstr "プロダクトマネージャー兼エンジニア。フィンテック
 msgid "Read it, run it, break it."
 msgstr "読んで、動かして、試してみてください。"
 
-#: about.html for-organic-growth.html
+#: about.html
 msgid "SEO audit"
 msgstr "SEO監査"
 
@@ -206,7 +206,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Ductのメンテナー、Shirish Kadam"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "コンテンツへスキップ"
 
@@ -218,7 +218,7 @@ msgstr "そこで、私はそれらを接続しました"
 msgid "Star on GitHub →"
 msgstr "GitHubでスターを付ける →"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Terms of Service"
 msgstr "利用規約"
 
@@ -717,7 +717,7 @@ msgstr "基準"
 msgid "Docs, email and the web"
 msgstr "ドキュメント、メール、ウェブ"
 
-#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Ductをダウンロード ↓"
 
@@ -765,7 +765,7 @@ msgstr "Claudeができるその他のこと：ドキュメント、調査、コ
 msgid "Explain why a number moved"
 msgstr "数値が変動した理由を説明"
 
-#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
+#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -1445,7 +1445,7 @@ msgstr "上記のアドレスを、1つのコマンドまたは設定の1行と�
 msgid "Press Connect. In your browser, choose what it can do, then click Allow."
 msgstr "Connectを押します。ブラウザで実行可能な操作を選択し、Allowをクリックします。"
 
-#: connect-agent.html
+#: connect-agent.html seo-audit.html
 msgid "Questions"
 msgstr "質問"
 
@@ -1994,12 +1994,12 @@ msgid ""
 msgstr "ローマの敷居のモザイク：水の向こうに開いたアーチ型の戸口があり、「SALVE」と刻まれています"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html
+#: download.html
 msgid ""
 "A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
 msgstr "変更セットカード：1つのキャンペーンを一時停止、ガードレールによってブロックされた1つの変更、拒否ボタンと適用ボタン"
 
-#: download.html for-product-intelligence.html
+#: download.html
 msgid "Acts, with your approval"
 msgstr "あなたの承認を得て実行します"
 
@@ -2186,7 +2186,7 @@ msgid ""
 msgstr "Duct デスクトップアプリ：左側には承認待ちの変更セット、右側には作成されたブリーフが表示されたインサイトセッション"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html
+#: download.html
 msgid ""
 "The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
 msgstr "メモリタイムライン：CPA目標、決定、イベント、および今週エージェントが学習した内容"
@@ -2228,7 +2228,7 @@ msgstr "ユニバーサル · AppleシリコンとIntel"
 msgid "Using the desktop app"
 msgstr "デスクトップアプリを使用する"
 
-#: download.html seo-audit.html
+#: download.html
 msgid "What you get"
 msgstr "得られるもの"
 
@@ -2282,927 +2282,6 @@ msgstr "aptベースのディストリビューション"
 #: download.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
 msgid "macOS, Windows and Linux · Free · No credit card"
 msgstr "macOS、Windows、Linux · 無料 · クレジットカード不要"
-
-#: for-organic-growth.html
-msgid "\"ai interior design\" — position 14, rising"
-msgstr "「ai interior design」— 14位、上昇中"
-
-#: for-organic-growth.html
-msgid "12 fixes"
-msgstr "12個の修正"
-
-#: for-organic-growth.html for-paid-ads.html
-msgid "20–200 person SaaS"
-msgstr "20〜200人規模のSaaS"
-
-#: for-organic-growth.html
-msgid "41% of visitors to that page rage-click the CTA"
-msgstr "そのページの訪問者の41%がCTAをレイジクリックしています"
-
-#: for-organic-growth.html for-product-intelligence.html
-msgid "500+ with dedicated analysts"
-msgstr "500人以上、専任アナリストがいる場合"
-
-#: for-organic-growth.html
-msgid "<0></0> Organic growth beta · Free & open source"
-msgstr "<0></0> オーガニック成長ベータ · 無料＆オープンソース"
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/> After Duct</0> Rising keyword → low-KD gap → missing content → conversion drop. One story, automatically connected."
-msgstr ""
-"<0><1/> Duct導入後</0> 上昇キーワード → 低KDギャップ → コンテンツ不足 → コンバージョン低下。一つのストーリーとして自動的に接続されます。"
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> Search Console flagged a query climbing into positions 4–8 three weeks ago. Nothing in the content calendar knows."
-msgstr "<0><1/></0> 3週間前、Search Consoleが4〜8位に上昇中のクエリを検出しました。コンテンツカレンダーはそれを知りません。"
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> Search Console shows impressions up. GA4 says trial signups are flat. You don't know which content is actually converting."
-msgstr ""
-"<0><1/></0> Search Consoleではインプレッションが増加しています。GA4ではトライアル登録が横ばいで、どのコンテンツが実際にコンバージョンしているのか分かりません。"
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> You spend Monday mornings pulling rank data, session stats and content metrics by hand, just to decide what to work on."
-msgstr "<0><1/></0> 毎週月曜日の朝、ランキングデータ、セッション統計、コンテンツ指標を手作業で集めて、ようやく何に取り組むかを決めています。"
-
-#: for-organic-growth.html
-msgid "<0>High</0>63 images without alt text"
-msgstr "<0>高</0>altテキストのない画像が63枚"
-
-#: for-organic-growth.html
-msgid "<0>High</0>Duplicate titles on 14 pages"
-msgstr "<0>高</0>14ページでタイトルが重複"
-
-#: for-organic-growth.html
-msgid "<0>Medium</0>No canonical on tagged URLs"
-msgstr "<0>中</0>タグ付きURLにcanonicalなし"
-
-#: for-organic-growth.html
-msgid "A doc, a design tool, and five upload boxes."
-msgstr "ドキュメント、デザインツール、そして5つのアップロードボックス。"
-
-#: for-organic-growth.html
-msgid "A paid crawler, a spreadsheet, a consultant."
-msgstr "有料クローラー、スプレッドシート、コンサルタント。"
-
-#: for-organic-growth.html
-msgid "A site needs a look before the next sprint."
-msgstr "次のスプリントの前にサイトを確認する必要があります。"
-
-#: for-organic-growth.html
-msgid "A week of content on a board"
-msgstr "ボード上の1週間のコンテンツ"
-
-#. img alt
-#: for-organic-growth.html
-msgid "A week of posts on a board: two published, one drafted, two planned"
-msgstr "ボード上の1週間の投稿：2件公開済み、1件下書き、2件計画済み"
-
-#: for-organic-growth.html
-msgid ""
-"An open-source AI agent that reads Google Search Console, GA4, Tag Manager, Microsoft Clarity and Mixpanel together. Ask which content is converting and it answers with the pages to update and the queries to target; a free SEO audit runs on any URL without an account; and Content Studio plans, drafts and publishes the week's posts."
-msgstr ""
-"Google Search Console、GA4、Tag Manager、Microsoft Clarity、Mixpanelをまとめて読み込むオープンソースのAIエージェント。どのコンテンツがコンバージョンしているかを尋ねると、更新すべきページとターゲットとすべきクエリを回答します。無料のSEO監査はアカウントなしで任意のURLで実行でき、Content Studioは週の投稿を計画、下書き、公開します。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Approve the change"
-msgstr "変更を承認する"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Ask the question"
-msgstr "質問する"
-
-#. meta description
-#. meta og:description
-#: for-organic-growth.html
-msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board."
-msgstr ""
-"どのコンテンツがコンバージョンしているか尋ねてください。DuctはSearch Console、GA4、Clarityをまとめて読み込み、任意のURLを無料で監査し、週の投稿をボード上で計画します。"
-
-#: for-organic-growth.html
-msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
-msgstr ""
-"どのコンテンツがコンバージョンにつながるか尋ねます。DuctはSearch Console、GA4、Clarityをまとめて読み込み、任意のURLを無料で監査し、週の投稿をボードで計画します。オープンソース、AGPL。"
-
-#: for-organic-growth.html
-msgid "Blog → trial CVR dropped to 1.4% this month"
-msgstr "ブログ → トライアルCVRが今月1.4%に低下"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Connect your stack"
-msgstr "スタックを接続する"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Connect. Ask. <0>Approve.</0>"
-msgstr "接続。質問。<0>承認。</0>"
-
-#: for-organic-growth.html for-product-intelligence.html
-msgid "Connects to the tools you already use"
-msgstr "既にお使いのツールに接続します"
-
-#: for-organic-growth.html
-msgid "Content Strategist"
-msgstr "コンテンツストラテジスト"
-
-#. img alt
-#: for-organic-growth.html
-msgid ""
-"Content Studio drafting a carousel: the agent's progress and its note on the left, the first slide rendered on the right with the approve button under it"
-msgstr "Content Studioがカルーセルを下書き中：左側にエージェントの進捗とメモ、右側に最初のスライドがレンダリングされ、その下に承認ボタンがあります"
-
-#: for-organic-growth.html
-msgid ""
-"Content Studio drafts the post from the plan, renders the first slide so you can see the look, and waits for a yes before it makes the rest."
-msgstr "Content Studioは計画から投稿を下書きし、最初のスライドをレンダリングして見た目を確認できるようにし、承認を待ってから残りの作成を行います。"
-
-#: for-organic-growth.html
-msgid ""
-"Content Studio plans the week on a board, drafts each post with its slides, and publishes to nine networks. The numbers come back to the card."
-msgstr "Content Studioはボード上で週の計画を立て、各投稿をスライド付きで下書きし、9つのネットワークに公開します。数値はカードに戻されます。"
-
-#: for-organic-growth.html
-msgid "Does Duct store my SEO data or share it with third parties?"
-msgstr "Ductは私のSEOデータを保存したり、第三者と共有したりしますか？"
-
-#: for-organic-growth.html
-msgid "Duct for Organic Growth"
-msgstr "オーガニックグロース向けDuct"
-
-#. meta og:title
-#. meta twitter:title
-#: for-organic-growth.html
-msgid "Duct for SEO and content teams — AI agent for organic growth"
-msgstr "SEOおよびコンテンツチーム向けDuct — オーガニックグロースのためのAIエージェント"
-
-#: for-organic-growth.html
-msgid ""
-"Duct reads Search Console, GA4 and Clarity together, names the pages to update and the queries to target, audits any URL for free, and plans the week’s posts on a board."
-msgstr ""
-"DuctはSearch Console、GA4、Clarityをまとめて読み込み、更新すべきページと狙うべきクエリを示し、任意のURLを無料で監査し、週の投稿をボード上で計画します。"
-
-#: for-organic-growth.html
-msgid ""
-"Duct stores the reports it generates for you and the data needed to produce them, so briefs stay comparable week to week. It never sells your data or shares it with third parties for their own purposes. Data in transit is encrypted via TLS, OAuth tokens are encrypted at rest and never exposed to the browser, and you can delete your data at any time."
-msgstr ""
-"Ductは、生成したレポートとそれらを生成するために必要なデータを保存するため、ブリーフは毎週比較可能です。お客様のデータを販売したり、第三者と彼らの目的のために共有したりすることはありません。転送中のデータはTLSで暗号化され、OAuthトークンは保存時に暗号化され、ブラウザに公開されることはなく、お客様はいつでもデータを削除できます。"
-
-#: for-organic-growth.html
-msgid "Enterprise SEO Team"
-msgstr "エンタープライズSEOチーム"
-
-#: for-organic-growth.html
-msgid "For SEO and content teams"
-msgstr "SEOおよびコンテンツチーム向け"
-
-#: for-organic-growth.html for-paid-ads.html
-msgid "Founding Marketer"
-msgstr "創業マーケター"
-
-#: for-organic-growth.html
-msgid ""
-"Free during beta · No credit card · For growth teams at 20–200 person companies"
-msgstr "ベータ期間中は無料・クレジットカード不要・20〜200人規模の企業の成長チーム向け"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
-msgstr ""
-"ご自身のキーがあれば、常に無料です。DuctはAGPLライセンスです。モデルプロバイダーに直接支払うか、既にお持ちのChatGPTプランでサインインしてください。後日提供される有料プランでは、キーを保持したくないチーム向けにモデルがバンドルされます。現在オープンなものは何も有料化されません。<0>費用がかかるもの</0>はオープンソースページに明記されています。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
-msgstr ""
-"常に独自のキーで無料です。DuctはAGPLライセンスです。モデルプロバイダーに直接支払うか、既存のChatGPTプランでサインインします。後日、キーを保持したくないチーム向けにモデルをバンドルした有料プランが提供されますが、現在オープンなものはその背後に移動しません。費用がかかるものはオープンソースページに明記されています。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html tools/weekly-brief-template.html
-msgid "Frequently asked <0>questions</0>"
-msgstr "よくある<0>質問</0>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Great fit"
-msgstr "最適"
-
-#: for-organic-growth.html
-msgid "Growth Marketer"
-msgstr "グロースマーケター"
-
-#: for-organic-growth.html
-msgid "How does Duct connect to my SEO and content tools?"
-msgstr "Ductは私のSEOおよびコンテンツツールにどのように接続しますか？"
-
-#: for-organic-growth.html
-msgid "How is Duct different from using Search Console directly?"
-msgstr "DuctはSearch Consoleを直接使用する場合とどう違いますか？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html partials/nav-blog.html partials/nav-changelog.html
-msgid "How it works"
-msgstr "仕組み"
-
-#: for-organic-growth.html
-msgid "HubSpot (content)"
-msgstr "HubSpot (コンテンツ)"
-
-#: for-organic-growth.html
-msgid ""
-"It reads Search Console, GA4 and Clarity together and answers which cluster earns trials, with the pages to update first."
-msgstr ""
-"Search Console、GA4、Clarityを連携して読み取り、どのクラスターがトライアルを獲得しているか、最初に更新すべきページとともに回答します。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Not yet"
-msgstr "まだです"
-
-#: for-organic-growth.html
-msgid ""
-"OAuth for Search Console, GA4 and Tag Manager; a pasted read key for Clarity and Mixpanel. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"Search Console、GA4、Tag ManagerはOAuthで、ClarityとMixpanelは読み取り用キーを貼り付けて接続します。レポートには読み取りアクセスのみが必要です。手動でエクスポートされるものはありません。"
-
-#. img alt
-#: for-organic-growth.html
-msgid ""
-"One question and its answer: which content converts, read from Search Console, GA4 and Clarity, with the pages to update first"
-msgstr ""
-"一つの質問とその答え：どのコンテンツがコンバージョンにつながるか、Search Console、GA4、Clarityから読み取り、最初に更新すべきページとともに"
-
-#. meta twitter:description
-#: for-organic-growth.html
-msgid ""
-"Open-source AI agent for SEO and content teams: Search Console, GA4 and Clarity read together, a free audit, a content plan."
-msgstr ""
-"SEOおよびコンテンツチーム向けのオープンソースAIエージェント：Search Console、GA4、Clarityを連携して読み取り、無料の監査、コンテンツプランを提供します。"
-
-#: for-organic-growth.html
-msgid "Owns SEO + content pipeline"
-msgstr "SEO + コンテンツパイプラインを管理"
-
-#: for-organic-growth.html
-msgid ""
-"Pages losing rankings and the query they lost, clusters that earn trials versus clusters that only earn traffic, technical fixes from the audit in priority order, and the posts worth making next. Each one names its sources, and when the action is a change in a connected tool, it arrives as a change set you approve."
-msgstr ""
-"ランキングを失っているページと失ったクエリ、トライアルを獲得するクラスターとトラフィックのみを獲得するクラスター、監査からの技術的な指摘事項を優先順位順に、次に作成すべき投稿。それぞれが情報源を明記し、接続されたツールでの変更がアクションである場合、承認する変更セットとして提供されます。"
-
-#: for-organic-growth.html
-msgid ""
-"Paste the URL. No account. The fixes come back in priority order, with the page each one lives on."
-msgstr "URLを貼り付けてください。アカウントは不要です。修正は優先順位順に、それぞれの修正が適用されるページとともに返されます。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Perfect fit"
-msgstr "最適なソリューション"
-
-#: for-organic-growth.html
-msgid "Q1 plan — none of these queries covered"
-msgstr "Q1計画 — これらのクエリはどれもカバーされていません"
-
-#: for-organic-growth.html
-msgid ""
-"Search Console knows the query and the position. It does not know whether the click became a trial. Duct reads Search Console, GA4, Clarity and Mixpanel together, so you get the pages to update and the queries to target, ranked by what they earn rather than where they rank."
-msgstr ""
-"Search Consoleはクエリと掲載順位を知っています。そのクリックがトライアルにつながったかどうかは知りません。DuctはSearch Console、GA4、Clarity、Mixpanelをまとめて読むので、更新すべきページと狙うべきクエリが、順位ではなく実際の成果の順に並びます。"
-
-#: for-organic-growth.html
-msgid "Search Console says impressions are up. GA4 says trials are flat."
-msgstr "Search Consoleではインプレッションが増加していると表示されます。GA4ではトライアルが横ばいだと表示されます。"
-
-#: for-organic-growth.html
-msgid ""
-"Search Console, GA4 and Tag Manager connect with OAuth in one click. Clarity, Mixpanel and Stripe take a key you paste once. About ten minutes for the whole stack, then ask which content converts. The free audit needs nothing connected at all."
-msgstr ""
-"Search Console, GA4, Tag ManagerはOAuthでワンクリック接続します。Clarity, Mixpanel, Stripeはキーを一度貼り付けるだけです。全ての接続に約10分かかり、その後、どのコンテンツがコンバージョンにつながるか尋ねてください。無料の監査には何も接続する必要はありません。"
-
-#: for-organic-growth.html
-msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
-msgstr "本当にコンバージョンするコンテンツが見える。<0/><1>その場で直せる。</1>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Star on GitHub"
-msgstr "GitHubでスターを付ける"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "That's me — download Duct ↓"
-msgstr "それが私です — Ductをダウンロード ↓"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "The Problem"
-msgstr "課題"
-
-#: for-organic-growth.html
-msgid "The growth lead who owns <0>organic</0> without a dedicated SEO team"
-msgstr "専任のSEOチームなしで<0>オーガニック</0>を担当するグロースリード"
-
-#: for-organic-growth.html
-msgid "The week’s posts are due and the plan is in three places."
-msgstr "今週の投稿の締め切りが迫っており、計画は3箇所に散らばっています。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Today"
-msgstr "現状"
-
-#: for-organic-growth.html
-msgid "Two exports, a pivot table, and a guess about which cluster to feed."
-msgstr "2つのエクスポート、ピボットテーブル、そしてどのクラスターに注力すべきかについての推測。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Type it the way you would ask a colleague. Duct reads every connected tool for it, shows the sources, and a second agent re-checks the numbers before you see them."
-msgstr ""
-"同僚に尋ねるように入力してください。Ductは接続されているすべてのツールから情報を読み取り、情報源を表示し、別のエージェントが数値を確認してから表示します。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Wearing many hats"
-msgstr "複数の役割を兼任"
-
-#: for-organic-growth.html
-msgid "What does Duct for organic growth cost?"
-msgstr "オーガニックグロース向けDuctの費用はいくらですか？"
-
-#: for-organic-growth.html
-msgid "What is Duct for organic growth?"
-msgstr "オーガニックグロース向けDuctとは何ですか？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "What it does"
-msgstr "機能"
-
-#: for-organic-growth.html
-msgid "What it does for <0>organic.</0>"
-msgstr "<0>オーガニック</0>向け機能"
-
-#: for-organic-growth.html
-msgid "What kind of actions does Duct recommend?"
-msgstr "Ductはどのようなアクションを推奨しますか？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "When"
-msgstr "時期"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"When the answer is a change, it arrives as a change set with a preview and a guardrail check. Apply it, or don’t. It remembers either way."
-msgstr "回答が変更である場合、プレビューとガードレールチェック付きの変更セットとして提供されます。適用するかどうかは自由です。どちらの場合も記憶されます。"
-
-#: for-organic-growth.html
-msgid "Which content actually converts?"
-msgstr "実際にコンバージョンにつながるコンテンツはどれですか？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Who It's For"
-msgstr "対象者"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "With Duct"
-msgstr "Ductを使用すると"
-
-#: for-organic-growth.html
-msgid ""
-"You don't have a content ops team. You don't have time for weekly rank reports. You need the full organic picture, fast — and you need it to tell you what to do next."
-msgstr "コンテンツ運用チームがない。毎週のランキングレポートに時間を割けない。オーガニックの全体像を素早く把握し、次にとるべき行動を知る必要があります。"
-
-#: for-organic-growth.html
-msgid ""
-"You have content, rankings, and traffic data.<0/>But no one is turning it into <1>weekly decisions.</1>"
-msgstr "コンテンツ、ランキング、トラフィックデータはあります。<0/>しかし、誰もそれを<1>毎週の意思決定</1>に変えていません。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "no connection"
-msgstr "接続なし"
-
-#: for-organic-growth.html
-msgid "yoursite.com"
-msgstr "yoursite.com"
-
-#: for-paid-ads.html
-msgid "3 deals closed from paid this week"
-msgstr "今週、有料広告から3件の取引が成立しました"
-
-#: for-paid-ads.html
-msgid "500+ with dedicated agency"
-msgstr "専門代理店で500以上"
-
-#: for-paid-ads.html
-msgid "<0></0> Paid ads beta · Free & open source"
-msgstr "<0></0> 有料広告ベータ版 · 無料＆オープンソース"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/> After Duct</0> Meta CPA spike was audience overlap with Google — excluding existing Google converters cut Meta CPA by 24%."
-msgstr ""
-"<0><1/> Duct導入後</0> MetaのCPA急増はGoogleとのオーディエンス重複が原因でした — 既存のGoogleコンバーターを除外することでMetaのCPAは24%削減されました。"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> A campaign that crushed it last month is tanking now. You don't know if it's the creative, the audience, or the algorithm."
-msgstr "<0><1/></0> 先月大成功したキャンペーンが今では低迷しています。クリエイティブ、オーディエンス、アルゴリズムのどれが原因か分かりません。"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> Google says ROAS is up. Meta says CPA spiked. Your spreadsheet says something else entirely. You don't know which to trust."
-msgstr ""
-"<0><1/></0> GoogleはROASが上がったと言い、MetaはCPAが急増したと言います。スプレッドシートは全く別のことを示しています。どれを信じればよいか分かりません。"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> You spend four hours every week pulling CSVs from three platforms to build a report that's already stale by Monday."
-msgstr "<0><1/></0> 毎週4時間かけて3つのプラットフォームからCSVを抽出し、月曜日にはすでに古くなっているレポートを作成しています。"
-
-#: for-paid-ads.html
-msgid ""
-"A spreadsheet shows you what happened. Duct tells you why, and what to do about it. It reads Google Ads, Meta and Apple Search Ads next to GA4 and Stripe, so a campaign that looks efficient on ROAS and terrible on retention gets named, with the pause or the budget move ready to approve."
-msgstr ""
-"スプレッドシートは何が起きたかを示します。Ductはその理由と、何をすべきかを伝えます。Google Ads、Meta、Apple Search AdsをGA4やStripeと並べて読むので、ROASでは効率的に見えてもリテンションでは最悪なキャンペーンが名指しされ、停止や予算の移動をすぐに承認できる状態で届きます。"
-
-#: for-paid-ads.html
-msgid ""
-"About ten minutes for the whole stack. Google Ads, GA4 and Search Console connect with OAuth in one click. Meta, Apple Search Ads, OpenAI Ads, Stripe and RevenueCat take a read-only key you paste once. Then ask your first question; there is no report to wait for."
-msgstr ""
-"スタック全体で約10分です。Google Ads、GA4、Search ConsoleはワンクリックのOAuthで接続します。Meta、Apple Search Ads、OpenAI Ads、Stripe、RevenueCatは、読み取り専用キーを一度貼り付けるだけです。あとは最初の質問をしてください。レポートを待つ必要はありません。"
-
-#. img alt
-#: for-paid-ads.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
-msgid ""
-"An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
-msgstr ""
-"インサイトセッション：広告予算がどこで漏れているかを尋ねると、エージェントはすべてのキャンペーンをCPA目標に対して評価し、一時停止、2つの除外キーワード、予算増額を提案し、右側に支出ブリーフを作成します"
-
-#: for-paid-ads.html
-msgid ""
-"An open-source AI agent that reads Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 and Stripe together. Ask why CPA moved and it answers across platforms with its sources; when the answer is a pause, a negative or a budget change, it proposes the change set and applies it only when you approve."
-msgstr ""
-"Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Stripeをまとめて読み取るオープンソースのAIエージェントです。CPAが動いた理由を尋ねると、プラットフォームを横断して出典付きで答えます。答えが一時停止、除外キーワード、予算変更であれば変更セットを提案し、あなたが承認したときにだけ適用します。"
-
-#: for-paid-ads.html
-msgid ""
-"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and applies them when you approve. The one over the guardrail waits for you."
-msgstr ""
-"予算がどこで漏れているか尋ねてください。DuctはすべてのキャンペーンをCPA目標に対して評価し、一時停止、除外キーワード、予算の変更を提案し、お客様が承認した場合に適用します。ガードレールを超えた変更は、お客様が確認するまで保留されます。"
-
-#: for-paid-ads.html
-msgid "Ask why CPA moved"
-msgstr "CPAが変動した理由を尋ねる"
-
-#. meta description
-#. meta og:description
-#: for-paid-ads.html
-msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve."
-msgstr ""
-"CPAが動いた理由を尋ねてください。DuctはGoogle Ads、Meta、Apple Search Ads、GA4、Stripeをまとめて読み取り、一時停止や予算の移動を提案し、あなたが承認すると適用します。"
-
-#: for-paid-ads.html
-msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
-msgstr ""
-"CPAが変動した理由を尋ねます。DuctはGoogle Ads、Meta、Apple Search Ads、GA4、Stripeをまとめて読み込み、一時停止または変更を提案し、承認すると適用します。オープンソース、AGPL。"
-
-#: for-paid-ads.html
-msgid "CPA jumped and four platforms each have a theory."
-msgstr "CPAが急上昇し、4つのプラットフォームそれぞれが独自の説を持っています。"
-
-#: for-paid-ads.html
-msgid "CPA spiked 18% same week"
-msgstr "同週にCPAが18%急増"
-
-#: for-paid-ads.html
-msgid "CSVs from Google, Meta and Apple, merged by hand on Friday."
-msgstr "Google、Meta、AppleからのCSVを金曜日に手動で結合しました。"
-
-#: for-paid-ads.html
-msgid "Connects to the platforms you already run"
-msgstr "既にお使いのプラットフォームに接続します"
-
-#: for-paid-ads.html
-msgid "Does Duct modify anything in my ad accounts?"
-msgstr "Ductは私の広告アカウントで何かを変更しますか？"
-
-#: for-paid-ads.html
-msgid "Duct for Paid Ads"
-msgstr "有料広告向けDuct"
-
-#. meta og:title
-#. meta twitter:title
-#: for-paid-ads.html
-msgid "Duct for performance marketers — AI agent for paid ads"
-msgstr "パフォーマンスマーケター向けDuct — 有料広告のためのAIエージェント"
-
-#: for-paid-ads.html
-msgid "Enterprise Media Buyer"
-msgstr "エンタープライズメディアバイヤー"
-
-#: for-paid-ads.html
-msgid "For performance marketers"
-msgstr "パフォーマンスマーケター向け"
-
-#: for-paid-ads.html
-msgid ""
-"Free during beta · No credit card · For performance marketers at 20–200 person companies"
-msgstr "ベータ期間中は無料 · クレジットカード不要 · 従業員20～200名の企業のパフォーマンスマーケター向け"
-
-#: for-paid-ads.html
-msgid "Growth Lead"
-msgstr "グロースリード"
-
-#: for-paid-ads.html
-msgid ""
-"How is Duct different from building cross-platform ad reports in spreadsheets or dashboards?"
-msgstr "Ductは、スプレッドシートやダッシュボードでクロスプラットフォームの広告レポートを作成するのとどう違うのですか？"
-
-#: for-paid-ads.html
-msgid "How long does it take to connect my ad platforms to Duct?"
-msgstr "広告プラットフォームをDuctに接続するのにどれくらい時間がかかりますか？"
-
-#: for-paid-ads.html
-msgid "How much does Duct for paid ads cost?"
-msgstr "有料広告向けDuctの費用はいくらですか？"
-
-#: for-paid-ads.html
-msgid "It lives in someone’s head until they are on holiday."
-msgstr "誰かが休暇を取るまで、それはその人の頭の中にあります。"
-
-#: for-paid-ads.html
-msgid ""
-"It reads Ads, GA4 and Stripe together, proposes the pause with the numbers, and applies it when you approve. A budget change over the guardrail stays blocked until you look."
-msgstr ""
-"広告、GA4、Stripeをまとめて読み取り、数値とともに一時停止を提案し、お客様が承認した場合に適用します。ガードレールを超えた予算変更は、お客様が確認するまでブロックされたままになります。"
-
-#: for-paid-ads.html
-msgid ""
-"Not unless you approve it. Duct reads your performance data to answer you, and reading needs read-only access alone. When it finds something worth acting on — a wasted-spend search term to add as a negative keyword, a campaign to pause — it proposes the change, shows you every affected item before and after, and applies it only once you approve. Every applied change is logged and reversible where the platform allows it. OAuth tokens are encrypted and stored server-side, and all data in transit is encrypted via TLS."
-msgstr ""
-"お客様が承認しない限り、変更は行いません。Ductはパフォーマンスデータを読み取って回答し、読み取りには読み取り専用アクセスだけで十分です。行動すべきこと（無駄な支出の検索語句をネガティブキーワードとして追加すること、一時停止するキャンペーンなど）を見つけた場合、変更を提案し、影響を受けるすべての項目を前後で表示し、お客様が承認した場合にのみ適用します。適用されたすべての変更はログに記録され、プラットフォームが許す範囲で元に戻せます。OAuthトークンは暗号化されてサーバー側に保存され、転送中のすべてのデータはTLSで暗号化されます。"
-
-#: for-paid-ads.html
-msgid ""
-"OAuth for Google Ads and GA4; a pasted read key for Meta, Apple Search Ads, OpenAI Ads and Stripe. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"Google AdsとGA4はOAuthで、Meta、Apple Search Ads、OpenAI Ads、Stripeは読み取り用キーを貼り付けて接続します。レポートには読み取りアクセスのみが必要です。手動でエクスポートされるものはありません。"
-
-#. img alt
-#: for-paid-ads.html
-msgid ""
-"One question and its answer: where the ads budget is leaking, read from Google Ads, GA4 and Stripe, with the campaign and the search terms named"
-msgstr "1つの質問とその答え：広告予算がどこで漏れているかをGoogle Ads、GA4、Stripeから読み取り、キャンペーンと検索語句を特定します"
-
-#: for-paid-ads.html
-msgid ""
-"One question, every platform read together, and an answer that cites which campaign, which cohort, and what to do."
-msgstr "1つの質問に対し、すべてのプラットフォームをまとめて読み取り、どのキャンペーン、どのコホート、そして何をすべきかを引用した回答を提供します。"
-
-#. meta twitter:description
-#: for-paid-ads.html
-msgid ""
-"Open-source AI agent for performance marketers: ads, analytics and revenue read together, the shift proposed, applied when you approve."
-msgstr "パフォーマンスマーケター向けオープンソースAIエージェント：広告、分析、収益をまとめて読み取り、変更を提案し、お客様が承認した場合に適用します。"
-
-#: for-paid-ads.html
-msgid "Owns paid + organic"
-msgstr "有料広告＋オーガニックを管理"
-
-#: for-paid-ads.html
-msgid "Pause the campaign that buys churners"
-msgstr "チャーンするユーザーを獲得しているキャンペーンを一時停止する"
-
-#: for-paid-ads.html
-msgid ""
-"Pausing a campaign, adding negative keywords, and moving a budget within the guardrail you set for the account. Each arrives as a change set with a preview; destructive changes are flagged, anything over a guardrail is blocked until a person looks, and every applied change can be rolled back."
-msgstr ""
-"キャンペーンの一時停止、除外キーワードの追加、アカウントに設定したガードレール内での予算移動。それぞれプレビュー付きの変更セットとして届きます。破壊的な変更はフラグが立てられ、ガードレールを超えるものは人が確認するまでブロックされ、適用されたすべての変更はロールバックできます。"
-
-#: for-paid-ads.html tools/weekly-brief-template.html
-msgid "Performance Marketer"
-msgstr "パフォーマンスマーケター"
-
-#: for-paid-ads.html
-msgid "ROAS is up and retention is down, in the same week."
-msgstr "ROASは上昇し、定着率は同じ週に低下しました。"
-
-#: for-paid-ads.html
-msgid "ROAS up 22% this week"
-msgstr "今週ROASが22%上昇"
-
-#: for-paid-ads.html
-msgid "Remembers the target and the August call"
-msgstr "目標と8月の通話を記憶しています"
-
-#: for-paid-ads.html
-msgid "See what your ad spend bought.<0/><1>Move it in the same moment.</1>"
-msgstr "広告費で何を得たかが見える。<0/><1>その場で予算を動かせる。</1>"
-
-#: for-paid-ads.html
-msgid ""
-"Targets, decisions and what it learned, on a timeline. The next proposal respects them without being told again."
-msgstr "目標、決定、学習した内容がタイムラインに表示されます。次回の提案は、再度指示することなくそれらを尊重します。"
-
-#: for-paid-ads.html
-msgid "The CPA target changed and the brand campaign was meant to stay untouched."
-msgstr "CPA目標が変更され、ブランドキャンペーンは手つかずのままであるべきでした。"
-
-#: for-paid-ads.html
-msgid "The marketer who owns <0>paid</0> without a data team"
-msgstr "データチームなしで<0>有料広告</0>を担当するマーケター"
-
-#: for-paid-ads.html
-msgid ""
-"The signal is in your platforms.<0/>But none of them <1>talk to each other.</1>"
-msgstr "シグナルはプラットフォーム内にあります。<0/>しかし、どれも<1>互いに連携していません。</1>"
-
-#: for-paid-ads.html
-msgid "Top creative CTR dropped 1.4%"
-msgstr "トップクリエイティブのCTRが1.4%低下しました"
-
-#: for-paid-ads.html
-msgid "What is Duct for paid ads?"
-msgstr "有料広告向けDuctとは？"
-
-#: for-paid-ads.html
-msgid "What it does for <0>paid.</0>"
-msgstr "<0>有料広告</0>向けにできること。"
-
-#: for-paid-ads.html
-msgid "What kind of changes can it make?"
-msgstr "どのような変更が可能ですか？"
-
-#: for-paid-ads.html
-msgid "You find out at the end of the quarter, from finance."
-msgstr "四半期末に財務部門から知らされます。"
-
-#: for-paid-ads.html
-msgid ""
-"You're running three platforms, reporting to a founder, and making budget calls without a proper attribution model. You need cross-channel clarity, not another dashboard."
-msgstr ""
-"3つのプラットフォームを運用し、創業者に報告し、適切なアトリビューションモデルなしで予算決定を行っています。必要なのはクロスチャネルの明確さであり、別のダッシュボードではありません。"
-
-#: for-product-intelligence.html
-msgid "20-200 person SaaS"
-msgstr "20〜200人規模のSaaS"
-
-#: for-product-intelligence.html
-msgid "32 tickets about onboarding friction"
-msgstr "オンボーディングの摩擦に関する32件のチケット"
-
-#: for-product-intelligence.html
-msgid "<0></0> Product intelligence beta · Free & open source"
-msgstr "<0></0> プロダクトインテリジェンス ベータ · 無料＆オープンソース"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/> After Duct</0> Retention drop → support spike → replay friction → release timing. One story, automatically connected."
-msgstr "<0><1/> Duct導入後</0> 定着率低下 → サポート急増 → 再生時の摩擦 → リリース時期。一つのストーリーが自動的に接続されます。"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> GrowthBook says the rollout hit 100%. HubSpot says confusion continues. Clarity shows users still getting stuck in the same flow."
-msgstr ""
-"<0><1/></0> GrowthBookはロールアウトが100%に達したと言っています。HubSpotは混乱が続いていると言っています。Clarityはユーザーが同じフローで立ち往生していることを示しています。"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> Mixpanel says feature use is steady. Clarity shows users rage-clicking through setup. You do not know which signal deserves priority."
-msgstr ""
-"<0><1/></0> Mixpanelは機能の使用が安定していると言っています。Clarityはユーザーが設定中に激しくクリックしていることを示しています。どのシグナルを優先すべきか分かりません。"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> You spend 3 hours a week manually aggregating data that should take 10 minutes."
-msgstr "<0><1/></0> 毎週3時間かけて、10分で済むはずの手動データ集計を行っています。"
-
-#: for-product-intelligence.html
-msgid "A Notion doc nobody re-reads before asking again."
-msgstr "誰も読み返さずに再度質問するNotionドキュメント。"
-
-#: for-product-intelligence.html
-msgid ""
-"A change set with a preview and a guardrail check. It applies when you press Apply, and not before."
-msgstr "プレビューとガードレールチェック付きの変更セット。適用ボタンを押すと適用され、それまでは適用されません。"
-
-#: for-product-intelligence.html
-msgid "A number moves on Monday and nobody knows why."
-msgstr "月曜日に数字が変動しても、誰も理由を知りません。"
-
-#: for-product-intelligence.html
-msgid ""
-"A short reply in the chat with the finding and the change it proposes, and a brief beside it: the numbers it used, the sources it read, and a checklist of what to do this week. Every number is re-checked by a second agent before it reaches you, and the brief is saved and versioned in the project."
-msgstr ""
-"チャットでの指摘事項と提案された変更、そしてその横にブリーフが表示されます。ブリーフには、使用された数値、参照された情報源、今週行うべきことのチェックリストが含まれます。すべての数値は、あなたに届く前に2番目のエージェントによって再確認され、ブリーフはプロジェクトに保存され、バージョン管理されます。"
-
-#: for-product-intelligence.html
-msgid "A ticket to engineering, or you do it by hand and forget to tell anyone."
-msgstr "エンジニアリングへのチケット、または手作業で行い、誰にも伝えるのを忘れる。"
-
-#. img alt
-#: for-product-intelligence.html
-msgid ""
-"An insights session: asked why activation dropped after the Android release, the agent names the day, the platform and the screen, proposes two GA4 key events, and writes the activation brief on the right"
-msgstr ""
-"インサイトセッション：Androidリリース後にアクティベーションが低下した理由を尋ねると、エージェントは日付、プラットフォーム、画面を特定し、2つのGA4キーイベントを提案し、右側にアクティベーションブリーフを作成します。"
-
-#: for-product-intelligence.html
-msgid ""
-"An open-source AI agent that reads Mixpanel, Microsoft Clarity, GrowthBook and GA4 together. Ask why activation dropped and it answers with the cause and its sources, proposes a change, applies it when you approve, and remembers the decision for next time."
-msgstr ""
-"Mixpanel, Microsoft Clarity, GrowthBook, GA4をまとめて読み込むオープンソースのAIエージェントです。アクティベーションが減少した理由を尋ねると、原因とそのソースを回答し、変更を提案し、承認すると適用し、次回の実行のためにその決定を記憶します。"
-
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads GA4, Clarity and Stripe either side of the release, names the screen, and proposes what to track so next week’s brief can prove the fix."
-msgstr ""
-"アクティベーションが低下した理由を尋ねます。Ductはリリース前後のGA4、Clarity、Stripeを読み取り、画面を特定し、来週のブリーフで修正を証明できるよう、何を追跡すべきかを提案します。"
-
-#. meta description
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, its sources and the change it proposes."
-msgstr ""
-"アクティベーションが低下した理由を尋ねます。DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み込み、原因、その情報源、提案する変更を回答します。"
-
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
-msgstr ""
-"アクティベーションが低下した理由を尋ねます。DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み込み、原因、情報源、提案する変更を回答します。オープンソース、AGPL。"
-
-#. meta og:description
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the fix it proposes."
-msgstr ""
-"アクティベーションが低下した理由を尋ねます。DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み取り、原因とその情報源を回答し、変更を提案し、承認すると適用し、次回の決定を記憶します。"
-
-#: for-product-intelligence.html
-msgid "Does Duct for product intelligence cost anything?"
-msgstr "プロダクトインテリジェンス向けDuctは費用がかかりますか？"
-
-#: for-product-intelligence.html
-msgid "Duct for Product Intelligence"
-msgstr "プロダクトインテリジェンス向けDuct"
-
-#. meta og:title
-#. meta twitter:title
-#: for-product-intelligence.html
-msgid "Duct for product teams — AI agent for product intelligence"
-msgstr "プロダクトチーム向けDuct — プロダクトインテリジェンスのためのAIエージェント"
-
-#: for-product-intelligence.html
-msgid ""
-"Duct reads Mixpanel, Clarity, GrowthBook and GA4 together, names the cause with its sources, and proposes the change. Nothing is applied until you approve it."
-msgstr ""
-"DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み、原因を情報源とともに示し、変更を提案します。承認するまで何も適用されません。"
-
-#: for-product-intelligence.html
-msgid "Enterprise Data Team"
-msgstr "エンタープライズデータチーム"
-
-#: for-product-intelligence.html
-msgid "For product teams"
-msgstr "プロダクトチーム向け"
-
-#: for-product-intelligence.html
-msgid "Founding PM"
-msgstr "創業期のPM"
-
-#: for-product-intelligence.html
-msgid "Free during beta · No credit card · For PMs at 20-200 person companies"
-msgstr "ベータ期間中は無料 · クレジットカード不要 · 従業員20～200名の企業PM向け"
-
-#: for-product-intelligence.html
-msgid ""
-"GA4 and Google Ads connect with OAuth in one click. Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat take a key you paste once. About ten minutes for the whole stack, then ask why the number moved."
-msgstr ""
-"GA4とGoogle AdsはOAuthでワンクリック接続します。Mixpanel, Clarity, GrowthBook, Stripe, RevenueCatはキーを一度貼り付けるだけです。全ての接続に約10分かかり、その後、なぜ数値が変動したのか尋ねてください。"
-
-#: for-product-intelligence.html tools/weekly-brief-template.html
-msgid "Growth PM"
-msgstr "グロースPM"
-
-#: for-product-intelligence.html
-msgid "How is Duct different from using Mixpanel dashboards directly?"
-msgstr "DuctはMixpanelのダッシュボードを直接使うのとどう違うのですか？"
-
-#: for-product-intelligence.html
-msgid "Is my product data safe with Duct?"
-msgstr "Ductで私のプロダクトデータは安全ですか？"
-
-#: for-product-intelligence.html
-msgid ""
-"It reads all of them for the one question and answers with the cause, the sources, and the change it proposes."
-msgstr "1つの質問に対し、それらすべてを読み込み、原因、情報源、提案する変更を回答します。"
-
-#: for-product-intelligence.html
-msgid ""
-"Mixpanel knows the funnel. It does not know what the session looked like, whether the experiment was on, or whether the account paid. Duct reads Mixpanel, Clarity, GrowthBook and Stripe together and names the cause, so what to ship next is a decision, not a hunch."
-msgstr ""
-"Mixpanelはファネルを知っています。セッションがどう見えたか、実験がオンだったか、アカウントが支払ったかは知りません。DuctはMixpanel、Clarity、GrowthBook、Stripeをまとめて読んで原因を特定するので、次に何をリリースするかは勘ではなく判断になります。"
-
-#: for-product-intelligence.html
-msgid "Next week’s question depends on last week’s call."
-msgstr "来週の質問は先週の会議次第です。"
-
-#: for-product-intelligence.html
-msgid ""
-"OAuth for GA4; a pasted read key for Mixpanel, Clarity and GrowthBook. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"GA4はOAuth、Mixpanel, Clarity, GrowthBookは貼り付けられた読み取りキーを使用します。レポートには読み取りアクセスのみが必要です。手動でエクスポートされるものはありません。"
-
-#: for-product-intelligence.html
-msgid "Onboarding fix — rolled out Tuesday"
-msgstr "オンボーディングの修正 — 火曜日に展開済み"
-
-#. img alt
-#: for-product-intelligence.html
-msgid ""
-"One question and its answer: why activation dropped, read from GA4, Clarity and Stripe, naming the day, the platform and the screen"
-msgstr "1つの質問とその回答：なぜアクティベーションが低下したのか、GA4、Clarity、Stripeから読み込み、日付、プラットフォーム、画面を特定します"
-
-#. meta twitter:description
-#: for-product-intelligence.html
-msgid ""
-"Open-source AI agent for product teams: Mixpanel, Clarity, GrowthBook and GA4 read together, the cause named, the fix proposed."
-msgstr ""
-"プロダクトチーム向けオープンソースAIエージェント：Mixpanel、Clarity、GrowthBook、GA4をまとめて読み込み、原因を特定し、修正を提案します。"
-
-#: for-product-intelligence.html
-msgid "Product Marketer"
-msgstr "プロダクトマーケター"
-
-#: for-product-intelligence.html
-msgid "Remembers the decision"
-msgstr "決定を記憶します"
-
-#: for-product-intelligence.html
-msgid "Replay shows 41% of users stall on teammate invite"
-msgstr "リプレイで判明：ユーザーの41%がチームメイト招待で滞留"
-
-#: for-product-intelligence.html
-msgid "Retention dropped 4% this week"
-msgstr "今週、リテンションが4%低下しました"
-
-#: for-product-intelligence.html
-msgid "See why the number moved.<0/><1>Fix it before the standup.</1>"
-msgstr "数字が動いた理由が見える。<0/><1>朝会の前に直せる。</1>"
-
-#: for-product-intelligence.html
-msgid ""
-"Targets, decisions and what it learned, on a timeline you can correct. The next answer starts from there."
-msgstr "目標、決定、学習内容を修正可能なタイムラインで。次の回答はそこから始まります。"
-
-#: for-product-intelligence.html
-msgid "The PM who owns <0>growth</0> without a data team"
-msgstr "データチームなしで<0>グロース</0>を担当するPM"
-
-#: for-product-intelligence.html
-msgid ""
-"The answer is already in your tools.<0/>But no one is <1>connecting the dots.</1>"
-msgstr "答えはすでにあなたのツールの中にあります。<0/>しかし、誰も<1>点と点をつないで</1>いません。"
-
-#: for-product-intelligence.html
-msgid "The answer is “mark that GA4 event” or “pause that campaign”."
-msgstr "答えは「そのGA4イベントをマークする」か「そのキャンペーンを一時停止する」です。"
-
-#: for-product-intelligence.html
-msgid "Three hours across Mixpanel, Clarity and GrowthBook, still a guess."
-msgstr "Mixpanel、Clarity、GrowthBookで3時間かけても、まだ推測の域を出ません。"
-
-#: for-product-intelligence.html
-msgid "Tracking feature launches"
-msgstr "機能リリースの追跡"
-
-#: for-product-intelligence.html
-msgid "What does an answer actually look like?"
-msgstr "実際の回答はどのようなものですか？"
-
-#: for-product-intelligence.html
-msgid "What is Duct for product intelligence?"
-msgstr "プロダクトインテリジェンスにおけるDuctとは？"
-
-#: for-product-intelligence.html
-msgid "What it does <0>for a PM.</0>"
-msgstr "<0>PMのために</0>できること。"
-
-#: for-product-intelligence.html
-msgid "What tools does Duct connect to, and how hard is setup?"
-msgstr "Ductはどのツールに接続しますか？また、セットアップはどのくらい難しいですか？"
-
-#: for-product-intelligence.html
-msgid "Why did activation drop?"
-msgstr "なぜアクティベーションが低下したのですか？"
-
-#: for-product-intelligence.html
-msgid ""
-"You don't have analysts to lean on. You don't have time for SQL. You need the full picture, fast — and you need it to be right."
-msgstr "頼れるアナリストはいません。SQLに時間を割く余裕もありません。全体像を素早く、そして正確に把握する必要があります。"
-
-#: for-product-intelligence.html
-msgid ""
-"Your data is encrypted in transit via TLS, and OAuth tokens are encrypted at rest and never exposed to the browser. Duct reads your tools to answer you and changes nothing in them unless you approve a specific change first. Access is scoped to the project members you invite, and you can disconnect a source or delete your data at any time."
-msgstr ""
-"お客様のデータはTLS経由で転送中に暗号化され、OAuthトークンは保存時に暗号化され、ブラウザに公開されることはありません。Ductは回答するためにツールを読み取りますが、特定の変更を最初に承認しない限り、ツール内の何も変更しません。アクセスは招待したプロジェクトメンバーに限定され、いつでも情報源の接続を解除したり、データを削除したりできます。"
 
 #: index.html
 msgid "$1,500 goes in every month. <0>Some of it never arrives.</0>"
@@ -3479,7 +2558,7 @@ msgstr "次は、<0>うまくいっていることを増やしましょう。</0
 msgid "Water and gold coins falling to the ground through a crack in one arch."
 msgstr "ひとつのアーチのひびから、水と金貨が地面に落ちています。"
 
-#: index.html
+#: index.html partials/nav-seo-audit.html
 msgid "What is Duct?"
 msgstr "Ductとは？"
 
@@ -7693,7 +6772,7 @@ msgstr "エンゲージメント率計算ツール"
 msgid "Footer navigation"
 msgstr "フッターナビゲーション"
 
-#: partials/footer-expanded.html partials/nav-seo-audit.html
+#: partials/footer-expanded.html
 msgid "Free SEO Audit"
 msgstr "無料SEO監査"
 
@@ -7720,20 +6799,8 @@ msgid "Marketing ROI Calculator"
 msgstr "マーケティングROI計算ツール"
 
 #: partials/footer-expanded.html
-msgid "Organic Growth"
-msgstr "オーガニックグロース"
-
-#: partials/footer-expanded.html
-msgid "Paid Ads Intelligence"
-msgstr "有料広告インテリジェンス"
-
-#: partials/footer-expanded.html
 msgid "Product"
 msgstr "製品"
-
-#: partials/footer-expanded.html
-msgid "Product Intelligence"
-msgstr "プロダクトインテリジェンス"
 
 #. div aria-label
 #: partials/footer-expanded.html tools/index.html tools/roas-calculator.html
@@ -7758,10 +6825,6 @@ msgid "UTM Builder"
 msgstr "UTMビルダー"
 
 #: partials/footer-expanded.html
-msgid "Use Cases"
-msgstr "ユースケース"
-
-#: partials/footer-expanded.html
 msgid "X / Twitter"
 msgstr "X / Twitter"
 
@@ -7772,37 +6835,6 @@ msgstr "Duct内のあなたのMCPサーバー"
 #: partials/footer-expanded.html
 msgid "© 2026 Alleviate Lab · Spain · Built in the open by <0>Shirish Kadam</0>."
 msgstr "© 2026 Alleviate Lab · スペイン · <0>Shirish Kadam</0>によってオープンソースで構築。"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Customer Success</3><4>Early churn & health score signals</4></2> <5>Soon</5>"
-msgstr "<0><1/></0> <2><3>カスタマーサクセス</3><4>早期チャーンとヘルススコアのシグナル</4></2> <5>近日公開</5>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>E-commerce / DTC</3><4>ROAS, LTV & retention synthesis</4></2> <5>Soon</5>"
-msgstr "<0><1/></0> <2><3>Eコマース / DTC</3><4>ROAS、LTV、リテンションの統合</4></2> <5>近日公開</5>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>PMs & growth teams</3><4>Why did signups drop? Read across analytics, ads and revenue</4></2>"
-msgstr ""
-"<0><1/></0> <2><3>PMおよびグロースチーム</3><4>サインアップが減少した理由とは？アナリティクス、広告、収益全体から読み解く</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Performance marketers</3><4>Spend against retention and revenue, not ROAS alone</4></2>"
-msgstr "<0><1/></0> <2><3>パフォーマンスマーケター</3><4>ROASだけでなく、維持率と収益に対して費用を投じる</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>SEO & content teams</3><4>Search Console, GA4 and the audit, in one place</4></2>"
-msgstr "<0><1/></0> <2><3>SEOおよびコンテンツチーム</3><4>Search Console、GA4、および監査を1か所で</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline & revenue intelligence</4></2> <5>Soon</5>"
-msgstr "<0><1/></0> <2><3>セールス / RevOps</3><4>パイプライン＆収益インテリジェンス</4></2> <5>近日公開</5>"
 
 #: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "<0>CPC Calculator</0><1>Cost per click from spend and volume</1>"
@@ -7844,18 +6876,18 @@ msgid "Download →"
 msgstr "ダウンロード →"
 
 #. a title
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
+#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Duct on GitHub"
 msgstr "GitHub上のDuct"
+
+#: partials/nav-blog.html partials/nav-changelog.html
+msgid "How it works"
+msgstr "仕組み"
 
 #. nav aria-label
 #: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
 msgid "Main navigation"
 msgstr "メインナビゲーション"
-
-#: partials/nav-blog.html partials/nav-changelog.html
-msgid "Solutions"
-msgstr "ソリューション"
 
 #: partials/nav-blog.html
 msgid "blog"
@@ -7865,13 +6897,9 @@ msgstr "ブログ"
 msgid "changelog"
 msgstr "変更履歴"
 
-#: partials/nav-home.html
-msgid "Use cases"
-msgstr "ユースケース"
-
-#: partials/nav-seo-audit.html
-msgid "How Duct works"
-msgstr "Ductの仕組み"
+#: partials/nav-seo-audit.html seo-audit.html
+msgid "Free SEO check"
+msgstr "無料のSEOチェック"
 
 #: privacy.html
 msgid "1 year"
@@ -8877,8 +7905,7 @@ msgstr "はい — お客様が要求した出力に必要なデータ"
 msgid "You may supply your own API keys for AI providers instead of using Duct's:"
 msgstr "DuctのAPIキーを使用する代わりに、AIプロバイダー用の独自のAPIキーを提供できます:"
 
-#. input aria-label
-#: privacy.html seo-audit.html
+#: privacy.html
 msgid "Your email address"
 msgstr "お客様のメールアドレス"
 
@@ -8955,274 +7982,437 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "<0/> No account, no card"
-msgstr "<0/> アカウント不要、カード情報不要"
+msgid "38 words and no headline. Too little to read."
+msgstr "38語で見出しなし。読む内容が少なすぎます。"
 
 #: seo-audit.html
-msgid "<0/> Open source, AGPL"
-msgstr "<0/> オープンソース、AGPL"
+msgid "7 best budget apps for freelancers"
+msgstr "フリーランス向け家計簿アプリおすすめ7選"
 
 #: seo-audit.html
-msgid "<0/> The same agent as in the app"
-msgstr "<0/> アプリと同じエージェント"
+msgid "<0/>budget app for freelancers"
+msgstr "<0/>フリーランス 家計簿アプリ"
 
 #: seo-audit.html
-msgid "<0></0> Free · Open source"
-msgstr "<0></0> 無料 · オープンソース"
+msgid "<0/>solo budget app"
+msgstr "<0/>solo budget app"
 
+#: seo-audit.html
+msgid "<0/>solobudget.app"
+msgstr "<0/>solobudget.app"
+
+#: seo-audit.html
+msgid "<0>1</0>Find"
+msgstr "<0>1</0>見つける"
+
+#: seo-audit.html
+msgid "<0>2</0>Let in"
+msgstr "<0>2</0>入れる"
+
+#: seo-audit.html
+msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+msgstr "<0>修正は3つ</0>。まずは、サイトが誰のためのものかを1文で書くことから。"
+
+#: seo-audit.html
+msgid "<0>3</0>Read"
+msgstr "<0>3</0>読む"
+
+#: seo-audit.html
+msgid "<0>4</0>Rank"
+msgstr "<0>4</0>順位"
+
+#: seo-audit.html
+msgid "<0></0> Free · No account · 10 seconds"
+msgstr "<0></0> 無料・アカウント不要・10秒"
+
+#: seo-audit.html
+msgid "<0></0>Has a page"
+msgstr "<0></0>ページあり"
+
+#: seo-audit.html
+msgid "<0></0>No page"
+msgstr "<0></0>ページなし"
+
+#: seo-audit.html
+msgid "<0></0>Your gap"
+msgstr "<0></0>足りないページ"
+
+#: seo-audit.html
+msgid ""
+"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+msgstr "<0>約3分。</0>無料のデスクトップアプリではChatGPTのプランで動きます。ブラウザではAPIキーを使い、費用は約1セントです。"
+
+#: seo-audit.html
+msgid "<0>Free check</0> · 10 seconds · looks at these three"
+msgstr "<0>無料チェック</0>・10秒・この3つを確認"
+
+#: seo-audit.html
+msgid "<0>Full audit</0> · about 3 minutes"
+msgstr "<0>フル監査</0>・約3分"
+
+#: seo-audit.html
+msgid ""
+"<0>Home Features Pricing Log in Start free</0> Budgeting for people who work for themselves …"
+msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 自分で働く人のための家計簿 …"
+
+#: seo-audit.html
+msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 家計簿 …"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app"
+msgstr "<0>S</0>solobudget.app"
+
+#: seo-audit.html
+msgid ""
+"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+msgstr "<0>次に書くもの：</0>支払い遅延の督促状と、税金の取り分け方ガイド。前者は競合3社すべてにページがあります。"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> against three rivals"
+msgstr "<0>solobudget.app</0>と競合3社の比較"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
+msgstr "<0>solobudget.app</0><1>・お客さまが検索したとき</1>"
+
+#: seo-audit.html
+msgid "A bigger rival"
+msgstr "大手の競合"
+
+#: seo-audit.html
+msgid "A forum thread"
+msgstr "掲示板のスレッド"
+
+#. meta og:description
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
-msgstr "数分であなたのサイトの本格的なSEO監査: スコア、ページ上の問題点、修正順序。無料、アカウント不要、オープンソース。"
+"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+msgstr "Googleがあなたのサイトをどう見ているか、何を直せばよいかがわかる無料チェック。約10秒、アカウント不要、メール不要です。"
+
+#: seo-audit.html
+msgid "A review site"
+msgstr "レビューサイト"
+
+#: seo-audit.html
+msgid "A setting on your site is keeping Google out."
+msgstr "サイトの設定がGoogleを締め出しています。"
+
+#: seo-audit.html
+msgid "Budget planner for freelancers"
+msgstr "フリーランス向け予算プランナー"
 
 #: seo-audit.html
 msgid ""
-"A sample report for a fictional site. Click to read all of it; yours will look like this."
-msgstr "架空のサイトのサンプルレポートです。クリックすると全文が表示されます。お客様のレポートもこのように表示されます。"
+"Budgeting for people who work for themselves. See what you earned, put tax aside, and know what is yours to spend."
+msgstr "自分で働く人のための家計簿。稼いだ額を確認し、税金を取り分け、使えるお金がわかります。"
 
-#. img alt
+#: seo-audit.html
+msgid "Check my site <0/>"
+msgstr "サイトをチェック <0/>"
+
+#: seo-audit.html
+msgid "Every problem comes with its fix."
+msgstr "どの問題にも修正方法がついてきます。"
+
+#: seo-audit.html
+msgid "Example"
+msgstr "例"
+
+#: seo-audit.html
+msgid "Example, for a made-up site."
+msgstr "架空のサイトによる例です。"
+
+#: seo-audit.html
+msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+msgstr "サイトがGoogleに表示されない理由がわかる無料SEOチェック"
+
+#: seo-audit.html
+msgid "Free SEO check by Duct"
+msgstr "Ductの無料SEOチェック"
+
+#: seo-audit.html
+msgid "Free · No account · 10 seconds"
+msgstr "無料・アカウント不要・10秒"
+
+#: seo-audit.html
+msgid "Google can find solobudget.app. It just has very little to read."
+msgstr "Googleはsolobudget.appを見つけられます。ただ、読む内容がほとんどありません。"
+
+#: seo-audit.html
+msgid "Google finds little to read"
+msgstr "Googleが読める内容が少ない"
+
+#: seo-audit.html
+msgid "Google gets stuck in one of four places."
+msgstr "Googleがつまずくのは4か所のどれかです。"
+
+#: seo-audit.html
+msgid "Google hasn’t found it yet"
+msgstr "Googleがまだ見つけていない"
+
 #: seo-audit.html
 msgid ""
-"An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+"Google says crawling can take from a few days to a few weeks. Asking it to recrawl a page in Search Console can speed that up."
+msgstr "Googleによると、クロールには数日から数週間かかることがあります。Search Consoleでページの再クロールを依頼すると早まることがあります。"
+
+#: seo-audit.html
+msgid "Home Features Pricing Log in Start free Budgeting …"
+msgstr "ホーム 機能 料金 ログイン 無料で始める 家計簿 …"
+
+#: seo-audit.html
+msgid "How do I check whether Google has my site?"
+msgstr "Googleにサイトが登録されているか確認するには？"
+
+#: seo-audit.html
+msgid "How long until Google shows my changes?"
+msgstr "Googleに変更が反映されるまでどのくらいかかりますか？"
+
+#: seo-audit.html
+msgid "Invoice template"
+msgstr "請求書テンプレート"
+
+#: seo-audit.html
+msgid "It’s there, just buried"
+msgstr "表示はされるが埋もれている"
+
+#: seo-audit.html
+msgid "Late payment letter"
+msgstr "支払い遅延の督促状"
+
+#: seo-audit.html
+msgid "Listed but buried? See what the sites above you cover."
+msgstr "表示はされても埋もれている？上位のサイトが何を扱っているかを確認しましょう。"
+
+#: seo-audit.html
+msgid "Listed, with nothing under the link"
+msgstr "表示されるが、リンクの下に何もない"
+
+#: seo-audit.html
+msgid "Next"
+msgstr "次へ"
+
+#: seo-audit.html
+msgid "No email, nothing to install."
+msgstr "メール不要、インストール不要です。"
+
+#: seo-audit.html
+msgid "No information is available for this page."
+msgstr "このページに関する情報はありません。"
+
+#: seo-audit.html
+msgid "No. It only reads your public pages. You make the changes."
+msgstr "いいえ。公開ページを読むだけです。変更はあなたが行います。"
+
+#: seo-audit.html
+msgid ""
+"One of four reasons: Google hasn’t found it yet, something keeps Google out, Google finds little to read, or it’s listed but buried. The free check tells you which of the first three it is."
 msgstr ""
-"solobudget.app の Duct によるSEO監査レポート：100点中68点のスコアリング、読み取った情報源、3つの主要なシグナル、ページ1からページ3までの順位マップ上の6つのキーワードクラスター"
+"理由は4つのどれかです。Googleがまだ見つけていない、何かがGoogleを締め出している、Googleが読める内容が少ない、表示はされるが埋もれている。無料チェックで、最初の3つのどれかがわかります。"
 
-#. button aria-label
+#. ol aria-label
 #: seo-audit.html
-msgid "Audit my site"
-msgstr "サイトを監査する"
-
-#: seo-audit.html
-msgid "Audit my site <0/>"
-msgstr "サイトを監査する <0/>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Browser preview with scan animation"
-msgstr "スキャンアニメーション付きブラウザプレビュー"
-
-#: seo-audit.html
-msgid "Checking…"
-msgstr "確認中…"
-
-#: seo-audit.html
-msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
-msgstr "クロールの健全性、オンページ、コンテンツ、構造化データ、Core Web Vitals。"
-
-#: seo-audit.html
-msgid "Each finding names the URL it lives on."
-msgstr "各指摘事項には、それが存在するURLが記載されています。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Email to unlock the report"
-msgstr "レポートのロックを解除するためのメール"
-
-#: seo-audit.html
-msgid "Errors first, then warnings, then the opportunities."
-msgstr "まずエラー、次に警告、そして改善の機会。"
-
-#: seo-audit.html
-msgid "Every issue, on its page"
-msgstr "すべての問題、そのページに"
-
-#: seo-audit.html
-msgid "Every page in your sitemap, not just the one you typed."
-msgstr "入力したページだけでなく、サイトマップ内のすべてのページ。"
-
-#: seo-audit.html
-msgid "Fixes in order"
-msgstr "修正の順序"
-
-#: seo-audit.html
-msgid "Four <0>questions</0>"
-msgstr "4つの<0>質問</0>"
-
-#: seo-audit.html
-msgid "Free SEO Audit by Duct"
-msgstr "Ductによる無料SEO監査"
-
-#. meta og:title
-#. meta twitter:title
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings"
-msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握"
-
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
-msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握 | Duct"
-
-#: seo-audit.html
-msgid "Free SEO audit"
-msgstr "無料SEO監査"
-
-#: seo-audit.html
-msgid "Free · No credit card · Two to four minutes"
-msgstr "無料 · クレジットカード不要 · 2〜4分"
-
-#: seo-audit.html
-msgid "How long does it take?"
-msgstr "どれくらい時間がかかりますか？"
-
-#: seo-audit.html
-msgid "Is it really free?"
-msgstr "本当に無料ですか？"
-
-#: seo-audit.html
-msgid "Is it the same audit as in the app?"
-msgstr "アプリ内の監査と同じですか？"
-
-#: seo-audit.html
-msgid "Mapping site structure"
-msgstr "サイト構造のマッピング"
-
-#: seo-audit.html
-msgid "No spam. Unsubscribe any time."
-msgstr "スパムなし。いつでも購読解除できます。"
-
-#: seo-audit.html
-msgid "Not a score. <0>A list of fixes.</0>"
-msgstr "スコアではありません。<0>修正のリストです。</0>"
+msgid "Page 2"
+msgstr "2ページ目"
 
 #. meta description
 #: seo-audit.html
 msgid ""
-"Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
-msgstr "URLを貼り付けるだけで、数分で実際のSEO監査結果が得られます。スコア、ページ上のすべての問題、そして修正順序。無料、アカウント不要、オープンソース。"
-
-#: seo-audit.html
-msgid ""
-"Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
 msgstr ""
-"URLを貼り付けるだけで、数分で実際のSEO監査レポートが手に入ります。スコア、各ページの問題点、修正の順序が示されます。無料、アカウント不要、オープンソースのDuct監査エージェントによるものです。"
-
-#. meta og:description
-#: seo-audit.html
-msgid ""
-"Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
-msgstr "URLを貼り付け、クロールを監視し、レポートを入手：スコア、各ページの問題点、修正の順序。無料、オープンソース、アカウント不要です。"
+"アドレスを貼り付けると、Googleがサイトを見つけて読めるかが約10秒でわかります。12項目のチェックと、それぞれの修正方法。無料、アカウント不要、メール不要です。"
 
 #: seo-audit.html
-msgid ""
-"Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
-msgstr "URLを貼り付けてください。Ductがすべてのページをクロールし、スコアを付け、修正の順序をお渡しします。"
+msgid "Paste your address. See what Google sees, and what to fix."
+msgstr "アドレスを貼り付けるだけ。Googleに見えているものと、直すべき点がわかります。"
 
 #: seo-audit.html
-msgid "Reading pages and signals"
-msgstr "ページとシグナルの読み取り"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Scan progress"
-msgstr "スキャン進行状況"
+msgid "Play again"
+msgstr "もう一度再生"
 
 #: seo-audit.html
-msgid "Scanning"
-msgstr "スキャン中"
+msgid "Pricing your work"
+msgstr "仕事の値付け"
 
-#. section aria-label
+#. ol aria-label
 #: seo-audit.html
-msgid "Scanning your site"
-msgstr "サイトをスキャン中"
-
-#: seo-audit.html
-msgid "Scored by category"
-msgstr "カテゴリ別スコア"
+msgid "Results for budget app for freelancers, page 1"
+msgstr "「フリーランス 家計簿アプリ」の検索結果、1ページ目"
 
 #: seo-audit.html
-msgid "Scoring and building report"
-msgstr "スコアリングとレポート作成"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Security verification"
-msgstr "セキュリティ検証"
+msgid "Rival A"
+msgstr "競合A"
 
 #: seo-audit.html
-msgid "See exactly what’s hurting your <0>rankings.</0>"
-msgstr "ランキングを妨げている原因を<0>正確に把握。</0>"
+msgid "Rival B"
+msgstr "競合B"
+
+#: seo-audit.html
+msgid "Rival C"
+msgstr "競合C"
+
+#: seo-audit.html
+msgid "Rivals come first"
+msgstr "競合が上に来る"
 
 #: seo-audit.html
 msgid ""
-"The same open-source agent. In the app it runs on your own keys and keeps your reports."
-msgstr "同じオープンソースエージェントです。アプリでは、お客様自身のキーで実行され、レポートが保存されます。"
+"Search for site:yoursite.com on Google. If your pages appear, Google has them and the question is ranking."
+msgstr "Googleで site:yoursite.com と検索します。ページが表示されればGoogleに登録されており、問題は順位です。"
 
 #: seo-audit.html
-msgid "The whole site"
-msgstr "サイト全体"
+msgid "Setting tax aside"
+msgstr "税金の取り分け"
 
 #: seo-audit.html
-msgid "Two to four minutes, depending on how many pages your sitemap lists."
-msgstr "サイトマップに記載されているページ数に応じて、2〜4分かかります。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "URL bar"
-msgstr "URLバー"
+msgid "Solo Budget"
+msgstr "Solo Budget"
 
 #: seo-audit.html
-msgid "Unlock report →"
-msgstr "レポートを解除 →"
-
-#. section aria-label
-#: seo-audit.html
-msgid "Unlock your SEO report"
-msgstr "SEOレポートのロックを解除"
+msgid "Solo Budget<0>https://solobudget.app</0>"
+msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
-msgstr "レポートの要約をお送りします。いつでも購読解除できます。販売したり、共有したりすることはありません。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Website URL"
-msgstr "ウェブサイトURL"
+msgid "Something keeps Google out"
+msgstr "何かがGoogleを締め出している"
 
 #: seo-audit.html
-msgid "What do you do with my email?"
-msgstr "私のメールアドレスをどうしますか？"
+msgid "The answer"
+msgstr "答え"
 
 #: seo-audit.html
-msgid "What is Duct going to find <0>on yours?</0>"
-msgstr "Ductはあなたのサイトで<0>何を見つけるでしょうか？</0>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "What to know before you paste"
-msgstr "貼り付ける前に知っておくべきこと"
+msgid "The check found no list of your pages for Google."
+msgstr "Google向けのページ一覧が見つかりませんでした。"
 
 #: seo-audit.html
 msgid ""
-"Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
-msgstr "はい。当社のキーで実行されます。お客様のメールアドレスでレポートをお届けします。それがすべてです。"
+"The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
+msgstr ""
+"チェックは無料で、アカウントも不要です。フル監査はあなた自身のAIで動きます。デスクトップアプリならChatGPTのプラン、ブラウザならAPIキーで、1回あたり約1セントです。"
 
 #: seo-audit.html
-msgid "Your email opens it here and gets you a copy."
-msgstr "お客様のメールアドレスでここで開き、コピーを入手できます。"
+msgid ""
+"The check says what to change, in plain words. Here is the same result, before and after one fix."
+msgstr "チェックは、何を変えればよいかをわかりやすい言葉で伝えます。同じ検索結果の、修正1つ前と後です。"
 
 #: seo-audit.html
-msgid "Your report is ready"
-msgstr "レポートの準備ができました"
+msgid "The fix"
+msgstr "修正方法"
+
+#: seo-audit.html
+msgid ""
+"The full audit reads every page of yours and three rivals’, then tells you which pages to write next."
+msgstr "フル監査は、あなたのサイトと競合3社の全ページを読み、次に書くべきページを教えます。"
+
+#: seo-audit.html
+msgid "The full audit shows what their pages cover and yours don’t."
+msgstr "フル監査で、競合のページにあってあなたのページにない内容がわかります。"
+
+#: seo-audit.html
+msgid "Type your website address, like your-site.com."
+msgstr "サイトのアドレスを入力してください（例：your-site.com）。"
+
+#: seo-audit.html
+msgid "What does Google see on yours?"
+msgstr "あなたのサイトはGoogleにどう見えていますか？"
+
+#: seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "費用はいくらですか？"
+
+#: seo-audit.html
+msgid "Which budget app do you all use?"
+msgstr "みんなはどの家計簿アプリを使ってる？"
+
+#: seo-audit.html
+msgid "Which topics each site has a page on"
+msgstr "各サイトがページを持つトピック"
+
+#: seo-audit.html
+msgid "Why is my website not showing up on Google?"
+msgstr "なぜ自分のサイトがGoogleに表示されないのですか？"
+
+#. meta og:title
+#. meta twitter:title
+#: seo-audit.html
+msgid "Why isn't your website showing up on Google?"
+msgstr "あなたのサイトがGoogleに表示されないのはなぜ？"
+
+#: seo-audit.html
+msgid "Why isn’t your website <0>showing up on Google?</0>"
+msgstr "あなたのサイトが<0>Googleに表示されない</0>のはなぜ？"
+
+#: seo-audit.html
+msgid "Will Duct change my website?"
+msgstr "Ductはサイトを変更しますか？"
+
+#: seo-audit.html
+msgid "Write next"
+msgstr "次に書く"
+
+#: seo-audit.html
+msgid "Write one sentence that says who your site is for."
+msgstr "サイトが誰のためのものかを1文で書きましょう。"
+
+#: seo-audit.html
+msgid "You"
+msgstr "あなた"
+
+#: seo-audit.html
+msgid "Your menu, where your pitch should be"
+msgstr "売り文句があるべき場所にメニュー"
+
+#: seo-audit.html
+msgid "Your own name finds nothing"
+msgstr "自分の名前で検索しても何も出ない"
+
+#: seo-audit.html
+msgid "Your search did not match any documents."
+msgstr "一致する情報は見つかりませんでした。"
+
+#: seo-audit.html
+msgid ""
+"Your site has to be found, let in, read and ranked. The free check shows where it stops."
+msgstr "サイトは、見つけられ、中に入れられ、読まれ、順位がつく必要があります。無料チェックで、どこで止まっているかがわかります。"
 
 #. input aria-label
 #: seo-audit.html
-msgid "Your website URL"
-msgstr "お客様のウェブサイトURL"
+msgid "Your website address"
+msgstr "サイトのアドレス"
+
+#: seo-audit.html
+msgid "budget app for freelancers"
+msgstr "フリーランス 家計簿アプリ"
 
 #: seo-audit.html
 msgid "https://"
 msgstr "https://"
 
-#. input placeholder
 #: seo-audit.html
-msgid "you@company.com"
-msgstr "you@company.com"
+msgid "solobudget.app on Google, after the fix"
+msgstr "修正後のGoogle上のsolobudget.app"
+
+#: seo-audit.html
+msgid "solobudget.app on Google, today"
+msgstr "現在のGoogle上のsolobudget.app"
+
+#: seo-audit.html
+msgid "solobudget.app<0>Your site</0>"
+msgstr "solobudget.app<0>あなたのサイト</0>"
 
 #. input placeholder
 #: seo-audit.html
 msgid "your-site.com"
 msgstr "your-site.com"
+
+#: seo-audit.html
+msgid "↑ Google took these words from your menu."
+msgstr "↑ Googleはこの言葉をメニューから拾いました。"
+
+#: seo-audit.html
+msgid "↑ Your sentence, under your link."
+msgstr "↑ あなたの文が、リンクの下に。"
 
 #: skills.html
 msgid "<0/>Claude Code"
@@ -9518,10 +8708,6 @@ msgstr "エージェントからDuctを使用 →"
 #: skills.html
 msgid "Want a skill for another marketing job? <0>Ask in GitHub Discussions</0>."
 msgstr "他のマーケティング作業用のスキルが必要ですか？<0>GitHub Discussionsで質問してください</0>。"
-
-#: skills.html
-msgid "What does it cost?"
-msgstr "費用はいくらですか？"
 
 #: skills.html
 msgid "Which agents does it work with?"
@@ -10404,6 +9590,13 @@ msgstr "<0></0> 無料ツール · サインアップ不要"
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Also free"
 msgstr "その他無料"
+
+#. img alt
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+msgid ""
+"An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
+msgstr ""
+"インサイトセッション：広告予算がどこで漏れているかを尋ねると、エージェントはすべてのキャンペーンをCPA目標に対して評価し、一時停止、2つの除外キーワード、予算増額を提案し、右側に支出ブリーフを作成します"
 
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
 msgid ""
@@ -12317,6 +11510,10 @@ msgid ""
 msgstr ""
 "無料の週次マーケティングブリーフテンプレートジェネレーター。役割とツールスタックを選択するだけで、カスタマイズされた週次レポートテンプレートを数秒で入手できます。サインアップは不要です。"
 
+#: tools/weekly-brief-template.html
+msgid "Frequently asked <0>questions</0>"
+msgstr "よくある<0>質問</0>"
+
 #. meta twitter:description
 #: tools/weekly-brief-template.html
 msgid ""
@@ -12343,6 +11540,10 @@ msgid ""
 "Ground your brief in real benchmarks—then automate the weekly synthesis. These calculators use the same in-browser, privacy-first model as this template."
 msgstr ""
 "ブリーフを実際のベンチマークに基づいて作成し、週次の要約を自動化します。これらの計算ツールは、このテンプレートと同じブラウザ内プライバシーファーストモデルを使用しています。"
+
+#: tools/weekly-brief-template.html
+msgid "Growth PM"
+msgstr "グロースPM"
 
 #: tools/weekly-brief-template.html
 msgid "How long does a weekly marketing brief take to write?"
@@ -12398,6 +11599,10 @@ msgstr "オーガニックトラフィック、キーワードランキング、
 #: tools/weekly-brief-template.html
 msgid "Paid acquisition, ROAS, CAC, pipeline from paid channels"
 msgstr "有料獲得、ROAS、CAC、有料チャネルからのパイプライン"
+
+#: tools/weekly-brief-template.html
+msgid "Performance Marketer"
+msgstr "パフォーマンスマーケター"
 
 #: tools/weekly-brief-template.html
 msgid "Product-led growth, activation, retention, feature adoption"
@@ -12526,42 +11731,713 @@ msgstr "← 戻る"
 msgid "← Start over"
 msgstr "← 最初からやり直す"
 
-#~ msgid "CPM Calculator <0>for media planning</0>"
-#~ msgstr "CPM計算ツール <0>メディアプランニング向け</0>"
+#~ msgid "\"ai interior design\" — position 14, rising"
+#~ msgstr "「ai interior design」— 14位、上昇中"
+
+#~ msgid "12 fixes"
+#~ msgstr "12個の修正"
+
+#~ msgid "20–200 person SaaS"
+#~ msgstr "20〜200人規模のSaaS"
+
+#~ msgid "41% of visitors to that page rage-click the CTA"
+#~ msgstr "そのページの訪問者の41%がCTAをレイジクリックしています"
+
+#~ msgid "500+ with dedicated analysts"
+#~ msgstr "500人以上、専任アナリストがいる場合"
+
+#~ msgid "<0></0> Organic growth beta · Free & open source"
+#~ msgstr "<0></0> オーガニック成長ベータ · 無料＆オープンソース"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Rising keyword → low-KD gap → missing content → conversion drop. One story, automatically connected."
+#~ msgstr ""
+#~ "<0><1/> Duct導入後</0> 上昇キーワード → 低KDギャップ → コンテンツ不足 → コンバージョン低下。一つのストーリーとして自動的に接続されます。"
+
+#~ msgid ""
+#~ "<0><1/></0> Search Console flagged a query climbing into positions 4–8 three weeks ago. Nothing in the content calendar knows."
+#~ msgstr "<0><1/></0> 3週間前、Search Consoleが4〜8位に上昇中のクエリを検出しました。コンテンツカレンダーはそれを知りません。"
+
+#~ msgid ""
+#~ "<0><1/></0> Search Console shows impressions up. GA4 says trial signups are flat. You don't know which content is actually converting."
+#~ msgstr ""
+#~ "<0><1/></0> Search Consoleではインプレッションが増加しています。GA4ではトライアル登録が横ばいで、どのコンテンツが実際にコンバージョンしているのか分かりません。"
+
+#~ msgid ""
+#~ "<0><1/></0> You spend Monday mornings pulling rank data, session stats and content metrics by hand, just to decide what to work on."
+#~ msgstr "<0><1/></0> 毎週月曜日の朝、ランキングデータ、セッション統計、コンテンツ指標を手作業で集めて、ようやく何に取り組むかを決めています。"
+
+#~ msgid "<0>High</0>63 images without alt text"
+#~ msgstr "<0>高</0>altテキストのない画像が63枚"
+
+#~ msgid "<0>High</0>Duplicate titles on 14 pages"
+#~ msgstr "<0>高</0>14ページでタイトルが重複"
+
+#~ msgid "<0>Medium</0>No canonical on tagged URLs"
+#~ msgstr "<0>中</0>タグ付きURLにcanonicalなし"
+
+#~ msgid "A doc, a design tool, and five upload boxes."
+#~ msgstr "ドキュメント、デザインツール、そして5つのアップロードボックス。"
+
+#~ msgid "A paid crawler, a spreadsheet, a consultant."
+#~ msgstr "有料クローラー、スプレッドシート、コンサルタント。"
+
+#~ msgid "A site needs a look before the next sprint."
+#~ msgstr "次のスプリントの前にサイトを確認する必要があります。"
+
+#~ msgid "A week of content on a board"
+#~ msgstr "ボード上の1週間のコンテンツ"
+
+#. img alt
+#~ msgid "A week of posts on a board: two published, one drafted, two planned"
+#~ msgstr "ボード上の1週間の投稿：2件公開済み、1件下書き、2件計画済み"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Google Search Console, GA4, Tag Manager, Microsoft Clarity and Mixpanel together. Ask which content is converting and it answers with the pages to update and the queries to target; a free SEO audit runs on any URL without an account; and Content Studio plans, drafts and publishes the week's posts."
+#~ msgstr ""
+#~ "Google Search Console、GA4、Tag Manager、Microsoft Clarity、Mixpanelをまとめて読み込むオープンソースのAIエージェント。どのコンテンツがコンバージョンしているかを尋ねると、更新すべきページとターゲットとすべきクエリを回答します。無料のSEO監査はアカウントなしで任意のURLで実行でき、Content Studioは週の投稿を計画、下書き、公開します。"
+
+#~ msgid "Approve the change"
+#~ msgstr "変更を承認する"
+
+#~ msgid "Ask the question"
+#~ msgstr "質問する"
+
+#. meta description
+#. meta og:description
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board."
+#~ msgstr ""
+#~ "どのコンテンツがコンバージョンしているか尋ねてください。DuctはSearch Console、GA4、Clarityをまとめて読み込み、任意のURLを無料で監査し、週の投稿をボード上で計画します。"
+
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
+#~ msgstr ""
+#~ "どのコンテンツがコンバージョンにつながるか尋ねます。DuctはSearch Console、GA4、Clarityをまとめて読み込み、任意のURLを無料で監査し、週の投稿をボードで計画します。オープンソース、AGPL。"
+
+#~ msgid "Blog → trial CVR dropped to 1.4% this month"
+#~ msgstr "ブログ → トライアルCVRが今月1.4%に低下"
+
+#~ msgid "Connect your stack"
+#~ msgstr "スタックを接続する"
+
+#~ msgid "Connect. Ask. <0>Approve.</0>"
+#~ msgstr "接続。質問。<0>承認。</0>"
+
+#~ msgid "Connects to the tools you already use"
+#~ msgstr "既にお使いのツールに接続します"
+
+#~ msgid "Content Strategist"
+#~ msgstr "コンテンツストラテジスト"
+
+#. img alt
+#~ msgid ""
+#~ "Content Studio drafting a carousel: the agent's progress and its note on the left, the first slide rendered on the right with the approve button under it"
+#~ msgstr "Content Studioがカルーセルを下書き中：左側にエージェントの進捗とメモ、右側に最初のスライドがレンダリングされ、その下に承認ボタンがあります"
+
+#~ msgid ""
+#~ "Content Studio drafts the post from the plan, renders the first slide so you can see the look, and waits for a yes before it makes the rest."
+#~ msgstr "Content Studioは計画から投稿を下書きし、最初のスライドをレンダリングして見た目を確認できるようにし、承認を待ってから残りの作成を行います。"
+
+#~ msgid ""
+#~ "Content Studio plans the week on a board, drafts each post with its slides, and publishes to nine networks. The numbers come back to the card."
+#~ msgstr "Content Studioはボード上で週の計画を立て、各投稿をスライド付きで下書きし、9つのネットワークに公開します。数値はカードに戻されます。"
+
+#~ msgid "Does Duct store my SEO data or share it with third parties?"
+#~ msgstr "Ductは私のSEOデータを保存したり、第三者と共有したりしますか？"
+
+#~ msgid "Duct for Organic Growth"
+#~ msgstr "オーガニックグロース向けDuct"
 
 #. meta og:title
 #. meta twitter:title
-#~ msgid "CPM Calculator — Free Tool by Duct"
-#~ msgstr "CPM計算ツール — Ductの無料ツール"
+#~ msgid "Duct for SEO and content teams — AI agent for organic growth"
+#~ msgstr "SEOおよびコンテンツチーム向けDuct — オーガニックグロースのためのAIエージェント"
+
+#~ msgid ""
+#~ "Duct reads Search Console, GA4 and Clarity together, names the pages to update and the queries to target, audits any URL for free, and plans the week’s posts on a board."
+#~ msgstr ""
+#~ "DuctはSearch Console、GA4、Clarityをまとめて読み込み、更新すべきページと狙うべきクエリを示し、任意のURLを無料で監査し、週の投稿をボード上で計画します。"
+
+#~ msgid ""
+#~ "Duct stores the reports it generates for you and the data needed to produce them, so briefs stay comparable week to week. It never sells your data or shares it with third parties for their own purposes. Data in transit is encrypted via TLS, OAuth tokens are encrypted at rest and never exposed to the browser, and you can delete your data at any time."
+#~ msgstr ""
+#~ "Ductは、生成したレポートとそれらを生成するために必要なデータを保存するため、ブリーフは毎週比較可能です。お客様のデータを販売したり、第三者と彼らの目的のために共有したりすることはありません。転送中のデータはTLSで暗号化され、OAuthトークンは保存時に暗号化され、ブラウザに公開されることはなく、お客様はいつでもデータを削除できます。"
+
+#~ msgid "Enterprise SEO Team"
+#~ msgstr "エンタープライズSEOチーム"
+
+#~ msgid "For SEO and content teams"
+#~ msgstr "SEOおよびコンテンツチーム向け"
+
+#~ msgid "Founding Marketer"
+#~ msgstr "創業マーケター"
+
+#~ msgid ""
+#~ "Free during beta · No credit card · For growth teams at 20–200 person companies"
+#~ msgstr "ベータ期間中は無料・クレジットカード不要・20〜200人規模の企業の成長チーム向け"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+#~ msgstr ""
+#~ "ご自身のキーがあれば、常に無料です。DuctはAGPLライセンスです。モデルプロバイダーに直接支払うか、既にお持ちのChatGPTプランでサインインしてください。後日提供される有料プランでは、キーを保持したくないチーム向けにモデルがバンドルされます。現在オープンなものは何も有料化されません。<0>費用がかかるもの</0>はオープンソースページに明記されています。"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+#~ msgstr ""
+#~ "常に独自のキーで無料です。DuctはAGPLライセンスです。モデルプロバイダーに直接支払うか、既存のChatGPTプランでサインインします。後日、キーを保持したくないチーム向けにモデルをバンドルした有料プランが提供されますが、現在オープンなものはその背後に移動しません。費用がかかるものはオープンソースページに明記されています。"
+
+#~ msgid "Great fit"
+#~ msgstr "最適"
+
+#~ msgid "Growth Marketer"
+#~ msgstr "グロースマーケター"
+
+#~ msgid "How does Duct connect to my SEO and content tools?"
+#~ msgstr "Ductは私のSEOおよびコンテンツツールにどのように接続しますか？"
+
+#~ msgid "How is Duct different from using Search Console directly?"
+#~ msgstr "DuctはSearch Consoleを直接使用する場合とどう違いますか？"
+
+#~ msgid "HubSpot (content)"
+#~ msgstr "HubSpot (コンテンツ)"
+
+#~ msgid ""
+#~ "It reads Search Console, GA4 and Clarity together and answers which cluster earns trials, with the pages to update first."
+#~ msgstr ""
+#~ "Search Console、GA4、Clarityを連携して読み取り、どのクラスターがトライアルを獲得しているか、最初に更新すべきページとともに回答します。"
+
+#~ msgid "Not yet"
+#~ msgstr "まだです"
+
+#~ msgid ""
+#~ "OAuth for Search Console, GA4 and Tag Manager; a pasted read key for Clarity and Mixpanel. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "Search Console、GA4、Tag ManagerはOAuthで、ClarityとMixpanelは読み取り用キーを貼り付けて接続します。レポートには読み取りアクセスのみが必要です。手動でエクスポートされるものはありません。"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: which content converts, read from Search Console, GA4 and Clarity, with the pages to update first"
+#~ msgstr ""
+#~ "一つの質問とその答え：どのコンテンツがコンバージョンにつながるか、Search Console、GA4、Clarityから読み取り、最初に更新すべきページとともに"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for SEO and content teams: Search Console, GA4 and Clarity read together, a free audit, a content plan."
+#~ msgstr ""
+#~ "SEOおよびコンテンツチーム向けのオープンソースAIエージェント：Search Console、GA4、Clarityを連携して読み取り、無料の監査、コンテンツプランを提供します。"
+
+#~ msgid "Owns SEO + content pipeline"
+#~ msgstr "SEO + コンテンツパイプラインを管理"
+
+#~ msgid ""
+#~ "Pages losing rankings and the query they lost, clusters that earn trials versus clusters that only earn traffic, technical fixes from the audit in priority order, and the posts worth making next. Each one names its sources, and when the action is a change in a connected tool, it arrives as a change set you approve."
+#~ msgstr ""
+#~ "ランキングを失っているページと失ったクエリ、トライアルを獲得するクラスターとトラフィックのみを獲得するクラスター、監査からの技術的な指摘事項を優先順位順に、次に作成すべき投稿。それぞれが情報源を明記し、接続されたツールでの変更がアクションである場合、承認する変更セットとして提供されます。"
+
+#~ msgid ""
+#~ "Paste the URL. No account. The fixes come back in priority order, with the page each one lives on."
+#~ msgstr "URLを貼り付けてください。アカウントは不要です。修正は優先順位順に、それぞれの修正が適用されるページとともに返されます。"
+
+#~ msgid "Perfect fit"
+#~ msgstr "最適なソリューション"
+
+#~ msgid "Q1 plan — none of these queries covered"
+#~ msgstr "Q1計画 — これらのクエリはどれもカバーされていません"
+
+#~ msgid ""
+#~ "Search Console knows the query and the position. It does not know whether the click became a trial. Duct reads Search Console, GA4, Clarity and Mixpanel together, so you get the pages to update and the queries to target, ranked by what they earn rather than where they rank."
+#~ msgstr ""
+#~ "Search Consoleはクエリと掲載順位を知っています。そのクリックがトライアルにつながったかどうかは知りません。DuctはSearch Console、GA4、Clarity、Mixpanelをまとめて読むので、更新すべきページと狙うべきクエリが、順位ではなく実際の成果の順に並びます。"
+
+#~ msgid "Search Console says impressions are up. GA4 says trials are flat."
+#~ msgstr "Search Consoleではインプレッションが増加していると表示されます。GA4ではトライアルが横ばいだと表示されます。"
+
+#~ msgid ""
+#~ "Search Console, GA4 and Tag Manager connect with OAuth in one click. Clarity, Mixpanel and Stripe take a key you paste once. About ten minutes for the whole stack, then ask which content converts. The free audit needs nothing connected at all."
+#~ msgstr ""
+#~ "Search Console, GA4, Tag ManagerはOAuthでワンクリック接続します。Clarity, Mixpanel, Stripeはキーを一度貼り付けるだけです。全ての接続に約10分かかり、その後、どのコンテンツがコンバージョンにつながるか尋ねてください。無料の監査には何も接続する必要はありません。"
+
+#~ msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
+#~ msgstr "本当にコンバージョンするコンテンツが見える。<0/><1>その場で直せる。</1>"
+
+#~ msgid "Star on GitHub"
+#~ msgstr "GitHubでスターを付ける"
+
+#~ msgid "That's me — download Duct ↓"
+#~ msgstr "それが私です — Ductをダウンロード ↓"
+
+#~ msgid "The Problem"
+#~ msgstr "課題"
+
+#~ msgid "The growth lead who owns <0>organic</0> without a dedicated SEO team"
+#~ msgstr "専任のSEOチームなしで<0>オーガニック</0>を担当するグロースリード"
+
+#~ msgid "The week’s posts are due and the plan is in three places."
+#~ msgstr "今週の投稿の締め切りが迫っており、計画は3箇所に散らばっています。"
+
+#~ msgid "Today"
+#~ msgstr "現状"
+
+#~ msgid "Two exports, a pivot table, and a guess about which cluster to feed."
+#~ msgstr "2つのエクスポート、ピボットテーブル、そしてどのクラスターに注力すべきかについての推測。"
+
+#~ msgid ""
+#~ "Type it the way you would ask a colleague. Duct reads every connected tool for it, shows the sources, and a second agent re-checks the numbers before you see them."
+#~ msgstr ""
+#~ "同僚に尋ねるように入力してください。Ductは接続されているすべてのツールから情報を読み取り、情報源を表示し、別のエージェントが数値を確認してから表示します。"
+
+#~ msgid "Wearing many hats"
+#~ msgstr "複数の役割を兼任"
+
+#~ msgid "What does Duct for organic growth cost?"
+#~ msgstr "オーガニックグロース向けDuctの費用はいくらですか？"
+
+#~ msgid "What is Duct for organic growth?"
+#~ msgstr "オーガニックグロース向けDuctとは何ですか？"
+
+#~ msgid "What it does"
+#~ msgstr "機能"
+
+#~ msgid "What it does for <0>organic.</0>"
+#~ msgstr "<0>オーガニック</0>向け機能"
+
+#~ msgid "What kind of actions does Duct recommend?"
+#~ msgstr "Ductはどのようなアクションを推奨しますか？"
+
+#~ msgid "When"
+#~ msgstr "時期"
+
+#~ msgid ""
+#~ "When the answer is a change, it arrives as a change set with a preview and a guardrail check. Apply it, or don’t. It remembers either way."
+#~ msgstr "回答が変更である場合、プレビューとガードレールチェック付きの変更セットとして提供されます。適用するかどうかは自由です。どちらの場合も記憶されます。"
+
+#~ msgid "Which content actually converts?"
+#~ msgstr "実際にコンバージョンにつながるコンテンツはどれですか？"
+
+#~ msgid "Who It's For"
+#~ msgstr "対象者"
+
+#~ msgid "With Duct"
+#~ msgstr "Ductを使用すると"
+
+#~ msgid ""
+#~ "You don't have a content ops team. You don't have time for weekly rank reports. You need the full organic picture, fast — and you need it to tell you what to do next."
+#~ msgstr "コンテンツ運用チームがない。毎週のランキングレポートに時間を割けない。オーガニックの全体像を素早く把握し、次にとるべき行動を知る必要があります。"
+
+#~ msgid ""
+#~ "You have content, rankings, and traffic data.<0/>But no one is turning it into <1>weekly decisions.</1>"
+#~ msgstr "コンテンツ、ランキング、トラフィックデータはあります。<0/>しかし、誰もそれを<1>毎週の意思決定</1>に変えていません。"
+
+#~ msgid "no connection"
+#~ msgstr "接続なし"
+
+#~ msgid "yoursite.com"
+#~ msgstr "yoursite.com"
+
+#~ msgid "3 deals closed from paid this week"
+#~ msgstr "今週、有料広告から3件の取引が成立しました"
+
+#~ msgid "500+ with dedicated agency"
+#~ msgstr "専門代理店で500以上"
+
+#~ msgid "<0></0> Paid ads beta · Free & open source"
+#~ msgstr "<0></0> 有料広告ベータ版 · 無料＆オープンソース"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Meta CPA spike was audience overlap with Google — excluding existing Google converters cut Meta CPA by 24%."
+#~ msgstr ""
+#~ "<0><1/> Duct導入後</0> MetaのCPA急増はGoogleとのオーディエンス重複が原因でした — 既存のGoogleコンバーターを除外することでMetaのCPAは24%削減されました。"
+
+#~ msgid ""
+#~ "<0><1/></0> A campaign that crushed it last month is tanking now. You don't know if it's the creative, the audience, or the algorithm."
+#~ msgstr "<0><1/></0> 先月大成功したキャンペーンが今では低迷しています。クリエイティブ、オーディエンス、アルゴリズムのどれが原因か分かりません。"
+
+#~ msgid ""
+#~ "<0><1/></0> Google says ROAS is up. Meta says CPA spiked. Your spreadsheet says something else entirely. You don't know which to trust."
+#~ msgstr ""
+#~ "<0><1/></0> GoogleはROASが上がったと言い、MetaはCPAが急増したと言います。スプレッドシートは全く別のことを示しています。どれを信じればよいか分かりません。"
+
+#~ msgid ""
+#~ "<0><1/></0> You spend four hours every week pulling CSVs from three platforms to build a report that's already stale by Monday."
+#~ msgstr "<0><1/></0> 毎週4時間かけて3つのプラットフォームからCSVを抽出し、月曜日にはすでに古くなっているレポートを作成しています。"
+
+#~ msgid ""
+#~ "A spreadsheet shows you what happened. Duct tells you why, and what to do about it. It reads Google Ads, Meta and Apple Search Ads next to GA4 and Stripe, so a campaign that looks efficient on ROAS and terrible on retention gets named, with the pause or the budget move ready to approve."
+#~ msgstr ""
+#~ "スプレッドシートは何が起きたかを示します。Ductはその理由と、何をすべきかを伝えます。Google Ads、Meta、Apple Search AdsをGA4やStripeと並べて読むので、ROASでは効率的に見えてもリテンションでは最悪なキャンペーンが名指しされ、停止や予算の移動をすぐに承認できる状態で届きます。"
+
+#~ msgid ""
+#~ "About ten minutes for the whole stack. Google Ads, GA4 and Search Console connect with OAuth in one click. Meta, Apple Search Ads, OpenAI Ads, Stripe and RevenueCat take a read-only key you paste once. Then ask your first question; there is no report to wait for."
+#~ msgstr ""
+#~ "スタック全体で約10分です。Google Ads、GA4、Search ConsoleはワンクリックのOAuthで接続します。Meta、Apple Search Ads、OpenAI Ads、Stripe、RevenueCatは、読み取り専用キーを一度貼り付けるだけです。あとは最初の質問をしてください。レポートを待つ必要はありません。"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 and Stripe together. Ask why CPA moved and it answers across platforms with its sources; when the answer is a pause, a negative or a budget change, it proposes the change set and applies it only when you approve."
+#~ msgstr ""
+#~ "Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Stripeをまとめて読み取るオープンソースのAIエージェントです。CPAが動いた理由を尋ねると、プラットフォームを横断して出典付きで答えます。答えが一時停止、除外キーワード、予算変更であれば変更セットを提案し、あなたが承認したときにだけ適用します。"
+
+#~ msgid ""
+#~ "Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and applies them when you approve. The one over the guardrail waits for you."
+#~ msgstr ""
+#~ "予算がどこで漏れているか尋ねてください。DuctはすべてのキャンペーンをCPA目標に対して評価し、一時停止、除外キーワード、予算の変更を提案し、お客様が承認した場合に適用します。ガードレールを超えた変更は、お客様が確認するまで保留されます。"
+
+#~ msgid "Ask why CPA moved"
+#~ msgstr "CPAが変動した理由を尋ねる"
 
 #. meta description
+#. meta og:description
 #~ msgid ""
-#~ "Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
-#~ msgstr "広告主および成長チーム向けの無料CPM計算ツール。1,000インプレッションあたりの費用、予測費用、および目標CPMシナリオを即座に計算します。"
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve."
+#~ msgstr ""
+#~ "CPAが動いた理由を尋ねてください。DuctはGoogle Ads、Meta、Apple Search Ads、GA4、Stripeをまとめて読み取り、一時停止や予算の移動を提案し、あなたが承認すると適用します。"
 
 #~ msgid ""
-#~ "Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
-#~ msgstr "リーチ経済性は、インプレッション費用と同じくらい明確です。明確な予算シナリオと効率しきい値でCPMを計算し、スプレッドシートの整理は不要です。"
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
+#~ msgstr ""
+#~ "CPAが変動した理由を尋ねます。DuctはGoogle Ads、Meta、Apple Search Ads、GA4、Stripeをまとめて読み込み、一時停止または変更を提案し、承認すると適用します。オープンソース、AGPL。"
+
+#~ msgid "CPA jumped and four platforms each have a theory."
+#~ msgstr "CPAが急上昇し、4つのプラットフォームそれぞれが独自の説を持っています。"
+
+#~ msgid "CPA spiked 18% same week"
+#~ msgstr "同週にCPAが18%急増"
+
+#~ msgid "CSVs from Google, Meta and Apple, merged by hand on Friday."
+#~ msgstr "Google、Meta、AppleからのCSVを金曜日に手動で結合しました。"
+
+#~ msgid "Connects to the platforms you already run"
+#~ msgstr "既にお使いのプラットフォームに接続します"
+
+#~ msgid "Does Duct modify anything in my ad accounts?"
+#~ msgstr "Ductは私の広告アカウントで何かを変更しますか？"
+
+#~ msgid "Duct for Paid Ads"
+#~ msgstr "有料広告向けDuct"
 
 #. meta og:title
 #. meta twitter:title
-#~ msgid "CTR Calculator — Free Tool by Duct"
-#~ msgstr "CTR計算ツール — Ductの無料ツール"
+#~ msgid "Duct for performance marketers — AI agent for paid ads"
+#~ msgstr "パフォーマンスマーケター向けDuct — 有料広告のためのAIエージェント"
+
+#~ msgid "Enterprise Media Buyer"
+#~ msgstr "エンタープライズメディアバイヤー"
+
+#~ msgid "For performance marketers"
+#~ msgstr "パフォーマンスマーケター向け"
+
+#~ msgid ""
+#~ "Free during beta · No credit card · For performance marketers at 20–200 person companies"
+#~ msgstr "ベータ期間中は無料 · クレジットカード不要 · 従業員20～200名の企業のパフォーマンスマーケター向け"
+
+#~ msgid "Growth Lead"
+#~ msgstr "グロースリード"
+
+#~ msgid ""
+#~ "How is Duct different from building cross-platform ad reports in spreadsheets or dashboards?"
+#~ msgstr "Ductは、スプレッドシートやダッシュボードでクロスプラットフォームの広告レポートを作成するのとどう違うのですか？"
+
+#~ msgid "How long does it take to connect my ad platforms to Duct?"
+#~ msgstr "広告プラットフォームをDuctに接続するのにどれくらい時間がかかりますか？"
+
+#~ msgid "How much does Duct for paid ads cost?"
+#~ msgstr "有料広告向けDuctの費用はいくらですか？"
+
+#~ msgid "It lives in someone’s head until they are on holiday."
+#~ msgstr "誰かが休暇を取るまで、それはその人の頭の中にあります。"
+
+#~ msgid ""
+#~ "It reads Ads, GA4 and Stripe together, proposes the pause with the numbers, and applies it when you approve. A budget change over the guardrail stays blocked until you look."
+#~ msgstr ""
+#~ "広告、GA4、Stripeをまとめて読み取り、数値とともに一時停止を提案し、お客様が承認した場合に適用します。ガードレールを超えた予算変更は、お客様が確認するまでブロックされたままになります。"
+
+#~ msgid ""
+#~ "Not unless you approve it. Duct reads your performance data to answer you, and reading needs read-only access alone. When it finds something worth acting on — a wasted-spend search term to add as a negative keyword, a campaign to pause — it proposes the change, shows you every affected item before and after, and applies it only once you approve. Every applied change is logged and reversible where the platform allows it. OAuth tokens are encrypted and stored server-side, and all data in transit is encrypted via TLS."
+#~ msgstr ""
+#~ "お客様が承認しない限り、変更は行いません。Ductはパフォーマンスデータを読み取って回答し、読み取りには読み取り専用アクセスだけで十分です。行動すべきこと（無駄な支出の検索語句をネガティブキーワードとして追加すること、一時停止するキャンペーンなど）を見つけた場合、変更を提案し、影響を受けるすべての項目を前後で表示し、お客様が承認した場合にのみ適用します。適用されたすべての変更はログに記録され、プラットフォームが許す範囲で元に戻せます。OAuthトークンは暗号化されてサーバー側に保存され、転送中のすべてのデータはTLSで暗号化されます。"
+
+#~ msgid ""
+#~ "OAuth for Google Ads and GA4; a pasted read key for Meta, Apple Search Ads, OpenAI Ads and Stripe. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "Google AdsとGA4はOAuthで、Meta、Apple Search Ads、OpenAI Ads、Stripeは読み取り用キーを貼り付けて接続します。レポートには読み取りアクセスのみが必要です。手動でエクスポートされるものはありません。"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: where the ads budget is leaking, read from Google Ads, GA4 and Stripe, with the campaign and the search terms named"
+#~ msgstr "1つの質問とその答え：広告予算がどこで漏れているかをGoogle Ads、GA4、Stripeから読み取り、キャンペーンと検索語句を特定します"
+
+#~ msgid ""
+#~ "One question, every platform read together, and an answer that cites which campaign, which cohort, and what to do."
+#~ msgstr "1つの質問に対し、すべてのプラットフォームをまとめて読み取り、どのキャンペーン、どのコホート、そして何をすべきかを引用した回答を提供します。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for performance marketers: ads, analytics and revenue read together, the shift proposed, applied when you approve."
+#~ msgstr "パフォーマンスマーケター向けオープンソースAIエージェント：広告、分析、収益をまとめて読み取り、変更を提案し、お客様が承認した場合に適用します。"
+
+#~ msgid "Owns paid + organic"
+#~ msgstr "有料広告＋オーガニックを管理"
+
+#~ msgid "Pause the campaign that buys churners"
+#~ msgstr "チャーンするユーザーを獲得しているキャンペーンを一時停止する"
+
+#~ msgid ""
+#~ "Pausing a campaign, adding negative keywords, and moving a budget within the guardrail you set for the account. Each arrives as a change set with a preview; destructive changes are flagged, anything over a guardrail is blocked until a person looks, and every applied change can be rolled back."
+#~ msgstr ""
+#~ "キャンペーンの一時停止、除外キーワードの追加、アカウントに設定したガードレール内での予算移動。それぞれプレビュー付きの変更セットとして届きます。破壊的な変更はフラグが立てられ、ガードレールを超えるものは人が確認するまでブロックされ、適用されたすべての変更はロールバックできます。"
+
+#~ msgid "ROAS is up and retention is down, in the same week."
+#~ msgstr "ROASは上昇し、定着率は同じ週に低下しました。"
+
+#~ msgid "ROAS up 22% this week"
+#~ msgstr "今週ROASが22%上昇"
+
+#~ msgid "Remembers the target and the August call"
+#~ msgstr "目標と8月の通話を記憶しています"
+
+#~ msgid "See what your ad spend bought.<0/><1>Move it in the same moment.</1>"
+#~ msgstr "広告費で何を得たかが見える。<0/><1>その場で予算を動かせる。</1>"
+
+#~ msgid ""
+#~ "Targets, decisions and what it learned, on a timeline. The next proposal respects them without being told again."
+#~ msgstr "目標、決定、学習した内容がタイムラインに表示されます。次回の提案は、再度指示することなくそれらを尊重します。"
+
+#~ msgid "The CPA target changed and the brand campaign was meant to stay untouched."
+#~ msgstr "CPA目標が変更され、ブランドキャンペーンは手つかずのままであるべきでした。"
+
+#~ msgid "The marketer who owns <0>paid</0> without a data team"
+#~ msgstr "データチームなしで<0>有料広告</0>を担当するマーケター"
+
+#~ msgid ""
+#~ "The signal is in your platforms.<0/>But none of them <1>talk to each other.</1>"
+#~ msgstr "シグナルはプラットフォーム内にあります。<0/>しかし、どれも<1>互いに連携していません。</1>"
+
+#~ msgid "Top creative CTR dropped 1.4%"
+#~ msgstr "トップクリエイティブのCTRが1.4%低下しました"
+
+#~ msgid "What is Duct for paid ads?"
+#~ msgstr "有料広告向けDuctとは？"
+
+#~ msgid "What it does for <0>paid.</0>"
+#~ msgstr "<0>有料広告</0>向けにできること。"
+
+#~ msgid "What kind of changes can it make?"
+#~ msgstr "どのような変更が可能ですか？"
+
+#~ msgid "You find out at the end of the quarter, from finance."
+#~ msgstr "四半期末に財務部門から知らされます。"
+
+#~ msgid ""
+#~ "You're running three platforms, reporting to a founder, and making budget calls without a proper attribution model. You need cross-channel clarity, not another dashboard."
+#~ msgstr ""
+#~ "3つのプラットフォームを運用し、創業者に報告し、適切なアトリビューションモデルなしで予算決定を行っています。必要なのはクロスチャネルの明確さであり、別のダッシュボードではありません。"
+
+#~ msgid "20-200 person SaaS"
+#~ msgstr "20〜200人規模のSaaS"
+
+#~ msgid "32 tickets about onboarding friction"
+#~ msgstr "オンボーディングの摩擦に関する32件のチケット"
+
+#~ msgid "<0></0> Product intelligence beta · Free & open source"
+#~ msgstr "<0></0> プロダクトインテリジェンス ベータ · 無料＆オープンソース"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Retention drop → support spike → replay friction → release timing. One story, automatically connected."
+#~ msgstr "<0><1/> Duct導入後</0> 定着率低下 → サポート急増 → 再生時の摩擦 → リリース時期。一つのストーリーが自動的に接続されます。"
+
+#~ msgid ""
+#~ "<0><1/></0> GrowthBook says the rollout hit 100%. HubSpot says confusion continues. Clarity shows users still getting stuck in the same flow."
+#~ msgstr ""
+#~ "<0><1/></0> GrowthBookはロールアウトが100%に達したと言っています。HubSpotは混乱が続いていると言っています。Clarityはユーザーが同じフローで立ち往生していることを示しています。"
+
+#~ msgid ""
+#~ "<0><1/></0> Mixpanel says feature use is steady. Clarity shows users rage-clicking through setup. You do not know which signal deserves priority."
+#~ msgstr ""
+#~ "<0><1/></0> Mixpanelは機能の使用が安定していると言っています。Clarityはユーザーが設定中に激しくクリックしていることを示しています。どのシグナルを優先すべきか分かりません。"
+
+#~ msgid ""
+#~ "<0><1/></0> You spend 3 hours a week manually aggregating data that should take 10 minutes."
+#~ msgstr "<0><1/></0> 毎週3時間かけて、10分で済むはずの手動データ集計を行っています。"
+
+#~ msgid "A Notion doc nobody re-reads before asking again."
+#~ msgstr "誰も読み返さずに再度質問するNotionドキュメント。"
+
+#~ msgid ""
+#~ "A change set with a preview and a guardrail check. It applies when you press Apply, and not before."
+#~ msgstr "プレビューとガードレールチェック付きの変更セット。適用ボタンを押すと適用され、それまでは適用されません。"
+
+#~ msgid "A number moves on Monday and nobody knows why."
+#~ msgstr "月曜日に数字が変動しても、誰も理由を知りません。"
+
+#~ msgid ""
+#~ "A short reply in the chat with the finding and the change it proposes, and a brief beside it: the numbers it used, the sources it read, and a checklist of what to do this week. Every number is re-checked by a second agent before it reaches you, and the brief is saved and versioned in the project."
+#~ msgstr ""
+#~ "チャットでの指摘事項と提案された変更、そしてその横にブリーフが表示されます。ブリーフには、使用された数値、参照された情報源、今週行うべきことのチェックリストが含まれます。すべての数値は、あなたに届く前に2番目のエージェントによって再確認され、ブリーフはプロジェクトに保存され、バージョン管理されます。"
+
+#~ msgid "A ticket to engineering, or you do it by hand and forget to tell anyone."
+#~ msgstr "エンジニアリングへのチケット、または手作業で行い、誰にも伝えるのを忘れる。"
+
+#. img alt
+#~ msgid ""
+#~ "An insights session: asked why activation dropped after the Android release, the agent names the day, the platform and the screen, proposes two GA4 key events, and writes the activation brief on the right"
+#~ msgstr ""
+#~ "インサイトセッション：Androidリリース後にアクティベーションが低下した理由を尋ねると、エージェントは日付、プラットフォーム、画面を特定し、2つのGA4キーイベントを提案し、右側にアクティベーションブリーフを作成します。"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Mixpanel, Microsoft Clarity, GrowthBook and GA4 together. Ask why activation dropped and it answers with the cause and its sources, proposes a change, applies it when you approve, and remembers the decision for next time."
+#~ msgstr ""
+#~ "Mixpanel, Microsoft Clarity, GrowthBook, GA4をまとめて読み込むオープンソースのAIエージェントです。アクティベーションが減少した理由を尋ねると、原因とそのソースを回答し、変更を提案し、承認すると適用し、次回の実行のためにその決定を記憶します。"
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads GA4, Clarity and Stripe either side of the release, names the screen, and proposes what to track so next week’s brief can prove the fix."
+#~ msgstr ""
+#~ "アクティベーションが低下した理由を尋ねます。Ductはリリース前後のGA4、Clarity、Stripeを読み取り、画面を特定し、来週のブリーフで修正を証明できるよう、何を追跡すべきかを提案します。"
 
 #. meta description
 #~ msgid ""
-#~ "Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
-#~ msgstr "マーケターとグロースチーム向けの無料CTR計算ツール。インプレッション数とクリック数を入力すると、クリック率、予測クリック数、必要なリフトが得られます。"
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, its sources and the change it proposes."
+#~ msgstr ""
+#~ "アクティベーションが低下した理由を尋ねます。DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み込み、原因、その情報源、提案する変更を回答します。"
 
-#. meta description
 #~ msgid ""
-#~ "Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
-#~ msgstr "ライブURLプレビューとGA4準拠の検証機能を備えた無料のUTMビルダー。数秒でUTMキャンペーンリンクを作成してコピーできます。サインアップ不要。"
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
+#~ msgstr ""
+#~ "アクティベーションが低下した理由を尋ねます。DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み込み、原因、情報源、提案する変更を回答します。オープンソース、AGPL。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the fix it proposes."
+#~ msgstr ""
+#~ "アクティベーションが低下した理由を尋ねます。DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み取り、原因とその情報源を回答し、変更を提案し、承認すると適用し、次回の決定を記憶します。"
+
+#~ msgid "Does Duct for product intelligence cost anything?"
+#~ msgstr "プロダクトインテリジェンス向けDuctは費用がかかりますか？"
+
+#~ msgid "Duct for Product Intelligence"
+#~ msgstr "プロダクトインテリジェンス向けDuct"
 
 #. meta og:title
 #. meta twitter:title
-#~ msgid "UTM Builder — Free Tool by Duct"
-#~ msgstr "UTMビルダー — Ductによる無料ツール"
+#~ msgid "Duct for product teams — AI agent for product intelligence"
+#~ msgstr "プロダクトチーム向けDuct — プロダクトインテリジェンスのためのAIエージェント"
+
+#~ msgid ""
+#~ "Duct reads Mixpanel, Clarity, GrowthBook and GA4 together, names the cause with its sources, and proposes the change. Nothing is applied until you approve it."
+#~ msgstr ""
+#~ "DuctはMixpanel、Clarity、GrowthBook、GA4をまとめて読み、原因を情報源とともに示し、変更を提案します。承認するまで何も適用されません。"
+
+#~ msgid "Enterprise Data Team"
+#~ msgstr "エンタープライズデータチーム"
+
+#~ msgid "For product teams"
+#~ msgstr "プロダクトチーム向け"
+
+#~ msgid "Founding PM"
+#~ msgstr "創業期のPM"
+
+#~ msgid "Free during beta · No credit card · For PMs at 20-200 person companies"
+#~ msgstr "ベータ期間中は無料 · クレジットカード不要 · 従業員20～200名の企業PM向け"
+
+#~ msgid ""
+#~ "GA4 and Google Ads connect with OAuth in one click. Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat take a key you paste once. About ten minutes for the whole stack, then ask why the number moved."
+#~ msgstr ""
+#~ "GA4とGoogle AdsはOAuthでワンクリック接続します。Mixpanel, Clarity, GrowthBook, Stripe, RevenueCatはキーを一度貼り付けるだけです。全ての接続に約10分かかり、その後、なぜ数値が変動したのか尋ねてください。"
+
+#~ msgid "How is Duct different from using Mixpanel dashboards directly?"
+#~ msgstr "DuctはMixpanelのダッシュボードを直接使うのとどう違うのですか？"
+
+#~ msgid "Is my product data safe with Duct?"
+#~ msgstr "Ductで私のプロダクトデータは安全ですか？"
+
+#~ msgid ""
+#~ "It reads all of them for the one question and answers with the cause, the sources, and the change it proposes."
+#~ msgstr "1つの質問に対し、それらすべてを読み込み、原因、情報源、提案する変更を回答します。"
+
+#~ msgid ""
+#~ "Mixpanel knows the funnel. It does not know what the session looked like, whether the experiment was on, or whether the account paid. Duct reads Mixpanel, Clarity, GrowthBook and Stripe together and names the cause, so what to ship next is a decision, not a hunch."
+#~ msgstr ""
+#~ "Mixpanelはファネルを知っています。セッションがどう見えたか、実験がオンだったか、アカウントが支払ったかは知りません。DuctはMixpanel、Clarity、GrowthBook、Stripeをまとめて読んで原因を特定するので、次に何をリリースするかは勘ではなく判断になります。"
+
+#~ msgid "Next week’s question depends on last week’s call."
+#~ msgstr "来週の質問は先週の会議次第です。"
+
+#~ msgid ""
+#~ "OAuth for GA4; a pasted read key for Mixpanel, Clarity and GrowthBook. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "GA4はOAuth、Mixpanel, Clarity, GrowthBookは貼り付けられた読み取りキーを使用します。レポートには読み取りアクセスのみが必要です。手動でエクスポートされるものはありません。"
+
+#~ msgid "Onboarding fix — rolled out Tuesday"
+#~ msgstr "オンボーディングの修正 — 火曜日に展開済み"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: why activation dropped, read from GA4, Clarity and Stripe, naming the day, the platform and the screen"
+#~ msgstr "1つの質問とその回答：なぜアクティベーションが低下したのか、GA4、Clarity、Stripeから読み込み、日付、プラットフォーム、画面を特定します"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for product teams: Mixpanel, Clarity, GrowthBook and GA4 read together, the cause named, the fix proposed."
+#~ msgstr ""
+#~ "プロダクトチーム向けオープンソースAIエージェント：Mixpanel、Clarity、GrowthBook、GA4をまとめて読み込み、原因を特定し、修正を提案します。"
+
+#~ msgid "Product Marketer"
+#~ msgstr "プロダクトマーケター"
+
+#~ msgid "Remembers the decision"
+#~ msgstr "決定を記憶します"
+
+#~ msgid "Replay shows 41% of users stall on teammate invite"
+#~ msgstr "リプレイで判明：ユーザーの41%がチームメイト招待で滞留"
+
+#~ msgid "Retention dropped 4% this week"
+#~ msgstr "今週、リテンションが4%低下しました"
+
+#~ msgid "See why the number moved.<0/><1>Fix it before the standup.</1>"
+#~ msgstr "数字が動いた理由が見える。<0/><1>朝会の前に直せる。</1>"
+
+#~ msgid ""
+#~ "Targets, decisions and what it learned, on a timeline you can correct. The next answer starts from there."
+#~ msgstr "目標、決定、学習内容を修正可能なタイムラインで。次の回答はそこから始まります。"
+
+#~ msgid "The PM who owns <0>growth</0> without a data team"
+#~ msgstr "データチームなしで<0>グロース</0>を担当するPM"
+
+#~ msgid ""
+#~ "The answer is already in your tools.<0/>But no one is <1>connecting the dots.</1>"
+#~ msgstr "答えはすでにあなたのツールの中にあります。<0/>しかし、誰も<1>点と点をつないで</1>いません。"
+
+#~ msgid "The answer is “mark that GA4 event” or “pause that campaign”."
+#~ msgstr "答えは「そのGA4イベントをマークする」か「そのキャンペーンを一時停止する」です。"
+
+#~ msgid "Three hours across Mixpanel, Clarity and GrowthBook, still a guess."
+#~ msgstr "Mixpanel、Clarity、GrowthBookで3時間かけても、まだ推測の域を出ません。"
+
+#~ msgid "Tracking feature launches"
+#~ msgstr "機能リリースの追跡"
+
+#~ msgid "What does an answer actually look like?"
+#~ msgstr "実際の回答はどのようなものですか？"
+
+#~ msgid "What is Duct for product intelligence?"
+#~ msgstr "プロダクトインテリジェンスにおけるDuctとは？"
+
+#~ msgid "What it does <0>for a PM.</0>"
+#~ msgstr "<0>PMのために</0>できること。"
+
+#~ msgid "What tools does Duct connect to, and how hard is setup?"
+#~ msgstr "Ductはどのツールに接続しますか？また、セットアップはどのくらい難しいですか？"
+
+#~ msgid "Why did activation drop?"
+#~ msgstr "なぜアクティベーションが低下したのですか？"
+
+#~ msgid ""
+#~ "You don't have analysts to lean on. You don't have time for SQL. You need the full picture, fast — and you need it to be right."
+#~ msgstr "頼れるアナリストはいません。SQLに時間を割く余裕もありません。全体像を素早く、そして正確に把握する必要があります。"
+
+#~ msgid ""
+#~ "Your data is encrypted in transit via TLS, and OAuth tokens are encrypted at rest and never exposed to the browser. Duct reads your tools to answer you and changes nothing in them unless you approve a specific change first. Access is scoped to the project members you invite, and you can disconnect a source or delete your data at any time."
+#~ msgstr ""
+#~ "お客様のデータはTLS経由で転送中に暗号化され、OAuthトークンは保存時に暗号化され、ブラウザに公開されることはありません。Ductは回答するためにツールを読み取りますが、特定の変更を最初に承認しない限り、ツール内の何も変更しません。アクセスは招待したプロジェクトメンバーに限定され、いつでも情報源の接続を解除したり、データを削除したりできます。"
 
 #~ msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
 #~ msgstr "<0/>ブランドキャンペーンが一時停止されたとき、サインアップは減少しました。ランディングページではありません。"
@@ -12839,6 +12715,292 @@ msgstr "← 最初からやり直す"
 
 #~ msgid "you"
 #~ msgstr "あなた"
+
+#~ msgid "Organic Growth"
+#~ msgstr "オーガニックグロース"
+
+#~ msgid "Paid Ads Intelligence"
+#~ msgstr "有料広告インテリジェンス"
+
+#~ msgid "Product Intelligence"
+#~ msgstr "プロダクトインテリジェンス"
+
+#~ msgid "Use Cases"
+#~ msgstr "ユースケース"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Customer Success</3><4>Early churn & health score signals</4></2> <5>Soon</5>"
+#~ msgstr "<0><1/></0> <2><3>カスタマーサクセス</3><4>早期チャーンとヘルススコアのシグナル</4></2> <5>近日公開</5>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>E-commerce / DTC</3><4>ROAS, LTV & retention synthesis</4></2> <5>Soon</5>"
+#~ msgstr "<0><1/></0> <2><3>Eコマース / DTC</3><4>ROAS、LTV、リテンションの統合</4></2> <5>近日公開</5>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>PMs & growth teams</3><4>Why did signups drop? Read across analytics, ads and revenue</4></2>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>PMおよびグロースチーム</3><4>サインアップが減少した理由とは？アナリティクス、広告、収益全体から読み解く</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Performance marketers</3><4>Spend against retention and revenue, not ROAS alone</4></2>"
+#~ msgstr "<0><1/></0> <2><3>パフォーマンスマーケター</3><4>ROASだけでなく、維持率と収益に対して費用を投じる</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>SEO & content teams</3><4>Search Console, GA4 and the audit, in one place</4></2>"
+#~ msgstr "<0><1/></0> <2><3>SEOおよびコンテンツチーム</3><4>Search Console、GA4、および監査を1か所で</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline & revenue intelligence</4></2> <5>Soon</5>"
+#~ msgstr "<0><1/></0> <2><3>セールス / RevOps</3><4>パイプライン＆収益インテリジェンス</4></2> <5>近日公開</5>"
+
+#~ msgid "Solutions"
+#~ msgstr "ソリューション"
+
+#~ msgid "Use cases"
+#~ msgstr "ユースケース"
+
+#~ msgid "CPM Calculator <0>for media planning</0>"
+#~ msgstr "CPM計算ツール <0>メディアプランニング向け</0>"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CPM Calculator — Free Tool by Duct"
+#~ msgstr "CPM計算ツール — Ductの無料ツール"
+
+#. meta description
+#~ msgid ""
+#~ "Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
+#~ msgstr "広告主および成長チーム向けの無料CPM計算ツール。1,000インプレッションあたりの費用、予測費用、および目標CPMシナリオを即座に計算します。"
+
+#~ msgid ""
+#~ "Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
+#~ msgstr "リーチ経済性は、インプレッション費用と同じくらい明確です。明確な予算シナリオと効率しきい値でCPMを計算し、スプレッドシートの整理は不要です。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CTR Calculator — Free Tool by Duct"
+#~ msgstr "CTR計算ツール — Ductの無料ツール"
+
+#. meta description
+#~ msgid ""
+#~ "Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
+#~ msgstr "マーケターとグロースチーム向けの無料CTR計算ツール。インプレッション数とクリック数を入力すると、クリック率、予測クリック数、必要なリフトが得られます。"
+
+#. meta description
+#~ msgid ""
+#~ "Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
+#~ msgstr "ライブURLプレビューとGA4準拠の検証機能を備えた無料のUTMビルダー。数秒でUTMキャンペーンリンクを作成してコピーできます。サインアップ不要。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "UTM Builder — Free Tool by Duct"
+#~ msgstr "UTMビルダー — Ductによる無料ツール"
+
+#~ msgid "How Duct works"
+#~ msgstr "Ductの仕組み"
+
+#~ msgid "<0/> No account, no card"
+#~ msgstr "<0/> アカウント不要、カード情報不要"
+
+#~ msgid "<0/> Open source, AGPL"
+#~ msgstr "<0/> オープンソース、AGPL"
+
+#~ msgid "<0/> The same agent as in the app"
+#~ msgstr "<0/> アプリと同じエージェント"
+
+#~ msgid "<0></0> Free · Open source"
+#~ msgstr "<0></0> 無料 · オープンソース"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
+#~ msgstr "数分であなたのサイトの本格的なSEO監査: スコア、ページ上の問題点、修正順序。無料、アカウント不要、オープンソース。"
+
+#~ msgid ""
+#~ "A sample report for a fictional site. Click to read all of it; yours will look like this."
+#~ msgstr "架空のサイトのサンプルレポートです。クリックすると全文が表示されます。お客様のレポートもこのように表示されます。"
+
+#. img alt
+#~ msgid ""
+#~ "An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+#~ msgstr ""
+#~ "solobudget.app の Duct によるSEO監査レポート：100点中68点のスコアリング、読み取った情報源、3つの主要なシグナル、ページ1からページ3までの順位マップ上の6つのキーワードクラスター"
+
+#. button aria-label
+#~ msgid "Audit my site"
+#~ msgstr "サイトを監査する"
+
+#~ msgid "Audit my site <0/>"
+#~ msgstr "サイトを監査する <0/>"
+
+#. div aria-label
+#~ msgid "Browser preview with scan animation"
+#~ msgstr "スキャンアニメーション付きブラウザプレビュー"
+
+#~ msgid "Checking…"
+#~ msgstr "確認中…"
+
+#~ msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
+#~ msgstr "クロールの健全性、オンページ、コンテンツ、構造化データ、Core Web Vitals。"
+
+#~ msgid "Each finding names the URL it lives on."
+#~ msgstr "各指摘事項には、それが存在するURLが記載されています。"
+
+#. div aria-label
+#~ msgid "Email to unlock the report"
+#~ msgstr "レポートのロックを解除するためのメール"
+
+#~ msgid "Errors first, then warnings, then the opportunities."
+#~ msgstr "まずエラー、次に警告、そして改善の機会。"
+
+#~ msgid "Every issue, on its page"
+#~ msgstr "すべての問題、そのページに"
+
+#~ msgid "Every page in your sitemap, not just the one you typed."
+#~ msgstr "入力したページだけでなく、サイトマップ内のすべてのページ。"
+
+#~ msgid "Fixes in order"
+#~ msgstr "修正の順序"
+
+#~ msgid "Four <0>questions</0>"
+#~ msgstr "4つの<0>質問</0>"
+
+#~ msgid "Free SEO Audit by Duct"
+#~ msgstr "Ductによる無料SEO監査"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings"
+#~ msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握"
+
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
+#~ msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握 | Duct"
+
+#~ msgid "Free SEO audit"
+#~ msgstr "無料SEO監査"
+
+#~ msgid "Free · No credit card · Two to four minutes"
+#~ msgstr "無料 · クレジットカード不要 · 2〜4分"
+
+#~ msgid "How long does it take?"
+#~ msgstr "どれくらい時間がかかりますか？"
+
+#~ msgid "Is it really free?"
+#~ msgstr "本当に無料ですか？"
+
+#~ msgid "Is it the same audit as in the app?"
+#~ msgstr "アプリ内の監査と同じですか？"
+
+#~ msgid "Mapping site structure"
+#~ msgstr "サイト構造のマッピング"
+
+#~ msgid "No spam. Unsubscribe any time."
+#~ msgstr "スパムなし。いつでも購読解除できます。"
+
+#~ msgid "Not a score. <0>A list of fixes.</0>"
+#~ msgstr "スコアではありません。<0>修正のリストです。</0>"
+
+#. meta description
+#~ msgid ""
+#~ "Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
+#~ msgstr "URLを貼り付けるだけで、数分で実際のSEO監査結果が得られます。スコア、ページ上のすべての問題、そして修正順序。無料、アカウント不要、オープンソース。"
+
+#~ msgid ""
+#~ "Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+#~ msgstr ""
+#~ "URLを貼り付けるだけで、数分で実際のSEO監査レポートが手に入ります。スコア、各ページの問題点、修正の順序が示されます。無料、アカウント不要、オープンソースのDuct監査エージェントによるものです。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
+#~ msgstr "URLを貼り付け、クロールを監視し、レポートを入手：スコア、各ページの問題点、修正の順序。無料、オープンソース、アカウント不要です。"
+
+#~ msgid ""
+#~ "Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
+#~ msgstr "URLを貼り付けてください。Ductがすべてのページをクロールし、スコアを付け、修正の順序をお渡しします。"
+
+#~ msgid "Reading pages and signals"
+#~ msgstr "ページとシグナルの読み取り"
+
+#. div aria-label
+#~ msgid "Scan progress"
+#~ msgstr "スキャン進行状況"
+
+#~ msgid "Scanning"
+#~ msgstr "スキャン中"
+
+#. section aria-label
+#~ msgid "Scanning your site"
+#~ msgstr "サイトをスキャン中"
+
+#~ msgid "Scored by category"
+#~ msgstr "カテゴリ別スコア"
+
+#~ msgid "Scoring and building report"
+#~ msgstr "スコアリングとレポート作成"
+
+#. div aria-label
+#~ msgid "Security verification"
+#~ msgstr "セキュリティ検証"
+
+#~ msgid "See exactly what’s hurting your <0>rankings.</0>"
+#~ msgstr "ランキングを妨げている原因を<0>正確に把握。</0>"
+
+#~ msgid ""
+#~ "The same open-source agent. In the app it runs on your own keys and keeps your reports."
+#~ msgstr "同じオープンソースエージェントです。アプリでは、お客様自身のキーで実行され、レポートが保存されます。"
+
+#~ msgid "The whole site"
+#~ msgstr "サイト全体"
+
+#~ msgid "Two to four minutes, depending on how many pages your sitemap lists."
+#~ msgstr "サイトマップに記載されているページ数に応じて、2〜4分かかります。"
+
+#. div aria-label
+#~ msgid "URL bar"
+#~ msgstr "URLバー"
+
+#~ msgid "Unlock report →"
+#~ msgstr "レポートを解除 →"
+
+#. section aria-label
+#~ msgid "Unlock your SEO report"
+#~ msgstr "SEOレポートのロックを解除"
+
+#~ msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
+#~ msgstr "レポートの要約をお送りします。いつでも購読解除できます。販売したり、共有したりすることはありません。"
+
+#. div aria-label
+#~ msgid "Website URL"
+#~ msgstr "ウェブサイトURL"
+
+#~ msgid "What do you do with my email?"
+#~ msgstr "私のメールアドレスをどうしますか？"
+
+#~ msgid "What is Duct going to find <0>on yours?</0>"
+#~ msgstr "Ductはあなたのサイトで<0>何を見つけるでしょうか？</0>"
+
+#. div aria-label
+#~ msgid "What to know before you paste"
+#~ msgstr "貼り付ける前に知っておくべきこと"
+
+#~ msgid ""
+#~ "Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
+#~ msgstr "はい。当社のキーで実行されます。お客様のメールアドレスでレポートをお届けします。それがすべてです。"
+
+#~ msgid "Your email opens it here and gets you a copy."
+#~ msgstr "お客様のメールアドレスでここで開き、コピーを入手できます。"
+
+#~ msgid "Your report is ready"
+#~ msgstr "レポートの準備ができました"
+
+#. input aria-label
+#~ msgid "Your website URL"
+#~ msgstr "お客様のウェブサイトURL"
+
+#. input placeholder
+#~ msgid "you@company.com"
+#~ msgstr "you@company.com"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."

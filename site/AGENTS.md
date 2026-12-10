@@ -11,9 +11,12 @@ mechanical rules. Read both before building a page.
 ## Site strategy
 
 Three content types, three jobs:
-- **Landing pages** (`for-*.html`): paid ad experiments, one audience or angle
-  each, cheap to make and easy to A/B by URL. They validate conversion before
-  a channel or audience gets more investment.
+- **Job pages**: one page per job a visitor searches for ("why did signups
+  drop", "free seo check"), or a waitlist page for a tool not built yet
+  (#147). They validate demand before a tool or a channel gets more
+  investment. The three audience pages (`for-*.html`) answered who Duct is
+  for, which nobody searches for; they were retired in #708 and their URLs
+  redirect (`_redirects`).
 - **Blog** (`blog/posts/`): organic SEO, written for keyword clusters and for
   answer engines to cite.
 - **Changelog** (`changelog/`): proof the project moves, written for the
@@ -166,9 +169,10 @@ between a hero and what follows (`on-dark` on navy).
 
 **Product images are shot by `scripts/shots/shoot.mjs`, never by hand.** A
 missing shot is a new scenario there. Job cards take a focused shot (an
-`answer-*` card, `review-card`), never a whole window. The SEO audit page
-shows `audit-report`, captured from the story's `AUDIT_REPORT_HTML`: change the
-audit in the story, not the page. `for-*` specifics are in the `new-page` skill.
+`answer-*` card, `review-card`), never a whole window. The SEO check page
+(`seo-audit.html`) is the exception: its examples are drawn in HTML, a made-up
+site in Google's own look, because the point is what Google shows her, not
+what Duct shows. Job-page specifics are in the `new-page` skill.
 
 **Run `node scripts/build_media_variants.mjs` after copying a shot in.** It
 writes the `-768` and `-1536` copies (`make check-site` fails on a stale one).
@@ -221,8 +225,9 @@ and which ones the site links, are listed in
 - `download.html`'s inline script waits for `DOMContentLoaded`, since inline
   scripts run before deferred ones define `window.DuctDownload`.
 
-The SEO audit's report unlock in `seo-audit.html` (`lmSubmitLead()`) is the one
-email field, and it gates a delivered report.
+The SEO check in `seo-audit.html` is the one other action: its address field
+hands the URL to the app's `/start?url=`, which runs the free check as a guest.
+No email is asked for anywhere on the site.
 
 ## Measurement and the consent gate
 
