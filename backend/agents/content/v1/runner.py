@@ -68,6 +68,7 @@ from agents.content.artifacts import (
 from agents.content.events import STEP_LABELS, ContentEvent, ContentStep, StepStatus
 from agents.content.channel_config import linked_pairs, load_channel_config
 from agents.content.publishing import linked_accounts
+from agents.content.claims import told_text
 from agents.content.channel_mix import ChannelMix, goal_from, load_channel_mix
 from agents.content.plan_period import MAX_PLAN_DAYS, PlanPeriod, default_period, plan_end
 from agents.content.voice_rules import voice_rules_of, writing_samples_of
@@ -128,6 +129,7 @@ from agents.core.deep_session import (
     inspect_thread,
     recorder_tool_hooks,
     subagent_step_hooks,
+    tool_sources_middleware,
 )
 from agents.core.device_backend import DeviceBackend
 from agents.core.dials import NextRun, Rebuilt, moving
@@ -853,6 +855,12 @@ class ContentRunner:
         # A scheduled run keeps every tool mounted and the prompt it had.
         chat = bool(interactive and subagents)
         own_middleware: list[Any] = []
+        if session is not None:
+            # The writers hold a post's figures to what the session was told.
+            def told(heard: list[tuple[str, str]]) -> None:
+                session.told = told_text(heard)
+
+            sources = tool_sources_middleware((ContentTool.SUBMIT_POST_DRAFT, ContentTool.EDIT_SLIDE), told)
         if chat:
             load_tools, own_middleware = deferred_tools(
                 {
@@ -891,7 +899,7 @@ class ContentRunner:
             # The image tools return pictures on a vision provider; the bytes
             # must not follow the thread into every later checkpoint.
             prune_seen_images=self.vision,
-            middleware=own_middleware,
+            middleware=[*own_middleware, *([sources] if session is not None else [])],
             # Folders the person attached (#603): only a live chat has a
             # desktop app on the other end to answer.
             device=DeviceBackend(session, emit) if chat else None,

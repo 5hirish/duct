@@ -139,6 +139,7 @@ from agents.content.publishing import (
     went_out,
     words_changed,
 )
+from agents.content.claims import post_words, sent_back, unsourced
 from agents.content.voice_rules import banned_words_in, voice_rules_of
 from agents.content.events import ContentEvent
 from agents.content.schema import (
@@ -294,6 +295,19 @@ def _err(message: str) -> str:
     agents.
     """
     return json.dumps({"status": "error", "message": message})
+
+
+def _figures_nobody_gave(session: ContentSession, words: str, before: str) -> tuple[list[str], str | None]:
+    """The figures in ``words`` with no source, and the answer that sends the
+    draft back when one of them is new. ``before`` is the post on record: its
+    figures were raised when they were written, or the person typed them."""
+    if session.told is None:
+        return [], None
+    found = unsourced(words, f"{session.told}\n{before}")
+    if set(found) <= session.figures_raised:
+        return found, None
+    session.figures_raised |= set(found)
+    return found, _err(sent_back(found))
 
 
 def _open_db() -> Session:
@@ -1494,6 +1508,14 @@ def build_content_tools_lc(
                         f"Nothing saved. The post uses {named}, which this project's voice rules ban. "
                         "Rewrite that line and submit again."
                     )
+            with _open_db() as db:
+                was = db.get(ContentPost, session.post_id) if session.post_id else None
+                before_words = post_words(was.slides, was.caption, was.replies, was.title) if was else ""
+            made_up, refused = _figures_nobody_gave(
+                session, post_words(draft.slides, draft.caption, replies, draft.title), before_words,
+            )
+            if refused:
+                return refused
             # Serialize against concurrent image-attach / edit_slide on this post.
             lock_key = str(session.post_id) if session.post_id else f"slug:{project_id}:{draft.post_dir_slug}"
             async with _post_lock(lock_key):
@@ -1653,6 +1675,7 @@ def build_content_tools_lc(
                         1 for s in (row.slides or [])
                         if isinstance(s, dict) and s.get("image_url")
                     ),
+                    unsourced=made_up,
                 ))
         except Exception as exc:
             logger.exception("submit_post_draft failed")
@@ -1693,6 +1716,11 @@ def build_content_tools_lc(
                     slide_obj = Slide.model_validate(merged)
                 except ValidationError as exc:
                     return _err(f"patched slide is invalid — fix and call again:\n{exc}")
+                made_up, refused = _figures_nobody_gave(
+                    session, post_words([slide_obj]), post_words(slides, row.caption, row.replies, row.title),
+                )
+                if refused:
+                    return refused
                 before = list(row.slides or [])
                 slides[idx] = slide_obj.model_dump(mode="json")
                 parsed = [Slide.model_validate(s) for s in slides]
@@ -1722,6 +1750,7 @@ def build_content_tools_lc(
                     post_id=str(row.id),
                     slide_id=slide_id,
                     updated=list(patch.keys()),
+                    unsourced=made_up,
                 ))
         except Exception as exc:
             logger.exception("edit_slide failed")

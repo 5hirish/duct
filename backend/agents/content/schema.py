@@ -303,6 +303,11 @@ class ContentSession(BaseAgentSession):
     # ends with it still set gets one nudge to check the draft before the
     # person sees it (agents/content/v1/runner.py).
     draft_check_due: bool = False
+    # What this session was told, as the writer needs it (claims.told_text):
+    # set just before a save, None when no harness is there to say. And the
+    # figures a save was already sent back for, so it is sent back once.
+    told: str | None = None
+    figures_raised: set[str] = field(default_factory=set)
     # The dates a plan run manages (agents/content/plan_period.py): set by the
     # runner before the opening turn, from the plan itself when the session is
     # bound to one. submit_plan holds every plan to it; 0 days means no run
@@ -829,7 +834,7 @@ class PostDraft(BaseModel):
     title: str = ""                     # a platform's title field: TikTok photo post, YouTube, LinkedIn document
     image_prompts: list[ImagePrompt] = Field(default_factory=list)
     audio_note: str | None = None
-    bridge_text: str = ""               # slide-6 personal discovery bridge (first-person, "free app")
+    bridge_text: str = ""               # slide-6 bridge to what the brand made
     strategic_note: str = ""           # 1-2 sentences: why this post works in the broader strategy
     visual_brief: str = ""              # reference-study output: lighting/posture/skin/gesture arc/copy voice
     emotional_arc: str = ""             # 5-slide energy arc, one line per slide

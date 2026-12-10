@@ -61,6 +61,8 @@ class EditSlideResult(BaseModel):
     post_id: str
     slide_id: str
     updated: list[str]  # the patched field names
+    # Saved all the same: figures nobody gave, for the person to confirm.
+    unsourced: list[str] = []
 
 
 class RestoreSlideResult(BaseModel):
@@ -87,6 +89,8 @@ class SubmitPostResult(BaseModel):
     post_dir_slug: str
     slide_count: int
     images_generated: int
+    # Saved all the same: figures nobody gave, for the person to confirm.
+    unsourced: list[str] = []
 
 
 class MarkPostedResult(BaseModel):

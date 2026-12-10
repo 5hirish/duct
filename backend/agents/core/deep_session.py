@@ -47,7 +47,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -65,6 +65,7 @@ from langchain.agents.middleware import (
     ToolCallLimitMiddleware,
     ToolErrorMiddleware,
 )
+from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
@@ -542,6 +543,56 @@ def task_brief_middleware(subagent: str, brief: Callable[[], Awaitable[str]]) ->
     is then; empty or failing, the task goes as written.
     """
     return _TaskBrief(subagent, brief)
+
+
+class _ToolSources(AgentMiddleware):
+    """Hands what the thread has read to a tool about to run (``tool_sources_middleware``)."""
+
+    def __init__(self, tools: frozenset[str], receive: Callable[[list[tuple[str, str]]], None]) -> None:
+        super().__init__()
+        self._tools = tools
+        self._receive = receive
+
+    def wrap_tool_call(self, request, handler):
+        self._hand_over(request)
+        return handler(request)
+
+    async def awrap_tool_call(self, request, handler):
+        self._hand_over(request)
+        return await handler(request)
+
+    def _hand_over(self, request: Any) -> None:
+        try:
+            if request.tool_call.get("name") in self._tools:
+                self._receive(_heard(request.state["messages"]))
+        except Exception:  # noqa: BLE001 — the tool still runs, without the check it feeds
+            logger.warning("deep_session: could not read the thread for a tool", exc_info=True)
+
+
+def tool_sources_middleware(tools: Iterable[str], receive: Callable[[list[tuple[str, str]]], None]) -> Any:
+    """Before one of ``tools`` runs, give ``receive`` everything the thread was
+    told: ``(who, words)`` for each thing the person said and each tool result,
+    ``who`` being "person", the tool's name, or the sub-agent's for a task.
+
+    A writer that holds its input to its sources needs them, and the thread is
+    the one place they all are. The model's own messages are left out: what it
+    said is not where it got it.
+    """
+    return _ToolSources(frozenset(str(t) for t in tools), receive)
+
+
+def _heard(messages: list[Any]) -> list[tuple[str, str]]:
+    subagents = {
+        call.get("id"): str((call.get("args") or {}).get(TASK_SUBAGENT_ARG) or TASK_TOOL)
+        for m in messages for call in (getattr(m, "tool_calls", None) or []) if call.get("name") == TASK_TOOL
+    }
+    heard = []
+    for m in messages:
+        if isinstance(m, HumanMessage):
+            heard.append(("person", m.text))
+        elif isinstance(m, ToolMessage):
+            heard.append((subagents.get(m.tool_call_id) or m.name or "", m.text))
+    return heard
 
 
 def _tool_call_id(request: Any) -> str:

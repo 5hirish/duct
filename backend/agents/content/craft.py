@@ -1,6 +1,6 @@
-"""How an opening stops a reader and how a post keeps them, on every channel.
+"""How an opening stops a reader, how a post keeps them, and what it may claim.
 
-The two stanzas every writer and the reviewer share: the carousel draft, the
+The stanzas every writer shares, the first two with the reviewer too: the carousel draft, the
 write phase, the text-post writer and review_post. One copy, so the writer
 and the judge hold the post to the same bar, and so a TikTok carousel and a
 LinkedIn post open on the same principles, each at its own channel's fold
@@ -40,7 +40,7 @@ OPENING_MECHANISMS: tuple[tuple[str, str], ...] = (
     ("mistake", "the thing they are doing that costs them: \"Stop asking for 'face-framing'. Ask for this.\""),
     ("result_first", "the after, shown or stated, with how it happened held back"),
     ("contrarian_claim", "what most people default to, and why it is wrong now, with the stakes"),
-    ("story_moment", "one scene at its tense instant: \"The stylist held up two photos and asked which one I meant.\""),
+    ("story_moment", "one scene at its tense instant: \"The stylist holds up two photos. Which one do you mean?\" First person only for one they told you about"),
     ("self_test", "a check they can run on themselves: \"If your fringe splits by noon, the cut is fighting your crown.\""),
 )
 
@@ -98,4 +98,26 @@ which is to make the next one necessary.
   that is padded. No counters ("2/7"), no recap.
 """
 
-__all__ = ["MOMENTUM_CRAFT", "OPENING_CRAFT", "OPENING_MECHANISMS"]
+# 2026-12-10: given a photo of a shoebox, a draft gave its author three years of
+# freelancing, two hundred crumpled slips and a scan that takes three seconds.
+# The figures are also checked in code (``claims.py``); the rest is only here.
+TRUE_CRAFT = """\
+The post goes out under a real name, and its author has to stand behind every
+word when somebody asks.
+- A fact about the person, the product or its customers comes from what they
+  wrote, their project, their files, their data or a page you read. That is
+  how fast, how many, how much, how long, and who said so.
+- So does their past. No years, habits, rooms, customers, mistakes, feelings or
+  conversations they did not tell you. A photo shows what is in it, not how it
+  came to be there.
+- Never speak as a customer who found the product or was surprised by it. Say
+  it as whoever is really speaking, the maker or the brand, or say it to the
+  reader.
+- Without the fact, write the line without it: "snap it at the counter and it
+  is filed" needs no seconds. Put the story on the reader ("you know the box"),
+  not on a past you would have to make up.
+- When one true detail would make the post, ask for it in one line after the
+  draft. Never fill it in for them to correct: they may not notice.
+"""
+
+__all__ = ["MOMENTUM_CRAFT", "OPENING_CRAFT", "OPENING_MECHANISMS", "TRUE_CRAFT"]

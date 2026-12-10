@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING
 
 from utils.formatting import number, percent
 
-from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT, OPENING_MECHANISMS
+from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT, OPENING_MECHANISMS, TRUE_CRAFT
 from agents.content.design import DESIGN_FONT_NAMES
 from agents.content.plan_period import MAX_PLAN_DAYS
 from agents.content.schema import MAX_PERSONA_REACTIONS
@@ -129,8 +129,8 @@ most powerful one LAST. Slide 2 MUST end on unresolved tension, not a
 satisfying observation. After writing slide 2, ask: if the viewer reads
 it and feels "yes, I understand" — REWRITE IT. It should make them feel
 "wait, what was the third thing?"
-  ✅ "It flagged three things. The first one I expected. The third one I'm still thinking about."
-  ✅ "She told me four things. I already knew one. The last one I genuinely didn't want to hear."
+  ✅ "Three things give it away. You know the first. Almost nobody checks the third."
+  ✅ "There are four reasons. One is the weather. The last one is in your bathroom cabinet."
   ❌ "The wrong colours make you look exhausted. that's sign one."
 
 ACTIONABLE CONTENT PLACEMENT (mandatory):
@@ -155,15 +155,15 @@ open-loop principle):
 
 _TERMINOLOGY_BRIEF = """\
 TERMINOLOGY — never say "AI" on slides or in captions. "AI" reads as
-sponsored content on TikTok and triggers the skepticism reflex. Real
-discovery content sounds like a friend's tip, not a press release.
+sponsored content on TikTok and triggers the skepticism reflex. Say what it
+does for the reader, in a friend's words, not a press release's.
 
   ❌ Never use            ✅ Use instead
-  "I let AI analyze…"     "I found this app"
-  "AI-powered analysis"   "took 30 seconds, one photo"
-  "This AI told me"       "an app told me something I didn't want to hear"
-  "AI insights"           "it just… told me"
-  "AI tool"               "this app I found" / "a free tool"
+  "I let AI analyze…"     "our app looks at one photo"
+  "AI-powered analysis"   "one photo, and it shows you which"
+  "This AI told me"       "the app says what a friend won't"
+  "AI insights"           "what it shows you"
+  "AI tool"               "our app" / "the free test we made" (when it is free)
 
 Applies to slides, captions, audio notes — every output from this
 sub-agent. The product is AI-powered; the marketing language can't be.
@@ -599,6 +599,9 @@ the strip is for the person, not for you.
      that slide's image_prompt too and tell the user the image will refresh.
 5. Image phase — only when the user approves the writing (see IMAGE GENERATION).
 
+## ONLY WHAT IS TRUE
+
+{TRUE_CRAFT}
 ## ARTIFACT CONTRACT — <duct_artifact>
 
 Emit EXACTLY one <duct_artifact>…</duct_artifact> per deliverable, wrapping
@@ -1001,7 +1004,9 @@ Built-ins:
                    and drafts; never a way to reach the user's files
 """
 # The font list lives with the renderer that loads it.
-ORCHESTRATOR_BASE_PROMPT = ORCHESTRATOR_BASE_PROMPT.replace("{DESIGN_FONT_NAMES}", DESIGN_FONT_NAMES)
+ORCHESTRATOR_BASE_PROMPT = ORCHESTRATOR_BASE_PROMPT.replace("{DESIGN_FONT_NAMES}", DESIGN_FONT_NAMES).replace(
+    "{TRUE_CRAFT}", TRUE_CRAFT
+)
 
 
 # ---------------------------------------------------------------------------
@@ -1089,12 +1094,14 @@ METHOD — produce these in order, then assemble the JSON:
    image prompts. Persist in `emotional_arc`.
    {_EMOTIONAL_ARC_BRIEF}
 
-7. SLIDE 6 PERSONAL BRIDGE. First-person discovery beat, NOT an ad. The
-   slightly self-deprecating tone signals authenticity; positive
-   promotional tone kills conversion.
-   ✅ "I found a free tool for this. two minutes. I kind of wish I hadn't."
-   ✅ "there's an app that does this. I tried it out of boredom. I'm still thinking about what it said."
-   ✅ "it confirmed everything I'd been ignoring. free. one try. I felt like an idiot."
+7. SLIDE 6 BRIDGE. One plain line from the finding to the thing the brand
+   made, said by whoever is really speaking. Not an ad, and not a pretend
+   discovery: nobody on this post found the app, they made it.
+   ✅ "you can check this by hand. or our app does it from one photo."
+   ✅ "we got tired of guessing too, so we made a test for it." (when they said so)
+   ✅ "this is the bit our app does for you."
+   ❌ "I found a free tool for this. I kind of wish I hadn't."
+   ❌ "I tried it out of boredom. I'm still thinking about what it said."
    ❌ "Check out <Brand> for your personal <feature> analysis"
    ❌ "This AI-powered tool gave me incredible insights"
    ❌ "I recommend trying this app"
@@ -1133,6 +1140,9 @@ METHOD — produce these in order, then assemble the JSON:
     swaps in a live pick from the plan's trending-sound signals. Fall back to
     instrumental ambient / lo-fi (no lyrics) only when nothing trending fits.
 
+ONLY WHAT IS TRUE. You cannot ask the person: leave the line out, and say in
+`strategic_note` which true detail would have made it.
+{TRUE_CRAFT}
 {_QUALITY_STANDARD_BRIEF}
 {_HOOK_EMOTIONS_BRIEF}
 {_HOOK_FORMULAS_BRIEF}
@@ -1152,24 +1162,24 @@ array:
   "slides": [
     {{"slide_id": "slide-01", "kind": "photo", "role": "hook",
       "caption_style": "hook",
-      "headline": "I used an app to analyse my face",
-      "subtext": "it knew things I didn't",
+      "headline": "your foundation matches your wrist, not your face",
+      "subtext": "stand by a window and look",
       "image_prompt": "<attractiveness-first portrait, warm window light, bathroom vanity, direct eye contact, wry expression>",
       "aspect_ratio": "9:16"}},
     {{"slide_id": "slide-02", "kind": "photo", "role": "finding",
       "caption_style": "cap-stroke",
-      "headline": "it flagged three things",
-      "subtext": "the third one I'm still thinking about",
+      "headline": "three places give it away",
+      "subtext": "almost nobody checks the third",
       "image_prompt": "<same person, leaning toward camera, brow tightening, NOT prior gesture>",
       "aspect_ratio": "9:16"}}
   ],
   "caption": "...", "hashtags": ["#tag1"],
-  "hook_type": "result_first",
-  "hook_text": "I paid $300 for an answer a two-minute test gave me free.",
+  "hook_type": "mistake",
+  "hook_text": "your foundation matches your wrist, not your face",
   "hook_emotion": "disbelief",
   "save_cta": "save this — the self-test is on slide 3",
   "audio_note": "trending quiet-revelation sound if one fits; else slowed introspective lo-fi (instrumental, no lyrics)",
-  "bridge_text": "I found a free tool for this. two minutes. I kind of wish I hadn't.",
+  "bridge_text": "you can check this by hand. or our app does it from one photo.",
   "strategic_note": "Reinforces the [pillar A] pillar after 3 days of [pillar B] content; disbelief framing lands hardest in week 2.",
   "visual_brief": "Lighting: warm window light from camera-right, 4800K, soft falloff. Slide 1 setting: bathroom vanity, products on counter, real mirror, towel hanging. Subject posture baseline: phone held slightly above eye level, left shoulder angled toward camera. Skin/hair realism: visible pores, slight asymmetry, flyaways at temple. Copy voice: fragments, casual. cameraRef pool: selfie-talking. captionStyle: cap-stroke. layoutStyle: standard.",
   "emotional_arc": "01: quiet, slight wry smile, holding phone at eye level\\n02: leaning slightly toward camera, brow tightening\\n03: animated, pointing at jaw, mid-explanation\\n04: looks away momentarily, hand on collarbone\\n05: direct gaze, soft mouth, settled",

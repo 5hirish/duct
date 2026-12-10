@@ -257,6 +257,10 @@ Each is a one-line rule; the module named carries the detail.
 - **Duct adds up a pull; the model quotes the sum.** A new averaged catalog
   field declares `ratio` or `weight`, or `tests/test_insights_totals.py`
   fails (`agents/insights/totals.py`).
+- **A figure in a post has a source**, or the writer sends the draft back once
+  and then names it (`agents/content/claims.py`). What a session was told comes
+  off its thread through `tool_sources_middleware`, and the agent's own words
+  are never in it: a tool that quotes the post back joins `OWN_WORDS`.
 - **No approve or apply tool**, in any harness or on the MCP server. Autonomy
   changes how often an agent interrupts, never what may auto-apply:
   `service/execution/policy.py` decides and does not consult the model.

@@ -24,7 +24,7 @@ and the publish path enforce, so the prose and the check cannot disagree.
 from __future__ import annotations
 
 from agents.content.channels import Playbook, RULES, Platform
-from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT
+from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT, TRUE_CRAFT
 
 _X = RULES[Platform.TWITTER]
 _LI = RULES[Platform.LINKEDIN]
@@ -80,10 +80,11 @@ exactly: never rounded, paraphrased or extrapolated. If you cannot find the
 number, drop the claim. An invented statistic costs more credibility than any
 post can earn. The same holds for quotes, dates and names.
 
+{TRUE_CRAFT}
 ## VOICE — non-negotiable
 
 - Sound like a person who did the work, not a marketer: first person or plainly
-  analytical, numbers over adjectives, one claim per post.
+  analytical, their own numbers over adjectives, one claim per post.
 - No hashtags. No emojis unless one clarifies (an arrow is fine).
 - No buzzwords or throat-clearing. The project's banned words and phrases are
   in its VOICE RULES, in the opening message; the writer refuses a post that
@@ -202,7 +203,7 @@ Built-ins:
 """
 TEXT_ORCHESTRATOR_BASE_PROMPT = TEXT_ORCHESTRATOR_BASE_PROMPT.replace(
     "{CRAFT}", f"{OPENING_CRAFT}\n{MOMENTUM_CRAFT}"
-)
+).replace("{TRUE_CRAFT}", TRUE_CRAFT)
 
 
 _X_PLAYBOOK = f"""\
