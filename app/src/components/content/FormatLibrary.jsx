@@ -8,11 +8,11 @@ import {
   Hash,
   Image as ImageIcon,
   Layers,
+  Package,
   Pencil,
   Plus,
   RotateCcw,
   Save,
-  Sparkles,
   Trash2,
   Type,
 } from "lucide-react";
@@ -334,7 +334,7 @@ function SourceBadge({ format }) {
   if (isBuiltin(format)) {
     return (
       <Badge variant="outline" className="gap-1 border-primary/40 text-2xs text-brand">
-        <Sparkles className="h-3 w-3" aria-hidden="true" /><Trans>Built-in</Trans>
+        <Package className="h-3 w-3" aria-hidden="true" /><Trans>Built-in</Trans>
       </Badge>
     );
   }

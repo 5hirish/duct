@@ -16,6 +16,9 @@
 //! `connector` for connecting a data source. Neither carries the credential
 //! itself, only a single-use code the webview redeems against the backend.
 
+#[cfg(all(feature = "e2e", not(debug_assertions)))]
+compile_error!("`e2e` lets any local program drive a signed-in window; it is for debug builds only");
+
 mod chatgpt;
 mod folders;
 mod sidecar;
@@ -1252,6 +1255,10 @@ pub fn run() {
 
     #[cfg(feature = "updater")]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+
+    // Automation for desktop/e2e, in builds that asked for it (Cargo.toml).
+    #[cfg(feature = "e2e")]
+    let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
 
     builder
         .plugin(tauri_plugin_opener::init())

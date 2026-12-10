@@ -558,6 +558,18 @@ def _action_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[st
     }
 
 
+def _import_start(args: dict[str, Any]) -> dict[str, Any]:
+    """A file brought out of an attached folder, by its own name: the person
+    reads which one left their computer, never a path."""
+    return {"kind": ActivityKind.ACTION, "title": _text(args.get("path")).rstrip("/").rsplit("/", 1)[-1]}
+
+
+def _import_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
+    ok = _ok(_envelope(result), is_error)
+    # No reason on the row: the tool's sentence is written for the model.
+    return {**_import_start(args), "status": StepStatus.SUCCESS if ok else StepStatus.ERROR}
+
+
 # Outcomes whose message stays off the card. A skip's or a refusal's message
 # is an instruction to the model, not news for the person; a protocol or tool error
 # carries the server's own words, and a card never holds bytes a third party
@@ -708,6 +720,7 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "submit_post_draft": (_action_start, _action_finish),
     "edit_slide": (_action_start, _action_finish),
     "restore_slide": (_action_start, _action_finish),
+    "import_from_folder": (_import_start, _import_finish),
     "submit_assessment": (_action_start, _action_finish),
     "publish_post": (_action_start, _action_finish),
     "mark_posted": (_action_start, _action_finish),

@@ -1,4 +1,4 @@
-//! The six things an agent may do in an attached folder, and nothing else.
+//! The seven things an agent may do in an attached folder, and nothing else.
 //!
 //! Each returns the JSON the backend's `DeviceBackend` reads
 //! (`backend/agents/core/device_backend.py`): `{"ok": true, ...}`, or
@@ -9,6 +9,10 @@
 //! way to run a program, and overwriting. A write makes a new file; an edit
 //! changes only a file Duct itself made in this folder.
 //!
+//! `bytes` is for the files `read` refuses: a picture or a clip the person asked
+//! Duct to use. It hands over one piece at a time, as base64, because an answer
+//! travels as JSON and the backend takes no answer over 1 MB.
+//!
 //! Every walk is bounded, because a folder can be someone's whole home
 //! directory: entries listed, files visited, bytes read and matches returned
 //! all stop at a cap and say `truncated`. Symlinks are not followed while
@@ -18,9 +22,11 @@
 //! laptop and CI), and an agent comparing two searches should not see a
 //! difference that is only the disk's.
 
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
 use serde_json::{json, Value};
 use walkdir::WalkDir;
 
@@ -33,6 +39,9 @@ pub const MAX_TEXT_BYTES: u64 = 2 * 1024 * 1024;
 /// What one read hands back at most, whatever window was asked for. The
 /// backend refuses an answer over 1 MB.
 pub const MAX_READ_BYTES: usize = 512 * 1024;
+/// A file `bytes` will not start on. The backend asks for less (100 MB for a
+/// clip); this is the ceiling whatever is asked.
+pub const MAX_FILE_BYTES: u64 = 200 * 1024 * 1024;
 /// A line longer than this is cut, as the harness's own reader does.
 pub const MAX_LINE_CHARS: usize = 4000;
 pub const MAX_LINES: usize = 2000;
@@ -138,6 +147,35 @@ pub fn read(root: &Path, rel: &str, offset: usize, limit: usize) -> Value {
         "end_line": end,
         "total_lines": total,
     })
+}
+
+/// One piece of a file as it is on the disk, with the whole file's size, so the
+/// backend knows how many more to ask for and can tell when it changed.
+pub fn bytes(root: &Path, rel: &str, offset: u64, limit: usize) -> Value {
+    let path = match guard::existing(root, rel) {
+        Ok(p) => p,
+        Err(code) => return fail(code),
+    };
+    let Ok(meta) = std::fs::metadata(&path) else { return fail(Code::NotFound) };
+    if meta.is_dir() {
+        return fail(Code::IsDirectory);
+    }
+    // A pipe or a device has no size and may never end.
+    if !meta.is_file() {
+        return fail(Code::Failed);
+    }
+    if meta.len() > MAX_FILE_BYTES {
+        return fail(Code::TooLarge);
+    }
+    let mut piece = Vec::new();
+    let read = std::fs::File::open(&path).and_then(|mut f| {
+        f.seek(SeekFrom::Start(offset))?;
+        f.take(limit.clamp(1, MAX_READ_BYTES) as u64).read_to_end(&mut piece)
+    });
+    if read.is_err() {
+        return fail(Code::Failed);
+    }
+    json!({ "ok": true, "data": STANDARD.encode(&piece), "size": meta.len() })
 }
 
 pub fn write(root: &Path, rel: &str, content: &str) -> Result<String, Value> {
@@ -302,6 +340,35 @@ mod tests {
         assert_eq!(read(&root, "q3", 0, 10)["code"], "is_directory");
         assert_eq!(read(&root, "nope.csv", 0, 10)["code"], "not_found");
         assert_eq!(read(&root, "../etc/passwd", 0, 10)["code"], "outside_folder");
+    }
+
+    #[test]
+    fn a_files_bytes_come_in_pieces_that_join_into_the_file() {
+        let (_d, root) = folder();
+        let file: Vec<u8> = (0..MAX_READ_BYTES + 10).map(|i| (i % 251) as u8).collect();
+        std::fs::write(root.join("demo.mp4"), &file).unwrap();
+        let mut whole = Vec::new();
+        while whole.len() < file.len() {
+            // Asking for more than a piece still gets a piece.
+            let out = bytes(&root, "demo.mp4", whole.len() as u64, usize::MAX);
+            assert_eq!(out["size"].as_u64(), Some(file.len() as u64));
+            let piece = STANDARD.decode(out["data"].as_str().unwrap()).unwrap();
+            assert!(!piece.is_empty() && piece.len() <= MAX_READ_BYTES);
+            whole.extend(piece);
+        }
+        assert!(whole == file);
+        assert_eq!(bytes(&root, "demo.mp4", file.len() as u64 + 5, 10)["data"], "", "past the end is empty, not an error");
+    }
+
+    #[test]
+    fn bytes_are_held_to_the_folder_like_everything_else() {
+        let (_d, root) = folder();
+        assert_eq!(bytes(&root, "../etc/passwd", 0, 10)["code"], "outside_folder");
+        assert_eq!(bytes(&root, "q3", 0, 10)["code"], "is_directory");
+        assert_eq!(bytes(&root, "nope.png", 0, 10)["code"], "not_found");
+        // A file of a size nobody writes by hand, without writing it.
+        std::fs::File::create(root.join("huge.mov")).unwrap().set_len(MAX_FILE_BYTES + 1).unwrap();
+        assert_eq!(bytes(&root, "huge.mov", 0, 10)["code"], "too_large");
     }
 
     #[test]

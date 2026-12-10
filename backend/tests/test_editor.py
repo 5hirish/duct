@@ -455,6 +455,28 @@ def test_no_path_on_someones_disk_is_ever_stored(db, project, owner, path):
     assert db.execute(select(EditorVideo)).scalars().all() == []
 
 
+def test_a_row_of_the_list_counts_the_cuts_that_are_on_without_their_words(db, project, owner):
+    api = client(db, owner)
+    video = _transcribe(api, _add(api, project))
+    base = f"/api/editor/videos/{video['id']}"
+    cuts = [
+        {"words": [1, 1], "why": "filler"},
+        {"words": [2, 3], "why": "retake"},
+        {"words": [10, 11], "why": "filler", "off": True},
+    ]
+    video = api.put(f"{base}/cut", json={"level": "light", "cuts": cuts}).json()
+
+    row = api.get(f"/api/editor/videos?project_id={project.id}").json()[0]
+    assert row["cuts"]["on"] == 2 and row["cuts"]["by_reason"] == {"filler": 1, "retake": 1}
+    words = _words(SPOKEN)
+    spoken = (words[1]["endMs"] - words[1]["startMs"] + words[3]["endMs"] - words[2]["startMs"]) / 1000
+    assert row["cuts"]["spoken_seconds"] == round(spoken, 1)
+    assert row["kept_seconds"] is None, "how long the cut is, is known once a computer compiled it"
+
+    api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": COMPILED})
+    assert api.get(f"/api/editor/videos?project_id={project.id}").json()[0]["kept_seconds"] == 540.2
+
+
 def test_a_request_with_a_field_nobody_declared_is_refused(db, project, owner):
     res = client(db, owner).post("/api/editor/videos", json={"project_id": str(project.id), **NEW_VIDEO, "applied": {}})
     assert res.status_code == 422
@@ -467,6 +489,7 @@ def test_the_list_is_the_projects_and_leaves_the_words_out(db, project, owner):
     rows = api.get(f"/api/editor/videos?project_id={project.id}").json()
     assert [r["title"] for r in rows] == ["Second", "First"]
     assert rows[1]["words"] == 17 and "transcript" not in rows[1] and "cut" not in rows[1]
+    assert rows[1]["cuts"] is None and rows[1]["kept_seconds"] is None, "nothing proposed, nothing applied"
 
     api.patch(f"/api/editor/videos/{first['id']}", json={"title": "Renamed"})
     assert api.get(f"/api/editor/videos?project_id={project.id}").json()[0]["title"] == "Renamed"
