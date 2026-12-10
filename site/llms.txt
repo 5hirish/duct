@@ -53,25 +53,22 @@ The blog and the changelog are English only.
 ## Frequently asked questions
 
 **What is Duct?**
-Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux.
+Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux.
 
-**Is it free?**
-Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open.
+**Will Duct change my ads without asking?**
+No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards.
 
-**Does it change my accounts without asking?**
-No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look.
+**Does Duct make up numbers like a chatbot?**
+No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so.
 
-**Which tools does it connect to?**
-Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, with HubSpot next. The four Google tools connect with OAuth; the rest take a key you paste once. Nothing is exported by hand.
+**How much does Duct cost?**
+Duct is free to download and use. The core is open source under the AGPL and stays that way, so you can also host it yourself. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later.
+
+**Which tools does Duct connect to?**
+Fourteen, including Google Ads, Meta Ads, Google Analytics, Search Console, Stripe and Mixpanel. Duct also connects to any tool that offers an MCP server, such as Notion, Linear or PostHog. You do not need to run ads: analytics, Search Console and Stripe are enough to start.
 
 **Where do my keys and data live?**
-Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine.
-
-**Which models does it use?**
-Whichever you bring: an OpenAI, Anthropic or Google API key, or a ChatGPT subscription signed in through the desktop app. Heavy, standard and light tiers can each be pointed at a different model.
-
-**How do I self-host it?**
-Clone https://github.com/5hirish/duct and follow the open-source page: the FastAPI backend, the agents and the Next.js app run on your own machine or server, with your own database and keys.
+Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine.
 
 ## Free tools
 
