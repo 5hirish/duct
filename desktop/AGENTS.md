@@ -223,22 +223,23 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
 - **Editor Studio's render helper** (`src-tauri/src/editor/`,
   `capabilities.editorStudio`, #599) is the one place the shell starts a
   program for a web page: `editor_status`, `editor_start`, `editor_job`,
-  `editor_cancel`. `folders/` still runs nothing. Six rules, each tested in
+  `editor_cancel`. `folders/` still runs nothing. Seven rules, each tested in
   the module:
   - **The program is the helper, chosen by this build.** A release build runs
     only a file whose SHA-256 is in `PINNED` (`helper.rs`); the list is empty
     until a helper is published, so `editor_status` answers `not_published`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
     `npm --prefix engine run build`), which a release build never reads.
-  - **The folder is a grant id, the job is one of six names** (`probe`,
-    `thumbnail`, `audio`, `transcribe`, `cut`, `render`), and everything else is a JSON
-    plan on the helper's stdin, never an argument. The helper checks the plan
-    ([`engine/AGENTS.md`](../engine/AGENTS.md)); the shell does not read it.
-    `transcribe` carries the person's speech-model key on that same stdin, so
+  - **The folder is a grant id, the job is one of seven names** (`probe`,
+    `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`), and
+    everything else is a JSON plan on the helper's stdin, never an argument.
+    The helper checks the plan ([`engine/AGENTS.md`](../engine/AGENTS.md));
+    the shell reads one, an upload's, and only for the host. `transcribe`
+    carries the person's speech-model key on that same stdin, so
     it is in no process list, and the shell keeps no copy of a request.
   - **The helper gets a named few environment variables** (`ENVIRONMENT` in
     `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears
-    the rest; the proxy and certificate names stay, for its one network call.
+    the rest; the proxy and certificate names stay, for its network calls.
   - **Two jobs at a time, and a glance beside them.** A render uses every
     core, so a third job answers `busy`. `thumbnail` is counted on its own, one
     at a time: opening a page starts it, and it must never be why a render a
@@ -247,11 +248,23 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
     and quitting the app stops every job. Nothing is signalled once the helper
     has ended (`alive`), because a process id is reused.
+  - **A folder sends a video only where its person said it may.** `upload`
+    PUTs one finished video to the address a scheduler gave for it, and is the
+    one job whose plan the shell reads: it takes the host and, the first time
+    a folder would send there, asks in a system dialog (`consent`), which a
+    page can neither draw nor press. Yes is kept on the grant
+    (`upload_hosts`); no answers `declined` and is not kept. The address's
+    shape is the helper's to hold (https, a public host, no redirect). No
+    host is written in the shell: which scheduler a person uses is theirs.
+  - **`editor_status` lists the jobs both halves have**: the helper's, cut to
+    the ones this build will start. A page offers a step from that list,
+    never from the version.
   - **The folder's path never reaches the page**: it is taken out of every log
     line and error before `editor_job` returns them.
 
   Progress is asked for (`editor_job`), not pushed, so the capabilities gain no
-  event permission. Not built yet: fetching the helper, a pinned ffmpeg (it
+  event permission. The consent dialog has never been pressed by a test: it
+  needs a window. Not built yet: fetching the helper, a pinned ffmpeg (it
   uses the one on the machine), and stopping jobs when the app is killed rather
   than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
   built helper and is ignored by default.
