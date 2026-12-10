@@ -9,6 +9,8 @@
   },
   "scripts": {
     "edit": "node cli.mjs",
+    "helper": "node helper.mjs",
+    "build": "bun build --compile helper.mjs --outfile dist/duct-engine",
     "test": "bun test test"
   },
   "repository": {

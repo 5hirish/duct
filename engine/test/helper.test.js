@@ -1,0 +1,192 @@
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
+import { existingFile } from "../lib/guard.mjs";
+import { JOBS, PROTOCOL, THUMBNAIL_MAX, runJob } from "../helper.mjs";
+
+const ffmpeg = hasFfmpeg();
+let root;
+let outside;
+
+/** Run one job the way the shell does and collect what it says. */
+async function job(name, request, flags = ["--root", root]) {
+  const events = [];
+  const code = await runJob([name, ...flags], JSON.stringify(request), (e) => events.push(e));
+  const last = events.at(-1);
+  return { code, events, result: last?.result, error: last?.event === "error" ? last : null };
+}
+
+beforeAll(() => {
+  if (!ffmpeg) return;
+  root = realpathSync(mkdtempSync(path.join(tmpdir(), "helper-root-")));
+  outside = realpathSync(mkdtempSync(path.join(tmpdir(), "helper-out-")));
+  mkdirSync(path.join(root, "raw"));
+  // Four seconds of a moving test picture with a tone: enough to cut, speed up and count frames on.
+  const clip = ["-f", "lavfi", "-i", "testsrc2=d=4:s=640x360:r=30", "-f", "lavfi", "-i", "sine=f=440:d=4", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac"];
+  run([...clip, path.join(root, "raw", "screen.mp4")]);
+  // A text file with a video's name: ffmpeg reads it as a list of files to open unless it is told not to.
+  writeFileSync(path.join(root, "raw", "list.mp4"), "ffconcat version 1.0\nfile 'screen.mp4'\n");
+});
+afterAll(() => {
+  for (const d of [root, outside]) if (d) rmSync(d, { recursive: true, force: true });
+});
+
+const edit = () => ({
+  fps: 30,
+  sources: { a: { path: "raw/screen.mp4" } },
+  ranges: [
+    { source: "a", start: 0, end: 1 },
+    { source: "a", start: 2, end: 4, speed: 2 },
+  ],
+});
+
+test("the helper says what it is without a folder or a request", async () => {
+  const events = [];
+  expect(await runJob(["version"], "", (e) => events.push(e))).toBe(0);
+  expect(events).toEqual([{ event: "done", result: { protocol: PROTOCOL, jobs: JOBS, encoders: expect.any(Array), ffmpeg } }]);
+});
+
+test("a job it does not have, a missing folder and a request that is not JSON are errors, not crashes", async () => {
+  const events = [];
+  const emit = (e) => events.push(e);
+  expect(await runJob(["shell", "--root", "/"], "{}", emit)).toBe(1);
+  expect(events.at(-1)).toMatchObject({ event: "error", code: "bad_request", where: "job" });
+  expect(await runJob(["probe", "--cwd", "/"], "{}", emit)).toBe(1);
+  expect(events.at(-1)).toMatchObject({ event: "error", code: "bad_request" });
+  if (!ffmpeg) return;
+  expect(await runJob(["probe", "--root", "relative/dir"], "{}", emit)).toBe(1);
+  expect(events.at(-1)).toMatchObject({ event: "error", code: "bad_root" });
+  expect(await runJob(["probe", "--root", root], "not json", emit)).toBe(1);
+  expect(events.at(-1)).toMatchObject({ event: "error", code: "bad_request", where: "request" });
+});
+
+test.skipIf(!ffmpeg)("probe reads a recording in the folder and names it the way it was asked for", async () => {
+  const { code, result } = await job("probe", { path: "raw/screen.mp4" });
+  expect(code).toBe(0);
+  expect(result).toMatchObject({ path: "raw/screen.mp4", width: 640, height: 360, fps: 30, audioStreams: 1 });
+  expect(result.seconds).toBeCloseTo(4, 1);
+  expect(result.bytes).toBeGreaterThan(1000);
+  expect((await job("probe", { path: "../private.mp4" })).error).toMatchObject({ code: "outside_folder", where: "path" });
+  expect((await job("probe", { path: "raw/screen.mp4", extra: 1 })).error).toMatchObject({ where: "request.extra" });
+});
+
+test.skipIf(!ffmpeg)("thumbnail answers for each recording it can read, and a bad one does not sink the rest", async () => {
+  // A voiceover: a length, no picture.
+  run(["-f", "lavfi", "-i", "sine=f=440:d=2", "-c:a", "aac", path.join(root, "raw", "voice.m4a")]);
+  const asked = ["raw/screen.mp4", "raw/voice.m4a", "raw/gone.mp4", "../private.mp4", "raw/list.mp4"];
+  const { code, events, result } = await job("thumbnail", { paths: asked });
+  expect(code).toBe(0);
+  const [screen, voice, gone, outsideFolder, list] = result.items;
+  expect(screen).toMatchObject({ path: "raw/screen.mp4", width: 640, height: 360 });
+  expect(screen.seconds).toBeCloseTo(4, 1);
+  expect(screen.bytes).toBeGreaterThan(1000);
+  expect(Date.now() - screen.modified).toBeLessThan(60_000);
+  // base64url: no slash for the shell's path scrub to find, and a JPEG once decoded.
+  expect(screen.image).toMatch(/^[A-Za-z0-9_-]+$/);
+  const picture = Buffer.from(screen.image, "base64url");
+  expect([picture[0], picture[1]]).toEqual([0xff, 0xd8]);
+  expect(picture.length).toBeLessThan(96 * 1024);
+  expect(voice).toMatchObject({ path: "raw/voice.m4a", width: null, image: null });
+  expect(voice.seconds).toBeCloseTo(2, 0);
+  expect(gone).toEqual({ path: "raw/gone.mp4", code: "not_found" });
+  expect(outsideFolder).toEqual({ path: "../private.mp4", code: "outside_folder" });
+  expect(list).toEqual({ path: "raw/list.mp4", code: "unreadable" });
+  expect(events.filter((e) => e.event === "progress").at(-1)).toEqual({ event: "progress", stage: "thumbnail", done: 5, total: 5 });
+
+  // The picture is kept in .duct/thumbs, at 480 on its long side, and a second ask makes nothing new.
+  const dir = path.join(root, ".duct", "thumbs");
+  const kept = readdirSync(dir);
+  expect(kept).toHaveLength(1);
+  expect(probe(path.join(dir, kept[0]))).toMatchObject({ width: 480, height: 270 });
+  expect((await job("thumbnail", { paths: asked })).result).toEqual(result);
+  expect(readdirSync(dir)).toEqual(kept);
+
+  expect((await job("thumbnail", { paths: [] })).error).toMatchObject({ where: "paths" });
+  expect((await job("thumbnail", { paths: Array(THUMBNAIL_MAX + 1).fill("raw/screen.mp4") })).error).toMatchObject({ where: "paths" });
+  expect((await job("thumbnail", { paths: [7] })).error).toMatchObject({ where: "paths" });
+  expect((await job("thumbnail", { paths: asked, width: 4000 })).error).toMatchObject({ where: "request.width" });
+});
+
+test.skipIf(!ffmpeg)("a text file named like a video is not run as a list of files to open", async () => {
+  // The guard passes it (it is a file in the folder with a video's name), and plain ffmpeg follows it:
+  // this probe reads screen.mp4 through the list. The helper's allowlists are what stop that.
+  expect(probe(existingFile(root, "raw/list.mp4", "path", [".mp4"])).width).toBe(640);
+  const { code, error } = await job("probe", { path: "raw/list.mp4" });
+  expect(code).toBe(1);
+  expect(error.code).toBe("failed");
+  const plan = { ...edit(), sources: { a: { path: "raw/list.mp4" } } };
+  expect((await job("render", { edit: plan, out: "renders/leak.mp4", encoder: "draft" })).code).toBe(1);
+  expect(existsSync(path.join(root, "renders", "leak.mp4"))).toBe(false);
+});
+
+test.skipIf(!ffmpeg)("audio comes out as MP3 pieces inside .duct, and a second ask makes nothing new", async () => {
+  const first = await job("audio", { path: "raw/screen.mp4" });
+  expect(first.code).toBe(0);
+  expect(first.result.pieces).toHaveLength(1);
+  const piece = first.result.pieces[0];
+  expect(piece).toMatchObject({ index: 0, start: 0, ownStart: 0, last: true });
+  expect(piece.file).toMatch(/^\.duct\/audio\/[0-9a-f]{16}\/piece-000\.mp3$/);
+  expect(probe(path.join(root, piece.file)).audioStreams).toBe(1);
+  expect(first.events.filter((e) => e.event === "progress")).toEqual([{ event: "progress", stage: "audio", done: 1, total: 1 }]);
+  const dir = path.dirname(path.join(root, piece.file));
+  const before = readdirSync(dir);
+  expect((await job("audio", { path: "raw/screen.mp4" })).result).toEqual(first.result);
+  expect(readdirSync(dir)).toEqual(before);
+  expect((await job("audio", { path: "raw/screen.mp4", stream: 3 })).error).toMatchObject({ code: "no_audio" });
+});
+
+test.skipIf(!ffmpeg)(
+  "a plan renders to a new file in the folder, exact to the frame, and says how far along it is",
+  async () => {
+    const { code, events, result } = await job("render", { edit: edit(), out: "renders/final.mp4", encoder: "draft" });
+    expect(events.at(-1).event).toBe("done");
+    expect(code).toBe(0);
+    // 1 s at 30 fps, then 2 s at double speed: 30 + 30 frames.
+    expect(countFrames(path.join(root, "renders", "final.mp4"))).toBe(60);
+    expect(result).toMatchObject({ out: "renders/final.mp4", batches: 1, rendered: 1 });
+    expect(result.seconds).toBeCloseTo(2, 3);
+    const stages = events.filter((e) => e.event === "progress").map((e) => [e.stage, e.done, e.total]);
+    expect(stages).toEqual([["video", 0, 60], ["video", 60, 60], ["audio", undefined, undefined], ["join", undefined, undefined]]);
+    // Nothing of the render is left outside .duct and the output, and no half-written file beside it.
+    expect(readdirSync(path.join(root, "renders"))).toEqual(["final.mp4"]);
+    expect(readdirSync(root).sort()).toEqual([".duct", "raw", "renders"]);
+
+    // The same name again is refused before any work; another name reuses the batch that is done.
+    const again = await job("render", { edit: edit(), out: "renders/final.mp4", encoder: "draft" });
+    expect(again.error).toMatchObject({ code: "exists", where: "out" });
+    const second = await job("render", { edit: edit(), out: "renders/second.mp4", encoder: "draft" });
+    expect(second.result).toMatchObject({ out: "renders/second.mp4", rendered: 0 });
+  },
+  120_000,
+);
+
+test.skipIf(!ffmpeg)("a built-in style is applied by name, and one whose files are not here is refused", async () => {
+  const styled = { ...edit(), style: "plain", canvas: [640, 360], fps: 30 };
+  const { code, result } = await job("render", { edit: styled, out: "renders/plain.mp4", encoder: "draft" });
+  expect(code).toBe(0);
+  expect(countFrames(path.join(root, result.out))).toBe(60);
+  expect((await job("render", { edit: { ...edit(), style: "sky-card" }, out: "skies/sky.mp4" })).error).toMatchObject({ code: "no_assets", where: "edit.style" });
+  expect(existsSync(path.join(root, "skies"))).toBe(false);
+  expect((await job("render", { edit: { ...edit(), style: "sky-card" }, out: "renders/sky.mp4" }, ["--root", root, "--assets", outside])).error).toMatchObject({ code: "no_assets" });
+  expect((await job("render", { edit: { ...edit(), style: "../styles/x.json" }, out: "renders/x.mp4" })).error).toMatchObject({ where: "edit.style" });
+}, 120_000);
+
+test.skipIf(!ffmpeg)("what the guard refuses never starts a render", async () => {
+  const tries = [
+    [{ ...edit(), voiceFilters: "amovie=/etc/passwd" }, "refused"],
+    [{ ...edit(), camera: { matte: { backend: "command", command: "touch pwned" }, states: { t: {} } } }, "refused"],
+    [{ ...edit(), sources: { a: { path: "../private.mp4" } } }, "outside_folder"],
+    [{ ...edit(), camera: { source: "a", crop: [100, 100, 0, 0] } }, "bad_plan"],
+  ];
+  for (const [plan, code] of tries) {
+    const r = await job("render", { edit: plan, out: "renders/no.mp4", encoder: "draft" });
+    expect(r.error?.code).toBe(code);
+    expect(r.events).toHaveLength(1);
+  }
+  expect((await job("render", { edit: edit(), out: "../escape.mp4" })).error).toMatchObject({ code: "outside_folder", where: "out" });
+  expect((await job("render", { edit: edit(), out: "renders/no.mp4", encoder: "libx264 -f sh" })).error).toMatchObject({ where: "encoder" });
+  expect(existsSync(path.join(root, "renders", "no.mp4"))).toBe(false);
+  expect(existsSync("pwned")).toBe(false);
+});

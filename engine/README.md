@@ -30,6 +30,39 @@ node engine/cli.mjs sheet out/0004/final.mp4 --at 12,95,301 --out out/0004/qa/sh
 
 `render` accepts `edit.json` or a `timeline.otio` (for example one adjusted in Kdenlive or Resolve).
 
+## The helper: how Duct runs the engine
+
+The desktop app does not use the commands above. It runs `helper.mjs`, compiled to one file, with one JSON
+request on stdin and one JSON object per line on stdout:
+
+```bash
+echo '{"path":"raw/take1.mp4"}' | node engine/helper.mjs probe --root /path/to/attached/folder
+echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs render --root /path/to/attached/folder
+```
+
+```
+{"event":"progress","stage":"video","done":1800,"total":7200}
+{"event":"done","result":{"out":"renders/final.mp4","seconds":120, ...}}
+```
+
+| Job | Request | It does |
+|---|---|---|
+| `version` | none | Says which jobs and encoders this helper has |
+| `probe` | `{ path }` | Length, size, frame rate and audio streams of a recording |
+| `upload` | `{ path, url, headers? }` | One finished video (`.mp4`, `.mov`) sent with a single PUT to the https address a scheduler gave for it. Answers `{ path, bytes, host }`; progress is bytes sent. A private address, a redirect or a header an upload does not carry is refused |
+| `thumbnail` | `{ paths }` | Up to twelve recordings at a glance: each one's length, size, date and a small JPEG (base64url), kept in `.duct/thumbs/`. One that cannot be read answers with a code and the rest still come back |
+| `audio` | `{ path, stream? }` | The voice as five-minute MP3 pieces in `.duct/audio/`, for speech-to-text |
+| `transcribe` | `{ path, stream?, key }` | Every word with its times, from OpenRouter's speech model on the person's own key. Fillers are kept |
+| `cut` | `{ path, stream?, captions, spec }` | A cut list to the ranges that are kept, each join moved to a quiet moment in the audio, plus chapter times |
+| `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress |
+
+A take from Duct's own recorder keeps the voice and the camera in files beside the video, listed in
+`<name>.take.json`. Name the video and the helper finds the rest: `transcribe` and `cut` listen to the
+voice, and `render` puts both back, the camera in a corner unless the plan places it.
+
+It reads and writes only inside `--root`, refuses any plan key it does not know (free ffmpeg text among
+them), and never replaces a file. Why, and what that means when you add a key: [AGENTS.md](AGENTS.md).
+
 ## Styles and formats: swap the look, keep the episode
 
 An episode is three things kept apart, so any one can change without touching the others:

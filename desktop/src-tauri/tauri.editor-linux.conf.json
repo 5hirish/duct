@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "resources": {
+      "binaries/licenses": "licenses"
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/libexec/duct/duct-engine": "binaries/duct-engine",
+          "/usr/libexec/duct/duct-ffmpeg": "binaries/duct-ffmpeg",
+          "/usr/libexec/duct/duct-ffprobe": "binaries/duct-ffprobe"
+        }
+      },
+      "appimage": {
+        "files": {
+          "/usr/libexec/duct/duct-engine": "binaries/duct-engine",
+          "/usr/libexec/duct/duct-ffmpeg": "binaries/duct-ffmpeg",
+          "/usr/libexec/duct/duct-ffprobe": "binaries/duct-ffprobe"
+        }
+      }
+    }
+  }
+}

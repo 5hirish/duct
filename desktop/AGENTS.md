@@ -184,7 +184,10 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   feature, driven by `check_for_update` / `install_update` from Rust: the
   remote origin cannot import the plugin's JS, so no `updater:*` permission
   exists. Without the feature both commands stay as stubs, so capability files
-  never differ.
+  never differ. A release that raises `minimumSystemVersion` is not offered
+  where it would not open: the manifest carries the minimum and `src/macos.rs`
+  checks it. Shells before 0.10.0 do not, so raising it again also adds a row to
+  `MACOS_MINIMUMS` in `app/src/lib/updater.js`.
 
 ## Commands and capabilities
 
@@ -203,7 +206,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   (`test_device_bridge.py` holds the two equal). Four rules, each tested in
   the module:
   - **A folder is granted only in the system's own dialog** (`folder_pick`,
-    the dialog plugin reached from Rust, so no `dialog:*` permission). The page
+    the dialog plugin reached from Rust, so no `dialog:*` permission), or is the
+    one Duct makes for a project's recordings (`folder_home`:
+    `Movies/duct/<project>`, the name cleaned and a link refused). The page
     names a 128-bit grant id, never a directory, and `folder_grants` lists
     names, never paths. Grants live in `folders.json` in the data dir, `0600`.
   - **Every path is resolved against the disk** (`guard.rs`): symlinks
@@ -215,10 +220,138 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     `not_yours`. Deleting is the person's call, on an approval card.
   - **Everything is bounded** (read size, line length, entries, files visited,
     matches, each with `truncated`), because a folder can be a whole home
-    directory. Search is literal text, never a regex. A picture or a clip
-    leaves in pieces (`bytes`: 512 KB each, nothing over 200 MB); a shell
-    without that op answers `failed`, so a new op needs a release before the
-    backend can count on it.
+    directory. Search is literal text, never a regex. `glob` adds each file's
+    size and date only when asked (`stat`): a page listing recordings asks, an
+    agent's search does not. A picture or a clip leaves in pieces (`bytes`:
+    512 KB each, nothing over 200 MB); a shell without that op answers
+    `failed`, so a new op needs a release before the backend can count on it.
+- **Editor Studio's render helper** (`src-tauri/src/editor/`,
+  `capabilities.editorStudio`, #599) is the one place the shell starts a
+  program for a web page: `editor_status`, `editor_start`, `editor_job`,
+  `editor_cancel`. `folders/` still runs nothing. Seven rules, each tested in
+  the module:
+  - **The program is the helper inside the app.** It and its ffmpeg ship
+    inside every installer (`tauri.editor.conf.json` and its Linux twin,
+    overlays, so a plain build and `cargo check` need neither). `helper.rs`
+    looks nowhere else in a release build, and one that came without them
+    answers `not_published`.
+    A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
+    `npm --prefix engine run build`) and then the ffmpeg on the machine.
+    How they are built: `engine/ffmpeg/README.md`.
+  - **The folder is a grant id, the job is one of seven names** (`probe`,
+    `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`), and
+    everything else is a JSON plan on the helper's stdin, never an argument.
+    The helper checks the plan ([`engine/AGENTS.md`](../engine/AGENTS.md));
+    the shell reads one, an upload's, and only for the host. `transcribe`
+    carries the person's speech-model key on that same stdin, so
+    it is in no process list, and the shell keeps no copy of a request.
+  - **The helper gets a named few environment variables** (`ENVIRONMENT` in
+    `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears
+    the rest; the proxy and certificate names stay, for its network calls.
+  - **Two jobs at a time, and a glance beside them.** A render uses every
+    core, so a third job answers `busy`. `thumbnail` is counted on its own, one
+    at a time: opening a page starts it, and it must never be why a render a
+    person clicked will not start.
+  - **A job can always be stopped.** The helper leads its own process group;
+    `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
+    and quitting the app or updating it stops every job. Nothing is signalled
+    once the helper has ended (`alive`), because a process id is reused.
+  - **A folder sends a video only where its person said it may.** `upload`
+    PUTs one finished video to the address a scheduler gave for it, and is the
+    one job whose plan the shell reads: it takes the host and, the first time
+    a folder would send there, asks in a system dialog (`consent`), which a
+    page can neither draw nor press. Yes is kept on the grant
+    (`upload_hosts`); no answers `declined` and is not kept. The address's
+    shape is the helper's to hold (https, a public host, no redirect). No
+    host is written in the shell: which scheduler a person uses is theirs.
+  - **`editor_status` lists the jobs both halves have**: the helper's, cut to
+    the ones this build will start. A page offers a step from that list,
+    never from the version.
+  - **The folder's path never reaches the page**: it is taken out of every log
+    line and error before `editor_job` returns them.
+
+  Progress is asked for (`editor_job`), not pushed, so the capabilities gain no
+  event permission. The consent dialog has never been pressed by a test: it
+  needs a window. Not built yet: stopping jobs when the app is killed rather
+  than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
+  built helper and is ignored by default.
+- **Duct's own recorder** (`src-tauri/src/recorder/`, `capabilities.recorder`,
+  #701) records a screen, a window or an app into an attached folder, with
+  the person's voice and camera as files of their own, on a Mac with macOS 15
+  or later (`mac.rs`, `mic.rs`, `camera.rs`); every other platform compiles a
+  stand-in that answers "failed" (`other.rs`), so the capability files never
+  differ. The plan and its slices:
+  `docs/engineering/2026-12-09-shell-recorder-plan.md`. Four rules, each
+  tested in the module:
+  - **A start needs a pick.** `recorder_pick` opens Apple's own picker; the
+    page gets an id, used once, stale after ten minutes (`Picks`). The picker
+    is also the permission: this module never lists windows itself, so Duct
+    asks for no Screen Recording grant.
+  - **The file goes through `folders::guard`** like every write into a
+    folder: a grant id, never a path, and never over a file that is there.
+  - **The page reads words it has sentences for**: the phases and codes in
+    `mod.rs` are `RecordPhase` and `RecordCode` in `app/src/lib/recorder.js`.
+    Change both together.
+  - **The stop bar is the shell's own window** (`recorder/bar.html`, one
+    document with no subresources, compiled in and served under the
+    `duct-recorder` scheme, so a dev build's bar does not wait on the dev
+    server). It is always on top, left out of the picture
+    (`content_protected`), and holds no permission to call a command: Stop is
+    a link, which the window's guard turns into the stop (`bar_navigation`,
+    tested). It counts down first (`COUNTDOWN`), and Stop then calls the
+    start off: nothing is kept and the pick is still good. ⌘⇧2 is registered
+    only while a recording runs.
+
+  A take is the video and the files beside it, named alike: the voice
+  (`.voice.mp4`, the mic alone, on a second stream because Apple's writer
+  would mix it into the video's sound), the camera (`.camera.mov`, picture
+  only) and the take file (`.take.json`, `take_notes`), which holds how far
+  apart they began and where each click landed, in the video's own pixels
+  (`clicks_in_video`): both known only while recording. The camera begins
+  first, during the countdown, so its `startsAfterMs` is negative. The render
+  helper reads the take file (`engine/lib/take.mjs`), so the page only ever
+  names the video. A voice or a camera needs a device macOS has allowed and this Mac lists, or the
+  start is refused; one lost mid-take ends the take as failed, never as one
+  without it. The meter (`recorder_level`) opens the mic on the first ask and
+  closes it when the page stops asking. `Info.plist` holds the sentences
+  macOS shows when it asks; without them macOS ends the app.
+
+  **Never stop a camera while the main thread waits for it.** Apple's camera
+  writer ends its file on the main thread, so a blocked main thread leaves
+  the camera on. Stops run off it, and the quit keeps the run loop turning
+  (`settle`). A test run blocks the main thread too, so no test records from
+  a camera: try that in the running app.
+
+  Clicks (`clicks.rs`) are a listen-only event tap whose mask is the three
+  mouse-downs and nothing else: **never add a keyboard event to it**, the
+  clicks screen promises a person their typing never reaches Duct, and
+  `the_tap_hears_mouse_presses_and_never_the_keyboard` holds it. The tap
+  runs only during a take, only where Input Monitoring is on (without it a
+  tap is made and hears nothing), and a click on the stop bar is left out.
+
+  `recorder` is true on a Mac with macOS 15 or later. Pull requests that touch
+  the module build and test it on a Mac (`desktop-mac-check.yml`); a runner has
+  no screen or mic to record, so after touching it also run the four ignored tests
+  (`the_real_screen`, `the_real_voice`, `the_real_mic`, `the_real_clicks`,
+  each with `-- --ignored`) to record the real screen, hear the real mic
+  and click.
+  The capture crate's Swift bridge is built for macOS 13, and the app links
+  it on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0
+  with it (0.10.0). Do not lower it while that crate is linked.
+- **Playing a recording in the page** (`src-tauri/src/media.rs`,
+  `capabilities.playRecordings`, #701). `recording_open` takes a grant id and a
+  name, and answers with `duct-media://` addresses for the video and, for a
+  take of Duct's own, its voice and camera with how far apart they began. Four
+  rules:
+  - **Every request goes through `folders::guard` again**, not only the first:
+    a folder detached while a video plays stops it.
+  - **Only video and sound are served**, by the file's ending, at most 1 MiB a
+    request, so a long recording is never read into memory.
+  - **No CORS header, on purpose**: the page can play a file and `fetch` cannot
+    read it. A script can still draw a playing frame to a canvas, so this is
+    for the app's own origin and no other.
+  - **On a Mac only.** It was proven in WKWebView from the app's real origin;
+    the flag is false on Windows and Linux until somebody tries it there.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,
@@ -235,12 +368,18 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
 - **`bundle` uses `deny_unknown_fields`**: a mistyped key fails the build, and
   a `"comment"` key fails with `Additional properties are not allowed`. Explain
   overlay settings here or in `README.md`. Keys are camelCase.
-- **Entitlements are per build:** `Entitlements.developerid.plist` is empty,
-  `Entitlements.selfhost.plist` carries the four keys embedded Python needs. An
+- **Entitlements are per build:** `Entitlements.developerid.plist` carries two
+  (the microphone and the camera, for the recorder),
+  `Entitlements.selfhost.plist` adds the four keys embedded Python needs. An
   entitlement goes in the official file only beside a named binary that fails
   without it (history: `desktop-release.md`).
-- **Building needs the platform webview libraries** (`README.md`). It does not
-  build in the Claude-on-the-web container: build in CI or locally.
+- **Building needs the platform webview libraries** (`README.md`). The
+  Claude-on-the-web container has none until you install them
+  (`apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev
+  libdbus-1-dev libayatana-appindicator3-dev`); after that `make check-desktop`
+  runs there, about three minutes the first time. CI compiles on Linux only
+  (the recorder is the exception), so a `#[cfg(windows)]` or other macOS-only
+  line is first compiled by the release.
 
 ## Forkability
 

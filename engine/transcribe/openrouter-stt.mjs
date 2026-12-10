@@ -46,7 +46,7 @@ export async function transcribeWithOpenRouter({ apiKey, model, audioPath, forma
     }
     const detail = (await res.text()).slice(0, 300);
     if (attempt >= retries || !RETRYABLE.has(res.status)) {
-      throw new Error(`OpenRouter STT ${res.status}: ${detail}`);
+      throw Object.assign(new Error(`OpenRouter STT ${res.status}: ${detail}`), { status: res.status });
     }
     await sleep(2000 * attempt);
   }

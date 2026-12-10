@@ -1998,9 +1998,9 @@ msgstr ""
 
 #: download.html
 msgid ""
-"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
-"<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 12以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
+"<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 13以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
 
 #. img alt
 #: download.html
@@ -13615,6 +13615,11 @@ msgstr "← 最初からやり直す"
 #. meta twitter:title
 #~ msgid "UTM Builder — Free Tool by Duct"
 #~ msgstr "UTMビルダー — Ductによる無料ツール"
+
+#~ msgid ""
+#~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+#~ msgstr ""
+#~ "<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 12以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."

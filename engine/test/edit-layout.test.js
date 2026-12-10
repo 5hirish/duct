@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
+import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
 import { layerSegments, layoutBoundaries, normalizeLayout, normalizeState, staticPlacement } from "../lib/layout.mjs";
 import { matteSpans } from "../lib/matte.mjs";
 import { planBatches, render } from "../lib/render.mjs";
@@ -115,7 +115,7 @@ test.skipIf(!hasFfmpeg())(
       expect(countFrames(out)).toBe(180);
       expect(r.warnings).toEqual([]);
       const px = (t, x, y) =>
-        [...execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
+        [...execFileSync(FFMPEG, ["-v", "error", "-ss", String(t), "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
       const isRed = ([r, g, b]) => r > 180 && g < 80 && b < 80;
       const isGreen = ([r, g, b]) => g > 180 && r < 100 && b < 100;
       // Bubble (0–2 s): the circle's corner is outside the circle, so it shows the red screen; its centre shows green.
@@ -158,7 +158,7 @@ test.skipIf(!hasFfmpeg())(
       const r = render(plan, { out, encoder: "x264", batchSec: 2, log: () => {} });
       expect(r.warnings).toEqual([]);
       const px = (t, x, y) =>
-        [...execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
+        [...execFileSync(FFMPEG, ["-v", "error", "-ss", String(t), "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
       // Mirrored: the webcam's blue (right) half shows on the left of the camera layer.
       const left = px(1, 200, 30);
       const right = px(1, 290, 30);
@@ -166,7 +166,7 @@ test.skipIf(!hasFfmpeg())(
       expect(right[1]).toBeGreaterThan(150);
       expect(px(1, 60, 120)[0]).toBeGreaterThan(180); // the screen underneath stays red
       const vol = (a, b) =>
-        spawnSync("ffmpeg", ["-v", "info", "-ss", String(a), "-t", String(b - a), "-i", out, "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" }).stderr;
+        spawnSync(FFMPEG, ["-v", "info", "-ss", String(a), "-t", String(b - a), "-i", out, "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" }).stderr;
       const meanDb = (txt) => Number(/mean_volume: (-?[\d.]+) dB/.exec(txt)?.[1] ?? -91);
       expect(meanDb(vol(0.2, 1.8))).toBeGreaterThan(-40);
       expect(meanDb(vol(2.3, 3.8))).toBeLessThan(-60);

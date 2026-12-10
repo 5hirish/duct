@@ -103,7 +103,7 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
             text("new_string"),
             args.get("replace_all").and_then(Value::as_bool).unwrap_or(false),
         ),
-        "glob" => ops::glob(&root, &request.path, text("pattern")),
+        "glob" => ops::glob(&root, &request.path, text("pattern"), args.get("stat").and_then(Value::as_bool).unwrap_or(false)),
         "grep" => ops::grep(
             &root,
             &request.path,
@@ -140,6 +140,45 @@ pub fn folder_pick(app: AppHandle) -> Result<Option<grants::GrantView>, String> 
     store.grant(&path, grants::now()).map(|g| Some(g.view()))
 }
 
+/// Where Duct puts a project's recordings when nobody has chosen a folder:
+/// `Movies/duct/<project>`, made if it is not there.
+const RECORDINGS: &str = "duct";
+/// As much of a project's name as its folder takes.
+const MAX_HOME_CHARS: usize = 60;
+
+/// A project's name as one folder's name: no separator, nothing hidden, and
+/// never empty, so it can only ever be a folder directly inside `Movies/duct`.
+fn home_name(project: &str) -> String {
+    let kept: String = project.chars().map(|c| if c.is_alphanumeric() || " -_&().".contains(c) { c } else { ' ' }).collect();
+    let name: String = kept.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(MAX_HOME_CHARS).collect();
+    let name = name.trim_matches(|c: char| c == '.' || c == ' ');
+    if name.is_empty() { "Recordings".into() } else { name.into() }
+}
+
+/// Make and grant `<movies>/duct/<project>`. Refused when it turns out to be a
+/// link to somewhere else: the one folder granted without a dialog has to be
+/// the one Duct made.
+fn grant_home(store: &grants::Store, movies: &std::path::Path, project: &str) -> Result<grants::GrantView, String> {
+    let root = movies.join(RECORDINGS);
+    let home = root.join(home_name(project));
+    std::fs::create_dir_all(&home).map_err(|e| e.to_string())?;
+    let real = |p: &std::path::Path| p.canonicalize().map_err(|e| e.to_string());
+    if real(&home)?.parent() != Some(&real(movies)?.join(RECORDINGS)) {
+        return Err("the recordings folder is a link to another place".into());
+    }
+    store.grant(&home, grants::now()).map(|g| g.view())
+}
+
+/// The folder a project's recordings go into by themselves, so a person can
+/// press Record without choosing one. The page gives the project's name and
+/// nothing else; where it goes is decided here.
+#[tauri::command(async)]
+pub fn folder_home(app: AppHandle, project: String) -> Result<grants::GrantView, String> {
+    use tauri::Manager;
+    let movies = app.path().video_dir().map_err(|e| e.to_string())?;
+    grant_home(&store().ok_or("could not resolve the data directory")?, &movies, &project)
+}
+
 /// The folders this computer has granted, most recently used first. Names
 /// only, never paths: this list reaches a web page.
 #[tauri::command(async)]
@@ -160,6 +199,43 @@ mod tests {
 
     fn request(op: &str, grant_id: &str, path: &str, args: Value) -> DeviceRequest {
         DeviceRequest { op: op.into(), grant_id: grant_id.into(), path: path.into(), args }
+    }
+
+    #[test]
+    fn a_projects_recordings_have_a_folder_of_their_own_and_nowhere_else() {
+        for (project, name) in [
+            ("Solo demos", "Solo demos"),
+            ("../../Documents", "Documents"),
+            ("a/b\\c:d", "a b c d"),
+            ("...", "Recordings"),
+            ("", "Recordings"),
+            ("Café Ñandú 予算", "Café Ñandú 予算"),
+        ] {
+            assert_eq!(home_name(project), name);
+        }
+        assert!(home_name(&"x".repeat(500)).len() <= MAX_HOME_CHARS);
+
+        let data = tempfile::tempdir().unwrap();
+        let movies = tempfile::tempdir().unwrap();
+        let store = grants::Store::in_dir(data.path());
+        let first = grant_home(&store, movies.path(), "../../Solo").unwrap();
+        assert!(movies.path().join("duct/Solo").is_dir());
+        // The same folder the next time, not a second grant.
+        assert_eq!(serde_json::to_value(grant_home(&store, movies.path(), "Solo").unwrap()).unwrap()["grant_id"], serde_json::to_value(&first).unwrap()["grant_id"]);
+        assert_eq!(store.list().len(), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_recordings_folder_that_leads_elsewhere_is_not_granted() {
+        let data = tempfile::tempdir().unwrap();
+        let movies = tempfile::tempdir().unwrap();
+        let private = tempfile::tempdir().unwrap();
+        std::fs::create_dir(movies.path().join("duct")).unwrap();
+        std::os::unix::fs::symlink(private.path(), movies.path().join("duct/Solo")).unwrap();
+        let store = grants::Store::in_dir(data.path());
+        assert!(grant_home(&store, movies.path(), "Solo").is_err());
+        assert!(store.list().is_empty());
     }
 
     #[test]

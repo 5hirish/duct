@@ -4,8 +4,8 @@
   Entitlements for the SELF-HOST build — the one that bundles the PyInstaller
   sidecar (`tauri.selfhost.conf.json`).
 
-  Not for the official build. That one ships no sidecar and takes the empty
-  `Entitlements.developerid.plist`; these four exceptions were written for an
+  Not for the official build. That one ships no sidecar and takes
+  `Entitlements.developerid.plist`, which carries only the microphone; these four exceptions were written for an
   embedded CPython and weaken a bundle that no longer contains one.
 
   Every key below is required by that interpreter under the hardened runtime,
@@ -36,6 +36,14 @@
     <!-- The sidecar reads its own data directory and the bundled Python archive
          via paths resolved at runtime. -->
     <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+    <true/>
+
+    <!-- The same two the official build carries, for the same reason: the app
+         recording a person's voice and camera (src/recorder/). Without them the
+         hardened runtime hands the recorder silence, and refuses the camera. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <key>com.apple.security.device.camera</key>
     <true/>
 </dict>
 </plist>

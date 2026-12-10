@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recorder-access"
+description = "Enables the recorder_access command without any pre-configured scope."
+commands.allow = ["recorder_access"]
+
+[[permission]]
+identifier = "deny-recorder-access"
+description = "Denies the recorder_access command without any pre-configured scope."
+commands.deny = ["recorder_access"]

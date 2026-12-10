@@ -1973,9 +1973,9 @@ msgstr ""
 
 #: download.html
 msgid ""
-"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
-"<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 12 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
+"<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 13 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
 
 #. img alt
 #: download.html
@@ -13354,6 +13354,11 @@ msgstr "← 重新开始"
 #. meta twitter:title
 #~ msgid "UTM Builder — Free Tool by Duct"
 #~ msgstr "UTM 构建器——Duct 免费工具"
+
+#~ msgid ""
+#~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
+#~ msgstr ""
+#~ "<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 12 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."

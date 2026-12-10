@@ -277,7 +277,7 @@ What each screen leads with:
   in another tab is refused (`stale`) and shown again, never applied unseen.
 - **Gated on the shell's `editorStudio` capability and the helper's own
   status**, never on `isDesktopShell()`. A browser, or a desktop app from
-  before 0.9.0, gets `EditorDesktopHero` and the project's videos to read.
+  before 0.10.0, gets `EditorDesktopHero` and the project's videos to read.
   The hero promises what this version does: it says nothing of recording,
   zooms or posting until they exist. Its picture is the real `CutTranscript`
   over four invented lines, in an `ExampleFrame` so it reads as an example.

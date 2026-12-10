@@ -1,0 +1,21 @@
+Duct edits video with these programs, which come with the app.
+
+duct-ffmpeg, duct-ffprobe
+  FFmpeg (https://ffmpeg.org), unmodified, compiled by Duct from its official
+  source with x264 (https://www.videolan.org/developers/x264.html), LAME
+  (https://lame.sourceforge.io) and dav1d (https://code.videolan.org/videolan/dav1d).
+  FFmpeg and x264 are under the GNU General Public License, version 2 or later;
+  LAME is under the GNU Lesser General Public License; dav1d is under the BSD
+  2-Clause License. The texts are in this folder.
+
+  Source: the exact archives these programs were compiled from are attached to
+  each release at https://github.com/5hirish/duct/releases, beside the
+  installers. The script that compiles them is engine/ffmpeg/build.sh in
+  https://github.com/5hirish/duct.
+
+duct-engine
+  Duct's own edit engine, under the GNU Affero General Public License, version
+  3 (https://github.com/5hirish/duct). It is compiled with Bun
+  (https://bun.sh), which is under the MIT License and contains JavaScriptCore,
+  under the GNU Library General Public License, version 2
+  (https://bun.sh/docs/project/license).

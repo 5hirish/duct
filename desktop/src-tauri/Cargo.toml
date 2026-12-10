@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "0.8.1"
+version = "0.10.0"
 description = "Duct desktop shell"
 authors = ["Duct"]
 edition = "2021"
@@ -101,7 +101,32 @@ tauri-plugin-updater = { version = "2", optional = true }
 tauri-plugin-dialog = "2"
 walkdir = "2"
 glob = "0.3"
+# A recording's name in the address the player is given (src/media.rs).
+# Already in the tree through tauri.
+percent-encoding = "2"
 tauri-plugin-wdio-webdriver = { version = "1", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+# `killpg`, to stop a render: the helper and the ffmpeg it started share one
+# process group (src/editor/jobs.rs). `sysctlbyname`, for which macOS this is
+# (src/macos.rs). Already in the tree through tauri.
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Duct's own recorder (src/recorder/, issue #701), on Apple's ScreenCaptureKit.
+# `macos_15_0` is the writer that saves a stream straight to a file; the
+# recorder asks the OS its version before using it, since the app still runs
+# on 13 and 14. The crate builds a small Swift bridge, so a Mac build needs Xcode,
+# and `build.rs` adds the Swift runtime path the binary then needs.
+screencapturekit = { version = "6.1", features = ["macos_15_0"] }
+# One shortcut that stops a recording from any app. Registered from Rust only
+# while a recording runs: no `global-shortcut:*` permission exists.
+tauri-plugin-global-shortcut = "2"
+# The microphone's permission and level meter (src/recorder/mic.rs) are asked
+# of AVFoundation through the Objective-C runtime. Both crates are already in
+# the tree under Tauri; naming them here adds no code to the build.
+objc2 = "0.6"
+block2 = "0.6"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # macOS routes a deep link to the already-running app; Windows and Linux instead

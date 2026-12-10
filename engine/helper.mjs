@@ -1,0 +1,448 @@
+#!/usr/bin/env node
+// The render helper: the only door from the desktop shell into the engine.
+//
+// The author's command line (cli.mjs) trusts whoever types it. This does not. The shell starts it for
+// one job, says which folder the person attached (`--root`, from the shell's own grant, never from the
+// page), and writes one JSON request to stdin. The helper answers on stdout, one JSON object per line:
+//
+//   {"event":"progress","stage":"video","done":1800,"total":7200}     as it goes
+//   {"event":"log","message":"batch 2: 60.0s rendered in 41.3s"}
+//   {"event":"done","result":{ ... }}                                 last line of a job that worked
+//   {"event":"error","code":"refused","where":"edit.camera.filter","message":"..."}   and exit 1
+//
+// Jobs:
+//   version                          what this helper is and what it can do
+//   probe   { path }                 a recording's length, size, frame rate and audio streams
+//   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
+//   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
+//   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
+//   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
+//   render  { edit, out, encoder? }  the edit plan to a video file
+//   upload  { path, url, headers? }  a finished video, sent to the address a scheduler gave for it
+//
+// A recording made by Duct's own recorder keeps the voice and the camera in files of their own beside the
+// video (lib/take.mjs). A request names the video only: `transcribe` and `cut` listen to the voice, and
+// `render` puts both back, the camera in a corner unless the plan places it.
+//
+// Three rules hold for every job, and lib/guard.mjs is where they are kept:
+//   - it reads and writes only inside the attached folder (its own working files go in `.duct/` there);
+//   - it takes a plan, never ffmpeg arguments, and refuses any key it does not know;
+//   - it never replaces a file: a render goes to a name that is not taken yet.
+//
+// Two jobs reach the network. `transcribe` sends the voice pieces to OpenRouter's speech endpoint, and
+// nowhere else: the address is written here, never taken from a request, and the key is used for that
+// call and not kept, not in a file, not in a log line, not in an error. `upload` sends one video to the
+// address in its request, which is the one job where a request names where bytes go; lib/upload.mjs is
+// what that address is held to, and the shell asks the person before a folder sends to a new one.
+//
+// It cannot be cancelled from inside: ffmpeg runs to the end of each step before this program hears
+// anything. The shell cancels by ending the helper's whole process group, and the next render picks up
+// from the batches that finished (they are cached by content).
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import path from "node:path";
+import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
+import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
+import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
+import { render } from "./lib/render.mjs";
+import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
+import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
+import { buildTimeline, canvasOf, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
+import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
+
+/** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
+export const PROTOCOL = 1;
+export const JOBS = ["version", "probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"];
+
+const hash = (value) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
+
+function fields(req, where, allowed) {
+  if (req === null || typeof req !== "object" || Array.isArray(req)) throw new PlanError(where, "must be an object");
+  for (const k of Object.keys(req)) if (!allowed.includes(k)) throw new PlanError(`${where}.${k}`, "is not a key the helper knows");
+  return req;
+}
+
+function probeJob(req, { root }) {
+  fields(req, "request", ["path"]);
+  const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
+  const info = probe(file);
+  return {
+    path: relative(root, file),
+    seconds: info.duration,
+    width: info.width,
+    height: info.height,
+    fps: info.rate ? Number(parseRate(info.rate).value.toFixed(3)) : null,
+    // A take's voice is a track of it, wherever it is kept: with the computer's sound off it is the only one.
+    audioStreams: info.audioStreams + (readTake(root, file).voice ? 1 : 0),
+    bytes: statSync(file).size,
+  };
+}
+
+// A dozen is a shelf or a screen of tiles, and one job for all of them is one program started, not twelve.
+// 480 pixels is a tile at twice its size on screen; a frame that still comes out heavier than the cap
+// (it would be noise) is left out, so the answer stays a few hundred kilobytes at most.
+export const THUMBNAIL_MAX = 12;
+const THUMBNAIL_SIDE = 480;
+const THUMBNAIL_MAX_BYTES = 96 * 1024;
+
+// Recordings at a glance, for a page that has to show which is which before any is opened. One that
+// is missing or cannot be read gets a code of its own and the rest still answer: a folder with one bad
+// file is still a folder. The picture is a frame from a little way in (the first second of a screen
+// recording is the desktop before anything happens), kept in `.duct/thumbs` under the file's size and
+// date, so asking again costs a read. It travels as base64url, which has no slash in it: the shell
+// takes the folder's path out of every string it passes on, and must find nothing to take here.
+function thumbnailJob(req, { root, emit }) {
+  fields(req, "request", ["paths"]);
+  const paths = req.paths;
+  if (!Array.isArray(paths) || paths.length < 1 || paths.length > THUMBNAIL_MAX || paths.some((p) => typeof p !== "string")) {
+    throw new PlanError("paths", `must be 1 to ${THUMBNAIL_MAX} paths`);
+  }
+  const dir = workDir(root, "thumbs");
+  return {
+    items: paths.map((rel, i) => {
+      const item = glance(root, dir, rel, `paths[${i}]`);
+      emit({ event: "progress", stage: "thumbnail", done: i + 1, total: paths.length });
+      return item;
+    }),
+  };
+}
+
+function glance(root, dir, rel, where) {
+  let file;
+  let info;
+  try {
+    file = existingFile(root, rel, where, [...VIDEO_EXT, ...AUDIO_EXT]);
+    info = probe(file);
+  } catch (err) {
+    return { path: rel, code: err instanceof PlanError ? err.code : "unreadable" };
+  }
+  const st = statSync(file);
+  const item = { path: relative(root, file), seconds: info.duration, width: info.width, height: info.height, bytes: st.size, modified: Math.round(st.mtimeMs), image: null };
+  if (!info.width) return item; // a voiceover has a length and no picture
+  const target = path.join(dir, `${hash([file, st.size, Math.round(st.mtimeMs), THUMBNAIL_SIDE])}.jpg`);
+  try {
+    if (!isPlainFile(target)) {
+      const tmp = `${target}.part.jpg`;
+      rmSync(tmp, { force: true });
+      const at = Math.min(10, (info.duration || 0) * 0.2);
+      const fit = `scale=${THUMBNAIL_SIDE}:${THUMBNAIL_SIDE}:force_original_aspect_ratio=decrease:force_divisible_by=2`;
+      run(["-ss", at.toFixed(3), "-i", file, "-frames:v", "1", "-an", "-vf", fit, "-pix_fmt", "yuvj420p", "-q:v", "6", tmp]);
+      renameSync(tmp, target);
+    }
+    const bytes = readFileSync(target);
+    if (bytes.length > 0 && bytes.length <= THUMBNAIL_MAX_BYTES) item.image = bytes.toString("base64url");
+  } catch {
+    // A frame that will not decode leaves the tile its name and its length.
+  }
+  return item;
+}
+
+/** A file that is really there, and not a link put where the helper keeps its own. */
+function isPlainFile(file) {
+  try {
+    return lstatSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
+
+// Speech-to-text takes at most five minutes and 25 MB a request, so the voice goes out in pieces that
+// overlap by a second and a half (a word cut at an edge is whole in the neighbour). 16 kHz mono at
+// 48 kbit/s is what the transcripts behind the cut list were made from; a five-minute piece is 1.8 MB.
+function audioJob(req, { root, emit }) {
+  fields(req, "request", ["path", "stream"]);
+  const { file, spoken, stream, info } = voiceOf(req, root);
+  const st = statSync(spoken);
+  const dir = workDir(root, "audio", hash([spoken, st.size, Math.round(st.mtimeMs), stream]));
+  const chunks = planChunks(info.duration);
+  const out = [];
+  for (const c of chunks) {
+    const target = path.join(dir, `piece-${String(c.index).padStart(3, "0")}.mp3`);
+    let made = true;
+    try {
+      lstatSync(target);
+    } catch {
+      made = false;
+    }
+    if (!made) {
+      const tmp = `${target}.part.mp3`;
+      run(["-ss", String(c.start), "-t", String(c.duration), "-i", spoken, "-map", `0:a:${stream}`, "-vn", "-ar", "16000", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", tmp]);
+      renameSync(tmp, target);
+    }
+    out.push({ index: c.index, file: relative(root, target), start: c.start, seconds: c.duration, ownStart: c.ownStart, ownEnd: c.ownEnd, last: c.last });
+    emit({ event: "progress", stage: "audio", done: c.index + 1, total: chunks.length });
+  }
+  return { path: relative(root, file), seconds: info.duration, pieces: out };
+}
+
+/**
+ * The recording a request names, and where its voice is: `spoken` is the file to listen to and `stream`
+ * the audio stream in it. That is the recording itself, or for a take with a voice of its own, that
+ * voice on the video's clock, so every time read from it is a time in the video. A request that names
+ * a stream means one in the recording.
+ */
+function voiceOf(req, root) {
+  const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
+  const stream = req.stream ?? 0;
+  if (!Number.isInteger(stream) || stream < 0 || stream > 31) throw new PlanError("stream", "must be a whole number from 0 to 31");
+  const info = probe(file);
+  const { voice } = req.stream === undefined ? readTake(root, file) : {};
+  if (voice) return { file, spoken: lineUp(voice, info.duration, root), stream: 0, info };
+  if (stream >= info.audioStreams) throw new PlanError("stream", `the recording has ${info.audioStreams} audio stream(s)`, "no_audio");
+  return { file, spoken: file, stream, info };
+}
+
+/** A take's voice as a file that starts and ends with the video, made once. 16 kHz mono is what listens to it. */
+function lineUp(voice, seconds, root) {
+  if (!probe(voice.path).audioStreams) throw new PlanError("path", "the voice file has no sound in it", "no_audio");
+  const st = statSync(voice.path);
+  const target = path.join(workDir(root, "voice"), `${hash([voice.path, st.size, Math.round(st.mtimeMs), voice.offset, seconds])}.flac`);
+  if (!isPlainFile(target)) {
+    const tmp = `${target}.part.flac`;
+    rmSync(tmp, { force: true });
+    run(["-i", voice.path, "-map", "0:a:0", "-vn", "-af", onVideoClock(voice.offset, seconds), "-ac", "1", "-ar", "16000", "-c:a", "flac", tmp]);
+    renameSync(tmp, target);
+  }
+  return target;
+}
+
+// What the speech model said no with, as a code the page can act on. The model's own words are not
+// passed on: they are a stranger's text, and the person needs to know which of four things to fix.
+function sttError(err) {
+  const status = err?.status;
+  if (status === 401 || status === 403) return new PlanError("key", "OpenRouter did not accept this key", "bad_key");
+  if (status === 402) return new PlanError("key", "this OpenRouter account has no credit left", "no_credit");
+  if (status === 429) return new PlanError("transcribe", "OpenRouter is rate limiting this key; try again in a minute", "rate_limited");
+  if (status) return new PlanError("transcribe", `the speech model answered ${status}`, "stt_failed");
+  if (/no word timings/.test(String(err?.message))) return new PlanError("transcribe", "the speech model heard no words in part of this recording", "no_speech");
+  return new PlanError("transcribe", "could not reach OpenRouter", "offline");
+}
+
+// Each piece's words are kept beside the piece, so a run that stopped at piece seven of twelve starts
+// again at piece seven. The speech model is paid by the minute and is the slow step.
+async function transcribeJob(req, { root, emit }) {
+  fields(req, "request", ["path", "stream", "key"]);
+  const apiKey = guardApiKey(req.key);
+  const { path: rel, seconds, pieces } = audioJob({ path: req.path, stream: req.stream }, { root, emit });
+  const captions = [];
+  for (const piece of pieces) {
+    const audioPath = path.join(root, piece.file);
+    const kept = audioPath.replace(/\.mp3$/, ".words.json");
+    let words;
+    try {
+      words = JSON.parse(readFileSync(kept, "utf8"));
+    } catch {
+      try {
+        ({ words } = await transcribeWithOpenRouter({ apiKey, model: OPENROUTER_STT_DEFAULT_MODEL, audioPath }));
+      } catch (err) {
+        throw sttError(err);
+      }
+      writeFileSync(`${kept}.part`, JSON.stringify(words));
+      renameSync(`${kept}.part`, kept);
+    }
+    for (const w of ownedWords(piece, words)) captions.push({ text: w.word, startMs: Math.round(w.start * 1000), endMs: Math.round(w.end * 1000) });
+    emit({ event: "progress", stage: "transcribe", done: piece.index + 1, total: pieces.length });
+  }
+  if (!captions.length) throw new PlanError("transcribe", "the speech model heard no words in this recording", "no_speech");
+  return { path: rel, seconds, model: OPENROUTER_STT_DEFAULT_MODEL, captions };
+}
+
+// A cut list says which words go. Where the cut falls is decided on the audio: every join moves to the
+// quietest 10 ms beside the word, and a silence is measured on the waveform, not on the transcript's
+// timings. So the same list gives the same ranges every time, and the page never places a cut itself.
+function cutJob(req, { root }) {
+  fields(req, "request", ["path", "stream", "captions", "spec"]);
+  const { file, spoken, stream, info } = voiceOf(req, root);
+  const captions = guardCaptions(req.captions);
+  const spec = guardCutSpec(req.spec, captions.length);
+  let why;
+  try {
+    why = removedWords(captions, spec);
+  } catch (err) {
+    // A cut whose text is not the words at its place: the list was made from another transcript.
+    throw new PlanError("spec.cuts", err.message);
+  }
+  if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
+  const fps = info.rate ? parseRate(info.rate).value : 30;
+  const { env, threshold } = loudness(spoken, stream);
+  const { keep, dropped } = shortPieces(shortenGaps(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), env, threshold, spec.gaps), captions, why, 2 / fps);
+  for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
+  const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3) }));
+  const laid = layoutRanges(ranges.map((r) => ({ source: "a", ...r })), fps);
+  const counts = {};
+  for (const reason of why.values()) counts[reason] = (counts[reason] ?? 0) + 1;
+  // Chapters are held to YouTube's rules (three or more, ten seconds each, none on a cut word). A list
+  // that breaks one is still a good cut, so the reason comes back beside the ranges.
+  let chapters = null;
+  let chapterProblem = null;
+  if (spec.chapters?.length) {
+    try {
+      chapters = chapterLines(spec.chapters, captions, (t) => mapSourceTime(laid, fps, "a", t));
+    } catch (err) {
+      chapterProblem = err.message;
+    }
+  }
+  return {
+    path: relative(root, file),
+    fps: Number(fps.toFixed(3)),
+    seconds: { source: info.duration, cut: Number((laid.reduce((n, r) => n + r.frames, 0) / fps).toFixed(3)) },
+    ranges,
+    removed: [...why.entries()].sort((a, b) => a[0] - b[0]),
+    counts,
+    trims: spec.trims?.length ?? 0,
+    chapters,
+    chapterProblem,
+  };
+}
+
+function renderJob(req, { root, assets, emit }) {
+  fields(req, "request", ["edit", "out", "encoder"]);
+  const encoder = req.encoder ?? (process.platform === "darwin" ? "hw" : "x264");
+  if (!ENCODERS.includes(encoder)) throw new PlanError("encoder", `must be one of ${ENCODERS.join(", ")}`);
+  let edit = guardEdit(req.edit, { root });
+  // What was recorded beside each video. A camera the plan names itself is the plan's choice.
+  const taken = [];
+  for (const source of Object.values(edit.sources)) {
+    const { voice, camera, warnings: left } = readTake(root, source.path);
+    if (voice && source.audioStream === undefined) source.voice = voice;
+    if (camera && !source.camera) source.camera = camera;
+    taken.push(...left);
+  }
+  const hasCamera = Boolean(edit.camera || edit.webcam || Object.values(edit.sources).some((s) => s.camera));
+
+  // The style is ours, not the plan's: the plan only names it. Its library files come from the asset
+  // folder the shell points at; a look that needs one that is not there is refused before any work.
+  if (edit.style) {
+    let style = loadStyle(edit.style);
+    const needs = lookFiles(style);
+    if (needs.length && !assets) throw new PlanError("edit.style", `"${edit.style}" needs files that are not on this computer yet`, "no_assets");
+    if (assets) style = withAssets(style, assets);
+    for (const f of lookFiles(style)) {
+      try {
+        if (!statSync(f).isFile()) throw new Error("not a file");
+      } catch {
+        throw new PlanError("edit.style", `"${edit.style}" needs files that are not on this computer yet`, "no_assets");
+      }
+    }
+    // The author keeps a still and builds the moving background from it; the helper is handed the built one.
+    if (style.background?.from) delete style.background.from;
+    // Every style places a talking head. A recording without one keeps the rest of the look.
+    if (!hasCamera) delete style.camera;
+    edit = applyStyle({ ...edit, style });
+  }
+
+  if (!edit.camera && !edit.webcam && Object.values(edit.sources).some((s) => s.camera)) edit.camera = cornerCamera(canvasOf(edit));
+  if (edit.camera && !Object.keys(edit.camera.states ?? {}).length) throw new PlanError("edit.camera.states", "a camera needs at least one state, its own or its style's");
+  // Last of the checks, because it makes the output's folder: a refused plan leaves nothing behind.
+  const out = guardOutput(root, req.out);
+  const { timeline, warnings } = buildTimeline(edit, { name: path.basename(out, path.extname(out)) });
+  const plan = readTimeline(timeline);
+  // One working folder per set of recordings, so a second render of the same recording reuses every
+  // batch the first one finished, whatever the two outputs are called.
+  const work = workDir(root, "render", hash(Object.values(edit.sources).map((s) => s.path).sort()));
+  const tmp = path.join(work, `out-${hash([out, Date.now()])}${path.extname(out)}`);
+  let summary;
+  try {
+    summary = render(plan, {
+      out: tmp,
+      work,
+      encoder,
+      log: (message) => emit({ event: "log", message }),
+      progress: (p) => emit({ event: "progress", ...p }),
+    });
+    // Looked at again here, because a render takes minutes and the name could have been taken meanwhile.
+    guardOutput(root, req.out);
+    renameSync(tmp, out);
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+  return {
+    out: relative(root, out),
+    seconds: summary.seconds,
+    batches: summary.batches,
+    rendered: summary.rendered,
+    elapsed: summary.elapsed,
+    loudness: summary.loudness,
+    warnings: [...taken, ...warnings, ...summary.warnings],
+  };
+}
+
+// A finished video goes to the scheduler that will post it, straight from this computer: Duct's servers
+// never hold the file. The page brings the address from the scheduler's own answer; nothing of the
+// answer's body comes back, only that it worked and how many bytes went.
+async function uploadJob(req, { root, emit, transport }) {
+  fields(req, "request", ["path", "url", "headers"]);
+  const file = existingFile(root, req.path, "path", UPLOAD_EXT);
+  const url = guardUploadUrl(req.url);
+  const headers = guardUploadHeaders(req.headers);
+  const { bytes } = await putFile({ file, url, headers, emit, ...transport });
+  return { path: relative(root, file), bytes, host: url.hostname };
+}
+
+function parseFlags(argv) {
+  const flags = {};
+  for (let i = 0; i < argv.length; i++) {
+    const m = /^--(root|assets)$/.exec(argv[i]);
+    if (!m || argv[i + 1] === undefined) throw new PlanError("arguments", `unexpected ${argv[i]}`, "bad_request");
+    flags[m[1]] = argv[++i];
+  }
+  return flags;
+}
+
+/**
+ * Run one job. `argv` is [job, ...flags], `stdin` the request text, `emit` receives each event.
+ * Resolves to the exit code. Never rejects: every failure is an `error` event. `transport` is for
+ * tests: the connection and the name lookup `upload` uses.
+ */
+export async function runJob(argv, stdin, emit, transport = {}) {
+  try {
+    const [job, ...rest] = argv;
+    if (!JOBS.includes(job)) throw new PlanError("job", `must be one of ${JOBS.join(", ")}`, "bad_request");
+    if (job === "version") {
+      emit({ event: "done", result: { protocol: PROTOCOL, jobs: JOBS, encoders: ENCODERS, ffmpeg: hasFfmpeg() } });
+      return 0;
+    }
+    const flags = parseFlags(rest);
+    if (!hasFfmpeg()) throw new PlanError("ffmpeg", "ffmpeg is not installed where the helper can find it", "no_ffmpeg");
+    const root = resolveRoot(flags.root);
+    const assets = flags.assets === undefined ? null : resolveRoot(flags.assets);
+    let req;
+    try {
+      req = JSON.parse(stdin);
+    } catch {
+      throw new PlanError("request", "is not JSON", "bad_request");
+    }
+    setSafeInputs(true);
+    const ctx = { root, assets, emit, transport };
+    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, transcribe: transcribeJob, cut: cutJob, render: renderJob, upload: uploadJob }[job];
+    const result = await handler(req, ctx);
+    emit({ event: "done", result });
+    return 0;
+  } catch (err) {
+    if (err instanceof PlanError) emit({ event: "error", code: err.code, where: err.where, message: err.message });
+    else emit({ event: "error", code: "failed", where: null, message: String(err?.message ?? err).slice(-4000) });
+    return 1;
+  } finally {
+    setSafeInputs(false);
+  }
+}
+
+/** One line on stdout, written before the next step starts (ffmpeg blocks this program for minutes). */
+function writeLine(event) {
+  const line = Buffer.from(`${JSON.stringify(event)}\n`);
+  for (let at = 0; at < line.length; ) {
+    try {
+      at += writeSync(1, line, at);
+    } catch (err) {
+      if (err.code !== "EAGAIN") throw err;
+    }
+  }
+}
+
+if (import.meta.main ?? process.argv[1]?.endsWith("helper.mjs")) {
+  const argv = process.argv.slice(2);
+  const stdin = argv[0] === "version" ? "" : readFileSync(0, "utf8");
+  process.exitCode = await runJob(argv, stdin, writeLine);
+}

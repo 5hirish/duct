@@ -14,7 +14,7 @@
  * `minimum_macos` is the oldest macOS this release opens on, read from the same
  * `minimumSystemVersion` the bundle is built with. The updater knows nothing of
  * it and would replace a working app with one macOS refuses to start, so the
- * shell reads it and stays quiet there. Shells before 0.9.0 do not look; for
+ * shell reads it and stays quiet there. Shells before 0.10.0 do not look; for
  * them the web app's update prompt asks first (`app/src/lib/updater.js`).
  *
  * Platform keys are Tauri's own (`darwin-aarch64`, `windows-x86_64`, …). A

@@ -5,8 +5,49 @@ import { statSync, writeFileSync } from "node:fs";
 export const FFMPEG = process.env.FFMPEG_BIN || "ffmpeg";
 export const FFPROBE = process.env.FFPROBE_BIN || "ffprobe";
 
+// What ffmpeg may open when the plan came from outside (the helper turns this on; the author's command
+// line leaves it off). ffmpeg picks a reader by what is inside a file, not by its name, and some readers
+// are scripts that open other files: a text file named clip.mp4 that starts "ffconcat version 1.0" is read
+// as a list of files to join. ffmpeg's own check stops such a list from spelling a path out of its folder,
+// but not from following a link, and the list is one script reader among several. The guard has already
+// decided which files a plan may name; this keeps ffmpeg from being talked into opening others, by
+// holding every input to plain media containers and to local files.
+const SAFE_FORMATS = "mov,matroska,webm,mp3,wav,flac,ogg,aac,image2,png_pipe,jpeg_pipe,webp_pipe";
+let safeInputs = false;
+
+/** Hold every ffmpeg and ffprobe input to plain media files on this disk. Off by default. */
+export function setSafeInputs(on) {
+  safeInputs = Boolean(on);
+}
+
+/**
+ * `args` with the allowlists placed before each `-i`. Inputs the engine writes itself keep working:
+ * a `-f lavfi` source is a graph the engine built, and a `-f concat` list is its own batch list.
+ * Pure; exported for tests.
+ */
+export function guardInputs(args, on = safeInputs) {
+  if (!on) return args;
+  const out = [];
+  let forced = null;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "-f") forced = args[i + 1];
+    if (a === "-i") {
+      if (forced !== "lavfi") out.push("-protocol_whitelist", "file", "-format_whitelist", forced === "concat" ? `concat,${SAFE_FORMATS}` : SAFE_FORMATS);
+      forced = null;
+    }
+    out.push(a);
+  }
+  return out;
+}
+
+/** ffprobe arguments for one file, under the same allowlists. */
+export function probeArgs(args, file) {
+  return [...(safeInputs ? ["-protocol_whitelist", "file", "-format_whitelist", SAFE_FORMATS] : []), ...args, file];
+}
+
 export function run(args, { quiet = true } = {}) {
-  const res = spawnSync(FFMPEG, ["-hide_banner", ...(quiet ? ["-loglevel", "error"] : []), "-y", ...args], {
+  const res = spawnSync(FFMPEG, ["-hide_banner", ...(quiet ? ["-loglevel", "error"] : []), "-y", ...guardInputs(args)], {
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
@@ -19,7 +60,7 @@ export function run(args, { quiet = true } = {}) {
 
 /** ffmpeg with stderr returned even on success, for filters that report through the log (loudnorm, ebur128). */
 export function runForLog(args) {
-  const res = spawnSync(FFMPEG, ["-hide_banner", "-nostats", ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  const res = spawnSync(FFMPEG, ["-hide_banner", "-nostats", ...guardInputs(args)], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   if (res.status !== 0) throw new Error(`ffmpeg failed: ${(res.stderr || "").trim().split("\n").slice(-12).join("\n")}`);
   return res.stderr || "";
 }
@@ -43,12 +84,14 @@ const probeCache = new Map();
 /** Video size, frame rate, duration and audio stream count of a media file. */
 export function probe(path) {
   const st = statSync(path);
-  const key = `${path}:${st.size}:${st.mtimeMs}`;
+  // The answer depends on what ffmpeg was allowed to read the file as, so the two modes never share one.
+  const key = `${safeInputs ? "safe" : "any"}:${path}:${st.size}:${st.mtimeMs}`;
   if (probeCache.has(key)) return probeCache.get(key);
   const out = execFileSync(
     FFPROBE,
-    ["-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", path],
-    { encoding: "utf8" },
+    probeArgs(["-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json"], path),
+    // stderr is kept (it ends up in the error's message) rather than written over whatever runs the engine.
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
   const json = JSON.parse(out);
   const video = json.streams.find((s) => s.codec_type === "video");
@@ -67,7 +110,7 @@ export function probe(path) {
 export function countFrames(path) {
   const out = execFileSync(
     FFPROBE,
-    ["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", path],
+    probeArgs(["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0"], path),
     { encoding: "utf8" },
   );
   return Number(out.trim());
