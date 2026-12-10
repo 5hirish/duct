@@ -6628,6 +6628,10 @@ msgstr "我已有账户"
 msgid "I have an API key"
 msgstr "我有一个 API 密钥"
 
+#: src/components/UpdateToast.jsx
+msgid "I have macOS {needsMacos} or later"
+msgstr "我的系统是 macOS {needsMacos} 或更高版本"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "I'll do this later"
 msgstr "稍后处理"
@@ -14247,6 +14251,10 @@ msgstr "此模板需要更新版本的 Duct。请更新 Duct 以查看这些幻�
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This template needs a newer Duct. Update Duct to see this video."
 msgstr "此模板需要更新版本的 Duct。请更新 Duct 以查看此视频。"
+
+#: src/components/UpdateToast.jsx
+msgid "This version needs macOS {needsMacos} or later and will not open on an older one. To check yours: Apple menu, About This Mac."
+msgstr "此版本需要 macOS {needsMacos} 或更高版本，在更旧的系统上无法打开。查看你的版本：苹果菜单 >“关于本机”。"
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."

@@ -37,6 +37,7 @@ import ChatInput from "@/components/workspace/ChatInput";
 import { DropHint } from "@/components/workspace/Attachments";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { CornerNotice } from "@/components/ui/corner-notice";
+import { UpdateNotice } from "@/components/UpdateToast";
 import { CalendarPlus, FolderOpen, Plus, RefreshCw } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { StarAskNotice, StarAskView } from "@/components/StarAsk";
@@ -3636,6 +3637,14 @@ export const SCENES = [
         </p>
       </CornerNotice>
     ),
+  },
+  {
+    id: "update-notice",
+    state: "a release this Mac might be too old to open",
+    group: "UpdateToast",
+    title: "An update that needs a newer macOS",
+    note: "UpdateToast asks the desktop shell, so it never appears in a browser. This is the prompt on a shell from before 0.9.0, on a Mac that cannot show it runs macOS 13: the update would replace a working app with one that does not open, so the button is the person's answer, not Restart to update. Check that the sentence is read before the button, and that the button still fits beside Later.",
+    render: () => <UpdateNotice update={{ version: "0.10.0", currentVersion: "0.8.1" }} askMacos={13} onInstall={() => {}} onDismiss={() => {}} />,
   },
   {
     id: "star-ask",

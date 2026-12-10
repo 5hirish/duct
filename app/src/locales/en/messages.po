@@ -7378,6 +7378,10 @@ msgstr "I have an account"
 msgid "I have an API key"
 msgstr "I have an API key"
 
+#: src/components/UpdateToast.jsx
+msgid "I have macOS {needsMacos} or later"
+msgstr "I have macOS {needsMacos} or later"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "I'll do this later"
 msgstr "I'll do this later"
@@ -15647,6 +15651,10 @@ msgstr "This template needs a newer Duct. Update Duct to see these slides."
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This template needs a newer Duct. Update Duct to see this video."
 msgstr "This template needs a newer Duct. Update Duct to see this video."
+
+#: src/components/UpdateToast.jsx
+msgid "This version needs macOS {needsMacos} or later and will not open on an older one. To check yours: Apple menu, About This Mac."
+msgstr "This version needs macOS {needsMacos} or later and will not open on an older one. To check yours: Apple menu, About This Mac."
 
 #: src/app/(auth)/page.js
 msgid "This version of Duct can’t complete sign-in. Update the app from <0>getduct.ai/download</0> and try again."
