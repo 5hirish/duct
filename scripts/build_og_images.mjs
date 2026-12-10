@@ -35,7 +35,7 @@ const PAGES = {
   "for-organic-growth": { title: "See which content actually converts. Fix it in the same sitting.", sub: "GSC, GA4 and Clarity, read together.", shot: "content-session.webp" },
   "for-paid-ads": { title: "See what your ad spend bought. Move it in the same moment.", sub: "Ads, GA4 and Stripe, read together.", shot: "paid-session.webp" },
   "download": { title: "The whole picture, in one window.", sub: "Mac, Windows and Linux. Free, open source, your own keys.", shot: "insights-session.webp" },
-  "seo-audit": { title: "See exactly what's hurting your rankings.", sub: "A free SEO audit from the open-source Duct agent. No account.", shot: "audit-report.webp" },
+  "seo-audit": { title: "Why isn't your website showing up on Google?", sub: "A free check: what Google sees on your site, and what to fix. No account.", shot: "audit-report.webp" },
   "mcp": { title: "Bring your own MCP servers.", sub: "OpenSEO, Notion, Linear, PostHog or any public server, called by Duct's agent." },
   "skills": { kicker: "Agent skills", title: "Is your site ready to launch? Ask your agent.", sub: "launch-check reads the page and the code, scores six areas and ranks three fixes." },
   "connect-agent": { title: "Use Duct from your agent.", sub: "Claude Code, Codex, Cursor and more: one address, one Allow in your browser." },

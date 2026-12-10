@@ -726,7 +726,7 @@ msgstr ""
 msgid "Explain why a number moved"
 msgstr "Explica por qué un número cambió"
 
-#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
+#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -1431,7 +1431,7 @@ msgid "Press Connect. In your browser, choose what it can do, then click Allow."
 msgstr ""
 "Pulsa Conectar. En tu navegador, elige qué puede hacer y luego haz clic en Permitir."
 
-#: connect-agent.html
+#: connect-agent.html seo-audit.html
 msgid "Questions"
 msgstr "Preguntas"
 
@@ -2248,7 +2248,7 @@ msgstr "Universal · Apple silicon e Intel"
 msgid "Using the desktop app"
 msgstr "Con la app de escritorio"
 
-#: download.html seo-audit.html
+#: download.html
 msgid "What you get"
 msgstr "Lo que obtienes"
 
@@ -3637,7 +3637,7 @@ msgid ""
 msgstr ""
 "¿Sopesando las alternativas? <0>Compara Duct con Claude Cowork y n8n <1/></0>"
 
-#: index.html
+#: index.html partials/nav-seo-audit.html
 msgid "What is Duct?"
 msgstr "¿Qué es Duct?"
 
@@ -7990,7 +7990,7 @@ msgstr "Calculadora de tasa de interacción"
 msgid "Footer navigation"
 msgstr "Navegación del pie de página"
 
-#: partials/footer-expanded.html partials/nav-seo-audit.html
+#: partials/footer-expanded.html
 msgid "Free SEO Audit"
 msgstr "Auditoría SEO gratuita"
 
@@ -8154,7 +8154,7 @@ msgid "Download →"
 msgstr "Descargar →"
 
 #. a title
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
+#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Duct on GitHub"
 msgstr "Duct en GitHub"
 
@@ -8179,9 +8179,9 @@ msgstr "registro de cambios"
 msgid "Use cases"
 msgstr "Casos de uso"
 
-#: partials/nav-seo-audit.html
-msgid "How Duct works"
-msgstr "Cómo funciona Duct"
+#: partials/nav-seo-audit.html seo-audit.html
+msgid "Free SEO check"
+msgstr "Revisión SEO gratis"
 
 #: privacy.html
 msgid "1 year"
@@ -9227,8 +9227,7 @@ msgid "You may supply your own API keys for AI providers instead of using Duct's
 msgstr ""
 "Puedes proporcionar tus propias claves API para proveedores de IA en lugar de usar las de Duct:"
 
-#. input aria-label
-#: privacy.html seo-audit.html
+#: privacy.html
 msgid "Your email address"
 msgstr "Tu dirección de correo electrónico"
 
@@ -9305,283 +9304,447 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "<0/> No account, no card"
-msgstr "<0/> Sin cuenta, sin tarjeta"
+msgid "38 words and no headline. Too little to read."
+msgstr "38 palabras y ningún titular. Muy poco que leer."
 
 #: seo-audit.html
-msgid "<0/> Open source, AGPL"
-msgstr "<0/> Código abierto, AGPL"
+msgid "7 best budget apps for freelancers"
+msgstr "Las 7 mejores apps de presupuesto para freelancers"
 
 #: seo-audit.html
-msgid "<0/> The same agent as in the app"
-msgstr "<0/> El mismo agente que en la app"
+msgid "<0/>budget app for freelancers"
+msgstr "<0/>app de presupuesto para freelancers"
 
 #: seo-audit.html
-msgid "<0></0> Free · Open source"
-msgstr "<0></0> Gratis · Código abierto"
+msgid "<0/>solo budget app"
+msgstr "<0/>solo budget app"
 
+#: seo-audit.html
+msgid "<0/>solobudget.app"
+msgstr "<0/>solobudget.app"
+
+#: seo-audit.html
+msgid "<0>1</0>Find"
+msgstr "<0>1</0>Encontrar"
+
+#: seo-audit.html
+msgid "<0>2</0>Let in"
+msgstr "<0>2</0>Entrar"
+
+#: seo-audit.html
+msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+msgstr "<0>3 arreglos</0>, empezando por una frase que diga para quién es tu sitio."
+
+#: seo-audit.html
+msgid "<0>3</0>Read"
+msgstr "<0>3</0>Leer"
+
+#: seo-audit.html
+msgid "<0>4</0>Rank"
+msgstr "<0>4</0>Posicionar"
+
+#: seo-audit.html
+msgid "<0></0> Free · No account · 10 seconds"
+msgstr "<0></0> Gratis · Sin cuenta · 10 segundos"
+
+#: seo-audit.html
+msgid "<0></0>Has a page"
+msgstr "<0></0>Tiene página"
+
+#: seo-audit.html
+msgid "<0></0>No page"
+msgstr "<0></0>Sin página"
+
+#: seo-audit.html
+msgid "<0></0>Your gap"
+msgstr "<0></0>Lo que te falta"
+
+#: seo-audit.html
+msgid ""
+"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+msgstr ""
+"<0>Unos 3 minutos.</0> En la app de escritorio gratis funciona con tu plan de ChatGPT. En el navegador, con una clave de API, por alrededor de un céntimo."
+
+#: seo-audit.html
+msgid "<0>Free check</0> · 10 seconds · looks at these three"
+msgstr "<0>Revisión gratis</0> · 10 segundos · mira estos tres"
+
+#: seo-audit.html
+msgid "<0>Full audit</0> · about 3 minutes"
+msgstr "<0>Auditoría completa</0> · unos 3 minutos"
+
+#: seo-audit.html
+msgid ""
+"<0>Home Features Pricing Log in Start free</0> Budgeting for people who work for themselves …"
+msgstr ""
+"<0>Inicio Funciones Precios Iniciar sesión Empieza gratis</0> Presupuestos para quienes trabajan por su cuenta …"
+
+#: seo-audit.html
+msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+msgstr "<0>Inicio Funciones Precios Iniciar sesión Empieza gratis</0> Presupuestos …"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app"
+msgstr "<0>S</0>solobudget.app"
+
+#: seo-audit.html
+msgid ""
+"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+msgstr ""
+"<0>Escribe ahora:</0> una carta por pago atrasado y una guía para apartar impuestos. Los tres rivales tienen página sobre lo primero."
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> against three rivals"
+msgstr "<0>solobudget.app</0> frente a tres rivales"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
+msgstr "<0>solobudget.app</0><1> · cuando un cliente busca</1>"
+
+#: seo-audit.html
+msgid "A bigger rival"
+msgstr "Un rival más grande"
+
+#: seo-audit.html
+msgid "A forum thread"
+msgstr "Un hilo de un foro"
+
+#. meta og:description
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
+"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
 msgstr ""
-"Una auditoría SEO real de tu sitio en minutos: puntuación, cada problema en su página, soluciones en orden. Gratis, sin cuenta, código abierto."
+"Una revisión gratis que muestra lo que Google ve en tu sitio y qué arreglar. Unos diez segundos, sin cuenta, sin email."
+
+#: seo-audit.html
+msgid "A review site"
+msgstr "Un sitio de reseñas"
+
+#: seo-audit.html
+msgid "A setting on your site is keeping Google out."
+msgstr "Un ajuste de tu sitio está dejando fuera a Google."
+
+#: seo-audit.html
+msgid "Budget planner for freelancers"
+msgstr "Planificador de presupuesto para freelancers"
 
 #: seo-audit.html
 msgid ""
-"A sample report for a fictional site. Click to read all of it; yours will look like this."
+"Budgeting for people who work for themselves. See what you earned, put tax aside, and know what is yours to spend."
 msgstr ""
-"Un informe de ejemplo para un sitio ficticio. Haz clic para leerlo todo; el tuyo se verá así."
+"Presupuestos para quienes trabajan por su cuenta. Mira lo que ganaste, aparta los impuestos y sabe cuánto puedes gastar."
 
-#. img alt
+#: seo-audit.html
+msgid "Check my site <0/>"
+msgstr "Revisar mi sitio <0/>"
+
+#: seo-audit.html
+msgid "Every problem comes with its fix."
+msgstr "Cada problema viene con su arreglo."
+
+#: seo-audit.html
+msgid "Example"
+msgstr "Ejemplo"
+
+#: seo-audit.html
+msgid "Example, for a made-up site."
+msgstr "Ejemplo, con un sitio inventado."
+
+#: seo-audit.html
+msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+msgstr "¿Por qué mi sitio no aparece en Google? Revisión SEO gratis"
+
+#: seo-audit.html
+msgid "Free SEO check by Duct"
+msgstr "Revisión SEO gratis de Duct"
+
+#: seo-audit.html
+msgid "Free · No account · 10 seconds"
+msgstr "Gratis · Sin cuenta · 10 segundos"
+
+#: seo-audit.html
+msgid "Google can find solobudget.app. It just has very little to read."
+msgstr "Google encuentra solobudget.app. Solo que tiene muy poco que leer."
+
+#: seo-audit.html
+msgid "Google finds little to read"
+msgstr "Google encuentra poco que leer"
+
+#: seo-audit.html
+msgid "Google gets stuck in one of four places."
+msgstr "Google se atasca en uno de cuatro puntos."
+
+#: seo-audit.html
+msgid "Google hasn’t found it yet"
+msgstr "Google aún no lo ha encontrado"
+
 #: seo-audit.html
 msgid ""
-"An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+"Google says crawling can take from a few days to a few weeks. Asking it to recrawl a page in Search Console can speed that up."
 msgstr ""
-"Un informe de auditoría SEO de Duct para solobudget.app: un anillo de puntuación de 68 sobre 100, las fuentes que leyó, tres señales como números grandes y seis grupos de palabras clave en un mapa de posiciones de la página uno a la página tres"
-
-#. button aria-label
-#: seo-audit.html
-msgid "Audit my site"
-msgstr "Auditar mi sitio"
+"Google dice que el rastreo puede tardar de unos días a unas semanas. Pedirle que vuelva a rastrear una página en Search Console puede acelerarlo."
 
 #: seo-audit.html
-msgid "Audit my site <0/>"
-msgstr "Auditar mi sitio <0/>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Browser preview with scan animation"
-msgstr "Vista previa del navegador con animación de escaneo"
+msgid "Home Features Pricing Log in Start free Budgeting …"
+msgstr "Inicio Funciones Precios Iniciar sesión Empieza gratis Presupuestos …"
 
 #: seo-audit.html
-msgid "Checking…"
-msgstr "Comprobando…"
+msgid "How do I check whether Google has my site?"
+msgstr "¿Cómo compruebo si Google tiene mi sitio?"
 
 #: seo-audit.html
-msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
+msgid "How long until Google shows my changes?"
+msgstr "¿Cuánto tarda Google en mostrar mis cambios?"
+
+#: seo-audit.html
+msgid "Invoice template"
+msgstr "Plantilla de factura"
+
+#: seo-audit.html
+msgid "It’s there, just buried"
+msgstr "Está, pero enterrado"
+
+#: seo-audit.html
+msgid "Late payment letter"
+msgstr "Carta por pago atrasado"
+
+#: seo-audit.html
+msgid "Listed but buried? See what the sites above you cover."
+msgstr "¿Apareces pero enterrado? Mira qué cubren los sitios que van por delante."
+
+#: seo-audit.html
+msgid "Listed, with nothing under the link"
+msgstr "Aparece, sin nada bajo el enlace"
+
+#: seo-audit.html
+msgid "Next"
+msgstr "Siguiente"
+
+#: seo-audit.html
+msgid "No email, nothing to install."
+msgstr "Sin email, sin nada que instalar."
+
+#: seo-audit.html
+msgid "No information is available for this page."
+msgstr "No hay información disponible sobre esta página."
+
+#: seo-audit.html
+msgid "No. It only reads your public pages. You make the changes."
+msgstr "No. Solo lee tus páginas públicas. Los cambios los haces tú."
+
+#: seo-audit.html
+msgid ""
+"One of four reasons: Google hasn’t found it yet, something keeps Google out, Google finds little to read, or it’s listed but buried. The free check tells you which of the first three it is."
 msgstr ""
-"Salud del rastreo, SEO on-page, contenido, datos estructurados, Core Web Vitals."
+"Por una de cuatro razones: Google aún no lo ha encontrado, algo deja fuera a Google, Google encuentra poco que leer, o aparece pero enterrado. La revisión gratis te dice cuál de las tres primeras es."
 
+#. ol aria-label
 #: seo-audit.html
-msgid "Each finding names the URL it lives on."
-msgstr "Cada hallazgo indica la URL donde aparece."
-
-#. div aria-label
-#: seo-audit.html
-msgid "Email to unlock the report"
-msgstr "Correo electrónico para desbloquear el informe"
-
-#: seo-audit.html
-msgid "Errors first, then warnings, then the opportunities."
-msgstr "Primero los errores, luego las advertencias, luego las oportunidades."
-
-#: seo-audit.html
-msgid "Every issue, on its page"
-msgstr "Cada problema, en su página"
-
-#: seo-audit.html
-msgid "Every page in your sitemap, not just the one you typed."
-msgstr "Cada página de tu mapa del sitio, no solo la que escribiste."
-
-#: seo-audit.html
-msgid "Fixes in order"
-msgstr "Soluciones en orden"
-
-#: seo-audit.html
-msgid "Four <0>questions</0>"
-msgstr "Cuatro <0>preguntas</0>"
-
-#: seo-audit.html
-msgid "Free SEO Audit by Duct"
-msgstr "Auditoría SEO gratuita de Duct"
-
-#. meta og:title
-#. meta twitter:title
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings"
-msgstr "Auditoría SEO gratuita — Descubre qué perjudica tu posicionamiento"
-
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
-msgstr "Auditoría SEO gratuita — Qué perjudica tu posicionamiento | Duct"
-
-#: seo-audit.html
-msgid "Free SEO audit"
-msgstr "Auditoría SEO gratuita"
-
-#: seo-audit.html
-msgid "Free · No credit card · Two to four minutes"
-msgstr "Gratis · Sin tarjeta de crédito · De dos a cuatro minutos"
-
-#: seo-audit.html
-msgid "How long does it take?"
-msgstr "¿Cuánto tarda?"
-
-#: seo-audit.html
-msgid "Is it really free?"
-msgstr "¿Es realmente gratis?"
-
-#: seo-audit.html
-msgid "Is it the same audit as in the app?"
-msgstr "¿Es la misma auditoría que en la app?"
-
-#: seo-audit.html
-msgid "Mapping site structure"
-msgstr "Mapeando la estructura del sitio"
-
-#: seo-audit.html
-msgid "No spam. Unsubscribe any time."
-msgstr "Sin spam. Cancela tu suscripción en cualquier momento."
-
-#: seo-audit.html
-msgid "Not a score. <0>A list of fixes.</0>"
-msgstr "No es una puntuación. <0>Una lista de soluciones.</0>"
+msgid "Page 2"
+msgstr "Página 2"
 
 #. meta description
 #: seo-audit.html
 msgid ""
-"Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
+"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
 msgstr ""
-"Pega una URL y obtén una auditoría SEO real en minutos: una puntuación, cada problema en su página y las soluciones en orden. Gratis, sin cuenta, código abierto."
+"Pega tu dirección y mira en unos diez segundos si Google puede encontrar y leer tu sitio: 12 comprobaciones, cada una con su arreglo. Gratis, sin cuenta, sin email."
+
+#: seo-audit.html
+msgid "Paste your address. See what Google sees, and what to fix."
+msgstr "Pega tu dirección. Mira lo que ve Google y qué arreglar."
+
+#: seo-audit.html
+msgid "Play again"
+msgstr "Ver otra vez"
+
+#: seo-audit.html
+msgid "Pricing your work"
+msgstr "Ponerle precio a tu trabajo"
+
+#. ol aria-label
+#: seo-audit.html
+msgid "Results for budget app for freelancers, page 1"
+msgstr "Resultados para app de presupuesto para freelancers, página 1"
+
+#: seo-audit.html
+msgid "Rival A"
+msgstr "Rival A"
+
+#: seo-audit.html
+msgid "Rival B"
+msgstr "Rival B"
+
+#: seo-audit.html
+msgid "Rival C"
+msgstr "Rival C"
+
+#: seo-audit.html
+msgid "Rivals come first"
+msgstr "Los rivales van primero"
 
 #: seo-audit.html
 msgid ""
-"Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+"Search for site:yoursite.com on Google. If your pages appear, Google has them and the question is ranking."
 msgstr ""
-"Pega tu URL y obtén una auditoría SEO real en minutos: una puntuación, cada problema en la página donde aparece y las soluciones en orden. Gratis, sin cuenta, con el agente de auditoría de código abierto de Duct."
-
-#. meta og:description
-#: seo-audit.html
-msgid ""
-"Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
-msgstr ""
-"Pega tu URL, observa el rastreo, obtén el informe: una puntuación, cada problema en su página, las soluciones en orden. Gratis y de código abierto, no se necesita cuenta."
+"Busca site:tusitio.com en Google. Si aparecen tus páginas, Google las tiene y la cuestión es el posicionamiento."
 
 #: seo-audit.html
-msgid ""
-"Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
-msgstr ""
-"Pega tu URL. Duct rastrea todas las páginas, puntúa el sitio y te entrega las soluciones en orden."
+msgid "Setting tax aside"
+msgstr "Apartar los impuestos"
 
 #: seo-audit.html
-msgid "Reading pages and signals"
-msgstr "Leyendo páginas y señales"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Scan progress"
-msgstr "Progreso del escaneo"
+msgid "Solo Budget"
+msgstr "Solo Budget"
 
 #: seo-audit.html
-msgid "Scanning"
-msgstr "Escaneando"
-
-#. section aria-label
-#: seo-audit.html
-msgid "Scanning your site"
-msgstr "Escaneando tu sitio"
+msgid "Solo Budget<0>https://solobudget.app</0>"
+msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "Scored by category"
-msgstr "Puntuado por categoría"
+msgid "Something keeps Google out"
+msgstr "Algo deja fuera a Google"
 
 #: seo-audit.html
-msgid "Scoring and building report"
-msgstr "Puntuando y creando informe"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Security verification"
-msgstr "Verificación de seguridad"
+msgid "The answer"
+msgstr "La respuesta"
 
 #: seo-audit.html
-msgid "See exactly what’s hurting your <0>rankings.</0>"
-msgstr "Descubre exactamente qué perjudica tu <0>posicionamiento.</0>"
+msgid "The check found no list of your pages for Google."
+msgstr "La revisión no encontró una lista de tus páginas para Google."
 
 #: seo-audit.html
 msgid ""
-"The same open-source agent. In the app it runs on your own keys and keeps your reports."
+"The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
 msgstr ""
-"El mismo agente de código abierto. En la app funciona con tus propias claves y guarda tus informes."
-
-#: seo-audit.html
-msgid "The whole site"
-msgstr "Todo el sitio"
-
-#: seo-audit.html
-msgid "Two to four minutes, depending on how many pages your sitemap lists."
-msgstr "De dos a cuatro minutos, según cuántas páginas incluya tu mapa del sitio."
-
-#. div aria-label
-#: seo-audit.html
-msgid "URL bar"
-msgstr "Barra de URL"
-
-#: seo-audit.html
-msgid "Unlock report →"
-msgstr "Desbloquear informe →"
-
-#. section aria-label
-#: seo-audit.html
-msgid "Unlock your SEO report"
-msgstr "Desbloquea tu informe SEO"
-
-#: seo-audit.html
-msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
-msgstr ""
-"Enviamos el resumen del informe. Cancela tu suscripción en cualquier momento. Nunca se vende, nunca se comparte."
-
-#. div aria-label
-#: seo-audit.html
-msgid "Website URL"
-msgstr "URL del sitio web"
-
-#: seo-audit.html
-msgid "What do you do with my email?"
-msgstr "¿Qué pasa con mi correo electrónico?"
-
-#: seo-audit.html
-msgid "What is Duct going to find <0>on yours?</0>"
-msgstr "¿Qué va a encontrar Duct <0>en el tuyo?</0>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "What to know before you paste"
-msgstr "Lo que conviene saber antes de pegar"
+"La revisión es gratis y sin cuenta. La auditoría completa funciona con tu propia IA: tu plan de ChatGPT en la app de escritorio, o una clave de API en el navegador, por alrededor de un céntimo cada una."
 
 #: seo-audit.html
 msgid ""
-"Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
+"The check says what to change, in plain words. Here is the same result, before and after one fix."
 msgstr ""
-"Sí. Funciona con nuestras claves. Tu correo electrónico te da acceso al informe, y ese es todo el trato."
+"La revisión te dice qué cambiar, en palabras sencillas. Aquí tienes el mismo resultado, antes y después de un arreglo."
 
 #: seo-audit.html
-msgid "Your email opens it here and gets you a copy."
-msgstr "Con tu correo lo abres aquí y recibes una copia."
+msgid "The fix"
+msgstr "El arreglo"
 
 #: seo-audit.html
-msgid "Your report is ready"
-msgstr "Tu informe está listo"
+msgid ""
+"The full audit reads every page of yours and three rivals’, then tells you which pages to write next."
+msgstr ""
+"La auditoría completa lee todas tus páginas y las de tres rivales, y te dice qué páginas escribir a continuación."
+
+#: seo-audit.html
+msgid "The full audit shows what their pages cover and yours don’t."
+msgstr "La auditoría completa muestra qué cubren sus páginas y las tuyas no."
+
+#: seo-audit.html
+msgid "Type your website address, like your-site.com."
+msgstr "Escribe la dirección de tu sitio, como tu-sitio.com."
+
+#: seo-audit.html
+msgid "What does Google see on yours?"
+msgstr "¿Qué ve Google en el tuyo?"
+
+#: seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "¿Cuánto cuesta?"
+
+#: seo-audit.html
+msgid "Which budget app do you all use?"
+msgstr "¿Qué app de presupuesto usáis todos?"
+
+#: seo-audit.html
+msgid "Which topics each site has a page on"
+msgstr "Sobre qué temas tiene página cada sitio"
+
+#: seo-audit.html
+msgid "Why is my website not showing up on Google?"
+msgstr "¿Por qué mi sitio web no aparece en Google?"
+
+#. meta og:title
+#. meta twitter:title
+#: seo-audit.html
+msgid "Why isn't your website showing up on Google?"
+msgstr "¿Por qué tu sitio web no aparece en Google?"
+
+#: seo-audit.html
+msgid "Why isn’t your website <0>showing up on Google?</0>"
+msgstr "¿Por qué tu sitio web <0>no aparece en Google?</0>"
+
+#: seo-audit.html
+msgid "Will Duct change my website?"
+msgstr "¿Duct cambiará mi sitio web?"
+
+#: seo-audit.html
+msgid "Write next"
+msgstr "Escribir ya"
+
+#: seo-audit.html
+msgid "Write one sentence that says who your site is for."
+msgstr "Escribe una frase que diga para quién es tu sitio."
+
+#: seo-audit.html
+msgid "You"
+msgstr "Tú"
+
+#: seo-audit.html
+msgid "Your menu, where your pitch should be"
+msgstr "Tu menú, donde debería ir tu propuesta"
+
+#: seo-audit.html
+msgid "Your own name finds nothing"
+msgstr "Tu propio nombre no encuentra nada"
+
+#: seo-audit.html
+msgid "Your search did not match any documents."
+msgstr "Tu búsqueda no obtuvo ningún resultado."
+
+#: seo-audit.html
+msgid ""
+"Your site has to be found, let in, read and ranked. The free check shows where it stops."
+msgstr ""
+"Tu sitio tiene que ser encontrado, dejar entrar, leerse y posicionarse. La revisión gratis muestra dónde se detiene."
 
 #. input aria-label
 #: seo-audit.html
-msgid "Your website URL"
-msgstr "La URL de tu sitio web"
+msgid "Your website address"
+msgstr "La dirección de tu sitio web"
+
+#: seo-audit.html
+msgid "budget app for freelancers"
+msgstr "app de presupuesto para freelancers"
 
 #: seo-audit.html
 msgid "https://"
 msgstr "https://"
 
-#. input placeholder
 #: seo-audit.html
-msgid "you@company.com"
-msgstr "you@company.com"
+msgid "solobudget.app on Google, after the fix"
+msgstr "solobudget.app en Google, después del arreglo"
+
+#: seo-audit.html
+msgid "solobudget.app on Google, today"
+msgstr "solobudget.app en Google, hoy"
+
+#: seo-audit.html
+msgid "solobudget.app<0>Your site</0>"
+msgstr "solobudget.app<0>Tu sitio</0>"
 
 #. input placeholder
 #: seo-audit.html
 msgid "your-site.com"
 msgstr "your-site.com"
+
+#: seo-audit.html
+msgid "↑ Google took these words from your menu."
+msgstr "↑ Google sacó estas palabras de tu menú."
+
+#: seo-audit.html
+msgid "↑ Your sentence, under your link."
+msgstr "↑ Tu frase, bajo tu enlace."
 
 #: skills.html
 msgid "<0/>Claude Code"
@@ -9888,10 +10051,6 @@ msgstr "Usa Duct desde tu agente →"
 msgid "Want a skill for another marketing job? <0>Ask in GitHub Discussions</0>."
 msgstr ""
 "¿Quieres una skill para otro trabajo de marketing? <0>Pregunta en GitHub Discussions</0>."
-
-#: skills.html
-msgid "What does it cost?"
-msgstr "¿Cuánto cuesta?"
 
 #: skills.html
 msgid "Which agents does it work with?"
@@ -12981,6 +13140,221 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid "How Duct works"
+#~ msgstr "Cómo funciona Duct"
+
+#~ msgid "<0/> No account, no card"
+#~ msgstr "<0/> Sin cuenta, sin tarjeta"
+
+#~ msgid "<0/> Open source, AGPL"
+#~ msgstr "<0/> Código abierto, AGPL"
+
+#~ msgid "<0/> The same agent as in the app"
+#~ msgstr "<0/> El mismo agente que en la app"
+
+#~ msgid "<0></0> Free · Open source"
+#~ msgstr "<0></0> Gratis · Código abierto"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
+#~ msgstr ""
+#~ "Una auditoría SEO real de tu sitio en minutos: puntuación, cada problema en su página, soluciones en orden. Gratis, sin cuenta, código abierto."
+
+#~ msgid ""
+#~ "A sample report for a fictional site. Click to read all of it; yours will look like this."
+#~ msgstr ""
+#~ "Un informe de ejemplo para un sitio ficticio. Haz clic para leerlo todo; el tuyo se verá así."
+
+#. img alt
+#~ msgid ""
+#~ "An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+#~ msgstr ""
+#~ "Un informe de auditoría SEO de Duct para solobudget.app: un anillo de puntuación de 68 sobre 100, las fuentes que leyó, tres señales como números grandes y seis grupos de palabras clave en un mapa de posiciones de la página uno a la página tres"
+
+#. button aria-label
+#~ msgid "Audit my site"
+#~ msgstr "Auditar mi sitio"
+
+#~ msgid "Audit my site <0/>"
+#~ msgstr "Auditar mi sitio <0/>"
+
+#. div aria-label
+#~ msgid "Browser preview with scan animation"
+#~ msgstr "Vista previa del navegador con animación de escaneo"
+
+#~ msgid "Checking…"
+#~ msgstr "Comprobando…"
+
+#~ msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
+#~ msgstr ""
+#~ "Salud del rastreo, SEO on-page, contenido, datos estructurados, Core Web Vitals."
+
+#~ msgid "Each finding names the URL it lives on."
+#~ msgstr "Cada hallazgo indica la URL donde aparece."
+
+#. div aria-label
+#~ msgid "Email to unlock the report"
+#~ msgstr "Correo electrónico para desbloquear el informe"
+
+#~ msgid "Errors first, then warnings, then the opportunities."
+#~ msgstr "Primero los errores, luego las advertencias, luego las oportunidades."
+
+#~ msgid "Every issue, on its page"
+#~ msgstr "Cada problema, en su página"
+
+#~ msgid "Every page in your sitemap, not just the one you typed."
+#~ msgstr "Cada página de tu mapa del sitio, no solo la que escribiste."
+
+#~ msgid "Fixes in order"
+#~ msgstr "Soluciones en orden"
+
+#~ msgid "Four <0>questions</0>"
+#~ msgstr "Cuatro <0>preguntas</0>"
+
+#~ msgid "Free SEO Audit by Duct"
+#~ msgstr "Auditoría SEO gratuita de Duct"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings"
+#~ msgstr "Auditoría SEO gratuita — Descubre qué perjudica tu posicionamiento"
+
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
+#~ msgstr "Auditoría SEO gratuita — Qué perjudica tu posicionamiento | Duct"
+
+#~ msgid "Free SEO audit"
+#~ msgstr "Auditoría SEO gratuita"
+
+#~ msgid "Free · No credit card · Two to four minutes"
+#~ msgstr "Gratis · Sin tarjeta de crédito · De dos a cuatro minutos"
+
+#~ msgid "How long does it take?"
+#~ msgstr "¿Cuánto tarda?"
+
+#~ msgid "Is it really free?"
+#~ msgstr "¿Es realmente gratis?"
+
+#~ msgid "Is it the same audit as in the app?"
+#~ msgstr "¿Es la misma auditoría que en la app?"
+
+#~ msgid "Mapping site structure"
+#~ msgstr "Mapeando la estructura del sitio"
+
+#~ msgid "No spam. Unsubscribe any time."
+#~ msgstr "Sin spam. Cancela tu suscripción en cualquier momento."
+
+#~ msgid "Not a score. <0>A list of fixes.</0>"
+#~ msgstr "No es una puntuación. <0>Una lista de soluciones.</0>"
+
+#. meta description
+#~ msgid ""
+#~ "Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
+#~ msgstr ""
+#~ "Pega una URL y obtén una auditoría SEO real en minutos: una puntuación, cada problema en su página y las soluciones en orden. Gratis, sin cuenta, código abierto."
+
+#~ msgid ""
+#~ "Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+#~ msgstr ""
+#~ "Pega tu URL y obtén una auditoría SEO real en minutos: una puntuación, cada problema en la página donde aparece y las soluciones en orden. Gratis, sin cuenta, con el agente de auditoría de código abierto de Duct."
+
+#. meta og:description
+#~ msgid ""
+#~ "Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
+#~ msgstr ""
+#~ "Pega tu URL, observa el rastreo, obtén el informe: una puntuación, cada problema en su página, las soluciones en orden. Gratis y de código abierto, no se necesita cuenta."
+
+#~ msgid ""
+#~ "Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
+#~ msgstr ""
+#~ "Pega tu URL. Duct rastrea todas las páginas, puntúa el sitio y te entrega las soluciones en orden."
+
+#~ msgid "Reading pages and signals"
+#~ msgstr "Leyendo páginas y señales"
+
+#. div aria-label
+#~ msgid "Scan progress"
+#~ msgstr "Progreso del escaneo"
+
+#~ msgid "Scanning"
+#~ msgstr "Escaneando"
+
+#. section aria-label
+#~ msgid "Scanning your site"
+#~ msgstr "Escaneando tu sitio"
+
+#~ msgid "Scored by category"
+#~ msgstr "Puntuado por categoría"
+
+#~ msgid "Scoring and building report"
+#~ msgstr "Puntuando y creando informe"
+
+#. div aria-label
+#~ msgid "Security verification"
+#~ msgstr "Verificación de seguridad"
+
+#~ msgid "See exactly what’s hurting your <0>rankings.</0>"
+#~ msgstr "Descubre exactamente qué perjudica tu <0>posicionamiento.</0>"
+
+#~ msgid ""
+#~ "The same open-source agent. In the app it runs on your own keys and keeps your reports."
+#~ msgstr ""
+#~ "El mismo agente de código abierto. En la app funciona con tus propias claves y guarda tus informes."
+
+#~ msgid "The whole site"
+#~ msgstr "Todo el sitio"
+
+#~ msgid "Two to four minutes, depending on how many pages your sitemap lists."
+#~ msgstr "De dos a cuatro minutos, según cuántas páginas incluya tu mapa del sitio."
+
+#. div aria-label
+#~ msgid "URL bar"
+#~ msgstr "Barra de URL"
+
+#~ msgid "Unlock report →"
+#~ msgstr "Desbloquear informe →"
+
+#. section aria-label
+#~ msgid "Unlock your SEO report"
+#~ msgstr "Desbloquea tu informe SEO"
+
+#~ msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
+#~ msgstr ""
+#~ "Enviamos el resumen del informe. Cancela tu suscripción en cualquier momento. Nunca se vende, nunca se comparte."
+
+#. div aria-label
+#~ msgid "Website URL"
+#~ msgstr "URL del sitio web"
+
+#~ msgid "What do you do with my email?"
+#~ msgstr "¿Qué pasa con mi correo electrónico?"
+
+#~ msgid "What is Duct going to find <0>on yours?</0>"
+#~ msgstr "¿Qué va a encontrar Duct <0>en el tuyo?</0>"
+
+#. div aria-label
+#~ msgid "What to know before you paste"
+#~ msgstr "Lo que conviene saber antes de pegar"
+
+#~ msgid ""
+#~ "Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
+#~ msgstr ""
+#~ "Sí. Funciona con nuestras claves. Tu correo electrónico te da acceso al informe, y ese es todo el trato."
+
+#~ msgid "Your email opens it here and gets you a copy."
+#~ msgstr "Con tu correo lo abres aquí y recibes una copia."
+
+#~ msgid "Your report is ready"
+#~ msgstr "Tu informe está listo"
+
+#. input aria-label
+#~ msgid "Your website URL"
+#~ msgstr "La URL de tu sitio web"
+
+#. input placeholder
+#~ msgid "you@company.com"
+#~ msgstr "you@company.com"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."

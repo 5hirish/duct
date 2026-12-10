@@ -37,6 +37,12 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **The free SEO check on the site asks for nothing.** Paste your address on
+  getduct.ai/seo-audit and it goes straight to the free check, with no email
+  and no account. The page now answers the question people search for, "why
+  isn't my website showing up on Google?", with the four places Google gets
+  stuck, each drawn as the search result you would see.
+
 - **The chat has no header any more.** The bar above it named the page, the
   mode and a state that nearly always read "Ready". Now the chat says what is
   happening only while something is: working, reconnecting, or waiting for you.

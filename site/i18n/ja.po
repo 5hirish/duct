@@ -700,7 +700,7 @@ msgstr "Claudeができるその他のこと：ドキュメント、調査、コ
 msgid "Explain why a number moved"
 msgstr "数値が変動した理由を説明"
 
-#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
+#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -1380,7 +1380,7 @@ msgstr "上記のアドレスを、1つのコマンドまたは設定の1行と�
 msgid "Press Connect. In your browser, choose what it can do, then click Allow."
 msgstr "Connectを押します。ブラウザで実行可能な操作を選択し、Allowをクリックします。"
 
-#: connect-agent.html
+#: connect-agent.html seo-audit.html
 msgid "Questions"
 msgstr "質問"
 
@@ -2163,7 +2163,7 @@ msgstr "ユニバーサル · AppleシリコンとIntel"
 msgid "Using the desktop app"
 msgstr "デスクトップアプリを使用する"
 
-#: download.html seo-audit.html
+#: download.html
 msgid "What you get"
 msgstr "得られるもの"
 
@@ -3499,7 +3499,7 @@ msgid ""
 "Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
 msgstr "代替案を検討していますか？<0>DuctをClaude Coworkおよびn8nと比較する<1/></0>"
 
-#: index.html
+#: index.html partials/nav-seo-audit.html
 msgid "What is Duct?"
 msgstr "Ductとは？"
 
@@ -7701,7 +7701,7 @@ msgstr "エンゲージメント率計算ツール"
 msgid "Footer navigation"
 msgstr "フッターナビゲーション"
 
-#: partials/footer-expanded.html partials/nav-seo-audit.html
+#: partials/footer-expanded.html
 msgid "Free SEO Audit"
 msgstr "無料SEO監査"
 
@@ -7852,7 +7852,7 @@ msgid "Download →"
 msgstr "ダウンロード →"
 
 #. a title
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
+#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Duct on GitHub"
 msgstr "GitHub上のDuct"
 
@@ -7877,9 +7877,9 @@ msgstr "変更履歴"
 msgid "Use cases"
 msgstr "ユースケース"
 
-#: partials/nav-seo-audit.html
-msgid "How Duct works"
-msgstr "Ductの仕組み"
+#: partials/nav-seo-audit.html seo-audit.html
+msgid "Free SEO check"
+msgstr "無料のSEOチェック"
 
 #: privacy.html
 msgid "1 year"
@@ -8885,8 +8885,7 @@ msgstr "はい — お客様が要求した出力に必要なデータ"
 msgid "You may supply your own API keys for AI providers instead of using Duct's:"
 msgstr "DuctのAPIキーを使用する代わりに、AIプロバイダー用の独自のAPIキーを提供できます:"
 
-#. input aria-label
-#: privacy.html seo-audit.html
+#: privacy.html
 msgid "Your email address"
 msgstr "お客様のメールアドレス"
 
@@ -8963,274 +8962,437 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "<0/> No account, no card"
-msgstr "<0/> アカウント不要、カード情報不要"
+msgid "38 words and no headline. Too little to read."
+msgstr "38語で見出しなし。読む内容が少なすぎます。"
 
 #: seo-audit.html
-msgid "<0/> Open source, AGPL"
-msgstr "<0/> オープンソース、AGPL"
+msgid "7 best budget apps for freelancers"
+msgstr "フリーランス向け家計簿アプリおすすめ7選"
 
 #: seo-audit.html
-msgid "<0/> The same agent as in the app"
-msgstr "<0/> アプリと同じエージェント"
+msgid "<0/>budget app for freelancers"
+msgstr "<0/>フリーランス 家計簿アプリ"
 
 #: seo-audit.html
-msgid "<0></0> Free · Open source"
-msgstr "<0></0> 無料 · オープンソース"
+msgid "<0/>solo budget app"
+msgstr "<0/>solo budget app"
 
+#: seo-audit.html
+msgid "<0/>solobudget.app"
+msgstr "<0/>solobudget.app"
+
+#: seo-audit.html
+msgid "<0>1</0>Find"
+msgstr "<0>1</0>見つける"
+
+#: seo-audit.html
+msgid "<0>2</0>Let in"
+msgstr "<0>2</0>入れる"
+
+#: seo-audit.html
+msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+msgstr "<0>修正は3つ</0>。まずは、サイトが誰のためのものかを1文で書くことから。"
+
+#: seo-audit.html
+msgid "<0>3</0>Read"
+msgstr "<0>3</0>読む"
+
+#: seo-audit.html
+msgid "<0>4</0>Rank"
+msgstr "<0>4</0>順位"
+
+#: seo-audit.html
+msgid "<0></0> Free · No account · 10 seconds"
+msgstr "<0></0> 無料・アカウント不要・10秒"
+
+#: seo-audit.html
+msgid "<0></0>Has a page"
+msgstr "<0></0>ページあり"
+
+#: seo-audit.html
+msgid "<0></0>No page"
+msgstr "<0></0>ページなし"
+
+#: seo-audit.html
+msgid "<0></0>Your gap"
+msgstr "<0></0>足りないページ"
+
+#: seo-audit.html
+msgid ""
+"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+msgstr "<0>約3分。</0>無料のデスクトップアプリではChatGPTのプランで動きます。ブラウザではAPIキーを使い、費用は約1セントです。"
+
+#: seo-audit.html
+msgid "<0>Free check</0> · 10 seconds · looks at these three"
+msgstr "<0>無料チェック</0>・10秒・この3つを確認"
+
+#: seo-audit.html
+msgid "<0>Full audit</0> · about 3 minutes"
+msgstr "<0>フル監査</0>・約3分"
+
+#: seo-audit.html
+msgid ""
+"<0>Home Features Pricing Log in Start free</0> Budgeting for people who work for themselves …"
+msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 自分で働く人のための家計簿 …"
+
+#: seo-audit.html
+msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 家計簿 …"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app"
+msgstr "<0>S</0>solobudget.app"
+
+#: seo-audit.html
+msgid ""
+"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+msgstr "<0>次に書くもの：</0>支払い遅延の督促状と、税金の取り分け方ガイド。前者は競合3社すべてにページがあります。"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> against three rivals"
+msgstr "<0>solobudget.app</0>と競合3社の比較"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
+msgstr "<0>solobudget.app</0><1>・お客さまが検索したとき</1>"
+
+#: seo-audit.html
+msgid "A bigger rival"
+msgstr "大手の競合"
+
+#: seo-audit.html
+msgid "A forum thread"
+msgstr "掲示板のスレッド"
+
+#. meta og:description
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
-msgstr "数分であなたのサイトの本格的なSEO監査: スコア、ページ上の問題点、修正順序。無料、アカウント不要、オープンソース。"
+"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+msgstr "Googleがあなたのサイトをどう見ているか、何を直せばよいかがわかる無料チェック。約10秒、アカウント不要、メール不要です。"
+
+#: seo-audit.html
+msgid "A review site"
+msgstr "レビューサイト"
+
+#: seo-audit.html
+msgid "A setting on your site is keeping Google out."
+msgstr "サイトの設定がGoogleを締め出しています。"
+
+#: seo-audit.html
+msgid "Budget planner for freelancers"
+msgstr "フリーランス向け予算プランナー"
 
 #: seo-audit.html
 msgid ""
-"A sample report for a fictional site. Click to read all of it; yours will look like this."
-msgstr "架空のサイトのサンプルレポートです。クリックすると全文が表示されます。お客様のレポートもこのように表示されます。"
+"Budgeting for people who work for themselves. See what you earned, put tax aside, and know what is yours to spend."
+msgstr "自分で働く人のための家計簿。稼いだ額を確認し、税金を取り分け、使えるお金がわかります。"
 
-#. img alt
+#: seo-audit.html
+msgid "Check my site <0/>"
+msgstr "サイトをチェック <0/>"
+
+#: seo-audit.html
+msgid "Every problem comes with its fix."
+msgstr "どの問題にも修正方法がついてきます。"
+
+#: seo-audit.html
+msgid "Example"
+msgstr "例"
+
+#: seo-audit.html
+msgid "Example, for a made-up site."
+msgstr "架空のサイトによる例です。"
+
+#: seo-audit.html
+msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+msgstr "サイトがGoogleに表示されない理由がわかる無料SEOチェック"
+
+#: seo-audit.html
+msgid "Free SEO check by Duct"
+msgstr "Ductの無料SEOチェック"
+
+#: seo-audit.html
+msgid "Free · No account · 10 seconds"
+msgstr "無料・アカウント不要・10秒"
+
+#: seo-audit.html
+msgid "Google can find solobudget.app. It just has very little to read."
+msgstr "Googleはsolobudget.appを見つけられます。ただ、読む内容がほとんどありません。"
+
+#: seo-audit.html
+msgid "Google finds little to read"
+msgstr "Googleが読める内容が少ない"
+
+#: seo-audit.html
+msgid "Google gets stuck in one of four places."
+msgstr "Googleがつまずくのは4か所のどれかです。"
+
+#: seo-audit.html
+msgid "Google hasn’t found it yet"
+msgstr "Googleがまだ見つけていない"
+
 #: seo-audit.html
 msgid ""
-"An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+"Google says crawling can take from a few days to a few weeks. Asking it to recrawl a page in Search Console can speed that up."
+msgstr "Googleによると、クロールには数日から数週間かかることがあります。Search Consoleでページの再クロールを依頼すると早まることがあります。"
+
+#: seo-audit.html
+msgid "Home Features Pricing Log in Start free Budgeting …"
+msgstr "ホーム 機能 料金 ログイン 無料で始める 家計簿 …"
+
+#: seo-audit.html
+msgid "How do I check whether Google has my site?"
+msgstr "Googleにサイトが登録されているか確認するには？"
+
+#: seo-audit.html
+msgid "How long until Google shows my changes?"
+msgstr "Googleに変更が反映されるまでどのくらいかかりますか？"
+
+#: seo-audit.html
+msgid "Invoice template"
+msgstr "請求書テンプレート"
+
+#: seo-audit.html
+msgid "It’s there, just buried"
+msgstr "表示はされるが埋もれている"
+
+#: seo-audit.html
+msgid "Late payment letter"
+msgstr "支払い遅延の督促状"
+
+#: seo-audit.html
+msgid "Listed but buried? See what the sites above you cover."
+msgstr "表示はされても埋もれている？上位のサイトが何を扱っているかを確認しましょう。"
+
+#: seo-audit.html
+msgid "Listed, with nothing under the link"
+msgstr "表示されるが、リンクの下に何もない"
+
+#: seo-audit.html
+msgid "Next"
+msgstr "次へ"
+
+#: seo-audit.html
+msgid "No email, nothing to install."
+msgstr "メール不要、インストール不要です。"
+
+#: seo-audit.html
+msgid "No information is available for this page."
+msgstr "このページに関する情報はありません。"
+
+#: seo-audit.html
+msgid "No. It only reads your public pages. You make the changes."
+msgstr "いいえ。公開ページを読むだけです。変更はあなたが行います。"
+
+#: seo-audit.html
+msgid ""
+"One of four reasons: Google hasn’t found it yet, something keeps Google out, Google finds little to read, or it’s listed but buried. The free check tells you which of the first three it is."
 msgstr ""
-"solobudget.app の Duct によるSEO監査レポート：100点中68点のスコアリング、読み取った情報源、3つの主要なシグナル、ページ1からページ3までの順位マップ上の6つのキーワードクラスター"
+"理由は4つのどれかです。Googleがまだ見つけていない、何かがGoogleを締め出している、Googleが読める内容が少ない、表示はされるが埋もれている。無料チェックで、最初の3つのどれかがわかります。"
 
-#. button aria-label
+#. ol aria-label
 #: seo-audit.html
-msgid "Audit my site"
-msgstr "サイトを監査する"
-
-#: seo-audit.html
-msgid "Audit my site <0/>"
-msgstr "サイトを監査する <0/>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Browser preview with scan animation"
-msgstr "スキャンアニメーション付きブラウザプレビュー"
-
-#: seo-audit.html
-msgid "Checking…"
-msgstr "確認中…"
-
-#: seo-audit.html
-msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
-msgstr "クロールの健全性、オンページ、コンテンツ、構造化データ、Core Web Vitals。"
-
-#: seo-audit.html
-msgid "Each finding names the URL it lives on."
-msgstr "各指摘事項には、それが存在するURLが記載されています。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Email to unlock the report"
-msgstr "レポートのロックを解除するためのメール"
-
-#: seo-audit.html
-msgid "Errors first, then warnings, then the opportunities."
-msgstr "まずエラー、次に警告、そして改善の機会。"
-
-#: seo-audit.html
-msgid "Every issue, on its page"
-msgstr "すべての問題、そのページに"
-
-#: seo-audit.html
-msgid "Every page in your sitemap, not just the one you typed."
-msgstr "入力したページだけでなく、サイトマップ内のすべてのページ。"
-
-#: seo-audit.html
-msgid "Fixes in order"
-msgstr "修正の順序"
-
-#: seo-audit.html
-msgid "Four <0>questions</0>"
-msgstr "4つの<0>質問</0>"
-
-#: seo-audit.html
-msgid "Free SEO Audit by Duct"
-msgstr "Ductによる無料SEO監査"
-
-#. meta og:title
-#. meta twitter:title
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings"
-msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握"
-
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
-msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握 | Duct"
-
-#: seo-audit.html
-msgid "Free SEO audit"
-msgstr "無料SEO監査"
-
-#: seo-audit.html
-msgid "Free · No credit card · Two to four minutes"
-msgstr "無料 · クレジットカード不要 · 2〜4分"
-
-#: seo-audit.html
-msgid "How long does it take?"
-msgstr "どれくらい時間がかかりますか？"
-
-#: seo-audit.html
-msgid "Is it really free?"
-msgstr "本当に無料ですか？"
-
-#: seo-audit.html
-msgid "Is it the same audit as in the app?"
-msgstr "アプリ内の監査と同じですか？"
-
-#: seo-audit.html
-msgid "Mapping site structure"
-msgstr "サイト構造のマッピング"
-
-#: seo-audit.html
-msgid "No spam. Unsubscribe any time."
-msgstr "スパムなし。いつでも購読解除できます。"
-
-#: seo-audit.html
-msgid "Not a score. <0>A list of fixes.</0>"
-msgstr "スコアではありません。<0>修正のリストです。</0>"
+msgid "Page 2"
+msgstr "2ページ目"
 
 #. meta description
 #: seo-audit.html
 msgid ""
-"Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
-msgstr "URLを貼り付けるだけで、数分で実際のSEO監査結果が得られます。スコア、ページ上のすべての問題、そして修正順序。無料、アカウント不要、オープンソース。"
-
-#: seo-audit.html
-msgid ""
-"Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
 msgstr ""
-"URLを貼り付けるだけで、数分で実際のSEO監査レポートが手に入ります。スコア、各ページの問題点、修正の順序が示されます。無料、アカウント不要、オープンソースのDuct監査エージェントによるものです。"
-
-#. meta og:description
-#: seo-audit.html
-msgid ""
-"Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
-msgstr "URLを貼り付け、クロールを監視し、レポートを入手：スコア、各ページの問題点、修正の順序。無料、オープンソース、アカウント不要です。"
+"アドレスを貼り付けると、Googleがサイトを見つけて読めるかが約10秒でわかります。12項目のチェックと、それぞれの修正方法。無料、アカウント不要、メール不要です。"
 
 #: seo-audit.html
-msgid ""
-"Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
-msgstr "URLを貼り付けてください。Ductがすべてのページをクロールし、スコアを付け、修正の順序をお渡しします。"
+msgid "Paste your address. See what Google sees, and what to fix."
+msgstr "アドレスを貼り付けるだけ。Googleに見えているものと、直すべき点がわかります。"
 
 #: seo-audit.html
-msgid "Reading pages and signals"
-msgstr "ページとシグナルの読み取り"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Scan progress"
-msgstr "スキャン進行状況"
+msgid "Play again"
+msgstr "もう一度再生"
 
 #: seo-audit.html
-msgid "Scanning"
-msgstr "スキャン中"
+msgid "Pricing your work"
+msgstr "仕事の値付け"
 
-#. section aria-label
+#. ol aria-label
 #: seo-audit.html
-msgid "Scanning your site"
-msgstr "サイトをスキャン中"
-
-#: seo-audit.html
-msgid "Scored by category"
-msgstr "カテゴリ別スコア"
+msgid "Results for budget app for freelancers, page 1"
+msgstr "「フリーランス 家計簿アプリ」の検索結果、1ページ目"
 
 #: seo-audit.html
-msgid "Scoring and building report"
-msgstr "スコアリングとレポート作成"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Security verification"
-msgstr "セキュリティ検証"
+msgid "Rival A"
+msgstr "競合A"
 
 #: seo-audit.html
-msgid "See exactly what’s hurting your <0>rankings.</0>"
-msgstr "ランキングを妨げている原因を<0>正確に把握。</0>"
+msgid "Rival B"
+msgstr "競合B"
+
+#: seo-audit.html
+msgid "Rival C"
+msgstr "競合C"
+
+#: seo-audit.html
+msgid "Rivals come first"
+msgstr "競合が上に来る"
 
 #: seo-audit.html
 msgid ""
-"The same open-source agent. In the app it runs on your own keys and keeps your reports."
-msgstr "同じオープンソースエージェントです。アプリでは、お客様自身のキーで実行され、レポートが保存されます。"
+"Search for site:yoursite.com on Google. If your pages appear, Google has them and the question is ranking."
+msgstr "Googleで site:yoursite.com と検索します。ページが表示されればGoogleに登録されており、問題は順位です。"
 
 #: seo-audit.html
-msgid "The whole site"
-msgstr "サイト全体"
+msgid "Setting tax aside"
+msgstr "税金の取り分け"
 
 #: seo-audit.html
-msgid "Two to four minutes, depending on how many pages your sitemap lists."
-msgstr "サイトマップに記載されているページ数に応じて、2〜4分かかります。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "URL bar"
-msgstr "URLバー"
+msgid "Solo Budget"
+msgstr "Solo Budget"
 
 #: seo-audit.html
-msgid "Unlock report →"
-msgstr "レポートを解除 →"
-
-#. section aria-label
-#: seo-audit.html
-msgid "Unlock your SEO report"
-msgstr "SEOレポートのロックを解除"
+msgid "Solo Budget<0>https://solobudget.app</0>"
+msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
-msgstr "レポートの要約をお送りします。いつでも購読解除できます。販売したり、共有したりすることはありません。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Website URL"
-msgstr "ウェブサイトURL"
+msgid "Something keeps Google out"
+msgstr "何かがGoogleを締め出している"
 
 #: seo-audit.html
-msgid "What do you do with my email?"
-msgstr "私のメールアドレスをどうしますか？"
+msgid "The answer"
+msgstr "答え"
 
 #: seo-audit.html
-msgid "What is Duct going to find <0>on yours?</0>"
-msgstr "Ductはあなたのサイトで<0>何を見つけるでしょうか？</0>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "What to know before you paste"
-msgstr "貼り付ける前に知っておくべきこと"
+msgid "The check found no list of your pages for Google."
+msgstr "Google向けのページ一覧が見つかりませんでした。"
 
 #: seo-audit.html
 msgid ""
-"Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
-msgstr "はい。当社のキーで実行されます。お客様のメールアドレスでレポートをお届けします。それがすべてです。"
+"The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
+msgstr ""
+"チェックは無料で、アカウントも不要です。フル監査はあなた自身のAIで動きます。デスクトップアプリならChatGPTのプラン、ブラウザならAPIキーで、1回あたり約1セントです。"
 
 #: seo-audit.html
-msgid "Your email opens it here and gets you a copy."
-msgstr "お客様のメールアドレスでここで開き、コピーを入手できます。"
+msgid ""
+"The check says what to change, in plain words. Here is the same result, before and after one fix."
+msgstr "チェックは、何を変えればよいかをわかりやすい言葉で伝えます。同じ検索結果の、修正1つ前と後です。"
 
 #: seo-audit.html
-msgid "Your report is ready"
-msgstr "レポートの準備ができました"
+msgid "The fix"
+msgstr "修正方法"
+
+#: seo-audit.html
+msgid ""
+"The full audit reads every page of yours and three rivals’, then tells you which pages to write next."
+msgstr "フル監査は、あなたのサイトと競合3社の全ページを読み、次に書くべきページを教えます。"
+
+#: seo-audit.html
+msgid "The full audit shows what their pages cover and yours don’t."
+msgstr "フル監査で、競合のページにあってあなたのページにない内容がわかります。"
+
+#: seo-audit.html
+msgid "Type your website address, like your-site.com."
+msgstr "サイトのアドレスを入力してください（例：your-site.com）。"
+
+#: seo-audit.html
+msgid "What does Google see on yours?"
+msgstr "あなたのサイトはGoogleにどう見えていますか？"
+
+#: seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "費用はいくらですか？"
+
+#: seo-audit.html
+msgid "Which budget app do you all use?"
+msgstr "みんなはどの家計簿アプリを使ってる？"
+
+#: seo-audit.html
+msgid "Which topics each site has a page on"
+msgstr "各サイトがページを持つトピック"
+
+#: seo-audit.html
+msgid "Why is my website not showing up on Google?"
+msgstr "なぜ自分のサイトがGoogleに表示されないのですか？"
+
+#. meta og:title
+#. meta twitter:title
+#: seo-audit.html
+msgid "Why isn't your website showing up on Google?"
+msgstr "あなたのサイトがGoogleに表示されないのはなぜ？"
+
+#: seo-audit.html
+msgid "Why isn’t your website <0>showing up on Google?</0>"
+msgstr "あなたのサイトが<0>Googleに表示されない</0>のはなぜ？"
+
+#: seo-audit.html
+msgid "Will Duct change my website?"
+msgstr "Ductはサイトを変更しますか？"
+
+#: seo-audit.html
+msgid "Write next"
+msgstr "次に書く"
+
+#: seo-audit.html
+msgid "Write one sentence that says who your site is for."
+msgstr "サイトが誰のためのものかを1文で書きましょう。"
+
+#: seo-audit.html
+msgid "You"
+msgstr "あなた"
+
+#: seo-audit.html
+msgid "Your menu, where your pitch should be"
+msgstr "売り文句があるべき場所にメニュー"
+
+#: seo-audit.html
+msgid "Your own name finds nothing"
+msgstr "自分の名前で検索しても何も出ない"
+
+#: seo-audit.html
+msgid "Your search did not match any documents."
+msgstr "一致する情報は見つかりませんでした。"
+
+#: seo-audit.html
+msgid ""
+"Your site has to be found, let in, read and ranked. The free check shows where it stops."
+msgstr "サイトは、見つけられ、中に入れられ、読まれ、順位がつく必要があります。無料チェックで、どこで止まっているかがわかります。"
 
 #. input aria-label
 #: seo-audit.html
-msgid "Your website URL"
-msgstr "お客様のウェブサイトURL"
+msgid "Your website address"
+msgstr "サイトのアドレス"
+
+#: seo-audit.html
+msgid "budget app for freelancers"
+msgstr "フリーランス 家計簿アプリ"
 
 #: seo-audit.html
 msgid "https://"
 msgstr "https://"
 
-#. input placeholder
 #: seo-audit.html
-msgid "you@company.com"
-msgstr "you@company.com"
+msgid "solobudget.app on Google, after the fix"
+msgstr "修正後のGoogle上のsolobudget.app"
+
+#: seo-audit.html
+msgid "solobudget.app on Google, today"
+msgstr "現在のGoogle上のsolobudget.app"
+
+#: seo-audit.html
+msgid "solobudget.app<0>Your site</0>"
+msgstr "solobudget.app<0>あなたのサイト</0>"
 
 #. input placeholder
 #: seo-audit.html
 msgid "your-site.com"
 msgstr "your-site.com"
+
+#: seo-audit.html
+msgid "↑ Google took these words from your menu."
+msgstr "↑ Googleはこの言葉をメニューから拾いました。"
+
+#: seo-audit.html
+msgid "↑ Your sentence, under your link."
+msgstr "↑ あなたの文が、リンクの下に。"
 
 #: skills.html
 msgid "<0/>Claude Code"
@@ -9526,10 +9688,6 @@ msgstr "エージェントからDuctを使用 →"
 #: skills.html
 msgid "Want a skill for another marketing job? <0>Ask in GitHub Discussions</0>."
 msgstr "他のマーケティング作業用のスキルが必要ですか？<0>GitHub Discussionsで質問してください</0>。"
-
-#: skills.html
-msgid "What does it cost?"
-msgstr "費用はいくらですか？"
 
 #: skills.html
 msgid "Which agents does it work with?"
@@ -12440,6 +12598,212 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "How Duct works"
+#~ msgstr "Ductの仕組み"
+
+#~ msgid "<0/> No account, no card"
+#~ msgstr "<0/> アカウント不要、カード情報不要"
+
+#~ msgid "<0/> Open source, AGPL"
+#~ msgstr "<0/> オープンソース、AGPL"
+
+#~ msgid "<0/> The same agent as in the app"
+#~ msgstr "<0/> アプリと同じエージェント"
+
+#~ msgid "<0></0> Free · Open source"
+#~ msgstr "<0></0> 無料 · オープンソース"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
+#~ msgstr "数分であなたのサイトの本格的なSEO監査: スコア、ページ上の問題点、修正順序。無料、アカウント不要、オープンソース。"
+
+#~ msgid ""
+#~ "A sample report for a fictional site. Click to read all of it; yours will look like this."
+#~ msgstr "架空のサイトのサンプルレポートです。クリックすると全文が表示されます。お客様のレポートもこのように表示されます。"
+
+#. img alt
+#~ msgid ""
+#~ "An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+#~ msgstr ""
+#~ "solobudget.app の Duct によるSEO監査レポート：100点中68点のスコアリング、読み取った情報源、3つの主要なシグナル、ページ1からページ3までの順位マップ上の6つのキーワードクラスター"
+
+#. button aria-label
+#~ msgid "Audit my site"
+#~ msgstr "サイトを監査する"
+
+#~ msgid "Audit my site <0/>"
+#~ msgstr "サイトを監査する <0/>"
+
+#. div aria-label
+#~ msgid "Browser preview with scan animation"
+#~ msgstr "スキャンアニメーション付きブラウザプレビュー"
+
+#~ msgid "Checking…"
+#~ msgstr "確認中…"
+
+#~ msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
+#~ msgstr "クロールの健全性、オンページ、コンテンツ、構造化データ、Core Web Vitals。"
+
+#~ msgid "Each finding names the URL it lives on."
+#~ msgstr "各指摘事項には、それが存在するURLが記載されています。"
+
+#. div aria-label
+#~ msgid "Email to unlock the report"
+#~ msgstr "レポートのロックを解除するためのメール"
+
+#~ msgid "Errors first, then warnings, then the opportunities."
+#~ msgstr "まずエラー、次に警告、そして改善の機会。"
+
+#~ msgid "Every issue, on its page"
+#~ msgstr "すべての問題、そのページに"
+
+#~ msgid "Every page in your sitemap, not just the one you typed."
+#~ msgstr "入力したページだけでなく、サイトマップ内のすべてのページ。"
+
+#~ msgid "Fixes in order"
+#~ msgstr "修正の順序"
+
+#~ msgid "Four <0>questions</0>"
+#~ msgstr "4つの<0>質問</0>"
+
+#~ msgid "Free SEO Audit by Duct"
+#~ msgstr "Ductによる無料SEO監査"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings"
+#~ msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握"
+
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
+#~ msgstr "無料SEO監査 — ランキングを妨げている原因を正確に把握 | Duct"
+
+#~ msgid "Free SEO audit"
+#~ msgstr "無料SEO監査"
+
+#~ msgid "Free · No credit card · Two to four minutes"
+#~ msgstr "無料 · クレジットカード不要 · 2〜4分"
+
+#~ msgid "How long does it take?"
+#~ msgstr "どれくらい時間がかかりますか？"
+
+#~ msgid "Is it really free?"
+#~ msgstr "本当に無料ですか？"
+
+#~ msgid "Is it the same audit as in the app?"
+#~ msgstr "アプリ内の監査と同じですか？"
+
+#~ msgid "Mapping site structure"
+#~ msgstr "サイト構造のマッピング"
+
+#~ msgid "No spam. Unsubscribe any time."
+#~ msgstr "スパムなし。いつでも購読解除できます。"
+
+#~ msgid "Not a score. <0>A list of fixes.</0>"
+#~ msgstr "スコアではありません。<0>修正のリストです。</0>"
+
+#. meta description
+#~ msgid ""
+#~ "Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
+#~ msgstr "URLを貼り付けるだけで、数分で実際のSEO監査結果が得られます。スコア、ページ上のすべての問題、そして修正順序。無料、アカウント不要、オープンソース。"
+
+#~ msgid ""
+#~ "Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+#~ msgstr ""
+#~ "URLを貼り付けるだけで、数分で実際のSEO監査レポートが手に入ります。スコア、各ページの問題点、修正の順序が示されます。無料、アカウント不要、オープンソースのDuct監査エージェントによるものです。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
+#~ msgstr "URLを貼り付け、クロールを監視し、レポートを入手：スコア、各ページの問題点、修正の順序。無料、オープンソース、アカウント不要です。"
+
+#~ msgid ""
+#~ "Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
+#~ msgstr "URLを貼り付けてください。Ductがすべてのページをクロールし、スコアを付け、修正の順序をお渡しします。"
+
+#~ msgid "Reading pages and signals"
+#~ msgstr "ページとシグナルの読み取り"
+
+#. div aria-label
+#~ msgid "Scan progress"
+#~ msgstr "スキャン進行状況"
+
+#~ msgid "Scanning"
+#~ msgstr "スキャン中"
+
+#. section aria-label
+#~ msgid "Scanning your site"
+#~ msgstr "サイトをスキャン中"
+
+#~ msgid "Scored by category"
+#~ msgstr "カテゴリ別スコア"
+
+#~ msgid "Scoring and building report"
+#~ msgstr "スコアリングとレポート作成"
+
+#. div aria-label
+#~ msgid "Security verification"
+#~ msgstr "セキュリティ検証"
+
+#~ msgid "See exactly what’s hurting your <0>rankings.</0>"
+#~ msgstr "ランキングを妨げている原因を<0>正確に把握。</0>"
+
+#~ msgid ""
+#~ "The same open-source agent. In the app it runs on your own keys and keeps your reports."
+#~ msgstr "同じオープンソースエージェントです。アプリでは、お客様自身のキーで実行され、レポートが保存されます。"
+
+#~ msgid "The whole site"
+#~ msgstr "サイト全体"
+
+#~ msgid "Two to four minutes, depending on how many pages your sitemap lists."
+#~ msgstr "サイトマップに記載されているページ数に応じて、2〜4分かかります。"
+
+#. div aria-label
+#~ msgid "URL bar"
+#~ msgstr "URLバー"
+
+#~ msgid "Unlock report →"
+#~ msgstr "レポートを解除 →"
+
+#. section aria-label
+#~ msgid "Unlock your SEO report"
+#~ msgstr "SEOレポートのロックを解除"
+
+#~ msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
+#~ msgstr "レポートの要約をお送りします。いつでも購読解除できます。販売したり、共有したりすることはありません。"
+
+#. div aria-label
+#~ msgid "Website URL"
+#~ msgstr "ウェブサイトURL"
+
+#~ msgid "What do you do with my email?"
+#~ msgstr "私のメールアドレスをどうしますか？"
+
+#~ msgid "What is Duct going to find <0>on yours?</0>"
+#~ msgstr "Ductはあなたのサイトで<0>何を見つけるでしょうか？</0>"
+
+#. div aria-label
+#~ msgid "What to know before you paste"
+#~ msgstr "貼り付ける前に知っておくべきこと"
+
+#~ msgid ""
+#~ "Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
+#~ msgstr "はい。当社のキーで実行されます。お客様のメールアドレスでレポートをお届けします。それがすべてです。"
+
+#~ msgid "Your email opens it here and gets you a copy."
+#~ msgstr "お客様のメールアドレスでここで開き、コピーを入手できます。"
+
+#~ msgid "Your report is ready"
+#~ msgstr "レポートの準備ができました"
+
+#. input aria-label
+#~ msgid "Your website URL"
+#~ msgstr "お客様のウェブサイトURL"
+
+#. input placeholder
+#~ msgid "you@company.com"
+#~ msgstr "you@company.com"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
