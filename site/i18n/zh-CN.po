@@ -7823,6 +7823,18 @@ msgid "<0>Authentication:</0> To verify your identity and maintain your session"
 msgstr "<0>身份验证：</0> 用于验证你的身份并保持你的会话"
 
 #: privacy.html
+msgid ""
+"<0>Automatic changes are opt-in and narrow.</0> A project owner can choose to let a short list of reversible changes apply without a click: negative keywords in Google Ads, key events and audiences in Google Analytics, drafts in a Google Tag Manager workspace, and timeline annotations in Mixpanel. Publishing a container, budgets, bids, pausing or enabling, new keywords, archiving and unlinking always wait for your approval, whatever the setting."
+msgstr ""
+"<0>自动变更是可选的，且范围有限。</0> 项目所有者可以选择允许一小部分可逆的变更无需手动点击即可应用：Google Ads 中的否定关键字、Google Analytics 中的关键事件和受众群体、Google Tag Manager 工作区中的草稿，以及 Mixpanel 中的时间线注释。无论设置如何，发布容器、预算、出价、暂停或启用、新关键字、归档和取消链接始终需要得到你的批准。"
+
+#: privacy.html
+msgid ""
+"<0>By default, nothing is written until you approve it.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
+msgstr ""
+"<0>默认情况下，在你批准之前不会写入任何内容。</0> Duct 会提出一个变更集，为你展示每一项具体变更的精确修改前后对比，在你于应用中明确批准之前，不会应用任何更改。"
+
+#: privacy.html
 msgid "<0>CRM:</0> HubSpot"
 msgstr "<0>CRM：</0> HubSpot"
 
@@ -7895,11 +7907,6 @@ msgid ""
 "<0>In the web app,</0> everything you type, and also all text on screen, images, embedded documents, charts and video. A replay of the app shows the layout, your clicks and where you went, never the data on the page. When PostHog counts a click in the app, it records which element was clicked, not the text on it."
 msgstr ""
 "<0>在网页应用中，</0>你输入的所有内容，以及屏幕上的所有文本、图片、嵌入文档、图表和视频。应用的重放会显示布局、你的点击和访问路径，但从不显示页面上的数据。当 PostHog 统计应用中的点击时，它会记录点击了哪个元素，而不是元素上的文本。"
-
-#: privacy.html
-msgid ""
-"<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
-msgstr "<0>不会自动写入任何内容。</0>Duct 会提出一个变更集，向你展示每个单独变更的确切前后对比，并且在你明确在应用中批准之前，不会应用任何内容。"
 
 #: privacy.html
 msgid ""
@@ -8261,8 +8268,8 @@ msgid "Google Search Console queries, pages, impressions, clicks and positions"
 msgstr "Google Search Console 查询、页面、展示、点击和排名"
 
 #: privacy.html
-msgid "Google Tag Manager accounts, containers, tags and triggers"
-msgstr "Google Tag Manager 账户、容器、代码和触发器"
+msgid "Google Tag Manager accounts, containers, workspaces, tags and variables"
+msgstr "Google Tag Manager 账号、容器、工作区、代码与变量"
 
 #: privacy.html
 msgid "Google Tag Manager container contents"
@@ -8274,9 +8281,9 @@ msgstr "Google Tag Manager 容器版本"
 
 #: privacy.html
 msgid ""
-"Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved."
+"Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved, or chosen in advance to allow as section 2 describes."
 msgstr ""
-"Google 是 Duct 可以连接的多个来源之一。每个来源都是可选的，由你单独连接，并通过你授权的凭据访问提供商的官方 API。Duct 读取构建报告所需的指标，并且只写入你明确批准的变更。"
+"Google 是 Duct 可以连接的多个数据源之一。每个数据源均为可选，由你单独连接，并使用你授权的凭据通过提供者的官方 API 进行访问。Duct 读取生成报告所需的指标，且仅写入你明确批准的变更，或如第 2 节所述事先选择允许的变更。"
 
 #: privacy.html
 msgid "If you use Duct's content features:"
@@ -8300,9 +8307,9 @@ msgstr ""
 msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr "跟踪当前访问。不属于上述选择范围"
 
-#: privacy.html terms.html
-msgid "Last updated: December 8, 2026"
-msgstr "最后更新：2026 年 12 月 8 日"
+#: privacy.html
+msgid "Last updated: December 9, 2026"
+msgstr "最后更新：2026 年 12 月 9 日"
 
 #. meta og:description
 #. meta twitter:description
@@ -8485,12 +8492,8 @@ msgstr ""
 
 #: privacy.html
 msgid ""
-"To apply approved configuration changes, such as marking an event as a key event"
-msgstr "应用已批准的配置变更，例如将事件标记为关键事件"
-
-#: privacy.html
-msgid "To audit your measurement setup and detect broken or missing tracking"
-msgstr "审计你的衡量设置并检测损坏或缺失的跟踪"
+"To apply approved configuration changes: key events, audiences and links to Google Ads accounts"
+msgstr "用于应用已批准的配置变更：关键事件、受众群体以及与 Google Ads 账号的链接"
 
 #: privacy.html
 msgid "To display who is signed in and who took an action in a shared project"
@@ -8502,8 +8505,13 @@ msgid ""
 msgstr "识别你的账户、发送报告通知并匹配项目邀请"
 
 #: privacy.html
-msgid "To prepare approved tracking fixes as a container change"
-msgstr "准备已批准的跟踪修复作为容器变更"
+msgid ""
+"To let you choose a container, and to show a proposed change beside what is there now"
+msgstr "用于让你选择容器，并在现有内容旁显示拟议的变更"
+
+#: privacy.html
+msgid "To prepare approved tracking fixes as a draft in a container workspace"
+msgstr "用于在容器工作区中将已批准的追踪修复准备为草稿"
 
 #: privacy.html
 msgid "To publish a container version after you approve it"
@@ -8525,6 +8533,11 @@ msgstr "报告付费表现，以及在你批准的情况下，添加否定关键
 #: privacy.html
 msgid "To report on traffic, conversion and retention alongside your other tools"
 msgstr "报告流量、转化和留存，与你的其他工具一起"
+
+#: privacy.html
+msgid ""
+"To save a prepared workspace as a version, the step Google Tag Manager requires before a publish"
+msgstr "用于将准备好的工作区保存为版本，这是 Google Tag Manager 发布前所需的步骤"
 
 #: privacy.html
 msgid "Until you ask us to delete them"
@@ -8727,6 +8740,10 @@ msgstr "ph_phc_…_posthog"
 #: privacy.html
 msgid "tagmanager.edit.containers"
 msgstr "tagmanager.edit.containers"
+
+#: privacy.html
+msgid "tagmanager.edit.containerversions"
+msgstr "tagmanager.edit.containerversions"
 
 #: privacy.html
 msgid "tagmanager.publish"
@@ -9631,6 +9648,10 @@ msgstr "如果你使用 Duct 起草、生成或发布内容："
 msgid ""
 "Interfere with or disrupt the service or servers, including by circumventing rate limits"
 msgstr "干扰或破坏服务或服务器，包括规避速率限制。"
+
+#: terms.html
+msgid "Last updated: December 8, 2026"
+msgstr "最后更新：2026 年 12 月 8 日"
 
 #: terms.html
 msgid ""
@@ -12179,6 +12200,18 @@ msgstr "← 重新开始"
 #~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 12 or later. Signed and notarized by Apple, so it opens without a warning."
 #~ msgstr ""
 #~ "<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 12 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
+
+#~ msgid ""
+#~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
+#~ msgstr "<0>不会自动写入任何内容。</0>Duct 会提出一个变更集，向你展示每个单独变更的确切前后对比，并且在你明确在应用中批准之前，不会应用任何内容。"
+
+#~ msgid "Google Tag Manager accounts, containers, tags and triggers"
+#~ msgstr "Google Tag Manager 账户、容器、代码和触发器"
+
+#~ msgid ""
+#~ "Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved."
+#~ msgstr ""
+#~ "Google 是 Duct 可以连接的多个来源之一。每个来源都是可选的，由你单独连接，并通过你授权的凭据访问提供商的官方 API。Duct 读取构建报告所需的指标，并且只写入你明确批准的变更。"
 
 #~ msgid ""
 #~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."

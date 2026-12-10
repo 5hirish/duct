@@ -206,10 +206,48 @@ _SOURCE_STATUS_HINTS = {
 }
 
 
-def render_data_sources(sources: list[dict]) -> str:
+# What a chat reads for `available`: its FetchData chooses a lone account on
+# the way (data_tools.py), so the hint does not send it to SelectAccount first.
+_CHAT_STATUS_HINTS = {"available": "authorized, no account chosen yet"}
+
+# The statuses a fetch can succeed from: a chosen account, or an authorized
+# source whose only account FetchData chooses on the way.
+_FETCHABLE_STATUSES = frozenset({"bound", "available"})
+
+
+def reachable_catalogs_block(sources: list[dict]) -> str:
+    """``<entity_catalogs>`` for the connectors these rows say a fetch can
+    reach, or '' when there is none.
+
+    Per-project, which is why it is built here and rides in the user turn:
+    the system prompt used to carry every connector's entities, and a project
+    with two sources read seven it could not fetch from. Sorted by connector
+    id, so two runs on the same connections render the same bytes.
+    """
+    from agents.insights.catalog import get_catalogs_for_connectors
+    from agents.insights.catalog.prompt import entity_catalog_prompt_block
+
+    reachable = sorted({
+        str(src.get("connector_id") or "")
+        for src in sources
+        if str(src.get("status") or "") in _FETCHABLE_STATUSES
+    })
+    return entity_catalog_prompt_block(get_catalogs_for_connectors(reachable))
+
+
+def render_data_sources(sources: list[dict], *, chat: bool = False) -> str:
     """The ``<data_sources>`` block for the opening turn, from ListDataSources'
     rows. One line per connector, same ids and statuses the tool reports, so
-    the model reads the block and the tool result in one vocabulary."""
+    the model reads the block and the tool result in one vocabulary.
+
+    ``chat`` is the block a live chat reads: it ends with what FetchData can
+    read from the sources a fetch can reach (``reachable_catalogs_block``),
+    because a chat's system prompt leaves the catalog out, and its hint for
+    an ``available`` source matches a FetchData that chooses the account. Off,
+    the block is what every unattended run has always read; that run's prompt
+    still carries every connector's catalog (``build_insights_system_prompt``,
+    ``sized``)."""
+    hints = {**_SOURCE_STATUS_HINTS, **_CHAT_STATUS_HINTS} if chat else _SOURCE_STATUS_HINTS
     lines: list[str] = []
     for src in sources:
         status = str(src.get("status") or "")
@@ -217,7 +255,7 @@ def render_data_sources(sources: list[dict]) -> str:
         # A row may bring its own hint: the schedulers are connected in
         # Toolbox → Publishing, and "RequestConnection" would send the agent
         # down a tool that cannot do it.
-        hint = str(src.get("hint") or _SOURCE_STATUS_HINTS.get(status, ""))
+        hint = str(src.get("hint") or hints.get(status, ""))
         if status == "bound" and (src.get("account_id") or src.get("account_name")):
             account = str(src.get("account_id") or "")
             name = str(src.get("account_name") or "")
@@ -231,35 +269,69 @@ def render_data_sources(sources: list[dict]) -> str:
         lines.append(line)
     if not lines:
         return ""
+    held = reachable_catalogs_block(sources) if chat else ""
     return xml_block(
         "data_sources",
         "What this project can reach right now — the same list ListDataSources "
         "returns. Call the tool again only after a connection or account changes.\n"
-        + "\n".join(lines),
+        + "\n".join(lines)
+        + (f"\n\nWhat FetchData can read from them:\n{held}" if held else ""),
     )
 
 
-def data_sources_block(run: InsightsRun, *, user_id: UUID | None) -> str:
+def data_sources_block(run: InsightsRun, *, user_id: UUID | None, chat: bool = False) -> str:
     """ListDataSources, answered before the first model call.
 
     The agent's first action on nearly every run was to call the tool — a
     whole model round trip, with reasoning, to learn a list the server had at
     hand. Per-project, so it rides in the USER turn beside the memory digest,
     never in the cached system prefix. Best-effort: with no block the tool is
-    still mounted, and the prompt tells the agent to call it.
+    still mounted, and the prompt tells the agent to call it. ``chat`` is
+    ``render_data_sources``' flag: the chat route sets it, nothing else does.
     """
     if run.project_id is None or user_id is None:
         return ""
     try:
-        from service.connector_access import list_data_sources
-
-        with next(db_session()) as db:
-            sources = list_data_sources(db, user_id=user_id, project_id=run.project_id)
-            rows = [s.as_dict() for s in sources]
-            rows.append(_publishers_source(db, run.project_id))
-        return render_data_sources(rows)
+        return render_data_sources(_source_rows(run.project_id, user_id), chat=chat)
     except Exception:
         logger.warning("insights: data sources block unavailable", exc_info=True)
+        return ""
+
+
+def _source_rows(project_id: UUID, user_id: UUID) -> list[dict]:
+    """ListDataSources' rows for a project, plus its schedulers' one line."""
+    from service.connector_access import list_data_sources
+
+    with next(db_session()) as db:
+        rows = [s.as_dict() for s in list_data_sources(db, user_id=user_id, project_id=project_id)]
+        rows.append(_publishers_source(db, project_id))
+    return rows
+
+
+def verify_coverage_block(project_id: UUID | None, user_id: UUID | None) -> str:
+    """The ``<coverage>`` block for the verifier's task: which integrity
+    checks this project's sources can answer (``checks.coverage_block``).
+
+    Read when the verifier is dispatched, so an account chosen earlier in the
+    chat counts. Best-effort: '' leaves the verifier to find out by fetching,
+    as it always could.
+    """
+    if project_id is None or user_id is None:
+        return ""
+    try:
+        from agents.insights.checks import coverage_block
+        from agents.insights.fetchers import fetch_specs
+
+        reachable = {
+            str(row.get("connector_id") or "")
+            for row in _source_rows(project_id, user_id)
+            if str(row.get("status") or "") in _FETCHABLE_STATUSES
+        }
+        return coverage_block(
+            {entity for entity, spec in fetch_specs().items() if spec.connector_id in reachable}
+        )
+    except Exception:
+        logger.warning("insights: verifier coverage unavailable", exc_info=True)
         return ""
 
 

@@ -15,12 +15,19 @@
 // scopes — one consent, back into this conversation signed in and connected.
 // That route exists only on that prompt (lib/signInSources.js); every other
 // prompt, and every other sign-in, is unchanged.
+//
+// With `answer` it is the request after the person answered it: what was
+// asked and why, nothing to press, and a line saying they connected it or
+// skipped it. That is a different component underneath, because the waiting
+// card's effects (the auto-answer after a round trip) must not run on a record.
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn } from "lucide-react";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
+import { connectorLabel } from "@/components/connections/logos";
+import { PauseDecision, pauseFrame } from "../workspace/DecisionLine";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import {
   KICKOFF_SOURCES,
@@ -31,7 +38,31 @@ import {
 } from "@/lib/signInSources";
 import { consumeConnectorConnected, startConnectorOAuth } from "../../lib/connectorAuth";
 
-export default function ConnectionRequest({ request, onAnswer, disabled, signInToConnect = null, returnTo = "" }) {
+const WAITING_TINT = "border-info/30 bg-info/5";
+
+export default function ConnectionRequest({ answer = null, ...props }) {
+  return answer != null ? <AnsweredRequest request={props.request} answer={answer} /> : <WaitingRequest {...props} />;
+}
+
+function AnsweredRequest({ request, answer }) {
+  const { i18n } = useLingui();
+  // A reopened thread knows the connector, not the label the live card was sent.
+  const label = request.label || connectorLabel(i18n, request.connector_id);
+  const connected = Boolean(answer.connected);
+  return (
+    <div className={`${pauseFrame(WAITING_TINT, true)} space-y-3`}>
+      <div className="space-y-0.5">
+        <p className="text-sm font-semibold"><Trans>Connect {label}?</Trans></p>
+        {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
+      </div>
+      <PauseDecision declined={!connected}>
+        {connected ? <Trans>You connected {label}</Trans> : <Trans>You skipped this. Duct carried on without it.</Trans>}
+      </PauseDecision>
+    </div>
+  );
+}
+
+function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, returnTo = "" }) {
   const router = useRouter();
   // "" | "starting" | "browser" — "browser" is the desktop shell waiting on the
   // system browser, where this window never navigates and the state is the only
@@ -81,7 +112,7 @@ export default function ConnectionRequest({ request, onAnswer, disabled, signInT
   }
 
   return (
-    <div className="my-3 space-y-3 rounded-xl border border-info/30 bg-info/5 p-4">
+    <div className={`${pauseFrame(WAITING_TINT, false)} space-y-3`}>
       <div className="space-y-0.5">
         <p className="text-sm font-semibold"><Trans>Connect {label}?</Trans></p>
         {reason && <p className="text-xs text-muted-foreground">{reason}</p>}
@@ -145,7 +176,7 @@ export default function ConnectionRequest({ request, onAnswer, disabled, signInT
           <Trans>Finish signing in in your browser, then come back and press “I’ve connected it”.</Trans>
         </p>
       )}
-      <p className="text-2xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         <Trans>Skipping is fine — Duct will say what it couldn’t check.</Trans>
       </p>
     </div>

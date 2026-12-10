@@ -503,7 +503,7 @@ export function useAgentSession({
     async (answers) => {
       const pause = stateRef.current.pauses[0];
       if (!pause) return;
-      dispatch({ type: Action.ANSWER_SENT, pause });
+      dispatch({ type: Action.ANSWER_SENT, pause, answers, at: Date.now() });
       if (!sessionIdRef.current) {
         dispatch({ type: Action.ANSWER_FAILED, pause, error: NOT_ATTACHED });
         return;

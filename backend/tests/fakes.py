@@ -263,6 +263,8 @@ class FakeAdsService:
             return lambda customer_id, query, **kw: self._client._search_stream(
                 str(customer_id), query
             )
+        if attr == "list_accessible_customers":
+            return lambda **kw: SimpleNamespace(resource_names=list(self._client.accessible))
         if attr.endswith("_path"):
             return getattr(_real_ads_service_class(self._name), attr)
         raise AttributeError(f"{self._name} has no attribute {attr!r} (add it to FakeAdsService)")
@@ -292,6 +294,8 @@ class FakeAdsClient:
     the GAQL it was handed in ``queries``. ``mutations`` is what the executor
     sent, in order, for a test to assert on. ``fail_with`` makes the next
     mutate raise, which is how the "upstream rejected it" branch gets exercised.
+    ``accessible`` is what ``CustomerService.list_accessible_customers`` answers
+    (``customers/123`` resource names), for the account listing.
     """
 
     def __init__(
@@ -311,6 +315,7 @@ class FakeAdsClient:
         self.mutations: list[RecordedMutation] = []
         self.fail_with = fail_with
         self._resource_names = resource_names
+        self.accessible: list[str] = []
 
     # The three the library computes locally — reused, not reimplemented.
     from google.ads.googleads.client import GoogleAdsClient as _Real
