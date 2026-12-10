@@ -34,6 +34,9 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **The chat has no header any more.** The bar above it named the page, the
+  mode and a state that nearly always read "Ready". Now the chat says what is
+  happening only while something is: working, reconnecting, or waiting for you.
 - **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
   source: use it, change it and run it, commercially too. What is new is that
   anyone who runs a changed Duct as a service for others publishes their
