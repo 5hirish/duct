@@ -2,7 +2,8 @@
 
 // Editor Studio (#599), from the app's side: /api/editor/*. A video here is
 // text about a recording that stays on the person's computer, so nothing in
-// this file carries a file. No localStorage mirror: the list a person applied
+// this file carries a file: a finished video goes to a scheduler from the
+// computer itself, and these calls only ask where and say when to post. No localStorage mirror: the list a person applied
 // is the server's record, and a stale copy of it would be a wrong cut.
 
 import { authedFetch, authedRequest } from "./authFetch";
@@ -67,4 +68,23 @@ export function writeKit(id) {
 
 export function putKit(id, kit) {
   return authedRequest(`${PATH}/${id}/kit`, { method: "PUT", body: kit });
+}
+
+/**
+ * Where the finished video can go and what became of it:
+ * `{ destinations, carriers, connected, publish }`. A post still going up is
+ * asked about on the way, so this is also how the page learns it landed.
+ */
+export function publishOptions(id) {
+  return authedRequest(`${PATH}/${id}/publish`);
+}
+
+/** Where this computer sends the file for `account`: `{ ticket: { url, headers, host }, video }`. */
+export function uploadTicket(id, account, bytes) {
+  return authedRequest(`${PATH}/${id}/publish/ticket`, { method: "POST", body: { account, bytes } });
+}
+
+/** The person pressed Publish: post the file this computer sent, with the words on the card. */
+export function publishVideo(id, card) {
+  return authedRequest(`${PATH}/${id}/publish`, { method: "POST", body: card });
 }

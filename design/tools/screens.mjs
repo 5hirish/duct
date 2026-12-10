@@ -77,7 +77,7 @@ const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript
   const jobs = new Map();
   const answers = {
     get_shell_info: () => ({ version: "0.9.0", capabilities: { editorStudio: true, attachedFolders: true } }),
-    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render"] }),
+    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"] }),
     folder_grants: () => [{ grant_id: folder.grant_id, name: folder.name, available: true, last_used: 1 }],
     get_provider_key: ({ provider }) => (provider === "openrouter" ? "story" : ""),
     device_call: ({ request }) => {
@@ -300,7 +300,7 @@ export const SCREENS = [
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
       await framed(`/editor/${ctx.fixtures.SHOWCASE.editorRenderedId}`)(ctx);
       await ctx.page.getByRole("tab", { name: "Publish" }).click();
-      await ctx.page.getByLabel("Title").waitFor({ timeout: 20000 });
+      await ctx.page.getByLabel("Title", { exact: true }).waitFor({ timeout: 20000 });
     },
   },
   // A browser has no recordings to edit: the page says what the desktop app

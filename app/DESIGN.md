@@ -32,7 +32,7 @@ The doc used to open with prohibitions only (two type sizes, quiet shadows,
 no motion, no icons), and an app built faithfully to them came out correct,
 quiet and grey: the 2026-11-02 audit
 ([`docs/design/2026-11-02-ui-ux-audit.md`](../docs/design/2026-11-02-ui-ux-audit.md))
-called it soulless, and it was. These five say what to do.
+called it soulless, and it was. These six say what to do.
 
 1. **Answer first, act second.** A screen opens on what changed and the one
    thing to do about it, in the title itself ("1 thing needs you."), with the
@@ -55,6 +55,13 @@ called it soulless, and it was. These five say what to do.
    connection, a clean desk, a change that worked (the peak-end rule); keep
    the daily path instant and still, with nothing animating on it. Celebrate
    outcomes, never usage streaks.
+6. **Duct overlays, it doesn't interject.** An agent suggestion is a layer
+   over the work, like a comment, never a panel that pushes the work aside.
+   Before anything exists, or when the question is not about one part of
+   it, Duct asks in the chat with the questions card. When it is about one
+   part (a spot on the video, a clip, a word, a row), the card sits on that
+   part, floats on the side away from it, collapses to a tab, and the work
+   keeps its size. See "Agent suggestion on the work" in the canon.
 
 ---
 
@@ -581,6 +588,7 @@ are the canonical choices; migrate the others when a change touches them.
 | Truncated text (2+ lines) | `ui/clamp-text`'s `ClampText` — `line-clamp-N` (2 by default) with a Radix tooltip on hover/focus carrying the full string, itself capped (`line-clamp-4`) rather than left to grow forever. `line-clamp` alone is a safe crop — it's paint-only, so screen readers already read the full, untruncated string (CSS Overflow spec) — but gives a sighted mouse or keyboard user no way to read past it; the tooltip is what WCAG SC 1.4.13 (Content on Hover or Focus) is asking for, and it's why this reaches for Radix's tooltip rather than a native `title` (not dismissible, not hoverable, invisible to touch). Where the clamped text already sits inside a `<Link>`/`<button>`, attach `Tooltip`/`TooltipTrigger asChild` to that element instead of nesting a second focusable span in it — one tab stop per row (see `DeskCards.jsx`'s `Item`) | an unbounded block that can push the rest of a fixed-height card or rail off-screen (the failure mode: one long agent-written finding title turning a 3-card row into a 9-line one); a bare `line-clamp-2` with no way to read the rest |
 | Chat transcript (any agent's chat) | The transcript kit, `workspace/Transcript.jsx`: one text edge (icons in a 1rem gutter, every word 1.5rem in), 1rem between blocks, sentences and cards at a 28rem measure, 14px for what is said and 12px for what was done. A row is a `TranscriptLine`, a card a `TranscriptCard`, each in a `TranscriptBlock`. A burst of tool calls is its rows while the agent works and one line once the answer is in (`workspace/WorkBurst`: the logos, "Read 4 sources", the dates once, what the check found), opening to the rows and the reply's reasoning. Inline code is a grey chip at 12px. The scene to judge is `chat-reply` | a row that sets its own indent, margin or size (one reply had five left edges and four sizes on 2026-12-08); `text-2xs` anywhere in a transcript; a brand-tinted inline code chip (4.0:1); a sparkle for anything an agent did |
 | Change to approve (staged execution) | `execution/ChangeSetCard`, two shapes. Waiting: title, where, why in one sentence, only the changes a click will make, "always asks you" on a change no setting auto-applies, and a button that says what it does ("Approve 2 changes"); a change that cannot go ahead is one "Left out: …" strip under the buttons with its reason in full. Decided: a mark, the title and what happened in one line, with the changes behind "Show changes" and Roll back beside it; a set that only partly applied opens its changes itself | a status pill on the card; "destructive" as a label; a held change struck out among the others and counted again in a footer line; a decided card left at full height |
+| Agent suggestion on the work | A card floating over the surface it is about, pinned to the spot (a pin, a selected clip or word), opening on the side away from the subject and collapsing to a tab on that edge; several stack as tabs with one open; dashed until kept, then the card goes. The surface keeps its full size underneath. Not built yet: drawn on the Editor Studio boards of the design canvas (#599, #701), so the first screen that ships it adds the component, its `/preview` entry and this row's name | a docked inspector or side panel that narrows the work to make room; a suggestion about one part of the work posted only as a chat message |
 | Agent question (pick from options) | `workspace/QuestionsCard`, drawn through `PauseCard`: the question is the heavy line, each option a full-width row with the label on its own line, one clause under it and a radio or tick mark carrying the picked state, and an Other row that opens its field in place. Chips only when every option is a word or three with no description (the yes/no case). The options are the agent's words, so their shape is written into the tool it calls (`agents/core/lc.py`: a label of two to five words, one clause under twelve). Answered, the card stays in the transcript as a record: the pick keeps its mark, the rest dim and stop answering, the tint and the buttons go, and a strip says the answer was theirs (`workspace/DecisionLine`); every pause card does the same | centred pills carrying a label and its description on one line (the 2026-11-08 plan review put four twenty-word options in them and the card was unreadable); a hint paragraph under the card title explaining that skipping is allowed, when the skip button already says so |
 
 Empty states are onboarding surfaces (NN/g): show what the filled state will

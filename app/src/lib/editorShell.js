@@ -27,6 +27,7 @@ export const EditorJob = Object.freeze({
   TRANSCRIBE: "transcribe",
   CUT: "cut",
   RENDER: "render",
+  UPLOAD: "upload",
 });
 
 /** Why the shell cannot edit video yet (`editor_status`), plus the one this page adds. */
@@ -55,6 +56,10 @@ export const JobCode = Object.freeze({
   RATE_LIMITED: "rate_limited",
   OFFLINE: "offline",
   EXISTS: "exists",
+  // The person said no when the computer asked whether this folder may send to a new address.
+  DECLINED: "declined",
+  // The address the file was sent to said no.
+  UPLOAD_REFUSED: "upload_refused",
   LOST: "lost",
   // The page stopped following the job (it was closed or left); the job goes on.
   DETACHED: "detached",
