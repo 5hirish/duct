@@ -75,7 +75,7 @@ from agents.core.deep_session import (
     task_brief_middleware,
 )
 from agents.core import device
-from agents.core.device_backend import DeviceBackend
+from agents.core.device_backend import DeviceBackend, build_trash_tool_lc
 from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.events import AgentEvent, StepStatus, run_context
 from agents.core.lc import (
@@ -429,6 +429,19 @@ class AutonomousInsightsRunner:
             )
             tools += execution_tools
 
+        # Folders the person attached (issue #603): only a live chat has a
+        # desktop app on the other end to answer, and a replay reaches
+        # nothing outside its bundle. The same checkpointed pause as the
+        # questions: editing a file Duct did not make, and the Trash, wait
+        # for the person's yes on a card.
+        device_backend = (
+            DeviceBackend(session, emit, pause=interrupt_pause)
+            if interactive and session is not None and emit is not None and replay is None
+            else None
+        )
+        if device_backend is not None:
+            tools.append(build_trash_tool_lc(device_backend))
+
         # A report the agent designs for a question no shipped report answers
         # (agents/artifacts/runtime.py). A chat only: an unattended run fills
         # a shipped artifact, and the person is here to keep what it builds.
@@ -579,14 +592,7 @@ class AutonomousInsightsRunner:
             identity="" if injected_llm else credential_identity(self._api_key),
             provider=None if injected_llm else self.provider,
             model=None if injected_llm else self.model,
-            # Folders the person attached (issue #603): only a live chat has a
-            # desktop app on the other end to answer, and a replay reaches
-            # nothing outside its bundle.
-            device=(
-                DeviceBackend(session, emit)
-                if interactive and session is not None and emit is not None and replay is None
-                else None
-            ),
+            device=device_backend,
         )
 
     # -----------------------------------------------------------------------

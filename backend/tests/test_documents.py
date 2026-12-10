@@ -20,6 +20,8 @@ from service.documents import DocumentError, DocumentKind, Unreadable, extract_d
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 def _pdf(pages: list[str]) -> bytes:
@@ -65,6 +67,45 @@ def _pptx(slides: dict[int, str]) -> bytes:
                 f"ppt/slides/slide{number}.xml",
                 f'<p:sld xmlns:p="p" xmlns:a="{A}"><a:p><a:r><a:t>{text}</a:t></a:r></a:p></p:sld>',
             )
+    return buf.getvalue()
+
+
+def _xlsx(sheets: list[tuple[str, list[list]]]) -> bytes:
+    """A workbook as Excel writes one: shared strings for text, numbers
+    inline, sheets in workbook order whatever their part numbers."""
+    shared: list[str] = []
+
+    def cell(ref: str, value) -> str:
+        if isinstance(value, str):
+            shared.append(value)
+            return f'<c r="{ref}" t="s"><v>{len(shared) - 1}</v></c>'
+        return f'<c r="{ref}"><v>{value}</v></c>'
+
+    parts, entries, rels = {}, [], []
+    # Numbered backwards on purpose: the workbook's order is the sheet order.
+    for i, (name, rows) in enumerate(sheets):
+        number = len(sheets) - i
+        body = "".join(
+            f'<row r="{r + 1}">'
+            + "".join(cell(f"{chr(65 + c)}{r + 1}", v) for c, v in enumerate(row) if v is not None)
+            + "</row>"
+            for r, row in enumerate(rows)
+        )
+        parts[f"xl/worksheets/sheet{number}.xml"] = f'<worksheet xmlns="{S}"><sheetData>{body}</sheetData></worksheet>'
+        entries.append(f'<sheet name="{name}" sheetId="{i + 1}" r:id="rId{i + 1}"/>')
+        rels.append(f'<Relationship Id="rId{i + 1}" Target="worksheets/sheet{number}.xml"/>')
+    strings = "".join(f"<si><t>{t}</t></si>" for t in shared)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr("xl/workbook.xml", f'<workbook xmlns="{S}" xmlns:r="{R}"><sheets>{"".join(entries)}</sheets></workbook>')
+        archive.writestr(
+            "xl/_rels/workbook.xml.rels",
+            f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{"".join(rels)}</Relationships>',
+        )
+        archive.writestr("xl/sharedStrings.xml", f'<sst xmlns="{S}">{strings}</sst>')
+        for name, xml in parts.items():
+            archive.writestr(name, xml)
     return buf.getvalue()
 
 
@@ -180,3 +221,39 @@ def test_types_it_does_not_read_and_files_over_the_size_cap(monkeypatch):
 
 def test_an_empty_text_file_has_no_text():
     assert _reason("notes.txt", b"  \n\n ") is Unreadable.NO_TEXT
+
+
+# ---------------------------------------------------------------------------
+# Spreadsheets: a folder's file, never an upload
+# ---------------------------------------------------------------------------
+
+def test_a_spreadsheet_reads_as_csv_per_sheet_in_workbook_order():
+    data = _xlsx([
+        ("Signups", [["week", "signups"], [35, 790], [36, None], ["note, with comma", 812]]),
+        ("Spend", [["channel", "eur"], ["Meta", 1200.5]]),
+    ])
+    doc = extract_document("export.xlsx", data, extensions=documents.FOLDER_EXTENSIONS)
+    assert doc.kind is DocumentKind.SPREADSHEET
+    assert doc.pages == 2
+    assert doc.text == (
+        "## Signups\nweek,signups\n35,790\n36\n\"note, with comma\",812\n\n"
+        "## Spend\nchannel,eur\nMeta,1200.5"
+    )
+
+
+def test_a_spreadsheet_is_not_an_onboarding_upload():
+    assert _reason("export.xlsx", _xlsx([("A", [["x"]])])) is Unreadable.UNSUPPORTED
+
+
+def test_a_spreadsheet_that_is_not_a_workbook_is_damaged():
+    with pytest.raises(DocumentError) as caught:
+        extract_document("export.xlsx", _docx(["hello"]), extensions=documents.FOLDER_EXTENSIONS)
+    assert caught.value.reason is Unreadable.DAMAGED
+
+
+def test_a_long_spreadsheet_stops_at_the_cap_and_says_so(monkeypatch):
+    monkeypatch.setattr(documents, "MAX_CHARS", 200)
+    rows = [[f"row {n}", n] for n in range(100)]
+    doc = extract_document("big.xlsx", _xlsx([("Rows", rows)]), extensions=documents.FOLDER_EXTENSIONS)
+    assert doc.truncated
+    assert len(doc.text) <= 200

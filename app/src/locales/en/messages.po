@@ -3768,6 +3768,10 @@ msgstr "Change"
 msgid "Change {n}"
 msgstr "Change {n}"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr "Change {toolName} in {serverName}?"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Change address or key"
 #~ msgstr "Change address or key"
@@ -5740,6 +5744,10 @@ msgstr "Duct couldn't read that TikTok. Check it opens in a browser without sign
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr "Duct couldn't read this request. Try again in a moment."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
@@ -5857,6 +5865,10 @@ msgstr "Duct needs a connection. Your work is saved and will still be here."
 #: src/lib/changeSets.js
 msgid "Duct needs more access to this account before it can make this change."
 msgstr "Duct needs more access to this account before it can make this change."
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
+msgstr "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -8182,6 +8194,7 @@ msgstr "Keep Duct open until it finishes. You can use other screens meanwhile, a
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr "Keep it"
 
@@ -8824,6 +8837,10 @@ msgstr "Make"
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Make images with the AI keys you saved in Duct, which your provider charges you for"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr "Make the change"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "Makes images with the keys you saved. Your provider charges you"
@@ -9212,6 +9229,14 @@ msgstr "Most recent"
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
 msgstr "Most saved"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr "Move {toolName} from {serverName} to the Trash?"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
+msgstr "Move to Trash"
 
 #: src/components/FoldersCard.jsx
 #~ msgid "Moved or deleted since it was attached"
@@ -17580,6 +17605,10 @@ msgid "What it tried to change"
 msgstr "What it tried to change"
 
 #: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
+msgstr "What it will change"
+
+#: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "What it will send"
 
@@ -18311,6 +18340,10 @@ msgstr "You have more than one project for this site. Which should this audit up
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "You have no projects yet. Choose All, and it can set up your first one."
+
+#: src/components/insights/ToolApproval.jsx
+msgid "You kept it as it was"
+msgstr "You kept it as it was"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "You left this to Duct"

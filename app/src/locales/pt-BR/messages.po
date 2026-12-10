@@ -3768,6 +3768,10 @@ msgstr "Variação"
 msgid "Change {n}"
 msgstr "Alteração {n}"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr "Alterar {toolName} em {serverName}?"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Change address or key"
 #~ msgstr "Alterar endereço ou chave"
@@ -5740,6 +5744,10 @@ msgstr "Duct não conseguiu ler aquele TikTok. Verifique se ele abre em um naveg
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr "O Duct não conseguiu ler esta solicitação. Tente novamente em um momento."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr "O Duct não criou este arquivo, por isso pede confirmação antes de alterá-lo. Mantenha e o arquivo continua como está."
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr "Duct preencheu o que aprendeu com seu site. Tudo o que você inseriu foi mantido, e cada campo rascunhado está marcado."
@@ -5857,6 +5865,10 @@ msgstr "Duct precisa de uma conexão. Seu trabalho está salvo e ainda estará a
 #: src/lib/changeSets.js
 msgid "Duct needs more access to this account before it can make this change."
 msgstr "O Duct precisa de mais acesso a esta conta antes de poder fazer esta alteração."
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
+msgstr "O Duct nunca exclui seus arquivos definitivamente: este vai para a Lixeira, de onde você pode restaurá-lo. Mantenha e nada muda de lugar."
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
@@ -8182,6 +8194,7 @@ msgstr "Mantenha o Duct aberto até terminar. Enquanto isso, você pode usar out
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr "Manter"
 
@@ -8824,6 +8837,10 @@ msgstr "Fazer"
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Criar imagens com as chaves de IA salvas no Duct, cobradas pelo seu provedor"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr "Fazer a alteração"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "Cria imagens com as chaves que você salvou. Seu provedor cobra você"
@@ -9212,6 +9229,14 @@ msgstr "Mais recente"
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
 msgstr "Mais salvos"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr "Mover {toolName} de {serverName} para a Lixeira?"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
+msgstr "Mover para a Lixeira"
 
 #: src/components/FoldersCard.jsx
 #~ msgid "Moved or deleted since it was attached"
@@ -17580,6 +17605,10 @@ msgid "What it tried to change"
 msgstr "O que tentou alterar"
 
 #: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
+msgstr "O que será alterado"
+
+#: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "O que ele enviará"
 
@@ -18311,6 +18340,10 @@ msgstr "Você tem mais de um projeto para este site. Qual auditoria deve ser atu
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "Você ainda não tem projetos. Escolha Todos e ele poderá configurar o seu primeiro."
+
+#: src/components/insights/ToolApproval.jsx
+msgid "You kept it as it was"
+msgstr "Você deixou como estava"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "You left this to Duct"

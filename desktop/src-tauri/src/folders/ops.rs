@@ -5,9 +5,11 @@
 //! `{"ok": false, "code": ...}` with one of the codes in `Code`. No path on
 //! the disk leaves here: entries and matches are named relative to the folder.
 //!
-//! What is deliberately missing: delete (the person's call, on a card), any
-//! way to run a program, and overwriting. A write makes a new file; an edit
-//! changes only a file Duct itself made in this folder.
+//! What is deliberately missing: any way to run a program, overwriting, and
+//! deleting for good. A write makes a new file; an edit changes a file Duct
+//! itself made in this folder, or another only once the person said yes on a
+//! card (`approved`); a file leaves only for the system Trash, where the
+//! person can put it back, and only after the same yes.
 //!
 //! `bytes` is for the files `read` refuses: a picture or a clip the person asked
 //! Duct to use. It hands over one piece at a time, as base64, because an answer
@@ -40,7 +42,8 @@ pub const MAX_TEXT_BYTES: u64 = 2 * 1024 * 1024;
 /// backend refuses an answer over 1 MB.
 pub const MAX_READ_BYTES: usize = 512 * 1024;
 /// A file `bytes` will not start on. The backend asks for less (100 MB for a
-/// clip); this is the ceiling whatever is asked.
+/// clip, 10 MB for a document its readers turn into text); this is the
+/// ceiling whatever is asked.
 pub const MAX_FILE_BYTES: u64 = 200 * 1024 * 1024;
 /// A line longer than this is cut, as the harness's own reader does.
 pub const MAX_LINE_CHARS: usize = 4000;
@@ -193,15 +196,15 @@ pub fn write(root: &Path, rel: &str, content: &str) -> Result<String, Value> {
     Ok(guard::relative_to(root, &path))
 }
 
-/// Replace text in a file Duct made. `made` is the grant's list of those.
-pub fn edit(root: &Path, rel: &str, made: &std::collections::BTreeSet<String>, old: &str, new: &str, all: bool) -> Value {
+/// Replace text in a file. `made` is the grant's list of files Duct made;
+/// any other file needs `approved`, the person's yes on the card. The text is
+/// matched first, so the person is never asked about an edit that could not
+/// apply.
+pub fn edit(root: &Path, rel: &str, made: &std::collections::BTreeSet<String>, old: &str, new: &str, all: bool, approved: bool) -> Value {
     let path = match guard::existing(root, rel) {
         Ok(p) => p,
         Err(code) => return fail(code),
     };
-    if !made.contains(&guard::relative_to(root, &path)) {
-        return fail(Code::NotYours);
-    }
     let text = match read_text(&path) {
         Ok(t) => t,
         Err(code) => return fail(code),
@@ -213,6 +216,9 @@ pub fn edit(root: &Path, rel: &str, made: &std::collections::BTreeSet<String>, o
     if count == 0 || (count > 1 && !all) {
         return fail(Code::NoMatch);
     }
+    if !approved && !made.contains(&guard::relative_to(root, &path)) {
+        return fail(Code::NotYours);
+    }
     let changed = if all { text.replace(old, new) } else { text.replacen(old, new, 1) };
     if changed.len() > MAX_WRITE_BYTES {
         return fail(Code::TooLarge);
@@ -221,6 +227,39 @@ pub fn edit(root: &Path, rel: &str, made: &std::collections::BTreeSet<String>, o
         return fail(Code::Failed);
     }
     json!({ "ok": true, "occurrences": if all { count } else { 1 } })
+}
+
+/// Move one file to the system Trash, where the person can put it back. Only
+/// a file: a folder holds more than one card can show. Called only after the
+/// person approved this file on a card in the chat.
+pub fn trash(root: &Path, rel: &str) -> Value {
+    let path = match guard::existing(root, rel) {
+        Ok(p) => p,
+        Err(code) => return fail(code),
+    };
+    if path.is_dir() {
+        return fail(Code::IsDirectory);
+    }
+    match move_to_trash(&path) {
+        Ok(()) => json!({ "ok": true }),
+        Err(_) => fail(Code::Failed),
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn move_to_trash(path: &Path) -> Result<(), trash::Error> {
+    // NSFileManager rather than the crate's default, Finder over Apple
+    // Events: that asks the person to let Duct control Finder, a scarier
+    // prompt than the card they just answered.
+    use trash::macos::{DeleteMethod, TrashContextExtMacos};
+    let mut context = trash::TrashContext::default();
+    context.set_delete_method(DeleteMethod::NsFileManager);
+    context.delete(path)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn move_to_trash(path: &Path) -> Result<(), trash::Error> {
+    trash::delete(path)
 }
 
 /// Files under the folder (or a directory in it) whose path matches a glob
@@ -391,11 +430,41 @@ mod tests {
         assert_eq!(made_rel, "charts/q3.svg");
         assert_eq!(write(&root, "plan.md", "gone").unwrap_err()["code"], "exists");
         let made: BTreeSet<String> = [made_rel].into_iter().collect();
-        assert_eq!(edit(&root, "charts/q3.svg", &made, "one", "two", false)["ok"], true);
+        assert_eq!(edit(&root, "charts/q3.svg", &made, "one", "two", false, false)["ok"], true);
         assert_eq!(std::fs::read_to_string(root.join("charts/q3.svg")).unwrap(), "<svg>two</svg>");
-        assert_eq!(edit(&root, "plan.md", &made, "900", "1", false)["code"], "not_yours");
+        assert_eq!(edit(&root, "plan.md", &made, "900", "1", false, false)["code"], "not_yours");
         assert_eq!(std::fs::read_to_string(root.join("plan.md")).unwrap(), "signups target 900");
-        assert_eq!(edit(&root, "charts/q3.svg", &made, "missing", "x", false)["code"], "no_match");
+        assert_eq!(edit(&root, "charts/q3.svg", &made, "missing", "x", false, false)["code"], "no_match");
+    }
+
+    #[test]
+    fn a_file_duct_did_not_make_changes_only_with_the_persons_yes_and_only_if_the_edit_applies() {
+        let (_d, root) = folder();
+        let made = BTreeSet::new();
+        assert_eq!(edit(&root, "plan.md", &made, "absent", "1", false, true)["code"], "no_match", "never asked about an edit that cannot apply");
+        assert_eq!(edit(&root, "plan.md", &made, "absent", "1", false, false)["code"], "no_match");
+        assert_eq!(edit(&root, "plan.md", &made, "900", "1000", false, true)["ok"], true);
+        assert_eq!(std::fs::read_to_string(root.join("plan.md")).unwrap(), "signups target 1000");
+    }
+
+    #[test]
+    fn only_a_file_inside_the_folder_goes_to_the_trash() {
+        let (_d, root) = folder();
+        assert_eq!(trash(&root, "q3")["code"], "is_directory");
+        assert_eq!(trash(&root, "../etc/passwd")["code"], "outside_folder");
+        assert_eq!(trash(&root, "nope.md")["code"], "not_found");
+        assert!(root.join("q3/signups.csv").exists());
+    }
+
+    /// Puts a real file in this computer's Trash, so it runs by hand:
+    /// `cargo test --lib folders -- --ignored`.
+    #[test]
+    #[ignore]
+    fn an_approved_file_lands_in_the_trash() {
+        let (_d, root) = folder();
+        std::fs::write(root.join("duct-trash-test.txt"), "x").unwrap();
+        assert_eq!(trash(&root, "duct-trash-test.txt")["ok"], true);
+        assert!(!root.join("duct-trash-test.txt").exists());
     }
 
     #[test]

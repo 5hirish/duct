@@ -268,8 +268,10 @@ Each is a one-line rule; the module named carries the detail.
   trusted preset's `readOnlyHint` is believed (`service/mcp/__init__.py`).
 - **Folders on the person's computer:** the cloud never holds a path on the
   disk, only a mount name and the shell's grant id; each file operation is one
-  `device_call` on an in-process Future, never an interrupt; there is no delete
-  and no shell, and a failure reaches the model as a code. A chat's folders
+  `device_call` on an in-process Future, never an interrupt; there is no shell
+  and no delete for good, and a failure reaches the model as a code. Moving a
+  file to the Trash and editing one Duct did not make wait for the person's
+  yes on the approval card (a pause, `agents/core/device_backend.py`). A chat's folders
   are kept in its conversation's `meta`, so a reopened chat has them again
   (`agents/core/device.py`, `tests/test_device_bridge.py`). The insights and
   Content chats have them. A picture or clip comes out only through Content's

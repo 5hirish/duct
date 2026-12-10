@@ -10,8 +10,9 @@ The transport is an in-process Future, the one ``render_slide`` uses
 (``agents/content/tools.py``), and deliberately not a LangGraph interrupt: a
 pause ends the streamed turn and marks the run "paused" on every call, which
 is right for a question to a person and wrong for a file read that takes
-milliseconds. A delete, or an edit to a file the agent did not make, is the
-person's decision and goes through the approval card, never through here.
+milliseconds. Moving a file to the Trash, or editing one the agent did not
+make, is the person's decision: ``device_backend.py`` asks on an approval card
+(that one is a pause) and only a yes becomes a device call here.
 
 Framework-free on purpose (``tests/test_harness_boundaries.py``): this holds
 the contract (what is asked, what may come back, how a path is named) and
@@ -71,11 +72,15 @@ class DeviceOp(StrEnum):
     EDIT = "edit"
     GLOB = "glob"
     GREP = "grep"
-    # A piece of a file as it is, base64: a picture or a clip, which READ
-    # refuses as not text. Asked for by ``fetch_file`` alone, never by a file
-    # tool, so no model call carries the bytes. Shells from before 0.8.2
+    # A piece of a file as it is, base64: a picture, a clip, or a PDF, deck or
+    # spreadsheet for ``service/documents.py``'s readers, which READ refuses as
+    # not text. Asked for by ``fetch_file`` alone, never by a file tool, so no
+    # model call carries the bytes. Shells from before 0.8.2
     # answer ``failed``.
     BYTES = "bytes"
+    # To the system Trash, never deleted for good, and only after the person's
+    # yes on a card (``device_backend.DeviceBackend.atrash``).
+    TRASH = "trash"
 
 
 class DeviceCode(StrEnum):
@@ -95,6 +100,7 @@ class DeviceCode(StrEnum):
     NO_MATCH = "no_match"                   # edit: old text not found, or found more than once
     NOT_YOURS = "not_yours"                 # edit: a file Duct did not make; that change is the person's
     REVOKED = "revoked"                     # the person took the folder away
+    DECLINED = "declined"                   # the person said no on the approval card
     FAILED = "failed"                       # anything else the shell reports
 
 
@@ -120,6 +126,10 @@ CODE_WORDS: dict[str, str] = {
         "file beside it, or ask the person to make the change."
     ),
     DeviceCode.REVOKED: "The person removed this folder from Duct. Do not use it again in this chat.",
+    DeviceCode.DECLINED: (
+        "The person said no, so the file is as it was. Carry on without this change, and do not "
+        "ask again for the same one in this chat."
+    ),
     DeviceCode.FAILED: "The computer could not do that.",
 }
 

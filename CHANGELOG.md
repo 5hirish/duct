@@ -24,6 +24,19 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Added
+
+- **Duct asks before it touches a file it did not make** (#603). In a folder
+  attached to a chat, editing a file Duct did not make, or moving any file to
+  the system Trash, waits for your yes on the approval card MCP writes
+  already use. Nothing is ever deleted for good. The desktop app checks that
+  an edit's text matches before it asks, so nobody approves an edit that
+  could not apply.
+- **PDFs, Word documents, decks and spreadsheets in a folder read as text**
+  (#603). The desktop app hands over the file's bytes, up to 10 MB, and the
+  readers onboarding already uses turn them into text in memory; nothing is
+  stored.
+
 ## [0.10.0] — 2026-12-10
 
 Duct records your screen and turns the recording into a finished video. Press

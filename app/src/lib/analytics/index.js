@@ -180,6 +180,15 @@ export const AnalyticsEvent = {
   // folder at all. `source` is "picker" (the system dialog) or "recent" (one
   // click from the paperclip menu); the reuse rate is recent over all.
   FolderAttached: "folder_attached",
+  // What the agent did there. A read or a write is counted when the computer
+  // answered it (lib/deviceBridge.js). `bytes` true when the file went over
+  // as it is, in pieces counted once: a PDF, deck or spreadsheet for the
+  // readers, or a picture or clip brought into a post. A delete is the person's answer
+  // on the card (ToolApproval.jsx), the measure of whether they trust it.
+  FolderFileRead: "folder_file_read",
+  FolderFileWritten: "folder_file_written",
+  FolderDeleteApproved: "folder_delete_approved",
+  FolderDeleteDeclined: "folder_delete_declined",
 
   // A take that landed in an attached folder, offered on Editor Studio
   // (#701): how often people come from recording straight to a cut, whatever

@@ -3406,6 +3406,10 @@ msgstr "变化"
 msgid "Change {n}"
 msgstr "更改 {n}"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr "修改 {serverName} 中的 {toolName}？"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "已放弃变更。你的计划保持原样；告诉 Duct 改为修改什么。"
@@ -5180,6 +5184,10 @@ msgstr "Duct 无法读取该 TikTok。请检查它是否可以在浏览器中无
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr "Duct 无法读取此请求。请稍后重试。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr "Duct 没有创建此文件，因此会在修改前询问你。选择保留，文件将保持原样。"
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr "Duct 填写了从你的网站学到的内容。你自行输入的任何内容都未被触动，并且每个草拟的字段都已标记。"
@@ -5293,6 +5301,10 @@ msgstr "Duct 需要一个连接。你的工作已保存，仍会在这里。"
 #: src/lib/changeSets.js
 msgid "Duct needs more access to this account before it can make this change."
 msgstr "Duct 需要获取此账号的更多权限才能进行此变更。"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
+msgstr "Duct 绝不会永久删除你的文件：此文件会被移至废纸篓，你可以将其恢复。选择保留，则什么也不会移动。"
 
 #: src/components/AppSidebar.jsx
 msgid "Duct posts through the OS — open System Settings to turn them on or off"
@@ -7416,6 +7428,7 @@ msgstr "完成前请保持 Duct 打开。期间你可以使用其他页面，录
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr "保留"
 
@@ -7998,6 +8011,10 @@ msgstr "制作"
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "使用你在 Duct 中保存的 AI 密钥生成图片（提供商将据此向你收费）"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr "进行修改"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "使用你保存的密钥生成图像。提供商将向你收费"
@@ -8337,6 +8354,14 @@ msgstr "最新"
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
 msgstr "最多收藏"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr "将 {serverName} 中的 {toolName} 移至废纸篓？"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
+msgstr "移至废纸篓"
 
 #: src/components/FoldersCard.jsx
 #~ msgid "Moved or deleted since it was attached"
@@ -16092,6 +16117,10 @@ msgid "What it tried to change"
 msgstr "尝试变更的内容"
 
 #: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
+msgstr "变更内容"
+
+#: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "将发送什么"
 
@@ -16779,6 +16808,10 @@ msgstr "此站点你有多个项目。此审计应更新哪个项目？"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "你目前尚无项目。选择“全部”，它可以协助设置你的第一个项目。"
+
+#: src/components/insights/ToolApproval.jsx
+msgid "You kept it as it was"
+msgstr "你保留了原样"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "You left this to Duct"

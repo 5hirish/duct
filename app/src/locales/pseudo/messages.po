@@ -3762,6 +3762,10 @@ msgstr ""
 msgid "Change {n}"
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Change {toolName} in {serverName}?"
+msgstr ""
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Change address or key"
 #~ msgstr ""
@@ -5734,6 +5738,10 @@ msgstr ""
 msgid "Duct couldn't read this request. Try again in a moment."
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct didn’t make this file, so it asks before changing it. Keep it and the file stays as it is."
+msgstr ""
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Duct filled in what it learned from your site. Anything you had entered yourself was left alone, and every drafted field is marked."
 msgstr ""
@@ -5850,6 +5858,10 @@ msgstr ""
 
 #: src/lib/changeSets.js
 msgid "Duct needs more access to this account before it can make this change."
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
@@ -8176,6 +8188,7 @@ msgstr ""
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "Keep it"
 msgstr ""
 
@@ -8818,6 +8831,10 @@ msgstr ""
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr ""
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Make the change"
+msgstr ""
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr ""
@@ -9205,6 +9222,14 @@ msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Most saved"
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move {toolName} from {serverName} to the Trash?"
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "Move to Trash"
 msgstr ""
 
 #: src/components/FoldersCard.jsx
@@ -17574,6 +17599,10 @@ msgid "What it tried to change"
 msgstr ""
 
 #: src/components/insights/ToolApproval.jsx
+msgid "What it will change"
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr ""
 
@@ -18304,6 +18333,10 @@ msgstr ""
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
+msgstr ""
+
+#: src/components/insights/ToolApproval.jsx
+msgid "You kept it as it was"
 msgstr ""
 
 #: src/components/workspace/QuestionsCard.jsx

@@ -1202,6 +1202,32 @@ const PUBLISH_APPROVAL = {
 
 // The content agents' TikTok search (agents/content/discover.py): the same
 // card, with the arguments Discover's policy built and its own words.
+// A folder the person attached (#603): the file is named inside its folder,
+// never by a path on the disk (agents/core/device_backend.py).
+const FOLDER_TRASH_APPROVAL = {
+  event: AgentEvent.TOOL_APPROVAL_REQUIRED,
+  interrupt_id: "preview-folder-trash",
+  server: "Exports",
+  server_name: "Exports",
+  tool: "q2/signups-old.csv",
+  tool_title: "signups-old.csv",
+  reason: "The Q3 export has every row this one has, and you asked to tidy the folder.",
+  why: "trashes_file",
+  arguments: "",
+};
+
+const FOLDER_EDIT_APPROVAL = {
+  event: AgentEvent.TOOL_APPROVAL_REQUIRED,
+  interrupt_id: "preview-folder-edit",
+  server: "Launch",
+  server_name: "Launch",
+  tool: "plan.md",
+  tool_title: "plan.md",
+  reason: "",
+  why: "edits_their_file",
+  arguments: "Where it says:\nSignups target: 900 a week\n\nIt will say:\nSignups target: 1,000 a week (Q3 ran 812 at best)",
+};
+
 const TIKTOK_APPROVAL = {
   event: AgentEvent.TOOL_APPROVAL_REQUIRED,
   interrupt_id: "preview-tiktok-approval",
@@ -4373,6 +4399,19 @@ export const SCENES = [
     render: () => (
       <div className="max-w-xl">
         <PauseCard pause={TIKTOK_APPROVAL} onAnswer={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "tool-approval-folder",
+    state: "moving a file to the Trash · changing a file Duct did not make",
+    group: "ToolApproval",
+    title: "Duct asks before it touches your files",
+    note: "The same card, for a folder attached to the chat. A folder mark where a server's logo goes, the file named inside its folder, never by a path. The Trash card says the file can be put back; the edit card opens on the change itself, because that is the decision. Keep it is a real answer: the agent leaves the file and carries on.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={FOLDER_TRASH_APPROVAL} onAnswer={() => {}} />
+        <PauseCard pause={FOLDER_EDIT_APPROVAL} onAnswer={() => {}} />
       </div>
     ),
   },

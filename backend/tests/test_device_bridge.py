@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import io
 import uuid
+import zipfile
 from dataclasses import dataclass, field
 
 import pytest
@@ -42,7 +44,8 @@ from agents.core.device import (
     mount_name,
     split_path,
 )
-from agents.core.device_backend import DeviceBackend
+from agents.core.device_backend import DOCUMENT_WORDS, DeviceBackend
+from service.documents import Unreadable
 from agents.core.events import AgentEvent
 from agents.core.session import close_session, get_session
 from models.auth import User
@@ -115,13 +118,15 @@ class FakeDesktop:
     """The desktop page: answers each device_call from a dict of files.
 
     ``mine`` is the files this agent made, which is what the shell lets it
-    edit; a write over an existing name is refused, as the shell refuses it.
+    edit unasked; a write over an existing name is refused, as the shell
+    refuses it. ``trashed`` is what went to the Trash.
     """
 
     def __init__(self, session, files=None, *, answer=True, reply=None):
         self.session = session
         self.files = dict(files or {})
         self.mine: set[str] = set()
+        self.trashed: list[str] = []
         self.answer = answer
         self.reply = reply
         self.events: list[dict] = []
@@ -167,13 +172,20 @@ class FakeDesktop:
             self.mine.add(key)
             return {"ok": True}
         if op == DeviceOp.EDIT:
-            if key not in self.mine:
-                return {"ok": False, "code": "denied"}
+            # As the shell: the text is matched first, then whose file it is.
             text = self.files[key]
             if text.count(args["old_string"]) != 1:
                 return {"ok": False, "code": "no_match"}
+            if key not in self.mine and not args.get("approved"):
+                return {"ok": False, "code": "not_yours"}
             self.files[key] = text.replace(args["old_string"], args["new_string"])
             return {"ok": True, "occurrences": 1}
+        if op == DeviceOp.TRASH:
+            if key not in self.files:
+                return {"ok": False, "code": "not_found"}
+            del self.files[key]
+            self.trashed.append(key)
+            return {"ok": True}
         if op == DeviceOp.GLOB:
             ext = args["pattern"].lstrip("*")
             return {"ok": True, "matches": [{"path": k[len(prefix):]} for k in sorted(self.files) if k.startswith(prefix) and k.endswith(ext)]}
@@ -300,8 +312,20 @@ def test_a_file_that_cannot_be_fetched_says_which_way(path, code):
 # The harness: deepagents' file tools at /folders/
 # ---------------------------------------------------------------------------
 
-def _backend(s, desk):
-    return CompositeBackend(default=StateBackend(), routes={device.FOLDERS_ROOT: DeviceBackend(s, desk.emit)})
+def _backend(s, desk, pause=None):
+    return CompositeBackend(default=StateBackend(), routes={device.FOLDERS_ROOT: DeviceBackend(s, desk.emit, pause=pause)})
+
+
+class FakePerson:
+    """The approval card: records what it was shown and answers yes or no."""
+
+    def __init__(self, yes: bool):
+        self.yes = yes
+        self.cards: list[tuple[str, dict]] = []
+
+    async def __call__(self, event, payload, *, timeout=None):
+        self.cards.append((event, payload))
+        return {"approved": self.yes}
 
 
 def test_the_harness_lists_attached_folders_and_reads_a_file_in_one():
@@ -370,7 +394,7 @@ def test_search_and_glob_span_every_attached_folder():
     assert [m["path"] for m in csvs.matches] == ["/folders/Exports/signups.csv"]
 
 
-def test_there_is_no_delete_and_a_path_out_of_the_folder_never_reaches_the_computer():
+def test_there_is_no_delete_for_good_and_a_path_out_of_the_folder_never_reaches_the_computer():
     async def run():
         s = _session_with("Exports")
         desk = FakeDesktop(s, {"grant-exports:a.csv": "x"})
@@ -514,6 +538,138 @@ def test_the_agent_hears_about_a_change_of_folders_once():
     assert "/folders/Exports/" in str(first)
     assert second == "and the week before?"
     assert "No folders are attached" in str(removed)
+
+
+# ---------------------------------------------------------------------------
+# The person's decisions: a card first, the computer only after a yes
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("yes", [True, False])
+def test_editing_a_file_duct_did_not_make_waits_for_the_persons_yes(yes):
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:plan.md": "signups target 900"})
+        person = FakePerson(yes)
+        result = await _backend(s, desk, pause=person).aedit("/folders/Exports/plan.md", "900", "1000")
+        return desk, person, result
+
+    desk, person, result = asyncio.run(run())
+    [(event, card)] = person.cards
+    assert event == AgentEvent.TOOL_APPROVAL_REQUIRED
+    assert card["why"] == "edits_their_file" and card["server_name"] == "Exports" and card["tool"] == "plan.md"
+    assert "900" in card["arguments"] and "1000" in card["arguments"], "the card shows the change itself"
+    if yes:
+        assert result.error is None and desk.files["grant-exports:plan.md"] == "signups target 1000"
+    else:
+        assert result.error == device.CODE_WORDS[DeviceCode.DECLINED]
+        assert desk.files["grant-exports:plan.md"] == "signups target 900"
+
+
+def test_an_edit_that_cannot_apply_or_cannot_be_shown_never_reaches_the_card():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:plan.md": "short " + "x" * 5000})
+        person = FakePerson(True)
+        backend = _backend(s, desk, pause=person)
+        missing = await backend.aedit("/folders/Exports/plan.md", "absent", "y")
+        huge = await backend.aedit("/folders/Exports/plan.md", "x" * 5000, "y")
+        return person, missing, huge
+
+    person, missing, huge = asyncio.run(run())
+    assert missing.error and huge.error and person.cards == []
+
+
+def test_with_nobody_to_ask_a_file_duct_did_not_make_stays_as_it_is():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:plan.md": "900"})
+        return desk, await _backend(s, desk).aedit("/folders/Exports/plan.md", "900", "1")
+
+    desk, result = asyncio.run(run())
+    assert result.error and desk.files["grant-exports:plan.md"] == "900"
+
+
+@pytest.mark.parametrize("yes", [True, False])
+def test_a_file_goes_to_the_trash_only_after_the_person_says_yes(yes):
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:old/q2.csv": "x", "grant-exports:keep.csv": "y"})
+        person = FakePerson(yes)
+        said = await DeviceBackend(s, desk.emit, pause=person).atrash("/folders/Exports/old/q2.csv", "Superseded by the Q3 export.")
+        return desk, person, said
+
+    desk, person, said = asyncio.run(run())
+    [(event, card)] = person.cards
+    assert event == AgentEvent.TOOL_APPROVAL_REQUIRED
+    assert card["why"] == "trashes_file" and card["tool"] == "old/q2.csv" and card["tool_title"] == "q2.csv"
+    assert card["reason"] == "Superseded by the Q3 export."
+    if yes:
+        assert desk.trashed == ["grant-exports:old/q2.csv"] and "Trash" in said
+    else:
+        assert desk.trashed == [] and said == device.CODE_WORDS[DeviceCode.DECLINED]
+    assert "grant-exports:keep.csv" in desk.files
+
+
+def test_the_trash_asks_only_about_a_file_that_is_there_in_an_attached_folder():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:a.csv": "x"})
+        person = FakePerson(True)
+        backend = DeviceBackend(s, desk.emit, pause=person)
+        said = [
+            await backend.atrash("/folders/Exports/missing.csv"),
+            await backend.atrash("/folders/Recordings/a.csv"),
+            await backend.atrash("/folders/Exports/../../etc/passwd"),
+            await backend.atrash("/notes.md"),
+        ]
+        alone = await DeviceBackend(s, desk.emit).atrash("/folders/Exports/a.csv")
+        return desk, person, said, alone
+
+    desk, person, said, alone = asyncio.run(run())
+    assert person.cards == [] and desk.trashed == []
+    assert all(said) and alone and desk.files == {"grant-exports:a.csv": "x"}
+
+
+def _pptx(slides: list[str]) -> bytes:
+    a = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        for n, text in enumerate(slides, start=1):
+            archive.writestr(f"ppt/slides/slide{n}.xml", f'<p:sld xmlns:p="p" xmlns:a="{a}"><a:p><a:r><a:t>{text}</a:t></a:r></a:p></p:sld>')
+    return buf.getvalue()
+
+
+def test_a_deck_in_the_folder_reads_as_text_through_the_documents_readers():
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {
+            "grant-exports:pitch.pptx": _pptx(["Acme", "Problem", "Ask"]),
+            "grant-exports:broken.pdf": b"not a pdf",
+        })
+        backend = _backend(s, desk)
+        deck = await backend.aread("/folders/Exports/pitch.pptx")
+        window = await backend.aread("/folders/Exports/pitch.pptx", offset=2, limit=1)
+        broken = await backend.aread("/folders/Exports/broken.pdf")
+        return desk, deck, window, broken
+
+    desk, deck, window, broken = asyncio.run(run())
+    assert {e["op"] for e in desk.events} == {DeviceOp.BYTES}
+    assert "Acme" in deck.file_data["content"] and "Ask" in deck.file_data["content"]
+    assert window.file_data["content"] == "Problem" and window.start_line == 3
+    assert broken.error and "damaged" in broken.error
+
+
+def test_a_document_past_the_readers_cap_is_refused_after_one_piece():
+    from service import documents
+
+    async def run():
+        s = _session_with("Exports")
+        desk = FakeDesktop(s, {"grant-exports:scan.pdf": b"x" * (documents.MAX_BYTES + 1)})
+        return desk, await _backend(s, desk).aread("/folders/Exports/scan.pdf")
+
+    desk, got = asyncio.run(run())
+    assert len(desk.events) == 1, "the first piece names the size; nothing more is fetched"
+    assert got.error == DOCUMENT_WORDS[Unreadable.TOO_LARGE]
 
 
 def test_the_shell_and_the_backend_name_failures_the_same_way():
