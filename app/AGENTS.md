@@ -76,7 +76,7 @@ before changing a route's flow, layout or copy.
 
 | Route | Purpose |
 |---|---|
-| `(start)/start` | Onboarding: the audit is the onboarding. Mints a guest; writes nothing until the site card is confirmed |
+| `(start)/start` | Onboarding: the audit is the onboarding. Mints a guest; shows the free answer first; writes nothing until the site card is confirmed |
 | `(auth)/` | The front door, on `/start`'s two columns: the free check first on the stage, the sign-in card under it; `desktop-auth/` relays OAuth codes to the shell |
 | `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |

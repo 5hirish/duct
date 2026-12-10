@@ -51,6 +51,10 @@ published without one. The same script, with no arguments, holds
 
 ### Changed
 
+- **Your answer comes before anything is asked of you.** After "Check my
+  site", Duct shows your link the way Google shows it, the three things to
+  fix first and how the other checks went. No account and no AI key. The AI
+  is asked for only if you want the full audit.
 - **The first screen starts with your website.** Type your address and
   press "Check my site"; sign-in is a card under it, on the same screen, for
   anyone who already has an account. The page keeps the same two columns as

@@ -202,6 +202,17 @@
   font-size: 1rem;
 }
 
+/* The twelve stones while the checks come in: a card the size the answer
+   starts at, so the stage does not jump when one replaces the other. */
+.start-scan {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+}
+
 /* ── The "found it" confirmation ─────────────────────────────── */
 .start-site {
   display: grid;

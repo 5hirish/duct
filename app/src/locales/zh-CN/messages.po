@@ -522,6 +522,14 @@ msgstr "{dayCount, plural, other {# 天}}"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, other {# 天}}"
 
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{descriptionLength} characters, Google cuts it near 155"
+#~ msgstr ""
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{descriptionLength} characters, room to say more"
+#~ msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 msgid "{destructiveCount, plural, one {# destructive change} other {# destructive changes}} — {destructiveNames}."
 msgstr "{destructiveCount, plural, other {# 破坏性变更}}——{destructiveNames}。"
@@ -581,6 +589,10 @@ msgstr "{fails, plural, one {有 1 项需要马上修复。} other {有 # 项需
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
 msgstr "{fieldLabel} （可选）"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{fine} fine."
+msgstr "{fine} 项没问题。"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding across {areaCount} areas} other {# findings across {areaCount} areas}}"
@@ -756,13 +768,23 @@ msgstr "还有 {left} 待完成"
 msgid "{length} characters"
 msgstr "{length} 个字符"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "{length} characters, Google cuts it near 155"
 msgstr "{length} 个字符，Google 会在 155 个字符左右截断"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "{length} characters, Google cuts it near 60"
+msgstr "{length} 个字符，Google 会在 60 个字符左右截断"
+
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "{length} characters, room to say more"
 msgstr "{length} 个字符，还可以多写一些"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{length} characters, too short to say much"
+msgstr "{length} 个字符，太短，说不清楚内容"
 
 #: src/components/content/AccountsTab.jsx
 msgid "{linkedHere, plural, one {# account} other {# accounts}} via {primaryLabel}"
@@ -815,6 +837,10 @@ msgstr "{more, plural, one {变更页面还有另外 # 项} other {变更页面�
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{more, plural, one {and # more page} other {and # more pages}}"
 msgstr "{more, plural, one {以及另外 # 个页面} other {以及另外 # 个页面}}"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{more} more to look at, {fine} fine."
+msgstr "还有 {more} 项值得看看，{fine} 项没问题。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
@@ -948,7 +974,7 @@ msgstr "{pages, plural, other {# 个页面}}"
 
 #: src/app/(start)/start/page.jsx
 msgid "{pages, plural, one {Read # page} other {Read # pages}}"
-msgstr "{pages, plural, other {阅读 # 页}}"
+msgstr "{pages, plural, other {已读取 # 页}}"
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "{pagesRead, plural, one {# page read} other {# pages read}}"
@@ -1251,6 +1277,14 @@ msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行——这是此引擎�
 msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行，直到你添加密钥。"
 
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{titleLength} characters, Google cuts it near 60"
+#~ msgstr ""
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{titleLength} characters, too short to say much"
+#~ msgstr ""
+
 #: src/components/models/UsagePanel.jsx
 msgid "{tokens} tokens · {calls, plural, one {# call} other {# calls}}"
 msgstr "{tokens} 个令牌 · {calls, plural, other {# 次调用}}"
@@ -1516,9 +1550,17 @@ msgstr "<0>核心支柱：</0>{pillars}"
 msgid "<0>Route:</0> {route}"
 msgstr "<0>路由：</0>{route}"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "<0>That empty space is yours to fill.</0> Until you do, Google writes its own line."
+msgstr "<0>这块空白该由你来填。</0>你不填，Google 就自己写一句。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "<0>When:</0> {occurredAt}"
 msgstr "<0>时间：</0>{occurredAt}"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "<0>You wrote this line for link previews.</0> Google needs it here too."
+msgstr "<0>这句话是你为链接预览写的。</0>Google 这里也需要它。"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
@@ -2777,8 +2819,8 @@ msgstr "审计失败"
 #~ msgstr "审计我的网站"
 
 #: src/app/(start)/start/page.jsx
-msgid "Audits it in about three minutes"
-msgstr "在大约三分钟内审计它"
+#~ msgid "Audits it in about three minutes"
+#~ msgstr "在大约三分钟内审计它"
 
 #: src/lib/siteHealthCopy.js
 msgid "Authority"
@@ -3311,6 +3353,7 @@ msgstr "ChatGPT 订阅计划"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "此账户暂时无法登录 ChatGPT"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Check"
 msgstr "检查"
@@ -3330,6 +3373,7 @@ msgid "Check connection"
 msgstr "检查连接"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "检查我的网站"
@@ -4788,8 +4832,8 @@ msgid "Drafts share the lesson, never the exact prompt, model or sequence that's
 msgstr "草稿分享经验，但从不分享正在生效的具体提示、模型或序列。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Drafts your project from what it finds"
-msgstr "根据发现的内容草拟你的项目"
+#~ msgid "Drafts your project from what it finds"
+#~ msgstr "根据发现的内容草拟你的项目"
 
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
@@ -4862,8 +4906,8 @@ msgid "Duct cannot find it where it was. Revoke it, then add the folder again fr
 msgstr "Duct 无法在原位置找到它。请撤销该文件夹，然后从新位置重新添加。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct checks a number before it trusts it."
-msgstr "Duct 在信任一个数字之前会进行检查。"
+#~ msgid "Duct checks a number before it trusts it."
+#~ msgstr "Duct 在信任一个数字之前会进行检查。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Duct cloud"
@@ -4955,6 +4999,10 @@ msgstr "Duct 没有可读取的工作。这个项目连接了仓库吗？"
 msgid "Duct has a quick question"
 msgstr "Duct 有一个快速问题"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Duct has read {pages} pages."
+msgstr "Duct 已读取 {pages} 个页面。"
+
 #: src/components/AppSidebar.jsx
 msgid "duct home"
 msgstr "Duct 主页"
@@ -4970,6 +5018,10 @@ msgstr "Duct 正在读取它。在它读取时提出你的第一个问题。"
 #: src/components/artifacts/PinLayer.jsx
 msgid "Duct is reading your comment…"
 msgstr "Duct 正在阅读你的评论…"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Duct is still reading the rest."
+msgstr "Duct 还在读取其余页面。"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -5679,6 +5731,10 @@ msgstr "查找模型"
 msgid "Find stories"
 msgstr "查找故事"
 
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches I could win"
+msgstr "找出我能赢下的搜索词"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Find what's working on TikTok right now"
 msgstr "查找目前在 TikTok 上有效的内容"
@@ -5869,6 +5925,14 @@ msgstr "已找到"
 #: src/app/(start)/start/page.jsx
 msgid "Found it."
 msgstr "找到了。"
+
+#: src/app/(start)/start/page.jsx
+msgid "Found it. Here’s your answer."
+msgstr "找到了。这是你的答案。"
+
+#: src/app/(start)/start/page.jsx
+msgid "Found it. Reading it now."
+msgstr "找到了。正在读取。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Found, but it lists no pages"
@@ -6228,10 +6292,18 @@ msgstr "谷歌未授予持久访问权限"
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Google is told to stay away"
+msgstr "Google 被要求止步"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Google Search Console"
 msgstr "Google Search Console"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Google sees an almost empty page"
+msgstr "Google 看到的页面几乎是空的"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google sent no refresh token, which happens when you've approved Duct before. Try again and approve the access screen."
@@ -6418,6 +6490,10 @@ msgstr "协助设置我的项目"
 msgid "Helps Duct fit its answers to your job"
 msgstr "帮助 Duct 根据你的工作调整其答案"
 
+#: src/app/(start)/start/page.jsx
+msgid "Here is what a search engine sees, in about ten seconds, with no account. If you want more, Duct goes further with your say-so."
+msgstr "大约十秒，无需账号，看看搜索引擎看到了什么。想了解更多，经你同意后 Duct 会继续深入。"
+
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Hi, I'm Maya from Solo."
 msgstr "大家好，我是 Solo 的 Maya。"
@@ -6446,6 +6522,10 @@ msgstr "隐藏变更"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Hide key"
 msgstr "隐藏密钥"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Hide the checks"
+msgstr "隐藏检查项"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Hide the token form"
@@ -7849,6 +7929,10 @@ msgstr "更多关于在 {label} 发布帖子"
 msgid "More for {title}"
 msgstr "{title} 的更多操作"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "More than one headline on the page"
+msgstr "页面上不止一个主标题"
+
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "More tools"
 msgstr "更多工具"
@@ -8182,6 +8266,10 @@ msgstr "无日期"
 msgid "No day changed."
 msgstr "未更改日期。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No description under your link"
+msgstr "你的链接下方没有描述"
+
 #: src/app/(app)/artifacts/page.jsx
 msgid "No documents yet"
 msgstr "暂无文档"
@@ -8234,6 +8322,10 @@ msgstr "无话题标签"
 msgid "No headline on {at}"
 msgstr "{at} 上无标题"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No headline on the page"
+msgstr "页面上没有主标题"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "No image on {at}"
 msgstr "{at} 上无图片"
@@ -8273,6 +8365,14 @@ msgstr "未设置密钥"
 #: src/lib/modelTiers.js
 msgid "No key set for these models yet."
 msgstr "这些模型尚未设置密钥。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No line under your link on Google"
+msgstr "Google 上你的链接下方没有介绍"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No list of your pages for Google"
+msgstr "没有给 Google 的页面清单"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "No main heading"
@@ -8395,9 +8495,14 @@ msgstr "其中无文本。是扫描件吗？"
 msgid "No textual changes between these versions."
 msgstr "这些版本之间无文本更改。"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "No title"
 msgstr "无标题"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No title on your link"
+msgstr "你的链接没有标题"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "No tokens yet."
@@ -8534,12 +8639,16 @@ msgid "Not interesting"
 msgstr "不感兴趣"
 
 #: src/app/(start)/start/page.jsx
-msgid "Not it — try another"
-msgstr "不是这个——试试别的"
+#~ msgid "Not it — try another"
+#~ msgstr "不是这个——试试别的"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Not listed? Any remote MCP server connects by its address."
 msgstr "未列出？任何远程 MCP 服务器都可以通过其地址连接。"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not my site"
+msgstr "不是我的网站"
 
 #: src/lib/contentEnums.js
 msgid "Not my voice"
@@ -8809,6 +8918,10 @@ msgstr "未设置，各个网站只能自己猜该显示什么"
 #: src/lib/credentialStorage.js
 msgid "Nothing stored yet."
 msgstr "尚未存储任何内容。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Nothing tells Google your name and logo"
+msgstr "没有内容告诉 Google 你的名称和 logo"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Nothing tells search engines to stay away"
@@ -9777,6 +9890,10 @@ msgstr "正在选择角度…"
 msgid "Picking the hook…"
 msgstr "正在选择钩子…"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Pictures have no description"
+msgstr "图片没有描述"
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PlanChanges.jsx
 msgid "Pillar"
@@ -10420,8 +10537,8 @@ msgid "Read full screen"
 msgstr "全屏阅读"
 
 #: src/app/(start)/start/page.jsx
-msgid "Read my site"
-msgstr "阅读我的网站"
+#~ msgid "Read my site"
+#~ msgstr "阅读我的网站"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Read only"
@@ -10566,8 +10683,8 @@ msgid "Reads the tools you connected, with Duct's totals"
 msgstr "读取你连接的工具，并附加 Duct 的汇总数据"
 
 #: src/app/(start)/start/page.jsx
-msgid "Reads what a search engine sees"
-msgstr "读取搜索引擎看到的内容"
+#~ msgid "Reads what a search engine sees"
+#~ msgstr "读取搜索引擎看到的内容"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "Reads your site the way Google does"
@@ -11962,6 +12079,10 @@ msgstr "安全验证"
 msgid "See all {total}"
 msgstr "查看全部 {total}"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "See all {total} checks"
+msgstr "查看全部 {total} 项检查"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "查看每篇帖子表现如何"
@@ -11971,6 +12092,7 @@ msgid "see more"
 msgstr "查看更多"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "看看 Google 看到了什么。"
 
@@ -12232,6 +12354,10 @@ msgstr "分享效果"
 #: src/app/(app)/projects/page.jsx
 msgid "Shared by {owner}"
 msgstr "由 {owner} 分享"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Shared links show no picture"
+msgstr "分享的链接不显示图片"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Shared with everyone on {name}."
@@ -12812,13 +12938,14 @@ msgstr "从这些开始"
 msgid "Start with your site audit."
 msgstr "从网站审计开始。"
 
+#: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Start with your website."
 msgstr "从你的网站开始。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
-msgstr "从你的网站开始。Duct 会读取、审计它，并根据发现的内容构建你的项目。账户可以等到有值得保留的内容时再创建。"
+#~ msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
+#~ msgstr "从你的网站开始。Duct 会读取、审计它，并根据发现的内容构建你的项目。账户可以等到有值得保留的内容时再创建。"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Starting audit…"
@@ -12846,8 +12973,12 @@ msgid "Stay connected"
 msgstr "保持连接"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step I of III · Your site"
-msgstr "第 I 步，共 III 步 · 你的网站"
+msgid "Step I of III · Your answer"
+msgstr "第 I 步，共 III 步 · 你的答案"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "Step I of III · Your site"
+#~ msgstr "第 I 步，共 III 步 · 你的网站"
 
 #: src/app/(start)/start/page.jsx
 msgid "Step II of III · Your model"
@@ -13314,6 +13445,10 @@ msgstr "刚才是 1 个页面。Duct 还在统计其余页面。"
 msgid "That was 1 page. Your sitemap lists {listed}."
 msgstr "刚才是 1 个页面。你的站点地图列出了 {listed} 个。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "That was your homepage."
+msgstr "刚才是你的首页。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "That was your homepage. The full audit follows its links to the rest."
 msgstr "刚才是你的首页。完整审计会顺着链接读取其余页面。"
@@ -13323,8 +13458,8 @@ msgid "That's a share link. Open it, then copy the full address from your browse
 msgstr "这是一个分享链接。请打开它，然后从浏览器中复制完整地址。"
 
 #: src/app/(start)/start/page.jsx
-msgid "That's us — continue"
-msgstr "是我们——继续"
+#~ msgid "That's us — continue"
+#~ msgstr "是我们——继续"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "The 12% rule for tax money"
@@ -13333,6 +13468,10 @@ msgstr "税款的 12% 规则"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The account behind this key has no credit."
 msgstr "此密钥对应的账户没有余额。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The address is not secure"
+msgstr "地址不安全"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The address that serves OpenAI’s API, usually ending in /v1. One on your own network works here."
@@ -13363,8 +13502,8 @@ msgid "The assistant isn't connected. Ask your admin to finish setup."
 msgstr "助手未连接。请让你的管理员完成设置。"
 
 #: src/app/(start)/start/page.jsx
-msgid "The audit"
-msgstr "审计"
+#~ msgid "The audit"
+#~ msgstr "审计"
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "The audit didn't start. Check the address and try again."
@@ -13451,9 +13590,14 @@ msgid "The folders did not save. Try again."
 msgstr "文件夹未能保存。请重试。"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "完整审计"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The full audit finds the searches you could win, and the page to write for each."
+msgstr "完整审计会找出你有机会赢下的搜索词，以及每个词该写的页面。"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
@@ -13470,6 +13614,14 @@ msgstr "完整配方——结构、钩子规则、图片提示规则、失败模
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
 msgstr "密钥有效，但账户没有余额"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The line under your link gets cut off"
+msgstr "链接下方的介绍会被截断"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The line under your link says too little"
+msgstr "链接下方的介绍说得太少"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "The list is full"
@@ -13530,6 +13682,10 @@ msgstr "页面要求搜索引擎不要收录它"
 #: src/components/audit/QuickCheck.jsx
 msgid "The page is empty until scripts run"
 msgstr "脚本运行前页面是空的"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The page is slow to answer"
+msgstr "页面响应很慢"
 
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
@@ -13698,6 +13854,14 @@ msgstr "模板在绘制这些幻灯片时停止了，因此它们未显示。"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The template stopped while drawing this video's words, so they are not shown."
 msgstr "模板在绘制此视频的文字时停止了，因此未显示。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The title gets cut off"
+msgstr "标题会被截断"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The title says too little"
+msgstr "标题说得太少"
 
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
@@ -14198,6 +14362,7 @@ msgid "To date"
 msgstr "迄今为止"
 
 #: src/components/activity/ActivityDays.jsx
+#: src/components/audit/QuickAnswer.jsx
 msgid "Today"
 msgstr "今天"
 
@@ -14780,6 +14945,10 @@ msgstr "无论帖子发布到哪里，浏览量、点赞、评论和分享都在
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
 msgstr "浏览量、点赞、评论和分享会自动更新。从平台分析中添加其余数据；同步不会更改你输入的内容。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Visitors take a detour to reach you"
+msgstr "访客要绕路才能到你这里"
+
 #: src/lib/growthReportCopy.js
 msgid "Visits from social"
 msgstr "来自社交平台的访问"
@@ -15023,8 +15192,12 @@ msgid "What goes out, and when"
 msgstr "发布内容与时间"
 
 #: src/app/(start)/start/page.jsx
-msgid "What happens next"
-msgstr "接下来会发生什么"
+msgid "What Google sees on {host}"
+msgstr "Google 在 {host} 上看到了什么"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "What happens next"
+#~ msgstr "接下来会发生什么"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "What I found"
@@ -15139,6 +15312,7 @@ msgstr "下一步建议"
 msgid "What to expect"
 msgstr "预期效果"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"
 msgstr "优先修复事项"
@@ -15225,8 +15399,8 @@ msgid "Where do new signups get stuck?"
 msgstr "新注册用户卡在哪里？"
 
 #: src/app/(start)/start/page.jsx
-msgid "Where does the data come from?"
-msgstr "数据来源？"
+#~ msgid "Where does the data come from?"
+#~ msgstr "数据来源？"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Where it applies"
@@ -15424,6 +15598,10 @@ msgstr "下面还有一行"
 #: src/components/editor/EditorWorkspace.jsx
 msgid "With every cut switched off, applying still shortens the long pauses."
 msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "With the line you already wrote"
+msgstr "用上你已写好的那句话"
 
 #: src/lib/navigation.js
 msgid "Work"
@@ -15840,10 +16018,13 @@ msgid "your agents and tokens"
 msgstr "你的智能体和令牌"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 msgid "Your AI"
 msgstr "你的 AI"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "你的答案"
@@ -15993,6 +16174,14 @@ msgstr "你的密钥在过去 {widest} 天内，在 {earlierCalls, plural, other
 msgid "Your last change was not saved. Check your connection."
 msgstr "你的上一次更改未保存。请检查网络连接。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Your link on Google"
+msgstr "你在 Google 上的链接"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Your list of pages for Google is empty"
+msgstr "给 Google 的页面清单是空的"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Your Mac didn’t let Duct read this key. Choose Try again, and when your Mac asks for your password, pick <0>Always Allow</0> so it won’t ask again. Or paste the key again and save."
 msgstr "你的 Mac 未允许 Duct 读取此密钥。请选择“重试”，当你的 Mac 要求输入密码时，选择 <0>始终允许</0>，这样它就不会再次询问。或者再次粘贴密钥并保存。"
@@ -16007,8 +16196,8 @@ msgid "Your memory"
 msgstr "你的记忆"
 
 #: src/app/(start)/start/page.jsx
-msgid "Your model"
-msgstr "你的模型"
+#~ msgid "Your model"
+#~ msgstr "你的模型"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your new token"
@@ -16095,8 +16284,8 @@ msgid "Your session ended. Sign in again and we’ll take you back to where you 
 msgstr "你的会话已结束。请重新登录，我们会带你回到之前的位置。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Your site"
-msgstr "你的网站"
+#~ msgid "Your site"
+#~ msgstr "你的网站"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Your site audit"

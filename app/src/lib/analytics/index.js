@@ -157,6 +157,10 @@ export const AnalyticsEvent = {
   OnboardingStarted: "onboarding_started",
   OnboardingSiteFound: "onboarding_site_found",
   OnboardingSiteFailed: "onboarding_site_failed",
+  // The free answer reached the screen: the step between a found site and
+  // the ask for a model. `reason` is the headline code (the weakest question,
+  // or "clean").
+  OnboardingAnswerShown: "onboarding_answer_shown",
   ProviderVerified: "provider_verified",
   ProviderSkipped: "provider_skipped",
   OnboardingAuditStarted: "onboarding_audit_started",

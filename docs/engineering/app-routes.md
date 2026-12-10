@@ -19,12 +19,19 @@ and not repeated.
 
 ## Onboarding is the audit (`(start)/start`)
 
-One field, then a model, then the live audit:
+One field, an answer, then a model, then the live audit. The order is the
+point: an answer before an ask (#750).
 
-1. **The URL.** The root page is read back in a second; the crawl keeps going
-   in the background through `/api/audit/prefetch`. Submitting mints a guest
-   (`lib/guest.js`), so everything the audit makes has an owner before anyone
-   signs in.
+1. **The URL, and the answer.** The root page is read back in a second; the
+   crawl keeps going in the background through `/api/audit/prefetch`.
+   Submitting mints a guest (`lib/guest.js`), so everything the audit makes
+   has an owner before anyone signs in. The same response carries the twelve
+   free checks, and this step shows them: the stones while they come in
+   (`QuickCheckScan`), then `components/audit/QuickAnswer.jsx`, which draws
+   the person's link the way a search result shows it, the three fixes to
+   make first and the count of the rest. No model runs here, so every word in
+   that picture is the person's own. The rules are `topFixes` and `linkFacts`
+   in `lib/quickCheck.js`.
 2. **A model.** An API key verified by spending it, "Continue with ChatGPT"
    on desktop, or skipped. `ProviderStep.jsx` is a radio-card list, OpenAI
    first.
@@ -34,11 +41,11 @@ One field, then a model, then the live audit:
    session parked behind the full-audit card, which asks for the model and
    then runs it as stored: skipping still gets an answer.
 
-**Documents ride on the "Found it" card** (`components/onboarding/DocumentPicker.jsx`):
+**Documents ride on the model step** (`components/onboarding/DocumentPicker.jsx`):
 files are read on upload by `/api/audit/documents` and their ids sent as
-`document_ids`. They sit on that card, not beside the URL field, because the
-landing page's hand-off skips the field. A file being read is the only thing
-that blocks "continue".
+`document_ids`. They sit beside the button that starts the audit they feed,
+after the answer and not before it. The page leaves for the audit only once
+no file is still being read.
 
 **Nothing is written until the site card is confirmed.** For someone already
 signed in, the crawl's draft would otherwise land in whichever project was
@@ -48,7 +55,8 @@ again from the workspace, because that write happens while the person reads
 the report.
 
 **The layout is the threshold split**, with no `AuthGuard` and none of the app
-shell: the `salve` mosaic and the aqueduct strip
+shell: the story column (`components/onboarding/Threshold.jsx`, shared with
+the front door) with the `salve` mosaic and the aqueduct strip
 (`components/onboarding/Aqueduct.jsx`) on the left, the step on the right.
 The aqueduct is the progress indicator: water reaches an arch when that step's
 data does. Blue is water and nothing else on the page is blue. The six-stone

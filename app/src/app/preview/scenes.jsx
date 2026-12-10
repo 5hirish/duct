@@ -185,6 +185,7 @@ import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
+import QuickAnswer from "@/components/audit/QuickAnswer";
 import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
@@ -6654,6 +6655,74 @@ export const SCENES = [
     state: "partial — the score shown before the crawl plan answered",
     note: "After nine seconds the score shows anyway; the two checks still reading keep a spinner and fill in where they stand.",
     render: () => <QuickCheckGroups checks={SOLO_QUICK_CHECK_WAITING.checks} />,
+  },
+  {
+    id: "quick-answer",
+    state: "no description, and a sentence on the share card",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "Her link the way a search result shows it. The description is missing and her share card has a sentence, so the dashed space fills with her own line and empties again, on a loop; with motion reduced it stays on Today. Nothing here is written by a model: check that every word in the result is in the fixture. Three fixes, failures first, in the page's order.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={SOLO_QUICK_CHECK}
+          site={{ url: "https://solobudget.app/", title: "Solo — budgeting for people who invoice", description: "Track income, set aside tax and see what you can spend, built for people who invoice.", favicon: "" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={48}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "quick-answer-gap",
+    state: "no description anywhere, a title too short, the crawl still reading",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "No sentence of hers to show, so the space stays empty and the caption says who fills it meanwhile. The title carries its tag in Duct's type on Google's picture. The last line says the crawl is still reading.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={{
+            ...SOLO_QUICK_CHECK,
+            checks: SOLO_QUICK_CHECK.checks.map((c) =>
+              c.id === "title" ? { ...c, status: "warn", facts: { text: "Solo", length: 4, bound: "short" } } : c,
+            ),
+          }}
+          site={{ url: "https://solobudget.app/", title: "Solo", description: "", favicon: "" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={1}
+          reading
+        />
+      </div>
+    ),
+  },
+  {
+    id: "quick-answer-clean",
+    state: "every check passes",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "Nothing to fix: no list, no chip, the result as it is, and the count says twelve fine. The way on is still the full audit, offered by what it adds.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={{
+            ...SOLO_QUICK_CHECK,
+            score: 100,
+            checks: SOLO_QUICK_CHECK.checks.map((c) =>
+              c.id === "description"
+                ? { ...c, status: "pass", facts: { text: "Track income, set aside tax and see what you can spend. Solo is budgeting built for people who invoice.", length: 128 } }
+                : { ...c, status: "pass" },
+            ),
+          }}
+          site={{ url: "https://solobudget.app/", title: "Solo — budgeting for people who invoice", description: "", favicon: "" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={48}
+        />
+      </div>
+    ),
   },
   {
     id: "quick-check-deep",
