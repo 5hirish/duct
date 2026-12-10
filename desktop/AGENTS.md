@@ -214,7 +214,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     matches, each with `truncated`), because a folder can be a whole home
     directory. Search is literal text, never a regex. `glob` adds each file's
     size and date only when asked (`stat`): a page listing recordings asks, an
-    agent's search does not.
+    agent's search does not. A picture or a clip leaves in pieces (`bytes`:
+    512 KB each, nothing over 200 MB); a shell without that op answers
+    `failed`, so a new op needs a release before the backend can count on it.
 - **Editor Studio's render helper** (`src-tauri/src/editor/`,
   `capabilities.editorStudio`, #599) is the one place the shell starts a
   program for a web page: `editor_status`, `editor_start`, `editor_job`,

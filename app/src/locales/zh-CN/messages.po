@@ -2377,8 +2377,8 @@ msgid "Applies from your next message"
 msgstr "从你的下一条消息开始生效"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Applies from your next session"
-msgstr "从你的下一次会话开始生效"
+#~ msgid "Applies from your next session"
+#~ msgstr "从你的下一次会话开始生效"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Applies to"
@@ -2872,6 +2872,10 @@ msgstr "引入任何工具"
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
 msgstr "自带提供商"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Brought in a file from your folder"
+msgstr "已从你的文件夹导入文件"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
@@ -3951,6 +3955,10 @@ msgstr "无法应用此变更。错误信息见技术细节。"
 msgid "Couldn’t be applied. Nothing was changed."
 msgstr "无法应用。未作任何变更。"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't bring that file in"
+msgstr "无法导入该文件"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
 msgstr "无法检查。请稍后重试。"
@@ -4924,8 +4932,12 @@ msgid "Duct's local backend stopped responding"
 msgstr "Duct 的本地后端停止响应"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
-msgstr "Duct 为此任务选择的——简报使用“重度”，跟进使用“标准”"
+#~ msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
+#~ msgstr "Duct 为此任务选择的——简报使用“重度”，跟进使用“标准”"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
+msgstr "Duct 的推荐：洞察与审计使用 Heavy，内容使用 Standard"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct’s servers can’t reach this address. A model on your own computer or network needs a public https address, or Duct running on your side."
@@ -10928,6 +10940,14 @@ msgstr "在你已付费的计划上运行 GPT 模型。登录会打开你的浏�
 #: src/app/(app)/scheduled/page.jsx
 msgid "Runs it already made stay in the project's activity, and their conversations stay open to you."
 msgstr "它已完成的运行会保留在项目动态中，相关对话也仍对你开放。"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model} from your next message"
+msgstr "从你的下一条消息开始使用 {model} 运行"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model}. Change it in Settings → Models"
+msgstr "使用 {model} 运行。可在设置 → 模型中更改"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Runs on each GitHub release"
