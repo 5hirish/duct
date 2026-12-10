@@ -27,6 +27,7 @@ from agents.content.feed import DayBrief, DaySource, FeedOptions, SetAside
 from agents.content.plan_period import MAX_PLAN_DAYS
 from agents.content.voice_rules import VoiceRules
 from agents.models import AspectRatio, ImageModel, Provider
+from agents.preferences import UserPreferences
 
 
 # ---------------------------------------------------------------------------
@@ -276,6 +277,10 @@ class ContentSession(BaseAgentSession):
     mode: RunMode
     plan_id: UUID | None = None
     post_id: UUID | None = None
+    # The composer's dials this chat was opened with: the tier it starts on
+    # and how hard the model thinks (routes/content.py _runner_for). None on
+    # a scheduled run, which keeps Duct's tier and the model's own effort.
+    preferences: UserPreferences | None = None
     # The plan day this draft fills (with plan_id), so submit_post links the
     # post onto its slot the moment the post exists (plan_period.link_post_to_day).
     day_index: int | None = None

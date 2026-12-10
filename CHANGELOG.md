@@ -24,8 +24,22 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Added
+
+- **Attach a folder in Content Studio.** In the desktop app Duct reads the
+  notes in a folder you attach, and brings a picture or an MP4 from it into the
+  post. Where a photo was taken is removed before it is saved.
+- **The SEO audit uses the tools you connected.** An SEO or analytics tool
+  connected to Duct now reaches an in-depth audit, as it already did insights.
+
 ### Fixed
 
+- **The model and the effort you pick answer your next message**, in every
+  chat. They used to wait for a new session, and with one key that was not
+  Google's, Heavy, Standard and Light all ran the same model. The picker now
+  names the model it runs on.
+- **A small change to a post is a small job.** "Shorter hook on slide 3" is one
+  edit, without a plan, research or a new review first.
 - **Duct hears the buttons on a changes card.** Apply a change and it carries
   on from there by itself; reject one and it knows when you next write. Before,
   it found out only from your next message, so you had to type "applied".

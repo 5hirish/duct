@@ -265,6 +265,15 @@ describe("throwForStatus / endSessionIfUnauthorized", () => {
     });
   });
 
+  it("a refusal the backend named keeps its name beside the sentence", async () => {
+    const refused = jsonRes(409, { detail: { reason: "stale", message: "The cut list changed." } });
+    await expect(throwForStatus(refused)).rejects.toMatchObject({ message: "The cut list changed.", status: 409, reason: "stale" });
+    const failed = jsonRes(502, { detail: { code: "rate_limit", retryable: true, error: "The provider is busy." } });
+    await expect(throwForStatus(failed)).rejects.toMatchObject({ message: "The provider is busy.", reason: "rate_limit" });
+    // An object with no sentence is not ours to quote.
+    await expect(throwForStatus(jsonRes(422, { detail: [{ loc: ["body"] }] }))).rejects.toMatchObject({ message: "Server error 422" });
+  });
+
   it("isSessionExpired is true only for that error, not any thrown error", () => {
     expect(isSessionExpired(new SessionExpiredError("x", 401))).toBe(true);
     expect(isSessionExpired(new Error("boom"))).toBe(false);

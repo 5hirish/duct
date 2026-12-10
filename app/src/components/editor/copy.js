@@ -1,0 +1,89 @@
+/**
+ * Editor Studio's words that are looked up by a value: a reason, a level, a
+ * problem's code. Lingui descriptors, not strings: render one with
+ * `i18n._(x)` from `useLingui()`, so it is read in the reader's language at
+ * render and not once at module load.
+ */
+
+import { msg } from "@lingui/core/macro";
+import { EditorProblem } from "@/hooks/useEditorVideo";
+import { CutLevel, CutReason, EditorRefusal, EditorStatus } from "@/lib/editorEnums";
+import { HelperState, JobCode } from "@/lib/editorShell";
+
+/** One cut, named for why it goes. */
+export const REASON_LABEL = {
+  [CutReason.FILLER]: msg`Filler`,
+  [CutReason.RETAKE]: msg`Retake`,
+  [CutReason.CLARITY]: msg`False start`,
+  [CutReason.TIC]: msg`Habit word`,
+  [CutReason.AWKWARD]: msg`Stumble`,
+  [CutReason.EARLY_GOODBYE]: msg`Early sign-off`,
+  [CutReason.YOURS]: msg`Your cut`,
+};
+
+/** The same reasons as a row of the summary, in the order they are listed. */
+export const REASON_ROWS = [
+  [CutReason.FILLER, msg`Fillers`],
+  [CutReason.RETAKE, msg`Retakes`],
+  [CutReason.CLARITY, msg`False starts`],
+  [CutReason.TIC, msg`Habit words`],
+  [CutReason.AWKWARD, msg`Stumbles`],
+  [CutReason.EARLY_GOODBYE, msg`Early sign-offs`],
+  [CutReason.YOURS, msg`Your cuts`],
+];
+
+// "Light" is also a theme and a model tier; a cut level is neither, and in
+// most languages it is a different word. Hence the context, which the macro
+// wants spelled out each time.
+export const LEVELS = [
+  { value: CutLevel.LIGHT, label: msg({ message: "Light", context: "how hard to cut" }), says: msg`Light: fillers, long pauses and retakes. Every sentence stays.` },
+  { value: CutLevel.MEDIUM, label: msg({ message: "Medium", context: "how hard to cut" }), says: msg`Medium: fillers, long pauses, retakes and false starts` },
+  { value: CutLevel.HEAVY, label: msg({ message: "Heavy", context: "how hard to cut" }), says: msg`Heavy: all of that, plus asides and points made twice` },
+];
+
+export const STATUS_LABEL = {
+  [EditorStatus.NEW]: msg`Not transcribed`,
+  [EditorStatus.TRANSCRIBED]: msg`Transcribed`,
+  [EditorStatus.PROPOSED]: msg`Cuts ready to review`,
+  [EditorStatus.APPLIED]: msg`Cuts applied`,
+  [EditorStatus.RENDERED]: msg`Rendered`,
+};
+
+/** Why this computer cannot edit yet. `no_desktop` has a page of its own. */
+export const HELPER_SAYS = {
+  [HelperState.NOT_PUBLISHED]: msg`This version of Duct does not include the editor yet. Update Duct to edit video.`,
+  [HelperState.NOT_INSTALLED]: msg`This version of Duct does not include the editor yet. Update Duct to edit video.`,
+  [HelperState.CHANGED]: msg`The editor on this computer was changed, so Duct will not run it. Install Duct again.`,
+  [HelperState.HELPER_OUTDATED]: msg`The editor on this computer is older than the app. Update Duct.`,
+  [HelperState.NO_FFMPEG]: msg`Editing needs ffmpeg, and it is not installed on this computer. Install it, then open Duct again.`,
+  [HelperState.FAILED]: msg`The editor could not start on this computer.`,
+};
+
+/** A step that did not finish, in words the person can act on. */
+export const PROBLEM_SAYS = {
+  [JobCode.NO_KEY]: msg`Transcription runs on your OpenRouter key, and there is none on this computer.`,
+  [JobCode.BAD_KEY]: msg`OpenRouter did not accept your key. Check it in Settings.`,
+  [JobCode.NO_CREDIT]: msg`Your OpenRouter account is out of credit. Top it up, then try again.`,
+  [JobCode.RATE_LIMITED]: msg`OpenRouter is rate limiting your key. Try again in a minute.`,
+  [JobCode.OFFLINE]: msg`Duct could not reach OpenRouter. Check your connection, then try again.`,
+  [JobCode.NO_SPEECH]: msg`No speech was found in this recording.`,
+  [JobCode.NO_AUDIO]: msg`This recording has no audio to transcribe.`,
+  [JobCode.NOT_FOUND]: msg`The recording is no longer in its folder. Put it back, or add it again.`,
+  [JobCode.REVOKED]: msg`The folder this recording is in is no longer attached on this computer. Add the recording again from its folder.`,
+  [JobCode.BUSY]: msg`Another edit is running on this computer. Wait for it to finish, then try again.`,
+  [JobCode.EXISTS]: msg`Duct could not find a free name for the render in this folder.`,
+  [JobCode.FAILED]: msg`That did not work on this computer. Try again.`,
+  [EditorRefusal.STALE]: msg`The cut list changed while it was being applied. Review it and apply again.`,
+  [EditorRefusal.HAS_CUTS]: msg`This video already has a cut list.`,
+  [EditorRefusal.NO_TRANSCRIPT]: msg`Transcribe the video first.`,
+  [EditorRefusal.NO_CUT]: msg`There is no cut list to apply yet.`,
+  [EditorRefusal.NOT_APPLIED]: msg`Apply a cut list first.`,
+  [EditorProblem.NO_MODEL_KEY]: msg`This runs on your own model key, and none is set.`,
+  [EditorProblem.MODEL_FAILED]: msg`The model did not answer. Try again.`,
+  [EditorProblem.SAVE_FAILED]: msg`Your last change was not saved. Check your connection.`,
+};
+
+/** The problems whose fix is a key in Settings. */
+export const NEEDS_KEY = [JobCode.NO_KEY, JobCode.BAD_KEY, EditorProblem.NO_MODEL_KEY];
+
+export const PROVIDERS_HREF = "/settings/models?tab=providers";
