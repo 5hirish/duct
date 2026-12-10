@@ -47,6 +47,7 @@ import { NEEDS_ACCOUNT, VERIFY_SUBAGENT, isFailure, isQuietOutcome, plainLine, v
 import { StepStatus } from "@/lib/agentSteps";
 import { Spinner } from "@/components/ui/spinner";
 import { Lightbox } from "@/components/ui/lightbox";
+import { FOLDER_IMPORT_TOOL } from "@/lib/toolActivity";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import { faviconUrl, safeHostname } from "@/lib/favicon";
 import { formatDate } from "@/lib/format";
@@ -102,6 +103,7 @@ const TOOL_WORDS = {
   submit_post_draft: msg`Saved the draft`,
   edit_slide: msg`Edited a slide`,
   restore_slide: msg`Restored an earlier version of a slide`,
+  import_from_folder: msg`Brought in a file from your folder`,
   submit_assessment: msg`Reviewed the post`,
   publish_post: msg`Published the post`,
   mark_posted: msg`Marked as posted`,
@@ -287,6 +289,9 @@ function useSummary(activity, named) {
     case ActivityKind.ACTION: {
       const declined = declinedWords(activity, i18n);
       if (declined) return { lead: declined, detail: activity.title, aside: "" };
+      if (activity.tool === FOLDER_IMPORT_TOOL && activity.status === StepStatus.ERROR) {
+        return { lead: t`Couldn't bring that file in`, detail: activity.title, aside: "" };
+      }
       const word = TOOL_WORDS[activity.tool] ? i18n._(TOOL_WORDS[activity.tool]) : t`Did something`;
       // When it goes out is the one fact a publish has that the verb does not.
       return { lead: word, detail: activity.title, aside: meta.scheduled_at ? formatDate(meta.scheduled_at, { locale: i18n.locale }) : "" };

@@ -27,10 +27,11 @@ are already proven in ``tests/test_deepagents_harness.py``.
 
 from __future__ import annotations
 
-from uuid import UUID
-
+import asyncio
 import logging
+from collections.abc import Awaitable
 from typing import Any, Callable
+from uuid import UUID
 
 from agents.audit.schema import CrawlResult
 from agents.audit.scoring import calibrate
@@ -47,11 +48,13 @@ from agents.core.deep_session import (
     fallback_chain,
     recorder_tool_hooks,
 )
+from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.lc import build_ask_user_tool, resolve_chat_model
+from agents.core.mcp_tools import build_mcp_tools_lc
 from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.web_tools import build_web_tools_lc
 from agents.core.quota import credential_identity
-from agents.core.session import BaseAgentSession
+from agents.core.session import BaseAgentSession, make_future_pause
 from agents.tools.execution_tools import build_execution_tools_lc
 from agents.models import ModelName, Provider
 from service.crawl.fetcher import SiteUnreachableError
@@ -115,19 +118,21 @@ AUDIT_KNOWLEDGE_PACKS: tuple[str, ...] = ("gsc",)
 EXECUTION_KNOWLEDGE_PACKS: tuple[str, ...] = ("google_ads", "ga4", "gtm")
 
 
-def system_prompt_for(report_mode: str, template_id: str, *, with_data: bool, execution: bool) -> str:
+def system_prompt_for(report_mode: str, template_id: str, *, with_data: bool, execution: bool, connected_tools: bool = False,
+) -> str:
     """The audit's system prompt for one configuration of its tools.
 
     ``execution`` must match whether ``build_execution_tools_lc`` mounted
     anything (it does for a membership-checked project with a user), or the
-    prompt carries packs for tools that are not there.
+    prompt carries packs for tools that are not there. ``connected_tools`` the
+    same for the person's MCP tools.
     """
     from agents.audit.prompts import build_unified_system_prompt
 
     packs = AUDIT_KNOWLEDGE_PACKS + (EXECUTION_KNOWLEDGE_PACKS if execution else ())
     return build_unified_system_prompt(
         report_mode=report_mode, template_id=template_id,
-        knowledge_packs=packs, with_data=with_data,
+        knowledge_packs=packs, with_data=with_data, connected_tools=connected_tools,
     )
 
 
@@ -247,6 +252,24 @@ def mounts_connected_data(project_id: Any, *, lead_magnet: bool, crawl_depth: st
     return project_id is not None and not lead_magnet and crawl_depth != CrawlDepth.LIGHT
 
 
+def connected_tools(
+    session: BaseAgentSession | None, session_id: str, emit: Callable | None, *, user_id: UUID | None, with_data: bool,
+) -> list:
+    """The tools this person connected over MCP, as insights and Content have
+    them: an SEO suite's volumes and links are what a crawl cannot see.
+
+    On the runs that read connected data and no others, so never on the quick
+    audit, the teaser or an audit with no project. A call that needs a yes
+    waits on the session's own pause, which is how every card in an audit
+    waits. Built before the prompt, which says they are there only when they are.
+    """
+    if not with_data or user_id is None or session is None or emit is None:
+        return []
+    return build_mcp_tools_lc(
+        user_id, pause=make_future_pause(session, session_id, emit, log_prefix="audit-v1"), log_prefix="audit-v1",
+    )
+
+
 def build_audit_agent(
     *,
     crawl_result: CrawlResult,
@@ -266,6 +289,7 @@ def build_audit_agent(
     on_change_set: Callable | None = None,  # async (change_set: dict) -> None
     remember: bool = True,    # False = a session the user asked not to be remembered
     with_data: bool = False,  # True = in-depth project audit: FetchData + connector notes
+    connected: list | None = None,  # connected_tools(...): the person's own tools, over MCP
     fallbacks: list[Any] | None = None,  # deep_session.fallback_chain, or none for a test's fake
     identity: str = "",       # quota.credential_identity of the key, for a final 429
     provider: Provider | None = None,
@@ -342,6 +366,8 @@ def build_audit_agent(
 
         tools += build_data_tools_lc(project_id, user_id=user_id, log_prefix="audit-v1")
 
+    tools += connected or []
+
     # The shared assembly, so LIMITS are enforced rather than declared and the
     # prefix is cached. Checkpointed there: without a saver the graph has no
     # memory between turns, so follow-up chat would re-ask the model to audit
@@ -356,6 +382,7 @@ def build_audit_agent(
         fallbacks=fallbacks,
         identity=identity,
         provider=provider,
+        model=model if provider is not None else None,
     )
 
 
@@ -437,11 +464,17 @@ class LangChainAuditRunner:
         report_mode: str = "freehand",
         template_id: str = "seo_v1",
         lead_magnet: bool = False,
-        extra_context: str = "",
+        extra_context: str | Awaitable[str] = "",
         crawl_id: str | None = None,
         draft_project: bool = False,
         document_ids: list[str] | None = None,
     ) -> Any:
+        """Crawl, research, write the report, then stay for questions.
+
+        ``extra_context`` (the project's memory) may be handed over while it is
+        still being read: it is needed only when the opening turn is written,
+        and the crawl before that takes longer.
+        """
         # Imported lazily only to keep the module import graph shallow; nothing
         # here pulls in another engine.
         from agents.audit.events import AuditEvent as _E, AuditStep, STEP_LABELS, StepStatus
@@ -643,23 +676,32 @@ class LangChainAuditRunner:
         with_data = mounts_connected_data(
             wiring["project_id"], lead_magnet=lead_magnet, crawl_depth=crawl_depth,
         )
+        connected = await asyncio.to_thread(
+            connected_tools, session, session_id, emit, user_id=wiring["user_id"], with_data=with_data,
+        )
         system_prompt = system_prompt_for(
             report_mode, template_id, with_data=with_data, execution=_mounts_execution(wiring),
+            connected_tools=bool(connected),
         )
-        agent = build_audit_agent(
-            crawl_result=crawl_result,
-            llm=llm,
-            system_prompt=system_prompt,
-            session=session,
-            session_id=session_id,
-            emit=emit,
-            report_mode=report_mode,
-            on_submit_report=_on_submit,
-            on_category_added=_on_category_added,
-            with_data=with_data,
-            **wiring,
-            **self._resilience(cache_key=session_id),
-        )
+
+        def _build(chat_model: Any) -> Any:
+            return build_audit_agent(
+                crawl_result=crawl_result,
+                llm=chat_model,
+                system_prompt=system_prompt,
+                session=session,
+                session_id=session_id,
+                emit=emit,
+                report_mode=report_mode,
+                on_submit_report=_on_submit,
+                on_category_added=_on_category_added,
+                with_data=with_data,
+                connected=connected,
+                **wiring,
+                **self._resilience(cache_key=session_id),
+            )
+
+        agent = _build(llm)
 
         await emit({
             "event": _E.STEP_STARTED,
@@ -700,6 +742,7 @@ class LangChainAuditRunner:
             # ends, and the UI would leave "working" before the report exists.
             announce_finish=False,
             after_turn=_nudge_if_no_report,
+            rebuild=self._rebuilder(_build, system_prompt, session_id),
         )
         # The profile, resolved server-side. Until this call passed it, the
         # whole operator block was unreachable in v1: the runner took
@@ -708,9 +751,13 @@ class LangChainAuditRunner:
         from agents.preferences import UserPreferences
         from service.profile import resolve as resolve_profile
 
-        profile = resolve_profile(
-            UUID(owner_id) if owner_id else None, user_preferences
+        # Off the event loop: it reads the database, and every other session's
+        # stream waits behind it otherwise.
+        profile = await asyncio.to_thread(
+            resolve_profile, UUID(owner_id) if owner_id else None, user_preferences
         )
+        if not isinstance(extra_context, str):
+            extra_context = await extra_context
         # The saved row wins over whatever this browser happens to be holding.
         # `resolve` already falls back to the request payload when there is no
         # row, so overwriting is safe in both directions.
@@ -742,6 +789,8 @@ class LangChainAuditRunner:
                 agent_type=str(AgentType.SEO_AUDIT),
                 provider=self.provider,
                 model=self.model,
+                thinking=self.thinking,
+                api_key=self._api_key,
                 system_prompt=system_prompt,
                 turn=opening,
                 resume=False,
@@ -771,6 +820,27 @@ class LangChainAuditRunner:
             await loop.chat_loop(chat_idle_timeout)
         return report_holder["report"]
 
+    def _rebuilder(self, build: Callable[[Any], Any], system_prompt: str, session_id: str) -> Callable:
+        """This audit's agent on another model, for a person who moved the
+        composer's dials. ``build`` is the run's own assembly, so the report
+        tools, the crawl and the connected data are the ones the chat has."""
+
+        async def _rebuild(following: NextRun) -> Rebuilt:
+            with moving(self):
+                run = following.run
+                self.provider, self.model, self._api_key = run.provider, run.model, run.api_key
+                self.thinking = following.dials.thinking
+                llm = resolve_chat_model(
+                    self.provider, self.model, self._api_key, self._temperature,
+                    thinking=self.thinking, cache_key=session_id,
+                )
+                return Rebuilt(
+                    agent=build(llm), provider=self.provider, model=self.model, summariser=llm,
+                    system_prompt=system_prompt, thinking=self.thinking, api_key=self._api_key,
+                )
+
+        return _rebuild
+
     def _session_loop(
         self,
         agent: Any,
@@ -782,6 +852,7 @@ class LangChainAuditRunner:
         on_artifact_close: Callable,
         announce_finish: bool,
         after_turn: Callable | None = None,
+        rebuild: Callable | None = None,
     ) -> DeepSession:
         """The audit's window onto its durable thread.
 
@@ -817,6 +888,7 @@ class LangChainAuditRunner:
             on_tool_use=on_tool_use,
             on_tool_result=on_tool_result,
             after_turn=after_turn,
+            rebuild=rebuild,
         )
         loop.opened = not announce_finish
         return loop
@@ -896,26 +968,36 @@ class LangChainAuditRunner:
         # A resumed thread is a project conversation in the app, so follow-up
         # questions can reach the data whichever depth the first run was.
         with_data = wiring["project_id"] is not None
+        connected = await asyncio.to_thread(
+            connected_tools, session, session_id, emit, user_id=wiring["user_id"], with_data=with_data,
+        )
         system_prompt = system_prompt_for(
             report_mode, template_id, with_data=with_data, execution=_mounts_execution(wiring),
+            connected_tools=bool(connected),
         )
-        agent = build_audit_agent(
-            crawl_result=crawl_result,
-            llm=llm,
-            system_prompt=system_prompt,
-            session=session,
-            session_id=session_id,
-            emit=emit,
-            report_mode=report_mode,
-            on_submit_report=_on_submit,
-            with_data=with_data,
-            **wiring,
-            **self._resilience(cache_key=session_id),
-        )
+
+        def _build(chat_model: Any) -> Any:
+            return build_audit_agent(
+                crawl_result=crawl_result,
+                llm=chat_model,
+                system_prompt=system_prompt,
+                session=session,
+                session_id=session_id,
+                emit=emit,
+                report_mode=report_mode,
+                on_submit_report=_on_submit,
+                with_data=with_data,
+                connected=connected,
+                **wiring,
+                **self._resilience(cache_key=session_id),
+            )
+
+        agent = _build(llm)
         loop = self._session_loop(
             agent, llm, session, emit, session_id,
             on_artifact_close=_on_artifact_close,
             announce_finish=True,
+            rebuild=self._rebuilder(_build, system_prompt, session_id),
         )
         # A resumed thread reads its primer (the report summary and the
         # memory digest the route composed) on its first message.
@@ -926,6 +1008,8 @@ class LangChainAuditRunner:
                 agent_type=str(AgentType.SEO_AUDIT),
                 provider=self.provider,
                 model=self.model,
+                thinking=self.thinking,
+                api_key=self._api_key,
                 system_prompt=system_prompt,
                 turn="",
                 resume=True,

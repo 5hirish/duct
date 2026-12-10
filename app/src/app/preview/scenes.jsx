@@ -639,6 +639,21 @@ function AgentAccessScene({
 
 /** Autonomy is controlled from the parent in the real Desk — stub that here
  *  so picking an option actually round-trips back into the trigger's label. */
+// What GET /api/engines/thinking answers: the model a tier runs on, and the
+// efforts that model takes.
+const TIER_MODELS = { heavy: "Claude Opus 5.5", standard: "Claude Sonnet 5.5", light: "Claude Haiku 5.5" };
+const loadTierModel = async (_engine, { tier } = {}) => ({
+  supported: true,
+  dial: "effort",
+  model_label: TIER_MODELS[tier] || TIER_MODELS.heavy,
+  levels: [
+    { level: "quick", label: "Quick", blurb: "Answers fast. Best for a lookup or a number you already trust." },
+    { level: "balanced", label: "Balanced", blurb: "Thinks before it answers." },
+    { level: "deep", label: "Deep", blurb: "Takes its time." },
+    { level: "exhaustive", label: "Exhaustive", blurb: "Leaves nothing unchecked. Slowest." },
+  ],
+});
+
 function DialsScene() {
   const [autonomy, setAutonomy] = useState(AUTONOMY_ASK);
   return <ComposerDials projectId="p1" autonomy={autonomy} onAutonomyChange={setAutonomy} deferred />;
@@ -3008,6 +3023,13 @@ function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
 
 const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
 
+const FOLDER_IMPORTS = activitiesFromEvents([
+  use("import_from_folder", "f1", { path: "/folders/Launch shoot/kettle-hero.jpg", slide_id: "s1" }),
+  returned("import_from_folder", "f1", { status: "ok", kind: "picture", asset_id: "a1", attached_to: "s1" }),
+  use("import_from_folder", "f2", { path: "/folders/Launch shoot/demo.mov" }),
+  returned("import_from_folder", "f2", { status: "error", message: "demo.mov is not a file this can bring in." }),
+]);
+
 const PANE_ROWS = [
   { role: "user", text: "Why did signups drop last week?" },
   { role: "assistant", text: "Signups fell 18%, and all of it is the pricing page on organic search. Paid and direct are level." },
@@ -3473,7 +3495,7 @@ export const SCENES = [
     state: "inside a running session — dials deferred, ring beside Send",
     group: "DeskComposer",
     title: "The session composer",
-    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel say the choice lands at the next session and the posture tooltips say next message — check that line is there, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
+    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel name the model the next message runs on, and the posture tooltips say next message. Pick another tier and check that line changes with it, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
     render: () => (
       <div className="max-w-[720px]">
         <ChatInput
@@ -3485,7 +3507,7 @@ export const SCENES = [
           tools={<DialsScene />}
           status={
             <>
-              <TierDial deferred />
+              <TierDial deferred load={loadTierModel} />
               <ContextRing
                 used={0.34}
                 details={{
@@ -4605,6 +4627,35 @@ export const SCENES = [
           tierStepDown={{ ran: "standard", requested: "heavy", detail: "The heavy tier's provider is out of quota", until: Date.now() + 600000 }}
           onStartFresh={() => {}}
           canStartFresh
+        />
+      </div>
+    ),
+  },
+  {
+    id: "content-chat",
+    state: "a folder attached · a picture brought in · a clip that could not be",
+    group: "AgentChat",
+    title: "Content Studio's chat, with a folder",
+    note: "Content's composer carries what Insights' does: the folder chips with the paperclip's Folder item, and the tier and thinking dial on the right (Medium until someone moves it). There is no autonomy dial on the left, because nothing this agent does is staged for approval. A file brought out of a folder is a row naming the file, never its path, and one that could not be brought in says so rather than claiming it came.",
+    render: () => (
+      <div className="h-[32rem] max-w-xl overflow-hidden rounded-xl border border-border">
+        <AgentChat
+          title="Drafting post"
+          phase="ready"
+          onSendMessage={() => {}}
+          onStop={() => {}}
+          inputPlaceholder="Ask Duct to refine the plan or post…"
+          composerAside={<TierDial agent="tiktok_studio" deferred load={loadTierModel} />}
+          composerFolders={{
+            ...SCENE_FOLDERS, canAttach: true, canRemove: true, busy: false, error: "",
+            attached: [{ grant_id: "g1", name: "Launch shoot" }],
+            attach: () => {}, pick: () => {}, remove: () => {}, refreshGrants: () => {},
+          }}
+          messages={[
+            { role: "user", text: "Put the kettle photo on the first slide and use my demo clip." },
+            ...FOLDER_IMPORTS.map((activity) => ({ role: "activity", activity })),
+            { role: "assistant", text: "The kettle photo is on slide 1. Your demo is a MOV file; export it as MP4 and I'll bring it in." },
+          ]}
         />
       </div>
     ),

@@ -2768,8 +2768,8 @@ msgid "Applies from your next message"
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Applies from your next session"
-msgstr ""
+#~ msgid "Applies from your next session"
+#~ msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Applies to"
@@ -3348,6 +3348,10 @@ msgstr ""
 
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
+msgstr ""
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Brought in a file from your folder"
 msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
@@ -4591,6 +4595,10 @@ msgstr ""
 msgid "Couldn’t be applied. Nothing was changed."
 msgstr ""
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't bring that file in"
+msgstr ""
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
 msgstr ""
@@ -5737,7 +5745,11 @@ msgid "Duct's local backend stopped responding"
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
+#~ msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
+#~ msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
 msgstr ""
 
 #: src/components/connections/EndpointProviderCard.jsx
@@ -12781,6 +12793,14 @@ msgstr ""
 
 #: src/app/(app)/scheduled/page.jsx
 msgid "Runs it already made stay in the project's activity, and their conversations stay open to you."
+msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model} from your next message"
+msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model}. Change it in Settings → Models"
 msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx

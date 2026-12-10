@@ -93,7 +93,7 @@ describe("the recordings in a folder", () => {
     const tree = ["takes/Demo.MOV", "b-roll/city.mp4", ".duct/audio/abc/piece-000.mp3", "notes.md", "voice.m4a", "takes"];
     const invoke = vi.fn(async (_command, { request }) => {
       // The shell's glob, near enough: a class per letter, `*` crossing folders.
-      const re = new RegExp(`^${request.args.pattern.replace(".", "\\.").replace("*", ".*")}$`);
+      const re = new RegExp(`^${request.args.pattern.replace(/[.\\]/g, "\\$&").replaceAll("*", ".*")}$`);
       return { ok: true, matches: tree.filter((p) => re.test(p)).map((path) => ({ path, is_dir: path === "takes" })), truncated: false };
     });
     const { files, truncated } = await listRecordings("g1", { invoke });

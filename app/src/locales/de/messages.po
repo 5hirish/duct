@@ -2774,8 +2774,8 @@ msgid "Applies from your next message"
 msgstr "Gilt ab deiner nächsten Nachricht"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Applies from your next session"
-msgstr "Gilt ab deiner nächsten Sitzung"
+#~ msgid "Applies from your next session"
+#~ msgstr "Gilt ab deiner nächsten Sitzung"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Applies to"
@@ -3355,6 +3355,10 @@ msgstr "Jedes Tool verbinden"
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
 msgstr "Eigenen Anbieter verbinden"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Brought in a file from your folder"
+msgstr "Eine Datei aus deinem Ordner importiert"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
@@ -4597,6 +4601,10 @@ msgstr "Konnte nicht angewendet werden. Der Fehler steht unter Technische Detail
 msgid "Couldn’t be applied. Nothing was changed."
 msgstr "Konnte nicht angewendet werden. Nichts wurde geändert."
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't bring that file in"
+msgstr "Diese Datei konnte nicht importiert werden"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
 msgstr "Konnte nicht geprüft werden. Versuche es gleich noch einmal."
@@ -5743,8 +5751,12 @@ msgid "Duct's local backend stopped responding"
 msgstr "Ducts lokales Backend reagiert nicht mehr"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
-msgstr "Ducts Wahl für den Job — Schwer für ein Briefing, Standard für ein Follow-up"
+#~ msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
+#~ msgstr "Ducts Wahl für den Job — Schwer für ein Briefing, Standard für ein Follow-up"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
+msgstr "Ducts Empfehlung für die Aufgabe: Heavy für Erkenntnisse und Audits, Standard für Content"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Duct’s servers can’t reach a model on your own computer or network. Give the server a public https address, or run Duct yourself, where any address works."
@@ -12787,6 +12799,14 @@ msgstr "Führt GPT-Modelle mit einem Plan aus, den du bereits bezahlst. Das Anme
 #: src/app/(app)/scheduled/page.jsx
 msgid "Runs it already made stay in the project's activity, and their conversations stay open to you."
 msgstr "Bereits erfolgte Läufe bleiben in der Aktivität des Projekts, und ihre Unterhaltungen bleiben für dich offen."
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model} from your next message"
+msgstr "Läuft ab deiner nächsten Nachricht auf {model}"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model}. Change it in Settings → Models"
+msgstr "Läuft auf {model}. Ändere es unter Einstellungen → Modelle"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Runs on each GitHub release"

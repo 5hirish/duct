@@ -2774,8 +2774,8 @@ msgid "Applies from your next message"
 msgstr "次回のメッセージから適用されます"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Applies from your next session"
-msgstr "次回のセッションから適用されます"
+#~ msgid "Applies from your next session"
+#~ msgstr "次回のセッションから適用されます"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Applies to"
@@ -3355,6 +3355,10 @@ msgstr "任意のツールを連携"
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
 msgstr "独自のプロバイダーを使う"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Brought in a file from your folder"
+msgstr "フォルダーからファイルを取り込みました"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
@@ -4597,6 +4601,10 @@ msgstr "これを適用できませんでした。エラーは技術的詳細に
 msgid "Couldn’t be applied. Nothing was changed."
 msgstr "適用できませんでした。変更はありません。"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't bring that file in"
+msgstr "そのファイルを取り込めませんでした"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
 msgstr "確認できませんでした。しばらくしてからもう一度お試しください。"
@@ -5743,8 +5751,12 @@ msgid "Duct's local backend stopped responding"
 msgstr "Ductのローカルバックエンドが応答を停止しました"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
-msgstr "Ductのジョブ選択 — ブリーフにはヘビー、フォローアップにはスタンダード"
+#~ msgid "Duct's pick for the job — Heavy for a brief, Standard for a follow-up"
+#~ msgstr "Ductのジョブ選択 — ブリーフにはヘビー、フォローアップにはスタンダード"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
+msgstr "Ductの推奨: インサイトと監査にはHeavy、コンテンツにはStandard"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Duct’s servers can’t reach a model on your own computer or network. Give the server a public https address, or run Duct yourself, where any address works."
@@ -12788,6 +12800,14 @@ msgstr "すでに料金を支払っているプランでGPTモデルを実行し
 #: src/app/(app)/scheduled/page.jsx
 msgid "Runs it already made stay in the project's activity, and their conversations stay open to you."
 msgstr "これまでの実行はプロジェクトのアクティビティに残り、その会話も引き続き開けます。"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model} from your next message"
+msgstr "次のメッセージから{model}で実行されます"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "Runs on {model}. Change it in Settings → Models"
+msgstr "{model}で実行されます。設定 → モデルで変更できます"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Runs on each GitHub release"

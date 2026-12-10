@@ -3,7 +3,7 @@
 # The point of this file is that `make check` and the pull-request workflows run
 # the same commands. If they drift, CI is right and this is wrong — fix it here.
 #
-#   make check        everything CI runs on a PR (backend, app, site, desktop, cli, security)
+#   make check        everything CI runs on a PR (backend, app, site, desktop, cli, engine, security)
 #   make check-<area> just that area, while you are working in it
 #   make setup        install dependencies for every area
 #
@@ -12,7 +12,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-backend setup-app setup-site setup-desktop \
-        check check-backend check-app check-site check-desktop check-security check-docs check-cli \
+        check check-backend check-app check-site check-desktop check-security check-docs check-cli check-engine \
         i18n fmt test dump-prompts agent-eval serve-backend serve-app serve-app-api serve-site serve-desktop serve-desktop-local serve-desktop-api clean clean-deep clean-prune
 
 # ---------------------------------------------------------------------------
@@ -52,7 +52,7 @@ setup-desktop: ## Install desktop dependencies (npm + Cargo)
 # the keys: run it with plain `poetry run pytest -m live`.
 NO_ENV_FILE := DUCT_ENV_FILE=/dev/null
 
-check: check-backend check-app check-site check-desktop check-security check-docs check-cli ## Run every check CI runs
+check: check-backend check-app check-site check-desktop check-security check-docs check-cli check-engine ## Run every check CI runs
 	@echo "\n✅ all checks passed"
 
 check-backend: ## Ruff + pytest + rendered prompts (mirrors backend.yml and prompts.yml)
@@ -110,6 +110,13 @@ check-security: ## Secret scan + deep audit (mirrors security-audit.yml)
 
 check-cli: ## getduct CLI tests, offline against fixtures (mirrors cli.yml)
 	cd cli && npm test
+
+check-engine: ## Edit engine tests, rendering through a real ffmpeg (mirrors engine.yml)
+	# The render tests skip themselves without ffmpeg, so a run that could not
+	# render would pass having proved nothing. Fail first instead.
+	@command -v bun >/dev/null || { echo "check-engine needs bun (https://bun.sh)"; exit 1; }
+	@command -v ffmpeg >/dev/null || { echo "check-engine needs ffmpeg on the PATH"; exit 1; }
+	cd engine && bun test test
 
 check-docs: ## Every doc is a dated record or a reference with a current Updated: line (mirrors docs.yml)
 	python3 scripts/check_docs.py
