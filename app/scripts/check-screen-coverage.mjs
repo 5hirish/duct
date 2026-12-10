@@ -51,6 +51,7 @@ const DIALOG_SCREENS = {
   "components/content/CloneFromUrlDialog.jsx": "clone-tiktok",
   "components/content/FormatLibrary.jsx": "format-sheet",
   "app/(app)/projects/page.jsx": "delete-project",
+  "components/editor/NewVideoDialog.jsx": "editor-new",
   // One destructive confirmation stands for all of them (delete-project):
   // they share ui/alert-dialog and its canon row, and differ only in words.
   "components/ProjectMembers.jsx": null,

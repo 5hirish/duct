@@ -48,6 +48,11 @@ crash-reporting = ["reqwest/blocking"]
 # `open_devtools` are compiled in together — gating them on different flags is
 # how you get a menu item that does nothing.
 devtools = ["tauri/devtools"]
+# A WebDriver server inside the app, so a script can click through the real
+# window (desktop/e2e/). macOS has no driver for WKWebView, which is why it
+# lives in the app. It can run any script in a signed-in window, so it is
+# never a default and `src/lib.rs` refuses to compile it into a release build.
+e2e = ["dep:tauri-plugin-wdio-webdriver"]
 
 [dev-dependencies]
 # Real directories for the attached-folder tests (src/folders/).
@@ -99,6 +104,7 @@ glob = "0.3"
 # A recording's name in the address the player is given (src/media.rs).
 # Already in the tree through tauri.
 percent-encoding = "2"
+tauri-plugin-wdio-webdriver = { version = "1", optional = true }
 
 [target.'cfg(unix)'.dependencies]
 # `killpg`, to stop a render: the helper and the ffmpeg it started share one

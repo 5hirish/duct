@@ -65,6 +65,16 @@ export function loadPreferences() {
   }
 }
 
+/**
+ * The composer's dials as a message carries them: the tier and the effort that
+ * answer it (backend/agents/core/dials.py). On every message of every agent,
+ * so a dial moved in the middle of a chat counts from the next one.
+ */
+export function messageDials() {
+  const { tier, thinking } = loadPreferences();
+  return { tier: tier || "", thinking: thinking || "" };
+}
+
 export function savePreferences(prefs) {
   const value = JSON.stringify(prefs);
   localStorage.setItem(PREFS_KEY, value);

@@ -805,8 +805,9 @@ def resolve_job_run(
                 break
         # The operator's GENERATE_MODEL still applies to the operator's own
         # provider when the caller sent no map of their own — the same
-        # precedence ``resolve_run_model`` gives it.
-        if not tier_map and cfg.generate_model and provider_of(cfg.generate_model) is provider:
+        # precedence ``resolve_run_model`` gives it. Not over a tier the person
+        # picked: that dial would move and the model would not.
+        if override is None and not tier_map and cfg.generate_model and provider_of(cfg.generate_model) is provider:
             model = resolve_engine_model(engine, provider, cfg.generate_model)
     else:
         # Keys first, the caller's own before saved ones; the instance's Ollama
@@ -818,7 +819,11 @@ def resolve_job_run(
         if not ordered:
             raise ProviderKeyRequired(ENGINE_DEFAULT_PROVIDER[engine])
         provider = ordered[0]
-        wanted = JOB_TIER.get(job)
+        # The person's tier first, on the vendor they hold a key for. This read
+        # the job's alone until 2026-12-10, so for everyone on one key that is
+        # not Google's, with no saved map, Heavy, Standard and Light all ran
+        # the same model.
+        wanted = override or JOB_TIER.get(job)
         picked = PROVIDER_TRIPLES.get(provider, {}).get(wanted) if wanted else None
         model = resolve_engine_model(engine, provider, picked.value if picked else None)
         tier = wanted.value if (picked and wanted) else ""

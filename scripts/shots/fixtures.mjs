@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import * as story from "../../app/src/lib/__fixtures__/solo-story.mjs";
 import * as content from "./routes/content.mjs";
+import * as editor from "./routes/editor.mjs";
 import * as library from "./routes/library.mjs";
 import * as onboarding from "./routes/onboarding.mjs";
 import * as settings from "./routes/settings.mjs";
@@ -359,7 +360,14 @@ export const SHOWCASE = Object.freeze({
   artifactId: library.SHOWCASE_ARTIFACT_ID,
   // Posted, with synced numbers and a review score (routes/content.mjs).
   postedPostId: "post_1",
+  // Editor Studio: a cut list waiting for review, and one applied and rendered.
+  editorVideoId: editor.PROPOSED_ID,
+  editorRenderedId: editor.RENDERED_ID,
 });
+
+// The desktop shell's answers for Editor Studio's screens: the attached folder
+// and what is in it (design/tools/screens.mjs `desktopShell`).
+export const EDITOR_SHELL = editor.SHELL;
 
 // What the app asks the backend for, answered from the story so every screen
 // draws Solo's week rather than an empty state. Each area's routes live in
@@ -368,6 +376,7 @@ export const SHOWCASE = Object.freeze({
 export function routes() {
   return {
     ...content.routes(story),
+    ...editor.routes(story),
     ...library.routes(story),
     ...onboarding.routes(story),
     ...settings.routes(story),

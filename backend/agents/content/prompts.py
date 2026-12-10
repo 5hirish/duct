@@ -38,7 +38,7 @@ from agents.content.design import DESIGN_FONT_NAMES
 from agents.content.plan_period import MAX_PLAN_DAYS
 from agents.content.schema import MAX_PERSONA_REACTIONS
 from agents.content.platform_guides import render_channel_guides
-from agents.content.text_prompts import text_post_user_prompt, text_system_prompt
+from agents.content.text_prompts import TEXT_ORCHESTRATOR_BASE_PROMPT, text_post_user_prompt, text_system_prompt
 from agents.content.voice_rules import render_voice_stanza
 
 if TYPE_CHECKING:
@@ -1778,12 +1778,18 @@ def project_data_section() -> str:
     return "\n\n".join(part for part in (_PROJECT_DATA_RULES, catalog, notes) if part)
 
 
+def text_draft(mode: RunMode, channel=None) -> bool:
+    """A draft whose post is words: it runs on the text base."""
+    return mode == "draft_post" and bool(getattr(channel, "text_first", False))
+
+
 def build_orchestrator_system_prompt(
     brand: ContentBrandContext,  # noqa: ARG001 — accepted for backwards-compat; brand goes in user msg
     mode: RunMode,
     channel=None,
     *,
     vision: bool = True,
+    chat: bool = False,
 ) -> str:
     """Compose the orchestrator's system prompt.
 
@@ -1792,22 +1798,41 @@ def build_orchestrator_system_prompt(
     per-provider vision note vary. Brand context lives in the first user
     message instead of here, so the cached prefix doesn't get invalidated by
     every new project.
+
+    ``chat`` is a session with a person in it (``agents/content/chat.py``): it
+    sizes its work to the message and loads its rare tools on request. Off,
+    which is every scheduled run, the prompt is the base to the byte.
     """
+    from agents.content.chat import chat_base
     from agents.core.persona import with_confidentiality
     from agents.core.prompts import MEMORY_DISCIPLINE
     # A text channel drafts on its own base: nothing in the visual playbook
     # (slides, image discipline) applies to a post that is words. A plan stays
     # on the visual base, which knows a day can be bound for a text channel.
-    if mode == "draft_post" and getattr(channel, "text_first", False):
+    if text_draft(mode, channel):
+        base = chat_base(TEXT_ORCHESTRATOR_BASE_PROMPT, mode, text=True) if chat else TEXT_ORCHESTRATOR_BASE_PROMPT
         return with_confidentiality(
-            f"{text_system_prompt(channel.playbook)}\n\n{project_data_section()}\n\n{MEMORY_DISCIPLINE}"
+            f"{text_system_prompt(channel.playbook, base=base)}\n\n{project_data_section()}\n\n{MEMORY_DISCIPLINE}"
         )
     tail = f"{_channel_directive(channel, mode)}\n\n{_mode_tail(mode)}"
     if not vision:
         tail = f"{NO_VISION_DIRECTIVE}\n\n{tail}"
-    return with_confidentiality(
-        f"{ORCHESTRATOR_BASE_PROMPT}\n\n{project_data_section()}\n\n{MEMORY_DISCIPLINE}\n\n{tail}"
+    base = chat_base(ORCHESTRATOR_BASE_PROMPT, mode) if chat else ORCHESTRATOR_BASE_PROMPT
+    return with_confidentiality(f"{base}\n\n{project_data_section()}\n\n{MEMORY_DISCIPLINE}\n\n{tail}")
+
+
+def chat_toolsets(mode: RunMode, channel=None) -> dict[str, tuple[tuple[str, ...], str]]:
+    """The sets a live chat loads on request: name to its tools' names and the
+    guidance ``LoadTools`` answers with. The other half of ``chat=True``
+    above, from the same two facts, so the index and the tools agree."""
+    from agents.content.chat import toolset_guidance, toolsets_for
+
+    text = text_draft(mode, channel)
+    guidance = toolset_guidance(
+        TEXT_ORCHESTRATOR_BASE_PROMPT if text else ORCHESTRATOR_BASE_PROMPT,
+        mode, text=text, visual_base=ORCHESTRATOR_BASE_PROMPT,
     )
+    return {name: (tools, guidance[name]) for name, tools in toolsets_for(mode, text=text).items()}
 
 
 def _series_example(brand: ContentBrandContext) -> str:
@@ -2835,6 +2860,7 @@ __all__ = [
     "REVIEW_POST_PROMPT",
     "build_clone_user_prompt",
     "build_orchestrator_system_prompt",
+    "chat_toolsets",
     "build_plan_user_prompt",
     "build_post_user_prompt",
     "build_reference_diagnosis_prompt",

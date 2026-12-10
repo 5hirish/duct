@@ -151,6 +151,12 @@ jobs:
         working-directory: desktop/src-tauri
         run: cargo check --lib --locked --features crash-reporting
 
+      # Only `npm run build:e2e` compiles this, on somebody's Mac, so a change
+      # that breaks it would be found by whoever next wants the tests.
+      - name: cargo check (e2e)
+        working-directory: desktop/src-tauri
+        run: cargo check --lib --locked --features e2e
+
       - name: cargo test
         working-directory: desktop/src-tauri
         run: cargo test --lib --locked

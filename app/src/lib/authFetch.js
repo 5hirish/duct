@@ -265,19 +265,33 @@ export function endSessionIfUnauthorized(res) {
   return true;
 }
 
-/** Backend error detail, or a status-shaped fallback when the body is not ours. */
+/**
+ * Backend error detail, or a status-shaped fallback when the body is not ours.
+ *
+ * A refusal the page can act on names itself: `detail` is then an object with
+ * a sentence and a code (`{reason, message}` from the editor's 409s, `{code,
+ * error}` from a failed model call). The sentence becomes the message and the
+ * code rides beside it as `reason`, so a caller branches on a name and never
+ * on the status alone or on the words.
+ */
 async function errorDetail(res) {
   try {
-    const body = await res.json();
-    if (typeof body?.detail === "string" && body.detail) return body.detail;
+    const detail = (await res.json())?.detail;
+    if (typeof detail === "string" && detail) return { message: detail };
+    if (detail && typeof detail === "object") {
+      const message = [detail.message, detail.error].find((m) => typeof m === "string" && m);
+      const reason = [detail.reason, detail.code].find((r) => typeof r === "string" && r);
+      if (message) return { message, reason };
+    }
   } catch {
     /* non-JSON error body */
   }
-  return `Server error ${res.status}`;
+  return { message: `Server error ${res.status}` };
 }
 
 /**
- * Always throws. Callers get `error.status` either way: a 401 means the stored
+ * Always throws. Callers get `error.status` either way (and `error.reason`
+ * when the backend named the refusal): a 401 means the stored
  * session no longer resolves to a user on THIS backend, which is a different
  * problem from the request being wrong and has a different fix.
  *
@@ -287,12 +301,13 @@ async function errorDetail(res) {
  * discard the connection they just approved. It explains instead.
  */
 export async function throwForStatus(res, { retireSession = true } = {}) {
-  const detail = await errorDetail(res);
+  const { message, reason } = await errorDetail(res);
   if (retireSession && endSessionIfUnauthorized(res)) {
-    throw new SessionExpiredError(detail, res.status);
+    throw new SessionExpiredError(message, res.status);
   }
-  const error = new Error(detail);
+  const error = new Error(message);
   error.status = res.status;
+  if (reason) error.reason = reason;
   throw error;
 }
 
