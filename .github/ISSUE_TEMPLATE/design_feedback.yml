@@ -31,7 +31,7 @@ body:
         A URL (site or a getduct.ai path), a component name if you know it, or
         a plain description of where in the product this is ("the connectors
         list when a connection fails").
-      placeholder: e.g. site/for-marketers.html, or "ContextRing on the desk view"
+      placeholder: e.g. site/seo-audit.html, or "ContextRing on the desk view"
     validations:
       required: true
 

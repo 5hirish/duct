@@ -154,8 +154,8 @@ primary breakpoint, 640/600 for tool internals. The checkable residue:
 
 ## Accent variants — one override, not a repaint
 
-Landing experiments re-tint the accent (blue on `/for-paid-ads` and the
-tools, green on `/for-organic-growth`, terracotta on `/seo-audit`). Three
+Landing experiments re-tint the accent (blue on the tools, terracotta on
+`/seo-audit`). Three
 strategies coexist today; only one is right:
 
 **Redefine `--orange` and `--orange-h` in the page's inline `<style>` —
@@ -184,13 +184,13 @@ text and 3:1 for large text (≥24px, or ≥18.66px bold) and UI components. So:
 - **Accent-on-white is for display and accents only**: the `h1 em`, big
   serif stat numbers, the `.tag` dash, borders, icons — large or non-text
   uses that clear 3:1.
-- **Never for body-size text.** `.prose a` (16px links), `.uc-link`,
-  `.feat-label`, `.aud-badge` all fail today. Body links become navy text
-  with the accent underline, or use a darkened text-safe accent token that
-  measures ≥4.5:1. (The tools pages' blue is ~5.2:1 — accidentally the most
-  accessible accent on the site; the brand orange needs the same courtesy.)
-- **The `.stats` band fails outright** — 13px labels at 70%-alpha white on
-  orange is ≈2.2:1. Fix: full-opacity white, larger/bolder, or a navy band.
+- **Body-size accent text, and any fill under a white label, use `--orange-ink`**:
+  buttons, badges, the hero pill, `.tag`, `.prose a`. For the orange it is
+  `#C24600`, 5.0:1 on white and 4.7:1 on the off-white bands. `duct.css`
+  derives it from `--orange`, so a page that sets its own accent gets a
+  matching ink from that one line. `axe` on 22 page types holds it (2026-12-09).
+- **On a navy band the bright `--orange` is the readable one** (5.8:1); the
+  ink drops to 3.5:1 there.
 - **Amber badges** (`#c9a84c` on `#fff7e6` ≈2.1:1) need darker ink.
 - Status colors keep their meaning: green = good movement, amber = soon/
   waiting, red = negative — always paired with a non-color cue (WCAG 1.4.1).
@@ -224,8 +224,9 @@ Rules, checkable in review:
 - **The founder test**: would you say it out loud? "Join growth
   intelligence beta" fails it; "That's me — download Duct ↓" (the
   site's best CTA — canonical for audience-fit sections) passes.
-- **Don't reuse a headline template thrice.** The three `for-*` pages run
-  "Built for X who *move fast*" with a swapped noun — the third copy of a
+- **Don't reuse a headline template thrice.** The three `for-*` pages
+  (retired in #708) ran "Built for X who *move fast*" with a swapped noun —
+  the third copy of a
   headline is a template, and templates read as generated. Each experiment
   earns its own line.
 - **First two words carry the meaning** (NN/g): "Google Ads settings",
@@ -248,7 +249,7 @@ Rules, checkable in review:
   the words — concise text is the most measurable usability win there is
   (NN/g), and visitors read ~28% of them.
 - **Break the uniform grid.** The home page runs four consecutive
-  equal-cell grids and the `for-*` pages three more; nothing is ever
+  equal-cell grids; nothing is ever
   featured, sized up, or pulled out of line. Slop reads as "every element
   the same weight" — give each page one deliberately heavier element (the
   hero brief-card mock is the model) and let one card in a grid be wider
@@ -382,10 +383,11 @@ the *landing-page* tells:
 - **Accent strategy**: `for-organic-growth.html`'s `--green` + ~35 hand
   overrides → the one-line `--orange` override.
 - **Token splits to make**: `--brand` (fixed, logo dot/favicon) vs the
-  overridable accent; a text-safe accent (≥4.5:1) for links and labels;
-  the success green `#1a9e5c` currently invented inline in `duct.js`.
-- **Contrast fixes**: `.stats` band labels, accent-colored body links,
-  `.tag-soon`/amber badges (11px is the floor now; nothing sits at 10px).
+  overridable accent; the success green `#1a9e5c` currently invented inline
+  in `duct.js`. (The text-safe accent exists: `--orange-ink`.)
+- **Contrast fixes left**: `.tag-soon`/amber badges; the `for-*` pages'
+  `.marquee` words (1.75:1); `for-organic-growth`'s green under white (3.4:1);
+  the audit page's nav badge (4.3:1). 11px is the floor; nothing sits at 10px.
 - **Focus-visible styles exist only in `demo.css`** — `.btn`, nav links,
   `.faq-q`, cards all ride the UA default, which is invisible on orange.
 - **`.reveal` without JS**: `@media (scripting: none)` now shows every
