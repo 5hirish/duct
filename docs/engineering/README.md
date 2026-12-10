@@ -1,6 +1,6 @@
 # Engineering
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 How Duct is built, by what you want to do. References are kept current;
 dated records are frozen on the day they were written (the rule is in
@@ -26,6 +26,7 @@ dated records are frozen on the day they were written (the rule is in
 | Run Claude Code in the cloud against this repo | [Claude Code on the web](claude-code-on-the-web.md) |
 | Add a skill or plugin, edit an MCP or editor config, or debug the local stack | [Agent setup](agent-setup.md) |
 | Ship a desktop release, or change release CI: signing, updater, installer names | [Desktop release](desktop-release.md) |
+| Click through the real desktop window by script, and check that switching model mid-chat works | [Testing the desktop window](desktop-e2e.md) |
 | Debug the desktop shell: crash reports, E0463, the sidecar build | [Desktop debugging](desktop-debugging.md) |
 | Change an app route: what each one does and why | [App routes](app-routes.md) |
 | Change an agent workspace in the app: protocol, composer, document pane, transcript | [App agent workspace](app-agent-workspace.md) |

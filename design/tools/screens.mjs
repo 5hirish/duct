@@ -81,7 +81,7 @@ const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript
     folder_grants: () => [{ grant_id: folder.grant_id, name: folder.name, available: true, last_used: 1 }],
     get_provider_key: ({ provider }) => (provider === "openrouter" ? "story" : ""),
     device_call: ({ request }) => {
-      const pattern = new RegExp(`^${String(request.args?.pattern || "").replace(/\./g, "\\.").replace(/\*/g, ".*")}$`);
+      const pattern = new RegExp(`^${String(request.args?.pattern || "").replace(/[.\\]/g, "\\$&").replaceAll("*", ".*")}$`);
       const dated = (path) => (request.args?.stat && looks[path] ? { size: looks[path].size, modified: Date.now() - looks[path].minutesAgo * 60_000 } : {});
       return { ok: true, matches: recordings.filter((path) => pattern.test(path)).map((path) => ({ path, is_dir: false, ...dated(path) })), truncated: false };
     },
