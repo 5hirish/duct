@@ -94,6 +94,12 @@ export default function SplitWorkspace({
   // adopted in an effect rather than in the initializer: a localStorage read
   // during render disagrees with the prerendered markup.
   const [rightCollapsed, setRightCollapsed] = useState(false);
+  // The split eases when the right pane comes or goes (a document arrives,
+  // the fold button), never while a hand is on the divider, where a lagging
+  // pane reads as broken, and not on the first frames, where the stored
+  // ratio is adopted and nothing has moved for the person.
+  const [dragging, setDragging] = useState(false);
+  const [settled, setSettled] = useState(false);
   const containerRef = useRef(null);
   const collapsedFrom = useRef(null); // where Enter should restore to
 
@@ -108,6 +114,18 @@ export default function SplitWorkspace({
       // storage unavailable (private mode, embedded webview) — keep the default
     }
   }, [storageKey, collapsedKey]);
+
+  useEffect(() => {
+    // Two frames: the stored ratio lands on the first, unanimated.
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
 
   const toggleRight = useCallback(() => {
     setRightCollapsed((prev) => {
@@ -149,6 +167,7 @@ export default function SplitWorkspace({
     e.preventDefault();
     // Capture keeps the drag alive over the iframes in the right pane.
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    setDragging(true);
     // The cursor has to persist while the pointer is over other elements, and
     // text must stop selecting under a drag that started on the handle.
     document.body.style.cursor = "col-resize";
@@ -163,6 +182,7 @@ export default function SplitWorkspace({
 
   function endDrag(e) {
     e.currentTarget.releasePointerCapture?.(e.pointerId);
+    setDragging(false);
     document.body.style.cursor = "";
     document.body.style.userSelect = "";
   }
@@ -216,7 +236,7 @@ export default function SplitWorkspace({
           id={`${storageKey}-left`}
           className={`@container ${mobilePane === "left" ? "flex" : "hidden"} w-full flex-col overflow-hidden border-r border-border/60 @xl/split:flex ${
             rightCollapsed || rightEmpty ? "@xl/split:w-full" : "@xl/split:w-[var(--split)] @xl/split:min-w-[17.5rem]"
-          }`}
+          } ${settled && !dragging ? "transition-[width] duration-200 ease-out motion-reduce:transition-none" : ""}`}
         >
           {left}
         </div>
@@ -278,10 +298,14 @@ export default function SplitWorkspace({
           </button>
         </div>
 
-        {/* Right pane — toggled when narrow, split once both fit. Single mount. */}
+        {/* Right pane — toggled when narrow, split once both fit. Single mount.
+            It slides in rather than appearing: an animation restarts each
+            time `display` leaves `none`, so a document arriving, the fold
+            button and the narrow tab all get it without a state of its own.
+            The chat beside it eases to its new width (the left pane above). */}
         <div
           id={`${storageKey}-right`}
-          className={`@container ${mobilePane === "right" ? "flex" : "hidden"} min-w-0 flex-1 flex-col overflow-hidden ${
+          className={`@container ${mobilePane === "right" ? "flex" : "hidden"} min-w-0 flex-1 flex-col overflow-hidden animate-in fade-in-0 slide-in-from-right-4 duration-200 ease-out ${
             // Collapsing is a desktop affordance only: on mobile the panes are
             // already one at a time, so hiding this one there would leave the
             // segmented control pointing at nothing.

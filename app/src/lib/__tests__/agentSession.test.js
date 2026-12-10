@@ -328,6 +328,26 @@ describe("answering a pause", () => {
     expect(s.messages.at(-1)).toMatchObject({ role: Row.SEND_ERROR });
   });
 
+  it("keeps the answered card in the transcript, with what was chosen", () => {
+    const answers = { "Which goal?": "Signups" };
+    const s = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers, at: 5000 });
+    expect(s.pauses).toEqual([]);
+    expect(s.messages.at(-1)).toEqual({ role: Row.PAUSE_ANSWER, pause, answers, at: 5000 });
+  });
+
+  it("keeps a skip too: an empty answer is still an answer", () => {
+    const s = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers: {} });
+    expect(s.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, answers: {} });
+  });
+
+  it("takes the answered row back out when the answer could not be sent", () => {
+    const sent = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause, answers: { q: "a" } });
+    const s = reduceAgentSession(sent, { type: Action.ANSWER_FAILED, pause, error: "offline" });
+    expect(s.pauses).toEqual([pause]);
+    expect(s.messages.some((m) => m.role === Row.PAUSE_ANSWER)).toBe(false);
+    expect(s.messages.at(-1)).toMatchObject({ role: Row.SEND_ERROR });
+  });
+
   it("stays waiting if PIPELINE_FINISHED lands while a card is up", () => {
     const s = replayEvents([{ event: AgentEvent.PIPELINE_FINISHED }], parked);
     expect(s.phase).toBe(Phase.QUESTIONS);
@@ -663,6 +683,15 @@ describe("input while the agent is busy", () => {
     expect(s.phase).toBe(Phase.CHATTING);
     expect(s.isAgentTyping).toBe(true);
     expect(s.messages.at(-1).queued).toBe(false);
+  });
+
+  it("TURN_STARTED puts an idle chat back to work and leaves a busy one alone", () => {
+    const ready = replayEvents([{ event: AgentEvent.PIPELINE_FINISHED }], working);
+    const woken = replayEvents([{ event: AgentEvent.TURN_STARTED }], ready);
+    expect(woken.phase).toBe(Phase.CHATTING);
+    expect(woken.isAgentTyping).toBe(true);
+    expect(woken.messages).toEqual(ready.messages);
+    expect(replayEvents([{ event: AgentEvent.TURN_STARTED }], working)).toEqual(working);
   });
 
   it("a failed send hands the text back rather than leaving it looking sent", () => {

@@ -56,6 +56,12 @@ export const CONNECTOR_NAMES = {
   compatible: msg`Bring your own provider`,
 };
 
+/** A connector's name in the interface language, or its id where the map has
+ *  none: for a card that knows which connector but was not handed its label. */
+export function connectorLabel(i18n, id) {
+  return CONNECTOR_NAMES[id] ? i18n._(CONNECTOR_NAMES[id]) : id || "";
+}
+
 function Img({ src, alt, className }) {
   const { i18n } = useLingui();
   return <img src={src} alt={i18n._(alt)} width="24" height="24" loading="lazy" decoding="async" className={className} />;
