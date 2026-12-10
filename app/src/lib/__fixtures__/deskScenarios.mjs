@@ -69,11 +69,47 @@ export function thread(now, over = {}) {
   };
 }
 
+/** A schedule as GET /user/schedules returns it; `inDays` is its next run. */
+export function schedule(now, over = {}) {
+  const { inDays = 2, ...rest } = over;
+  return {
+    id: id("s"), job: "insights.refresh_report", name: "Weekly spend brief", cadence: "weekly",
+    enabled: true, running: false, next_run_at: new Date(now + inDays * DAY).toISOString(),
+    last_run_at: null, ...rest,
+  };
+}
+
+export function artifact(now, over = {}) {
+  const { daysAgo = 1, ...rest } = over;
+  return { id: id("d"), title: "Spend brief", kind: "brief", content_type: "text/markdown", pinned: false, created_at: iso(now, daysAgo), ...rest };
+}
+
 const activity = (now, daysAgo) => [
   { id: id("a"), category: "check", action: "checked_ga4", summary: "", source: "auto", created_at: iso(now, daysAgo) },
 ];
 
-const base = () => ({ memories: [], conversations: [], artifacts: [], activity: [], changeSets: [], sourceCount: 2 });
+const base = () => ({ memories: [], conversations: [], artifacts: [], activity: [], changeSets: [], schedules: [], sourceCount: 2 });
+
+// What Duct does next and what it has done, for the Home scenarios: a thread
+// being answered, a weekly run, a watch; a brief, an applied change, a result.
+const homeNext = (now) => ({
+  conversations: [thread(now, { daysAgo: 0.01, run_status: "running", title: "How did signups and activation do this month?" })],
+  schedules: [
+    schedule(now, { inDays: 4, name: "Weekly spend brief" }),
+    schedule(now, { inDays: 1, name: "", job: "content.plan_from_work" }),
+    schedule(now, { enabled: false, name: "Paused schedule — never shown", next_run_at: null }),
+  ],
+  memories: [memory(now, { kind: "watch", title: "Rage clicks on the Connect bank screen", daysAgo: 2 })],
+});
+const homeDone = (now) => ({
+  artifacts: [artifact(now, { daysAgo: 0.03, title: "Spend brief · 8–14 Sep 2026" })],
+  changeSets: [changeSet(now, { status: "applied", daysAgo: 1, title: "Count connect_bank as a key event in Analytics" })],
+  memories: [memory(now, { kind: "outcome", title: "Organic clicks up 21% since the title rewrites", daysAgo: 2 })],
+});
+const merge = (...parts) => parts.reduce((d, p) => {
+  for (const [k, v] of Object.entries(p)) d[k] = Array.isArray(v) ? [...(d[k] || []), ...v] : v;
+  return d;
+}, base());
 
 /**
  * The named situations. Each says what it holds the page to; the preview
@@ -83,13 +119,13 @@ export const DESK_SCENARIOS = [
   {
     id: "first-check",
     title: "First check running",
-    expect: "Headline says Duct is looking; no lead, no rows; the working count sits in the header.",
+    expect: "Headline says Duct is looking; no Needs you; the thread is Up next, writing, with a spinning ring.",
     build: (now) => ({ ...base(), conversations: [thread(now, { daysAgo: 0, run_status: "running", title: "Check our Google Search performance" })] }),
   },
   {
     id: "one-thing",
     title: "One thing waits",
-    expect: "One lead item, nothing under it; two notes below.",
+    expect: "One lead item, nothing under it; the goal and the metric stay on the memory page, so Up next says nothing is scheduled and nothing is done.",
     build: (now) => ({
       ...base(),
       activity: activity(now, 0.2),
@@ -103,7 +139,7 @@ export const DESK_SCENARIOS = [
   {
     id: "busy",
     title: "Forty things at once",
-    expect: "Exactly one lead and four rows, then a count of the rest; three notes; the page is no taller than with five.",
+    expect: "Exactly one lead and four rows, then one row counting the rest; Up next shows three of the five watches; the page is no taller than with five.",
     build: (now) => {
       const d = { ...base(), activity: activity(now, 0.1) };
       for (let i = 0; i < 12; i += 1) d.memories.push(memory(now, { kind: "incident", title: `${TITLES.sentence[i % 5]} (${i + 1})`, importance: 3 + (i % 7), daysAgo: (i % 10) + 0.5 }));
@@ -115,8 +151,8 @@ export const DESK_SCENARIOS = [
   },
   {
     id: "all-clear",
-    title: "All clear, with notes",
-    expect: "Calm headline; no lead, no rows; the notes are the page.",
+    title: "All clear, a watch and a result",
+    expect: "Calm headline; no Needs you; the watch is Up next and the result is done; the metric is not on Home.",
     build: (now) => ({
       ...base(),
       activity: activity(now, 0.1),
@@ -130,7 +166,7 @@ export const DESK_SCENARIOS = [
   {
     id: "all-clear-empty",
     title: "All clear, nothing to say",
-    expect: "The all-caught-up mosaic; nothing else.",
+    expect: "Calm headline; Up next says nothing is scheduled and offers a brief; no What's done.",
     build: (now) => ({ ...base(), activity: activity(now, 0.1), conversations: [thread(now, { daysAgo: 0.1, title: "What changed this week?" })] }),
   },
   {
@@ -175,7 +211,7 @@ export const DESK_SCENARIOS = [
   {
     id: "repeats",
     title: "The same fact, said three ways",
-    expect: "One row marked ×3; one thread marked ×2; the two session figures stay two notes because their numbers differ.",
+    expect: "One row marked ×3; one thread marked ×2.",
     build: (now) => ({
       ...base(),
       activity: activity(now, 0.1),
@@ -202,6 +238,63 @@ export const DESK_SCENARIOS = [
     }),
   },
 ];
+
+// Home's three lists (needs you, up next, what's done), as the canvas drew them.
+DESK_SCENARIOS.push(
+  {
+    id: "home-busy",
+    title: "Home: two need you, three next, three done",
+    expect: "Needs you 2: the lead card and one row. Up next and What's done side by side from 56rem: Up next 4: Writing (spinning), the plan run tomorrow, the weekly brief (the watch is the fourth, counted), never the paused schedule; Built, Applied, Result, newest first.",
+    build: (now) => merge(
+      { activity: activity(now, 0.05) },
+      homeNext(now),
+      homeDone(now),
+      {
+        changeSets: [changeSet(now, { daysAgo: 0.1, changes: 2, title: "Track the permission dead end" })],
+        conversations: [thread(now, { daysAgo: 0.2, run_status: "paused", title: "Which landing page should the spring campaign use?" })],
+      },
+    ),
+  },
+  {
+    id: "home-many",
+    title: "Home: seven need you",
+    expect: "Needs you 7: the lead and four rows, then “2 more waiting · See all 7” as the card's last row, which opens the rest in place (they are not all change sets).",
+    build: (now) => merge(
+      { activity: activity(now, 0.05) },
+      homeNext(now),
+      homeDone(now),
+      {
+        changeSets: [0.1, 0.4].map((daysAgo, i) => changeSet(now, { daysAgo, changes: i + 1, title: ["Track the permission dead end", "Exclude 4 low-intent search terms"][i] })),
+        conversations: [0.2, 0.3].map((daysAgo, i) => thread(now, { daysAgo, run_status: i ? "failed" : "paused", title: TITLES.typed[i] })),
+        memories: [0.5, 0.6, 0.8].map((daysAgo, i) => memory(now, { kind: "incident", daysAgo, title: TITLES.sentence[i + 1] })),
+      },
+    ),
+  },
+  {
+    id: "home-quiet",
+    title: "Home: nothing needs you, nothing scheduled",
+    expect: "“Nothing needs you right now.” No Needs you section. Up next is one line and “Schedule a brief”; What's done shows the applied change and the result.",
+    build: (now) => merge(
+      { activity: activity(now, 0.1) },
+      {
+        changeSets: [changeSet(now, { status: "applied", daysAgo: 1, title: "Count connect_bank as a key event in Analytics" })],
+        memories: [memory(now, { kind: "outcome", title: "Organic clicks up 21% since the title rewrites", daysAgo: 2 })],
+      },
+    ),
+  },
+  {
+    id: "home-first-week",
+    title: "Home: first week, nothing done yet",
+    expect: "One lead, no rows. Up next shows the weekly brief; What's done is not drawn at all.",
+    build: (now) => merge(
+      { activity: activity(now, 0.1) },
+      {
+        memories: [memory(now, { kind: "incident", daysAgo: 0.3, title: "Two key events were renamed mid-week in GA4" })],
+        schedules: [schedule(now, { inDays: 3, name: "Weekly spend brief" })],
+      },
+    ),
+  },
+);
 
 export function deskScenario(scenarioId, { now = Date.now() } = {}) {
   const s = DESK_SCENARIOS.find((x) => x.id === scenarioId);
@@ -237,7 +330,7 @@ export function randomDesk(seed, { now = Date.now() } = {}) {
   const size = pick([0, 1, 2, 5, 12, 40, 300]);
   const age = () => pick([0, 0.1, 1, 3, 10, 20, 45, 120]) * (0.5 + r());
   const d = {
-    memories: [], conversations: [], artifacts: [], changeSets: [],
+    memories: [], conversations: [], artifacts: [], changeSets: [], schedules: [],
     activity: r() < 0.8 ? activity(now, age()) : [],
     sourceCount: r() < 0.85 ? Math.ceil(r() * 6) : 0,
   };
@@ -255,8 +348,12 @@ export function randomDesk(seed, { now = Date.now() } = {}) {
         value: r() < 0.3 ? { value: Math.round(r() * 1e6) / 100, unit: pick(["", "USD", "%"]), delta: r() - 0.5 } : {},
         source_refs: r() < 0.4 ? [{ connector: pick(["ga4", "gsc", "google_ads", "stripe", "not_a_connector"]) }] : [],
       }));
+    } else if (roll < 0.7) {
+      d.changeSets.push(changeSet(now, { status: pick(["proposed", "approved", "applying", "applied", "partial", "rejected"]), daysAgo: age(), changes: Math.floor(r() * 9), title: pick(ALL_TITLES) }));
     } else if (roll < 0.75) {
-      d.changeSets.push(changeSet(now, { status: pick(["proposed", "approved", "applying", "applied"]), daysAgo: age(), changes: Math.floor(r() * 9), title: pick(ALL_TITLES) }));
+      d.schedules.push(schedule(now, { inDays: r() * 10, enabled: r() < 0.8, running: r() < 0.1, name: r() < 0.5 ? pick(ALL_TITLES) : "", ...(r() < 0.1 ? { next_run_at: null } : {}) }));
+    } else if (roll < 0.8) {
+      d.artifacts.push(artifact(now, { daysAgo: age(), title: pick(ALL_TITLES) }));
     } else {
       d.conversations.push(thread(now, {
         status: pick(["active", "active", "archived"]),

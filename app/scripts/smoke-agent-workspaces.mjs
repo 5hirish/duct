@@ -97,6 +97,33 @@ await page.waitForTimeout(400);
 await shot("insights-5-mobile");
 await page.setViewportSize({ width: 1360, height: 860 });
 
+// ---------------------------------------------------------------- canvas
+// The same insights session under a row of tabs. A blank tab creates nothing
+// until Start; the tab on screen marks itself "Needs you" while its question
+// is open; leaving it for a second tab and coming back resumes the thread by
+// id, card and all, without asking the question again.
+await page.evaluate(() => sessionStorage.clear());
+await page.goto(`${APP}/canvas?project=p1`);
+await page.getByRole("heading", { name: "What should this session get done?" }).waitFor({ timeout: 30000 });
+await page.getByLabel("What should this session get done?").fill("why did CPA jump?");
+await page.getByRole("button", { name: "Start" }).click();
+await page.getByText("Which goal matters most?", { exact: true }).waitFor({ timeout: 30000 });
+await page.getByRole("tab", { name: /Needs you/ }).waitFor({ timeout: 10000 });
+console.log("canvas: session started from a blank tab, marked as needing you; status:", await status());
+await shot("canvas-1-needs-you");
+
+await page.getByRole("button", { name: "New session" }).click();
+await page.getByRole("heading", { name: "What should this session get done?" }).waitFor({ timeout: 10000 });
+await page.getByRole("tab").first().click();
+await page.getByText("Which goal matters most?", { exact: true }).waitFor({ timeout: 30000 });
+await page.getByRole("radio", { name: "Signups", exact: true }).click();
+await page.getByRole("button", { name: /Continue/ }).click();
+await page.getByText("I proposed two changes above.").waitFor({ timeout: 30000 });
+// The brief the session wrote is a frame on the board.
+await page.getByRole("heading", { name: "Signups brief" }).waitFor({ timeout: 15000 });
+console.log("canvas: second tab and back, answered, brief on the board; status:", await status());
+await shot("canvas-2-board");
+
 // ---------------------------------------------------------------- content
 await page.goto(`${APP}/content/sessions/new`);
 await page.getByText("Here is your plan.").waitFor({ timeout: 30000 });

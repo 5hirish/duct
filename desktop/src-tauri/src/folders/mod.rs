@@ -90,6 +90,7 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
     let result = match request.op.as_str() {
         "ls" => ops::ls(&root, &request.path),
         "read" => ops::read(&root, &request.path, number("offset", 0), number("limit", ops::MAX_LINES)),
+        "bytes" => ops::bytes(&root, &request.path, number("offset", 0) as u64, number("limit", ops::MAX_READ_BYTES)),
         "write" => match ops::write(&root, &request.path, text("content")) {
             Ok(rel) => {
                 made = Some(rel);
@@ -106,7 +107,6 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
             args.get("replace_all").and_then(Value::as_bool).unwrap_or(false),
             args.get("approved").and_then(Value::as_bool).unwrap_or(false),
         ),
-        "read_bytes" => ops::read_bytes(&root, &request.path),
         "trash" => ops::trash(&root, &request.path),
         "glob" => ops::glob(&root, &request.path, text("pattern")),
         "grep" => ops::grep(
@@ -118,7 +118,10 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
         ),
         _ => fail(Code::Failed),
     };
-    let _ = store.touch(&grant.id, grants::now(), made);
+    // Every piece of one file after its first is the same use of the folder.
+    if request.op != "bytes" || number("offset", 0) == 0 {
+        let _ = store.touch(&grant.id, grants::now(), made);
+    }
     result
 }
 
@@ -172,6 +175,7 @@ mod tests {
         let store = grants::Store::in_dir(data.path());
         let grant = store.grant(folder.path(), 1).unwrap();
         assert_eq!(run(&store, &request("read", &grant.id, "a.csv", json!({})))["content"], "x");
+        assert_eq!(run(&store, &request("bytes", &grant.id, "a.csv", json!({"offset": 0, "limit": 9})))["data"], "eA==");
         assert_eq!(run(&store, &request("read", "made-up", "a.csv", json!({})))["code"], "revoked");
         assert_eq!(run(&store, &request("rm", &grant.id, "a.csv", json!({})))["code"], "failed");
         assert!(folder.path().join("a.csv").exists());

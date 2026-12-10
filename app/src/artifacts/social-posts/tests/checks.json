@@ -1,0 +1,44 @@
+[
+  {
+    "run": "sample.json",
+    "shows": [
+      "summary",
+      "headline",
+      "posts",
+      "platforms",
+      "referrals",
+      "signals",
+      "actions",
+      "sources"
+    ],
+    "expect": [
+      {
+        "path": "/headline",
+        "length": 4
+      },
+      {
+        "path": "/actions",
+        "length": 1
+      }
+    ]
+  },
+  {
+    "run": "tests/runs/nothing-moved.json",
+    "shows": [
+      "summary",
+      "headline",
+      "sources"
+    ],
+    "hides": [
+      "posts",
+      "platforms",
+      "referrals",
+      "signals",
+      "actions"
+    ]
+  },
+  {
+    "run": "tests/runs/broken.json",
+    "valid": false
+  }
+]

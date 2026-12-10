@@ -1,0 +1,121 @@
+// Thin wrappers around ffmpeg/ffprobe shared by the edit engine.
+import { execFileSync, spawnSync } from "node:child_process";
+import { statSync, writeFileSync } from "node:fs";
+
+export const FFMPEG = process.env.FFMPEG_BIN || "ffmpeg";
+export const FFPROBE = process.env.FFPROBE_BIN || "ffprobe";
+
+export function run(args, { quiet = true } = {}) {
+  const res = spawnSync(FFMPEG, ["-hide_banner", ...(quiet ? ["-loglevel", "error"] : []), "-y", ...args], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  if (res.status !== 0) {
+    const why = res.error ? res.error.message : res.signal ? `signal ${res.signal}` : `exit ${res.status}`;
+    throw new Error(`ffmpeg failed (${why}): ${(res.stderr || "").trim().split("\n").slice(-12).join("\n")}`);
+  }
+  return res.stderr || "";
+}
+
+/** ffmpeg with stderr returned even on success, for filters that report through the log (loudnorm, ebur128). */
+export function runForLog(args) {
+  const res = spawnSync(FFMPEG, ["-hide_banner", "-nostats", ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  if (res.status !== 0) throw new Error(`ffmpeg failed: ${(res.stderr || "").trim().split("\n").slice(-12).join("\n")}`);
+  return res.stderr || "";
+}
+
+export function hasFfmpeg() {
+  return spawnSync(FFMPEG, ["-version"]).status === 0;
+}
+
+/** "30000/1001" | "30" | 30 → { num, den, value } */
+export function parseRate(rate) {
+  if (typeof rate === "number") return { num: rate, den: 1, value: rate };
+  const [n, d = "1"] = String(rate).split("/");
+  const num = Number(n);
+  const den = Number(d);
+  if (!num || !den) throw new Error(`Bad frame rate: ${rate}`);
+  return { num, den, value: num / den };
+}
+
+const probeCache = new Map();
+
+/** Video size, frame rate, duration and audio stream count of a media file. */
+export function probe(path) {
+  const st = statSync(path);
+  const key = `${path}:${st.size}:${st.mtimeMs}`;
+  if (probeCache.has(key)) return probeCache.get(key);
+  const out = execFileSync(
+    FFPROBE,
+    ["-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", path],
+    { encoding: "utf8" },
+  );
+  const json = JSON.parse(out);
+  const video = json.streams.find((s) => s.codec_type === "video");
+  const result = {
+    width: video?.width ?? null,
+    height: video?.height ?? null,
+    rate: video ? video.r_frame_rate : null,
+    duration: Number(json.format?.duration ?? 0),
+    audioStreams: json.streams.filter((s) => s.codec_type === "audio").length,
+  };
+  probeCache.set(key, result);
+  return result;
+}
+
+/** Exact frame count of a file's first video stream (decodes; use on small outputs and in tests). */
+export function countFrames(path) {
+  const out = execFileSync(
+    FFPROBE,
+    ["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", path],
+    { encoding: "utf8" },
+  );
+  return Number(out.trim());
+}
+
+/**
+ * Video encoder arguments.
+ * - "hw": Apple VideoToolbox HEVC (M1 media engine): fast, cool, low memory. macOS only.
+ * - "x264": portable software H.264 (CI, Linux). Default off macOS.
+ * - "draft": fast low-quality H.264 for review renders.
+ * - "youtube": the upload master. H.264 High at CRF 14 (visually lossless), YouTube's recommended closed GOP
+ *   of half the frame rate, 2 B-frames and BT.709 tags; slow, so only for the final render.
+ */
+export function encoderArgs(mode = process.platform === "darwin" ? "hw" : "x264") {
+  switch (mode) {
+    case "hw":
+      return ["-c:v", "hevc_videotoolbox", "-q:v", "65", "-tag:v", "hvc1", "-pix_fmt", "yuv420p"];
+    case "hw-h264":
+      return ["-c:v", "h264_videotoolbox", "-q:v", "65", "-pix_fmt", "yuv420p"];
+    case "draft":
+      return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p"];
+    case "x264":
+      return ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p"];
+    case "youtube":
+      return [
+        "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-profile:v", "high", "-pix_fmt", "yuv420p",
+        "-g", "30", "-bf", "2", "-flags", "+cgop",
+        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+      ];
+    default:
+      throw new Error(`Unknown encoder mode "${mode}" (hw | hw-h264 | x264 | draft | youtube)`);
+  }
+}
+
+let majorVersion = null;
+/** ffmpeg's major version (7+ reads option values from files with `-/option file`). */
+export function ffmpegMajor() {
+  if (majorVersion != null) return majorVersion;
+  const out = spawnSync(FFMPEG, ["-version"], { encoding: "utf8" }).stdout || "";
+  majorVersion = Number(out.match(/ffmpeg version n?(\d+)/)?.[1] ?? 6);
+  return majorVersion;
+}
+
+/**
+ * Arguments that hand ffmpeg a filter graph from a file, so long graphs never hit the command-line
+ * length limit (128 KB per argument on Linux).
+ */
+export function filterGraphArgs(graph, file) {
+  writeFileSync(file, graph);
+  return ffmpegMajor() >= 7 ? ["-/filter_complex", file] : ["-filter_complex_script", file];
+}

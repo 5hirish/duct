@@ -92,6 +92,26 @@ def record_usage_event(
         db.commit()
 
 
+def scope_spend_usd(conversation_id: UUID, scope: str) -> float:
+    """What one conversation has spent on calls of one scope, in dollars.
+
+    The read behind a budget that has to outlive a session: the insights
+    chat's helper cap (``agents/insights/spawn.py``) asks for scope
+    ``helper``. Calls served on a plan count at what they would have cost,
+    as they do against the cap while a session is open, and a call with no
+    known price counts for nothing in both places. Synchronous; call it off
+    the loop.
+    """
+    with next(db_session()) as db:
+        total = db.execute(
+            sa.select(sa.func.coalesce(sa.func.sum(ModelUsage.cost_micros), 0)).where(
+                ModelUsage.conversation_id == conversation_id,
+                ModelUsage.scope == scope,
+            )
+        ).scalar_one()
+    return int(total or 0) / MICROS_PER_USD
+
+
 class UsagePersister:
     """Wraps ``emit`` and records every ``TOKEN_USAGE`` that goes past."""
 

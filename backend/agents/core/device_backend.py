@@ -22,9 +22,10 @@ every path, the scratch space included, and its review has no card in the
 app. A pause re-runs the tool from the top on resume, so everything before
 the question is a read or a refused edit, both harmless twice.
 
-PDFs, decks and spreadsheets come over whole (``read_bytes``) and become text
-through ``service/documents.py``, the readers onboarding uses: capped, tested,
-and kept in memory only for the call. The model reads text, whichever model
+PDFs, decks and spreadsheets come over in pieces (``device.fetch_file``, the
+``bytes`` op Content's pictures and clips use) and become text through
+``service/documents.py``, the readers onboarding uses: capped, tested, and
+kept in memory only for the call. The model reads text, whichever model
 it is.
 
 The folder a call goes to is looked up on the session at call time, not when
@@ -39,8 +40,6 @@ answer with an error rather than block a thread on a loop they cannot reach.
 from __future__ import annotations
 
 import asyncio
-import base64
-import binascii
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -65,11 +64,13 @@ from agents.core.device import (
     EmitFn,
     call_device,
     device_error,
+    fetch_file,
     split_path,
 )
 from agents.core.events import AgentEvent
 from agents.core.lc import bind_tool_lc
 from service.documents import FOLDER_EXTENSIONS, DocumentError, Unreadable, extract_document, kind_of
+from service.documents import MAX_BYTES as MAX_DOCUMENT_BYTES
 
 _SYNC_ONLY = "Attached folders are reached asynchronously; this call path cannot reach them."
 _NO_DELETE = (
@@ -162,13 +163,12 @@ class DeviceBackend(BackendProtocol):
     async def _read_document(self, mount: str, rel: str, offset: int, limit: int) -> ReadResult:
         """A PDF, deck or spreadsheet as numbered lines of text, the same window
         a text read gives."""
-        result = await self._call(DeviceOp.READ_BYTES, mount, rel)
-        if not result.get("ok"):
-            return ReadResult(error=_words(result))
-        try:
-            raw = base64.b64decode(str(result.get("data") or ""), validate=True)
-        except (binascii.Error, ValueError):
-            return ReadResult(error=_words(device_error(DeviceCode.FAILED)))
+        got = await fetch_file(self._session, self._emit, f"{FOLDERS_ROOT}{mount}/{rel}", max_bytes=MAX_DOCUMENT_BYTES)
+        if not got.get("ok"):
+            if got.get("code") == DeviceCode.TOO_LARGE:
+                return ReadResult(error=DOCUMENT_WORDS[Unreadable.TOO_LARGE])
+            return ReadResult(error=_words(got))
+        raw = got["data"]
         try:
             doc = await asyncio.to_thread(extract_document, rel.rsplit("/", 1)[-1], raw, extensions=FOLDER_EXTENSIONS)
         except DocumentError as err:

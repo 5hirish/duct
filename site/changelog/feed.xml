@@ -6,14 +6,14 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 05 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 09:00:00 GMT</lastBuildDate>
 
     <item>
-      <title>Edits that wait for you</title>
-      <link>https://getduct.ai/changelog/#2026-12-05</link>
-      <guid isPermaLink="false">duct-changelog-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
-      <description>Desktop 0.9.0. In the desktop app, Duct now reads the PDFs, Word documents, decks and spreadsheets in a folder you attach, and asks on an approval card before it edits a file it did not make or moves one to the Trash; nothing is ever deleted for good. Carousels go to Instagram at 4:5 and TikTok at 9:16 from one set of slides, short videos can carry their hook on screen, and the SEO audit's report fits on one screen with its five fixes in order. Video on a Gemini key works again on Gemini Omni, and images use Nano Banana 2.1.</description>
+      <title>Posts made for each feed</title>
+      <link>https://getduct.ai/changelog/#2026-12-06</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Content Studio now makes carousels and short video for where they are watched: one set of slides goes to Instagram at 4:5 and to TikTok at 9:16, a clip can carry its words on screen so it reads with the sound off, and a TikTok video is judged on how many viewers are still there at second 3. The SEO audit's report is one screen that says what to do next, growth reports are drawn the same way on every run with the app doing the arithmetic, and video on a Gemini key works again on Gemini Omni. Desktop 0.8.1 finishes a ChatGPT sign-in when the browser's request arrives in pieces.</description>
     </item>
     <item>
       <title>Duct works in your folders</title>

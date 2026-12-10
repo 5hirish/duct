@@ -21,11 +21,12 @@
  * lib/__tests__/agentSession.test.js.
  */
 
+import { markResolved } from "./pins";
 import { msg } from "@lingui/core/macro";
 import { AgentEvent, ErrorCode, PAUSE_EVENTS } from "./agentEvents";
 import { Phase } from "./agentPhase";
 import { StepStatus } from "./agentSteps";
-import { activityFromEvent } from "./toolActivity";
+import { activityFromEvent, withChild } from "./toolActivity";
 
 export const Action = Object.freeze({
   EVENT:          "event",          // an SSE frame
@@ -37,6 +38,7 @@ export const Action = Object.freeze({
   ANSWER_SENT:    "answer_sent",
   ANSWER_FAILED:  "answer_failed",
   APPEND_MESSAGE: "append_message", // an agent-specific row (an image bubble, say)
+  PIN_RESOLVED:   "pin_resolved",   // a comment pin's thread marked done (lib/pins.js)
   STOPPED:        "stopped",
   RECONNECTING:   "reconnecting",
   FAILED:         "failed",
@@ -119,6 +121,7 @@ export const Row = Object.freeze({
   MEMORY_RECALL:   "memory_recall",
   IMAGE:           "image",
   ACTIVITY:        "activity",  // one tool call, shown where it happened
+  PAUSE_ANSWER:    "pause_answer",  // a card the person answered, with what they chose
   NOTICE:          "notice",  // a quiet centred line, or a divider (see Notice)
 });
 
@@ -306,12 +309,18 @@ function addPause(pauses, pause) {
   return upsertBy(pauses, (p) => samePause(p, pause), pause);
 }
 
+/** The transcript without the answered row for this pause. */
+function withoutPauseAnswer(messages, pause) {
+  if (!pause) return messages;
+  return messages.filter((m) => !(m.role === Row.PAUSE_ANSWER && samePause(m.pause, pause)));
+}
+
 // ---------------------------------------------------------------------------
 // Usage
 // ---------------------------------------------------------------------------
 
 /**
- * A tier step-down off PIPELINE_STARTED, or null when the run got what it asked
+ * A tier step-down off PIPELINE_STARTED or MODEL_CHANGED, or null when the run got what it asked
  * for.
  *
  * Null on the happy path is the contract the chip is gated on: transparency
@@ -436,6 +445,11 @@ function reduceEvent(state, event, at = 0) {
       // The model has the message now: the "queued" mark comes off its row.
       return { ...state, messages: releaseQueued(state.messages, event.client_message_id) };
 
+    case AgentEvent.TURN_STARTED:
+      // The agent went back to work without a message (a change was applied on
+      // its card). From READY that is a turn like any other; mid-run it is not news.
+      return state.phase === Phase.READY ? { ...state, phase: Phase.CHATTING, isAgentTyping: true } : state;
+
     case AgentEvent.PIPELINE_STARTED:
       return afterModelSwitch(state, event, {
         ...state,
@@ -445,6 +459,16 @@ function reduceEvent(state, event, at = 0) {
         // arrives, so the working state shows immediately.
         phase: state.phase === Phase.STARTING ? Phase.PIPELINE : state.phase,
       });
+
+    case AgentEvent.MODEL_CHANGED: {
+      // Insights' posture is stepped down for the model, so it moves with it.
+      const { autonomy, autonomy_configured } = event;
+      return afterModelSwitch(state, event, {
+        ...state,
+        started: autonomy ? { ...state.started, autonomy, autonomy_configured } : state.started,
+        tierStepDown: readStepDown(event, at),
+      });
+    }
 
     case AgentEvent.STEP_STARTED:
       return {
@@ -580,6 +604,16 @@ function reduceEvent(state, event, at = 0) {
     case AgentEvent.TOOL_ACTIVITY: {
       const activity = activityFromEvent(event);
       if (!activity?.id) return state;
+      if (activity.parentId) {
+        // A helper's call joins its helper's row. With no such row (an
+        // event that outran it) it is dropped: the helper's answer carries
+        // what it found either way.
+        const at = state.messages.findIndex((m) => m.role === Row.ACTIVITY && m.activity?.id === activity.parentId);
+        if (at < 0) return state;
+        const messages = state.messages.slice();
+        messages[at] = { ...messages[at], activity: withChild(messages[at].activity, activity) };
+        return { ...state, messages };
+      }
       // The same call arrives twice — running, then its verdict — and the
       // card updates in place. The streaming bubble closes first, because a
       // tool runs between sentences: the prose either side of it then stays
@@ -693,6 +727,9 @@ export function reduceAgentSession(state, action) {
         at: action.at || undefined,
         clientId: action.clientId || "",
         queued: busy,
+        // A comment dropped on one part of an artifact carries its address,
+        // so the pin can show its thread (lib/pins.js).
+        ...(action.pin ? { pin: action.pin } : {}),
       };
       return {
         ...state,
@@ -701,6 +738,11 @@ export function reduceAgentSession(state, action) {
         phase: busy ? state.phase : Phase.CHATTING,
         messages: [...withoutTrailingSendError(state.messages), row],
       };
+    }
+
+    case Action.PIN_RESOLVED: {
+      const messages = markResolved(state.messages, action.threadId);
+      return messages === state.messages ? state : { ...state, messages };
     }
 
     case Action.SEND_FAILED: {
@@ -745,9 +787,21 @@ export function reduceAgentSession(state, action) {
     case Action.ANSWER_SENT: {
       const pauses = state.pauses.filter((p) => !samePause(p, action.pause));
       const id = action.pause?.interrupt_id;
+      // The card does not vanish on its answer: it stays in the transcript,
+      // where it was asked, showing what was chosen. A card that disappears
+      // leaves nothing to say the click landed, and a reopened thread draws
+      // the same row from the stored answer (lib/agentHistory.js).
+      const messages =
+        action.pause && action.answers !== undefined
+          ? [
+              ...closeStreaming(withoutPauseAnswer(state.messages, action.pause)),
+              { role: Row.PAUSE_ANSWER, pause: action.pause, answers: action.answers, at: action.at || undefined },
+            ]
+          : state.messages;
       return {
         ...state,
         pauses,
+        messages,
         answered: id ? [...(state.answered || []), id] : state.answered,
         // More cards to answer, or the run resumes: as the pipeline if it has
         // not opened yet, as a chat turn if it has.
@@ -764,7 +818,9 @@ export function reduceAgentSession(state, action) {
         pauses: [action.pause, ...state.pauses.filter((p) => !samePause(p, action.pause))],
         phase: Phase.QUESTIONS,
         messages: [
-          ...state.messages,
+          // The answer never arrived, so the row that said it had comes out
+          // and the card is back, waiting.
+          ...withoutPauseAnswer(state.messages, action.pause),
           // The reason, when there is one, is already a whole sentence (the
           // hook's own, or the provider's); prefixing it made two sentences
           // with two dashes. Without one, the generic line.

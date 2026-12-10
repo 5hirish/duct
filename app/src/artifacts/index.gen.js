@@ -13,7 +13,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "icons": [
         {
           "src": "icons/icon.svg",
@@ -196,7 +196,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "icons": [
         {
           "src": "icons/icon.svg",
@@ -422,6 +422,1535 @@ export const ARTIFACTS = {
       }
     }
   },
+  "duct/artifacts/growth-overview": {
+    "manifest": {
+      "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+      "id": "duct/artifacts/growth-overview",
+      "version": "1.0.0",
+      "title": "Growth overview",
+      "description": "How growth went over a period against the one before, across search, traffic, social posts and signups, with what moved and what to do. Use when someone asks how growth is going overall, or which channel moved.",
+      "author": {
+        "name": "Duct",
+        "handle": "duct"
+      },
+      "license": "AGPL-3.0-only",
+      "goals": [
+        "Weekly active users",
+        "Monthly active customers",
+        "Net new revenue",
+        "Qualified leads",
+        "more growth across channels"
+      ],
+      "icons": [
+        {
+          "src": "icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "display": [
+        "tile",
+        "page"
+      ],
+      "app": {
+        "kind": "layout",
+        "entry": "report.json",
+        "data": "data.schema.json"
+      },
+      "permissions": {
+        "connectors": {
+          "required": [
+            {
+              "anyOf": [
+                "duct/connector/gsc",
+                "duct/connector/ga4",
+                "duct/mcp/posthog",
+                "duct/connector/publishers",
+                "duct/mcp/openseo",
+                "duct/connector/google-ads",
+                "duct/connector/mixpanel"
+              ],
+              "adds": "Any one of search, traffic, posts, product or ads numbers."
+            }
+          ],
+          "optional": []
+        },
+        "model": false,
+        "actions": false
+      },
+      "skills": [
+        {
+          "ref": "skills/fill-growth-overview"
+        }
+      ],
+      "refresh": {
+        "manual": true,
+        "suggestAfter": "P1D",
+        "schedule": null,
+        "compare": "previous"
+      },
+      "sample": "sample.json",
+      "cost": "medium"
+    },
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "headline",
+            "traffic",
+            "channels",
+            "search",
+            "posts",
+            "product",
+            "signals",
+            "actions",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "headline",
+          "component": "KpiStrip",
+          "title": "Headline numbers",
+          "items": {
+            "@path": "/headline"
+          },
+          "when": {
+            "@path": "/headline"
+          }
+        },
+        {
+          "id": "traffic",
+          "component": "Chart",
+          "title": "Visits over the period",
+          "data": {
+            "@path": "/traffic/points"
+          },
+          "unit": {
+            "@path": "/traffic/unit"
+          },
+          "note": {
+            "@path": "/traffic/note"
+          },
+          "source": {
+            "@path": "/traffic/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/traffic/points"
+          }
+        },
+        {
+          "id": "channels",
+          "component": "BarList",
+          "title": "Where visitors came from",
+          "items": {
+            "@path": "/channels/items"
+          },
+          "unit": {
+            "@path": "/channels/unit"
+          },
+          "note": {
+            "@path": "/channels/note"
+          },
+          "source": {
+            "@path": "/channels/source"
+          },
+          "when": {
+            "@path": "/channels/items"
+          },
+          "compare": "total"
+        },
+        {
+          "id": "search",
+          "component": "Table",
+          "title": "Search: queries and pages that moved",
+          "rows": {
+            "@path": "/search/rows"
+          },
+          "note": {
+            "@path": "/search/note"
+          },
+          "source": {
+            "@path": "/search/source"
+          },
+          "columns": [
+            {
+              "field": "item",
+              "title": "Query or page"
+            },
+            {
+              "field": "clicks",
+              "title": "Clicks",
+              "format": "number"
+            },
+            {
+              "field": "clicks",
+              "against": "previous",
+              "title": "Change",
+              "format": "change"
+            },
+            {
+              "field": "impressions",
+              "title": "Impressions",
+              "format": "number"
+            },
+            {
+              "field": "ctr",
+              "title": "CTR",
+              "format": "percent"
+            },
+            {
+              "field": "position",
+              "title": "Position",
+              "format": "decimal"
+            }
+          ],
+          "when": {
+            "@path": "/search/rows"
+          }
+        },
+        {
+          "id": "posts",
+          "component": "BarList",
+          "title": "Posts by views",
+          "items": {
+            "@path": "/posts/items"
+          },
+          "unit": {
+            "@path": "/posts/unit"
+          },
+          "note": {
+            "@path": "/posts/note"
+          },
+          "source": {
+            "@path": "/posts/source"
+          },
+          "when": {
+            "@path": "/posts/items"
+          }
+        },
+        {
+          "id": "product",
+          "component": "KpiStrip",
+          "title": "Product",
+          "items": {
+            "@path": "/product/items"
+          },
+          "when": {
+            "@path": "/product/items"
+          }
+        },
+        {
+          "id": "signals",
+          "component": "SignalList",
+          "title": "What moved",
+          "items": {
+            "@path": "/signals"
+          },
+          "when": {
+            "@path": "/signals"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "ActionList",
+          "title": "What to do next",
+          "items": {
+            "@path": "/actions"
+          },
+          "when": {
+            "@path": "/actions"
+          }
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          }
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://getduct.ai/artifacts/duct/growth-overview/data.schema.json",
+      "title": "One run of the Growth overview report",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "connected",
+        "verdict",
+        "headline",
+        "sources",
+        "could_not_check"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "connected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "headline": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/kpi"
+          }
+        },
+        "traffic": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "channels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sub": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "search": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "item",
+                  "clicks"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clicks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "impressions": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "ctr": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "position": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "posts": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sub": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "product": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/kpi"
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signals": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/signal"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    },
+    "blocks": {}
+  },
+  "duct/artifacts/product-growth": {
+    "manifest": {
+      "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+      "id": "duct/artifacts/product-growth",
+      "version": "1.0.0",
+      "title": "Product",
+      "description": "How the product side of growth did over a period: signups, activation, retention and where people get stuck, with the experiments running. Use when someone asks why signups or activation moved, or where people drop off.",
+      "author": {
+        "name": "Duct",
+        "handle": "duct"
+      },
+      "license": "AGPL-3.0-only",
+      "goals": [
+        "Weekly active users",
+        "Monthly active customers",
+        "Retention rate",
+        "more activated users"
+      ],
+      "icons": [
+        {
+          "src": "icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "display": [
+        "tile",
+        "page"
+      ],
+      "app": {
+        "kind": "layout",
+        "entry": "report.json",
+        "data": "data.schema.json"
+      },
+      "permissions": {
+        "connectors": {
+          "required": [
+            {
+              "anyOf": [
+                "duct/mcp/posthog",
+                "duct/connector/mixpanel",
+                "duct/connector/ga4"
+              ],
+              "adds": "Signups, activation and the key events."
+            }
+          ],
+          "optional": [
+            {
+              "ref": "duct/connector/clarity",
+              "adds": "Where people rage-click and dead-click."
+            },
+            {
+              "ref": "duct/connector/growthbook",
+              "adds": "The experiments running, and their results."
+            }
+          ]
+        },
+        "model": false,
+        "actions": false
+      },
+      "skills": [
+        {
+          "ref": "skills/fill-product-growth"
+        }
+      ],
+      "refresh": {
+        "manual": true,
+        "suggestAfter": "P1D",
+        "schedule": null,
+        "compare": "previous"
+      },
+      "sample": "sample.json",
+      "cost": "medium"
+    },
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "headline",
+            "funnel",
+            "events",
+            "friction",
+            "experiments",
+            "signals",
+            "actions",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "headline",
+          "component": "KpiStrip",
+          "title": "Product headline",
+          "items": {
+            "@path": "/headline"
+          },
+          "when": {
+            "@path": "/headline"
+          }
+        },
+        {
+          "id": "funnel",
+          "component": "BarList",
+          "title": "Signup funnel",
+          "items": {
+            "@path": "/funnel/items"
+          },
+          "unit": {
+            "@path": "/funnel/unit"
+          },
+          "note": {
+            "@path": "/funnel/note"
+          },
+          "source": {
+            "@path": "/funnel/source"
+          },
+          "when": {
+            "@path": "/funnel/items"
+          },
+          "compare": "first"
+        },
+        {
+          "id": "events",
+          "component": "Chart",
+          "title": "Key events over the period",
+          "data": {
+            "@path": "/events/points"
+          },
+          "unit": {
+            "@path": "/events/unit"
+          },
+          "note": {
+            "@path": "/events/note"
+          },
+          "source": {
+            "@path": "/events/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/events/points"
+          }
+        },
+        {
+          "id": "friction",
+          "component": "Table",
+          "title": "Where people get stuck",
+          "rows": {
+            "@path": "/friction/rows"
+          },
+          "note": {
+            "@path": "/friction/note"
+          },
+          "source": {
+            "@path": "/friction/source"
+          },
+          "columns": [
+            {
+              "field": "page",
+              "title": "Page"
+            },
+            {
+              "field": "sessions",
+              "title": "Sessions",
+              "format": "number"
+            },
+            {
+              "field": "rage",
+              "title": "Rage clicks",
+              "format": "percent"
+            },
+            {
+              "field": "dead",
+              "title": "Dead clicks",
+              "format": "percent"
+            }
+          ],
+          "when": {
+            "@path": "/friction/rows"
+          }
+        },
+        {
+          "id": "experiments",
+          "component": "Table",
+          "title": "Experiments",
+          "rows": {
+            "@path": "/experiments/rows"
+          },
+          "note": {
+            "@path": "/experiments/note"
+          },
+          "source": {
+            "@path": "/experiments/source"
+          },
+          "columns": [
+            {
+              "field": "experiment",
+              "title": "Experiment"
+            },
+            {
+              "field": "status",
+              "title": "Status",
+              "format": "text"
+            },
+            {
+              "field": "exposed",
+              "title": "Exposed",
+              "format": "number"
+            },
+            {
+              "field": "result",
+              "title": "Result",
+              "format": "text"
+            }
+          ],
+          "when": {
+            "@path": "/experiments/rows"
+          }
+        },
+        {
+          "id": "signals",
+          "component": "SignalList",
+          "title": "What moved",
+          "items": {
+            "@path": "/signals"
+          },
+          "when": {
+            "@path": "/signals"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "ActionList",
+          "title": "What to do next",
+          "items": {
+            "@path": "/actions"
+          },
+          "when": {
+            "@path": "/actions"
+          }
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          }
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://getduct.ai/artifacts/duct/product-growth/data.schema.json",
+      "title": "One run of the Product report",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "connected",
+        "verdict",
+        "headline",
+        "sources",
+        "could_not_check"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "connected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "headline": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/kpi"
+          }
+        },
+        "funnel": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sub": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "events": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "friction": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 25,
+              "items": {
+                "type": "object",
+                "required": [
+                  "page"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "page": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sessions": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "rage": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "dead": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "experiments": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "experiment"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "experiment": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "exposed": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "result": {
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signals": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/signal"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    },
+    "blocks": {}
+  },
   "duct/artifacts/search-growth": {
     "manifest": {
       "$schema": "https://getduct.ai/schemas/artifact/v1.json",
@@ -433,7 +1962,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Qualified leads",
         "Pipeline created",
@@ -1243,7 +2772,7 @@ export const ARTIFACTS = {
         "name": "Duct",
         "handle": "duct"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0-only",
       "goals": [
         "Qualified leads",
         "Bookings",
@@ -1695,5 +3224,628 @@ export const ARTIFACTS = {
     "blocks": {
       "blocks/health-wheel.html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<style>\n  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }\n  svg { display: block; width: 100%; height: 100%; font: 500 11px system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n  .hit { cursor: pointer; outline: none; }\n  .hit:focus-visible { opacity: 0.75; }\n  /* The motion is CSS on plain SVG: the picture is finished the moment it is\n     drawn, and it stands still for a reader who asked for less motion. */\n  @keyframes sweep { from { stroke-dasharray: 0 100; } }\n  @keyframes fade { from { opacity: 0; } }\n  .sweep { animation: sweep 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }\n  .fade { animation: fade 0.6s ease-out both; }\n  @media (prefers-reduced-motion: reduce) { .sweep, .fade { animation: none; } }\n</style>\n</head>\n<body>\n<svg id=\"wheel\"></svg>\n<script>\n// The site-health wheel: one arc per area of the site, weakest first from\n// the top, each filled to its score and named beside it.\n//\n// It talks to its host in MCP Apps messages (JSON-RPC 2.0 over postMessage,\n// spec 2026-01-26). It asks to initialise, is given the host's context,\n// says it is ready, and is then sent `{ areas: [{ id, label, score }] }` as\n// a tool result. It requests nothing and holds no words of its own: every\n// label arrives in the data.\n\nconst NS = \"http://www.w3.org/2000/svg\";\nconst svg = document.getElementById(\"wheel\");\nlet data = null;\nlet meta = null;\nlet context = {};\nlet drawnAt = \"\";\nlet nextId = 1;\nconst waiting = {};\n\nconst send = (message) => parent.postMessage(Object.assign({ jsonrpc: \"2.0\" }, message), \"*\");\nconst request = (method, params) =>\n  new Promise((done) => {\n    const id = nextId++;\n    waiting[id] = done;\n    send({ id, method, params });\n  });\n\n// A failure here is the host's to know about: MCP's logging notification.\naddEventListener(\"error\", (e) => {\n  send({ method: \"notifications/message\", params: { level: \"error\", logger: \"health-wheel\", data: String(e.message).slice(0, 200) } });\n});\n\nconst el = (name, attrs, parent, text) => {\n  const node = document.createElementNS(NS, name);\n  for (const key in attrs) node.setAttribute(key, attrs[key]);\n  if (text != null) node.textContent = text;\n  (parent || svg).appendChild(node);\n  return node;\n};\n\n// The host's colours are the spec's style variables. The two accents are the\n// artifact's own, which the spec has no variable for.\nfunction colours() {\n  const v = (context.styles && context.styles.variables) || {};\n  const own = (meta && meta[\"ai.getduct/theme\"]) || {};\n  return {\n    ink: v[\"--color-text-primary\"],\n    mute: v[\"--color-text-secondary\"],\n    line: v[\"--color-border-primary\"],\n    good: v[\"--color-text-success\"],\n    primary: own.primary,\n    secondary: own.secondary,\n  };\n}\n\nfunction draw() {\n  const c = colours();\n  // Weak areas take the accent, strong ones the second colour, the middle\n  // stays quiet. Lightness differs too, so it does not rest on hue alone.\n  const tone = (score) => (score < 60 ? [c.primary, 1] : score < 85 ? [c.ink, 0.38] : [c.secondary, 1]);\n  const areas = data.areas.slice().sort((a, b) => a.score - b.score);\n  // Below 380px there is no room for names: the wheel stands alone and the\n  // host's caption carries the weakest area.\n  const wide = svg.clientWidth >= 380;\n  const W = wide ? 460 : 240;\n  const H = wide ? 300 : 240;\n  const cx = W / 2;\n  const cy = H / 2;\n  const r = wide ? 94 : 100;\n  svg.setAttribute(\"viewBox\", \"0 0 \" + W + \" \" + H);\n  svg.textContent = \"\";\n  const point = (radius, deg) => {\n    const a = ((deg - 90) * Math.PI) / 180;\n    return [cx + radius * Math.cos(a), cy + radius * Math.sin(a)];\n  };\n  const arc = (radius, from, to) => {\n    const p = point(radius, from);\n    const q = point(radius, to);\n    return \"M\" + p[0].toFixed(2) + \" \" + p[1].toFixed(2) + \" A\" + radius + \" \" + radius + \" 0 0 1 \" + q[0].toFixed(2) + \" \" + q[1].toFixed(2);\n  };\n  const span = 360 / areas.length;\n  const gap = 6;\n  areas.forEach((area, i) => {\n    const from = i * span + gap / 2;\n    const to = (i + 1) * span - gap / 2;\n    const [colour, opacity] = tone(area.score);\n    const group = el(\"g\", { class: \"hit\", tabindex: 0, role: \"img\", \"aria-label\": area.label + \", \" + area.score });\n    el(\"path\", { d: arc(r, from, to), fill: \"none\", stroke: c.line, \"stroke-width\": 18, \"stroke-linecap\": \"round\" }, group);\n    el(\"path\", {\n      class: \"sweep\",\n      style: \"animation-delay:\" + i * 70 + \"ms\",\n      d: arc(r, from, to),\n      fill: \"none\",\n      stroke: colour,\n      \"stroke-opacity\": opacity,\n      \"stroke-width\": 18,\n      \"stroke-linecap\": \"round\",\n      pathLength: 100,\n      \"stroke-dasharray\": area.score + \" 100\",\n    }, group);\n    if (wide) {\n      const p = point(r + 24, (from + to) / 2);\n      const side = Math.abs(p[0] - cx) < 26 ? \"middle\" : p[0] > cx ? \"start\" : \"end\";\n      const nudge = side === \"middle\" ? (p[1] < cy ? -4 : 6) : 0;\n      const label = el(\"text\", {\n        class: \"fade\",\n        style: \"animation-delay:\" + (300 + i * 70) + \"ms\",\n        x: p[0].toFixed(1),\n        y: (p[1] + 4 + nudge).toFixed(1),\n        \"text-anchor\": side,\n        fill: c.mute,\n      }, group);\n      el(\"tspan\", {}, label, area.label + \" \");\n      el(\"tspan\", { fill: c.ink, \"font-weight\": 700 }, label, area.score);\n      if (typeof area.was === \"number\" && area.score !== area.was) {\n        el(\"tspan\", { fill: c.good, \"font-weight\": 600 }, label, \" \" + (area.score > area.was ? \"+\" : \"\") + (area.score - area.was));\n      }\n    }\n    // What the pointer is on: Duct's own notification, which any other host ignores.\n    const pick = (id) => send({ method: \"ai.getduct/notifications/pick\", params: { id } });\n    group.addEventListener(\"pointerenter\", () => pick(area.id));\n    group.addEventListener(\"pointerleave\", () => pick(null));\n    group.addEventListener(\"focus\", () => pick(area.id));\n    group.addEventListener(\"blur\", () => pick(null));\n  });\n}\n\n// Drawn once there is data and a size, and again when either changes: a\n// frame below the fold has no size until it is scrolled to.\nfunction show(force) {\n  if (!data || !svg.clientWidth) return;\n  const at = svg.clientWidth + \"x\" + svg.clientHeight;\n  if (!force && at === drawnAt) return;\n  drawnAt = at;\n  draw();\n  send({ method: \"ui/notifications/size-changed\", params: { width: svg.clientWidth, height: svg.clientHeight } });\n}\n\naddEventListener(\"message\", (e) => {\n  if (e.source !== parent) return;\n  const m = e.data;\n  if (!m || m.jsonrpc !== \"2.0\") return;\n  if (m.method === undefined) {\n    const done = waiting[m.id];\n    if (done) {\n      delete waiting[m.id];\n      done(m.result);\n    }\n  } else if (m.method === \"ui/notifications/tool-result\") {\n    data = m.params.structuredContent;\n    meta = m.params._meta;\n    show(true);\n  } else if (m.method === \"ui/notifications/host-context-changed\") {\n    Object.assign(context, m.params);\n    show(true);\n  } else if (m.method === \"ui/resource-teardown\") {\n    send({ id: m.id, result: {} });\n  }\n});\n\nrequest(\"ui/initialize\", { appCapabilities: { availableDisplayModes: [\"inline\"] } }).then((result) => {\n  context = (result && result.hostContext) || {};\n  send({ method: \"ui/notifications/initialized\" });\n});\nnew ResizeObserver(() => show(false)).observe(svg);\n</script>\n</body>\n</html>\n"
     }
+  },
+  "duct/artifacts/social-posts": {
+    "manifest": {
+      "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+      "id": "duct/artifacts/social-posts",
+      "version": "1.0.0",
+      "title": "Social posts",
+      "description": "How the posts did over a period, by platform and kind of post, and whether they sent anyone to the site. Use when someone asks which posts worked, which platform to lean into, or whether social drives visits.",
+      "author": {
+        "name": "Duct",
+        "handle": "duct"
+      },
+      "license": "AGPL-3.0-only",
+      "goals": [
+        "Qualified leads",
+        "Pipeline created",
+        "Retention rate",
+        "Bookings",
+        "more reach on social"
+      ],
+      "icons": [
+        {
+          "src": "icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "display": [
+        "tile",
+        "page"
+      ],
+      "app": {
+        "kind": "layout",
+        "entry": "report.json",
+        "data": "data.schema.json"
+      },
+      "permissions": {
+        "connectors": {
+          "required": [
+            {
+              "ref": "duct/connector/publishers",
+              "adds": "Views, likes, comments and shares per post."
+            }
+          ],
+          "optional": [
+            {
+              "anyOf": [
+                "duct/connector/ga4",
+                "duct/mcp/posthog"
+              ],
+              "adds": "The visits social posts sent to the site."
+            }
+          ]
+        },
+        "model": false,
+        "actions": false
+      },
+      "skills": [
+        {
+          "ref": "skills/fill-social-posts"
+        }
+      ],
+      "refresh": {
+        "manual": true,
+        "suggestAfter": "P1D",
+        "schedule": null,
+        "compare": "previous"
+      },
+      "sample": "sample.json",
+      "cost": "medium"
+    },
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "headline",
+            "posts",
+            "platforms",
+            "referrals",
+            "signals",
+            "actions",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "headline",
+          "component": "KpiStrip",
+          "title": "Posts headline",
+          "items": {
+            "@path": "/headline"
+          },
+          "when": {
+            "@path": "/headline"
+          }
+        },
+        {
+          "id": "posts",
+          "component": "BarList",
+          "title": "Posts by views",
+          "items": {
+            "@path": "/posts/items"
+          },
+          "unit": {
+            "@path": "/posts/unit"
+          },
+          "note": {
+            "@path": "/posts/note"
+          },
+          "source": {
+            "@path": "/posts/source"
+          },
+          "when": {
+            "@path": "/posts/items"
+          }
+        },
+        {
+          "id": "platforms",
+          "component": "BarList",
+          "title": "Views by platform",
+          "items": {
+            "@path": "/platforms/items"
+          },
+          "unit": {
+            "@path": "/platforms/unit"
+          },
+          "note": {
+            "@path": "/platforms/note"
+          },
+          "source": {
+            "@path": "/platforms/source"
+          },
+          "when": {
+            "@path": "/platforms/items"
+          },
+          "compare": "total"
+        },
+        {
+          "id": "referrals",
+          "component": "Chart",
+          "title": "Visits from social",
+          "data": {
+            "@path": "/referrals/points"
+          },
+          "unit": {
+            "@path": "/referrals/unit"
+          },
+          "note": {
+            "@path": "/referrals/note"
+          },
+          "source": {
+            "@path": "/referrals/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/referrals/points"
+          }
+        },
+        {
+          "id": "signals",
+          "component": "SignalList",
+          "title": "What worked",
+          "items": {
+            "@path": "/signals"
+          },
+          "when": {
+            "@path": "/signals"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "ActionList",
+          "title": "What to post next",
+          "items": {
+            "@path": "/actions"
+          },
+          "when": {
+            "@path": "/actions"
+          }
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          }
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://getduct.ai/artifacts/duct/social-posts/data.schema.json",
+      "title": "One run of the Social posts report",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "connected",
+        "verdict",
+        "headline",
+        "sources",
+        "could_not_check"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "connected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "headline": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/kpi"
+          }
+        },
+        "posts": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sub": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "platforms": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sub": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "referrals": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "signals": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/signal"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    },
+    "blocks": {}
   }
 };

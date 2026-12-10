@@ -102,6 +102,40 @@ export const AnalyticsEvent = {
   ContentPlanStarted: "content_plan_started",
   ContentPlanDecided: "content_plan_decided",
 
+  // Comment pins on an artifact (lib/pins.js): `reply` is false for the
+  // comment that opens a thread; resolved carries the thread's `messages`.
+  // `screen` is where the pin was dropped ("workspace" | "canvas"). Share of
+  // report sessions with a comment, by screen, is the read on whether people
+  // correct by pointing (docs/engineering/2026-12-05-canvas-plan.md).
+  ArtifactCommentSent: "artifact_comment_sent",
+  ArtifactCommentResolved: "artifact_comment_resolved",
+
+  // A new conversation with an agent, counted where the session is created
+  // (hooks/useAgentSession.js) and never on a resume. Carries `agent` and
+  // `screen`, and only a workspace that names its screen is counted:
+  // insights does ("workspace" | "canvas"), so the canvas's share of this
+  // event is its adoption, measured the same way on both sides.
+  // `artifact_generated` carries the same `screen`, which is the
+  // denominator for comments by screen above. Not `surface`: the provider
+  // puts that on every event already ("app"), and a param of the same name
+  // would overwrite it.
+  AgentSessionStarted: "agent_session_started",
+
+  // The canvas (/canvas, lib/canvasTabs.js). Started is the first message on
+  // a blank tab, the session it begins; opened is a stored session put in a
+  // tab. Both carry `tabs`, how many were open: tabs above 1 is whether
+  // anyone works on two jobs at once. Adoption is `agent_session_started` by
+  // screen, not this. The helpers a session brings in are the backend's
+  // `helper_finished`.
+  CanvasSessionStarted: "canvas_session_started",
+  CanvasSessionOpened: "canvas_session_opened",
+
+  // A report the agent designed, set to refresh every week
+  // (components/insights/ReportSchedule.jsx). Each refresh is the backend's
+  // `report_refreshed`; scheduled over designed is the read on whether
+  // people come back to a report they asked for once.
+  ReportScheduled: "report_scheduled",
+
   // Acquisition — the denominator for everything below.
   SignUp: "sign_up",
 
@@ -113,9 +147,6 @@ export const AnalyticsEvent = {
   AppOpened: "app_opened",
   ExecutionApproved: "execution_approved",
   TeamMemberInvited: "team_member_invited",
-
-  // Demand for the paid thing.
-  ExecutionInterestSubmitted: "execution_interest_submitted",
 
   // Onboarding: the steps between first launch and the first finding, so a
   // drop-off has a place. `code` on a failed verify is the one to read first —
@@ -146,8 +177,9 @@ export const AnalyticsEvent = {
   // click from the paperclip menu); the reuse rate is recent over all.
   FolderAttached: "folder_attached",
   // What the agent did there. A read or a write is counted when the computer
-  // answered it (lib/deviceBridge.js), `document` true when a PDF, deck or
-  // spreadsheet was handed to the readers. A delete is the person's answer
+  // answered it (lib/deviceBridge.js). `bytes` true when the file went over
+  // as it is, in pieces counted once: a PDF, deck or spreadsheet for the
+  // readers, or a picture or clip brought into a post. A delete is the person's answer
   // on the card (ToolApproval.jsx), the measure of whether they trust it.
   FolderFileRead: "folder_file_read",
   FolderFileWritten: "folder_file_written",
@@ -173,12 +205,15 @@ export const AnalyticsParam = {
   Provider: "provider",   // connector id: "ga4" | "google_ads" | "meta_ads" | ...
   Agent: "agent",         // agent_type that produced an artifact
   Kind: "kind",           // artifact kind, or change-set kind
-  Services: "services",   // execution services someone asked for
   Os: "os",               // marketing-site download target
   Reason: "reason",       // why a site could not be read: invalid_url | unreachable
   Code: "code",           // why a key failed to verify: invalid_key | no_billing | …
   Ok: "ok",               // "true" | "false" on a verify
   Documents: "documents", // files read beside the site when an onboarding audit starts: "0".."5"
+  Reply: "reply",         // a comment pin: false for the comment that opens a thread
+  Messages: "messages",   // a resolved comment pin: how many messages its thread held
+  Screen: "screen",       // where it happened (a session started, an artifact made, a comment pin dropped): "workspace" | "canvas"
+  Tabs: "tabs",           // sessions open on the canvas when one was started or opened
 };
 
 /**

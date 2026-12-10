@@ -588,6 +588,8 @@ function ChannelGuide({ guide, label, defaultOpen }) {
     { title: t`The opening`, items: guide.opening },
     { title: t`Wins`, items: guide.wins },
     { title: t`Avoid`, items: guide.avoid },
+    { title: t`What to expect`, items: guide.expect },
+    { title: t`Unproven claims`, items: guide.unproven },
   ].filter((l) => l.items?.length);
   return (
     <div className="space-y-2">

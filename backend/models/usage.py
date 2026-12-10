@@ -44,8 +44,8 @@ class ModelUsage(SQLModel, table=True):
 
     id: UUID = Field(default_factory=uuid4, primary_key=True, nullable=False)
 
-    # Nullable for the same reason ActivityLog's are: a lead-magnet audit and a
-    # pre-project run still cost money and still belong in the total.
+    # Nullable for the same reason ActivityLog's are: a pre-project run still
+    # costs money and still belongs in the total.
     user_id: UUID | None = Field(
         default=None,
         sa_column=Column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True),
@@ -71,7 +71,8 @@ class ModelUsage(SQLModel, table=True):
     # Empty for a run that did not, which is most of them until the ladder is
     # wired into every agent.
     tier: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
-    # thread / subagent / compaction — see `_usage_scope` in agents/core/lc.py.
+    # thread / subagent / compaction — see `_usage_scope` in agents/core/lc.py;
+    # `helper` for a helper the insights chat brought in (agents/insights/spawn.py).
     scope: str = Field(default="thread", sa_column=Column(String, nullable=False, server_default="thread"))
     # Served on the person's ChatGPT plan, not on a key. The plan's price is
     # flat, so the call is usage but never spend: `cost_micros` keeps what it

@@ -27,6 +27,7 @@ import { extname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { VARIANTS } from "./screens.mjs";
+import { expand } from "./shell.mjs";
 
 const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const req = createRequire(import.meta.url);
@@ -43,7 +44,7 @@ const variant = VARIANTS.find((v) => v.id === sizeId);
 if (!variant) throw new Error(`--size ${sizeId}: not one of ${VARIANTS.map((v) => v.id).join(", ")}`);
 const suffix = variant.id === "1440" ? "" : `@${variant.id}`;
 const only = args;
-const ids = readdirSync(BOARDS).filter((f) => f.endsWith(".dc.html")).map((f) => f.replace(/\.dc\.html$/, ""))
+const ids = readdirSync(BOARDS).filter((f) => f.endsWith(".dc.html") && !/^app-(sidebar|header)\./.test(f)).map((f) => f.replace(/\.dc\.html$/, ""))
   .filter((id) => !only.length || only.includes(id));
 mkdirSync(join(OUT, "check"), { recursive: true });
 
@@ -53,7 +54,9 @@ try {
   for (const id of ids) {
     const src = readFileSync(join(BOARDS, `${id}.dc.html`), "utf8");
     const helmet = /<helmet>([\s\S]*?)<\/helmet>/.exec(src)?.[1] || "";
-    let body = /<\/helmet>([\s\S]*?)<\/x-dc>/.exec(src)?.[1] || "";
+    // A part a board imports (the app's sidebar and top bar) is drawn in place,
+    // as the canvas's runtime would.
+    let body = expand(/<\/helmet>([\s\S]*?)<\/x-dc>/.exec(src)?.[1] || "", BOARDS);
     // The theme is a class on the board's root, as it is on the app's <html>.
     if (variant.theme === "dark") body = body.replace(/^(\s*<div class="[^"]*)\blight\b/, "$1dark");
     const { height } = JSON.parse(/data-props='([^']*)'/.exec(src)[1]).$preview;

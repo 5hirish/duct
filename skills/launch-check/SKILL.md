@@ -1,7 +1,7 @@
 ---
 name: launch-check
 description: Turns your coding agent into a launch checker. It reads your live site and the repo behind it, checks what the page promises against what the code does, scores launch readiness out of 100 and ranks the three fixes that matter. Use before a launch, a Show HN or a Product Hunt post, or for "is my site ready to launch", "will my signups be tracked", "check my SEO and social card".
-license: MIT
+license: AGPL-3.0-only
 metadata:
   author: Duct (getduct.ai)
   version: "0.1.0"

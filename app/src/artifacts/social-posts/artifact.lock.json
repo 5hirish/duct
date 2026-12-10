@@ -1,0 +1,17 @@
+{
+  "lockVersion": 1,
+  "id": "duct/artifacts/social-posts",
+  "version": "1.0.0",
+  "files": {
+    "AGENTS.md": "67715f21fe0643d9f3de211a7dc4ddf7df27dab5becbb1417ce4cd468b23da0e",
+    "artifact.json": "3383c3f50abc892cc591d257cb301484d7fdcde26673dea1423fcf92b3010b6c",
+    "data.schema.json": "d5f509b8d7ad8cdb7ff6e6c203d91d9c02d94c6f1093b2e2ba10c07be0b33d74",
+    "icons/icon.svg": "67659e10a398d9ccabdcc37a7ab47601a8cd4071ce56f47ba127ebf84f8654ab",
+    "report.json": "effdd3c6105f7bde3099015314933befac8c3460a2cb997fb1b0ccb274d851ee",
+    "sample.json": "48c6160983a8f59e2d4ede468325e79ef059e45381759270fab88b3bcf04178a",
+    "skills/fill-social-posts/SKILL.md": "4b59cff2f96ec346ac76a05d145f3282d594e1d7f8d98dbbe9d4cedd1c959196",
+    "tests/checks.json": "1c7f62c89c96f653b5236863f5a3089d4b886eb617b320c46ec6bbb60ca901de",
+    "tests/runs/broken.json": "b7155f1890d8fad91e28a50d35b3d70b27570a31c991a116b7751fa9fde9c379",
+    "tests/runs/nothing-moved.json": "0f8dd1814bb3bea27fe832dd14ad5381de26cb710f8cd6b12c607823193a9faf"
+  }
+}

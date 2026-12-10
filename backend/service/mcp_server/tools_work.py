@@ -51,7 +51,7 @@ from models.execution import ExecutionChangeSet
 from service.connector_access import _GOOGLE_SHAPED
 from service.execution.creds import resolve_execution_creds
 from service.execution.registry import EXECUTOR_REGISTRY
-from service.execution.service import guardrails_for, propose_change_set as propose_core
+from service.execution.service import NothingApprovable, guardrails_for, propose_change_set as propose_core
 from service.images import GenerateImageRequest, ImageAPIError, asset_source_for, image_client_for, persist_generated_image
 from service.mcp_server import scopes
 from service.mcp_server.common import app_link, mark_untrusted, member_project, record_write
@@ -165,6 +165,10 @@ def propose_change_set(args: ProposeArgs, caller: Caller) -> dict[str, Any]:
         )
     except KeyError as exc:
         raise ToolError(f"Unknown op_type {exc}. Call list_change_ops for the ones you can propose.")
+    except NothingApprovable as exc:
+        # Nothing was stored, so there is no card to send the person to. The
+        # message already lists each change with what stopped it and the fix.
+        raise ToolError(str(exc), code=exc.code)
     except ValueError as exc:
         raise ToolError(str(exc))
     # The service records the proposal in the activity log itself

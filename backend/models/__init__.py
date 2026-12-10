@@ -15,7 +15,7 @@ from models.content import (  # noqa: F401
     ContentPlan,
     ContentPost,
 )
-from models.lead_magnet import LeadMagnet  # noqa: F401
+from models.editor import EditorVideo  # noqa: F401
 from models.membership import ProjectInvitation, ProjectMember  # noqa: F401
 from models.memory import ProjectMemory  # noqa: F401
 from models.project import Project  # noqa: F401

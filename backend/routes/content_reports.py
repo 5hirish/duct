@@ -9,8 +9,8 @@ the day-old copy is served with ``stale: true`` and the Refresh button is
 the only thing that spends again.
 
 The run is the insights agent (``AutonomousInsightsRunner.run_report``),
-unattended, writing the ``GrowthReport`` the app draws
-(``agents/insights/report.py``). It stores through ``ArtifactPersister`` as
+unattended, writing a run of the template's artifact, which the app draws
+(``agents/insights/artifact_run.py``). It stores through ``ArtifactPersister`` as
 one artifact group per project and template, so a refresh is the next
 version and the library keeps the history.
 
@@ -22,9 +22,11 @@ so the tab can say what went wrong after the page it happened on is gone.
 Three things worth knowing before changing it:
 
 * **The templates are data** (``agents/insights/report_templates.py``): a
-  question, the sources that can answer it, and the blocks to fill, each naming
-  the sources that can fill it. A block none of the chosen sources can fill is
-  left out of the plan the model gets (``report_plan_block``), never left for a
+  question, the sources that can answer it, and the artifact the answer fills
+  (``app/src/artifacts/<name>/``, read through ``agents.artifacts``). The
+  agent gets the artifact's plan and data schema as ``<artifact_plan>``
+  (``artifact_plan_block``) and returns a run of it; a part no chosen source
+  can fill is ``null`` and named in ``could_not_check``, never filled with a
   guess. A source is a connector with an insights catalog, the project's
   schedulers (one source), or an MCP preset whose read-only tools Duct trusts
   (OpenSEO, PostHog). A report run mounts the MCP tools with no pause, so
@@ -37,19 +39,15 @@ Three things worth knowing before changing it:
   user, so ``fetchers.fetch_entity`` branches to ``fetch_publishers`` before
   resolving connector credentials, and ``setup.data_sources_block`` adds their
   line by hand.
-* **A refused payload gets a repair turn, never a silent loss.** ``run_report``
-  parses the closing tag against ``GrowthReport``; counts over the limits are
-  clamped, anything else goes back to the model as problems, up to
-  ``REPORT_REPAIR_TURNS``.
-* **A template can be an artifact** (``ReportTemplate.artifact_id``; Search is
-  the first, #645). The agent then returns a run of that artifact's data
-  schema and the app draws the artifact's own layout
+* **Every template is an artifact** (#645, #646). The agent returns a run of
+  the template's artifact and the app draws the artifact's own layout
   (``agents/insights/artifact_run.py``). It is stored in the same group as the
-  template's older reports, so a refresh is still the next version and every
-  earlier one still opens; the row's content type and ``meta.artifact_id`` say
-  which shape it is. A run that fails its schema after its one repair turn is
-  not stored, so the latest report stays the last good one, with the reason on
-  the run entry.
+  template's older reports, so a refresh is still the next version; the row's
+  content type and ``meta.artifact_id`` say which shape it is, and a report
+  stored in the old block shape is served as it was stored, for the app to
+  read into its artifact. A run that fails its schema after its one repair
+  turn is not stored, so the latest report stays the last good one, with the
+  reason on the run entry.
 * **A report run is paid for like any other**, and recorded like one:
   ``UsagePersister`` wraps the run's ``emit``, and the tokens it spent go out
   on ``analytics_report_generated``.
@@ -71,8 +69,7 @@ from sqlmodel import Session
 
 from agents.core.errors import error_payload
 from agents.core.events import AgentEvent
-from agents.insights.artifact_run import run_artifact_version
-from agents.insights.report import ARTIFACT_KIND, report_artifact_version
+from agents.insights.artifact_run import ARTIFACT_KIND, run_artifact_version
 from agents.insights.report_templates import (
     DEFAULT_TEMPLATE,
     KIND_MCP,
@@ -293,7 +290,7 @@ async def _generate(
     """The run itself, off the request. Everything per-project is assembled
     here and rides in the user turn, the same blocks the chat session gets."""
     from agents.core.context import business_context_from_project, format_business_context
-    from agents.insights.prompts.autonomous import artifact_plan_block, report_plan_block
+    from agents.insights.prompts.autonomous import artifact_plan_block
     from agents.insights.setup import data_sources_block, memory_blocks
     from agents.insights.v1.runner import AutonomousInsightsRunner
     from service.artifact_store import ArtifactPersister
@@ -313,7 +310,7 @@ async def _generate(
             provider=run.provider,
             model=run.model,
             group_id=group_id,
-            adapt=run_artifact_version if tmpl.artifact_id else report_artifact_version,
+            adapt=run_artifact_version,
             lent_keys=user_keys,
         )
         spent = {"input_tokens": 0, "output_tokens": 0, "calls": 0}
@@ -348,9 +345,7 @@ async def _generate(
             prompt=(
                 f"Write the {tmpl.label} report for {date_from} to {date_to}: {tmpl.question}"
             ),
-            report_plan=(artifact_plan_block if tmpl.artifact_id else report_plan_block)(
-                tmpl, chosen, date_from=date_from, date_to=date_to
-            ),
+            artifact_plan=artifact_plan_block(tmpl, chosen, date_from=date_from, date_to=date_to),
             template=tmpl.id,
             artifact_id=tmpl.artifact_id,
             business_context=business,
@@ -376,7 +371,6 @@ async def _generate(
             "template": tmpl.id,
             "ok": result.report is not None,
             "repaired": result.repaired,
-            "blocks": len((result.report or {}).get("blocks", [])),
             "artifact": tmpl.artifact_id,
             "adjusted": len(result.adjusted),
             "provider": getattr(run.provider, "value", str(run.provider)),

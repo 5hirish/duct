@@ -31,6 +31,9 @@ REVIEW_POST_TOOLS: tuple[str, ...] = (
     ContentTool.FETCH_POST.value,
     ContentTool.FETCH_BRAND_CONTEXT.value,
     ContentTool.FETCH_PANEL_POSTS.value,
+    # A video's opening, seen rather than imagined from its prompt. It saves
+    # nothing, which is what lets a sub-agent hold it.
+    ContentTool.SEE_OPENING.value,
 )
 
 

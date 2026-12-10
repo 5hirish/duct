@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -9,6 +9,7 @@ import AgentChat from "../workspace/AgentChat";
 import AuditReport from "./AuditReport";
 import ShareReport from "./ShareReport";
 import AuditStepProgress from "./AuditStepProgress";
+import { TierDial } from "../workspace/ComposerDials";
 import SplitWorkspace from "../workspace/SplitWorkspace";
 import { useAgentSession } from "../../hooks/useAgentSession";
 import { Action, Row } from "../../lib/agentSession";
@@ -19,6 +20,7 @@ import { applyProjectDraft } from "../../lib/projectDraft";
 import { PROJECT_EXISTING } from "../../lib/auditSession";
 import { KICKOFF_SOURCES } from "../../lib/signInSources";
 import { ASK_PREFIX, fixAsk } from "../../lib/siteHealth";
+import { pinPayload, pinThreads } from "../../lib/pins";
 import { CornerNotice } from "../ui/corner-notice";
 
 // Re-export so consumers can import Phase from AuditWorkspace if they prefer
@@ -38,16 +40,12 @@ const KICKOFF_MESSAGES = {
 
 /**
  * The SEO audit workspace. The session lifecycle is `useAgentSession`; what is
- * audit's own is the report — its versions, the HTML streaming in before a
- * version lands, and the public lead-magnet banner.
+ * audit's own is the report — its versions and the HTML streaming in before
+ * a version lands.
  */
 export default function AuditWorkspace({
   sessionId,
   auditParams,
-  publicMode = false,
-  onReportReady,
-  leadToken = null,
-  leadEmail = null,
   // A message to send once the resumed conversation is ready (lib/auditResume.js).
   kickoff = "",
   // "existing" when this run is drafting into a project the user already had.
@@ -67,7 +65,6 @@ export default function AuditWorkspace({
   const htmlBatchRef = useRef("");
   const htmlBatchTimer = useRef(null);
   const reportReceivedRef = useRef(false);
-  const reportFiredRef = useRef(false); // onReportReady fires once
 
   // The page's own session key is unique per audit, so a reload of this
   // page reattaches to this audit's run — and to the draft typed into it.
@@ -111,16 +108,6 @@ export default function AuditWorkspace({
 
   // Clear on unmount so the back button re-enables if the user navigates away
   useEffect(() => () => setIsAuditRunning(false), [setIsAuditRunning]);
-
-  // Fire onReportReady once when the first complete report is available
-  useEffect(() => {
-    if (!onReportReady || reportFiredRef.current) return;
-    if (phase !== Phase.READY || reportVersions.length === 0) return;
-    const latest = reportVersions[reportVersions.length - 1];
-    if (!latest?.report) return;
-    reportFiredRef.current = true;
-    onReportReady(latest.report);
-  }, [onReportReady, phase, reportVersions]);
 
   function upsertVersion(event) {
     setReportVersions((prev) =>
@@ -239,27 +226,20 @@ export default function AuditWorkspace({
     agent.send(content, { context_version_id: selectedVersionId });
   }
 
-  const showPublicCta = publicMode && phase === Phase.READY && reportVersions.length > 0;
+  // Comment pins on the report: a comment is a message with an address, so
+  // it goes the same way as one typed in the chat (lib/pins.js).
+  const { send: sendToAgent, resolvePin } = agent;
+  const pinOnSend = useCallback(
+    (text, pin) => sendToAgent(text, { context_version_id: selectedVersionId, pin: pinPayload(pin) }),
+    [sendToAgent, selectedVersionId],
+  );
+  const pinOnResolve = useCallback((pin) => resolvePin(pinPayload(pin)), [resolvePin]);
+  const pinThreadsNow = useMemo(() => pinThreads(agent.messages).filter((th) => !th.resolved), [agent.messages]);
+  const pins = { threads: pinThreadsNow, onSend: pinOnSend, onResolve: pinOnResolve, disabled: !agent.sessionId };
+
   const rightStatus = reportVersions.length > 0 ? "ready" : phase === Phase.PIPELINE ? "busy" : "idle";
 
   const draftedName = drafted?.name;
-
-  const banner = showPublicCta ? (
-    <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 bg-brand/10 border-b border-brand/25 text-sm">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-semibold text-foreground leading-tight"><Trans>Want the full picture?</Trans></span>
-        <span className="text-brand text-xs leading-tight">
-          <Trans>This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan.</Trans>
-        </span>
-      </div>
-      <a
-        href="/"
-        className="shrink-0 inline-flex items-center gap-1 rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-brand-foreground hover:bg-brand/90 transition-colors"
-      >
-        <Trans>Get the full audit →</Trans>
-      </a>
-    </div>
-  ) : null;
 
   return (
     <>
@@ -267,7 +247,6 @@ export default function AuditWorkspace({
       storageKey="audit_split_w"
       rightLabel={t`Report`}
       rightStatus={rightStatus}
-      banner={banner}
       left={
         <AgentChat
           title={t`Agent Chat`}
@@ -279,13 +258,11 @@ export default function AuditWorkspace({
           pending={agent.pending}
           errorMsg={agent.error}
           actions={
-            !publicMode && (
-              <ShareReport
-                conversationId={agent.conversationId}
-                projectId={auditParams?.project_id || null}
-                siteUrl={auditParams?.url || ""}
-              />
-            )
+            <ShareReport
+              conversationId={agent.conversationId}
+              projectId={auditParams?.project_id || null}
+              siteUrl={auditParams?.url || ""}
+            />
           }
           errorCode={agent.errorCode}
           errorRetryable={agent.errorRetryable}
@@ -313,6 +290,7 @@ export default function AuditWorkspace({
           onStop={handleStop}
           renderSteps={(steps) => <AuditStepProgress steps={steps} />}
           stepLabels={STEP_LABELS}
+          composerAside={<TierDial agent="audit_seo" deferred />}
           questionsCopy={{ submitLabel: t`Continue audit` }}
           signInToConnect={signInToConnect}
           inputPlaceholder={t`Ask a follow-up question…`}
@@ -340,13 +318,11 @@ export default function AuditWorkspace({
           streamingHtml={streamingHtml}
           errorMsg={agent.error}
           actions={
-            !publicMode && (
-              <ShareReport
-                conversationId={agent.conversationId}
-                projectId={auditParams?.project_id || null}
-                siteUrl={auditParams?.url || ""}
-              />
-            )
+            <ShareReport
+              conversationId={agent.conversationId}
+              projectId={auditParams?.project_id || null}
+              siteUrl={auditParams?.url || ""}
+            />
           }
           errorCode={agent.errorCode}
           errorRetryable={agent.errorRetryable}
@@ -356,13 +332,12 @@ export default function AuditWorkspace({
           compacting={agent.compacting}
           draft={agent.draft}
           onRetry={handleRetry}
-          leadToken={leadToken}
-          leadEmail={leadEmail}
           // One fix, handed to the agent in this conversation. While it is
           // mid-run or mid-answer there is nobody to hand it to, so the
           // buttons wait.
           onFix={(fix) => handleSend(fixAsk(fix))}
           fixBusy={phase !== Phase.READY}
+          pins={pins}
         />
       }
     />

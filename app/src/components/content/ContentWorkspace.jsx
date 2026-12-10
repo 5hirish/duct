@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import AgentChat from "../workspace/AgentChat";
+import { TierDial } from "../workspace/ComposerDials";
 import SplitWorkspace from "../workspace/SplitWorkspace";
 import { useAgentSession } from "../../hooks/useAgentSession";
+import { useChatFolders } from "../../hooks/useChatFolders";
 import { Phase } from "../../lib/agentPhase";
 import { Row } from "../../lib/agentSession";
 import {
@@ -13,13 +15,16 @@ import {
   archiveContentConversation,
   contentSessionBody,
   getPost,
+  getSessionClip,
   getSlideRenderDoc,
   getSlideRun,
   mediaUrl,
+  postOpeningStills,
   postSlideRender,
 } from "../../lib/contentApi";
 import { ContentEvent, ContentStep, STEP_LABELS } from "../../lib/contentEvents";
 import { feedFromHistory } from "../../lib/contentFeed";
+import { captureClipStills } from "../../lib/clipCapture";
 import { captureSlideDocToPng } from "../../lib/slideCapture";
 import { carouselRun, templateFor } from "../../lib/carouselRun";
 import { mediaLinks } from "../../lib/artifactFormat";
@@ -99,6 +104,8 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
   // from goals over the same dates.
   const periodKey = context.startDate && `${context.feed ? "work:" : ""}from:${context.startDate}+${context.days || ""}`;
   const handleKey = `${CONTENT_AGENT_TYPE}:${mode}:${artifactId || context.cloneUrl || periodKey || context.projectId || ""}`;
+  // A reopened thread comes back with the folders it was given (#603).
+  const seedFolders = useRef(null);
   const agent = useAgentSession({
     agentType: CONTENT_AGENT_TYPE,
     notifyAs: t`Content Studio`,
@@ -108,8 +115,11 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
     onHydrate: (events, conversation) => {
       setStoredFeed(feedFromHistory(events));
       restoreDraft(conversation);
+      seedFolders.current?.(conversation?.meta);
     },
   });
+  const folders = useChatFolders({ agentType: CONTENT_AGENT_TYPE, sessionId: agent.sessionId });
+  seedFolders.current = folders.seed;
   const feed = agent.steps.find((s) => s.step_id === ContentStep.READ_WORK)?.payload || storedFeed;
 
   // A reload reattaches to the run but streams only what came after the
@@ -187,6 +197,10 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
         handleSlideRender(event, sessionId);
         break;
 
+      case ContentEvent.OPENING_STILLS_REQUESTED:
+        handleOpeningStills(event, sessionId);
+        break;
+
       default:
         break;
     }
@@ -215,6 +229,25 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
     }
     try {
       await postSlideRender(sessionId, { render_id: event.render_id, image_base64: png, sizes });
+    } catch {
+      /* the tool will time out and degrade gracefully */
+    }
+  }
+
+  // The agent asked to SEE a video's first two seconds: read the clip through
+  // the API, sample it at the seconds asked for, and POST the stills back. On
+  // any failure we POST none, so see_opening says the opening went unseen.
+  async function handleOpeningStills(event, sessionId) {
+    if (!sessionId) return;
+    let frames = [];
+    try {
+      const blob = await getSessionClip(sessionId, event.post_id);
+      frames = await captureClipStills(blob, event.seconds || []);
+    } catch {
+      frames = [];
+    }
+    try {
+      await postOpeningStills(sessionId, { render_id: event.render_id, frames });
     } catch {
       /* the tool will time out and degrade gracefully */
     }
@@ -323,6 +356,8 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
           onStartFresh={handleStartFresh}
           canStartFresh={Boolean(agent.conversationId) && (agent.phase === Phase.READY || agent.phase === Phase.CHATTING)}
           stepLabels={stepLabels}
+          composerAside={<TierDial agent="tiktok_studio" deferred />}
+          composerFolders={folders}
           inputPlaceholder={t`Ask Duct to refine the plan or post…`}
           inputAriaLabel={t`Message the content agent`}
           footer={

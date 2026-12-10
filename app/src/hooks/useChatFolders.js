@@ -4,7 +4,7 @@
  * The folders on one chat (issue #603): what the composer's chips show, what
  * the paperclip menu offers, and the one write that changes them.
  *
- * A workspace that runs an agent with attached folders (Insights today) calls
+ * A workspace that runs an agent with attached folders (Insights and Content Studio) calls
  * this once and hands the result to `AgentChat` as `folders`. Every change is
  * a PUT of the whole list (`setSessionFolders`); the backend answers with the
  * list it mounted, and that answer is what the chips show, so the composer

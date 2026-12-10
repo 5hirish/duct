@@ -51,6 +51,7 @@ from agents.content.schema import (
     ContentMarker,
     HOOK_MAX,
     MAX_HOOK_OPTIONS,
+    Heard,
     MAX_PERSONA_REACTIONS,
     MarkerScore,
     PanelCheck,
@@ -271,6 +272,7 @@ def assess(
     personas: Iterable[PersonaReaction] = (),
     baseline: PersonaReaction | None = None,
     hooks: Iterable[str] = (),
+    meant: str = "",
     panel_check: PanelCheck | None = None,
     scored_at: str = "",
     scored_fingerprint: str = "",
@@ -295,6 +297,7 @@ def assess(
         personas=[_picked_from(r, options) for r in list(personas)[:MAX_PERSONA_REACTIONS]],
         baseline=_picked_from(baseline, options) if baseline else None,
         hooks=options,
+        meant=" ".join(str(meant or "").split())[:240],
         panel_check=panel_check,
         scored_at=scored_at,
         fingerprint=scored_fingerprint or current,
@@ -361,6 +364,7 @@ def reassess(
         personas=reactions,
         baseline=baseline,
         hooks=[h for h in stored.get("hooks") or [] if isinstance(h, str)],
+        meant=str(stored.get("meant") or ""),
         panel_check=check,
         scored_at=str(stored.get("scored_at") or ""),
         scored_fingerprint=str(stored.get("fingerprint") or ""),
@@ -416,7 +420,11 @@ def draft_verdict(result: PublishAssessment) -> dict[str, Any]:
     nor comment, save or share, which is how "this isn't my question" reads in
     verdicts. ``better_opening``: another of the review's openings won more of
     the panel's picks than the draft's own (a tie keeps the draft's).
-    ``revise``: either of those, or a content score under the bar.
+    ``unclear``: more than half the readers graded (the personas and Anyone
+    scrolling) could not say back what the post meant: they heard something
+    else or nothing. A post can be liked and still teach nothing; that is the
+    one a real feed scrolls past.
+    ``revise``: any of those, or a content score under the bar.
     """
     people = list(result.personas)
     missed = [
@@ -437,6 +445,10 @@ def draft_verdict(result: PublishAssessment) -> dict[str, Any]:
         if votes[best] > votes[0]:
             better = {"index": best, "text": hooks[best], "votes": votes[best], "of": len(voters)}
 
+    graded = [r for r in voters if r.heard is not None]
+    missed_point = [r for r in graded if r.heard != Heard.MATCH]
+    unclear = bool(graded) and len(missed_point) * 2 > len(graded)
+
     score = result.content_score or 0
     below = score < DRAFT_BAR
     return {
@@ -445,7 +457,12 @@ def draft_verdict(result: PublishAssessment) -> dict[str, Any]:
         "below_bar": below,
         "audience_miss": audience_miss,
         "better_opening": better,
-        "revise": below or audience_miss or better is not None,
+        "unclear": unclear,
+        # What they got instead, in their words: the fix starts there.
+        "heard_instead": [
+            {"persona": r.persona, "heard": r.heard.value, "took_away": r.took_away} for r in missed_point
+        ] if unclear else [],
+        "revise": below or audience_miss or unclear or better is not None,
     }
 
 

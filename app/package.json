@@ -34,7 +34,7 @@
     "check:i18n": "lingui check sync --verbose && lingui compile --strict && node scripts/check-literal-strings.mjs"
   },
   "keywords": [],
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",

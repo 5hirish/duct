@@ -51,7 +51,7 @@
 .legal-page p, .legal-page li { font-size: 15px; font-weight: 300; line-height: 1.75; color: var(--navy-2); }
 .legal-page ul { padding-left: 20px; margin: 12px 0; }
 .legal-page li { margin-bottom: 6px; }
-.legal-page a { color: var(--orange); text-decoration: underline; text-underline-offset: 2px; }
+.legal-page a { color: var(--orange-ink); text-decoration: underline; text-underline-offset: 2px; }
 .legal-page a:hover { color: var(--orange-h); }
 .legal-table-wrap { overflow-x: auto; margin: 16px 0 8px; }
 .legal-page table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
@@ -89,7 +89,7 @@
 <article class="legal-page">
 
 <h1>Privacy Policy</h1>
-<p class="legal-date">Last updated: November 5, 2026</p>
+<p class="legal-date">Last updated: December 9, 2026</p>
 
 <p>Alleviate Lab ("we", "us", "our") operates Duct (<a href="https://getduct.ai">getduct.ai</a>), a cross-tool intelligence platform that connects your advertising, analytics, product and search tools, synthesises what changed across them, and — only when you approve a specific change — applies that change back to the connected tool. This Privacy Policy explains what we collect, why, who we share it with, how long we keep it, and how to delete it.</p>
 
@@ -117,10 +117,11 @@
 <tbody>
 <tr><td><code>adwords</code></td><td>Google Ads campaigns, ad groups, search terms, and performance metrics (clicks, impressions, cost, conversions, ROAS), plus device and geographic segmentation</td><td>To report on paid performance and, where you approve it, to add negative keywords or pause a campaign</td></tr>
 <tr><td><code>analytics.readonly</code></td><td>Google Analytics 4 reporting data and property configuration</td><td>To report on traffic, conversion and retention alongside your other tools</td></tr>
-<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 admin settings</td><td>To apply approved configuration changes, such as marking an event as a key event</td></tr>
+<tr><td><code>analytics.edit</code></td><td>Google Analytics 4 admin settings</td><td>To apply approved configuration changes: key events, audiences and links to Google Ads accounts</td></tr>
 <tr><td><code>webmasters.readonly</code></td><td>Google Search Console queries, pages, impressions, clicks and positions</td><td>To report on organic search performance and surface ranking changes</td></tr>
-<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager accounts, containers, tags and triggers</td><td>To audit your measurement setup and detect broken or missing tracking</td></tr>
-<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager container contents</td><td>To prepare approved tracking fixes as a container change</td></tr>
+<tr><td><code>tagmanager.readonly</code></td><td>Google Tag Manager accounts, containers, workspaces, tags and variables</td><td>To let you choose a container, and to show a proposed change beside what is there now</td></tr>
+<tr><td><code>tagmanager.edit.containers</code></td><td>Google Tag Manager container contents</td><td>To prepare approved tracking fixes as a draft in a container workspace</td></tr>
+<tr><td><code>tagmanager.edit.containerversions</code></td><td>Google Tag Manager container versions</td><td>To save a prepared workspace as a version, the step Google Tag Manager requires before a publish</td></tr>
 <tr><td><code>tagmanager.publish</code></td><td>Google Tag Manager container versions</td><td>To publish a container version after you approve it</td></tr>
 </tbody>
 </table>
@@ -130,7 +131,8 @@
 
 <p>Some of the scopes above allow writes. We want to be precise about this, because it is the part of Duct that touches your live accounts:</p>
 <ul>
-<li><strong>Nothing is written automatically.</strong> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app.</li>
+<li><strong>By default, nothing is written until you approve it.</strong> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app.</li>
+<li><strong>Automatic changes are opt-in and narrow.</strong> A project owner can choose to let a short list of reversible changes apply without a click: negative keywords in Google Ads, key events and audiences in Google Analytics, drafts in a Google Tag Manager workspace, and timeline annotations in Mixpanel. Publishing a container, budgets, bids, pausing or enabling, new keywords, archiving and unlinking always wait for your approval, whatever the setting.</li>
 <li><strong>Approval is per change set, not blanket.</strong> Approving one change does not authorise future ones.</li>
 <li><strong>Changes are recorded and reversible where the underlying API allows it.</strong> Every applied change is written to an audit log against your project.</li>
 <li><strong>Reporting works without write access.</strong> If you prefer read-only, connect the read-only scopes and decline the rest; Duct's reports still function.</li>
@@ -164,7 +166,7 @@
 
 <h2>5. Other Data Sources You Connect</h2>
 
-<p>Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved.</p>
+<p>Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved, or chosen in advance to allow as section 2 describes.</p>
 <ul>
 <li><strong>Advertising:</strong> Meta Ads, Apple Search Ads, OpenAI Ads</li>
 <li><strong>Product and behavioural analytics:</strong> Mixpanel, Microsoft Clarity</li>
@@ -331,7 +333,7 @@
 <p>Data may be processed outside the EEA by the providers listed in section 12, under transfer mechanisms including the EU Standard Contractual Clauses.</p>
 
 <h2>16. Open Source and Self-Hosting</h2>
-<p>Duct's source code is published under the MIT licence. This policy covers <strong>the hosted service we operate</strong> at getduct.ai and app.getduct.ai, and the official desktop app we distribute.</p>
+<p>Duct's source code is published under the GNU AGPL-3.0 licence. This policy covers <strong>the hosted service we operate</strong> at getduct.ai and app.getduct.ai, and the official desktop app we distribute.</p>
 <p>It does not cover an instance of the software that someone else runs. If you use a Duct deployment operated by a third party, or one you run yourself, the operator of that deployment is the data controller and this policy does not apply to it. Publishing the code does not give us access to any data held in a deployment we do not operate.</p>
 
 <h2>17. Beta Status and Changes</h2>

@@ -61,9 +61,6 @@ const RULES = [
       // Google's brand spec for the sign-in button. The review calls this out
       // as the one legitimate colour island in the tree.
       ["components/GoogleSignInButton.jsx", "Google's published button spec"],
-      // The generated audit report declares itself a light document (see the
-      // token block at its root); its palette is print, not app chrome.
-      ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       // The preview route's job is to show what the tokens resolve to, which
       // means naming colours that are not tokens.
       ["app/preview/system.jsx", "renders the palette itself"],
@@ -77,7 +74,6 @@ const RULES = [
     re: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/g,
     allow: new Map([
       ["components/GoogleSignInButton.jsx", "Google's published button spec"],
-      ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       ["components/workspace/CodeBlock.jsx", "the editor chrome is dark in both themes, deliberately"],
       ["app/preview/system.jsx", "renders the palette itself"],
       ["app/preview/TokenSheet.jsx", "renders the palette itself"],
@@ -89,7 +85,6 @@ const RULES = [
       // before any stylesheet exists, so they cannot be a custom property.
       ["app/layout.js", "themeColor meta — read before CSS loads"],
       ["app/manifest.js", "PWA manifest — read by the OS, not the page"],
-      ["app/(public)/layout.jsx", "themeColor meta — read before CSS loads"],
       ["app/(start)/layout.jsx", "themeColor meta — read before CSS loads"],
       // Colours that are content rather than chrome: the user's own brand
       // palette, and the previews of what a slide style looks like.
@@ -98,6 +93,7 @@ const RULES = [
       // Off-screen render surfaces and exported artwork: a slide is a picture
       // with its own ground, and it is captured, not displayed.
       ["lib/slideCapture.js", "the off-screen capture frame, never on screen"],
+      ["lib/clipCapture.js", "the ground behind a video still sent to the model, never on screen"],
       ["artifacts/index.gen.js", "generated: a carousel template's page, whose slide is the brand's picture and follows no theme"],
       ["lib/carouselBrand.js", "the white and black ink worked out for a brand's own colour on a slide"],
       ["lib/__tests__/carouselBrand.test.js", "brand colours as a person types them, and the ink for each"],
@@ -124,6 +120,13 @@ const RULES = [
     why: "ui/spinner exists because twelve hand-rolled rings were consolidated into it. Seventeen Loader2s arrived afterwards, because nothing checked.",
     fix: "<Spinner /> from components/ui/spinner — it takes its colour from currentColor.",
     re: /\bLoader2\b/g,
+    allow: new Map(),
+  },
+  {
+    id: "no-sparkle-icon",
+    why: "DESIGN.md has listed the sparkle as a tell since the anti-slop table was written, and nineteen of them were still in the app on 2026-12-09, because nothing checked. A sparkle says \"AI\" and nothing about what the control does (NN/g, \"The AI sparkles icon problem\").",
+    fix: "An icon for what the control does (PenLine to write or revise, ImagePlus to make an image, Lightbulb for an idea or a guess, RotateCw to do it again), or no icon. That Duct does the work is said by the label and by what happens next.",
+    re: /\b(?:Sparkles?|WandSparkles|Wand2?)\b/g,
     allow: new Map(),
   },
   {
@@ -157,7 +160,6 @@ const RULES = [
       ["app/not-found.js", "outside the app shell"],
       ["app/(auth)", "the front door has its own composition"],
       ["app/(start)", "onboarding has its own composition"],
-      ["app/(public)", "a public marketing page"],
       ["app/invite", "signed-out landing page"],
       ["components/settings/AgentConsent.jsx", "the agent sign-in page, signed out and outside the app shell like app/invite"],
       ["app/preview", "the preview harness"],
@@ -167,6 +169,8 @@ const RULES = [
       ["components/content/PostViewport.jsx", "a workspace pane's own title strip, not a page"],
       ["components/workspace/ChatMarkdown.jsx", "markdown the agent wrote"],
       ["components/content/MarkdownSpec.jsx", "markdown the agent wrote"],
+      ["lib/brief.js", "reads the heading out of an HTML brief as it streams (a regex over markup); draws nothing"],
+      ["lib/__tests__/brief.test.js", "the HTML that reader is tested on"],
     ]),
   },
   {
@@ -209,7 +213,7 @@ const RULES = [
     re: /\brounded-(?:lg|xl|2xl|3xl|4xl)\b(?=[^"'`]*\bbg-card\b)(?=[^"'`]*\bborder\b)/g,
     // A burn-down, not an allowlist: the boxes that existed when the rule
     // arrived. Lower it when you replace one; it can never go up.
-    budget: 37,
+    budget: 36,
     allow: new Map(),
   },
   {
@@ -228,12 +232,10 @@ const RULES = [
       ["components/ui/sheet.tsx", "overlay sized against the window"],
       ["components/ui/alert-dialog.tsx", "overlay sized against the window"],
       ["components/audit/ShareReport.jsx", "dialog sized against the window"],
-      ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       ["components/commands/CommandPaletteTrigger.jsx", "hides the trigger's label on phones"],
       ["app/(app)/execute/page.jsx", "dialog sized against the window"],
       ["app/(auth)", "the sign-in split is a device concern"],
       ["app/(start)", "the onboarding split is a device concern"],
-      ["app/(public)", "a public marketing page, sized against the window"],
       ["app/preview", "the preview harness sizes frames to devices on purpose"],
       ["components/onboarding", "the onboarding split is a device concern"],
       ["components/ui/breadcrumb.tsx", "primitive, rendered in chrome as well as content"],
@@ -248,7 +250,6 @@ const RULES = [
     re: /\bfrom\s*["'](?:recharts|@nivo\/[\w-]+|mermaid|react-syntax-highlighter(?!\/dist\/esm\/styles\/prism\/)[^"']*)["']/g,
     allow: new Map([
       ["components/artifacts/ChartSpecView.jsx", "reached only through lazy() in ArtifactRenderer"],
-      ["components/content/report/GrowthReportView.jsx", "lazy() in ArtifactRenderer; statically only from AnalyticsReport, a chart surface"],
       ["components/content/AnalyticsView.jsx", "lazy() in app/(app)/content/page.jsx"],
       ["components/workspace/HighlightedCode.jsx", "lazy() in workspace/CodeBlock"],
       ["components/insight-blocks", "InsightBlock → InsightDashboard → the stored insight page, a chart surface"],

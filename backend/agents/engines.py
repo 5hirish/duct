@@ -364,9 +364,9 @@ def resolve_provider_key(
        says the env file belongs to the user running it, or the call site
        explicitly declared ``duct_pays``
 
-    ``duct_pays`` is for flows Duct deliberately funds — the lead-magnet teaser
-    audit is demand gen, not a customer's run. Pass it as an expression at the
-    call site (``duct_pays=req.lead_magnet``) so the condition stays readable.
+    ``duct_pays`` is for a run Duct deliberately funds: today only the eval
+    script (``scripts/agent_eval.py``); no request path passes it. Pass it as
+    an expression at the call site so the condition stays readable.
 
     ``plan_ok=False`` says this particular call cannot spend a ChatGPT plan,
     whatever the provider would accept elsewhere. Only images pass it today:
@@ -463,7 +463,7 @@ def web_search_key(
     built-in search (``agents/core/web_tools.py``), or "" for no search.
 
     The caller's own Gemini key, header before saved. This instance's only for
-    a run Duct already pays for (the lead-magnet audit) or where the env file is
+    a run Duct already pays for or where the env file is
     the user's own (``allow_server_provider_keys``). Grounded search is billed
     per query, and every audit on the hosted deployment used to search on
     Duct's key whatever key the caller brought.
@@ -805,8 +805,9 @@ def resolve_job_run(
                 break
         # The operator's GENERATE_MODEL still applies to the operator's own
         # provider when the caller sent no map of their own — the same
-        # precedence ``resolve_run_model`` gives it.
-        if not tier_map and cfg.generate_model and provider_of(cfg.generate_model) is provider:
+        # precedence ``resolve_run_model`` gives it. Not over a tier the person
+        # picked: that dial would move and the model would not.
+        if override is None and not tier_map and cfg.generate_model and provider_of(cfg.generate_model) is provider:
             model = resolve_engine_model(engine, provider, cfg.generate_model)
     else:
         # Keys first, the caller's own before saved ones; the instance's Ollama
@@ -818,7 +819,11 @@ def resolve_job_run(
         if not ordered:
             raise ProviderKeyRequired(ENGINE_DEFAULT_PROVIDER[engine])
         provider = ordered[0]
-        wanted = JOB_TIER.get(job)
+        # The person's tier first, on the vendor they hold a key for. This read
+        # the job's alone until 2026-12-10, so for everyone on one key that is
+        # not Google's, with no saved map, Heavy, Standard and Light all ran
+        # the same model.
+        wanted = override or JOB_TIER.get(job)
         picked = PROVIDER_TRIPLES.get(provider, {}).get(wanted) if wanted else None
         model = resolve_engine_model(engine, provider, picked.value if picked else None)
         tier = wanted.value if (picked and wanted) else ""

@@ -45,6 +45,14 @@ class PlatformGuide:
     # every feed decides on its own fold, and craft.OPENING_CRAFT is written
     # once for all of them.
     opening: tuple[str, ...] = ()
+    # What a small account should expect from a post, and how to judge one,
+    # so a few hundred views is read as the usual result rather than a
+    # penalty, and nothing is concluded from one post.
+    expect: tuple[str, ...] = ()
+    # Claims about the feed that are repeated everywhere and that no platform
+    # statement or measured sample backs. Named so the agent never passes one
+    # on as a rule, the way it would a line from ``wins``.
+    unproven: tuple[str, ...] = ()
 
 
 GUIDES: dict[str, PlatformGuide] = {
@@ -69,6 +77,28 @@ GUIDES: dict[str, PlatformGuide] = {
             "The first second and the on-screen text decide it, sound off: state the tension there, not a title card",
             "The caption's first line says the same thing as the phrase a viewer would search",
             "A carousel's slide 1 asks; slide 2 promises what the last slides pay",
+        ),
+        # TikTok's "How TikTok recommends content" and AI-content help pages;
+        # view and watch medians from Buffer (36K videos) and Metricool 2026
+        # (3.3M); the 3-second bars from practitioners' samples (60 creators,
+        # 5,400 Shorts), since no platform publishes one; installs per view from
+        # five app founders' own counts. Checked 2026-11-30.
+        expect=(
+            "Under 1,000 followers the median video gets about 400 to 530 views and 61% stay under 500; "
+            "5,000 is a top-6% video. A few hundred views is the usual result, not a penalty",
+            "Follower count and past hits are not ranking factors: a new account is judged post by post",
+            "Read a video's share still watching at 3 seconds before any other number: 75% or more is an "
+            "opening to repeat, under 60% re-cut the first 3 seconds with another hook",
+            "One post proves nothing: judge a format on about 20, and expect a breakout in roughly 1 post in 20 to 35",
+            "Installs and sign-ups from a post are rare: app founders who count them report about one per "
+            "1,000 views, often none, so judge a post on its hold and views before its clicks",
+        ),
+        unproven=(
+            "A fixed first batch of viewers, or a 3-second cutoff the feed applies",
+            "Boosts for new accounts, warming an account up, less reach for business accounts, "
+            "or deleting a video hurting the account",
+            "One best time to post: weekdays are within 3% of each other",
+            "The AI-generated label cutting reach: TikTok says it does not",
         ),
     ),
     Platform.INSTAGRAM: PlatformGuide(
@@ -289,6 +319,10 @@ def render_channel_guides(channels: list[str], profiles: dict[str, dict] | None 
         if g.opening:
             lines.append("  opening: " + "; ".join(g.opening))
         lines.append(f"  cadence: {g.cadence}")
+        if g.expect:
+            lines.append("  expect: " + "; ".join(g.expect))
+        if g.unproven:
+            lines.append("  unproven, never state as a rule: " + "; ".join(g.unproven))
         lines += _profile_lines((profiles or {}).get(cid))
         entries.append("\n".join(lines))
     if not entries:

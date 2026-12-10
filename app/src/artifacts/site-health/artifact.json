@@ -5,7 +5,7 @@
   "title": "Site health for search",
   "description": "What is holding a site back in search and the order to fix it: a score, the nine areas behind it, and five fixes ranked by how much they matter and how much work they are. Use when someone asks what to fix on their site first, or wants an audit they can act on.",
   "author": { "name": "Duct", "handle": "duct" },
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "goals": ["Qualified leads", "Bookings", "Weekly active users"],
   "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }],
   "display": ["tile", "page"],

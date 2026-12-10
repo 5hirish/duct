@@ -6,9 +6,13 @@
   "scripts": {
     "build": "tauri build",
     "build:dev": "tauri build --debug --bundles app --config src-tauri/tauri.dev.conf.json",
+    "build:e2e": "tauri build --debug --bundles app --features e2e --config src-tauri/tauri.dev.conf.json",
     "build:selfhost": "tauri build --config src-tauri/tauri.selfhost.conf.json",
     "dev": "tauri dev",
     "dev:local": "tauri dev --config src-tauri/tauri.local.conf.json",
+    "e2e": "npm --prefix e2e run window",
+    "e2e:models": "npm --prefix e2e run models",
+    "e2e:qa": "npm --prefix e2e run qa",
     "install:dev-app": "node scripts/install-dev-app.mjs",
     "sidecar": "node scripts/ensure-sidecar-fresh.mjs --force",
     "postbuild:dev": "node scripts/install-dev-app.mjs",

@@ -32,7 +32,7 @@ The doc used to open with prohibitions only (two type sizes, quiet shadows,
 no motion, no icons), and an app built faithfully to them came out correct,
 quiet and grey: the 2026-11-02 audit
 ([`docs/design/2026-11-02-ui-ux-audit.md`](../docs/design/2026-11-02-ui-ux-audit.md))
-called it soulless, and it was. These five say what to do.
+called it soulless, and it was. These six say what to do.
 
 1. **Answer first, act second.** A screen opens on what changed and the one
    thing to do about it, in the title itself ("1 thing needs you."), with the
@@ -55,6 +55,13 @@ called it soulless, and it was. These five say what to do.
    connection, a clean desk, a change that worked (the peak-end rule); keep
    the daily path instant and still, with nothing animating on it. Celebrate
    outcomes, never usage streaks.
+6. **Duct overlays, it doesn't interject.** An agent suggestion is a layer
+   over the work, like a comment, never a panel that pushes the work aside.
+   Before anything exists, or when the question is not about one part of
+   it, Duct asks in the chat with the questions card. When it is about one
+   part (a spot on the video, a clip, a word, a row), the card sits on that
+   part, floats on the side away from it, collapses to a tab, and the work
+   keeps its size. See "Agent suggestion on the work" in the canon.
 
 ---
 
@@ -163,10 +170,14 @@ of all of them):
    distribution of content: seven beside one beside an empty box.
 4. **Code decides weight, not the model.** What leads, what is urgent, what
    is filed away is a deterministic, tested function, never a model's wording.
-5. **What needs the person, what Duct knows, what Duct is doing** are three
-   tenses and get three treatments: a ranked queue, a few notes with the rest
-   a link away, an ambient count in the header. Work in progress never takes
-   a card, so it can never be the empty box on the page.
+5. **What needs the person, what Duct will do, what Duct did** are three
+   tenses and get three lists, each decided by who holds the item: Needs you
+   (a ranked queue led by one card, five at most), Up next (running now, then
+   scheduled runs, then what Duct watches) and What's done (applied changes,
+   documents, measured results, newest first), three at most each. Orange is
+   only for Needs you. An empty list goes (Needs you, What's done) or says
+   the one useful thing (Up next offers a scheduled brief), never an empty
+   box. What Duct merely knows is not on Home: the memory page holds it.
 6. **Age and repetition are rules.** Old waiting items file themselves away
    and the page says how many. Restatements merge and show ×N: the same
    stored subject, or the same words *with the same numbers*, because
@@ -210,7 +221,7 @@ character has to come from what Duct draws. Three layers, each with a job:
 - **Numbers as numbers.** A finding that carries a value shows it as a
   figure with an arrow for direction, never as a sentence about it.
 - **A mosaic where someone arrives.** The panels mark the page's rare
-  states: `otium` for all caught up, `salve` for coming back after weeks,
+  states: `salve` for coming back after weeks,
   `fractum` for a source that broke. One per screen, never on the daily
   path, and a new state that needs one is drawn with the
   [`mosaic-panel`](../.agents/skills/mosaic-panel/SKILL.md) skill, never
@@ -531,6 +542,26 @@ checks are the residue containers can't express:
 
 ## Canon — one pattern per job
 
+**Reuse first, change second, add last.** Every new or changed screen, in
+the code or on the canvas, climbs this ladder and stops at the first rung
+that holds:
+
+1. **Reuse** the component in the table below, or in `components/ui`, as it is.
+2. **Change that component** when it almost fits: a variant, a prop, a slot,
+   a refreshed look, in its one file, so every screen using it moves
+   together. Only if every existing use still passes this guide, Apple's HIG
+   and the laws of UX: render them all (its `/preview` scene and the screens
+   that import it) and look.
+3. **Add a new one** only for a job nothing here does, or when the change in
+   2 would break a rule for the screens already using it (variants nobody can
+   tell apart, a target under 44pt, one component doing two jobs). The PR
+   names which, and the new component gets its `/preview` entry and its row
+   here in the same change.
+
+Never a copy beside the original. The design canvas grew four sidebars and a
+second Button that way (2026-12-05), and each new board copied whichever it
+saw last.
+
 The survey found several jobs with two or more coexisting patterns. These
 are the canonical choices; migrate the others when a change touches them.
 
@@ -555,7 +586,10 @@ are the canonical choices; migrate the others when a change touches them.
 | Loading a page or a pane | `ui/skeleton` — one look, defined once in `styles/skeleton.css`: a sheen sweeping over the muted ground (not `animate-pulse`'s flicker), every block on the page on one clock, blocks kept and sweep dropped under reduced motion. `Skeleton` is a block; `SkeletonText`, `SkeletonList` and `SkeletonDocument` are the three shapes that kept being retyped. Draw the loaded layout's shape (the Desk pattern) so the swap changes texture, not geometry, and wrap the loaded branch in `Reveal`. `(app)/loading.jsx` draws the common page shape for any route Next suspends on that has no fallback of its own. `ui/spinner` stays for a *request in flight from an action* (a button, a poll), never for content that has a shape | `Loading…` lines (thirteen of them, none of which said what shape was coming); hand-rolled `animate-pulse bg-muted` boxes, held by `check:design`'s `no-hand-rolled-skeleton` |
 | Content reveal after a load | `ui/reveal`'s `Reveal` — fade + slight rise (`animate-in fade-in slide-in-from-bottom-1 duration-200`), the motion budget's enter treatment applied to a plain mount instead of a Radix `data-state` open. Wrap the swap from a loading/skeleton branch to the loaded one (Desk pattern) | a skeleton or fetch result popping straight in; a bespoke fade hand-rolled per screen |
 | Truncated text (2+ lines) | `ui/clamp-text`'s `ClampText` — `line-clamp-N` (2 by default) with a Radix tooltip on hover/focus carrying the full string, itself capped (`line-clamp-4`) rather than left to grow forever. `line-clamp` alone is a safe crop — it's paint-only, so screen readers already read the full, untruncated string (CSS Overflow spec) — but gives a sighted mouse or keyboard user no way to read past it; the tooltip is what WCAG SC 1.4.13 (Content on Hover or Focus) is asking for, and it's why this reaches for Radix's tooltip rather than a native `title` (not dismissible, not hoverable, invisible to touch). Where the clamped text already sits inside a `<Link>`/`<button>`, attach `Tooltip`/`TooltipTrigger asChild` to that element instead of nesting a second focusable span in it — one tab stop per row (see `DeskCards.jsx`'s `Item`) | an unbounded block that can push the rest of a fixed-height card or rail off-screen (the failure mode: one long agent-written finding title turning a 3-card row into a 9-line one); a bare `line-clamp-2` with no way to read the rest |
-| Agent question (pick from options) | `workspace/QuestionsCard`, drawn through `PauseCard`: the question is the heavy line, each option a full-width row with the label on its own line, one clause under it and a radio or tick mark carrying the picked state, and an Other row that opens its field in place. Chips only when every option is a word or three with no description (the yes/no case). The options are the agent's words, so their shape is written into the tool it calls (`agents/core/lc.py`: a label of two to five words, one clause under twelve) | centred pills carrying a label and its description on one line (the 2026-11-08 plan review put four twenty-word options in them and the card was unreadable); a hint paragraph under the card title explaining that skipping is allowed, when the skip button already says so |
+| Chat transcript (any agent's chat) | The transcript kit, `workspace/Transcript.jsx`: one text edge (icons in a 1rem gutter, every word 1.5rem in), 1rem between blocks, sentences and cards at a 28rem measure, 14px for what is said and 12px for what was done. A row is a `TranscriptLine`, a card a `TranscriptCard`, each in a `TranscriptBlock`. A burst of tool calls is its rows while the agent works and one line once the answer is in (`workspace/WorkBurst`: the logos, "Read 4 sources", the dates once, what the check found), opening to the rows and the reply's reasoning. Inline code is a grey chip at 12px. The scene to judge is `chat-reply` | a row that sets its own indent, margin or size (one reply had five left edges and four sizes on 2026-12-08); `text-2xs` anywhere in a transcript; a brand-tinted inline code chip (4.0:1); a sparkle for anything an agent did |
+| Change to approve (staged execution) | `execution/ChangeSetCard`, two shapes. Waiting: title, where, why in one sentence, only the changes a click will make, "always asks you" on a change no setting auto-applies, and a button that says what it does ("Approve 2 changes"); a change that cannot go ahead is one "Left out: …" strip under the buttons with its reason in full. Decided: a mark, the title and what happened in one line, with the changes behind "Show changes" and Roll back beside it; a set that only partly applied opens its changes itself | a status pill on the card; "destructive" as a label; a held change struck out among the others and counted again in a footer line; a decided card left at full height |
+| Agent suggestion on the work | A card floating over the surface it is about, pinned to the spot (a pin, a selected clip or word), opening on the side away from the subject and collapsing to a tab on that edge; several stack as tabs with one open; dashed until kept, then the card goes. The surface keeps its full size underneath. Not built yet: drawn on the Editor Studio boards of the design canvas (#599, #701), so the first screen that ships it adds the component, its `/preview` entry and this row's name | a docked inspector or side panel that narrows the work to make room; a suggestion about one part of the work posted only as a chat message |
+| Agent question (pick from options) | `workspace/QuestionsCard`, drawn through `PauseCard`: the question is the heavy line, each option a full-width row with the label on its own line, one clause under it and a radio or tick mark carrying the picked state, and an Other row that opens its field in place. Chips only when every option is a word or three with no description (the yes/no case). The options are the agent's words, so their shape is written into the tool it calls (`agents/core/lc.py`: a label of two to five words, one clause under twelve). Answered, the card stays in the transcript as a record: the pick keeps its mark, the rest dim and stop answering, the tint and the buttons go, and a strip says the answer was theirs (`workspace/DecisionLine`); every pause card does the same | centred pills carrying a label and its description on one line (the 2026-11-08 plan review put four twenty-word options in them and the card was unreadable); a hint paragraph under the card title explaining that skipping is allowed, when the skip button already says so |
 
 Empty states are onboarding surfaces (NN/g): show what the filled state will
 look like or say exactly what to do, CTA verb-first ("Connect GA4", never
@@ -759,6 +793,38 @@ the words get read (NN/g eyetracking). So:
 
 ---
 
+## Density budget
+
+The rules above say what to aim for; these are the counts that hold a screen
+to them. Each one can be checked by counting, so a review does not depend on
+taste. They hold for a `/preview` scene, a proposed board on the design
+canvas and a built screen alike.
+
+Why counts: on 2026-12-03 a proposed "models on this computer" board put the
+machine's specs, a fit meter per model, licences, downloads and a fallback
+setting on one tab: six sections, up to five pills on a row, four option
+cards of six facts each. Every one of those had a reason, and the screen was
+unreadable. The second pass, to these counts, moved the detail one level
+down and fits on one screen.
+
+| Count | Budget | Where the rest goes |
+|---|---|---|
+| Filled (primary) buttons in a view | **1** | Outline or ghost buttons; the accent rule above |
+| Lines in a list row | **2**: a name and one line under it | One trailing value or control, and a chevron to the row's own view |
+| Pills on a row | **1**, and only for a state that differs from the default ("Not for paid work", never "Free for any use") | The row's own view |
+| Levels | **2**: the overview, then one item | A third level means restructure ("Progressive disclosure" above). Option cards opened inside a list row are a level, not part of the row |
+| Sentences under a section heading | **0**, as under a page title; `Section` has no slot for one either | The heading says it; the `help` "?" explains it |
+| Numbers on a row | Only those that change a decision there (a size by its Download button, a price by its Buy) | The item's own view |
+| Alert | A title, one sentence, at most 3 buttons, nothing drawn (HIG *Alerts*: title, optional text, up to three buttons) | The screen it interrupts |
+
+**Prevent, then warn.** An option that cannot work is not offered, or is
+offered greyed with its reason in two words ("Too big for this Mac"). An
+alert is for what could not be prevented (NN/g, heuristic 5: error
+prevention beats a good error message). A warning shown on every choice is a
+row of pills, and the budget above already caps those.
+
+---
+
 ## Voice & microcopy
 
 Copy is written for a named person. The three in
@@ -814,7 +880,7 @@ making a decision. The tells, and what this app does instead:
 | Untouched shadcn violet primary | One brand accent used semantically (Known gaps: retire the violet at the token level) |
 | Purple→indigo gradients, gradient text, glow orbs | Flat token colors; depth from borders and background shifts |
 | Uniform `rounded-2xl shadow-lg p-6` card on everything, every element the same weight | One primary element per screen gets deliberate extra weight; whitespace and background shifts before borders; borders before shadows |
-| ✨ sparkles on every AI feature, emoji as icons | AI-ness shown by behavior (the pipeline ladder, the phase line); lucide only |
+| ✨ sparkles on every AI feature, emoji as icons | AI-ness shown by behavior (the pipeline ladder, the phase line); lucide only, and never its sparkle or wand: an icon says what the control does (`no-sparkle-icon` in `check:design` holds it, and the site's sprite has no sparkle) |
 | Badge/pill confetti | Pills only where they encode state |
 | Centered-everything layouts | Left-aligned working layouts; asymmetric section rhythm |
 | Generic copy ("Supercharge your workflow") | The founder-voice test: would you say it out loud? |
@@ -839,6 +905,9 @@ before calling a screen done.
    looked at every one of them in `/preview`.
 1. Squint (or blur): is the most important thing visibly heavier than the
    rest, or is everything the same weight?
+1a. Count it against the "Density budget": primary buttons, lines and pills
+   per row, levels, sentences under headings. Over budget is a fail, not a
+   judgment call.
 2. Does every number carry a comparison (delta/sparkline/benchmark), with
    tabular figures, and a non-color channel on every up/down?
 3. Read every string aloud: sentence case, contractions, would a smart
@@ -928,8 +997,8 @@ The tree, measured against this file. Fix each when a change touches it.
   light` plus a redefinition of `--background`/`--foreground`/`--card`/
   `--muted-foreground`/`--border` for its own subtree — so every `text-foreground`
   inside it resolves to document ink in **both** themes instead of inverting
-  away from the fixed hexes beside it. `.rpt-sheet` (`ads-report.css`) and
-  `ExecutionOffer`'s dialog do this. It is the pattern for a surface that
+  away from the fixed hexes beside it. `.rpt-sheet` (`ads-report.css`)
+  does this. It is the pattern for a surface that
   cannot be drawn in tokens, not a reason to avoid them: the audit report was
   the first to declare itself, and stopped needing to when it was redrawn as
   an artifact (#630), which is drawn in tokens and reads in both themes.
@@ -988,7 +1057,7 @@ complex apps, dashboards & preattentive processing, data tables, sticky
 headers, icon usability, F-pattern & succinct writing) · Apple HIG (windows,
 layout, adaptivity, Dynamic Type, 44×44pt touch targets, motion, materials,
 images/SF Symbols —
-developer.apple.com/design/human-interface-guidelines/{layout,windows,
+developer.apple.com/design/human-interface-guidelines/{layout,windows,alerts,
 foundations/motion,foundations/materials,foundations/images}) ·
 WebKit blog & bugs.webkit.org on dynamic viewport units and why `vh` pins to
 the large viewport · Apple Developer docs on the safe-area layout guide ·

@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-30
+**Author:** Shirish Kadam · **Updated:** 2026-12-10
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
@@ -14,7 +14,9 @@ workspaces"; this is the detail behind them.
   its own events and its copy.
 - The transcript has a fixed row vocabulary every agent gets for free. Live
   and replayed threads build the same rows.
-- The status row, the composer and the document pane each say what is
+- Every row is laid out by one kit: one text edge, one gap, one measure, two
+  sizes. A burst of tool calls folds to one line once the answer is in.
+- The working line, the composer and the document pane each say what is
   happening in words, never by animation.
 - `npm run mock:agents` plus the smoke script drive all three workspaces with
   no backend.
@@ -102,16 +104,26 @@ are the component halves of the same week.
   for their badge (`DeskLists`, the audit history); the desk routes `paused`
   and `failed` threads to "Needs you" (`lib/desk.js`).
 
-## The status row and the composer
+## The working line and the composer
 
-**The header says what is happening, with a clock**:
-`Working · 1m 12s · Collecting source data`. That is the phase, the elapsed
-time, and the step in progress (or "Reconnecting to the model (2/4)",
-"Compacting context"). A retry counts down (`retrying.until`, anchored on this
-client's clock at receipt). The phase label (`role="status"`) is the one live
-region in each chat shell; streaming tokens and the rotating
-`PipelineProgress` subtitle stay silent, because announcing them talks over
-the user.
+**The pane has no header: its state shows in place, and only while there is
+one.** The header bar named the page, repeated the composer's mode and read
+"Ready" for most of its life, so it went (2026-12-09).
+
+| The agent is | What shows it |
+|---|---|
+| Working | The line under the last row: what it is doing, and a clock after three seconds (`WorkingIndicator`). A reply or a thought being written replaces it |
+| Retrying a model, or compacting | The same line, in those words; a retry counts down (`retrying.until`, anchored on this client's clock at receipt) |
+| Connecting or reconnecting | The composer, where Stop goes, and a strip in the transcript when the link dropped |
+| Waiting for the person | The card |
+| Idle | Nothing |
+
+A condition the run is under (a rate-limited tier, "Not remembering", a mode
+stepped down for the model) is a quiet line above the composer, there only
+when it is true. The phase (`role="status"`, visually hidden) is the one live
+region in each chat shell. It carries no clock, and streaming tokens and the
+rotating `PipelineProgress` subtitle stay silent, because announcing them
+talks over the user.
 
 **The composer** (`workspace/ChatInput`) is the desk composer's card: text on
 top, then a footer.
@@ -119,7 +131,7 @@ top, then a footer.
 | Footer side | Holds | Why there |
 |---|---|---|
 | Left | Attach, and the shell's `composerTools` (`workspace/ComposerDials` for insights: the posture, Ask / Assisted / Auto, folded to the current choice and unfolding on hover, focus or a tap) | The posture applies to the next message, so it is inline |
-| Right | `composerAside` (`TierDial`: the model tier as quiet text; its popover holds the tier list and thinking as a stepped slider), the context ring, Send | Tier and thinking bind at the next session, so they are one tap away. The tier is the choice people look for by name, so it stands at the corner like every chat app's model name; thinking is a property of it, so it lives under it |
+| Right | `composerAside` (`TierDial`: the model tier as quiet text; its popover holds the tier list and thinking as a stepped slider), the context ring, Send | Tier and thinking ride on every message (`messageDials`), so the next one is answered on the new choice, and a divider names the model when it changed. They are one tap away because few people move them often; the panel's last line names the model the tier runs on. The tier is the choice people look for by name, so it stands at the corner like every chat app's model name; thinking is a property of it, so it lives under it. Every agent's chat has the dial, the audit's public teaser excepted |
 
 - **The tier panel is a `ui/popover`, not a menu**: a menu swallows Tab, and a
   slider inside one is mouse-only.
@@ -153,6 +165,10 @@ height, which caps a document inside a pane that already has a size.
 - **A markdown brief gets a centred page** (`DocumentPage`), because `card` and
   `background` are the same white in the light theme and something has to say
   "document" next to the chat. An HTML brief is its own white page already.
+- **An HTML brief being written is not shown as markup.** `BriefWriting` draws
+  its title once the heading has closed, "Writing the brief · <section>" as
+  each section's heading lands (`writingProgress` in `lib/brief.js`), and the
+  page in skeleton. A markdown brief still streams as itself.
 - **The strip's two document controls are download and full screen.** The
   download saves the bytes the pane already holds (`briefFile` names the file,
   `lib/download.js` hands it to the browser), never a second fetch for content
@@ -160,12 +176,20 @@ height, which caps a document inside a pane that already has a size.
   the app's dialog. Reading mode keeps only the name, the download and the way
   out, and never grows tabs or a version picker.
 
+## The transcript's layout is one kit
+
+How a row looks is decided once, for every workspace: one text edge, one gap,
+one measure, two sizes, and a burst of tool calls that folds to one line when
+the answer is in. The rules, the parts and how to add a row are in
+[app-chat-transcript.md](app-chat-transcript.md).
+
 ## The transcript's row vocabulary
 
 A run is mostly tool calls, and a harness that renders none of them is a text
 box in front of a black box. `workspace/ActivityRow` draws one row per
 allowlisted call where it happened: connector logo and name, what it read, the
-window, the verdict. One line until clicked, with the kind's own detail behind
+window, the verdict. While the agent works the rows show; afterwards they sit
+behind the burst's one line (above). One line until clicked, with the kind's own detail behind
 the chevron (row counts, source chips with favicons, the picture, the
 sub-agent's answer) and, for a failure, the provider's own sentence plus the
 link that fixes it. It sits beside the other rows of the same register:
@@ -188,6 +212,16 @@ artifact card, change-set card, memory note, image, notice.
   stored CONTEXT row on replay) says which blocks the opening turn was
   enriched with. Memory's "Recalled" and "Remembered" rows come back from
   their stored rows the same way.
+- **An answered card stays where it was asked.** The reducer swaps the live
+  pause for a `Row.PAUSE_ANSWER` row on `ANSWER_SENT` (and takes it back if
+  the send fails), and `PauseCard` draws it with `answer`: the pick marked,
+  the other options dimmed and off, no tint, no buttons, and a "You …" strip
+  (`workspace/DecisionLine`, the same strip the change-set card ends on). A
+  reopened thread rebuilds it from rows already stored (`lib/agentHistory.js`):
+  a `question` and its `answer`, or the parked `RequestConnection` or
+  `SelectAccount` call and the `answer` after it. A tool approval is not
+  rebuilt; its activity row carries the outcome. Before 2026-12-09 the card
+  vanished on its answer and nothing showed what was chosen.
 - **Where a fact belongs**: in the transcript when it is something the agent
   *did* (there once, in order); in a pane when it is something the thread
   *has* (the Data tab's roll-up, grouped by connector, built from the same
@@ -201,7 +235,7 @@ otherwise learn:
 | Row | Says |
 |---|---|
 | `WorkingIndicator` | The running step's label when the ladder has one; "Compacting context" or "Reconnecting" when the harness is doing that; otherwise a few rotating generic verbs. Generic on purpose: a verb naming a step the run is not on is a lie the reader can catch. Still under reduced motion |
-| `ThinkingBlock` | Folds the reasoning under "Thought for 6s", measured on this client between the first reasoning token and the first word of prose (`thinkingStartedAt` / `thinkingEndedAt` on the assistant row), never an estimated token count. A row from history has no clock and says "Reasoning" |
+| `ThinkingBlock` (`workspace/Reasoning`) | Folds the reasoning under "Thought for 6s", measured on this client between the first reasoning token and the first word of prose (`thinkingStartedAt` / `thinkingEndedAt` on the assistant row), never an estimated token count. A row from history has no clock and says "Reasoning". Once it is over and a burst came before the reply, it is the burst's last line (`ReasoningLine`) |
 | `Notice` dividers (`lib/agentSession.js`) | A compaction is a rule across the transcript that learns what it freed from the next thread-scoped `TOKEN_USAGE`, and folds the summary the backend sent (`summary` on `CONTEXT_COMPACTED`, an `EventKind.COMPACTED` row on replay) behind a chevron, in italic: the model's notes, not something said to the person. A run starting on a different model draws "Switched to …" from the `model_label` every `PIPELINE_STARTED` carries (`agents/models.run_model_fields`); replay draws it from the stored CONTEXT rows |
 
 Anything true of everything after it is a divider, not a bubble.
@@ -252,7 +286,7 @@ folder, never a directory (`setSessionFolders`); the shell owns where a grant
 points (#603).
 
 Attaching one is `hooks/useChatFolders`, which a workspace whose agent has the
-`ATTACHED_FOLDERS` capability (Insights) passes to `AgentChat` as
+`ATTACHED_FOLDERS` capability (Insights, Content) passes to `AgentChat` as
 `composerFolders`. In the desktop app the paperclip becomes a menu (Files,
 Folder, Recent folders) and each folder is a chip with ×; every change is a PUT
 of the whole list, and the chips show what the backend says it mounted. The
@@ -260,7 +294,9 @@ conversation keeps the list in `meta.folders`, so a reopened thread seeds the
 chips from it, and in a browser they still show which folders the chat used,
 with a line saying to open the desktop app. The folders a computer has granted,
 with Revoke, are tiles among their own sources on the Toolbox
-(`components/connections/FolderTiles.jsx`).
+(`components/connections/FolderTiles.jsx`). In Content the agent can also bring
+a picture or an MP4 from the folder into the post; the row names the file,
+never its path (`/preview` scene `content-chat`).
 
 ## Notifications and streaming markdown
 
@@ -282,4 +318,5 @@ with Revoke, are tiles among their own sources on the Toolbox
   streams; a per-token parse of the whole reply brings the jitter back.
 
 The one thing to remember: a new agent is a ~150-line workspace over the
-shared hook, chat pane and rows, never a fork of them.
+shared hook, chat pane and rows, never a fork of them, and a new row is built
+from the transcript kit, never styled where it is written.

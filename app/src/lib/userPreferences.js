@@ -17,9 +17,12 @@ export const PREFS_DEFAULTS = {
   communication_style: "practitioner",
   report_depth: "balanced",
   // How hard the model should think, in Duct's four rungs rather than the
-  // provider's words. "" means the model's own default — see the note in
-  // backend/agents/thinking.py for why that is not normalised away.
-  thinking: "",
+  // provider's words. Balanced since 2026-12-08: a chat waits on every answer,
+  // and the providers' own default is their slowest everyday rung (high on
+  // Sonnet 5.5 and Gemini 3.1 Pro), which a lookup paid for in full. "" is
+  // still a stop on the dial (Auto: send nothing, the model's own default) —
+  // see backend/agents/thinking.py for why the server never fills it in.
+  thinking: "balanced",
   // Which tier the run's main job starts on: "heavy" | "standard" | "light",
   // or "" for Duct's own job→tier pick (backend/agents/tiers.py). A lift only
   // moves the starting rung; a tier that cannot run still steps down.
@@ -38,18 +41,44 @@ export const PREFS_DEFAULTS = {
   preferred_artifact_format: "html",
 };
 
+// Which generation of defaults this browser's stored dials were saved under.
+// Kept beside the preferences, not inside them: the object is sent whole on
+// every agent request, and a bookkeeping field does not belong on the wire.
+export const PREFS_DEFAULTS_KEY = "duct_user_preferences_defaults";
+// 2: thinking's default moved from "" (Auto) to "balanced".
+const DEFAULTS_GENERATION = "2";
+
 export function loadPreferences() {
   if (typeof window === "undefined") return { ...PREFS_DEFAULTS };
   try {
-    return { ...PREFS_DEFAULTS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
+    const stored = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+    // Every save writes all the dials, so a "" stored before the default
+    // moved is the old default riding along with some other choice, not
+    // somebody picking Auto. Read it as unset once; a save from here on
+    // stamps the generation, and an Auto chosen after that is kept.
+    if (stored.thinking === "" && localStorage.getItem(PREFS_DEFAULTS_KEY) !== DEFAULTS_GENERATION) {
+      delete stored.thinking;
+    }
+    return { ...PREFS_DEFAULTS, ...stored };
   } catch {
     return { ...PREFS_DEFAULTS };
   }
 }
 
+/**
+ * The composer's dials as a message carries them: the tier and the effort that
+ * answer it (backend/agents/core/dials.py). On every message of every agent,
+ * so a dial moved in the middle of a chat counts from the next one.
+ */
+export function messageDials() {
+  const { tier, thinking } = loadPreferences();
+  return { tier: tier || "", thinking: thinking || "" };
+}
+
 export function savePreferences(prefs) {
   const value = JSON.stringify(prefs);
   localStorage.setItem(PREFS_KEY, value);
+  localStorage.setItem(PREFS_DEFAULTS_KEY, DEFAULTS_GENERATION);
   window.dispatchEvent(
     new StorageEvent("storage", { key: PREFS_KEY, newValue: value, storageArea: localStorage })
   );

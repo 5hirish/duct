@@ -529,3 +529,68 @@ def test_the_move_is_mounted_only_where_the_provider_needs_it():
 
     assert mounted(Provider.OPENAI) and mounted(Provider.GOOGLE_GENAI)
     assert not mounted(Provider.ANTHROPIC)
+
+
+def test_a_sub_agent_that_sees_pictures_handles_them_as_the_loop_does():
+    """The content review's see_opening returns stills: on OpenAI they must
+    leave the tool message, and once seen they must leave state."""
+    from agents.core.deep_session import subagent_middleware
+    from agents.core.lc import SeenImagePruneMiddleware, ToolImagesInUserTurnMiddleware
+
+    def kinds(provider, sees):
+        return {type(m) for m in subagent_middleware(_limits(), provider=provider, sees_images=sees)}
+
+    assert {SeenImagePruneMiddleware, ToolImagesInUserTurnMiddleware} <= kinds(Provider.OPENAI, True)
+    assert SeenImagePruneMiddleware in kinds(Provider.ANTHROPIC, True)
+    assert ToolImagesInUserTurnMiddleware not in kinds(Provider.ANTHROPIC, True)
+    assert not {SeenImagePruneMiddleware, ToolImagesInUserTurnMiddleware} & kinds(Provider.OPENAI, False)
+
+
+async def test_a_chat_is_told_the_date_once_a_day_whichever_agent_it_is(emitted, monkeypatch):
+    """The loop's half of the default: a conversation reopened with no
+    question, and one open past midnight, hear the day from the loop itself."""
+    from datetime import date
+
+    import agents.core.deep_session as ds
+
+    class _Day(date):
+        now = date(2026, 12, 9)
+
+        @classmethod
+        def today(cls):
+            return cls.now
+
+    monkeypatch.setattr(ds, "date", _Day)
+    loop = DeepSession(
+        object(), emit=emitted, thread_id="t-date", limits=_limits(), provider=Provider.ANTHROPIC,
+        model="fake", log_prefix="test", summariser=None,
+    )
+    sent: list = []
+
+    async def _stream(text):
+        sent.append(text)
+        return []
+
+    monkeypatch.setattr(loop, "_stream", _stream)
+
+    await loop.turn("what changed this week?")
+    await loop.turn("and why?")
+    _Day.now = date(2026, 12, 10)
+    await loop.turn([{"type": "text", "text": "and today?"}])
+    await loop.turn(None)
+    assert "2026-12-09" in sent[0] and sent[0].endswith("what changed this week?")
+    assert sent[1] == "and why?"
+    assert "2026-12-10" in sent[2][0]["text"] and sent[2][1]["text"] == "and today?"
+    assert sent[3] is None
+
+
+async def test_an_opening_turn_that_states_the_date_is_not_told_twice(emitted):
+    from agents.core.turn import TurnContext, build_turn
+
+    loop = DeepSession(
+        object(), emit=emitted, thread_id="t-date-2", limits=_limits(), provider=Provider.ANTHROPIC,
+        model="fake", log_prefix="test", summariser=None,
+    )
+    opening = build_turn(context=TurnContext(), request="go")
+    assert loop._dated(opening) == opening
+    assert loop._dated("next") == "next"

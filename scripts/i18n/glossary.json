@@ -3,11 +3,11 @@
   "keep": [
     "Duct", "GA4", "GSC", "GTM", "Search Console", "Google Ads", "Stripe", "Mixpanel",
     "Clarity", "GrowthBook", "PostHog", "TikTok", "YouTube", "ChatGPT", "Claude", "Codex",
-    "OpenAI", "Anthropic", "Gemini", "Ollama", "GitHub", "MIT", "ROAS", "CPA", "CPC", "CPM",
+    "OpenAI", "Anthropic", "Gemini", "Ollama", "GitHub", "MIT", "AGPL", "ROAS", "CPA", "CPC", "CPM",
     "CTR", "LTV", "CAC", "MRR", "SEO", "URL", "API", "JSON", "CSV", "macOS", "Windows", "Linux",
     "Meta Ads", "Apple Search Ads", "ChatGPT Ads", "OpenAI Ads", "Google Analytics", "Tag Manager",
     "Microsoft Clarity", "RevenueCat", "HubSpot",
-    "Duct AI", "getduct.ai", "Duct Doctrine", "Doctrine", "Content Studio", "Ship with AI", "Shirish Kadam",
+    "Duct AI", "getduct.ai", "Duct Doctrine", "Doctrine", "Content Studio", "Editor Studio", "Ship with AI", "Shirish Kadam",
     "FONS", "SALVE", "NIHIL", "OTIVM",
     "OpenRouter", "xAI", "Grok", "PostBridge", "Zernio", "Apify", "Ahrefs", "OpenSEO", "Supermetrics", "Amplitude",
     "n8n", "Claude Cowork", "Cowork", "OpenClaw", "Adspirer", "PaidSync", "AdLoop",

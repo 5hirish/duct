@@ -85,18 +85,19 @@ describe("answering a device call", () => {
     expect(post).not.toHaveBeenCalled();
   });
 
-  it("counts a read or a write the computer did, and nothing it refused or only searched", async () => {
+  it("counts a read or a write the computer did, a file in pieces once, and nothing it refused or only searched", async () => {
     trackEvent.mockClear();
     const post = vi.fn();
     const opts = (result) => ({ agentType: "insights", sessionId: "s1", desktop: () => true, post, invoke: vi.fn().mockResolvedValue(result) });
     await answerDeviceCall(event({ call_id: "r1" }), opts({ ok: true, content: "x" }));
-    await answerDeviceCall(event({ call_id: "r2", op: "read_bytes" }), opts({ ok: true, data: "eA==" }));
+    await answerDeviceCall(event({ call_id: "r2", op: "bytes", args: { offset: 0 } }), opts({ ok: true, data: "eA==", size: 9 }));
+    await answerDeviceCall(event({ call_id: "r3", op: "bytes", args: { offset: 4 } }), opts({ ok: true, data: "eA==", size: 9 }));
     await answerDeviceCall(event({ call_id: "w1", op: "write" }), opts({ ok: true }));
     await answerDeviceCall(event({ call_id: "w2", op: "write" }), opts({ ok: false, code: "exists" }));
     await answerDeviceCall(event({ call_id: "g1", op: "grep" }), opts({ ok: true, matches: [] }));
     expect(trackEvent.mock.calls).toEqual([
-      ["folder_file_read", { document: false, agent_type: "insights" }],
-      ["folder_file_read", { document: true, agent_type: "insights" }],
+      ["folder_file_read", { bytes: false, agent_type: "insights" }],
+      ["folder_file_read", { bytes: true, agent_type: "insights" }],
       ["folder_file_written", { agent_type: "insights" }],
     ]);
   });

@@ -101,6 +101,12 @@ describe("coverFrom", () => {
     expect(coverFrom({ headline: [] })).toBeNull();
   });
 
+  it("finds any growth artifact's series, whatever the part is called", () => {
+    const run = { headline: [{ label: "Sessions", value: "10,190", tone: "good" }], channels: { items: [] }, traffic: { points: [{ date: "2026-10-01", value: 312 }, { date: "2026-10-02", value: 298 }] } };
+    expect(coverFrom(run)).toMatchObject({ value: "10,190", label: "Sessions", values: [312, 298] });
+    expect(coverFrom({ headline: [{ label: "Signups", value: "61" }], events: { points: [{ date: "2026-10-01", value: 2 }, { date: "2026-10-02", value: 3 }] } }).values).toEqual([2, 3]);
+  });
+
   it("reads numbers written as text", () => {
     const series = { block_type: "time_series", y_field: "v", rows: [{ v: "1,200" }, { v: "1,350" }, { v: "n/a" }] };
     expect(coverFrom({ blocks: [series] }).values).toEqual([1200, 1350]);

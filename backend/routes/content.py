@@ -48,7 +48,7 @@ from uuid import UUID, uuid4
 import anyio.from_thread
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import delete, or_, select
 from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT
@@ -84,7 +84,7 @@ from agents.content.publishing import (
     went_out,
     words_changed,
 )
-from agents.content.video import VIDEO_POST_TYPE, cut_of, take_for, video_takes
+from agents.content.video import MAX_STILL_B64, VIDEO_POST_TYPE, cut_of, take_for, video_takes
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from agents.content.events import ContentEvent
 from agents.content import formats as format_library
@@ -104,6 +104,7 @@ from agents.content.v1.runner import (
     create_plan_session,
     get_session,
 )
+from agents.core.dials import arm
 from agents.core.errors import error_payload
 from agents.engines import (
     JobRun,
@@ -113,6 +114,7 @@ from agents.engines import (
     resolve_video_run,
     web_search_key,
 )
+from agents.preferences import UserPreferences
 from agents.tiers import Job
 from agents.content.channels import Platform
 from agents.content.channels import OFFERED
@@ -215,7 +217,7 @@ async def _prune_stale_sessions() -> None:
 
 
 def _resolve_run_model(
-    session_id: str = "", user_keys: dict | None = None, owner_id=None
+    session_id: str = "", user_keys: dict | None = None, owner_id=None, *, tier: str = ""
 ) -> JobRun:
     """Which model a content run drives, on whose key.
 
@@ -232,6 +234,8 @@ def _resolve_run_model(
     about tiers — so a user who set three models watched Content Studio ignore
     all three. A tier map that governs one agent out of three is worse than no
     tier map, because it is a control that appears to work.
+
+    ``tier`` is the composer's lift for this one session, as in insights.
 
     ``session_id`` is how a background worker finds the owner: the request that
     created the session is long gone by the time the worker runs.
@@ -252,6 +256,7 @@ def _resolve_run_model(
         tier_map=settings.tiers,
         auto_fallback=settings.auto_fallback,
         log_prefix="content",
+        tier_override=tier,
     )
     if not run.api_key:
         raise ProviderKeyRequired(
@@ -447,11 +452,25 @@ def _link_conversation_artifact(session_id: str, kind: str) -> None:
 
 
 def _runner_for(session_id: str, user_keys: dict | None) -> ContentRunner:
-    run = _resolve_run_model(session_id, user_keys)
+    # What the composer's dials said when this session was opened; a scheduled
+    # run has none, so it keeps Duct's tier and the model's own effort.
+    session = get_session(session_id)
+    dials = getattr(session, "preferences", None) or UserPreferences()
+    run = _resolve_run_model(session_id, user_keys, tier=dials.tier)
+    if not getattr(session, "unattended", False):
+        # The same resolution again, for a dial moved while the chat is open.
+        def _content_on(tier: str, keys: dict) -> JobRun:
+            moved = _resolve_run_model(session_id, keys, tier=tier)
+            _attach_search_key(session_id, moved, keys)
+            return moved
+
+        arm(session, tier=dials.tier, thinking=dials.thinking, resolve_run=_content_on)
     _attach_image_run(session_id, user_keys)
     _attach_video_run(session_id, user_keys)
     _attach_search_key(session_id, run, user_keys)
-    return ContentRunner(api_key=run.api_key, provider=run.provider, model=run.model)
+    return ContentRunner(
+        api_key=run.api_key, provider=run.provider, model=run.model, thinking=dials.thinking,
+    )
 
 
 def _requested_period(req: PlanRequest) -> PlanPeriod | None:
@@ -760,6 +779,73 @@ async def submit_slide_render(
     except asyncio.InvalidStateError as exc:
         raise HTTPException(409, "Render already resolved") from exc
     return {"status": "ok"}
+
+
+class OpeningStillsResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    render_id: str
+    # One JPEG per second in video.OPENING_SECONDS, base64 with no data:
+    # prefix; empty when the browser could not sample the clip. Each is
+    # capped here and checked to be a JPEG by the tool (tools._is_jpeg_b64).
+    frames: list[Annotated[str, StringConstraints(max_length=MAX_STILL_B64)]] = Field(
+        default_factory=list, max_length=12,
+    )
+
+
+@router.post("/content/opening-stills/{session_id}")
+async def submit_opening_stills(
+    session_id: str,
+    req: OpeningStillsResult,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> dict:
+    """Resolve a pending see_opening request with the stills the browser took
+    from the clip. Empty frames resolve it as a failure, so the tool says the
+    opening went unseen rather than waiting out its timeout."""
+    _session_for_user(db, user, session_id)
+    session = get_session(session_id)
+    if not session:
+        raise HTTPException(404, "Session not found or expired")
+    fut = session.render_futures.get(req.render_id)
+    if not fut or fut.done():
+        raise HTTPException(400, "No pending request for this id (it may have timed out)")
+    fut.set_result(list(req.frames))
+    return {"status": "ok"}
+
+
+@router.get("/content/clip/{session_id}")
+def get_session_clip(
+    session_id: str,
+    post_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> Response:
+    """The bytes of a video post's chosen take, from this API's own origin,
+    for the browser to sample for see_opening. The clip itself may sit on a
+    media domain the app cannot draw from without tainting its canvas; read
+    through here it is a blob the page owns. The same two gates as slide-doc."""
+    from agents.content.video import publish_asset
+
+    session = _session_for_user(db, user, session_id)
+    post = _row_for_user(db, user, ContentPost, post_id, "Post")
+    if post.project_id != session.project_id:
+        raise HTTPException(404, "Post not found")
+    clip = publish_asset(db, post)
+    if clip is None:
+        raise HTTPException(404, "This post has no clip to read")
+    # Not cached: this URL names the post, and its chosen take can change.
+    return _clip_response(clip, cache="no-store")
+
+
+def _clip_response(take: ContentAsset, *, cache: str = "private, max-age=300") -> Response:
+    """A take's bytes, for the app to draw on a canvas it can read back: a
+    clip from storage's own origin would taint it. A URL that names the take
+    is cached a few minutes, as a take never changes under its id."""
+    data = storage.get_bytes(take.url)
+    if not data:
+        raise HTTPException(404, "That clip couldn't be read. Make the take again.")
+    return Response(content=data, media_type=take.mime_type or "video/mp4", headers={"Cache-Control": cache})
 
 
 def _inline_local_images(html: str) -> str:
@@ -1881,10 +1967,7 @@ def get_post_clip(
     take = take_for(db, post, asset_id)
     if take is None:
         raise HTTPException(404, "That clip isn't one of this post's takes.")
-    data = storage.get_bytes(take.url)
-    if not data:
-        raise HTTPException(404, "That clip couldn't be read. Make the take again.")
-    return Response(content=data, media_type=take.mime_type or "video/mp4", headers={"Cache-Control": "private, max-age=300"})
+    return _clip_response(take)
 
 
 @router.post("/content/posts/{post_id}/video/takes", status_code=201)
@@ -2168,6 +2251,7 @@ class ManualMetrics(BaseModel):
     shares:          int | None = Field(default=None, ge=0)
     saves:           int | None = Field(default=None, ge=0)
     reach:           int | None = Field(default=None, ge=0)
+    hold_3s:         float | None = Field(default=None, ge=0, le=100)  # percent still watching at 3 s
     avg_watch_time:  float | None = Field(default=None, ge=0)          # seconds
     completion_rate: float | None = Field(default=None, ge=0, le=100)  # percent
 

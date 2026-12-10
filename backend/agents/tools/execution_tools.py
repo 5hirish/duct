@@ -7,6 +7,9 @@ property rather than a limitation:
   HTTP route (preview + guardrails + autonomy policy). Reversible,
   allowlisted, guardrail-clean sets auto-apply when the project's autonomy
   level is ``assisted`` or ``auto``; everything else waits for a human.
+- A proposal with nothing a person could approve (every preview failed or
+  was held back) never reaches them: it comes back to the model as an error
+  with a code and a fix per change, and no card is drawn.
 - ``RollbackChangeSet`` exists as the safe escape hatch.
 - There is **no approve or apply tool** — approval is human-only by
   construction (service/execution/policy.py). An agent cannot talk itself past
@@ -67,16 +70,21 @@ PROPOSE_DESCRIPTION = (
     "non-destructive changes may auto-apply only when the user has set this "
     "project's autonomy to 'assisted' or 'auto'; raising autonomy never widens "
     "what may apply. The result tells you what happened: status 'proposed' = "
-    "waiting for the user's review (tell them, then move on — do not poll); "
-    "status 'applied' with applied_by 'auto' = done, report the results. Always "
+    "waiting for the user's review (tell them, then move on; do not poll, and "
+    "do not ask them to report back: Duct tells you what they decide); "
+    "status 'applied' with applied_by 'auto' = done, report the results; "
+    "status 'error' with code 'nothing_approvable' = no change could be "
+    "approved, so the user was shown nothing: correct each change as its `fix` "
+    "says and propose again. Always "
     "explain WHY in `context` — the user reads it in the review card."
 )
 
 STATUS_DESCRIPTION = (
     "Fetch the current status of one change set you proposed earlier — overall "
     "status (proposed/approved/applied/partial/failed/rejected/rolled_back) "
-    "plus per-change results and rollback availability. Use it when the user "
-    "says they approved/applied something, or before proposing a rollback. "
+    "plus per-change results, the error of a change that failed, and rollback "
+    "availability. Use it when you are told a set failed or partly applied, or "
+    "before proposing a rollback. "
     "Do not poll it while waiting for approval."
 )
 
@@ -125,8 +133,9 @@ class ProposeChangesArgs(BaseModel):
     context: str = Field(
         default="",
         description=(
-            "Why these changes: the finding or reasoning behind them and the expected "
-            "impact. Shown to the user in the review card."
+            "Why these changes, in one sentence that leads with the figure the decision "
+            "turns on (\"€19.40 a signup against your €12 target\"). The user reads it at "
+            "the top of the review card, above the changes; the detail belongs in your reply."
         ),
     )
     changes: list[dict] = Field(
@@ -150,6 +159,12 @@ class ChangeSetArgs(BaseModel):
 # Card
 # ---------------------------------------------------------------------------
 
+def _outcome_error(change: dict) -> str:
+    result = change.get("result") or {}
+    text = result.get("rollback_error") or result.get("error") or ""
+    return safe_excerpt(ValueError(text), _PROBLEM_CHARS) if text else ""
+
+
 def change_set_card(row, *, registry=None) -> dict:
     """Compact change-set payload for EXECUTION_PROPOSED SSE cards + tool results."""
     if registry is None:
@@ -167,6 +182,9 @@ def change_set_card(row, *, registry=None) -> dict:
                 "warnings": (change.get("preview") or {}).get("warnings", []),
                 "guardrail_violations": change.get("guardrail_violations", []),
                 "preview_error": (change.get("preview") or {}).get("error", ""),
+                # Why an approved change did not land, or did not come back:
+                # an agent told "1 failed" has to be able to say what to fix.
+                "error": _outcome_error(change),
                 "destructive": bool(spec.destructive) if spec else False,
                 "drifted": bool(change.get("drift")),
             }
@@ -319,6 +337,32 @@ def _error(message: str) -> dict:
     return {"status": "error", "message": message}
 
 
+# A preview error is the vendor's own sentence; this much of each is quoted.
+_PROBLEM_CHARS = 300
+
+
+def _nothing_approvable(exc) -> dict:
+    """The result for a proposal no click could approve: a code, each change
+    with what stopped it and how to fix it, and what to do next. Nothing was
+    stored and no card was drawn, so the model corrects the call and the
+    person sees one proposal, not a dead card and then a second."""
+    return {
+        "status": "error",
+        "code": exc.code,
+        "message": "Nothing in this proposal can be approved, so it was not sent to the user.",
+        "changes": [
+            # safe_excerpt takes the exception; the service kept only its words.
+            {**problem, "problem": safe_excerpt(ValueError(problem["problem"]), _PROBLEM_CHARS)}
+            for problem in exc.problems
+        ],
+        "next_step": (
+            "The user saw no review card. Correct each change as its `fix` says and call "
+            "ProposeChanges again in this turn. Where a fix needs the user (a rule, a "
+            "permission, an account to choose), tell them that instead of proposing again."
+        ),
+    }
+
+
 def _is_error(payload: Any) -> bool:
     return isinstance(payload, dict) and payload.get("status") == "error"
 
@@ -369,6 +413,8 @@ async def _propose(
     if not isinstance(changes, list) or not changes:
         return _error("changes must be a non-empty list of {op_type, summary, target, payload}.")
 
+    from service.execution.service import NothingApprovable
+
     try:
         row = await asyncio.to_thread(
             _propose_sync, args,
@@ -380,6 +426,8 @@ async def _propose(
         )
     except KeyError as exc:
         return _error(safe_excerpt(exc))
+    except NothingApprovable as exc:
+        return _nothing_approvable(exc)
     except ValueError as exc:
         return _error(safe_excerpt(exc))
     except Exception as exc:  # noqa: BLE001
@@ -393,8 +441,10 @@ async def _propose(
     payload["next_step"] = (
         "Applied automatically — report the per-change results to the user."
         if auto_applied
-        else "Waiting for the user's approval in the review card — tell them what you "
-             "proposed and why, then continue. Do not poll."
+        else "Waiting for the user's approval in the review card; nothing has changed yet, so do "
+             "not say or remember that it has. Tell them what you proposed and why, then "
+             "continue. The card's button is the only approval: never ask for a yes in chat or "
+             "with a question. Do not poll: you are told what they decide."
     )
     return payload
 

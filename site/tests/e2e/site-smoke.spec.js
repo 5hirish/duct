@@ -1,11 +1,18 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 
+// Pages the home page's nav must link to, by their clean URL.
 const cleanRoutes = [
-  "/for-product-intelligence",
-  "/for-organic-growth",
-  "/for-paid-ads",
+  "/integrations/",
   "/blog/",
 ];
+
+// The three audience pages, retired in #708. Each language's copy redirects:
+// two to that language's home page, the SEO and content one to its SEO check.
+const RETIRED = { "for-paid-ads": "", "for-product-intelligence": "", "for-organic-growth": "seo-audit" };
+const LANGS = ["", "es", "pt-br", "de", "ja", "zh-cn"];
+const SITE = path.join(__dirname, "..", "..");
 
 // Content pages that must render but are not required to be linked from the
 // home page's own nav (they live in the footer and the simple nav).
@@ -44,6 +51,32 @@ test.describe("clean routes render", () => {
       expect(response && response.ok()).toBeTruthy();
       await expect(page.locator("body")).toBeVisible();
     });
+  }
+});
+
+// The static server here does not read _redirects, Cloudflare Pages does, so
+// this holds the file: every retired URL has a permanent rule, its target is a
+// page that exists, and the page it replaces is gone (a file left behind would
+// be served ahead of nothing, and the redirect would look optional).
+test("the retired audience pages redirect, in every language", () => {
+  const rules = new Map(
+    fs.readFileSync(path.join(SITE, "_redirects"), "utf8")
+      .split("\n")
+      .map((line) => line.trim().split(/\s+/))
+      .filter((parts) => parts.length === 3 && parts[0].startsWith("/"))
+      .map(([from, to, code]) => [from, { to, code }]),
+  );
+  for (const lang of LANGS) {
+    const prefix = lang ? `/${lang}` : "";
+    for (const [slug, target] of Object.entries(RETIRED)) {
+      const rule = rules.get(`${prefix}/${slug}`);
+      expect(rule, `${prefix}/${slug} has a rule`).toBeTruthy();
+      expect(rule.code).toBe("301");
+      expect(rule.to).toBe(target ? `${prefix}/${target}` : `${prefix}/`);
+      const file = path.join(SITE, lang, target ? `${target}.html` : "index.html");
+      expect(fs.existsSync(file), `${rule.to} exists`).toBeTruthy();
+      expect(fs.existsSync(path.join(SITE, lang, `${slug}.html`)), `${slug}.html is gone`).toBeFalsy();
+    }
   }
 });
 

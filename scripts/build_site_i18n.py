@@ -64,7 +64,7 @@ LOCALES: dict[str, str] = {"es": "es", "pt-br": "pt-BR", "de": "de", "ja": "ja",
 #: scripts/build_integrations.py and translated here like any other page.
 SOURCE_GLOBS = ("*.html", "tools/*.html", "integrations/*.html", "partials/*.html")
 EXCLUDE = {"404.html"}  # Pages serves one 404 for every miss, so a localised copy is unreachable
-JS_SOURCES = ("assets/duct.js", "assets/duct-download.js", "assets/tool-validation.js")
+JS_SOURCES = ("assets/duct.js", "assets/duct-download.js", "assets/tool-validation.js", "assets/home-film.js")
 
 INLINE = {
     "a", "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "dfn", "em", "i", "kbd",
@@ -97,7 +97,7 @@ OG_LOCALES = {"en": "en_US", "es": "es_ES", "pt-BR": "pt_BR", "de": "de_DE", "ja
 
 #: Attribute value that is a name, a number or a symbol, not copy.
 NAMES = {
-    "Duct", "GitHub", "Google", "Stripe", "MIT", "OK", "GA4", "GSC", "GTM", "SEO", "ROAS", "CPA",
+    "Duct", "GitHub", "Google", "Stripe", "MIT", "AGPL", "OK", "GA4", "GSC", "GTM", "SEO", "ROAS", "CPA",
     "CPC", "CPM", "CTR", "LTV", "CAC", "MRR", "macOS", "Windows", "Linux", "X", "→", "↓", "·", "—",
     # Connector names, which the integrations pages print on their own (cards,
     # breadcrumbs). A product's name is the vendor's to translate, and none of them do.

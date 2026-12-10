@@ -77,12 +77,13 @@ before changing a route's flow, layout or copy.
 | Route | Purpose |
 |---|---|
 | `(start)/start` | Onboarding: the audit is the onboarding. Mints a guest; writes nothing until the site card is confirmed |
-| `(auth)/` | The front door: the free audit (wide half), sign-in (narrow half); `desktop-auth/` relays OAuth codes to the shell |
-| `(public)/lead/seo-audit` | The token-gated lead-magnet audit, own chrome, no auth |
+| `(auth)/` | The front door, on `/start`'s two columns: the free check first on the stage, the sign-in card under it; `desktop-auth/` relays OAuth codes to the shell |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
+| `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
+| `(app)/editor/[videoId]` | Editor Studio: a recording on this computer, a cut list a person approves, the render and its publishing kit |
 | `(app)/connections` | The Toolbox (the old name stays: OAuth callbacks and the shell's deep link land there) |
 | `(app)/artifacts`, `activity`, `usage`, `memory` | Library, cross-agent feed, usage, memory |
 | `(app)/settings/models`, `profile`, `agents` | Tiers and providers; profile; connect your AI agent |
@@ -188,12 +189,24 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   never an instruction (`clipLog`).
 - **A built-in artifact's words are translated here**: its layout is English,
   and a table beside `lib/artifactCopy.js` (`siteHealthCopy.js`,
-  `searchGrowthCopy.js`) maps each string to its `msg`. A test fails on a
+  `searchGrowthCopy.js`, `growthReportCopy.js`) maps each string to its `msg`. A test fails on a
   layout string with no entry, and on an entry the layout no longer uses.
 - **A stored run is drawn by the artifact it names**
   (`components/artifacts/StoredArtifactRun.jsx`): the row's content type is
   `application/vnd.duct.artifact-run+json` and `meta.artifact_id` says which.
-  The layout comes from this build, never from the row.
+  The layout comes from this build, never from the row, except for a report
+  the agent designed (`duct/artifacts/runtime`, `lib/designedReport.js`):
+  Duct wrote its layout and schema onto the row from catalogue blocks, and
+  `lib/__fixtures__/designed-report.json` holds the two validators to one
+  verdict.
+- **Every growth report is an artifact** (Search growth, Growth overview,
+  Social posts, Product), drawn by `ArtifactView` and nothing else. A report
+  stored in the old block shape is read into its template's artifact by
+  `lib/legacyGrowthReport.js` (`StoredArtifactRun`'s `legacy`); there is no
+  second renderer to add a block to. Their shared parts (`headline`,
+  `signals`, `actions`, `sources`, a series) stay the same shape in all four:
+  Home's tile reads any of them (`coverFrom`), and the backend's
+  `test_artifact_runs.py` fails when they drift.
 - **Its tests travel with it**: `tests/checks.json` says what must hold for
   each fixture run, and `artifactFormat.test.js` runs every folder's, so a
   change to a block that breaks an artifact fails `npm test`.
@@ -392,7 +405,7 @@ Three agents (content, audit, insights) share one session protocol, in
 effects). A workspace composes that hook with `workspace/AgentChat` and
 `workspace/SplitWorkspace` and keeps only its right pane, its own events in
 `onEvent`, and its copy; `components/content/ContentWorkspace.jsx` is the
-reference. How the transcript, composer, status row and document pane work,
+reference. How the transcript, composer, working line and document pane work,
 and why: [`docs/engineering/app-agent-workspace.md`](../docs/engineering/app-agent-workspace.md).
 Read it before changing any of them.
 
@@ -400,7 +413,18 @@ Read it before changing any of them.
   workspace file of ~150 lines, not a new `*Chat.jsx`. Two forks of the chat
   had drifted 600 lines apart while rendering the same thing; a third had
   none of the fixes.
-- **A new pause is one entry in `workspace/PauseCard.jsx`.** The reducer, the
+- **A row or a card in the transcript is built from the kit**
+  (`workspace/Transcript.jsx`): `TranscriptLine` for what the agent did,
+  `TranscriptCard` for what asks or records a decision, each in a
+  `TranscriptBlock`. The kit owns the text edge, the gap, the 28rem measure
+  and the two sizes (14 and 12); a row never sets its own. A burst of calls
+  folds to one line once settled (`lib/transcript.js`, `workspace/WorkBurst`),
+  so a new activity kind needs words for its row, not a layout. `/preview`
+  scene `chat-reply` is the whole thing to judge; the rules are in
+  [`app-chat-transcript.md`](../docs/engineering/app-chat-transcript.md).
+- **A new pause is one entry in `workspace/PauseCard.jsx`, drawn in both
+  states**: waiting, and answered (`answer`), which the transcript keeps as a
+  row where it was asked, live and on a reopened thread. The reducer, the
   hook and the backend route already carry any pause event that arrives with
   an `interrupt_id`.
 - **A new protocol event goes in the reducer, with a fixture.**

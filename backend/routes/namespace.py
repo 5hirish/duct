@@ -5,9 +5,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from routes import (
-    activity, agents, artifacts, audit, audit_prefetch, auth, chat, connectors, content, content_reports, engines,
-    execution,
-    generate, health, lead_magnet, mcp_oauth, mcp_server, mcp_servers, mcp_tokens, memory, model_settings,
+    activity, agents, artifacts, audit, audit_prefetch, auth, chat, connectors, content, content_reports, editor,
+    engines, execution,
+    generate, health, mcp_oauth, mcp_server, mcp_servers, mcp_tokens, memory, model_settings,
     profile,
     project_connectors,
     project_members, projects,
@@ -28,9 +28,8 @@ router = APIRouter()
 # Every router below that spends model tokens, reaches a vendor API with the
 # server's own credentials, or touches a user's data therefore lists both.
 # The exceptions are deliberate and marked at their include: health, the OAuth
-# entry points (a browser redirect carries no headers), the lead-magnet capture
-# (Turnstile on submit, the lead token after it), and invitation preview (the
-# token is the secret). The ones that spend — a row, a crawl, an outbound
+# entry points (a browser redirect carries no headers), and invitation preview
+# (the token is the secret). The ones that spend — a row, a crawl, an outbound
 # request — carry a per-address limit from `service/ratelimit.py` instead.
 APP_AND_USER = [Depends(validate_api_key), Depends(get_current_user)]
 
@@ -108,15 +107,19 @@ router.include_router(
     prefix="/api",
     dependencies=APP_AND_USER,
 )
+# Editor Studio: text about recordings that stay on the person's computer, and
+# the cut list a model proposes for one (routes/editor.py).
+router.include_router(
+    editor.router,
+    prefix="/api",
+    dependencies=APP_AND_USER,
+)
 # Unified agent session API — all new agent types go here
 router.include_router(
     agents.router,
     prefix="/api/agents",
     dependencies=[Depends(validate_api_key)],
 )
-# Lead magnet capture — public endpoints: Turnstile and the lead token, plus a
-# per-address limit on the router itself; no API key.
-router.include_router(lead_magnet.router, prefix="/api/lead-magnet")
 # User-scoped endpoints — authenticated via Bearer JWT
 router.include_router(execution.router, prefix="/api/execute")
 router.include_router(artifacts.router, prefix="/api/user/artifacts")

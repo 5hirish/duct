@@ -20,6 +20,7 @@ export const METRIC_ALIASES = Object.freeze({
   shares:          ["share_count", "shares"],
   saves:           ["saves", "save_count", "collect_count"],
   reach:           ["reach"],
+  hold_3s:         ["hold_3s"],
   avg_watch_time:  ["avg_watch_time", "avgWatchTime"],
   completion_rate: ["completion_rate", "completionRate"],
 });

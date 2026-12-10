@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 410" width="820" height="410" role="img" aria-labelledby="t d">
+  <title id="t">How one question moves through a canvas session</title>
+  <desc id="d">You ask or pin a comment. The session brings in reader helpers, which read your tools, and one writer helper, which fills the artifact shown back on the page. Publishing pauses on an approval card that waits for your yes.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f5f2; stroke: #8a8580; stroke-width: 1.5; }
+    .you { fill: #fff1e8; stroke: #c2541a; }
+    .gate { fill: #fdf6e3; stroke: #9a6b00; }
+    .t { font: 600 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f1d1b; }
+    .s { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #55504b; }
+    .e { font: italic 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #55504b; }
+    .a { stroke: #55504b; stroke-width: 1.5; fill: none; marker-end: url(#h); }
+    .hd { fill: #55504b; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161514; }
+      .box { fill: #23211f; stroke: #8f8a84; }
+      .you { fill: #3a2214; stroke: #f08a4b; }
+      .gate { fill: #33290f; stroke: #e0b44a; }
+      .t { fill: #f2efea; }
+      .s, .e { fill: #c4beb6; }
+      .a { stroke: #c4beb6; }
+      .hd { fill: #c4beb6; }
+    }
+  </style>
+  <defs>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="hd" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="820" height="410"/>
+
+  <!-- row 1 -->
+  <rect class="box you" x="20" y="40" width="190" height="56" rx="8"/>
+  <text class="t" x="115" y="64" text-anchor="middle">You</text>
+  <text class="s" x="115" y="82" text-anchor="middle">a question, or a pin on any part</text>
+
+  <rect class="box" x="315" y="40" width="190" height="56" rx="8"/>
+  <text class="t" x="410" y="64" text-anchor="middle">The session</text>
+  <text class="s" x="410" y="82" text-anchor="middle">one coordinator, every tool</text>
+
+  <rect class="box gate" x="610" y="40" width="190" height="56" rx="8"/>
+  <text class="t" x="705" y="64" text-anchor="middle">Approval card</text>
+  <text class="s" x="705" y="82" text-anchor="middle">what changes, how to undo</text>
+
+  <!-- row 2 -->
+  <rect class="box" x="195" y="190" width="190" height="56" rx="8"/>
+  <text class="t" x="290" y="214" text-anchor="middle">Reader helpers</text>
+  <text class="s" x="290" y="232" text-anchor="middle">as many as needed, at most 4</text>
+
+  <rect class="box" x="435" y="190" width="190" height="56" rx="8"/>
+  <text class="t" x="530" y="214" text-anchor="middle">Writer helper</text>
+  <text class="s" x="530" y="232" text-anchor="middle">one per artifact</text>
+
+  <!-- row 3 -->
+  <rect class="box" x="195" y="320" width="190" height="56" rx="8"/>
+  <text class="t" x="290" y="344" text-anchor="middle">Your tools</text>
+  <text class="s" x="290" y="362" text-anchor="middle">Search Console, GA4, Stripe</text>
+
+  <rect class="box" x="435" y="320" width="190" height="56" rx="8"/>
+  <text class="t" x="530" y="344" text-anchor="middle">Report or draft</text>
+  <text class="s" x="530" y="362" text-anchor="middle">checked before it is shown</text>
+
+  <!-- arrows -->
+  <path class="a" d="M210,68 L313,68"/>
+  <text class="e" x="262" y="60" text-anchor="middle">asks</text>
+
+  <path class="a" d="M505,68 L608,68"/>
+  <text class="e" x="556" y="60" text-anchor="middle">pauses to post</text>
+
+  <path class="a" d="M705,40 L705,18 L115,18 L115,38"/>
+  <text class="e" x="410" y="13" text-anchor="middle">waits for your yes</text>
+
+  <path class="a" d="M380,96 L305,188"/>
+  <text class="e" x="318" y="140" text-anchor="end">brings in</text>
+
+  <path class="a" d="M440,96 L515,188"/>
+  <text class="e" x="502" y="140" text-anchor="start">brings in</text>
+
+  <path class="a" d="M290,246 L290,318"/>
+  <text class="e" x="298" y="287">read</text>
+
+  <path class="a" d="M530,246 L530,318"/>
+  <text class="e" x="538" y="287">fills</text>
+
+  <path class="a" d="M530,376 L530,392 L100,392 L100,98"/>
+  <text class="e" x="315" y="406" text-anchor="middle">shows it on the page</text>
+</svg>

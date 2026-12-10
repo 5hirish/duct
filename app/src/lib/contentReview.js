@@ -1,7 +1,7 @@
 /**
  * The pre-publish review's vocabulary, mirrored from
  * backend/agents/content/schema.py (ReviewMarker, SanityCheckId, ReviewBand,
- * PersonaVerdict, PanelFit).
+ * PersonaVerdict, PanelFit, Heard).
  *
  * The backend sends ids and never words, so every label a reader sees lives
  * here in a `msg` table and is translated. The marker weights are deliberately
@@ -44,6 +44,20 @@ export const PersonaVerdict = Object.freeze({
   YES:   "yes",
   MAYBE: "maybe",
   NO:    "no",
+});
+
+// Whether a reader could say back the point the post set out to make
+// (backend schema.Heard): graded on their words, not on whether they liked it.
+export const Heard = Object.freeze({
+  MATCH: "match",
+  DRIFT: "drift",
+  LOST:  "lost",
+});
+
+export const HEARD_META = Object.freeze({
+  [Heard.MATCH]: { label: msg`Got the point`, tone: "yes" },
+  [Heard.DRIFT]: { label: msg`Heard something else`, tone: "maybe" },
+  [Heard.LOST]:  { label: msg`Got nothing from it`, tone: "no" },
 });
 
 // What a persona is asked, in the order a feed meets a post: does it stop,

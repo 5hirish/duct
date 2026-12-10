@@ -84,6 +84,13 @@ const HTTP_TIMEOUT: Duration = Duration::from_secs(30);
 const CANCELLED: &str = "cancelled";
 /// How often the listener looks for a connection or a cancellation.
 const ACCEPT_POLL: Duration = Duration::from_millis(50);
+/// How long one connection gets to deliver its request line, start to finish.
+/// The listener serves one connection at a time, so this is also the longest a
+/// peer that connects and says nothing can keep the real callback waiting.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(2);
+/// The most of a request that is read. The request line is all that is parsed,
+/// and an authorization callback is a few hundred bytes of it.
+const REQUEST_LIMIT: usize = 8192;
 /// How long a new sign-in waits for the one it replaced to let go of the
 /// port. That one polls at `ACCEPT_POLL`, so this is generous.
 const PORT_HANDOVER: Duration = Duration::from_secs(2);
@@ -328,7 +335,11 @@ fn send_cancel(port: u16) {
     };
     let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-    let _ = write!(stream, "GET {CANCEL_PATH} HTTP/1.1\r\nHost: {REDIRECT_HOST}:{port}\r\nConnection: close\r\n\r\n");
+    // Built whole and sent in one write. `write!` onto the socket makes a write
+    // per format argument, five here, and a holder that parses only its first
+    // read sees "GET " and no path. Released Duct shells are such a holder.
+    let request = format!("GET {CANCEL_PATH} HTTP/1.1\r\nHost: {REDIRECT_HOST}:{port}\r\nConnection: close\r\n\r\n");
+    let _ = stream.write_all(request.as_bytes());
     let mut sink = [0u8; 64];
     let _ = stream.read(&mut sink);
 }
@@ -414,27 +425,23 @@ enum Handled {
 /// `state` is not the one this sign-in minted: anything on this machine can
 /// hit the port, and a stray hit must not end the wait for the tab we
 /// actually opened.
+///
+/// Every path out of here goes through `respond`, including a request that
+/// could not be read at all. Returning without answering drops a socket that
+/// may still have bytes arriving, and the peer gets a reset (see `respond`).
 fn handle_request(mut stream: TcpStream, expected_state: &str) -> Handled {
-    match read_request(&mut stream, expected_state) {
-        Some(handled) => handled,
-        None => Handled::Ignored,
-    }
-}
-
-fn read_request(stream: &mut TcpStream, expected_state: &str) -> Option<Handled> {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-    let mut buf = [0u8; 8192];
-    let n = stream.read(&mut buf).ok()?;
-    let head = String::from_utf8_lossy(&buf[..n]);
-    let target = head.lines().next()?.split_whitespace().nth(1)?.to_string();
-    let url = Url::parse(&format!("http://{REDIRECT_HOST}{target}")).ok()?;
+    let stream = &mut stream;
+    let Some(url) = read_request_line(stream).as_deref().and_then(request_url) else {
+        respond(stream, 400, "Bad request");
+        return Handled::Ignored;
+    };
     if url.path() == CANCEL_PATH {
         respond(stream, 200, "Sign-in cancelled");
-        return Some(Handled::Cancel);
+        return Handled::Cancel;
     }
     if url.path() != REDIRECT_PATH {
         respond(stream, 404, "Not found");
-        return Some(Handled::Ignored);
+        return Handled::Ignored;
     }
     let param = |key: &str| url.query_pairs().find(|(k, _)| k == key).map(|(_, v)| v.into_owned());
     if param("state").as_deref() != Some(expected_state) {
@@ -443,7 +450,7 @@ fn read_request(stream: &mut TcpStream, expected_state: &str) -> Option<Handled>
             "This sign-in was not started by the Duct that is open now. Go back to Duct and try again.",
         );
         respond(stream, 200, &body);
-        return Some(Handled::Ignored);
+        return Handled::Ignored;
     }
     let callback = Callback { code: param("code"), error: param("error").or_else(|| param("error_description")) };
     let body = if callback.error.is_some() {
@@ -452,11 +459,57 @@ fn read_request(stream: &mut TcpStream, expected_state: &str) -> Option<Handled>
         page("You're signed in", "Duct will run on your ChatGPT plan. You can close this tab.")
     };
     respond(stream, 200, &body);
-    Some(Handled::Callback(callback))
+    Handled::Callback(callback)
+}
+
+/// The first line of the request, once all of it has arrived.
+///
+/// TCP delivers a stream, not messages: one `read` returns whatever has landed
+/// so far, which can be "GET " with the target still on the wire. Parsing that
+/// first read found no target and dropped the connection unanswered, which
+/// reset it (2026-12-06, a CI run on a commit that only touched docs). So read
+/// until the line's newline is in hand, the peer stops sending, or the request
+/// outgrows `REQUEST_LIMIT`. `None` is a request line that never completed.
+fn read_request_line(stream: &mut TcpStream) -> Option<String> {
+    // The listener is non-blocking so it can poll for cancellation. Linux hands
+    // back a blocking socket from `accept` regardless, but macOS and Windows
+    // let it inherit the listener's mode, and there a read with nothing in the
+    // queue yet fails at once instead of waiting out the timeout.
+    stream.set_nonblocking(false).ok()?;
+    let give_up = Instant::now() + REQUEST_TIMEOUT;
+    let mut buf = [0u8; REQUEST_LIMIT];
+    let mut filled = 0;
+    while !buf[..filled].contains(&b'\n') {
+        // One deadline for the whole line, not one per read: a peer sending a
+        // byte at a time would otherwise hold the listener for hours.
+        let left = give_up.saturating_duration_since(Instant::now());
+        if left.is_zero() || filled == buf.len() {
+            return None;
+        }
+        stream.set_read_timeout(Some(left)).ok()?;
+        match stream.read(&mut buf[filled..]) {
+            // The peer has finished sending: what is here is the request.
+            Ok(0) => break,
+            Ok(n) => filled += n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(_) => return None,
+        }
+    }
+    String::from_utf8_lossy(&buf[..filled]).lines().next().map(str::to_owned)
+}
+
+/// The URL a request line asks for: `GET /auth/callback?code=… HTTP/1.1`.
+fn request_url(request_line: &str) -> Option<Url> {
+    let target = request_line.split_whitespace().nth(1)?;
+    Url::parse(&format!("http://{REDIRECT_HOST}{target}")).ok()
 }
 
 fn respond(stream: &mut TcpStream, status: u16, body: &str) {
-    let reason = if status == 200 { "OK" } else { "Not Found" };
+    let reason = match status {
+        200 => "OK",
+        400 => "Bad Request",
+        _ => "Not Found",
+    };
     let response = format!(
         "HTTP/1.1 {status} {reason}\r\nContent-Type: text/html; charset=utf-8\r\n\
          Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -819,16 +872,75 @@ mod tests {
     /// The listener tests need the real, fixed ports; cargo runs tests in parallel.
     static PORT: Mutex<()> = Mutex::new(());
 
-    fn request(port: u16, target: &str) -> String {
+    /// Longer than `ACCEPT_POLL`, so the listener has accepted the connection
+    /// and is already reading when the next piece of a request is sent.
+    const BETWEEN_WRITES: Duration = Duration::from_millis(150);
+
+    /// Send a request in the pieces given, one write each, and read the answer.
+    ///
+    /// One piece is one `write_all`, never `write!` onto the socket: that makes
+    /// a write per format argument, so "GET " could leave before the target
+    /// did, which is how these tests came to fail in CI on a commit that only
+    /// touched docs. The test that wants a split request asks for one here.
+    fn exchange(port: u16, pieces: &[&str]) -> String {
         let mut stream = TcpStream::connect((LISTEN_HOST, port)).expect("listener up");
-        write!(stream, "GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n").unwrap();
-        let mut body = String::new();
-        stream.read_to_string(&mut body).unwrap();
-        body
+        for (i, piece) in pieces.iter().enumerate() {
+            if i > 0 {
+                thread::sleep(BETWEEN_WRITES);
+            }
+            stream.write_all(piece.as_bytes()).unwrap();
+        }
+        let mut answer = String::new();
+        stream.read_to_string(&mut answer).unwrap();
+        answer
+    }
+
+    fn request(port: u16, target: &str) -> String {
+        exchange(port, &[&format!("GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n")])
     }
 
     fn get(query: &str) -> String {
         request(REDIRECT_PORT, &format!("{REDIRECT_PATH}?{query}"))
+    }
+
+    /// A sign-in waiting on its own thread, the way `chatgpt_login` runs one.
+    ///
+    /// Dropping it ends the wait and joins the thread. A failed assertion
+    /// unwinds through here, and without this the thread kept the fixed port
+    /// for the rest of `LOGIN_TIMEOUT`: one red test turned the next one red
+    /// with "address in use", and the report showed two failures for one cause.
+    struct Waiter {
+        port: u16,
+        cancel: Arc<AtomicBool>,
+        thread: Option<thread::JoinHandle<Result<Callback, String>>>,
+    }
+
+    impl Waiter {
+        fn start(expected_state: &'static str) -> Self {
+            let (listener, port) = bind_listener().expect("port free for the test");
+            let cancel = Arc::new(AtomicBool::new(false));
+            let thread = {
+                let cancel = cancel.clone();
+                thread::spawn(move || {
+                    wait_for_callback(listener, Instant::now() + LOGIN_TIMEOUT, cancel, expected_state)
+                })
+            };
+            Self { port, cancel, thread: Some(thread) }
+        }
+
+        /// What the wait ended with, once it has ended.
+        fn outcome(mut self) -> Result<Callback, String> {
+            self.thread.take().expect("joined once").join().expect("the listener thread did not panic")
+        }
+    }
+
+    impl Drop for Waiter {
+        fn drop(&mut self) {
+            self.cancel.store(true, Ordering::Relaxed);
+            if let Some(thread) = self.thread.take() {
+                let _ = thread.join();
+            }
+        }
     }
 
     #[test]
@@ -845,12 +957,10 @@ mod tests {
     #[test]
     fn another_login_asking_for_the_port_ends_the_wait() {
         let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
-        let (listener, port) = bind_listener().expect("port free for the test");
-        let cancel = Arc::new(AtomicBool::new(false));
-        let waiter =
-            thread::spawn(move || wait_for_callback(listener, Instant::now() + LOGIN_TIMEOUT, cancel, "s"));
+        let waiter = Waiter::start("s");
+        let port = waiter.port;
         assert!(request(port, CANCEL_PATH).contains("cancelled"));
-        assert_eq!(waiter.join().unwrap().unwrap_err(), CANCELLED);
+        assert_eq!(waiter.outcome().unwrap_err(), CANCELLED);
         // And the port is free for whoever asked.
         assert!(TcpListener::bind((LISTEN_HOST, port)).is_ok());
     }
@@ -888,14 +998,9 @@ mod tests {
     #[test]
     fn cancel_ends_the_wait_and_frees_the_port() {
         let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
-        let (listener, _) = bind_listener().expect("port free for the test");
-        let cancel = Arc::new(AtomicBool::new(false));
-        let waiter = {
-            let cancel = cancel.clone();
-            thread::spawn(move || wait_for_callback(listener, Instant::now() + LOGIN_TIMEOUT, cancel, "s"))
-        };
-        cancel.store(true, Ordering::Relaxed);
-        assert_eq!(waiter.join().unwrap().unwrap_err(), CANCELLED);
+        let waiter = Waiter::start("s");
+        waiter.cancel.store(true, Ordering::Relaxed);
+        assert_eq!(waiter.outcome().unwrap_err(), CANCELLED);
         // The next sign-in must be able to take the port straight away.
         assert!(bind_listener().is_ok());
     }
@@ -903,16 +1008,35 @@ mod tests {
     #[test]
     fn a_callback_with_someone_elses_state_does_not_end_the_wait() {
         let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
-        let (listener, port) = bind_listener().expect("port free for the test");
-        assert_eq!(port, REDIRECT_PORT);
-        let cancel = Arc::new(AtomicBool::new(false));
-        let waiter = thread::spawn(move || {
-            wait_for_callback(listener, Instant::now() + LOGIN_TIMEOUT, cancel, "ours")
-        });
+        let waiter = Waiter::start("ours");
+        assert_eq!(waiter.port, REDIRECT_PORT);
         assert!(get("code=stray&state=theirs").contains("Sign-in failed"));
         assert!(get("code=abc&state=ours").contains("signed in"));
-        let callback = waiter.join().unwrap().expect("our callback ends the wait");
+        let callback = waiter.outcome().expect("our callback ends the wait");
         assert_eq!(callback.code.as_deref(), Some("abc"));
         assert!(callback.error.is_none());
+    }
+
+    #[test]
+    fn a_request_that_arrives_in_two_pieces_is_read_whole() {
+        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
+        let waiter = Waiter::start("ours");
+        // Nothing makes a browser send the request line in one segment. The
+        // first read here sees "GET " and no target.
+        let rest = format!("{REDIRECT_PATH}?code=abc&state=ours HTTP/1.1\r\nHost: localhost\r\n\r\n");
+        assert!(exchange(waiter.port, &["GET ", &rest]).contains("signed in"));
+        let callback = waiter.outcome().expect("the split callback ends the wait");
+        assert_eq!(callback.code.as_deref(), Some("abc"));
+    }
+
+    #[test]
+    fn a_request_that_cannot_be_parsed_is_answered_and_the_wait_goes_on() {
+        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
+        let waiter = Waiter::start("ours");
+        // Unanswered, this connection was dropped: reset when bytes were still
+        // arriving, and an empty reply otherwise.
+        assert!(exchange(waiter.port, &["nonsense\r\n\r\n"]).starts_with("HTTP/1.1 400 "));
+        assert!(get("code=abc&state=ours").contains("signed in"));
+        assert!(waiter.outcome().is_ok());
     }
 }

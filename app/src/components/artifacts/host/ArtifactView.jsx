@@ -5,8 +5,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Card } from "@/components/ui/card";
 import { FAILURE, resolve, shown, validate } from "@/lib/artifactFormat";
+import { blockPointer } from "@/lib/pins";
 import ActionCards from "../blocks/ActionCards";
 import ActionList from "../blocks/ActionList";
+import BarList from "../blocks/BarList";
 import Chart from "../blocks/Chart";
 import DataTable from "../blocks/DataTable";
 import Details from "../blocks/Details";
@@ -23,7 +25,7 @@ import OwnBlock from "./OwnBlock";
 // The first three are the audit's (#630); the rest are what a growth report
 // is made of (#645). A layout says "Table"; the file is DataTable because
 // ui/table already owns the name.
-const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, Table: DataTable, SignalList, ActionList, Sources };
+const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Table: DataTable, SignalList, ActionList, Sources };
 
 // Why an artifact could not be shown, in the person's words. The codes are
 // lib/artifactFormat.js FAILURE.
@@ -54,8 +56,11 @@ function Column({ block, ctx }) {
  * @param busy      Whoever acts on a button is busy: buttons wait.
  * @param onFailure `(code, detail)` when the artifact or one of its own
  *                  blocks could not be shown.
+ * @param pinnable  Wrap each block in an element that names it
+ *                  (`data-pin-block`, `data-pin-pointer`, `data-pin-label`), so
+ *                  a comment pin can say which part it is on (PinLayer).
  */
-export default function ArtifactView({ artifact, run, copy = {}, names = {}, onAction, busy = false, onFailure }) {
+export default function ArtifactView({ artifact, run, copy = {}, names = {}, onAction, busy = false, onFailure, pinnable = false }) {
   const { i18n } = useLingui();
   const { manifest, layout, schema, blocks: pages } = artifact;
   const problems = useMemo(() => (schema ? validate(schema, run) : []), [schema, run]);
@@ -111,7 +116,17 @@ export default function ArtifactView({ artifact, run, copy = {}, names = {}, onA
       // A block this app does not know is left out, as a growth report leaves
       // out a block type it cannot draw: the rest of the report still reads.
       if (!Part) return null;
-      return <Part key={id} block={{ ...resolve(block, run), title: block.title && text(block.title) }} ctx={ctx} />;
+      const title = block.title && text(block.title);
+      const part = <Part key={id} block={{ ...resolve(block, run), title }} ctx={ctx} />;
+      if (!pinnable) return part;
+      // The address a comment pin carries: the block, the data it draws from
+      // (read from the binding before resolve() throws the path away), and
+      // what the person sees it called.
+      return (
+        <div key={id} data-pin-block={id} data-pin-pointer={blockPointer(block)} data-pin-label={title || id.charAt(0).toUpperCase() + id.slice(1).replace(/[-_]/g, " ")}>
+          {part}
+        </div>
+      );
     },
   };
   return ctx.draw("root") || (

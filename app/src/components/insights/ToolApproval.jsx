@@ -24,12 +24,17 @@
 // refuses a call too long to show rather than cutting it, so what is approved
 // is what was shown. Skip is a real button: the agent is told, carries on
 // without the call and says what it could not do.
+//
+// With `answer` it is the card after the yes or the skip: the question and
+// what would have been sent still readable, no buttons, and a line saying
+// which it was.
 
 import { useState } from "react";
 import { ChevronRight, Folder } from "lucide-react";
 import { Trans } from "@lingui/react/macro";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
+import { PauseDecision, pauseFrame } from "../workspace/DecisionLine";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { serverSite } from "@/lib/mcpServers";
 
@@ -45,11 +50,14 @@ const WHY_PUBLISHES = "publishes";
 const WHY_TRASHES = "trashes_file";
 const WHY_EDITS = "edits_their_file";
 
-export default function ToolApproval({ request, onAnswer, disabled }) {
+const WAITING_TINT = "border-warning/30 bg-warning/5";
+
+export default function ToolApproval({ request, onAnswer, disabled, answer = null }) {
+  const answered = answer != null;
   // A publish opens with what goes out showing: where and when are the
-  // decision, not a detail behind a click.
-  // So does an edit to someone's file: the change is the decision.
-  const [open, setOpen] = useState(request.why === WHY_PUBLISHES || request.why === WHY_EDITS);
+  // decision, not a detail behind a click. So does an edit to someone's
+  // file: the change is the decision. Decided, it folds like the rest.
+  const [open, setOpen] = useState((request.why === WHY_PUBLISHES || request.why === WHY_EDITS) && !answered);
   const serverName = request.server_name || request.server || "";
   const toolName = request.tool_title || request.tool || "";
   const preview = String(request.arguments || "").trim();
@@ -60,7 +68,7 @@ export default function ToolApproval({ request, onAnswer, disabled }) {
   const edits = request.why === WHY_EDITS;
   const inFolder = trashes || edits;
 
-  const answer = (approved) => {
+  const respond = (approved) => {
     // #603's question: does a person trust the agent with a delete at all.
     if (trashes) trackEvent(approved ? AnalyticsEvent.FolderDeleteApproved : AnalyticsEvent.FolderDeleteDeclined);
     // A card that carries a fingerprint (a publish) sends it back with the
@@ -68,71 +76,98 @@ export default function ToolApproval({ request, onAnswer, disabled }) {
     onAnswer(approved && request.fingerprint ? { approved, fingerprint: request.fingerprint } : { approved });
   };
 
-  return (
-    <div className="my-3 space-y-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
-      <div className="flex items-start gap-2.5">
-        {inFolder ? (
-          <span className="conn-entity-avatar grid place-items-center text-muted-foreground" aria-hidden="true">
-            <Folder className="size-3.5" />
-          </span>
-        ) : (
-          <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
-        )}
-        <div className="min-w-0 space-y-0.5">
-          <p className="text-sm font-semibold break-words">
-            {trashes ? (
-              <Trans>Move {toolName} from {serverName} to the Trash?</Trans>
-            ) : edits ? (
-              <Trans>Change {toolName} in {serverName}?</Trans>
-            ) : publishes ? (
-              <Trans>Publish this post through {serverName}?</Trans>
-            ) : spends ? (
-              <Trans>Search TikTok with {serverName}?</Trans>
-            ) : (
-              <Trans>Run {toolName} on {serverName}?</Trans>
-            )}
-          </p>
-          {/* The agent's own sentence, in the language it is writing to them
-              in, or for a publish the post's own topic. Not translated: it
-              was never ours. */}
-          {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
-        </div>
-      </div>
-
-      {hasArguments && (
-        <div className="pl-7.5">
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className="inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ChevronRight className={`size-3 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
-            {edits ? (
-              <Trans>What it will change</Trans>
-            ) : publishes ? (
-              <Trans>What goes out, and when</Trans>
-            ) : (
-              <Trans>What it will send</Trans>
-            )}
-          </button>
-          {open && (
-            <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-2xs leading-relaxed whitespace-pre-wrap break-words">
-              {preview}
-            </pre>
-          )}
-        </div>
+  const heading = (
+    <div className="flex items-start gap-2.5">
+      {inFolder ? (
+        <span className="conn-entity-avatar grid place-items-center text-muted-foreground" aria-hidden="true">
+          <Folder className="size-3.5" />
+        </span>
+      ) : (
+        <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
       )}
+      <div className="min-w-0 space-y-0.5">
+        <p className="text-sm font-semibold break-words">
+          {trashes ? (
+            <Trans>Move {toolName} from {serverName} to the Trash?</Trans>
+          ) : edits ? (
+            <Trans>Change {toolName} in {serverName}?</Trans>
+          ) : publishes ? (
+            <Trans>Publish this post through {serverName}?</Trans>
+          ) : spends ? (
+            <Trans>Search TikTok with {serverName}?</Trans>
+          ) : (
+            <Trans>Run {toolName} on {serverName}?</Trans>
+          )}
+        </p>
+        {/* The agent's own sentence, in the language it is writing to them
+            in, or for a publish the post's own topic. Not translated: it
+            was never ours. */}
+        {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
+      </div>
+    </div>
+  );
+
+  const sent = hasArguments && (
+    <div className="pl-7.5">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronRight className={`size-3 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
+        {/* Decided, the fold is the record of what the person saw: a yes
+            does not promise it was sent, and a skip sent nothing. */}
+        {answered ? (
+          <Trans>What you were shown</Trans>
+        ) : edits ? (
+          <Trans>What it will change</Trans>
+        ) : publishes ? (
+          <Trans>What goes out, and when</Trans>
+        ) : (
+          <Trans>What it will send</Trans>
+        )}
+      </button>
+      {open && (
+        <pre className="mt-1.5 max-h-56 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+          {preview}
+        </pre>
+      )}
+    </div>
+  );
+
+  if (answered) {
+    return (
+      <div className={`${pauseFrame(WAITING_TINT, true)} space-y-3`}>
+        {heading}
+        {sent}
+        <PauseDecision declined={!answer.approved}>
+          {answer.approved ? (
+            <Trans>You approved this</Trans>
+          ) : inFolder ? (
+            <Trans>You kept it as it was</Trans>
+          ) : (
+            <Trans>You skipped this</Trans>
+          )}
+        </PauseDecision>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${pauseFrame(WAITING_TINT, false)} space-y-3`}>
+      {heading}
+      {sent}
 
       <div className="flex flex-wrap items-center gap-2 pl-7.5">
-        <Button size="sm" onClick={() => answer(true)} disabled={disabled}>
+        <Button size="sm" onClick={() => respond(true)} disabled={disabled}>
           {trashes ? <Trans>Move to Trash</Trans> : edits ? <Trans>Make the change</Trans> : <Trans>Approve</Trans>}
         </Button>
-        <Button size="sm" variant="secondary" onClick={() => answer(false)} disabled={disabled}>
+        <Button size="sm" variant="secondary" onClick={() => respond(false)} disabled={disabled}>
           {inFolder ? <Trans>Keep it</Trans> : <Trans>Skip</Trans>}
         </Button>
       </div>
-      <p className="pl-7.5 text-2xs text-pretty text-muted-foreground">
+      <p className="pl-7.5 text-xs text-pretty text-muted-foreground">
         {trashes ? (
           <Trans>
             Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep

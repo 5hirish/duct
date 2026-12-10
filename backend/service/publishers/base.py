@@ -15,7 +15,12 @@ An adapter wraps one vendor's client (``service/post_bridge/publisher.py``,
 the vendor can fail, so no caller catches a vendor exception. What a
 scheduler can and cannot do differs, and is data on its ``PublisherSpec``
 rather than a branch at a call site: which platforms it reports numbers for,
-how many of a post's replies it publishes, whether it strips links on X.
+how many of a post's replies it publishes, whether it strips links on X, how
+large a video it carries to each platform.
+
+A file too large to pass through Duct (a finished video, hundreds of
+megabytes) is sent by the person's own computer: ``upload_ticket`` answers
+with where to PUT it, and the post then names it like any other media.
 """
 
 from __future__ import annotations
@@ -96,6 +101,46 @@ class MediaRef:
 
 
 @dataclass(frozen=True)
+class UploadTicket:
+    """Where the person's computer sends one file itself, and the name a post
+    then calls it by. The URL carries its own short-lived permission, so no
+    key of anybody's travels with it; ``headers`` are the ones the PUT must
+    send, and nothing else may be added."""
+
+    url: str
+    ref: MediaRef
+    headers: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class VideoLimit:
+    """The largest and longest video a scheduler carries to one platform."""
+
+    max_bytes: int
+    max_seconds: int
+
+
+class Visibility(StrEnum):
+    """Who can see a video once it is up, on the platforms that ask."""
+
+    PRIVATE  = "private"
+    UNLISTED = "unlisted"
+    PUBLIC   = "public"
+
+
+@dataclass(frozen=True)
+class VideoDetails:
+    """What a video post carries beside its description (the post's caption),
+    for the platforms that have a place for it: a title, who may see it, and
+    tags. An adapter sends each where its vendor has a field and drops the
+    rest."""
+
+    title: str = ""
+    visibility: Visibility = Visibility.PRIVATE
+    tags: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class Target:
     """One account a post goes to. ``platform`` may be "" where the caller
     does not know it; an adapter that needs it looks it up."""
@@ -116,11 +161,14 @@ FRAME_FOR_PLATFORM: Mapping[str, str] = {"instagram": "1080x1350"}
 class Outgoing:
     """A post on its way to a scheduler: its words, the author's replies (the
     adapter publishes as many as its spec says), its media in order, and when.
+    ``made_with_ai`` says its video was made by a model, which TikTok labels
+    as AI-generated when the scheduler passes it on.
 
     ``media_by_size`` is the same post's media drawn at another frame, as
     (size, refs) pairs; an adapter whose spec says ``media_per_platform``
     sends a platform the set for its ``FRAME_FOR_PLATFORM``, and every other
-    platform ``media``."""
+    platform ``media``. ``video`` is set for a post that is one video with a
+    title of its own (``VideoDetails``)."""
 
     caption: str
     targets: tuple[Target, ...]
@@ -128,7 +176,9 @@ class Outgoing:
     media: tuple[MediaRef, ...] = ()
     scheduled_at: datetime | None = None
     tiktok_draft: bool = False
+    made_with_ai: bool = False
     media_by_size: tuple[tuple[str, tuple[MediaRef, ...]], ...] = ()
+    video: VideoDetails | None = None
 
 
 @dataclass(frozen=True)
@@ -208,7 +258,13 @@ class PublisherSpec:
     author's to post by hand. ``metrics``: the platforms it reports numbers
     for; anywhere else they are typed in from the platform's own analytics.
     ``strips_links``: the platforms where it silently deletes every link from
-    the post itself, which makes a link there a copy problem."""
+    the post itself, which makes a link there a copy problem.
+    ``ai_label``: the platforms where it passes on a video's AI-generated
+    label (``Outgoing.made_with_ai``); anywhere else it is set in the app.
+    ``video``: the platforms it takes a finished video for, sent from the
+    person's computer through ``upload_ticket`` with its ``VideoDetails``, and
+    the most it carries to each. A platform not listed is one it cannot take
+    such a video for, so a scheduler with none is never offered one."""
 
     id: str
     label: str
@@ -217,12 +273,17 @@ class PublisherSpec:
     replies: Mapping[str, int] = field(default_factory=dict)
     metrics: frozenset[str] = frozenset()
     strips_links: frozenset[str] = frozenset()
+    ai_label: frozenset[str] = frozenset()
     # Set where the vendor says something about a platform's numbers that a
     # person has to act on (Zernio bills X's reads, so they are opt-in there).
     metrics_notes: Mapping[str, str] = field(default_factory=dict)
     # Whether one post can carry different media for each platform, so a
     # carousel goes to TikTok at 9:16 and to Instagram at 4:5 as one post.
     media_per_platform: bool = False
+    video: Mapping[str, VideoLimit] = field(default_factory=dict)
+
+    def video_limit(self, platform: str) -> VideoLimit | None:
+        return self.video.get(platform)
 
     def replies_for(self, platform: str) -> int:
         return self.replies.get(platform, 0)
@@ -232,6 +293,9 @@ class PublisherSpec:
 
     def strips_links_on(self, platform: str) -> bool:
         return platform in self.strips_links
+
+    def labels_ai_on(self, platform: str) -> bool:
+        return platform in self.ai_label
 
 
 class Publisher(Protocol):
@@ -245,6 +309,12 @@ class Publisher(Protocol):
     async def list_accounts(self, platform: str | None = None) -> list[SocialAccount]: ...
 
     async def upload(self, data: bytes, *, name: str, mime_type: str) -> MediaRef: ...
+
+    async def upload_ticket(self, *, name: str, mime_type: str, size: int) -> UploadTicket:
+        """Where the person's computer PUTs a file of ``size`` bytes itself.
+        Nothing is uploaded here; a refusal (too large, a type the scheduler
+        does not take) raises."""
+        ...
 
     async def create_post(self, post: Outgoing) -> RemotePost:
         """A refusal raises; a post the scheduler accepted and then failed

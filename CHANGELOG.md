@@ -24,42 +24,6 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
-## [0.9.0] — 2026-12-05
-
-In the desktop app Duct now reads the PDFs, Word documents, decks and
-spreadsheets in a folder you attach, and asks before it edits a file it did
-not make or moves one to the Trash. Carousels go to Instagram and TikTok at
-each one's own size, the SEO audit's report fits on one screen, and video on
-a Gemini key works again.
-
-### Changed
-
-- **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
-  every Veo model down on 22 October, so a Gemini key's clips had failed since.
-  Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
-  from what Google reports for each clip. A saved Veo pick moves to Omni on its
-  own.
-- **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
-  default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
-  it on its own.
-- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
-  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
-  the same price.
-- **The SEO audit's report is one screen that says what to do next** (#630).
-  It opens on the score with the nine areas named around it, one sentence on
-  what is holding the site back, and five fixes in order; the first card says
-  "Start here". "Fix it" on any card hands that one fix to the audit agent,
-  and any change still waits for approval. Every finding, the longer plan and
-  what already works are one press away at the bottom. It replaces a report
-  about thirteen screens long that showed each problem three times, and it
-  follows the theme. Audits already stored open the new way with no new run.
-- **The Search growth report is drawn from a fixed layout** (#645). The agent
-  now returns the numbers and the sentences, and the report's shape is the
-  same on every run. A run that does not fit is sent back once with the exact
-  errors; if it still does not fit it is not stored, and the report you had
-  stays. The Change column is worked out by the app from the two periods'
-  clicks, not written by the model. Reports written before this still open.
-
 ### Added
 
 - **Duct asks before it touches a file it did not make** (#603). In a folder
@@ -72,6 +36,95 @@ a Gemini key works again.
   (#603). The desktop app hands over the file's bytes, up to 10 MB, and the
   readers onboarding already uses turn them into text in memory; nothing is
   stored.
+- **Attach a folder in Content Studio.** In the desktop app Duct reads the
+  notes in a folder you attach, and brings a picture or an MP4 from it into the
+  post. Where a photo was taken is removed before it is saved.
+- **The SEO audit uses the tools you connected.** An SEO or analytics tool
+  connected to Duct now reaches an in-depth audit, as it already did insights.
+- **Three new free calculators on the site.** A break-even ROAS calculator
+  says the ROAS where your ads stop losing money; a Google Ads budget
+  calculator works back from the customers you want to a daily budget; a
+  Facebook ads cost calculator carries your CPM and click rate to what one
+  customer costs. Each answers in a sentence first, then the numbers.
+
+### Fixed
+
+- **The model and the effort you pick answer your next message**, in every
+  chat. They used to wait for a new session, and with one key that was not
+  Google's, Heavy, Standard and Light all ran the same model. The picker now
+  names the model it runs on.
+- **A small change to a post is a small job.** "Shorter hook on slide 3" is one
+  edit, without a plan, research or a new review first.
+- **Duct hears the buttons on a changes card.** Apply a change and it carries
+  on from there by itself; reject one and it knows when you next write. Before,
+  it found out only from your next message, so you had to type "applied".
+- **Connecting Tag Manager asks for the permission a publish needs.** Tag
+  Manager publishes a saved version, and saving a draft as a version takes its
+  own permission, which Duct never asked for. Connecting now asks for it too.
+  If you connected Tag Manager before, reconnect it once before publishing
+  from Duct; staging a tag and rolling a publish back need nothing new.
+
+### Changed
+
+- **The first screen starts with your website.** Type your address and
+  press "Check my site"; sign-in is a card under it, on the same screen, for
+  anyone who already has an account. The page keeps the same two columns as
+  the steps after it, so nothing but the right side changes when you press the
+  button.
+- **The free SEO check on the site asks for nothing.** Paste your address on
+  getduct.ai/seo-audit and it goes straight to the free check, with no email
+  and no account. The page now answers the question people search for, "why
+  isn't my website showing up on Google?", with the four places Google gets
+  stuck, each drawn as the search result you would see.
+- **The emailed audit link is retired.** The free check on getduct.ai now
+  runs in the app with no email, so the page a mailed link opened, the report
+  it sent and its "have Duct do the fixes" offer are gone. A link from an old
+  email no longer opens; paste the address on getduct.ai/seo-audit instead.
+
+- **The chat has no header any more.** The bar above it named the page, the
+  mode and a state that nearly always read "Ready". Now the chat says what is
+  happening only while something is: working, reconnecting, or waiting for you.
+- **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
+  source: use it, change it and run it, commercially too. What is new is that
+  anyone who runs a changed Duct as a service for others publishes their
+  changes under the same licence. Every release so far, up to desktop 0.8.1
+  and the `getduct` CLI 0.1.1, stays MIT for good.
+  Contributions now come with a grant that lets the maintainer relicense
+  them, described in `CONTRIBUTING.md`.
+- **The privacy policy and the connect dialog say exactly what each Google
+  permission is used for.** The policy now names the short list of reversible
+  changes a project owner can let apply without a click, and no longer
+  describes a Tag Manager audit Duct does not run. The Analytics permission
+  note lists audiences and Google Ads links beside key events.
+
+## [0.8.1] — 2026-12-06
+
+Content Studio makes carousels and short video for where they are watched: one
+set of slides goes to Instagram at 4:5 and to TikTok at 9:16, a clip can carry
+its words on screen, and a TikTok video is judged on its first three seconds.
+The SEO audit's report is one screen that says what to do next, every growth
+report is drawn the same way on each run, and video on a Gemini key works
+again.
+
+### Added
+
+- **The review checks whether readers got the point, not only whether they
+  liked it.** Each persona says back what the post told them, in their own
+  words, and the review grades it against what the post set out to say. A new
+  draft most readers cannot say back goes back for one rewrite, with what
+  they heard instead. The Review panel shows each reader's take-away and how
+  many got the point.
+- **A video that lost people in its first three seconds is re-cut, not
+  dropped.** The plan lists each one with the openings its review wrote and
+  never used, and gives it a day: the same video, opening another way. A
+  topic whose opening never got viewers to second 3 has not been tested yet.
+- **A TikTok search says whether strangers win on a topic**: how many small
+  accounts (under 10,000 followers) passed 50,000 plays. The plan prefers
+  topics where they do, and calls the rest a niche.
+- **A TikTok video is judged on its first three seconds.** The share of
+  viewers still watching at 3 seconds comes in from Zernio, or is typed in
+  from TikTok's own analytics, and the plan reads it before any other number:
+  which openings held people, 75% or more to repeat and under 60% to re-cut.
 - **Carousels go to Instagram at 4:5 and to TikTok at 9:16, from one set of
   slides** (#657). A carousel post made from now on is drawn by Duct's
   carousel template: the same caption styles and kinds of slide as before,
@@ -97,6 +150,12 @@ a Gemini key works again.
   look. It is your version of Duct's carousel template: it keeps working
   when the template improves, and switching it off goes back to the
   template's own look.
+- **The review sees a video's first two seconds.** It used to judge a clip's
+  opening from its prompt and one cover frame. The app now takes six stills
+  from the chosen take, at 0 to 2 seconds where most viewers decide, and the
+  review judges the hook on them: something filling the frame at once and
+  changing by the time a thumb moves. After making a clip, the writer looks
+  too, and offers another take when the opening holds still.
 - **The artifact format** (#630): the audit's report is the first thing built
   as an artifact, one self-contained folder (manifest, layout, data schema,
   its own blocks, tests and editing notes) that the app draws from a run of
@@ -105,6 +164,53 @@ a Gemini key works again.
 - **Report runs are counted on the Usage page** (#645). Writing a growth
   report was the one model run that recorded nothing.
 
+### Changed
+
+- **A TikTok draft says what is left to do in the app.** TikTok drops every
+  post setting from a draft, so a post saved as one used to arrive with no
+  caption. Saving a draft now says to paste the caption, with a button that
+  copies it, and to turn on the AI-generated label when a model made the clip.
+  A generated video posted straight through Zernio now carries the label.
+- **Banned words are caught in their other forms**: banning "unlock" also
+  stops "unlocking", and "game-changer" stops "game-changers".
+- **TikTok's channel guide says what a small account should expect**: a few
+  hundred views is the usual result, one post proves nothing, and the claims
+  repeated everywhere that nothing backs are named, so the plan never passes
+  them on.
+- **Video on a Gemini key works again, on Gemini Omni** (#492). Google shut
+  every Veo model down on 22 October, so a Gemini key's clips had failed since.
+  Clips now run on Gemini Omni 1.2 Flash: 3 to 15 seconds, with sound, priced
+  from what Google reports for each clip. A saved Veo pick moves to Omni on its
+  own.
+- **Images on a Gemini key use Nano Banana 2.1** (#493), Google's current
+  default, at $0.034 a 1K image. A saved pick of the deprecated model moves to
+  it on its own.
+- **Gemini 2.5 Flash leaves the model list.** Google already answers it with a
+  newer model. A saved pick moves to Gemini 3.5 Flash-Lite, the same tier at
+  the same price.
+- **The SEO audit's report is one screen that says what to do next** (#630).
+  It opens on the score with the nine areas named around it, one sentence on
+  what is holding the site back, and five fixes in order; the first card says
+  "Start here". "Fix it" on any card hands that one fix to the audit agent,
+  and any change still waits for approval. Every finding, the longer plan and
+  what already works are one press away at the bottom. It replaces a report
+  about thirteen screens long that showed each problem three times, and it
+  follows the theme. Audits already stored open the new way with no new run.
+- **The Search growth report is drawn from a fixed layout** (#645). The agent
+  now returns the numbers and the sentences, and the report's shape is the
+  same on every run. A run that does not fit is sent back once with the exact
+  errors; if it still does not fit it is not stored, and the report you had
+  stays. The Change column is worked out by the app from the two periods'
+  clicks, not written by the model. Reports written before this still open.
+- **Every growth report is drawn the same way** (#646). Growth overview,
+  Social posts and Product now work like Search growth: a fixed layout the
+  agent fills with numbers and sentences, sent back once if it does not fit
+  and never stored half-wrong. Where a report shows a change or a share (a
+  platform's share of views, each funnel step against the first) the app
+  works it out from the figures, not the model. Reports written before this
+  still open, in the same layout; an old one whose numbers cannot be read
+  shows its verdict and asks to be refreshed.
+
 ### Fixed
 
 - **A self-hosted desktop build reads its connector notes.** The local
@@ -112,6 +218,14 @@ a Gemini key works again.
   but wrong numbers (attribution windows, sampling, double counting), so its
   agents read Google Ads, GA4, Search Console and the rest without them, and
   nothing said so. The hosted app always had them.
+- A completion rate under 1%, the usual reading on TikTok, was read as a
+  fraction (0.85% as 85%) when the plan ranked post types, so a video almost
+  nobody finished could look like the best format.
+- **Continue with ChatGPT finishes when the browser's request arrives in
+  pieces.** The desktop app read the sign-in callback once and parsed whatever
+  had landed. A request that came in more than one piece was dropped
+  unanswered: the tab showed "connection reset" and the app kept waiting. It
+  now waits for the whole request line, and answers every request it gets.
 
 ## [0.8.0] — 2026-12-01
 

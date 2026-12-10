@@ -3,7 +3,7 @@
 # The point of this file is that `make check` and the pull-request workflows run
 # the same commands. If they drift, CI is right and this is wrong — fix it here.
 #
-#   make check        everything CI runs on a PR (backend, app, site, desktop, cli, security)
+#   make check        everything CI runs on a PR (backend, app, site, desktop, cli, engine, security)
 #   make check-<area> just that area, while you are working in it
 #   make setup        install dependencies for every area
 #
@@ -12,8 +12,8 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-backend setup-app setup-site setup-desktop \
-        check check-backend check-app check-site check-desktop check-security check-docs check-cli \
-        i18n fmt test dump-prompts agent-eval serve-backend serve-app serve-app-api serve-site serve-desktop serve-desktop-local serve-desktop-api clean clean-deep clean-prune
+        check check-backend check-app check-site check-desktop check-security check-docs check-cli check-engine \
+        i18n fmt test dump-prompts agent-eval qa serve-backend serve-app serve-app-api serve-site serve-desktop serve-desktop-local serve-desktop-api clean clean-deep clean-prune
 
 # ---------------------------------------------------------------------------
 
@@ -45,12 +45,19 @@ setup-desktop: ## Install desktop dependencies (npm + Cargo)
 # Checks — these mirror .github/workflows/*.yml
 # ---------------------------------------------------------------------------
 
-check: check-backend check-app check-site check-desktop check-security check-docs check-cli ## Run every check CI runs
+# CI has no backend/.env.local, and the offline suite must not need one. With
+# a developer's keys loaded, a test that encrypts a credential passes here and
+# fails in CI (#711, 2026-12-08), and a test of "no key" fails here and passes
+# there. So the gate runs with no env file, as CI does. A live test still reads
+# the keys: run it with plain `poetry run pytest -m live`.
+NO_ENV_FILE := DUCT_ENV_FILE=/dev/null
+
+check: check-backend check-app check-site check-desktop check-security check-docs check-cli check-engine ## Run every check CI runs
 	@echo "\n✅ all checks passed"
 
 check-backend: ## Ruff + pytest + rendered prompts (mirrors backend.yml and prompts.yml)
 	cd backend && poetry run ruff check server.py agents models routes service tests utils
-	cd backend && poetry run pytest -q -m "not live" tests
+	cd backend && $(NO_ENV_FILE) poetry run pytest -q -m "not live" tests
 	# Mirrors prompts.yml. Unlike check-migrations this needs nothing a laptop
 	# lacks, so it belongs in the local gate rather than beside it.
 	cd backend && poetry run python scripts/dump_prompts.py --check
@@ -104,6 +111,13 @@ check-security: ## Secret scan + deep audit (mirrors security-audit.yml)
 check-cli: ## getduct CLI tests, offline against fixtures (mirrors cli.yml)
 	cd cli && npm test
 
+check-engine: ## Edit engine tests, rendering through a real ffmpeg (mirrors engine.yml)
+	# The render tests skip themselves without ffmpeg, so a run that could not
+	# render would pass having proved nothing. Fail first instead.
+	@command -v bun >/dev/null || { echo "check-engine needs bun (https://bun.sh)"; exit 1; }
+	@command -v ffmpeg >/dev/null || { echo "check-engine needs ffmpeg on the PATH"; exit 1; }
+	cd engine && bun test test
+
 check-docs: ## Every doc is a dated record or a reference with a current Updated: line (mirrors docs.yml)
 	python3 scripts/check_docs.py
 
@@ -112,7 +126,7 @@ check-docs: ## Every doc is a dated record or a reference with a current Updated
 # ---------------------------------------------------------------------------
 
 test: ## Backend tests only — the fastest useful signal
-	cd backend && poetry run pytest -q -m "not live" tests
+	cd backend && $(NO_ENV_FILE) poetry run pytest -q -m "not live" tests
 
 # Regenerate after ANY prompt change. `prompts.yml` runs the --check form on a
 # pull request that touches a prompt, so skipping this shows up in review
@@ -128,6 +142,10 @@ session-replay: ## Re-run a bundled session on its own data with today's prompt/
 
 agent-eval: ## Paid eval gate, k=3 on synthetic accounts (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging): make agent-eval [ARGS="-k 1 --agent insights"]
 	cd backend && poetry run python scripts/agent_eval.py $(ARGS)
+
+qa: ## Paid: the QA agent talks to one of Duct's agents and judges it: make qa SCENARIO=<name>, REVIEW=<conversation id>, RECORDING=<name>, DRAFT="<idea>", or none to list
+	cd backend && poetry run python -W ignore scripts/qa_agent.py \
+		$(if $(SCENARIO),run $(SCENARIO),$(if $(REVIEW),review $(REVIEW),$(if $(RECORDING),cuts $(RECORDING),$(if $(DRAFT),draft "$(DRAFT)",list)))) $(ARGS)
 
 # Run after ANY change to user-facing copy in app/ or site/, before `make check`.
 # Extracts the new and changed strings, translates only what is missing (needs

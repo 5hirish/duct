@@ -374,3 +374,31 @@ def test_cooling_nobody_changes_nothing():
         Job.ANALYSIS, Engine.V1, tier_map=ANTHROPIC_MAP, reachable=ALL_PROVIDERS, cooling=frozenset()
     )
     assert plain == with_empty
+
+
+@pytest.mark.parametrize("provider", [Provider.ANTHROPIC, Provider.OPENAI, Provider.OPENROUTER])
+@pytest.mark.parametrize("tier", list(Tier))
+def test_the_composers_tier_holds_for_a_person_with_one_key_and_no_saved_map(monkeypatch, provider, tier):
+    """The default map is Google's, so this person runs on their own vendor's
+    ladder, and that branch read the job's tier and dropped the one they chose."""
+    import config
+    from agents.engines import resolve_job_run
+    from agents.tiers import PROVIDER_TRIPLES
+
+    monkeypatch.setattr(config, "allow_server_provider_keys", lambda: False)
+    key = {Provider.ANTHROPIC: "sk-ant-api03-x", Provider.OPENAI: "sk-proj-x"}.get(provider, "sk-or-v1-x")
+    run = resolve_job_run(Job.ANALYSIS, user_keys={provider: key}, tier_override=tier.value)
+    assert (run.model, run.tier) == (PROVIDER_TRIPLES[provider][tier], tier.value)
+
+
+def test_a_chosen_tier_beats_the_operators_generate_model(monkeypatch):
+    import config
+    from agents.engines import resolve_job_run
+    from agents.tiers import DEFAULT_TIER_MODELS
+
+    monkeypatch.setattr(config, "allow_server_provider_keys", lambda: False)
+    monkeypatch.setattr(config.get_configs(), "generate_model", ModelName.GEMINI_3_8_FLASH.value)
+    keys = {Provider.GOOGLE_GENAI: "AIza-x"}
+    assert resolve_job_run(Job.ANALYSIS, user_keys=keys).model == ModelName.GEMINI_3_8_FLASH
+    chosen = resolve_job_run(Job.ANALYSIS, user_keys=keys, tier_override="light")
+    assert chosen.model == DEFAULT_TIER_MODELS[Tier.LIGHT]

@@ -1,0 +1,74 @@
+"use client";
+
+// One video in Editor Studio (#599): its transcript with the cut list drawn
+// on it, Apply, then the render and the publishing kit. The recording is on
+// this computer and stays there; this page moves words and numbers between
+// the render helper (through the desktop shell) and the backend.
+//
+// Arriving from New video carries `?start=<level>`: the person already said
+// "propose cuts" there, so the transcription starts without a second click.
+// The parameter is used once and taken off the address, so a reload never
+// starts a paid transcription on its own.
+
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useLingui } from "@lingui/react/macro";
+import EditorWorkspace from "@/components/editor/EditorWorkspace";
+import LoadError from "@/components/LoadError";
+import { Page, PageHeader } from "@/components/ui/page";
+import { SkeletonDocument } from "@/components/ui/skeleton";
+import { useEditorVideo } from "@/hooks/useEditorVideo";
+import { CutLevel, EditorStatus } from "@/lib/editorEnums";
+import { HelperState, helperState } from "@/lib/editorShell";
+
+export default function EditorVideoPage() {
+  const { t } = useLingui();
+  const { videoId } = useParams();
+  const router = useRouter();
+  const [helper, setHelper] = useState(null);
+  const started = useRef(false);
+  const editor = useEditorVideo(videoId, {
+    notices: {
+      rendered: { title: t`Your video is rendered`, body: t`It is saved beside the recording.` },
+      published: { title: t`Your video is on its way`, body: t`The scheduler has it and is posting it.` },
+    },
+  });
+  const { video, loadError, phase, transcribe } = editor;
+
+  useEffect(() => {
+    helperState().then(setHelper);
+  }, []);
+
+  useEffect(() => {
+    if (started.current || !video || helper !== HelperState.READY) return;
+    const level = new URLSearchParams(window.location.search).get("start");
+    if (!level) return;
+    started.current = true;
+    router.replace(`/editor/${videoId}`);
+    if (video.status === EditorStatus.NEW && !phase && Object.values(CutLevel).includes(level)) transcribe(level);
+  }, [video, helper, phase, transcribe, router, videoId]);
+
+  if (!video) {
+    return (
+      <Page>
+        <PageHeader title={t`Editor Studio`} back={{ href: "/editor", label: t`Editor Studio` }} />
+        {loadError ? <LoadError what={t`this video`} detail={loadError} onRetry={editor.reload} /> : <SkeletonDocument />}
+      </Page>
+    );
+  }
+
+  const start = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("start");
+  return (
+    <EditorWorkspace
+      video={video}
+      canEdit={helper === HelperState.READY}
+      phase={phase}
+      progress={editor.progress}
+      startedAt={editor.startedAt}
+      problem={editor.problem}
+      outlets={editor.outlets}
+      actions={editor}
+      initialLevel={Object.values(CutLevel).includes(start) ? start : undefined}
+    />
+  );
+}

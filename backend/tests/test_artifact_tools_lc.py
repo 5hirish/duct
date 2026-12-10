@@ -63,7 +63,7 @@ def test_the_five_tool_names_match_the_sdk_originals():
 
 
 def test_no_project_means_no_tools():
-    """An ephemeral or lead-magnet run has no library to reach into."""
+    """An ephemeral run has no library to reach into."""
     assert build_artifact_tools_lc(None) == []
 
 
@@ -97,6 +97,19 @@ async def test_editing_a_report_is_refused(monkeypatch):
         _tools(), "RewriteArtifact", artifact="q3", content="new", label="l",
     )
     assert "report flow" in result
+
+
+async def test_a_run_of_an_artifact_is_not_rewritten_past_its_schema(monkeypatch):
+    """A growth report's run is held to its artifact's schema; a text rewrite
+    would store bytes nobody validated and keep the old structured_json."""
+    import service.artifact_store as store
+
+    run = _row(kind="growth-report", content_type=store.ARTIFACT_RUN_JSON, title="Search growth")
+    monkeypatch.setattr(store, "resolve_reference", lambda *_a, **_k: run)
+    _fake_db_session(monkeypatch)
+
+    result = await _call(_tools(), "RewriteArtifact", artifact="search-growth", content="{}", label="l")
+    assert "cannot edit" in result
 
 
 def test_svg_is_writable_and_downloads_with_its_own_extension():

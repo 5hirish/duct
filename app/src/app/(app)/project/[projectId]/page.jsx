@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { Brain, Check, FileText, Globe, Sparkles, Users, X } from "lucide-react";
+import { Brain, Check, FileText, Globe, Lightbulb, Users, X } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Button } from "@/components/ui/button";
@@ -150,7 +150,7 @@ const STEP_DEFINITIONS = [
 const PROVENANCE_COPY = {
   [PROVENANCE_CRAWL]: { label: msg`From your site`, Icon: Globe },
   [PROVENANCE_DOCUMENT]: { label: msg`From your files`, Icon: FileText },
-  [PROVENANCE_INFERRED]: { label: msg`Duct's guess`, Icon: Sparkles },
+  [PROVENANCE_INFERRED]: { label: msg`Duct's guess`, Icon: Lightbulb },
 };
 
 function ProvenanceChip({ source, onConfirm }) {

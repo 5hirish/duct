@@ -27,6 +27,7 @@ from agents.content.feed import DayBrief, DaySource, FeedOptions, SetAside
 from agents.content.plan_period import MAX_PLAN_DAYS
 from agents.content.voice_rules import VoiceRules
 from agents.models import AspectRatio, ImageModel, Provider
+from agents.preferences import UserPreferences
 
 
 # ---------------------------------------------------------------------------
@@ -82,6 +83,24 @@ class Day(BaseModel):
     hook_emotion: str = Field("", description="The emotion the hook opens on, e.g. curiosity, frustration, relief.")
     series: str = Field("", description="The micro-series this day belongs to, e.g. 'S2: Capsule reset, 3/4'; empty for a standalone post.")
     experiment: str = Field("", description="Set when this day is one of the plan's named test slots, e.g. 'image format test'.")
+    # A re-cut (agents/content/performance.recuts): a published video that
+    # lost most people in its first 3 seconds keeps its topic, and its next
+    # post changes only how it opens. One post tells nothing about a topic
+    # whose opening never got a viewer to second 3.
+    recut_of: UUID | None = Field(
+        None, description="A re-cut only: the id of the published video this day posts again with a new opening.",
+    )
+    opening: str = Field(
+        "", max_length=200,
+        description="A re-cut only: the new opening, verbatim, one of the unused openings listed for that post.",
+    )
+
+    @field_validator("recut_of", mode="before")
+    @classmethod
+    def _no_recut(cls, value: object) -> object:
+        # A model fills every field it is shown, and "" is how most of them
+        # say "not a re-cut": refusing it failed a whole plan over a blank.
+        return None if isinstance(value, str) and not value.strip() else value
     # What a day planned from shipped work stands on (agents/content/feed.py):
     # the refs the feed listed, each filled with its title and link before the
     # proposal goes out. Empty for a day planned from goals.
@@ -258,6 +277,10 @@ class ContentSession(BaseAgentSession):
     mode: RunMode
     plan_id: UUID | None = None
     post_id: UUID | None = None
+    # The composer's dials this chat was opened with: the tier it starts on
+    # and how hard the model thinks (routes/content.py _runner_for). None on
+    # a scheduled run, which keeps Duct's tier and the model's own effort.
+    preferences: UserPreferences | None = None
     # The plan day this draft fills (with plan_id), so submit_post links the
     # post onto its slot the moment the post exists (plan_period.link_post_to_day).
     day_index: int | None = None
@@ -308,10 +331,17 @@ class ContentSession(BaseAgentSession):
     needs_reprime: bool = False
     resume_primer: str = ""
     todos: list[dict] = field(default_factory=list)
-    # render_id -> asyncio.Future, resolved by the frontend's slide-render POST.
-    # Bridges the agent's render_slide tool to client-side rasterization (same
-    # pattern as answer_future for AskUserQuestion).
+    # render_id -> asyncio.Future, resolved by the frontend's slide-render POST
+    # (or its opening-stills POST, for see_opening). Bridges the agent's
+    # render_slide tool to client-side rasterization (same pattern as
+    # answer_future for AskUserQuestion).
     render_futures: dict = field(default_factory=dict)
+    # see_opening: the stills already taken, by the take they came from, so a
+    # second look (the review, then the loop) costs no browser round trip;
+    # and when no browser last answered (time.monotonic()), so the next call
+    # in the following minutes says so at once rather than waiting again.
+    opening_stills: dict = field(default_factory=dict)
+    stills_unanswered_at: float = 0.0
     # What this run may spend on images — a *different* provider from the one
     # driving the conversation, so it is resolved separately and can be absent
     # while the run itself is fine (the image tools then decline). Empty is not
@@ -529,6 +559,7 @@ class ContentTool(StrEnum):
     FETCH_SLIDE_CONTEXT         = "fetch_slide_context"
     READ_SHIPPED_WORK           = "read_shipped_work"
     RENDER_SLIDE                = "render_slide"
+    SEE_OPENING                 = "see_opening"
     GENERATE_IMAGE              = "generate_image"
     EDIT_IMAGE                  = "edit_image"
     GENERATE_VIDEO              = "generate_video"
@@ -1004,6 +1035,19 @@ class PersonaVerdict(StrEnum):
     NO    = "no"
 
 
+class Heard(StrEnum):
+    """Whether a reader got the point the post set out to make, graded on what
+    they said back rather than on whether they liked it: *match* the same
+    point in other words, *drift* something else, *lost* nothing they could
+    use, or only the opening repeated. A reader who stops, saves and still
+    cannot say what the post told them is a post that will be scrolled past
+    by people who do not role-play politely."""
+
+    MATCH = "match"
+    DRIFT = "drift"
+    LOST  = "lost"
+
+
 class PersonaReaction(BaseModel):
     """One audience persona's reaction to the post, in its own words.
 
@@ -1031,14 +1075,26 @@ class PersonaReaction(BaseModel):
     share: PersonaVerdict | None = Field(None, description="Would they send it to someone in their circle?")
     click: PersonaVerdict = Field(description="Would they visit the profile, curious for more?")
     fix: str = Field("", max_length=240, description="The one change that would win this persona.")
+    # Said back before the reviewer writes what the post meant (`meant` on the
+    # review), then graded against it: the playback a cold read is judged on.
+    took_away: str = Field(
+        "", max_length=240,
+        description="In their own words, what the post told them, as they would tell a friend; \"nothing I can use\" when that is the truth.",
+    )
+    heard: Heard | None = Field(None, description="Graded against the review's `meant`: match, drift or lost.")
 
     # The panel is advice beside the scores, so its newest fields never cost
     # the review: an over-long reason is cut, and a pick naming no opening is
     # dropped rather than refusing the six markers that came with it.
-    @field_validator("scroll_past", mode="before")
+    @field_validator("scroll_past", "took_away", mode="before")
     @classmethod
     def _cut_reason(cls, value: Any) -> Any:
         return value[:240] if isinstance(value, str) else value
+
+    @field_validator("heard", mode="before")
+    @classmethod
+    def _drop_stray_grade(cls, value: Any) -> Any:
+        return value if value in {h.value for h in Heard} else None
 
     @field_validator("pick", mode="before")
     @classmethod
@@ -1114,6 +1170,9 @@ class PublishAssessment(BaseModel):
     baseline: PersonaReaction | None = None
     # The openings the panel chose between, the draft's own first.
     hooks: list[str] = Field(default_factory=list)
+    # The one sentence the post set out to leave a reader with, read off the
+    # post itself, written after the readers said back what they got.
+    meant: str = ""
     # The panel against the brand's own results; None when it has too few
     # measured posts to be checked, or the review predates the check.
     panel_check: PanelCheck | None = None

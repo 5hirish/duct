@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { Trans } from "@lingui/react/macro";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import { Card } from "@/components/ui/card";
 import { trackEvent } from "@/lib/analytics";
 import { ARTIFACT_COPY } from "@/lib/artifactCopy";
+import { RUNTIME_ARTIFACT_ID, designedArtifact } from "@/lib/designedReport";
+import { runFromLegacyReport } from "@/lib/legacyGrowthReport";
 import ArtifactView from "./host/ArtifactView";
 
 /**
@@ -13,14 +15,39 @@ import ArtifactView from "./host/ArtifactView";
  *
  * The row carries the run as `structured_json` and which artifact it fills
  * as `meta.artifact_id`; the layout comes from this build of the app, never
- * from the row. A run of an artifact this build does not have (the backend
+ * from the row. The one exception is a report the agent designed
+ * (lib/designedReport.js), which has no build to come from. A run of an artifact this build does not have (the backend
  * deployed a new one minutes before the app did, or a tab left open across
  * a release) says so, and is not guessed at.
+ *
+ * `legacy` is a growth report stored before its template became an artifact
+ * (#646): its blocks are read into a run of that template's artifact
+ * (lib/legacyGrowthReport.js), so every growth report is drawn by the same
+ * layout. One whose numbers cannot be read is not drawn wrong: the person
+ * gets its verdict and is told to refresh it.
  */
-export default function StoredArtifactRun({ artifact, className }) {
-  const id = artifact?.meta?.artifact_id || "";
-  const known = ARTIFACTS[id];
+export default function StoredArtifactRun({ artifact, legacy = false, className, pinnable = false }) {
+  const fromLegacy = useMemo(
+    () => (legacy ? runFromLegacyReport(artifact?.structured_json, artifact?.meta?.template) : null),
+    [legacy, artifact],
+  );
+  const id = legacy ? fromLegacy?.artifactId || "" : artifact?.meta?.artifact_id || "";
+  const run = legacy ? fromLegacy?.run : artifact?.structured_json || {};
+  const designed = useMemo(() => (id === RUNTIME_ARTIFACT_ID ? designedArtifact(artifact) : null), [id, artifact]);
+  const known = designed || ARTIFACTS[id];
   const onFailure = useCallback((code) => trackEvent("artifact_failed", { artifact: id.split("/").pop(), code }), [id]);
+
+  if (legacy && !fromLegacy) {
+    const verdict = artifact?.structured_json?.verdict;
+    return (
+      <Card variant="quiet" className={className}>
+        {typeof verdict === "string" && verdict && <p className="max-w-prose text-base font-medium">{verdict}</p>}
+        <p className="text-sm text-muted-foreground">
+          <Trans>This report was written in an earlier format, and its numbers cannot be shown here. Refresh it from Home to get the current report.</Trans>
+        </p>
+      </Card>
+    );
+  }
   if (!known) {
     return (
       <Card variant="quiet" className={className}>
@@ -31,7 +58,7 @@ export default function StoredArtifactRun({ artifact, className }) {
   return (
     <div className={className}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-        <ArtifactView artifact={known} run={artifact.structured_json || {}} copy={ARTIFACT_COPY[id]} onFailure={onFailure} />
+        <ArtifactView artifact={known} run={run} copy={ARTIFACT_COPY[id]} onFailure={onFailure} pinnable={pinnable} />
       </div>
     </div>
   );

@@ -26,6 +26,9 @@ export const AgentEvent = Object.freeze({
   // read-only. Answered `{ approved: true }` to run it, anything else skips.
   TOOL_APPROVAL_REQUIRED:     "tool_approval_required",
   SLIDE_RENDER_REQUESTED:     "slide_render_requested",
+  // The agent asks to see a video post's first two seconds: the browser
+  // samples the clip and posts the stills back (lib/clipCapture.js).
+  OPENING_STILLS_REQUESTED:   "opening_stills_requested",
   // The agent asks the desktop app to do one thing in a folder attached to
   // the chat (backend agents/core/device.py; answered by lib/deviceBridge.js).
   DEVICE_CALL:                "device_call",
@@ -58,13 +61,20 @@ export const AgentEvent = Object.freeze({
   // attempt / max_attempts / code; the next token clears it.
   MODEL_RETRYING:      "model_retrying",
   // One model call's token bill (input/output/cached, the model's context
-  // window, scope thread|subagent). The reducer keeps the running total.
+  // window, scope thread|subagent|helper|compaction). The reducer keeps the running total.
   TOKEN_USAGE:         "token_usage",
   // The harness is summarising old history to make room, then did.
   CONTEXT_COMPACTING:  "context_compacting",
   CONTEXT_COMPACTED:   "context_compacted",
   // A message sent mid-turn has reached the model; names the row's client id.
   USER_INPUT_CONSUMED: "user_input_consumed",
+  // A turn nobody typed has begun: the person applied a change on its card,
+  // and the agent is picking up from there.
+  TURN_STARTED:        "turn_started",
+  // The person moved the composer's tier or thinking: the turn about to run is
+  // the first on the new choice. Carries what PIPELINE_STARTED says about the
+  // model (provider, model, model_label, and a tier that stepped down).
+  MODEL_CHANGED:       "model_changed",
 
   LEGACY_REPORT_UPDATED: "report_updated",
   LEGACY_REPORT_CHUNK:   "report_chunk",
