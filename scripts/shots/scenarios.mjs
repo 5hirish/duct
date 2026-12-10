@@ -150,8 +150,8 @@ export const SCENARIOS = [
   {
     // The audit as the agent hands it over: the story's AUDIT_REPORT_HTML,
     // a document in the briefs' language. Not the app's structured renderer
-    // (SiteHealthReport, the `site-health-report` scene): the lead-magnet page
-    // shows the report the way every other page shows a brief, and a
+    // (SiteHealthReport, the `site-health-report` scene): the site shows the
+    // report the way every other page shows a brief, and a
     // document needs no app to be captured. The top: headline, score, what
     // was read and recalled, the verdict, the numbers.
     id: "audit-report",

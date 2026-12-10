@@ -40,6 +40,7 @@ from agents.audit.schema import (
     PageSignals,
     StructuredAuditData,
 )
+from agents.core.third_party import label
 from service.crawl.extractor import extract_signals
 from service.crawl.fetcher import SSRFError, fetch, make_client, validate_public_url
 
@@ -165,7 +166,7 @@ def build_audit_tools(
             else:
                 pages.append(_compact(result))
 
-        payload: dict = {"pages": pages}
+        payload: dict = label({"pages": pages})
         if errors:
             payload["errors"] = errors
         return json.dumps(payload, indent=2)

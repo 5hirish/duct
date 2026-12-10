@@ -1,4 +1,4 @@
-// Audit request constants shared across the app + public lead audit flows.
+// Audit request constants shared across the app's audit flows.
 // Mirrors ReportMode in backend/agents/audit/schema.py.
 
 export const ReportMode = Object.freeze({

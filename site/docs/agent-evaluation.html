@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-11-10T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent output QA — Duct docs"/>
 <meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
@@ -33,7 +33,7 @@
   "headline": "Agent output QA",
   "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
   "url": "https://getduct.ai/docs/agent-evaluation",
-  "dateModified": "2026-11-10T00:00:00+00:00",
+  "dateModified": "2026-12-10T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -147,41 +147,6 @@
 </div>
 <div class="nav-links">
 <div class="nav-dropdown">
-  <a href="/#use-cases" class="nav-link">Solutions</a>
-  <div class="dropdown-menu">
-  <div class="dropdown-menu-inner">
-    <a href="/for-product-intelligence" class="dm-item">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-column"/></svg></span>
-      <span class="dm-text"><strong>PMs &amp; growth teams</strong><span>Why did signups drop? Read across analytics, ads and revenue</span></span>
-    </a>
-    <a href="/for-organic-growth" class="dm-item">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sprout"/></svg></span>
-      <span class="dm-text"><strong>SEO &amp; content teams</strong><span>Search Console, GA4 and the audit, in one place</span></span>
-    </a>
-    <a href="/for-paid-ads" class="dm-item">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#megaphone"/></svg></span>
-      <span class="dm-text"><strong>Performance marketers</strong><span>Spend against retention and revenue, not ROAS alone</span></span>
-    </a>
-    <div class="dm-sep" aria-hidden="true"></div>
-    <span class="dm-item disabled" aria-disabled="true">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg></span>
-      <span class="dm-text"><strong>Sales / RevOps</strong><span>Pipeline &amp; revenue intelligence</span></span>
-      <span class="tag-soon">Soon</span>
-    </span>
-    <span class="dm-item disabled" aria-disabled="true">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart"/></svg></span>
-      <span class="dm-text"><strong>E-commerce / DTC</strong><span>ROAS, LTV &amp; retention synthesis</span></span>
-      <span class="tag-soon">Soon</span>
-    </span>
-    <span class="dm-item disabled" aria-disabled="true">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#handshake"/></svg></span>
-      <span class="dm-text"><strong>Customer Success</strong><span>Early churn &amp; health score signals</span></span>
-      <span class="tag-soon">Soon</span>
-    </span>
-  </div>
-  </div>
-</div>
-<div class="nav-dropdown">
   <a href="/tools/" class="nav-link">Free Tools</a>
   <div class="dropdown-menu">
   <div class="dropdown-menu-inner">
@@ -219,7 +184,7 @@
 <a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
 <a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
 <div class="nav-lang" data-duct-lang-menu>
-<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list" aria-label="Language"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="sr-only">Language</span><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
 <div class="nav-lang-menu" id="nav-lang-list">
 <div class="dropdown-menu-inner">
 <a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
@@ -239,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Agent output QA</h1>
 <div class="doc-meta">
-<span>Updated 2026-11-10</span>
+<span>Updated 2026-12-10</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
@@ -279,6 +244,7 @@
 <tr><td>2</td><td>Nightly and weekly</td><td>Provider matrix, harder capability cases, private replays</td><td>Not built; see the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md#design">design record</a></td></tr>
 </tbody>
 </table></div>
+<p>To judge a whole conversation by hand, or find what to improve, use the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/qa-agent.md">QA agent</a>; it is never a gate.</p>
 <h2 id="a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</h2>
 <p>A case is a question, a fictional business and a simulated account that answers any date window from daily series, installed under the real data fetch. Solo's world plants one story: the freelance tax guide slipped in Search Console.</p>
 <blockquote><p><strong>Rule:</strong> no customer session becomes a case; this repository is public. A real bug becomes a case once it reproduces on a synthetic account, else it stays a private replay (<a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/cases/__init__.py">the registry</a>).</p></blockquote>
@@ -461,13 +427,7 @@
 </div>
 <div class="footer-cols" role="navigation" aria-label="Footer navigation">
 <div class="footer-col">
-<h4>Use Cases</h4>
-<a href="/for-product-intelligence">Product Intelligence</a>
-<a href="/for-organic-growth">Organic Growth</a>
-<a href="/for-paid-ads">Paid Ads Intelligence</a>
-</div>
-<div class="footer-col">
-<h4>Free Tools</h4>
+<h3>Free Tools</h3>
 <a href="/tools/utm-builder">UTM Builder</a>
 <a href="/tools/ctr-calculator">CTR Calculator</a>
 <a href="/tools/cpc-calculator">CPC Calculator</a>
@@ -478,26 +438,24 @@
 <a href="/tools/">See all free tools →</a>
 </div>
 <div class="footer-col">
-<h4>Product</h4>
+<h3>Product</h3>
 <a href="/download">Download for Desktop</a>
 <a href="/seo-audit">Free SEO Audit</a>
 <a href="/integrations/">Integrations</a>
 <a href="/connect-agent">Use Duct from your agent</a>
 <a href="/skills">Agent skills</a>
 <a href="/mcp">Your MCP servers in Duct</a>
-<a href="/compare">Compare</a>
 <a href="/changelog/">Changelog</a>
 </div>
 <div class="footer-col">
-<h4>Resources</h4>
+<h3>Resources</h3>
 <a href="/blog/">Blog</a>
 <a href="/docs/">Docs</a>
-<a href="/doctrine">Doctrine</a>
 <a href="/open-source">Open source</a>
 <a href="/about">About</a>
 </div>
 <div class="footer-col">
-<h4>Community</h4>
+<h3>Community</h3>
 <a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
 <a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
 <a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
