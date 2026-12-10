@@ -15,18 +15,23 @@
 //
 // Where the recording can be played, each paragraph's time plays from there.
 //
-// Marking a cut is two clicks on kept words, first and last (the same word
-// twice cuts one word). A cut is one button, so the whole list can be walked
+// A click on a kept word offers what can be done with it (`WordMenu`): cut
+// it, or fix its spelling. A second click on another word cuts from one to the
+// other, and on the same word cuts it alone. A cut is one button, so the whole list can be walked
 // with Tab; marking a new one needs a pointer, and the keyboard's way to the
 // same end is the summary's switches.
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { clock, paragraphs } from "@/lib/editor";
 import { CutReason } from "@/lib/editorEnums";
 import { wordAt } from "@/lib/recordingPlayer";
 import { cn } from "@/lib/utils";
+import WordMenu from "./WordMenu";
 import { REASON_LABEL, cutColor } from "./copy";
+
+// The word menu at its widest (`w-64` and its border), to keep it inside the column.
+const MENU_WIDTH = 258;
 
 const CUT_ON = "rounded-sm border border-dashed border-(--cut) bg-(--cut)/12 px-0.5 text-muted-foreground line-through hover:bg-(--cut)/20";
 const CUT_YOURS = "rounded-sm border border-(--cut) bg-(--cut)/8 px-0.5 text-muted-foreground line-through hover:bg-(--cut)/15";
@@ -127,11 +132,14 @@ function same(a, b) {
  * @param readOnly  While a step runs, or where there is nothing to edit with.
  * @param onToggle  (index of a cut) => void.
  * @param onAdd     (first word, last word) => void.
+ * @param onFix     ([{ at, text }]) => void: words spelled right; omit where they cannot be.
  * @param playhead  The player's (`createPlayhead`), where the recording can be played; else left out.
  */
-export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, playhead }) {
+export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, onFix, playhead }) {
   const { i18n } = useLingui();
   const [anchor, setAnchor] = useState(null);
+  const [fixing, setFixing] = useState(false);
+  const list = useRef(null);
   const cuts = useMemo(() => cut?.cuts || [], [cut]);
   const shown = useMemo(() => paragraphs(words, cuts), [words, cuts]);
   const labels = useMemo(() => Object.fromEntries(Object.entries(REASON_LABEL).map(([why, label]) => [why, i18n._(label)])), [i18n]);
@@ -139,7 +147,9 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
   useEffect(() => {
     if (anchor == null) return undefined;
     const onKey = (event) => {
-      if (event.key === "Escape") setAnchor(null);
+      if (event.key !== "Escape") return;
+      setFixing(false);
+      setAnchor(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -148,20 +158,31 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
   // A paragraph that did not change is not drawn again, so it keeps the
   // handlers it was first given: they read the marked word and the callers'
   // functions through refs, never from the render they were made in.
-  const live = useRef({ anchor, onAdd, onToggle });
-  live.current = { anchor, onAdd, onToggle };
+  const live = useRef(null);
+  live.current = { anchor, fixing, onAdd, onToggle };
   const onWord = useCallback((index) => {
-    const first = live.current.anchor;
-    if (first == null) return setAnchor(index);
+    const { anchor: first, fixing: typing } = live.current;
+    setFixing(false);
+    if (first == null || typing) return setAnchor(index);
     setAnchor(null);
     return live.current.onAdd(first, index);
   }, []);
+  // Under the word, inside the column: measured when it is marked, since a
+  // word has no box of its own to hang it from.
+  const [place, setPlace] = useState(null);
+  useLayoutEffect(() => {
+    const word = anchor == null ? null : list.current?.querySelector(`[data-word="${anchor}"]`);
+    if (!word) return setPlace(null);
+    const box = list.current.getBoundingClientRect();
+    const at = word.getBoundingClientRect();
+    return setPlace({ top: at.bottom - box.top + 6, left: Math.max(0, Math.min(at.left - box.left, box.width - MENU_WIDTH)) });
+  }, [anchor, words]);
+
   const toggle = useCallback((at) => live.current.onToggle(at), []);
   const onPlay = useMemo(() => (playhead ? (at) => playhead.playFrom(at) : null), [playhead]);
 
   // The word being said is marked on its element and not through React: it
   // changes several times a second, and an hour of talk is thousands of words.
-  const list = useRef(null);
   useEffect(() => {
     if (!playhead) return undefined;
     let lit = null;
@@ -186,17 +207,18 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
   return (
     <div className="flex flex-col gap-4">
       {!readOnly && (
-        <p className="text-xs text-muted-foreground" aria-live="polite">
-          {anchor != null ? (
-            <Trans>Now click the last word to cut, or the same word again to cut only it. Esc cancels.</Trans>
+        // Two lines high whichever hint it holds: the words under it must not move when one is clicked.
+        <p className="min-h-8 text-xs text-muted-foreground" aria-live="polite">
+          {anchor != null && !fixing ? (
+            <Trans>To cut more than this word, click the last one. Esc cancels.</Trans>
           ) : playhead ? (
-            <Trans>Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them.</Trans>
+            <Trans>Click a time to play from there, a struck phrase to keep it, or any word to cut it or fix its spelling.</Trans>
           ) : (
-            <Trans>Click a struck phrase to keep it. To cut something yourself, click its first word, then its last.</Trans>
+            <Trans>Click a struck phrase to keep it, or any word to cut it or fix its spelling.</Trans>
           )}
         </p>
       )}
-      <div ref={list} className="flex flex-col gap-4 text-sm">
+      <div ref={list} className="relative flex flex-col gap-4 text-sm">
         {shown.map((paragraph) => (
           <Paragraph
             key={paragraph.first}
@@ -212,6 +234,20 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
             onPlay={onPlay}
           />
         ))}
+        {place && !readOnly && anchor != null && (
+          <div className="absolute z-10" style={place}>
+            <WordMenu
+              key={anchor}
+              words={words}
+              at={anchor}
+              onCut={() => onWord(anchor)}
+              onFix={onFix}
+              fixing={fixing}
+              onFixing={() => setFixing(true)}
+              onClose={() => { setFixing(false); setAnchor(null); }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

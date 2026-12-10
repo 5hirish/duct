@@ -1,31 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
-  isAudioPath,
-  newTake,
-  notEditedYet,
-  sameDay,
-  proposalsKept,
-  topReasons,
-  waitingVideo,
   addCut,
   appliedIsCurrent,
+  chaptersOf,
   clock,
   compiledBody,
   cutTotals,
+  destinationProblem,
   editBody,
+  isAudioPath,
+  newTake,
+  notEditedYet,
   paragraphs,
   percent,
-  destinationProblem,
+  proposalsKept,
   publishCard,
   publishIsCurrent,
   recordedAt,
   renderIsCurrent,
   renderOut,
   renderRequest,
+  sameDay,
   sameList,
+  sameWords,
   setReason,
+  splitWord,
   titleFromPath,
   toggleCut,
+  topReasons,
+  waitingVideo,
+  wordFixes,
 } from "../editor.js";
 
 // Ten words, half a second each, with a two-second silence after the fifth.
@@ -287,5 +291,29 @@ describe("recordedAt", () => {
     for (const title of ["Tax pot walkthrough", "Launch 2026-12-09 at 23.18.57", "2026-02-31 at 10.00.00", "2026-12-09 at 25.00.00", "", null]) {
       expect(recordedAt(title)).toBe(null);
     }
+  });
+});
+
+describe("a word spelled right", () => {
+  const said = ["Open", "\u201CTact,", "then", "tact.", "Tactful", "It\u2019s"].map((text) => ({ text, startMs: 0, endMs: 1 }));
+
+  it("keeps the punctuation where it was, in one place or all of them", () => {
+    expect(splitWord("\u201CTact,")).toEqual(["\u201C", "Tact", ","]);
+    expect(splitWord("It\u2019s")).toEqual(["", "It\u2019s", ""]);
+    expect(splitWord("\u2026")).toEqual(["\u2026", "", ""]);
+    expect(sameWords(said, 1)).toEqual([1, 3]);
+    expect(wordFixes(said, 1, " Duct ", false)).toEqual([{ at: 1, text: "\u201CDuct," }]);
+    expect(wordFixes(said, 1, "Duct", true)).toEqual([{ at: 1, text: "\u201CDuct," }, { at: 3, text: "Duct." }]);
+  });
+
+  it("changes nothing for an empty spelling or the same one", () => {
+    expect(wordFixes(said, 1, "  ", true)).toEqual([]);
+    expect(wordFixes(said, 0, "Open", false)).toEqual([]);
+  });
+
+  it("shows chapters only where YouTube would", () => {
+    const cut = { chapters: [{ word: 0, title: "One" }] };
+    expect(chaptersOf({ probe: { seconds: 11 }, cut })).toEqual([]);
+    expect(chaptersOf({ probe: { seconds: 70 }, cut })).toHaveLength(1);
   });
 });

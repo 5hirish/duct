@@ -151,6 +151,17 @@ class Transcript(_Body):
     captions: Annotated[list[Word], Field(min_length=1, max_length=videos.MAX_WORDS)]
 
 
+class WordFix(_Body):
+    """A word as the person spells it. One entry may become two words ("Duct app"); it stays one place in the list."""
+
+    at: Annotated[int, Field(ge=0, lt=videos.MAX_WORDS)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80, pattern=r"^[^\x00-\x1f]+$")]
+
+
+class WordFixes(_Body):
+    words: Annotated[list[WordFix], Field(min_length=1, max_length=2000)]
+
+
 class Propose(_Body):
     level: CutLevel = CutLevel.MEDIUM
 
@@ -492,6 +503,24 @@ def put_transcript(
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
     capture_event("editor_video_transcribed", {"words": len(body.captions), "seconds": round(body.seconds)})
+    return _full(video)
+
+
+@router.patch("/videos/{video_id}/transcript")
+def correct_transcript(
+    video_id: UUID,
+    body: WordFixes,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Words the speech model got wrong, spelled by the person. No cut moves."""
+    video = _video(session, user, video_id)
+    try:
+        video = videos.correct_words(session, video, {w.at: w.text for w in body.words})
+    except videos.EditorConflict as exc:
+        raise _conflict(exc) from exc
+    except ValueError as exc:
+        raise HTTPException(422, detail={"reason": "bad_word", "message": str(exc)}) from exc
     return _full(video)
 
 

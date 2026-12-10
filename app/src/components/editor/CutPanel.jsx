@@ -8,7 +8,7 @@
 // measured on the audio, so the finished length appears once it is applied.
 
 import { Trans, Plural, useLingui } from "@lingui/react/macro";
-import { clock, cutTotals } from "@/lib/editor";
+import { chaptersOf, clock, cutTotals } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -30,21 +30,32 @@ export default function CutPanel({ video, applied, onReason, onLight, disabled, 
   const lengths = applied ? video.applied.compiled.seconds : null;
   const all = (cut?.cuts || []).reduce((by, c) => ({ ...by, [c.why]: (by[c.why] || 0) + 1 }), {});
   const cuts = totals.on;
+  const found = cut?.cuts?.length || 0;
 
   return (
     <Card size="sm" className="@container">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="font-semibold">
-          {applied ? <Plural value={cuts} one="# cut applied" other="# cuts applied" /> : <Plural value={cuts} one="# cut proposed" other="# cuts proposed" />}
+          {!found ? (
+            <Trans>Nothing to cut here</Trans>
+          ) : cuts === 0 ? (
+            <Trans>Every cut is off</Trans>
+          ) : applied ? (
+            <Plural value={cuts} one="# cut applied" other="# cuts applied" />
+          ) : (
+            <Plural value={cuts} one="# cut proposed" other="# cuts proposed" />
+          )}
         </p>
-        <p className="text-xs tabular-nums text-muted-foreground">
-          {lengths
-            ? t`${clock(lengths.cut)} kept, ${clock(lengths.source - lengths.cut)} removed`
-            : t`About ${clock(totals.spokenSeconds)} of talking, plus the long pauses`}
-        </p>
+        {(lengths || cuts > 0) && (
+          <p className="text-xs tabular-nums text-muted-foreground">
+            {lengths
+              ? t`${clock(lengths.cut)} kept, ${clock(lengths.source - lengths.cut)} removed`
+              : t`About ${clock(totals.spokenSeconds)} of talking, plus the long pauses`}
+          </p>
+        )}
       </div>
 
-      <ul className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
+      {found > 0 && <ul className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
         {REASON_ROWS.filter(([why]) => all[why]).map(([why, label]) => {
           const on = totals.byReason[why] || 0;
           const name = i18n._(label);
@@ -76,11 +87,15 @@ export default function CutPanel({ video, applied, onReason, onLight, disabled, 
             </li>
           );
         })}
-      </ul>
+      </ul>}
 
       {cuts === 0 && (
         <p className="text-xs text-muted-foreground">
-          <Trans>With every cut switched off, applying still shortens the long pauses.</Trans>
+          {found ? (
+            <Trans>The video keeps every word. Long pauses still get shorter.</Trans>
+          ) : (
+            <Trans>No ums, retakes or false starts at this level. Long pauses still get shorter.</Trans>
+          )}
         </p>
       )}
       {children}
@@ -106,7 +121,7 @@ export function ProposeAgain({ level, onLevel, onPropose, disabled }) {
 
 /** The chapters that came with the list: where each starts once it is applied. */
 export function ChapterList({ video, applied }) {
-  const chapters = video.cut?.chapters || [];
+  const chapters = chaptersOf(video);
   const lines = applied ? video.applied.compiled.chapters : null;
   const problem = applied ? video.applied.compiled.chapterProblem : null;
   if (!chapters.length) return null;

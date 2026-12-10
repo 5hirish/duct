@@ -206,7 +206,7 @@ writes the three things a model writes (`lib/editorApi.js`), and
 |---|---|---|
 | Transcribe | The helper takes the voice out; the backend asks the person's speech model (`lib/editorSpeech.js`, `backend/service/speech.py`) | Five minutes of voice at a time, then the words |
 | Propose cuts | One model call in the backend, on the person's key | Nothing: the list comes back |
-| Review | The person, on the transcript | Each edit, saved a moment later |
+| Review | The person, on the transcript | Each edit, saved a moment later; a corrected word at once |
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
@@ -226,6 +226,12 @@ What each screen leads with:
 - **Any key that can do it transcribes**: OpenRouter, Google Gemini or xAI, on
   this computer or saved to the account (`GET /editor/speech` says which). The
   voice passes through the backend and is not kept; the video never leaves.
+- **A corrected word moves nothing** (`WordMenu`, `correct_words` in
+  `service/editor.py`): it keeps its place and its time, so what was applied
+  and rendered still stands. A spelling that is gone from the transcript is
+  also corrected in the chapters and the kit.
+- **With no cut on, the one button is Render the video**, which applies and
+  renders: there is nothing to approve.
 - **The list's title is the sentence that matters**: "11 cuts are ready to
   review" while a list waits, the plain name otherwise. The hero's button is
   then the one filled button and New video steps down to an outline.

@@ -1107,6 +1107,10 @@ msgstr "{percent}% 使用済みです"
 msgid "{phase}… {elapsed}s"
 msgstr "{phase}… {elapsed}秒"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "{piece} of {pieces}"
+msgstr "{pieces} 件中 {piece}"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "{pillarCount, plural, one {# content pillar} other {# content pillars}}"
 msgstr "{pillarCount, plural, one {# 件のコンテンツピラー} other {# 件のコンテンツピラー}}"
@@ -2522,6 +2526,10 @@ msgstr "すべて"
 msgid "All {0} checks pass"
 msgstr "{0}件のチェックがすべてパスしました"
 
+#: src/components/editor/WordMenu.jsx
+msgid "All {count} places"
+msgstr "{count} か所すべて"
+
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "All {total} checks pass"
 #~ msgstr "すべての {total} 件のチェックが合格"
@@ -3618,9 +3626,11 @@ msgstr "キーを読み取れません"
 #: src/components/content/FormatLibrary.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
+#: src/components/editor/WordMenu.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3985,12 +3995,20 @@ msgid "Click a part to comment"
 msgstr "コメントする部分をクリック"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
-msgstr "取り消し線の付いた箇所をクリックすると残せます。自分でカットするには、最初の単語、次に最後の単語をクリックしてください。"
+msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "取り消し線の部分をクリックすると残せます。単語をクリックすると、カットや表記の修正ができます。"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
-msgstr "時刻をクリックするとそこから再生します。取り消し線の付いたフレーズをクリックすると保持し、任意の2単語をクリックするとその間をカットします。"
+#~ msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
+#~ msgstr "取り消し線の付いた箇所をクリックすると残せます。自分でカットするには、最初の単語、次に最後の単語をクリックしてください。"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there, a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "時刻をクリックするとそこから再生、取り消し線の部分をクリックすると残せます。単語をクリックすると、カットや表記の修正ができます。"
+
+#: src/components/editor/CutTranscript.jsx
+#~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+#~ msgstr "時刻をクリックするとそこから再生します。取り消し線の付いたフレーズをクリックすると保持し、任意の2単語をクリックするとその間をカットします。"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4990,6 +5008,10 @@ msgstr "タイムラインを行き来せずに録画をカット"
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
 msgstr "カット編集"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Cut word"
+msgstr "単語をカット"
 
 #: src/components/editor/copy.js
 msgid "Cuts applied"
@@ -6243,6 +6265,10 @@ msgstr "すべてのチャネル"
 msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
 msgstr "このフォルダを使用しているすべてのチャットから解除されます。ファイルはそのまま残り、Ductがコピーを保持することはありません。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "Every cut is off"
+msgstr "すべてのカットがオフです"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Every dashboard called it healthy"
 #~ msgstr "すべてのダッシュボードが健全だと示していました"
@@ -6566,6 +6592,10 @@ msgstr "いま TikTok で伸びている投稿を見つける"
 msgid "Finding a source…"
 msgstr "情報源を探しています…"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "Finding what to cut"
+msgstr "カットする箇所を探しています"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Finding what works"
 msgstr "効果的なものを見つける"
@@ -6634,6 +6664,10 @@ msgstr "最初のプロンプト"
 msgid "First response"
 msgstr "最初のレスポンス"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Fix"
+msgstr "修正"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr "優先して修正"
@@ -6653,6 +6687,10 @@ msgstr "No. {rank} を修正"
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
 #~ msgstr "修正 #{rank}"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Fix spelling"
+msgstr "表記を修正"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Fix These First"
@@ -6979,6 +7017,7 @@ msgstr "完全な監査を取得 →"
 msgid "Get your key from {vendor}"
 msgstr "{vendor} からキーを取得"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Getting the audio ready"
 msgstr "音声を準備しています"
@@ -8534,6 +8573,10 @@ msgstr "ログアウト"
 msgid "Logged metrics"
 msgstr "メトリクスを記録しました"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Long pauses shortened"
+msgstr "長い間を短縮しました"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Longer than the platform allows: {at}"
 msgstr "プラットフォームの上限を超えています：{at}"
@@ -8714,6 +8757,10 @@ msgstr "投稿済みとしてマークしました"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Marketing managers at SaaS startups"
 msgstr "SaaSスタートアップのマーケティングマネージャー"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Marking what to cut"
+msgstr "カットする箇所に印を付けています"
 
 #: src/lib/userProfile.js
 msgid "Match my messages"
@@ -9646,6 +9693,10 @@ msgstr "タイトルなし"
 msgid "No tokens yet."
 msgstr "まだトークンがありません。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "No ums, retakes or false starts at this level. Long pauses still get shorter."
+msgstr "このレベルでは「えー」や言い直し、言いかけはありません。長い間は短くなります。"
+
 #: src/app/(app)/editor/page.jsx
 #~ msgid "No videos yet"
 #~ msgstr "動画はまだありません"
@@ -10136,6 +10187,10 @@ msgstr "まだ何も保存されていません。"
 msgid "Nothing tells search engines to stay away"
 msgstr "検索エンジンを拒否する設定はありません"
 
+#: src/components/editor/CutPanel.jsx
+msgid "Nothing to cut here"
+msgstr "カットする箇所はありません"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Nothing to preview yet."
 #~ msgstr "まだプレビューするものはありません。"
@@ -10222,8 +10277,8 @@ msgid "Now asks for a sign-in"
 msgstr "現在サインインを求めています"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
-msgstr "次に、カットする最後の単語をクリックしてください。同じ単語をもう一度クリックすると、その単語だけをカットします。Esc でキャンセルできます。"
+#~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
+#~ msgstr "次に、カットする最後の単語をクリックしてください。同じ単語をもう一度クリックすると、その単語だけをカットします。Esc でキャンセルできます。"
 
 #: src/lib/memoryApi.js
 msgid "Numbers"
@@ -12539,6 +12594,10 @@ msgstr "レンダリング"
 msgid "Render again"
 msgstr "もう一度レンダリング"
 
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Render the video"
+msgstr "動画を書き出す"
+
 #: src/components/editor/copy.js
 msgid "Rendered"
 msgstr "レンダリング済み"
@@ -14560,6 +14619,10 @@ msgstr "仕様書"
 msgid "Speed, now {speed} times"
 msgstr "速度（現在{speed}倍）"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Spelling of “{word}”"
+msgstr "「{word}」の表記"
+
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
 msgstr "費用"
@@ -14954,6 +15017,10 @@ msgstr "テイク"
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
 msgstr "所要時間は約1分 · 多くの監査は1円ほど"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Takes a minute or two."
+msgstr "1〜2 分かかります。"
 
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
@@ -15675,6 +15742,10 @@ msgstr "動画を保存できませんでした。もう一度お試しくださ
 msgid "The video did not finish sending. Publish again to send it."
 msgstr "動画の送信が完了しませんでした。もう一度公開して送信してください。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "The video keeps every word. Long pauses still get shorter."
+msgstr "すべての言葉を残します。長い間は短くなります。"
+
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "動画は公開されませんでした。接続を確認して、もう一度公開してください。"
@@ -16208,6 +16279,10 @@ msgstr "へ"
 #: src/components/editor/PublishControls.jsx
 msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
 msgstr "このコンピューターから {scheduler} を通して {account} へ送られます。Duct がファイルを保持することはありません。"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "To cut more than this word, click the last one. Esc cancels."
+msgstr "この単語より長くカットするには、最後の単語をクリックします。Esc でキャンセルします。"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "To date"
@@ -17648,8 +17723,8 @@ msgid "with a line under it"
 msgstr "その下に一行"
 
 #: src/components/editor/CutPanel.jsx
-msgid "With every cut switched off, applying still shortens the long pauses."
-msgstr "すべてのカットをオフにしても、適用すると長い間（ま）は短くなります。"
+#~ msgid "With every cut switched off, applying still shortens the long pauses."
+#~ msgstr "すべてのカットをオフにしても、適用すると長い間（ま）は短くなります。"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "With the description, chapters and tags from the kit above."
@@ -17759,6 +17834,7 @@ msgstr "Ductの手法でブリーフを作成して保存します"
 msgid "Writing"
 msgstr "執筆中"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Writing down what you say"
 msgstr "話した内容を書き起こしています"

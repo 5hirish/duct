@@ -28,6 +28,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   applyCut,
+  correctWords,
   getVideo,
   proposeCut,
   publishOptions,
@@ -38,7 +39,7 @@ import {
   uploadTicket,
   writeKit as requestKit,
 } from "../lib/editorApi";
-import { compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
+import { appliedIsCurrent, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
 import { EditorRefusal, PublishState } from "../lib/editorEnums";
 import {
   EditorJob,
@@ -194,6 +195,18 @@ export function useEditorVideo(videoId, { notices } = {}) {
     saveTimer.current = setTimeout(flush, SAVE_AFTER_MS);
   }, [keep, flush]);
 
+  /** Spell words the way the person does. Saved at once; no cut and no render changes. */
+  const correct = useCallback(async (words) => {
+    if (!words.length) return;
+    try {
+      // The list on screen first: the answer carries the list, and would put back the one before it.
+      await flush();
+      keep(await correctWords(videoId, words));
+    } catch (error) {
+      setProblem({ step: "save", code: EditorProblem.SAVE_FAILED, message: error?.message || "" });
+    }
+  }, [videoId, flush, keep]);
+
   // ---- jobs on this computer ---------------------------------------------
 
   // What to do with a job's answer, by job. `record` is what was remembered
@@ -299,18 +312,22 @@ export function useEditorVideo(videoId, { notices } = {}) {
     }
   }, [videoId, keep, idle, refuse]);
 
-  /** The person pressed Apply: compile the list on screen here, then record it. */
+  /** The person pressed Apply: compile the list on screen here, then record it. Resolves whether it is applied. */
   const apply = useCallback(async () => {
-    if (!videoRef.current || jobRef.current) return;
+    if (!videoRef.current || jobRef.current) return false;
     setProblem(null);
     setPhase(EditorPhase.APPLYING);
     try {
       const current = await flush();
-      if (!current) return idle();
+      if (!current) {
+        idle();
+        return false;
+      }
       await follow(await begin(EditorJob.CUT, cutRequest(current), { listId: current.list_id }));
     } catch (error) {
       refuse(EditorJob.CUT, error);
     }
+    return appliedIsCurrent(videoRef.current);
   }, [flush, begin, follow, refuse]);
 
   /** Render the applied list beside the recording, under the first free name. */
@@ -451,7 +468,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
   return {
     video, loadError, phase, progress, startedAt, problem, saving, outlets,
     reload: load, dismissProblem: () => setProblem(null),
-    edit, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish,
+    edit, correct, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish,
   };
 }
 

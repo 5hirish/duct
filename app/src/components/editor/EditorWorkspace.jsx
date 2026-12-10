@@ -5,7 +5,8 @@
 // show every state of it without a backend or a shell.
 //
 // The page has one primary button and it is always the next step: Apply
-// while a list waits for the person, Render once one is applied. Apply is
+// while a list waits for the person, Render once one is applied, and Render
+// straight away when no cut is on, since there is nothing to approve. Apply is
 // the approval: before it nothing is cut, and after it the original is
 // still untouched, because a cut is a list of ranges and the render is a new
 // file beside the recording.
@@ -17,7 +18,7 @@ import { EditorPhase, TRANSCRIBE_STEP } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
 import { useVideoName } from "@/hooks/useVideoName";
-import { addCut, appliedIsCurrent, clock, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
+import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechReady } from "@/lib/editorApi";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
@@ -31,6 +32,7 @@ import CutItDown from "./CutItDown";
 import CutPanel, { ChapterList, ProposeAgain } from "./CutPanel";
 import CutTranscript from "./CutTranscript";
 import EditorProblemNotice from "./EditorProblemNotice";
+import FindingCuts from "./FindingCuts";
 import JobProgress from "./JobProgress";
 import PublishControls from "./PublishControls";
 import { KitDetails, RenderSteps, VideoFrame, VideoTitle, useKitForm } from "./PublishPanel";
@@ -46,7 +48,7 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param video      The full video (`GET /editor/videos/:id`).
  * @param canEdit    Whether this window has the editor (the desktop app, helper ready).
  * @param phase, progress, startedAt, problem, outlets  From `useEditorVideo`.
- * @param actions    `{ edit, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish, dismissProblem }`.
+ * @param actions    `{ edit, correct, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish, dismissProblem }`.
  * @param canUpload  Whether the helper here can send a file; read from the shell unless given (the preview gives it).
  * @param glanceWith  `{ glance, can }` for the video's picture, in place of the shell's (the preview gives it).
  * @param openWith   What to play, in place of the shell's (the preview gives it).
@@ -65,6 +67,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const applied = appliedIsCurrent(video);
   const rendered = renderIsCurrent(video);
   const busy = Boolean(phase);
+  const cuts = cutTotals(cut).on;
   const kit = useKitForm(video, actions.saveKit);
 
   // The Publish tab's picture: a frame of the rendered file once there is
@@ -99,7 +102,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
 
   let status = [source, video.folder?.name].filter(Boolean).join(" · ");
   if (applied) status = t`${clock(video.applied.compiled.seconds.cut)} from ${source}`;
-  else if (cut) status = t`${source} · not applied yet`;
+  else if (cut && cuts) status = t`${source} · not applied yet`;
 
   async function proposeAgain() {
     const edited = (cut?.cuts || []).some((c) => c.off || c.why === "yours");
@@ -119,8 +122,15 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
     actions.render();
   }
 
+  // No cut is on: the click that asks for the video is the only one there is to make.
+  async function renderAsItIs() {
+    if (await actions.apply()) startRender();
+  }
+
   let primary = !cut && onReveal && answer?.code !== JobCode.NOT_FOUND ? <Button variant="outline" onClick={onReveal}><Trans>Show in Finder</Trans></Button> : null;
-  if (canEdit && cut && !applied) {
+  if (canEdit && cut && !applied && !cuts) {
+    primary = <Button onClick={renderAsItIs} disabled={busy}><Trans>Render the video</Trans></Button>;
+  } else if (canEdit && cut && !applied) {
     primary = (
       <Button onClick={actions.apply} disabled={busy}>
         <Scissors aria-hidden="true" /> <Trans>Apply cuts</Trans>
@@ -173,7 +183,9 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
         <div className={cn("grid items-start gap-x-8 gap-y-6", player && "[--stage-max:max(14rem,calc(100svh-27rem))] @min-[52rem]:grid-cols-[minmax(0,1fr)_clamp(16rem,29cqw,20rem)] @min-[52rem]:[--stage-max:max(14rem,calc(100svh-17rem))]")}>
           {player && watch}
           <div className={cn("min-w-0", !player && "max-w-2xl")}>
-            {progressCard || (
+            {[EditorPhase.TRANSCRIBING, EditorPhase.PROPOSING].includes(phase) ? (
+              <FindingCuts phase={phase} progress={progress} onCancel={actions.cancel} />
+            ) : progressCard || (
               <CutItDown
                 transcribed={Boolean(words)}
                 canEdit={canEdit}
@@ -222,6 +234,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                   readOnly={!canEdit || busy}
                   onToggle={(at) => actions.edit(toggleCut(cut, at))}
                   onAdd={(first, last) => actions.edit(addCut(cut, first, last, words))}
+                  onFix={actions.correct}
                   playhead={player && answer?.media ? playhead : undefined}
                 />
                 <ChapterList video={video} applied={applied} />

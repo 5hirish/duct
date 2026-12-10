@@ -1107,6 +1107,10 @@ msgstr "{percent}% genutzt"
 msgid "{phase}… {elapsed}s"
 msgstr "{phase}… {elapsed}s"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "{piece} of {pieces}"
+msgstr "{piece} von {pieces}"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "{pillarCount, plural, one {# content pillar} other {# content pillars}}"
 msgstr "{pillarCount, plural, one {# Content-Säule} other {# Content-Säulen}}"
@@ -2522,6 +2526,10 @@ msgstr "Alle"
 msgid "All {0} checks pass"
 msgstr "Alle {0} Prüfungen bestanden"
 
+#: src/components/editor/WordMenu.jsx
+msgid "All {count} places"
+msgstr "An allen {count} Stellen"
+
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "All {total} checks pass"
 #~ msgstr "Alle {total} Prüfungen bestanden"
@@ -3618,9 +3626,11 @@ msgstr "Schlüssel nicht lesbar"
 #: src/components/content/FormatLibrary.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
+#: src/components/editor/WordMenu.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3985,12 +3995,20 @@ msgid "Click a part to comment"
 msgstr "Klicken Sie auf einen Teil, um ihn zu kommentieren"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
-msgstr "Klicke auf eine durchgestrichene Stelle, um sie zu behalten. Um selbst etwas zu schneiden, klicke auf das erste Wort und dann auf das letzte."
+msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "Klicke auf eine durchgestrichene Stelle, um sie zu behalten, oder auf ein Wort, um es zu schneiden oder die Schreibweise zu korrigieren."
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
-msgstr "Klicke auf eine Zeit, um ab dort abzuspielen. Klicke auf eine durchgestrichene Phrase, um sie zu behalten, oder auf zwei beliebige Wörter, um dazwischen zu schneiden."
+#~ msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
+#~ msgstr "Klicke auf eine durchgestrichene Stelle, um sie zu behalten. Um selbst etwas zu schneiden, klicke auf das erste Wort und dann auf das letzte."
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there, a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "Klicke auf eine Zeit, um dort abzuspielen, auf eine durchgestrichene Stelle, um sie zu behalten, oder auf ein Wort, um es zu schneiden oder zu korrigieren."
+
+#: src/components/editor/CutTranscript.jsx
+#~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+#~ msgstr "Klicke auf eine Zeit, um ab dort abzuspielen. Klicke auf eine durchgestrichene Phrase, um sie zu behalten, oder auf zwei beliebige Wörter, um dazwischen zu schneiden."
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4990,6 +5008,10 @@ msgstr "Schneide eine Aufnahme, ohne eine Timeline abzusuchen"
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
 msgstr "Kürzen"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Cut word"
+msgstr "Wort schneiden"
 
 #: src/components/editor/copy.js
 msgid "Cuts applied"
@@ -6243,6 +6265,10 @@ msgstr "Jeder Kanal"
 msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
 msgstr "Jeder Chat, der diesen Ordner nutzt, verliert ihn sofort. Die Dateien bleiben, wo sie sind; Duct behält keine Kopie."
 
+#: src/components/editor/CutPanel.jsx
+msgid "Every cut is off"
+msgstr "Alle Schnitte sind aus"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Every dashboard called it healthy"
 #~ msgstr "Jedes Dashboard nannte es gesund"
@@ -6566,6 +6592,10 @@ msgstr "Finde, was auf TikTok gerade funktioniert"
 msgid "Finding a source…"
 msgstr "Suche eine Quelle…"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "Finding what to cut"
+msgstr "Sucht, was geschnitten wird"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Finding what works"
 msgstr "Herausfinden, was funktioniert"
@@ -6634,6 +6664,10 @@ msgstr "Erster Prompt"
 msgid "First response"
 msgstr "Erste Antwort"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Fix"
+msgstr "Korrigieren"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr "Zuerst beheben"
@@ -6653,6 +6687,10 @@ msgstr "Beheben, Nummer {rank}"
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
 #~ msgstr "Behebung Nr. {rank}"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Fix spelling"
+msgstr "Schreibweise korrigieren"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Fix These First"
@@ -6979,6 +7017,7 @@ msgstr "Vollständiges Audit holen →"
 msgid "Get your key from {vendor}"
 msgstr "Hole deinen Schlüssel von {vendor}"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Getting the audio ready"
 msgstr "Audio wird vorbereitet"
@@ -8534,6 +8573,10 @@ msgstr "Abmelden"
 msgid "Logged metrics"
 msgstr "Metriken protokolliert"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Long pauses shortened"
+msgstr "Lange Pausen gekürzt"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Longer than the platform allows: {at}"
 msgstr "Länger, als die Plattform erlaubt: {at}"
@@ -8714,6 +8757,10 @@ msgstr "Als veröffentlicht markiert"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Marketing managers at SaaS startups"
 msgstr "Marketingmanager bei SaaS-Startups"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Marking what to cut"
+msgstr "Markiert, was geschnitten wird"
 
 #: src/lib/userProfile.js
 msgid "Match my messages"
@@ -9645,6 +9692,10 @@ msgstr "Kein Titel"
 msgid "No tokens yet."
 msgstr "Noch keine Tokens."
 
+#: src/components/editor/CutPanel.jsx
+msgid "No ums, retakes or false starts at this level. Long pauses still get shorter."
+msgstr "Keine Ähms, Wiederholungen oder abgebrochenen Anfänge auf dieser Stufe. Lange Pausen werden trotzdem gekürzt."
+
 #: src/app/(app)/editor/page.jsx
 #~ msgid "No videos yet"
 #~ msgstr "Noch keine Videos"
@@ -10135,6 +10186,10 @@ msgstr "Noch nichts gespeichert."
 msgid "Nothing tells search engines to stay away"
 msgstr "Nichts hält Suchmaschinen fern"
 
+#: src/components/editor/CutPanel.jsx
+msgid "Nothing to cut here"
+msgstr "Hier gibt es nichts zu schneiden"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Nothing to preview yet."
 #~ msgstr "Noch nichts zur Vorschau."
@@ -10221,8 +10276,8 @@ msgid "Now asks for a sign-in"
 msgstr "Fragt jetzt nach einer Anmeldung"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
-msgstr "Klicke jetzt auf das letzte Wort, das geschnitten wird, oder noch einmal auf dasselbe Wort, um nur dieses zu schneiden. Esc bricht ab."
+#~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
+#~ msgstr "Klicke jetzt auf das letzte Wort, das geschnitten wird, oder noch einmal auf dasselbe Wort, um nur dieses zu schneiden. Esc bricht ab."
 
 #: src/lib/memoryApi.js
 msgid "Numbers"
@@ -12538,6 +12593,10 @@ msgstr "Rendern"
 msgid "Render again"
 msgstr "Erneut rendern"
 
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Render the video"
+msgstr "Video rendern"
+
 #: src/components/editor/copy.js
 msgid "Rendered"
 msgstr "Gerendert"
@@ -14559,6 +14618,10 @@ msgstr "Spezifikationsdokument"
 msgid "Speed, now {speed} times"
 msgstr "Geschwindigkeit, jetzt {speed}-fach"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Spelling of “{word}”"
+msgstr "Schreibweise von „{word}“"
+
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
 msgstr "Ausgaben"
@@ -14953,6 +15016,10 @@ msgstr "Takes"
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
 msgstr "Dauert eine Minute · die meisten Audits kosten etwa einen Cent"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Takes a minute or two."
+msgstr "Dauert ein bis zwei Minuten."
 
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
@@ -15674,6 +15741,10 @@ msgstr "Das Video konnte nicht gespeichert werden. Versuch es noch einmal."
 msgid "The video did not finish sending. Publish again to send it."
 msgstr "Das Video wurde nicht vollständig gesendet. Veröffentliche erneut, um es zu senden."
 
+#: src/components/editor/CutPanel.jsx
+msgid "The video keeps every word. Long pauses still get shorter."
+msgstr "Das Video behält jedes Wort. Lange Pausen werden trotzdem gekürzt."
+
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "Das Video wurde nicht veröffentlicht. Prüfe deine Verbindung und veröffentliche dann erneut."
@@ -16207,6 +16278,10 @@ msgstr "zu"
 #: src/components/editor/PublishControls.jsx
 msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
 msgstr "An {account} von diesem Computer, über {scheduler}. Duct hält die Datei nie."
+
+#: src/components/editor/CutTranscript.jsx
+msgid "To cut more than this word, click the last one. Esc cancels."
+msgstr "Um mehr als dieses Wort zu schneiden, klicke auf das letzte. Esc bricht ab."
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "To date"
@@ -17647,8 +17722,8 @@ msgid "with a line under it"
 msgstr "mit einer Zeile darunter"
 
 #: src/components/editor/CutPanel.jsx
-msgid "With every cut switched off, applying still shortens the long pauses."
-msgstr "Auch wenn jeder Schnitt ausgeschaltet ist, kürzt das Anwenden die langen Pausen."
+#~ msgid "With every cut switched off, applying still shortens the long pauses."
+#~ msgstr "Auch wenn jeder Schnitt ausgeschaltet ist, kürzt das Anwenden die langen Pausen."
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "With the description, chapters and tags from the kit above."
@@ -17758,6 +17833,7 @@ msgstr "Schreibt Briefings nach Ducts Methode und speichert sie"
 msgid "Writing"
 msgstr "Schreibt"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Writing down what you say"
 msgstr "Schreibt auf, was du sagst"

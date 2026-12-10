@@ -1008,6 +1008,10 @@ msgstr "{percent}% 已使用"
 msgid "{phase}… {elapsed}s"
 msgstr "{phase}… {elapsed} 秒"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "{piece} of {pieces}"
+msgstr "{piece}/{pieces}"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "{pillarCount, plural, one {# content pillar} other {# content pillars}}"
 msgstr "{pillarCount, plural, other {# 个内容支柱}}"
@@ -2262,6 +2266,10 @@ msgstr "全部"
 msgid "All {0} checks pass"
 msgstr "所有 {0} 项检查均已通过"
 
+#: src/components/editor/WordMenu.jsx
+msgid "All {count} places"
+msgstr "全部 {count} 处"
+
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "All {total} checks pass"
 #~ msgstr "全部 {total} 项检查通过"
@@ -3260,9 +3268,11 @@ msgstr "无法读取你的密钥"
 #: src/components/content/FormatLibrary.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
+#: src/components/editor/WordMenu.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3603,12 +3613,20 @@ msgid "Click a part to comment"
 msgstr "点击要评论的部分"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
-msgstr "点击带删除线的片段即可保留。要自己删减，先点击第一个词，再点击最后一个词。"
+msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "点击划掉的内容可保留，点击任意词可剪掉或更正拼写。"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
-msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
+#~ msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
+#~ msgstr "点击带删除线的片段即可保留。要自己删减，先点击第一个词，再点击最后一个词。"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there, a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "点击时间可从该处播放，点击划掉的内容可保留，点击任意词可剪掉或更正拼写。"
+
+#: src/components/editor/CutTranscript.jsx
+#~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+#~ msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4494,6 +4512,10 @@ msgstr "不用拖时间线，就能剪好录制文件"
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
 msgstr "自动精简"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Cut word"
+msgstr "剪掉此词"
 
 #: src/components/editor/copy.js
 msgid "Cuts applied"
@@ -5627,6 +5649,10 @@ msgstr "所有渠道"
 msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
 msgstr "包含该文件夹的所有对话将同时失去此文件夹。文件将保留在原处，Duct 不会保留副本。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "Every cut is off"
+msgstr "所有剪辑均已关闭"
+
 #: src/app/(app)/activity/page.jsx
 msgid "Every entry names who did it, so the trail starts once there is an account to name."
 msgstr "每个条目都标明了执行者，因此一旦有可命名的账户，就会开始追踪。"
@@ -5909,6 +5935,10 @@ msgstr "查找目前在 TikTok 上有效的内容"
 msgid "Finding a source…"
 msgstr "正在查找来源…"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "Finding what to cut"
+msgstr "正在查找可剪内容"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Finding what works"
 msgstr "查找有效内容"
@@ -5977,6 +6007,10 @@ msgstr "首次提示"
 msgid "First response"
 msgstr "首次响应"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Fix"
+msgstr "更正"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr "优先修复"
@@ -5996,6 +6030,10 @@ msgstr "修复它，第 {rank} 项"
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
 #~ msgstr "修复第 {rank} 项"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Fix spelling"
+msgstr "更正拼写"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Fix These First"
@@ -6289,6 +6327,7 @@ msgstr "获取完整审计 →"
 msgid "Get your key from {vendor}"
 msgstr "从 {vendor} 获取你的密钥"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Getting the audio ready"
 msgstr "正在准备音频"
@@ -7712,6 +7751,10 @@ msgstr "退出登录"
 msgid "Logged metrics"
 msgstr "已记录的指标"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Long pauses shortened"
+msgstr "已缩短长停顿"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Longer than the platform allows: {at}"
 msgstr "超出平台允许的长度：{at}"
@@ -7880,6 +7923,10 @@ msgstr "已标记为已发布"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Marketing managers at SaaS startups"
 msgstr "SaaS 初创公司的营销经理"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Marking what to cut"
+msgstr "正在标记可剪内容"
 
 #: src/lib/userProfile.js
 msgid "Match my messages"
@@ -8734,6 +8781,10 @@ msgstr "无标题"
 msgid "No tokens yet."
 msgstr "暂无令牌。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "No ums, retakes or false starts at this level. Long pauses still get shorter."
+msgstr "此级别下没有口头禅、重录或说错的开头。长停顿仍会缩短。"
+
 #: src/app/(app)/editor/page.jsx
 #~ msgid "No videos yet"
 #~ msgstr "还没有视频"
@@ -9168,6 +9219,10 @@ msgstr "尚未存储任何内容。"
 msgid "Nothing tells search engines to stay away"
 msgstr "没有任何内容让搜索引擎止步"
 
+#: src/components/editor/CutPanel.jsx
+msgid "Nothing to cut here"
+msgstr "这里没有需要剪的内容"
+
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Nothing to read from yet"
 #~ msgstr "尚未有可读取的内容"
@@ -9238,8 +9293,8 @@ msgid "Now asks for a sign-in"
 msgstr "现在需要登录"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
-msgstr "现在点击要删减的最后一个词，或再次点击同一个词以只删减它。按 Esc 取消。"
+#~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
+#~ msgstr "现在点击要删减的最后一个词，或再次点击同一个词以只删减它。按 Esc 取消。"
 
 #: src/lib/memoryApi.js
 msgid "Numbers"
@@ -11379,6 +11434,10 @@ msgstr "渲染"
 msgid "Render again"
 msgstr "重新渲染"
 
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Render the video"
+msgstr "渲染视频"
+
 #: src/components/editor/copy.js
 msgid "Rendered"
 msgstr "已渲染"
@@ -13248,6 +13307,10 @@ msgstr "规范文档"
 msgid "Speed, now {speed} times"
 msgstr "播放速度，当前 {speed} 倍"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Spelling of “{word}”"
+msgstr "“{word}”的拼写"
+
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
 msgstr "花费"
@@ -13610,6 +13673,10 @@ msgstr "尝试次数"
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
 msgstr "需要一分钟 · 大多数审计只需约一分钱"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Takes a minute or two."
+msgstr "需要一两分钟。"
 
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
@@ -14299,6 +14366,10 @@ msgstr "无法保存视频。请重试。"
 msgid "The video did not finish sending. Publish again to send it."
 msgstr "视频没有发送完成。请重新发布以发送。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "The video keeps every word. Long pauses still get shorter."
+msgstr "视频保留每个词。长停顿仍会缩短。"
+
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "视频未发布。请检查网络连接，然后重新发布。"
@@ -14804,6 +14875,10 @@ msgstr "至"
 #: src/components/editor/PublishControls.jsx
 msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
 msgstr "从这台电脑经 {scheduler} 发送到 {account}。Duct 从不保存该文件。"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "To cut more than this word, click the last one. Esc cancels."
+msgstr "要剪掉更多内容，请点击最后一个词。按 Esc 取消。"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "To date"
@@ -16128,8 +16203,8 @@ msgid "with a line under it"
 msgstr "下面还有一行"
 
 #: src/components/editor/CutPanel.jsx
-msgid "With every cut switched off, applying still shortens the long pauses."
-msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
+#~ msgid "With every cut switched off, applying still shortens the long pauses."
+#~ msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "With the description, chapters and tags from the kit above."
@@ -16235,6 +16310,7 @@ msgstr "以 Duct 的方法撰写简报并保存"
 msgid "Writing"
 msgstr "正在撰写"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Writing down what you say"
 msgstr "正在写下你说的话"

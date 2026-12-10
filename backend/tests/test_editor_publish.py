@@ -129,6 +129,42 @@ def _rendered(api, project, *, render=RENDER) -> dict:
     return done.json()
 
 
+def test_a_corrected_word_sends_nobody_back_to_render(db, project, owner, api):
+    """The speech model heard "hook" as "hulk". Fixing the spelling moves no
+    cut, so the render is still of the list on screen, under its new id, and
+    what was written from the wrong word is right too."""
+    video = api.post("/api/editor/videos", json={"project_id": str(project.id), **NEW_VIDEO}).json()
+    base = f"/api/editor/videos/{video['id']}"
+    said = "So um the hulk is what matters. Is it the Hulk, or the hulk."
+    api.put(f"{base}/transcript", json={"model": "m", "seconds": 612.4, "captions": _words(said)})
+    # Words 2 to 6 go, the first "hulk" among them.
+    video = api.put(f"{base}/cut", json={"level": "medium", "cuts": [{"words": [2, 6]}]}).json()
+    assert video["cut"]["cuts"][0]["text"] == "the hulk is what matters."
+    api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": {**COMPILED, "chapters": ["0:00 Why the hulk matters"]}})
+    api.put(f"{base}/kit", json={"titles": ["The hulk"], "description": "It is the hulk, not hulkish.", "tags": ["hulk"]})
+    before = api.post(f"{base}/render", json=RENDER).json()
+
+    # One of two: the other "hulk" may be meant, so nothing written from it is touched.
+    one = api.patch(f"{base}/transcript", json={"words": [{"at": 3, "text": "hook"}]}).json()
+    assert [w["text"] for w in one["transcript"]["captions"]][2:5] == ["the", "hook", "is"]
+    assert one["transcript"]["captions"][3]["startMs"] == before["transcript"]["captions"][3]["startMs"]
+    assert one["cut"]["cuts"][0]["text"] == "the hook is what matters."
+    assert one["kit"]["titles"] == ["The hulk"]
+    assert one["status"] == "rendered"
+    assert one["list_id"] != before["list_id"], "the id names the words a cut removes"
+    assert one["list_id"] == one["applied"]["list_id"] == one["render"]["list_id"]
+
+    # The last one: that spelling is gone, so the chapter and the kit are corrected. "Hulk," is another word.
+    both = api.patch(f"{base}/transcript", json={"words": [{"at": 13, "text": "hook."}]}).json()
+    assert both["kit"] == {**one["kit"], "titles": ["The hook"], "description": "It is the hook, not hulkish.", "tags": ["hook"]}
+    assert both["applied"]["compiled"]["chapters"] == ["0:00 Why the hook matters"]
+    assert both["applied"]["compiled"]["ranges"] == before["applied"]["compiled"]["ranges"]
+    assert both["list_id"] == both["render"]["list_id"]
+
+    for wrong in ([{"at": 99, "text": "x"}], [{"at": 0, "text": "  "}], [{"at": 0, "text": "a\nb"}], []):
+        assert api.patch(f"{base}/transcript", json={"words": wrong}).status_code == 422
+
+
 def _ticket(api, video, account, size=SIZE):
     return api.post(f"/api/editor/videos/{video['id']}/publish/ticket", json={"account": account, "bytes": size})
 

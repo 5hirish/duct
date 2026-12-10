@@ -1107,6 +1107,10 @@ msgstr ""
 msgid "{phase}… {elapsed}s"
 msgstr ""
 
+#: src/components/editor/FindingCuts.jsx
+msgid "{piece} of {pieces}"
+msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 msgid "{pillarCount, plural, one {# content pillar} other {# content pillars}}"
 msgstr ""
@@ -2516,6 +2520,10 @@ msgstr ""
 msgid "All {0} checks pass"
 msgstr ""
 
+#: src/components/editor/WordMenu.jsx
+msgid "All {count} places"
+msgstr ""
+
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "All {total} checks pass"
 #~ msgstr ""
@@ -3612,9 +3620,11 @@ msgstr ""
 #: src/components/content/FormatLibrary.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
+#: src/components/editor/WordMenu.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3979,12 +3989,20 @@ msgid "Click a part to comment"
 msgstr ""
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
+msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
 msgstr ""
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+#~ msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
+#~ msgstr ""
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there, a struck phrase to keep it, or any word to cut it or fix its spelling."
 msgstr ""
+
+#: src/components/editor/CutTranscript.jsx
+#~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+#~ msgstr ""
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4983,6 +5001,10 @@ msgstr ""
 
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
+msgstr ""
+
+#: src/components/editor/WordMenu.jsx
+msgid "Cut word"
 msgstr ""
 
 #: src/components/editor/copy.js
@@ -6237,6 +6259,10 @@ msgstr ""
 msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
 msgstr ""
 
+#: src/components/editor/CutPanel.jsx
+msgid "Every cut is off"
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Every dashboard called it healthy"
 #~ msgstr ""
@@ -6560,6 +6586,10 @@ msgstr ""
 msgid "Finding a source…"
 msgstr ""
 
+#: src/components/editor/FindingCuts.jsx
+msgid "Finding what to cut"
+msgstr ""
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Finding what works"
 msgstr ""
@@ -6628,6 +6658,10 @@ msgstr ""
 msgid "First response"
 msgstr ""
 
+#: src/components/editor/WordMenu.jsx
+msgid "Fix"
+msgstr ""
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr ""
@@ -6647,6 +6681,10 @@ msgstr ""
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
 #~ msgstr ""
+
+#: src/components/editor/WordMenu.jsx
+msgid "Fix spelling"
+msgstr ""
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Fix These First"
@@ -6973,6 +7011,7 @@ msgstr ""
 msgid "Get your key from {vendor}"
 msgstr ""
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Getting the audio ready"
 msgstr ""
@@ -8528,6 +8567,10 @@ msgstr ""
 msgid "Logged metrics"
 msgstr ""
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Long pauses shortened"
+msgstr ""
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Longer than the platform allows: {at}"
 msgstr ""
@@ -8707,6 +8750,10 @@ msgstr ""
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Marketing managers at SaaS startups"
+msgstr ""
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Marking what to cut"
 msgstr ""
 
 #: src/lib/userProfile.js
@@ -9640,6 +9687,10 @@ msgstr ""
 msgid "No tokens yet."
 msgstr ""
 
+#: src/components/editor/CutPanel.jsx
+msgid "No ums, retakes or false starts at this level. Long pauses still get shorter."
+msgstr ""
+
 #: src/app/(app)/editor/page.jsx
 #~ msgid "No videos yet"
 #~ msgstr ""
@@ -10130,6 +10181,10 @@ msgstr ""
 msgid "Nothing tells search engines to stay away"
 msgstr ""
 
+#: src/components/editor/CutPanel.jsx
+msgid "Nothing to cut here"
+msgstr ""
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Nothing to preview yet."
 #~ msgstr ""
@@ -10216,8 +10271,8 @@ msgid "Now asks for a sign-in"
 msgstr ""
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
-msgstr ""
+#~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
+#~ msgstr ""
 
 #: src/lib/memoryApi.js
 msgid "Numbers"
@@ -12533,6 +12588,10 @@ msgstr ""
 msgid "Render again"
 msgstr ""
 
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Render the video"
+msgstr ""
+
 #: src/components/editor/copy.js
 msgid "Rendered"
 msgstr ""
@@ -14554,6 +14613,10 @@ msgstr ""
 msgid "Speed, now {speed} times"
 msgstr ""
 
+#: src/components/editor/WordMenu.jsx
+msgid "Spelling of “{word}”"
+msgstr ""
+
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
 msgstr ""
@@ -14947,6 +15010,10 @@ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Takes a minute · most audits cost about a cent"
+msgstr ""
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Takes a minute or two."
 msgstr ""
 
 #: src/components/artifacts/blocks/ActionList.jsx
@@ -15669,6 +15736,10 @@ msgstr ""
 msgid "The video did not finish sending. Publish again to send it."
 msgstr ""
 
+#: src/components/editor/CutPanel.jsx
+msgid "The video keeps every word. Long pauses still get shorter."
+msgstr ""
+
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
 msgstr ""
@@ -16201,6 +16272,10 @@ msgstr ""
 
 #: src/components/editor/PublishControls.jsx
 msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
+msgstr ""
+
+#: src/components/editor/CutTranscript.jsx
+msgid "To cut more than this word, click the last one. Esc cancels."
 msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
@@ -17642,8 +17717,8 @@ msgid "with a line under it"
 msgstr ""
 
 #: src/components/editor/CutPanel.jsx
-msgid "With every cut switched off, applying still shortens the long pauses."
-msgstr ""
+#~ msgid "With every cut switched off, applying still shortens the long pauses."
+#~ msgstr ""
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "With the description, chapters and tags from the kit above."
@@ -17753,6 +17828,7 @@ msgstr ""
 msgid "Writing"
 msgstr ""
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Writing down what you say"
 msgstr ""

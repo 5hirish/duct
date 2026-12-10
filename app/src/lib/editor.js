@@ -212,6 +212,42 @@ export function paragraphs(words, cuts) {
   return out;
 }
 
+/** A word apart from the punctuation around it: `"Tact."` is `["", "Tact", "."]`. */
+export function splitWord(text) {
+  const [, before, core, after] = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su.exec(String(text ?? ""));
+  return [before, core, after];
+}
+
+/** The words spelled the way this one is, itself included, by place. */
+export function sameWords(words, at) {
+  const core = splitWord(words?.[at]?.text)[1].toLowerCase();
+  if (!core) return [at];
+  return words.flatMap((w, n) => (splitWord(w.text)[1].toLowerCase() === core ? [n] : []));
+}
+
+/**
+ * What a corrected spelling changes, as the backend takes it: `[{ at, text }]`.
+ * The punctuation stays with its word, so a name fixed everywhere does not
+ * lose its full stops. Empty when nothing would change.
+ */
+export function wordFixes(words, at, spelling, everywhere) {
+  const next = String(spelling ?? "").trim().replace(/\s+/g, " ");
+  if (!next) return [];
+  return (everywhere ? sameWords(words, at) : [at]).flatMap((n) => {
+    const [before, , after] = splitWord(words[n].text);
+    const text = before + next + after;
+    return text === words[n].text ? [] : [{ at: n, text }];
+  });
+}
+
+/** YouTube's own rule: three chapters or more, ten seconds each. A shorter video has none to show. */
+const CHAPTERS_FROM_SECONDS = 30;
+
+/** The chapters worth showing for this video. */
+export function chaptersOf(video) {
+  return (video?.probe?.seconds || 0) < CHAPTERS_FROM_SECONDS ? [] : video?.cut?.chapters || [];
+}
+
 /** Whether two lists say the same thing to the backend (order aside). */
 export function sameList(a, b) {
   return JSON.stringify(editBody(a)) === JSON.stringify(editBody(b));

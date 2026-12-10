@@ -2960,7 +2960,7 @@ function StageStills({ artifact, run, values }) {
 // Editor Studio (#599). The workspace takes its video and its steps as props,
 // so a scene can hold a video in state and let the cut list be edited with no
 // backend and no shell: a click on a cut really toggles it here.
-const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
+const EDITOR_NOOP = { edit() {}, correct() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
 
 // What the shell would answer when asked to play the recording: the drawn
 // take, no player at all (a browser, an older app), or a file that went.
@@ -2974,7 +2974,8 @@ const editorNoKey = async () => ({ provider: null, label: null, works_with: SPEE
 
 function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
   const [video, setVideo] = useState(initial);
-  const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
+  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
       <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
@@ -6400,6 +6401,28 @@ export const SCENES = [
     title: "A video before anything is heard, with no key",
     note: "Transcribing runs on the person's own OpenRouter key. Where there is none the card says so before anything is pressed, and its button is the way to add one. What to check: the recording still plays; the need is said once, with no banner over the page.",
     render: () => <EditorScene video={EDITOR_TAKE} hasKey={editorNoKey} problem={{ step: "transcribe", code: JobCode.NO_KEY }} />,
+  },
+  {
+    id: "editor-start-waits",
+    state: "getting the audio, writing the words, reading them for cuts",
+    group: "Editor Studio",
+    title: "A video while Duct works on it",
+    note: "The three waits between pressing the button and seeing the cuts, beside the recording. What to check, at the desktop app's own width too: the card keeps one width and one height through all three, the title is never squeezed by the line about time, and the recording does not move.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 0, total: 1 }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.PROPOSING} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-nothing-to-cut",
+    state: "a clean, short recording: no cuts, no chapters",
+    group: "Editor Studio",
+    title: "A recording with nothing to cut",
+    note: "Good news, so it reads like it. There is nothing to approve, so the button asks for the video and does both steps. What to check: no zero is counted anywhere; the button is Render the video, never Apply cuts; chapters are left out under thirty seconds, because YouTube would take none. Click a word: it can be cut or its spelling fixed.",
+    render: () => <EditorScene video={{ ...EDITOR_PROPOSED, probe: { ...EDITOR_PROPOSED.probe, seconds: 11 }, cut: { ...EDITOR_PROPOSED.cut, cuts: [] } }} />,
   },
   {
     id: "editor-start-states",

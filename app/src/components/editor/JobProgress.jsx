@@ -42,12 +42,14 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
 
   let title;
   let detail = null;
+  // A sentence, so it goes under the title: beside it, it would squeeze the title in a narrow column.
+  let note = null;
   if (phase === EditorPhase.TRANSCRIBING) {
     title = progress?.stage === "transcribe" ? t`Writing down what you say` : t`Getting the audio ready`;
-    if (pieces) detail = t`Part ${piece} of ${pieces}`;
+    if (pieces > 1) detail = t`Part ${piece} of ${pieces}`;
   } else if (phase === EditorPhase.PROPOSING) {
     title = t`Reading the transcript for cuts`;
-    detail = t`A long recording takes a minute or two.`;
+    note = t`A long recording takes a minute or two.`;
   } else if (phase === EditorPhase.APPLYING) {
     title = t`Placing the cuts on the audio`;
   } else if (phase === EditorPhase.RENDERING) {
@@ -69,6 +71,7 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
         <p className="min-w-0 flex-1 text-balance font-medium">{title}</p>
         {detail && <p className="shrink-0 text-xs tabular-nums text-muted-foreground">{detail}</p>}
       </div>
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
       {share != null && <Progress value={share} aria-label={title} />}
       {children}
       {phase === EditorPhase.RENDERING && (

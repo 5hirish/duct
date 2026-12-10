@@ -519,6 +519,7 @@ def _calls(video_id):
         ("patch", base, {"title": "Theirs now"}),
         ("delete", base, None),
         ("put", f"{base}/transcript", {"model": "m", "seconds": 1, "captions": _words("their words")}),
+        ("patch", f"{base}/transcript", {"words": [{"at": 0, "text": "Theirs"}]}),
         ("post", f"{base}/cut/propose", {"level": "heavy"}),
         ("put", f"{base}/cut", {"level": "heavy", "cuts": []}),
         ("post", f"{base}/apply", {"list_id": "0" * 16, "compiled": COMPILED}),

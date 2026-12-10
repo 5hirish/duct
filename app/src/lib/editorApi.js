@@ -60,6 +60,11 @@ export function putTranscript(id, transcript) {
 }
 
 /** Ask for a cut list at `level`. It replaces the list on screen and cuts nothing. */
+/** Words the speech model got wrong, as the person spells them: `[{ at, text }]`. No cut moves. */
+export function correctWords(id, words) {
+  return authedRequest(`${PATH}/${id}/transcript`, { method: "PATCH", body: { words } });
+}
+
 export function proposeCut(id, level) {
   return onOwnKey(`${PATH}/${id}/cut/propose`, { level });
 }
