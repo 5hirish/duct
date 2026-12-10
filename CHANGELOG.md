@@ -72,15 +72,16 @@ you, and you can point at any part of a report to have it fixed.
   habit words, stumbles and early sign-offs it would remove, each with its
   kind. Click a phrase to keep it, pick more words to cut, or switch a whole
   kind off. Nothing is cut until you press Apply, and your recording is never
-  changed. You need the desktop app, an OpenRouter key for the transcript and
-  a model for the cuts. It works best on recordings in English.
+  changed. You need the desktop app, a Google Gemini, OpenRouter or xAI key
+  for the transcript and a model for the cuts. It works best on recordings in
+  English.
 - **The editor comes with Duct.** Everything it needs is inside the app, so
   there is nothing else to install. That makes the download several times
   bigger than 0.8.1's.
 - **Your computer renders the video.** The finished file is saved beside the
   recording, with its sound evened out. The video never goes to Duct. To
-  transcribe, its audio goes to the speech model on your own key, and the
-  words go to the model you picked.
+  transcribe, its audio goes through Duct to the speech model on your own key
+  and is not kept, and the words go to the model you picked.
 - **The title, description, chapters and tags come with it.** Duct writes
   three titles, a description and tags from what is still said after the cuts,
   each with a copy button. Chapters are checked against what YouTube accepts.

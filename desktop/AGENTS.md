@@ -206,7 +206,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   (`test_device_bridge.py` holds the two equal). Four rules, each tested in
   the module:
   - **A folder is granted only in the system's own dialog** (`folder_pick`,
-    the dialog plugin reached from Rust, so no `dialog:*` permission). The page
+    the dialog plugin reached from Rust, so no `dialog:*` permission), or is the
+    one Duct makes for a project's recordings (`folder_home`:
+    `Movies/duct/<project>`, the name cleaned and a link refused). The page
     names a 128-bit grant id, never a directory, and `folder_grants` lists
     names, never paths. Grants live in `folders.json` in the data dir, `0600`.
   - **Every path is resolved against the disk** (`guard.rs`): symlinks

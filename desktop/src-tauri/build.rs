@@ -56,6 +56,7 @@ fn main() {
             "chatgpt_logout",
             "device_call",
             "folder_pick",
+            "folder_home",
             "folder_grants",
             "folder_revoke",
             "editor_status",

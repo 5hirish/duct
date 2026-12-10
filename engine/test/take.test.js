@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
+import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
 import { cornerCamera, onVideoClock, readTake } from "../lib/take.mjs";
 import { runJob } from "../helper.mjs";
 
@@ -34,10 +34,10 @@ const write = (name, value) => writeFileSync(at("recordings", `${name}.take.json
 
 /** How loud one tone is in a stretch of a file, in dB: each sound below has a pitch of its own. */
 function loud(file, hz, from, to) {
-  const { stderr } = Bun.spawnSync(["ffmpeg", "-v", "info", "-ss", String(from), "-t", String(to - from), "-i", file, "-af", `bandpass=f=${hz}:w=40,bandpass=f=${hz}:w=40,volumedetect`, "-f", "null", "-"]);
+  const { stderr } = Bun.spawnSync([FFMPEG, "-v", "info", "-ss", String(from), "-t", String(to - from), "-i", file, "-af", `bandpass=f=${hz}:w=40,bandpass=f=${hz}:w=40,volumedetect`, "-f", "null", "-"]);
   return Number(/mean_volume: (-?[\d.]+) dB/.exec(stderr.toString())?.[1] ?? -91);
 }
-const pixel = (file, sec, x, y) => [...execFileSync("ffmpeg", ["-v", "error", "-ss", String(sec), "-i", file, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
+const pixel = (file, sec, x, y) => [...execFileSync(FFMPEG, ["-v", "error", "-ss", String(sec), "-i", file, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
 
 beforeAll(() => {
   if (!ffmpeg) return;

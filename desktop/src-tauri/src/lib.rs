@@ -1469,6 +1469,7 @@ pub fn run() {
             chatgpt::chatgpt_logout,
             folders::device_call,
             folders::folder_pick,
+            folders::folder_home,
             folders::folder_grants,
             folders::folder_revoke,
             editor::editor_status,
