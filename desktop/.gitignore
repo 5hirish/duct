@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# The window as it was when an e2e check failed (e2e/app.mjs)
+e2e/shots/

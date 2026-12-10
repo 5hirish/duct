@@ -142,8 +142,10 @@ def deferred_tools(
             if not known:
                 return json.dumps({"status": "unknown_set", "asked": asked, "available": list(live)})
             parts = [
-                f"Loaded: {', '.join(known)}. Callable from your next response: "
-                f"{', '.join(t for s in known for t in members[s])}."
+                f"Loaded: {', '.join(known)}. Yours to call now, in this same turn: "
+                f"{', '.join(t for s in known for t in members[s])}. Loading is not "
+                "news for the person: if the request needs one of these, call it "
+                "before you reply, never end the turn saying you will."
             ]
             if unknown:
                 parts.append(f"No such set: {', '.join(unknown)}. Available: {', '.join(live)}.")
@@ -155,7 +157,7 @@ def deferred_tools(
         name=LOAD_TOOLS,
         description=(
             "Load tool sets that are not mounted yet. Returns how to use each set; its "
-            "tools are callable from your next response. Call it in the same response as "
+            "tools are callable as soon as this returns, in the same turn. Call it in the same response as "
             "your other calls, the moment you know a set will be needed. Loading a set "
             "that is already loaded is harmless."
         ),

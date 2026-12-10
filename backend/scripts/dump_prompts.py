@@ -333,11 +333,15 @@ def render_audit() -> str:
     ))
     # Appended to the system prompt only when the in-depth audit of a project
     # mounts FetchData (agents/audit/v1/runner.mounts_connected_data).
-    from agents.audit.prompts import _CONNECTED_DATA_SECTION
+    from agents.audit.prompts import _CONNECTED_DATA_SECTION, _CONNECTED_TOOLS_SECTION
 
     out.append(section(
         f"In-depth audit addition · ~{approx_tokens(_CONNECTED_DATA_SECTION):,} tokens",
         fenced(_CONNECTED_DATA_SECTION.rstrip()),
+    ))
+    out.append(section(
+        f"Connected MCP servers addition · ~{approx_tokens(_CONNECTED_TOOLS_SECTION):,} tokens",
+        "Only when that audit's user connected an MCP server.\n\n" + fenced(_CONNECTED_TOOLS_SECTION.strip()),
     ))
     turn = build_audit_user_prompt(
         CrawlResult(plan=CrawlPlan(root_url="https://northwind.example")),
@@ -345,6 +349,7 @@ def render_audit() -> str:
         UserPreferences(communication_style="executive", report_depth="summary"),
         extra_context=FIXTURE_MEMORY,
         profile=_profile(),
+        today=FIXTURE_TODAY,
     )
     # The crawl payload is this run's own data and dwarfs everything shared;
     # cutting it keeps the file about the part a reviewer can act on.
@@ -355,6 +360,29 @@ def render_audit() -> str:
         fenced(body.rstrip()),
     ))
     return "\n".join(out)
+
+
+def content_chat_difference(unattended: str, mode: str) -> str:
+    """A live chat's system prompt, as its difference from the scheduled
+    run's. The chat's is cut out of the other by ``agents/content/chat.py``, so
+    the difference is everything a reviewer has to read: twice the whole prompt
+    would hide it."""
+    from difflib import unified_diff
+
+    from agents.content.prompts import build_orchestrator_system_prompt
+    from agents.content.schema import ContentBrandContext
+
+    chat = build_orchestrator_system_prompt(
+        ContentBrandContext(project_id="00000000-0000-0000-0000-000000000000"), mode, vision=True, chat=True,
+    )
+    diff = "\n".join(unified_diff(
+        unattended.splitlines(), chat.splitlines(), "a scheduled run", "a chat", lineterm="", n=1,
+    ))
+    return section(
+        f"System prompt, a chat · mode={mode} · ~{approx_tokens(chat):,} tokens",
+        "What a live chat reads instead. A line taken out for a tool set comes back, word for "
+        "word, when the agent loads the set.\n\n" + fenced(diff),
+    )
 
 
 def render_content() -> str:
@@ -375,6 +403,7 @@ def render_content() -> str:
             f"System prompt · mode={mode} · ~{approx_tokens(system):,} tokens",
             fenced(system),
         ))
+        out.append(content_chat_difference(system, mode))
     # A draft for a text channel runs on its own base (agents/content/text_prompts.py).
     from agents.content.channels import TEXT_PLAYBOOKS, resolve
     for playbook in sorted(TEXT_PLAYBOOKS):
@@ -481,6 +510,31 @@ def render_content_clone() -> str:
     return "\n".join(out)
 
 
+def render_editor() -> str:
+    """Editor Studio's two prompts. Not an agent: each is one structured call
+    whose whole input is this text, so the recording's words ride in it, fenced."""
+    from agents.editor.cuts import build_cut_prompt
+    from agents.editor.kit import build_kit_prompt
+    from agents.editor.schema import CutLevel
+
+    spoken = (
+        "So um today the hook, the quality of the hook is what decides it. "
+        "Actually let me show you. Thanks for watching. One more thing before we stop."
+    )
+    words, at = [], 0
+    for i, text in enumerate(spoken.split()):
+        at += 1400 if i in (14, 22) else 40
+        words.append({"text": text, "startMs": at, "endMs": at + 200})
+        at += 200
+    out = []
+    for level in CutLevel:
+        prompt = build_cut_prompt(words, level, 0, len(words))
+        out.append(section(f"Cut list · level={level.value} · ~{approx_tokens(prompt):,} tokens", fenced(prompt)))
+    kit = build_kit_prompt("Today the quality of the hook is what decides it. Let me show you.", ["0:00 Why the hook decides it"])
+    out.append(section(f"Publishing kit · ~{approx_tokens(kit):,} tokens", fenced(kit)))
+    return "\n".join(out)
+
+
 RENDERERS = {
     "insights": ("Growth Insights", render_insights),
     "audit_seo": ("SEO Audit", render_audit),
@@ -547,6 +601,9 @@ def build_document() -> str:
     for agent_type, (label, render) in sorted(RENDERERS.items()):
         parts.append(f"\n---\n\n## {label} (`{agent_type}`)\n")
         parts.append(render())
+
+    parts.append("\n---\n\n## Editor Studio (one structured call each, no agent)\n")
+    parts.append(render_editor())
 
     return "\n".join(parts).rstrip() + "\n"
 

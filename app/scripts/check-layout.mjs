@@ -75,6 +75,8 @@ const ROUTES = process.env.ROUTES
       "/artifacts", "/activity", "/usage", "/projects", `/project/${P}`,
       "/settings/models", "/settings/profile", "/settings/agents",
       "/memory", `/project/${P}/memory`,
+      // Editor Studio as a browser draws it: the list, and one video read-only.
+      "/editor", `/editor/${fixtures.SHOWCASE.editorVideoId}`,
     ];
 // The design canvas's sizes (design/tools/screens.mjs VARIANTS). WebKit runs
 // where WebKit ships: the phone and the iPad (Safari) and the desktop app's
@@ -196,8 +198,8 @@ try {
             const d = await page.evaluate(measureDesk);
             if (d.leads > 1) fail(where, `${d.leads} lead items, expected at most one`);
             // Two lines where the desk's own column is phone-narrow: on an
-            // iPad portrait the activity rail takes 18rem beside it, and the
-            // column is a phone's width whatever the window is.
+            // iPad portrait the sidebar takes 16rem beside it, and the column
+            // is close to a phone's width whatever the window is.
             if (d.h1Lines > (viewport.width < 640 || d.columnRem < 32 ? 2 : 1)) fail(where, `the headline runs to ${d.h1Lines} lines`);
             if (d.overflow > PX) fail(where, `page is ${d.overflow}px wider than the window`);
             // A row is one line where it has room. Where its own container

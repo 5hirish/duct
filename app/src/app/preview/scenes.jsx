@@ -46,11 +46,24 @@ import FeedPlanDialog from "@/components/content/FeedPlanDialog";
 import { DEFAULT_FEED } from "@/lib/contentFeed";
 import FeedSummary from "@/components/content/FeedSummary";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
+import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
+import EditorWorkspace from "@/components/editor/EditorWorkspace";
+import JobProgress from "@/components/editor/JobProgress";
+import NewVideoDialog from "@/components/editor/NewVideoDialog";
+import RecordingShelf from "@/components/editor/RecordingShelf";
+import RecordingThumb from "@/components/editor/RecordingThumb";
+import VideoCard from "@/components/editor/VideoCard";
+import VideoHero from "@/components/editor/VideoHero";
+import { notEditedYet } from "@/lib/editor";
+import { glanceId } from "@/hooks/useRecordingGlances";
+import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
+import { JobCode } from "@/lib/editorShell";
+import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
 import FirstSourceCelebration from "@/components/connections/FirstSourceCelebration";
-import DeskActivity, { activityGridClass } from "@/components/insights/desk/DeskActivity";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
@@ -99,6 +112,7 @@ import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
+import ChangeSetSheet from "@/components/execution/ChangeSetSheet";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
 import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
@@ -156,7 +170,7 @@ import ActivityDays from "@/components/activity/ActivityDays";
 import WaitingChanges from "@/components/activity/WaitingChanges";
 import UndoEdit from "@/components/activity/UndoEdit";
 import { toEntries } from "@/lib/activityFeed";
-import { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
+import AgentChat, { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
 import WorkBurst from "@/components/workspace/WorkBurst";
 import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
@@ -195,7 +209,7 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.readonly",
     label: "Tag Manager",
-    why: "Reads containers, tags, triggers and variables to see how measurement is wired.",
+    why: "Reads your containers so you can pick one, and their tags and variables so a proposed change is shown beside what is there now.",
     access: "read",
     required: true,
     granted: true,
@@ -203,10 +217,18 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.edit.containers",
     label: "Tag Manager drafts",
-    why: "Stages measurement fixes in a container version. Staged only — nothing reaches your site until it is published.",
+    why: "Stages measurement fixes in a container workspace. Staged only — nothing reaches your site until it is published.",
     access: "write",
     required: false,
     granted: true,
+  },
+  {
+    scope: "tagmanager.edit.containerversions",
+    label: "Tag Manager versions",
+    why: "Saves a staged workspace as a container version, the step Tag Manager requires before anything can be published. A saved version is not live.",
+    access: "write",
+    required: false,
+    granted: false,
   },
   {
     scope: "tagmanager.publish",
@@ -435,6 +457,36 @@ function CanvasTabsScene() {
   );
 }
 
+/** A chat alone until "Write the brief" puts a document beside it. */
+function SplitArrives() {
+  const [written, setWritten] = useState(false);
+  return (
+    <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
+      <SplitWorkspace
+        storageKey="preview_split_arrives"
+        leftLabel="Chat"
+        rightLabel="Artifact"
+        rightEmpty={!written}
+        rightStatus={written ? "ready" : "idle"}
+        left={
+          <div className="flex flex-col items-start gap-3 p-4 text-sm text-muted-foreground">
+            Spend was €1,240 over the last 12 months, for 3,180 clicks and 41 conversions.
+            <Button size="sm" variant="outline" onClick={() => setWritten((w) => !w)}>
+              {written ? "Close the brief" : "Write the brief"}
+            </Button>
+          </div>
+        }
+        right={
+          <BriefPane
+            brief={written ? { title: "Paid search, last 12 months", version: 1, format: "markdown", content: BRIEF_MARKDOWN } : null}
+            empty={!written}
+          />
+        }
+      />
+    </div>
+  );
+}
+
 function Row({ children }) {
   return <div className="flex flex-wrap items-center gap-4">{children}</div>;
 }
@@ -582,26 +634,24 @@ function AgentAccessScene({
 
 /** Autonomy is controlled from the parent in the real Desk — stub that here
  *  so picking an option actually round-trips back into the trigger's label. */
+// What GET /api/engines/thinking answers: the model a tier runs on, and the
+// efforts that model takes.
+const TIER_MODELS = { heavy: "Claude Opus 5.5", standard: "Claude Sonnet 5.5", light: "Claude Haiku 5.5" };
+const loadTierModel = async (_engine, { tier } = {}) => ({
+  supported: true,
+  dial: "effort",
+  model_label: TIER_MODELS[tier] || TIER_MODELS.heavy,
+  levels: [
+    { level: "quick", label: "Quick", blurb: "Answers fast. Best for a lookup or a number you already trust." },
+    { level: "balanced", label: "Balanced", blurb: "Thinks before it answers." },
+    { level: "deep", label: "Deep", blurb: "Takes its time." },
+    { level: "exhaustive", label: "Exhaustive", blurb: "Leaves nothing unchecked. Slowest." },
+  ],
+});
+
 function DialsScene() {
   const [autonomy, setAutonomy] = useState(AUTONOMY_ASK);
   return <ComposerDials projectId="p1" autonomy={autonomy} onAutonomyChange={setAutonomy} deferred />;
-}
-
-function DeskActivityCollapseScene() {
-  const [collapsed, setCollapsed] = useState(true);
-  return (
-    <div className={`grid gap-y-8 ${activityGridClass(collapsed)}`}>
-      <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-        The content column. It takes the rail&rsquo;s width back when the rail folds, which is
-        the whole point of the control — so this stand-in is here to be watched, not read.
-      </div>
-      <DeskActivity
-        items={DESK_ACTIVITY}
-        collapsed={collapsed}
-        onToggle={() => setCollapsed((v) => !v)}
-      />
-    </div>
-  );
 }
 
 // The whole right pane, wired: the tabs switch, the shelf button opens the
@@ -2534,6 +2584,95 @@ function FormatEditorScene({ initial }) {
   );
 }
 
+// The /execute review sheet's change sets, as routes/execution.py serialises
+// them: Solo's Performance Max week, each diff the line its executor writes.
+const SHEET_OPS = Object.fromEntries(
+  [
+    ["google_ads.pause_campaign", "Pause campaign", true],
+    ["google_ads.add_negative_keywords", "Add negative keywords", false],
+    ["google_ads.set_campaign_budget", "Set campaign daily budget", true],
+    ["ga4.create_key_event", "Register GA4 key event", false],
+    ["ga4.create_audience", "Create GA4 audience", false],
+  ].map(([op_type, label, destructive]) => [op_type, { op_type, label, destructive, supports_rollback: true }]),
+);
+const SHEET_NEGATIVES = ["free", "jobs", "login", "salary", "course", "template", "pdf", "reddit", "review", "vs", "alternative", "open source", "cheap", "discount"]
+  .map((text) => ({ text, match_type: "PHRASE" }));
+const SHEET_PAUSE = {
+  id: "sc-1", op_type: "google_ads.pause_campaign", summary: "Pause PMax · Freelancers", status: "proposed",
+  target: { customer_id: "1234567890", campaign_id: "1834" }, payload: {},
+  current: { status: "ENABLED" }, preview: { diff: "Campaign 1834: ENABLED → PAUSED", warnings: [] },
+};
+const SHEET_NEG = {
+  id: "sc-2", op_type: "google_ads.add_negative_keywords", summary: "Block 14 search terms on Brand search", status: "proposed",
+  target: { customer_id: "1234567890", campaign_id: "2207" }, payload: { keywords: SHEET_NEGATIVES },
+  current: { existing_negative_count: 31 },
+  preview: { diff: "Add 14 negative keyword(s) to campaign 2207: " + SHEET_NEGATIVES.map((k) => `[PHRASE] ${k.text}`).join(", "), warnings: [] },
+};
+const SHEET_BUDGET_HELD = {
+  id: "sc-3", op_type: "google_ads.set_campaign_budget", summary: "Raise Brand search’s budget", status: "blocked",
+  target: { customer_id: "1234567890", campaign_id: "2207" }, payload: { daily_budget: 60 },
+  guardrail_violations: ["Never raise a daily budget by more than 25% at once"],
+  preview: { diff: "Campaign 2207 (Brand search) daily budget: 40 → 60", warnings: [] },
+};
+const SHEET_BASE = {
+  id: "cs-sheet-1", connector_type: "google_ads", account_id: "1234567890", account_name: "Solo · EU",
+  title: "Pause Performance Max, keep brand search",
+  context: "PMax · Freelancers costs €19.40 a signup against your €12 target, and its Android signups leave within a week. Brand search costs €8.70, so it stays on.",
+  source: "agent", applied_by: "", created_at: agoIso(12), updated_at: agoIso(12),
+};
+const SHEET_WAITING = { ...SHEET_BASE, status: "proposed", changes: [SHEET_PAUSE, SHEET_NEG] };
+const SHEET_WAITING_HELD = { ...SHEET_BASE, status: "proposed", changes: [SHEET_PAUSE, SHEET_NEG, SHEET_BUDGET_HELD] };
+const SHEET_REJECTED = {
+  ...SHEET_BASE, status: "rejected", created_at: agoIso(60 * 26), updated_at: agoIso(12),
+  // A reject moves the set and not its changes: the bug this sheet fixes.
+  changes: [SHEET_PAUSE, SHEET_NEG, SHEET_BUDGET_HELD],
+};
+const SHEET_APPLIED = {
+  id: "cs-sheet-2", connector_type: "ga4", account_id: "properties/31415", account_name: "Solo web + app",
+  title: "Count bank links as a key event",
+  context: "41% of people who link a bank subscribe within 30 days, against 6% who don’t. As a key event it shows in every acquisition report.",
+  source: "agent", applied_by: "user", status: "applied", created_at: agoIso(60 * 30), applied_at: agoIso(60 * 29), updated_at: agoIso(60 * 29),
+  changes: [{
+    id: "sc-4", op_type: "ga4.create_key_event", summary: "Count connect_bank as a key event", status: "applied",
+    target: { property_id: "31415" }, payload: { event_name: "connect_bank", counting_method: "ONCE_PER_EVENT" },
+    preview: { diff: "Register 'connect_bank' as a key event (counting: ONCE_PER_EVENT) on property 31415", warnings: [] },
+    result: { name: "properties/31415/keyEvents/88" },
+  }],
+};
+const SHEET_PARTIAL = {
+  ...SHEET_BASE, status: "partial", applied_by: "user", applied_at: agoIso(40), updated_at: agoIso(40),
+  changes: [
+    { ...SHEET_PAUSE, status: "applied", result: { resource_name: "customers/1234567890/campaigns/1834" } },
+    { ...SHEET_NEG, status: "failed", result: { error: "RESOURCE_EXHAUSTED: Too many requests. Retry in 30 seconds." } },
+  ],
+};
+const SHEET_STUCK = {
+  id: "cs-sheet-3", connector_type: "ga4", account_id: "", account_name: "Solo web + app",
+  title: "Create a “Bank linked” audience",
+  context: "People who link a bank in their first week convert at seven times the rate of the rest. An audience lets your ads find more like them.",
+  source: "agent", applied_by: "", status: "proposed", created_at: agoIso(120), updated_at: agoIso(120),
+  changes: [{
+    id: "sc-5", op_type: "ga4.create_audience", summary: "Create the audience “Bank linked in week 1”", status: "proposed",
+    target: {}, payload: { display_name: "Bank linked in week 1" },
+    preview: { error: "change.target.property_id is required for ga4.create_audience" },
+  }],
+};
+const SHEET_LONG = {
+  ...SHEET_WAITING,
+  title: "Pause the Performance Max campaign for freelancers in Spain, Portugal and Italy while brand search keeps running at its current budget",
+  context: Array(5).fill(SHEET_BASE.context).join(" "),
+};
+
+function ChangeSetSheetScene({ cs }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="p-5">
+      <Button size="sm" onClick={() => setOpen(true)}>Open the change set</Button>
+      {open && <ChangeSetSheet cs={cs} ops={SHEET_OPS} onClose={() => setOpen(false)} onAction={() => {}} />}
+    </div>
+  );
+}
+
 function FormatDetailScene({ format }) {
   const [open, setOpen] = useState(true);
   return (
@@ -2799,6 +2938,90 @@ function StageStills({ artifact, run, values }) {
           </div>
         </section>
       ))}
+    </div>
+  );
+}
+
+// Editor Studio (#599). The workspace takes its video and its steps as props,
+// so a scene can hold a video in state and let the cut list be edited with no
+// backend and no shell: a click on a cut really toggles it here.
+const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, dismissProblem() {} };
+
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null }) {
+  const [video, setVideo] = useState(initial);
+  const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  return (
+    <div className="app-main w-full bg-background p-6">
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} actions={actions} initialTab={tab} />
+    </div>
+  );
+}
+
+// Stable across renders: the dialog lists the folder again whenever its
+// loader changes, so an inline function here would list it for ever.
+const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
+const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
+const editorProbe = async () => ({ seconds: 70.3 });
+const editorHasKey = async () => true;
+// The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
+const editorGlanceAll = (_grantId, items) =>
+  new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
+const editorCanGlance = () => true;
+const editorCannotGlance = () => false;
+
+function NewVideoScene({ pictures = true }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
+        listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
+        probe={editorProbe} hasSpeechKey={editorHasKey} />
+    </>
+  );
+}
+
+// The list page's three parts as the desktop app draws them: the video whose
+// cuts wait, the recordings nobody has edited, and the rest.
+// `pictures`: "seen" once the helper has looked, "looking" while it does, and
+// "none" where the helper is from before it could (names only, no dates).
+function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
+  const rows = [EDITOR_NEW, EDITOR_PROPOSED, { ...EDITOR_RENDERED, id: "rendered", title: "Tax pot walkthrough · short cut" }].map(editorSummary);
+  const stats = pictures === "none" ? {} : editorStats();
+  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id, stats).map((path) => ({ grant: EDITOR_FOLDER, path, modified: stats[path]?.modified }));
+  const seen = Object.fromEntries(EDITOR_RECORDINGS.map((path) => [glanceId(EDITOR_FOLDER.grant_id, path), editorGlance(path)]));
+  const glances = { seen, looking: {}, none: null }[pictures];
+  const glanceOf = (video) => glances?.[glanceId(video.folder.grant_id, video.path)];
+  return (
+    <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
+      <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} />
+      <div className="flex flex-col gap-3">
+        {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
+      </div>
+    </div>
+  );
+}
+
+const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
+
+const FOLDER_IMPORTS = activitiesFromEvents([
+  use("import_from_folder", "f1", { path: "/folders/Launch shoot/kettle-hero.jpg", slide_id: "s1" }),
+  returned("import_from_folder", "f1", { status: "ok", kind: "picture", asset_id: "a1", attached_to: "s1" }),
+  use("import_from_folder", "f2", { path: "/folders/Launch shoot/demo.mov" }),
+  returned("import_from_folder", "f2", { status: "error", message: "demo.mov is not a file this can bring in." }),
+]);
+
+const PANE_ROWS = [
+  { role: "user", text: "Why did signups drop last week?" },
+  { role: "assistant", text: "Signups fell 18%, and all of it is the pricing page on organic search. Paid and direct are level." },
+];
+
+/** One agent's chat pane at a workspace's height, with no session behind it. */
+function ChatPaneScene(props) {
+  return (
+    <div className="h-96 overflow-hidden rounded-xl border border-border">
+      <AgentChat title="Insights" onSendMessage={() => {}} onStop={() => {}} inputPlaceholder="Ask about your growth data…" {...props} />
     </div>
   );
 }
@@ -3254,7 +3477,7 @@ export const SCENES = [
     state: "inside a running session — dials deferred, ring beside Send",
     group: "DeskComposer",
     title: "The session composer",
-    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel say the choice lands at the next session and the posture tooltips say next message — check that line is there, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
+    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel name the model the next message runs on, and the posture tooltips say next message. Pick another tier and check that line changes with it, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
     render: () => (
       <div className="max-w-[720px]">
         <ChatInput
@@ -3266,7 +3489,7 @@ export const SCENES = [
           tools={<DialsScene />}
           status={
             <>
-              <TierDial deferred />
+              <TierDial deferred load={loadTierModel} />
               <ContextRing
                 used={0.34}
                 details={{
@@ -4312,18 +4535,6 @@ export const SCENES = [
     render: () => <DeskRaceScene />,
   },
   {
-    id: "desk-activity-long-summary",
-    state: "content",
-    group: "Desk",
-    title: "Activity rail, a long entry",
-    note: "The right rail from the Organic Growth desk. It sizes off its own column, not the window — this scene is deliberately narrow to prove that.",
-    render: () => (
-      <div className="max-w-[288px]">
-        <DeskActivity items={DESK_ACTIVITY} />
-      </div>
-    ),
-  },
-  {
     id: "insights-panes-empty",
     state: "empty · empty with a CTA",
     group: "InsightsWorkspace",
@@ -4368,15 +4579,66 @@ export const SCENES = [
   },
   {
     id: "working-indicator",
-    state: "generic · on a step · compacting",
+    state: "generic · on a step · past three seconds, with the clock",
     group: "AgentChat",
     title: "The wait, in words",
-    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
+    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The clock joins after three seconds, so a quick reply never shows one. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
     render: () => (
       <div className="max-w-xl space-y-3">
         <WorkingIndicator />
         <WorkingIndicator label="Collecting source data" />
-        <WorkingIndicator label="Compacting context" />
+        <WorkingIndicator label="Compacting context" elapsed={72} />
+      </div>
+    ),
+  },
+  {
+    id: "chat-pane",
+    state: "ready · working · reconnecting · with notices",
+    group: "AgentChat",
+    title: "The chat pane, whole",
+    note: "The pane has no header. It had one naming the page, the mode (the composer's dial says it) and the state, which read \"Ready\" whenever nothing was happening. Now the state shows where it matters and only while it does: the working line under the last row with its clock, the strip when the link drops, the card when it waits on the person. Idle shows nothing. A screen reader still hears each change from a live region. What used to sit at the header's right edge is above the composer, and only when it is true: a tier that is rate limited, a run that is not remembered.",
+    render: () => (
+      <div className="grid gap-4 @3xl:grid-cols-2">
+        <ChatPaneScene phase="ready" messages={PANE_ROWS} />
+        <ChatPaneScene phase="chatting" isStreaming messages={[...PANE_ROWS, { role: "user", text: "And on mobile?" }]} />
+        <ChatPaneScene phase="chatting" reconnecting messages={PANE_ROWS} />
+        <ChatPaneScene
+          phase="ready"
+          messages={PANE_ROWS}
+          remembering={false}
+          tierStepDown={{ ran: "standard", requested: "heavy", detail: "The heavy tier's provider is out of quota", until: Date.now() + 600000 }}
+          onStartFresh={() => {}}
+          canStartFresh
+        />
+      </div>
+    ),
+  },
+  {
+    id: "content-chat",
+    state: "a folder attached · a picture brought in · a clip that could not be",
+    group: "AgentChat",
+    title: "Content Studio's chat, with a folder",
+    note: "Content's composer carries what Insights' does: the folder chips with the paperclip's Folder item, and the tier and thinking dial on the right (Medium until someone moves it). There is no autonomy dial on the left, because nothing this agent does is staged for approval. A file brought out of a folder is a row naming the file, never its path, and one that could not be brought in says so rather than claiming it came.",
+    render: () => (
+      <div className="h-[32rem] max-w-xl overflow-hidden rounded-xl border border-border">
+        <AgentChat
+          title="Drafting post"
+          phase="ready"
+          onSendMessage={() => {}}
+          onStop={() => {}}
+          inputPlaceholder="Ask Duct to refine the plan or post…"
+          composerAside={<TierDial agent="tiktok_studio" deferred load={loadTierModel} />}
+          composerFolders={{
+            ...SCENE_FOLDERS, canAttach: true, canRemove: true, busy: false, error: "",
+            attached: [{ grant_id: "g1", name: "Launch shoot" }],
+            attach: () => {}, pick: () => {}, remove: () => {}, refreshGrants: () => {},
+          }}
+          messages={[
+            { role: "user", text: "Put the kettle photo on the first slide and use my demo clip." },
+            ...FOLDER_IMPORTS.map((activity) => ({ role: "activity", activity })),
+            { role: "assistant", text: "The kettle photo is on slide 1. Your demo is a MOV file; export it as MP4 and I'll bring it in." },
+          ]}
+        />
       </div>
     ),
   },
@@ -4530,7 +4792,7 @@ export const SCENES = [
     state: "mid-call",
     group: "AgentChat",
     title: "A tool call in flight",
-    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the status row to say \"Working\".",
+    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the working line to say \"Working\".",
     render: () => (
       <div className="max-w-xl">
         <ActivityGroup
@@ -4803,19 +5065,19 @@ export const SCENES = [
     ),
   },
   {
-    id: "desk-activity-collapsed",
-    state: "collapsed, with the real toggle",
-    group: "Desk",
-    title: "Activity rail, folded away",
-    note: "Click the strip to expand and the header control to fold it back — this is the desk's own control and its own grid, imported rather than retyped. Collapsing is @3xl-only: fold it, then drag this frame below 48rem and the rail comes back whole, because a 2.75rem strip in a stacked full-width column saves nothing.",
-    render: () => <DeskActivityCollapseScene />,
+    id: "split-workspace-arrives",
+    state: "chat alone · then a document arrives",
+    group: "SplitWorkspace",
+    title: "The viewport opens when there is something in it",
+    note: "Until a document exists the chat takes the whole width: a lookup that only pulled data answers in chat, and an empty \"Nothing written yet\" pane beside it was the emptiest thing on the screen. When one arrives the pane slides in over 200 ms and the chat eases to its width; the fold button gets the same motion. Off under reduced motion, and never while the divider is being dragged.",
+    render: () => <SplitArrives />,
   },
   {
     id: "context-ring-tones",
     state: "neutral · amber · destructive, each with usage details",
     group: "ContextRing",
     title: "Context ring, the three tones",
-    note: "The gauge beside every agent workspace's status row. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
+    note: "The gauge in every agent workspace's composer. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
     render: () => (
       <Row>
         {[
@@ -5034,6 +5296,62 @@ export const SCENES = [
         <ChangeSetCard changeSet={SAMPLE_CHANGE_SET_REJECTED} />
       </div>
     ),
+  },
+  {
+    id: "change-set-sheet-waiting",
+    state: "waiting · two changes",
+    group: "ChangeSetSheet",
+    title: "The review sheet, waiting",
+    note: "Title first, one line of where and when, then the changes, each with its fact as a picture (now → after, or the first blocked terms and +11 more). No status badge: while a set waits the buttons are the status. Why Duct suggests it is set apart in grey, because its figures are the model's and the chips are read from the account. One Technical details for the whole sheet. What to check: the whole row toggles its checkbox and is at least 44px tall; on a phone the two buttons share the width at 44px.",
+    render: () => <ChangeSetSheetScene cs={SHEET_WAITING} />,
+  },
+  {
+    id: "change-set-sheet-held",
+    state: "waiting · one change stopped by a guardrail",
+    group: "ChangeSetSheet",
+    title: "What Approve leaves out",
+    note: "The budget raise breaks the account's 25% guardrail, so it is under Not included with the rule in the person's own words, and Approve counts only what it will make. Untick a change and the button says Approve 1 change.",
+    render: () => <ChangeSetSheetScene cs={SHEET_WAITING_HELD} />,
+  },
+  {
+    id: "change-set-sheet-rejected",
+    state: "rejected",
+    group: "ChangeSetSheet",
+    title: "Rejected: one line says so",
+    note: "Before 2026-12-09 this sheet said Rejected in its title and Awaiting review on every change, because a reject moves the set's status and not its changes'. Now there is one status, a muted line, and each change reads as a record. No footer: nothing is left to do.",
+    render: () => <ChangeSetSheetScene cs={SHEET_REJECTED} />,
+  },
+  {
+    id: "change-set-sheet-applied",
+    state: "applied",
+    group: "ChangeSetSheet",
+    title: "Applied, then Roll back",
+    note: "A green line with when, the change with its mark, and Roll back with what it does beside it.",
+    render: () => <ChangeSetSheetScene cs={SHEET_APPLIED} />,
+  },
+  {
+    id: "change-set-sheet-partial",
+    state: "partly applied · one change failed",
+    group: "ChangeSetSheet",
+    title: "Partly applied",
+    note: "The amber line says how many landed; the change that did not says so in words, and its raw error is under Technical details.",
+    render: () => <ChangeSetSheetScene cs={SHEET_PARTIAL} />,
+  },
+  {
+    id: "change-set-sheet-stuck",
+    state: "nothing in it can be applied",
+    group: "ChangeSetSheet",
+    title: "Can’t be applied",
+    note: "Every preview failed, so there is no Approve: the line says what to do (ask Duct again) and Dismiss clears it. The executor's error is under Technical details, not in the reading path.",
+    render: () => <ChangeSetSheetScene cs={SHEET_STUCK} />,
+  },
+  {
+    id: "change-set-sheet-long",
+    state: "a long title and a long reason",
+    group: "ChangeSetSheet",
+    title: "Content it was not drawn for",
+    note: "The title wraps under the close button's column and the reason scrolls with the list; the footer stays pinned.",
+    render: () => <ChangeSetSheetScene cs={SHEET_LONG} />,
   },
   {
     id: "change-set-card-stuck",
@@ -5867,6 +6185,151 @@ export const SCENES = [
         ))}
       </div>
     ),
+  },
+  {
+    id: "editor-review",
+    state: "cuts proposed, one switched off, nothing applied",
+    group: "Editor Studio",
+    title: "Reviewing a cut list on the transcript",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a cut to keep it, click two kept words to cut between them, flip a reason's switch to keep all of that kind. What to check: the one primary button is Apply cuts; the summary's counts follow every click; below 56rem the summary sits above the transcript, not beside it.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-publish",
+    state: "applied and rendered, kit written",
+    group: "Editor Studio",
+    title: "The render and the publishing kit",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: no primary button is left once the render matches the list; Or use swaps a title in without losing the others.",
+    render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" />,
+  },
+  {
+    id: "editor-start",
+    state: "added, not transcribed",
+    group: "Editor Studio",
+    title: "A video before anything is heard",
+    note: "What a video shows when its transcription was cancelled or never started. One card, the level, one button. What to check: it says nothing is cut until Apply.",
+    render: () => <EditorScene video={EDITOR_NEW} />,
+  },
+  {
+    id: "editor-browser",
+    state: "a browser: read-only",
+    group: "Editor Studio",
+    title: "The same video where there is no editor",
+    note: "A browser can read the words and the list (they are the backend's) and cannot touch the recording. What to check: no Apply, no Render, no switches that work; one sentence says where to go.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} canEdit={false} />,
+  },
+  {
+    id: "editor-steps",
+    state: "audio, transcribing, proposing, applying, rendering at 62%",
+    group: "Editor Studio",
+    title: "A step in progress",
+    note: "One card for every wait. The helper's steps carry a share and a Cancel; the model's carry neither, and say how long they take. Time left appears only once there is a pace to guess from. What to check: the title never wraps under the detail; Cancel render is the only button that names what it stops.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 2, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.PROPOSING} />
+        <JobProgress phase={EditorPhase.APPLYING} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.RENDERING} progress={{ stage: "video", done: 1302, total: 2100 }} startedAt={0} now={290_000} onCancel={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-problems",
+    state: "no key, out of credit, recording moved, list changed, model failed",
+    group: "Editor Studio",
+    title: "A step that did not finish",
+    note: "The helper and the backend answer with a code; these are the sentences. A problem a key fixes links to the keys; one that trying again can fix offers that; the model's own words, when there are any, sit under ours in mono. What to check: every sentence says what to do next.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_KEY }} />
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_CREDIT }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: JobCode.NOT_FOUND }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: "stale" }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "propose", code: EditorProblem.MODEL_FAILED, message: "The provider is busy. Try again in a moment." }} onRetry={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-desk",
+    state: "cuts waiting, three recordings not edited, two other videos",
+    group: "Editor Studio",
+    title: "Editor Studio in the desktop app",
+    note: "The list page's parts. The hero is the video whose cuts wait: a frame of it, what Duct proposed in a few numbers, and the screen's one filled button. Before Apply only the talking that goes is known, so the bar says about, and the pauses are named beside it. The shelf is the recordings in this project's folders that are not a video yet, newest first, each with a frame, its length and when it was made; the frames are taken on this computer and never leave it. What to check: the hero's picture sits beside its words from 48rem and over them below; a voiceover has an icon, not an empty box; a shelf tile's Edit buttons share one line whatever the names' lengths; the last tile opens New video.",
+    render: () => <EditorDeskScene />,
+  },
+  {
+    id: "editor-desk-looking",
+    state: "the pictures are on their way",
+    group: "Editor Studio",
+    title: "Editor Studio while the helper looks at the recordings",
+    note: "The page draws at once from names and dates; the helper takes about a second a recording the first time and keeps what it made. What to check: every picture's box is already its final size, so nothing moves when the frames arrive; the length is missing only where no video row knows it.",
+    render: () => <EditorDeskScene pictures="looking" />,
+  },
+  {
+    id: "editor-desk-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "Editor Studio with a helper that cannot look",
+    note: "An older helper has no thumbnail job and an older app lists no dates. The page then draws no picture boxes at all, rather than boxes that never fill. What to check: the hero's figures sit beside its title from 48rem and under it below; a shelf tile is a name, where it is, and Edit.",
+    render: () => <EditorDeskScene pictures="none" />,
+  },
+  {
+    id: "recording-thumb",
+    state: "looking, a frame, a tall recording, a voiceover, a frame that would not decode",
+    group: "Editor Studio",
+    title: "A recording's picture",
+    note: "The box is 16:9 whatever the recording is, so a row of tiles lines up, and a tall recording is shown whole inside it. What to check: the length sits in the corner on every state that knows it, readable over a light or a dark frame; an icon says video or sound where there is no frame.",
+    render: () => (
+      <div className="grid w-full grid-cols-2 gap-4 bg-background p-6 @2xl:grid-cols-5">
+        <RecordingThumb path="takes/onboarding-retake.mov" glance={undefined} />
+        <RecordingThumb path="takes/tax-pot-walkthrough.mov" glance={editorGlance("takes/tax-pot-walkthrough.mov")} />
+        <RecordingThumb path="shorts/tax-pot.mov" glance={{ seconds: 42, width: 1080, height: 1920, image: EDITOR_TALL_FRAME }} />
+        <RecordingThumb path="voiceover/pricing-page.m4a" glance={editorGlance("voiceover/pricing-page.m4a")} />
+        <RecordingThumb path="takes/damaged.mov" glance={{ seconds: 12.4, width: 1920, height: 1080, image: null }} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-desk-measuring",
+    state: "a recording being measured, and one that could not be",
+    group: "Editor Studio",
+    title: "The shelf while a recording is opened",
+    note: "Edit measures the recording (a second or two) and opens it. What to check: only the pressed tile spins, every other way in is off meanwhile, and a recording that could not be read says so under the shelf.",
+    render: () => <EditorDeskScene adding={`${EDITOR_FOLDER.grant_id}/takes/pricing-page-tour.mov`} problem={{ step: "probe", code: JobCode.NOT_FOUND }} />,
+  },
+  {
+    id: "editor-list",
+    state: "the desktop hero over three videos",
+    group: "Editor Studio",
+    title: "Editor Studio in a browser",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied.",
+    render: () => (
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-4">
+        <EditorDesktopHero />
+        <div className="flex flex-col gap-3">
+          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
+            <VideoCard key={n} video={editorSummary(video)} onDelete={() => {}} />
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-video",
+    state: "a folder attached, five recordings, newest first",
+    group: "Editor Studio",
+    title: "New video",
+    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings, newest first, each with a frame, its length and when it was made; the page never holds a path on the disk. What to check: the tiles shimmer at their final size and then fill; Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
+    render: () => <NewVideoScene />,
+  },
+  {
+    id: "editor-new-video-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "New video with a helper that cannot look",
+    note: "The same dialog where the helper has no thumbnail job and the app lists no dates: a tile is a name and where it is, in the shorter list it had before.",
+    render: () => <NewVideoScene pictures={false} />,
   },
   {
     id: "plan-list-month",

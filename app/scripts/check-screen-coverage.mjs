@@ -44,12 +44,14 @@ const DIALOG_SCREENS = {
   "components/insights/InsightsWorkspace.jsx": "insights-focus",
   "components/audit/ShareReport.jsx": "audit-share",
   "app/(app)/execute/page.jsx": "change-set",
+  "components/execution/ChangeSetSheet.jsx": "change-set",
   "components/connections/ConnectorDialog.jsx": "toolbox-oauth",
   "components/content/FeedPlanDialog.jsx": "feed-sheet",
   "components/content/PublishModal.jsx": "publish-post",
   "components/content/CloneFromUrlDialog.jsx": "clone-tiktok",
   "components/content/FormatLibrary.jsx": "format-sheet",
   "app/(app)/projects/page.jsx": "delete-project",
+  "components/editor/NewVideoDialog.jsx": "editor-new",
   // One destructive confirmation stands for all of them (delete-project):
   // they share ui/alert-dialog and its canon row, and differ only in words.
   "components/ProjectMembers.jsx": null,

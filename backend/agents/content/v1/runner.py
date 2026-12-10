@@ -85,6 +85,7 @@ from agents.content.prompts import (
     build_post_revise_prompt,
     build_post_user_prompt,
     build_reference_diagnosis_prompt,
+    chat_toolsets,
 )
 from agents.content.schema import (
     AppFeature,
@@ -101,6 +102,7 @@ from agents.content.schema import (
     make_session,
 )
 from agents.content.discover import build_discover_tool_lc
+from agents.content.folder_import import build_folder_import_tool_lc
 from agents.content.subagents import (
     DRAFT_POST_TOOLS,
     GENERAL_PURPOSE_TOOLS,
@@ -114,7 +116,9 @@ from agents.content.subagents import (
 from agents.content.tools import build_content_tools_lc
 from agents.core import session as _core_session
 from agents.core.activity import activity_hooks, announce_context
+from agents.core import device
 from agents.core.connector_tools import build_connector_tools_lc
+from agents.core.deferred_tools import deferred_tools
 from agents.core.deep_session import (
     subagent_middleware,
     DeepSession,
@@ -125,6 +129,8 @@ from agents.core.deep_session import (
     recorder_tool_hooks,
     subagent_step_hooks,
 )
+from agents.core.device_backend import DeviceBackend
+from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.lc import (
     UsageTracker,
     bind_tool_lc,
@@ -831,6 +837,9 @@ class ContentRunner:
             tools.append(self._build_research_tool(session, emit, llm if injected_llm else None))
             if project_id is not None:
                 tools.append(build_discover_tool_lc(project_id, pause=interrupt_pause))
+                # Mounted whether or not a folder is attached yet: one can be
+                # attached mid-chat, and the tool answers for itself without one.
+                tools.append(build_folder_import_tool_lc(project_id, session, emit, vision=self.vision))
         elif session is not None and getattr(session, "unattended", False):
             # A scheduled run (#563) keeps what needs nobody's yes: a trusted
             # preset's read-only MCP tools (a Linear or Notion read can feed a
@@ -839,6 +848,20 @@ class ContentRunner:
             tools += build_mcp_tools_lc(
                 getattr(session, "user_id", None), log_prefix="content-v1", trusted_only=True,
             )
+
+        # A live chat loads its rare tools on request (agents/content/chat.py).
+        # A scheduled run keeps every tool mounted and the prompt it had.
+        chat = bool(interactive and subagents)
+        own_middleware: list[Any] = []
+        if chat:
+            load_tools, own_middleware = deferred_tools(
+                {
+                    name: ([by_name[tool] for tool in members if tool in by_name], guidance)
+                    for name, (members, guidance) in chat_toolsets(mode, channel).items()
+                },
+                log_prefix="content-v1",
+            )
+            tools += load_tools
 
         # One same-provider step down keeps a run alive on the key the caller
         # supplied. Skipped with an injected model — that seam is for tests.
@@ -854,7 +877,7 @@ class ContentRunner:
             tools=tools,
             subagents=subagents,
             system_prompt=system_prompt or build_orchestrator_system_prompt(
-                None, mode, channel=channel, vision=self.vision
+                None, mode, channel=channel, vision=self.vision, chat=chat
             ),
             limits=LIMITS,
             session=session,
@@ -864,9 +887,14 @@ class ContentRunner:
             # there is nobody to cool down when the provider says no.
             identity="" if injected_llm else credential_identity(self._api_key),
             provider=None if injected_llm else self.provider,
+            model=None if injected_llm else self.model,
             # The image tools return pictures on a vision provider; the bytes
             # must not follow the thread into every later checkpoint.
             prune_seen_images=self.vision,
+            middleware=own_middleware,
+            # Folders the person attached (#603): only a live chat has a
+            # desktop app on the other end to answer.
+            device=DeviceBackend(session, emit) if chat else None,
         )
 
     def _sibling_model(self, llm: Any, injected: bool, cache_key: str = "") -> Any:
@@ -964,19 +992,21 @@ class ContentRunner:
         )
 
         async def _opening(brand: ContentBrandContext) -> str:
-            # What the plan turn reads, each piece on its own thread and each
-            # allowed to be missing: the plan never waits on a block it can
+            # What the plan turn reads, all at once, each piece on its own
+            # thread and each allowed to be missing: the plan never waits on a block it can
             # say it lacked.
             session.active_channels = list(brand.active_channels or [])
             today = utcnow().date()
-            performance = await _channel_mix(project_id, brand, (managed or default_period(today)).days)
-            session.channel_mix = performance
-            business = await _safely(asyncio.to_thread(_load_business_block, project_id), "", "business context")
-            voice = render_voice_stanza(brand.voice_rules, brand.writing_samples, with_rules=False)
-            review = await _safely(
-                asyncio.to_thread(load_plan_review, project_id, today=today, period=managed),
-                None, "plan review",
+            performance, business, review = await asyncio.gather(
+                _channel_mix(project_id, brand, (managed or default_period(today)).days),
+                _safely(asyncio.to_thread(_load_business_block, project_id), "", "business context"),
+                _safely(
+                    asyncio.to_thread(load_plan_review, project_id, today=today, period=managed),
+                    None, "plan review",
+                ),
             )
+            session.channel_mix = performance
+            voice = render_voice_stanza(brand.voice_rules, brand.writing_samples, with_rules=False)
             review_block = render_plan_review(review)
             if feed is not None:
                 digest = await self._read_work_step(session, feed, emit, today=today)
@@ -1329,8 +1359,24 @@ class ContentRunner:
                 **run_model_fields(self.provider, self.model, self._api_key),
                 **(started or {}),
             })
-            brand = await self._load_project_step(session.project_id, emit)
-            opening_prompt = await opening(brand)
+            # What the turn is built from, read at once: the project and then
+            # its opening, the operator's profile, the project's memory. One
+            # after another, the person waited for the sum of them. What was
+            # recalled is said after the opening has something to say.
+            recalled: list[dict] = []
+
+            async def _hold(event: dict) -> None:
+                recalled.append(event)
+
+            async def _project_opening() -> tuple[ContentBrandContext, str | None]:
+                loaded = await self._load_project_step(session.project_id, emit)
+                return loaded, await opening(loaded)
+
+            (brand, opening_prompt), voice, memory = await asyncio.gather(
+                _project_opening(),
+                asyncio.to_thread(_voice_block, getattr(session, "user_id", None)),
+                _memory_block(session, query=memory_query, emit=_hold),
+            )
             if opening_prompt is None:
                 # The opening decided there is nothing for a model to do (a
                 # plan from shipped work with nothing new): the run ends here,
@@ -1353,10 +1399,10 @@ class ContentRunner:
             # everything before it is what a later run can reuse, and there was
             # nothing before it.
             ctx = TurnContext()
-            ctx.set("user_context", await asyncio.to_thread(
-                _voice_block, getattr(session, "user_id", None)
-            ))
-            ctx.set("project_memory", await _memory_block(session, query=memory_query, emit=emit))
+            for event in recalled:
+                await emit(event)
+            ctx.set("user_context", voice)
+            ctx.set("project_memory", memory)
             context_blocks = {
                 "user_context": ctx.get("user_context"),
                 "project_memory": ctx.get("project_memory"),
@@ -1371,6 +1417,10 @@ class ContentRunner:
                 # be a prompt change this agent has no eval to catch.
                 wrap_request=False,
             )
+            # A folder attached while the project was loading (#603). One
+            # attached later is told with the message after it.
+            if note := device.folders_change_note(session):
+                opening_prompt = f"{note}\n\n{opening_prompt}"
         else:
             brand = await asyncio.to_thread(_load_brand_context, session.project_id)
             opening_prompt = ""
@@ -1379,7 +1429,8 @@ class ContentRunner:
         await self._run_session(
             session, emit,
             system_prompt=build_orchestrator_system_prompt(
-                brand, session.mode, channel=channel, vision=self.vision
+                brand, session.mode, channel=channel, vision=self.vision,
+                chat=not getattr(session, "unattended", False),
             ),
             opening_prompt=opening_prompt,
             llm=llm,
@@ -1520,20 +1571,40 @@ class ContentRunner:
         """
         session_id = session.session_id
         conversation_id = getattr(session, "conversation_id", None)
-        agent = self.build_agent(
-            llm=llm,
-            session=session,
-            session_id=session_id,
-            emit=emit,
-            project_id=session.project_id,
-            mode=session.mode,
-            channel=channel,
-            remember=not getattr(session, "memory_off", False),
-            # A scheduled run has nobody to ask: no question card, no
-            # approval-carded tool, and the opening turn says so.
-            interactive=not getattr(session, "unattended", False),
-            system_prompt=system_prompt,
-        )
+        # A scheduled run has nobody to ask: no question card, no
+        # approval-carded tool, and the opening turn says so.
+        interactive = not getattr(session, "unattended", False)
+
+        def _build(prompt: str) -> Any:
+            return self.build_agent(
+                llm=llm,
+                session=session,
+                session_id=session_id,
+                emit=emit,
+                project_id=session.project_id,
+                mode=session.mode,
+                channel=channel,
+                remember=not getattr(session, "memory_off", False),
+                interactive=interactive,
+                system_prompt=prompt,
+            )
+
+        async def _rebuild(following: NextRun) -> Rebuilt:
+            with moving(self):
+                run = following.run
+                self.provider, self.model, self._api_key = run.provider, run.model, run.api_key
+                self._thinking = following.dials.thinking
+                # Written again: whether the model sees pictures is in it.
+                prompt = build_orchestrator_system_prompt(
+                    None, session.mode, channel=channel, vision=self.vision, chat=interactive,
+                )
+                return Rebuilt(
+                    agent=_build(prompt), provider=self.provider, model=self.model,
+                    summariser=self._summariser_model(llm), system_prompt=prompt,
+                    thinking=self._thinking, api_key=self._api_key,
+                )
+
+        agent = _build(system_prompt)
         recorder = getattr(session, "recorder", None)
         is_plan = session.mode == "plan_month"
         # The CONTEXT row a review replays against, and the reader's notice
@@ -1668,6 +1739,7 @@ class ContentRunner:
             finish_payload=_finish_payload,
             after_turn=_after_turn,
             on_resume=_on_resume,
+            rebuild=_rebuild,
         )
         await loop.run(opening_prompt, resume=resume, chat_idle_timeout=chat_idle_timeout)
 

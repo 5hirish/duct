@@ -163,10 +163,14 @@ of all of them):
    distribution of content: seven beside one beside an empty box.
 4. **Code decides weight, not the model.** What leads, what is urgent, what
    is filed away is a deterministic, tested function, never a model's wording.
-5. **What needs the person, what Duct knows, what Duct is doing** are three
-   tenses and get three treatments: a ranked queue, a few notes with the rest
-   a link away, an ambient count in the header. Work in progress never takes
-   a card, so it can never be the empty box on the page.
+5. **What needs the person, what Duct will do, what Duct did** are three
+   tenses and get three lists, each decided by who holds the item: Needs you
+   (a ranked queue led by one card, five at most), Up next (running now, then
+   scheduled runs, then what Duct watches) and What's done (applied changes,
+   documents, measured results, newest first), three at most each. Orange is
+   only for Needs you. An empty list goes (Needs you, What's done) or says
+   the one useful thing (Up next offers a scheduled brief), never an empty
+   box. What Duct merely knows is not on Home: the memory page holds it.
 6. **Age and repetition are rules.** Old waiting items file themselves away
    and the page says how many. Restatements merge and show ×N: the same
    stored subject, or the same words *with the same numbers*, because
@@ -210,7 +214,7 @@ character has to come from what Duct draws. Three layers, each with a job:
 - **Numbers as numbers.** A finding that carries a value shows it as a
   figure with an arrow for direction, never as a sentence about it.
 - **A mosaic where someone arrives.** The panels mark the page's rare
-  states: `otium` for all caught up, `salve` for coming back after weeks,
+  states: `salve` for coming back after weeks,
   `fractum` for a source that broke. One per screen, never on the daily
   path, and a new state that needs one is drawn with the
   [`mosaic-panel`](../.agents/skills/mosaic-panel/SKILL.md) skill, never

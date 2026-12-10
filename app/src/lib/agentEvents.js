@@ -68,6 +68,13 @@ export const AgentEvent = Object.freeze({
   CONTEXT_COMPACTED:   "context_compacted",
   // A message sent mid-turn has reached the model; names the row's client id.
   USER_INPUT_CONSUMED: "user_input_consumed",
+  // A turn nobody typed has begun: the person applied a change on its card,
+  // and the agent is picking up from there.
+  TURN_STARTED:        "turn_started",
+  // The person moved the composer's tier or thinking: the turn about to run is
+  // the first on the new choice. Carries what PIPELINE_STARTED says about the
+  // model (provider, model, model_label, and a tier that stepped down).
+  MODEL_CHANGED:       "model_changed",
 
   LEGACY_REPORT_UPDATED: "report_updated",
   LEGACY_REPORT_CHUNK:   "report_chunk",

@@ -1,0 +1,294 @@
+/**
+ * Editor Studio's cut list, as the page reads and edits it (issue #599).
+ *
+ * Pure: no shell, no network, no React. A word's index in the transcript is
+ * its name everywhere (in a cut, in a chapter, in what the helper is sent),
+ * so everything here works in indexes and never in times. Where a cut falls
+ * in the recording is decided by the helper on the audio; the page never
+ * places one, it only says which words go.
+ *
+ * A cut list is `{ level, cuts: [{ words: [first, last], text, why, off }],
+ * chapters: [{ word, title }] }`. Every edit returns a new list.
+ */
+
+import { CutReason, EditorStatus } from "./editorEnums.js";
+
+// A silence this long starts a new paragraph on screen: about where a person
+// stopped to think. Long stretches without one break at the next sentence end.
+const PARAGRAPH_GAP_MS = 1200;
+const PARAGRAPH_WORDS = 60;
+const PARAGRAPH_MAX_WORDS = 140;
+const SENTENCE_END = /[.?!…]["')\]]?$/;
+
+/** `seconds` as a person reads a length: `4:33`, `1:02:07`. */
+export function clock(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+
+/** A recording's name without its folders or extension, for a first title. */
+export function titleFromPath(path) {
+  const name = String(path || "").split("/").pop() || "";
+  // Separators become spaces, except a hyphen inside a date or a number.
+  return name.replace(/\.[^.]+$/, "").replace(/_+|(?<!\d)-+|-+(?!\d)/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** The helper's `probe` result as the backend stores it: everything but the path. */
+export function probeBody(probe) {
+  return {
+    seconds: probe.seconds,
+    width: probe.width ?? null,
+    height: probe.height ?? null,
+    fps: probe.fps ?? null,
+    audioStreams: probe.audioStreams ?? 0,
+    bytes: probe.bytes ?? null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The list of videos
+// ---------------------------------------------------------------------------
+
+/**
+ * The video whose cut list is waiting for the person, newest first: the one
+ * thing on the list page that needs them. Null when none does.
+ */
+export function waitingVideo(rows) {
+  return (rows || []).find((row) => row.status === EditorStatus.PROPOSED && row.cuts) || null;
+}
+
+/**
+ * A row's cuts by reason, largest first, as `[why, count]`. Reasons past
+ * `limit` are left out: the card has room for a few numbers, and the review
+ * screen has them all.
+ */
+export function topReasons(byReason, limit = 4) {
+  const order = Object.values(CutReason);
+  return Object.entries(byReason || {})
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]))
+    .slice(0, limit);
+}
+
+/**
+ * The recordings in a folder that are not a video yet, newest first by the
+ * date the shell gives (`stats[path].modified`). A shell that lists names
+ * only gets latest name first: a screen recorder names its files by date, so
+ * that is usually the same order.
+ */
+export function notEditedYet(files, rows, grantId, stats = {}) {
+  const taken = new Set((rows || []).filter((row) => row.folder?.grant_id === grantId).map((row) => row.path));
+  const changed = (file) => stats[file]?.modified || 0;
+  return (files || [])
+    .filter((file) => !taken.has(file) && !/\.edited(-\d+)?\.mp4$/i.test(file))
+    .sort((a, b) => changed(b) - changed(a) || b.localeCompare(a, undefined, { numeric: true }));
+}
+
+/** Whether a recording is sound only, by its name (`AUDIO_EXT` in `engine/lib/guard.mjs`). */
+export function isAudioPath(path) {
+  return /\.(mp3|wav|m4a|flac|aac|ogg)$/i.test(String(path || ""));
+}
+
+/** Whether two moments fall on the same day where the person is. */
+export function sameDay(a, b) {
+  const x = new Date(a);
+  const y = new Date(b);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+}
+
+/**
+ * Of the cuts Duct proposed in a list, the share the person left on, 0 to
+ * 100. Null when Duct proposed none (a list of the person's own cuts).
+ */
+export function proposalsKept(cut) {
+  const proposed = (cut?.cuts || []).filter((c) => c.why !== CutReason.YOURS);
+  if (!proposed.length) return null;
+  return Math.round((proposed.filter((c) => !c.off).length / proposed.length) * 100);
+}
+
+// ---------------------------------------------------------------------------
+// Reading a list
+// ---------------------------------------------------------------------------
+
+/**
+ * What a list would remove: how many cuts are on and off, the words that go,
+ * the seconds of talking in them, and the cuts on by reason. The seconds are
+ * the words' own time only; the pauses the helper also shortens are measured
+ * on the audio and known after Apply.
+ */
+export function cutTotals(cut, words) {
+  const totals = { on: 0, off: 0, words: 0, spokenSeconds: 0, byReason: {} };
+  for (const c of cut?.cuts || []) {
+    if (c.off) {
+      totals.off += 1;
+      continue;
+    }
+    const [first, last] = c.words;
+    totals.on += 1;
+    totals.words += last - first + 1;
+    totals.byReason[c.why] = (totals.byReason[c.why] || 0) + 1;
+    if (words?.[first] && words?.[last]) totals.spokenSeconds += Math.max(0, words[last].endMs - words[first].startMs) / 1000;
+  }
+  return totals;
+}
+
+/**
+ * The transcript as paragraphs of runs, ready to draw. A run is a stretch of
+ * kept words (`{ first, last }`) or one cut (`{ first, last, cut }`, where
+ * `cut` is its index in the list). A paragraph never ends inside a cut, so a
+ * cut is always one thing to click.
+ */
+export function paragraphs(words, cuts) {
+  const count = words?.length || 0;
+  const cutAt = new Array(count).fill(-1);
+  (cuts || []).forEach((c, n) => {
+    for (let i = Math.max(0, c.words[0]); i <= Math.min(count - 1, c.words[1]); i += 1) {
+      if (cutAt[i] === -1) cutAt[i] = n;
+    }
+  });
+  const out = [];
+  let runs = [];
+  let start = 0;
+  const close = (end) => {
+    if (runs.length) out.push({ first: start, last: end, startMs: words[start].startMs, runs });
+    runs = [];
+    start = end + 1;
+  };
+  for (let i = 0; i < count; i += 1) {
+    const cut = cutAt[i];
+    const run = runs[runs.length - 1];
+    if (run && (run.cut ?? -1) === cut) run.last = i;
+    else runs.push(cut === -1 ? { first: i, last: i } : { first: i, last: i, cut });
+    if (i + 1 === count) break;
+    if (cut !== -1 && cutAt[i + 1] === cut) continue;
+    const length = i - start + 1;
+    const gap = words[i + 1].startMs - words[i].endMs;
+    const sentence = SENTENCE_END.test(String(words[i].text));
+    if (gap >= PARAGRAPH_GAP_MS || (length >= PARAGRAPH_WORDS && sentence) || length >= PARAGRAPH_MAX_WORDS) close(i);
+  }
+  if (count) close(count - 1);
+  return out;
+}
+
+/** Whether two lists say the same thing to the backend (order aside). */
+export function sameList(a, b) {
+  return JSON.stringify(editBody(a)) === JSON.stringify(editBody(b));
+}
+
+// ---------------------------------------------------------------------------
+// Editing a list
+// ---------------------------------------------------------------------------
+
+/**
+ * Switch a cut off, or back on. A cut the person made themselves is removed
+ * instead: there is no suggestion left to come back to.
+ */
+export function toggleCut(cut, at) {
+  const target = cut.cuts[at];
+  if (!target) return cut;
+  const cuts = target.why === CutReason.YOURS
+    ? cut.cuts.filter((_, n) => n !== at)
+    : cut.cuts.map((c, n) => (n === at ? { ...c, off: !c.off } : c));
+  return { ...cut, cuts };
+}
+
+/**
+ * Cut the words from `a` to `b` (either order). Any cut the new one touches
+ * is folded into it: one still on widens it, one switched off is dropped,
+ * because the person has now said those words go.
+ */
+export function addCut(cut, a, b, words) {
+  let first = Math.min(a, b);
+  let last = Math.max(a, b);
+  const rest = [];
+  for (const c of cut.cuts) {
+    const touches = c.words[0] <= last && c.words[1] >= first;
+    if (!touches) rest.push(c);
+    else if (!c.off) {
+      first = Math.min(first, c.words[0]);
+      last = Math.max(last, c.words[1]);
+    }
+  }
+  const text = (words || []).slice(first, last + 1).map((w) => w.text).join(" ");
+  const cuts = [...rest, { words: [first, last], text, why: CutReason.YOURS, off: false }].sort((x, y) => x.words[0] - y.words[0]);
+  return { ...cut, cuts };
+}
+
+/** Switch every suggestion with this reason off, or all back on. */
+export function setReason(cut, why, off) {
+  return { ...cut, cuts: cut.cuts.map((c) => (c.why === why ? { ...c, off } : c)) };
+}
+
+/** What `PUT …/cut` takes: word numbers and reasons. The text is read from the transcript there. */
+export function editBody(cut) {
+  return {
+    level: cut.level,
+    cuts: (cut.cuts || []).map((c) => ({ words: [c.words[0], c.words[1]], why: c.why, off: Boolean(c.off) })),
+    chapters: (cut.chapters || []).map((c) => ({ word: c.word, title: c.title })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// What the helper is sent, and what of its answer is kept
+// ---------------------------------------------------------------------------
+
+/** The helper's `cut` job for the list on screen: the words and the backend's `spec`. */
+export function cutRequest(video) {
+  return { path: video.path, captions: video.transcript.captions, spec: video.spec };
+}
+
+/**
+ * The helper's `cut` result as Apply records it. `removed` (a line per word)
+ * stays on the computer; the counts say the same in a few numbers.
+ */
+export function compiledBody(result) {
+  return {
+    fps: result.fps,
+    seconds: { source: result.seconds.source, cut: result.seconds.cut },
+    ranges: result.ranges.map((r) => ({ start: r.start, end: r.end })),
+    counts: result.counts || {},
+    chapters: result.chapters ?? null,
+    chapterProblem: result.chapterProblem ?? null,
+  };
+}
+
+/** Where the `n`th render of a recording goes: beside it, never on top of a file. */
+export function renderOut(path, n = 1) {
+  const dot = path.lastIndexOf(".");
+  const slash = path.lastIndexOf("/");
+  const base = dot > slash + 1 ? path.slice(0, dot) : path;
+  return `${base}.edited${n > 1 ? `-${n}` : ""}.mp4`;
+}
+
+/** The helper's `render` job for the list that was applied: the kept pieces of one recording. */
+export function renderRequest(video, out) {
+  const { compiled } = video.applied;
+  return {
+    edit: {
+      fps: compiled.fps,
+      sources: { a: { path: video.path } },
+      ranges: compiled.ranges.map((r) => ({ source: "a", start: r.start, end: r.end })),
+    },
+    out,
+  };
+}
+
+/** Whether the file on record was rendered from the list that is applied now. */
+export function renderIsCurrent(video) {
+  return Boolean(video?.render?.out && video.applied && video.render.list_id === video.applied.list_id);
+}
+
+/** Whether the list on screen is the one that was applied. */
+export function appliedIsCurrent(video) {
+  return Boolean(video?.applied && video.list_id && video.applied.list_id === video.list_id);
+}
+
+/** A job's progress as a share from 0 to 100, or null when the helper has not said. */
+export function percent(progress) {
+  const total = Number(progress?.total) || 0;
+  if (total <= 0) return null;
+  return Math.max(0, Math.min(100, Math.round(((Number(progress.done) || 0) / total) * 100)));
+}

@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-09T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Building and changing agents — Duct docs"/>
 <meta name="twitter:description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
@@ -33,7 +33,7 @@
   "headline": "Building and changing agents",
   "description": "How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists.",
   "url": "https://getduct.ai/docs/agent-engineering",
-  "dateModified": "2026-12-09T00:00:00+00:00",
+  "dateModified": "2026-12-10T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -239,7 +239,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Building and changing agents</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-09</span>
+<span>Updated 2026-12-10</span>
 <span>Shirish Kadam</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-engineering.md" rel="noopener">Source: docs/engineering/agent-engineering.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-engineering.md" rel="noopener">Edit on GitHub</a>
@@ -252,7 +252,8 @@
 <li><a href="#at-a-glance">At a glance</a></li>
 <li><a href="#rules-here-are-tests-because-notes-get-skipped">Rules here are tests, because notes get skipped</a></li>
 <li><a href="#the-harness-is-five-files">The harness is five files</a></li>
-<li><a href="#add-an-agent-in-nine-steps">Add an agent in nine steps</a></li>
+<li><a href="#add-an-agent-in-ten-steps">Add an agent in ten steps</a></li>
+<li><a href="#what-every-live-agent-gets">What every live agent gets</a></li>
 <li><a href="#change-one-thing-then-prove-it">Change one thing, then prove it</a></li>
 <li><a href="#open-gaps">Open gaps</a></li>
 <li><a href="#reference">Reference</a></li>
@@ -261,7 +262,7 @@
 </nav>
 
 <article class="prose">
-<p>Duct's agent rulebook on LangChain 1.x, LangGraph and <code>deepagents</code>: 43 rules, each naming its primitive and its enforcing test, plus 12 ranked open gaps. Read it before adding an agent or changing a prompt, tool, model default, middleware or pin.</p>
+<p>Duct's agent rulebook on LangChain 1.x, LangGraph and <code>deepagents</code>: 46 rules, each naming its primitive and its enforcing test, plus 12 ranked open gaps. Read it before adding an agent or changing a prompt, tool, model default, middleware or pin.</p>
 <blockquote><p>The framework-free half of these rules (architecture, prompting, memory, evals, guardrails, observability) is the <code>agent-engineering</code> skill in the maintainer's agent-skill hub (<code>~/.agents/skills/agent-engineering/</code>, not in this repository), which every project's agent reads. This page stays Duct's: the LangChain and <code>deepagents</code> primitives, the enforcing tests and the open gaps. A lesson any agent product could use goes in the skill's <code>references/lessons.md</code> the day it lands.</p></blockquote>
 <h2 id="at-a-glance">At a glance</h2>
 <ul>
@@ -296,7 +297,7 @@
 </tbody>
 </table></div>
 <p>A runner (<code>agents/&lt;type&gt;/v1/runner.py</code>) owns tools, prompts, limits and hooks; <code>tests/test_harness_boundaries.py</code> keeps frameworks out.</p>
-<h2 id="add-an-agent-in-nine-steps">Add an agent in nine steps</h2>
+<h2 id="add-an-agent-in-ten-steps">Add an agent in ten steps</h2>
 <p>Each step ends with its Reference rule group.</p>
 <ol>
 <li><strong>Run it through the prioritize skill.</strong> Building is free; maintenance is forever.</li>
@@ -304,11 +305,30 @@
 <li><strong>Build it through the shared assembly</strong>; anywhere else fails its test. Shape.</li>
 <li><strong>Declare run limits and a context spec.</strong> The loop; Context and caching.</li>
 <li><strong>Name every sub-agent's tools</strong>, the general-purpose one included, read-only. Shape.</li>
+<li><strong>Give it what every live agent gets</strong>, the list below.</li>
 <li><strong>Wire <code>activity_hooks</code> and record the CONTEXT row</strong> for session review (<code>tests/test_tool_activity.py</code>). Evals.</li>
 <li><strong>Classify failures</strong> through the one error classifier. Tools.</li>
 <li><strong>Render and judge it.</strong> <code>make dump-prompts</code>, a rubric in <code>backend/tests/eval/rubrics/</code>, a case in <code>backend/tests/eval/cases/</code>. Evals.</li>
 <li><strong>Run <code>make check</code>.</strong></li>
 </ol>
+<h2 id="what-every-live-agent-gets">What every live agent gets</h2>
+<p>An improvement to one agent is owed to all of them. Until 2026-12-09 insights alone knew today's date, loaded rare tools on request and read the person's folders. Content and the audit had fallen behind, and no test said so.</p>
+<p><code>tests/test_agent_defaults.py</code> and <code>tests/test_dials.py</code> now fail for an active agent missing any of the first five. The last three are for its review.</p>
+<p>"Free" comes with the shared assembly. "Yours" is wired in the new runner.</p>
+<div class="table-wrap" role="region" aria-label="Table: A live agent, , How" tabindex="0"><table>
+<thead><tr><th scope="col">A live agent</th><th scope="col"></th><th scope="col">How</th></tr></thead>
+<tbody>
+<tr><td>knows today's date</td><td>Free</td><td><code>build_turn</code>, and <code>DeepSession</code> on the first message of a new day. Switch it off with <code>ContextSpec(current_date=False)</code></td></tr>
+<tr><td>can ask, remember and search memory</td><td>Yours</td><td>the question and memory binders in <code>agents/core/</code></td></tr>
+<tr><td>answers on the composer's tier and effort, changed mid-chat too</td><td>Yours</td><td>open on <code>UserPreferences</code>, <code>arm</code> the session in the route, and give <code>DeepSession</code> a <code>rebuild</code>. The app sends Medium until the person moves the dial</td></tr>
+<tr><td>reaches the tools the person connected</td><td>Yours</td><td><code>agents/core/mcp_tools.py</code>; mounted, and named in the prompt, only when they connected a server</td></tr>
+<tr><td>works in attached folders</td><td>Yours, if it claims it</td><td><code>DeviceBackend</code> over the session, and <code>ATTACHED_FOLDERS</code> in the registry. Claiming one without the other fails</td></tr>
+<tr><td>loads rare tools on request</td><td>Yours, if most turns use a few of many</td><td><code>deferred_tools</code>; a set's rules leave the prompt with its tools</td></tr>
+<tr><td>sizes the work to the message</td><td>Yours, if it takes follow-ups</td><td>a size protocol ahead of the operating loop</td></tr>
+<tr><td>starts without waiting in line</td><td>Yours</td><td>load project, profile and memory side by side (<code>asyncio.gather</code>), never one after another</td></tr>
+</tbody>
+</table></div>
+<p><strong>Sizing, tools on request and folders stay in chats</strong>, behind one flag: the scheduled brief fell from about 73% to 1 in 6 when it shared the chat's wording. The audit does neither of the first two yet: nobody has measured what its follow-up questions cost.</p>
 <h2 id="change-one-thing-then-prove-it">Change one thing, then prove it</h2>
 <div class="table-wrap" role="region" aria-label="Table: You change, Rule groups, then the eval gate" tabindex="0"><table>
 <thead><tr><th scope="col">You change</th><th scope="col">Rule groups, then the eval gate</th></tr></thead>
@@ -369,7 +389,7 @@
 <tr><td>Bound every result, and never cut mid-structure: fold losslessly first.</td><td><code>agents/core/compaction.py</code> (called by the insights data binder and the MCP binder); <code>FilesystemMiddleware</code> eviction on the deep rung</td><td><code>tests/test_insights_data.py</code> (compaction keeps every number a brief could quote); <code>tests/test_mcp_tools.py</code> (an oversized result is capped at <code>MAX_RESULT_CHARS</code>)</td></tr>
 <tr><td>An error is a result that says what to do next, with a code. Never <code>str(exc)</code> to a client.</td><td><code>classify_error</code>; <code>ToolErrorMiddleware</code> with <code>tool_error_message</code> (a raise becomes an error result the model reads on)</td><td><code>tests/test_agent_errors.py</code>; <code>test_deep_session.py</code></td></tr>
 <tr><td>Tool definitions are prompt: they head the cached prefix, so review them like prompt and keep their order deterministic.</td><td>none</td><td>gap 7 (<code>make dump-prompts</code> renders no tools yet)</td></tr>
-<tr><td>A tool most turns never call is loaded on request, with its guidance; a tool any turn may need stays mounted. The insights chat defers three sets (<code>changes</code>, <code>report</code>, <code>helpers</code>: six tools, about 2,000 tokens of schema and 600 of prompt) and keeps the data, account, memory and question tools. What a thread has loaded is read from its own messages, so a resume, a second worker and an older thread agree. A load changes the tool list once, which costs one uncached call.</td><td><code>deferred_tools</code> (<code>agents/core/deferred_tools.py</code>): <code>LoadTools</code> plus a model-call middleware</td><td><code>tests/test_deferred_tools.py</code> (hidden until asked, present after, nothing else changes); <code>tests/test_insights_lookup_lane.py</code></td></tr>
+<tr><td>A tool most turns never call is loaded on request, with its guidance; a tool any turn may need stays mounted. The insights chat defers three sets (<code>changes</code>, <code>report</code>, <code>helpers</code>: six tools, about 2,000 tokens of schema and 600 of prompt) and keeps the data, account, memory and question tools. A Content chat defers four (<code>images</code>, <code>video</code>, <code>publish</code>, and the other mode's writers): of 22,000 tokens of schema about 14,000 stay in a draft and 12,000 in a plan. The rules are cut out of the one base prompt by their headings, never copied, and a heading that moved raises. What a thread has loaded is read from its own messages, so a resume, a second worker and an older thread agree. A load changes the tool list once, which costs one uncached call.</td><td><code>deferred_tools</code> (<code>agents/core/deferred_tools.py</code>): <code>LoadTools</code> plus a model-call middleware</td><td><code>tests/test_deferred_tools.py</code> (hidden until asked, present after, nothing else changes); <code>tests/test_insights_lookup_lane.py</code>; <code>tests/test_content_chat.py</code></td></tr>
 <tr><td>A choice with one possible answer is made by code, not by a model round trip. A chat's fetch that finds no account chosen takes the only one that fits, reads on and says which.</td><td><code>choose_only_account</code> (<code>agents/core/connector_tools.py</code>), called by <code>FetchData</code></td><td><code>tests/test_insights_lookup_lane.py</code></td></tr>
 <tr><td>Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Label it in the prompt.</td><td>none</td><td>each agent's system prompt (insights: <code>BOUNDARIES</code>)</td></tr>
 <tr><td>Arithmetic over rows is Duct's, not the model's. A row report carries <code>totals</code>, <code>rates</code> (ratios of totals, or weighted means, never a mean of rates) and per-dimension <code>subtotals</code>, computed from the catalog's <code>agg</code>, <code>ratio</code> and <code>weight</code>, and says what they cover.</td><td><code>agents/insights/totals.py</code>, called by <code>fetch_entity</code></td><td><code>tests/test_insights_totals.py</code>; <code>tests/test_insights_catalog_contract.py</code>; the eval gate's <code>must_quote</code> check</td></tr>
@@ -393,17 +413,21 @@
 <div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
 <thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
 <tbody>
-<tr><td>Size the work to the question. A chat tells a lookup (what a number is) from an analysis (why, whether, what to do) before its first fetch: a lookup is one or two pulls and the figure in chat, with no verifier, no brief and no memory write. One prompt with one mode gave "how many sessions last week" twelve integrity checks and an HTML brief, 137 s for a figure in hand at second 24. An unattended run is always the analysis: the scheduled brief is the product.</td><td><code>SIZE_PROTOCOL</code> (<code>build_insights_system_prompt(sized=…)</code>)</td><td>the eval gate's <code>insights/solo-sessions-lookup</code> (five model calls, 150 s, no <code>task</code>, no brief); <code>tests/test_eval_gate.py</code> runs its plumbing offline</td></tr>
-<tr><td>What is changed for one run shape stays in that shape until the other is measured. The chat's wording, in every prompt, took the scheduled brief's eval from about 73% to 1 in 6 on 2026-12-09 with no single sentence shown to be the cause. So an unattended run is built as it was, to the byte: a sentence reworded for a chat is swapped in for a chat only, and the catalog, the verifier's coverage and the loaded tool sets hang off one flag.</td><td><code>_CHAT_WORDING</code>, <code>_reword_for_chat</code> (<code>agents/insights/prompts/autonomous.py</code>); <code>chat</code> in the insights runner</td><td><code>tests/test_insights_lookup_lane.py</code></td></tr>
+<tr><td>Size the work to the question. A chat tells a lookup (what a number is) from an analysis (why, whether, what to do) before its first fetch: a lookup is one or two pulls and the figure in chat, with no verifier, no brief and no memory write. One prompt with one mode gave "how many sessions last week" twelve integrity checks and an HTML brief, 137 s for a figure in hand at second 24. An unattended run is always the analysis: the scheduled brief is the product. Content sorts a message into a change, a question or a piece of work, so "shorter hook on slide 3" is one call with no todo list and no research.</td><td><code>SIZE_PROTOCOL</code> (<code>build_insights_system_prompt(sized=…)</code>; <code>agents/content/chat.py</code>)</td><td>the eval gate's <code>insights/solo-sessions-lookup</code> (five model calls, 150 s, no <code>task</code>, no brief); <code>tests/test_eval_gate.py</code> runs its plumbing offline; content has no eval case yet, only <code>tests/test_content_chat.py</code></td></tr>
+<tr><td>What is changed for one run shape stays in that shape until the other is measured. The chat's wording, in every prompt, took the scheduled brief's eval from about 73% to 1 in 6 on 2026-12-09 with no single sentence shown to be the cause. So an unattended run is built as it was, to the byte: a sentence reworded for a chat is swapped in for a chat only, and the catalog, the verifier's coverage and the loaded tool sets hang off one flag.</td><td><code>_CHAT_WORDING</code>, <code>_reword_for_chat</code> (<code>agents/insights/prompts/autonomous.py</code>); <code>chat</code> in the insights runner; <code>chat=True</code> in <code>build_orchestrator_system_prompt</code></td><td><code>tests/test_insights_lookup_lane.py</code>; <code>tests/test_content_chat.py</code></td></tr>
 <tr><td>Nothing the person waits through is spent on bookkeeping. Memory is filed after the turn by the consolidation pass and from the stored brief; the agent calls <code>RememberFact</code> itself only for what the person said to keep, beside its other calls. What a brief could not check is never filed as a finding.</td><td><code>service/memory_consolidation.py</code></td><td><code>tests/test_insights_lookup_lane.py</code> (<code>_is_gap</code>)</td></tr>
 <tr><td>Every agent declares <code>RunLimits</code>: model and tool calls per run and per thread. Recursion is derived, never picked.</td><td><code>ModelCallLimitMiddleware</code>, <code>ToolCallLimitMiddleware</code></td><td><code>RunLimits.__post_init__</code>, <code>tests/test_deep_session.py</code></td></tr>
 <tr><td>Retry in exactly one layer, the one that reports each attempt and honours <code>Retry-After</code>. Provider SDKs retry underneath by default (Gemini up to 6 times), invisibly.</td><td><code>ReportedRetryMiddleware</code>; SDK <code>max_retries=0</code></td><td>gap 2</td></tr>
 <tr><td>A retry says how long, and the provider's <code>Retry-After</code> wins. <code>MODEL_RETRYING</code> carries <code>retry_in</code>, a duration the client anchors to its own clock; a provider asking longer than <code>MODEL_RETRY_HEADER_MAX_DELAY</code> is not retried, because the coded failure now beats a countdown that fails anyway. Summariser calls are billed <code>scope: compaction</code>: they count toward the total and never drive the gauge.</td><td><code>retry_delay</code> (<code>lc.py</code>), <code>retry_after_seconds</code> (<code>errors.py</code>)</td><td><code>tests/test_insights_session.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
 <tr><td>Fall back only on transient failures. <code>ModelFallbackMiddleware</code> falls back on every exception, auth and overflow included.</td><td><code>ClassifiedFallbackMiddleware</code> in <code>deep_session.py</code></td><td><code>tests/test_deep_session.py</code> (rejected key stays rejected; a 429 falls back)</td></tr>
 <tr><td>Input typed mid-turn is steered or queued, never refused (no 409 for a busy session). The route decides; the runner reports <code>user_input_consumed</code> when it dequeues, so the client drops the "queued" mark.</td><td><code>SteerMiddleware</code> + the session's <code>steer_queue</code>, else <code>chat_queue</code></td><td><code>tests/test_insights_session.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
+<tr><td>A click on a card is heard, not only recorded. The activity log is the one record; the click publishes a signal and the log is read when the model is about to look, so a lost signal costs a delay and never the fact. Mid-turn the agent is told before its next model call; idle, an apply (or a rollback that left something live) gets a turn of its own; a reject waits for the next message, because stop is not a request for a reply. Until 2026-12-09 only the next message carried it, so people typed "Added" to be heard.</td><td><code>signal_decision</code>, <code>read_decisions</code> (<code>agents/core/decisions.py</code>)</td><td><code>tests/test_change_set_decisions.py</code></td></tr>
 <tr><td>What the person sent is what the model receives, on every way in: the idle follow-up, a message steered mid-turn, one that missed the turn's last call, the first message of a resumed thread. A turn takes the content blocks, never a text projection; a new entry path gets a row. From 2026-09-05 to 11-27 an idle follow-up lost its pictures and every suite was green.</td><td><code>chat_message_content</code>, <code>_turn_input</code>, <code>steer_messages</code></td><td><code>tests/test_model_input_contract.py</code> (posts through the real route into a real loop and reads what the fake model was sent)</td></tr>
 <tr><td>A tool the provider runs inside its own call (Anthropic's <code>web_search</code>) is reported through the same hooks as Duct's, so its card, its transcript row and a session audit look the same on every provider.</td><td><code>_server_tool_traffic</code> in <code>_dispatch_updates</code></td><td><code>tests/test_stream_translation.py::test_a_provider_side_web_search_is_reported_like_ours</code></td></tr>
 <tr><td>A pause is a checkpointed <code>interrupt()</code> and survives a redeploy. Work before the interrupt is idempotent, because the node reruns on resume.</td><td><code>langgraph.types.interrupt</code>, <code>Command(resume=…)</code></td><td><code>tests/test_deepagents_harness.py</code></td></tr>
+<tr><td>The model a message is answered by is the one the composer names when it is sent. A moved dial, or a model changed in Settings, is resolved the way the session's first was and the runner builds its agent again on the same thread before the next turn. Never patched in place: the prompt, the search tool, the sub-agents, the fallback and the quota record all follow from the model. A turn in progress, and an answer to a card, finish on the model that began them. A choice with no key leaves the chat where it was. Until 2026-12-10 the dial moved and the model did not.</td><td><code>redial</code>, <code>arm</code> (<code>agents/core/dials.py</code>); <code>DeepSession(rebuild=…)</code></td><td><code>tests/test_dials.py</code> (every agent, through the real routes)</td></tr>
+<tr><td>A thread one provider began is readable by the next. A reply from another provider is sent as its words and its calls, without reasoning no other model can read; its call ids are made safe; and a model known to be blind is not handed an old picture. Claude to Claude is left alone: the API drops a block it cannot read.</td><td><code>portable_history</code> (<code>agents/core/lc.py</code>), in <code>session_middleware</code></td><td><code>tests/test_dials.py</code></td></tr>
+<tr><td>A session on the Future bridge shows one card at a time. It has one Future, and a model may call two pausing tools in one step: the second card used to replace the first's Future, so the first answer reached nobody. The second now waits for the first.</td><td><code>pause_lock</code> in <code>bridge_user_input</code> (<code>agents/core/session.py</code>)</td><td><code>tests/test_audit_v1_runner.py</code></td></tr>
 <tr><td>A writer survives the replay a cut run makes. A run continued from its checkpoint executes the in-flight tool call again, with the same call id; change sets and artifacts are keyed on it (one row per conversation and call, held by a partial unique index) and memories dedupe by content hash, so the second execution reads what the first wrote.</td><td><code>ToolCallBinder</code> (<code>deep_session.py</code>), <code>agents/core/tool_calls.py</code>, <code>change_set_for_tool_call</code>, <code>artifact_for_tool_call</code></td><td><code>tests/test_writer_idempotency.py</code>; <code>tests/test_deep_session.py</code> (the loop names the call to the tool)</td></tr>
 <tr><td>A thread is keyed on the conversation, never the session.</td><td>checkpointer <code>thread_id</code></td><td><a href="https://github.com/5hirish/duct/blob/main/backend/AGENTS.md"><code>backend/AGENTS.md</code></a></td></tr>
 <tr><td>Run status comes from the stream, in the recorder. A dead process's <code>running</code> rows are cancelled at the next boot.</td><td><code>ConversationRecorder</code>, <code>cancel_orphaned_runs</code></td><td><code>tests/test_conversation_run_status.py</code></td></tr>
@@ -458,7 +482,7 @@
 <tr><td><code>ModelFallbackMiddleware</code></td><td><code>session_middleware</code>, as <code>ClassifiedFallbackMiddleware</code></td><td>keep; classified since 2026-10-25</td></tr>
 <tr><td><code>ReportedRetryMiddleware</code> (ours)</td><td><code>session_middleware</code></td><td>keep: <code>ModelRetryMiddleware</code> has no per-attempt hook and ignores <code>Retry-After</code></td></tr>
 <tr><td><code>SteerMiddleware</code>, <code>SeenImagePruneMiddleware</code> (ours)</td><td><code>session_middleware</code></td><td>keep; no prebuilt equivalent</td></tr>
-<tr><td><code>deferred_tools</code>, <code>task_brief_middleware</code> (ours)</td><td>the insights chat, through <code>build_deep_session_agent(middleware=…)</code></td><td>new 2026-12-09. Outermost, so what they change about a call holds for every retry and fallback inside. A runner asks this layer's factories for them and imports no framework</td></tr>
+<tr><td><code>deferred_tools</code> (ours), and <code>task_brief_middleware</code> for insights</td><td>the insights and Content chats, through <code>build_deep_session_agent(middleware=…)</code></td><td>new 2026-12-09. Outermost, so what they change about a call holds for every retry and fallback inside. A runner asks this layer's factories for them and imports no framework</td></tr>
 <tr><td><code>AnthropicPromptCachingMiddleware</code></td><td>every graph</td><td>keep; measure a 1h TTL for idle chats</td></tr>
 <tr><td><code>TodoListMiddleware</code></td><td>content only</td><td>keep as measured</td></tr>
 <tr><td><code>FilesystemMiddleware</code></td><td>deep rung, no <code>execute</code></td><td>keep; never the shell</td></tr>
