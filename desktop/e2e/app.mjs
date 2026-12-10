@@ -189,7 +189,7 @@ export async function open(browser, path = "") {
   });
 }
 
-const composer = (browser) => browser.$("[data-composer] textarea");
+export const composer = (browser) => browser.$("[data-composer] textarea");
 
 /** Pick a tier in the composer, and move the thinking slider when a key for it
  *  is given. `names` is the model the panel has to promise before it counts. */
@@ -459,6 +459,21 @@ export async function shootWork(browser, dir, most = 8) {
     }
     last = shot;
   }
+}
+
+/** Put files in the composer, as its paperclip does: `[{ name, type, base64 }]`.
+ *  The system's own file dialog is outside the page, so it is stepped over. */
+export async function attach(browser, files) {
+  await browser.execute((files) => {
+    const bag = new DataTransfer();
+    for (const { name, type, base64 } of files) {
+      bag.items.add(new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], name, { type }));
+    }
+    const input = document.querySelector('[data-composer] input[type="file"]');
+    input.files = bag.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, files);
+  for (const { name } of files) await browser.$("[data-composer]").$(`aria/Remove ${name}`).waitForExist();
 }
 
 /** Type a message and send it. */

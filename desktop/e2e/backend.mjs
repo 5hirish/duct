@@ -8,7 +8,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, openSync, rmSync } from "node:fs";
+import { mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -47,7 +47,9 @@ export async function liveApi({ world = "" } = {}) {
   const python = join(cwd, ".venv/bin/python");
   const dir = mkdtempSync(join(tmpdir(), "duct-e2e-"));
   const file = join(dir, "duct.db");
-  const env = { ...process.env, DUCT_DATA_DIR: dir, DATABASE_URL: `sqlite:///${file}`, UPLOADS_DIR: join(dir, "uploads"), POSTHOG_API_KEY: "" };
+  // backend/.env.local holds the developer's own scheduler keys too, and a test must never post with them.
+  const sealed = JSON.parse(readFileSync(join(cwd, "tests/eval/sealed_env.json"), "utf8"));
+  const env = { ...process.env, ...sealed, DUCT_DATA_DIR: dir, DATABASE_URL: `sqlite:///${file}`, UPLOADS_DIR: join(dir, "uploads") };
   // Only a local install builds its own tables, and the server should run as
   // `make serve-backend` runs it, so the tables come first and on their own.
   execFileSync(python, ["-c", "from db.migrate import ensure_schema; ensure_schema()"], {
