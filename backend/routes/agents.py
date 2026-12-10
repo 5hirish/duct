@@ -246,6 +246,15 @@ async def _emit_to_queue(queue: asyncio.Queue, body: dict[str, Any]) -> None:
     await queue.put(body)
 
 
+# How long a live stream may say nothing before a ping proves it is still there.
+_PING_SECONDS = 15.0
+# And how soon after its last event one follows it. WebKit (the desktop app,
+# Safari) holds a small last piece of a response until more bytes arrive, so
+# without this the end of an answer, sometimes all of it, sat unseen until the
+# next ping: measured in the desktop window at up to 15 s on 2026-12-10.
+_FLUSH_SECONDS = 0.1
+
+
 async def _sse_stream(event_queue: asyncio.Queue, *, skip_through: int = 0) -> AsyncGenerator[str, None]:
     """Read from event_queue and yield SSE frames. Runs until sentinel None received.
 
@@ -255,12 +264,15 @@ async def _sse_stream(event_queue: asyncio.Queue, *, skip_through: int = 0) -> A
     show each finished reply twice. An event with no segment (emitted
     outside the recorder) is never skipped.
     """
+    wait = _PING_SECONDS
     while True:
         try:
-            payload = await asyncio.wait_for(event_queue.get(), timeout=15)
+            payload = await asyncio.wait_for(event_queue.get(), timeout=wait)
         except asyncio.TimeoutError:
+            wait = _PING_SECONDS
             yield ": ping\n\n"
             continue
+        wait = _FLUSH_SECONDS
         if payload is None:  # sentinel — session closed
             break
         segment = payload.get(SEGMENT_FIELD) if skip_through else None
