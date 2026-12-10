@@ -12,6 +12,9 @@ provider API keys. Design: `docs/engineering/2026-06-18-tauri-desktop-byo-keys-p
 - **A crash report with no frame names, E0463 on a dev build, "local backend
   stopped responding", a dev build that lost its keychain items:**
   `docs/engineering/desktop-debugging.md`.
+- **Checking a change in the real window** (the shell, the composer, moving a
+  chat between models): `docs/engineering/desktop-e2e.md`. Never add the `e2e`
+  feature to a default, a release or `build:dev`.
 - **Anything that stores a secret, or touches the bundle identifier, the
   signing identity or a keychain service name:**
   `docs/engineering/credential-storage.md`.
