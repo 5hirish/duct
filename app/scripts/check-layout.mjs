@@ -90,6 +90,9 @@ const WIDTHS = [
   { width: 3840, height: 2160 },
 ];
 const PX = 1; // sub-pixel rounding
+// How long the top bar gets to take a scrolled-away title over. It takes a
+// frame; the ceiling is for a runner's first page in a cold engine.
+const HANDOVER_MS = 3000;
 
 const build = mkdtempSync(join(tmpdir(), "duct-layout-"));
 writeFileSync(join(build, "insights-pause.json"), JSON.stringify(fixtures.insightsFrames()));
@@ -166,17 +169,27 @@ try {
           // rest, and the bar takes over once the title scrolls under it.
           if (m.barRepeatsTitle) fail(where, `the top bar repeats the page title "${m.titleText}" while it is on screen`);
           if (m.scrollable) {
+            // The app scrolls smoothly (styles/theme.css), and one read 250ms
+            // after a smooth scroll lands inside the glide, just as the title
+            // goes under the bar and before its observer has told the bar. The
+            // first WebKit page failed that way on main and on two branches
+            // while the same commit passed beside it. So the scroll is instant,
+            // and the bar gets HANDOVER_MS to take the title, not one look.
             await page.evaluate(() => {
               const h1 = document.querySelector('[data-slot="page-header"] h1');
-              window.scrollTo(0, h1.getBoundingClientRect().bottom + window.scrollY + 40);
+              window.scrollTo({ top: h1.getBoundingClientRect().bottom + window.scrollY + 40, behavior: "instant" });
             });
-            await page.waitForTimeout(250);
-            const handover = await page.evaluate(() => {
+            const read = () => page.evaluate(() => {
               const h1 = document.querySelector('[data-slot="page-header"] h1');
               const bar = document.querySelector(".app-header nav")?.textContent.trim() || "";
               return { hidden: h1.getBoundingClientRect().bottom <= 60, bar, title: h1.textContent.trim() };
             });
-            if (handover.hidden && !handover.bar.includes(handover.title)) {
+            const waiting = (s) => s.hidden && !s.bar.includes(s.title);
+            let handover = await read();
+            for (const end = Date.now() + HANDOVER_MS; waiting(handover) && Date.now() < end; handover = await read()) {
+              await page.waitForTimeout(50);
+            }
+            if (waiting(handover)) {
               fail(where, `scrolled past "${handover.title}", the top bar does not take the title over`);
             }
             await page.evaluate(() => window.scrollTo(0, 0));
