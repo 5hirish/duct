@@ -152,5 +152,10 @@ jobs:
             if ($run.ExitCode) { throw "the installer ended with $($run.ExitCode)" }
             node desktop/scripts/check-editor.mjs $dir
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            Set-Content (Join-Path $dir 'duct-engine.exe') 'an old engine'
+            if ($round -eq 2) { break }
+            # Windows can hold a program for a moment after it ends.
+            for ($try = 1; $try -le 10; $try++) {
+              try { Set-Content (Join-Path $dir 'duct-engine.exe') 'an old engine'; break }
+              catch { if ($try -eq 10) { throw }; Start-Sleep -Seconds 2 }
+            }
           }
