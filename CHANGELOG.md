@@ -24,8 +24,22 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Fixed
+
+- **Duct hears the buttons on a changes card.** Apply a change and it carries
+  on from there by itself; reject one and it knows when you next write. Before,
+  it found out only from your next message, so you had to type "applied".
+- **Connecting Tag Manager asks for the permission a publish needs.** Tag
+  Manager publishes a saved version, and saving a draft as a version takes its
+  own permission, which Duct never asked for. Connecting now asks for it too.
+  If you connected Tag Manager before, reconnect it once before publishing
+  from Duct; staging a tag and rolling a publish back need nothing new.
+
 ### Changed
 
+- **The chat has no header any more.** The bar above it named the page, the
+  mode and a state that nearly always read "Ready". Now the chat says what is
+  happening only while something is: working, reconnecting, or waiting for you.
 - **Duct is now licensed under the GNU AGPL-3.0** (#693). It stays open
   source: use it, change it and run it, commercially too. What is new is that
   anyone who runs a changed Duct as a service for others publishes their
@@ -33,6 +47,11 @@ published without one. The same script, with no arguments, holds
   and the `getduct` CLI 0.1.1, stays MIT for good.
   Contributions now come with a grant that lets the maintainer relicense
   them, described in `CONTRIBUTING.md`.
+- **The privacy policy and the connect dialog say exactly what each Google
+  permission is used for.** The policy now names the short list of reversible
+  changes a project owner can let apply without a click, and no longer
+  describes a Tag Manager audit Duct does not run. The Analytics permission
+  note lists audiences and Google Ads links beside key events.
 
 ## [0.8.1] — 2026-12-06
 

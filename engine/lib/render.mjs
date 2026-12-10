@@ -250,7 +250,7 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     const screenPic = `crop=${crop[0]}:${crop[1]}:${crop[2]}:${crop[3]},${zoom ? zoom.filter : `scale=${pic[0]}:${pic[1]}:flags=lanczos`},setsar=1`;
 
     const camLayer = lay.camera;
-    // The webcam is either a crop of this source's picture (OBS canvas) or its own file (Recordly).
+    // The webcam is either a crop of this source's picture (OBS canvas) or its own file.
     const camFile = camLayer && !camLayer.source ? src.camera : null;
     const camOn = camLayer && (camLayer.source ? camLayer.source === p.source : Boolean(camFile));
     const camSeg = camOn ? segmentAt(segs.camera, mid) : null;

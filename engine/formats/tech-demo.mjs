@@ -6,7 +6,8 @@
 //   the next part zoomed on the same thing and ease out), with the style's join sound.
 // - Long waits (an agent thinking, a page loading) played sped up and muted under the style's
 //   fast-forward cue, with its fast-forward sounds.
-// - Recordly's own auto-zooms (lib/recordly.mjs), minus any that start inside a wait.
+// - Each part's zooms (at clicks, from the recorder's click track or written by hand), minus any that
+//   start inside a wait.
 // - An optional verbal-tic supercut with the style's word-count cue and sting, and the camera on "gag".
 // - Music beds from the style's playlist, back to back with crossfades, stopped for every gag.
 //
@@ -15,7 +16,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { loadRecordlyZooms } from "../lib/recordly.mjs";
 import { layoutRanges } from "../lib/timeline.mjs";
 import { loadStyle } from "../lib/style.mjs";
 
@@ -42,7 +42,8 @@ export function renderCue(composition, variables, out) {
  * Build the edit. `ep`:
  *   title, style ("sky-card"), out (cue folder, e.g. "out/0004/cues"), fixes (on top of the parts'),
  *   parts:   [{ id, cut: "public/0004/part1/edit.json", source: { path, crop, aspect, audioStream, transcript, camera },
- *              recordly: { project, width, height } }],
+ *              screen: { width, height }, zooms }],                 (zooms: a list, or a JSON file of one, in
+ *                                                                   lib/timeline.mjs's shape with `at.t` in source seconds)
  *   waits:   [{ source, start, end, caption }]                     (source seconds, cut out by the part's cuts.json)
  *   join:    { from, near, cutAt, to, focus: [fx, fy], scale }    (the zoom-cut between two parts)
  *   supercut:{ file, word, count, line1, line2, under: { source, t } }   (clips: [{ source, start, end, at }], total)
@@ -116,19 +117,17 @@ export function techDemo(ep) {
     fill(t, superStart);
   }
 
-  // Zooms: Recordly's, minus those inside a wait; then the join.
+  // Zooms: each part's own, minus those inside a wait; then the join.
   const inWait = (z) => waits.some((w) => z.at.source === w.source && z.at.t > w.start - 1 && z.at.t < w.end + 1);
-  const zooms = ep.parts
-    .filter((p) => p.recordly)
-    .flatMap((p) => loadRecordlyZooms(p.recordly.project, { source: p.id, width: p.recordly.width, height: p.recordly.height }))
-    .filter((z) => !inWait(z));
+  const zoomsOf = (p) => (typeof p.zooms === "string" ? read(p.zooms) : p.zooms ?? []).map((z) => ({ ...z, at: { ...z.at, source: p.id } }));
+  const zooms = ep.parts.flatMap(zoomsOf).filter((z) => !inWait(z));
   let joinAt = null;
   if (ep.join) {
     const j = ep.join;
     const held = zooms.find((z) => z.at.source === j.from && Math.abs(z.at.t - j.near) < 0.3);
-    if (held) Object.assign(held, { dur: r3(j.cutAt - (held.at.t - held.lead) + 0.6), only: j.from, note: `${held.note} (held to the join)` });
+    if (held) Object.assign(held, { dur: r3(j.cutAt - (held.at.t - (held.lead ?? 0)) + 0.6), only: j.from, note: `${held.note} (held to the join)` });
     joinAt = outSec(firstOf[j.to]);
-    const { width: W, height: H } = ep.parts.find((p) => p.id === j.to).recordly;
+    const { width: W, height: H } = ep.parts.find((p) => p.id === j.to).screen;
     const w = Math.round(W / j.scale);
     const h = Math.round(H / j.scale);
     const [fx, fy] = [j.focus[0] * W, j.focus[1] * H];

@@ -13,7 +13,7 @@
 //              "transcript": "public/0004/transcript.json" },
 //     "p1": { "path": "public/0004/raw/part1-screen.mp4",
 //             "camera": { "path": "public/0004/raw/part1-cam.mp4", "offset": 0 } }   // webcam recorded as its
-//   },                                          // own file (Recordly): a camera layer with no `source` uses it
+//   },                                          // own file: a camera layer with no `source` uses it
 //   "ranges": [ { "source": "obs", "start": 12.3, "end": 45.6, "speed": 1, "note": "intro" } ],
 //                                               // "mute": true silences a range's voice (a sped-up wait)
 //   "camera": { ... }, "screen": { ... }, "background": { ... }, "layout": [ ... ]

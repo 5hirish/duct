@@ -135,6 +135,12 @@ class AgentEvent(StrEnum):
     # "queued" mark on that row can come off.
     USER_INPUT_CONSUMED = "user_input_consumed"
 
+    # A turn nobody typed has begun: the person approved a card while the agent
+    # was idle, or something they sent missed the last turn. The client has no
+    # send of its own to mark the thread as working, so this is that mark. The
+    # turn ends like any other, on its stop event.
+    TURN_STARTED = "turn_started"
+
 
 class EventKind(StrEnum):
     """Persisted conversation-event categories — the ``kind`` column on
@@ -370,6 +376,7 @@ AG_UI_EVENT: dict[AgentEvent, str] = {
     AgentEvent.CONTEXT_COMPACTING:    "Custom",
     AgentEvent.CONTEXT_COMPACTED:     "Custom",
     AgentEvent.USER_INPUT_CONSUMED:   "Custom",
+    AgentEvent.TURN_STARTED:          "Custom",
 }
 
 # Persisted conversation kinds → AG-UI. Only the tool kinds have real analogues;

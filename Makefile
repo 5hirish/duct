@@ -45,12 +45,19 @@ setup-desktop: ## Install desktop dependencies (npm + Cargo)
 # Checks — these mirror .github/workflows/*.yml
 # ---------------------------------------------------------------------------
 
+# CI has no backend/.env.local, and the offline suite must not need one. With
+# a developer's keys loaded, a test that encrypts a credential passes here and
+# fails in CI (#711, 2026-12-08), and a test of "no key" fails here and passes
+# there. So the gate runs with no env file, as CI does. A live test still reads
+# the keys: run it with plain `poetry run pytest -m live`.
+NO_ENV_FILE := DUCT_ENV_FILE=/dev/null
+
 check: check-backend check-app check-site check-desktop check-security check-docs check-cli check-engine ## Run every check CI runs
 	@echo "\n✅ all checks passed"
 
 check-backend: ## Ruff + pytest + rendered prompts (mirrors backend.yml and prompts.yml)
 	cd backend && poetry run ruff check server.py agents models routes service tests utils
-	cd backend && poetry run pytest -q -m "not live" tests
+	cd backend && $(NO_ENV_FILE) poetry run pytest -q -m "not live" tests
 	# Mirrors prompts.yml. Unlike check-migrations this needs nothing a laptop
 	# lacks, so it belongs in the local gate rather than beside it.
 	cd backend && poetry run python scripts/dump_prompts.py --check
@@ -119,7 +126,7 @@ check-docs: ## Every doc is a dated record or a reference with a current Updated
 # ---------------------------------------------------------------------------
 
 test: ## Backend tests only — the fastest useful signal
-	cd backend && poetry run pytest -q -m "not live" tests
+	cd backend && $(NO_ENV_FILE) poetry run pytest -q -m "not live" tests
 
 # Regenerate after ANY prompt change. `prompts.yml` runs the --check form on a
 # pull request that touches a prompt, so skipping this shows up in review

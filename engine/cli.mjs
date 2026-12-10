@@ -33,7 +33,7 @@ const USAGE = `Usage:
   drift <still.jpg> --out loop.mp4       (a style's slow background loop)
   align <media> --transcript <t.json> [--out file] [--precision compressed|full] [--model-dir dir]
                                                      (real word edges, same word indices; ALIGN_PYTHON picks the Python)
-  cursor <screen.mp4> --telemetry <x.cursor.json> --out <file> [--scale 1]   (draw the pointer from Recordly's cursor data)
+  cursor <screen.mp4> --telemetry <x.cursor.json> --out <file> [--scale 1]   (draw the pointer from the recording's cursor data)
   cut <cuts.json> --edit <edit.json>     (writes ranges into edit.json, cut.md and chapters.txt beside cuts.json)
   blur-bg <camera clip> --out <file> [--sigma 18]   (blur behind the person; MATTE_PYTHON picks the Python)
   retime <edit.json> --source <id> [--out file]

@@ -1,8 +1,8 @@
 // Cursor bake: draw the mouse pointer into a screen recording from the recorder's cursor telemetry.
 //
-// Recordly records the screen without the system cursor and keeps the pointer as data next to the video
+// Some recorders save the screen without the system cursor and keep the pointer as data next to the video
 // (`<recording>.mp4.cursor.json`: { samples: [{ timeMs, cx, cy, interactionType, cursorType }] }, cx/cy as
-// fractions of the frame). Its editor draws a large, smoothed cursor and a click spotlight at export. This
+// fractions of the frame). Their editors draw a large, smoothed cursor and a click spotlight at export. This
 // does the same in one ffmpeg pass: the samples are spring-smoothed onto the output frame grid, written as
 // `sendcmd` commands that move sprite overlays (arrow, I-beam, click spotlight), and the result replaces the
 // raw recording as the edit's source. Sprites: engine/cursor/ (make_sprites.py).
@@ -17,7 +17,7 @@ const s1 = (x) => Math.round(x);
 
 /**
  * Cursor state per output frame: position (source px, spring-smoothed), sprite and click spotlight opacity.
- * Pure. `stiffness` in 1/s² (critically damped); 900 trails the hand by ~60 ms like Recordly's default.
+ * Pure. `stiffness` in 1/s² (critically damped); 900 trails the hand by ~60 ms.
  */
 export function cursorTrack(samples, { width, height, fps = 60, duration, stiffness = 900, clickSec = 0.45 }) {
   const n = Math.round(duration * fps);

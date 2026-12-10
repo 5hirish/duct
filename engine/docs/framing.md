@@ -1,6 +1,6 @@
-# Framing: screen, talking head and Recordly
+# Framing: screen, talking head, pointer and zooms
 
-Where the screen and the webcam sit, how they move, and how a Recordly capture keeps its look. Back to the [engine README](../README.md).
+Where the screen and the webcam sit, how they move, and how a recording that keeps the pointer apart gets it back. Back to the [engine README](../README.md).
 
 ## Screen and talking head
 
@@ -42,7 +42,7 @@ border, shadow and opacity. Full schema and examples: the header of `lib/layout.
 | Remove the camera background | `"removeBg": true` on a camera state (see below). Borders and shadows are off for cutouts |
 | Hide or bring back the camera | `"camera": "hidden"` (fades) / any visible state |
 | Branded backdrop | `background`: `color`, `image` or `video` (looped) |
-| Webcam recorded as its own file (Recordly) | `"camera": { "path": ..., "offset": 0 }` on each source, and a camera layer with no `source`; each piece uses its own source's camera file |
+| Webcam recorded as its own file | `"camera": { "path": ..., "offset": 0 }` on each source, and a camera layer with no `source`; each piece uses its own source's camera file |
 | Selfie view, light and colour | `"mirror": true`, `"filter": "eq=gamma=1.15"` on the camera layer |
 | A wait sped up with no voice | a range with `"speed": 12, "mute": true` (Ep 0004's fast-forwards) |
 
@@ -62,17 +62,17 @@ Keys switch at the anchor and ease with smoothstep. Keep keys at least `ease` ap
 0.3 s per frame at 1080p during its transition (measured on 4 CPU cores), so a 0.5 s transition costs a
 few seconds, and batches are cached, so it is paid once.
 
-## Recordly recordings
+## Recordings that keep the pointer apart
 
-Recordly keeps the screen, the webcam and the pointer apart, and its editor adds the rest at export. The
-engine does the same from the raw files, so an episode cut here keeps the Recordly look:
+Some recorders save the screen without the system cursor and keep the pointer, the clicks and the webcam
+as separate files. The engine puts them back from the raw files:
 
-| Recordly does | Here |
+| The recording keeps | Here |
 |---|---|
-| Draws a big, smoothed cursor and a click spotlight | `edit cursor <screen.mp4> --telemetry <screen.mp4.cursor.json> --out <file>` bakes it in (sprites in `cursor/`) |
-| Zooms in at clicks and follows the cursor | `loadRecordlyZooms()` (`lib/recordly.mjs`) turns the project's zoom regions into `zooms`, with its depth scale, timing and dead-zone follow, read from its editor code |
-| Screen as a card on a wallpaper | `"aspect": "keep"` on the source, a screen state with `radius` and `shadow`, a `background` video |
-| Webcam as its own file | `camera` on the source (see the table above) |
+| The pointer as data | `edit cursor <screen.mp4> --telemetry <screen.mp4.cursor.json> --out <file>` draws a big, smoothed cursor and a click spotlight (sprites in `cursor/`) |
+| Where the clicks were | `zooms` on the edit (`lib/timeline.mjs`'s shape); the tech-demo format takes them per part |
+| A screen to sit on a wallpaper | `"aspect": "keep"` on the source, a screen state with `radius` and `shadow`, a `background` video |
+| The webcam as its own file | `camera` on the source (see the table above) |
 
 Zooms run through `zoompan`: a per-frame `scale` followed by `crop` always cut the top-left corner, because
 `crop` reads its input size once. Every layout transition renders in an ffmpeg process of its own: inside a

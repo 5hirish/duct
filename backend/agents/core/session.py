@@ -31,6 +31,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Protocol
 
 from agents.core.events import AgentEvent
@@ -106,6 +107,10 @@ class BaseAgentSession:
     # The folders the agent was last told about, so a turn announces a change
     # once rather than on every message.
     folders_announced: tuple = ()
+    # A decision made on one of this chat's cards that the agent has not read,
+    # and the time of the last one it has (agents/core/decisions.py).
+    decision_news: str = ""
+    decisions_read_at: datetime | None = None
 
 
 CLIENT_MESSAGE_ID = "client_message_id"
@@ -141,6 +146,22 @@ def register_session(session: BaseAgentSession) -> BaseAgentSession:
         session.last_activity = session.created_at
     _sessions[session.session_id] = session
     return session
+
+
+def latest_session_for(conversation_id: Any, user_id: Any) -> BaseAgentSession | None:
+    """This person's live session on a conversation, or None.
+
+    The most recently active one when two tabs hold the same thread: they share
+    a checkpoint, so only one may be given something to say.
+    """
+    if conversation_id is None or user_id is None:
+        return None
+    found = [
+        s for s in list(_sessions.values())
+        if str(getattr(s, "conversation_id", None)) == str(conversation_id)
+        and str(getattr(s, "user_id", None)) == str(user_id)
+    ]
+    return max(found, key=lambda s: s.last_activity, default=None)
 
 
 def live_session_count(user_id: Any) -> int:
