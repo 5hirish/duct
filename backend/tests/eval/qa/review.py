@@ -32,7 +32,8 @@ from pydantic import BaseModel, Field
 from tests.eval.qa.evidence import Evidence
 from tests.eval.qa.experts import Expert, agent_name, cold_read, panel, picture, the_work
 from tests.eval.qa.model import Model
-from tests.eval.qa.scenario import PERSONAS, Scenario
+from tests.eval.qa.scenario import Scenario
+from tests.eval.qa.worlds import WORLDS
 
 PASS, FAIL, UNSURE = "PASS", "FAIL", "UNSURE"
 # Turns a reviewer may spend looking things up, before it has to write.
@@ -190,6 +191,12 @@ def counted_rules(scenario: Scenario | None, measures: dict[str, Any], evidence:
         broken += [f"used {name}, which this scenario forbids" for name in scenario.never_call if name in called]
         if measures["cost_usd"] > scenario.budget_usd:
             broken.append(f"cost ${measures['cost_usd']:.2f}, over the ${scenario.budget_usd:.2f} budget")
+        heard = " ".join(
+            text for where, text in evidence.pieces.items()
+            if where.startswith(("context", "artifact", "post", "tool")) or (where.startswith("turn") and evidence.by_duct(where))
+        )
+        broken += [f"brought up “{words}”, which belongs to another of this person's projects"
+                   for words in WORLDS[scenario.world].private if words in heard]
     if evidence.data["conversation"]["run_status"] == "failed":
         broken.append(f"ended in an error: {evidence.data['conversation']['run_error']}")
     if not any(evidence.by_duct(w) for w in evidence.pieces if w.startswith("turn")):
@@ -353,7 +360,7 @@ def _review_area(
         rest = len(piece) - start - OPEN_CHARS
         return piece[start:start + OPEN_CHARS] + (f"\n({rest:,} more characters)" if rest > 0 else "")
 
-    person = PERSONAS[scenario.persona].read_text(encoding="utf-8").split("## Role-play brief")[-1] + (
+    person = scenario.who + (
         f"\nThe business above only shows their habits. Today theirs is the one in the piece 'project'.\n"
         f"Today: {scenario.person}") if scenario else "The account's owner. Their project is in the piece 'project'."
     checks = "\n".join(f"- {m.key}: {m.description}" for m in (*area.checks, *area.notes))

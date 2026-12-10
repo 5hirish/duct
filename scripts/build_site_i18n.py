@@ -64,7 +64,7 @@ LOCALES: dict[str, str] = {"es": "es", "pt-br": "pt-BR", "de": "de", "ja": "ja",
 #: scripts/build_integrations.py and translated here like any other page.
 SOURCE_GLOBS = ("*.html", "tools/*.html", "integrations/*.html", "partials/*.html")
 EXCLUDE = {"404.html"}  # Pages serves one 404 for every miss, so a localised copy is unreachable
-JS_SOURCES = ("assets/duct.js", "assets/duct-download.js", "assets/tool-validation.js")
+JS_SOURCES = ("assets/duct.js", "assets/duct-download.js", "assets/tool-validation.js", "assets/home-film.js")
 
 INLINE = {
     "a", "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "dfn", "em", "i", "kbd",

@@ -61,9 +61,6 @@ const RULES = [
       // Google's brand spec for the sign-in button. The review calls this out
       // as the one legitimate colour island in the tree.
       ["components/GoogleSignInButton.jsx", "Google's published button spec"],
-      // The generated audit report declares itself a light document (see the
-      // token block at its root); its palette is print, not app chrome.
-      ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       // The preview route's job is to show what the tokens resolve to, which
       // means naming colours that are not tokens.
       ["app/preview/system.jsx", "renders the palette itself"],
@@ -77,7 +74,6 @@ const RULES = [
     re: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/g,
     allow: new Map([
       ["components/GoogleSignInButton.jsx", "Google's published button spec"],
-      ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       ["components/workspace/CodeBlock.jsx", "the editor chrome is dark in both themes, deliberately"],
       ["app/preview/system.jsx", "renders the palette itself"],
       ["app/preview/TokenSheet.jsx", "renders the palette itself"],
@@ -89,7 +85,6 @@ const RULES = [
       // before any stylesheet exists, so they cannot be a custom property.
       ["app/layout.js", "themeColor meta — read before CSS loads"],
       ["app/manifest.js", "PWA manifest — read by the OS, not the page"],
-      ["app/(public)/layout.jsx", "themeColor meta — read before CSS loads"],
       ["app/(start)/layout.jsx", "themeColor meta — read before CSS loads"],
       // Colours that are content rather than chrome: the user's own brand
       // palette, and the previews of what a slide style looks like.
@@ -165,7 +160,6 @@ const RULES = [
       ["app/not-found.js", "outside the app shell"],
       ["app/(auth)", "the front door has its own composition"],
       ["app/(start)", "onboarding has its own composition"],
-      ["app/(public)", "a public marketing page"],
       ["app/invite", "signed-out landing page"],
       ["components/settings/AgentConsent.jsx", "the agent sign-in page, signed out and outside the app shell like app/invite"],
       ["app/preview", "the preview harness"],
@@ -238,12 +232,10 @@ const RULES = [
       ["components/ui/sheet.tsx", "overlay sized against the window"],
       ["components/ui/alert-dialog.tsx", "overlay sized against the window"],
       ["components/audit/ShareReport.jsx", "dialog sized against the window"],
-      ["components/audit/ExecutionOffer.jsx", "the audit document's own modal"],
       ["components/commands/CommandPaletteTrigger.jsx", "hides the trigger's label on phones"],
       ["app/(app)/execute/page.jsx", "dialog sized against the window"],
       ["app/(auth)", "the sign-in split is a device concern"],
       ["app/(start)", "the onboarding split is a device concern"],
-      ["app/(public)", "a public marketing page, sized against the window"],
       ["app/preview", "the preview harness sizes frames to devices on purpose"],
       ["components/onboarding", "the onboarding split is a device concern"],
       ["components/ui/breadcrumb.tsx", "primitive, rendered in chrome as well as content"],

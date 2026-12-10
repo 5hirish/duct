@@ -2,6 +2,7 @@
 // was made, and its verdict is the test's.
 //
 //   SCENARIO=insights-fewer-visitors npm --prefix desktop run e2e:qa
+//   SCREEN=canvas SCENARIO=insights-fewer-visitors ...   the same chat, begun on the canvas
 //
 // Minutes and real money (docs/engineering/qa-agent.md), so one scenario at a
 // time and only when asked. `make qa` holds the same conversation without a
@@ -12,7 +13,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before } from "node:test";
-import { answerCard, check, decide, measureWork, open, openApp, rested, say, shootWork } from "./app.mjs";
+import { answerCard, attach, check, composer, decide, measureWork, open, openApp, rested, say, shootWork } from "./app.mjs";
 import { liveApi, qaAgent } from "./backend.mjs";
 
 const name = process.env.SCENARIO;
@@ -36,12 +37,29 @@ after(async () => {
   rmSync(shots, { recursive: true, force: true });
 });
 
+assert(!scenario.otherProjects, `${name} needs projects this window has no way to fill in. Use make qa.`);
+const files = scenario.files.length > 0;
+const canvas = process.env.SCREEN === "canvas";
+assert(!canvas || (scenario.agent === "insights" && !files), "The canvas begins an insights chat, and takes no files.");
+
+// True when the person speaks only once the agent has shown its work.
 const start = {
-  insights: (browser, project) =>
-    open(browser, `/insights/session?project=${project.id}&q=${encodeURIComponent(scenario.opening)}`),
+  insights: async (browser, project) => {
+    if (canvas) {
+      await open(browser, `/canvas?project=${project.id}`);
+      const box = browser.$('textarea[aria-label="What should this session get done?"]');
+      await box.waitForDisplayed();
+      await box.setValue(scenario.opening);
+      await browser.$("button=Start").click();
+      return false;
+    }
+    const asked = files ? "" : `&q=${encodeURIComponent(scenario.opening)}`;
+    await open(browser, `/insights/session?project=${project.id}${asked}`);
+    return false;
+  },
   content: async (browser, project) => {
-    await open(browser, `/content/posts/${api.post(project.id, scenario.opening)}`);
-    return true;
+    await open(browser, `/content/posts/${api.post(project.id, files ? "" : scenario.opening)}`);
+    return !files;
   },
   audit: async (browser, project) => {
     const id = await browser.execute((project, url) => {
@@ -57,6 +75,11 @@ const start = {
 check(name, () => app, async (t) => {
   const { browser, project } = app;
   const waits = await start[scenario.agent](browser, project);
+  if (files) {
+    await composer(browser).waitForEnabled();
+    await attach(browser, scenario.files);
+    await say(browser, scenario.opening);
+  }
   let chat;
   // It has answered when it says something, or stops behind a card.
   const answered = async (from) => (await api.paused(chat)).length > 0

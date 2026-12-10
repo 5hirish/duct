@@ -84,14 +84,6 @@ UNGATED: dict[str, str] = {
     # requires a JWT.
     "GET /api/oauth/requests/{request_code}": "consent preview; the request code is the credential",
     "POST /api/oauth/requests/{request_code}/deny": "declining grants nothing; the request code is the credential",
-    # Lead magnet capture. Deliberately public rather than API-key gated: these
-    # are hit from the marketing site by people with no account at all. Every
-    # one sits behind the router's per-address limit.
-    "GET /api/lead-magnet/check-url": "public; SSRF-checked, per-address limit",
-    "POST /api/lead-magnet/execution-interest": "public; the lead token is the credential",
-    "POST /api/lead-magnet/report": "public; the lead token is the credential",
-    "POST /api/lead-magnet/submit": "public; Turnstile-gated",
-    "POST /api/lead-magnet/validate": "public; the lead token is the credential",
 }
 
 

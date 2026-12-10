@@ -441,8 +441,10 @@ async def _propose(
     payload["next_step"] = (
         "Applied automatically — report the per-change results to the user."
         if auto_applied
-        else "Waiting for the user's approval in the review card. Tell them what you "
-             "proposed and why, then continue. Do not poll: you are told what they decide."
+        else "Waiting for the user's approval in the review card; nothing has changed yet, so do "
+             "not say or remember that it has. Tell them what you proposed and why, then "
+             "continue. The card's button is the only approval: never ask for a yes in chat or "
+             "with a question. Do not poll: you are told what they decide."
     )
     return payload
 

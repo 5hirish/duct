@@ -4,6 +4,8 @@
     make qa                                     # the scenarios there are
     make qa SCENARIO=insights-fewer-visitors         # talk to the agent, review it
     make qa REVIEW=<conversation id>            # review a chat you already had
+    make qa RECORDING=talking-to-camera         # score the Editor's cuts on a recording
+    make qa DRAFT="an owner asks if ..."        # write a scenario, for you to read first
 
 Costs real money on the provider keys in ``backend/.env.local``, a few cents
 to about a dollar a scenario, so nothing runs it for you: pull it out when a
@@ -26,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 from uuid import UUID
 
@@ -36,12 +39,13 @@ EXIT = {"PASS": 0, "FAIL": 1, "UNSURE": 2}
 
 
 def throwaway() -> None:
-    """Point this process at a new, empty database. Before any import that
-    reads the settings: ``.env.local`` names a real one."""
+    """Point this process at a new, empty database, and shut the doors out of
+    it. Before any import that reads the settings: ``.env.local`` names a real
+    database, and holds the developer's own scheduler keys, which a made-up
+    customer's "publish" would post through. The model keys stay."""
     scratch = Path(tempfile.mkdtemp(prefix="duct-qa-"))
-    os.environ |= {
+    os.environ |= json.loads((ROOT / "tests/eval/sealed_env.json").read_text(encoding="utf-8")) | {
         "DATABASE_URL": f"sqlite:///{scratch / 'qa.db'}", "DUCT_DATA_DIR": str(scratch), "UPLOADS_DIR": str(scratch / "uploads"),
-        "POSTHOG_API_KEY": "",
     }
     # Only a local install builds its own tables, and the server should run as
     # it does for anyone else, so they are built by a process of their own.
@@ -61,6 +65,8 @@ def run(args: argparse.Namespace) -> int:
     from tests.eval.qa.tester import next_turn
 
     scenario, model = load(args.scenario), Model(args.model)
+    if args.uses:
+        scenario = replace(scenario, uses=args.uses)
     print(f"{scenario.title}\n\nPERSON: {scenario.opening}", flush=True)
     with serve(scenario.world) as base:
         chat = Chat(base, scenario, tier=args.tier)
@@ -92,7 +98,8 @@ def judge(
 
     measured = shots[0].parent / "measured.json" if shots else None
     screen = json.loads(measured.read_text(encoding="utf-8")) if measured and measured.exists() else {}
-    evidence = Evidence(bundle(conversation) | {"person": notes, "screen": screen})
+    evidence = Evidence(bundle(conversation) | {
+        "person": notes, "screen": screen, "files": list(scenario.files) if scenario else []})
     folder = Path(out) if out else folder_for(scenario.name if scenario else str(conversation)[:8])
     evidence.save(folder)
     for shot in shots:
@@ -144,7 +151,36 @@ def next_(args: argparse.Namespace) -> int:
     return 0
 
 
+def cuts(args: argparse.Namespace) -> int:
+    """Editor Studio has no chat: its cut list is scored against an answer key."""
+    import asyncio
+
+    from agents.editor.schema import CutLevel
+    from tests.eval.qa.model import Model
+    from tests.eval.qa.recordings import run as cut
+
+    rows, found = asyncio.run(cut(args.recording, CutLevel(args.level), Model(args.model).llm))
+    for right, stretch, share in rows:
+        print(f"{'ok   ' if right else 'WRONG'} {stretch.do:<5} {share:>4.0%} cut  {stretch.says}"
+              + (f"  ({stretch.why})" if stretch.why and not right else ""))
+    wrong = sum(not right for right, *_ in rows)
+    print(f"\n{len(rows) - wrong} of {len(rows)} stretches right at {args.level}. Cuts: "
+          + "; ".join(f"“{c['text']}” ({c['why']})" for c in found["cuts"]))
+    return EXIT["FAIL" if wrong else "PASS"]
+
+
+def draft_(args: argparse.Namespace) -> int:
+    from tests.eval.qa.draft import draft
+    from tests.eval.qa.model import Model
+
+    path = draft(Model(args.model), args.idea)
+    print(f"{path.read_text(encoding='utf-8')}\nWritten to {path.relative_to(ROOT)}. Read it and change what is unfair, then:\n"
+          f"make qa SCENARIO={path.stem}")
+    return 0
+
+
 def describe(args: argparse.Namespace) -> int:
+    from tests.eval.qa.files import carried
     from tests.eval.qa.scenario import load
     from tests.eval.qa.worlds import WORLDS
 
@@ -152,7 +188,8 @@ def describe(args: argparse.Namespace) -> int:
     print(json.dumps({
         "agent": scenario.agent, "agentType": scenario.agent_type, "opening": scenario.opening, "url": scenario.url,
         "channel": scenario.channel, "maxTurns": scenario.max_turns, "world": scenario.world,
-        "project": WORLDS[scenario.world].project,
+        "files": [carried(name) for name in scenario.files],
+        "project": WORLDS[scenario.world].project, "otherProjects": len(WORLDS[scenario.world].others),
     }))
     return 0
 
@@ -173,12 +210,14 @@ def serve_(args: argparse.Namespace) -> int:
 
 
 def list_(_args: argparse.Namespace) -> int:
+    from tests.eval.qa.recordings import names as recordings
     from tests.eval.qa.scenario import load, names
 
     for name in names():
         scenario = load(name)
         print(f"{name:<30} {scenario.agent:<9} {scenario.title}")
     print("\nRun one with: make qa SCENARIO=<name>")
+    print(f"Recordings for the Editor, make qa RECORDING=<name>: {', '.join(recordings())}")
     return 0
 
 
@@ -197,6 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     command("list", list_)
     sub = command("run", run, "scenario")
     sub.add_argument("--tier", default="", help="heavy | standard | light, for the agent under test")
+    sub.add_argument("--uses", default="", help="zoomed | keyboard | dyslexic | interrupted, over the persona")
     sub.add_argument("--out", default="")
     sub = command("review", review_chat, "conversation")
     sub.add_argument("--scenario", default="")
@@ -209,6 +249,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("--notes", required=True)
     sub.add_argument("--last", action="store_true")
     sub.add_argument("--window", default="", help="a picture of the app as they see it")
+    sub = command("cuts", cuts, "recording")
+    sub.add_argument("--level", default="medium", help="light | medium | heavy")
+    command("draft", draft_, "idea")
     command("describe", describe, "scenario")
     sub = command("serve", serve_)
     sub.add_argument("--world", default="solo")

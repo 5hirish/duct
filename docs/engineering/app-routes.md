@@ -9,8 +9,8 @@ and not repeated.
 
 **At a glance**
 
-- Four route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
-  the signed-in shell, `(public)` the token-gated lead-magnet audit.
+- Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
+  the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
   `authorize/`, `open/audit/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
@@ -58,11 +58,16 @@ celebration (`TesseraBurst`) is made of them. Design and phases:
 
 ## The front door (`(auth)/`)
 
-A landing page before it is a login page. The decisions, including what was
-cut on purpose, are in the headers of `components/onboarding/FrontDoor.jsx`
-(the offer half) and `app/(auth)/page.js` (the sign-in half);
-`styles/signin.css` explains the one-row field. `(auth)/desktop-auth` relays
-the desktop app's browser OAuth codes back to the shell.
+A landing page before it is a login page, on the same two columns as
+`/start`: the story on the left (`components/onboarding/Threshold.jsx`), the
+stage on the right, so pressing "Check my site" changes only the stage. The
+stage holds the offer first (`FrontDoor.jsx`: an address and the page's one
+filled button), then the sign-in card (`SignInCard.jsx`). An ended session
+puts the card first. Below 64rem the story column goes and the stage is the
+page. The decisions, including what was cut on purpose, are in those three
+headers and `app/(auth)/page.js`; `styles/signin.css` explains the one-row
+field. `(auth)/desktop-auth` relays the desktop app's browser OAuth codes back
+to the shell.
 
 The onboarding sign-in bundle (`sources=onboarding`: Search Console and
 Analytics read scopes in the same consent) is armed only by the connector
