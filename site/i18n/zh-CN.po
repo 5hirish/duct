@@ -10060,7 +10060,7 @@ msgstr "Duct 工作原理 →"
 msgid "How long a typical customer stays — use 1 ÷ churn rate if unsure"
 msgstr "典型客户的留存时长——如果不确定，请使用 1 ÷ 流失率"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "Is my data sent anywhere?"
 msgstr "我的数据会被发送到别处吗？"
 
@@ -10094,7 +10094,7 @@ msgstr "每月新客户数"
 msgid "More free calculators"
 msgstr "更多免费计算器"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "No. The math runs in your browser. Nothing is sent or stored."
 msgstr "不会。计算直接在你的浏览器中运行。不会发送或存储任何数据。"
 
@@ -10166,7 +10166,7 @@ msgstr "这意味着什么"
 msgid "Why does payback ask for gross margin?"
 msgstr "为什么计算回收期需要毛利率？"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "With the example numbers"
 msgstr "使用示例数值"
 
@@ -10180,7 +10180,7 @@ msgstr ""
 msgid "Your Results"
 msgstr "你的结果"
 
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "<0></0> Free tool · No signup required"
 msgstr "<0></0> 免费工具 · 无需注册"
 
@@ -10376,14 +10376,44 @@ msgid ""
 msgstr "你的付费流量质量仅与你的点击成本一样可靠。使用清晰的效率情景和预算阈值计算 CPC，无需清理电子表格。"
 
 #: tools/cpm-calculator.html
-msgid "CPM Calculator <0>for media planning</0>"
-msgstr "CPM 计算器 <0>面向媒体规划</0>"
+msgid "5,330 at target"
+msgstr "按目标 CPM 计算为 5,330"
+
+#: tools/cpm-calculator.html
+msgid "6.10 to fit the cap"
+msgstr "不超上限需 6.10"
+
+#: tools/cpm-calculator.html
+msgid "7.93 CPM"
+msgstr "CPM 7.93"
+
+#: tools/cpm-calculator.html
+msgid "<0><1>Spend</1><2>Impressions</2></0><3>×</3>1,000"
+msgstr "<0><1>支出</1><2>展示次数</2></0><3>×</3>1,000"
+
+#: tools/cpm-calculator.html
+msgid "<0>Target CPM × Impressions</0><1>1,000</1>"
+msgstr "<0>目标 CPM × 展示次数</0><1>1,000</1>"
 
 #. meta og:title
 #. meta twitter:title
 #: tools/cpm-calculator.html
-msgid "CPM Calculator — Free Tool by Duct"
-msgstr "CPM 计算器——Duct 提供的免费工具"
+msgid "CPM Calculator: Cost per 1,000 Impressions"
+msgstr "CPM 计算器：每千次展示费用"
+
+#: tools/cpm-calculator.html
+msgid "CPM calculator. <0>And the CPM your budget allows.</0>"
+msgstr "CPM 计算器。<0>以及预算允许的 CPM。</0>"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "CPM equals spend divided by impressions, times 1,000"
+msgstr "CPM 等于支出除以展示次数，再乘以 1,000"
+
+#: tools/cpm-calculator.html
+msgid ""
+"CPM is what 1,000 impressions cost. CPC is what one click costs. A low CPM with few clicks can still mean expensive clicks."
+msgstr "CPM 是每 1,000 次展示的费用，CPC 是每次点击的费用。CPM 低但点击少，点击成本仍可能很高。"
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -10407,14 +10437,24 @@ msgstr "将 CPM 效率与 CTR、互动质量和增长趋势诊断相结合，以
 
 #: tools/cpm-calculator.html
 msgid ""
+"Cost per 1,000 impressions from spend and impressions, plus what the same reach costs at a target CPM and the CPM a budget cap allows."
+msgstr "根据支出和展示次数计算每千次展示费用，并给出按目标 CPM 获得相同覆盖所需的支出，以及预算上限允许的 CPM。"
+
+#: tools/cpm-calculator.html
+msgid ""
+"Divide what you spent by the impressions you got, then multiply by 1,000. 6,500 spent on 820,000 impressions is a CPM of 7.93."
+msgstr "用支出除以获得的展示次数，再乘以 1,000。支出 6,500、展示 820,000 次，CPM 就是 7.93。"
+
+#: tools/cpm-calculator.html
+msgid ""
 "Duct reads CPM beside click quality, conversion rate and revenue by channel, and proposes where the reach is worth paying for."
 msgstr "Duct 会结合点击质量、转化率和各渠道收入来解读 CPM，并建议哪些触达值得付费。"
 
 #. meta description
 #: tools/cpm-calculator.html
 msgid ""
-"Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
-msgstr "广告主和增长团队的免费 CPM 计算器。即时计算每千次展示费用、预估支出和目标 CPM 情景。"
+"Free CPM calculator. Enter spend and impressions to get cost per 1,000 impressions, the spend at your target CPM and the CPM a budget cap allows."
+msgstr "免费 CPM 计算器。输入支出和展示次数，即可得到每千次展示费用、按目标 CPM 计算的支出，以及预算上限允许的 CPM。"
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -10427,9 +10467,33 @@ msgid ""
 "Free cost-per-mille calculator for campaign planning and paid media diagnostics."
 msgstr "免费的每千次展示费用计算器，用于广告系列规划和付费媒体诊断。"
 
+#: tools/cpm-calculator.html
+msgid "How CPM is calculated"
+msgstr "CPM 如何计算"
+
+#: tools/cpm-calculator.html
+msgid "How do you calculate CPM?"
+msgstr "CPM 怎么计算？"
+
 #: tools/cpm-calculator.html tools/ctr-calculator.html
 msgid "Impressions"
 msgstr "展示次数"
+
+#: tools/cpm-calculator.html
+msgid "Is a CPM of 20 high?"
+msgstr "CPM 为 20 算高吗？"
+
+#: tools/cpm-calculator.html
+msgid ""
+"It depends on the platform and the audience: LinkedIn usually costs several times what Meta or TikTok does, and a narrow audience costs more than a broad one. The colors in the results (5 and under efficient, above 12 expensive) are a rough guide. Your own CPM last month is the better yardstick."
+msgstr ""
+"这取决于平台和受众：LinkedIn 的费用通常是 Meta 或 TikTok 的数倍，受众越窄费用越高。结果中的颜色（5 及以下为高效，高于 12 为偏贵）仅供粗略参考。你上个月的 CPM 才是更好的衡量基准。"
+
+#: tools/cpm-calculator.html
+msgid ""
+"On this calculator, yes: anything above 12 is graded expensive. Whether it is too high depends on what the reach brings back. A CPM of 20 that reaches buyers beats a CPM of 4 that reaches nobody who buys."
+msgstr ""
+"在这个计算器里算高：高于 12 都会被评为偏贵。是否过高，取决于这些覆盖带来了什么。能触达买家、CPM 为 20 的投放，胜过 CPM 为 4 却触达不到任何买家的投放。"
 
 #: tools/cpm-calculator.html
 msgid "One CPM, once. The question is whether the reach did anything."
@@ -10440,8 +10504,21 @@ msgid "Projected spend at this target efficiency"
 msgstr "在此目标效率下的预估支出"
 
 #: tools/cpm-calculator.html
+msgid "Questions about CPM"
+msgstr "关于 CPM 的疑问"
+
+#: tools/cpm-calculator.html
 msgid "Required CPM to stay in budget at current impressions"
 msgstr "在当前展示次数下保持在预算内所需的 CPM"
+
+#: tools/cpm-calculator.html
+msgid "Spend at target"
+msgstr "目标 CPM 下的支出"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "Spend at target equals target CPM times impressions, divided by 1,000"
+msgstr "目标 CPM 下的支出等于目标 CPM 乘以展示次数，再除以 1,000"
 
 #: tools/cpm-calculator.html
 msgid "Target CPM (optional)"
@@ -10457,8 +10534,16 @@ msgstr "你的货币中的广告系列总费用"
 
 #: tools/cpm-calculator.html
 msgid ""
-"Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
-msgstr "你的触达经济效益取决于你的展示费用。计算 CPM 时，使用清晰的预算情景和效率阈值，无需清理电子表格。"
+"Use spend and impressions from the same campaigns and the same dates. Mixed sources give a CPM nobody paid."
+msgstr "请使用同一批广告系列、同一时间段的支出和展示次数。来源混用会得出一个没有人实际支付过的 CPM。"
+
+#: tools/cpm-calculator.html
+msgid "What is a good CPM?"
+msgstr "什么是良好的 CPM？"
+
+#: tools/cpm-calculator.html
+msgid "What is the difference between CPM and CPC?"
+msgstr "CPM 和 CPC 有什么区别？"
 
 #: tools/ctr-calculator.html
 msgid "2.60% CTR"
@@ -10479,8 +10564,8 @@ msgstr "<0><1>目标点击量</1><2>展示量</2></0><3>×</3>100"
 #. meta og:title
 #. meta twitter:title
 #: tools/ctr-calculator.html
-msgid "CTR Calculator — Free Tool by Duct"
-msgstr "CTR 计算器——Duct 免费工具"
+msgid "CTR Calculator: Click-Through Rate and Formula"
+msgstr "CTR 计算器：点击率与计算公式"
 
 #: tools/ctr-calculator.html
 msgid "CTR calculator. <0>Plus the rate your goal needs.</0>"
@@ -10524,8 +10609,8 @@ msgstr "它适用于 Google Ads 和自然搜索吗？"
 #. meta description
 #: tools/ctr-calculator.html
 msgid ""
-"Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
-msgstr "营销人员和增长团队的免费 CTR 计算器。输入展示次数和点击次数，即可获得点击率、预估点击次数以及你所需的提升。"
+"Free CTR calculator. Enter clicks and impressions to get your click-through rate, the formula worked through, and the CTR a click goal needs."
+msgstr "免费 CTR 计算器。输入点击次数和展示次数，即可得到点击率、公式的逐步演算，以及达成点击目标所需的 CTR。"
 
 #: tools/ctr-calculator.html
 msgid ""
@@ -11721,16 +11806,16 @@ msgstr "Duct 将 GA4 与你的广告支出、转化和电子邮件数据结合�
 msgid "Fill in Website URL, Source, Medium and Campaign to generate your UTM link."
 msgstr "填写网站 URL、来源、媒介和广告系列以生成你的 UTM 链接。"
 
+#. meta description
+#: tools/utm-builder.html
+msgid ""
+"Free UTM builder for Google Analytics 4. Build a campaign URL with a live preview, catch the tagging mistakes that split GA4 reports, and copy the link."
+msgstr "面向 Google Analytics 4 的免费 UTM 构建器。借助实时预览构建广告系列 URL，找出会拆散 GA4 报告的标记错误，然后复制链接。"
+
 #. meta twitter:description
 #: tools/utm-builder.html
 msgid "Free UTM builder with live URL preview and GA4 compliance validation."
 msgstr "免费 UTM 构建器，带实时 URL 预览和 GA4 合规性验证。"
-
-#. meta description
-#: tools/utm-builder.html
-msgid ""
-"Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
-msgstr "免费 UTM 构建器，带实时 URL 预览和 GA4 合规性验证。在几秒内构建并复制 UTM 广告系列链接。无需注册。"
 
 #: tools/utm-builder.html
 msgid ""
@@ -11813,8 +11898,8 @@ msgstr "UTM 构建器 <0>带实时预览</0>"
 #. meta og:title
 #. meta twitter:title
 #: tools/utm-builder.html
-msgid "UTM Builder — Free Tool by Duct"
-msgstr "UTM 构建器——Duct 免费工具"
+msgid "UTM Builder: Free GA4 Campaign URL Builder"
+msgstr "UTM 构建器：免费的 GA4 广告系列 URL 构建工具"
 
 #: tools/utm-builder.html
 msgid ""
@@ -12195,6 +12280,43 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "CPM Calculator <0>for media planning</0>"
+#~ msgstr "CPM 计算器 <0>面向媒体规划</0>"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CPM Calculator — Free Tool by Duct"
+#~ msgstr "CPM 计算器——Duct 提供的免费工具"
+
+#. meta description
+#~ msgid ""
+#~ "Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
+#~ msgstr "广告主和增长团队的免费 CPM 计算器。即时计算每千次展示费用、预估支出和目标 CPM 情景。"
+
+#~ msgid ""
+#~ "Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
+#~ msgstr "你的触达经济效益取决于你的展示费用。计算 CPM 时，使用清晰的预算情景和效率阈值，无需清理电子表格。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CTR Calculator — Free Tool by Duct"
+#~ msgstr "CTR 计算器——Duct 免费工具"
+
+#. meta description
+#~ msgid ""
+#~ "Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
+#~ msgstr "营销人员和增长团队的免费 CTR 计算器。输入展示次数和点击次数，即可获得点击率、预估点击次数以及你所需的提升。"
+
+#. meta description
+#~ msgid ""
+#~ "Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
+#~ msgstr "免费 UTM 构建器，带实时 URL 预览和 GA4 合规性验证。在几秒内构建并复制 UTM 广告系列链接。无需注册。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "UTM Builder — Free Tool by Duct"
+#~ msgstr "UTM 构建器——Duct 免费工具"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."

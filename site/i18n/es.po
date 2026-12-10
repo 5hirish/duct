@@ -10692,7 +10692,7 @@ msgid "How long a typical customer stays — use 1 ÷ churn rate if unsure"
 msgstr ""
 "Cuánto tiempo se queda un cliente típico — usa 1 ÷ tasa de abandono si no estás seguro"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "Is my data sent anywhere?"
 msgstr "¿Se envían mis datos a algún sitio?"
 
@@ -10729,7 +10729,7 @@ msgstr "Nuevos clientes mensuales"
 msgid "More free calculators"
 msgstr "Más calculadoras gratuitas"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "No. The math runs in your browser. Nothing is sent or stored."
 msgstr "No. El cálculo se ejecuta en tu navegador. No se envía ni se almacena nada."
 
@@ -10804,7 +10804,7 @@ msgstr "Qué significa esto"
 msgid "Why does payback ask for gross margin?"
 msgstr "¿Por qué el payback pide el margen bruto?"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "With the example numbers"
 msgstr "Con los números de ejemplo"
 
@@ -10818,7 +10818,7 @@ msgstr ""
 msgid "Your Results"
 msgstr "Tus resultados"
 
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "<0></0> Free tool · No signup required"
 msgstr "<0></0> Herramienta gratuita · No requiere registro"
 
@@ -11031,14 +11031,46 @@ msgstr ""
 "La calidad de tu tráfico pagado es tan fiable como tus costos por clic. Calcula el CPC con escenarios de eficiencia claros y umbrales de presupuesto, sin necesidad de limpiar hojas de cálculo."
 
 #: tools/cpm-calculator.html
-msgid "CPM Calculator <0>for media planning</0>"
-msgstr "Calculadora de CPM <0>para planificación de medios</0>"
+msgid "5,330 at target"
+msgstr "5.330 con el CPM objetivo"
+
+#: tools/cpm-calculator.html
+msgid "6.10 to fit the cap"
+msgstr "6,10 para no pasar del límite"
+
+#: tools/cpm-calculator.html
+msgid "7.93 CPM"
+msgstr "CPM de 7,93"
+
+#: tools/cpm-calculator.html
+msgid "<0><1>Spend</1><2>Impressions</2></0><3>×</3>1,000"
+msgstr "<0><1>Gasto</1><2>Impresiones</2></0><3>×</3>1.000"
+
+#: tools/cpm-calculator.html
+msgid "<0>Target CPM × Impressions</0><1>1,000</1>"
+msgstr "<0>CPM objetivo × Impresiones</0><1>1.000</1>"
 
 #. meta og:title
 #. meta twitter:title
 #: tools/cpm-calculator.html
-msgid "CPM Calculator — Free Tool by Duct"
-msgstr "Calculadora de CPM — Herramienta gratuita de Duct"
+msgid "CPM Calculator: Cost per 1,000 Impressions"
+msgstr "Calculadora de CPM: costo por 1.000 impresiones"
+
+#: tools/cpm-calculator.html
+msgid "CPM calculator. <0>And the CPM your budget allows.</0>"
+msgstr "Calculadora de CPM. <0>Y el CPM que permite tu presupuesto.</0>"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "CPM equals spend divided by impressions, times 1,000"
+msgstr ""
+"El CPM equivale al gasto dividido entre las impresiones, multiplicado por 1.000"
+
+#: tools/cpm-calculator.html
+msgid ""
+"CPM is what 1,000 impressions cost. CPC is what one click costs. A low CPM with few clicks can still mean expensive clicks."
+msgstr ""
+"El CPM es lo que cuestan 1.000 impresiones. El CPC es lo que cuesta un clic. Un CPM bajo con pocos clics puede seguir dando clics caros."
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -11065,6 +11097,18 @@ msgstr ""
 
 #: tools/cpm-calculator.html
 msgid ""
+"Cost per 1,000 impressions from spend and impressions, plus what the same reach costs at a target CPM and the CPM a budget cap allows."
+msgstr ""
+"Costo por 1.000 impresiones a partir del gasto y las impresiones, más lo que cuesta el mismo alcance con un CPM objetivo y el CPM que permite un límite de presupuesto."
+
+#: tools/cpm-calculator.html
+msgid ""
+"Divide what you spent by the impressions you got, then multiply by 1,000. 6,500 spent on 820,000 impressions is a CPM of 7.93."
+msgstr ""
+"Divide lo que gastaste entre las impresiones que obtuviste y multiplica por 1.000. 6.500 de gasto en 820.000 impresiones dan un CPM de 7,93."
+
+#: tools/cpm-calculator.html
+msgid ""
 "Duct reads CPM beside click quality, conversion rate and revenue by channel, and proposes where the reach is worth paying for."
 msgstr ""
 "Duct lee el CPM junto con la calidad del clic, la tasa de conversión y los ingresos por canal, y propone dónde vale la pena pagar por el alcance."
@@ -11072,9 +11116,9 @@ msgstr ""
 #. meta description
 #: tools/cpm-calculator.html
 msgid ""
-"Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
+"Free CPM calculator. Enter spend and impressions to get cost per 1,000 impressions, the spend at your target CPM and the CPM a budget cap allows."
 msgstr ""
-"Calculadora de CPM gratuita para anunciantes y equipos de crecimiento. Calcula el coste por 1.000 impresiones, el gasto proyectado y escenarios de CPM objetivo."
+"Calculadora de CPM gratuita. Introduce gasto e impresiones y obtén el costo por 1.000 impresiones, el gasto con tu CPM objetivo y el CPM que permite un límite de presupuesto."
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -11089,9 +11133,33 @@ msgid ""
 msgstr ""
 "Calculadora gratuita de costo por mil para la planificación de campañas y el diagnóstico de medios pagados."
 
+#: tools/cpm-calculator.html
+msgid "How CPM is calculated"
+msgstr "Cómo se calcula el CPM"
+
+#: tools/cpm-calculator.html
+msgid "How do you calculate CPM?"
+msgstr "¿Cómo se calcula el CPM?"
+
 #: tools/cpm-calculator.html tools/ctr-calculator.html
 msgid "Impressions"
 msgstr "Impresiones"
+
+#: tools/cpm-calculator.html
+msgid "Is a CPM of 20 high?"
+msgstr "¿Es alto un CPM de 20?"
+
+#: tools/cpm-calculator.html
+msgid ""
+"It depends on the platform and the audience: LinkedIn usually costs several times what Meta or TikTok does, and a narrow audience costs more than a broad one. The colors in the results (5 and under efficient, above 12 expensive) are a rough guide. Your own CPM last month is the better yardstick."
+msgstr ""
+"Depende de la plataforma y de la audiencia: LinkedIn suele costar varias veces lo que cuestan Meta o TikTok, y una audiencia reducida cuesta más que una amplia. Los colores de los resultados (5 o menos eficiente, más de 12 caro) son una guía orientativa. Tu propio CPM del mes pasado es la mejor referencia."
+
+#: tools/cpm-calculator.html
+msgid ""
+"On this calculator, yes: anything above 12 is graded expensive. Whether it is too high depends on what the reach brings back. A CPM of 20 that reaches buyers beats a CPM of 4 that reaches nobody who buys."
+msgstr ""
+"En esta calculadora, sí: todo lo que supera 12 se califica como caro. Que sea demasiado alto depende de lo que devuelva ese alcance. Un CPM de 20 que llega a compradores vale más que un CPM de 4 que no llega a nadie que compre."
 
 #: tools/cpm-calculator.html
 msgid "One CPM, once. The question is whether the reach did anything."
@@ -11102,8 +11170,22 @@ msgid "Projected spend at this target efficiency"
 msgstr "Gasto proyectado con esta eficiencia objetivo"
 
 #: tools/cpm-calculator.html
+msgid "Questions about CPM"
+msgstr "Preguntas sobre el CPM"
+
+#: tools/cpm-calculator.html
 msgid "Required CPM to stay in budget at current impressions"
 msgstr "CPM requerido para mantenerse en el presupuesto con las impresiones actuales"
+
+#: tools/cpm-calculator.html
+msgid "Spend at target"
+msgstr "Gasto con el CPM objetivo"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "Spend at target equals target CPM times impressions, divided by 1,000"
+msgstr ""
+"El gasto con el CPM objetivo equivale al CPM objetivo multiplicado por las impresiones, dividido entre 1.000"
 
 #: tools/cpm-calculator.html
 msgid "Target CPM (optional)"
@@ -11119,9 +11201,17 @@ msgstr "Costo total de la campaña en tu moneda"
 
 #: tools/cpm-calculator.html
 msgid ""
-"Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
+"Use spend and impressions from the same campaigns and the same dates. Mixed sources give a CPM nobody paid."
 msgstr ""
-"La economía de tu alcance es tan limpia como tus costos por impresión. Calcula el CPM con escenarios de presupuesto claros y umbrales de eficiencia, sin necesidad de limpiar hojas de cálculo."
+"Usa el gasto y las impresiones de las mismas campañas y las mismas fechas. Mezclar fuentes da un CPM que nadie pagó."
+
+#: tools/cpm-calculator.html
+msgid "What is a good CPM?"
+msgstr "¿Qué es un buen CPM?"
+
+#: tools/cpm-calculator.html
+msgid "What is the difference between CPM and CPC?"
+msgstr "¿Cuál es la diferencia entre CPM y CPC?"
 
 #: tools/ctr-calculator.html
 msgid "2.60% CTR"
@@ -11142,8 +11232,8 @@ msgstr "<0><1>Clics objetivo</1><2>Impresiones</2></0><3>×</3>100"
 #. meta og:title
 #. meta twitter:title
 #: tools/ctr-calculator.html
-msgid "CTR Calculator — Free Tool by Duct"
-msgstr "Calculadora de CTR — Herramienta gratuita de Duct"
+msgid "CTR Calculator: Click-Through Rate and Formula"
+msgstr "Calculadora de CTR: tasa de clics y fórmula"
 
 #: tools/ctr-calculator.html
 msgid "CTR calculator. <0>Plus the rate your goal needs.</0>"
@@ -11189,9 +11279,9 @@ msgstr "¿Funciona para Google Ads y búsqueda orgánica?"
 #. meta description
 #: tools/ctr-calculator.html
 msgid ""
-"Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
+"Free CTR calculator. Enter clicks and impressions to get your click-through rate, the formula worked through, and the CTR a click goal needs."
 msgstr ""
-"Calculadora de CTR gratuita para marketers. Introduce impresiones y clics y obtén la tasa de clics, los clics proyectados y la mejora que necesitas."
+"Calculadora de CTR gratuita. Introduce clics e impresiones y obtén tu tasa de clics, la fórmula paso a paso y el CTR que necesita un objetivo de clics."
 
 #: tools/ctr-calculator.html
 msgid ""
@@ -12476,18 +12566,18 @@ msgid "Fill in Website URL, Source, Medium and Campaign to generate your UTM lin
 msgstr ""
 "Rellena la URL del sitio web, la fuente, el medio y la campaña para generar tu enlace UTM."
 
+#. meta description
+#: tools/utm-builder.html
+msgid ""
+"Free UTM builder for Google Analytics 4. Build a campaign URL with a live preview, catch the tagging mistakes that split GA4 reports, and copy the link."
+msgstr ""
+"Constructor de UTM gratuito para Google Analytics 4. Crea una URL de campaña con vista previa en vivo, detecta los errores de etiquetado que dividen los informes de GA4 y copia el enlace."
+
 #. meta twitter:description
 #: tools/utm-builder.html
 msgid "Free UTM builder with live URL preview and GA4 compliance validation."
 msgstr ""
 "Creador de UTM gratuito con vista previa de URL en vivo y validación de cumplimiento de GA4. Gratis, no requiere registro."
-
-#. meta description
-#: tools/utm-builder.html
-msgid ""
-"Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
-msgstr ""
-"Creador de UTM gratuito con vista previa de URL en vivo y validación de cumplimiento de GA4. Crea y copia enlaces de campaña UTM en segundos. No requiere registro."
 
 #: tools/utm-builder.html
 msgid ""
@@ -12575,8 +12665,8 @@ msgstr "Constructor de UTM <0>con vista previa en vivo</0>"
 #. meta og:title
 #. meta twitter:title
 #: tools/utm-builder.html
-msgid "UTM Builder — Free Tool by Duct"
-msgstr "Constructor de UTM — Herramienta gratuita de Duct"
+msgid "UTM Builder: Free GA4 Campaign URL Builder"
+msgstr "Constructor de UTM gratuito: URL de campaña para GA4"
 
 #: tools/utm-builder.html
 msgid ""
@@ -12981,6 +13071,47 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid "CPM Calculator <0>for media planning</0>"
+#~ msgstr "Calculadora de CPM <0>para planificación de medios</0>"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CPM Calculator — Free Tool by Duct"
+#~ msgstr "Calculadora de CPM — Herramienta gratuita de Duct"
+
+#. meta description
+#~ msgid ""
+#~ "Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
+#~ msgstr ""
+#~ "Calculadora de CPM gratuita para anunciantes y equipos de crecimiento. Calcula el coste por 1.000 impresiones, el gasto proyectado y escenarios de CPM objetivo."
+
+#~ msgid ""
+#~ "Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
+#~ msgstr ""
+#~ "La economía de tu alcance es tan limpia como tus costos por impresión. Calcula el CPM con escenarios de presupuesto claros y umbrales de eficiencia, sin necesidad de limpiar hojas de cálculo."
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CTR Calculator — Free Tool by Duct"
+#~ msgstr "Calculadora de CTR — Herramienta gratuita de Duct"
+
+#. meta description
+#~ msgid ""
+#~ "Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
+#~ msgstr ""
+#~ "Calculadora de CTR gratuita para marketers. Introduce impresiones y clics y obtén la tasa de clics, los clics proyectados y la mejora que necesitas."
+
+#. meta description
+#~ msgid ""
+#~ "Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
+#~ msgstr ""
+#~ "Creador de UTM gratuito con vista previa de URL en vivo y validación de cumplimiento de GA4. Crea y copia enlaces de campaña UTM en segundos. No requiere registro."
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "UTM Builder — Free Tool by Duct"
+#~ msgstr "Constructor de UTM — Herramienta gratuita de Duct"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
