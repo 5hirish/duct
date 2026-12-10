@@ -1,0 +1,20 @@
+{
+  "name": "duct-engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Duct's edit engine: turns a cut list into a finished video with ffmpeg, on the user's own computer.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "edit": "node cli.mjs",
+    "test": "bun test test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/5hirish/duct.git",
+    "directory": "engine"
+  },
+  "license": "AGPL-3.0-only"
+}

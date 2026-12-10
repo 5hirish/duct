@@ -1,0 +1,5 @@
+# Forced alignment for `edit align` (engine/align/align.py). No PyTorch.
+#   uv pip install --python .venv/bin/python -r engine/align/requirements.txt
+onnxruntime==1.32.0
+onnx==1.23.2  # only to compress the model on first use (onnxruntime.quantization)
+numpy==2.5.5
