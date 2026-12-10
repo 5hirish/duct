@@ -69,8 +69,8 @@ sqlmodel = "^0.0.50"
 alembic = "^1.20"
 psycopg = {version = "^3.3", extras = ["binary"]}
 # Server analytics, request context, and automatic exception capture for FastAPI.
-posthog = ">=8.6.0"
-dlt = "^1.32.0"
+posthog = ">=8.14.0"
+dlt = "^1.33.0"
 selectolax = ">=1.0.2"
 extruct = ">=0.16"
 trafilatura = ">=2.4.0"
@@ -91,7 +91,7 @@ opentelemetry-api = "^1.44"
 opentelemetry-sdk = "^1.44"
 opentelemetry-exporter-otlp-proto-http = "^1.44"
 reportlab = ">=5.1.2"
-cloudflare = ">=5.10.0"
+cloudflare = ">=5.11.0"
 # Durable conversation state (agents/core/checkpoint.py). Both, not one: the
 # same app serves Postgres on Railway and SQLite in the desktop sidecar, and the
 # checkpointer follows DATABASE_URL rather than forcing a database of its own.
@@ -127,7 +127,7 @@ langchain-ollama = "^1.1.0"
 # Python and no dependencies of its own; Word and PowerPoint need no library
 # because they are zip files of XML. Duct extracts text rather than handing
 # the model a PDF block because DeepSeek, among others, reads no PDF at all.
-pypdf = "^7.2.0"
+pypdf = "^7.3.0"
 feedparser = "^6.0.14"
 
 [tool.poetry.group.dev.dependencies]

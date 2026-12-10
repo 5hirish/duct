@@ -36,6 +36,25 @@ export function titleFromPath(path) {
   return name.replace(/\.[^.]+$/, "").replace(/_+|(?<!\d)-+|-+(?!\d)/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// What a screen recorder calls a file it was not asked to name: Duct's own
+// ("2026-12-09 at 23.18.57") and the one in macOS ("Screen Recording
+// 2026-12-09 at 11.18.57 PM", with a narrow space before the PM).
+const RECORDED_AT = /^(?:Screen Recording )?(\d{4})-(\d{2})-(\d{2}) at (\d{1,2})\.(\d{2})\.(\d{2})(?:\s(AM|PM))?$/;
+
+/**
+ * When a recording was made, where its title is only that: a `Date`, so the
+ * screen can say it as a person would. Null for any name somebody chose.
+ */
+export function recordedAt(title) {
+  const found = RECORDED_AT.exec(String(title || "").trim());
+  if (!found) return null;
+  const [, year, month, day, hour, minute, second, half] = found;
+  const hours = half ? (Number(hour) % 12) + (half === "PM" ? 12 : 0) : Number(hour);
+  const at = new Date(Number(year), Number(month) - 1, Number(day), hours, Number(minute), Number(second));
+  // A date that does not exist rolls over into another: that is a name, not a date.
+  return at.getMonth() === Number(month) - 1 && at.getDate() === Number(day) && at.getHours() === hours ? at : null;
+}
+
 /** The helper's `probe` result as the backend stores it: everything but the path. */
 export function probeBody(probe) {
   return {
@@ -77,14 +96,34 @@ export function topReasons(byReason, limit = 4) {
  * The recordings in a folder that are not a video yet, newest first by the
  * date the shell gives (`stats[path].modified`). A shell that lists names
  * only gets latest name first: a screen recorder names its files by date, so
- * that is usually the same order.
+ * that is usually the same order. Duct's own renders are left out, and so is
+ * the voice and the camera Duct's recorder writes beside a take
+ * (`a.voice.mp4` and `a.camera.mov` beside `a.mp4`): they are part of that
+ * take, not takes of their own.
  */
 export function notEditedYet(files, rows, grantId, stats = {}) {
   const taken = new Set((rows || []).filter((row) => row.folder?.grant_id === grantId).map((row) => row.path));
   const changed = (file) => stats[file]?.modified || 0;
   return (files || [])
-    .filter((file) => !taken.has(file) && !/\.edited(-\d+)?\.mp4$/i.test(file))
+    .filter((file) => !taken.has(file) && !/\.((edited(-\d+)?|voice)\.mp4|camera\.mov)$/i.test(file))
     .sort((a, b) => changed(b) - changed(a) || b.localeCompare(a, undefined, { numeric: true }));
+}
+
+/**
+ * The take that landed since the person last looked: the newest of the
+ * shelf's recordings (`{ path, modified? }`) written after `since`
+ * (milliseconds since 1970). Null when there is none, and always where the
+ * shell gives no dates, because "new" then cannot be told. Whatever made the
+ * file (a screen recorder, a phone, a camera's card) is the same to this.
+ */
+export function newTake(recordings, since) {
+  if (!Number.isFinite(since)) return null;
+  let newest = null;
+  for (const recording of recordings || []) {
+    const at = Number(recording?.modified);
+    if (at > since && (!newest || at > newest.modified)) newest = recording;
+  }
+  return newest;
 }
 
 /** Whether a recording is sound only, by its name (`AUDIO_EXT` in `engine/lib/guard.mjs`). */
@@ -171,6 +210,42 @@ export function paragraphs(words, cuts) {
   }
   if (count) close(count - 1);
   return out;
+}
+
+/** A word apart from the punctuation around it: `"Tact."` is `["", "Tact", "."]`. */
+export function splitWord(text) {
+  const [, before, core, after] = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su.exec(String(text ?? ""));
+  return [before, core, after];
+}
+
+/** The words spelled the way this one is, itself included, by place. */
+export function sameWords(words, at) {
+  const core = splitWord(words?.[at]?.text)[1].toLowerCase();
+  if (!core) return [at];
+  return words.flatMap((w, n) => (splitWord(w.text)[1].toLowerCase() === core ? [n] : []));
+}
+
+/**
+ * What a corrected spelling changes, as the backend takes it: `[{ at, text }]`.
+ * The punctuation stays with its word, so a name fixed everywhere does not
+ * lose its full stops. Empty when nothing would change.
+ */
+export function wordFixes(words, at, spelling, everywhere) {
+  const next = String(spelling ?? "").trim().replace(/\s+/g, " ");
+  if (!next) return [];
+  return (everywhere ? sameWords(words, at) : [at]).flatMap((n) => {
+    const [before, , after] = splitWord(words[n].text);
+    const text = before + next + after;
+    return text === words[n].text ? [] : [{ at: n, text }];
+  });
+}
+
+/** YouTube's own rule: three chapters or more, ten seconds each. A shorter video has none to show. */
+const CHAPTERS_FROM_SECONDS = 30;
+
+/** The chapters worth showing for this video. */
+export function chaptersOf(video) {
+  return (video?.probe?.seconds || 0) < CHAPTERS_FROM_SECONDS ? [] : video?.cut?.chapters || [];
 }
 
 /** Whether two lists say the same thing to the backend (order aside). */

@@ -282,6 +282,12 @@ msgstr "{0}，原长 {source}"
 msgid "{0} in this thread"
 msgstr "此线程中有 {0}"
 
+#. placeholder {0}: clock(lengths.cut)
+#. placeholder {1}: clock(lengths.source - lengths.cut)
+#: src/components/editor/CutPanel.jsx
+msgid "{0} kept, {1} removed"
+msgstr "保留 {0}，移除 {1}"
+
 #. placeholder {0}: clock(video.render.seconds)
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "{0} long, saved beside your recording. The original is untouched."
@@ -497,6 +503,7 @@ msgstr "已计划 {count} 个"
 msgid "{crawledPages, plural, one {# page} other {# pages}}"
 msgstr "{crawledPages, plural, other {# 页面}}"
 
+#: src/components/editor/CutPanel.jsx
 #: src/components/editor/PublishPanel.jsx
 msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
 msgstr "{cuts, plural, other {已应用 # 处删减}}"
@@ -506,6 +513,9 @@ msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to 
 msgstr "{cuts, plural, other {# 处删减待审阅}}"
 
 #: src/components/editor/CutPanel.jsx
+msgid "{cuts, plural, one {# cut proposed} other {# cuts proposed}}"
+msgstr "{cuts, plural, other {建议删减 # 处}}"
+
 #: src/components/editor/VideoCard.jsx
 msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, other {# 处删减}}"
@@ -521,6 +531,14 @@ msgstr "{dayCount, plural, other {# 天}}"
 #: src/components/content/PlanPeriodPicker.jsx
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, other {# 天}}"
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{descriptionLength} characters, Google cuts it near 155"
+#~ msgstr ""
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{descriptionLength} characters, room to say more"
+#~ msgstr ""
 
 #: src/app/(app)/execute/page.jsx
 msgid "{destructiveCount, plural, one {# destructive change} other {# destructive changes}} — {destructiveNames}."
@@ -581,6 +599,10 @@ msgstr "{fails, plural, one {有 1 项需要马上修复。} other {有 # 项需
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
 msgstr "{fieldLabel} （可选）"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{fine} fine."
+msgstr "{fine} 项没问题。"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding across {areaCount} areas} other {# findings across {areaCount} areas}}"
@@ -756,13 +778,23 @@ msgstr "还有 {left} 待完成"
 msgid "{length} characters"
 msgstr "{length} 个字符"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "{length} characters, Google cuts it near 155"
 msgstr "{length} 个字符，Google 会在 155 个字符左右截断"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "{length} characters, Google cuts it near 60"
+msgstr "{length} 个字符，Google 会在 60 个字符左右截断"
+
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "{length} characters, room to say more"
 msgstr "{length} 个字符，还可以多写一些"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{length} characters, too short to say much"
+msgstr "{length} 个字符，太短，说不清楚内容"
 
 #: src/components/content/AccountsTab.jsx
 msgid "{linkedHere, plural, one {# account} other {# accounts}} via {primaryLabel}"
@@ -815,6 +847,10 @@ msgstr "{more, plural, one {变更页面还有另外 # 项} other {变更页面�
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{more, plural, one {and # more page} other {and # more pages}}"
 msgstr "{more, plural, one {以及另外 # 个页面} other {以及另外 # 个页面}}"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "{more} more to look at, {fine} fine."
+msgstr "还有 {more} 项值得看看，{fine} 项没问题。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
@@ -908,6 +944,10 @@ msgstr "{noindex, plural, one {# 个页面已在搜索中隐藏} other {# 个页
 msgid "{notesLeft, plural, one {# character left} other {# characters left}}"
 msgstr "{notesLeft, plural, other {# 个字符剩余}}"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "{now} of {total}"
+msgstr "{now} / {total}"
+
 #: src/app/(app)/connections/page.jsx
 msgid "{omitted, plural, one {# more was left out; choose specific repositories on GitHub to reach it.} other {# more were left out; choose specific repositories on GitHub to reach them.}}"
 msgstr "{omitted, plural, other {还有 # 项被省略；请在 GitHub 上选择特定仓库以访问它们。}}"
@@ -948,7 +988,7 @@ msgstr "{pages, plural, other {# 个页面}}"
 
 #: src/app/(start)/start/page.jsx
 msgid "{pages, plural, one {Read # page} other {Read # pages}}"
-msgstr "{pages, plural, other {阅读 # 页}}"
+msgstr "{pages, plural, other {已读取 # 页}}"
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "{pagesRead, plural, one {# page read} other {# pages read}}"
@@ -993,6 +1033,10 @@ msgstr "{percent}% 已使用"
 #: src/components/content/DiscoverPage.jsx
 msgid "{phase}… {elapsed}s"
 msgstr "{phase}… {elapsed} 秒"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "{piece} of {pieces}"
+msgstr "{piece}/{pieces}"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "{pillarCount, plural, one {# content pillar} other {# content pillars}}"
@@ -1267,6 +1311,14 @@ msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行——这是此引擎�
 msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行，直到你添加密钥。"
 
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{titleLength} characters, Google cuts it near 60"
+#~ msgstr ""
+
+#: src/components/audit/QuickAnswer.jsx
+#~ msgid "{titleLength} characters, too short to say much"
+#~ msgstr ""
+
 #: src/components/models/UsagePanel.jsx
 msgid "{tokens} tokens · {calls, plural, one {# call} other {# calls}}"
 msgstr "{tokens} 个令牌 · {calls, plural, other {# 次调用}}"
@@ -1294,6 +1346,10 @@ msgstr "{total, plural, other {已授予全部 # 项}}"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "{total, plural, one {Show all #} other {Show all #}}"
 msgstr "{total, plural, other {显示全部 #}}"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "{tracks}, each on its own track."
+msgstr "{tracks}，各自保存在独立的轨道上。"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{untitled, plural, one {# page has no title} other {# pages have no title}}"
@@ -1496,6 +1552,10 @@ msgstr "<0>{resultCount}</0> {resultCount, plural, other {个帖子已找到}}"
 msgid "<0>{rowName}</0> is connected."
 msgstr "<0>{rowName}</0> 已连接。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "<0>⌘⇧2</0> stops from anywhere"
+msgstr "在任何地方按 <0>⌘⇧2</0> 即可停止"
+
 #: src/components/insight-blocks/SignalListBlock.jsx
 msgid "<0>Action:</0> {action}"
 msgstr "<0>操作：</0> {action}"
@@ -1532,9 +1592,17 @@ msgstr "<0>核心支柱：</0>{pillars}"
 msgid "<0>Route:</0> {route}"
 msgstr "<0>路由：</0>{route}"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "<0>That empty space is yours to fill.</0> Until you do, Google writes its own line."
+msgstr "<0>这块空白该由你来填。</0>你不填，Google 就自己写一句。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "<0>When:</0> {occurredAt}"
 msgstr "<0>时间：</0>{occurredAt}"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "<0>You wrote this line for link previews.</0> Google needs it here too."
+msgstr "<0>这句话是你为链接预览写的。</0>Google 这里也需要它。"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
@@ -1655,6 +1723,14 @@ msgstr "需要一个连接才能继续。"
 msgid "a fallback model"
 msgstr "一个备用模型"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Claude."
+msgstr "使用 Claude，每次审计几美分。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Grok."
+msgstr "使用 Grok，每次审计几美分。"
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "A few things are holding this site back in search."
 msgstr "有几个问题影响了该网站在搜索中的表现。"
@@ -1739,6 +1815,10 @@ msgstr "一个项目从一个网站开始。Duct 会读取它并起草其余部�
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "起草智能体遵循的配方。说明它适用于什么，然后编写规范。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+msgstr "已有一个录制正在进行。请先在屏幕顶部的控制条中停止它。"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "A report"
 msgstr "一份报告"
@@ -1795,13 +1875,29 @@ msgstr "计划运行提前结束"
 msgid "A scheduled run was skipped"
 msgstr "计划运行已跳过"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "A screen, a window or an app"
+msgstr "屏幕、窗口或应用"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "登录请求有效期为十分钟。请从你的智能体重新开始。"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "A small bubble only you see"
+#~ msgstr "只有你能看到的小气泡"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "a source"
 msgstr "数据源"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in {folderName}."
+#~ msgstr "停止按钮会一直显示在最上层。录制内容保存在这台 Mac 的 {folderName} 中。"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "A stop button stays on top the whole time. Recordings stay on this Mac, in a folder you choose."
+#~ msgstr "停止按钮会一直显示在最上层。录制内容保存在这台 Mac 上你选择的文件夹中。"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "A swipe-through lesson, one idea per slide. Use when the post teaches or lists; not for a personal story."
@@ -1838,8 +1934,17 @@ msgstr "删减约 {0} 的讲话，外加长停顿"
 
 #. placeholder {0}: clock(totals.spokenSeconds)
 #: src/components/editor/CutPanel.jsx
-msgid "About {0} of talking, plus the long pauses."
-msgstr "约 {0} 的讲话，外加长停顿。"
+msgid "About {0} of talking, plus the long pauses"
+msgstr "约 {0} 说话时长，外加长停顿"
+
+#. placeholder {0}: clock(totals.spokenSeconds)
+#: src/components/editor/CutPanel.jsx
+#~ msgid "About {0} of talking, plus the long pauses."
+#~ msgstr "约 {0} 的讲话，外加长停顿。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "About a cent an audit with OpenAI."
+msgstr "使用 OpenAI，每次审计约一美分。"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "About ten seconds."
@@ -1967,7 +2072,6 @@ msgid "Add a first comment"
 msgstr "添加第一条评论"
 
 #: src/components/connections/ToolboxHero.jsx
-#: src/components/editor/NewVideoDialog.jsx
 msgid "Add a folder"
 msgstr "添加文件夹"
 
@@ -1978,6 +2082,11 @@ msgstr "添加护栏"
 #: src/components/content/PostViewport.jsx
 msgid "Add a hashtag"
 msgstr "添加话题标签"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Add a key"
+msgstr "添加密钥"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Add a pitch deck, a positioning doc or a brief, and Duct drafts your project from those too."
@@ -2072,6 +2181,11 @@ msgstr "添加支柱"
 msgid "Add pillars"
 msgstr "添加支柱"
 
+#: src/components/editor/FirstVideo.jsx
+#: src/components/editor/StartTile.jsx
+msgid "Add recordings"
+msgstr "添加录制内容"
+
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Add the folder your recordings are in. Duct reads them there and saves the edit beside them. Nothing uploads."
 msgstr "添加存放录制文件的文件夹。Duct 会在原处读取，并把剪辑结果保存在旁边。不会上传任何内容。"
@@ -2083,6 +2197,10 @@ msgstr "将此添加到 <0>~/.cursor/mcp.json</0>。"
 #: src/components/settings/AgentAccess.jsx
 msgid "Add to Cursor"
 msgstr "添加到 Cursor"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Add your OpenRouter key"
+#~ msgstr "添加你的 OpenRouter 密钥"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Add your site"
@@ -2206,6 +2324,10 @@ msgstr "全部"
 msgid "All {0} checks pass"
 msgstr "所有 {0} 项检查均已通过"
 
+#: src/components/editor/WordMenu.jsx
+msgid "All {count} places"
+msgstr "全部 {count} 处"
+
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "All {total} checks pass"
 #~ msgstr "全部 {total} 项检查通过"
@@ -2291,6 +2413,10 @@ msgstr "再次允许 “{word}”"
 #: src/components/settings/AgentAccess.jsx
 msgid "Allow it in your browser"
 msgstr "在你的浏览器中允许它"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Allowed"
+#~ msgstr "已允许"
 
 #: src/lib/contentFeedLabels.js
 msgid "Already on a plan"
@@ -2460,6 +2586,10 @@ msgstr "Apify"
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify 已连接。你在发现中保存的帖子会决定计划的主题。"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "App"
+msgstr "应用"
+
 #: src/app/(app)/connections/page.jsx
 msgid "App secret"
 msgstr "应用密钥"
@@ -2479,7 +2609,6 @@ msgstr "Apple 的 API 访问指南"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/editor/CutPanel.jsx
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applied"
 msgstr "已应用"
@@ -2754,6 +2883,10 @@ msgstr "附加文件"
 msgid "Attach a file — or drop one here"
 msgstr "附加文件——或拖放到此处"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Attach a folder"
+msgstr "附加文件夹"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Attach files"
 msgstr "附加文件"
@@ -2801,8 +2934,8 @@ msgstr "审计失败"
 #~ msgstr "审计我的网站"
 
 #: src/app/(start)/start/page.jsx
-msgid "Audits it in about three minutes"
-msgstr "在大约三分钟内审计它"
+#~ msgid "Audits it in about three minutes"
+#~ msgstr "在大约三分钟内审计它"
 
 #: src/lib/siteHealthCopy.js
 msgid "Authority"
@@ -2905,7 +3038,7 @@ msgstr "条形图"
 msgid "Base styles"
 msgstr "基础样式"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a habit word in a sample transcript"
 msgid "Basically,"
 msgstr "基本上，"
@@ -3026,6 +3159,10 @@ msgstr "已从你的文件夹导入文件"
 msgid "Browser sign-in works with Duct's hosted service. This Duct runs on your computer, so connect your agent with a token below."
 msgstr "浏览器登录适用于 Duct 的托管服务。此 Duct 在你的计算机上运行，请使用下方令牌连接你的智能体。"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Bubble shape, size and corner: set while you edit."
+#~ msgstr "气泡的形状、大小和位置：在编辑时设置。"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Build it"
 msgstr "生成"
@@ -3135,6 +3272,18 @@ msgstr "日历"
 msgid "Call to action"
 msgstr "行动号召"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "camera"
+msgstr "摄像头"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Camera"
+msgstr "摄像头"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Camera, voice and computer sound each save on their own track."
+msgstr "摄像头、人声和电脑声音会分别保存在独立的轨道上。"
+
 #: src/components/GoogleAdsReport.js
 msgid "Campaign"
 msgstr "广告系列"
@@ -3185,8 +3334,11 @@ msgstr "无法读取你的密钥"
 #: src/components/content/FormatLibrary.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/editor/RecordSetup.jsx
+#: src/components/editor/WordMenu.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3239,6 +3391,7 @@ msgstr "类别"
 #~ msgstr "类别得分"
 
 #: src/components/connections/EndpointProviderCard.jsx
+#: src/components/editor/RecordSetup.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Change"
 msgstr "更改"
@@ -3335,6 +3488,11 @@ msgstr "ChatGPT 订阅计划"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "此账户暂时无法登录 ChatGPT"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+msgstr "ChatGPT 登录可在免费的桌面应用中使用，支持 Mac、Windows 和 Linux。无需 API 密钥，无额外费用。"
+
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Check"
 msgstr "检查"
@@ -3355,6 +3513,7 @@ msgid "Check connection"
 msgstr "检查连接"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Check my site"
 msgstr "检查我的网站"
@@ -3408,6 +3567,10 @@ msgstr "正在检查数据"
 msgid "Checking the request…"
 msgstr "正在检查请求…"
 
+#: src/components/editor/RecordDialog.jsx
+#~ msgid "Checking what this Mac lets Duct record."
+#~ msgstr "正在检查这台 Mac 允许 Duct 录制哪些内容。"
+
 #: src/app/invite/[token]/page.jsx
 msgid "Checking your invitation…"
 msgstr "正在检查你的邀请…"
@@ -3420,6 +3583,10 @@ msgstr "正在检查你的邀请…"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Checking…"
 msgstr "正在检查…"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Chimes, videos, music"
+#~ msgstr "提示音、视频、音乐"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Choose \"Only select repositories\", then read-only access to Contents, Pull requests, Issues and Metadata. Duct only ever reads."
@@ -3446,6 +3613,18 @@ msgstr "选择模型"
 #~ msgid "Choose an account in the Toolbox first"
 #~ msgstr "先在工具箱中选择一个账户"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose camera"
+msgstr "选择摄像头"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Choose computer sound"
+#~ msgstr "选择电脑声音"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose mic"
+msgstr "选择麦克风"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Choose one"
 msgstr "选择一个"
@@ -3465,6 +3644,10 @@ msgstr "在 GitHub 上选择仓库。Duct 仅对这些仓库拥有只读访问�
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Choose them for tiers"
 msgstr "为层级选择它们"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Choose what to record"
+msgstr "选择录制内容"
 
 #: src/components/content/PostViewport.jsx
 msgid "Choosing hashtags…"
@@ -3487,8 +3670,8 @@ msgid "Clarity Data Export API docs"
 msgstr "Clarity 数据导出 API 文档"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Claude · a few cents per audit"
-msgstr "Claude · 每次审计几美分"
+#~ msgid "Claude · a few cents per audit"
+#~ msgstr "Claude · 每次审计几美分"
 
 #: src/components/connections/ProjectEntitySelect.jsx
 msgid "Clear"
@@ -3503,14 +3686,39 @@ msgid "Click a part to comment"
 msgstr "点击要评论的部分"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
-msgstr "点击带删除线的片段即可保留。要自己删减，先点击第一个词，再点击最后一个词。"
+msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "点击划掉的内容可保留，点击任意词可剪掉或更正拼写。"
+
+#: src/components/editor/CutTranscript.jsx
+#~ msgid "Click a struck phrase to keep it. To cut something yourself, click its first word, then its last."
+#~ msgstr "点击带删除线的片段即可保留。要自己删减，先点击第一个词，再点击最后一个词。"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Click a time to play from there, a struck phrase to keep it, or any word to cut it or fix its spelling."
+msgstr "点击时间可从该处播放，点击划掉的内容可保留，点击任意词可剪掉或更正拼写。"
+
+#: src/components/editor/CutTranscript.jsx
+#~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
+#~ msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
 msgstr "点击量"
+
+#: src/components/editor/RecordSetup.jsx
+msgctxt "recorder track"
+msgid "Clicks"
+msgstr "点击"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Clicks and typing"
+#~ msgstr "点击和输入"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Clicks are for zooms, and Duct doesn’t add zooms yet. Leave this off, or turn it on once in System Settings so this recording is ready for them."
+msgstr "记录点击是为了缩放，而 Duct 目前还不会添加缩放。可以保持关闭，也可以在系统设置中开启一次，让这段录制为缩放做好准备。"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
@@ -3538,6 +3746,7 @@ msgid "Cloning a TikTok"
 msgstr "正在克隆 TikTok"
 
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "关闭"
@@ -3569,6 +3778,10 @@ msgstr "颜色"
 #: src/components/content/BrandContextForm.jsx
 msgid "Colors and style applied to images and slides."
 msgstr "应用于图片和幻灯片的颜色和样式。"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Come back here. If macOS asks, choose Quit & Reopen"
+#~ msgstr "回到这里。如果 macOS 询问，选择“退出并重新打开”"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Comma-separated"
@@ -3697,6 +3910,14 @@ msgstr "构成"
 msgid "Compress connector data before it reaches the model"
 msgstr "在连接器数据到达模型之前进行压缩"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "computer sound"
+msgstr "电脑声音"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Computer sound"
+msgstr "电脑声音"
+
 #: src/components/GoogleAdsReport.js
 msgid "Confidence"
 msgstr "置信度"
@@ -3729,8 +3950,8 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "连接一个 GitHub 仓库，这样才有可监视的版本发布。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Connect a model"
-msgstr "连接模型"
+#~ msgid "Connect a model"
+#~ msgstr "连接模型"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Connect a model to go deeper"
@@ -4360,6 +4581,14 @@ msgstr "删减：{name}"
 msgid "Cut a recording without scrubbing a timeline"
 msgstr "不用拖时间线，就能剪好录制文件"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cut it down"
+msgstr "自动精简"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Cut word"
+msgstr "剪掉此词"
+
 #: src/components/editor/copy.js
 msgid "Cuts applied"
 msgstr "已应用删减"
@@ -4826,8 +5055,8 @@ msgid "Drafts share the lesson, never the exact prompt, model or sequence that's
 msgstr "草稿分享经验，但从不分享正在生效的具体提示、模型或序列。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Drafts your project from what it finds"
-msgstr "根据发现的内容草拟你的项目"
+#~ msgid "Drafts your project from what it finds"
+#~ msgstr "根据发现的内容草拟你的项目"
 
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
@@ -4900,8 +5129,8 @@ msgid "Duct cannot find it where it was. Revoke it, then add the folder again fr
 msgstr "Duct 无法在原位置找到它。请撤销该文件夹，然后从新位置重新添加。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct checks a number before it trusts it."
-msgstr "Duct 在信任一个数字之前会进行检查。"
+#~ msgid "Duct checks a number before it trusts it."
+#~ msgstr "Duct 在信任一个数字之前会进行检查。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Duct cloud"
@@ -4916,12 +5145,20 @@ msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct 在此文件夹中找不到可用的渲染文件名。"
 
 #: src/components/editor/copy.js
-msgid "Duct could not reach OpenRouter. Check your connection, then try again."
-msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
+#~ msgid "Duct could not reach OpenRouter. Check your connection, then try again."
+#~ msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
 
 #: src/components/editor/copy.js
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
 msgstr "Duct 无法连接调度器来发送视频。请检查网络连接，然后重新发布。"
+
+#: src/components/editor/copy.js
+msgid "Duct could not reach your speech model. Check your connection, then try again."
+msgstr "Duct 无法连接到你的语音模型。请检查网络连接，然后重试。"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Duct could not see a screen. Turn recording on again in System Settings."
+#~ msgstr "Duct 看不到任何屏幕。请在系统设置中重新开启录制权限。"
 
 #: src/lib/changeSets.js
 msgid "Duct couldn’t check this change against your account."
@@ -5001,6 +5238,10 @@ msgstr "Duct 没有可读取的工作。这个项目连接了仓库吗？"
 msgid "Duct has a quick question"
 msgstr "Duct 有一个快速问题"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Duct has read {pages} pages."
+msgstr "Duct 已读取 {pages} 个页面。"
+
 #: src/components/AppSidebar.jsx
 msgid "duct home"
 msgstr "Duct 主页"
@@ -5016,6 +5257,10 @@ msgstr "Duct 正在读取它。在它读取时提出你的第一个问题。"
 #: src/components/artifacts/PinLayer.jsx
 msgid "Duct is reading your comment…"
 msgstr "Duct 正在阅读你的评论…"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Duct is still reading the rest."
+msgstr "Duct 还在读取其余页面。"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
@@ -5036,6 +5281,10 @@ msgstr "Duct 上次查看时间为 {since}。"
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct listens to the recording on this computer, then proposes what to cut. Nothing is cut until you apply."
 #~ msgstr ""
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Duct marks the ums, retakes and long pauses. You keep or drop each one, and your computer makes the video."
+msgstr "Duct 会标出口头禅、重录和长停顿。每一处由你决定去留，视频在你的电脑上生成。"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
@@ -5078,8 +5327,8 @@ msgid "Duct reads it the way a search engine does."
 msgstr "Duct 以搜索引擎的方式读取它。"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
-msgstr "Duct 会阅读转录文本，并提议删减哪些内容。在你应用之前，不会删减任何内容。"
+#~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
+#~ msgstr "Duct 会阅读转录文本，并提议删减哪些内容。在你应用之前，不会删减任何内容。"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Duct reads your brand, your pillars and what has already worked, then lays out the weeks ahead, a post a day, with a reason for each one. You draft them one at a time, and nothing goes out without your yes."
@@ -5101,13 +5350,17 @@ msgstr "Duct 再次读取你的来源，并告诉你自 {since} 以来发生了�
 #~ msgid "Duct reads your work, leaves out the noise and shows you the stories it found. You pick which to tell, and nothing changes in your plan until you accept it."
 #~ msgstr "Duct 会读取你的工作，过滤掉无关内容，并展示它找到的故事。由你决定讲哪些，在你接受之前，计划不会有任何改动。"
 
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Duct records only when you press Record"
+#~ msgstr "Duct 只会在你按下“录制”时录制"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
 msgstr "Duct 会模拟你品牌设置中的受众画像。仅供参考，并非测量指标。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
-msgstr "Duct 在你的账户上运行，因此一次审计只需你几美分——而且 Duct 绝不会两次看到你的数据。"
+#~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
+#~ msgstr "Duct 在你的账户上运行，因此一次审计只需你几美分——而且 Duct 绝不会两次看到你的数据。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
@@ -5116,6 +5369,10 @@ msgstr "Duct 使用你自己的账户运行，所以一次审计只需几分钱�
 #: src/app/(app)/settings/models/page.jsx
 msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
 msgstr "Duct 在你的提供商密钥上运行——在下方粘贴一个，其卡片会显示该密钥的存储位置。如果你的提供商提供，请使用受限或有预算上限的密钥。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Duct saves where and when you click, in a file beside the recording on this Mac, and never what you type. macOS words this switch as keyboard access."
+msgstr "Duct 只保存你点击的位置和时间，存放在这台 Mac 上录制文件旁边的一个文件里，绝不保存你输入的内容。macOS 把这个开关描述为键盘访问权限。"
 
 #: src/components/content/PostViewport.jsx
 msgid "Duct scores the opening, the flow and what people would do with it, and your personas say whether they would stop."
@@ -5129,13 +5386,21 @@ msgstr "Duct 将每个任务发送到其应有的层级。选择每个层级上�
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Duct 应该会自动打开。如果未打开，请使用下方按钮。"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
+msgstr "Duct 会先进行转录，然后标记要删减的内容。在应用之前不会删减任何内容。"
+
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply."
-msgstr "Duct 会转录录制文件，然后提议删减哪些内容。在你应用之前，不会删减任何内容。"
+#~ msgid "Duct transcribes the recording, then proposes what to cut. Nothing is cut until you apply."
+#~ msgstr "Duct 会转录录制文件，然后提议删减哪些内容。在你应用之前，不会删减任何内容。"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct 不会保存使用该功能的 X 或 LinkedIn 草稿，并会指出是哪个。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
+#~ msgstr "Duct 会放大你点击的位置。只需在系统设置中开启一次。"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Duct's agent stops using its tools straight away, in every project. Connecting it again means signing in again."
@@ -5307,6 +5572,14 @@ msgstr "编辑格式"
 msgid "Edit in chat"
 msgstr "在聊天中编辑"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Edit in Editor Studio"
+msgstr "在 Editor Studio 中编辑"
+
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Edit it"
+msgstr "编辑"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Edit project context"
 msgstr "编辑项目上下文"
@@ -5455,6 +5728,10 @@ msgstr "所有渠道"
 msgid "Every chat that has this folder loses it at once. The files stay where they are; Duct keeps no copy."
 msgstr "包含该文件夹的所有对话将同时失去此文件夹。文件将保留在原处，Duct 不会保留副本。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "Every cut is off"
+msgstr "所有剪辑均已关闭"
+
 #: src/app/(app)/activity/page.jsx
 msgid "Every entry names who did it, so the trail starts once there is an account to name."
 msgstr "每个条目都标明了执行者，因此一旦有可命名的账户，就会开始追踪。"
@@ -5507,7 +5784,7 @@ msgstr "Duct 编写的每份报告都会在此处显示，并保留每个版本�
 msgid "Every star helps the next team find Duct."
 msgstr "每个星标都能帮助更多团队发现 Duct。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "every time an invoice is paid, Solo moves a slice of it here."
 msgstr "每收到一笔发票款，Solo 都会把其中一部分转到这里。"
 
@@ -5536,13 +5813,17 @@ msgstr "其他所有"
 msgid "Everything found"
 msgstr "所有发现"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Everything this Mac plays"
+#~ msgstr "这台 Mac 播放的所有声音"
+
 #: src/components/GoogleAdsReport.js
 msgid "Evidence: {evidence}"
 msgstr "证据：{evidence}"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/content/PlanDayOne.jsx
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 #: src/components/insights/desk/DeskDayOne.jsx
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Example"
@@ -5725,6 +6006,14 @@ msgstr "查找模型"
 msgid "Find stories"
 msgstr "查找故事"
 
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches I could win"
+msgstr "找出我能赢下的搜索词"
+
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches you could win"
+msgstr "找出你能赢下的搜索词"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Find what's working on TikTok right now"
 msgstr "查找目前在 TikTok 上有效的内容"
@@ -5732,6 +6021,10 @@ msgstr "查找目前在 TikTok 上有效的内容"
 #: src/components/content/PostViewport.jsx
 msgid "Finding a source…"
 msgstr "正在查找来源…"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Finding what to cut"
+msgstr "正在查找可剪内容"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Finding what works"
@@ -5801,6 +6094,10 @@ msgstr "首次提示"
 msgid "First response"
 msgstr "首次响应"
 
+#: src/components/editor/WordMenu.jsx
+msgid "Fix"
+msgstr "更正"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Fix first"
 msgstr "优先修复"
@@ -5820,6 +6117,10 @@ msgstr "修复它，第 {rank} 项"
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
 #~ msgstr "修复第 {rank} 项"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Fix spelling"
+msgstr "更正拼写"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Fix These First"
@@ -5916,6 +6217,14 @@ msgstr "已找到"
 msgid "Found it."
 msgstr "找到了。"
 
+#: src/app/(start)/start/page.jsx
+msgid "Found it. Here’s your answer."
+msgstr "找到了。这是你的答案。"
+
+#: src/app/(start)/start/page.jsx
+msgid "Found it. Reading it now."
+msgstr "找到了。正在读取。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Found, but it lists no pages"
 msgstr "已找到，但没有列出任何页面"
@@ -5971,6 +6280,10 @@ msgstr "从"
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "from {source}"
 #~ msgstr "原长 {source}"
+
+#: src/components/editor/StartTile.jsx
+msgid "From a folder on this computer"
+msgstr "来自此电脑上的文件夹"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
@@ -6030,13 +6343,21 @@ msgstr "根据你的工作"
 #~ msgid "From your work · {span}"
 #~ msgstr "根据你的工作 · {span}"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Full screen"
+msgstr "全屏"
+
 #: src/components/content/PlanChanges.jsx
 msgid "Funnel stage"
 msgstr "漏斗阶段"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Gemini · a free tier covers a first audit"
-msgstr "Gemini · 免费套餐包含首次审计"
+#~ msgid "Gemini · a free tier covers a first audit"
+#~ msgstr "Gemini · 免费套餐包含首次审计"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Gemini's free tier covers a first audit."
+msgstr "Gemini 的免费套餐可完成首次审计。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Generate an EC P-256 key pair, upload the PUBLIC half at ads.apple.com → Account Settings → API, then paste the private key here. Apple has no browser sign-in for this — key material is the official method."
@@ -6097,6 +6418,10 @@ msgstr "获取 Duct 桌面应用"
 msgid "Get started"
 msgstr "开始使用"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Get the desktop app"
+msgstr "获取桌面应用"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Get the desktop app →"
 msgstr "获取桌面应用 →"
@@ -6109,6 +6434,7 @@ msgstr "获取桌面应用 →"
 msgid "Get your key from {vendor}"
 msgstr "从 {vendor} 获取你的密钥"
 
+#: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
 msgid "Getting the audio ready"
 msgstr "正在准备音频"
@@ -6278,10 +6604,18 @@ msgstr "谷歌未授予持久访问权限"
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Google is told to stay away"
+msgstr "Google 被要求止步"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Google Search Console"
 msgstr "Google Search Console"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Google sees an almost empty page"
+msgstr "Google 看到的页面几乎是空的"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google sent no refresh token, which happens when you've approved Duct before. Try again and approve the access screen."
@@ -6313,12 +6647,12 @@ msgid "Got the point"
 msgstr "看懂了"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "GPT · about a cent per audit"
-msgstr "GPT · 每次审计约一美分"
+#~ msgid "GPT · about a cent per audit"
+#~ msgstr "GPT · 每次审计约一美分"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Grok · a few cents per audit"
-msgstr "Grok · 每次审计几美分"
+#~ msgid "Grok · a few cents per audit"
+#~ msgstr "Grok · 每次审计几美分"
 
 #: src/components/ChatSidebar.jsx
 msgid "Grounded in the data from {accountName}"
@@ -6468,7 +6802,11 @@ msgstr "协助设置我的项目"
 msgid "Helps Duct fit its answers to your job"
 msgstr "帮助 Duct 根据你的工作调整其答案"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/app/(start)/start/page.jsx
+msgid "Here is what a search engine sees, in about ten seconds, with no account. If you want more, Duct goes further with your say-so."
+msgstr "大约十秒，无需账号，看看搜索引擎看到了什么。想了解更多，经你同意后 Duct 会继续深入。"
+
+#: src/components/editor/EditorHero.jsx
 msgid "Hi, I'm Maya from Solo."
 msgstr "大家好，我是 Solo 的 Maya。"
 
@@ -6497,9 +6835,17 @@ msgstr "隐藏变更"
 msgid "Hide key"
 msgstr "隐藏密钥"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Hide the checks"
+msgstr "隐藏检查项"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Hide the token form"
 msgstr "隐藏令牌表单"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "hides {name}’s tabs and address bar"
+msgstr "隐藏 {name} 的标签页和地址栏"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "High"
@@ -6553,7 +6899,7 @@ msgstr "每小时"
 msgid "House rules, the metric you actually care about, how you want to be argued with. This wins when it disagrees with the setting above."
 msgstr "内部规则、你真正关心的指标、你希望被反驳的方式。当与上述设置冲突时，此项优先。"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how a freelancer sets tax aside without thinking about it."
 msgstr "自由职业者怎样不用操心就把税款留出来。"
 
@@ -6573,8 +6919,8 @@ msgstr "提前多久？"
 msgid "How freely Duct may act"
 msgstr "Duct 的行动自由度"
 
+#: src/components/editor/CutItDown.jsx
 #: src/components/editor/CutPanel.jsx
-#: src/components/editor/EditorWorkspace.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "How hard to cut"
 msgstr "删减力度"
@@ -6599,7 +6945,7 @@ msgstr "帖子听起来如何，以及它们必须（或不得）说什么。"
 msgid "How this was computed"
 msgstr "计算方式"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "how you can,"
 msgstr "你可以怎么，"
 
@@ -6682,6 +7028,14 @@ msgstr "如果它要求你登录，那将在你的浏览器中进行，然后你
 #: src/components/StarAsk.jsx
 msgid "If it’s saved you time, a star on GitHub helps the next team find it."
 msgstr "如果它为你节省了时间，在 GitHub 上点个星标就能帮助更多团队发现它。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "If macOS asks, choose Quit & Reopen, then press Record again"
+#~ msgstr ""
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and choose again"
+msgstr "如果 macOS 询问，选择“退出并重新打开”。Duct 重新打开后，点“录制”并重新选择"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "If you also let it work on your behalf, only what you tick"
@@ -6797,6 +7151,10 @@ msgstr "行业"
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Initial audit"
 msgstr "初始审计"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Input Monitoring"
+msgstr "输入监控"
 
 #: src/components/LocalInsightDetail.jsx
 msgid "Insight not found"
@@ -6938,6 +7296,10 @@ msgstr "它在继续之前有一个问题。"
 msgid "It is saved beside the recording."
 msgstr "它保存在录制文件旁边。"
 
+#: src/components/editor/CutItDown.jsx
+msgid "It is transcribed. Duct reads the words and marks what to cut. Nothing is cut until you apply."
+msgstr "转录已完成。Duct 会读取文本并标记要删减的内容。在应用之前不会删减任何内容。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "It loses access to Duct on its next request. Your projects stay as they are, and you can add it again any time."
 msgstr "它将在下次请求时失去对 Duct 的访问权限。你的项目保持不变，你可以随时再次添加它。"
@@ -7023,6 +7385,10 @@ msgstr "刚刚压缩——下次调用时重新计数"
 msgid "just now"
 msgstr "刚才"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Just the page"
+msgstr "仅网页内容"
+
 #: src/components/content/PostViewport.jsx
 msgid "Just updated"
 msgstr "刚刚更新"
@@ -7074,8 +7440,8 @@ msgid "Keep working when you hit a limit"
 msgstr "达到限制后继续工作"
 
 #: src/components/editor/CutPanel.jsx
-msgid "Kept"
-msgstr "保留"
+#~ msgid "Kept"
+#~ msgstr "保留"
 
 #: src/lib/contentFeedLabels.js
 msgid "Kept back by your setting"
@@ -7206,6 +7572,7 @@ msgstr "依赖于"
 msgid "Learned"
 msgstr "已学习"
 
+#: src/components/editor/RecordingPlayer.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "退出全屏"
@@ -7233,6 +7600,14 @@ msgstr "未包含："
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Let Duct decide"
 msgstr "让 Duct 决定"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Let Duct record your screen"
+#~ msgstr "允许 Duct 录制你的屏幕"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Let Duct see where you click"
+msgstr "让 Duct 知道你点击的位置"
 
 #: src/app/(app)/settings/agents/page.jsx
 msgid "Let the coding agent in your repo describe your product to Duct."
@@ -7499,6 +7874,10 @@ msgstr "退出登录"
 msgid "Logged metrics"
 msgstr "已记录的指标"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Long pauses shortened"
+msgstr "已缩短长停顿"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Longer than the platform allows: {at}"
 msgstr "超出平台允许的长度：{at}"
@@ -7591,6 +7970,14 @@ msgstr "小写，连字符"
 msgid "Lowercase, numbers, hyphens only"
 msgstr "仅限小写、数字、连字符"
 
+#: src/components/editor/RecordDialog.jsx
+#~ msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
+#~ msgstr "macOS 关闭了 Duct 的录屏权限。请重新开启后再录制。"
+
+#: src/components/editor/RecordClicksAccess.jsx
+#~ msgid "macOS says this lets an app see your keyboard. Duct saves where and when you click, never what you type."
+#~ msgstr ""
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Made a video clip"
 msgstr "制作了视频片段"
@@ -7598,6 +7985,10 @@ msgstr "制作了视频片段"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Made by {model}"
 msgstr "由 {model} 制作"
+
+#: src/components/editor/FirstVideo.jsx
+msgid "Made with any recorder, or your phone. The video stays on this computer."
+msgstr "可用任何录制工具或手机录制。视频留在此电脑上。"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
@@ -7655,6 +8046,10 @@ msgstr "已标记为已发布"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Marketing managers at SaaS startups"
 msgstr "SaaS 初创公司的营销经理"
+
+#: src/components/editor/FindingCuts.jsx
+msgid "Marking what to cut"
+msgstr "正在标记可剪内容"
 
 #: src/lib/userProfile.js
 msgid "Match my messages"
@@ -7794,6 +8189,14 @@ msgstr "Meta 描述"
 msgid "Methods"
 msgstr "方法"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mic"
+msgstr "麦克风"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Microphone"
+msgstr "麦克风"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Microsoft Clarity"
@@ -7911,6 +8314,10 @@ msgstr "更多关于在 {label} 发布帖子"
 msgid "More for {title}"
 msgstr "{title} 的更多操作"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "More than one headline on the page"
+msgstr "页面上不止一个主标题"
+
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "More tools"
 msgstr "更多工具"
@@ -7938,6 +8345,10 @@ msgstr "最多收藏"
 #: src/components/connections/FolderTiles.jsx
 msgid "Moved or deleted since it was attached, so chats that had it cannot reach it."
 msgstr "自附加后已被移动或删除，因此包含它的对话无法访问它。"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Mute"
+msgstr "静音"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
@@ -8090,6 +8501,10 @@ msgstr "新项目"
 msgid "New project — audit a site"
 msgstr "新项目——审计网站"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "New recording"
+msgstr "新录制"
+
 #: src/components/canvas/CanvasTabs.jsx
 msgid "New session"
 msgstr "新会话"
@@ -8191,9 +8606,21 @@ msgstr "暂无分析数据"
 msgid "No API key needed"
 msgstr "无需 API 密钥"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "No apps are open."
+#~ msgstr "没有打开的应用。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "No bill from Duct."
+msgstr "Duct 不收取任何费用。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
 msgstr "没有浏览器？使用令牌"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No camera"
+msgstr "不使用摄像头"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "no canonical"
@@ -8228,6 +8655,10 @@ msgstr "没有命令匹配“{query}”。"
 msgid "No competitor research was returned for this audit."
 msgstr "此审计未返回竞争对手研究。"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "No computer sound"
+#~ msgstr "不录电脑声音"
+
 #: src/components/insights/desk/DeskLists.jsx
 msgid "No conversations yet."
 msgstr "暂无对话。"
@@ -8243,6 +8674,10 @@ msgstr "无日期"
 #: src/components/content/PlanList.jsx
 msgid "No day changed."
 msgstr "未更改日期。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No description under your link"
+msgstr "你的链接下方没有描述"
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "No documents yet"
@@ -8296,6 +8731,10 @@ msgstr "无话题标签"
 msgid "No headline on {at}"
 msgstr "{at} 上无标题"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No headline on the page"
+msgstr "页面上没有主标题"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "No image on {at}"
 msgstr "{at} 上无图片"
@@ -8340,6 +8779,10 @@ msgstr "这些模型尚未设置密钥。"
 #~ msgid "No kit yet, so it goes out under the video's name with no description. Write the kit first to send a title, a description and tags."
 #~ msgstr "还没有素材包，因此会以视频名称发布，且没有描述。请先撰写素材包，以便发送标题、描述和标签。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "No line under your link on Google"
+msgstr "Google 上你的链接下方没有介绍"
+
 #: src/components/editor/PublishControls.jsx
 msgid "No linked account can take a long video."
 msgstr "没有已关联的账号可以接收长视频。"
@@ -8347,6 +8790,10 @@ msgstr "没有已关联的账号可以接收长视频。"
 #: src/components/editor/PublishControls.jsx
 msgid "No linked account can take a long video. Link a channel through {carriers}."
 msgstr "没有已关联的账号可以接收长视频。请通过 {carriers} 关联一个频道。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No list of your pages for Google"
+msgstr "没有给 Google 的页面清单"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "No main heading"
@@ -8359,6 +8806,10 @@ msgstr "无元描述"
 #: src/components/content/PostCard.jsx
 msgid "No metrics yet"
 msgstr "暂无指标"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "No microphone"
+msgstr "不使用麦克风"
 
 #: src/components/models/UsagePanel.jsx
 msgid "No model calls in this window."
@@ -8469,21 +8920,34 @@ msgstr "其中无文本。是扫描件吗？"
 msgid "No textual changes between these versions."
 msgstr "这些版本之间无文本更改。"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "No title"
 msgstr "无标题"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "No title on your link"
+msgstr "你的链接没有标题"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "No tokens yet."
 msgstr "暂无令牌。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "No ums, retakes or false starts at this level. Long pauses still get shorter."
+msgstr "此级别下没有口头禅、重录或说错的开头。长停顿仍会缩短。"
+
 #: src/app/(app)/editor/page.jsx
-msgid "No videos yet"
-msgstr "还没有视频"
+#~ msgid "No videos yet"
+#~ msgstr "还没有视频"
 
 #: src/components/content/ContentWorkspace.jsx
 msgid "No viewport configured."
 msgstr "未配置视口。"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "No windows are open."
+#~ msgstr "没有打开的窗口。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
@@ -8528,6 +8992,11 @@ msgstr "都不是——另起一个"
 #: src/components/editor/PublishCard.jsx
 #~ msgid "None of this project's linked accounts can take a long video. Link a channel through {carriers}, then come back."
 #~ msgstr "此项目关联的账号都无法接收长视频。请通过 {carriers} 关联一个频道，然后再回来。"
+
+#: src/components/editor/copy.js
+#: src/components/editor/SpeechKeys.jsx
+msgid "None of your keys can transcribe a recording yet."
+msgstr "你的密钥目前都无法转写录制内容。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
@@ -8616,22 +9085,31 @@ msgid "Not interesting"
 msgstr "不感兴趣"
 
 #: src/app/(start)/start/page.jsx
-msgid "Not it — try another"
-msgstr "不是这个——试试别的"
+#~ msgid "Not it — try another"
+#~ msgstr "不是这个——试试别的"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Not listed? Any remote MCP server connects by its address."
 msgstr "未列出？任何远程 MCP 服务器都可以通过其地址连接。"
 
+#: src/app/(start)/start/page.jsx
+msgid "Not my site"
+msgstr "不是我的网站"
+
 #: src/lib/contentEnums.js
 msgid "Not my voice"
 msgstr "不是我的风格"
 
+#: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
 msgid "Not now"
 msgstr "暂不"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not now, keep my answer"
+msgstr "暂时不用，保留我的答案"
 
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
@@ -8717,8 +9195,8 @@ msgid "Not transcribed"
 msgstr "未转录"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Not transcribed yet"
-msgstr "尚未转录"
+#~ msgid "Not transcribed yet"
+#~ msgstr "尚未转录"
 
 #: src/lib/contentEnums.js
 msgid "Not true"
@@ -8897,9 +9375,17 @@ msgstr "未设置，各个网站只能自己猜该显示什么"
 msgid "Nothing stored yet."
 msgstr "尚未存储任何内容。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Nothing tells Google your name and logo"
+msgstr "没有内容告诉 Google 你的名称和 logo"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Nothing tells search engines to stay away"
 msgstr "没有任何内容让搜索引擎止步"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Nothing to cut here"
+msgstr "这里没有需要剪的内容"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Nothing to read from yet"
@@ -8910,8 +9396,8 @@ msgid "Nothing to report yet."
 msgstr "尚未有可报告的内容。"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Nothing uploads"
-msgstr "不会上传任何内容"
+#~ msgid "Nothing uploads"
+#~ msgstr "不会上传任何内容"
 
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "Nothing urgent. This site is in good shape for search."
@@ -8971,8 +9457,8 @@ msgid "Now asks for a sign-in"
 msgstr "现在需要登录"
 
 #: src/components/editor/CutTranscript.jsx
-msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
-msgstr "现在点击要删减的最后一个词，或再次点击同一个词以只删减它。按 Esc 取消。"
+#~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
+#~ msgstr "现在点击要删减的最后一个词，或再次点击同一个词以只删减它。按 Esc 取消。"
 
 #: src/lib/memoryApi.js
 msgid "Numbers"
@@ -9112,8 +9598,12 @@ msgid "One Google sign-in does both: it saves this project to an account and let
 msgstr "一次 Google 登录即可完成两项操作：将此项目保存到账户，并允许 Duct 读取 Search Console 和 Analytics 数据。只读，你可以在 Google 端取消勾选其中任何一项。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "One key, hundreds of models"
-msgstr "一个密钥，数百个模型"
+msgid "One key for hundreds of models."
+msgstr "一个密钥，可用数百个模型。"
+
+#: src/components/onboarding/ProviderStep.jsx
+#~ msgid "One key, hundreds of models"
+#~ msgstr "一个密钥，数百个模型"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "One line, with its number or date if it has one."
@@ -9166,6 +9656,10 @@ msgstr "一次性设置"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Ongoing"
 msgstr "进行中"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Only {name}"
+#~ msgstr "仅 {name}"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Only {words} words in the first response"
@@ -9477,12 +9971,12 @@ msgid "OpenRouter"
 msgstr "OpenRouter"
 
 #: src/components/editor/copy.js
-msgid "OpenRouter did not accept your key. Check it in Settings."
-msgstr "OpenRouter 未接受你的密钥。请在设置中检查。"
+#~ msgid "OpenRouter did not accept your key. Check it in Settings."
+#~ msgstr "OpenRouter 未接受你的密钥。请在设置中检查。"
 
 #: src/components/editor/copy.js
-msgid "OpenRouter is rate limiting your key. Try again in a minute."
-msgstr "OpenRouter 正在对你的密钥限流。请一分钟后重试。"
+#~ msgid "OpenRouter is rate limiting your key. Try again in a minute."
+#~ msgstr "OpenRouter 正在对你的密钥限流。请一分钟后重试。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Operation types"
@@ -9559,6 +10053,10 @@ msgstr "或继续之前的会话"
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
 msgstr "或使用你的 ChatGPT 计划"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "or, here in your browser"
+msgstr "或者，就在浏览器里"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Organic"
@@ -9732,6 +10230,10 @@ msgstr "粘贴一篇成功的帖子。Duct 会分析其成功原因，然后根�
 msgid "Paste a post you wrote and liked, exactly as it went out."
 msgstr "粘贴一篇你写过并喜欢的帖子，内容与发布时完全一致。"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Paste an API key"
+msgstr "粘贴 API 密钥"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Paste an API key to connect with one."
 msgstr "粘贴 API 密钥以连接。"
@@ -9765,6 +10267,7 @@ msgid "pasted image"
 msgstr "粘贴的图片"
 
 #: src/components/artifacts/host/TimeStage.jsx
+#: src/components/editor/RecordingPlayer.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Pause"
 msgstr "暂停"
@@ -9823,7 +10326,6 @@ msgstr "图片轮播和视频都支持。克隆始终是轮播。"
 msgid "Pick a color"
 msgstr "选择颜色"
 
-#: src/app/(app)/editor/page.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Pick a recording and Duct proposes the cuts. Nothing is cut until you apply."
 msgstr "选择一个录制文件，Duct 会提议删减。在你应用之前，不会删减任何内容。"
@@ -9880,6 +10382,10 @@ msgstr "选择发布帖子所用的账户。"
 msgid "Pick the ones Duct may use, up to {MAX_MODELS}. They join the tier pickers, and the first is used when a tier doesn’t name one."
 msgstr "选择 Duct 可以使用的模型，最多 {MAX_MODELS} 个。它们会加入层级选择器，当层级未指定模型时，将使用第一个。"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Pick what to show. Camera, voice and sound each save on their own track."
+#~ msgstr "选择要展示的内容。摄像头、人声和声音会分别保存在独立的轨道上。"
+
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Pick what you’d like done. We’ll scope it and follow up."
 #~ msgstr "选择你希望完成的工作。我们将确定范围并跟进。"
@@ -9891,6 +10397,10 @@ msgstr "正在选择角度…"
 #: src/components/content/PostViewport.jsx
 msgid "Picking the hook…"
 msgstr "正在选择钩子…"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Pictures have no description"
+msgstr "图片没有描述"
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PlanChanges.jsx
@@ -9996,8 +10506,17 @@ msgid "Plans, briefs and every post are written in it."
 msgstr "计划、简报和每条帖子都用这种语言撰写。"
 
 #: src/components/artifacts/host/TimeStage.jsx
+#: src/components/editor/RecordingPlayer.jsx
 msgid "Play"
 msgstr "播放"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Play from {time}"
+msgstr "从 {time} 播放"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Play the recording"
+msgstr "播放录制内容"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
@@ -10202,6 +10721,10 @@ msgstr "主要 SEO 目标"
 msgid "Print report"
 msgstr "打印报告"
 
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Privacy & Security"
+msgstr "隐私与安全性"
+
 #: src/components/editor/copy.js
 msgctxt "who can see a video"
 msgid "Private"
@@ -10318,13 +10841,12 @@ msgstr "提案、批准和回滚会显示在此处。"
 msgid "Propose again"
 msgstr "重新提议"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Propose cuts"
 msgstr "提议删减"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/editor/CutPanel.jsx
 msgid "Proposed"
 msgstr "已提出"
 
@@ -10570,8 +11092,8 @@ msgid "Read full screen"
 msgstr "全屏阅读"
 
 #: src/app/(start)/start/page.jsx
-msgid "Read my site"
-msgstr "阅读我的网站"
+#~ msgid "Read my site"
+#~ msgstr "阅读我的网站"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Read only"
@@ -10716,8 +11238,8 @@ msgid "Reads the tools you connected, with Duct's totals"
 msgstr "读取你连接的工具，并附加 Duct 的汇总数据"
 
 #: src/app/(start)/start/page.jsx
-msgid "Reads what a search engine sees"
-msgstr "读取搜索引擎看到的内容"
+#~ msgid "Reads what a search engine sees"
+#~ msgstr "读取搜索引擎看到的内容"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "Reads your site the way Google does"
@@ -10767,8 +11289,8 @@ msgid "Recipes the drafting agent follows. Each one says which media and channel
 msgstr "起草智能体遵循的配方。每个配方都说明了它适用于哪些媒体和渠道；内置项可以自定义。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Recommended"
-msgstr "推荐"
+#~ msgid "Recommended"
+#~ msgstr "推荐"
 
 #: src/components/insight-blocks/ActionListBlock.jsx
 msgid "Recommended actions"
@@ -10812,13 +11334,46 @@ msgstr "正在重新连接模型 ({attempt}/{attempts}) · {retryIn} 秒后重�
 msgid "Reconnecting…"
 msgstr "正在重新连接…"
 
+#: src/app/(app)/editor/page.jsx
+msgid "Record"
+msgstr "录制"
+
+#: src/components/editor/StartTile.jsx
+msgid "Record a new one"
+msgstr "录制新的"
+
+#: src/components/editor/FirstVideo.jsx
+#: src/components/editor/RecordSetup.jsx
+msgid "Record a video"
+msgstr "录制视频"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "Record again"
+msgstr "重新录制"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Record without clicks"
+msgstr "不带点击录制"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "recorded"
 msgstr "已记录"
 
+#: src/hooks/useVideoName.js
+msgid "Recorded {date} at {time}"
+msgstr "录制于 {date} {time}"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Recorded {recordedAgo}"
 msgstr "已记录 {recordedAgo}"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Recording"
+msgstr "录制内容"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "Recording saved"
+msgstr "录制已保存"
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "Recording… {percent}%"
@@ -10827,6 +11382,10 @@ msgstr "正在录制… {percent}%"
 #: src/components/connections/ToolboxHero.jsx
 msgid "Recordings"
 msgstr "录制文件"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Recordings are saved in a folder you attach."
+msgstr "录制内容会保存在你附加的文件夹中。"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Recordings in this folder"
@@ -10940,8 +11499,12 @@ msgid "Remember"
 msgstr "记住"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
-msgstr "在 Duct 上加密记住它，以便刷新后仍保留，并可用于定期检查。"
+#~ msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+#~ msgstr "在 Duct 上加密记住它，以便刷新后仍保留，并可用于定期检查。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
+msgstr "在 Duct 上加密保存，下次审计无需再次输入。"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remember selection"
@@ -11051,7 +11614,6 @@ msgstr "移除你的 {providerName} 密钥？"
 msgid "removed"
 msgstr "已移除"
 
-#: src/components/editor/CutPanel.jsx
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Removed"
 msgstr "已移除"
@@ -11063,6 +11625,10 @@ msgstr "渲染"
 #: src/components/editor/PublishPanel.jsx
 msgid "Render again"
 msgstr "重新渲染"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Render the video"
+msgstr "渲染视频"
 
 #: src/components/editor/copy.js
 msgid "Rendered"
@@ -11966,6 +12532,26 @@ msgstr "抓取你所在领域的真实帖子。你保存的内容，研究智能
 msgid "Scraping on Apify ({elapsed}s) — polling every 3s, results appear as soon as the actor finishes."
 msgstr "正在 Apify 上抓取 ({elapsed}秒)——每 3 秒轮询一次，结果在执行器完成后立即显示。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "screen"
+msgstr "屏幕"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Screen"
+msgstr "屏幕"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Screen & System Audio Recording"
+#~ msgstr "录屏与系统录音"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Screen and computer sound"
+#~ msgstr "屏幕和电脑声音"
+
+#: src/components/editor/StartTile.jsx
+msgid "Screen, camera and voice"
+msgstr "屏幕、摄像头和语音"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr "搜索"
@@ -12110,6 +12696,10 @@ msgstr "安全验证"
 msgid "See all {total}"
 msgstr "查看全部 {total}"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "See all {total} checks"
+msgstr "查看全部 {total} 项检查"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "查看每篇帖子表现如何"
@@ -12119,6 +12709,7 @@ msgid "see more"
 msgstr "查看更多"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "看看 Google 看到了什么。"
 
@@ -12133,6 +12724,10 @@ msgstr "查看你的密钥或密码"
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your projects and what Duct knows about each"
 msgstr "查看你的项目以及 Duct 对每个项目的了解"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Seek"
+msgstr "进度"
 
 #: src/components/content/PlanPicker.jsx
 msgid "Select a plan"
@@ -12392,6 +12987,10 @@ msgstr "分享效果"
 msgid "Shared by {owner}"
 msgstr "由 {owner} 分享"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Shared links show no picture"
+msgstr "分享的链接不显示图片"
+
 #: src/components/memory/MemoryPage.jsx
 msgid "Shared with everyone on {name}."
 msgstr "与 {name} 上的所有人分享。"
@@ -12468,6 +13067,11 @@ msgstr "显示更少"
 msgid "Show history"
 msgstr "显示历史记录"
 
+#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/RecordDialog.jsx
+msgid "Show in Finder"
+msgstr "在访达中显示"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
@@ -12483,6 +13087,10 @@ msgstr "显示更少"
 #: src/components/GoogleAdsReport.js
 msgid "Show less signals"
 msgstr "显示更少信号"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "Show me while recording"
+#~ msgstr "录制时显示我自己"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
@@ -12716,6 +13324,10 @@ msgstr "跳过——无需它继续"
 msgid "Skip for now"
 msgstr "暂时跳过"
 
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Skip the cuts"
+msgstr "跳过删减部分"
+
 #: src/app/layout.js
 msgid "Skip to main content"
 msgstr "跳到主要内容"
@@ -12807,7 +13419,7 @@ msgstr "别名必须是小写字母、数字和连字符的组合。"
 msgid "SMB"
 msgstr "中小企业"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "So this is the tax pot."
 msgstr "这就是税款罐。"
 
@@ -12859,9 +13471,17 @@ msgstr "缺少什么？<0>告诉我们</0>"
 #~ msgid "Something needs attention"
 #~ msgstr "需要注意的事项"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct."
+msgstr "这台 Mac 上的某些原因中断了录制。请重试，如果连续两次出现，请重启 Duct。"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr "出错了"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."
+msgstr "只会录到 {name} 的声音。要录下 Mac 播放的所有声音，请选择一个屏幕。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Source"
@@ -12890,6 +13510,14 @@ msgstr "来源："
 #: src/components/content/FormatLibrary.jsx
 msgid "Spec document"
 msgstr "规范文档"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Speed, now {speed} times"
+msgstr "播放速度，当前 {speed} 倍"
+
+#: src/components/editor/WordMenu.jsx
+msgid "Spelling of “{word}”"
+msgstr "“{word}”的拼写"
 
 #: src/components/GoogleAdsReport.js
 msgid "Spend"
@@ -12955,6 +13583,14 @@ msgstr "在你设置 Ollama 的机器上启动它（<0>下载</0>）。"
 msgid "Start over"
 msgstr "重新开始"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start recording"
+msgstr "开始录制"
+
+#: src/app/(start)/start/page.jsx
+msgid "Start the full audit"
+msgstr "开始完整审计"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Start with a report"
 msgstr "从报告开始"
@@ -12971,13 +13607,14 @@ msgstr "从这些开始"
 msgid "Start with your site audit."
 msgstr "从网站审计开始。"
 
+#: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
 msgid "Start with your website."
 msgstr "从你的网站开始。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
-msgstr "从你的网站开始。Duct 会读取、审计它，并根据发现的内容构建你的项目。账户可以等到有值得保留的内容时再创建。"
+#~ msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
+#~ msgstr "从你的网站开始。Duct 会读取、审计它，并根据发现的内容构建你的项目。账户可以等到有值得保留的内容时再创建。"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Starting audit…"
@@ -13005,12 +13642,20 @@ msgid "Stay connected"
 msgstr "保持连接"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step I of III · Your site"
-msgstr "第 I 步，共 III 步 · 你的网站"
+msgid "Step I of III · Your answer"
+msgstr "第 I 步，共 III 步 · 你的答案"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step II of III · Your model"
-msgstr "第 II 步，共 III 步 · 你的模型"
+#~ msgid "Step I of III · Your site"
+#~ msgstr "第 I 步，共 III 步 · 你的网站"
+
+#: src/app/(start)/start/page.jsx
+msgid "Step II of III · Your AI"
+msgstr "第 II 步，共 III 步 · 你的 AI"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "Step II of III · Your model"
+#~ msgstr "第 II 步，共 III 步 · 你的模型"
 
 #: src/hooks/useAgentSession.js
 msgid "Still connecting to the session — try again in a moment."
@@ -13028,6 +13673,7 @@ msgstr "仍在读取…"
 msgid "Still watching at 3 s (%)"
 msgstr "3 秒时仍在观看 (%)"
 
+#: src/app/(app)/editor/page.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -13152,6 +13798,10 @@ msgstr "建议对你的广告和标签账号进行变更。每一项都需要你
 msgid "Switch account"
 msgstr "切换账号"
 
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Switch on <0>Duct</0>. Your Mac may ask for your password"
+msgstr "打开 <0>Duct</0> 的开关。Mac 可能会要求你输入密码"
+
 #: src/components/commands/AppCommands.jsx
 msgid "Switch to {projectName}"
 msgstr "切换到 {projectName}"
@@ -13249,9 +13899,17 @@ msgstr "尝试次数"
 msgid "Takes a minute · most audits cost about a cent"
 msgstr "需要一分钟 · 大多数审计只需约一分钱"
 
+#: src/components/editor/FindingCuts.jsx
+msgid "Takes a minute or two."
+msgstr "需要一两分钟。"
+
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "耗时："
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Talk to check the level. Too quiet? Move closer, Duct evens it out later."
+msgstr "说几句话检查音量。太小声？靠近一点，Duct 之后会帮你调平。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Target contains"
@@ -13481,6 +14139,10 @@ msgstr "刚才是 1 个页面。Duct 还在统计其余页面。"
 msgid "That was 1 page. Your sitemap lists {listed}."
 msgstr "刚才是 1 个页面。你的站点地图列出了 {listed} 个。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "That was your homepage."
+msgstr "刚才是你的首页。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "That was your homepage. The full audit follows its links to the rest."
 msgstr "刚才是你的首页。完整审计会顺着链接读取其余页面。"
@@ -13490,8 +14152,8 @@ msgid "That's a share link. Open it, then copy the full address from your browse
 msgstr "这是一个分享链接。请打开它，然后从浏览器中复制完整地址。"
 
 #: src/app/(start)/start/page.jsx
-msgid "That's us — continue"
-msgstr "是我们——继续"
+#~ msgid "That's us — continue"
+#~ msgstr "是我们——继续"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "The 12% rule for tax money"
@@ -13500,6 +14162,14 @@ msgstr "税款的 12% 规则"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The account behind this key has no credit."
 msgstr "此密钥对应的账户没有余额。"
+
+#: src/components/editor/copy.js
+msgid "The account behind your speech model is out of credit. Top it up, then try again."
+msgstr "你的语音模型账户余额不足。请充值后重试。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The address is not secure"
+msgstr "地址不安全"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The address that serves OpenAI’s API, usually ending in /v1. One on your own network works here."
@@ -13521,6 +14191,10 @@ msgstr "智能体从下一轮开始将不再看到它。"
 msgid "The app is online but Duct's servers are not responding. This is usually brief."
 msgstr "应用已在线，但 Duct 的服务器没有响应。这通常是短暂的。"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "The app you picked"
+#~ msgstr "你选择的应用"
+
 #: src/lib/siteHealthCopy.js
 msgid "The areas of the site, each filled to its score, weakest first"
 msgstr "网站的各个区域，按得分填充，得分最低的排在最前"
@@ -13530,8 +14204,8 @@ msgid "The assistant isn't connected. Ask your admin to finish setup."
 msgstr "助手未连接。请让你的管理员完成设置。"
 
 #: src/app/(start)/start/page.jsx
-msgid "The audit"
-msgstr "审计"
+#~ msgid "The audit"
+#~ msgstr "审计"
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "The audit didn't start. Check the address and try again."
@@ -13617,6 +14291,10 @@ msgstr "第一行是钩子。"
 #~ msgid "The first time, your computer asks whether this folder may send to the upload address."
 #~ msgstr "第一次发送时，电脑会询问是否允许此文件夹向上传地址发送。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "The folder for recordings is no longer attached. Attach one, then record again."
+msgstr "用于保存录制的文件夹已不再附加。请附加一个文件夹后重新录制。"
+
 #: src/components/workspace/Folders.jsx
 msgid "The folder picker did not open. Try again."
 msgstr "文件夹选择器未能打开。请重试。"
@@ -13630,9 +14308,18 @@ msgid "The folders did not save. Try again."
 msgstr "文件夹未能保存。请重试。"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "The full audit"
 msgstr "完整审计"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The full audit finds the searches you could win, and the page to write for each."
+msgstr "完整审计会找出你有机会赢下的搜索词，以及每个词该写的页面。"
+
+#: src/app/(start)/start/page.jsx
+msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
+msgstr "完整审计会检查 Duct 在 {host} 上读取的每个页面，大约需要三分钟。选择运行方式。"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
@@ -13649,6 +14336,14 @@ msgstr "完整配方——结构、钩子规则、图片提示规则、失败模
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
 msgstr "密钥有效，但账户没有余额"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The line under your link gets cut off"
+msgstr "链接下方的介绍会被截断"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The line under your link says too little"
+msgstr "链接下方的介绍说得太少"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "The list is full"
@@ -13710,6 +14405,10 @@ msgstr "页面要求搜索引擎不要收录它"
 msgid "The page is empty until scripts run"
 msgstr "脚本运行前页面是空的"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "The page is slow to answer"
+msgstr "页面响应很慢"
+
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
 msgstr "你查找的页面不存在或已移动。"
@@ -13753,6 +14452,10 @@ msgstr "提供商返回了 Duct 未预期的内容"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "The public https address that serves OpenAI’s API, usually ending in /v1."
 msgstr "提供 OpenAI API 服务的公共 HTTPS 地址，通常以 /v1 结尾。"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The recording didn’t go through"
+msgstr "录制没有成功"
 
 #: src/components/editor/copy.js
 msgid "The recording is no longer in its folder. Put it back, or add it again."
@@ -13805,6 +14508,10 @@ msgstr "调度器没有接收文件。请重新发布以获取新的上传地址
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "The scheduler has it and is posting it."
 msgstr "调度器已收到，正在发布。"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The screen only, with no sound."
+msgstr "仅屏幕画面，没有声音。"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "The SEO audit"
@@ -13890,6 +14597,14 @@ msgstr "模板在绘制这些幻灯片时停止了，因此它们未显示。"
 msgid "The template stopped while drawing this video's words, so they are not shown."
 msgstr "模板在绘制此视频的文字时停止了，因此未显示。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "The title gets cut off"
+msgstr "标题会被截断"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "The title says too little"
+msgstr "标题说得太少"
+
 #: src/app/(app)/connections/page.jsx
 msgid "The token IS the project. Clarity allows 10 API requests per project per day; verifying spends 1 and each Duct pull spends 2."
 msgstr "令牌就是项目。Clarity 允许每个项目每天 10 次 API 请求；验证消耗 1 次，每次 Duct 拉取消耗 2 次。"
@@ -13918,9 +14633,21 @@ msgstr "无法保存视频。请重试。"
 msgid "The video did not finish sending. Publish again to send it."
 msgstr "视频没有发送完成。请重新发布以发送。"
 
+#: src/components/editor/CutPanel.jsx
+msgid "The video keeps every word. Long pauses still get shorter."
+msgstr "视频保留每个词。长停顿仍会缩短。"
+
 #: src/components/editor/copy.js
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "视频未发布。请检查网络连接，然后重新发布。"
+
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "The window you picked"
+#~ msgstr "你选择的窗口"
+
+#: src/components/editor/RecordDialog.jsx
+msgid "The window you were recording closed, so the recording stopped."
+msgstr "你正在录制的窗口已关闭，所以录制停止了。"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
@@ -14128,6 +14855,10 @@ msgstr "这通常是暂时的——请稍后再试。"
 msgid "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
 msgstr "这看起来像一个客户端渲染的应用，因此爬虫可能只会看到很少的内容——与搜索引擎看到的一样。"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "This Mac is out of space. Free some up, then record again."
+msgstr "这台 Mac 的存储空间不足。请释放一些空间后重新录制。"
+
 #: src/components/ProjectMembers.jsx
 msgid "this member"
 msgstr "此成员"
@@ -14202,6 +14933,10 @@ msgstr "此项目的活动"
 #: src/components/memory/MemoryPage.jsx
 msgid "this project's memory"
 msgstr "此项目的记忆"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "This recording does not play here. Editing it still works."
+msgstr "此录制内容无法在此处播放。但仍可进行编辑。"
 
 #: src/components/editor/copy.js
 msgid "This recording has no audio to transcribe."
@@ -14412,9 +15147,17 @@ msgstr "至"
 msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
 msgstr "从这台电脑经 {scheduler} 发送到 {account}。Duct 从不保存该文件。"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "To cut more than this word, click the last one. Esc cancels."
+msgstr "要剪掉更多内容，请点击最后一个词。按 Esc 取消。"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "To date"
 msgstr "迄今为止"
+
+#: src/components/editor/SpeechKeys.jsx
+msgid "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
+msgstr "要找出可剪掉的词，Duct 需要 {names} 的密钥。Claude 和 ChatGPT 无法标出每个词的时间。"
 
 #: src/components/editor/PublishControls.jsx
 msgid "To publish from here, connect {carriers}."
@@ -14424,7 +15167,12 @@ msgstr "要从这里发布，请连接 {carriers}。"
 msgid "To publish from here, connect a scheduler."
 msgstr "要从这里发布，请连接一个调度器。"
 
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "To zoom where you click. Optional"
+#~ msgstr "用于放大你点击的位置。可选"
+
 #: src/components/activity/ActivityDays.jsx
+#: src/components/audit/QuickAnswer.jsx
 msgid "Today"
 msgstr "今天"
 
@@ -14432,7 +15180,7 @@ msgstr "今天"
 msgid "Today {time}"
 msgstr "今天 {time}"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgid "today I want to show you"
 msgstr "今天我想给大家看看"
 
@@ -14487,7 +15235,7 @@ msgstr "来自真正成功者的主题"
 msgid "Traffic, sessions, engagement and conversions."
 msgstr "流量、会话、互动和转化。"
 
-#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/CutItDown.jsx
 msgid "Transcribe and propose cuts"
 msgstr "转录并提议删减"
 
@@ -14499,21 +15247,29 @@ msgstr "请先转录视频。"
 msgid "Transcribed"
 msgstr "已转录"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribed on your {provider} key"
+msgstr "使用你的 {provider} 密钥转写"
+
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Transcribed. Ready for a cut list."
-msgstr "已转录。可以生成删减清单了。"
+#~ msgid "Transcribed. Ready for a cut list."
+#~ msgstr "已转录。可以生成删减清单了。"
 
 #: src/components/editor/JobProgress.jsx
-msgid "Transcribing on your OpenRouter key"
-msgstr "正在用你的 OpenRouter 密钥转录"
+#~ msgid "Transcribing on your OpenRouter key"
+#~ msgstr "正在用你的 OpenRouter 密钥转录"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Transcribing runs on your OpenRouter key, and this computer doesn’t have one yet."
+#~ msgstr "转录功能需要使用你的 OpenRouter 密钥，而这台电脑尚未配置密钥。"
 
 #: src/components/editor/copy.js
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
-msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。"
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer."
+#~ msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
-msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。<0>在设置中添加</0>"
+#~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
+#~ msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。<0>在设置中添加</0>"
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
@@ -14574,9 +15330,21 @@ msgstr "再试一次也无济于事——此版本未附带该连接器的凭据
 msgid "Trying again won't help. Connect GitHub with a fine-grained token from the GitHub card instead."
 msgstr "再试一次也无济于事。请改用 GitHub 卡片中的细粒度令牌连接 GitHub。"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Turn a recording into a finished video"
+msgstr "把录制内容变成成品视频"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Turn on"
+msgstr "开启"
+
 #: src/components/AppSidebar.jsx
 msgid "Turn on notifications"
 msgstr "开启通知"
+
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Turn on opens <0>{where}</0>"
+msgstr "“开启”会打开 <0>{where}</0>"
 
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
@@ -14585,6 +15353,10 @@ msgstr "也请在那里开启 TikTok 的“AI 生成”标签：草稿无法带�
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
 msgstr "已拒绝"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Turns the track off"
+msgstr "关闭这条轨道"
 
 #: src/app/(app)/audit/seo/page.jsx
 msgid "Twelve checks, the way a search engine makes them."
@@ -14598,7 +15370,7 @@ msgstr "类型"
 msgid "Type your answer…"
 msgstr "输入你的答案…"
 
-#: src/components/editor/EditorDesktopHero.jsx
+#: src/components/editor/EditorHero.jsx
 msgctxt "a filler word in a sample transcript"
 msgid "Um,"
 msgstr "呃，"
@@ -14652,6 +15424,10 @@ msgstr "不公开列出"
 #: src/components/editor/copy.js
 #~ msgid "Unlisted: anyone with the link can watch. It is not in search or on your channel."
 #~ msgstr "不公开列出：知道链接的人都可以观看。不会出现在搜索结果或你的频道中。"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Unmute"
+msgstr "取消静音"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Unnamed account"
@@ -14817,6 +15593,10 @@ msgstr "使用此版本"
 #: src/components/content/PostViewport.jsx
 msgid "Use this version"
 msgstr "使用此版本"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Use your ChatGPT plan"
+msgstr "使用你的 ChatGPT 套餐"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Used {tool}"
@@ -15021,6 +15801,10 @@ msgstr "无论帖子发布到哪里，浏览量、点赞、评论和分享都在
 msgid "Views, likes, comments and shares update on their own. Add the rest from the platform’s analytics; a sync never changes what you enter."
 msgstr "浏览量、点赞、评论和分享会自动更新。从平台分析中添加其余数据；同步不会更改你输入的内容。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Visitors take a detour to reach you"
+msgstr "访客要绕路才能到你这里"
+
 #: src/lib/growthReportCopy.js
 msgid "Visits from social"
 msgstr "来自社交平台的访问"
@@ -15041,6 +15825,10 @@ msgstr "视觉识别"
 msgid "Visuals"
 msgstr "视觉元素"
 
+#: src/components/editor/RecordDialog.jsx
+msgid "voice"
+msgstr "人声"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Voice & messaging"
 msgstr "语气与消息"
@@ -15048,6 +15836,10 @@ msgstr "语气与消息"
 #: src/components/content/BrandContextForm.jsx
 msgid "Voice rules"
 msgstr "语气规则"
+
+#: src/components/editor/RecordingPlayer.jsx
+msgid "Volume"
+msgstr "音量"
 
 #: src/app/(app)/content/page.jsx
 msgid "waiting"
@@ -15264,8 +16056,12 @@ msgid "What goes out, and when"
 msgstr "发布内容与时间"
 
 #: src/app/(start)/start/page.jsx
-msgid "What happens next"
-msgstr "接下来会发生什么"
+msgid "What Google sees on {host}"
+msgstr "Google 在 {host} 上看到了什么"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "What happens next"
+#~ msgstr "接下来会发生什么"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "What I found"
@@ -15380,6 +16176,7 @@ msgstr "下一步建议"
 msgid "What to expect"
 msgstr "预期效果"
 
+#: src/components/audit/QuickAnswer.jsx
 #: src/lib/searchGrowthCopy.js
 msgid "What to fix first"
 msgstr "优先修复事项"
@@ -15400,6 +16197,10 @@ msgstr "要读取的内容"
 msgid "What to remember"
 msgstr "记住什么"
 
+#: src/components/editor/RecordSetup.jsx
+#~ msgid "What to show"
+#~ msgstr "要展示的内容"
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What was rolled back"
 msgstr "已回滚的内容"
@@ -15415,6 +16216,10 @@ msgstr "你将获得什么"
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
 msgstr "你发布的内容：博客、Substack、更新日志页面、YouTube 上传。"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "What you show and what your Mac plays"
+#~ msgstr "你展示的内容和 Mac 播放的声音"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "What you uniquely offer."
@@ -15470,8 +16275,8 @@ msgid "Where do new signups get stuck?"
 msgstr "新注册用户卡在哪里？"
 
 #: src/app/(start)/start/page.jsx
-msgid "Where does the data come from?"
-msgstr "数据来源？"
+#~ msgid "Where does the data come from?"
+#~ msgstr "数据来源？"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Where it applies"
@@ -15492,6 +16297,10 @@ msgstr "用户受阻位置"
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where the funnel actually breaks"
 msgstr "漏斗实际中断的位置"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Where to find it"
+#~ msgstr "在哪里找到"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Where to find these credentials"
@@ -15662,6 +16471,10 @@ msgstr "将存储在此机器的操作系统钥匙串中。Duct 只能在应用�
 msgid "Win"
 msgstr "获胜"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Window"
+msgstr "窗口"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "Winning hooks"
 msgstr "成功的钩子"
@@ -15675,12 +16488,16 @@ msgid "with a line under it"
 msgstr "下面还有一行"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "With every cut switched off, applying still shortens the long pauses."
-msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
+#~ msgid "With every cut switched off, applying still shortens the long pauses."
+#~ msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "With the description, chapters and tags from the kit above."
 #~ msgstr "附带上方素材包中的描述、章节和标签。"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "With the line you already wrote"
+msgstr "用上你已写好的那句话"
 
 #: src/lib/navigation.js
 msgid "Work"
@@ -15781,6 +16598,11 @@ msgstr "以 Duct 的方法撰写简报并保存"
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Writing"
 msgstr "正在撰写"
+
+#: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Writing down what you say"
+msgstr "正在写下你说的话"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
@@ -16011,6 +16833,10 @@ msgstr "你已跳过"
 msgid "You skipped this. Duct carried on without it."
 msgstr "你已跳过。Duct 已在没有它的情况下继续进行。"
 
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "You turn this on once, in System Settings. After that, Record starts in one click."
+#~ msgstr "只需在系统设置中开启一次。之后点一下“录制”即可开始。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"
 msgstr "你拒绝了 {thing}"
@@ -16097,10 +16923,13 @@ msgid "your agents and tokens"
 msgstr "你的智能体和令牌"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
 msgid "Your AI"
 msgstr "你的 AI"
 
 #: src/app/(auth)/page.js
+#: src/app/(start)/start/page.jsx
+#: src/components/audit/QuickAnswer.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Your answer"
 msgstr "你的答案"
@@ -16210,6 +17039,10 @@ msgstr "你的编辑仍在，但未保存。请重试。"
 msgid "Your exports, decks and recordings live in folders. Duct reads them on this computer and saves what it makes beside them. Nothing uploads."
 msgstr "你的导出文件、演示文稿和录制文件保存在文件夹中。Duct 会在此电脑上读取它们，并将生成的内容保存在旁边。不会上传任何内容。"
 
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Your face in the corner. Optional"
+#~ msgstr "在角落显示你的脸。可选"
+
 #: src/lib/contentFeedLabels.js
 msgid "Your feeds"
 msgstr "你的订阅源"
@@ -16250,9 +17083,21 @@ msgstr "你的密钥在过去 {widest} 天内，在 {earlierCalls, plural, other
 msgid "Your last change was not saved. Check your connection."
 msgstr "你的上一次更改未保存。请检查网络连接。"
 
+#: src/components/audit/QuickAnswer.jsx
+msgid "Your link on Google"
+msgstr "你在 Google 上的链接"
+
+#: src/components/audit/QuickAnswer.jsx
+msgid "Your list of pages for Google is empty"
+msgstr "给 Google 的页面清单是空的"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Your Mac didn’t let Duct read this key. Choose Try again, and when your Mac asks for your password, pick <0>Always Allow</0> so it won’t ask again. Or paste the key again and save."
 msgstr "你的 Mac 未允许 Duct 读取此密钥。请选择“重试”，当你的 Mac 要求输入密码时，选择 <0>始终允许</0>，这样它就不会再次询问。或者再次粘贴密钥并保存。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
+msgstr "Mac 的选择器没有打开。请重试，如果连续两次出现，请重启 Duct。"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -16264,8 +17109,12 @@ msgid "Your memory"
 msgstr "你的记忆"
 
 #: src/app/(start)/start/page.jsx
-msgid "Your model"
-msgstr "你的模型"
+#~ msgid "Your model"
+#~ msgstr "你的模型"
+
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Your new recording is here"
+msgstr "你的新录制已就绪"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your new token"
@@ -16280,8 +17129,8 @@ msgid "Your opening"
 msgstr "你的开头"
 
 #: src/components/editor/copy.js
-msgid "Your OpenRouter account is out of credit. Top it up, then try again."
-msgstr "你的 OpenRouter 账户余额不足。充值后重试。"
+#~ msgid "Your OpenRouter account is out of credit. Top it up, then try again."
+#~ msgstr "你的 OpenRouter 账户余额不足。充值后重试。"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your own account and API key, stored encrypted. Duct posts only when you ask it to."
@@ -16347,13 +17196,17 @@ msgstr "你的调度器未发布它：{failureReason}"
 msgid "your schedules"
 msgstr "你的计划"
 
+#: src/components/editor/FirstVideo.jsx
+msgid "Your screen, camera and voice. The video stays on this computer."
+msgstr "你的屏幕、摄像头和语音。视频留在此电脑上。"
+
 #: src/components/onboarding/SignInCard.jsx
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."
 msgstr "你的会话已结束。请重新登录，我们会带你回到之前的位置。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Your site"
-msgstr "你的网站"
+#~ msgid "Your site"
+#~ msgstr "你的网站"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Your site audit"
@@ -16366,6 +17219,18 @@ msgstr "你的网站审计"
 #: src/components/content/AccountsTab.jsx
 msgid "your social accounts"
 msgstr "你的社交账号"
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not accept its key. Check it in Settings."
+msgstr "你的语音模型未接受密钥。请在设置中检查。"
+
+#: src/components/editor/copy.js
+msgid "Your speech model did not answer. Try again."
+msgstr "你的语音模型没有响应。请重试。"
+
+#: src/components/editor/copy.js
+msgid "Your speech model is limiting your key. Try again in a minute."
+msgstr "你的语音模型正在限制密钥的使用。请一分钟后重试。"
 
 #: src/components/models/TierSummary.jsx
 msgid "Your three tiers run on different keys — open Customise to see which."
@@ -16390,6 +17255,22 @@ msgstr "你的视频已渲染完成"
 #: src/app/(app)/editor/page.jsx
 msgid "your videos"
 msgstr "你的视频"
+
+#: src/components/editor/RecordPermissions.jsx
+#~ msgid "Your voice"
+#~ msgstr "你的声音"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded: no microphone is connected."
+msgstr "不会录到你的声音：没有连接麦克风。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded: the mic is switched off for Duct in System Settings. Press Mic to open it."
+msgstr "不会录到你的声音：系统设置中已关闭 Duct 的麦克风权限。点“麦克风”打开设置。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Your voice won’t be recorded. Press Mic to turn it on."
+msgstr "不会录到你的声音。点“麦克风”开启。"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx

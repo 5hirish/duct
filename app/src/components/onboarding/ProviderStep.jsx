@@ -2,10 +2,12 @@
 
 // Step 2 of onboarding: connect a model, on the user's own account.
 //
-// Two paths. "Continue with ChatGPT" (desktop only) runs on the plan the user
-// already pays for — the shell signs them in and the token rides as the
-// OpenAI credential (lib/chatgpt.js). "Use an API key" is the choice-card
-// list beneath it, OpenAI first.
+// Two ways, each a card. The ChatGPT plan the user already pays for: in the
+// desktop app the shell signs them in and the token rides as the OpenAI
+// credential (lib/chatgpt.js); in a browser that sign-in cannot run, so the
+// card says where it does and links the download, rather than leaving the
+// cheaper way unmentioned (#750). And an API key: one card, the providers as
+// chips, OpenAI first.
 //
 // Either way the credential is verified by spending it — one tiny completion
 // — because the common failure on a fresh account is not a wrong key but an
@@ -14,26 +16,25 @@
 // can act on, with the vendor's page linked; "try again" is the wrong advice
 // for most of them.
 //
-// Skip is a first-class exit, not a dead end: the session opens with the
-// project already drafted and a "connect a model to start" card where the
-// first turn would be.
+// Skip is a first-class exit, not a dead end: `/start` lands on the free
+// score of the same crawl, where the full-audit card asks again when the
+// person is ready, and the SEO page's card simply closes.
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, CreditCard, ExternalLink, Eye, EyeOff } from "lucide-react";
+import { Check, CreditCard, ExternalLink, Eye, EyeOff, KeyRound, Monitor } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { LOGOS } from "@/components/connections/logos";
 import { cn } from "@/lib/utils";
 import { verifyProvider } from "../../lib/onboardingApi";
 import { PROVIDERS, getProviderKey, setProviderKey } from "../../lib/providerKeys";
 import { rememberProviderKey } from "../../lib/providerKeysRemote";
 import { fetchProviderStatus } from "../../lib/modelTiers";
 import { chatgptAuthAvailable, chatgptLogin, chatgptLoginCancel, chatgptStatus, isChatgptCancelled } from "../../lib/chatgpt";
-import { isDesktopShell } from "../../lib/shell";
+import { DESKTOP_DOWNLOAD_URL, isDesktopShell } from "../../lib/shell";
 import { planLabel } from "../../lib/chatgpt";
 
 const RECOMMENDED_ID = "openai";
@@ -43,15 +44,15 @@ const OPENAI_STATUS_ID = "openai";
 // page's order so the two surfaces still read as one catalogue.
 const CHOICES = [...PROVIDERS].sort((a, b) => (a.id === RECOMMENDED_ID ? -1 : b.id === RECOMMENDED_ID ? 1 : 0));
 
-// One line per provider, in the user's terms — what it runs and what it costs
-// them. `PROVIDERS[].description` talks about engines, which is the settings
+// One sentence per provider, in the user's terms: what it costs them.
+// `PROVIDERS[].description` talks about engines, which is the settings
 // page's concern, not a first-run one.
 const BLURBS = {
-  openai: msg`GPT · about a cent per audit`,
-  anthropic: msg`Claude · a few cents per audit`,
-  gemini: msg`Gemini · a free tier covers a first audit`,
-  openrouter: msg`One key, hundreds of models`,
-  xai: msg`Grok · a few cents per audit`,
+  openai: msg`About a cent an audit with OpenAI.`,
+  anthropic: msg`A few cents an audit with Claude.`,
+  gemini: msg`Gemini's free tier covers a first audit.`,
+  openrouter: msg`One key for hundreds of models.`,
+  xai: msg`A few cents an audit with Grok.`,
 };
 
 // Billing pages, because `no_billing` is the failure that needs one.
@@ -111,15 +112,19 @@ const FIXES = {
   },
 };
 
-function ProviderMark({ id }) {
-  return (
-    <span className="start-choice-mark" aria-hidden="true">
-      {LOGOS[id]}
-    </span>
-  );
-}
-
-export default function ProviderStep({ onVerified, onSkip, className }) {
+/**
+ * `startLabel` and `skipLabel` name the two exits where the caller knows what
+ * they lead to (`/start`: the full audit, or the answer kept). `loadProviders`
+ * is the backend's provider status, injectable so a preview scene can stub it.
+ */
+export default function ProviderStep({
+  onVerified,
+  onSkip,
+  className,
+  startLabel,
+  skipLabel,
+  loadProviders = fetchProviderStatus,
+}) {
   const { t, i18n } = useLingui();
   const [providerId, setProviderId] = useState(RECOMMENDED_ID);
   const [value, setValue] = useState("");
@@ -130,25 +135,29 @@ export default function ProviderStep({ onVerified, onSkip, className }) {
   // The ChatGPT path: null until the shell and the backend have both answered.
   const [chatgpt, setChatgpt] = useState(null); // { status } | null
   const [chatgptBusy, setChatgptBusy] = useState(false);
+  // A browser, where the backend allows the plan: the card that points at
+  // the desktop app.
+  const [planElsewhere, setPlanElsewhere] = useState(false);
   const desktop = isDesktopShell();
 
   const provider = useMemo(() => PROVIDERS.find((p) => p.id === providerId) || PROVIDERS[0], [providerId]);
 
   // Offered only when the shell can run the sign-in AND the backend allows
   // the path. An older shell has no command; a backend with the switch off
-  // has no reason to let the button exist.
+  // has no reason to let the button exist, here or as a pointer to the app.
   useEffect(() => {
     let cancelled = false;
     chatgptAuthAvailable().then(async (available) => {
-      if (!available || cancelled) return;
-      const [status, providers] = await Promise.all([chatgptStatus(), fetchProviderStatus()]);
+      if (cancelled || (!available && desktop)) return;
+      const [status, providers] = await Promise.all([available ? chatgptStatus() : null, loadProviders()]);
       if (cancelled || !providers.chatgptAuthEnabled) return;
-      setChatgpt({ status });
+      if (available) setChatgpt({ status });
+      else setPlanElsewhere(true);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [desktop, loadProviders]);
 
   // A key already in this browser (or the keychain) pre-fills, so someone who
   // came back does not paste it twice.
@@ -240,6 +249,7 @@ export default function ProviderStep({ onVerified, onSkip, className }) {
   const planName = connectedPlan ? planLabel(connectedPlan.plan_type) : "";
   const planAccount = connectedPlan?.email || t`Your ChatGPT account`;
   const anyBusy = busy || chatgptBusy;
+  const label = provider.label;
 
   return (
     <div className={cn("grid gap-5", className)}>
@@ -288,100 +298,110 @@ export default function ProviderStep({ onVerified, onSkip, className }) {
         </div>
       )}
 
-      {chatgpt && (
-        <div className="start-or" aria-hidden="true">
-          <span><Trans>or paste an API key</Trans></span>
+      {planElsewhere && (
+        <div className="start-way">
+          <span className="start-way-mark" aria-hidden="true">
+            <Monitor className="size-5" />
+          </span>
+          <div className="start-way-main">
+            <p className="start-way-title"><Trans>Use your ChatGPT plan</Trans></p>
+            <p className="start-way-sub">
+              <Trans>
+                ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill.
+              </Trans>
+            </p>
+            <Button asChild variant="outline" className="mt-3">
+              <a href={DESKTOP_DOWNLOAD_URL} target="_blank" rel="noreferrer">
+                <Trans>Get the desktop app</Trans>
+              </a>
+            </Button>
+          </div>
         </div>
       )}
 
-      <div className="start-choices" role="radiogroup" aria-label={t`Model provider`}>
-        {CHOICES.map((p) => {
-          const active = p.id === provider.id;
-          const label = p.label;
-          return (
-            <div key={p.id} className={cn("start-choice", active && "is-active")}>
+      {(chatgpt || planElsewhere) && (
+        <div className="start-or" aria-hidden="true">
+          <span>{chatgpt ? <Trans>or paste an API key</Trans> : <Trans>or, here in your browser</Trans>}</span>
+        </div>
+      )}
+
+      <div className="start-way">
+        <span className="start-way-mark" aria-hidden="true">
+          <KeyRound className="size-5" />
+        </span>
+        <div className="start-way-main">
+          <p className="start-way-title"><Trans>Paste an API key</Trans></p>
+          <p className="start-way-sub">
+            {BLURBS[provider.id] ? i18n._(BLURBS[provider.id]) : provider.description} <Trans>No bill from Duct.</Trans>
+          </p>
+          <div className="start-chips" role="radiogroup" aria-label={t`Model provider`}>
+            {CHOICES.map((p) => (
               <button
+                key={p.id}
                 type="button"
                 role="radio"
-                aria-checked={active}
-                className="start-choice-head"
+                aria-checked={p.id === provider.id}
+                className="start-chip"
                 onClick={() => setProviderId(p.id)}
               >
-                <ProviderMark id={p.id} />
-                <span className="start-choice-text">
-                  <span className="start-choice-title">
-                    {p.label}
-                    {p.id === RECOMMENDED_ID && (
-                      <span className="start-choice-tag">
-                        <Trans>Recommended</Trans>
-                      </span>
-                    )}
-                  </span>
-                  <span className="start-choice-desc">{BLURBS[p.id] ? i18n._(BLURBS[p.id]) : p.description}</span>
-                </span>
-                <span className="start-choice-radio" aria-hidden="true" />
+                {p.label}
               </button>
-
-              {active && (
-                <div className="start-choice-body">
-                  <Label htmlFor="provider-key" className="sr-only">
-                    <Trans>{label} API key</Trans>
-                  </Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="provider-key"
-                      type={revealed ? "text" : "password"}
-                      autoComplete="off"
-                      spellCheck={false}
-                      autoFocus
-                      placeholder={p.placeholder || t`Paste your key`}
-                      value={value}
-                      onChange={(e) => setValue(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") verify();
-                      }}
-                      aria-invalid={result && !result.ok ? true : undefined}
-                      aria-describedby="provider-key-hint"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label={revealed ? t`Hide key` : t`Show key`}
-                      onClick={() => setRevealed((v) => !v)}
-                    >
-                      {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                    </Button>
-                  </div>
-                  <p id="provider-key-hint" className="mt-2 text-xs text-muted-foreground">
-                    <Trans>Sent with each request, never stored by Duct unless you ask.</Trans>{" "}
-                    <a
-                      href={p.consoleUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-0.5 font-medium text-foreground underline underline-offset-2"
-                    >
-                      <Trans>Get a key</Trans> <ExternalLink className="size-3" aria-hidden />
-                    </a>
-                  </p>
-                  {!desktop && (
-                    <label className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-                      <input
-                        type="checkbox"
-                        className="mt-0.5"
-                        checked={remember}
-                        onChange={(e) => setRemember(e.target.checked)}
-                      />
-                      <span>
-                        <Trans>Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks.</Trans>
-                      </span>
-                    </label>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
+            ))}
+          </div>
+          <Label htmlFor="provider-key" className="sr-only">
+            <Trans>{label} API key</Trans>
+          </Label>
+          <div className="flex gap-2">
+            <Input
+              id="provider-key"
+              type={revealed ? "text" : "password"}
+              autoComplete="off"
+              spellCheck={false}
+              autoFocus
+              placeholder={provider.placeholder || t`Paste your key`}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") verify();
+              }}
+              aria-invalid={result && !result.ok ? true : undefined}
+              aria-describedby="provider-key-hint"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={revealed ? t`Hide key` : t`Show key`}
+              onClick={() => setRevealed((v) => !v)}
+            >
+              {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </Button>
+          </div>
+          <p id="provider-key-hint" className="mt-2 text-xs text-muted-foreground">
+            <Trans>Sent with each request, never stored by Duct unless you ask.</Trans>{" "}
+            <a
+              href={provider.consoleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-0.5 font-medium text-foreground underline underline-offset-2"
+            >
+              <Trans>Get a key</Trans> <ExternalLink className="size-3" aria-hidden />
+            </a>
+          </p>
+          {!desktop && (
+            <label className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              <span>
+                <Trans>Remember it on Duct, encrypted, so the next audit doesn&rsquo;t ask again.</Trans>
+              </span>
+            </label>
+          )}
+        </div>
       </div>
 
       {fix && (
@@ -422,10 +442,10 @@ export default function ProviderStep({ onVerified, onSkip, className }) {
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" onClick={verify} disabled={anyBusy}>
           {busy && <Spinner className="size-4" />}
-          {busy ? <Trans>Checking…</Trans> : <Trans>Verify & continue</Trans>}
+          {busy ? <Trans>Checking…</Trans> : startLabel || <Trans>Verify & continue</Trans>}
         </Button>
         <Button type="button" variant="ghost" onClick={onSkip} disabled={anyBusy}>
-          <Trans>Skip for now</Trans>
+          {skipLabel || <Trans>Skip for now</Trans>}
         </Button>
       </div>
     </div>

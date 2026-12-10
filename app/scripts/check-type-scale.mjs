@@ -31,6 +31,7 @@ const CLEAN = new Set([
   "agent-consent.css",
   "base.css",
   "connector-tiles.css",
+  "editor.css",
   // The feed and schedule drawings (#561, #562): stones and stripes, no type
   // of their own, so it starts on the ratchet.
   "feed.css",

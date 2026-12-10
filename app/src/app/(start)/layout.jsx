@@ -41,7 +41,10 @@ export default async function StartLayout({ children }) {
         </Link>
         <div className="flex-1" />
         <LanguageMenu compact />
-        <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+        {/* A button, the front door's own: for someone who already has an
+            account this is the one thing on the page for them, and as grey
+            text beside the language menu it read as a footnote (#750). */}
+        <Link href="/" className="front-header-signin">
           <Trans>Sign in</Trans>
         </Link>
       </header>

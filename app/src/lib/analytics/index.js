@@ -154,6 +154,10 @@ export const AnalyticsEvent = {
   OnboardingStarted: "onboarding_started",
   OnboardingSiteFound: "onboarding_site_found",
   OnboardingSiteFailed: "onboarding_site_failed",
+  // The free answer reached the screen: the step between a found site and
+  // the ask for a model. `reason` is the headline code (the weakest question,
+  // or "clean").
+  OnboardingAnswerShown: "onboarding_answer_shown",
   ProviderVerified: "provider_verified",
   ProviderSkipped: "provider_skipped",
   OnboardingAuditStarted: "onboarding_audit_started",
@@ -177,6 +181,21 @@ export const AnalyticsEvent = {
   // click from the paperclip menu); the reuse rate is recent over all.
   FolderAttached: "folder_attached",
 
+  // A take that landed in an attached folder, offered on Editor Studio
+  // (#701): how often people come from recording straight to a cut, whatever
+  // recorded it. `method` is "offered" (the card was shown, once a take) or
+  // "opened" (Edit it was pressed).
+  EditorNewTake: "editor_new_take",
+
+  // A recording made in Duct (#701), as the shell reports it, never at the
+  // click: started (`tracks`, and `kind`: screen | window | app), completed
+  // (`tracks` and `duration` in seconds) or failed (`code`, a RecordCode in
+  // lib/recorder.js). Against editor_new_take, the share of people who
+  // record in Duct rather than in the app they already had.
+  EditorRecordStarted: "editor_record_started",
+  EditorRecordCompleted: "editor_record_completed",
+  EditorRecordFailed: "editor_record_failed",
+
   // The GitHub star ask (#539, components/StarAsk.jsx). Three events because
   // the one question is shown → starred, and whether the second showing
   // ever earns its place. `method` on a star is where it came from
@@ -192,10 +211,10 @@ export const AnalyticsEvent = {
  * every event that carries one. Adding a param means adding it here.
  */
 export const AnalyticsParam = {
-  Method: "method",       // how they signed up: "google"; how an MCP server signs in: "oauth" | "key" | "none"; a star ask answered
+  Method: "method",       // how they signed up: "google"; how an MCP server signs in: "oauth" | "key" | "none"; a star ask answered; a new take: "offered" | "opened"
   Provider: "provider",   // connector id: "ga4" | "google_ads" | "meta_ads" | ...
   Agent: "agent",         // agent_type that produced an artifact
-  Kind: "kind",           // artifact kind, or change-set kind
+  Kind: "kind",           // artifact kind, or change-set kind, or what a recording showed: screen | window | app
   Os: "os",               // marketing-site download target
   Reason: "reason",       // why a site could not be read: invalid_url | unreachable
   Code: "code",           // why a key failed to verify: invalid_key | no_billing | …
@@ -205,6 +224,8 @@ export const AnalyticsParam = {
   Messages: "messages",   // a resolved comment pin: how many messages its thread held
   Screen: "screen",       // where it happened (a session started, an artifact made, a comment pin dropped): "workspace" | "canvas"
   Tabs: "tabs",           // sessions open on the canvas when one was started or opened
+  Tracks: "tracks",       // a recording's tracks, comma-separated: screen,camera,mic,sound
+  Duration: "duration",   // a recording's length in whole seconds
 };
 
 /**

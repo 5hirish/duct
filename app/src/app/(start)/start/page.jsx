@@ -2,14 +2,19 @@
 
 // Onboarding: the audit is the onboarding.
 //
-//   I    Your site   one field → the root page read back in a second, the
-//                    crawl continuing in the background while the user moves on
-//   II   Your model  a key verified by spending it, or the ChatGPT plan they
-//                    already pay for — or skipped
-//   III  The audit   the session, inside the real app, crawl already done;
-//                    skipped, the SEO page's free score of the same crawl,
-//                    whose full-audit card asks for the model and then runs
-//                    this same session
+//   I    Your answer     one field → the root page read back in a second and
+//                        the twelve free checks answered on this screen, the
+//                        crawl continuing in the background meanwhile
+//   II   Your AI         a key verified by spending it, or the ChatGPT plan
+//                        they already pay for — or skipped
+//   III  The full audit  the session, inside the real app, crawl already
+//                        done; skipped, the SEO page's free score of the same
+//                        crawl, whose full-audit card asks for the model and
+//                        then runs this same session
+//
+// The order is the point: an answer before an ask. The free checks need no
+// model, so step I gives them, and the model is first mentioned on step II
+// as what the full audit needs (#750).
 //
 // The first submit mints a guest (lib/guest.js); there is no "start" click
 // that does nothing visible. Design in docs/engineering/2026-09-08-smart-onboarding-plan.md.
@@ -19,20 +24,23 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowRight, Check, ClipboardCheck, FolderOpen, Globe, PenLine } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, FolderOpen, Globe } from "lucide-react";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import MosaicPanel, { MOSAIC } from "@/components/MosaicPanel";
+import { MOSAIC } from "@/components/MosaicPanel";
+import QuickAnswer from "@/components/audit/QuickAnswer";
+import { QuickCheckScan } from "@/components/audit/QuickCheck";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { DEFAULT_AUDIT_TEMPLATE_ID, ReportMode } from "@/lib/audit";
 import { loadPreferences } from "@/lib/userPreferences";
 import { modelPayload } from "@/lib/modelTiers";
 import { PROJECT_EXISTING, PROJECT_NEW, openAuditSession, seoCheckPath } from "@/lib/auditSession";
 import { hydrateProjectsFromBackend, projectsForSite } from "@/lib/projects";
+import { headlineCode, siteHost } from "@/lib/quickCheck";
 import { ensureGuest, isSignedInUser } from "../../../lib/guest";
 import {
   DocumentError,
@@ -46,6 +54,7 @@ import { randomId } from "../../../lib/randomId";
 import Aqueduct, { STEP_ACTIVE, STEP_DONE, STEP_DRY, STEP_TODO } from "../../../components/onboarding/Aqueduct";
 import DocumentPicker, { DocumentState } from "../../../components/onboarding/DocumentPicker";
 import ProviderStep from "../../../components/onboarding/ProviderStep";
+import Threshold from "../../../components/onboarding/Threshold";
 import TesseraBurst from "../../../components/onboarding/TesseraBurst";
 
 const STEP = Object.freeze({ URL: 1, PROVIDER: 2 });
@@ -53,6 +62,14 @@ const POLL_MS = 2000;
 // Long enough for the water to reach the arch before the page changes.
 const LEAVE_AFTER_VERIFY_MS = 1100;
 const LEAVE_AFTER_SKIP_MS = 600;
+// The twelve stones, one a beat, before the answer: long enough to read as
+// "it looked", short enough to stay inside the ten seconds promised. The
+// same beat the SEO page's score uses.
+const CHECKS = 12;
+const STONE_MS = 260;
+// robots.txt and the sitemap arrive with the crawl plan, a few seconds after
+// the root page. Past this the answer shows without them rather than wait.
+const SCAN_WAIT_MS = 9000;
 
 function normaliseUrl(raw) {
   const trimmed = (raw || "").trim();
@@ -94,6 +111,12 @@ function StartPageContent() {
   // business, not about whichever address was typed first.
   const [documents, setDocuments] = useState([]);
   const [signedIn, setSignedIn] = useState(false);
+  // How many of the twelve stones the scan has reached, and whether it has
+  // handed over to the answer.
+  const [revealed, setRevealed] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const scanStartedAt = useRef(0);
+  const answerTracked = useRef(false);
   const pollRef = useRef(null);
   // StrictMode double-invokes mount effects in dev; without this a `?url=`
   // hand-off from the landing page would mint two guests and prefetch twice.
@@ -228,6 +251,10 @@ function StartPageContent() {
     setDraft(null);
     setTarget({ mode: PROJECT_NEW });
     setError("");
+    setRevealed(0);
+    setAnswered(false);
+    scanStartedAt.current = 0;
+    answerTracked.current = false;
   }
 
   /**
@@ -264,6 +291,9 @@ function StartPageContent() {
     if (!draft) return;
     setProject(applyProjectDraft(draft, { projectId, createNew }));
     setStep(STEP.PROVIDER);
+    // The answer is taller than the window and its button is at the foot, so
+    // the next step would open scrolled halfway down it.
+    window.scrollTo({ top: 0 });
   }
 
   // What the run turned out to be, once committed: adding to a project that
@@ -317,14 +347,32 @@ function StartPageContent() {
     });
     if (verdict.ok === false) return;
     setVerified(verdict);
-    setTimeout(() => startAudit(), LEAVE_AFTER_VERIFY_MS);
   }
 
   function onSkip() {
     trackEvent(AnalyticsEvent.ProviderSkipped, {});
     setVerified({ skipped: true });
-    setTimeout(() => startAudit({ skipped: true }), LEAVE_AFTER_SKIP_MS);
   }
+
+  // Leave for the audit once the step is settled, and not before a file that
+  // is still being read has finished: its id has to be in the request, and
+  // the documents sit on this step now, beside the button that starts it.
+  const leaving = Boolean(verified) && !documentsReading;
+  const skipped = Boolean(verified?.skipped);
+  // Through a ref: `startAudit` is rebuilt on every crawl poll, and a timer
+  // that restarted with it would be pushed back each time one landed.
+  const startAuditRef = useRef(startAudit);
+  useEffect(() => {
+    startAuditRef.current = startAudit;
+  }, [startAudit]);
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(
+      () => startAuditRef.current({ skipped }),
+      skipped ? LEAVE_AFTER_SKIP_MS : LEAVE_AFTER_VERIFY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [leaving, skipped]);
 
   // ── The aqueduct's reading of all that ─────────────────────────────────
   const site = crawl?.site;
@@ -334,6 +382,34 @@ function StartPageContent() {
   const httpStatus = site?.http_status;
   const targetProjectName = target.project?.name;
   const crawlDone = crawl?.state === "done";
+  // The twelve free checks of the page just read. Null for a site that
+  // turned the crawler away: there is nothing honest to grade.
+  const result = crawl?.quick_check || null;
+  const checks = result?.checks || [];
+  const host = siteHost(site?.url || "");
+
+  // The stones, one a beat, then the answer once every stone has had its
+  // turn and the crawl plan has answered, or has kept us long enough.
+  useEffect(() => {
+    if (!result || answered) return undefined;
+    if (!scanStartedAt.current) scanStartedAt.current = Date.now();
+    if (revealed < CHECKS) {
+      const timer = setTimeout(() => setRevealed((n) => n + 1), STONE_MS);
+      return () => clearTimeout(timer);
+    }
+    const waited = Date.now() - scanStartedAt.current;
+    const wait = result.complete || waited >= SCAN_WAIT_MS ? STONE_MS * 2 : SCAN_WAIT_MS - waited;
+    const timer = setTimeout(() => setAnswered(true), wait);
+    return () => clearTimeout(timer);
+  }, [result, revealed, answered]);
+
+  // Counted once per site: the step between "found" and "asked for a model",
+  // so a drop-off there has a place (#750).
+  useEffect(() => {
+    if (!answered || answerTracked.current) return;
+    answerTracked.current = true;
+    trackEvent(AnalyticsEvent.OnboardingAnswerShown, { [AnalyticsParam.Reason]: headlineCode(checks) });
+  }, [answered, checks]);
   const water = verified?.skipped
     ? 1.9
     : verified
@@ -346,13 +422,13 @@ function StartPageContent() {
           ? 0.35
           : 0;
   const steps = [
-    { key: "site", label: t`Your site`, state: siteFound ? STEP_DONE : STEP_ACTIVE },
+    { key: "answer", label: t`Your answer`, state: siteFound ? STEP_DONE : STEP_ACTIVE },
     {
-      key: "model",
-      label: t`Your model`,
+      key: "ai",
+      label: t`Your AI`,
       state: verified?.skipped ? STEP_DRY : verified ? STEP_DONE : step === STEP.PROVIDER ? STEP_ACTIVE : STEP_TODO,
     },
-    { key: "audit", label: t`The audit`, state: verified && !verified.skipped ? STEP_ACTIVE : STEP_TODO },
+    { key: "audit", label: t`The full audit`, state: verified && !verified.skipped ? STEP_ACTIVE : STEP_TODO },
   ];
 
   // Before the commit there is no project to read a name from, so the draft
@@ -372,35 +448,20 @@ function StartPageContent() {
   return (
     <div className="start-frame">
       {/* ── The threshold ─────────────────────────────────────────────── */}
-      <aside className="start-threshold">
-        <div className="start-threshold-inner">
-          <MosaicPanel name={MOSAIC.salve} size={280} className="start-mosaic" />
-          <h2 className="start-headline">
-            <Trans>Duct checks a number before it trusts it.</Trans>
-          </h2>
-          <p className="start-lede">
-            <Trans>
-              Start with your website. Duct reads it, audits it, and builds your project from what it
-              finds. An account can wait until there is something worth keeping.
-            </Trans>
-          </p>
-          <ul className="start-promises" aria-label={t`What happens next`}>
-            <li>
-              <Globe className="size-4" aria-hidden />
-              <span><Trans>Reads what a search engine sees</Trans></span>
-            </li>
-            <li>
-              <PenLine className="size-4" aria-hidden />
-              <span><Trans>Drafts your project from what it finds</Trans></span>
-            </li>
-            <li>
-              <ClipboardCheck className="size-4" aria-hidden />
-              <span><Trans>Audits it in about three minutes</Trans></span>
-            </li>
-          </ul>
-        </div>
+      {/* The story column, shared with the front door so pressing its button
+          changes only the stage. SALVE greets you once you are through. */}
+      <Threshold
+        panel={MOSAIC.salve}
+        headline={result ? <Trans>What Google sees on {host}</Trans> : <Trans>See what Google sees.</Trans>}
+        lede={
+          <Trans>
+            Here is what a search engine sees, in about ten seconds, with no account. If you want
+            more, Duct goes further with your say-so.
+          </Trans>
+        }
+      >
         <Aqueduct steps={steps} water={water} className="start-aqueduct" />
-      </aside>
+      </Threshold>
 
       {/* ── The stage ─────────────────────────────────────────────────── */}
       <section className="start-stage">
@@ -408,8 +469,8 @@ function StartPageContent() {
           {step === STEP.URL && !siteFound && (
             <form onSubmit={readSite} className="grid gap-5">
               <div>
-                <Eyebrow><Trans>Step I of III · Your site</Trans></Eyebrow>
-                <h1 className="start-title"><Trans>Where does the data come from?</Trans></h1>
+                <Eyebrow><Trans>Step I of III · Your answer</Trans></Eyebrow>
+                <h1 className="start-title"><Trans>Start with your website.</Trans></h1>
                 <p className="start-sub">
                   <Trans>
                     Your website is enough to start. Duct reads it now and keeps reading while you set up the rest.
@@ -446,7 +507,7 @@ function StartPageContent() {
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" size="lg" disabled={busy}>
                   {busy ? <Spinner className="size-4" /> : <ArrowRight className="size-4" aria-hidden />}
-                  {busy ? <Trans>Reading…</Trans> : <Trans>Read my site</Trans>}
+                  {busy ? <Trans>Reading…</Trans> : <Trans>Check my site</Trans>}
                 </Button>
                 {signedIn ? (
                   <Button asChild variant="ghost" size="lg">
@@ -466,10 +527,21 @@ function StartPageContent() {
           {step === STEP.URL && siteFound && (
             <div className="grid gap-5">
               <div>
-                <Eyebrow><Trans>Step I of III · Your site</Trans></Eyebrow>
-                <h1 className="start-title"><Trans>Found it.</Trans></h1>
+                <Eyebrow><Trans>Step I of III · Your answer</Trans></Eyebrow>
+                <h1 className="start-title">
+                  {/* A site that turned the crawler away has no answer to announce. */}
+                  {!result ? (
+                    <Trans>Found it.</Trans>
+                  ) : answered ? (
+                    <Trans>Found it. Here&rsquo;s your answer.</Trans>
+                  ) : (
+                    <Trans>Found it. Reading it now.</Trans>
+                  )}
+                </h1>
               </div>
 
+              {/* Which site this is, in one row. Its sentence is in the answer
+                  below, where it does a job, so it is not repeated here. */}
               <div className="start-site">
                 <div className="start-site-icon" aria-hidden="true">
                   {site.favicon ? (
@@ -481,17 +553,14 @@ function StartPageContent() {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold tracking-tight">{siteName}</p>
-                  {site.description && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{site.description}</p>}
-                  {pagesLine && (
-                    <p className="start-site-pages" role="status">
-                      {crawl.state === "running" ? (
-                        <Spinner className="size-3 text-muted-foreground" />
-                      ) : (
-                        <Check className="size-3.5 text-success" aria-hidden />
-                      )}
-                      <span>{pagesLine}</span>
-                    </p>
-                  )}
+                  <p className="start-site-pages" role="status">
+                    {crawl.state === "running" ? (
+                      <Spinner className="size-3 text-muted-foreground" />
+                    ) : (
+                      <Check className="size-3.5 text-success" aria-hidden />
+                    )}
+                    <span>{pagesLine ? `${host} · ${pagesLine}` : host}</span>
+                  </p>
                 </div>
               </div>
 
@@ -518,7 +587,24 @@ function StartPageContent() {
                 </p>
               )}
 
-              <DocumentPicker documents={documents} onAdd={addDocuments} onRemove={removeDocument} />
+              {/* The answer, before anything is asked for. The stones while the
+                  twelve checks come in, then what they found. A site that
+                  turned the crawler away has no checks and no card. */}
+              {result && !answered && (
+                <div className="start-scan">
+                  <QuickCheckScan checks={checks} revealed={revealed} />
+                </div>
+              )}
+              {result && answered && (
+                <QuickAnswer
+                  result={result}
+                  site={site}
+                  host={host}
+                  name={siteName}
+                  pages={pages}
+                  reading={crawl.state === "running"}
+                />
+              )}
 
               {target.mode === PROJECT_EXISTING && (
                 <div className="start-project" role="status">
@@ -564,26 +650,26 @@ function StartPageContent() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2">
-                {/* An unanswered "which project?" has no continue — but a wrong
-                    site always has a way back, or the only exit is a reload. */}
-                {target.mode !== "ambiguous" && (
-                  <Button
-                    type="button"
-                    size="lg"
-                    // A file still being read would miss the audit; it takes a second.
-                    disabled={documentsReading}
-                    onClick={() =>
-                      commitProject({ projectId: target.mode === PROJECT_EXISTING ? target.project.id : null })
-                    }
-                  >
-                    <Trans>That&apos;s us — continue</Trans> <ArrowRight className="size-4" aria-hidden />
+              {(answered || !result) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* An unanswered "which project?" has no continue — but a wrong
+                      site always has a way back, or the only exit is a reload. */}
+                  {target.mode !== "ambiguous" && (
+                    <Button
+                      type="button"
+                      size="lg"
+                      onClick={() =>
+                        commitProject({ projectId: target.mode === PROJECT_EXISTING ? target.project.id : null })
+                      }
+                    >
+                      <Trans>Find the searches I could win</Trans> <ArrowRight className="size-4" aria-hidden />
+                    </Button>
+                  )}
+                  <Button type="button" variant="ghost" size="lg" onClick={tryAnother}>
+                    <Trans>Not my site</Trans>
                   </Button>
-                )}
-                <Button type="button" variant="ghost" size="lg" onClick={tryAnother}>
-                  <Trans>Not it — try another</Trans>
-                </Button>
-              </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -591,11 +677,11 @@ function StartPageContent() {
             <div className="relative grid gap-5">
               {verified && !verified.skipped && <TesseraBurst />}
               <div>
-                <Eyebrow><Trans>Step II of III · Your model</Trans></Eyebrow>
-                <h1 className="start-title"><Trans>Connect a model</Trans></h1>
+                <Eyebrow><Trans>Step II of III · Your AI</Trans></Eyebrow>
+                <h1 className="start-title"><Trans>Find the searches you could win</Trans></h1>
                 <p className="start-sub">
                   <Trans>
-                    Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice.
+                    The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs.
                   </Trans>
                 </p>
                 {pagesLine && (
@@ -609,7 +695,15 @@ function StartPageContent() {
                   </p>
                 )}
               </div>
-              <ProviderStep onVerified={onVerified} onSkip={onSkip} />
+              <ProviderStep
+                onVerified={onVerified}
+                onSkip={onSkip}
+                startLabel={<Trans>Start the full audit</Trans>}
+                skipLabel={<Trans>Not now, keep my answer</Trans>}
+              />
+              {/* Documents ride on this step: beside the button that starts
+                  the audit they feed, and after the answer, not before it. */}
+              <DocumentPicker documents={documents} onAdd={addDocuments} onRemove={removeDocument} />
             </div>
           )}
         </div>

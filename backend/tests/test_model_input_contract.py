@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
@@ -64,14 +65,18 @@ def _saw_attachments(llm: RecordingFake) -> bool:
 
 
 class _Rig:
-    """A registered session, its loop and the model it talks to."""
+    """A registered session, its owner, its loop and the model it talks to."""
 
     def __init__(self, emitted):
+        # The routes refuse a session nobody owns, so the rig has an owner and
+        # posts as them, as the app does.
+        self.user = SimpleNamespace(id=uuid.uuid4())
         self.session = register_session(BaseAgentSession(
             session_id=f"contract-{uuid.uuid4()}", agent_type="insights",
             event_queue=asyncio.Queue(), chat_queue=asyncio.Queue(),
             steer_queue=asyncio.Queue(),
         ))
+        self.session.user_id = self.user.id
         self.llm = RecordingFake(responses=[AIMessage(content=f"reply {i}") for i in range(8)])
         agent = build_deep_session_agent(
             llm=self.llm, tools=[], system_prompt="x", limits=_limits(), session=self.session,
@@ -87,7 +92,7 @@ class _Rig:
         return await agents_routes.send_message(
             "insights", self.session.session_id,
             agents_routes.AgentMessage(type="chat", content=content),
-            user=None, user_keys={},
+            user=self.user, user_keys={},
         )
 
     def close(self):
@@ -206,7 +211,6 @@ async def test_a_follow_up_is_grounded_in_the_report_on_screen(rig):
     """The second unguarded seam: a follow-up must carry the saved report it
     is about, or "make finding 2 shorter" edits what the model remembers
     rather than the version the person is looking at."""
-    from types import SimpleNamespace
 
     class Report:
         def model_dump_json(self, exclude=None):

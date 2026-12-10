@@ -163,6 +163,25 @@ export const EDITOR_GOING_UP = published("publishing");
 export const EDITOR_PUBLISHED = published("published", { url: "https://youtu.be/example" });
 export const EDITOR_PUBLISH_FAILED = published("failed", { reason: "The YouTube account needs reconnecting." });
 
+/** A take from Duct's own recorder, under the name it gives a file: the page opened right after Stop. */
+export const EDITOR_TAKE = Object.freeze(base(3, {
+  title: "2026-09-12 at 14.02.11",
+  status: "new",
+  path: "2026-09-12 at 14.02.11.mp4",
+  words: 0,
+  transcript: null,
+}));
+
+/**
+ * What the shell would answer for it: the screen, and the camera in a file of
+ * its own that began first. Both are drawn (Solo's screen, and Maya), and are
+ * as long as the story's words so the transcript can follow along.
+ */
+export const EDITOR_TAKE_MEDIA = Object.freeze({
+  video: { url: "/art/preview-take.mp4" },
+  camera: { url: "/art/preview-take.camera.mp4", startsAfterMs: -400 },
+});
+
 /** Added a minute ago, nothing heard yet. */
 export const EDITOR_NEW = Object.freeze(base(2, {
   title: "September changelog",

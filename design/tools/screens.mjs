@@ -57,8 +57,9 @@ const toTop = (page) => page.evaluate(() => {
 // the commands the editor asks (lib/editorShell.js, lib/folders.js) answered
 // from the story, every other command answered with nothing, as a shell too
 // old to know it would. Set before the page loads; one context per shot, so
-// it never reaches another screen.
-const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript(({ folder, recordings, looks }) => {
+// it never reaches another screen. `recorder` adds the recorder (#701),
+// which no shipped shell has yet, so only the screen that shows it asks.
+const desktopShell = (page, { folder, recordings, looks }, { recorder = false } = {}) => page.addInitScript(({ folder, recordings, looks, recorder }) => {
   // The helper sends a frame as a JPEG in base64url. The story's frames are
   // drawings, so each is painted here and sent the same way.
   const jpeg = async (svg) => {
@@ -75,8 +76,21 @@ const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript
     return { path, seconds: look.seconds, width: look.width, height: look.height, bytes: look.size, image: look.frame ? await jpeg(look.frame) : null };
   };
   const jobs = new Map();
+  // What Apple's picker hands back: the story's own screen, as the shell would picture it.
+  const shown = (path) => (looks[path]?.frame ? `data:image/svg+xml,${encodeURIComponent(looks[path].frame)}` : null);
+  const recording = {
+    recorder_access: () => ({ input: "allowed", camera: "allowed", mic: "allowed" }),
+    recorder_pick: () => ({ id: "pick-window", kind: "window", name: "Safari", detail: "Envelopes", image: shown("takes/tax-pot-walkthrough.mov"), canTrim: true }),
+    recorder_devices: () => ({
+      camera: [{ id: "cam-built-in", name: "FaceTime HD Camera", detail: "Built in" }],
+      mic: [{ id: "mic-built-in", name: "MacBook Pro Microphone", detail: "Built in" }],
+    }),
+    recorder_level: () => 0.6,
+    recorder_status: () => ({ phase: "idle" }),
+  };
   const answers = {
-    get_shell_info: () => ({ version: "0.9.0", capabilities: { editorStudio: true, attachedFolders: true } }),
+    get_shell_info: () => ({ version: "0.9.0", capabilities: { editorStudio: true, attachedFolders: true, recorder } }),
+    ...(recorder ? recording : {}),
     editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"] }),
     folder_grants: () => [{ grant_id: folder.grant_id, name: folder.name, available: true, last_used: 1 }],
     get_provider_key: ({ provider }) => (provider === "openrouter" ? "story" : ""),
@@ -99,7 +113,7 @@ const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript
   // so the story's sign-in is carried across to it.
   const session = localStorage.getItem("duct_auth_token");
   if (session) localStorage.setItem("duct_auth_token__desktop", session);
-}, { folder, recordings, looks });
+}, { folder, recordings, looks, recorder });
 
 export const SCREENS = [
   // --- Front door ---------------------------------------------------------------
@@ -118,14 +132,16 @@ export const SCREENS = [
     },
   },
   {
-    id: "start-found", group: "Front door", title: "Start · found your site", route: "/start", signedOut: true,
+    id: "start-found", group: "Front door", title: "Start · found your site, and the answer", route: "/start", signedOut: true,
     open: async ({ page, app, story }) => {
       // Typed after hydration: the backend gate holds it, and a value filled
       // into the server's HTML is reset when React takes the field over.
       await page.goto(`${app}/start`, { waitUntil: "networkidle" });
       await page.locator("input").first().fill(story.company.site);
-      await page.getByRole("button", { name: /Read my site/i }).click();
-      await page.getByRole("heading", { name: "Found it." }).waitFor({ timeout: 30000 });
+      await page.getByRole("button", { name: /Check my site/i }).click();
+      // The twelve stones first, then the answer: wait for the card itself.
+      await page.getByRole("heading", { name: /Found it\. Here/ }).waitFor({ timeout: 30000 });
+      await page.getByText("Your link on Google").waitFor({ timeout: 30000 });
     },
   },
   {
@@ -279,6 +295,18 @@ export const SCREENS = [
       await framed("/editor#new")(ctx);
       await dialog(ctx.page);
       await ctx.page.getByRole("radio", { name: /tax-pot-walkthrough/ }).click();
+      await toTop(ctx.page);
+    },
+  },
+  {
+    id: "editor-record", group: "Work", title: "Editor Studio · record a video", route: "/editor#record",
+    open: async (ctx) => {
+      await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL, { recorder: true });
+      await framed("/editor#record")(ctx);
+      await dialog(ctx.page);
+      // Shot with a window picked: the set-up as it is just before Start.
+      await ctx.page.getByRole("button", { name: "Choose what to record" }).click({ timeout: 20000 });
+      await ctx.page.getByRole("button", { name: "Change" }).waitFor({ timeout: 20000 });
       await toTop(ctx.page);
     },
   },

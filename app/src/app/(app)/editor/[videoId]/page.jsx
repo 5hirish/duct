@@ -20,12 +20,14 @@ import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useEditorVideo } from "@/hooks/useEditorVideo";
 import { CutLevel, EditorStatus } from "@/lib/editorEnums";
 import { HelperState, helperState } from "@/lib/editorShell";
+import { recorderSupported, shellRecorder } from "@/lib/recorder";
 
 export default function EditorVideoPage() {
   const { t } = useLingui();
   const { videoId } = useParams();
   const router = useRouter();
   const [helper, setHelper] = useState(null);
+  const [canReveal, setCanReveal] = useState(false);
   const started = useRef(false);
   const editor = useEditorVideo(videoId, {
     notices: {
@@ -37,6 +39,8 @@ export default function EditorVideoPage() {
 
   useEffect(() => {
     helperState().then(setHelper);
+    // Finder is the recorder's to open: the one command that shows a file.
+    recorderSupported().then(setCanReveal);
   }, []);
 
   useEffect(() => {
@@ -68,6 +72,7 @@ export default function EditorVideoPage() {
       problem={editor.problem}
       outlets={editor.outlets}
       actions={editor}
+      onReveal={canReveal ? () => shellRecorder().reveal(video.folder.grant_id, video.path).catch(() => {}) : undefined}
       initialLevel={Object.values(CutLevel).includes(start) ? start : undefined}
     />
   );

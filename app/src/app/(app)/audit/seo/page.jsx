@@ -14,7 +14,7 @@
  * Three phases, one at a time: `idle` (the centred field), `scanning` (the
  * stones filling in) and `result`.
  *
- * `/start`'s "Skip for now" lands here too (`seoCheckPath`): `?crawl=` is the
+ * `/start`'s "Not now, keep my answer" lands here too (`seoCheckPath`): `?crawl=` is the
  * crawl onboarding already made, so the scan plays without fetching the site
  * again, and `?session=` is the onboarding audit it parked, which the
  * full-audit card runs as stored (project draft, documents and all) once a
