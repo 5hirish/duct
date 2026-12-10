@@ -1,0 +1,58 @@
+name: Engine Checks
+
+# The edit engine (engine/): ffmpeg driven from Node, with no dependencies of
+# its own, so there is no install step. Bun runs the tests because the engine
+# ships as a `bun build --compile` binary; ffmpeg comes from apt because the
+# render tests cut and encode real (generated) clips and count the frames.
+#
+# The "ffmpeg is here" step is not decoration: those tests skip themselves
+# when ffmpeg is missing, so without it this job would go green having
+# rendered nothing.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - 'engine/**'
+      - '.github/workflows/engine.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'engine/**'
+      - '.github/workflows/engine.yml'
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: engine tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.4'
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: ffmpeg is here
+        run: ffmpeg -version | head -n 1
+
+      - name: Tests
+        run: bun test test

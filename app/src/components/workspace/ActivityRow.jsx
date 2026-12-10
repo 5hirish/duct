@@ -18,7 +18,9 @@
  *
  * The vocabulary is shared on purpose: the memory rows above it and these read
  * as the same quiet register, because to a reader "it remembered something"
- * and "it read Search Console" are the same kind of fact.
+ * and "it read Search Console" are the same kind of fact. Both are a
+ * `TranscriptLine` (workspace/Transcript), which owns the size, the icon slot
+ * and the edge; this file only knows what each kind of call has to say.
  */
 
 import { memo, useState } from "react";
@@ -27,7 +29,8 @@ import {
   BookOpen,
   Brain,
   CheckCircle2,
-  ChevronRight,
+  CircleCheck,
+  CornerDownRight,
   Database,
   FileText,
   Film,
@@ -36,24 +39,28 @@ import {
   Layers,
   Link as LinkIcon,
   Plug,
-  Sparkles,
 } from "lucide-react";
-import { msg } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ActivityKind } from "@/lib/agentEvents";
-import { CONNECTED_DECISIONS } from "@/lib/toolActivity";
+import { NEEDS_ACCOUNT, VERIFY_SUBAGENT, isFailure, isQuietOutcome, plainLine, verifyTally } from "@/lib/transcript";
 import { StepStatus } from "@/lib/agentSteps";
 import { Spinner } from "@/components/ui/spinner";
 import { Lightbox } from "@/components/ui/lightbox";
+import { FOLDER_IMPORT_TOOL } from "@/lib/toolActivity";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import { faviconUrl, safeHostname } from "@/lib/favicon";
 import { formatDate } from "@/lib/format";
 import { formatCost } from "@/lib/usageApi";
+import { ThinkingMarkdown } from "./ChatMarkdown";
+import { LineDetail, TEXT_EDGE, TranscriptLine } from "./Transcript";
 
 // A pull that failed for one of these is fixed on the Connections page, and
 // nowhere else. Any other failure is the agent's problem to route around, so
-// the row says what happened and offers nothing.
-const RECONNECT_REASONS = new Set(["reauth_required", "not_connected", "needs_account"]);
+// the row says what happened and offers nothing. A pull waiting on which
+// account to use is not on this list: nothing is broken, and in a chat the
+// card under it is where the person chooses.
+const RECONNECT_REASONS = new Set(["reauth_required", "not_connected"]);
 
 const KIND_ICONS = {
   [ActivityKind.DATA]: Database,
@@ -62,7 +69,9 @@ const KIND_ICONS = {
   [ActivityKind.IMAGE]: ImageIcon,
   [ActivityKind.VIDEO]: Film,
   [ActivityKind.SLIDE]: Layers,
-  [ActivityKind.SUBAGENT]: Sparkles,
+  // A helper is work handed on, not magic: the sparkle read as an AI
+  // flourish beside "Checked the numbers" (review, 2026-12-08).
+  [ActivityKind.SUBAGENT]: CornerDownRight,
   [ActivityKind.MEMORY]: Brain,
   [ActivityKind.CONTEXT]: BookOpen,
   [ActivityKind.ARTIFACT]: FileText,
@@ -94,6 +103,7 @@ const TOOL_WORDS = {
   submit_post_draft: msg`Saved the draft`,
   edit_slide: msg`Edited a slide`,
   restore_slide: msg`Restored an earlier version of a slide`,
+  import_from_folder: msg`Brought in a file from your folder`,
   submit_assessment: msg`Reviewed the post`,
   publish_post: msg`Published the post`,
   mark_posted: msg`Marked as posted`,
@@ -169,13 +179,6 @@ function declinedWords(activity, i18n) {
   return words ? i18n._(words) : "";
 }
 
-/** A skip, or a run with nobody to ask: an answer, not a failure. Whichever
- *  kind the row is (a connected tool's call, a TikTok search, a publish), it
- *  is never painted red. */
-function isDecision(activity) {
-  return CONNECTED_DECISIONS.has(activity.reason);
-}
-
 /**
  * "20 Aug → 17 Sep" in the reader's locale, or "" when there is no window.
  *
@@ -191,11 +194,28 @@ function windowLabel(meta, locale) {
   return to ? `${formatDate(from, opts)} → ${formatDate(to, opts)}` : formatDate(from, opts);
 }
 
-function Mark({ activity }) {
+/** The row's mark, for the line's icon slot: the connector's own logo for a
+ *  pull, a tick for the verifier once it is back, else the kind's glyph. */
+export function ActivityMark({ activity }) {
   const logo = activity.kind === ActivityKind.DATA ? LOGOS[activity.source] : null;
-  if (logo) return <span className="flex size-4 shrink-0 items-center justify-center [&_img]:size-4 [&_svg]:size-4">{logo}</span>;
-  const Icon = KIND_ICONS[activity.kind] || Database;
-  return <Icon className="size-3.5 shrink-0" aria-hidden="true" />;
+  if (logo) return logo;
+  const verified = activity.kind === ActivityKind.SUBAGENT && activity.title === VERIFY_SUBAGENT;
+  const Icon = verified ? CircleCheck : KIND_ICONS[activity.kind] || Database;
+  return <Icon aria-hidden="true" />;
+}
+
+/** What the verifier found, as one line: its own count when its report ends
+ *  on the two lists its prompt asks for, else the report's first line. */
+function verifyWords(activity) {
+  const meta = activity.meta || {};
+  const tally = verifyTally(meta.report || meta.summary || "");
+  if (!tally) return plainLine(meta.summary || meta.brief || "");
+  if (!tally.unchecked) {
+    return plural(tally.matched, { one: "# figure matches its source", other: "All # figures match their sources" });
+  }
+  const matched = plural(tally.matched, { one: "# figure matches its source", other: "# figures match their sources" });
+  const unchecked = plural(tally.unchecked, { one: "# could not be checked", other: "# could not be checked" });
+  return `${matched} · ${unchecked}`;
 }
 
 /** The one-line summary. Each kind says the one thing worth reading at a
@@ -212,7 +232,16 @@ function useSummary(activity, named) {
       const name = CONNECTOR_NAMES[activity.source]
         ? i18n._(CONNECTOR_NAMES[activity.source])
         : String(activity.source || "").replace(/_/g, " ");
-      return { lead: name, detail: entity, aside: windowLabel(meta, i18n.locale) };
+      // Waiting on which account to use: a state, said plainly, not a failure.
+      if (activity.reason === NEEDS_ACCOUNT) return { lead: name, detail: t`no account chosen yet`, aside: "" };
+      // An account was chosen on the way to this pull (lib/transcript.js).
+      const account = meta.account || "";
+      const detail = account
+        ? t`chose ${account}, then pulled ${entity}`
+        : meta.account_step
+          ? t`chose your account, then pulled ${entity}`
+          : entity;
+      return { lead: name, detail, aside: windowLabel(meta, i18n.locale) };
     }
     case ActivityKind.WEB_SEARCH:
       return {
@@ -260,6 +289,9 @@ function useSummary(activity, named) {
     case ActivityKind.ACTION: {
       const declined = declinedWords(activity, i18n);
       if (declined) return { lead: declined, detail: activity.title, aside: "" };
+      if (activity.tool === FOLDER_IMPORT_TOOL && activity.status === StepStatus.ERROR) {
+        return { lead: t`Couldn't bring that file in`, detail: activity.title, aside: "" };
+      }
       const word = TOOL_WORDS[activity.tool] ? i18n._(TOOL_WORDS[activity.tool]) : t`Did something`;
       // When it goes out is the one fact a publish has that the verb does not.
       return { lead: word, detail: activity.title, aside: meta.scheduled_at ? formatDate(meta.scheduled_at, { locale: i18n.locale }) : "" };
@@ -311,23 +343,33 @@ function useSummary(activity, named) {
       if (activity.tool === "Spawn") {
         // The model named this helper, so the name leads.
         const name = activity.title || t`A helper`;
-        return { lead: running ? t`${name} is working` : t`${name} reported back`, detail: meta.summary || meta.brief || "", aside: "" };
+        return { lead: running ? t`${name} is working` : t`${name} reported back`, detail: plainLine(meta.summary || meta.brief || ""), aside: "" };
       }
       const words = SUBAGENT_WORDS[activity.title];
       const lead = words
         ? i18n._(running ? words.running : words.done)
         : running ? t`Asked a helper agent` : t`A helper agent answered`;
+      if (activity.title === VERIFY_SUBAGENT && !running && activity.status !== StepStatus.ERROR) {
+        return { lead, detail: verifyWords(activity), aside: "" };
+      }
       // The brief says what was asked; the answer replaces it once it is back.
-      return { lead, detail: meta.summary || meta.brief || "", aside: "" };
+      // Either is a model's markdown, and a row is one plain line.
+      return { lead, detail: plainLine(meta.summary || meta.brief || ""), aside: "" };
     }
     default:
       return { lead: t`Asked ${activity.title}`, detail: meta.brief || "", aside: "" };
   }
 }
 
+/** A row's first words alone, for a line that names several rows at once
+ *  (the folded burst). */
+export function useActivityLead(activity) {
+  return useSummary(activity, true).lead;
+}
+
 function StatusMark({ status }) {
   const { t } = useLingui();
-  if (status === StepStatus.RUNNING) return <Spinner className="size-3 text-info" aria-label={t`Working`} />;
+  if (status === StepStatus.RUNNING) return <Spinner className="size-3 shrink-0 text-info" aria-label={t`Working`} />;
   if (status === StepStatus.ERROR) {
     return <span className="size-1.5 shrink-0 rounded-full bg-destructive" aria-label={t`Failed`} />;
   }
@@ -347,7 +389,7 @@ function SourceChips({ sources }) {
             href={s.url}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 text-2xs text-muted-foreground no-underline transition-colors hover:text-foreground"
+            className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 text-xs text-muted-foreground no-underline transition-colors hover:text-foreground"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={faviconUrl(s.url, 32)} alt="" width="12" height="12" className="size-3 rounded-sm" loading="lazy" />
@@ -388,23 +430,38 @@ function ImageStrip({ images, alt }) {
 function ActivityDetail({ activity }) {
   const { i18n, t } = useLingui();
   const meta = activity.meta || {};
-  const failed = activity.status === StepStatus.ERROR;
+  // Not a skip and not a wait for an account: those carry a message written
+  // for the model, which is no error to show a person.
+  const failed = isFailure(activity);
   const images = Array.isArray(meta.images) ? meta.images.filter(Boolean) : [];
   const videos = Array.isArray(meta.videos) ? meta.videos.filter(Boolean) : [];
   const seconds = Number.isInteger(meta.duration_seconds) ? meta.duration_seconds : null;
   const model = meta.model || "";
   const sources = Array.isArray(meta.sources) ? meta.sources.filter((s) => s?.url) : [];
 
+  const waitingOnAccount = activity.reason === NEEDS_ACCOUNT;
+  const account = meta.account || "";
+
   return (
-    <div className="space-y-2 pb-2 pl-6 pr-1 text-xs text-muted-foreground">
-      {activity.kind === ActivityKind.DATA && !failed && (
+    <LineDetail>
+      {activity.kind === ActivityKind.DATA && !failed && account && (
+        <p><Trans>Only one account fits, so Duct used {account} and saved it to this project.</Trans></p>
+      )}
+      {activity.kind === ActivityKind.DATA && !failed && !waitingOnAccount && (
         // What the line could not carry: the catalogue id the agent actually
         // asked for — the name to quote when a number looks wrong — and how
         // much came back. The window is already in the row above.
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-mono text-2xs">{activity.title}</span>
+          <span className="font-mono text-xs">{activity.title}</span>
           {typeof meta.rows === "number" && <span><Trans>{meta.rows} rows</Trans></span>}
         </p>
+      )}
+      {waitingOnAccount && (
+        // In a chat the card below asks; a run nobody watched leaves the
+        // choice in the Toolbox, where a project's accounts are set.
+        <Link href="/connections" className="inline-block underline underline-offset-2 hover:text-foreground">
+          <Trans>Choose the account in the Toolbox →</Trans>
+        </Link>
       )}
 
       {activity.kind === ActivityKind.WEB_SEARCH && sources.length > 0 && <SourceChips sources={sources} />}
@@ -433,7 +490,7 @@ function ActivityDetail({ activity }) {
       )}
       {activity.kind === ActivityKind.CONNECTED_TOOL && !failed && activity.title && (
         // The exact names, to quote when asking the vendor about a result.
-        <p className="font-mono text-2xs">{[activity.source, activity.title].filter(Boolean).join(" / ")}</p>
+        <p className="font-mono text-xs">{[activity.source, activity.title].filter(Boolean).join(" / ")}</p>
       )}
       {activity.kind === ActivityKind.ARTIFACT && meta.artifact_id && !meta.listing && (
         <Link href={`/artifacts/${meta.artifact_id}`} className="inline-block underline underline-offset-2 hover:text-foreground">
@@ -454,35 +511,37 @@ function ActivityDetail({ activity }) {
         />
       ))}
       {activity.kind === ActivityKind.VIDEO && !failed && (seconds !== null || model) && (
-        <p className="flex flex-wrap gap-x-3 text-2xs">
+        <p className="flex flex-wrap gap-x-3 text-xs">
           {seconds !== null && <span>{t`${seconds} s`}</span>}
           {model && <span>{t`Made by ${model}`}</span>}
         </p>
       )}
 
-      {activity.kind === ActivityKind.SUBAGENT && meta.summary && (
-        // What it came back with. The brief is already on the line above, so
-        // repeating it here would make the chevron a no-op.
-        <p className="whitespace-pre-wrap">{meta.summary}</p>
+      {activity.kind === ActivityKind.SUBAGENT && (meta.report || meta.summary) && (
+        // What it came back with, as it wrote it: a list stays a list. The
+        // line above is one plain sentence of this.
+        <div className="[&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+          <ThinkingMarkdown source={meta.report || meta.summary} />
+        </div>
       )}
 
       {failed && activity.error && (
         // The provider's own sentence, not the model's paraphrase of it: the
         // person deciding whether to reconnect needs what the API said.
-        <p className="break-words font-mono text-2xs text-destructive/80">{activity.error}</p>
+        <p className="break-words font-mono text-xs text-destructive/80">{activity.error}</p>
       )}
       {failed && RECONNECT_REASONS.has(activity.reason) && (
-        <Link href="/connections" className="inline-block text-2xs underline underline-offset-2 hover:text-foreground">
+        <Link href="/connections" className="inline-block text-xs underline underline-offset-2 hover:text-foreground">
           <Trans>Reconnect this source →</Trans>
         </Link>
       )}
       {activity.kind === ActivityKind.IMAGE && (meta.model || meta.attached_to) && (
-        <p className="flex flex-wrap gap-x-3 text-2xs">
+        <p className="flex flex-wrap gap-x-3 text-xs">
           {meta.attached_to && <span>{t`On slide ${meta.attached_to}`}</span>}
           {meta.model && <span>{t`Drawn by ${meta.model}`}</span>}
         </p>
       )}
-    </div>
+    </LineDetail>
   );
 }
 
@@ -491,6 +550,7 @@ function ActivityDetail({ activity }) {
  *  control that opens an empty panel is worse than no control. */
 function hasDetail(activity) {
   const meta = activity.meta || {};
+  if (activity.reason === NEEDS_ACCOUNT) return true;
   if (activity.status === StepStatus.ERROR) return Boolean(activity.error || RECONNECT_REASONS.has(activity.reason));
   switch (activity.kind) {
     case ActivityKind.DATA:
@@ -505,7 +565,7 @@ function hasDetail(activity) {
     case ActivityKind.VIDEO:
       return Array.isArray(meta.videos) && meta.videos.length > 0;
     case ActivityKind.SUBAGENT:
-      return Boolean(meta.summary);
+      return Boolean(meta.report || meta.summary);
     case ActivityKind.CONTEXT:
       return activity.tool === "ProjectContext";
     case ActivityKind.ARTIFACT:
@@ -517,74 +577,58 @@ function hasDetail(activity) {
   }
 }
 
-/** A helper's own calls, under its row and indented, live while it works. */
+/** A helper's own calls, under its row and on the text edge, live while it works. */
 function HelperCalls({ activities }) {
   if (!activities?.length) return null;
   return (
-    <div className="ml-3 border-l border-border/60 pl-2">
+    <div className={TEXT_EDGE}>
       {activities.map((child) => <ActivityRow key={child.id} activity={child} />)}
     </div>
   );
 }
 
-export function ActivityRow({ activity, defaultOpen = false, named = true }) {
+/**
+ * One call as one line. `named` is false under a heading that already names
+ * the connector (the Data roll-up), where the row has no mark of its own;
+ * `showWindow` is false inside a folded burst whose one line already said the
+ * window for every row in it.
+ */
+export function ActivityRow({ activity, defaultOpen = false, named = true, showWindow = true }) {
   const [open, setOpen] = useState(defaultOpen);
   const { lead, detail, aside } = useSummary(activity, named);
   const expandable = hasDetail(activity);
-  // A skipped call ends in the error status on the wire, and is still not a
-  // failure to paint red: the person chose it.
-  const decided = isDecision(activity);
-  const failed = activity.status === StepStatus.ERROR && !decided;
+  // A skip or a pull waiting on an account ends in the error status on the
+  // wire, and is still not a failure to paint red.
+  const failed = isFailure(activity);
+  const isWindow = activity.kind === ActivityKind.DATA;
 
-  const line = (
-    <>
-      {named && <Mark activity={activity} />}
-      <span className={`shrink-0 font-medium ${failed ? "text-destructive" : "text-foreground/80"}`}>{lead}</span>
-      {/* The flexible middle, even when empty: without it the chevron and the
-          window bunch against the label instead of holding the right edge. */}
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">{detail}</span>
-      {aside && <span className="shrink-0 text-2xs text-muted-foreground">{aside}</span>}
-      <StatusMark status={decided ? "" : activity.status} />
-    </>
-  );
-
-  if (!expandable) {
-    return (
-      <div>
-        <div className="flex items-center gap-2 py-1 pl-1 pr-2 text-xs">{line}</div>
-        <HelperCalls activities={activity.children} />
-      </div>
-    );
-  }
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-md py-1 pl-1 pr-2 text-left text-xs transition-colors hover:bg-muted/50"
+      <TranscriptLine
+        icon={named ? <ActivityMark activity={activity} /> : false}
+        lead={failed ? <span className="text-destructive">{lead}</span> : lead}
+        detail={detail}
+        aside={isWindow && !showWindow ? "" : aside}
+        mark={<StatusMark status={isQuietOutcome(activity) ? "" : activity.status} />}
+        open={open}
+        onToggle={expandable ? () => setOpen((v) => !v) : undefined}
       >
-        {line}
-        <ChevronRight
-          className={`size-3 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
-      {open && <ActivityDetail activity={activity} />}
+        <ActivityDetail activity={activity} />
+      </TranscriptLine>
       <HelperCalls activities={activity.children} />
     </div>
   );
 }
 
 /**
- * A burst of calls as one block. The agent reads four sources in a row and
- * then says something about them; the rail is what makes that read as one
- * action rather than four interruptions.
+ * A burst of calls as one block, every row showing. The transcript draws a
+ * burst through `WorkBurst`, which folds it once the answer is in; this is
+ * the plain list for a caller that always wants the rows (a preview scene).
  */
 export const ActivityGroup = memo(function ActivityGroup({ activities, defaultOpen = false }) {
   if (!activities?.length) return null;
   return (
-    <div className="my-1.5 border-l border-border/60 pl-2">
+    <div>
       {activities.map((activity) => (
         <ActivityRow key={activity.id} activity={activity} defaultOpen={defaultOpen} />
       ))}

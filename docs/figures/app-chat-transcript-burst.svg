@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="820" height="250" role="img" aria-labelledby="t d">
+  <title id="t">How a burst of tool calls is shown in a chat</title>
+  <desc id="d">The reducer keeps one row per tool call. At render the rows are arranged into bursts. While the agent works a burst shows every row. Once the answer lands it folds to one line. A click opens the rows again, with the reply's reasoning.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f5f2; stroke: #8a8580; stroke-width: 1.5; }
+    .you { fill: #fff1e8; stroke: #c2541a; }
+    .t { font: 600 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f1d1b; }
+    .s { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #55504b; }
+    .e { font: italic 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #55504b; }
+    .a { stroke: #55504b; stroke-width: 1.5; fill: none; marker-end: url(#h); }
+    .hd { fill: #55504b; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161514; }
+      .box { fill: #23211f; stroke: #8f8a84; }
+      .you { fill: #3a2214; stroke: #f08a4b; }
+      .t { fill: #f2efea; }
+      .s, .e { fill: #c4beb6; }
+      .a { stroke: #c4beb6; }
+      .hd { fill: #c4beb6; }
+    }
+  </style>
+  <defs>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="hd" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="820" height="250"/>
+
+  <rect class="box" x="20" y="40" width="200" height="56" rx="8"/>
+  <text class="t" x="120" y="64" text-anchor="middle">Rows</text>
+  <text class="s" x="120" y="82" text-anchor="middle">one per tool call, in the reducer</text>
+
+  <rect class="box" x="310" y="40" width="200" height="56" rx="8"/>
+  <text class="t" x="410" y="64" text-anchor="middle">Burst, live</text>
+  <text class="s" x="410" y="82" text-anchor="middle">every row, as it lands</text>
+
+  <rect class="box you" x="600" y="40" width="200" height="56" rx="8"/>
+  <text class="t" x="700" y="64" text-anchor="middle">One line</text>
+  <text class="s" x="700" y="82" text-anchor="middle">Read 4 sources · all 6 figures match</text>
+
+  <rect class="box" x="600" y="170" width="200" height="56" rx="8"/>
+  <text class="t" x="700" y="194" text-anchor="middle">The rows again</text>
+  <text class="s" x="700" y="212" text-anchor="middle">and the reply's reasoning</text>
+
+  <path class="a" d="M220,68 L308,68"/>
+  <text class="e" x="264" y="58" text-anchor="middle">arranges</text>
+
+  <path class="a" d="M510,68 L598,68"/>
+  <text class="e" x="554" y="58" text-anchor="middle">folds</text>
+  <text class="e" x="554" y="92" text-anchor="middle">answer lands</text>
+
+  <path class="a" d="M700,96 L700,168"/>
+  <text class="e" x="712" y="136">opens on a click</text>
+</svg>

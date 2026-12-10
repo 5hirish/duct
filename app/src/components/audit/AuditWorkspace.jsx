@@ -9,6 +9,7 @@ import AgentChat from "../workspace/AgentChat";
 import AuditReport from "./AuditReport";
 import ShareReport from "./ShareReport";
 import AuditStepProgress from "./AuditStepProgress";
+import { TierDial } from "../workspace/ComposerDials";
 import SplitWorkspace from "../workspace/SplitWorkspace";
 import { useAgentSession } from "../../hooks/useAgentSession";
 import { Action, Row } from "../../lib/agentSession";
@@ -327,6 +328,8 @@ export default function AuditWorkspace({
           onStop={handleStop}
           renderSteps={(steps) => <AuditStepProgress steps={steps} />}
           stepLabels={STEP_LABELS}
+          // Not on the public teaser: Duct pays for that run and picks its model.
+          composerAside={publicMode ? null : <TierDial agent="audit_seo" deferred />}
           questionsCopy={{ submitLabel: t`Continue audit` }}
           signInToConnect={signInToConnect}
           inputPlaceholder={t`Ask a follow-up question…`}

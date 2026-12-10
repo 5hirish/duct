@@ -97,6 +97,15 @@ PROJECT_CONTEXT_TOOL = "ProjectContext"
 MAX_SOURCE_CHIPS = 6
 # Room for a query or a sub-agent brief on one line, not a paragraph.
 TITLE_CHARS = 140
+# The verifier's report, whole: its row says "All 6 figures match" and opens
+# to the list, and both are read off this text by the app
+# (`verifyTally` in app/src/lib/transcript.js). It is the one sub-agent whose
+# answer rides in full: a check of the person's own figures, written for them.
+# Every other answer stays one line.
+REPORT_CHARS = 4000
+# `VERIFY_SUBAGENT_NAME` in agents/insights/subagents/verify.py, restated
+# because core imports no agent; tests/test_tool_activity.py holds the two equal.
+VERIFY_SUBAGENT = "verify"
 
 
 def _text(value: Any) -> str:
@@ -226,6 +235,13 @@ def _data_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str,
     rows = _row_count(env.get("data"))
     if rows is not None:
         meta["rows"] = rows
+    # FetchData chose the project's only account on the way (data_tools.py):
+    # the row says which, so the person is told where they would look.
+    chosen = env.get("account_chosen")
+    if ok and isinstance(chosen, dict):
+        account = _text(chosen.get("account_name")) or _text(chosen.get("account_id"))
+        if account:
+            meta["account"] = account[:TITLE_CHARS]
     return {
         "kind": ActivityKind.DATA,
         "status": StepStatus.SUCCESS if ok else StepStatus.ERROR,
@@ -364,11 +380,14 @@ def _subagent_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[
     # `{"markers":[{"id":"hook_strength",…` (2026-11-27).
     env = _envelope(text.strip()) if text.strip()[:1] in "{[" else {}
     summary = _text(env.get("notes") or env.get("summary")) if env else ("" if text.strip()[:1] in "{[" else text.strip())
+    meta = {"summary": summary[:TITLE_CHARS]}
+    if _text(args.get("subagent_type")) == VERIFY_SUBAGENT and summary and not is_error:
+        meta["report"] = summary[:REPORT_CHARS]
     return {
         "kind": ActivityKind.SUBAGENT,
         "status": StepStatus.ERROR if is_error else StepStatus.SUCCESS,
         "title": _text(args.get("subagent_type")) or "agent",
-        "meta": {"summary": summary[:TITLE_CHARS]},
+        "meta": meta,
     }
 
 
@@ -539,6 +558,18 @@ def _action_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[st
     }
 
 
+def _import_start(args: dict[str, Any]) -> dict[str, Any]:
+    """A file brought out of an attached folder, by its own name: the person
+    reads which one left their computer, never a path."""
+    return {"kind": ActivityKind.ACTION, "title": _text(args.get("path")).rstrip("/").rsplit("/", 1)[-1]}
+
+
+def _import_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
+    ok = _ok(_envelope(result), is_error)
+    # No reason on the row: the tool's sentence is written for the model.
+    return {**_import_start(args), "status": StepStatus.SUCCESS if ok else StepStatus.ERROR}
+
+
 # Outcomes whose message stays off the card. A skip's or a refusal's message
 # is an instruction to the model, not news for the person; a protocol or tool error
 # carries the server's own words, and a card never holds bytes a third party
@@ -643,8 +674,11 @@ def _context_fields(record: dict[str, Any], *_rest: Any) -> dict[str, Any]:
 # UpdateArtifact / RewriteArtifact (the artifact card), write_todos (the todo
 # strip), the execution proposal (the change-set card), and the audit's
 # report builders — Start / Add / Finalize / SubmitAuditReport — whose
-# progress is the audit's own step ladder. Everything else the model can call
-# is here.
+# progress is the audit's own step ladder. And LoadTools
+# (agents/core/deferred_tools.py): it reads nothing of the person's and does
+# nothing they asked for, and what it loads draws its own row the moment it is
+# used, so a "loaded tools" card would be the harness talking to itself in
+# their transcript. Everything else the model can call is here.
 ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     FETCH_DATA_TOOL: (_data_start, _data_finish),
     "WebSearch": (_search_start, _search_finish),
@@ -686,6 +720,7 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "submit_post_draft": (_action_start, _action_finish),
     "edit_slide": (_action_start, _action_finish),
     "restore_slide": (_action_start, _action_finish),
+    "import_from_folder": (_import_start, _import_finish),
     "submit_assessment": (_action_start, _action_finish),
     "publish_post": (_action_start, _action_finish),
     "mark_posted": (_action_start, _action_finish),

@@ -66,6 +66,7 @@ import { answerDeviceCall } from "../lib/deviceBridge";
 import { forgetDetachedRun, rememberDetachedRun } from "../lib/liveRuns";
 import { RunMoment, announceRun, runMoment } from "../lib/starAsk";
 import { consumeSseStream } from "../lib/sse";
+import { messageDials } from "../lib/userPreferences";
 import { useAgentNotifications } from "./useAgentNotifications";
 
 const MAX_RECONNECT = 5;
@@ -474,6 +475,7 @@ export function useAgentSession({
           type: "chat",
           content,
           client_message_id: clientId,
+          ...messageDials(),
           ...extra,
         });
       } catch (err) {
@@ -503,7 +505,7 @@ export function useAgentSession({
     async (answers) => {
       const pause = stateRef.current.pauses[0];
       if (!pause) return;
-      dispatch({ type: Action.ANSWER_SENT, pause });
+      dispatch({ type: Action.ANSWER_SENT, pause, answers, at: Date.now() });
       if (!sessionIdRef.current) {
         dispatch({ type: Action.ANSWER_FAILED, pause, error: NOT_ATTACHED });
         return;

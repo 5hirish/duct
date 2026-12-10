@@ -12,6 +12,7 @@ Framework-free: SQLModel and the asset model, nothing from an agent harness.
 
 from __future__ import annotations
 
+from math import gcd
 from typing import Any
 from uuid import UUID
 
@@ -34,6 +35,39 @@ MAX_STILL_B64 = 400_000
 MAX_TAKES = 6
 
 VIDEO_POST_TYPE = "video"
+
+
+def mp4_facts(data: bytes) -> dict[str, Any]:
+    """Length and shape of an MP4 from its own header, without a decoder:
+    ``duration_seconds`` from ``mvhd`` and ``aspect_ratio`` ("9:16") from
+    the first track with a picture. Whatever the file does not say is left out."""
+    facts: dict[str, Any] = {}
+
+    def number(at: int, width: int) -> int:
+        return int.from_bytes(data[at:at + width], "big")
+
+    at = data.find(b"mvhd")
+    if at >= 0:
+        # version 1 writes its times in eight bytes, version 0 in four
+        scale_at, width = (at + 24, 8) if data[at + 4:at + 5] == b"\x01" else (at + 16, 4)
+        scale, length = number(scale_at, 4), number(scale_at + 4, width)
+        if scale and length:
+            facts["duration_seconds"] = round(length / scale, 2)
+    at = data.find(b"tkhd")
+    while at >= 0:
+        size_at = at + (92 if data[at + 4:at + 5] == b"\x01" else 80)
+        # 16.16 fixed point, and zero on a sound track
+        wide, tall = number(size_at, 4) >> 16, number(size_at + 4, 4) >> 16
+        if wide and tall:
+            # A phone writes a portrait clip sideways and turns it with the
+            # track's matrix, whose first number is then zero.
+            if number(size_at - 36, 4) == 0:
+                wide, tall = tall, wide
+            part = gcd(wide, tall)
+            facts["aspect_ratio"] = f"{wide // part}:{tall // part}"
+            break
+        at = data.find(b"tkhd", at + 4)
+    return facts
 
 
 def is_video_asset(asset: ContentAsset) -> bool:

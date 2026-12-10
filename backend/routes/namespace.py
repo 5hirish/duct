@@ -5,8 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from routes import (
-    activity, agents, artifacts, audit, audit_prefetch, auth, chat, connectors, content, content_reports, engines,
-    execution,
+    activity, agents, artifacts, audit, audit_prefetch, auth, chat, connectors, content, content_reports, editor,
+    engines, execution,
     generate, health, lead_magnet, mcp_oauth, mcp_server, mcp_servers, mcp_tokens, memory, model_settings,
     profile,
     project_connectors,
@@ -105,6 +105,13 @@ router.include_router(
 # stored for a day (routes/content_reports.py).
 router.include_router(
     content_reports.router,
+    prefix="/api",
+    dependencies=APP_AND_USER,
+)
+# Editor Studio: text about recordings that stay on the person's computer, and
+# the cut list a model proposes for one (routes/editor.py).
+router.include_router(
+    editor.router,
     prefix="/api",
     dependencies=APP_AND_USER,
 )

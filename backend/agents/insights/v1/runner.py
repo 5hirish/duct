@@ -59,6 +59,7 @@ from typing import Any, Callable
 from uuid import UUID, uuid4
 
 from agents.core.connector_tools import build_connector_tools_lc
+from agents.core.deferred_tools import deferred_tools
 from agents.core.activity import activity_hooks, announce_context
 from agents.core.deep_session import (
     subagent_middleware,
@@ -71,9 +72,11 @@ from agents.core.deep_session import (
     inspect_thread,
     recorder_tool_hooks,
     subagent_step_hooks,
+    task_brief_middleware,
 )
 from agents.core import device
 from agents.core.device_backend import DeviceBackend
+from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.events import AgentEvent, StepStatus, run_context
 from agents.core.lc import (
     build_ask_user_tool,
@@ -91,7 +94,9 @@ from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.report_tools import build_report_tools_lc
+from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
 from agents.insights.subagents import (
+    VERIFY_SUBAGENT_NAME,
     build_general_purpose_subagent,
     build_verify_subagent,
     pick_read_tools,
@@ -101,6 +106,10 @@ from agents.insights.prompts.autonomous import (
     CAPABILITIES_UNATTENDED,
     DELIVERABLE_BRIEF,
     DELIVERABLE_RUN,
+    TOOLSET_CHANGES,
+    TOOLSET_GUIDANCE,
+    TOOLSET_HELPERS,
+    TOOLSET_REPORT,
     build_insights_system_prompt,
     build_insights_user_prompt,
     deliverable_format_block,
@@ -314,6 +323,13 @@ class AutonomousInsightsRunner:
                 thinking=self._thinking, cache_key=cache_key,
             )
 
+        # A chat that answers in a brief: the one shape that sizes the work to
+        # the question. Everything it changes (the prompt's wording, the
+        # catalog in the turn, the tool sets loaded on request, the verifier's
+        # coverage) hangs off this flag, so an unattended run is built exactly
+        # as it was before the lane existed.
+        chat = interactive and deliverable == DELIVERABLE_BRIEF
+
         tools: list[Any] = []
         if remember:
             async def _on_memory_written(entry: dict) -> None:
@@ -343,6 +359,12 @@ class AutonomousInsightsRunner:
             emit=emit,
             log_prefix="insights-v1",
             pause=interrupt_pause if interactive and session is not None else None,
+            # What the listed sources hold: a chat's opening turn carries it,
+            # and a source connected mid-chat gets it from the tool. Any other
+            # run reads every catalog in its system prompt.
+            describe_sources=(
+                (lambda rows: {"entity_catalogs": reachable_catalogs_block(rows)}) if chat else None
+            ),
         )
         # Tools the session's user connected over MCP (agents/core/mcp_tools.py),
         # theirs and never the project owner's. Interactive sessions only: a scheduled brief has nobody to approve a
@@ -376,6 +398,9 @@ class AutonomousInsightsRunner:
             compress=compress,
             log_prefix="insights-v1",
             replay=replay,
+            # A live chat only: choosing an account is a write to the project,
+            # and an unattended run makes none with nobody there to see it.
+            auto_account=interactive and session is not None and replay is None,
         )
         tools += data_tools
         # A run that fills an artifact reads how to from a skill
@@ -448,6 +473,36 @@ class AutonomousInsightsRunner:
             )
             tools += spawn_tools
 
+        # The sets a chat loads on request (agents/core/deferred_tools.py):
+        # changes, the designed report and helpers. Everything a lookup needs
+        # stays mounted. Chats only: an unattended run has no slow first
+        # answer to protect, and its prompt and tools stay as they were.
+        # After Spawn, so no helper is ever handed LoadTools.
+        toolsets = {
+            TOOLSET_CHANGES: execution_tools,
+            TOOLSET_REPORT: report_tools,
+            TOOLSET_HELPERS: spawn_tools,
+        }
+        deferred: tuple[str, ...] = ()
+        own_middleware: list[Any] = []
+        if chat:
+            load_tools, hide_unloaded = deferred_tools(
+                {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()},
+                log_prefix="insights-v1",
+            )
+            tools += load_tools
+            own_middleware += hide_unloaded
+            deferred = tuple(name for name, members in toolsets.items() if members and load_tools)
+
+        # What this project's sources can answer, appended to the verifier's
+        # task so it stops fetching to find out (checks.coverage_block). With
+        # the chat's verifier only: the other wording never reads the block.
+        async def _verify_coverage() -> str:
+            return await asyncio.to_thread(verify_coverage_block, project_id, user_id)
+
+        if chat:
+            own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
+
         if interactive and session is not None and emit is not None:
             tools.append(
                 build_ask_user_tool(
@@ -491,6 +546,8 @@ class AutonomousInsightsRunner:
             can_build_reports=bool(report_tools),
             can_spawn=bool(spawn_tools),
             deliverable=deliverable,
+            sized=chat,
+            deferred=deferred,
         )
         if on_system_prompt is not None:
             on_system_prompt(prompt_text)
@@ -507,7 +564,7 @@ class AutonomousInsightsRunner:
             # the pause tools included (agents/insights/subagents/general_purpose.py).
             # On the verifier's cheaper model when one was resolved.
             subagents=[
-                build_verify_subagent(data_tools, model=verify_llm, middleware=guards),
+                build_verify_subagent(data_tools, model=verify_llm, middleware=guards, chat=chat),
                 build_general_purpose_subagent(pick_read_tools(tools), model=verify_llm or llm, middleware=guards),
             ],
             system_prompt=prompt_text,
@@ -515,11 +572,13 @@ class AutonomousInsightsRunner:
             session=session,
             fallbacks=fallbacks,
             planning=False,  # see the module docstring
+            middleware=own_middleware,
             # Same condition as the fallback chain, for the same reason: a
             # caller that handed us its own model handed us no credential, so
             # there is nobody to cool down when the provider says no.
             identity="" if injected_llm else credential_identity(self._api_key),
             provider=None if injected_llm else self.provider,
+            model=None if injected_llm else self.model,
             # Folders the person attached (issue #603): only a live chat has a
             # desktop app on the other end to answer, and a replay reaches
             # nothing outside its bundle.
@@ -588,21 +647,41 @@ class AutonomousInsightsRunner:
         ``service/execution/policy.py`` at propose time, not from this string.
         """
         system_prompt_used = {"text": ""}
-        agent = self.build_agent(
-            llm=llm,
-            session=session,
-            session_id=session_id,
-            emit=emit,
-            project_id=project_id,
-            user_id=user_id,
-            conversation_id=conversation_id,
-            remember=remember,
-            compress=compress,
-            on_system_prompt=lambda text: system_prompt_used.update(text=text),
-            replay=replay,
-            interactive=interactive,
-            execute=execute,
-        )
+
+        def _build() -> Any:
+            return self.build_agent(
+                llm=llm,
+                session=session,
+                session_id=session_id,
+                emit=emit,
+                project_id=project_id,
+                user_id=user_id,
+                conversation_id=conversation_id,
+                remember=remember,
+                compress=compress,
+                on_system_prompt=lambda text: system_prompt_used.update(text=text),
+                replay=replay,
+                interactive=interactive,
+                execute=execute,
+            )
+
+        async def _rebuild(following: NextRun) -> Rebuilt:
+            with moving(self):
+                run = following.run
+                self.provider, self.model, self._api_key = run.provider, run.model, run.api_key
+                self._thinking = following.dials.thinking
+                self._verify = (
+                    (run.verify_provider, run.verify_model, run.verify_api_key or run.api_key)
+                    if run.verify_provider is not None and run.verify_model is not None
+                    else None
+                )
+                return Rebuilt(
+                    agent=_build(), provider=self.provider, model=self.model,
+                    summariser=self._summariser_model(llm), system_prompt=system_prompt_used["text"],
+                    thinking=self._thinking, api_key=self._api_key,
+                )
+
+        agent = _build()
 
         # Three jobs, one pair of hooks, wrapped outermost first: the recorder
         # writes the forensics, the sub-agent hooks move the ladder, and
@@ -638,6 +717,7 @@ class AutonomousInsightsRunner:
             on_artifact_close=_on_artifact,
             on_tool_use=on_tool_use,
             on_tool_result=on_tool_result,
+            rebuild=_rebuild,
         )
         # A resumed thread takes the raw prompt as a follow-up (or nothing, which
         # is what opening a thread from the desk asks for); a fresh one takes the

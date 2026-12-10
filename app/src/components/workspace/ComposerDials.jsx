@@ -15,9 +15,11 @@
 //              per turn and re-states the posture to the agent). It is the one
 //              dial a person flips mid-conversation, so it sits inline on the
 //              left, folded to the current posture.
-//   tier + thinking — the next session: both bind when the agent is built,
-//              and a running thread keeps what it opened with. One control on
-//              the right beside the ring and Send, as quiet text (TierDial):
+//   tier + thinking — the next message too: both ride on it
+//              (lib/userPreferences.js `messageDials`) and the backend moves
+//              the open chat to them (backend/agents/core/dials.py). They used
+//              to bind at the next session, so the dial moved and the model
+//              did not. One control on the right beside the ring and Send, as quiet text (TierDial):
 //              which model answers is the one choice people look for by name,
 //              the way every chat app puts the model name at the corner of
 //              the box, and how hard it thinks is a property of that choice,
@@ -29,7 +31,7 @@
 // Four labelled pills used to sit in the footer, three of them reading "auto"
 // and none of the three acting on the message being typed; a control in a
 // composer footer promises "this message", and that row broke the promise
-// three times out of four. The brief's shape (`preferred_artifact_format`)
+// three times out of four. Both that are left keep it. The brief's shape (`preferred_artifact_format`)
 // was the last of those pills to go: it is a per-brief trade the agent can
 // make itself, and a picker for it in every composer taxed everyone to
 // serve the few who cared. The preference still exists and the backend
@@ -44,16 +46,15 @@
 
 import { useEffect, useState } from "react";
 import { Anvil, ChevronDown, Feather, Scale } from "lucide-react";
-import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AUTONOMY_OPTIONS, setProjectAutonomy } from "@/lib/projectsApi";
-import { loadPreferences, savePreferences } from "@/lib/userPreferences";
+import { PREFS_DEFAULTS, PREFS_KEY, loadPreferences, savePreferences } from "@/lib/userPreferences";
 import { DEFAULT_ENGINE } from "@/lib/engines";
-import { TIERS } from "@/lib/modelTiers";
+import { MODEL_MAP_CHANGED, TIERS } from "@/lib/modelTiers";
 import { NO_THINKING, fetchThinking } from "@/lib/thinking";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +72,15 @@ const TIER_ICONS = { heavy: Anvil, standard: Scale, light: Feather };
 function useStoredPreference(key, fallback) {
   const [value, setValue] = useState(fallback);
   useEffect(() => {
-    setValue(loadPreferences()[key] || fallback);
+    // `??`, not `||`: "" is a choice here (Auto on both dials), and falling
+    // back on it would show a stop the person moved away from.
+    const read = () => setValue(loadPreferences()[key] ?? fallback);
+    read();
+    // Another composer (a second canvas tab) may move it. Every message sends
+    // what is stored, so the dial has to show what is stored.
+    const follow = (event) => event.key === PREFS_KEY && read();
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
   }, [key, fallback]);
   function save(next) {
     setValue(next);
@@ -79,8 +88,6 @@ function useStoredPreference(key, fallback) {
   }
   return [value, save];
 }
-
-const NEXT_SESSION = msg`Applies from your next session`;
 
 /** A quiet last line in a menu saying when the choice takes effect. */
 function Applies({ text }) {
@@ -169,19 +176,24 @@ export function AutonomyDial({ projectId, value, onChange, deferred = false }) {
   );
 }
 
-/** The thinking rungs the current engine's model offers, or nothing. */
-function useThinkingDial(engine) {
-  // Which rungs exist depends on the model the engine resolves to, so the
-  // server answers it. Until it does — or when the model has no dial — the
-  // submenu simply isn't there.
+/** The model this tier runs on for this agent, and the thinking rungs it
+ *  offers. Asked again when the tier moves, and when the person comes back from
+ *  changing what a tier means. */
+function useTierModel(engine, tier, agent, load) {
+  // Which rungs exist depends on the model the tier resolves to, so the server
+  // answers it. Until it does, or when the model has no dial, the slider
+  // simply isn't there.
   const [dial, setDial] = useState(NO_THINKING);
   useEffect(() => {
     let alive = true;
-    fetchThinking(engine).then((d) => alive && setDial(d));
+    const ask = () => load(engine, { tier, agent }).then((d) => alive && setDial(d));
+    ask();
+    window.addEventListener(MODEL_MAP_CHANGED, ask);
     return () => {
       alive = false;
+      window.removeEventListener(MODEL_MAP_CHANGED, ask);
     };
-  }, [engine]);
+  }, [engine, tier, agent, load]);
   return dial;
 }
 
@@ -257,12 +269,14 @@ function ThinkingSlider({ dial, value, onPick }) {
  * this lifts or lowers the starting rung for the pass that writes the answer,
  * and the run still steps down the ladder if that rung cannot serve. Which
  * model each tier means is set once in Settings → Models, so the control
- * names the tier, not a model id. */
-export function TierDial({ engine = DEFAULT_ENGINE, deferred = false }) {
+ * names the tier, and the panel's last line names the model it runs on today.
+ * `agent` is whose composer this is: Auto is a different tier for each. */
+export function TierDial({ engine = DEFAULT_ENGINE, agent = "insights", deferred = false, load = fetchThinking }) {
   const { t, i18n } = useLingui();
-  const dial = useThinkingDial(engine);
   const [tier, saveTier] = useStoredPreference("tier", "");
-  const [thinking, saveThinking] = useStoredPreference("thinking", "");
+  const dial = useTierModel(engine, tier, agent, load);
+  const model = dial.model_label || "";
+  const [thinking, saveThinking] = useStoredPreference("thinking", PREFS_DEFAULTS.thinking);
   const chosen = TIERS.find((option) => option.key === tier);
   const Icon = chosen ? TIER_ICONS[chosen.key] : Scale;
   const label = chosen ? i18n._(chosen.label) : t`Auto`;
@@ -291,7 +305,7 @@ export function TierDial({ engine = DEFAULT_ENGINE, deferred = false }) {
             checked={!tier}
             onSelect={() => saveTier("")}
             label={t`Auto`}
-            blurb={t`Duct's pick for the job — Heavy for a brief, Standard for a follow-up`}
+            blurb={t`Duct's pick for the job: Heavy for insights and audits, Standard for content`}
           />
           {TIERS.map((option) => (
             <TierChoice
@@ -309,7 +323,13 @@ export function TierDial({ engine = DEFAULT_ENGINE, deferred = false }) {
             <ThinkingSlider dial={dial} value={thinking} onPick={saveThinking} />
           </>
         )}
-        <Applies text={deferred ? i18n._(NEXT_SESSION) : t`Which model each tier means is set in Settings → Models`} />
+        <Applies
+          text={
+            deferred
+              ? model ? t`Runs on ${model} from your next message` : t`Applies from your next message`
+              : model ? t`Runs on ${model}. Change it in Settings → Models` : t`Which model each tier means is set in Settings → Models`
+          }
+        />
       </PopoverContent>
     </Popover>
   );

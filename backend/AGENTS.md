@@ -81,6 +81,11 @@ reference; `routes/content.py` declares `get_current_user` on the router, and
   `live`.** A `skipif` on the key is not a gate: `get_configs()` reads
   `backend/.env.local`, so a developer with a key there fires a paid call from
   a plain `pytest`.
+- **The offline suite needs no env file, and `make test` runs it without
+  one** (`DUCT_ENV_FILE=/dev/null`), as CI does. A plain `pytest` loads
+  `backend/.env.local`, so a test that leans on a key there (encrypting a
+  credential, say) passes on your machine and fails in CI. A test that needs
+  a key makes its own: `Configs(credentials_encryption_key=...)`.
 - **The offline suite cannot open a socket** (`no_network` in `conftest.py`,
   loopback included). A test that forgets to fake its transport fails naming
   the seam.
@@ -200,6 +205,11 @@ Each is a one-line rule; the module named carries the detail.
   `service/project_draft.merge_draft`, never a direct column write; the one
   exception is the person's own edit through MCP `update_project`
   (`edit_fields`). Before adding a writer: that module's docstring.
+- **A request holds one database connection at a time.** A dependency that
+  reads on a session of its own closes it before it returns
+  (`service/auth._user_by_email`): held to the end of the request, it makes
+  every route need a second connection, and enough requests at once stop the
+  API until the pool times out (`tests/test_auth_releases_connection.py`).
 - **Rate limits:** key an address with `client_address(request)`, never
   `request.client.host`, which on the hosted API is the proxy. A guest is a
   user anyone can mint, so a per-user limit carries a per-address one beside
@@ -208,6 +218,37 @@ Each is a one-line rule; the module named carries the detail.
   go through the resolved-address check: public https, each redirect
   re-checked, a size cap (`service/url_safety.py`, `service/mcp/http.py`,
   `service/compatible._PinnedTransport`).
+- **An insights chat sizes the work to the question**: a lookup is a pull and
+  the figure in chat, with no verifier, brief or memory write; the rare tools
+  (changes, the designed report, helpers) load through `LoadTools`, and the
+  data and account tools stay mounted. An unattended run keeps every tool and
+  is always a brief. Before changing either: `SIZE_PROTOCOL` in
+  `agents/insights/prompts/autonomous.py` and `agents/core/deferred_tools.py`
+  (`tests/test_insights_lookup_lane.py`, `tests/test_deferred_tools.py`).
+  A Content chat does the same (`agents/content/chat.py`,
+  `tests/test_content_chat.py`): a change is one call, and pictures, video,
+  publishing and the other mode's writers load on request.
+- **An improvement to one agent is owed to every agent**: the date, the
+  composer's effort, the person's connected tools and folders. The list, and
+  what a new agent wires for it, is "What every live agent gets" in
+  `docs/engineering/agent-engineering.md` (`tests/test_agent_defaults.py`).
+- **What a chat changes stays in the chat.** An unattended insights run (a
+  scheduled brief, a report, a replay) is built as it was before the chat
+  learned to size its work: its prompt, its turn, its verifier and its tool
+  descriptions, to the byte. The brief eval fell from about 73% to 1 in 6
+  with the chat's wording in every prompt (2026-12-09), so a sentence
+  reworded for a chat goes in `_CHAT_WORDING`, never into the shared
+  constant, and anything else hangs off the runner's `chat` flag. Content
+  keeps one base prompt and cuts the chat's out of it by its headings, so
+  renaming a heading there raises.
+- **What a chat's project can reach rides in its turn**: the entity catalog
+  of its connected sources is inside `<data_sources>`, not in the chat's
+  system prompt, and the verifier's per-project facts are appended to its
+  task by code (`task_brief_middleware`).
+- **The composer's tier and effort answer the message they are sent with**, in
+  every agent and mid-chat: the route calls `redial`, and the runner builds its
+  agent again on the same thread. A new agent calls `arm` where it resolves its
+  model (`agents/core/dials.py`, `tests/test_dials.py`).
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.
@@ -228,7 +269,16 @@ Each is a one-line rule; the module named carries the detail.
   `device_call` on an in-process Future, never an interrupt; there is no delete
   and no shell, and a failure reaches the model as a code. A chat's folders
   are kept in its conversation's `meta`, so a reopened chat has them again
-  (`agents/core/device.py`, `tests/test_device_bridge.py`).
+  (`agents/core/device.py`, `tests/test_device_bridge.py`). The insights and
+  Content chats have them. A picture or clip comes out only through Content's
+  `import_from_folder`, which saves it beside what Duct generates; a picture is
+  redrawn first, which drops where it was taken
+  (`agents/content/folder_import.py`).
+- **Editor Studio:** the recording stays on the person's computer, so a video
+  row is text: never the file, never a path outside the attached folder. A
+  cut list is a proposal until a member's `POST .../apply`, which names the
+  list their computer compiled and is refused when the list on record is
+  another (`service/editor.py`, `tests/test_editor.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
   `service/connectors.py`; no Google token reaches a client.
@@ -276,6 +326,8 @@ agents/
 ├── insights/  — paid ads and organic growth briefs; v1/ is the deepagents runner
 ├── audit/     — the SEO audit; v1/ is the create_agent-rung runner
 ├── content/   — Content Studio: plans, posts, images, video, publishing; v1/ runner
+├── editor/    — Editor Studio: the cut list for a recording and its publishing kit;
+│                one structured call each, no loop, every cut held to its words
 └── tools/     — the staged-execution tools (propose, inspect, roll back)
 ```
 
