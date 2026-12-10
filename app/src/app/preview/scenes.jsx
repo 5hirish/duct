@@ -6672,14 +6672,6 @@ export const SCENES = [
     render: () => <SiteHealthReport data={STORY_AUDIT} />,
   },
   {
-    id: "site-health-report-lead",
-    group: "Audit",
-    title: "SEO report, on the free-audit page",
-    state: "the offer to have the fixes done sits under the report",
-    note: "The free-audit page passes a lead token, and the offer the old report carried in its middle now follows the report. The offer paints its own fixed colours, so check it dark.",
-    render: () => <SiteHealthReport data={STORY_AUDIT} leadToken="preview" email="maya@example.com" onFix={() => {}} />,
-  },
-  {
     id: "artifact-contract-failed",
     group: "Audit",
     title: "An artifact whose data breaks its contract",

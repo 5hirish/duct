@@ -989,8 +989,8 @@ The tree, measured against this file. Fix each when a change touches it.
   light` plus a redefinition of `--background`/`--foreground`/`--card`/
   `--muted-foreground`/`--border` for its own subtree — so every `text-foreground`
   inside it resolves to document ink in **both** themes instead of inverting
-  away from the fixed hexes beside it. `.rpt-sheet` (`ads-report.css`) and
-  `ExecutionOffer`'s dialog do this. It is the pattern for a surface that
+  away from the fixed hexes beside it. `.rpt-sheet` (`ads-report.css`)
+  does this. It is the pattern for a surface that
   cannot be drawn in tokens, not a reason to avoid them: the audit report was
   the first to declare itself, and stopped needing to when it was redrawn as
   an artifact (#630), which is drawn in tokens and reads in both themes.
