@@ -9,8 +9,8 @@ and not repeated.
 
 **At a glance**
 
-- Four route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
-  the signed-in shell, `(public)` the token-gated lead-magnet audit.
+- Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
+  the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
   `authorize/`, `open/audit/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
@@ -58,11 +58,16 @@ celebration (`TesseraBurst`) is made of them. Design and phases:
 
 ## The front door (`(auth)/`)
 
-A landing page before it is a login page. The decisions, including what was
-cut on purpose, are in the headers of `components/onboarding/FrontDoor.jsx`
-(the offer half) and `app/(auth)/page.js` (the sign-in half);
-`styles/signin.css` explains the one-row field. `(auth)/desktop-auth` relays
-the desktop app's browser OAuth codes back to the shell.
+A landing page before it is a login page, on the same two columns as
+`/start`: the story on the left (`components/onboarding/Threshold.jsx`), the
+stage on the right, so pressing "Check my site" changes only the stage. The
+stage holds the offer first (`FrontDoor.jsx`: an address and the page's one
+filled button), then the sign-in card (`SignInCard.jsx`). An ended session
+puts the card first. Below 64rem the story column goes and the stage is the
+page. The decisions, including what was cut on purpose, are in those three
+headers and `app/(auth)/page.js`; `styles/signin.css` explains the one-row
+field. `(auth)/desktop-auth` relays the desktop app's browser OAuth codes back
+to the shell.
 
 The onboarding sign-in bundle (`sources=onboarding`: Search Console and
 Analytics read scopes in the same consent) is armed only by the connector
@@ -210,6 +215,7 @@ writes the two things a model writes (`lib/editorApi.js`), and
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
+| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags and who can see it |
 
 What each screen leads with:
 
@@ -218,7 +224,7 @@ What each screen leads with:
 | The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
 | New video | The recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
 | Cut | The transcript with the cuts marked | Apply |
-| Publish | The file, and what the cut came to (`CutStats`) | The kit beside it, chapters included |
+| Publish | A frame of the rendered video (`VideoFrame`) with its title under it (`VideoTitle`) | Who can see it and one button (`PublishControls`); the description, chapters and tags beside it (`KitDetails`) |
 
 - **The list's title is the sentence that matters**: "11 cuts are ready to
   review" while a list waits, the plain name otherwise. The hero's button is
@@ -248,7 +254,7 @@ What each screen leads with:
   in another tab is refused (`stale`) and shown again, never applied unseen.
 - **Gated on the shell's `editorStudio` capability and the helper's own
   status**, never on `isDesktopShell()`. A browser, or a desktop app from
-  before 0.9.0, gets `EditorDesktopHero` and the project's videos to read.
+  before 0.10.0, gets `EditorDesktopHero` and the project's videos to read.
   The hero promises what this version does: it says nothing of recording,
   zooms or posting until they exist. Its picture is the real `CutTranscript`
   over four invented lines, in an `ExampleFrame` so it reads as an example.
@@ -264,12 +270,45 @@ What each screen leads with:
   coming back picks it up; quitting the app stops it, and the card says to
   keep Duct open.
 - **One primary button, always the next step**: Apply cuts while a list waits,
-  Render once one is applied, none when the file matches the list.
+  Render once one is applied, Write the kit once the file is there, Publish
+  once the kit is, and Open on the platform when the post is up.
+- **The Publish tab is the video, not a form about it.** Its heaviest thing is
+  a frame of the rendered file, with the title under it the way a platform
+  shows a video. Nothing on it explains the screen: the file's name is the
+  frame's caption, the lengths are in the page header, and the one sentence
+  that stays says where the file goes and that Duct never holds it. It was
+  five boxes of text until the 2026-12-09 review.
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
+- **Publishing goes computer to scheduler, never through Duct.** The page
+  asks the backend where the file can go and for an address to send it to
+  (`uploadTicket`), the helper's `upload` job sends it from the folder, and
+  the page then asks for the post. The scheduler's own name for the file
+  stays on the backend's row; the page never holds it.
+- **The page names no scheduler.** Which accounts can take a long video, and
+  through what, is data from the backend (`publishOptions`: a destination's
+  `publisher_label`, its limits). A second scheduler that carries video shows
+  up here with no change to the page. The account picker appears only when
+  there is more than one place to send it.
+- **Private is the default, and the choice sits above the button**
+  (`VISIBILITIES`). A first upload that turns out wrong is then seen by
+  nobody. The post is made now; scheduling it for later is not here yet.
+- **The first send from a folder to an address is asked in a system dialog**,
+  which the page can neither draw nor press. A no comes back as `declined`,
+  with a sentence and the button again.
+- **A post that is going up is checked while the tab is visible**
+  (`pollWhileVisible`, every 15 seconds), and the record stays under the
+  title: where it went, who can see it, and the scheduler's own words if it
+  refused.
+- **No sparkle and no wand, here or on any new screen.** Write the kit is a
+  pen and Write again is a turning arrow: an icon says what the control does.
+  `no-sparkle-icon` in `check:design` holds it.
+- **A helper without the `upload` job gets the kit and a line saying to
+  update**, never a button that fails (`helperHas`).
 - Not here yet, on purpose: recording (#701), the live preview and timeline
-  (#604) and publishing to a channel. The kit's Copy buttons are how a video
-  is published for now.
+  (#604), a publish time, a thumbnail on the post, and Shorts, Reels and
+  TikTok, which arrive with the vertical cut. A dropped connection starts
+  the file again: the upload is one request.
 
 ### The Toolbox (`connections/`)
 

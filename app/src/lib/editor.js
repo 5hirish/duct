@@ -286,6 +286,45 @@ export function appliedIsCurrent(video) {
   return Boolean(video?.applied && video.list_id && video.applied.list_id === video.list_id);
 }
 
+// ---------------------------------------------------------------------------
+// Publishing
+// ---------------------------------------------------------------------------
+
+/** What a platform takes in a title, a description and a tag list (YouTube's). */
+export const PUBLISH_LIMITS = Object.freeze({ title: 100, description: 5000, tag: 100, tags: 30 });
+// Where a platform holds a channel that has not verified a phone number to a
+// length (15 minutes on YouTube). A platform with no entry gets no such note.
+export const UNVERIFIED_SECONDS = Object.freeze({ youtube: 15 * 60 });
+
+/**
+ * What goes out with the file: the kit's first title (the video's own name
+ * until a kit is written), the description with the chapters under it the way
+ * "Copy with chapters" pastes it, and the tags. Cut to what a platform takes,
+ * because a title one character over is a refused post after a long upload.
+ */
+export function publishCard(video) {
+  const kit = video?.kit || {};
+  const chapters = video?.applied?.compiled?.chapters || [];
+  const description = [String(kit.description || "").trim(), chapters.join("\n")].filter(Boolean).join("\n\n");
+  return {
+    title: String(kit.titles?.[0] || video?.title || "").trim().slice(0, PUBLISH_LIMITS.title),
+    description: description.slice(0, PUBLISH_LIMITS.description),
+    tags: (kit.tags || []).map((tag) => String(tag).trim().slice(0, PUBLISH_LIMITS.tag)).filter(Boolean).slice(0, PUBLISH_LIMITS.tags),
+  };
+}
+
+/** Why `destination` cannot take this render: `"too_long"`, or null when it can. */
+export function destinationProblem(video, destination) {
+  const seconds = Number(video?.render?.seconds) || 0;
+  if (destination?.max_seconds && seconds > destination.max_seconds) return "too_long";
+  return null;
+}
+
+/** Whether the publish on record is of the file that is current now. */
+export function publishIsCurrent(video) {
+  return Boolean(video?.publish && renderIsCurrent(video) && video.publish.list_id === video.render.list_id);
+}
+
 /** A job's progress as a share from 0 to 100, or null when the helper has not said. */
 export function percent(progress) {
   const total = Number(progress?.total) || 0;

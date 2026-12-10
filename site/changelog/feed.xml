@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 06 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>From recording to finished video</title>
+      <link>https://getduct.ai/changelog/#2026-12-10</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-10</guid>
+      <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.10.0 records your screen and turns it into a finished video. Record and talk; Duct reads what you said and marks the fillers, retakes and stumbles to cut, and your own computer makes the video once you approve, with a title, description and chapters to go with it. Recording in Duct needs a Mac with macOS 15 or later; on Windows, Linux or an older Mac, keep your own recorder and Duct edits what it makes. Chats also answer a quick question quickly, you can point at any part of a report to have it fixed, and Duct for Mac now needs macOS 13.</description>
+    </item>
     <item>
       <title>Posts made for each feed</title>
       <link>https://getduct.ai/changelog/#2026-12-06</link>

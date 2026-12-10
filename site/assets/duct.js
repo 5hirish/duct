@@ -466,18 +466,13 @@ if (navEl) {
     var menu = drop.querySelector('.dropdown-menu-inner');
     if (!menu) return;
     var links = menu.querySelectorAll('a.dm-item[href]');
-    var isSolutionsMenu = false;
     var isToolsMenu = false;
     for (var j = 0; j < links.length; j++) {
       var mp = normalizePath(links[j].getAttribute('href'));
-      if (mp.indexOf('/for-') === 0) isSolutionsMenu = true;
       if (mp.indexOf('/tools/') === 0) isToolsMenu = true;
     }
     var trigger = drop.querySelector(':scope > a.nav-link');
     if (!trigger) return;
-    if (isSolutionsMenu && currentPath.indexOf('/for-') === 0) {
-      trigger.classList.add('nav-link--active-section');
-    }
     if (isToolsMenu && (currentPath.indexOf('/tools/') === 0 || currentPath === '/tools')) {
       trigger.classList.add('nav-link--active-section');
     }
@@ -499,7 +494,10 @@ var tools = [
   { slug: 'cpc-calculator', title: ductT('CPC Calculator'), href: '/tools/cpc-calculator' },
   { slug: 'cpa-calculator', title: ductT('CPA Calculator'), href: '/tools/cpa-calculator' },
   { slug: 'marketing-roi-calculator', title: ductT('Marketing ROI Calculator'), href: '/tools/marketing-roi-calculator' },
-  { slug: 'roas-calculator', title: ductT('ROAS Calculator'), href: '/tools/roas-calculator' }
+  { slug: 'roas-calculator', title: ductT('ROAS Calculator'), href: '/tools/roas-calculator' },
+  { slug: 'break-even-roas-calculator', title: ductT('Break-Even ROAS Calculator'), href: '/tools/break-even-roas-calculator' },
+  { slug: 'google-ads-budget-calculator', title: ductT('Google Ads Budget Calculator'), href: '/tools/google-ads-budget-calculator' },
+  { slug: 'facebook-ads-cost-calculator', title: ductT('Facebook Ads Cost Calculator'), href: '/tools/facebook-ads-cost-calculator' }
 ];
 
 var relatedByTool = {
@@ -514,7 +512,10 @@ var relatedByTool = {
   'cpc-calculator': ['roas-calculator', 'cpa-calculator', 'marketing-roi-calculator', 'ctr-calculator', 'cpm-calculator', 'engagement-rate-calculator', 'saas-metrics-calculator', 'weekly-brief-template', 'mrr-growth-calculator'],
   'cpa-calculator': ['roas-calculator', 'marketing-roi-calculator', 'cpc-calculator', 'ctr-calculator', 'cpm-calculator', 'engagement-rate-calculator', 'saas-metrics-calculator', 'weekly-brief-template', 'mrr-growth-calculator'],
   'marketing-roi-calculator': ['roas-calculator', 'cpa-calculator', 'cpc-calculator', 'ctr-calculator', 'cpm-calculator', 'engagement-rate-calculator', 'saas-metrics-calculator', 'weekly-brief-template', 'mrr-growth-calculator'],
-  'roas-calculator': ['marketing-roi-calculator', 'cpa-calculator', 'cpc-calculator', 'ctr-calculator', 'cpm-calculator', 'engagement-rate-calculator', 'saas-metrics-calculator', 'weekly-brief-template', 'mrr-growth-calculator']
+  'roas-calculator': ['break-even-roas-calculator', 'marketing-roi-calculator', 'cpa-calculator', 'cpc-calculator', 'ctr-calculator', 'cpm-calculator', 'engagement-rate-calculator', 'saas-metrics-calculator', 'weekly-brief-template', 'mrr-growth-calculator'],
+  'break-even-roas-calculator': ['roas-calculator', 'cpa-calculator', 'google-ads-budget-calculator', 'facebook-ads-cost-calculator', 'marketing-roi-calculator'],
+  'google-ads-budget-calculator': ['cpc-calculator', 'cpa-calculator', 'break-even-roas-calculator', 'roas-calculator', 'facebook-ads-cost-calculator'],
+  'facebook-ads-cost-calculator': ['cpm-calculator', 'cpc-calculator', 'break-even-roas-calculator', 'cpa-calculator', 'google-ads-budget-calculator']
 };
 
 function findToolBySlug(slug) {

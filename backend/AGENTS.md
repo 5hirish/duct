@@ -238,7 +238,9 @@ Each is a one-line rule; the module named carries the detail.
   descriptions, to the byte. The brief eval fell from about 73% to 1 in 6
   with the chat's wording in every prompt (2026-12-09), so a sentence
   reworded for a chat goes in `_CHAT_WORDING`, never into the shared
-  constant, and anything else hangs off the runner's `chat` flag. Content
+  constant, and anything else hangs off the runner's `chat` flag. One rule is
+  in every prompt on purpose, `THIRD_PARTY_RULE` (`agents/core/third_party.py`):
+  an unattended run reads the same strangers' words with nobody watching. Content
   keeps one base prompt and cuts the chat's out of it by its headings, so
   renaming a heading there raises.
 - **What a chat's project can reach rides in its turn**: the entity catalog
@@ -278,7 +280,12 @@ Each is a one-line rule; the module named carries the detail.
   row is text: never the file, never a path outside the attached folder. A
   cut list is a proposal until a member's `POST .../apply`, which names the
   list their computer compiled and is refused when the list on record is
-  another (`service/editor.py`, `tests/test_editor.py`).
+  another (`service/editor.py`, `tests/test_editor.py`). A finished video
+  goes to a scheduler from that computer: Duct asks where the file goes
+  (`Publisher.upload_ticket`), keeps the scheduler's name for it on the row
+  and never takes it back from the page, and posts on a member's click.
+  Which scheduler carries which video is `PublisherSpec.video`; the editor
+  names none (`service/editor_publish.py`, `tests/test_editor_publish.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
   `service/connectors.py`; no Google token reaches a client.
@@ -383,6 +390,11 @@ designing a lifecycle feature (pauses, errors, steering, compaction), read
   prompt and a sample turn to `docs/engineering/agent-prompts.md`; its output
   stays deterministic (no timestamps, no run ids), or `--check` fails on every
   unrelated PR.
+- **After a change to how an agent reasons, plans or lays out its work**, offer a
+  QA run (`make qa SCENARIO=<name>`, five to ten minutes and real money): an
+  agent plays a customer and judges the result
+  ([`qa-agent.md`](../docs/engineering/qa-agent.md)). Ask before spending; read
+  a first FAIL yourself before acting on it.
 - **To review a real run**, `make session-bundle ID=<id>` pulls it, the
   `session-audit` skill is the procedure, and `make session-replay
   BUNDLE=<dir>` re-runs it on its own data with today's prompt (a real model

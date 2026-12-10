@@ -40,6 +40,16 @@ class EditorStatus(StrEnum):
     RENDERED = "rendered"        # the finished file is in their folder
 
 
+class PublishState(StrEnum):
+    """How far a video's way out has got. It crosses the wire;
+    ``app/src/lib/editorEnums.js`` mirrors it."""
+
+    UPLOADING = "uploading"    # a ticket was handed out; the computer is sending the file
+    PUBLISHING = "publishing"  # the scheduler has the post and is putting it up
+    PUBLISHED = "published"    # it is up, and ``url`` says where
+    FAILED = "failed"          # the scheduler gave up; ``reason`` is its own words
+
+
 class EditorVideo(SQLModel, table=True):
     __tablename__ = "editor_videos"
 
@@ -77,5 +87,11 @@ class EditorVideo(SQLModel, table=True):
     kit: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # {out, seconds}: the finished file, relative to the folder.
     render: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
+    # Where the finished file went: {state, link_id, platform, username,
+    # publisher, media: {id, mime_type}, bytes, list_id, post_id, url, reason,
+    # title, visibility, at}. ``state`` is PublishState; ``media`` is the
+    # scheduler's name for the file the computer sent it, kept here so the
+    # page never names one.
+    publish: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     created_at: datetime = Field(default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False))
     updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False))

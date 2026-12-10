@@ -53,6 +53,11 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
   } else if (phase === EditorPhase.RENDERING) {
     title = t`Rendering on this computer`;
     if (share != null) detail = left ? t`${share}% · about ${left} min left` : t`${share}%`;
+  } else if (phase === EditorPhase.UPLOADING) {
+    title = t`Sending from this computer`;
+    if (share != null) detail = left ? t`${share}% · about ${left} min left` : t`${share}%`;
+  } else if (phase === EditorPhase.PUBLISHING) {
+    title = t`Asking for the post`;
   } else {
     title = t`Writing the publishing kit`;
   }
@@ -71,10 +76,15 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
           <Trans>Keep Duct open until it finishes. You can use other screens meanwhile, and your recording stays in its folder.</Trans>
         </p>
       )}
+      {phase === EditorPhase.UPLOADING && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>Keep Duct open until it finishes. If it stops part way, publishing again starts the file from the beginning.</Trans>
+        </p>
+      )}
       {onCancel && (
         <div>
           <Button size="sm" variant="outline" onClick={onCancel}>
-            {phase === EditorPhase.RENDERING ? <Trans>Cancel render</Trans> : <Trans>Cancel</Trans>}
+            {phase === EditorPhase.RENDERING ? <Trans>Cancel render</Trans> : phase === EditorPhase.UPLOADING ? <Trans>Stop sending</Trans> : <Trans>Cancel</Trans>}
           </Button>
         </div>
       )}

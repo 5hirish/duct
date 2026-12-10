@@ -77,7 +77,7 @@ const desktopShell = (page, { folder, recordings, looks }) => page.addInitScript
   const jobs = new Map();
   const answers = {
     get_shell_info: () => ({ version: "0.9.0", capabilities: { editorStudio: true, attachedFolders: true } }),
-    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render"] }),
+    editor_status: () => ({ ready: true, reason: null, protocol: 1, jobs: ["probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"] }),
     folder_grants: () => [{ grant_id: folder.grant_id, name: folder.name, available: true, last_used: 1 }],
     get_provider_key: ({ provider }) => (provider === "openrouter" ? "story" : ""),
     device_call: ({ request }) => {
@@ -133,14 +133,6 @@ export const SCREENS = [
     open: async ({ page, app }) => {
       await page.goto(`${app}/invite/tok1`, { waitUntil: "domcontentloaded" });
       await page.getByRole("button").first().waitFor({ timeout: 20000 });
-    },
-  },
-  {
-    id: "lead-audit", group: "Front door", title: "Free SEO audit · from the emailed link", route: "/lead/seo-audit", signedOut: true, workspace: true,
-    open: async ({ page, app, story }) => {
-      await page.goto(`${app}/lead/seo-audit?${new URLSearchParams({ token: "lead-solo", url: `https://${story.company.site}` })}`);
-      await page.getByText("Your report is on the right").waitFor({ timeout: 45000 }).catch(() => {});
-      await page.waitForTimeout(1500);
     },
   },
   {
@@ -306,7 +298,7 @@ export const SCREENS = [
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
       await framed(`/editor/${ctx.fixtures.SHOWCASE.editorRenderedId}`)(ctx);
       await ctx.page.getByRole("tab", { name: "Publish" }).click();
-      await ctx.page.getByLabel("Title").waitFor({ timeout: 20000 });
+      await ctx.page.getByLabel("Title", { exact: true }).waitFor({ timeout: 20000 });
     },
   },
   // A browser has no recordings to edit: the page says what the desktop app

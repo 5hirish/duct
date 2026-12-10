@@ -1,0 +1,378 @@
+"""Editor Studio, the way out (issue #599): a finished video goes to a
+scheduler from the person's computer, and is posted on their click.
+
+Four things are pinned here.
+
+**The file never passes through Duct.** The scheduler is asked where the
+file goes and the answer is handed to the page; no test below sees an upload
+from this process.
+
+**The page never names the file.** The scheduler's name for it is kept on the
+row at the ticket and read from there at the post, so a page cannot post
+something it did not send through this video.
+
+**Publishing is a member's click**, recorded in ``activity_logs``, and it is
+refused for a file that is no longer the cut on screen.
+
+**No scheduler is named outside its adapter.** Which one can carry a video is
+data on its spec; a scheduler invented in a test is offered with no change to
+the editor.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlmodel import Session
+
+import routes.editor as editor_routes
+import service.auth as auth_service
+import service.publishers.registry as registry
+from agents.editor.schema import CutProposal
+from db.session import get_session as get_session_dep
+from models.activity import ActivityLog
+from models.auth import User
+from models.content.social_link import ContentSocialLink
+from models.editor import EditorVideo
+from models.membership import ProjectMember
+from models.project import Project
+from service import editor_publish as publishing
+from service.membership import ROLE_OWNER
+from service.post_bridge.publisher import POSTBRIDGE
+from service.publishers.base import PublisherSpec, VideoLimit
+from service.zernio.publisher import ZERNIO
+from tests.conftest import make_sqlite_engine
+from tests.fakes import PostBridgeQueue, ZernioQueue, connect_scheduler
+from tests.test_editor import COMPILED, NEW_VIDEO, _Model, _words
+
+SPOKEN = "So um the hook is what matters. Thanks for watching."
+RENDER = {"out": "ep5/out/episode-5.mp4", "seconds": 540.2}
+SIZE = 412_000_000
+CARD = {
+    "title": "Why the hook decides the video",
+    "description": "What we changed in the first ten seconds.\n\n0:00 The hook\n1:10 The fix\n4:02 What it did",
+    "tags": ["retention", "hooks"],
+    "visibility": "unlisted",
+}
+
+
+@pytest.fixture
+def db():
+    with Session(make_sqlite_engine()) as session:
+        yield session
+
+
+@pytest.fixture
+def owner(db):
+    row = User(email="editor-owner@example.com")
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+@pytest.fixture
+def project(db, owner):
+    row = Project(user_id=owner.id, name="Owner's channel")
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    db.add(ProjectMember(project_id=row.id, user_id=owner.id, role=ROLE_OWNER))
+    db.commit()
+    return row
+
+
+@pytest.fixture
+def api(db, owner, monkeypatch):
+    fake = _Model(CutProposal(cuts=[]))
+    monkeypatch.setattr(editor_routes, "_model_run", lambda _user, _keys: object())
+    monkeypatch.setattr(editor_routes, "_llm", lambda _run: fake)
+    app = FastAPI()
+    app.include_router(editor_routes.router, prefix="/api")
+    app.dependency_overrides[get_session_dep] = lambda: db
+    app.dependency_overrides[auth_service.get_current_user] = lambda: owner
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.fixture
+def zernio(monkeypatch, db, owner) -> ZernioQueue:
+    q = ZernioQueue()
+    connect_scheduler(monkeypatch, db, owner.id, q.publisher, publisher_id=ZERNIO.id)
+    return q
+
+
+def _link(db, project, *, publisher, account_id, platform, username="shipwithai") -> str:
+    row = ContentSocialLink(
+        project_id=project.id, publisher=publisher, external_account_id=account_id, platform=platform, username=username,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return str(row.id)
+
+
+def _rendered(api, project, *, render=RENDER) -> dict:
+    """A video taken to its finished file the way the page takes it."""
+    video = api.post("/api/editor/videos", json={"project_id": str(project.id), **NEW_VIDEO}).json()
+    base = f"/api/editor/videos/{video['id']}"
+    api.put(f"{base}/transcript", json={"model": "m", "seconds": 612.4, "captions": _words(SPOKEN)})
+    video = api.post(f"{base}/cut/propose", json={}).json()
+    api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": COMPILED})
+    done = api.post(f"{base}/render", json=render)
+    assert done.status_code == 200 and done.json()["status"] == "rendered", done.text
+    return done.json()
+
+
+def _ticket(api, video, account, size=SIZE):
+    return api.post(f"/api/editor/videos/{video['id']}/publish/ticket", json={"account": account, "bytes": size})
+
+
+def _activity(db, action="published") -> list[ActivityLog]:
+    return list(db.execute(select(ActivityLog).where(ActivityLog.action == action)).scalars().all())
+
+
+# ---------------------------------------------------------------------------
+# Where it can go
+# ---------------------------------------------------------------------------
+
+
+def test_with_nothing_connected_the_card_names_who_could_carry_it(db, project, api):
+    video = _rendered(api, project)
+    got = api.get(f"/api/editor/videos/{video['id']}/publish").json()
+    assert got == {"destinations": [], "carriers": ["Zernio"], "connected": [], "publish": None}
+
+
+def test_only_an_account_whose_scheduler_carries_a_long_video_is_offered(db, project, owner, api, zernio, monkeypatch):
+    pb = PostBridgeQueue()
+    connect_scheduler(monkeypatch, db, owner.id, pb.publisher, publisher_id=POSTBRIDGE.id)
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    _link(db, project, publisher=ZERNIO.id, account_id="acc_li", platform="linkedin", username="kestrel")
+    # The same platform, at a scheduler whose spec lists no video for it.
+    _link(db, project, publisher=POSTBRIDGE.id, account_id="77", platform="youtube", username="other")
+
+    got = api.get(f"/api/editor/videos/{_rendered(api, project)['id']}/publish").json()
+    assert got["connected"] == ["Zernio"]
+    assert got["destinations"] == [{
+        "link_id": channel, "platform": "youtube", "platform_label": "YouTube", "username": "shipwithai",
+        "publisher": "zernio", "publisher_label": "Zernio",
+        "max_bytes": 5 * 1024**3, "max_seconds": 12 * 3600,
+    }]
+
+
+# ---------------------------------------------------------------------------
+# The file goes from the computer, and Duct only asks where
+# ---------------------------------------------------------------------------
+
+
+def test_the_computer_is_told_where_to_send_the_file_and_duct_sends_nothing(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+
+    res = _ticket(api, video, channel)
+    assert res.status_code == 200, res.text
+    ticket = res.json()["ticket"]
+    assert ticket == {
+        "url": f"https://{zernio.UPLOAD_HOST}/1-episode-5.mp4",
+        "headers": {"Content-Type": "video/mp4"},
+        "host": zernio.UPLOAD_HOST,
+    }
+    assert ("POST", "/media/presign", {"filename": "episode-5.mp4", "contentType": "video/mp4", "size": SIZE}) in zernio.requests
+    assert zernio.uploads == [], "the file is the computer's to send"
+
+    shown = res.json()["video"]["publish"]
+    assert shown["state"] == "uploading" and shown["platform"] == "youtube" and shown["bytes"] == SIZE
+    assert "media" not in shown, "the page is never given the scheduler's name for the file"
+    row = db.execute(select(EditorVideo)).scalars().one()
+    assert row.publish["media"] == {"id": f"https://{zernio.MEDIA_HOST}/1-episode-5.mp4", "mime_type": "video/mp4"}
+
+
+@pytest.mark.parametrize(("render", "size", "reason"), [
+    ({**RENDER, "seconds": 12 * 3600 + 1}, SIZE, "too_long"),
+    (RENDER, 5 * 1024**3 + 1, "too_large"),
+    ({**RENDER, "out": "ep5/out/episode-5.mkv"}, SIZE, "unsupported"),
+])
+def test_a_video_the_scheduler_cannot_carry_is_refused_before_it_is_asked(db, project, api, zernio, render, size, reason):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    res = _ticket(api, _rendered(api, project, render=render), channel, size)
+    assert res.status_code == 409 and res.json()["detail"]["reason"] == reason
+    assert zernio.requests == []
+
+
+def test_a_video_that_is_not_rendered_or_an_account_that_cannot_take_it_gets_no_ticket(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    other = _link(db, project, publisher=ZERNIO.id, account_id="acc_li", platform="linkedin")
+    video = _rendered(api, project)
+
+    assert _ticket(api, video, other).json()["detail"]["reason"] == "no_destination"
+    assert _ticket(api, video, str(uuid4())).json()["detail"]["reason"] == "no_destination"
+    # The list is edited: the file in the folder is an older cut.
+    api.put(f"/api/editor/videos/{video['id']}/cut", json={"level": "medium", "cuts": []})
+    assert _ticket(api, video, channel).json()["detail"]["reason"] == "not_rendered"
+    assert zernio.requests == []
+
+
+# ---------------------------------------------------------------------------
+# The post is a person's click
+# ---------------------------------------------------------------------------
+
+
+def test_publish_posts_the_file_on_record_with_the_words_on_the_card(db, project, owner, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json=CARD)
+    assert res.status_code == 200, res.text
+    assert zernio.created() == {
+        "content": CARD["description"],
+        "tags": CARD["tags"],
+        "mediaItems": [{"url": f"https://{zernio.MEDIA_HOST}/1-episode-5.mp4", "type": "video"}],
+        "platforms": [{
+            "platform": "youtube", "accountId": "acc_yt",
+            "platformSpecificData": {"title": CARD["title"], "visibility": "unlisted"},
+        }],
+        "publishNow": True,
+    }
+    shown = res.json()["publish"]
+    assert shown["state"] == "publishing" and shown["post_id"] == zernio.POST_ID
+    assert shown["title"] == CARD["title"] and shown["visibility"] == "unlisted"
+
+    (log,) = _activity(db)
+    assert log.user_id == owner.id and log.category == "editor"
+    assert log.data == {"platform": "youtube", "publisher": "zernio", "visibility": "unlisted"}
+
+
+def test_opening_the_tab_learns_that_the_video_landed(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+    api.post(f"/api/editor/videos/{video['id']}/publish", json=CARD)
+
+    still = api.get(f"/api/editor/videos/{video['id']}/publish").json()["publish"]
+    assert still["state"] == "publishing" and still["url"] == ""
+
+    post = zernio.posts[zernio.POST_ID]
+    post["status"] = "published"
+    post["platforms"][0].update(status="published", platformPostUrl="https://youtu.be/abc123")
+    landed = api.get(f"/api/editor/videos/{video['id']}/publish").json()["publish"]
+    assert landed["state"] == "published" and landed["url"] == "https://youtu.be/abc123"
+
+    asked = len(zernio.requests)
+    api.get(f"/api/editor/videos/{video['id']}/publish")
+    assert len(zernio.requests) == asked, "a video that is up is not asked about again"
+
+
+def test_a_post_the_scheduler_fails_is_failed_in_its_words_and_nobody_published(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "failed"
+
+    shown = api.post(f"/api/editor/videos/{video['id']}/publish", json=CARD).json()["publish"]
+    assert shown["state"] == "failed" and shown["reason"] == "The account needs reconnecting."
+    assert _activity(db) == []
+
+
+def test_nothing_is_posted_without_a_file_sent_for_the_cut_on_screen(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    base = f"/api/editor/videos/{video['id']}"
+
+    assert api.post(f"{base}/publish", json=CARD).json()["detail"]["reason"] == "not_uploaded"
+
+    _ticket(api, video, channel)
+    # The list changes after the file went: what was sent is an older cut.
+    api.put(f"{base}/cut", json={"level": "medium", "cuts": []})
+    assert api.post(f"{base}/publish", json=CARD).json()["detail"]["reason"] == "not_rendered"
+    # A page cannot name the file either: the body takes no such field.
+    assert api.post(f"{base}/publish", json={**CARD, "media": {"id": "https://elsewhere.example/v.mp4"}}).status_code == 422
+    assert [r for r in zernio.requests if r[1] == "/posts"] == []
+    assert _activity(db) == []
+
+
+def test_a_second_publish_of_the_same_file_is_refused(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+    base = f"/api/editor/videos/{video['id']}"
+    assert api.post(f"{base}/publish", json=CARD).status_code == 200
+    assert api.post(f"{base}/publish", json=CARD).json()["detail"]["reason"] == "not_uploaded"
+    assert len(_activity(db)) == 1
+
+
+# ---------------------------------------------------------------------------
+# No scheduler is named outside its adapter
+# ---------------------------------------------------------------------------
+
+
+def test_a_scheduler_nobody_wrote_editor_code_for_is_offered_by_its_spec_alone(db, project, owner, api, zernio, monkeypatch):
+    """Zernio's own adapter, registered a second time under another name
+    with another limit: the editor offers it and sends through it without a
+    line that knows either name."""
+    carrier = PublisherSpec(
+        id="carrier", label="Carrier", key=ZERNIO.key, dashboard_url="https://carrier.example",
+        video={"youtube": VideoLimit(max_bytes=10**9, max_seconds=600)},
+    )
+    q = ZernioQueue()
+    monkeypatch.setitem(registry._SPECS, "carrier", (carrier, type(q.publisher())))
+    real = registry.open_publisher
+    monkeypatch.setattr(registry, "open_publisher", lambda pid, key: q.publisher(key) if pid == "carrier" else real(pid, key))
+    channel = _link(db, project, publisher="carrier", account_id="acc_c", platform="youtube", username="second")
+
+    video = _rendered(api, project)
+    got = api.get(f"/api/editor/videos/{video['id']}/publish").json()
+    assert got["carriers"] == ["Zernio", "Carrier"]
+    assert [(d["publisher_label"], d["max_seconds"]) for d in got["destinations"]] == [("Carrier", 600)]
+    assert _ticket(api, video, channel).status_code == 200
+    assert [r[1] for r in q.requests] == ["/media/presign"] and zernio.requests == []
+
+    # Its own limit, not anybody else's: 540 s fits 600, ten minutes and a second does not.
+    long = _rendered(api, project, render={**RENDER, "seconds": 601})
+    assert _ticket(api, long, channel).json()["detail"]["reason"] == "too_long"
+
+
+def test_a_ticket_is_asked_of_either_scheduler_and_neither_is_sent_a_byte(zernio):
+    """The adapter's half of the contract, one layer below the routes: both
+    answer with a URL to PUT to and their own name for the file."""
+    pb = PostBridgeQueue()
+
+    async def ask(make):
+        async with make() as pub:
+            return await pub.upload_ticket(name="episode-5.mp4", mime_type="video/mp4", size=SIZE)
+
+    theirs = asyncio.run(ask(zernio.publisher))
+    assert theirs.url == f"https://{zernio.UPLOAD_HOST}/1-episode-5.mp4"
+    assert theirs.ref.id == f"https://{zernio.MEDIA_HOST}/1-episode-5.mp4" and theirs.headers == {"Content-Type": "video/mp4"}
+
+    other = asyncio.run(ask(pb.publisher))
+    assert other.url == f"https://{pb.UPLOAD_HOST}/m1" and other.ref.id == "m1"
+    assert [r[1] for r in pb.requests] == ["/v1/media/create-upload-url"]
+    assert "bytes" not in pb.uploads[0] and zernio.uploads == []
+
+
+def test_a_scheduler_says_what_video_it_carries_on_its_spec():
+    assert ZERNIO.video_limit("youtube") == VideoLimit(max_bytes=5 * 1024**3, max_seconds=12 * 3600)
+    assert ZERNIO.video_limit("linkedin") is None
+    # Five minutes and 500 MB is a Short, not an episode, so it lists none.
+    assert POSTBRIDGE.video == {}
+
+
+def test_the_editor_names_no_scheduler():
+    backend = Path(__file__).resolve().parents[1]
+    for module in ("service/editor_publish.py", "service/editor.py", "routes/editor.py", "models/editor.py"):
+        text = (backend / module).read_text().lower()
+        for vendor in ("zernio", "post_bridge", "postbridge", "post bridge"):
+            assert vendor not in text, f"{module} names {vendor}"
+
+
+def test_a_long_wide_cut_goes_only_where_one_belongs():
+    assert publishing.LONG_VIDEO_PLATFORMS == ("youtube",)

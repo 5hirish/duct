@@ -14,8 +14,9 @@ holding a queued post can change or cancel it. ``base.py`` is Duct's vocabulary
 ``PostAlreadyOut``) and every caller speaks only it; each adapter lives beside
 its client (``service/post_bridge/publisher.py``, ``service/zernio/publisher.py``).
 What a scheduler can do per platform is data on its ``PublisherSpec``
-(``replies``, ``metrics``, ``strips_links``), which ``channel_payload`` folds into
-what the app reads, so ``channels.RULES`` keeps only the platform's own facts.
+(``replies``, ``metrics``, ``strips_links``, ``video``), which
+``channel_payload`` folds into what the app reads, so ``channels.RULES`` keeps
+only the platform's own facts.
 
 Adding a scheduler is an adapter, a spec in ``registry._SPECS``, a ``VendorKey``
 and a transport fake in ``tests/fakes.py``. Adapters speak REST, not the
@@ -39,6 +40,10 @@ from service.publishers.base import (
     ReportedPost,
     SocialAccount,
     Target,
+    UploadTicket,
+    VideoDetails,
+    VideoLimit,
+    Visibility,
 )
 
 __all__ = [
@@ -55,4 +60,8 @@ __all__ = [
     "ReportedPost",
     "SocialAccount",
     "Target",
+    "UploadTicket",
+    "VideoDetails",
+    "VideoLimit",
+    "Visibility",
 ]

@@ -41,7 +41,7 @@ pub fn opens_here(manifest: &serde_json::Value) -> bool {
 }
 
 /// A release that names no minimum, or a version nobody can read, is offered:
-/// every release before 0.9.0 names none, and a Mac that stops hearing about
+/// every release before 0.10.0 names none, and a Mac that stops hearing about
 /// updates over a typo is worse than the case this is for.
 fn opens_on(manifest: &serde_json::Value, here: Option<(u32, u32)>) -> bool {
     let needs = manifest.get("minimum_macos").and_then(|v| v.as_str()).and_then(parse);

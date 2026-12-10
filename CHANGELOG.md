@@ -24,64 +24,53 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
-## [0.10.0] — unreleased
+## [0.10.0] — 2026-12-10
 
-Duct records your screen. On a Mac with macOS 15 or later, press Record in
-Editor Studio, talk, press Stop, and the recording is ready to cut. You can
-also watch a recording in Duct now, and play it with the cuts skipped before
-anything is cut.
+Duct records your screen and turns the recording into a finished video. Press
+Record, talk, press Stop. Duct reads what you said and marks what to cut and
+why, and your own computer makes the video once you approve. Chats answer a
+quick question quickly, Home says what needs you, and you can point at any
+part of a report to have it fixed.
+
+There is no 0.9.0: what it would have held is here.
 
 ### Added
 
 - **Record your screen in the desktop app** (#701). On a Mac with macOS 15 or
   later, pick a screen, a window or an app. Duct counts down from three and
   records it with your computer's sound. Stop from the small bar on top, or
-  with ⌘⇧2. On Windows, Linux or an older Mac, keep using any recorder and
-  save into your folder.
+  with ⌘⇧2. Recordings go into a folder for the project, in your Movies. On
+  Windows, Linux or an older Mac, keep using any recorder and add its folder.
 - **Your voice and your camera are files of their own.** Turn on the
   microphone or the camera and each is saved beside the video. When you edit
   the recording, all of it is cut together: Duct reads your voice, and your
   camera sits in a corner.
-- **Duct can note where you click, and never what you type.** It is off until
-  you allow it in System Settings. For now the clicks are only saved beside
-  the recording. Everything you record stays in the folder you chose.
+- **Editor Studio: cut a recording by reading it** (#599). Choose how hard to
+  cut: light, medium or heavy. Duct writes down what you said and strikes
+  through the fillers, retakes, false starts, habit words, stumbles and early
+  sign-offs it would remove, each with its kind. Click a phrase to keep it,
+  any word to cut it, or switch a whole kind off. Nothing is cut until you
+  press Apply, and your recording is never changed. It works best on
+  recordings in English.
+- **Any key that can listen will do.** The transcript runs on your Google
+  Gemini, OpenRouter or xAI key, whether it is on this computer or saved to
+  your account, and the cuts on any model you have. Claude and ChatGPT cannot
+  time each word, so they do not transcribe.
+- **Correct a word Duct misheard.** Click it and choose Fix spelling, in one
+  place or everywhere you said it. The title, description and chapters follow,
+  and nothing has to be rendered again.
+- **Your computer makes the video.** The finished file is saved beside the
+  recording, with its sound evened out. The video never goes to Duct. To
+  transcribe, its audio goes through Duct to the speech model on your own key
+  and is not kept, and the words go to the model you picked.
+- **The editor comes with Duct.** Everything it needs is inside the app, so
+  there is nothing else to install. That makes the download several times
+  bigger than 0.8.1's. On a Mac, the editor needs macOS 13.
 - **Watch a recording in Editor Studio** (#701). On a Mac, the video's page
   plays it: seek, mute, change the speed, fill the screen. Once cuts are
   proposed each kind has its own colour on the bar, and "Skip the cuts" plays
   the recording without them. Click a time in the transcript to play from
   there.
-
-### Changed
-
-- **Duct for Mac now needs macOS 13 or later** (#701). It was macOS 12. The
-  recorder is built on a part of macOS that starts at 13, and the app carries
-  it on every Mac. If your Mac is on macOS 12, stay on the version you have.
-
-## [0.9.0] — unreleased
-
-Editor Studio turns a recording into a finished video. Duct reads what you
-said, marks what to cut and why, and your own computer renders the video once
-you press Apply. Chats answer a quick question quickly, Home says what needs
-you, and you can point at any part of a report to have it fixed.
-
-### Added
-
-- **Editor Studio: cut a recording by reading it** (#599). Pick a recording
-  from a folder on your computer and how hard to cut: light, medium or heavy.
-  Duct transcribes it and strikes through the fillers, retakes, false starts,
-  habit words, stumbles and early sign-offs it would remove, each with its
-  kind. Click a phrase to keep it, pick more words to cut, or switch a whole
-  kind off. Nothing is cut until you press Apply, and your recording is never
-  changed. You need the desktop app, a Google Gemini, OpenRouter or xAI key
-  for the transcript and a model for the cuts. It works best on recordings in
-  English.
-- **The editor comes with Duct.** Everything it needs is inside the app, so
-  there is nothing else to install. That makes the download several times
-  bigger than 0.8.1's.
-- **Your computer renders the video.** The finished file is saved beside the
-  recording, with its sound evened out. The video never goes to Duct. To
-  transcribe, its audio goes through Duct to the speech model on your own key
-  and is not kept, and the words go to the model you picked.
 - **The title, description, chapters and tags come with it.** Duct writes
   three titles, a description and tags from what is still said after the cuts,
   each with a copy button. Chapters are checked against what YouTube accepts.
@@ -92,6 +81,9 @@ you, and you can point at any part of a report to have it fixed.
 - **A new recording is offered when it lands.** Record with any app into a
   folder Duct watches, and Editor Studio shows the new take the next time you
   open it, with "Edit it" one click away.
+- **Duct can note where you click, and never what you type.** It is off until
+  you allow it in System Settings. For now the clicks are only saved beside
+  the recording.
 - **Comment on any part of a report.** Press Comment, click the part you mean
   and say what is wrong. Duct answers there, about the data in that part.
 - **A report for the question you asked.** When none of the built-in reports
@@ -102,6 +94,11 @@ you, and you can point at any part of a report to have it fixed.
   post. Where a photo was taken is removed before it is saved.
 - **The SEO audit uses the tools you connected.** An SEO or analytics tool
   connected to Duct now reaches an in-depth audit, as it already did insights.
+- **Three new free calculators on the site.** A break-even ROAS calculator
+  says the ROAS where your ads stop losing money; a Google Ads budget
+  calculator works back from the customers you want to a daily budget; a
+  Facebook ads cost calculator carries your CPM and click rate to what one
+  customer costs. Each answers in a sentence first, then the numbers.
 
 ### Fixed
 
@@ -130,6 +127,9 @@ you, and you can point at any part of a report to have it fixed.
 
 ### Changed
 
+- **Duct for Mac now needs macOS 13 or later** (#701). It was macOS 12. The
+  recorder is built on a part of macOS that starts at 13, and the app carries
+  it on every Mac. If your Mac is on macOS 12, stay on the version you have.
 - **A quick question gets a quick answer.** Ask for one figure and Duct pulls
   it and says which dates and source it came from, without writing a brief
   first. A new chat thinks at Balanced unless you chose another setting.
@@ -153,6 +153,20 @@ you, and you can point at any part of a report to have it fixed.
   changes a project owner can let apply without a click, and no longer
   describes a Tag Manager audit Duct does not run. The Analytics permission
   note lists audiences and Google Ads links beside key events.
+- **The first screen starts with your website.** Type your address and
+  press "Check my site"; sign-in is a card under it, on the same screen, for
+  anyone who already has an account. The page keeps the same two columns as
+  the steps after it, so nothing but the right side changes when you press the
+  button.
+- **The free SEO check on the site asks for nothing.** Paste your address on
+  getduct.ai/seo-audit and it goes straight to the free check, with no email
+  and no account. The page now answers the question people search for, "why
+  isn't my website showing up on Google?", with the four places Google gets
+  stuck, each drawn as the search result you would see.
+- **The emailed audit link is retired.** The free check on getduct.ai now
+  runs in the app with no email, so the page a mailed link opened, the report
+  it sent and its "have Duct do the fixes" offer are gone. A link from an old
+  email no longer opens; paste the address on getduct.ai/seo-audit instead.
 
 ## [0.8.1] — 2026-12-06
 

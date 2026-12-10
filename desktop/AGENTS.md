@@ -186,7 +186,7 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   exists. Without the feature both commands stay as stubs, so capability files
   never differ. A release that raises `minimumSystemVersion` is not offered
   where it would not open: the manifest carries the minimum and `src/macos.rs`
-  checks it. Shells before 0.9.0 do not, so raising it again also adds a row to
+  checks it. Shells before 0.10.0 do not, so raising it again also adds a row to
   `MACOS_MINIMUMS` in `app/src/lib/updater.js`.
 
 ## Commands and capabilities

@@ -89,7 +89,6 @@ from service.artifact_store import (
 )
 from service.auth import get_current_user, get_current_user_optional, get_user_provider_keys
 from service.crawl.fetcher import SSRFError, validate_public_url
-from service.lead_access import TOKEN_TTL_HOURS, lead_token_is_live
 from service.membership import accessible_projects, get_project_for_user, member_role
 from service.memory import build_memory_context, seed_user_preferences
 from service.memory_consolidation import LentKeys, record_remember_choice, schedule_consolidation
@@ -134,17 +133,6 @@ _SESSION_STARTS_PER_ADDRESS = RateLimit(limit=60, window_seconds=600.0)
 # Runs one user may hold open at once. A few tabs, plus a reload's session
 # still inside its reconnect grace, fit under it.
 _MAX_LIVE_SESSIONS_PER_USER = 5
-
-# The teaser audit runs on Duct's key, so it is held to the lead token and the
-# address rather than to a payer. The page runs one audit per token; the rest
-# of this is room for a retry.
-_TEASER_RUNS_PER_TOKEN = RateLimit(limit=3, window_seconds=TOKEN_TTL_HOURS * 3600.0)
-# Each token costs a Turnstile solve; this stops one address spending tokens
-# as fast as it can solve them.
-_TEASER_RUNS_PER_ADDRESS = RateLimit(limit=5, window_seconds=3600.0)
-# Follow-up questions in one teaser session, each a model call on Duct's key
-# with the whole report in context. Keyed by session, over any session's life.
-_TEASER_FOLLOWUPS_PER_SESSION = RateLimit(limit=10, window_seconds=TOKEN_TTL_HOURS * 3600.0)
 
 
 def _close_and_consolidate(session_id: str) -> None:
@@ -319,8 +307,12 @@ def _owned_session(session_id: str, agent_type: str, user: User | None):
     - ``user_id`` — set by ``create_session`` from the Bearer token. Must match.
     - ``project_id`` — the legacy ``/api/content/*/stream`` entry points create
       sessions directly and never set ``user_id``, so fall back to membership.
-    - neither — an anonymous lead-magnet audit. Nothing in it belongs to
-      anyone, and there is no signed-in caller to compare against.
+    - neither — let through, as it always was. The anonymous teaser audit
+      was the one route that made such a session, and it is gone (#123): every
+      route that creates one now stamps a user or a project, so nothing in
+      production reaches this branch. It stays open only because a score of
+      tests drive sessions they built with no owner; closing it is its own
+      change.
 
     Session ids are unguessable, but unguessable is not a permission: an id
     reaches a log, a shared URL, an error report. It should not also be
@@ -348,8 +340,8 @@ def _owned_session(session_id: str, agent_type: str, user: User | None):
     return session
 
 
-def _require_caller(agent_type: str, body: dict, user: User | None) -> str | None:
-    """Every agent run needs someone it can be charged to. Mutates ``body``.
+def _require_caller(user: User | None) -> User:
+    """Every agent run needs someone it can be charged to.
 
     Starting a session spends model tokens — a full crawl, enrichment and
     synthesis for an audit; a plan or a draft for content. The route used to
@@ -357,49 +349,23 @@ def _require_caller(agent_type: str, body: dict, user: User | None) -> str | Non
     unbounded provider bill was ``X-API-Key``, which ships in the browser
     bundle. A key everyone has is not a payer.
 
-    One anonymous run survives, because it is the product: the public SEO-audit
-    teaser. That flow is not really anonymous — the marketing site captures an
-    email behind Cloudflare Turnstile and
-    ``POST /api/lead-magnet/submit`` issues a 24-hour token — so it presents
-    that token instead of a session, and the run becomes attributable to a lead
-    row either way.
-
-    The token is consumed here and removed from the body: nothing downstream
-    needs it, ``AuditRequest`` forbids unknown fields, and a credential that
-    stops travelling is one fewer thing to keep out of a log or an error
-    report.
-
-    Returns the token when the run is the teaser, because the teaser runs on
-    Duct's key (``duct_pays=req.lead_magnet``) and the token is what its limits
-    are keyed on; None when the caller pays. A signed-in caller who sends the
-    flag without a live token loses the flag rather than the run: a guest is a
-    user anyone can mint, so the flag alone must never be what moves the bill.
+    There is no anonymous run. The one that existed, the marketing site's
+    email-gated teaser audit on Duct's key, was retired in #123: the site's
+    SEO check hands off to ``/start``, which mints a guest, and a guest is a
+    user like any other here.
     """
-    token = str(body.pop("lead_token", "") or "")
-    teaser = agent_type == AgentType.SEO_AUDIT and bool(body.get("lead_magnet"))
-    if teaser and lead_token_is_live(token):
-        return token
     if user is None:
-        if teaser:
-            raise HTTPException(401, "This audit link has expired — request a new one.")
         raise HTTPException(401, "Sign in to run an agent.")
-    if teaser:
-        body["lead_magnet"] = False
-    return None
+    return user
 
 
-def _enforce_start_limits(request: Request, user: User | None, lead_token: str | None) -> None:
+def _enforce_start_limits(request: Request, user: User) -> None:
     """The rate and concurrency limits on starting a run. Raises 429.
 
     Called once the caller is known and before anything is built, so a refused
     start costs a counter and nothing more.
     """
     address = client_address(request)
-    if lead_token is not None:
-        _TEASER_RUNS_PER_ADDRESS.enforce(address, "Too many free audits from this address. Try again later.")
-        _TEASER_RUNS_PER_TOKEN.enforce(lead_token, "This audit link has been used up — request a new one.")
-    if user is None:
-        return
     live = live_session_count(user.id)
     if live >= _MAX_LIVE_SESSIONS_PER_USER:
         # Not a window, so no window's retry time: the likely cause is a closed
@@ -498,17 +464,14 @@ async def create_session(
     # within their limits? All run before anything reads the body — the
     # session builder, the conversation resolver and every tool downstream all
     # trust it.
-    lead_token = _require_caller(agent_type, body, user)
+    user = _require_caller(user)
     _scope_body_to_authorized_project(agent_type, body, user)
-    _enforce_start_limits(request, user, lead_token)
+    _enforce_start_limits(request, user)
     session_id = str(uuid.uuid4())
     session = _create_session_for(agent_type, session_id, body)
-    # Signed-in creator (optional — API-key-only callers get None). Downstream
-    # features (artifact persistence, execution proposals) key off this, and so
-    # does the live-session cap.
-    session.user_id = user.id if user else None
-    if lead_token is not None:
-        session.duct_funded = True
+    # The creator. Downstream features (artifact persistence, execution
+    # proposals) key off this, and so does the live-session cap.
+    session.user_id = user.id
     # The caller's header keys, in memory for the session's life and never
     # stored — the runner holds them anyway. Closing the session lends them to
     # the consolidation pass, which otherwise sees only saved keys: a desktop
@@ -737,10 +700,6 @@ async def send_message(
     # type == "chat"
     if msg.content is None:
         raise HTTPException(422, "content field required for type='chat'")
-    if getattr(session, "duct_funded", False):
-        _TEASER_FOLLOWUPS_PER_SESSION.enforce(
-            session_id, "That is all the free follow-ups for this audit. Sign up to keep asking."
-        )
 
     # Read before this message is recorded: "since the last thing they said".
     # Off the event loop: this runs on every message of every agent, and two
@@ -1533,14 +1492,12 @@ def _create_session_for(agent_type: str, session_id: str, body: dict):
 def _create_audit_session_with_conversation(agent_type: str, session_id: str, body: dict):
     """Audit session with persisted-conversation plumbing.
 
-    Conversation persistence only engages for project-scoped, non-lead-magnet
-    audits — anonymous/teaser audits stay fully ephemeral. Unlike tiktok, no
+    Conversation persistence only engages for project-scoped audits; one with
+    no project stays fully ephemeral. Unlike tiktok, no
     workspace artifact binding is set: an audit conversation can produce many
     artifacts, and the linkage lives on artifacts.conversation_id instead.
     Best-effort throughout: a DB failure means the audit runs without history."""
     session = create_audit_session(session_id, agent_type)
-    if body.get("lead_magnet"):
-        return session
     try:
         project_id = _as_uuid(body.get("project_id"))
     except Exception:
@@ -1720,48 +1677,43 @@ async def _start_seo_audit(
     # The tier map decides the provider, over the keys this caller can spend
     # (agents/engines.resolve_job_run) — so a user holding only an OpenAI key
     # runs on OpenAI instead of being asked for the instance default's key.
-    # The lead-magnet teaser is demand gen — Duct funds it deliberately, and
-    # this is the only place in the audit path that may say so. Everything else
-    # fails closed on the hosted deployment without a key of the caller's own.
+    # No run here is on Duct's key: on the hosted deployment an audit fails
+    # closed without a key of the caller's own.
     settings = get_model_settings(owner_id)
     run = resolve_job_run(
         Job.AUDIT,
         engine_override=req.engine or settings.engine,
         user_keys=user_keys,
         stored_keys=stored_keys_for(owner_id),
-        # The request field wins where it is set, because the lead-magnet and
-        # guest doors have no signed-in user to have saved anything. For
+        # The request field wins where it is set, because the guest door has
+        # no signed-in user to have saved anything. For
         # everyone else the saved map is the answer, and it is the same one the
         # scheduled brief reads.
         tier_map=req.tiers or settings.tiers,
         auto_fallback=settings.auto_fallback,
-        duct_pays=req.lead_magnet,
         log_prefix="audit",
-        # The composer's lift, never on the teaser: that run is on Duct's key.
-        tier_override="" if req.lead_magnet else req.user_preferences.tier,
+        # The composer's lift.
+        tier_override=req.user_preferences.tier,
     )
     provider, model, api_key = run.provider, run.model, run.api_key
-    if not req.lead_magnet:
-        # The same resolution again, for a dial moved while the chat is open.
-        def _audit_on(tier: str, keys: dict) -> Any:
-            saved = get_model_settings(owner_id)
-            return resolve_job_run(
-                Job.AUDIT,
-                engine_override=req.engine or saved.engine,
-                user_keys=keys,
-                stored_keys=stored_keys_for(owner_id),
-                tier_map=req.tiers or saved.tiers,
-                auto_fallback=saved.auto_fallback,
-                log_prefix="audit",
-                tier_override=tier,
-            )
 
-        arm(session, tier=req.user_preferences.tier, thinking=req.user_preferences.thinking, resolve_run=_audit_on)
-    if run.source in ("cloud", "subscription"):
-        logger.info(
-            "audit: run billed to Duct (%s/%s, lead_magnet=%s)",
-            provider.value, run.source, req.lead_magnet,
+    # The same resolution again, for a dial moved while the chat is open.
+    def _audit_on(tier: str, keys: dict) -> Any:
+        saved = get_model_settings(owner_id)
+        return resolve_job_run(
+            Job.AUDIT,
+            engine_override=req.engine or saved.engine,
+            user_keys=keys,
+            stored_keys=stored_keys_for(owner_id),
+            tier_map=req.tiers or saved.tiers,
+            auto_fallback=saved.auto_fallback,
+            log_prefix="audit",
+            tier_override=tier,
         )
+
+    arm(session, tier=req.user_preferences.tier, thinking=req.user_preferences.thinking, resolve_run=_audit_on)
+    if run.source in ("cloud", "subscription"):
+        logger.info("audit: run billed to Duct (%s/%s)", provider.value, run.source)
 
     runner = LangChainAuditRunner(
         api_key=api_key,
@@ -1788,7 +1740,7 @@ async def _start_seo_audit(
 
     def _attach_persister(emit, *, group_id=None):
         """Membership-checked, best-effort artifact persistence wrapper."""
-        if not (req.project_id and owner_id and not req.lead_magnet):
+        if not (req.project_id and owner_id):
             return emit
         try:
             project_uuid = UUID(str(req.project_id))
@@ -2008,7 +1960,6 @@ async def _start_seo_audit(
                 crawl_depth=req.crawl_depth,
                 report_mode=req.report_mode,
                 template_id=req.template_id,
-                lead_magnet=req.lead_magnet,
                 extra_context=extra_context,
                 crawl_id=req.crawl_id,
                 draft_project=req.draft_project,

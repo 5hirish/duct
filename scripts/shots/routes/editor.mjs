@@ -6,7 +6,7 @@
 // one video is `_full`. The recordings themselves are on Maya's computer, so
 // the screens that need them (New video, the review) stand a desktop shell in
 // for the browser: design/tools/screens.mjs `desktopShell`.
-import { EDITOR_FOLDER, EDITOR_LOOKS, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "../../../app/src/lib/__fixtures__/editorStory.mjs";
+import { EDITOR_FOLDER, EDITOR_LOOKS, EDITOR_NEW, EDITOR_OUTLETS, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, editorSummary } from "../../../app/src/lib/__fixtures__/editorStory.mjs";
 
 /** The video the review screen opens: cuts proposed, nothing applied. */
 export const PROPOSED_ID = EDITOR_PROPOSED.id;
@@ -24,5 +24,7 @@ export function routes(story) {
     [`GET /api/editor/videos/${EDITOR_PROPOSED.id}`]: EDITOR_PROPOSED,
     [`GET /api/editor/videos/${EDITOR_NEW.id}`]: EDITOR_NEW,
     [`GET /api/editor/videos/${RENDERED_ID}`]: rendered,
+    // Where the rendered file can go: one channel, through a scheduler the story invents.
+    [`GET /api/editor/videos/${RENDERED_ID}/publish`]: { ...EDITOR_OUTLETS, publish: null },
   };
 }
