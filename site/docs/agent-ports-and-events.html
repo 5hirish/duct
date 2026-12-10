@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-09T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent ports and the event contract — Duct docs"/>
 <meta name="twitter:description" content="The harness boundary of Duct&#x27;s agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each."/>
@@ -33,7 +33,7 @@
   "headline": "Agent ports and the event contract",
   "description": "The harness boundary of Duct's agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each.",
   "url": "https://getduct.ai/docs/agent-ports-and-events",
-  "dateModified": "2026-12-09T00:00:00+00:00",
+  "dateModified": "2026-12-10T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -239,7 +239,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Agent ports and the event contract</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-09</span>
+<span>Updated 2026-12-10</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-ports-and-events.md" rel="noopener">Source: docs/engineering/agent-ports-and-events.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-ports-and-events.md" rel="noopener">Edit on GitHub</a>
@@ -390,6 +390,7 @@
 <tr><td><code>token_usage</code></td><td><code>Custom</code></td><td>One model call's bill: <code>input_tokens</code>, <code>output_tokens</code>, <code>cache_read_tokens</code>, <code>cache_creation_tokens</code>, <code>context_window</code>, <code>model</code>, <code>scope</code>, <code>cost_usd</code>. Scope is <code>thread</code>, <code>subagent</code>, <code>compaction</code> or <code>helper</code> (a helper the insights chat brought in, kept apart so its chat-wide budget can be summed); all are billed, only <code>thread</code> drives the gauge. Cost comes from <code>PRICING</code>; <code>null</code> for an unpriced model, never a guess</td></tr>
 <tr><td><code>context_compacting</code>, <code>context_compacted</code></td><td><code>Custom</code></td><td>The session is summarising old history, then did. The summariser's tokens never reach the transcript. Also emitted around the one emergency compaction: a request the provider rejects as too long is summarised once and retried from its checkpoint; a second rejection is the ordinary <code>context_window</code> failure</td></tr>
 <tr><td><code>user_input_consumed</code></td><td><code>Custom</code></td><td>A message sent mid-turn reached the model; carries its <code>client_message_id</code></td></tr>
+<tr><td><code>turn_started</code></td><td><code>Custom</code></td><td>A turn the person did not type has begun, such as the one that follows an applied change set. No fields; it moves an idle chat back to working</td></tr>
 </tbody>
 </table></div>
 <h3 id="pause-answers">Pause answers</h3>

@@ -73,6 +73,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from agents.core.codex import build_codex_chat, is_subscription_credential
+from agents.core.decisions import read_decision_notice, take_decision_notice
 from agents.core.errors import ErrorCode, classify_error, is_retryable, retry_after_seconds
 from agents.core.quota import note_exhausted
 from agents.core.events import AgentEvent, StepStatus
@@ -1325,23 +1326,30 @@ class SteerMiddleware(AgentMiddleware):
 
     What arrives after the turn's last model call is not lost: the runner
     checks the queue when a turn ends and starts a follow-up with it.
+
+    A click on one of the thread's cards is handed over the same way, ahead of
+    anything typed (``agents/core/decisions.py``).
     """
 
     def __init__(self, session: Any) -> None:
         super().__init__()
         self.session = session
 
-    def _drain(self) -> dict | None:
-        messages = steer_messages(drain_steers(getattr(self.session, "steer_queue", None)))
+    def _drain(self, news: str) -> dict | None:
+        messages = [HumanMessage(content=news)] if news else []
+        messages += steer_messages(drain_steers(getattr(self.session, "steer_queue", None)))
         return {"messages": messages} if messages else None
+
+    def _has_news(self) -> bool:
+        return bool(getattr(self.session, "decision_news", ""))
 
     def before_model(self, state, runtime):  # type: ignore[override]
         del state, runtime
-        return self._drain()
+        return self._drain(read_decision_notice(self.session) if self._has_news() else "")
 
     async def abefore_model(self, state, runtime):  # type: ignore[override]
         del state, runtime
-        return self._drain()
+        return self._drain(await take_decision_notice(self.session) if self._has_news() else "")
 
 
 class ReportedRetryMiddleware(AgentMiddleware):

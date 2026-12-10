@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-09T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Building and changing agents — Duct docs"/>
 <meta name="twitter:description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
@@ -33,7 +33,7 @@
   "headline": "Building and changing agents",
   "description": "How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists.",
   "url": "https://getduct.ai/docs/agent-engineering",
-  "dateModified": "2026-12-09T00:00:00+00:00",
+  "dateModified": "2026-12-10T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -239,7 +239,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Building and changing agents</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-09</span>
+<span>Updated 2026-12-10</span>
 <span>Shirish Kadam</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-engineering.md" rel="noopener">Source: docs/engineering/agent-engineering.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-engineering.md" rel="noopener">Edit on GitHub</a>
@@ -401,6 +401,7 @@
 <tr><td>A retry says how long, and the provider's <code>Retry-After</code> wins. <code>MODEL_RETRYING</code> carries <code>retry_in</code>, a duration the client anchors to its own clock; a provider asking longer than <code>MODEL_RETRY_HEADER_MAX_DELAY</code> is not retried, because the coded failure now beats a countdown that fails anyway. Summariser calls are billed <code>scope: compaction</code>: they count toward the total and never drive the gauge.</td><td><code>retry_delay</code> (<code>lc.py</code>), <code>retry_after_seconds</code> (<code>errors.py</code>)</td><td><code>tests/test_insights_session.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
 <tr><td>Fall back only on transient failures. <code>ModelFallbackMiddleware</code> falls back on every exception, auth and overflow included.</td><td><code>ClassifiedFallbackMiddleware</code> in <code>deep_session.py</code></td><td><code>tests/test_deep_session.py</code> (rejected key stays rejected; a 429 falls back)</td></tr>
 <tr><td>Input typed mid-turn is steered or queued, never refused (no 409 for a busy session). The route decides; the runner reports <code>user_input_consumed</code> when it dequeues, so the client drops the "queued" mark.</td><td><code>SteerMiddleware</code> + the session's <code>steer_queue</code>, else <code>chat_queue</code></td><td><code>tests/test_insights_session.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
+<tr><td>A click on a card is heard, not only recorded. The activity log is the one record; the click publishes a signal and the log is read when the model is about to look, so a lost signal costs a delay and never the fact. Mid-turn the agent is told before its next model call; idle, an apply (or a rollback that left something live) gets a turn of its own; a reject waits for the next message, because stop is not a request for a reply. Until 2026-12-09 only the next message carried it, so people typed "Added" to be heard.</td><td><code>signal_decision</code>, <code>read_decisions</code> (<code>agents/core/decisions.py</code>)</td><td><code>tests/test_change_set_decisions.py</code></td></tr>
 <tr><td>What the person sent is what the model receives, on every way in: the idle follow-up, a message steered mid-turn, one that missed the turn's last call, the first message of a resumed thread. A turn takes the content blocks, never a text projection; a new entry path gets a row. From 2026-09-05 to 11-27 an idle follow-up lost its pictures and every suite was green.</td><td><code>chat_message_content</code>, <code>_turn_input</code>, <code>steer_messages</code></td><td><code>tests/test_model_input_contract.py</code> (posts through the real route into a real loop and reads what the fake model was sent)</td></tr>
 <tr><td>A tool the provider runs inside its own call (Anthropic's <code>web_search</code>) is reported through the same hooks as Duct's, so its card, its transcript row and a session audit look the same on every provider.</td><td><code>_server_tool_traffic</code> in <code>_dispatch_updates</code></td><td><code>tests/test_stream_translation.py::test_a_provider_side_web_search_is_reported_like_ours</code></td></tr>
 <tr><td>A pause is a checkpointed <code>interrupt()</code> and survives a redeploy. Work before the interrupt is idempotent, because the node reruns on resume.</td><td><code>langgraph.types.interrupt</code>, <code>Command(resume=…)</code></td><td><code>tests/test_deepagents_harness.py</code></td></tr>
