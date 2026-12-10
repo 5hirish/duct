@@ -8285,6 +8285,18 @@ msgid "<0>Authentication:</0> To verify your identity and maintain your session"
 msgstr "<0>Autenticação:</0> Para verificar sua identidade e manter sua sessão"
 
 #: privacy.html
+msgid ""
+"<0>Automatic changes are opt-in and narrow.</0> A project owner can choose to let a short list of reversible changes apply without a click: negative keywords in Google Ads, key events and audiences in Google Analytics, drafts in a Google Tag Manager workspace, and timeline annotations in Mixpanel. Publishing a container, budgets, bids, pausing or enabling, new keywords, archiving and unlinking always wait for your approval, whatever the setting."
+msgstr ""
+"<0>As alterações automáticas são opcionais e restritas.</0> O proprietário de um projeto pode optar por permitir que uma lista curta de alterações reversíveis seja aplicada sem um clique: palavras-chave negativas no Google Ads, eventos-chave e públicos-alvo no Google Analytics, rascunhos em um espaço de trabalho do Google Tag Manager e anotações na linha do tempo no Mixpanel. Publicar um contêiner, orçamentos, lances, pausar ou ativar, novas palavras-chave, arquivar e desvincular sempre aguardam a sua aprovação, independentemente da configuração."
+
+#: privacy.html
+msgid ""
+"<0>By default, nothing is written until you approve it.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
+msgstr ""
+"<0>Por padrão, nada é gravado até você aprovar.</0> O Duct propõe um conjunto de alterações, mostra o antes e depois exato de cada alteração individual e não aplica nada até você aprovar explicitamente no app."
+
+#: privacy.html
 msgid "<0>CRM:</0> HubSpot"
 msgstr "<0>CRM:</0> HubSpot"
 
@@ -8363,12 +8375,6 @@ msgid ""
 "<0>In the web app,</0> everything you type, and also all text on screen, images, embedded documents, charts and video. A replay of the app shows the layout, your clicks and where you went, never the data on the page. When PostHog counts a click in the app, it records which element was clicked, not the text on it."
 msgstr ""
 "<0>No app web,</0> tudo o que você digita, e também todo o texto na tela, imagens, documentos incorporados, gráficos e vídeos. Uma reprodução do app mostra o layout, seus cliques e por onde você navegou, nunca os dados da página. Quando o PostHog contabiliza um clique no app, ele registra qual elemento foi clicado, não o texto nele."
-
-#: privacy.html
-msgid ""
-"<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
-msgstr ""
-"<0>Nada é gravado automaticamente.</0> O Duct propõe um conjunto de alterações, mostra o antes e o depois exato para cada alteração individual e não aplica nada até que você o aprove explicitamente no app."
 
 #: privacy.html
 msgid ""
@@ -8756,8 +8762,9 @@ msgid "Google Search Console queries, pages, impressions, clicks and positions"
 msgstr "Consultas, páginas, impressões, cliques e posições do Google Search Console"
 
 #: privacy.html
-msgid "Google Tag Manager accounts, containers, tags and triggers"
-msgstr "Contas, contêineres, tags e acionadores do Google Tag Manager"
+msgid "Google Tag Manager accounts, containers, workspaces, tags and variables"
+msgstr ""
+"Contas, contêineres, espaços de trabalho, tags e variáveis do Google Tag Manager"
 
 #: privacy.html
 msgid "Google Tag Manager container contents"
@@ -8769,9 +8776,9 @@ msgstr "Versões do contêiner do Google Tag Manager"
 
 #: privacy.html
 msgid ""
-"Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved."
+"Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved, or chosen in advance to allow as section 2 describes."
 msgstr ""
-"O Google é uma das várias fontes que o Duct pode conectar. Cada uma é opcional, conectada individualmente por você e acessada através da API oficial do provedor usando credenciais que você autoriza. O Duct lê as métricas necessárias para construir seus relatórios e escreve apenas as alterações que você aprovou explicitamente."
+"O Google é uma das várias fontes às quais o Duct pode se conectar. Cada uma é opcional, conectada individualmente por você e acessada por meio da API oficial do provedor usando credenciais que você autoriza. O Duct lê as métricas necessárias para criar seus relatórios e grava apenas as alterações que você aprovou explicitamente ou escolheu antecipadamente permitir, conforme descrito na seção 2."
 
 #: privacy.html
 msgid "If you use Duct's content features:"
@@ -8795,9 +8802,9 @@ msgstr ""
 msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr "Acompanha a visita atual. Não coberto pela escolha acima"
 
-#: privacy.html terms.html
-msgid "Last updated: December 8, 2026"
-msgstr "Última atualização: 8 de dezembro de 2026"
+#: privacy.html
+msgid "Last updated: December 9, 2026"
+msgstr "Última atualização: 9 de dezembro de 2026"
 
 #. meta og:description
 #. meta twitter:description
@@ -8989,14 +8996,9 @@ msgstr ""
 
 #: privacy.html
 msgid ""
-"To apply approved configuration changes, such as marking an event as a key event"
+"To apply approved configuration changes: key events, audiences and links to Google Ads accounts"
 msgstr ""
-"Para aplicar alterações de configuração aprovadas, como marcar um evento como um evento chave"
-
-#: privacy.html
-msgid "To audit your measurement setup and detect broken or missing tracking"
-msgstr ""
-"Para auditar sua configuração de medição e detectar rastreamento quebrado ou ausente"
+"Para aplicar alterações de configuração aprovadas: eventos-chave, públicos-alvo e links para contas do Google Ads"
 
 #: privacy.html
 msgid "To display who is signed in and who took an action in a shared project"
@@ -9010,9 +9012,15 @@ msgstr ""
 "Para identificar sua conta, enviar notificações de relatório e corresponder convites de projeto"
 
 #: privacy.html
-msgid "To prepare approved tracking fixes as a container change"
+msgid ""
+"To let you choose a container, and to show a proposed change beside what is there now"
 msgstr ""
-"Para preparar correções de rastreamento aprovadas como uma alteração de contêiner"
+"Para permitir que você escolha um contêiner e mostrar uma alteração proposta ao lado do que está lá agora"
+
+#: privacy.html
+msgid "To prepare approved tracking fixes as a draft in a container workspace"
+msgstr ""
+"Para preparar correções de rastreamento aprovadas como um rascunho em um espaço de trabalho do contêiner"
 
 #: privacy.html
 msgid "To publish a container version after you approve it"
@@ -9037,6 +9045,12 @@ msgstr ""
 msgid "To report on traffic, conversion and retention alongside your other tools"
 msgstr ""
 "Para relatar sobre tráfego, conversão e retenção juntamente com suas outras ferramentas"
+
+#: privacy.html
+msgid ""
+"To save a prepared workspace as a version, the step Google Tag Manager requires before a publish"
+msgstr ""
+"Para salvar um espaço de trabalho preparado como uma versão, a etapa que o Google Tag Manager exige antes de uma publicação"
 
 #: privacy.html
 msgid "Until you ask us to delete them"
@@ -9249,6 +9263,10 @@ msgstr "ph_phc_…_posthog"
 #: privacy.html
 msgid "tagmanager.edit.containers"
 msgstr "tagmanager.edit.containers"
+
+#: privacy.html
+msgid "tagmanager.edit.containerversions"
+msgstr "tagmanager.edit.containerversions"
 
 #: privacy.html
 msgid "tagmanager.publish"
@@ -10203,6 +10221,10 @@ msgid ""
 "Interfere with or disrupt the service or servers, including by circumventing rate limits"
 msgstr ""
 "Interferir ou interromper o serviço ou servidores, inclusive contornando limites de taxa"
+
+#: terms.html
+msgid "Last updated: December 8, 2026"
+msgstr "Última atualização: 8 de dezembro de 2026"
 
 #: terms.html
 msgid ""
@@ -13224,6 +13246,19 @@ msgstr "← Recomeçar"
 
 #~ msgid "you"
 #~ msgstr "você"
+
+#~ msgid ""
+#~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
+#~ msgstr ""
+#~ "<0>Nada é gravado automaticamente.</0> O Duct propõe um conjunto de alterações, mostra o antes e o depois exato para cada alteração individual e não aplica nada até que você o aprove explicitamente no app."
+
+#~ msgid "Google Tag Manager accounts, containers, tags and triggers"
+#~ msgstr "Contas, contêineres, tags e acionadores do Google Tag Manager"
+
+#~ msgid ""
+#~ "Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved."
+#~ msgstr ""
+#~ "O Google é uma das várias fontes que o Duct pode conectar. Cada uma é opcional, conectada individualmente por você e acessada através da API oficial do provedor usando credenciais que você autoriza. O Duct lê as métricas necessárias para construir seus relatórios e escreve apenas as alterações que você aprovou explicitamente."
 
 #~ msgid ""
 #~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."

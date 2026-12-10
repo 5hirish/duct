@@ -7,17 +7,17 @@ import {
   ChevronRight,
   CircleCheck,
   ClipboardCheck,
-  History,
   Hash,
+  History,
   Image as ImageIcon,
+  ImagePlus,
   Images,
+  PenLine,
   RefreshCw,
   Send,
-  Sparkles,
   TriangleAlert,
   Type,
   Video,
-  Wand2,
 } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
@@ -387,7 +387,7 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
             )}
             {onRevise && (
               <button type="button" onClick={onRevise} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90">
-                <Wand2 className="size-3.5" /> <Trans>Revise with Duct</Trans>
+                <PenLine className="size-3.5" aria-hidden="true" /> <Trans>Revise with Duct</Trans>
               </button>
             )}
           </div>
@@ -694,7 +694,7 @@ function BulkImageBar({ slides, onSendMessage, commitIfDirty, currentIndex = 0 }
           onClick={() => ask("The draft looks good — start the images, ONE AT A TIME with me in the loop. Generate the next slide (or cell) that still needs an image, critique it, render the composed slide, then STOP and wait for my feedback before the next one. Don't batch them — apply what I tell you to the following slides.")}
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
         >
-          <Sparkles className="size-3.5" /> <Plural value={pending} one="Approve & generate # image — one by one" other="Approve & generate # images — one by one" />
+          <ImagePlus className="size-3.5" aria-hidden="true" /> <Plural value={pending} one="Approve & generate # image — one by one" other="Approve & generate # images — one by one" />
         </button>
       )}
       {curStale && (
@@ -724,7 +724,7 @@ function BuildNote({ slides, index, updatedId, onShow }) {
   if (at === index) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-brand">
-        <Sparkles className="size-3" aria-hidden="true" /> <Trans>Just updated</Trans>
+        <Check className="size-3" aria-hidden="true" /> <Trans>Just updated</Trans>
       </span>
     );
   }

@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-11-10T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent output QA — Duct docs"/>
 <meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
@@ -33,7 +33,7 @@
   "headline": "Agent output QA",
   "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
   "url": "https://getduct.ai/docs/agent-evaluation",
-  "dateModified": "2026-11-10T00:00:00+00:00",
+  "dateModified": "2026-12-10T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -239,7 +239,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Agent output QA</h1>
 <div class="doc-meta">
-<span>Updated 2026-11-10</span>
+<span>Updated 2026-12-10</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
@@ -279,6 +279,7 @@
 <tr><td>2</td><td>Nightly and weekly</td><td>Provider matrix, harder capability cases, private replays</td><td>Not built; see the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md#design">design record</a></td></tr>
 </tbody>
 </table></div>
+<p>To judge a whole conversation by hand, or find what to improve, use the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/qa-agent.md">QA agent</a>; it is never a gate.</p>
 <h2 id="a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</h2>
 <p>A case is a question, a fictional business and a simulated account that answers any date window from daily series, installed under the real data fetch. Solo's world plants one story: the freelance tax guide slipped in Search Console.</p>
 <blockquote><p><strong>Rule:</strong> no customer session becomes a case; this repository is public. A real bug becomes a case once it reproduces on a synthetic account, else it stays a private replay (<a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/cases/__init__.py">the registry</a>).</p></blockquote>

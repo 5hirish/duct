@@ -44,6 +44,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from typing import Any
 
 from agents.core.prompts import xml_block
 
@@ -98,6 +99,7 @@ class ContextSpec:
     prior_reports: bool = True
     project_memory: bool = True
     data_sources: bool = True
+    current_date: bool = True
 
     def wants(self, block: str) -> bool:
         """Whether ``block`` is enabled. Unknown blocks are always allowed.
@@ -113,13 +115,16 @@ def current_date_block(today: date | None = None) -> str:
     """Today's date, and the last day whose numbers are complete.
 
     Without it a model resolves "the last four weeks" against whatever date it
-    imagines. On 2026-11-10 two of three failed eval briefs did exactly that:
-    one compared February with March 2026, the other October 1 to 28, and
-    both correctly reported flat traffic in windows that held none of the
-    change the question was about. ``today`` defaults to the day the fetchers
-    count from (``utils.dates.last_n_days``), so the date the model is told and
-    the window a default fetch reads cannot disagree. Pass one to pin it, as the
-    prompt dump does to stay deterministic.
+    imagines. It is a default, not something an agent asks for: ``build_turn``
+    adds it to every opening turn, and ``DeepSession`` to the first message of
+    a day that has not heard it. Insights alone had it until 2026-12-09, so a
+    content plan was dated by guesswork. On 2026-11-10 two of three failed eval
+    briefs did exactly that: one compared February with March 2026, the other
+    October 1 to 28, and both correctly reported flat traffic in windows that
+    held none of the change the question was about. ``today`` defaults to the
+    day the fetchers count from (``utils.dates.last_n_days``), so the date the
+    model is told and the window a default fetch reads cannot disagree. Pass one
+    to pin it, as the prompt dump does to stay deterministic.
     """
     today = today or date.today()
     yesterday = today - timedelta(days=1)
@@ -128,6 +133,15 @@ def current_date_block(today: date | None = None) -> str:
         f"{yesterday.isoformat()}; today's numbers are still partial. Resolve relative "
         "periods such as \"last week\" or \"the last four weeks\" against these dates."
     ))
+
+
+def states_date(content: Any) -> bool:
+    """Whether a turn already carries the date block, as text or as blocks."""
+    if isinstance(content, str):
+        return "<current_date>" in content
+    if isinstance(content, list):
+        return any(states_date(b.get("text") or "") for b in content if isinstance(b, dict))
+    return False
 
 
 #: What an agent that declares nothing gets.
@@ -166,6 +180,9 @@ def build_turn(
 ) -> str:
     """Assemble the user turn: context blocks in canonical order, then the ask.
 
+    Today's date is in every turn unless the spec switches it off. A caller
+    sets the block itself only to pin the day (the prompt dump, a test).
+
     Blocks the spec has switched off are dropped even when the caller rendered
     them, so a toggle is honoured at one point rather than at every call site.
     Blocks absent from :data:`BLOCK_ORDER` are appended after the ordered ones
@@ -180,6 +197,8 @@ def build_turn(
         if not spec.wants(tag):
             continue
         rendered = context.get(tag)
+        if not rendered and tag == "current_date":
+            rendered = current_date_block()
         if rendered:
             parts.append(rendered)
 
@@ -222,4 +241,5 @@ __all__ = [
     "TurnContext",
     "build_turn",
     "spec_for",
+    "states_date",
 ]

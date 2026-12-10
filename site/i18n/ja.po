@@ -7988,6 +7988,18 @@ msgid "<0>Authentication:</0> To verify your identity and maintain your session"
 msgstr "<0>認証:</0> お客様の身元を確認し、セッションを維持するため"
 
 #: privacy.html
+msgid ""
+"<0>Automatic changes are opt-in and narrow.</0> A project owner can choose to let a short list of reversible changes apply without a click: negative keywords in Google Ads, key events and audiences in Google Analytics, drafts in a Google Tag Manager workspace, and timeline annotations in Mixpanel. Publishing a container, budgets, bids, pausing or enabling, new keywords, archiving and unlinking always wait for your approval, whatever the setting."
+msgstr ""
+"<0>自動変更はオプトイン制で、限定的なものに限られます。</0> プロジェクト所有者は、元に戻せる一部の変更について、手動操作なしで適用することを許可できます：Google Adsにおける除外キーワード、Google Analyticsにおけるキーイベントとオーディエンス、Google Tag Managerワークスペースにおける下書き、Mixpanelにおけるタイムライン注記。コンテナの公開、予算、入札、一時停止または有効化、新規キーワード、アーカイブおよびリンク解除は、設定にかかわらず常に承認を必要とします。"
+
+#: privacy.html
+msgid ""
+"<0>By default, nothing is written until you approve it.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
+msgstr ""
+"<0>デフォルトでは、承認するまで何も書き込まれません。</0> Ductは変更セットを提案し、すべての個別の変更について正確な変更前後を表示し、アプリ内で明示的に承認するまで何も適用しません。"
+
+#: privacy.html
 msgid "<0>CRM:</0> HubSpot"
 msgstr "<0>CRM:</0> HubSpot"
 
@@ -8064,12 +8076,6 @@ msgid ""
 "<0>In the web app,</0> everything you type, and also all text on screen, images, embedded documents, charts and video. A replay of the app shows the layout, your clicks and where you went, never the data on the page. When PostHog counts a click in the app, it records which element was clicked, not the text on it."
 msgstr ""
 "<0>ウェブアプリでは、</0>入力したすべての情報、および画面上のすべてのテキスト、画像、埋め込みドキュメント、グラフ、動画。アプリのリプレイは、レイアウト、クリック、移動先を示しますが、ページ上のデータは一切表示されません。PostHogがアプリ内のクリックをカウントする場合、クリックされた要素を記録し、その上のテキストは記録しません。"
-
-#: privacy.html
-msgid ""
-"<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
-msgstr ""
-"<0>何も自動的に書き込まれることはありません。</0> Ductは変更セットを提案し、個々の変更について正確な変更前と変更後を表示します。お客様がアプリで明示的に承認するまで、何も適用されません。"
 
 #: privacy.html
 msgid ""
@@ -8444,8 +8450,8 @@ msgid "Google Search Console queries, pages, impressions, clicks and positions"
 msgstr "Google Search Console のクエリ、ページ、インプレッション、クリック、順位"
 
 #: privacy.html
-msgid "Google Tag Manager accounts, containers, tags and triggers"
-msgstr "Google Tag Manager のアカウント、コンテナ、タグ、トリガー"
+msgid "Google Tag Manager accounts, containers, workspaces, tags and variables"
+msgstr "Google Tag Managerのアカウント、コンテナ、ワークスペース、タグ、変数"
 
 #: privacy.html
 msgid "Google Tag Manager container contents"
@@ -8457,9 +8463,9 @@ msgstr "Google Tag Manager のコンテナバージョン"
 
 #: privacy.html
 msgid ""
-"Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved."
+"Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved, or chosen in advance to allow as section 2 describes."
 msgstr ""
-"Googleは、Ductが接続できるいくつかのソースの1つです。それぞれはオプションであり、お客様が個別に接続し、承認した認証情報を使用してプロバイダーの公式APIを通じてアクセスされます。Ductはレポート作成に必要な指標を読み取り、お客様が明示的に承認した変更のみを書き込みます。"
+"GoogleはDuctが接続できるいくつかのソースの1つです。それぞれ任意であり、ユーザーが個別に接続し、承認した資格情報を使用して提供元の公式API経由でアクセスされます。Ductはレポート作成に必要な指標を読み取り、明示的に承認した変更、またはセクション2の記述通りにあらかじめ許可を選択した変更のみを書き込みます。"
 
 #: privacy.html
 msgid "If you use Duct's content features:"
@@ -8483,9 +8489,9 @@ msgstr ""
 msgid "Keeps track of the current visit. Not covered by the choice above"
 msgstr "現在の訪問を追跡します。上記の選択の対象外です"
 
-#: privacy.html terms.html
-msgid "Last updated: December 8, 2026"
-msgstr "最終更新日：2026年12月8日"
+#: privacy.html
+msgid "Last updated: December 9, 2026"
+msgstr "最終更新日：2026年12月9日"
 
 #. meta og:description
 #. meta twitter:description
@@ -8671,12 +8677,8 @@ msgstr ""
 
 #: privacy.html
 msgid ""
-"To apply approved configuration changes, such as marking an event as a key event"
-msgstr "承認された設定変更を適用するため（イベントを主要イベントとしてマークするなど）"
-
-#: privacy.html
-msgid "To audit your measurement setup and detect broken or missing tracking"
-msgstr "測定設定を監査し、破損または欠落しているトラッキングを検出するため"
+"To apply approved configuration changes: key events, audiences and links to Google Ads accounts"
+msgstr "承認された設定変更を適用するため：キーイベント、オーディエンス、Google Adsアカウントへのリンク"
 
 #: privacy.html
 msgid "To display who is signed in and who took an action in a shared project"
@@ -8688,8 +8690,13 @@ msgid ""
 msgstr "アカウントを識別し、レポート通知を送信し、プロジェクト招待を照合するため"
 
 #: privacy.html
-msgid "To prepare approved tracking fixes as a container change"
-msgstr "承認されたトラッキング修正をコンテナ変更として準備するため"
+msgid ""
+"To let you choose a container, and to show a proposed change beside what is there now"
+msgstr "コンテナを選択可能にし、提案された変更を現在の状態と並べて表示するため"
+
+#: privacy.html
+msgid "To prepare approved tracking fixes as a draft in a container workspace"
+msgstr "承認されたトラッキング修正をコンテナワークスペース内の下書きとして準備するため"
 
 #: privacy.html
 msgid "To publish a container version after you approve it"
@@ -8711,6 +8718,11 @@ msgstr "有料パフォーマンスを報告し、お客様が承認した場合
 #: privacy.html
 msgid "To report on traffic, conversion and retention alongside your other tools"
 msgstr "他のツールと合わせて、トラフィック、コンバージョン、およびリテンションを報告するため"
+
+#: privacy.html
+msgid ""
+"To save a prepared workspace as a version, the step Google Tag Manager requires before a publish"
+msgstr "準備されたワークスペースをバージョンとして保存するため（Google Tag Managerで公開前に必要となる手順）"
 
 #: privacy.html
 msgid "Until you ask us to delete them"
@@ -8917,6 +8929,10 @@ msgstr "ph_phc_…_posthog"
 #: privacy.html
 msgid "tagmanager.edit.containers"
 msgstr "tagmanager.edit.containers"
+
+#: privacy.html
+msgid "tagmanager.edit.containerversions"
+msgstr "tagmanager.edit.containerversions"
 
 #: privacy.html
 msgid "tagmanager.publish"
@@ -9831,6 +9847,10 @@ msgstr "Ductを使用してコンテンツを下書き、生成、または公�
 msgid ""
 "Interfere with or disrupt the service or servers, including by circumventing rate limits"
 msgstr "サービスまたはサーバーを妨害または中断する（レート制限を回避することを含む）"
+
+#: terms.html
+msgid "Last updated: December 8, 2026"
+msgstr "最終更新日：2026年12月8日"
 
 #: terms.html
 msgid ""
@@ -12693,6 +12713,19 @@ msgstr "← 最初からやり直す"
 
 #~ msgid "you"
 #~ msgstr "あなた"
+
+#~ msgid ""
+#~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."
+#~ msgstr ""
+#~ "<0>何も自動的に書き込まれることはありません。</0> Ductは変更セットを提案し、個々の変更について正確な変更前と変更後を表示します。お客様がアプリで明示的に承認するまで、何も適用されません。"
+
+#~ msgid "Google Tag Manager accounts, containers, tags and triggers"
+#~ msgstr "Google Tag Manager のアカウント、コンテナ、タグ、トリガー"
+
+#~ msgid ""
+#~ "Google is one of several sources Duct can connect. Each is optional, connected individually by you, and accessed through the provider's official API using credentials you authorise. Duct reads the metrics needed to build your reports, and writes only changes you have explicitly approved."
+#~ msgstr ""
+#~ "Googleは、Ductが接続できるいくつかのソースの1つです。それぞれはオプションであり、お客様が個別に接続し、承認した認証情報を使用してプロバイダーの公式APIを通じてアクセスされます。Ductはレポート作成に必要な指標を読み取り、お客様が明示的に承認した変更のみを書き込みます。"
 
 #~ msgid ""
 #~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Versions released before 5 December 2026 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
