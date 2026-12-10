@@ -50,7 +50,7 @@ msgid ""
 msgstr ""
 "Ein langer Sandstrand und grüne Landzungen an der Küste Asturiens, im Norden Spaniens, unter klarem Himmel"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "About"
 msgstr "Über uns"
 
@@ -137,7 +137,7 @@ msgid ""
 msgstr ""
 "Kostenlos mit deinen eigenen Keys oder dem ChatGPT-Tarif, für den du bereits bezahlst. Gib dem Repo einen Stern, wenn es hilft, erstelle ein Issue, wenn nicht."
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "Startseite"
 
@@ -189,7 +189,7 @@ msgid ""
 msgstr ""
 "Plane Beiträge auf einem Board und veröffentliche sie auf neun Netzwerken. Die Ergebnisse fließen auf jede Karte zurück."
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Privacy Policy"
 msgstr "Datenschutzrichtlinie"
 
@@ -203,7 +203,7 @@ msgstr ""
 msgid "Read it, run it, break it."
 msgstr "Lies es, führe es aus, mach es kaputt."
 
-#: about.html for-organic-growth.html
+#: about.html
 msgid "SEO audit"
 msgstr "SEO-Audit"
 
@@ -216,7 +216,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam, Maintainer von Duct"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
@@ -228,7 +228,7 @@ msgstr "Also habe ich sie verbunden"
 msgid "Star on GitHub →"
 msgstr "Auf GitHub einen Stern geben →"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Terms of Service"
 msgstr "Nutzungsbedingungen"
 
@@ -741,7 +741,7 @@ msgstr "Kriterium"
 msgid "Docs, email and the web"
 msgstr "Dokumente, E-Mail und das Web"
 
-#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Duct herunterladen ↓"
 
@@ -791,7 +791,7 @@ msgstr ""
 msgid "Explain why a number moved"
 msgstr "Erkläre, warum sich eine Zahl verändert hat"
 
-#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
+#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -2075,13 +2075,13 @@ msgstr ""
 "Ein römisches Schwellenmosaik: ein offener Bogen mit Wasser dahinter, beschriftet mit SALVE"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html
+#: download.html
 msgid ""
 "A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
 msgstr ""
 "Eine Änderungssatz-Karte: eine Kampagne pausieren, eine Änderung durch eine Leitplanke blockiert, Ablehnen- und Anwenden-Buttons"
 
-#: download.html for-product-intelligence.html
+#: download.html
 msgid "Acts, with your approval"
 msgstr "Handelt, mit deiner Freigabe"
 
@@ -2275,7 +2275,7 @@ msgstr ""
 "Die Desktop-App von Duct: links eine Erkenntnis-Sitzung mit einer vorgeschlagenen Änderung, die auf Freigabe wartet, rechts das Briefing, das dabei entstanden ist"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html
+#: download.html
 msgid ""
 "The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
 msgstr ""
@@ -2374,967 +2374,6 @@ msgstr "apt-basierte Distributionen"
 #: download.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
 msgid "macOS, Windows and Linux · Free · No credit card"
 msgstr "macOS, Windows und Linux · Kostenlos · Keine Kreditkarte"
-
-#: for-organic-growth.html
-msgid "\"ai interior design\" — position 14, rising"
-msgstr "\"ai interior design\" — Position 14, steigend"
-
-#: for-organic-growth.html
-msgid "12 fixes"
-msgstr "12 Korrekturen"
-
-#: for-organic-growth.html for-paid-ads.html
-msgid "20–200 person SaaS"
-msgstr "SaaS für 20–200 Personen"
-
-#: for-organic-growth.html
-msgid "41% of visitors to that page rage-click the CTA"
-msgstr "41 % der Besucher dieser Seite klicken wütend auf den CTA"
-
-#: for-organic-growth.html for-product-intelligence.html
-msgid "500+ with dedicated analysts"
-msgstr "500+ mit dedizierten Analysten"
-
-#: for-organic-growth.html
-msgid "<0></0> Organic growth beta · Free & open source"
-msgstr "<0></0> Organic Growth Beta · Kostenlos & Open Source"
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/> After Duct</0> Rising keyword → low-KD gap → missing content → conversion drop. One story, automatically connected."
-msgstr ""
-"<0><1/> Nach Duct</0> Steigendes Keyword → niedrige KD-Lücke → fehlender Inhalt → Conversion-Rückgang. Eine Geschichte, automatisch verbunden."
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> Search Console flagged a query climbing into positions 4–8 three weeks ago. Nothing in the content calendar knows."
-msgstr ""
-"<0><1/></0> Die Search Console hat vor drei Wochen eine Abfrage gemeldet, die in die Positionen 4–8 aufstieg. Im Content-Kalender weiß davon niemand."
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> Search Console shows impressions up. GA4 says trial signups are flat. You don't know which content is actually converting."
-msgstr ""
-"<0><1/></0> Die Search Console zeigt steigende Impressionen. GA4 sagt, dass die Testanmeldungen stagnieren. Du weißt nicht, welcher Inhalt tatsächlich konvertiert."
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> You spend Monday mornings pulling rank data, session stats and content metrics by hand, just to decide what to work on."
-msgstr ""
-"<0><1/></0> Du verbringst Montagmorgen damit, Rangdaten, Sitzungsstatistiken und Inhaltsmetriken von Hand zusammenzuziehen, nur um zu entscheiden, woran du arbeiten sollst."
-
-#: for-organic-growth.html
-msgid "<0>High</0>63 images without alt text"
-msgstr "<0>Hoch</0>63 Bilder ohne Alt-Text"
-
-#: for-organic-growth.html
-msgid "<0>High</0>Duplicate titles on 14 pages"
-msgstr "<0>Hoch</0>Doppelte Titel auf 14 Seiten"
-
-#: for-organic-growth.html
-msgid "<0>Medium</0>No canonical on tagged URLs"
-msgstr "<0>Mittel</0>Kein Canonical auf getaggten URLs"
-
-#: for-organic-growth.html
-msgid "A doc, a design tool, and five upload boxes."
-msgstr "Ein Dokument, ein Design-Tool und fünf Upload-Boxen."
-
-#: for-organic-growth.html
-msgid "A paid crawler, a spreadsheet, a consultant."
-msgstr "Ein bezahlter Crawler, eine Tabelle, ein Berater."
-
-#: for-organic-growth.html
-msgid "A site needs a look before the next sprint."
-msgstr "Eine Website braucht einen Blick vor dem nächsten Sprint."
-
-#: for-organic-growth.html
-msgid "A week of content on a board"
-msgstr "Eine Woche Inhalt auf einem Board"
-
-#. img alt
-#: for-organic-growth.html
-msgid "A week of posts on a board: two published, one drafted, two planned"
-msgstr ""
-"Eine Woche Beiträge auf einem Board: zwei veröffentlicht, einer als Entwurf, zwei geplant"
-
-#: for-organic-growth.html
-msgid ""
-"An open-source AI agent that reads Google Search Console, GA4, Tag Manager, Microsoft Clarity and Mixpanel together. Ask which content is converting and it answers with the pages to update and the queries to target; a free SEO audit runs on any URL without an account; and Content Studio plans, drafts and publishes the week's posts."
-msgstr ""
-"Ein Open-Source-KI-Agent, der Google Search Console, GA4, Tag Manager, Microsoft Clarity und Mixpanel zusammenliest. Frage, welcher Inhalt konvertiert, und er antwortet mit den zu aktualisierenden Seiten und den zu zielenden Suchanfragen; ein kostenloses SEO-Audit läuft auf jeder URL ohne Konto; und Content Studio plant, entwirft und veröffentlicht die Beiträge der Woche."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Approve the change"
-msgstr "Änderung freigeben"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Ask the question"
-msgstr "Frage stellen"
-
-#. meta description
-#. meta og:description
-#: for-organic-growth.html
-msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board."
-msgstr ""
-"Frag, welcher Inhalt konvertiert. Duct liest Search Console, GA4 und Clarity zusammen, auditiert jede URL gratis und plant die Woche auf einem Board."
-
-#: for-organic-growth.html
-msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
-msgstr ""
-"Frage, welcher Inhalt konvertiert. Duct liest Search Console, GA4 und Clarity zusammen, prüft jede URL kostenlos und plant die Beiträge der Woche auf einem Board. Open Source, AGPL."
-
-#: for-organic-growth.html
-msgid "Blog → trial CVR dropped to 1.4% this month"
-msgstr "Blog → Test-CVR sank diesen Monat auf 1,4 %"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Connect your stack"
-msgstr "Verbinde deinen Stack"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Connect. Ask. <0>Approve.</0>"
-msgstr "Verbinden. Fragen. <0>Freigeben.</0>"
-
-#: for-organic-growth.html for-product-intelligence.html
-msgid "Connects to the tools you already use"
-msgstr "Verbindet sich mit den Tools, die du bereits nutzt"
-
-#: for-organic-growth.html
-msgid "Content Strategist"
-msgstr "Content-Stratege"
-
-#. img alt
-#: for-organic-growth.html
-msgid ""
-"Content Studio drafting a carousel: the agent's progress and its note on the left, the first slide rendered on the right with the approve button under it"
-msgstr ""
-"Content Studio entwirft ein Karussell: der Fortschritt des Agenten und seine Notiz links, die erste Folie rechts gerendert mit dem Freigabe-Button darunter"
-
-#: for-organic-growth.html
-msgid ""
-"Content Studio drafts the post from the plan, renders the first slide so you can see the look, and waits for a yes before it makes the rest."
-msgstr ""
-"Content Studio entwirft den Beitrag aus dem Plan, rendert die erste Folie, damit du das Aussehen sehen kannst, und wartet auf ein Ja, bevor es den Rest erstellt."
-
-#: for-organic-growth.html
-msgid ""
-"Content Studio plans the week on a board, drafts each post with its slides, and publishes to nine networks. The numbers come back to the card."
-msgstr ""
-"Content Studio plant die Woche auf einem Board, entwirft jeden Beitrag mit seinen Folien und veröffentlicht auf neun Netzwerken. Die Zahlen kommen auf die Karte zurück."
-
-#: for-organic-growth.html
-msgid "Does Duct store my SEO data or share it with third parties?"
-msgstr "Speichert Duct meine SEO-Daten oder teilt sie mit Dritten?"
-
-#: for-organic-growth.html
-msgid "Duct for Organic Growth"
-msgstr "Duct für organisches Wachstum"
-
-#. meta og:title
-#. meta twitter:title
-#: for-organic-growth.html
-msgid "Duct for SEO and content teams — AI agent for organic growth"
-msgstr "Duct für SEO- und Content-Teams – KI-Agent für organisches Wachstum"
-
-#: for-organic-growth.html
-msgid ""
-"Duct reads Search Console, GA4 and Clarity together, names the pages to update and the queries to target, audits any URL for free, and plans the week’s posts on a board."
-msgstr ""
-"Duct liest Search Console, GA4 und Clarity zusammen, nennt die Seiten, die du aktualisieren solltest, und die Suchanfragen, auf die du zielen solltest, auditiert jede URL kostenlos und plant die Beiträge der Woche auf einem Board."
-
-#: for-organic-growth.html
-msgid ""
-"Duct stores the reports it generates for you and the data needed to produce them, so briefs stay comparable week to week. It never sells your data or shares it with third parties for their own purposes. Data in transit is encrypted via TLS, OAuth tokens are encrypted at rest and never exposed to the browser, and you can delete your data at any time."
-msgstr ""
-"Duct speichert die Berichte, die es für dich generiert, und die Daten, die zu ihrer Erstellung benötigt werden, damit Briefings Woche für Woche vergleichbar bleiben. Es verkauft deine Daten niemals oder teilt sie zu eigenen Zwecken mit Dritten. Daten während der Übertragung werden über TLS verschlüsselt, OAuth-Tokens werden im Ruhezustand verschlüsselt und niemals dem Browser ausgesetzt, und du kannst deine Daten jederzeit löschen."
-
-#: for-organic-growth.html
-msgid "Enterprise SEO Team"
-msgstr "Enterprise SEO-Team"
-
-#: for-organic-growth.html
-msgid "For SEO and content teams"
-msgstr "Für SEO- und Content-Teams"
-
-#: for-organic-growth.html for-paid-ads.html
-msgid "Founding Marketer"
-msgstr "Gründungs-Marketer"
-
-#: for-organic-growth.html
-msgid ""
-"Free during beta · No credit card · For growth teams at 20–200 person companies"
-msgstr ""
-"Kostenlos während der Beta · Keine Kreditkarte · Für Wachstumsteams in Unternehmen mit 20–200 Mitarbeitern"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
-msgstr ""
-"Immer kostenlos mit deinen eigenen Schlüsseln. Duct ist AGPL-lizenziert: Du bezahlst deinen Modell-Anbieter direkt oder meldest dich mit dem ChatGPT-Plan an, den du bereits hast. Ein kostenpflichtiger Plan bündelt später die Modelle für Teams, die lieber keine Schlüssel halten möchten; nichts, was heute offen ist, wird dahinter verschoben. <0>Was Geld kosten wird</0> ist auf der Open-Source-Seite aufgeführt."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
-msgstr ""
-"Immer kostenlos mit deinen eigenen Schlüsseln. Duct ist AGPL-lizenziert: Du bezahlst deinen Modellanbieter direkt oder meldest dich mit deinem bestehenden ChatGPT-Plan an. Ein kostenpflichtiger Plan bündelt später die Modelle für Teams, die lieber keine Schlüssel halten; nichts, was heute offen ist, wird dahinter verschoben. Was Geld kosten wird, ist auf der Open-Source-Seite aufgeführt."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html tools/weekly-brief-template.html
-msgid "Frequently asked <0>questions</0>"
-msgstr "Häufig gestellte <0>Fragen</0>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Great fit"
-msgstr "Passt hervorragend"
-
-#: for-organic-growth.html
-msgid "Growth Marketer"
-msgstr "Growth Marketer"
-
-#: for-organic-growth.html
-msgid "How does Duct connect to my SEO and content tools?"
-msgstr "Wie verbindet sich Duct mit meinen SEO- und Content-Tools?"
-
-#: for-organic-growth.html
-msgid "How is Duct different from using Search Console directly?"
-msgstr "Wie unterscheidet sich Duct von der direkten Nutzung der Search Console?"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html partials/nav-blog.html partials/nav-changelog.html
-msgid "How it works"
-msgstr "So funktioniert's"
-
-#: for-organic-growth.html
-msgid "HubSpot (content)"
-msgstr "HubSpot (Inhalt)"
-
-#: for-organic-growth.html
-msgid ""
-"It reads Search Console, GA4 and Clarity together and answers which cluster earns trials, with the pages to update first."
-msgstr ""
-"Es liest Search Console, GA4 und Clarity zusammen und beantwortet, welcher Cluster Testversionen generiert, mit den zuerst zu aktualisierenden Seiten."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Not yet"
-msgstr "Noch nicht"
-
-#: for-organic-growth.html
-msgid ""
-"OAuth for Search Console, GA4 and Tag Manager; a pasted read key for Clarity and Mixpanel. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"OAuth für Search Console, GA4 und Tag Manager; ein eingefügter Leseschlüssel für Clarity und Mixpanel. Reporting benötigt nur Lesezugriff; nichts wird manuell exportiert."
-
-#. img alt
-#: for-organic-growth.html
-msgid ""
-"One question and its answer: which content converts, read from Search Console, GA4 and Clarity, with the pages to update first"
-msgstr ""
-"Eine Frage und ihre Antwort: welcher Inhalt konvertiert, gelesen aus Search Console, GA4 und Clarity, mit den zuerst zu aktualisierenden Seiten"
-
-#. meta twitter:description
-#: for-organic-growth.html
-msgid ""
-"Open-source AI agent for SEO and content teams: Search Console, GA4 and Clarity read together, a free audit, a content plan."
-msgstr ""
-"Open-Source AI-Agent für SEO- und Content-Teams: Search Console, GA4 und Clarity zusammen gelesen, ein kostenloses Audit, ein Content-Plan."
-
-#: for-organic-growth.html
-msgid "Owns SEO + content pipeline"
-msgstr "Verantwortlich für SEO + Content-Pipeline"
-
-#: for-organic-growth.html
-msgid ""
-"Pages losing rankings and the query they lost, clusters that earn trials versus clusters that only earn traffic, technical fixes from the audit in priority order, and the posts worth making next. Each one names its sources, and when the action is a change in a connected tool, it arrives as a change set you approve."
-msgstr ""
-"Seiten, die Rankings verlieren und die verlorene Suchanfrage, Cluster, die Testversionen generieren, versus Cluster, die nur Traffic generieren, technische Korrekturen aus dem Audit in Prioritätsreihenfolge und die Beiträge, die als Nächstes erstellt werden sollten. Jede Aktion nennt ihre Quellen, und wenn die Aktion eine Änderung in einem verbundenen Tool ist, kommt sie als Änderungssatz an, den du freigibst."
-
-#: for-organic-growth.html
-msgid ""
-"Paste the URL. No account. The fixes come back in priority order, with the page each one lives on."
-msgstr ""
-"URL einfügen. Kein Konto. Die Korrekturen kommen in Prioritätsreihenfolge zurück, mit der Seite, auf der jede zu finden ist."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Perfect fit"
-msgstr "Perfekte Passung"
-
-#: for-organic-growth.html
-msgid "Q1 plan — none of these queries covered"
-msgstr "Q1-Plan — keine dieser Suchanfragen abgedeckt"
-
-#: for-organic-growth.html
-msgid ""
-"Search Console knows the query and the position. It does not know whether the click became a trial. Duct reads Search Console, GA4, Clarity and Mixpanel together, so you get the pages to update and the queries to target, ranked by what they earn rather than where they rank."
-msgstr ""
-"Die Search Console kennt die Suchanfrage und die Position. Sie weiß nicht, ob aus dem Klick eine Testphase wurde. Duct liest Search Console, GA4, Clarity und Mixpanel zusammen, damit du die Seiten zum Aktualisieren und die Suchanfragen zum Zielen bekommst, sortiert nach dem, was sie einbringen, nicht nach ihrem Ranking."
-
-#: for-organic-growth.html
-msgid "Search Console says impressions are up. GA4 says trials are flat."
-msgstr ""
-"Search Console meldet mehr Impressionen. GA4 meldet gleichbleibende Testversionen."
-
-#: for-organic-growth.html
-msgid ""
-"Search Console, GA4 and Tag Manager connect with OAuth in one click. Clarity, Mixpanel and Stripe take a key you paste once. About ten minutes for the whole stack, then ask which content converts. The free audit needs nothing connected at all."
-msgstr ""
-"Search Console, GA4 und Tag Manager verbinden sich mit OAuth in einem Klick. Clarity, Mixpanel und Stripe benötigen einen Schlüssel, den du einmal einfügst. Etwa zehn Minuten für den gesamten Stack, dann frag, welcher Inhalt konvertiert. Das kostenlose Audit benötigt überhaupt nichts Verbundenes."
-
-#: for-organic-growth.html
-msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
-msgstr ""
-"Sieh, welcher Content wirklich konvertiert.<0/><1>Behebe es in einem Rutsch.</1>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Star on GitHub"
-msgstr "Auf GitHub einen Stern geben"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "That's me — download Duct ↓"
-msgstr "Das bin ich — Duct herunterladen ↓"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "The Problem"
-msgstr "Das Problem"
-
-#: for-organic-growth.html
-msgid "The growth lead who owns <0>organic</0> without a dedicated SEO team"
-msgstr ""
-"Der Growth Lead, der <0>organisches Wachstum</0> verantwortet, ohne ein dediziertes SEO-Team"
-
-#: for-organic-growth.html
-msgid "The week’s posts are due and the plan is in three places."
-msgstr "Die Beiträge der Woche sind fällig und der Plan ist an drei Stellen."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Today"
-msgstr "Heute"
-
-#: for-organic-growth.html
-msgid "Two exports, a pivot table, and a guess about which cluster to feed."
-msgstr ""
-"Zwei Exporte, eine Pivot-Tabelle und eine Vermutung, welchen Cluster man füttern soll."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Type it the way you would ask a colleague. Duct reads every connected tool for it, shows the sources, and a second agent re-checks the numbers before you see them."
-msgstr ""
-"Gib es so ein, wie du einen Kollegen fragen würdest. Duct liest jedes verbundene Tool dafür, zeigt die Quellen, und ein zweiter Agent überprüft die Zahlen erneut, bevor du sie siehst."
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Wearing many hats"
-msgstr "Viele Hüte tragen"
-
-#: for-organic-growth.html
-msgid "What does Duct for organic growth cost?"
-msgstr "Was kostet Duct für organisches Wachstum?"
-
-#: for-organic-growth.html
-msgid "What is Duct for organic growth?"
-msgstr "Was ist Duct für organisches Wachstum?"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "What it does"
-msgstr "Was es tut"
-
-#: for-organic-growth.html
-msgid "What it does for <0>organic.</0>"
-msgstr "Was es für <0>organisches Wachstum</0> tut."
-
-#: for-organic-growth.html
-msgid "What kind of actions does Duct recommend?"
-msgstr "Welche Art von Aktionen empfiehlt Duct?"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "When"
-msgstr "Wann"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"When the answer is a change, it arrives as a change set with a preview and a guardrail check. Apply it, or don’t. It remembers either way."
-msgstr ""
-"Wenn die Antwort eine Änderung ist, kommt sie als Änderungssatz mit einer Vorschau und einer Schutzprüfung an. Wende sie an, oder nicht. Es merkt es sich so oder so."
-
-#: for-organic-growth.html
-msgid "Which content actually converts?"
-msgstr "Welcher Inhalt konvertiert tatsächlich?"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Who It's For"
-msgstr "Für wen es ist"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "With Duct"
-msgstr "Mit Duct"
-
-#: for-organic-growth.html
-msgid ""
-"You don't have a content ops team. You don't have time for weekly rank reports. You need the full organic picture, fast — and you need it to tell you what to do next."
-msgstr ""
-"Du hast kein Content-Ops-Team. Du hast keine Zeit für wöchentliche Ranking-Berichte. Du brauchst das vollständige organische Bild, schnell — und du brauchst es, um dir zu sagen, was als Nächstes zu tun ist."
-
-#: for-organic-growth.html
-msgid ""
-"You have content, rankings, and traffic data.<0/>But no one is turning it into <1>weekly decisions.</1>"
-msgstr ""
-"Du hast Inhalte, Rankings und Traffic-Daten.<0/>Aber niemand verwandelt sie in <1>wöchentliche Entscheidungen.</1>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "no connection"
-msgstr "keine Verbindung"
-
-#: for-organic-growth.html
-msgid "yoursite.com"
-msgstr "yoursite.com"
-
-#: for-paid-ads.html
-msgid "3 deals closed from paid this week"
-msgstr "3 Deals diese Woche durch Paid Ads abgeschlossen"
-
-#: for-paid-ads.html
-msgid "500+ with dedicated agency"
-msgstr "500+ mit spezialisierter Agentur"
-
-#: for-paid-ads.html
-msgid "<0></0> Paid ads beta · Free & open source"
-msgstr "<0></0> Paid Ads Beta · Kostenlos & Open Source"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/> After Duct</0> Meta CPA spike was audience overlap with Google — excluding existing Google converters cut Meta CPA by 24%."
-msgstr ""
-"<0><1/> Nach Duct</0> Der Meta CPA-Anstieg war auf Zielgruppenüberschneidungen mit Google zurückzuführen – der Ausschluss bestehender Google-Konverter senkte den Meta CPA um 24 %."
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> A campaign that crushed it last month is tanking now. You don't know if it's the creative, the audience, or the algorithm."
-msgstr ""
-"<0><1/></0> Eine Kampagne, die letzten Monat super lief, bricht jetzt ein. Du weißt nicht, ob es am Creative, der Zielgruppe oder dem Algorithmus liegt."
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> Google says ROAS is up. Meta says CPA spiked. Your spreadsheet says something else entirely. You don't know which to trust."
-msgstr ""
-"<0><1/></0> Google sagt, ROAS ist gestiegen. Meta sagt, CPA ist explodiert. Deine Tabelle sagt etwas ganz anderes. Du weißt nicht, wem du vertrauen sollst."
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> You spend four hours every week pulling CSVs from three platforms to build a report that's already stale by Monday."
-msgstr ""
-"<0><1/></0> Du verbringst jede Woche vier Stunden damit, CSVs von drei Plattformen zu ziehen, um einen Bericht zu erstellen, der am Montag schon veraltet ist."
-
-#: for-paid-ads.html
-msgid ""
-"A spreadsheet shows you what happened. Duct tells you why, and what to do about it. It reads Google Ads, Meta and Apple Search Ads next to GA4 and Stripe, so a campaign that looks efficient on ROAS and terrible on retention gets named, with the pause or the budget move ready to approve."
-msgstr ""
-"Eine Tabelle zeigt dir, was passiert ist. Duct sagt dir, warum, und was zu tun ist. Es liest Google Ads, Meta und Apple Search Ads neben GA4 und Stripe, damit eine Kampagne, die bei ROAS effizient und bei der Retention miserabel aussieht, beim Namen genannt wird, mit der Pause oder der Budgetverschiebung bereit zur Freigabe."
-
-#: for-paid-ads.html
-msgid ""
-"About ten minutes for the whole stack. Google Ads, GA4 and Search Console connect with OAuth in one click. Meta, Apple Search Ads, OpenAI Ads, Stripe and RevenueCat take a read-only key you paste once. Then ask your first question; there is no report to wait for."
-msgstr ""
-"Etwa zehn Minuten für den ganzen Stack. Google Ads, GA4 und Search Console verbinden sich per OAuth mit einem Klick. Meta, Apple Search Ads, OpenAI Ads, Stripe und RevenueCat brauchen einen Leseschlüssel, den du einmal einfügst. Dann stell deine erste Frage; es gibt keinen Bericht, auf den du warten musst."
-
-#. img alt
-#: for-paid-ads.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
-msgid ""
-"An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
-msgstr ""
-"Eine Erkenntnis-Session: gefragt, wo das Werbebudget versickert, der Agent bewertet jede Kampagne anhand des CPA-Ziels, schlägt eine Pause, zwei Negativ-Keywords und eine Budgeterhöhung vor und schreibt das Ausgaben-Briefing auf der rechten Seite"
-
-#: for-paid-ads.html
-msgid ""
-"An open-source AI agent that reads Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 and Stripe together. Ask why CPA moved and it answers across platforms with its sources; when the answer is a pause, a negative or a budget change, it proposes the change set and applies it only when you approve."
-msgstr ""
-"Ein Open-Source-KI-Agent, der Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 und Stripe zusammenliest. Frag, warum sich der CPA geändert hat, und er antwortet plattformübergreifend mit seinen Quellen; wenn die Antwort eine Pause, ein Negativ-Keyword oder eine Budgetänderung ist, schlägt er den Änderungssatz vor und wendet ihn nur an, wenn du ihn freigibst."
-
-#: for-paid-ads.html
-msgid ""
-"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and applies them when you approve. The one over the guardrail waits for you."
-msgstr ""
-"Frag, wo das Budget versickert. Duct bewertet jede Kampagne anhand deines CPA-Ziels, schlägt die Pause, die Negativ-Keywords und die Budgetverschiebung vor und wendet sie an, wenn du sie freigibst. Diejenige über der Leitplanke wartet auf dich."
-
-#: for-paid-ads.html
-msgid "Ask why CPA moved"
-msgstr "Frag, warum sich der CPA geändert hat"
-
-#. meta description
-#. meta og:description
-#: for-paid-ads.html
-msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve."
-msgstr ""
-"Frag, warum der CPA sich bewegt. Duct liest Google Ads, Meta, Apple Search Ads, GA4 und Stripe zusammen, schlägt Pause oder Umschichtung vor, du gibst frei."
-
-#: for-paid-ads.html
-msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
-msgstr ""
-"Frage, warum sich der CPA geändert hat. Duct liest Google Ads, Meta, Apple Search Ads, GA4 und Stripe zusammen, schlägt die Pause oder die Verschiebung vor und wendet sie an, wenn du sie freigibst. Open Source, AGPL."
-
-#: for-paid-ads.html
-msgid "CPA jumped and four platforms each have a theory."
-msgstr "Der CPA ist gesprungen und vier Plattformen haben jeweils eine Theorie."
-
-#: for-paid-ads.html
-msgid "CPA spiked 18% same week"
-msgstr "CPA stieg in derselben Woche um 18 %"
-
-#: for-paid-ads.html
-msgid "CSVs from Google, Meta and Apple, merged by hand on Friday."
-msgstr "CSVs von Google, Meta und Apple, am Freitag manuell zusammengeführt."
-
-#: for-paid-ads.html
-msgid "Connects to the platforms you already run"
-msgstr "Verbindet sich mit den Plattformen, die du bereits nutzt"
-
-#: for-paid-ads.html
-msgid "Does Duct modify anything in my ad accounts?"
-msgstr "Ändert Duct etwas in meinen Werbekonten?"
-
-#: for-paid-ads.html
-msgid "Duct for Paid Ads"
-msgstr "Duct für bezahlte Anzeigen"
-
-#. meta og:title
-#. meta twitter:title
-#: for-paid-ads.html
-msgid "Duct for performance marketers — AI agent for paid ads"
-msgstr "Duct für Performance-Marketer – KI-Agent für bezahlte Anzeigen"
-
-#: for-paid-ads.html
-msgid "Enterprise Media Buyer"
-msgstr "Enterprise Media Buyer"
-
-#: for-paid-ads.html
-msgid "For performance marketers"
-msgstr "Für Performance-Marketer"
-
-#: for-paid-ads.html
-msgid ""
-"Free during beta · No credit card · For performance marketers at 20–200 person companies"
-msgstr ""
-"Kostenlos während der Beta · Keine Kreditkarte · Für Performance-Marketer in Unternehmen mit 20–200 Mitarbeitern"
-
-#: for-paid-ads.html
-msgid "Growth Lead"
-msgstr "Growth Lead"
-
-#: for-paid-ads.html
-msgid ""
-"How is Duct different from building cross-platform ad reports in spreadsheets or dashboards?"
-msgstr ""
-"Wie unterscheidet sich Duct vom Erstellen plattformübergreifender Anzeigenberichte in Tabellen oder Dashboards?"
-
-#: for-paid-ads.html
-msgid "How long does it take to connect my ad platforms to Duct?"
-msgstr "Wie lange dauert es, meine Anzeigenplattformen mit Duct zu verbinden?"
-
-#: for-paid-ads.html
-msgid "How much does Duct for paid ads cost?"
-msgstr "Was kostet Duct für Paid Ads?"
-
-#: for-paid-ads.html
-msgid "It lives in someone’s head until they are on holiday."
-msgstr "Es existiert im Kopf von jemandem, bis diese Person im Urlaub ist."
-
-#: for-paid-ads.html
-msgid ""
-"It reads Ads, GA4 and Stripe together, proposes the pause with the numbers, and applies it when you approve. A budget change over the guardrail stays blocked until you look."
-msgstr ""
-"Es liest Ads, GA4 und Stripe zusammen, schlägt die Pause mit den Zahlen vor und wendet sie an, wenn du sie freigibst. Eine Budgetänderung über der Leitplanke bleibt blockiert, bis du sie überprüfst."
-
-#: for-paid-ads.html
-msgid ""
-"Not unless you approve it. Duct reads your performance data to answer you, and reading needs read-only access alone. When it finds something worth acting on — a wasted-spend search term to add as a negative keyword, a campaign to pause — it proposes the change, shows you every affected item before and after, and applies it only once you approve. Every applied change is logged and reversible where the platform allows it. OAuth tokens are encrypted and stored server-side, and all data in transit is encrypted via TLS."
-msgstr ""
-"Nicht, es sei denn, du gibst es frei. Duct liest deine Performance-Daten, um dir zu antworten, und zum Lesen reicht Lesezugriff. Wenn es etwas findet, das Handlungsbedarf erfordert – ein Suchbegriff mit verschwendeten Ausgaben, der als negatives Keyword hinzugefügt werden soll, eine Kampagne, die pausiert werden soll –, schlägt es die Änderung vor, zeigt dir jeden betroffenen Posten vorher und nachher und wendet sie erst an, wenn du sie freigibst. Jede angewendete Änderung wird protokolliert und ist rückgängig machbar, wo die Plattform dies zulässt. OAuth-Tokens werden verschlüsselt und serverseitig gespeichert, und alle Daten werden bei der Übertragung per TLS verschlüsselt."
-
-#: for-paid-ads.html
-msgid ""
-"OAuth for Google Ads and GA4; a pasted read key for Meta, Apple Search Ads, OpenAI Ads and Stripe. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"OAuth für Google Ads und GA4; ein eingefügter Leseschlüssel für Meta, Apple Search Ads, OpenAI Ads und Stripe. Reporting benötigt nur Lesezugriff; nichts wird manuell exportiert."
-
-#. img alt
-#: for-paid-ads.html
-msgid ""
-"One question and its answer: where the ads budget is leaking, read from Google Ads, GA4 and Stripe, with the campaign and the search terms named"
-msgstr ""
-"Eine Frage und ihre Antwort: wo das Werbebudget versickert, gelesen aus Google Ads, GA4 und Stripe, mit benannter Kampagne und Suchbegriffen"
-
-#: for-paid-ads.html
-msgid ""
-"One question, every platform read together, and an answer that cites which campaign, which cohort, and what to do."
-msgstr ""
-"Eine Frage, jede Plattform zusammen gelesen, und eine Antwort, die angibt, welche Kampagne, welche Kohorte und was zu tun ist."
-
-#. meta twitter:description
-#: for-paid-ads.html
-msgid ""
-"Open-source AI agent for performance marketers: ads, analytics and revenue read together, the shift proposed, applied when you approve."
-msgstr ""
-"Open-Source-KI-Agent für Performance-Marketer: Anzeigen, Analysen und Umsatz zusammen gelesen, die Verschiebung vorgeschlagen, angewendet, wenn du freigibst."
-
-#: for-paid-ads.html
-msgid "Owns paid + organic"
-msgstr "Verantwortlich für Paid + Organic"
-
-#: for-paid-ads.html
-msgid "Pause the campaign that buys churners"
-msgstr "Pausiere die Kampagne, die Abwanderer einkauft"
-
-#: for-paid-ads.html
-msgid ""
-"Pausing a campaign, adding negative keywords, and moving a budget within the guardrail you set for the account. Each arrives as a change set with a preview; destructive changes are flagged, anything over a guardrail is blocked until a person looks, and every applied change can be rolled back."
-msgstr ""
-"Eine Kampagne pausieren, negative Keywords hinzufügen und ein Budget innerhalb der von dir für das Konto festgelegten Leitplanke verschieben. Jeder kommt als Änderungssatz mit einer Vorschau an; destruktive Änderungen werden markiert, alles, was über eine Leitplanke hinausgeht, wird blockiert, bis eine Person es überprüft, und jede angewendete Änderung kann zurückgenommen werden."
-
-#: for-paid-ads.html tools/weekly-brief-template.html
-msgid "Performance Marketer"
-msgstr "Performance-Marketer"
-
-#: for-paid-ads.html
-msgid "ROAS is up and retention is down, in the same week."
-msgstr "ROAS ist gestiegen und die Retention ist gesunken, in derselben Woche."
-
-#: for-paid-ads.html
-msgid "ROAS up 22% this week"
-msgstr "ROAS diese Woche um 22 % gestiegen"
-
-#: for-paid-ads.html
-msgid "Remembers the target and the August call"
-msgstr "Erinnert sich an das Ziel und den August-Anruf"
-
-#: for-paid-ads.html
-msgid "See what your ad spend bought.<0/><1>Move it in the same moment.</1>"
-msgstr ""
-"Sieh, was dein Werbebudget gekauft hat.<0/><1>Verschieb es im selben Moment.</1>"
-
-#: for-paid-ads.html
-msgid ""
-"Targets, decisions and what it learned, on a timeline. The next proposal respects them without being told again."
-msgstr ""
-"Ziele, Entscheidungen und was es gelernt hat, auf einer Zeitleiste. Der nächste Vorschlag respektiert sie, ohne dass es erneut gesagt werden muss."
-
-#: for-paid-ads.html
-msgid "The CPA target changed and the brand campaign was meant to stay untouched."
-msgstr ""
-"Das CPA-Ziel hat sich geändert und die Brand-Kampagne sollte unberührt bleiben."
-
-#: for-paid-ads.html
-msgid "The marketer who owns <0>paid</0> without a data team"
-msgstr "Der Marketer, der <0>Paid</0> ohne ein Datenteam verantwortet"
-
-#: for-paid-ads.html
-msgid ""
-"The signal is in your platforms.<0/>But none of them <1>talk to each other.</1>"
-msgstr ""
-"Das Signal ist in deinen Plattformen.<0/>Aber keine von ihnen <1>spricht miteinander.</1>"
-
-#: for-paid-ads.html
-msgid "Top creative CTR dropped 1.4%"
-msgstr "Top-Creative CTR ist um 1,4 % gesunken"
-
-#: for-paid-ads.html
-msgid "What is Duct for paid ads?"
-msgstr "Was ist Duct für Paid Ads?"
-
-#: for-paid-ads.html
-msgid "What it does for <0>paid.</0>"
-msgstr "Was es für <0>Paid</0> tut."
-
-#: for-paid-ads.html
-msgid "What kind of changes can it make?"
-msgstr "Welche Art von Änderungen kann es vornehmen?"
-
-#: for-paid-ads.html
-msgid "You find out at the end of the quarter, from finance."
-msgstr "Du findest es am Ende des Quartals von der Finanzabteilung heraus."
-
-#: for-paid-ads.html
-msgid ""
-"You're running three platforms, reporting to a founder, and making budget calls without a proper attribution model. You need cross-channel clarity, not another dashboard."
-msgstr ""
-"Du betreibst drei Plattformen, berichtest einem Gründer und triffst Budgetentscheidungen ohne ein richtiges Attributionsmodell. Du brauchst kanalübergreifende Klarheit, kein weiteres Dashboard."
-
-#: for-product-intelligence.html
-msgid "20-200 person SaaS"
-msgstr "20-200 Mitarbeiter SaaS"
-
-#: for-product-intelligence.html
-msgid "32 tickets about onboarding friction"
-msgstr "32 Tickets über Onboarding-Reibung"
-
-#: for-product-intelligence.html
-msgid "<0></0> Product intelligence beta · Free & open source"
-msgstr "<0></0> Produktintelligenz Beta · Kostenlos & Open Source"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/> After Duct</0> Retention drop → support spike → replay friction → release timing. One story, automatically connected."
-msgstr ""
-"<0><1/> Nach Duct</0> Retention-Rückgang → Support-Spitze → Wiedergabe-Reibung → Release-Zeitpunkt. Eine Geschichte, automatisch verbunden."
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> GrowthBook says the rollout hit 100%. HubSpot says confusion continues. Clarity shows users still getting stuck in the same flow."
-msgstr ""
-"<0><1/></0> GrowthBook sagt, der Rollout hat 100 % erreicht. HubSpot sagt, die Verwirrung hält an. Clarity zeigt, dass Benutzer immer noch im selben Flow stecken bleiben."
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> Mixpanel says feature use is steady. Clarity shows users rage-clicking through setup. You do not know which signal deserves priority."
-msgstr ""
-"<0><1/></0> Mixpanel sagt, die Feature-Nutzung ist stabil. Clarity zeigt, dass Benutzer sich wütend durch die Einrichtung klicken. Du weißt nicht, welches Signal Priorität verdient."
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> You spend 3 hours a week manually aggregating data that should take 10 minutes."
-msgstr ""
-"<0><1/></0> Du verbringst 3 Stunden pro Woche damit, Daten manuell zu aggregieren, was 10 Minuten dauern sollte."
-
-#: for-product-intelligence.html
-msgid "A Notion doc nobody re-reads before asking again."
-msgstr "Ein Notion-Dokument, das niemand erneut liest, bevor er wieder fragt."
-
-#: for-product-intelligence.html
-msgid ""
-"A change set with a preview and a guardrail check. It applies when you press Apply, and not before."
-msgstr ""
-"Ein Änderungssatz mit einer Vorschau und einer Leitplankenprüfung. Er wird angewendet, wenn du auf Anwenden drückst, und nicht vorher."
-
-#: for-product-intelligence.html
-msgid "A number moves on Monday and nobody knows why."
-msgstr "Eine Zahl ändert sich am Montag und niemand weiß, warum."
-
-#: for-product-intelligence.html
-msgid ""
-"A short reply in the chat with the finding and the change it proposes, and a brief beside it: the numbers it used, the sources it read, and a checklist of what to do this week. Every number is re-checked by a second agent before it reaches you, and the brief is saved and versioned in the project."
-msgstr ""
-"Eine kurze Antwort im Chat mit dem Befund und der von ihm vorgeschlagenen Änderung, und ein Briefing daneben: die verwendeten Zahlen, die gelesenen Quellen und eine Checkliste für diese Woche. Jede Zahl wird von einem zweiten Agenten überprüft, bevor sie dich erreicht, und das Briefing wird im Projekt gespeichert und versioniert."
-
-#: for-product-intelligence.html
-msgid "A ticket to engineering, or you do it by hand and forget to tell anyone."
-msgstr ""
-"Ein Ticket an die Technik, oder du machst es von Hand und vergisst, es jemandem zu sagen."
-
-#. img alt
-#: for-product-intelligence.html
-msgid ""
-"An insights session: asked why activation dropped after the Android release, the agent names the day, the platform and the screen, proposes two GA4 key events, and writes the activation brief on the right"
-msgstr ""
-"Eine Erkenntnis-Session: Gefragt, warum die Aktivierung nach dem Android-Release gesunken ist, nennt der Agent den Tag, die Plattform und den Bildschirm, schlägt zwei GA4-Key-Events vor und schreibt das Aktivierungs-Briefing auf der rechten Seite."
-
-#: for-product-intelligence.html
-msgid ""
-"An open-source AI agent that reads Mixpanel, Microsoft Clarity, GrowthBook and GA4 together. Ask why activation dropped and it answers with the cause and its sources, proposes a change, applies it when you approve, and remembers the decision for next time."
-msgstr ""
-"Ein Open-Source-KI-Agent, der Mixpanel, Microsoft Clarity, GrowthBook und GA4 zusammen liest. Frag, warum die Aktivierung gesunken ist, und er antwortet mit der Ursache und ihren Quellen, schlägt eine Änderung vor, wendet sie an, wenn du sie freigibst, und merkt sich die Entscheidung für das nächste Mal."
-
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads GA4, Clarity and Stripe either side of the release, names the screen, and proposes what to track so next week’s brief can prove the fix."
-msgstr ""
-"Frage, warum die Aktivierung gesunken ist. Duct liest GA4, Clarity und Stripe beidseitig des Releases, nennt den Bildschirm und schlägt vor, was getrackt werden soll, damit das Briefing der nächsten Woche die Lösung beweisen kann."
-
-#. meta description
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, its sources and the change it proposes."
-msgstr ""
-"Frag, warum die Aktivierung fiel. Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen und antwortet mit Ursache, Quellen und der vorgeschlagenen Änderung."
-
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
-msgstr ""
-"Frage, warum die Aktivierung gesunken ist. Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen und antwortet mit der Ursache, den Quellen und der vorgeschlagenen Änderung. Open Source, AGPL."
-
-#. meta og:description
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the fix it proposes."
-msgstr ""
-"Frage, warum die Aktivierung gesunken ist. Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen und antwortet mit der Ursache, den Quellen und der von ihm vorgeschlagenen Lösung."
-
-#: for-product-intelligence.html
-msgid "Does Duct for product intelligence cost anything?"
-msgstr "Kostet Duct für Produktintelligenz etwas?"
-
-#: for-product-intelligence.html
-msgid "Duct for Product Intelligence"
-msgstr "Duct für Produktintelligenz"
-
-#. meta og:title
-#. meta twitter:title
-#: for-product-intelligence.html
-msgid "Duct for product teams — AI agent for product intelligence"
-msgstr "Duct für Produktteams – KI-Agent für Produktintelligenz"
-
-#: for-product-intelligence.html
-msgid ""
-"Duct reads Mixpanel, Clarity, GrowthBook and GA4 together, names the cause with its sources, and proposes the change. Nothing is applied until you approve it."
-msgstr ""
-"Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen, nennt die Ursache mit ihren Quellen und schlägt die Änderung vor. Nichts wird angewendet, bevor du es freigibst."
-
-#: for-product-intelligence.html
-msgid "Enterprise Data Team"
-msgstr "Enterprise Data Team"
-
-#: for-product-intelligence.html
-msgid "For product teams"
-msgstr "Für Produktteams"
-
-#: for-product-intelligence.html
-msgid "Founding PM"
-msgstr "Gründungs-PM"
-
-#: for-product-intelligence.html
-msgid "Free during beta · No credit card · For PMs at 20-200 person companies"
-msgstr ""
-"Kostenlos während der Beta · Keine Kreditkarte · Für PMs in Unternehmen mit 20-200 Mitarbeitern"
-
-#: for-product-intelligence.html
-msgid ""
-"GA4 and Google Ads connect with OAuth in one click. Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat take a key you paste once. About ten minutes for the whole stack, then ask why the number moved."
-msgstr ""
-"GA4 und Google Ads verbinden sich mit OAuth in einem Klick. Mixpanel, Clarity, GrowthBook, Stripe und RevenueCat benötigen einen Schlüssel, den du einmal einfügst. Etwa zehn Minuten für den gesamten Stack, dann frag, warum sich die Zahl geändert hat."
-
-#: for-product-intelligence.html tools/weekly-brief-template.html
-msgid "Growth PM"
-msgstr "Growth PM"
-
-#: for-product-intelligence.html
-msgid "How is Duct different from using Mixpanel dashboards directly?"
-msgstr ""
-"Wie unterscheidet sich Duct von der direkten Nutzung von Mixpanel-Dashboards?"
-
-#: for-product-intelligence.html
-msgid "Is my product data safe with Duct?"
-msgstr "Sind meine Produktdaten bei Duct sicher?"
-
-#: for-product-intelligence.html
-msgid ""
-"It reads all of them for the one question and answers with the cause, the sources, and the change it proposes."
-msgstr ""
-"Es liest alle für die eine Frage und antwortet mit der Ursache, den Quellen und der vorgeschlagenen Änderung."
-
-#: for-product-intelligence.html
-msgid ""
-"Mixpanel knows the funnel. It does not know what the session looked like, whether the experiment was on, or whether the account paid. Duct reads Mixpanel, Clarity, GrowthBook and Stripe together and names the cause, so what to ship next is a decision, not a hunch."
-msgstr ""
-"Mixpanel kennt den Funnel. Es weiß nicht, wie die Session aussah, ob das Experiment lief oder ob der Account bezahlt hat. Duct liest Mixpanel, Clarity, GrowthBook und Stripe zusammen und nennt die Ursache, damit das, was du als Nächstes auslieferst, eine Entscheidung ist und kein Bauchgefühl."
-
-#: for-product-intelligence.html
-msgid "Next week’s question depends on last week’s call."
-msgstr "Die Frage der nächsten Woche hängt vom Anruf der letzten Woche ab."
-
-#: for-product-intelligence.html
-msgid ""
-"OAuth for GA4; a pasted read key for Mixpanel, Clarity and GrowthBook. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"OAuth für GA4; ein eingefügter Leseschlüssel für Mixpanel, Clarity und GrowthBook. Reporting benötigt nur Lesezugriff; nichts wird manuell exportiert."
-
-#: for-product-intelligence.html
-msgid "Onboarding fix — rolled out Tuesday"
-msgstr "Onboarding-Korrektur — am Dienstag ausgerollt"
-
-#. img alt
-#: for-product-intelligence.html
-msgid ""
-"One question and its answer: why activation dropped, read from GA4, Clarity and Stripe, naming the day, the platform and the screen"
-msgstr ""
-"Eine Frage und ihre Antwort: warum die Aktivierung sank, gelesen aus GA4, Clarity und Stripe, mit Nennung des Tages, der Plattform und des Bildschirms"
-
-#. meta twitter:description
-#: for-product-intelligence.html
-msgid ""
-"Open-source AI agent for product teams: Mixpanel, Clarity, GrowthBook and GA4 read together, the cause named, the fix proposed."
-msgstr ""
-"Open-Source AI-Agent für Produktteams: Mixpanel, Clarity, GrowthBook und GA4 zusammen gelesen, die Ursache benannt, die Korrektur vorgeschlagen."
-
-#: for-product-intelligence.html
-msgid "Product Marketer"
-msgstr "Produkt-Marketer"
-
-#: for-product-intelligence.html
-msgid "Remembers the decision"
-msgstr "Erinnert sich an die Entscheidung"
-
-#: for-product-intelligence.html
-msgid "Replay shows 41% of users stall on teammate invite"
-msgstr "Replay zeigt, dass 41 % der Nutzer bei der Teameinladung hängen bleiben."
-
-#: for-product-intelligence.html
-msgid "Retention dropped 4% this week"
-msgstr "Die Retention sank diese Woche um 4 %."
-
-#: for-product-intelligence.html
-msgid "See why the number moved.<0/><1>Fix it before the standup.</1>"
-msgstr "Sieh, warum sich die Zahl bewegt hat.<0/><1>Behebe es vor dem Standup.</1>"
-
-#: for-product-intelligence.html
-msgid ""
-"Targets, decisions and what it learned, on a timeline you can correct. The next answer starts from there."
-msgstr ""
-"Ziele, Entscheidungen und was es gelernt hat, auf einer Zeitachse, die du korrigieren kannst. Die nächste Antwort beginnt dort."
-
-#: for-product-intelligence.html
-msgid "The PM who owns <0>growth</0> without a data team"
-msgstr "Der PM, der <0>Growth</0> verantwortet, ohne ein Datenteam zu haben."
-
-#: for-product-intelligence.html
-msgid ""
-"The answer is already in your tools.<0/>But no one is <1>connecting the dots.</1>"
-msgstr ""
-"Die Antwort steckt bereits in deinen Tools.<0/>Aber niemand <1>verbindet die Punkte.</1>"
-
-#: for-product-intelligence.html
-msgid "The answer is “mark that GA4 event” or “pause that campaign”."
-msgstr ""
-"Die Antwort ist „dieses GA4-Ereignis markieren“ oder „diese Kampagne pausieren“."
-
-#: for-product-intelligence.html
-msgid "Three hours across Mixpanel, Clarity and GrowthBook, still a guess."
-msgstr ""
-"Drei Stunden in Mixpanel, Clarity und GrowthBook, und immer noch eine Vermutung."
-
-#: for-product-intelligence.html
-msgid "Tracking feature launches"
-msgstr "Feature-Launches verfolgen"
-
-#: for-product-intelligence.html
-msgid "What does an answer actually look like?"
-msgstr "Wie sieht eine Antwort eigentlich aus?"
-
-#: for-product-intelligence.html
-msgid "What is Duct for product intelligence?"
-msgstr "Was ist Duct für Produktintelligenz?"
-
-#: for-product-intelligence.html
-msgid "What it does <0>for a PM.</0>"
-msgstr "Was es <0>für einen PM</0> tut."
-
-#: for-product-intelligence.html
-msgid "What tools does Duct connect to, and how hard is setup?"
-msgstr ""
-"Mit welchen Tools verbindet sich Duct, und wie schwierig ist die Einrichtung?"
-
-#: for-product-intelligence.html
-msgid "Why did activation drop?"
-msgstr "Warum sank die Aktivierung?"
-
-#: for-product-intelligence.html
-msgid ""
-"You don't have analysts to lean on. You don't have time for SQL. You need the full picture, fast — and you need it to be right."
-msgstr ""
-"Du hast keine Analysten, auf die du dich stützen kannst. Du hast keine Zeit für SQL. Du brauchst schnell das Gesamtbild — und es muss stimmen."
-
-#: for-product-intelligence.html
-msgid ""
-"Your data is encrypted in transit via TLS, and OAuth tokens are encrypted at rest and never exposed to the browser. Duct reads your tools to answer you and changes nothing in them unless you approve a specific change first. Access is scoped to the project members you invite, and you can disconnect a source or delete your data at any time."
-msgstr ""
-"Deine Daten werden während der Übertragung via TLS verschlüsselt, und OAuth-Tokens werden im Ruhezustand verschlüsselt und niemals dem Browser zugänglich gemacht. Duct liest deine Tools, um dir zu antworten, und ändert nichts daran, es sei denn, du gibst zuerst eine bestimmte Änderung frei. Der Zugriff ist auf die Projektmitglieder beschränkt, die du einlädst, und du kannst eine Quelle jederzeit trennen oder deine Daten löschen."
 
 #: index.html
 msgid "$1,500 goes in every month. <0>Some of it never arrives.</0>"
@@ -8023,20 +7062,8 @@ msgid "Marketing ROI Calculator"
 msgstr "Marketing-ROI-Rechner"
 
 #: partials/footer-expanded.html
-msgid "Organic Growth"
-msgstr "Organisches Wachstum"
-
-#: partials/footer-expanded.html
-msgid "Paid Ads Intelligence"
-msgstr "Paid-Ads-Analyse"
-
-#: partials/footer-expanded.html
 msgid "Product"
 msgstr "Produkt"
-
-#: partials/footer-expanded.html
-msgid "Product Intelligence"
-msgstr "Produktanalyse"
 
 #. div aria-label
 #: partials/footer-expanded.html tools/index.html tools/roas-calculator.html
@@ -8061,10 +7088,6 @@ msgid "UTM Builder"
 msgstr "UTM-Builder"
 
 #: partials/footer-expanded.html
-msgid "Use Cases"
-msgstr "Anwendungsfälle"
-
-#: partials/footer-expanded.html
 msgid "X / Twitter"
 msgstr "X / Twitter"
 
@@ -8075,42 +7098,6 @@ msgstr "Deine MCP-Server in Duct"
 #: partials/footer-expanded.html
 msgid "© 2026 Alleviate Lab · Spain · Built in the open by <0>Shirish Kadam</0>."
 msgstr "© 2026 Alleviate Lab · Spanien · Offen entwickelt von <0>Shirish Kadam</0>."
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Customer Success</3><4>Early churn & health score signals</4></2> <5>Soon</5>"
-msgstr ""
-"<0><1/></0> <2><3>Kundenerfolg</3><4>Frühe Abwanderungs- & Health-Score-Signale</4></2> <5>Bald</5>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>E-commerce / DTC</3><4>ROAS, LTV & retention synthesis</4></2> <5>Soon</5>"
-msgstr ""
-"<0><1/></0> <2><3>E-Commerce / DTC</3><4>ROAS, LTV & Retention zusammengeführt</4></2> <5>Bald</5>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>PMs & growth teams</3><4>Why did signups drop? Read across analytics, ads and revenue</4></2>"
-msgstr ""
-"<0><1/></0> <2><3>PMs & Growth-Teams</3><4>Warum sind die Anmeldungen gesunken? Analytics, Anzeigen und Umsatz zusammen auswerten</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Performance marketers</3><4>Spend against retention and revenue, not ROAS alone</4></2>"
-msgstr ""
-"<0><1/></0> <2><3>Performance-Marketer</3><4>Ausgaben im Verhältnis zu Retention und Umsatz, nicht nur ROAS</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>SEO & content teams</3><4>Search Console, GA4 and the audit, in one place</4></2>"
-msgstr ""
-"<0><1/></0> <2><3>SEO- & Content-Teams</3><4>Search Console, GA4 und das Audit, an einem Ort</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline & revenue intelligence</4></2> <5>Soon</5>"
-msgstr ""
-"<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline- & Umsatzanalyse</4></2> <5>Bald</5>"
 
 #: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "<0>CPC Calculator</0><1>Cost per click from spend and volume</1>"
@@ -8159,14 +7146,14 @@ msgstr "Herunterladen →"
 msgid "Duct on GitHub"
 msgstr "Duct auf GitHub"
 
+#: partials/nav-blog.html partials/nav-changelog.html
+msgid "How it works"
+msgstr "So funktioniert's"
+
 #. nav aria-label
 #: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
 msgid "Main navigation"
 msgstr "Hauptnavigation"
-
-#: partials/nav-blog.html partials/nav-changelog.html
-msgid "Solutions"
-msgstr "Lösungen"
 
 #: partials/nav-blog.html
 msgid "blog"
@@ -8175,10 +7162,6 @@ msgstr "Blog"
 #: partials/nav-changelog.html
 msgid "changelog"
 msgstr "Änderungsprotokoll"
-
-#: partials/nav-home.html
-msgid "Use cases"
-msgstr "Anwendungsfälle"
 
 #: partials/nav-seo-audit.html
 msgid "How Duct works"
@@ -10834,6 +9817,13 @@ msgstr "<0></0> Kostenloses Tool · Keine Anmeldung erforderlich"
 msgid "Also free"
 msgstr "Auch kostenlos"
 
+#. img alt
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+msgid ""
+"An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
+msgstr ""
+"Eine Erkenntnis-Session: gefragt, wo das Werbebudget versickert, der Agent bewertet jede Kampagne anhand des CPA-Ziels, schlägt eine Pause, zwei Negativ-Keywords und eine Budgeterhöhung vor und schreibt das Ausgaben-Briefing auf der rechten Seite"
+
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
 msgid ""
 "Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and waits for your yes."
@@ -12760,6 +11750,10 @@ msgid ""
 msgstr ""
 "Kostenloser Generator für wöchentliche Marketing-Briefings. Wähle Rolle und Tool-Stack und erhalte in Sekunden eine passende Wochen-Report-Vorlage. Ohne Anmeldung."
 
+#: tools/weekly-brief-template.html
+msgid "Frequently asked <0>questions</0>"
+msgstr "Häufig gestellte <0>Fragen</0>"
+
 #. meta twitter:description
 #: tools/weekly-brief-template.html
 msgid ""
@@ -12788,6 +11782,10 @@ msgid ""
 "Ground your brief in real benchmarks—then automate the weekly synthesis. These calculators use the same in-browser, privacy-first model as this template."
 msgstr ""
 "Verankere dein Briefing in echten Benchmarks – und automatisiere dann die wöchentliche Synthese. Diese Rechner verwenden dasselbe browserinterne, datenschutzfreundliche Modell wie diese Vorlage."
+
+#: tools/weekly-brief-template.html
+msgid "Growth PM"
+msgstr "Growth PM"
 
 #: tools/weekly-brief-template.html
 msgid "How long does a weekly marketing brief take to write?"
@@ -12845,6 +11843,10 @@ msgstr "Organischer Traffic, Keyword-Rankings, Content-Performance"
 #: tools/weekly-brief-template.html
 msgid "Paid acquisition, ROAS, CAC, pipeline from paid channels"
 msgstr "Bezahlte Akquise, ROAS, CAC, Pipeline aus bezahlten Kanälen"
+
+#: tools/weekly-brief-template.html
+msgid "Performance Marketer"
+msgstr "Performance-Marketer"
 
 #: tools/weekly-brief-template.html
 msgid "Product-led growth, activation, retention, feature adoption"
@@ -12977,6 +11979,802 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid "\"ai interior design\" — position 14, rising"
+#~ msgstr "\"ai interior design\" — Position 14, steigend"
+
+#~ msgid "12 fixes"
+#~ msgstr "12 Korrekturen"
+
+#~ msgid "20–200 person SaaS"
+#~ msgstr "SaaS für 20–200 Personen"
+
+#~ msgid "41% of visitors to that page rage-click the CTA"
+#~ msgstr "41 % der Besucher dieser Seite klicken wütend auf den CTA"
+
+#~ msgid "500+ with dedicated analysts"
+#~ msgstr "500+ mit dedizierten Analysten"
+
+#~ msgid "<0></0> Organic growth beta · Free & open source"
+#~ msgstr "<0></0> Organic Growth Beta · Kostenlos & Open Source"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Rising keyword → low-KD gap → missing content → conversion drop. One story, automatically connected."
+#~ msgstr ""
+#~ "<0><1/> Nach Duct</0> Steigendes Keyword → niedrige KD-Lücke → fehlender Inhalt → Conversion-Rückgang. Eine Geschichte, automatisch verbunden."
+
+#~ msgid ""
+#~ "<0><1/></0> Search Console flagged a query climbing into positions 4–8 three weeks ago. Nothing in the content calendar knows."
+#~ msgstr ""
+#~ "<0><1/></0> Die Search Console hat vor drei Wochen eine Abfrage gemeldet, die in die Positionen 4–8 aufstieg. Im Content-Kalender weiß davon niemand."
+
+#~ msgid ""
+#~ "<0><1/></0> Search Console shows impressions up. GA4 says trial signups are flat. You don't know which content is actually converting."
+#~ msgstr ""
+#~ "<0><1/></0> Die Search Console zeigt steigende Impressionen. GA4 sagt, dass die Testanmeldungen stagnieren. Du weißt nicht, welcher Inhalt tatsächlich konvertiert."
+
+#~ msgid ""
+#~ "<0><1/></0> You spend Monday mornings pulling rank data, session stats and content metrics by hand, just to decide what to work on."
+#~ msgstr ""
+#~ "<0><1/></0> Du verbringst Montagmorgen damit, Rangdaten, Sitzungsstatistiken und Inhaltsmetriken von Hand zusammenzuziehen, nur um zu entscheiden, woran du arbeiten sollst."
+
+#~ msgid "<0>High</0>63 images without alt text"
+#~ msgstr "<0>Hoch</0>63 Bilder ohne Alt-Text"
+
+#~ msgid "<0>High</0>Duplicate titles on 14 pages"
+#~ msgstr "<0>Hoch</0>Doppelte Titel auf 14 Seiten"
+
+#~ msgid "<0>Medium</0>No canonical on tagged URLs"
+#~ msgstr "<0>Mittel</0>Kein Canonical auf getaggten URLs"
+
+#~ msgid "A doc, a design tool, and five upload boxes."
+#~ msgstr "Ein Dokument, ein Design-Tool und fünf Upload-Boxen."
+
+#~ msgid "A paid crawler, a spreadsheet, a consultant."
+#~ msgstr "Ein bezahlter Crawler, eine Tabelle, ein Berater."
+
+#~ msgid "A site needs a look before the next sprint."
+#~ msgstr "Eine Website braucht einen Blick vor dem nächsten Sprint."
+
+#~ msgid "A week of content on a board"
+#~ msgstr "Eine Woche Inhalt auf einem Board"
+
+#. img alt
+#~ msgid "A week of posts on a board: two published, one drafted, two planned"
+#~ msgstr ""
+#~ "Eine Woche Beiträge auf einem Board: zwei veröffentlicht, einer als Entwurf, zwei geplant"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Google Search Console, GA4, Tag Manager, Microsoft Clarity and Mixpanel together. Ask which content is converting and it answers with the pages to update and the queries to target; a free SEO audit runs on any URL without an account; and Content Studio plans, drafts and publishes the week's posts."
+#~ msgstr ""
+#~ "Ein Open-Source-KI-Agent, der Google Search Console, GA4, Tag Manager, Microsoft Clarity und Mixpanel zusammenliest. Frage, welcher Inhalt konvertiert, und er antwortet mit den zu aktualisierenden Seiten und den zu zielenden Suchanfragen; ein kostenloses SEO-Audit läuft auf jeder URL ohne Konto; und Content Studio plant, entwirft und veröffentlicht die Beiträge der Woche."
+
+#~ msgid "Approve the change"
+#~ msgstr "Änderung freigeben"
+
+#~ msgid "Ask the question"
+#~ msgstr "Frage stellen"
+
+#. meta description
+#. meta og:description
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board."
+#~ msgstr ""
+#~ "Frag, welcher Inhalt konvertiert. Duct liest Search Console, GA4 und Clarity zusammen, auditiert jede URL gratis und plant die Woche auf einem Board."
+
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
+#~ msgstr ""
+#~ "Frage, welcher Inhalt konvertiert. Duct liest Search Console, GA4 und Clarity zusammen, prüft jede URL kostenlos und plant die Beiträge der Woche auf einem Board. Open Source, AGPL."
+
+#~ msgid "Blog → trial CVR dropped to 1.4% this month"
+#~ msgstr "Blog → Test-CVR sank diesen Monat auf 1,4 %"
+
+#~ msgid "Connect your stack"
+#~ msgstr "Verbinde deinen Stack"
+
+#~ msgid "Connect. Ask. <0>Approve.</0>"
+#~ msgstr "Verbinden. Fragen. <0>Freigeben.</0>"
+
+#~ msgid "Connects to the tools you already use"
+#~ msgstr "Verbindet sich mit den Tools, die du bereits nutzt"
+
+#~ msgid "Content Strategist"
+#~ msgstr "Content-Stratege"
+
+#. img alt
+#~ msgid ""
+#~ "Content Studio drafting a carousel: the agent's progress and its note on the left, the first slide rendered on the right with the approve button under it"
+#~ msgstr ""
+#~ "Content Studio entwirft ein Karussell: der Fortschritt des Agenten und seine Notiz links, die erste Folie rechts gerendert mit dem Freigabe-Button darunter"
+
+#~ msgid ""
+#~ "Content Studio drafts the post from the plan, renders the first slide so you can see the look, and waits for a yes before it makes the rest."
+#~ msgstr ""
+#~ "Content Studio entwirft den Beitrag aus dem Plan, rendert die erste Folie, damit du das Aussehen sehen kannst, und wartet auf ein Ja, bevor es den Rest erstellt."
+
+#~ msgid ""
+#~ "Content Studio plans the week on a board, drafts each post with its slides, and publishes to nine networks. The numbers come back to the card."
+#~ msgstr ""
+#~ "Content Studio plant die Woche auf einem Board, entwirft jeden Beitrag mit seinen Folien und veröffentlicht auf neun Netzwerken. Die Zahlen kommen auf die Karte zurück."
+
+#~ msgid "Does Duct store my SEO data or share it with third parties?"
+#~ msgstr "Speichert Duct meine SEO-Daten oder teilt sie mit Dritten?"
+
+#~ msgid "Duct for Organic Growth"
+#~ msgstr "Duct für organisches Wachstum"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct for SEO and content teams — AI agent for organic growth"
+#~ msgstr "Duct für SEO- und Content-Teams – KI-Agent für organisches Wachstum"
+
+#~ msgid ""
+#~ "Duct reads Search Console, GA4 and Clarity together, names the pages to update and the queries to target, audits any URL for free, and plans the week’s posts on a board."
+#~ msgstr ""
+#~ "Duct liest Search Console, GA4 und Clarity zusammen, nennt die Seiten, die du aktualisieren solltest, und die Suchanfragen, auf die du zielen solltest, auditiert jede URL kostenlos und plant die Beiträge der Woche auf einem Board."
+
+#~ msgid ""
+#~ "Duct stores the reports it generates for you and the data needed to produce them, so briefs stay comparable week to week. It never sells your data or shares it with third parties for their own purposes. Data in transit is encrypted via TLS, OAuth tokens are encrypted at rest and never exposed to the browser, and you can delete your data at any time."
+#~ msgstr ""
+#~ "Duct speichert die Berichte, die es für dich generiert, und die Daten, die zu ihrer Erstellung benötigt werden, damit Briefings Woche für Woche vergleichbar bleiben. Es verkauft deine Daten niemals oder teilt sie zu eigenen Zwecken mit Dritten. Daten während der Übertragung werden über TLS verschlüsselt, OAuth-Tokens werden im Ruhezustand verschlüsselt und niemals dem Browser ausgesetzt, und du kannst deine Daten jederzeit löschen."
+
+#~ msgid "Enterprise SEO Team"
+#~ msgstr "Enterprise SEO-Team"
+
+#~ msgid "For SEO and content teams"
+#~ msgstr "Für SEO- und Content-Teams"
+
+#~ msgid "Founding Marketer"
+#~ msgstr "Gründungs-Marketer"
+
+#~ msgid ""
+#~ "Free during beta · No credit card · For growth teams at 20–200 person companies"
+#~ msgstr ""
+#~ "Kostenlos während der Beta · Keine Kreditkarte · Für Wachstumsteams in Unternehmen mit 20–200 Mitarbeitern"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+#~ msgstr ""
+#~ "Immer kostenlos mit deinen eigenen Schlüsseln. Duct ist AGPL-lizenziert: Du bezahlst deinen Modell-Anbieter direkt oder meldest dich mit dem ChatGPT-Plan an, den du bereits hast. Ein kostenpflichtiger Plan bündelt später die Modelle für Teams, die lieber keine Schlüssel halten möchten; nichts, was heute offen ist, wird dahinter verschoben. <0>Was Geld kosten wird</0> ist auf der Open-Source-Seite aufgeführt."
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+#~ msgstr ""
+#~ "Immer kostenlos mit deinen eigenen Schlüsseln. Duct ist AGPL-lizenziert: Du bezahlst deinen Modellanbieter direkt oder meldest dich mit deinem bestehenden ChatGPT-Plan an. Ein kostenpflichtiger Plan bündelt später die Modelle für Teams, die lieber keine Schlüssel halten; nichts, was heute offen ist, wird dahinter verschoben. Was Geld kosten wird, ist auf der Open-Source-Seite aufgeführt."
+
+#~ msgid "Great fit"
+#~ msgstr "Passt hervorragend"
+
+#~ msgid "Growth Marketer"
+#~ msgstr "Growth Marketer"
+
+#~ msgid "How does Duct connect to my SEO and content tools?"
+#~ msgstr "Wie verbindet sich Duct mit meinen SEO- und Content-Tools?"
+
+#~ msgid "How is Duct different from using Search Console directly?"
+#~ msgstr "Wie unterscheidet sich Duct von der direkten Nutzung der Search Console?"
+
+#~ msgid "HubSpot (content)"
+#~ msgstr "HubSpot (Inhalt)"
+
+#~ msgid ""
+#~ "It reads Search Console, GA4 and Clarity together and answers which cluster earns trials, with the pages to update first."
+#~ msgstr ""
+#~ "Es liest Search Console, GA4 und Clarity zusammen und beantwortet, welcher Cluster Testversionen generiert, mit den zuerst zu aktualisierenden Seiten."
+
+#~ msgid "Not yet"
+#~ msgstr "Noch nicht"
+
+#~ msgid ""
+#~ "OAuth for Search Console, GA4 and Tag Manager; a pasted read key for Clarity and Mixpanel. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "OAuth für Search Console, GA4 und Tag Manager; ein eingefügter Leseschlüssel für Clarity und Mixpanel. Reporting benötigt nur Lesezugriff; nichts wird manuell exportiert."
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: which content converts, read from Search Console, GA4 and Clarity, with the pages to update first"
+#~ msgstr ""
+#~ "Eine Frage und ihre Antwort: welcher Inhalt konvertiert, gelesen aus Search Console, GA4 und Clarity, mit den zuerst zu aktualisierenden Seiten"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for SEO and content teams: Search Console, GA4 and Clarity read together, a free audit, a content plan."
+#~ msgstr ""
+#~ "Open-Source AI-Agent für SEO- und Content-Teams: Search Console, GA4 und Clarity zusammen gelesen, ein kostenloses Audit, ein Content-Plan."
+
+#~ msgid "Owns SEO + content pipeline"
+#~ msgstr "Verantwortlich für SEO + Content-Pipeline"
+
+#~ msgid ""
+#~ "Pages losing rankings and the query they lost, clusters that earn trials versus clusters that only earn traffic, technical fixes from the audit in priority order, and the posts worth making next. Each one names its sources, and when the action is a change in a connected tool, it arrives as a change set you approve."
+#~ msgstr ""
+#~ "Seiten, die Rankings verlieren und die verlorene Suchanfrage, Cluster, die Testversionen generieren, versus Cluster, die nur Traffic generieren, technische Korrekturen aus dem Audit in Prioritätsreihenfolge und die Beiträge, die als Nächstes erstellt werden sollten. Jede Aktion nennt ihre Quellen, und wenn die Aktion eine Änderung in einem verbundenen Tool ist, kommt sie als Änderungssatz an, den du freigibst."
+
+#~ msgid ""
+#~ "Paste the URL. No account. The fixes come back in priority order, with the page each one lives on."
+#~ msgstr ""
+#~ "URL einfügen. Kein Konto. Die Korrekturen kommen in Prioritätsreihenfolge zurück, mit der Seite, auf der jede zu finden ist."
+
+#~ msgid "Perfect fit"
+#~ msgstr "Perfekte Passung"
+
+#~ msgid "Q1 plan — none of these queries covered"
+#~ msgstr "Q1-Plan — keine dieser Suchanfragen abgedeckt"
+
+#~ msgid ""
+#~ "Search Console knows the query and the position. It does not know whether the click became a trial. Duct reads Search Console, GA4, Clarity and Mixpanel together, so you get the pages to update and the queries to target, ranked by what they earn rather than where they rank."
+#~ msgstr ""
+#~ "Die Search Console kennt die Suchanfrage und die Position. Sie weiß nicht, ob aus dem Klick eine Testphase wurde. Duct liest Search Console, GA4, Clarity und Mixpanel zusammen, damit du die Seiten zum Aktualisieren und die Suchanfragen zum Zielen bekommst, sortiert nach dem, was sie einbringen, nicht nach ihrem Ranking."
+
+#~ msgid "Search Console says impressions are up. GA4 says trials are flat."
+#~ msgstr ""
+#~ "Search Console meldet mehr Impressionen. GA4 meldet gleichbleibende Testversionen."
+
+#~ msgid ""
+#~ "Search Console, GA4 and Tag Manager connect with OAuth in one click. Clarity, Mixpanel and Stripe take a key you paste once. About ten minutes for the whole stack, then ask which content converts. The free audit needs nothing connected at all."
+#~ msgstr ""
+#~ "Search Console, GA4 und Tag Manager verbinden sich mit OAuth in einem Klick. Clarity, Mixpanel und Stripe benötigen einen Schlüssel, den du einmal einfügst. Etwa zehn Minuten für den gesamten Stack, dann frag, welcher Inhalt konvertiert. Das kostenlose Audit benötigt überhaupt nichts Verbundenes."
+
+#~ msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
+#~ msgstr ""
+#~ "Sieh, welcher Content wirklich konvertiert.<0/><1>Behebe es in einem Rutsch.</1>"
+
+#~ msgid "Star on GitHub"
+#~ msgstr "Auf GitHub einen Stern geben"
+
+#~ msgid "That's me — download Duct ↓"
+#~ msgstr "Das bin ich — Duct herunterladen ↓"
+
+#~ msgid "The Problem"
+#~ msgstr "Das Problem"
+
+#~ msgid "The growth lead who owns <0>organic</0> without a dedicated SEO team"
+#~ msgstr ""
+#~ "Der Growth Lead, der <0>organisches Wachstum</0> verantwortet, ohne ein dediziertes SEO-Team"
+
+#~ msgid "The week’s posts are due and the plan is in three places."
+#~ msgstr "Die Beiträge der Woche sind fällig und der Plan ist an drei Stellen."
+
+#~ msgid "Today"
+#~ msgstr "Heute"
+
+#~ msgid "Two exports, a pivot table, and a guess about which cluster to feed."
+#~ msgstr ""
+#~ "Zwei Exporte, eine Pivot-Tabelle und eine Vermutung, welchen Cluster man füttern soll."
+
+#~ msgid ""
+#~ "Type it the way you would ask a colleague. Duct reads every connected tool for it, shows the sources, and a second agent re-checks the numbers before you see them."
+#~ msgstr ""
+#~ "Gib es so ein, wie du einen Kollegen fragen würdest. Duct liest jedes verbundene Tool dafür, zeigt die Quellen, und ein zweiter Agent überprüft die Zahlen erneut, bevor du sie siehst."
+
+#~ msgid "Wearing many hats"
+#~ msgstr "Viele Hüte tragen"
+
+#~ msgid "What does Duct for organic growth cost?"
+#~ msgstr "Was kostet Duct für organisches Wachstum?"
+
+#~ msgid "What is Duct for organic growth?"
+#~ msgstr "Was ist Duct für organisches Wachstum?"
+
+#~ msgid "What it does"
+#~ msgstr "Was es tut"
+
+#~ msgid "What it does for <0>organic.</0>"
+#~ msgstr "Was es für <0>organisches Wachstum</0> tut."
+
+#~ msgid "What kind of actions does Duct recommend?"
+#~ msgstr "Welche Art von Aktionen empfiehlt Duct?"
+
+#~ msgid "When"
+#~ msgstr "Wann"
+
+#~ msgid ""
+#~ "When the answer is a change, it arrives as a change set with a preview and a guardrail check. Apply it, or don’t. It remembers either way."
+#~ msgstr ""
+#~ "Wenn die Antwort eine Änderung ist, kommt sie als Änderungssatz mit einer Vorschau und einer Schutzprüfung an. Wende sie an, oder nicht. Es merkt es sich so oder so."
+
+#~ msgid "Which content actually converts?"
+#~ msgstr "Welcher Inhalt konvertiert tatsächlich?"
+
+#~ msgid "Who It's For"
+#~ msgstr "Für wen es ist"
+
+#~ msgid "With Duct"
+#~ msgstr "Mit Duct"
+
+#~ msgid ""
+#~ "You don't have a content ops team. You don't have time for weekly rank reports. You need the full organic picture, fast — and you need it to tell you what to do next."
+#~ msgstr ""
+#~ "Du hast kein Content-Ops-Team. Du hast keine Zeit für wöchentliche Ranking-Berichte. Du brauchst das vollständige organische Bild, schnell — und du brauchst es, um dir zu sagen, was als Nächstes zu tun ist."
+
+#~ msgid ""
+#~ "You have content, rankings, and traffic data.<0/>But no one is turning it into <1>weekly decisions.</1>"
+#~ msgstr ""
+#~ "Du hast Inhalte, Rankings und Traffic-Daten.<0/>Aber niemand verwandelt sie in <1>wöchentliche Entscheidungen.</1>"
+
+#~ msgid "no connection"
+#~ msgstr "keine Verbindung"
+
+#~ msgid "yoursite.com"
+#~ msgstr "yoursite.com"
+
+#~ msgid "3 deals closed from paid this week"
+#~ msgstr "3 Deals diese Woche durch Paid Ads abgeschlossen"
+
+#~ msgid "500+ with dedicated agency"
+#~ msgstr "500+ mit spezialisierter Agentur"
+
+#~ msgid "<0></0> Paid ads beta · Free & open source"
+#~ msgstr "<0></0> Paid Ads Beta · Kostenlos & Open Source"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Meta CPA spike was audience overlap with Google — excluding existing Google converters cut Meta CPA by 24%."
+#~ msgstr ""
+#~ "<0><1/> Nach Duct</0> Der Meta CPA-Anstieg war auf Zielgruppenüberschneidungen mit Google zurückzuführen – der Ausschluss bestehender Google-Konverter senkte den Meta CPA um 24 %."
+
+#~ msgid ""
+#~ "<0><1/></0> A campaign that crushed it last month is tanking now. You don't know if it's the creative, the audience, or the algorithm."
+#~ msgstr ""
+#~ "<0><1/></0> Eine Kampagne, die letzten Monat super lief, bricht jetzt ein. Du weißt nicht, ob es am Creative, der Zielgruppe oder dem Algorithmus liegt."
+
+#~ msgid ""
+#~ "<0><1/></0> Google says ROAS is up. Meta says CPA spiked. Your spreadsheet says something else entirely. You don't know which to trust."
+#~ msgstr ""
+#~ "<0><1/></0> Google sagt, ROAS ist gestiegen. Meta sagt, CPA ist explodiert. Deine Tabelle sagt etwas ganz anderes. Du weißt nicht, wem du vertrauen sollst."
+
+#~ msgid ""
+#~ "<0><1/></0> You spend four hours every week pulling CSVs from three platforms to build a report that's already stale by Monday."
+#~ msgstr ""
+#~ "<0><1/></0> Du verbringst jede Woche vier Stunden damit, CSVs von drei Plattformen zu ziehen, um einen Bericht zu erstellen, der am Montag schon veraltet ist."
+
+#~ msgid ""
+#~ "A spreadsheet shows you what happened. Duct tells you why, and what to do about it. It reads Google Ads, Meta and Apple Search Ads next to GA4 and Stripe, so a campaign that looks efficient on ROAS and terrible on retention gets named, with the pause or the budget move ready to approve."
+#~ msgstr ""
+#~ "Eine Tabelle zeigt dir, was passiert ist. Duct sagt dir, warum, und was zu tun ist. Es liest Google Ads, Meta und Apple Search Ads neben GA4 und Stripe, damit eine Kampagne, die bei ROAS effizient und bei der Retention miserabel aussieht, beim Namen genannt wird, mit der Pause oder der Budgetverschiebung bereit zur Freigabe."
+
+#~ msgid ""
+#~ "About ten minutes for the whole stack. Google Ads, GA4 and Search Console connect with OAuth in one click. Meta, Apple Search Ads, OpenAI Ads, Stripe and RevenueCat take a read-only key you paste once. Then ask your first question; there is no report to wait for."
+#~ msgstr ""
+#~ "Etwa zehn Minuten für den ganzen Stack. Google Ads, GA4 und Search Console verbinden sich per OAuth mit einem Klick. Meta, Apple Search Ads, OpenAI Ads, Stripe und RevenueCat brauchen einen Leseschlüssel, den du einmal einfügst. Dann stell deine erste Frage; es gibt keinen Bericht, auf den du warten musst."
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 and Stripe together. Ask why CPA moved and it answers across platforms with its sources; when the answer is a pause, a negative or a budget change, it proposes the change set and applies it only when you approve."
+#~ msgstr ""
+#~ "Ein Open-Source-KI-Agent, der Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 und Stripe zusammenliest. Frag, warum sich der CPA geändert hat, und er antwortet plattformübergreifend mit seinen Quellen; wenn die Antwort eine Pause, ein Negativ-Keyword oder eine Budgetänderung ist, schlägt er den Änderungssatz vor und wendet ihn nur an, wenn du ihn freigibst."
+
+#~ msgid ""
+#~ "Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and applies them when you approve. The one over the guardrail waits for you."
+#~ msgstr ""
+#~ "Frag, wo das Budget versickert. Duct bewertet jede Kampagne anhand deines CPA-Ziels, schlägt die Pause, die Negativ-Keywords und die Budgetverschiebung vor und wendet sie an, wenn du sie freigibst. Diejenige über der Leitplanke wartet auf dich."
+
+#~ msgid "Ask why CPA moved"
+#~ msgstr "Frag, warum sich der CPA geändert hat"
+
+#. meta description
+#. meta og:description
+#~ msgid ""
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve."
+#~ msgstr ""
+#~ "Frag, warum der CPA sich bewegt. Duct liest Google Ads, Meta, Apple Search Ads, GA4 und Stripe zusammen, schlägt Pause oder Umschichtung vor, du gibst frei."
+
+#~ msgid ""
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
+#~ msgstr ""
+#~ "Frage, warum sich der CPA geändert hat. Duct liest Google Ads, Meta, Apple Search Ads, GA4 und Stripe zusammen, schlägt die Pause oder die Verschiebung vor und wendet sie an, wenn du sie freigibst. Open Source, AGPL."
+
+#~ msgid "CPA jumped and four platforms each have a theory."
+#~ msgstr "Der CPA ist gesprungen und vier Plattformen haben jeweils eine Theorie."
+
+#~ msgid "CPA spiked 18% same week"
+#~ msgstr "CPA stieg in derselben Woche um 18 %"
+
+#~ msgid "CSVs from Google, Meta and Apple, merged by hand on Friday."
+#~ msgstr "CSVs von Google, Meta und Apple, am Freitag manuell zusammengeführt."
+
+#~ msgid "Connects to the platforms you already run"
+#~ msgstr "Verbindet sich mit den Plattformen, die du bereits nutzt"
+
+#~ msgid "Does Duct modify anything in my ad accounts?"
+#~ msgstr "Ändert Duct etwas in meinen Werbekonten?"
+
+#~ msgid "Duct for Paid Ads"
+#~ msgstr "Duct für bezahlte Anzeigen"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct for performance marketers — AI agent for paid ads"
+#~ msgstr "Duct für Performance-Marketer – KI-Agent für bezahlte Anzeigen"
+
+#~ msgid "Enterprise Media Buyer"
+#~ msgstr "Enterprise Media Buyer"
+
+#~ msgid "For performance marketers"
+#~ msgstr "Für Performance-Marketer"
+
+#~ msgid ""
+#~ "Free during beta · No credit card · For performance marketers at 20–200 person companies"
+#~ msgstr ""
+#~ "Kostenlos während der Beta · Keine Kreditkarte · Für Performance-Marketer in Unternehmen mit 20–200 Mitarbeitern"
+
+#~ msgid "Growth Lead"
+#~ msgstr "Growth Lead"
+
+#~ msgid ""
+#~ "How is Duct different from building cross-platform ad reports in spreadsheets or dashboards?"
+#~ msgstr ""
+#~ "Wie unterscheidet sich Duct vom Erstellen plattformübergreifender Anzeigenberichte in Tabellen oder Dashboards?"
+
+#~ msgid "How long does it take to connect my ad platforms to Duct?"
+#~ msgstr "Wie lange dauert es, meine Anzeigenplattformen mit Duct zu verbinden?"
+
+#~ msgid "How much does Duct for paid ads cost?"
+#~ msgstr "Was kostet Duct für Paid Ads?"
+
+#~ msgid "It lives in someone’s head until they are on holiday."
+#~ msgstr "Es existiert im Kopf von jemandem, bis diese Person im Urlaub ist."
+
+#~ msgid ""
+#~ "It reads Ads, GA4 and Stripe together, proposes the pause with the numbers, and applies it when you approve. A budget change over the guardrail stays blocked until you look."
+#~ msgstr ""
+#~ "Es liest Ads, GA4 und Stripe zusammen, schlägt die Pause mit den Zahlen vor und wendet sie an, wenn du sie freigibst. Eine Budgetänderung über der Leitplanke bleibt blockiert, bis du sie überprüfst."
+
+#~ msgid ""
+#~ "Not unless you approve it. Duct reads your performance data to answer you, and reading needs read-only access alone. When it finds something worth acting on — a wasted-spend search term to add as a negative keyword, a campaign to pause — it proposes the change, shows you every affected item before and after, and applies it only once you approve. Every applied change is logged and reversible where the platform allows it. OAuth tokens are encrypted and stored server-side, and all data in transit is encrypted via TLS."
+#~ msgstr ""
+#~ "Nicht, es sei denn, du gibst es frei. Duct liest deine Performance-Daten, um dir zu antworten, und zum Lesen reicht Lesezugriff. Wenn es etwas findet, das Handlungsbedarf erfordert – ein Suchbegriff mit verschwendeten Ausgaben, der als negatives Keyword hinzugefügt werden soll, eine Kampagne, die pausiert werden soll –, schlägt es die Änderung vor, zeigt dir jeden betroffenen Posten vorher und nachher und wendet sie erst an, wenn du sie freigibst. Jede angewendete Änderung wird protokolliert und ist rückgängig machbar, wo die Plattform dies zulässt. OAuth-Tokens werden verschlüsselt und serverseitig gespeichert, und alle Daten werden bei der Übertragung per TLS verschlüsselt."
+
+#~ msgid ""
+#~ "OAuth for Google Ads and GA4; a pasted read key for Meta, Apple Search Ads, OpenAI Ads and Stripe. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "OAuth für Google Ads und GA4; ein eingefügter Leseschlüssel für Meta, Apple Search Ads, OpenAI Ads und Stripe. Reporting benötigt nur Lesezugriff; nichts wird manuell exportiert."
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: where the ads budget is leaking, read from Google Ads, GA4 and Stripe, with the campaign and the search terms named"
+#~ msgstr ""
+#~ "Eine Frage und ihre Antwort: wo das Werbebudget versickert, gelesen aus Google Ads, GA4 und Stripe, mit benannter Kampagne und Suchbegriffen"
+
+#~ msgid ""
+#~ "One question, every platform read together, and an answer that cites which campaign, which cohort, and what to do."
+#~ msgstr ""
+#~ "Eine Frage, jede Plattform zusammen gelesen, und eine Antwort, die angibt, welche Kampagne, welche Kohorte und was zu tun ist."
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for performance marketers: ads, analytics and revenue read together, the shift proposed, applied when you approve."
+#~ msgstr ""
+#~ "Open-Source-KI-Agent für Performance-Marketer: Anzeigen, Analysen und Umsatz zusammen gelesen, die Verschiebung vorgeschlagen, angewendet, wenn du freigibst."
+
+#~ msgid "Owns paid + organic"
+#~ msgstr "Verantwortlich für Paid + Organic"
+
+#~ msgid "Pause the campaign that buys churners"
+#~ msgstr "Pausiere die Kampagne, die Abwanderer einkauft"
+
+#~ msgid ""
+#~ "Pausing a campaign, adding negative keywords, and moving a budget within the guardrail you set for the account. Each arrives as a change set with a preview; destructive changes are flagged, anything over a guardrail is blocked until a person looks, and every applied change can be rolled back."
+#~ msgstr ""
+#~ "Eine Kampagne pausieren, negative Keywords hinzufügen und ein Budget innerhalb der von dir für das Konto festgelegten Leitplanke verschieben. Jeder kommt als Änderungssatz mit einer Vorschau an; destruktive Änderungen werden markiert, alles, was über eine Leitplanke hinausgeht, wird blockiert, bis eine Person es überprüft, und jede angewendete Änderung kann zurückgenommen werden."
+
+#~ msgid "ROAS is up and retention is down, in the same week."
+#~ msgstr "ROAS ist gestiegen und die Retention ist gesunken, in derselben Woche."
+
+#~ msgid "ROAS up 22% this week"
+#~ msgstr "ROAS diese Woche um 22 % gestiegen"
+
+#~ msgid "Remembers the target and the August call"
+#~ msgstr "Erinnert sich an das Ziel und den August-Anruf"
+
+#~ msgid "See what your ad spend bought.<0/><1>Move it in the same moment.</1>"
+#~ msgstr ""
+#~ "Sieh, was dein Werbebudget gekauft hat.<0/><1>Verschieb es im selben Moment.</1>"
+
+#~ msgid ""
+#~ "Targets, decisions and what it learned, on a timeline. The next proposal respects them without being told again."
+#~ msgstr ""
+#~ "Ziele, Entscheidungen und was es gelernt hat, auf einer Zeitleiste. Der nächste Vorschlag respektiert sie, ohne dass es erneut gesagt werden muss."
+
+#~ msgid "The CPA target changed and the brand campaign was meant to stay untouched."
+#~ msgstr ""
+#~ "Das CPA-Ziel hat sich geändert und die Brand-Kampagne sollte unberührt bleiben."
+
+#~ msgid "The marketer who owns <0>paid</0> without a data team"
+#~ msgstr "Der Marketer, der <0>Paid</0> ohne ein Datenteam verantwortet"
+
+#~ msgid ""
+#~ "The signal is in your platforms.<0/>But none of them <1>talk to each other.</1>"
+#~ msgstr ""
+#~ "Das Signal ist in deinen Plattformen.<0/>Aber keine von ihnen <1>spricht miteinander.</1>"
+
+#~ msgid "Top creative CTR dropped 1.4%"
+#~ msgstr "Top-Creative CTR ist um 1,4 % gesunken"
+
+#~ msgid "What is Duct for paid ads?"
+#~ msgstr "Was ist Duct für Paid Ads?"
+
+#~ msgid "What it does for <0>paid.</0>"
+#~ msgstr "Was es für <0>Paid</0> tut."
+
+#~ msgid "What kind of changes can it make?"
+#~ msgstr "Welche Art von Änderungen kann es vornehmen?"
+
+#~ msgid "You find out at the end of the quarter, from finance."
+#~ msgstr "Du findest es am Ende des Quartals von der Finanzabteilung heraus."
+
+#~ msgid ""
+#~ "You're running three platforms, reporting to a founder, and making budget calls without a proper attribution model. You need cross-channel clarity, not another dashboard."
+#~ msgstr ""
+#~ "Du betreibst drei Plattformen, berichtest einem Gründer und triffst Budgetentscheidungen ohne ein richtiges Attributionsmodell. Du brauchst kanalübergreifende Klarheit, kein weiteres Dashboard."
+
+#~ msgid "20-200 person SaaS"
+#~ msgstr "20-200 Mitarbeiter SaaS"
+
+#~ msgid "32 tickets about onboarding friction"
+#~ msgstr "32 Tickets über Onboarding-Reibung"
+
+#~ msgid "<0></0> Product intelligence beta · Free & open source"
+#~ msgstr "<0></0> Produktintelligenz Beta · Kostenlos & Open Source"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Retention drop → support spike → replay friction → release timing. One story, automatically connected."
+#~ msgstr ""
+#~ "<0><1/> Nach Duct</0> Retention-Rückgang → Support-Spitze → Wiedergabe-Reibung → Release-Zeitpunkt. Eine Geschichte, automatisch verbunden."
+
+#~ msgid ""
+#~ "<0><1/></0> GrowthBook says the rollout hit 100%. HubSpot says confusion continues. Clarity shows users still getting stuck in the same flow."
+#~ msgstr ""
+#~ "<0><1/></0> GrowthBook sagt, der Rollout hat 100 % erreicht. HubSpot sagt, die Verwirrung hält an. Clarity zeigt, dass Benutzer immer noch im selben Flow stecken bleiben."
+
+#~ msgid ""
+#~ "<0><1/></0> Mixpanel says feature use is steady. Clarity shows users rage-clicking through setup. You do not know which signal deserves priority."
+#~ msgstr ""
+#~ "<0><1/></0> Mixpanel sagt, die Feature-Nutzung ist stabil. Clarity zeigt, dass Benutzer sich wütend durch die Einrichtung klicken. Du weißt nicht, welches Signal Priorität verdient."
+
+#~ msgid ""
+#~ "<0><1/></0> You spend 3 hours a week manually aggregating data that should take 10 minutes."
+#~ msgstr ""
+#~ "<0><1/></0> Du verbringst 3 Stunden pro Woche damit, Daten manuell zu aggregieren, was 10 Minuten dauern sollte."
+
+#~ msgid "A Notion doc nobody re-reads before asking again."
+#~ msgstr "Ein Notion-Dokument, das niemand erneut liest, bevor er wieder fragt."
+
+#~ msgid ""
+#~ "A change set with a preview and a guardrail check. It applies when you press Apply, and not before."
+#~ msgstr ""
+#~ "Ein Änderungssatz mit einer Vorschau und einer Leitplankenprüfung. Er wird angewendet, wenn du auf Anwenden drückst, und nicht vorher."
+
+#~ msgid "A number moves on Monday and nobody knows why."
+#~ msgstr "Eine Zahl ändert sich am Montag und niemand weiß, warum."
+
+#~ msgid ""
+#~ "A short reply in the chat with the finding and the change it proposes, and a brief beside it: the numbers it used, the sources it read, and a checklist of what to do this week. Every number is re-checked by a second agent before it reaches you, and the brief is saved and versioned in the project."
+#~ msgstr ""
+#~ "Eine kurze Antwort im Chat mit dem Befund und der von ihm vorgeschlagenen Änderung, und ein Briefing daneben: die verwendeten Zahlen, die gelesenen Quellen und eine Checkliste für diese Woche. Jede Zahl wird von einem zweiten Agenten überprüft, bevor sie dich erreicht, und das Briefing wird im Projekt gespeichert und versioniert."
+
+#~ msgid "A ticket to engineering, or you do it by hand and forget to tell anyone."
+#~ msgstr ""
+#~ "Ein Ticket an die Technik, oder du machst es von Hand und vergisst, es jemandem zu sagen."
+
+#. img alt
+#~ msgid ""
+#~ "An insights session: asked why activation dropped after the Android release, the agent names the day, the platform and the screen, proposes two GA4 key events, and writes the activation brief on the right"
+#~ msgstr ""
+#~ "Eine Erkenntnis-Session: Gefragt, warum die Aktivierung nach dem Android-Release gesunken ist, nennt der Agent den Tag, die Plattform und den Bildschirm, schlägt zwei GA4-Key-Events vor und schreibt das Aktivierungs-Briefing auf der rechten Seite."
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Mixpanel, Microsoft Clarity, GrowthBook and GA4 together. Ask why activation dropped and it answers with the cause and its sources, proposes a change, applies it when you approve, and remembers the decision for next time."
+#~ msgstr ""
+#~ "Ein Open-Source-KI-Agent, der Mixpanel, Microsoft Clarity, GrowthBook und GA4 zusammen liest. Frag, warum die Aktivierung gesunken ist, und er antwortet mit der Ursache und ihren Quellen, schlägt eine Änderung vor, wendet sie an, wenn du sie freigibst, und merkt sich die Entscheidung für das nächste Mal."
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads GA4, Clarity and Stripe either side of the release, names the screen, and proposes what to track so next week’s brief can prove the fix."
+#~ msgstr ""
+#~ "Frage, warum die Aktivierung gesunken ist. Duct liest GA4, Clarity und Stripe beidseitig des Releases, nennt den Bildschirm und schlägt vor, was getrackt werden soll, damit das Briefing der nächsten Woche die Lösung beweisen kann."
+
+#. meta description
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, its sources and the change it proposes."
+#~ msgstr ""
+#~ "Frag, warum die Aktivierung fiel. Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen und antwortet mit Ursache, Quellen und der vorgeschlagenen Änderung."
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
+#~ msgstr ""
+#~ "Frage, warum die Aktivierung gesunken ist. Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen und antwortet mit der Ursache, den Quellen und der vorgeschlagenen Änderung. Open Source, AGPL."
+
+#. meta og:description
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the fix it proposes."
+#~ msgstr ""
+#~ "Frage, warum die Aktivierung gesunken ist. Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen und antwortet mit der Ursache, den Quellen und der von ihm vorgeschlagenen Lösung."
+
+#~ msgid "Does Duct for product intelligence cost anything?"
+#~ msgstr "Kostet Duct für Produktintelligenz etwas?"
+
+#~ msgid "Duct for Product Intelligence"
+#~ msgstr "Duct für Produktintelligenz"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct for product teams — AI agent for product intelligence"
+#~ msgstr "Duct für Produktteams – KI-Agent für Produktintelligenz"
+
+#~ msgid ""
+#~ "Duct reads Mixpanel, Clarity, GrowthBook and GA4 together, names the cause with its sources, and proposes the change. Nothing is applied until you approve it."
+#~ msgstr ""
+#~ "Duct liest Mixpanel, Clarity, GrowthBook und GA4 zusammen, nennt die Ursache mit ihren Quellen und schlägt die Änderung vor. Nichts wird angewendet, bevor du es freigibst."
+
+#~ msgid "Enterprise Data Team"
+#~ msgstr "Enterprise Data Team"
+
+#~ msgid "For product teams"
+#~ msgstr "Für Produktteams"
+
+#~ msgid "Founding PM"
+#~ msgstr "Gründungs-PM"
+
+#~ msgid "Free during beta · No credit card · For PMs at 20-200 person companies"
+#~ msgstr ""
+#~ "Kostenlos während der Beta · Keine Kreditkarte · Für PMs in Unternehmen mit 20-200 Mitarbeitern"
+
+#~ msgid ""
+#~ "GA4 and Google Ads connect with OAuth in one click. Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat take a key you paste once. About ten minutes for the whole stack, then ask why the number moved."
+#~ msgstr ""
+#~ "GA4 und Google Ads verbinden sich mit OAuth in einem Klick. Mixpanel, Clarity, GrowthBook, Stripe und RevenueCat benötigen einen Schlüssel, den du einmal einfügst. Etwa zehn Minuten für den gesamten Stack, dann frag, warum sich die Zahl geändert hat."
+
+#~ msgid "How is Duct different from using Mixpanel dashboards directly?"
+#~ msgstr ""
+#~ "Wie unterscheidet sich Duct von der direkten Nutzung von Mixpanel-Dashboards?"
+
+#~ msgid "Is my product data safe with Duct?"
+#~ msgstr "Sind meine Produktdaten bei Duct sicher?"
+
+#~ msgid ""
+#~ "It reads all of them for the one question and answers with the cause, the sources, and the change it proposes."
+#~ msgstr ""
+#~ "Es liest alle für die eine Frage und antwortet mit der Ursache, den Quellen und der vorgeschlagenen Änderung."
+
+#~ msgid ""
+#~ "Mixpanel knows the funnel. It does not know what the session looked like, whether the experiment was on, or whether the account paid. Duct reads Mixpanel, Clarity, GrowthBook and Stripe together and names the cause, so what to ship next is a decision, not a hunch."
+#~ msgstr ""
+#~ "Mixpanel kennt den Funnel. Es weiß nicht, wie die Session aussah, ob das Experiment lief oder ob der Account bezahlt hat. Duct liest Mixpanel, Clarity, GrowthBook und Stripe zusammen und nennt die Ursache, damit das, was du als Nächstes auslieferst, eine Entscheidung ist und kein Bauchgefühl."
+
+#~ msgid "Next week’s question depends on last week’s call."
+#~ msgstr "Die Frage der nächsten Woche hängt vom Anruf der letzten Woche ab."
+
+#~ msgid ""
+#~ "OAuth for GA4; a pasted read key for Mixpanel, Clarity and GrowthBook. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "OAuth für GA4; ein eingefügter Leseschlüssel für Mixpanel, Clarity und GrowthBook. Reporting benötigt nur Lesezugriff; nichts wird manuell exportiert."
+
+#~ msgid "Onboarding fix — rolled out Tuesday"
+#~ msgstr "Onboarding-Korrektur — am Dienstag ausgerollt"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: why activation dropped, read from GA4, Clarity and Stripe, naming the day, the platform and the screen"
+#~ msgstr ""
+#~ "Eine Frage und ihre Antwort: warum die Aktivierung sank, gelesen aus GA4, Clarity und Stripe, mit Nennung des Tages, der Plattform und des Bildschirms"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for product teams: Mixpanel, Clarity, GrowthBook and GA4 read together, the cause named, the fix proposed."
+#~ msgstr ""
+#~ "Open-Source AI-Agent für Produktteams: Mixpanel, Clarity, GrowthBook und GA4 zusammen gelesen, die Ursache benannt, die Korrektur vorgeschlagen."
+
+#~ msgid "Product Marketer"
+#~ msgstr "Produkt-Marketer"
+
+#~ msgid "Remembers the decision"
+#~ msgstr "Erinnert sich an die Entscheidung"
+
+#~ msgid "Replay shows 41% of users stall on teammate invite"
+#~ msgstr "Replay zeigt, dass 41 % der Nutzer bei der Teameinladung hängen bleiben."
+
+#~ msgid "Retention dropped 4% this week"
+#~ msgstr "Die Retention sank diese Woche um 4 %."
+
+#~ msgid "See why the number moved.<0/><1>Fix it before the standup.</1>"
+#~ msgstr "Sieh, warum sich die Zahl bewegt hat.<0/><1>Behebe es vor dem Standup.</1>"
+
+#~ msgid ""
+#~ "Targets, decisions and what it learned, on a timeline you can correct. The next answer starts from there."
+#~ msgstr ""
+#~ "Ziele, Entscheidungen und was es gelernt hat, auf einer Zeitachse, die du korrigieren kannst. Die nächste Antwort beginnt dort."
+
+#~ msgid "The PM who owns <0>growth</0> without a data team"
+#~ msgstr "Der PM, der <0>Growth</0> verantwortet, ohne ein Datenteam zu haben."
+
+#~ msgid ""
+#~ "The answer is already in your tools.<0/>But no one is <1>connecting the dots.</1>"
+#~ msgstr ""
+#~ "Die Antwort steckt bereits in deinen Tools.<0/>Aber niemand <1>verbindet die Punkte.</1>"
+
+#~ msgid "The answer is “mark that GA4 event” or “pause that campaign”."
+#~ msgstr ""
+#~ "Die Antwort ist „dieses GA4-Ereignis markieren“ oder „diese Kampagne pausieren“."
+
+#~ msgid "Three hours across Mixpanel, Clarity and GrowthBook, still a guess."
+#~ msgstr ""
+#~ "Drei Stunden in Mixpanel, Clarity und GrowthBook, und immer noch eine Vermutung."
+
+#~ msgid "Tracking feature launches"
+#~ msgstr "Feature-Launches verfolgen"
+
+#~ msgid "What does an answer actually look like?"
+#~ msgstr "Wie sieht eine Antwort eigentlich aus?"
+
+#~ msgid "What is Duct for product intelligence?"
+#~ msgstr "Was ist Duct für Produktintelligenz?"
+
+#~ msgid "What it does <0>for a PM.</0>"
+#~ msgstr "Was es <0>für einen PM</0> tut."
+
+#~ msgid "What tools does Duct connect to, and how hard is setup?"
+#~ msgstr ""
+#~ "Mit welchen Tools verbindet sich Duct, und wie schwierig ist die Einrichtung?"
+
+#~ msgid "Why did activation drop?"
+#~ msgstr "Warum sank die Aktivierung?"
+
+#~ msgid ""
+#~ "You don't have analysts to lean on. You don't have time for SQL. You need the full picture, fast — and you need it to be right."
+#~ msgstr ""
+#~ "Du hast keine Analysten, auf die du dich stützen kannst. Du hast keine Zeit für SQL. Du brauchst schnell das Gesamtbild — und es muss stimmen."
+
+#~ msgid ""
+#~ "Your data is encrypted in transit via TLS, and OAuth tokens are encrypted at rest and never exposed to the browser. Duct reads your tools to answer you and changes nothing in them unless you approve a specific change first. Access is scoped to the project members you invite, and you can disconnect a source or delete your data at any time."
+#~ msgstr ""
+#~ "Deine Daten werden während der Übertragung via TLS verschlüsselt, und OAuth-Tokens werden im Ruhezustand verschlüsselt und niemals dem Browser zugänglich gemacht. Duct liest deine Tools, um dir zu antworten, und ändert nichts daran, es sei denn, du gibst zuerst eine bestimmte Änderung frei. Der Zugriff ist auf die Projektmitglieder beschränkt, die du einlädst, und du kannst eine Quelle jederzeit trennen oder deine Daten löschen."
+
+#~ msgid "Organic Growth"
+#~ msgstr "Organisches Wachstum"
+
+#~ msgid "Paid Ads Intelligence"
+#~ msgstr "Paid-Ads-Analyse"
+
+#~ msgid "Product Intelligence"
+#~ msgstr "Produktanalyse"
+
+#~ msgid "Use Cases"
+#~ msgstr "Anwendungsfälle"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Customer Success</3><4>Early churn & health score signals</4></2> <5>Soon</5>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>Kundenerfolg</3><4>Frühe Abwanderungs- & Health-Score-Signale</4></2> <5>Bald</5>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>E-commerce / DTC</3><4>ROAS, LTV & retention synthesis</4></2> <5>Soon</5>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>E-Commerce / DTC</3><4>ROAS, LTV & Retention zusammengeführt</4></2> <5>Bald</5>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>PMs & growth teams</3><4>Why did signups drop? Read across analytics, ads and revenue</4></2>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>PMs & Growth-Teams</3><4>Warum sind die Anmeldungen gesunken? Analytics, Anzeigen und Umsatz zusammen auswerten</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Performance marketers</3><4>Spend against retention and revenue, not ROAS alone</4></2>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>Performance-Marketer</3><4>Ausgaben im Verhältnis zu Retention und Umsatz, nicht nur ROAS</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>SEO & content teams</3><4>Search Console, GA4 and the audit, in one place</4></2>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>SEO- & Content-Teams</3><4>Search Console, GA4 und das Audit, an einem Ort</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline & revenue intelligence</4></2> <5>Soon</5>"
+#~ msgstr ""
+#~ "<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline- & Umsatzanalyse</4></2> <5>Bald</5>"
+
+#~ msgid "Solutions"
+#~ msgstr "Lösungen"
+
+#~ msgid "Use cases"
+#~ msgstr "Anwendungsfälle"
 
 #~ msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
 #~ msgstr ""
