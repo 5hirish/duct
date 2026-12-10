@@ -1,98 +1,97 @@
 ---
 name: new-page
-description: Create a new audience-specific landing page following the for-*.html pattern
-argument-hint: "<audience-slug> \"<title suffix>\" \"<hero headline>\" \"<hero subtext>\""
+description: Create a new job page, one page for one job a visitor searches for, or a waitlist page for a tool that is not built yet
+argument-hint: "<job-slug> \"<title suffix>\" \"<hero headline>\" \"<hero subtext>\""
 metadata:
   internal: "true"
 ---
 
-Creates a new `for-<audience-slug>.html` page for one audience. Keeps the site's
-design, CSS and structure; only the copy and the shots change.
+Creates one page for one job: `site/<job-slug>.html`. Keeps the site's design,
+CSS and structure; only the copy and the shots change. The pattern and the
+reason for it are #147.
 
 ```
-/new-page for-engineering-teams "for Engineering Teams" "Stop losing signal in the noise." "Duct connects Sentry, Linear and GA4 and answers why the error rate moved."
+/new-page client-reports "Client reports" "Send the client report without building it." "Duct reads Google Ads, GA4 and Stripe and writes the report you check and send."
 ```
 
-## Before writing: answer three questions
+**There are no audience pages.** `for-paid-ads`, `for-organic-growth` and
+`for-product-intelligence` answered who Duct is for; nobody searches for who,
+and in three months they drew one search click between them. They were retired
+in #708 and their URLs redirect (`site/_redirects`). A page named for a role or
+a team is that mistake again: name the job.
 
-1. **What job does this audience hire Duct for?** The outcome, not the
-   feature. "Know why activation dropped before standup", not "cross-tool
-   aggregation".
-2. **What is the specific pain?** Two conflicting signals in one sentence.
+## Before writing: answer four questions
+
+1. **What job does the visitor hire Duct for?** The outcome, not the feature.
+   "Know why signups dropped before standup", not "cross-tool aggregation".
+2. **What do they type?** The query cluster, with its numbers
+   (`python3 .agents/skills/add-blog-post/research.py "<the job>"`). No page
+   without a named cluster, and none whose cluster another page already owns.
+3. **What is the specific pain?** Two conflicting signals in one sentence.
    "Search Console says impressions are up. GA4 says trials are flat."
-3. **Which tools do they live in?** Name them in the subheadline. It is the
+4. **Which tools do they live in?** Name them in the subheadline. It is the
    highest-leverage line on the page.
 
 And the one `AGENTS.md` asks first: **what is the hypothesis?** It goes in the
-`<!-- EXPERIMENT: -->` comment after the GTM noscript.
+page's `<!-- EXPERIMENT: -->` comment. For a tool that does not exist yet the
+comment also states the sign-up threshold and the date it is judged; a
+waitlist page that misses its threshold comes down.
 
-**Done when:** the job, the pain, the tools and the hypothesis each have a
-one-sentence answer in the audience's terms, and the hypothesis is in the
-page's `<!-- EXPERIMENT: -->` comment.
+**Done when:** the job, the cluster, the pain, the tools and the hypothesis
+each have a one-sentence answer in the visitor's terms, and the hypothesis is
+in the page's `<!-- EXPERIMENT: -->` comment.
 
 ## The page, in order
 
-Copy `site/for-product-intelligence.html`. Every `for-*` page keeps this
-sequence; each section earns the next.
+Start from `site/seo-audit.html`, the one job page that exists: its `<head>`,
+the `nav-home` and footer partials, and the shared CTA. Each section earns the
+next.
 
 ```
-Hero          Stop X. Start <em>Y</em>. Tools named in the sub. Download + Star on GitHub.
-Shot          One README screenshot under the hero (.shot). The page's heaviest element.
-Tool strip    The marquee: the tools this audience recognises.
-Problem       "You're doing the right thing. But no one <em>connected it</em>." Three pain
-              bullets, the disconnected-tools diagram, one "After Duct" sentence.
+Hero          The job in the visitor's words. Tools named in the sub. One call to action.
+Shot          One product shot under the hero (.shot). The page's heaviest element.
 What it does  Three .job cards: a shot plus When / Today / With Duct.
-How it works  Connect / Ask / Approve. Name the tools in step one. Keep the channel.
-Who it's for  "The [role] who owns [thing] without a [resource]". Four fit cards,
-              the last one "Not yet". Inline CTA: That's me — download Duct ↓
-FAQ           Five or six real questions. The JSON-LD is rebuilt from the <details>.
+FAQ           Three real questions. The JSON-LD is rebuilt from the <details>.
 CTA           The shared partial.
 ```
 
-No testimonials, no stats band, no interactive demo. All three were on these
-pages once and all three were removed: fake quotes, invented numbers, and a
-mock brief that lost to a real screenshot.
+One call to action, and it depends on whether the tool exists:
+
+| The tool | The call to action |
+|---|---|
+| Exists | The download (`href="/download" data-duct-download`), or the free SEO check |
+| Not built yet | An email waitlist. Sign-ups are counted in PostHog, behind the consent gate |
+
+No testimonials, no stats band, no interactive demo. All three were on the
+audience pages once and all three were removed: fake quotes, invented numbers,
+and a mock brief that lost to a real screenshot.
 
 ## Section notes
 
-**`<head>`.** Title `Duct <suffix> — <seven-word value line>`, canonical
-`https://getduct.ai/for-<slug>`, `og:description` and `twitter:description`
-120–140 characters and different from each other, `WebPage` plus `FAQPage`
-JSON-LD.
+**`<head>`.** Title names the job, canonical `https://getduct.ai/<job-slug>`,
+`og:description` and `twitter:description` 120–140 characters and different
+from each other, `SoftwareApplication` plus `FAQPage` JSON-LD.
 
 **Hero.** Headline ≤60 characters, `<em>` on the aspiration, never on the pain.
-No "powerful", "seamless", "all-in-one". Button copy is `Download Duct ↓` at the
-top and the bottom, always `href="/download" data-duct-download`. Footnote:
-`Free · No credit card · For [role] at [size] companies`, honest on both.
+No "powerful", "seamless", "all-in-one". The button copy is the same at the top
+and the bottom.
 
-**Shot.** The hero shot is a session asked from this audience's side. The
-existing ones are the `*-session` scenarios in `scripts/shots/scenarios.mjs`;
-an insight session ends on its brief in the artifact pane, with the sidebar
-closed so the canvas is the picture. A new audience gets a new one: its answer
-in `ANSWERS`, its brief through `brief()` in the story, its stream in
+**Shot.** The hero shot is a session asked from this job's side. The existing
+ones are the `*-session` scenarios in `scripts/shots/scenarios.mjs`; an insight
+session ends on its brief in the artifact pane, with the sidebar closed so the
+canvas is the picture. A new job gets a new one: its answer in `ANSWERS`, its
+brief through `brief()` in the story, its stream in
 `scripts/shots/fixtures.mjs`, a scenario in `scenarios.mjs`, then shoot it.
-The job cards take focused shots, never a whole window: `answer-<audience>`
-(one question, the sources read, the answer; a new audience adds its entry to
-`ANSWERS` in the story and gets the card for free), `review-card`,
-`content-plan`, `memory-timeline`, `connectors`, and `audit-report` (the
-story's `AUDIT_REPORT_HTML`, a document like the briefs; an `html` scenario
-in `scenarios.mjs` needs no app to shoot). Cap `.shot-frame` at the
-image's 1x width so a 2x capture never upscales. Never draw a mock of a
-screen that exists.
-
-**Problem.** Mirror the audience's own words. The diagram keeps the window
-chrome and the `dim` pattern; the "After Duct" line is
-`[A] → [B] → [C] → [outcome]. One story, automatically connected.`
+The job cards take focused shots, never a whole window: `answer-<job>` (one
+question, the sources read, the answer), `review-card`, `content-plan`,
+`memory-timeline`, `connectors`, and `audit-report`. Cap `.shot-frame` at the
+image's 1x width so a 2x capture never upscales. Never draw a mock of a screen
+that exists, and never shoot a tool that does not: a waitlist page has no shot
+of the product it is asking about.
 
 **Jobs.** Three cards, three different shots. *When* is a moment, *Today* is
 the cost, *With Duct* is what it reads and what it proposes. Numbers beat
 adjectives.
-
-**How it works.** The bodies are shared across pages on purpose; only the tools
-in step one change.
-
-**Who it's for.** The "Not yet" card is the most trusted line on the page. Name
-who this is not for.
 
 **FAQ.** Write the answers in the page's voice; search engines quote them. The
 money answer is the site's one sentence: *free with your own keys, always; a
@@ -107,14 +106,21 @@ href="/assets/icons.svg#name"/></svg>`. A missing name goes into
 else. Warm for urgency (orange, amber), cool for precision (indigo, slate,
 teal), mid for growth (green, violet).
 
+**The retired pages as reference.** Their markup for the hero, the shot and the
+job cards is in history: `git show 5e40494b:site/for-product-intelligence.html`.
+Read it for the section markup, not for the story.
+
 ## Done means
 
-- [ ] Hypothesis in the `EXPERIMENT` comment
-- [ ] Headline ≤60 chars, tools named in the sub, both CTAs identical
-- [ ] One shot, three job cards, no mock of a screen that exists
-- [ ] "Not yet" card names who it is not for
+- [ ] Query cluster named, and no other page on getduct.ai owns it
+- [ ] Hypothesis in the `EXPERIMENT` comment; a waitlist page also has its
+      threshold and its date
+- [ ] Headline ≤60 chars, tools named in the sub, one call to action
+- [ ] One shot, three job cards, three FAQs, no mock of a screen that exists
 - [ ] No emoji, no stats band, no testimonials, no demo
 - [ ] Added to `site/sitemap.xml`; `make i18n` run so `site/<lang>/` has the
       page in every language (the generator adds those sitemap entries);
       `make check-site` green
 - [ ] Reviewed at 1440 and 390 px: two-line hero, nothing horizontal
+- [ ] Four weeks after it ships, the tool's issue gets a comment: build it, or
+      drop it and remove the page

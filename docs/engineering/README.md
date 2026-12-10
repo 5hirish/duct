@@ -13,6 +13,7 @@ dated records are frozen on the day they were written (the rule is in
 | Add an agent, or change a prompt, tool, model default, middleware or pin: each rule, what enforces it, the open gaps | [Building and changing agents](agent-engineering.md) |
 | Understand the harness seam: the six agent ports and the event stream the app reads. The code is the source of truth; this explains the shape | [Agent ports and the event contract](agent-ports-and-events.md) |
 | Test an agent whose output is subjective: the LLM-as-judge harness, the eval gate on agent PRs, judge biases and their mitigations | [Agent output QA](agent-evaluation.md) |
+| Have an agent play a customer, talk to one of Duct's agents and judge the run: reasoning, facts, looks, safety, cost | [The QA agent](qa-agent.md), by hand |
 | Read what every agent is told: its system prompt and a sample turn | [Agent prompts](agent-prompts.md), **generated** by `make dump-prompts`. CI fails a prompt change that skips it |
 | See which harnesses we read for answers (Codex, OpenCode, pi), the revision last read and the findings pinned to `file:line` | [Agent harnesses we learn from](agent-harness-references.md) |
 

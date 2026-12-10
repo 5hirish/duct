@@ -9,8 +9,8 @@ and not repeated.
 
 **At a glance**
 
-- Four route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
-  the signed-in shell, `(public)` the token-gated lead-magnet audit.
+- Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
+  the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
   `authorize/`, `open/audit/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.

@@ -250,16 +250,6 @@ async def test_a_key_added_mid_chat_is_used_by_the_tier_that_lacked_it(chat, mon
     assert (run.answered("first")[0], run.answered("second")[0]) == (SONNET, ModelName.GPT_6_1_SOL)
 
 
-async def test_the_teaser_on_ducts_key_cannot_be_moved(chat, monkeypatch):
-    monkeypatch.setitem(START, AgentType.SEO_AUDIT, (
-        create_audit_session, {"url": "https://example.com", "lead_magnet": True}, OPUS,
-    ))
-    run = await chat(AgentType.SEO_AUDIT)
-    opened_on = run.models[0][:2]
-    await run.say("use the big one", tier="light", thinking="exhaustive")
-    assert run.answered("use the big one") == opened_on and not run.changes()
-
-
 async def test_an_older_client_that_names_no_dial_changes_nothing():
     asked = []
     session = SimpleNamespace(

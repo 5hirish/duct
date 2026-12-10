@@ -48,7 +48,7 @@ msgid ""
 "A long sandy beach and green headlands on the Asturias coast, in the north of Spain, under a clear sky"
 msgstr "西班牙北部阿斯图里亚斯海岸，一片长长的沙滩和绿色岬角，天空晴朗"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "About"
 msgstr "关于"
 
@@ -88,7 +88,7 @@ msgid ""
 "Built by one person in Spain because his tools would not talk. Open source, because a thing that reads your whole business should be readable."
 msgstr "由西班牙的一个人构建，因为他的工具无法互通。开源，因为一个读取你整个业务的东西应该是可读的。"
 
-#: about.html index.html
+#: about.html
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -127,7 +127,7 @@ msgid ""
 "Free with your own keys or the ChatGPT plan you already pay for. Star the repo if it helps, open an issue if it does not."
 msgstr "支持使用你自己的密钥或已订阅的 ChatGPT 计划免费使用。如果有所帮助，欢迎给仓库点个 Star；若有不便，欢迎提交 issue。"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "主页"
 
@@ -142,7 +142,7 @@ msgid ""
 "In every one, the answer to “why did that number move” was never inside one tool. Duct is the thing I wanted for that job."
 msgstr "在每次经历中，“那个数字为什么变动”的答案绝不只在单一工具里。Duct 就是我为此打造的工具。"
 
-#: about.html index.html
+#: about.html
 msgid "Insights"
 msgstr "洞察"
 
@@ -174,7 +174,7 @@ msgid ""
 "Plan posts on a board and publish to nine networks. The results come back to each card."
 msgstr "在看板上规划帖子并发布到 9 个社交网络。结果会同步回每个卡片。"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Privacy Policy"
 msgstr "隐私政策"
 
@@ -187,7 +187,7 @@ msgstr "产品经理兼工程师。我曾在金融科技和教育科技公司从
 msgid "Read it, run it, break it."
 msgstr "阅读它，运行它，折腾它。"
 
-#: about.html for-organic-growth.html index.html
+#: about.html
 msgid "SEO audit"
 msgstr "SEO 审计"
 
@@ -200,7 +200,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam，Duct 的维护者"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -212,7 +212,7 @@ msgstr "于是我将它们连接起来"
 msgid "Star on GitHub →"
 msgstr "在 GitHub 上标星 →"
 
-#: about.html compare.html connect-agent.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Terms of Service"
 msgstr "服务条款"
 
@@ -246,6 +246,21 @@ msgstr "什么在哪里运行 →"
 msgid ""
 "Your ads and revenue are a lot to trust one person's tool with. So every prompt, every API call and the approval gate are on GitHub. <0>What runs where</0>"
 msgstr "将广告和收入交由个人开发的工具处理需要很大信任。因此，每个提示词、每个 API 调用和批准关卡均在 GitHub 上公开。<0>什么在何处运行</0>"
+
+#: assets/*.js
+msgctxt "js"
+msgid "$1,500 a month"
+msgstr "每月 1,500 美元"
+
+#: assets/*.js
+msgctxt "js"
+msgid "$29.00 a month"
+msgstr "每月 29.00 美元"
+
+#: assets/*.js
+msgctxt "js"
+msgid "14 new paying customers this month"
+msgstr "本月新增 14 位付费客户"
 
 #: assets/*.js
 msgctxt "js"
@@ -294,6 +309,11 @@ msgstr "Cookie，坦白说"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Cost"
+msgstr "费用"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Debian and Ubuntu"
 msgstr "Debian 和 Ubuntu"
 
@@ -316,6 +336,11 @@ msgstr "下载适用于 {label} ↓"
 msgctxt "js"
 msgid "Download ↓"
 msgstr "下载 ↓"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Enabled"
+msgstr "已启用"
 
 #: assets/*.js
 msgctxt "js"
@@ -369,8 +394,18 @@ msgstr "菜单"
 
 #: assets/*.js
 msgctxt "js"
+msgid "New subscription"
+msgstr "新订阅"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Open navigation menu"
 msgstr "打开导航菜单"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Paused"
+msgstr "已暂停"
 
 #: assets/*.js
 msgctxt "js"
@@ -394,8 +429,23 @@ msgstr "SaaS 指标基准计算器"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Search campaign"
+msgstr "搜索广告系列"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Sign-ups"
+msgstr "注册数"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Solutions"
 msgstr "解决方案"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Stop this one"
+msgstr "停掉这条"
 
 #: assets/*.js
 msgctxt "js"
@@ -426,8 +476,23 @@ msgstr "Windows 10 及更高版本"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Your blog"
+msgstr "你的博客"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Zoom in"
 msgstr "放大"
+
+#: assets/*.js
+msgctxt "js"
+msgid "now"
+msgstr "刚刚"
+
+#: assets/*.js
+msgctxt "js"
+msgid "what you spend on ads"
+msgstr "你花在广告上的钱"
 
 #: assets/*.js
 msgctxt "js"
@@ -621,7 +686,7 @@ msgid ""
 msgstr ""
 "Community Edition 免费自托管。Cloud Starter 每月 20 欧元，Pro 每月 50 欧元，按年计费，根据工作流执行次数定价。"
 
-#: compare.html partials/footer-expanded.html
+#: compare.html
 msgid "Compare"
 msgstr "比较"
 
@@ -643,7 +708,7 @@ msgstr "标准"
 msgid "Docs, email and the web"
 msgstr "文档、电子邮件和网络"
 
-#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "下载 Duct ↓"
 
@@ -691,7 +756,7 @@ msgstr "Claude 的其他功能：文档、研究、代码以及可填写表单�
 msgid "Explain why a number moved"
 msgstr "解释数字变化的原因"
 
-#: compare.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html seo-audit.html tools/weekly-brief-template.html
+#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "常见问题"
 
@@ -1367,7 +1432,7 @@ msgstr "粘贴上方地址，作为单个命令或单行设置。"
 msgid "Press Connect. In your browser, choose what it can do, then click Allow."
 msgstr "点击 Connect。在浏览器中，选择它可以执行的操作，然后点击 Allow。"
 
-#: connect-agent.html
+#: connect-agent.html seo-audit.html
 msgid "Questions"
 msgstr "常见问题"
 
@@ -1694,7 +1759,7 @@ msgstr "注释解释缘由。"
 msgid "Disagree with one? Say so in public."
 msgstr "有不同意见？公开提出来。"
 
-#: doctrine.html partials/footer-expanded.html partials/nav-simple.html
+#: doctrine.html partials/nav-simple.html
 msgid "Doctrine"
 msgstr "Doctrine"
 
@@ -1904,12 +1969,12 @@ msgid ""
 msgstr "罗马门槛马赛克：一个开放的拱形门道，门后有水，刻有 SALVE。"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html index.html
+#: download.html
 msgid ""
 "A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
 msgstr "一个变更集卡片：暂停一个广告系列，一个被护栏阻止的变更，拒绝和应用按钮。"
 
-#: download.html for-product-intelligence.html index.html
+#: download.html
 msgid "Acts, with your approval"
 msgstr "执行，经你批准"
 
@@ -2016,7 +2081,7 @@ msgid ""
 "It is also why the app greets you with a Roman threshold mosaic, <0>SALVE</0>, instead of a robot, and why the water runs full once everything is caught up. <1>The whole story →</1>"
 msgstr "这也是为什么应用会用罗马门槛马赛克<0>SALVE</0>而不是机器人来迎接你，以及为什么一切就绪后水流会充满。<1>完整故事 →</1>"
 
-#: download.html index.html
+#: download.html
 msgid ""
 "It proposes the change, shows what it touches, and applies it only when you press Apply."
 msgstr "它提出变更，显示其影响范围，仅在你点击应用时才应用。"
@@ -2053,15 +2118,15 @@ msgstr "选择你的<0>平台</0>"
 msgid "Projects, briefs, memories, activity log"
 msgstr "项目、简报、记忆、活动日志"
 
-#: download.html index.html
+#: download.html
 msgid "Reads across tools"
 msgstr "跨工具读取"
 
-#: download.html index.html
+#: download.html
 msgid "Reads across. Acts with approval.<0/><1>Remembers.</1>"
 msgstr "跨工具读取。经批准后执行。<0/><1>记忆。</1>"
 
-#: download.html index.html
+#: download.html
 msgid "Remembers"
 msgstr "记忆"
 
@@ -2082,7 +2147,7 @@ msgstr "可在任何发行版上运行"
 msgid "Sign in and start"
 msgstr "登录并开始"
 
-#: download.html index.html
+#: download.html
 msgid "Targets, decisions and what it learned, on a timeline you can correct."
 msgstr "目标、决策及其所学，在可修正的时间轴上。"
 
@@ -2093,13 +2158,13 @@ msgid ""
 msgstr "Duct 桌面应用：左侧是等待批准的拟议变更的洞察会话，右侧是它撰写的简报"
 
 #. img alt
-#: download.html for-paid-ads.html for-product-intelligence.html index.html
+#: download.html
 msgid ""
 "The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
 msgstr "记忆时间轴：一个 CPA 目标、一个决策、一个事件，以及智能体本周所学"
 
 #. img alt
-#: download.html index.html
+#: download.html
 msgid "The Toolbox with twelve tools, five of them connected"
 msgstr "工具箱，包含十二个工具，其中五个已连接"
 
@@ -2134,7 +2199,7 @@ msgstr "通用 · Apple 芯片和 Intel"
 msgid "Using the desktop app"
 msgstr "使用桌面应用"
 
-#: download.html seo-audit.html
+#: download.html
 msgid "What you get"
 msgstr "你将获得什么"
 
@@ -2188,958 +2253,46 @@ msgstr "基于 apt 的发行版"
 msgid "macOS, Windows and Linux · Free · No credit card"
 msgstr "macOS、Windows 和 Linux · 免费 · 无需信用卡"
 
-#: for-organic-growth.html
-msgid "\"ai interior design\" — position 14, rising"
-msgstr "“ai interior design”——排名 14，正在上升"
+#: index.html
+msgid "$1,500 goes in every month. <0>Some of it never arrives.</0>"
+msgstr "每月投入 1,500 美元。<0>其中一部分从未到达。</0>"
 
-#: for-organic-growth.html index.html
-msgid "12 fixes"
-msgstr "12 项修复"
+#: index.html
+msgid "+ more tools"
+msgstr "+ 更多工具"
 
-#: for-organic-growth.html for-paid-ads.html
-msgid "20–200 person SaaS"
-msgstr "20–200 人的 SaaS 公司"
+#: index.html
+msgid "<0/>Google Analytics"
+msgstr "<0/>Google Analytics"
 
-#: for-organic-growth.html
-msgid "41% of visitors to that page rage-click the CTA"
-msgstr "该页面 41% 的访问者会狂点 CTA"
+#: index.html
+msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
+msgstr "<0>本月新增 14 位付费客户。</0>由 Stripe 统计。"
 
-#: for-organic-growth.html for-product-intelligence.html
-msgid "500+ with dedicated analysts"
-msgstr "500+ 人，配备专属分析师"
+#: index.html
+msgid "<0></0> Works with your ChatGPT plan"
+msgstr "<0></0> 支持你的 ChatGPT 计划"
 
-#: for-organic-growth.html
-msgid "<0></0> Organic growth beta · Free & open source"
-msgstr "<0></0> 有机增长测试版 · 免费且开源"
-
-#: for-organic-growth.html
+#: index.html
 msgid ""
-"<0><1/> After Duct</0> Rising keyword → low-KD gap → missing content → conversion drop. One story, automatically connected."
-msgstr "<0><1/> 使用 Duct 后</0> 上升关键词 → 低 KD 差距 → 缺失内容 → 转化率下降。一个故事，自动连接。"
+"<0>Pause the ad “Booking app”</0><1>Saves about $610 a month. Resume it any time.</1>"
+msgstr "<0>暂停广告“Booking app”</0><1>每月约省 610 美元。随时可以恢复。</1>"
 
-#: for-organic-growth.html
+#: index.html
 msgid ""
-"<0><1/></0> Search Console flagged a query climbing into positions 4–8 three weeks ago. Nothing in the content calendar knows."
-msgstr "<0><1/></0> Search Console 三周前标记了一个查询，其排名已升至 4-8 位。内容日历中却无人知晓。"
+"<0>Your next blog post, drafted</0><1>Built from the post that brought 5 sign-ups last month.</1>"
+msgstr "<0>你的下一篇博客文章，已起草</0><1>参照上月带来 5 次注册的那篇文章写成。</1>"
 
-#: for-organic-growth.html
+#: index.html
 msgid ""
-"<0><1/></0> Search Console shows impressions up. GA4 says trial signups are flat. You don't know which content is actually converting."
-msgstr "<0><1/></0> Search Console 显示展示次数上升。GA4 表示试用注册量持平。你不知道哪些内容实际带来了转化。"
-
-#: for-organic-growth.html
-msgid ""
-"<0><1/></0> You spend Monday mornings pulling rank data, session stats and content metrics by hand, just to decide what to work on."
-msgstr "<0><1/></0> 你每周一早上手动拉取排名数据、会话统计和内容指标，只为决定接下来要做什么。"
-
-#: for-organic-growth.html index.html
-msgid "<0>High</0>63 images without alt text"
-msgstr "<0>高</0>63 张图片缺少 alt 文本"
-
-#: for-organic-growth.html index.html
-msgid "<0>High</0>Duplicate titles on 14 pages"
-msgstr "<0>高</0>14 个页面标题重复"
-
-#: for-organic-growth.html index.html
-msgid "<0>Medium</0>No canonical on tagged URLs"
-msgstr "<0>中</0>标记的 URL 上没有规范标签"
-
-#: for-organic-growth.html
-msgid "A doc, a design tool, and five upload boxes."
-msgstr "一个文档、一个设计工具和五个上传框。"
-
-#: for-organic-growth.html
-msgid "A paid crawler, a spreadsheet, a consultant."
-msgstr "一个付费爬虫、一个电子表格、一个顾问。"
-
-#: for-organic-growth.html
-msgid "A site needs a look before the next sprint."
-msgstr "在下一次冲刺前，网站需要进行一次检查。"
-
-#: for-organic-growth.html
-msgid "A week of content on a board"
-msgstr "看板上的一周内容"
+"A free desktop app that reads your Google Ads and Stripe side by side. Nothing changes until you say yes."
+msgstr "一款免费的桌面应用，把你的 Google Ads 和 Stripe 放在一起看。你点头之前，什么都不会变。"
 
 #. img alt
-#: for-organic-growth.html index.html
-msgid "A week of posts on a board: two published, one drafted, two planned"
-msgstr "看板上的一周帖子：两篇已发布，一篇已起草，两篇已计划"
-
-#: for-organic-growth.html
-msgid ""
-"An open-source AI agent that reads Google Search Console, GA4, Tag Manager, Microsoft Clarity and Mixpanel together. Ask which content is converting and it answers with the pages to update and the queries to target; a free SEO audit runs on any URL without an account; and Content Studio plans, drafts and publishes the week's posts."
-msgstr ""
-"一个开源 AI 智能体，可同时读取 Google Search Console、GA4、Tag Manager、Microsoft Clarity 和 Mixpanel。询问哪些内容正在转化，它会给出需要更新的页面和要定位的查询；免费 SEO 审计可在任何 URL 上运行，无需账户；Content Studio 则可规划、起草和发布本周的帖子。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Approve the change"
-msgstr "批准变更"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Ask the question"
-msgstr "提出问题"
-
-#. meta description
-#. meta og:description
-#: for-organic-growth.html
-msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board."
-msgstr "询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。"
-
-#: for-organic-growth.html
-msgid ""
-"Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
-msgstr ""
-"询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。开源，AGPL。"
-
-#: for-organic-growth.html
-msgid "Blog → trial CVR dropped to 1.4% this month"
-msgstr "博客 → 本月试用 CVR 下降至 1.4%"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Connect your stack"
-msgstr "连接你的技术栈"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Connect. Ask. <0>Approve.</0>"
-msgstr "连接。询问。<0>批准。</0>"
-
-#: for-organic-growth.html for-product-intelligence.html
-msgid "Connects to the tools you already use"
-msgstr "连接你已使用的工具"
-
-#: for-organic-growth.html
-msgid "Content Strategist"
-msgstr "内容策略师"
-
-#. img alt
-#: for-organic-growth.html
-msgid ""
-"Content Studio drafting a carousel: the agent's progress and its note on the left, the first slide rendered on the right with the approve button under it"
-msgstr "Content Studio 正在起草轮播图：智能体的进度和备注在左侧，第一张幻灯片渲染在右侧，下方是批准按钮"
-
-#: for-organic-growth.html
-msgid ""
-"Content Studio drafts the post from the plan, renders the first slide so you can see the look, and waits for a yes before it makes the rest."
-msgstr "Content Studio 根据计划起草帖子，渲染第一张幻灯片以便你查看效果，并在你确认后制作其余部分。"
-
-#: for-organic-growth.html
-msgid ""
-"Content Studio plans the week on a board, drafts each post with its slides, and publishes to nine networks. The numbers come back to the card."
-msgstr "Content Studio 在看板上规划每周工作，起草每篇帖子及幻灯片，并发布到九个网络。数据会返回到卡片。"
-
-#: for-organic-growth.html
-msgid "Does Duct store my SEO data or share it with third parties?"
-msgstr "Duct 会存储我的 SEO 数据或与第三方共享吗？"
-
-#: for-organic-growth.html
-msgid "Duct for Organic Growth"
-msgstr "Duct 助力自然增长"
-
-#. meta og:title
-#. meta twitter:title
-#: for-organic-growth.html
-msgid "Duct for SEO and content teams — AI agent for organic growth"
-msgstr "适用于 SEO 和内容团队的 Duct——助力自然增长的 AI 智能体"
-
-#: for-organic-growth.html
-msgid ""
-"Duct reads Search Console, GA4 and Clarity together, names the pages to update and the queries to target, audits any URL for free, and plans the week’s posts on a board."
-msgstr ""
-"Duct 整合读取 Search Console、GA4 和 Clarity，指出要更新的页面和要定位的查询，免费审计任何 URL，并在看板上规划每周的帖子。"
-
-#: for-organic-growth.html
-msgid ""
-"Duct stores the reports it generates for you and the data needed to produce them, so briefs stay comparable week to week. It never sells your data or shares it with third parties for their own purposes. Data in transit is encrypted via TLS, OAuth tokens are encrypted at rest and never exposed to the browser, and you can delete your data at any time."
-msgstr ""
-"Duct 存储为你生成的报告以及生成这些报告所需的数据，以便简报每周保持可比性。它绝不出售你的数据，也不会为第三方自身目的共享数据。传输中的数据通过 TLS 加密，OAuth 令牌在静态时加密且绝不暴露给浏览器，你可以随时删除你的数据。"
-
-#: for-organic-growth.html
-msgid "Enterprise SEO Team"
-msgstr "企业 SEO 团队"
-
-#: for-organic-growth.html
-msgid "For SEO and content teams"
-msgstr "适用于 SEO 和内容团队"
-
-#: for-organic-growth.html for-paid-ads.html
-msgid "Founding Marketer"
-msgstr "创始营销人员"
-
-#: for-organic-growth.html
-msgid ""
-"Free during beta · No credit card · For growth teams at 20–200 person companies"
-msgstr "测试期间免费 · 无需信用卡 · 适用于 20–200 人的公司增长团队"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
-msgstr ""
-"始终免费，使用你自己的密钥。Duct 采用 AGPL 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。<0>哪些功能会收费</0>在开源页面上详细说明。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
-msgstr ""
-"始终免费，使用你自己的密钥。Duct 采用 AGPL 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。哪些功能会收费在开源页面上详细说明。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html tools/weekly-brief-template.html
-msgid "Frequently asked <0>questions</0>"
-msgstr "常见<0>问题</0>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Great fit"
-msgstr "非常适合"
-
-#: for-organic-growth.html
-msgid "Growth Marketer"
-msgstr "增长营销人员"
-
-#: for-organic-growth.html
-msgid "How does Duct connect to my SEO and content tools?"
-msgstr "Duct 如何连接我的 SEO 和内容工具？"
-
-#: for-organic-growth.html
-msgid "How is Duct different from using Search Console directly?"
-msgstr "Duct 与直接使用 Search Console 有何不同？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html partials/nav-blog.html partials/nav-changelog.html
-msgid "How it works"
-msgstr "工作原理"
-
-#: for-organic-growth.html
-msgid "HubSpot (content)"
-msgstr "HubSpot (内容)"
-
-#: for-organic-growth.html
-msgid ""
-"It reads Search Console, GA4 and Clarity together and answers which cluster earns trials, with the pages to update first."
-msgstr "它整合读取 Search Console、GA4 和 Clarity，回答哪些集群能带来试用，并指出首先要更新的页面。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Not yet"
-msgstr "暂无"
-
-#: for-organic-growth.html
-msgid ""
-"OAuth for Search Console, GA4 and Tag Manager; a pasted read key for Clarity and Mixpanel. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"Search Console、GA4 和 Tag Manager 通过 OAuth 连接；Clarity 和 Mixpanel 粘贴读取密钥。报告仅需读取权限；无需手动导出任何内容。"
-
-#. img alt
-#: for-organic-growth.html
-msgid ""
-"One question and its answer: which content converts, read from Search Console, GA4 and Clarity, with the pages to update first"
-msgstr "一个问题及其答案：哪些内容能带来转化，整合读取 Search Console、GA4 和 Clarity，并指出首先要更新的页面。"
-
-#. meta twitter:description
-#: for-organic-growth.html
-msgid ""
-"Open-source AI agent for SEO and content teams: Search Console, GA4 and Clarity read together, a free audit, a content plan."
-msgstr "适用于 SEO 和内容团队的开源 AI 智能体：整合读取 Search Console、GA4 和 Clarity，提供免费审计和内容计划。"
-
-#: for-organic-growth.html
-msgid "Owns SEO + content pipeline"
-msgstr "负责 SEO + 内容流程"
-
-#: for-organic-growth.html
-msgid ""
-"Pages losing rankings and the query they lost, clusters that earn trials versus clusters that only earn traffic, technical fixes from the audit in priority order, and the posts worth making next. Each one names its sources, and when the action is a change in a connected tool, it arrives as a change set you approve."
-msgstr ""
-"排名下降的页面及其失去排名的查询，带来试用的集群与仅带来流量的集群，审计中按优先级排列的技术修复，以及接下来值得制作的帖子。每个都标明了来源，当操作是连接工具中的变更时，它会作为你批准的变更集出现。"
-
-#: for-organic-growth.html
-msgid ""
-"Paste the URL. No account. The fixes come back in priority order, with the page each one lives on."
-msgstr "粘贴 URL。无需账户。修复方案按优先级返回，并附带每个修复方案所在的页面。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Perfect fit"
-msgstr "完美契合"
-
-#: for-organic-growth.html
-msgid "Q1 plan — none of these queries covered"
-msgstr "第一季度计划——未涵盖这些查询"
-
-#: for-organic-growth.html
-msgid ""
-"Search Console knows the query and the position. It does not know whether the click became a trial. Duct reads Search Console, GA4, Clarity and Mixpanel together, so you get the pages to update and the queries to target, ranked by what they earn rather than where they rank."
-msgstr ""
-"Search Console 知道查询和排名，但它不知道点击是否转化为试用。Duct 整合读取 Search Console、GA4、Clarity 和 Mixpanel，因此你可以获得要更新的页面和要定位的查询，根据它们带来的收益而非排名进行排序。"
-
-#: for-organic-growth.html
-msgid "Search Console says impressions are up. GA4 says trials are flat."
-msgstr "Search Console 显示展示量上升。GA4 显示试用量持平。"
-
-#: for-organic-growth.html
-msgid ""
-"Search Console, GA4 and Tag Manager connect with OAuth in one click. Clarity, Mixpanel and Stripe take a key you paste once. About ten minutes for the whole stack, then ask which content converts. The free audit needs nothing connected at all."
-msgstr ""
-"Search Console、GA4 和 Tag Manager 通过 OAuth 一键连接。Clarity、Mixpanel 和 Stripe 只需粘贴一次密钥。整个堆栈大约十分钟，然后询问哪些内容能带来转化。免费审计无需任何连接。"
-
-#: for-organic-growth.html
-msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
-msgstr "查看哪些内容真正带来转化。<0/><1>立即修复。</1>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
-msgid "Star on GitHub"
-msgstr "在 GitHub 上标星"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "That's me — download Duct ↓"
-msgstr "就是我——下载 Duct ↓"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "The Problem"
-msgstr "问题"
-
-#: for-organic-growth.html
-msgid "The growth lead who owns <0>organic</0> without a dedicated SEO team"
-msgstr "负责<0>自然增长</0>但没有专门 SEO 团队的增长负责人"
-
-#: for-organic-growth.html
-msgid "The week’s posts are due and the plan is in three places."
-msgstr "本周的帖子即将到期，计划却分散在三个地方。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
-msgid "Today"
-msgstr "今天"
-
-#: for-organic-growth.html
-msgid "Two exports, a pivot table, and a guess about which cluster to feed."
-msgstr "两次导出，一个数据透视表，以及对要投放哪个集群的猜测。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"Type it the way you would ask a colleague. Duct reads every connected tool for it, shows the sources, and a second agent re-checks the numbers before you see them."
-msgstr "像询问同事一样输入。Duct 会读取所有连接的工具，显示来源，并在你看到数字之前由第二个智能体重新检查。"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Wearing many hats"
-msgstr "身兼数职"
-
-#: for-organic-growth.html
-msgid "What does Duct for organic growth cost?"
-msgstr "Duct 的自然增长功能费用是多少？"
-
-#: for-organic-growth.html
-msgid "What is Duct for organic growth?"
-msgstr "Duct 的自然增长功能是什么？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
-msgid "What it does"
-msgstr "功能介绍"
-
-#: for-organic-growth.html
-msgid "What it does for <0>organic.</0>"
-msgstr "它为<0>自然增长</0>做了什么。"
-
-#: for-organic-growth.html
-msgid "What kind of actions does Duct recommend?"
-msgstr "Duct 推荐哪些类型的操作？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
-msgid "When"
-msgstr "何时"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid ""
-"When the answer is a change, it arrives as a change set with a preview and a guardrail check. Apply it, or don’t. It remembers either way."
-msgstr "当答案是变更时，它会以变更集的形式出现，并附带预览和安全检查。你可以应用，也可以不应用。无论哪种方式，它都会记住。"
-
-#: for-organic-growth.html
-msgid "Which content actually converts?"
-msgstr "哪些内容真正实现了转化？"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "Who It's For"
-msgstr "适用人群"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html
-msgid "With Duct"
-msgstr "使用 Duct"
-
-#: for-organic-growth.html
-msgid ""
-"You don't have a content ops team. You don't have time for weekly rank reports. You need the full organic picture, fast — and you need it to tell you what to do next."
-msgstr "你没有内容运营团队。你没有时间查看每周排名报告。你需要快速了解完整的自然增长情况，并且需要它告诉你下一步该怎么做。"
-
-#: for-organic-growth.html
-msgid ""
-"You have content, rankings, and traffic data.<0/>But no one is turning it into <1>weekly decisions.</1>"
-msgstr "你有内容、排名和流量数据。<0/>但没有人将其转化为<1>每周决策。</1>"
-
-#: for-organic-growth.html for-paid-ads.html for-product-intelligence.html
-msgid "no connection"
-msgstr "无连接"
-
-#: for-organic-growth.html index.html
-msgid "yoursite.com"
-msgstr "yoursite.com"
-
-#: for-paid-ads.html
-msgid "3 deals closed from paid this week"
-msgstr "本周通过付费渠道达成 3 笔交易"
-
-#: for-paid-ads.html
-msgid "500+ with dedicated agency"
-msgstr "500+（与专属代理合作）"
-
-#: for-paid-ads.html
-msgid "<0></0> Paid ads beta · Free & open source"
-msgstr "<0></0> 付费广告测试版 · 免费且开源"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/> After Duct</0> Meta CPA spike was audience overlap with Google — excluding existing Google converters cut Meta CPA by 24%."
-msgstr ""
-"<0><1/> 使用 Duct 后</0> Meta CPA 飙升是由于与 Google 的受众重叠——排除现有 Google 转化用户后，Meta CPA 降低了 24%。"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> A campaign that crushed it last month is tanking now. You don't know if it's the creative, the audience, or the algorithm."
-msgstr "<0><1/></0> 上个月表现出色的广告系列现在一蹶不振。你不知道是创意、受众还是算法的问题。"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> Google says ROAS is up. Meta says CPA spiked. Your spreadsheet says something else entirely. You don't know which to trust."
-msgstr "<0><1/></0> Google 说 ROAS 上升了。Meta 说 CPA 飙升了。你的电子表格却显示完全不同的结果。你不知道该相信哪个。"
-
-#: for-paid-ads.html
-msgid ""
-"<0><1/></0> You spend four hours every week pulling CSVs from three platforms to build a report that's already stale by Monday."
-msgstr "<0><1/></0> 你每周花费四个小时从三个平台拉取 CSV 文件，制作一份到周一就已经过时的报告。"
-
-#: for-paid-ads.html
-msgid ""
-"A spreadsheet shows you what happened. Duct tells you why, and what to do about it. It reads Google Ads, Meta and Apple Search Ads next to GA4 and Stripe, so a campaign that looks efficient on ROAS and terrible on retention gets named, with the pause or the budget move ready to approve."
-msgstr ""
-"电子表格告诉你发生了什么。Duct 告诉你原因以及如何应对。它同时读取 Google Ads、Meta 和 Apple Search Ads 以及 GA4 和 Stripe 的数据，因此一个在 ROAS 上看起来高效但在留存方面表现糟糕的广告系列会被识别出来，并准备好暂停或调整预算以供批准。"
-
-#: for-paid-ads.html
-msgid ""
-"About ten minutes for the whole stack. Google Ads, GA4 and Search Console connect with OAuth in one click. Meta, Apple Search Ads, OpenAI Ads, Stripe and RevenueCat take a read-only key you paste once. Then ask your first question; there is no report to wait for."
-msgstr ""
-"整个堆栈大约需要十分钟。Google Ads、GA4 和 Search Console 通过 OAuth 一键连接。Meta、Apple Search Ads、OpenAI Ads、Stripe 和 RevenueCat 只需粘贴一次只读密钥。然后提出你的第一个问题；无需等待任何报告。"
-
-#. img alt
-#: for-paid-ads.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
-msgid ""
-"An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
-msgstr "一次洞察会话：询问广告预算在哪里流失，智能体会根据 CPA 目标评估每个广告系列，提出暂停、两个否定关键词和增加预算的建议，并在右侧撰写支出简报。"
-
-#: for-paid-ads.html
-msgid ""
-"An open-source AI agent that reads Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 and Stripe together. Ask why CPA moved and it answers across platforms with its sources; when the answer is a pause, a negative or a budget change, it proposes the change set and applies it only when you approve."
-msgstr ""
-"一个开源 AI 智能体，可同时读取 Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4 和 Stripe 的数据。询问 CPA 变动的原因，它会跨平台并附带来源给出答案；当答案是暂停、否定关键词或预算变更时，它会提出变更集，并仅在你批准后应用。"
-
-#: for-paid-ads.html
-msgid ""
-"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and applies them when you approve. The one over the guardrail waits for you."
-msgstr ""
-"询问预算在哪里流失。Duct 会根据你的 CPA 目标评估每个广告系列，提出暂停、否定关键词和预算调整的建议，并在你批准后应用。超出安全限制的建议会等待你的处理。"
-
-#: for-paid-ads.html
-msgid "Ask why CPA moved"
-msgstr "询问 CPA 变动的原因"
-
-#. meta description
-#. meta og:description
-#: for-paid-ads.html
-msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve."
-msgstr ""
-"询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。"
-
-#: for-paid-ads.html
-msgid ""
-"Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
-msgstr ""
-"询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。开源，AGPL。"
-
-#: for-paid-ads.html
-msgid "CPA jumped and four platforms each have a theory."
-msgstr "CPA 飙升，四个平台各有说法。"
-
-#: for-paid-ads.html
-msgid "CPA spiked 18% same week"
-msgstr "同周 CPA 飙升 18%"
-
-#: for-paid-ads.html
-msgid "CSVs from Google, Meta and Apple, merged by hand on Friday."
-msgstr "周五手动合并的来自 Google、Meta 和 Apple 的 CSV 文件。"
-
-#: for-paid-ads.html
-msgid "Connects to the platforms you already run"
-msgstr "连接你已使用的平台"
-
-#: for-paid-ads.html
-msgid "Does Duct modify anything in my ad accounts?"
-msgstr "Duct 会修改我的广告账户中的任何内容吗？"
-
-#: for-paid-ads.html
-msgid "Duct for Paid Ads"
-msgstr "Duct 付费广告功能"
-
-#. meta og:title
-#. meta twitter:title
-#: for-paid-ads.html
-msgid "Duct for performance marketers — AI agent for paid ads"
-msgstr "面向效果营销人员的 Duct——付费广告 AI 智能体"
-
-#: for-paid-ads.html
-msgid "Enterprise Media Buyer"
-msgstr "企业媒体采购员"
-
-#: for-paid-ads.html
-msgid "For performance marketers"
-msgstr "面向效果营销人员"
-
-#: for-paid-ads.html
-msgid ""
-"Free during beta · No credit card · For performance marketers at 20–200 person companies"
-msgstr "测试期间免费 · 无需信用卡 · 面向 20–200 人的公司中的效果营销人员"
-
-#: for-paid-ads.html
-msgid "Growth Lead"
-msgstr "增长负责人"
-
-#: for-paid-ads.html
-msgid ""
-"How is Duct different from building cross-platform ad reports in spreadsheets or dashboards?"
-msgstr "Duct 与在电子表格或仪表盘中构建跨平台广告报告有何不同？"
-
-#: for-paid-ads.html
-msgid "How long does it take to connect my ad platforms to Duct?"
-msgstr "将我的广告平台连接到 Duct 需要多长时间？"
-
-#: for-paid-ads.html
-msgid "How much does Duct for paid ads cost?"
-msgstr "Duct 付费广告版费用是多少？"
-
-#: for-paid-ads.html
-msgid "It lives in someone’s head until they are on holiday."
-msgstr "它存在于某人的脑海中，直到他们休假。"
-
-#: for-paid-ads.html
-msgid ""
-"It reads Ads, GA4 and Stripe together, proposes the pause with the numbers, and applies it when you approve. A budget change over the guardrail stays blocked until you look."
-msgstr "它会读取 Ads、GA4 和 Stripe 的数据，根据数据建议暂停，并在你批准后应用。超出护栏的预算变更会一直被阻止，直到你查看。"
-
-#: for-paid-ads.html
-msgid ""
-"Not unless you approve it. Duct reads your performance data to answer you, and reading needs read-only access alone. When it finds something worth acting on — a wasted-spend search term to add as a negative keyword, a campaign to pause — it proposes the change, shows you every affected item before and after, and applies it only once you approve. Every applied change is logged and reversible where the platform allows it. OAuth tokens are encrypted and stored server-side, and all data in transit is encrypted via TLS."
-msgstr ""
-"除非你批准，否则不会。Duct 会读取你的效果数据来回答你，读取仅需要只读访问权限。当它发现值得采取行动的事项时——例如要添加为否定关键词的浪费支出搜索词，或要暂停的广告系列——它会建议变更，向你展示所有受影响项的变更前后，并且仅在你批准后应用。每次应用的变更都会被记录，并且在平台允许的情况下可回滚。OAuth 令牌经过加密并存储在服务器端，所有传输中的数据都通过 TLS 加密。"
-
-#: for-paid-ads.html
-msgid ""
-"OAuth for Google Ads and GA4; a pasted read key for Meta, Apple Search Ads, OpenAI Ads and Stripe. Reporting needs read access only; nothing is exported by hand."
-msgstr ""
-"Google Ads 和 GA4 使用 OAuth；Meta、Apple Search Ads、OpenAI Ads 和 Stripe 使用粘贴的只读密钥。报告仅需要读取权限；无需手动导出任何内容。"
-
-#. img alt
-#: for-paid-ads.html
-msgid ""
-"One question and its answer: where the ads budget is leaking, read from Google Ads, GA4 and Stripe, with the campaign and the search terms named"
-msgstr "一个问题及其答案：广告预算流失在哪里，从 Google Ads、GA4 和 Stripe 读取，并指明广告系列和搜索词"
-
-#: for-paid-ads.html
-msgid ""
-"One question, every platform read together, and an answer that cites which campaign, which cohort, and what to do."
-msgstr "一个问题，所有平台一起读取，以及一个引用哪个广告系列、哪个用户群以及该怎么做的答案。"
-
-#. meta twitter:description
-#: for-paid-ads.html
-msgid ""
-"Open-source AI agent for performance marketers: ads, analytics and revenue read together, the shift proposed, applied when you approve."
-msgstr "面向效果营销人员的开源 AI 智能体：广告、分析和收入数据一起读取，建议变更，在你批准后应用。"
-
-#: for-paid-ads.html
-msgid "Owns paid + organic"
-msgstr "负责付费 + 自然流量"
-
-#: for-paid-ads.html
-msgid "Pause the campaign that buys churners"
-msgstr "暂停购买流失用户的广告系列"
-
-#: for-paid-ads.html
-msgid ""
-"Pausing a campaign, adding negative keywords, and moving a budget within the guardrail you set for the account. Each arrives as a change set with a preview; destructive changes are flagged, anything over a guardrail is blocked until a person looks, and every applied change can be rolled back."
-msgstr ""
-"暂停广告系列、添加否定关键词，以及在为账户设置的护栏内移动预算。每项变更都作为变更集附带预览到达；破坏性变更会被标记，任何超出护栏的变更都会被阻止，直到有人查看，并且每次应用的变更都可以回滚。"
-
-#: for-paid-ads.html tools/weekly-brief-template.html
-msgid "Performance Marketer"
-msgstr "效果营销人员"
-
-#: for-paid-ads.html
-msgid "ROAS is up and retention is down, in the same week."
-msgstr "ROAS 上升，留存率下降，都在同一周内。"
-
-#: for-paid-ads.html
-msgid "ROAS up 22% this week"
-msgstr "本周 ROAS 上升 22%"
-
-#: for-paid-ads.html
-msgid "Remembers the target and the August call"
-msgstr "记住目标和八月电话会议"
-
-#: for-paid-ads.html
-msgid "See what your ad spend bought.<0/><1>Move it in the same moment.</1>"
-msgstr "查看你的广告支出带来了什么。<0/><1>立即调整。</1>"
-
-#: for-paid-ads.html
-msgid ""
-"Targets, decisions and what it learned, on a timeline. The next proposal respects them without being told again."
-msgstr "目标、决策和它学到的东西，都在时间轴上。下一个建议会尊重它们，无需再次告知。"
-
-#: for-paid-ads.html
-msgid "The CPA target changed and the brand campaign was meant to stay untouched."
-msgstr "CPA 目标改变了，而品牌广告系列本应保持不变。"
-
-#: for-paid-ads.html
-msgid "The marketer who owns <0>paid</0> without a data team"
-msgstr "没有数据团队，但负责<0>付费广告</0>的营销人员"
-
-#: for-paid-ads.html
-msgid ""
-"The signal is in your platforms.<0/>But none of them <1>talk to each other.</1>"
-msgstr "信号在你的平台中。<0/>但它们之间<1>互不相通。</1>"
-
-#: for-paid-ads.html
-msgid "Top creative CTR dropped 1.4%"
-msgstr "顶级创意 CTR 下降 1.4%"
-
-#: for-paid-ads.html
-msgid "What is Duct for paid ads?"
-msgstr "Duct 付费广告版是什么？"
-
-#: for-paid-ads.html
-msgid "What it does for <0>paid.</0>"
-msgstr "它为<0>付费广告</0>做了什么。"
-
-#: for-paid-ads.html
-msgid "What kind of changes can it make?"
-msgstr "它可以进行哪些类型的变更？"
-
-#: for-paid-ads.html
-msgid "You find out at the end of the quarter, from finance."
-msgstr "你会在季度末从财务部门发现。"
-
-#: for-paid-ads.html
-msgid ""
-"You're running three platforms, reporting to a founder, and making budget calls without a proper attribution model. You need cross-channel clarity, not another dashboard."
-msgstr "你正在运营三个平台，向创始人汇报，并且在没有合适归因模型的情况下做出预算决策。你需要跨渠道的清晰度，而不是另一个仪表盘。"
-
-#: for-product-intelligence.html
-msgid "20-200 person SaaS"
-msgstr "20-200 人的 SaaS"
-
-#: for-product-intelligence.html
-msgid "32 tickets about onboarding friction"
-msgstr "关于入职摩擦的 32 张工单"
-
-#: for-product-intelligence.html
-msgid "<0></0> Product intelligence beta · Free & open source"
-msgstr "<0></0> 产品智能测试版 · 免费且开源"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/> After Duct</0> Retention drop → support spike → replay friction → release timing. One story, automatically connected."
-msgstr "<0><1/> 使用 Duct 后</0> 留存率下降 → 支持量激增 → 回放摩擦 → 发布时间。一个故事，自动连接。"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> GrowthBook says the rollout hit 100%. HubSpot says confusion continues. Clarity shows users still getting stuck in the same flow."
-msgstr "<0><1/></0> GrowthBook 说发布已达到 100%。HubSpot 说困惑仍在继续。Clarity 显示用户仍然卡在相同的流程中。"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> Mixpanel says feature use is steady. Clarity shows users rage-clicking through setup. You do not know which signal deserves priority."
-msgstr "<0><1/></0> Mixpanel 说功能使用稳定。Clarity 显示用户在设置过程中狂点。你不知道哪个信号值得优先处理。"
-
-#: for-product-intelligence.html
-msgid ""
-"<0><1/></0> You spend 3 hours a week manually aggregating data that should take 10 minutes."
-msgstr "<0><1/></0> 你每周花费 3 小时手动聚合数据，而这本应只需 10 分钟。"
-
-#: for-product-intelligence.html
-msgid "A Notion doc nobody re-reads before asking again."
-msgstr "一份 Notion 文档，没有人会在再次提问前重新阅读。"
-
-#: for-product-intelligence.html
-msgid ""
-"A change set with a preview and a guardrail check. It applies when you press Apply, and not before."
-msgstr "带有预览和安全检查的变更集。只有当你按下“应用”后才会生效。"
-
-#: for-product-intelligence.html
-msgid "A number moves on Monday and nobody knows why."
-msgstr "周一数据波动，无人知晓原因。"
-
-#: for-product-intelligence.html
-msgid ""
-"A short reply in the chat with the finding and the change it proposes, and a brief beside it: the numbers it used, the sources it read, and a checklist of what to do this week. Every number is re-checked by a second agent before it reaches you, and the brief is saved and versioned in the project."
-msgstr ""
-"聊天中会有一条简短回复，包含发现和建议的变更，旁边附有简报：简报中包含所用数据、阅读来源以及本周待办事项清单。每个数据在到达你之前都会由第二个智能体重新核对，简报会保存在项目中并进行版本管理。"
-
-#: for-product-intelligence.html
-msgid "A ticket to engineering, or you do it by hand and forget to tell anyone."
-msgstr "给工程团队发工单，或者你手动操作后忘记通知任何人。"
-
-#. img alt
-#: for-product-intelligence.html
-msgid ""
-"An insights session: asked why activation dropped after the Android release, the agent names the day, the platform and the screen, proposes two GA4 key events, and writes the activation brief on the right"
-msgstr "洞察会话：当被问及Android发布后激活量为何下降时，智能体指出日期、平台和屏幕，建议两个GA4关键事件，并在右侧撰写激活简报。"
-
-#: for-product-intelligence.html
-msgid ""
-"An open-source AI agent that reads Mixpanel, Microsoft Clarity, GrowthBook and GA4 together. Ask why activation dropped and it answers with the cause and its sources, proposes a change, applies it when you approve, and remembers the decision for next time."
-msgstr ""
-"一个开源AI智能体，可同时读取Mixpanel、Microsoft Clarity、GrowthBook和GA4的数据。询问激活量为何下降，它会回答原因和来源，提出变更建议，在你批准后应用，并记住该决定以备下次使用。"
-
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads GA4, Clarity and Stripe either side of the release, names the screen, and proposes what to track so next week’s brief can prove the fix."
-msgstr "询问激活量为何下降。Duct会读取发布前后GA4、Clarity和Stripe的数据，指出屏幕，并建议跟踪哪些内容，以便下周的简报能验证修复效果。"
-
-#. meta description
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, its sources and the change it proposes."
-msgstr "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。"
-
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
-msgstr ""
-"询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。开源，AGPL。"
-
-#. meta og:description
-#: for-product-intelligence.html
-msgid ""
-"Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the fix it proposes."
-msgstr "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的修复方案。"
-
-#: for-product-intelligence.html
-msgid "Does Duct for product intelligence cost anything?"
-msgstr "Duct产品智能版收费吗？"
-
-#: for-product-intelligence.html
-msgid "Duct for Product Intelligence"
-msgstr "Duct产品智能版"
-
-#. meta og:title
-#. meta twitter:title
-#: for-product-intelligence.html
-msgid "Duct for product teams — AI agent for product intelligence"
-msgstr "面向产品团队的Duct——产品智能AI智能体"
-
-#: for-product-intelligence.html
-msgid ""
-"Duct reads Mixpanel, Clarity, GrowthBook and GA4 together, names the cause with its sources, and proposes the change. Nothing is applied until you approve it."
-msgstr ""
-"Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，指出原因及其来源，并提出变更。在你批准之前，任何内容都不会被应用。"
-
-#: for-product-intelligence.html
-msgid "Enterprise Data Team"
-msgstr "企业数据团队"
-
-#: for-product-intelligence.html
-msgid "For product teams"
-msgstr "面向产品团队"
-
-#: for-product-intelligence.html
-msgid "Founding PM"
-msgstr "创始产品经理"
-
-#: for-product-intelligence.html
-msgid "Free during beta · No credit card · For PMs at 20-200 person companies"
-msgstr "Beta期间免费 · 无需信用卡 · 适用于20-200人公司的产品经理"
-
-#: for-product-intelligence.html
-msgid ""
-"GA4 and Google Ads connect with OAuth in one click. Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat take a key you paste once. About ten minutes for the whole stack, then ask why the number moved."
-msgstr ""
-"GA4和Google Ads通过OAuth一键连接。Mixpanel、Clarity、GrowthBook、Stripe和RevenueCat只需粘贴一次密钥。整个堆栈大约十分钟即可完成，然后你就可以询问数据波动的原因。"
-
-#: for-product-intelligence.html tools/weekly-brief-template.html
-msgid "Growth PM"
-msgstr "增长产品经理"
-
-#: for-product-intelligence.html
-msgid "How is Duct different from using Mixpanel dashboards directly?"
-msgstr "Duct与直接使用Mixpanel仪表盘有何不同？"
-
-#: for-product-intelligence.html
-msgid "Is my product data safe with Duct?"
-msgstr "我的产品数据在Duct中安全吗？"
-
-#: for-product-intelligence.html
-msgid ""
-"It reads all of them for the one question and answers with the cause, the sources, and the change it proposes."
-msgstr "它会针对一个问题读取所有数据，并回答原因、来源以及它提出的变更。"
-
-#: for-product-intelligence.html
-msgid ""
-"Mixpanel knows the funnel. It does not know what the session looked like, whether the experiment was on, or whether the account paid. Duct reads Mixpanel, Clarity, GrowthBook and Stripe together and names the cause, so what to ship next is a decision, not a hunch."
-msgstr ""
-"Mixpanel了解漏斗。但它不知道会话是什么样子，实验是否开启，或者账户是否已付费。Duct会同时读取Mixpanel、Clarity、GrowthBook和Stripe的数据并指出原因，因此下一步要发布什么是一个决定，而非猜测。"
-
-#: for-product-intelligence.html
-msgid "Next week’s question depends on last week’s call."
-msgstr "下周的问题取决于上周的通话。"
-
-#: for-product-intelligence.html
-msgid ""
-"OAuth for GA4; a pasted read key for Mixpanel, Clarity and GrowthBook. Reporting needs read access only; nothing is exported by hand."
-msgstr "GA4使用OAuth；Mixpanel、Clarity和GrowthBook使用粘贴的只读密钥。报告仅需读取权限；无需手动导出任何内容。"
-
-#: for-product-intelligence.html
-msgid "Onboarding fix — rolled out Tuesday"
-msgstr "新手引导修复——周二已发布"
-
-#. img alt
-#: for-product-intelligence.html
-msgid ""
-"One question and its answer: why activation dropped, read from GA4, Clarity and Stripe, naming the day, the platform and the screen"
-msgstr "一个问题及其答案：激活量为何下降，从GA4、Clarity和Stripe读取，指出日期、平台和屏幕。"
-
-#. meta twitter:description
-#: for-product-intelligence.html
-msgid ""
-"Open-source AI agent for product teams: Mixpanel, Clarity, GrowthBook and GA4 read together, the cause named, the fix proposed."
-msgstr "面向产品团队的开源AI智能体：同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，指出原因，提出修复方案。"
-
-#: for-product-intelligence.html
-msgid "Product Marketer"
-msgstr "产品营销经理"
-
-#: for-product-intelligence.html
-msgid "Remembers the decision"
-msgstr "记住该决定"
-
-#: for-product-intelligence.html
-msgid "Replay shows 41% of users stall on teammate invite"
-msgstr "回放显示41%的用户在队友邀请环节停滞"
-
-#: for-product-intelligence.html
-msgid "Retention dropped 4% this week"
-msgstr "本周留存率下降4%"
-
-#: for-product-intelligence.html
-msgid "See why the number moved.<0/><1>Fix it before the standup.</1>"
-msgstr "了解数据波动的原因。<0/><1>在站会前修复它。</1>"
-
-#: for-product-intelligence.html
-msgid ""
-"Targets, decisions and what it learned, on a timeline you can correct. The next answer starts from there."
-msgstr "目标、决策以及它所学到的内容，都在你可以修正的时间线上。下一个答案将从那里开始。"
-
-#: for-product-intelligence.html
-msgid "The PM who owns <0>growth</0> without a data team"
-msgstr "负责<0>增长</0>但没有数据团队的产品经理"
-
-#: for-product-intelligence.html
-msgid ""
-"The answer is already in your tools.<0/>But no one is <1>connecting the dots.</1>"
-msgstr "答案已在你的工具中。<0/>但没有人<1>将这些点连接起来。</1>"
-
-#: for-product-intelligence.html
-msgid "The answer is “mark that GA4 event” or “pause that campaign”."
-msgstr "答案是“标记该GA4事件”或“暂停该广告系列”。"
-
-#: for-product-intelligence.html
-msgid "Three hours across Mixpanel, Clarity and GrowthBook, still a guess."
-msgstr "在Mixpanel、Clarity和GrowthBook上花费三小时，仍然只是猜测。"
-
-#: for-product-intelligence.html
-msgid "Tracking feature launches"
-msgstr "跟踪功能发布"
-
-#: for-product-intelligence.html
-msgid "What does an answer actually look like?"
-msgstr "答案实际是什么样的？"
-
-#: for-product-intelligence.html
-msgid "What is Duct for product intelligence?"
-msgstr "Duct 在产品智能方面有什么用？"
-
-#: for-product-intelligence.html
-msgid "What it does <0>for a PM.</0>"
-msgstr "它为 <0>产品经理</0> 做什么。"
-
-#: for-product-intelligence.html
-msgid "What tools does Duct connect to, and how hard is setup?"
-msgstr "Duct 连接哪些工具，设置难度如何？"
-
-#: for-product-intelligence.html
-msgid "Why did activation drop?"
-msgstr "为什么激活量下降了？"
-
-#: for-product-intelligence.html
-msgid ""
-"You don't have analysts to lean on. You don't have time for SQL. You need the full picture, fast — and you need it to be right."
-msgstr "你没有分析师可以依靠。你没有时间写 SQL。你需要快速获得全貌——而且你需要它是正确的。"
-
-#: for-product-intelligence.html
-msgid ""
-"Your data is encrypted in transit via TLS, and OAuth tokens are encrypted at rest and never exposed to the browser. Duct reads your tools to answer you and changes nothing in them unless you approve a specific change first. Access is scoped to the project members you invite, and you can disconnect a source or delete your data at any time."
-msgstr ""
-"你的数据通过 TLS 加密传输，OAuth 令牌在静态时加密，绝不会暴露给浏览器。Duct 读取你的工具来回答你的问题，除非你事先批准特定变更，否则不会修改任何内容。访问权限仅限于你邀请的项目成员，你可以随时断开数据源或删除你的数据。"
-
-#: index.html
-msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
-msgstr "<0/>品牌推广活动暂停后，注册量下降了。不是着陆页的问题。"
-
-#: index.html
-msgid "<0></0> Free on the ChatGPT plan you already pay for"
-msgstr "<0></0> 在你已付费的 ChatGPT 计划中免费使用"
-
-#: index.html
-msgid "<0>Applied</0> Brand search"
-msgstr "<0>已应用</0> 品牌搜索"
-
-#: index.html integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
-msgid "<0>Apply</0><1><2/>Applied</1><3/>"
-msgstr "<0>应用</0><1><2/>已应用</1><3/>"
-
-#: index.html
-msgid "<0>Proposed</0> Brand search"
-msgstr "<0>建议</0> 品牌搜索"
-
-#: index.html
-msgid "<0>Resume Brand search</0><1>Touches 1 campaign. Rollback ready.</1>"
-msgstr "<0>恢复品牌搜索</0><1>涉及 1 个广告系列。可回滚。</1>"
-
-#: index.html
-msgid "<0>Rolled back</0> Meta bid cap"
-msgstr "<0>已回滚</0> Meta 出价上限"
-
-#. video aria-label
 #: index.html
 msgid ""
-"A 30-second film: a teammate asks why signups dropped; Duct reads Ads, GA4 and Stripe together, proposes pausing the campaign that drives churn, applies it on approval, and remembers what it learned."
-msgstr ""
-"一段 30 秒的视频：一位同事询问注册量为何下降；Duct 同时读取 Ads、GA4 和 Stripe，建议暂停导致流失的广告系列，经批准后应用，并记住它学到的东西。"
-
-#: index.html
-msgid "A morning gone. The reply is still a guess."
-msgstr "一个上午过去了。回复仍然是猜测。"
-
-#: index.html
-msgid "A paid tool, or a consultant."
-msgstr "一个付费工具，或一位顾问。"
-
-#: index.html
-msgid "A plan in Notion and five upload boxes."
-msgstr "一个 Notion 计划和五个上传框。"
-
-#: index.html
-msgid "A site needs a look."
-msgstr "网站需要检查一下。"
+"A mosaic of a spring on a hillside, pouring water and gold coins into a stone aqueduct."
+msgstr "一幅马赛克画：山坡上的泉水，把水和金币注入一条石砌水道桥。"
 
 #: index.html
 msgid ""
@@ -3147,336 +2300,272 @@ msgid ""
 msgstr "适用于跨工具产品和增长分析的 AGPL 许可 AI 营销智能体。作为 Tauri 桌面应用运行，可自带模型密钥，或作为 FastAPI 后端自托管。"
 
 #: index.html
-msgid "AI marketing agent"
-msgstr "AI 营销智能体"
+msgid ""
+"Anyone fitting marketing into the gaps between everything else, with no analyst to ask."
+msgstr "为那些在各种事务的间隙里做营销、身边又没有分析师可问的人而做。"
 
 #: index.html
-msgid "Ads audit"
-msgstr "广告审计"
+msgid "Approve"
+msgstr "批准"
+
+#: index.html
+msgid "Approve & apply"
+msgstr "批准并应用"
+
+#: index.html
+msgid "Before your next ad bill, <0>see where the money goes.</0>"
+msgstr "在下一张广告账单到来之前，<0>先看清钱花到了哪里。</0>"
+
+#: index.html
+msgid "Booking app spent $610 last month. Google Ads counted no sign-ups from it."
+msgstr "Booking app 上个月花了 610 美元。Google Ads 没有统计到任何来自它的注册。"
 
 #: index.html
 msgid ""
-"Ads, analytics and revenue in one question. \"Why did signups drop last week\" is a join across Google Ads, GA4 and Stripe, not a report from one of them."
-msgstr "广告、分析和收入在一个问题中。 “上周注册量为何下降”是 Google Ads、GA4 和 Stripe 的联合查询，而不是其中任何一个的报告。"
+"Built for <0><1>solopreneurs</1><2>small business owners</2><3>online sellers</3><4>marketers</4></0><5>solopreneurs, small business owners, online sellers and marketers.</5>"
+msgstr ""
+"适合<0><1>个体创业者</1><2>小企业主</2><3>网店卖家</3><4>营销人员</4></0><5>个体创业者、小企业主、网店卖家和营销人员。</5>"
 
 #: index.html
-msgid ""
-"An AI marketing agent should read every tool your growth runs on, name the cause with its sources, and change the thing, with a person in between. Three tests, and how Duct meets them."
-msgstr "一个 AI 营销智能体应该读取你增长所依赖的所有工具，指出原因及其来源，并在人工干预下进行更改。三项测试，以及 Duct 如何满足它们。"
-
-#. img alt
-#: index.html
-msgid ""
-"An insights session: the question, the sources it read, two findings, and the brief beside it"
-msgstr "一次洞察会话：问题、读取的来源、两个发现，以及旁边的简报"
-
-#: index.html
-msgid "Built for"
-msgstr "专为"
-
-#: index.html
-msgid "Calculators and generators for <0>growth teams</0>"
-msgstr "面向 <0>增长团队</0> 的计算器和生成器"
-
-#: index.html
-msgid "Coming next"
-msgstr "即将推出"
-
-#: index.html
-msgid "Customer Success"
-msgstr "客户成功"
-
-#: index.html
-msgid "Does it change my accounts without asking?"
-msgstr "它会未经允许更改我的账户吗？"
+msgid "Does Duct make up numbers like a chatbot?"
+msgstr "Duct 会像聊天机器人那样编造数字吗？"
 
 #: index.html
 msgid "Duct AI"
 msgstr "Duct AI"
 
-#: index.html
-msgid ""
-"Duct AI is an open-source AI marketing agent that reads across Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, and answers questions a single dashboard cannot."
-msgstr ""
-"Duct AI 是一个开源 AI 营销智能体，它读取 Google Ads、GA4、Search Console、Tag Manager、Meta Ads、Apple Search Ads、OpenAI Ads、Mixpanel、Microsoft Clarity、GrowthBook、Stripe 和 RevenueCat 的数据，并回答单个仪表盘无法回答的问题。"
-
-#: index.html
-msgid ""
-"Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux."
-msgstr ""
-"Duct AI 是一个开源 AI 营销智能体。它连接你的产品、营销和收入工具，跨工具回答问题，提出变更建议并在你批准后应用。它作为桌面应用在 macOS、Windows 和 Linux 上运行。"
-
 #. meta og:title
 #. meta twitter:title
 #: index.html
-msgid "Duct AI — Open-source AI marketing agent, a growth analyst"
-msgstr "Duct AI — 开源 AI 营销智能体，增长分析师"
+msgid "Duct AI — Free, open-source AI marketing agent"
+msgstr "Duct AI — 免费、开源的 AI 营销智能体"
 
 #: index.html
 msgid ""
-"Duct is the open-source AI marketing agent: a growth analyst with every login. It reads every tool you run together, finds what needs to change, and changes it when you press Apply."
-msgstr "Duct 是开源 AI 营销智能体：拥有全部登录权限的增长分析师。它会协同读取你运行的各类工具，找出需要调整之处，并在你点击“应用”时完成修改。"
+"Duct is a free desktop app that reads your Google Ads, website analytics and Stripe together, tells you where your marketing money is wasted, and fixes it when you approve. It is the marketing analyst a one-person business cannot hire. Duct is open source and runs on Mac, Windows and Linux."
+msgstr ""
+"Duct 是一款免费的桌面应用，把你的 Google Ads、网站分析和 Stripe 放在一起读，告诉你营销预算浪费在哪里，并在你批准后修复。它就是一人公司请不起的那位营销分析师。Duct 是开源的，可在 Mac、Windows 和 Linux 上运行。"
 
+#. meta description
 #: index.html
-msgid "E-commerce & DTC"
-msgstr "电商与 DTC"
+msgid ""
+"Duct is a free, open-source AI marketing agent. It reads Google Ads, Analytics and Stripe together, shows which ads to stop, and acts only when you approve."
+msgstr ""
+"Duct 是免费、开源的 AI 营销智能体。它把 Google Ads、Analytics 和 Stripe 放在一起读，告诉你该停掉哪些广告，并且只在你批准后才行动。"
 
 #: index.html
 msgid ""
-"Every AI marketing agent can read your ads.<0/><1>Few can read them next to revenue.</1>"
-msgstr "每个 AI 营销智能体都能读取你的广告。<0/><1>很少有能同时读取广告和收入的。</1>"
+"Duct is a free, open-source AI marketing agent. It reads Google Ads, GA4, Search Console, Stripe and ten more tools together, tells you where your marketing money is wasted, and changes nothing until you approve."
+msgstr ""
+"Duct 是免费、开源的 AI 营销智能体。它把 Google Ads、GA4、Search Console、Stripe 和另外十款工具放在一起读，告诉你营销预算浪费在哪里，在你批准之前不做任何更改。"
+
+#: index.html
+msgid "Duct is free and open source."
+msgstr "Duct 免费且开源。"
 
 #: index.html
 msgid ""
-"Every change lands in the activity log: who proposed it, who approved it, what was applied or rolled back. An agent that acts on your accounts owes you the receipt."
-msgstr "每次更改都会记录在活动日志中：谁提出的，谁批准的，什么被应用或回滚。一个对你的账户进行操作的智能体，应该给你收据。"
+"Duct is free to download and use. The core is open source under the AGPL and stays that way, so you can also host it yourself. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later."
+msgstr ""
+"Duct 可免费下载和使用。核心部分以 AGPL 开源，并会一直如此，所以你也可以自己托管。你直接向 AI 服务商付费，或者用已有的 ChatGPT 计划登录。付费的托管方案稍后推出。"
 
 #: index.html
-msgid "Explore free tools →"
-msgstr "探索免费工具 →"
-
-#: index.html
-msgid "Five honest <0>answers</0>"
-msgstr "五个诚实的<0>回答</0>"
-
-#. div aria-label
-#: index.html
-msgid "Four product screens"
-msgstr "四个产品界面"
+msgid "Duct runs on your computer. <0>Send yourself the link →</0>"
+msgstr "Duct 在你的电脑上运行。<0>把链接发给自己 →</0>"
 
 #: index.html
 msgid ""
-"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
-msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。<0>了解每个连接器读取的内容</0>"
+"Fourteen, including Google Ads, Meta Ads, Google Analytics, Search Console, Stripe and Mixpanel. Duct also connects to any tool that offers an MCP server, such as Notion, Linear or PostHog. You do not need to run ads: analytics, Search Console and Stripe are enough to start."
+msgstr ""
+"十四款，包括 Google Ads、Meta Ads、Google Analytics、Search Console、Stripe 和 Mixpanel。Duct 还能连接任何提供 MCP 服务器的工具，例如 Notion、Linear 或 PostHog。你不必投放广告：有网站分析、Search Console 和 Stripe 就可以开始。"
 
-#: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "Free tools"
-msgstr "免费工具"
+#: index.html
+msgid ""
+"Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts."
+msgstr "免费使用，也可以自己托管。代码是公开的，任何人都能查看它对你的账户做了什么。"
 
 #: index.html
 msgid "Free · No account, no credit card · Windows and Linux too"
 msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
 
 #: index.html
-msgid ""
-"Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, with HubSpot next. The four Google tools connect with OAuth; the rest take a key you paste once. Nothing is exported by hand."
-msgstr ""
-"Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Microsoft Clarity、GrowthBook、Stripe 和 RevenueCat，HubSpot 紧随其后。四个 Google 工具通过 OAuth 连接；其余的只需粘贴一次密钥。无需手动导出任何内容。"
-
-#: index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Is it free?"
-msgstr "免费吗？"
+msgid "Free, open-source AI marketing agent for people who do their own marketing."
+msgstr "免费、开源的 AI 营销智能体，为自己做营销的人而做。"
 
 #: index.html
-msgid "It keeps a record you can read"
-msgstr "它会保留可供你阅读的记录"
+msgid "How much does Duct cost?"
+msgstr "Duct 多少钱？"
 
 #: index.html
-msgid "It proposes, then waits"
-msgstr "它提出建议，然后等待"
+msgid "It tells you which ad to stop. <0>You decide.</0>"
+msgstr "它告诉你该停掉哪条广告。<0>由你决定。</0>"
 
 #: index.html
 msgid ""
-"It reads Ads, GA4 and Stripe together and answers with the change it proposes."
-msgstr "它同时读取 Ads、GA4 和 Stripe 数据，并回答它提出的变更。"
-
-#: index.html
-msgid "It reads across, not one at a time"
-msgstr "它全面读取，而非逐一读取"
+"No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it, and most changes can be rolled back afterwards."
+msgstr "不会。Duct 会提出一项更改，说明它做什么、能省多少，然后等待。在你批准之前，你的账户不会有任何变化，而且大多数更改事后都可以回滚。"
 
 #: index.html
 msgid ""
-"Model keys stay in your keychain. Or sign in with ChatGPT and skip the key entirely."
-msgstr "模型密钥保留在你的钥匙串中。或者使用 ChatGPT 登录，完全跳过密钥。"
+"No. Every figure in a Duct answer comes from a tool you connected, is named with its source, and is checked a second time before you see it. When Duct cannot find a number, it says so."
+msgstr "不会。Duct 回答里的每个数字都来自你连接的工具，标明来源，并在你看到之前再核对一遍。找不到数字时，Duct 会直接说明。"
+
+#: index.html
+msgid "Nothing happens until you answer"
+msgstr "在你答复之前，什么都不会发生"
+
+#: index.html
+msgid "Nothing is published until you approve"
+msgstr "在你批准之前，不会发布任何内容"
+
+#: index.html
+msgid "One ad took $610. <0>It brought nobody.</0>"
+msgstr "一条广告花掉了 610 美元。<0>一个人也没带来。</0>"
+
+#: index.html
+msgid "One of your ads spends its share and brings nobody."
+msgstr "你有一条广告花掉了它那份预算，却一个人也没带来。"
 
 #: index.html
 msgid ""
-"Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. <0>Why it's called Duct</0> is on the about page."
-msgstr ""
-"模型密钥保留在你的操作系统的钥匙串中，并且只在作业运行时随请求传输。连接器授权由托管 API 加密存储。桌面应用是该 API 的一个轻量级外壳；自托管版本则在你的机器上运行所有内容。<0>Duct 的命名由来</0>在关于页面。"
-
-#: index.html
-msgid ""
-"Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. Why it's called Duct is on the about page."
-msgstr ""
-"模型密钥保留在你的操作系统的钥匙串中，并且只在作业运行时随请求传输。连接器授权由托管 API 加密存储。桌面应用是该 API 的一个轻量级外壳；自托管版本则在你的机器上运行所有内容。Duct 的命名由来在关于页面。"
-
-#: index.html
-msgid "Mon"
-msgstr "周一"
-
-#. button aria-label
-#: index.html
-msgid "Next screen"
-msgstr "下一个屏幕"
-
-#: index.html
-msgid ""
-"No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. <0>The doctrine page</0> links the file that enforces it."
-msgstr ""
-"不。报告功能仅限只读访问。变更会连同其影响范围一起提出，并且只有在你按下“应用”后才会应用。模型可调用的列表中没有批准工具，因此它无法被说服应用任何内容。破坏性变更会被标记；任何超出安全限制的都会在你查看之前被阻止。<0>Doctrine 页面</0>链接了强制执行此规则的文件。"
-
-#: index.html
-msgid ""
-"No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. The doctrine page links the file that enforces it."
-msgstr ""
-"不。报告功能仅限只读访问。变更会连同其影响范围一起提出，并且只有在你按下“应用”后才会应用。模型可调用的列表中没有批准工具，因此它无法被说服应用任何内容。破坏性变更会被标记；任何超出安全限制的都会在你查看之前被阻止。Doctrine 页面链接了强制执行此规则的文件。"
-
-#: index.html
-msgid "One Monday, in 30 seconds"
-msgstr "一个周一，30 秒内"
+"One of your blog posts is bringing sign-ups. Duct drafts the next one like it."
+msgstr "你有一篇博客文章正在带来注册。Duct 会照它的样子起草下一篇。"
 
 #: index.html
 msgid "Open source under the AGPL. Self-host or run locally at no cost."
 msgstr "AGPL 许可。免费自托管或本地运行。"
 
-#: index.html
-msgid "Open-source AI marketing agent for product and growth teams."
-msgstr "适用于产品和增长团队的开源 AI 营销智能体。"
-
-#. meta description
-#: index.html
-msgid ""
-"Open-source AI marketing agent: a growth analyst with every login. Duct reads Google Ads, GA4, Stripe and nine more tools together and fixes what you approve."
-msgstr ""
-"开源 AI 营销智能体：拥有全部登录权限的增长分析师。Duct 协同读取 Google Ads、GA4、Stripe 等 12 款工具，并修复你批准的内容。"
-
-#: index.html
-msgid "PMs & growth teams"
-msgstr "产品经理和增长团队"
-
-#: index.html
-msgid "Paste a URL. No account. The fixes come back in priority order."
-msgstr "粘贴 URL。无需账户。修复方案按优先级顺序返回。"
-
-#: index.html
-msgid "Performance marketers"
-msgstr "效果营销人员"
-
-#: index.html
-msgid ""
-"Plan on a board, generate, publish to nine networks. The numbers come back to the card."
-msgstr "在看板上规划，生成，发布到九个网络。数据会返回到卡片。"
-
 #. button aria-label
 #: index.html
-msgid "Play the film"
-msgstr "播放视频"
+msgid "Pause the changing words"
+msgstr "暂停轮换的文字"
 
-#. button aria-label
 #: index.html
-msgid "Previous screen"
-msgstr "上一个屏幕"
+msgid "Questions about <0>Duct</0>"
+msgstr "关于 <0>Duct</0> 的问题"
+
+#: index.html
+msgid "Read it"
+msgstr "阅读"
 
 #: index.html integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid "Reject"
 msgstr "拒绝"
 
 #: index.html
-msgid "SEO & content teams"
-msgstr "SEO 和内容团队"
-
-#: index.html
-msgid "SaaS benchmarks, paid-spend models, UTM links. No signup."
-msgstr "SaaS 基准、付费支出模型、UTM 链接。无需注册。"
-
-#: index.html
-msgid "Sales & RevOps"
-msgstr "销售和 RevOps"
-
-#. meta twitter:description
-#: index.html
-msgid ""
-"See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. Open source, your own keys."
-msgstr "查看全局视图，即时修复。一个同时读取广告、分析和收入数据的 AI 营销智能体。开源，使用你自己的密钥。"
-
-#: index.html
-msgid "See the whole picture.<0/><1>Fix it in the same moment.</1>"
-msgstr "查看全局视图。<0/><1>即时修复。</1>"
-
-#: index.html
-msgid "Someone asks why signups dropped this week."
-msgstr "有人问本周注册量为何下降。"
-
-#: index.html
-msgid "Sound off"
-msgstr "发声"
-
-#: index.html
-msgid "Test one"
-msgstr "测试一"
-
-#: index.html
-msgid "Test three"
-msgstr "测试三"
-
-#: index.html
-msgid "Test two"
-msgstr "测试二"
-
-#. img alt
-#: index.html
-msgid ""
-"The OpenAI provider card in the desktop app, signed in with a ChatGPT Plus plan"
-msgstr "桌面应用中的 OpenAI 提供商卡片，已使用 ChatGPT Plus 套餐登录"
-
-#: index.html
-msgid ""
-"The change arrives as a preview with what it touches. Nothing is applied until you press Apply, and there is no approve tool in the model's list, so it cannot talk itself into one."
-msgstr "变更会以预览形式显示，并附带其影响范围。在你按下“应用”之前，不会应用任何内容，并且模型的列表中没有批准工具，因此它无法自行应用。"
+msgid "Roll back"
+msgstr "回滚"
 
 #. meta og:description
 #: index.html
 msgid ""
-"The open-source AI marketing agent. Duct reads every tool you run together, finds what needs to change, and changes it when you press Apply."
-msgstr "开源 AI 营销智能体。Duct 读取你一起运行的所有工具，发现需要更改的地方，并在你按下“应用”时进行更改。"
+"See which ad is wasting money and stop paying for it. A free, open-source AI marketing agent that asks before it acts."
+msgstr "看清哪条广告在浪费钱，别再为它付费。一个免费、开源的 AI 营销智能体，行动之前先问你。"
 
 #: index.html
-msgid "The week's posts are due."
-msgstr "本周的帖子该发布了。"
+msgid "See which ad is wasting money. <0>Stop paying for it.</0>"
+msgstr "看清哪条广告在浪费钱。<0>别再为它付费。</0>"
 
+#. meta twitter:description
 #: index.html
-msgid "Three agents, <0>three jobs.</0>"
-msgstr "三个智能体，<0>三项工作。</0>"
+msgid ""
+"See which ad is wasting money. Stop paying for it. Free and open source, on the ChatGPT plan you already pay for."
+msgstr "看清哪条广告在浪费钱。别再为它付费。免费且开源，用你已付费的 ChatGPT 计划即可。"
 
 #: index.html
 msgid ""
-"Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
-msgstr "正在权衡替代方案？<0>将 Duct 与 Claude Cowork 和 n8n 进行比较 <1/></0>"
+"Sign in with the plan you already pay for, or use your own API key. No second AI bill from Duct."
+msgstr "用你已付费的计划登录，或使用你自己的 API 密钥。Duct 不会再给你一张 AI 账单。"
 
 #: index.html
+msgid "Stop paying for the ad that brings nobody. <0>Find it tonight.</0>"
+msgstr "别再为那条带不来人的广告付费。<0>今晚就把它找出来。</0>"
+
+#: index.html
+msgid "The AI"
+msgstr "AI"
+
+#. img alt
+#: index.html
+msgid "The cracked arch up close, still leaking."
+msgstr "裂开的拱洞近景，仍在漏水。"
+
+#: index.html
+msgid "The price"
+msgstr "价格"
+
+#. img alt
+#: index.html
+msgid "The town and its two aqueducts, far off."
+msgstr "远处的小镇和它的两条水道桥。"
+
+#. img alt
+#: index.html
+msgid ""
+"The town between two aqueducts, one for Google Ads and one for your blog, both running full."
+msgstr "小镇位于两条水道桥之间，一条属于 Google Ads，一条属于你的博客，都满载着水。"
+
+#. img alt
+#: index.html
+msgid "The town with its water tanks full and people in the square."
+msgstr "小镇的水池已经蓄满，广场上有人。"
+
+#. img alt
+#: index.html
+msgid ""
+"The whole aqueduct: a long row of arches carrying water toward a town, with one arch leaking."
+msgstr "整条水道桥：一长排拱洞把水引向小镇，其中一个拱洞在漏水。"
+
+#: index.html
+msgid "Then do more of <0>what works.</0>"
+msgstr "然后，把<0>有效的事多做一些。</0>"
+
+#. img alt
+#: index.html
+msgid "Water and gold coins falling to the ground through a crack in one arch."
+msgstr "水和金币从一个拱洞的裂缝中落到地上。"
+
+#: index.html partials/nav-seo-audit.html
 msgid "What is Duct?"
 msgstr "Duct 是什么？"
-
-#: index.html
-msgid "What it's for"
-msgstr "它的用途"
 
 #: index.html
 msgid "Where do my keys and data live?"
 msgstr "我的密钥和数据存储在哪里？"
 
+#: index.html integrations/index.html
+msgid "Which tools does Duct connect to?"
+msgstr "Duct 连接到哪些工具？"
+
 #: index.html
-msgid "Which tools does it connect to?"
-msgstr "它连接哪些工具？"
+msgid "Who it is for"
+msgstr "适合谁"
+
+#: index.html
+msgid "Will Duct change my ads without asking?"
+msgstr "Duct 会不经询问就更改我的广告吗？"
+
+#: index.html
+msgid "Works with what you already use"
+msgstr "支持你已经在用的工具"
+
+#: index.html
+msgid "Works with your ChatGPT plan."
+msgstr "支持你的 ChatGPT 计划。"
 
 #: index.html
 msgid ""
-"Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+"Your AI key stays in your computer's keychain and travels with a request only while a job runs. The connections to your tools are stored encrypted by Duct's hosted service. A self-hosted build keeps everything on your own machine."
 msgstr ""
-"是的。核心代码采用 AGPL 许可，并将保持不变。你直接向模型提供商付费，或者使用你已有的 ChatGPT 计划登录。托管团队计划稍后推出；核心代码保持开源。"
+"你的 AI 密钥保存在电脑的钥匙串中，只在任务运行期间随请求发送。你与各工具的连接由 Duct 的托管服务加密保存。自托管版本则把一切都留在你自己的机器上。"
 
 #: index.html
-msgid "Your keys, or your ChatGPT plan"
-msgstr "你的密钥，或你的 ChatGPT 计划"
+msgid "Your AI marketing coworker. <0>It asks before it acts.</0>"
+msgstr "你的 AI 营销同事。<0>行动之前先问你。</0>"
 
 #: index.html
-msgid "agent"
-msgstr "智能体"
-
-#: index.html
-msgid "you"
-msgstr "你"
+msgid "✓ Applied by you. It is in your log."
+msgstr "✓ 由你应用。已记入你的日志。"
 
 #: integrations/apple-search-ads.html
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
@@ -3690,6 +2779,10 @@ msgstr "安装量已重命名。"
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Integrations"
 msgstr "集成"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
+msgid "Is it free?"
+msgstr "免费吗？"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid ""
@@ -4094,6 +3187,10 @@ msgstr ""
 msgid ""
 "<0><1/><2></2><3/></0><4>Is paid traffic tagged, and does it convert?</4><5>GA4 + Google Ads <6/></5>"
 msgstr "<0><1/><2></2><3/></0><4>付费流量是否已标记，并且是否会转化？</4><5>GA4 + Google Ads <6/></5>"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "<0>Apply</0><1><2/>Applied</1><3/>"
+msgstr "<0>应用</0><1><2/>已应用</1><3/>"
 
 #: integrations/ga4.html
 msgid ""
@@ -5593,10 +4690,6 @@ msgstr "Duct 读取的工具以及它可以在其中进行的更改，这些都�
 #: integrations/index.html
 msgid "Where are my connector credentials stored?"
 msgstr "我的连接器凭据存储在哪里？"
-
-#: integrations/index.html
-msgid "Which tools does Duct connect to?"
-msgstr "Duct 连接到哪些工具？"
 
 #: integrations/index.html
 msgid ""
@@ -7529,7 +6622,7 @@ msgstr "互动率计算器"
 msgid "Footer navigation"
 msgstr "页脚导航"
 
-#: partials/footer-expanded.html partials/nav-seo-audit.html
+#: partials/footer-expanded.html
 msgid "Free SEO Audit"
 msgstr "免费 SEO 审计"
 
@@ -7556,20 +6649,8 @@ msgid "Marketing ROI Calculator"
 msgstr "营销 ROI 计算器"
 
 #: partials/footer-expanded.html
-msgid "Organic Growth"
-msgstr "自然增长"
-
-#: partials/footer-expanded.html
-msgid "Paid Ads Intelligence"
-msgstr "付费广告智能"
-
-#: partials/footer-expanded.html
 msgid "Product"
 msgstr "产品"
-
-#: partials/footer-expanded.html
-msgid "Product Intelligence"
-msgstr "产品智能"
 
 #. div aria-label
 #: partials/footer-expanded.html tools/index.html tools/roas-calculator.html
@@ -7594,10 +6675,6 @@ msgid "UTM Builder"
 msgstr "UTM 构建器"
 
 #: partials/footer-expanded.html
-msgid "Use Cases"
-msgstr "用例"
-
-#: partials/footer-expanded.html
 msgid "X / Twitter"
 msgstr "X / Twitter"
 
@@ -7608,36 +6685,6 @@ msgstr "你在 Duct 中的 MCP 服务器"
 #: partials/footer-expanded.html
 msgid "© 2026 Alleviate Lab · Spain · Built in the open by <0>Shirish Kadam</0>."
 msgstr "© 2026 Alleviate Lab · 西班牙 · 由 <0>Shirish Kadam</0> 开源构建。"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Customer Success</3><4>Early churn & health score signals</4></2> <5>Soon</5>"
-msgstr "<0><1/></0> <2><3>客户成功</3><4>早期流失和健康评分信号</4></2> <5>即将推出</5>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>E-commerce / DTC</3><4>ROAS, LTV & retention synthesis</4></2> <5>Soon</5>"
-msgstr "<0><1/></0> <2><3>电商 / DTC</3><4>ROAS、LTV 和留存率综合分析</4></2> <5>即将推出</5>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>PMs & growth teams</3><4>Why did signups drop? Read across analytics, ads and revenue</4></2>"
-msgstr "<0><1/></0> <2><3>PMs 和增长团队</3><4>为什么注册量下降了？跨分析、广告和收入进行解读</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Performance marketers</3><4>Spend against retention and revenue, not ROAS alone</4></2>"
-msgstr "<0><1/></0> <2><3>效果营销人员</3><4>根据留存和收入而非仅 ROAS 来衡量支出</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>SEO & content teams</3><4>Search Console, GA4 and the audit, in one place</4></2>"
-msgstr "<0><1/></0> <2><3>SEO 和内容团队</3><4>Search Console、GA4 和审计，一站式搞定</4></2>"
-
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html
-msgid ""
-"<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline & revenue intelligence</4></2> <5>Soon</5>"
-msgstr "<0><1/></0> <2><3>销售 / RevOps</3><4>销售渠道和收入智能</4></2> <5>即将推出</5>"
 
 #: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "<0>CPC Calculator</0><1>Cost per click from spend and volume</1>"
@@ -7679,18 +6726,18 @@ msgid "Download →"
 msgstr "下载 →"
 
 #. a title
-#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
+#: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Duct on GitHub"
 msgstr "Duct 在 GitHub"
+
+#: partials/nav-blog.html partials/nav-changelog.html
+msgid "How it works"
+msgstr "工作原理"
 
 #. nav aria-label
 #: partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html
 msgid "Main navigation"
 msgstr "主导航"
-
-#: partials/nav-blog.html partials/nav-changelog.html
-msgid "Solutions"
-msgstr "解决方案"
 
 #: partials/nav-blog.html
 msgid "blog"
@@ -7700,13 +6747,9 @@ msgstr "博客"
 msgid "changelog"
 msgstr "更新日志"
 
-#: partials/nav-home.html
-msgid "Use cases"
-msgstr "用例"
-
-#: partials/nav-seo-audit.html
-msgid "How Duct works"
-msgstr "Duct 如何工作"
+#: partials/nav-seo-audit.html seo-audit.html
+msgid "Free SEO check"
+msgstr "免费 SEO 检查"
 
 #: privacy.html
 msgid "1 year"
@@ -8688,8 +7731,7 @@ msgstr "是——你请求的输出所需的数据"
 msgid "You may supply your own API keys for AI providers instead of using Duct's:"
 msgstr "你可以提供你自己的 AI 提供商 API 密钥，而不是使用 Duct 的："
 
-#. input aria-label
-#: privacy.html seo-audit.html
+#: privacy.html
 msgid "Your email address"
 msgstr "你的电子邮件地址"
 
@@ -8766,274 +7808,435 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "<0/> No account, no card"
-msgstr "<0/> 无需账户，无需银行卡"
+msgid "38 words and no headline. Too little to read."
+msgstr "38 个词，没有标题。可读内容太少。"
 
 #: seo-audit.html
-msgid "<0/> Open source, AGPL"
-msgstr "<0/> 开源，AGPL 许可"
+msgid "7 best budget apps for freelancers"
+msgstr "7 款最适合自由职业者的预算应用"
 
 #: seo-audit.html
-msgid "<0/> The same agent as in the app"
-msgstr "<0/> 与应用中使用的智能体相同"
+msgid "<0/>budget app for freelancers"
+msgstr "<0/>自由职业者 预算应用"
 
 #: seo-audit.html
-msgid "<0></0> Free · Open source"
-msgstr "<0></0> 免费 · 开源"
+msgid "<0/>solo budget app"
+msgstr "<0/>solo budget app"
 
+#: seo-audit.html
+msgid "<0/>solobudget.app"
+msgstr "<0/>solobudget.app"
+
+#: seo-audit.html
+msgid "<0>1</0>Find"
+msgstr "<0>1</0>发现"
+
+#: seo-audit.html
+msgid "<0>2</0>Let in"
+msgstr "<0>2</0>进入"
+
+#: seo-audit.html
+msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+msgstr "<0>3 处修改</0>，先从一句说明网站为谁而做的话开始。"
+
+#: seo-audit.html
+msgid "<0>3</0>Read"
+msgstr "<0>3</0>阅读"
+
+#: seo-audit.html
+msgid "<0>4</0>Rank"
+msgstr "<0>4</0>排名"
+
+#: seo-audit.html
+msgid "<0></0> Free · No account · 10 seconds"
+msgstr "<0></0> 免费 · 无需账户 · 10 秒"
+
+#: seo-audit.html
+msgid "<0></0>Has a page"
+msgstr "<0></0>有页面"
+
+#: seo-audit.html
+msgid "<0></0>No page"
+msgstr "<0></0>无页面"
+
+#: seo-audit.html
+msgid "<0></0>Your gap"
+msgstr "<0></0>你的缺口"
+
+#: seo-audit.html
+msgid ""
+"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+msgstr "<0>约 3 分钟。</0>在免费的桌面应用中，它用你的 ChatGPT 套餐运行。在浏览器中，用 API 密钥运行，大约一美分。"
+
+#: seo-audit.html
+msgid "<0>Free check</0> · 10 seconds · looks at these three"
+msgstr "<0>免费检查</0> · 10 秒 · 查看这三项"
+
+#: seo-audit.html
+msgid "<0>Full audit</0> · about 3 minutes"
+msgstr "<0>完整审核</0> · 约 3 分钟"
+
+#: seo-audit.html
+msgid ""
+"<0>Home Features Pricing Log in Start free</0> Budgeting for people who work for themselves …"
+msgstr "<0>首页 功能 价格 登录 免费开始</0> 为自己工作的人做预算 …"
+
+#: seo-audit.html
+msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+msgstr "<0>首页 功能 价格 登录 免费开始</0> 预算 …"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app"
+msgstr "<0>S</0>solobudget.app"
+
+#: seo-audit.html
+msgid ""
+"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+msgstr "<0>接下来要写：</0>一封逾期付款催款信，以及一篇预留税款的指南。三家对手都有第一种页面。"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> against three rivals"
+msgstr "<0>solobudget.app</0> 对比三家对手"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
+msgstr "<0>solobudget.app</0><1> · 当客户搜索时</1>"
+
+#: seo-audit.html
+msgid "A bigger rival"
+msgstr "一家更大的对手"
+
+#: seo-audit.html
+msgid "A forum thread"
+msgstr "一个论坛帖子"
+
+#. meta og:description
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
-msgstr "在几分钟内对你的网站进行真实的 SEO 审计：分数、页面上的问题、按顺序排列的修复方案。免费、无需账户、开源。"
+"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+msgstr "一项免费检查，看看 Google 在你的网站上看到了什么、该修什么。约十秒，无需账户，无需邮箱。"
+
+#: seo-audit.html
+msgid "A review site"
+msgstr "一个测评网站"
+
+#: seo-audit.html
+msgid "A setting on your site is keeping Google out."
+msgstr "你网站上的一个设置把 Google 挡在了外面。"
+
+#: seo-audit.html
+msgid "Budget planner for freelancers"
+msgstr "自由职业者预算规划工具"
 
 #: seo-audit.html
 msgid ""
-"A sample report for a fictional site. Click to read all of it; yours will look like this."
-msgstr "这是一个虚构网站的示例报告。点击阅读完整报告；你的报告将与此类似。"
+"Budgeting for people who work for themselves. See what you earned, put tax aside, and know what is yours to spend."
+msgstr "为自己工作的人做预算。看清你赚了多少，预留税款，知道哪些钱可以花。"
 
-#. img alt
+#: seo-audit.html
+msgid "Check my site <0/>"
+msgstr "检查我的网站 <0/>"
+
+#: seo-audit.html
+msgid "Every problem comes with its fix."
+msgstr "每个问题都附带修改方法。"
+
+#: seo-audit.html
+msgid "Example"
+msgstr "示例"
+
+#: seo-audit.html
+msgid "Example, for a made-up site."
+msgstr "示例，网站为虚构。"
+
+#: seo-audit.html
+msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+msgstr "为什么我的网站在 Google 上搜不到？免费 SEO 检查"
+
+#: seo-audit.html
+msgid "Free SEO check by Duct"
+msgstr "Duct 的免费 SEO 检查"
+
+#: seo-audit.html
+msgid "Free · No account · 10 seconds"
+msgstr "免费 · 无需账户 · 10 秒"
+
+#: seo-audit.html
+msgid "Google can find solobudget.app. It just has very little to read."
+msgstr "Google 能找到 solobudget.app，只是可读的内容太少。"
+
+#: seo-audit.html
+msgid "Google finds little to read"
+msgstr "Google 能读的内容太少"
+
+#: seo-audit.html
+msgid "Google gets stuck in one of four places."
+msgstr "Google 会卡在四个地方之一。"
+
+#: seo-audit.html
+msgid "Google hasn’t found it yet"
+msgstr "Google 还没找到它"
+
 #: seo-audit.html
 msgid ""
-"An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+"Google says crawling can take from a few days to a few weeks. Asking it to recrawl a page in Search Console can speed that up."
+msgstr "Google 表示，抓取可能需要几天到几周。在 Search Console 中请求重新抓取某个页面可以加快速度。"
+
+#: seo-audit.html
+msgid "Home Features Pricing Log in Start free Budgeting …"
+msgstr "首页 功能 价格 登录 免费开始 预算 …"
+
+#: seo-audit.html
+msgid "How do I check whether Google has my site?"
+msgstr "怎么检查 Google 有没有收录我的网站？"
+
+#: seo-audit.html
+msgid "How long until Google shows my changes?"
+msgstr "Google 多久会显示我的修改？"
+
+#: seo-audit.html
+msgid "Invoice template"
+msgstr "发票模板"
+
+#: seo-audit.html
+msgid "It’s there, just buried"
+msgstr "它在，只是被埋没了"
+
+#: seo-audit.html
+msgid "Late payment letter"
+msgstr "逾期付款催款信"
+
+#: seo-audit.html
+msgid "Listed but buried? See what the sites above you cover."
+msgstr "被收录却被埋没？看看排在你前面的网站写了什么。"
+
+#: seo-audit.html
+msgid "Listed, with nothing under the link"
+msgstr "被列出，但链接下面什么都没有"
+
+#: seo-audit.html
+msgid "Next"
+msgstr "下一页"
+
+#: seo-audit.html
+msgid "No email, nothing to install."
+msgstr "无需邮箱，无需安装。"
+
+#: seo-audit.html
+msgid "No information is available for this page."
+msgstr "此网页无可用信息。"
+
+#: seo-audit.html
+msgid "No. It only reads your public pages. You make the changes."
+msgstr "不会。它只读取你的公开页面，修改由你来做。"
+
+#: seo-audit.html
+msgid ""
+"One of four reasons: Google hasn’t found it yet, something keeps Google out, Google finds little to read, or it’s listed but buried. The free check tells you which of the first three it is."
 msgstr ""
-"Duct 为 solobudget.app 生成的 SEO 审计报告：一个 68 分（满分 100）的得分环，它读取的来源，三个大数字表示的信号，以及六个关键词集群在从第一页到第三页的位置图上"
+"原因是四个之一：Google 还没找到它、有东西把 Google 挡在外面、Google 能读的内容太少，或者被收录却被埋没。免费检查会告诉你是前三个中的哪一个。"
 
-#. button aria-label
+#. ol aria-label
 #: seo-audit.html
-msgid "Audit my site"
-msgstr "审计我的网站"
-
-#: seo-audit.html
-msgid "Audit my site <0/>"
-msgstr "审计我的网站 <0/>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Browser preview with scan animation"
-msgstr "带扫描动画的浏览器预览"
-
-#: seo-audit.html
-msgid "Checking…"
-msgstr "正在检查…"
-
-#: seo-audit.html
-msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
-msgstr "抓取健康度、页面优化、内容、结构化数据、Core Web Vitals。"
-
-#: seo-audit.html
-msgid "Each finding names the URL it lives on."
-msgstr "每个发现都标明了它所在的 URL。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Email to unlock the report"
-msgstr "通过电子邮件解锁报告"
-
-#: seo-audit.html
-msgid "Errors first, then warnings, then the opportunities."
-msgstr "先是错误，然后是警告，最后是机会。"
-
-#: seo-audit.html
-msgid "Every issue, on its page"
-msgstr "每个问题，都在其页面上"
-
-#: seo-audit.html
-msgid "Every page in your sitemap, not just the one you typed."
-msgstr "你站点地图中的每个页面，而不仅仅是你输入的那个。"
-
-#: seo-audit.html
-msgid "Fixes in order"
-msgstr "按顺序修复"
-
-#: seo-audit.html
-msgid "Four <0>questions</0>"
-msgstr "四个<0>问题</0>"
-
-#: seo-audit.html
-msgid "Free SEO Audit by Duct"
-msgstr "Duct 提供的免费 SEO 审计"
-
-#. meta og:title
-#. meta twitter:title
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings"
-msgstr "免费 SEO 审计——准确了解是什么影响了你的排名"
-
-#: seo-audit.html
-msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
-msgstr "免费 SEO 审计——准确了解是什么影响了你的排名 | Duct"
-
-#: seo-audit.html
-msgid "Free SEO audit"
-msgstr "免费 SEO 审计"
-
-#: seo-audit.html
-msgid "Free · No credit card · Two to four minutes"
-msgstr "免费 · 无需信用卡 · 两到四分钟"
-
-#: seo-audit.html
-msgid "How long does it take?"
-msgstr "需要多长时间？"
-
-#: seo-audit.html
-msgid "Is it really free?"
-msgstr "它真的是免费的吗？"
-
-#: seo-audit.html
-msgid "Is it the same audit as in the app?"
-msgstr "它和应用中的审计一样吗？"
-
-#: seo-audit.html
-msgid "Mapping site structure"
-msgstr "映射站点结构"
-
-#: seo-audit.html
-msgid "No spam. Unsubscribe any time."
-msgstr "无垃圾邮件。随时取消订阅。"
-
-#: seo-audit.html
-msgid "Not a score. <0>A list of fixes.</0>"
-msgstr "不是分数。<0>而是修复列表。</0>"
+msgid "Page 2"
+msgstr "第 2 页"
 
 #. meta description
 #: seo-audit.html
 msgid ""
-"Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
-msgstr "粘贴 URL，几分钟内即可获得真实的 SEO 审计：分数、页面上的每个问题以及按顺序排列的修复方案。免费、无需账户、开源。"
+"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
+msgstr "粘贴你的网址，约十秒就能知道 Google 能否找到并读取你的网站：12 项检查，每项都附修改方法。免费，无需账户，无需邮箱。"
+
+#: seo-audit.html
+msgid "Paste your address. See what Google sees, and what to fix."
+msgstr "粘贴你的网址。看看 Google 看到了什么，以及该修什么。"
+
+#: seo-audit.html
+msgid "Play again"
+msgstr "再播放一次"
+
+#: seo-audit.html
+msgid "Pricing your work"
+msgstr "给你的工作定价"
+
+#. ol aria-label
+#: seo-audit.html
+msgid "Results for budget app for freelancers, page 1"
+msgstr "“自由职业者 预算应用”的搜索结果，第 1 页"
+
+#: seo-audit.html
+msgid "Rival A"
+msgstr "对手 A"
+
+#: seo-audit.html
+msgid "Rival B"
+msgstr "对手 B"
+
+#: seo-audit.html
+msgid "Rival C"
+msgstr "对手 C"
+
+#: seo-audit.html
+msgid "Rivals come first"
+msgstr "对手排在前面"
 
 #: seo-audit.html
 msgid ""
-"Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
-msgstr ""
-"粘贴你的 URL，几分钟内即可获得真实的 SEO 审计：分数、页面上的每个问题以及按顺序排列的修复方案。免费、无需账户，由开源的 Duct 审计智能体提供。"
-
-#. meta og:description
-#: seo-audit.html
-msgid ""
-"Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
-msgstr "粘贴你的 URL，观看抓取过程，获取报告：分数、页面上的每个问题以及按顺序排列的修复方案。免费开源，无需账户。"
+"Search for site:yoursite.com on Google. If your pages appear, Google has them and the question is ranking."
+msgstr "在 Google 上搜索 site:yoursite.com。如果出现你的页面，说明 Google 已收录，问题在于排名。"
 
 #: seo-audit.html
-msgid ""
-"Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
-msgstr "粘贴你的 URL。Duct 会抓取每个页面，对其评分，并按顺序提供修复方案。"
+msgid "Setting tax aside"
+msgstr "预留税款"
 
 #: seo-audit.html
-msgid "Reading pages and signals"
-msgstr "读取页面和信号"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Scan progress"
-msgstr "扫描进度"
+msgid "Solo Budget"
+msgstr "Solo Budget"
 
 #: seo-audit.html
-msgid "Scanning"
-msgstr "正在扫描"
-
-#. section aria-label
-#: seo-audit.html
-msgid "Scanning your site"
-msgstr "正在扫描你的网站"
+msgid "Solo Budget<0>https://solobudget.app</0>"
+msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "Scored by category"
-msgstr "按类别评分"
+msgid "Something keeps Google out"
+msgstr "有东西把 Google 挡在外面"
 
 #: seo-audit.html
-msgid "Scoring and building report"
-msgstr "评分并生成报告"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Security verification"
-msgstr "安全验证"
+msgid "The answer"
+msgstr "答案"
 
 #: seo-audit.html
-msgid "See exactly what’s hurting your <0>rankings.</0>"
-msgstr "查看究竟是什么影响了你的<0>排名。</0>"
+msgid "The check found no list of your pages for Google."
+msgstr "检查没有找到供 Google 读取的页面列表。"
 
 #: seo-audit.html
 msgid ""
-"The same open-source agent. In the app it runs on your own keys and keeps your reports."
-msgstr "相同的开源智能体。在应用中，它使用你自己的密钥运行并保存你的报告。"
-
-#: seo-audit.html
-msgid "The whole site"
-msgstr "整个网站"
-
-#: seo-audit.html
-msgid "Two to four minutes, depending on how many pages your sitemap lists."
-msgstr "两到四分钟，具体取决于你的站点地图列出的页面数量。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "URL bar"
-msgstr "URL 栏"
-
-#: seo-audit.html
-msgid "Unlock report →"
-msgstr "解锁报告 →"
-
-#. section aria-label
-#: seo-audit.html
-msgid "Unlock your SEO report"
-msgstr "解锁你的 SEO 报告"
-
-#: seo-audit.html
-msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
-msgstr "我们会发送报告摘要。你可以随时取消订阅。绝不出售，绝不分享。"
-
-#. div aria-label
-#: seo-audit.html
-msgid "Website URL"
-msgstr "网站 URL"
-
-#: seo-audit.html
-msgid "What do you do with my email?"
-msgstr "你会如何处理我的电子邮件？"
-
-#: seo-audit.html
-msgid "What is Duct going to find <0>on yours?</0>"
-msgstr "Duct 会在你的网站上发现什么<0>？</0>"
-
-#. div aria-label
-#: seo-audit.html
-msgid "What to know before you paste"
-msgstr "粘贴前须知"
+"The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
+msgstr "检查免费，无需账户。完整审核用你自己的 AI 运行：桌面应用中用你的 ChatGPT 套餐，浏览器中用 API 密钥，每次大约一美分。"
 
 #: seo-audit.html
 msgid ""
-"Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
-msgstr "是的。它使用我们的密钥运行。你的电子邮件用于获取报告，仅此而已。"
+"The check says what to change, in plain words. Here is the same result, before and after one fix."
+msgstr "检查会用平实的话告诉你该改什么。下面是同一条结果，一次修改前后的样子。"
 
 #: seo-audit.html
-msgid "Your email opens it here and gets you a copy."
-msgstr "你的电子邮件可以在此处打开报告并获取副本。"
+msgid "The fix"
+msgstr "修改方法"
 
 #: seo-audit.html
-msgid "Your report is ready"
-msgstr "你的报告已准备就绪"
+msgid ""
+"The full audit reads every page of yours and three rivals’, then tells you which pages to write next."
+msgstr "完整审核会读取你和三家对手的所有页面，然后告诉你接下来该写哪些页面。"
+
+#: seo-audit.html
+msgid "The full audit shows what their pages cover and yours don’t."
+msgstr "完整审核会显示他们的页面写了、而你的页面没写的内容。"
+
+#: seo-audit.html
+msgid "Type your website address, like your-site.com."
+msgstr "请输入你的网站地址，例如 your-site.com。"
+
+#: seo-audit.html
+msgid "What does Google see on yours?"
+msgstr "Google 在你的网站上看到了什么？"
+
+#: seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "需要多少费用？"
+
+#: seo-audit.html
+msgid "Which budget app do you all use?"
+msgstr "大家都用哪款预算应用？"
+
+#: seo-audit.html
+msgid "Which topics each site has a page on"
+msgstr "每个网站有哪些主题的页面"
+
+#: seo-audit.html
+msgid "Why is my website not showing up on Google?"
+msgstr "为什么我的网站在 Google 上搜不到？"
+
+#. meta og:title
+#. meta twitter:title
+#: seo-audit.html
+msgid "Why isn't your website showing up on Google?"
+msgstr "为什么你的网站在 Google 上搜不到？"
+
+#: seo-audit.html
+msgid "Why isn’t your website <0>showing up on Google?</0>"
+msgstr "为什么你的网站<0>在 Google 上搜不到？</0>"
+
+#: seo-audit.html
+msgid "Will Duct change my website?"
+msgstr "Duct 会修改我的网站吗？"
+
+#: seo-audit.html
+msgid "Write next"
+msgstr "接下来写"
+
+#: seo-audit.html
+msgid "Write one sentence that says who your site is for."
+msgstr "写一句话，说明你的网站是为谁做的。"
+
+#: seo-audit.html
+msgid "You"
+msgstr "你"
+
+#: seo-audit.html
+msgid "Your menu, where your pitch should be"
+msgstr "本该放卖点的地方放着你的菜单"
+
+#: seo-audit.html
+msgid "Your own name finds nothing"
+msgstr "搜你自己的名字什么也搜不到"
+
+#: seo-audit.html
+msgid "Your search did not match any documents."
+msgstr "找不到和您查询的内容相符的网页。"
+
+#: seo-audit.html
+msgid ""
+"Your site has to be found, let in, read and ranked. The free check shows where it stops."
+msgstr "你的网站需要被发现、被放行、被读取、被排名。免费检查会显示它卡在哪一步。"
 
 #. input aria-label
 #: seo-audit.html
-msgid "Your website URL"
-msgstr "你的网站 URL"
+msgid "Your website address"
+msgstr "你的网站地址"
+
+#: seo-audit.html
+msgid "budget app for freelancers"
+msgstr "自由职业者 预算应用"
 
 #: seo-audit.html
 msgid "https://"
 msgstr "https://"
 
-#. input placeholder
 #: seo-audit.html
-msgid "you@company.com"
-msgstr "you@company.com"
+msgid "solobudget.app on Google, after the fix"
+msgstr "修改后，solobudget.app 在 Google 上"
+
+#: seo-audit.html
+msgid "solobudget.app on Google, today"
+msgstr "今天，solobudget.app 在 Google 上"
+
+#: seo-audit.html
+msgid "solobudget.app<0>Your site</0>"
+msgstr "solobudget.app<0>你的网站</0>"
 
 #. input placeholder
 #: seo-audit.html
 msgid "your-site.com"
 msgstr "your-site.com"
+
+#: seo-audit.html
+msgid "↑ Google took these words from your menu."
+msgstr "↑ Google 从你的菜单里取了这些词。"
+
+#: seo-audit.html
+msgid "↑ Your sentence, under your link."
+msgstr "↑ 你的句子，出现在你的链接下面。"
 
 #: skills.html
 msgid "<0/>Claude Code"
@@ -9326,10 +8529,6 @@ msgstr "从你的智能体中使用 Duct →"
 #: skills.html
 msgid "Want a skill for another marketing job? <0>Ask in GitHub Discussions</0>."
 msgstr "想要适用于其他营销任务的技能？<0>在 GitHub Discussions 中提出</0>。"
-
-#: skills.html
-msgid "What does it cost?"
-msgstr "需要多少费用？"
 
 #: skills.html
 msgid "Which agents does it work with?"
@@ -10040,6 +9239,10 @@ msgid ""
 msgstr ""
 "免费计算器，可根据你的 SaaS 指标计算客户获取成本 (CAC)、客户生命周期价值 (LTV)、LTV:CAC 比率和 CAC 回收期，提供颜色编码的健康评分，并与行业基准进行对比。"
 
+#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "Free tools"
+msgstr "免费工具"
+
 #: tools/cac-ltv-calculator.html
 msgid "Grade churn and trial-to-paid too, or see how fast MRR is compounding."
 msgstr "评估流失率和试用转付费率，或者查看 MRR 的复合增长速度。"
@@ -10060,7 +9263,7 @@ msgstr "Duct 工作原理 →"
 msgid "How long a typical customer stays — use 1 ÷ churn rate if unsure"
 msgstr "典型客户的留存时长——如果不确定，请使用 1 ÷ 流失率"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "Is my data sent anywhere?"
 msgstr "我的数据会被发送到别处吗？"
 
@@ -10094,7 +9297,7 @@ msgstr "每月新客户数"
 msgid "More free calculators"
 msgstr "更多免费计算器"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "No. The math runs in your browser. Nothing is sent or stored."
 msgstr "不会。计算直接在你的浏览器中运行。不会发送或存储任何数据。"
 
@@ -10166,7 +9369,7 @@ msgstr "这意味着什么"
 msgid "Why does payback ask for gross margin?"
 msgstr "为什么计算回收期需要毛利率？"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+#: tools/cac-ltv-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
 msgid "With the example numbers"
 msgstr "使用示例数值"
 
@@ -10180,13 +9383,19 @@ msgstr ""
 msgid "Your Results"
 msgstr "你的结果"
 
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "<0></0> Free tool · No signup required"
 msgstr "<0></0> 免费工具 · 无需注册"
 
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Also free"
 msgstr "也是免费的"
+
+#. img alt
+#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+msgid ""
+"An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
+msgstr "一次洞察会话：询问广告预算在哪里流失，智能体会根据 CPA 目标评估每个广告系列，提出暂停、两个否定关键词和增加预算的建议，并在右侧撰写支出简报。"
 
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
 msgid ""
@@ -10376,14 +9585,44 @@ msgid ""
 msgstr "你的付费流量质量仅与你的点击成本一样可靠。使用清晰的效率情景和预算阈值计算 CPC，无需清理电子表格。"
 
 #: tools/cpm-calculator.html
-msgid "CPM Calculator <0>for media planning</0>"
-msgstr "CPM 计算器 <0>面向媒体规划</0>"
+msgid "5,330 at target"
+msgstr "按目标 CPM 计算为 5,330"
+
+#: tools/cpm-calculator.html
+msgid "6.10 to fit the cap"
+msgstr "不超上限需 6.10"
+
+#: tools/cpm-calculator.html
+msgid "7.93 CPM"
+msgstr "CPM 7.93"
+
+#: tools/cpm-calculator.html
+msgid "<0><1>Spend</1><2>Impressions</2></0><3>×</3>1,000"
+msgstr "<0><1>支出</1><2>展示次数</2></0><3>×</3>1,000"
+
+#: tools/cpm-calculator.html
+msgid "<0>Target CPM × Impressions</0><1>1,000</1>"
+msgstr "<0>目标 CPM × 展示次数</0><1>1,000</1>"
 
 #. meta og:title
 #. meta twitter:title
 #: tools/cpm-calculator.html
-msgid "CPM Calculator — Free Tool by Duct"
-msgstr "CPM 计算器——Duct 提供的免费工具"
+msgid "CPM Calculator: Cost per 1,000 Impressions"
+msgstr "CPM 计算器：每千次展示费用"
+
+#: tools/cpm-calculator.html
+msgid "CPM calculator. <0>And the CPM your budget allows.</0>"
+msgstr "CPM 计算器。<0>以及预算允许的 CPM。</0>"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "CPM equals spend divided by impressions, times 1,000"
+msgstr "CPM 等于支出除以展示次数，再乘以 1,000"
+
+#: tools/cpm-calculator.html
+msgid ""
+"CPM is what 1,000 impressions cost. CPC is what one click costs. A low CPM with few clicks can still mean expensive clicks."
+msgstr "CPM 是每 1,000 次展示的费用，CPC 是每次点击的费用。CPM 低但点击少，点击成本仍可能很高。"
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -10407,14 +9646,24 @@ msgstr "将 CPM 效率与 CTR、互动质量和增长趋势诊断相结合，以
 
 #: tools/cpm-calculator.html
 msgid ""
+"Cost per 1,000 impressions from spend and impressions, plus what the same reach costs at a target CPM and the CPM a budget cap allows."
+msgstr "根据支出和展示次数计算每千次展示费用，并给出按目标 CPM 获得相同覆盖所需的支出，以及预算上限允许的 CPM。"
+
+#: tools/cpm-calculator.html
+msgid ""
+"Divide what you spent by the impressions you got, then multiply by 1,000. 6,500 spent on 820,000 impressions is a CPM of 7.93."
+msgstr "用支出除以获得的展示次数，再乘以 1,000。支出 6,500、展示 820,000 次，CPM 就是 7.93。"
+
+#: tools/cpm-calculator.html
+msgid ""
 "Duct reads CPM beside click quality, conversion rate and revenue by channel, and proposes where the reach is worth paying for."
 msgstr "Duct 会结合点击质量、转化率和各渠道收入来解读 CPM，并建议哪些触达值得付费。"
 
 #. meta description
 #: tools/cpm-calculator.html
 msgid ""
-"Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
-msgstr "广告主和增长团队的免费 CPM 计算器。即时计算每千次展示费用、预估支出和目标 CPM 情景。"
+"Free CPM calculator. Enter spend and impressions to get cost per 1,000 impressions, the spend at your target CPM and the CPM a budget cap allows."
+msgstr "免费 CPM 计算器。输入支出和展示次数，即可得到每千次展示费用、按目标 CPM 计算的支出，以及预算上限允许的 CPM。"
 
 #: tools/cpm-calculator.html
 msgid ""
@@ -10427,9 +9676,33 @@ msgid ""
 "Free cost-per-mille calculator for campaign planning and paid media diagnostics."
 msgstr "免费的每千次展示费用计算器，用于广告系列规划和付费媒体诊断。"
 
+#: tools/cpm-calculator.html
+msgid "How CPM is calculated"
+msgstr "CPM 如何计算"
+
+#: tools/cpm-calculator.html
+msgid "How do you calculate CPM?"
+msgstr "CPM 怎么计算？"
+
 #: tools/cpm-calculator.html tools/ctr-calculator.html
 msgid "Impressions"
 msgstr "展示次数"
+
+#: tools/cpm-calculator.html
+msgid "Is a CPM of 20 high?"
+msgstr "CPM 为 20 算高吗？"
+
+#: tools/cpm-calculator.html
+msgid ""
+"It depends on the platform and the audience: LinkedIn usually costs several times what Meta or TikTok does, and a narrow audience costs more than a broad one. The colors in the results (5 and under efficient, above 12 expensive) are a rough guide. Your own CPM last month is the better yardstick."
+msgstr ""
+"这取决于平台和受众：LinkedIn 的费用通常是 Meta 或 TikTok 的数倍，受众越窄费用越高。结果中的颜色（5 及以下为高效，高于 12 为偏贵）仅供粗略参考。你上个月的 CPM 才是更好的衡量基准。"
+
+#: tools/cpm-calculator.html
+msgid ""
+"On this calculator, yes: anything above 12 is graded expensive. Whether it is too high depends on what the reach brings back. A CPM of 20 that reaches buyers beats a CPM of 4 that reaches nobody who buys."
+msgstr ""
+"在这个计算器里算高：高于 12 都会被评为偏贵。是否过高，取决于这些覆盖带来了什么。能触达买家、CPM 为 20 的投放，胜过 CPM 为 4 却触达不到任何买家的投放。"
 
 #: tools/cpm-calculator.html
 msgid "One CPM, once. The question is whether the reach did anything."
@@ -10440,8 +9713,21 @@ msgid "Projected spend at this target efficiency"
 msgstr "在此目标效率下的预估支出"
 
 #: tools/cpm-calculator.html
+msgid "Questions about CPM"
+msgstr "关于 CPM 的疑问"
+
+#: tools/cpm-calculator.html
 msgid "Required CPM to stay in budget at current impressions"
 msgstr "在当前展示次数下保持在预算内所需的 CPM"
+
+#: tools/cpm-calculator.html
+msgid "Spend at target"
+msgstr "目标 CPM 下的支出"
+
+#. p aria-label
+#: tools/cpm-calculator.html
+msgid "Spend at target equals target CPM times impressions, divided by 1,000"
+msgstr "目标 CPM 下的支出等于目标 CPM 乘以展示次数，再除以 1,000"
 
 #: tools/cpm-calculator.html
 msgid "Target CPM (optional)"
@@ -10457,8 +9743,16 @@ msgstr "你的货币中的广告系列总费用"
 
 #: tools/cpm-calculator.html
 msgid ""
-"Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
-msgstr "你的触达经济效益取决于你的展示费用。计算 CPM 时，使用清晰的预算情景和效率阈值，无需清理电子表格。"
+"Use spend and impressions from the same campaigns and the same dates. Mixed sources give a CPM nobody paid."
+msgstr "请使用同一批广告系列、同一时间段的支出和展示次数。来源混用会得出一个没有人实际支付过的 CPM。"
+
+#: tools/cpm-calculator.html
+msgid "What is a good CPM?"
+msgstr "什么是良好的 CPM？"
+
+#: tools/cpm-calculator.html
+msgid "What is the difference between CPM and CPC?"
+msgstr "CPM 和 CPC 有什么区别？"
 
 #: tools/ctr-calculator.html
 msgid "2.60% CTR"
@@ -10479,8 +9773,8 @@ msgstr "<0><1>目标点击量</1><2>展示量</2></0><3>×</3>100"
 #. meta og:title
 #. meta twitter:title
 #: tools/ctr-calculator.html
-msgid "CTR Calculator — Free Tool by Duct"
-msgstr "CTR 计算器——Duct 免费工具"
+msgid "CTR Calculator: Click-Through Rate and Formula"
+msgstr "CTR 计算器：点击率与计算公式"
 
 #: tools/ctr-calculator.html
 msgid "CTR calculator. <0>Plus the rate your goal needs.</0>"
@@ -10524,8 +9818,8 @@ msgstr "它适用于 Google Ads 和自然搜索吗？"
 #. meta description
 #: tools/ctr-calculator.html
 msgid ""
-"Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
-msgstr "营销人员和增长团队的免费 CTR 计算器。输入展示次数和点击次数，即可获得点击率、预估点击次数以及你所需的提升。"
+"Free CTR calculator. Enter clicks and impressions to get your click-through rate, the formula worked through, and the CTR a click goal needs."
+msgstr "免费 CTR 计算器。输入点击次数和展示次数，即可得到点击率、公式的逐步演算，以及达成点击目标所需的 CTR。"
 
 #: tools/ctr-calculator.html
 msgid ""
@@ -11721,16 +11015,16 @@ msgstr "Duct 将 GA4 与你的广告支出、转化和电子邮件数据结合�
 msgid "Fill in Website URL, Source, Medium and Campaign to generate your UTM link."
 msgstr "填写网站 URL、来源、媒介和广告系列以生成你的 UTM 链接。"
 
+#. meta description
+#: tools/utm-builder.html
+msgid ""
+"Free UTM builder for Google Analytics 4. Build a campaign URL with a live preview, catch the tagging mistakes that split GA4 reports, and copy the link."
+msgstr "面向 Google Analytics 4 的免费 UTM 构建器。借助实时预览构建广告系列 URL，找出会拆散 GA4 报告的标记错误，然后复制链接。"
+
 #. meta twitter:description
 #: tools/utm-builder.html
 msgid "Free UTM builder with live URL preview and GA4 compliance validation."
 msgstr "免费 UTM 构建器，带实时 URL 预览和 GA4 合规性验证。"
-
-#. meta description
-#: tools/utm-builder.html
-msgid ""
-"Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
-msgstr "免费 UTM 构建器，带实时 URL 预览和 GA4 合规性验证。在几秒内构建并复制 UTM 广告系列链接。无需注册。"
 
 #: tools/utm-builder.html
 msgid ""
@@ -11813,8 +11107,8 @@ msgstr "UTM 构建器 <0>带实时预览</0>"
 #. meta og:title
 #. meta twitter:title
 #: tools/utm-builder.html
-msgid "UTM Builder — Free Tool by Duct"
-msgstr "UTM 构建器——Duct 免费工具"
+msgid "UTM Builder: Free GA4 Campaign URL Builder"
+msgstr "UTM 构建器：免费的 GA4 广告系列 URL 构建工具"
 
 #: tools/utm-builder.html
 msgid ""
@@ -11991,6 +11285,10 @@ msgid ""
 "Free weekly marketing brief template generator. Pick your role and tool stack and get a customised weekly report template in seconds. No signup required."
 msgstr "免费每周营销简报模板生成器。选择你的角色和工具栈，即可在几秒钟内获得定制的每周报告模板。无需注册。"
 
+#: tools/weekly-brief-template.html
+msgid "Frequently asked <0>questions</0>"
+msgstr "常见<0>问题</0>"
+
 #. meta twitter:description
 #: tools/weekly-brief-template.html
 msgid ""
@@ -12016,6 +11314,10 @@ msgstr "获取为你精确工具栈定制的每周营销报告模板。免费、
 msgid ""
 "Ground your brief in real benchmarks—then automate the weekly synthesis. These calculators use the same in-browser, privacy-first model as this template."
 msgstr "将你的简报建立在真实基准之上——然后自动化每周的综合分析。这些计算器使用与此模板相同的浏览器内、隐私优先模型。"
+
+#: tools/weekly-brief-template.html
+msgid "Growth PM"
+msgstr "增长产品经理"
 
 #: tools/weekly-brief-template.html
 msgid "How long does a weekly marketing brief take to write?"
@@ -12070,6 +11372,10 @@ msgstr "自然流量、关键词排名、内容表现"
 #: tools/weekly-brief-template.html
 msgid "Paid acquisition, ROAS, CAC, pipeline from paid channels"
 msgstr "付费获客，ROAS，CAC，付费渠道的销售线索"
+
+#: tools/weekly-brief-template.html
+msgid "Performance Marketer"
+msgstr "效果营销人员"
 
 #: tools/weekly-brief-template.html
 msgid "Product-led growth, activation, retention, feature adoption"
@@ -12195,6 +11501,1253 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "\"ai interior design\" — position 14, rising"
+#~ msgstr "“ai interior design”——排名 14，正在上升"
+
+#~ msgid "12 fixes"
+#~ msgstr "12 项修复"
+
+#~ msgid "20–200 person SaaS"
+#~ msgstr "20–200 人的 SaaS 公司"
+
+#~ msgid "41% of visitors to that page rage-click the CTA"
+#~ msgstr "该页面 41% 的访问者会狂点 CTA"
+
+#~ msgid "500+ with dedicated analysts"
+#~ msgstr "500+ 人，配备专属分析师"
+
+#~ msgid "<0></0> Organic growth beta · Free & open source"
+#~ msgstr "<0></0> 有机增长测试版 · 免费且开源"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Rising keyword → low-KD gap → missing content → conversion drop. One story, automatically connected."
+#~ msgstr "<0><1/> 使用 Duct 后</0> 上升关键词 → 低 KD 差距 → 缺失内容 → 转化率下降。一个故事，自动连接。"
+
+#~ msgid ""
+#~ "<0><1/></0> Search Console flagged a query climbing into positions 4–8 three weeks ago. Nothing in the content calendar knows."
+#~ msgstr "<0><1/></0> Search Console 三周前标记了一个查询，其排名已升至 4-8 位。内容日历中却无人知晓。"
+
+#~ msgid ""
+#~ "<0><1/></0> Search Console shows impressions up. GA4 says trial signups are flat. You don't know which content is actually converting."
+#~ msgstr "<0><1/></0> Search Console 显示展示次数上升。GA4 表示试用注册量持平。你不知道哪些内容实际带来了转化。"
+
+#~ msgid ""
+#~ "<0><1/></0> You spend Monday mornings pulling rank data, session stats and content metrics by hand, just to decide what to work on."
+#~ msgstr "<0><1/></0> 你每周一早上手动拉取排名数据、会话统计和内容指标，只为决定接下来要做什么。"
+
+#~ msgid "<0>High</0>63 images without alt text"
+#~ msgstr "<0>高</0>63 张图片缺少 alt 文本"
+
+#~ msgid "<0>High</0>Duplicate titles on 14 pages"
+#~ msgstr "<0>高</0>14 个页面标题重复"
+
+#~ msgid "<0>Medium</0>No canonical on tagged URLs"
+#~ msgstr "<0>中</0>标记的 URL 上没有规范标签"
+
+#~ msgid "A doc, a design tool, and five upload boxes."
+#~ msgstr "一个文档、一个设计工具和五个上传框。"
+
+#~ msgid "A paid crawler, a spreadsheet, a consultant."
+#~ msgstr "一个付费爬虫、一个电子表格、一个顾问。"
+
+#~ msgid "A site needs a look before the next sprint."
+#~ msgstr "在下一次冲刺前，网站需要进行一次检查。"
+
+#~ msgid "A week of content on a board"
+#~ msgstr "看板上的一周内容"
+
+#. img alt
+#~ msgid "A week of posts on a board: two published, one drafted, two planned"
+#~ msgstr "看板上的一周帖子：两篇已发布，一篇已起草，两篇已计划"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Google Search Console, GA4, Tag Manager, Microsoft Clarity and Mixpanel together. Ask which content is converting and it answers with the pages to update and the queries to target; a free SEO audit runs on any URL without an account; and Content Studio plans, drafts and publishes the week's posts."
+#~ msgstr ""
+#~ "一个开源 AI 智能体，可同时读取 Google Search Console、GA4、Tag Manager、Microsoft Clarity 和 Mixpanel。询问哪些内容正在转化，它会给出需要更新的页面和要定位的查询；免费 SEO 审计可在任何 URL 上运行，无需账户；Content Studio 则可规划、起草和发布本周的帖子。"
+
+#~ msgid "Approve the change"
+#~ msgstr "批准变更"
+
+#~ msgid "Ask the question"
+#~ msgstr "提出问题"
+
+#. meta description
+#. meta og:description
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board."
+#~ msgstr "询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。"
+
+#~ msgid ""
+#~ "Ask which content converts. Duct reads Search Console, GA4 and Clarity together, audits any URL for free, and plans the week's posts on a board. Open source, AGPL."
+#~ msgstr ""
+#~ "询问哪些内容正在转化。Duct 可同时读取 Search Console、GA4 和 Clarity，免费审计任何 URL，并在看板上规划本周的帖子。开源，AGPL。"
+
+#~ msgid "Blog → trial CVR dropped to 1.4% this month"
+#~ msgstr "博客 → 本月试用 CVR 下降至 1.4%"
+
+#~ msgid "Connect your stack"
+#~ msgstr "连接你的技术栈"
+
+#~ msgid "Connect. Ask. <0>Approve.</0>"
+#~ msgstr "连接。询问。<0>批准。</0>"
+
+#~ msgid "Connects to the tools you already use"
+#~ msgstr "连接你已使用的工具"
+
+#~ msgid "Content Strategist"
+#~ msgstr "内容策略师"
+
+#. img alt
+#~ msgid ""
+#~ "Content Studio drafting a carousel: the agent's progress and its note on the left, the first slide rendered on the right with the approve button under it"
+#~ msgstr "Content Studio 正在起草轮播图：智能体的进度和备注在左侧，第一张幻灯片渲染在右侧，下方是批准按钮"
+
+#~ msgid ""
+#~ "Content Studio drafts the post from the plan, renders the first slide so you can see the look, and waits for a yes before it makes the rest."
+#~ msgstr "Content Studio 根据计划起草帖子，渲染第一张幻灯片以便你查看效果，并在你确认后制作其余部分。"
+
+#~ msgid ""
+#~ "Content Studio plans the week on a board, drafts each post with its slides, and publishes to nine networks. The numbers come back to the card."
+#~ msgstr "Content Studio 在看板上规划每周工作，起草每篇帖子及幻灯片，并发布到九个网络。数据会返回到卡片。"
+
+#~ msgid "Does Duct store my SEO data or share it with third parties?"
+#~ msgstr "Duct 会存储我的 SEO 数据或与第三方共享吗？"
+
+#~ msgid "Duct for Organic Growth"
+#~ msgstr "Duct 助力自然增长"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct for SEO and content teams — AI agent for organic growth"
+#~ msgstr "适用于 SEO 和内容团队的 Duct——助力自然增长的 AI 智能体"
+
+#~ msgid ""
+#~ "Duct reads Search Console, GA4 and Clarity together, names the pages to update and the queries to target, audits any URL for free, and plans the week’s posts on a board."
+#~ msgstr ""
+#~ "Duct 整合读取 Search Console、GA4 和 Clarity，指出要更新的页面和要定位的查询，免费审计任何 URL，并在看板上规划每周的帖子。"
+
+#~ msgid ""
+#~ "Duct stores the reports it generates for you and the data needed to produce them, so briefs stay comparable week to week. It never sells your data or shares it with third parties for their own purposes. Data in transit is encrypted via TLS, OAuth tokens are encrypted at rest and never exposed to the browser, and you can delete your data at any time."
+#~ msgstr ""
+#~ "Duct 存储为你生成的报告以及生成这些报告所需的数据，以便简报每周保持可比性。它绝不出售你的数据，也不会为第三方自身目的共享数据。传输中的数据通过 TLS 加密，OAuth 令牌在静态时加密且绝不暴露给浏览器，你可以随时删除你的数据。"
+
+#~ msgid "Enterprise SEO Team"
+#~ msgstr "企业 SEO 团队"
+
+#~ msgid "For SEO and content teams"
+#~ msgstr "适用于 SEO 和内容团队"
+
+#~ msgid "Founding Marketer"
+#~ msgstr "创始营销人员"
+
+#~ msgid ""
+#~ "Free during beta · No credit card · For growth teams at 20–200 person companies"
+#~ msgstr "测试期间免费 · 无需信用卡 · 适用于 20–200 人的公司增长团队"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. <0>What will cost money</0> is spelled out on the open-source page."
+#~ msgstr ""
+#~ "始终免费，使用你自己的密钥。Duct 采用 AGPL 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。<0>哪些功能会收费</0>在开源页面上详细说明。"
+
+#~ msgid ""
+#~ "Free with your own keys, always. Duct is open source under the AGPL: you pay your model provider directly, or sign in with the ChatGPT plan you already have. A paid plan later bundles the models for teams that would rather hold no keys; nothing open today moves behind it. What will cost money is spelled out on the open-source page."
+#~ msgstr ""
+#~ "始终免费，使用你自己的密钥。Duct 采用 AGPL 许可：你直接向模型提供商付费，或使用你已有的 ChatGPT 计划登录。付费计划稍后会捆绑模型，适用于不愿持有密钥的团队；目前所有开源功能都不会转为付费。哪些功能会收费在开源页面上详细说明。"
+
+#~ msgid "Great fit"
+#~ msgstr "非常适合"
+
+#~ msgid "Growth Marketer"
+#~ msgstr "增长营销人员"
+
+#~ msgid "How does Duct connect to my SEO and content tools?"
+#~ msgstr "Duct 如何连接我的 SEO 和内容工具？"
+
+#~ msgid "How is Duct different from using Search Console directly?"
+#~ msgstr "Duct 与直接使用 Search Console 有何不同？"
+
+#~ msgid "HubSpot (content)"
+#~ msgstr "HubSpot (内容)"
+
+#~ msgid ""
+#~ "It reads Search Console, GA4 and Clarity together and answers which cluster earns trials, with the pages to update first."
+#~ msgstr "它整合读取 Search Console、GA4 和 Clarity，回答哪些集群能带来试用，并指出首先要更新的页面。"
+
+#~ msgid "Not yet"
+#~ msgstr "暂无"
+
+#~ msgid ""
+#~ "OAuth for Search Console, GA4 and Tag Manager; a pasted read key for Clarity and Mixpanel. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "Search Console、GA4 和 Tag Manager 通过 OAuth 连接；Clarity 和 Mixpanel 粘贴读取密钥。报告仅需读取权限；无需手动导出任何内容。"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: which content converts, read from Search Console, GA4 and Clarity, with the pages to update first"
+#~ msgstr "一个问题及其答案：哪些内容能带来转化，整合读取 Search Console、GA4 和 Clarity，并指出首先要更新的页面。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for SEO and content teams: Search Console, GA4 and Clarity read together, a free audit, a content plan."
+#~ msgstr "适用于 SEO 和内容团队的开源 AI 智能体：整合读取 Search Console、GA4 和 Clarity，提供免费审计和内容计划。"
+
+#~ msgid "Owns SEO + content pipeline"
+#~ msgstr "负责 SEO + 内容流程"
+
+#~ msgid ""
+#~ "Pages losing rankings and the query they lost, clusters that earn trials versus clusters that only earn traffic, technical fixes from the audit in priority order, and the posts worth making next. Each one names its sources, and when the action is a change in a connected tool, it arrives as a change set you approve."
+#~ msgstr ""
+#~ "排名下降的页面及其失去排名的查询，带来试用的集群与仅带来流量的集群，审计中按优先级排列的技术修复，以及接下来值得制作的帖子。每个都标明了来源，当操作是连接工具中的变更时，它会作为你批准的变更集出现。"
+
+#~ msgid ""
+#~ "Paste the URL. No account. The fixes come back in priority order, with the page each one lives on."
+#~ msgstr "粘贴 URL。无需账户。修复方案按优先级返回，并附带每个修复方案所在的页面。"
+
+#~ msgid "Perfect fit"
+#~ msgstr "完美契合"
+
+#~ msgid "Q1 plan — none of these queries covered"
+#~ msgstr "第一季度计划——未涵盖这些查询"
+
+#~ msgid ""
+#~ "Search Console knows the query and the position. It does not know whether the click became a trial. Duct reads Search Console, GA4, Clarity and Mixpanel together, so you get the pages to update and the queries to target, ranked by what they earn rather than where they rank."
+#~ msgstr ""
+#~ "Search Console 知道查询和排名，但它不知道点击是否转化为试用。Duct 整合读取 Search Console、GA4、Clarity 和 Mixpanel，因此你可以获得要更新的页面和要定位的查询，根据它们带来的收益而非排名进行排序。"
+
+#~ msgid "Search Console says impressions are up. GA4 says trials are flat."
+#~ msgstr "Search Console 显示展示量上升。GA4 显示试用量持平。"
+
+#~ msgid ""
+#~ "Search Console, GA4 and Tag Manager connect with OAuth in one click. Clarity, Mixpanel and Stripe take a key you paste once. About ten minutes for the whole stack, then ask which content converts. The free audit needs nothing connected at all."
+#~ msgstr ""
+#~ "Search Console、GA4 和 Tag Manager 通过 OAuth 一键连接。Clarity、Mixpanel 和 Stripe 只需粘贴一次密钥。整个堆栈大约十分钟，然后询问哪些内容能带来转化。免费审计无需任何连接。"
+
+#~ msgid "See which content actually converts.<0/><1>Fix it in the same sitting.</1>"
+#~ msgstr "查看哪些内容真正带来转化。<0/><1>立即修复。</1>"
+
+#~ msgid "Star on GitHub"
+#~ msgstr "在 GitHub 上标星"
+
+#~ msgid "That's me — download Duct ↓"
+#~ msgstr "就是我——下载 Duct ↓"
+
+#~ msgid "The Problem"
+#~ msgstr "问题"
+
+#~ msgid "The growth lead who owns <0>organic</0> without a dedicated SEO team"
+#~ msgstr "负责<0>自然增长</0>但没有专门 SEO 团队的增长负责人"
+
+#~ msgid "The week’s posts are due and the plan is in three places."
+#~ msgstr "本周的帖子即将到期，计划却分散在三个地方。"
+
+#~ msgid "Today"
+#~ msgstr "今天"
+
+#~ msgid "Two exports, a pivot table, and a guess about which cluster to feed."
+#~ msgstr "两次导出，一个数据透视表，以及对要投放哪个集群的猜测。"
+
+#~ msgid ""
+#~ "Type it the way you would ask a colleague. Duct reads every connected tool for it, shows the sources, and a second agent re-checks the numbers before you see them."
+#~ msgstr "像询问同事一样输入。Duct 会读取所有连接的工具，显示来源，并在你看到数字之前由第二个智能体重新检查。"
+
+#~ msgid "Wearing many hats"
+#~ msgstr "身兼数职"
+
+#~ msgid "What does Duct for organic growth cost?"
+#~ msgstr "Duct 的自然增长功能费用是多少？"
+
+#~ msgid "What is Duct for organic growth?"
+#~ msgstr "Duct 的自然增长功能是什么？"
+
+#~ msgid "What it does"
+#~ msgstr "功能介绍"
+
+#~ msgid "What it does for <0>organic.</0>"
+#~ msgstr "它为<0>自然增长</0>做了什么。"
+
+#~ msgid "What kind of actions does Duct recommend?"
+#~ msgstr "Duct 推荐哪些类型的操作？"
+
+#~ msgid "When"
+#~ msgstr "何时"
+
+#~ msgid ""
+#~ "When the answer is a change, it arrives as a change set with a preview and a guardrail check. Apply it, or don’t. It remembers either way."
+#~ msgstr "当答案是变更时，它会以变更集的形式出现，并附带预览和安全检查。你可以应用，也可以不应用。无论哪种方式，它都会记住。"
+
+#~ msgid "Which content actually converts?"
+#~ msgstr "哪些内容真正实现了转化？"
+
+#~ msgid "Who It's For"
+#~ msgstr "适用人群"
+
+#~ msgid "With Duct"
+#~ msgstr "使用 Duct"
+
+#~ msgid ""
+#~ "You don't have a content ops team. You don't have time for weekly rank reports. You need the full organic picture, fast — and you need it to tell you what to do next."
+#~ msgstr "你没有内容运营团队。你没有时间查看每周排名报告。你需要快速了解完整的自然增长情况，并且需要它告诉你下一步该怎么做。"
+
+#~ msgid ""
+#~ "You have content, rankings, and traffic data.<0/>But no one is turning it into <1>weekly decisions.</1>"
+#~ msgstr "你有内容、排名和流量数据。<0/>但没有人将其转化为<1>每周决策。</1>"
+
+#~ msgid "no connection"
+#~ msgstr "无连接"
+
+#~ msgid "yoursite.com"
+#~ msgstr "yoursite.com"
+
+#~ msgid "3 deals closed from paid this week"
+#~ msgstr "本周通过付费渠道达成 3 笔交易"
+
+#~ msgid "500+ with dedicated agency"
+#~ msgstr "500+（与专属代理合作）"
+
+#~ msgid "<0></0> Paid ads beta · Free & open source"
+#~ msgstr "<0></0> 付费广告测试版 · 免费且开源"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Meta CPA spike was audience overlap with Google — excluding existing Google converters cut Meta CPA by 24%."
+#~ msgstr ""
+#~ "<0><1/> 使用 Duct 后</0> Meta CPA 飙升是由于与 Google 的受众重叠——排除现有 Google 转化用户后，Meta CPA 降低了 24%。"
+
+#~ msgid ""
+#~ "<0><1/></0> A campaign that crushed it last month is tanking now. You don't know if it's the creative, the audience, or the algorithm."
+#~ msgstr "<0><1/></0> 上个月表现出色的广告系列现在一蹶不振。你不知道是创意、受众还是算法的问题。"
+
+#~ msgid ""
+#~ "<0><1/></0> Google says ROAS is up. Meta says CPA spiked. Your spreadsheet says something else entirely. You don't know which to trust."
+#~ msgstr "<0><1/></0> Google 说 ROAS 上升了。Meta 说 CPA 飙升了。你的电子表格却显示完全不同的结果。你不知道该相信哪个。"
+
+#~ msgid ""
+#~ "<0><1/></0> You spend four hours every week pulling CSVs from three platforms to build a report that's already stale by Monday."
+#~ msgstr "<0><1/></0> 你每周花费四个小时从三个平台拉取 CSV 文件，制作一份到周一就已经过时的报告。"
+
+#~ msgid ""
+#~ "A spreadsheet shows you what happened. Duct tells you why, and what to do about it. It reads Google Ads, Meta and Apple Search Ads next to GA4 and Stripe, so a campaign that looks efficient on ROAS and terrible on retention gets named, with the pause or the budget move ready to approve."
+#~ msgstr ""
+#~ "电子表格告诉你发生了什么。Duct 告诉你原因以及如何应对。它同时读取 Google Ads、Meta 和 Apple Search Ads 以及 GA4 和 Stripe 的数据，因此一个在 ROAS 上看起来高效但在留存方面表现糟糕的广告系列会被识别出来，并准备好暂停或调整预算以供批准。"
+
+#~ msgid ""
+#~ "About ten minutes for the whole stack. Google Ads, GA4 and Search Console connect with OAuth in one click. Meta, Apple Search Ads, OpenAI Ads, Stripe and RevenueCat take a read-only key you paste once. Then ask your first question; there is no report to wait for."
+#~ msgstr ""
+#~ "整个堆栈大约需要十分钟。Google Ads、GA4 和 Search Console 通过 OAuth 一键连接。Meta、Apple Search Ads、OpenAI Ads、Stripe 和 RevenueCat 只需粘贴一次只读密钥。然后提出你的第一个问题；无需等待任何报告。"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4 and Stripe together. Ask why CPA moved and it answers across platforms with its sources; when the answer is a pause, a negative or a budget change, it proposes the change set and applies it only when you approve."
+#~ msgstr ""
+#~ "一个开源 AI 智能体，可同时读取 Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4 和 Stripe 的数据。询问 CPA 变动的原因，它会跨平台并附带来源给出答案；当答案是暂停、否定关键词或预算变更时，它会提出变更集，并仅在你批准后应用。"
+
+#~ msgid ""
+#~ "Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and applies them when you approve. The one over the guardrail waits for you."
+#~ msgstr ""
+#~ "询问预算在哪里流失。Duct 会根据你的 CPA 目标评估每个广告系列，提出暂停、否定关键词和预算调整的建议，并在你批准后应用。超出安全限制的建议会等待你的处理。"
+
+#~ msgid "Ask why CPA moved"
+#~ msgstr "询问 CPA 变动的原因"
+
+#. meta description
+#. meta og:description
+#~ msgid ""
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve."
+#~ msgstr ""
+#~ "询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。"
+
+#~ msgid ""
+#~ "Ask why CPA moved. Duct reads Google Ads, Meta, Apple Search Ads, GA4 and Stripe together, proposes the pause or the shift, and applies it when you approve. Open source, AGPL."
+#~ msgstr ""
+#~ "询问 CPA 变动的原因。Duct 会同时读取 Google Ads、Meta、Apple Search Ads、GA4 和 Stripe 的数据，提出暂停或调整的建议，并在你批准后应用。开源，AGPL。"
+
+#~ msgid "CPA jumped and four platforms each have a theory."
+#~ msgstr "CPA 飙升，四个平台各有说法。"
+
+#~ msgid "CPA spiked 18% same week"
+#~ msgstr "同周 CPA 飙升 18%"
+
+#~ msgid "CSVs from Google, Meta and Apple, merged by hand on Friday."
+#~ msgstr "周五手动合并的来自 Google、Meta 和 Apple 的 CSV 文件。"
+
+#~ msgid "Connects to the platforms you already run"
+#~ msgstr "连接你已使用的平台"
+
+#~ msgid "Does Duct modify anything in my ad accounts?"
+#~ msgstr "Duct 会修改我的广告账户中的任何内容吗？"
+
+#~ msgid "Duct for Paid Ads"
+#~ msgstr "Duct 付费广告功能"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct for performance marketers — AI agent for paid ads"
+#~ msgstr "面向效果营销人员的 Duct——付费广告 AI 智能体"
+
+#~ msgid "Enterprise Media Buyer"
+#~ msgstr "企业媒体采购员"
+
+#~ msgid "For performance marketers"
+#~ msgstr "面向效果营销人员"
+
+#~ msgid ""
+#~ "Free during beta · No credit card · For performance marketers at 20–200 person companies"
+#~ msgstr "测试期间免费 · 无需信用卡 · 面向 20–200 人的公司中的效果营销人员"
+
+#~ msgid "Growth Lead"
+#~ msgstr "增长负责人"
+
+#~ msgid ""
+#~ "How is Duct different from building cross-platform ad reports in spreadsheets or dashboards?"
+#~ msgstr "Duct 与在电子表格或仪表盘中构建跨平台广告报告有何不同？"
+
+#~ msgid "How long does it take to connect my ad platforms to Duct?"
+#~ msgstr "将我的广告平台连接到 Duct 需要多长时间？"
+
+#~ msgid "How much does Duct for paid ads cost?"
+#~ msgstr "Duct 付费广告版费用是多少？"
+
+#~ msgid "It lives in someone’s head until they are on holiday."
+#~ msgstr "它存在于某人的脑海中，直到他们休假。"
+
+#~ msgid ""
+#~ "It reads Ads, GA4 and Stripe together, proposes the pause with the numbers, and applies it when you approve. A budget change over the guardrail stays blocked until you look."
+#~ msgstr "它会读取 Ads、GA4 和 Stripe 的数据，根据数据建议暂停，并在你批准后应用。超出护栏的预算变更会一直被阻止，直到你查看。"
+
+#~ msgid ""
+#~ "Not unless you approve it. Duct reads your performance data to answer you, and reading needs read-only access alone. When it finds something worth acting on — a wasted-spend search term to add as a negative keyword, a campaign to pause — it proposes the change, shows you every affected item before and after, and applies it only once you approve. Every applied change is logged and reversible where the platform allows it. OAuth tokens are encrypted and stored server-side, and all data in transit is encrypted via TLS."
+#~ msgstr ""
+#~ "除非你批准，否则不会。Duct 会读取你的效果数据来回答你，读取仅需要只读访问权限。当它发现值得采取行动的事项时——例如要添加为否定关键词的浪费支出搜索词，或要暂停的广告系列——它会建议变更，向你展示所有受影响项的变更前后，并且仅在你批准后应用。每次应用的变更都会被记录，并且在平台允许的情况下可回滚。OAuth 令牌经过加密并存储在服务器端，所有传输中的数据都通过 TLS 加密。"
+
+#~ msgid ""
+#~ "OAuth for Google Ads and GA4; a pasted read key for Meta, Apple Search Ads, OpenAI Ads and Stripe. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr ""
+#~ "Google Ads 和 GA4 使用 OAuth；Meta、Apple Search Ads、OpenAI Ads 和 Stripe 使用粘贴的只读密钥。报告仅需要读取权限；无需手动导出任何内容。"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: where the ads budget is leaking, read from Google Ads, GA4 and Stripe, with the campaign and the search terms named"
+#~ msgstr "一个问题及其答案：广告预算流失在哪里，从 Google Ads、GA4 和 Stripe 读取，并指明广告系列和搜索词"
+
+#~ msgid ""
+#~ "One question, every platform read together, and an answer that cites which campaign, which cohort, and what to do."
+#~ msgstr "一个问题，所有平台一起读取，以及一个引用哪个广告系列、哪个用户群以及该怎么做的答案。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for performance marketers: ads, analytics and revenue read together, the shift proposed, applied when you approve."
+#~ msgstr "面向效果营销人员的开源 AI 智能体：广告、分析和收入数据一起读取，建议变更，在你批准后应用。"
+
+#~ msgid "Owns paid + organic"
+#~ msgstr "负责付费 + 自然流量"
+
+#~ msgid "Pause the campaign that buys churners"
+#~ msgstr "暂停购买流失用户的广告系列"
+
+#~ msgid ""
+#~ "Pausing a campaign, adding negative keywords, and moving a budget within the guardrail you set for the account. Each arrives as a change set with a preview; destructive changes are flagged, anything over a guardrail is blocked until a person looks, and every applied change can be rolled back."
+#~ msgstr ""
+#~ "暂停广告系列、添加否定关键词，以及在为账户设置的护栏内移动预算。每项变更都作为变更集附带预览到达；破坏性变更会被标记，任何超出护栏的变更都会被阻止，直到有人查看，并且每次应用的变更都可以回滚。"
+
+#~ msgid "ROAS is up and retention is down, in the same week."
+#~ msgstr "ROAS 上升，留存率下降，都在同一周内。"
+
+#~ msgid "ROAS up 22% this week"
+#~ msgstr "本周 ROAS 上升 22%"
+
+#~ msgid "Remembers the target and the August call"
+#~ msgstr "记住目标和八月电话会议"
+
+#~ msgid "See what your ad spend bought.<0/><1>Move it in the same moment.</1>"
+#~ msgstr "查看你的广告支出带来了什么。<0/><1>立即调整。</1>"
+
+#~ msgid ""
+#~ "Targets, decisions and what it learned, on a timeline. The next proposal respects them without being told again."
+#~ msgstr "目标、决策和它学到的东西，都在时间轴上。下一个建议会尊重它们，无需再次告知。"
+
+#~ msgid "The CPA target changed and the brand campaign was meant to stay untouched."
+#~ msgstr "CPA 目标改变了，而品牌广告系列本应保持不变。"
+
+#~ msgid "The marketer who owns <0>paid</0> without a data team"
+#~ msgstr "没有数据团队，但负责<0>付费广告</0>的营销人员"
+
+#~ msgid ""
+#~ "The signal is in your platforms.<0/>But none of them <1>talk to each other.</1>"
+#~ msgstr "信号在你的平台中。<0/>但它们之间<1>互不相通。</1>"
+
+#~ msgid "Top creative CTR dropped 1.4%"
+#~ msgstr "顶级创意 CTR 下降 1.4%"
+
+#~ msgid "What is Duct for paid ads?"
+#~ msgstr "Duct 付费广告版是什么？"
+
+#~ msgid "What it does for <0>paid.</0>"
+#~ msgstr "它为<0>付费广告</0>做了什么。"
+
+#~ msgid "What kind of changes can it make?"
+#~ msgstr "它可以进行哪些类型的变更？"
+
+#~ msgid "You find out at the end of the quarter, from finance."
+#~ msgstr "你会在季度末从财务部门发现。"
+
+#~ msgid ""
+#~ "You're running three platforms, reporting to a founder, and making budget calls without a proper attribution model. You need cross-channel clarity, not another dashboard."
+#~ msgstr "你正在运营三个平台，向创始人汇报，并且在没有合适归因模型的情况下做出预算决策。你需要跨渠道的清晰度，而不是另一个仪表盘。"
+
+#~ msgid "20-200 person SaaS"
+#~ msgstr "20-200 人的 SaaS"
+
+#~ msgid "32 tickets about onboarding friction"
+#~ msgstr "关于入职摩擦的 32 张工单"
+
+#~ msgid "<0></0> Product intelligence beta · Free & open source"
+#~ msgstr "<0></0> 产品智能测试版 · 免费且开源"
+
+#~ msgid ""
+#~ "<0><1/> After Duct</0> Retention drop → support spike → replay friction → release timing. One story, automatically connected."
+#~ msgstr "<0><1/> 使用 Duct 后</0> 留存率下降 → 支持量激增 → 回放摩擦 → 发布时间。一个故事，自动连接。"
+
+#~ msgid ""
+#~ "<0><1/></0> GrowthBook says the rollout hit 100%. HubSpot says confusion continues. Clarity shows users still getting stuck in the same flow."
+#~ msgstr "<0><1/></0> GrowthBook 说发布已达到 100%。HubSpot 说困惑仍在继续。Clarity 显示用户仍然卡在相同的流程中。"
+
+#~ msgid ""
+#~ "<0><1/></0> Mixpanel says feature use is steady. Clarity shows users rage-clicking through setup. You do not know which signal deserves priority."
+#~ msgstr "<0><1/></0> Mixpanel 说功能使用稳定。Clarity 显示用户在设置过程中狂点。你不知道哪个信号值得优先处理。"
+
+#~ msgid ""
+#~ "<0><1/></0> You spend 3 hours a week manually aggregating data that should take 10 minutes."
+#~ msgstr "<0><1/></0> 你每周花费 3 小时手动聚合数据，而这本应只需 10 分钟。"
+
+#~ msgid "A Notion doc nobody re-reads before asking again."
+#~ msgstr "一份 Notion 文档，没有人会在再次提问前重新阅读。"
+
+#~ msgid ""
+#~ "A change set with a preview and a guardrail check. It applies when you press Apply, and not before."
+#~ msgstr "带有预览和安全检查的变更集。只有当你按下“应用”后才会生效。"
+
+#~ msgid "A number moves on Monday and nobody knows why."
+#~ msgstr "周一数据波动，无人知晓原因。"
+
+#~ msgid ""
+#~ "A short reply in the chat with the finding and the change it proposes, and a brief beside it: the numbers it used, the sources it read, and a checklist of what to do this week. Every number is re-checked by a second agent before it reaches you, and the brief is saved and versioned in the project."
+#~ msgstr ""
+#~ "聊天中会有一条简短回复，包含发现和建议的变更，旁边附有简报：简报中包含所用数据、阅读来源以及本周待办事项清单。每个数据在到达你之前都会由第二个智能体重新核对，简报会保存在项目中并进行版本管理。"
+
+#~ msgid "A ticket to engineering, or you do it by hand and forget to tell anyone."
+#~ msgstr "给工程团队发工单，或者你手动操作后忘记通知任何人。"
+
+#. img alt
+#~ msgid ""
+#~ "An insights session: asked why activation dropped after the Android release, the agent names the day, the platform and the screen, proposes two GA4 key events, and writes the activation brief on the right"
+#~ msgstr "洞察会话：当被问及Android发布后激活量为何下降时，智能体指出日期、平台和屏幕，建议两个GA4关键事件，并在右侧撰写激活简报。"
+
+#~ msgid ""
+#~ "An open-source AI agent that reads Mixpanel, Microsoft Clarity, GrowthBook and GA4 together. Ask why activation dropped and it answers with the cause and its sources, proposes a change, applies it when you approve, and remembers the decision for next time."
+#~ msgstr ""
+#~ "一个开源AI智能体，可同时读取Mixpanel、Microsoft Clarity、GrowthBook和GA4的数据。询问激活量为何下降，它会回答原因和来源，提出变更建议，在你批准后应用，并记住该决定以备下次使用。"
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads GA4, Clarity and Stripe either side of the release, names the screen, and proposes what to track so next week’s brief can prove the fix."
+#~ msgstr "询问激活量为何下降。Duct会读取发布前后GA4、Clarity和Stripe的数据，指出屏幕，并建议跟踪哪些内容，以便下周的简报能验证修复效果。"
+
+#. meta description
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, its sources and the change it proposes."
+#~ msgstr "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。"
+
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the change it proposes. Open source, AGPL."
+#~ msgstr ""
+#~ "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的变更。开源，AGPL。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Ask why activation dropped. Duct reads Mixpanel, Clarity, GrowthBook and GA4 together and answers with the cause, the sources and the fix it proposes."
+#~ msgstr "询问激活量为何下降。Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，并回答原因、来源以及它提出的修复方案。"
+
+#~ msgid "Does Duct for product intelligence cost anything?"
+#~ msgstr "Duct产品智能版收费吗？"
+
+#~ msgid "Duct for Product Intelligence"
+#~ msgstr "Duct产品智能版"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct for product teams — AI agent for product intelligence"
+#~ msgstr "面向产品团队的Duct——产品智能AI智能体"
+
+#~ msgid ""
+#~ "Duct reads Mixpanel, Clarity, GrowthBook and GA4 together, names the cause with its sources, and proposes the change. Nothing is applied until you approve it."
+#~ msgstr ""
+#~ "Duct会同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，指出原因及其来源，并提出变更。在你批准之前，任何内容都不会被应用。"
+
+#~ msgid "Enterprise Data Team"
+#~ msgstr "企业数据团队"
+
+#~ msgid "For product teams"
+#~ msgstr "面向产品团队"
+
+#~ msgid "Founding PM"
+#~ msgstr "创始产品经理"
+
+#~ msgid "Free during beta · No credit card · For PMs at 20-200 person companies"
+#~ msgstr "Beta期间免费 · 无需信用卡 · 适用于20-200人公司的产品经理"
+
+#~ msgid ""
+#~ "GA4 and Google Ads connect with OAuth in one click. Mixpanel, Clarity, GrowthBook, Stripe and RevenueCat take a key you paste once. About ten minutes for the whole stack, then ask why the number moved."
+#~ msgstr ""
+#~ "GA4和Google Ads通过OAuth一键连接。Mixpanel、Clarity、GrowthBook、Stripe和RevenueCat只需粘贴一次密钥。整个堆栈大约十分钟即可完成，然后你就可以询问数据波动的原因。"
+
+#~ msgid "How is Duct different from using Mixpanel dashboards directly?"
+#~ msgstr "Duct与直接使用Mixpanel仪表盘有何不同？"
+
+#~ msgid "Is my product data safe with Duct?"
+#~ msgstr "我的产品数据在Duct中安全吗？"
+
+#~ msgid ""
+#~ "It reads all of them for the one question and answers with the cause, the sources, and the change it proposes."
+#~ msgstr "它会针对一个问题读取所有数据，并回答原因、来源以及它提出的变更。"
+
+#~ msgid ""
+#~ "Mixpanel knows the funnel. It does not know what the session looked like, whether the experiment was on, or whether the account paid. Duct reads Mixpanel, Clarity, GrowthBook and Stripe together and names the cause, so what to ship next is a decision, not a hunch."
+#~ msgstr ""
+#~ "Mixpanel了解漏斗。但它不知道会话是什么样子，实验是否开启，或者账户是否已付费。Duct会同时读取Mixpanel、Clarity、GrowthBook和Stripe的数据并指出原因，因此下一步要发布什么是一个决定，而非猜测。"
+
+#~ msgid "Next week’s question depends on last week’s call."
+#~ msgstr "下周的问题取决于上周的通话。"
+
+#~ msgid ""
+#~ "OAuth for GA4; a pasted read key for Mixpanel, Clarity and GrowthBook. Reporting needs read access only; nothing is exported by hand."
+#~ msgstr "GA4使用OAuth；Mixpanel、Clarity和GrowthBook使用粘贴的只读密钥。报告仅需读取权限；无需手动导出任何内容。"
+
+#~ msgid "Onboarding fix — rolled out Tuesday"
+#~ msgstr "新手引导修复——周二已发布"
+
+#. img alt
+#~ msgid ""
+#~ "One question and its answer: why activation dropped, read from GA4, Clarity and Stripe, naming the day, the platform and the screen"
+#~ msgstr "一个问题及其答案：激活量为何下降，从GA4、Clarity和Stripe读取，指出日期、平台和屏幕。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open-source AI agent for product teams: Mixpanel, Clarity, GrowthBook and GA4 read together, the cause named, the fix proposed."
+#~ msgstr "面向产品团队的开源AI智能体：同时读取Mixpanel、Clarity、GrowthBook和GA4的数据，指出原因，提出修复方案。"
+
+#~ msgid "Product Marketer"
+#~ msgstr "产品营销经理"
+
+#~ msgid "Remembers the decision"
+#~ msgstr "记住该决定"
+
+#~ msgid "Replay shows 41% of users stall on teammate invite"
+#~ msgstr "回放显示41%的用户在队友邀请环节停滞"
+
+#~ msgid "Retention dropped 4% this week"
+#~ msgstr "本周留存率下降4%"
+
+#~ msgid "See why the number moved.<0/><1>Fix it before the standup.</1>"
+#~ msgstr "了解数据波动的原因。<0/><1>在站会前修复它。</1>"
+
+#~ msgid ""
+#~ "Targets, decisions and what it learned, on a timeline you can correct. The next answer starts from there."
+#~ msgstr "目标、决策以及它所学到的内容，都在你可以修正的时间线上。下一个答案将从那里开始。"
+
+#~ msgid "The PM who owns <0>growth</0> without a data team"
+#~ msgstr "负责<0>增长</0>但没有数据团队的产品经理"
+
+#~ msgid ""
+#~ "The answer is already in your tools.<0/>But no one is <1>connecting the dots.</1>"
+#~ msgstr "答案已在你的工具中。<0/>但没有人<1>将这些点连接起来。</1>"
+
+#~ msgid "The answer is “mark that GA4 event” or “pause that campaign”."
+#~ msgstr "答案是“标记该GA4事件”或“暂停该广告系列”。"
+
+#~ msgid "Three hours across Mixpanel, Clarity and GrowthBook, still a guess."
+#~ msgstr "在Mixpanel、Clarity和GrowthBook上花费三小时，仍然只是猜测。"
+
+#~ msgid "Tracking feature launches"
+#~ msgstr "跟踪功能发布"
+
+#~ msgid "What does an answer actually look like?"
+#~ msgstr "答案实际是什么样的？"
+
+#~ msgid "What is Duct for product intelligence?"
+#~ msgstr "Duct 在产品智能方面有什么用？"
+
+#~ msgid "What it does <0>for a PM.</0>"
+#~ msgstr "它为 <0>产品经理</0> 做什么。"
+
+#~ msgid "What tools does Duct connect to, and how hard is setup?"
+#~ msgstr "Duct 连接哪些工具，设置难度如何？"
+
+#~ msgid "Why did activation drop?"
+#~ msgstr "为什么激活量下降了？"
+
+#~ msgid ""
+#~ "You don't have analysts to lean on. You don't have time for SQL. You need the full picture, fast — and you need it to be right."
+#~ msgstr "你没有分析师可以依靠。你没有时间写 SQL。你需要快速获得全貌——而且你需要它是正确的。"
+
+#~ msgid ""
+#~ "Your data is encrypted in transit via TLS, and OAuth tokens are encrypted at rest and never exposed to the browser. Duct reads your tools to answer you and changes nothing in them unless you approve a specific change first. Access is scoped to the project members you invite, and you can disconnect a source or delete your data at any time."
+#~ msgstr ""
+#~ "你的数据通过 TLS 加密传输，OAuth 令牌在静态时加密，绝不会暴露给浏览器。Duct 读取你的工具来回答你的问题，除非你事先批准特定变更，否则不会修改任何内容。访问权限仅限于你邀请的项目成员，你可以随时断开数据源或删除你的数据。"
+
+#~ msgid "<0/>Signups fell when the brand campaign was paused. Not the landing page."
+#~ msgstr "<0/>品牌推广活动暂停后，注册量下降了。不是着陆页的问题。"
+
+#~ msgid "<0></0> Free on the ChatGPT plan you already pay for"
+#~ msgstr "<0></0> 在你已付费的 ChatGPT 计划中免费使用"
+
+#~ msgid "<0>Applied</0> Brand search"
+#~ msgstr "<0>已应用</0> 品牌搜索"
+
+#~ msgid "<0>Proposed</0> Brand search"
+#~ msgstr "<0>建议</0> 品牌搜索"
+
+#~ msgid "<0>Resume Brand search</0><1>Touches 1 campaign. Rollback ready.</1>"
+#~ msgstr "<0>恢复品牌搜索</0><1>涉及 1 个广告系列。可回滚。</1>"
+
+#~ msgid "<0>Rolled back</0> Meta bid cap"
+#~ msgstr "<0>已回滚</0> Meta 出价上限"
+
+#. video aria-label
+#~ msgid ""
+#~ "A 30-second film: a teammate asks why signups dropped; Duct reads Ads, GA4 and Stripe together, proposes pausing the campaign that drives churn, applies it on approval, and remembers what it learned."
+#~ msgstr ""
+#~ "一段 30 秒的视频：一位同事询问注册量为何下降；Duct 同时读取 Ads、GA4 和 Stripe，建议暂停导致流失的广告系列，经批准后应用，并记住它学到的东西。"
+
+#~ msgid "A morning gone. The reply is still a guess."
+#~ msgstr "一个上午过去了。回复仍然是猜测。"
+
+#~ msgid "A paid tool, or a consultant."
+#~ msgstr "一个付费工具，或一位顾问。"
+
+#~ msgid "A plan in Notion and five upload boxes."
+#~ msgstr "一个 Notion 计划和五个上传框。"
+
+#~ msgid "A site needs a look."
+#~ msgstr "网站需要检查一下。"
+
+#~ msgid "AI marketing agent"
+#~ msgstr "AI 营销智能体"
+
+#~ msgid "Ads audit"
+#~ msgstr "广告审计"
+
+#~ msgid ""
+#~ "Ads, analytics and revenue in one question. \"Why did signups drop last week\" is a join across Google Ads, GA4 and Stripe, not a report from one of them."
+#~ msgstr "广告、分析和收入在一个问题中。 “上周注册量为何下降”是 Google Ads、GA4 和 Stripe 的联合查询，而不是其中任何一个的报告。"
+
+#~ msgid ""
+#~ "An AI marketing agent should read every tool your growth runs on, name the cause with its sources, and change the thing, with a person in between. Three tests, and how Duct meets them."
+#~ msgstr "一个 AI 营销智能体应该读取你增长所依赖的所有工具，指出原因及其来源，并在人工干预下进行更改。三项测试，以及 Duct 如何满足它们。"
+
+#. img alt
+#~ msgid ""
+#~ "An insights session: the question, the sources it read, two findings, and the brief beside it"
+#~ msgstr "一次洞察会话：问题、读取的来源、两个发现，以及旁边的简报"
+
+#~ msgid "Built for"
+#~ msgstr "专为"
+
+#~ msgid "Calculators and generators for <0>growth teams</0>"
+#~ msgstr "面向 <0>增长团队</0> 的计算器和生成器"
+
+#~ msgid "Coming next"
+#~ msgstr "即将推出"
+
+#~ msgid "Customer Success"
+#~ msgstr "客户成功"
+
+#~ msgid "Does it change my accounts without asking?"
+#~ msgstr "它会未经允许更改我的账户吗？"
+
+#~ msgid ""
+#~ "Duct AI is an open-source AI marketing agent that reads across Google Ads, GA4, Search Console, Tag Manager, Meta Ads, Apple Search Ads, OpenAI Ads, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, and answers questions a single dashboard cannot."
+#~ msgstr ""
+#~ "Duct AI 是一个开源 AI 营销智能体，它读取 Google Ads、GA4、Search Console、Tag Manager、Meta Ads、Apple Search Ads、OpenAI Ads、Mixpanel、Microsoft Clarity、GrowthBook、Stripe 和 RevenueCat 的数据，并回答单个仪表盘无法回答的问题。"
+
+#~ msgid ""
+#~ "Duct AI is an open-source AI marketing agent. It connects your product, marketing and revenue tools, answers questions across them, proposes changes and applies them when you approve. It runs as a desktop app on macOS, Windows and Linux."
+#~ msgstr ""
+#~ "Duct AI 是一个开源 AI 营销智能体。它连接你的产品、营销和收入工具，跨工具回答问题，提出变更建议并在你批准后应用。它作为桌面应用在 macOS、Windows 和 Linux 上运行。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct AI — Open-source AI marketing agent, a growth analyst"
+#~ msgstr "Duct AI — 开源 AI 营销智能体，增长分析师"
+
+#~ msgid ""
+#~ "Duct is the open-source AI marketing agent: a growth analyst with every login. It reads every tool you run together, finds what needs to change, and changes it when you press Apply."
+#~ msgstr "Duct 是开源 AI 营销智能体：拥有全部登录权限的增长分析师。它会协同读取你运行的各类工具，找出需要调整之处，并在你点击“应用”时完成修改。"
+
+#~ msgid "E-commerce & DTC"
+#~ msgstr "电商与 DTC"
+
+#~ msgid ""
+#~ "Every AI marketing agent can read your ads.<0/><1>Few can read them next to revenue.</1>"
+#~ msgstr "每个 AI 营销智能体都能读取你的广告。<0/><1>很少有能同时读取广告和收入的。</1>"
+
+#~ msgid ""
+#~ "Every change lands in the activity log: who proposed it, who approved it, what was applied or rolled back. An agent that acts on your accounts owes you the receipt."
+#~ msgstr "每次更改都会记录在活动日志中：谁提出的，谁批准的，什么被应用或回滚。一个对你的账户进行操作的智能体，应该给你收据。"
+
+#~ msgid "Explore free tools →"
+#~ msgstr "探索免费工具 →"
+
+#~ msgid "Five honest <0>answers</0>"
+#~ msgstr "五个诚实的<0>回答</0>"
+
+#. div aria-label
+#~ msgid "Four product screens"
+#~ msgstr "四个产品界面"
+
+#~ msgid ""
+#~ "Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
+#~ msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。<0>了解每个连接器读取的内容</0>"
+
+#~ msgid ""
+#~ "Google Ads, Meta Ads, Apple Search Ads, OpenAI Ads, GA4, Search Console, Tag Manager, Mixpanel, Microsoft Clarity, GrowthBook, Stripe and RevenueCat, with HubSpot next. The four Google tools connect with OAuth; the rest take a key you paste once. Nothing is exported by hand."
+#~ msgstr ""
+#~ "Google Ads、Meta Ads、Apple Search Ads、OpenAI Ads、GA4、Search Console、Tag Manager、Mixpanel、Microsoft Clarity、GrowthBook、Stripe 和 RevenueCat，HubSpot 紧随其后。四个 Google 工具通过 OAuth 连接；其余的只需粘贴一次密钥。无需手动导出任何内容。"
+
+#~ msgid "It keeps a record you can read"
+#~ msgstr "它会保留可供你阅读的记录"
+
+#~ msgid "It proposes, then waits"
+#~ msgstr "它提出建议，然后等待"
+
+#~ msgid ""
+#~ "It reads Ads, GA4 and Stripe together and answers with the change it proposes."
+#~ msgstr "它同时读取 Ads、GA4 和 Stripe 数据，并回答它提出的变更。"
+
+#~ msgid "It reads across, not one at a time"
+#~ msgstr "它全面读取，而非逐一读取"
+
+#~ msgid ""
+#~ "Model keys stay in your keychain. Or sign in with ChatGPT and skip the key entirely."
+#~ msgstr "模型密钥保留在你的钥匙串中。或者使用 ChatGPT 登录，完全跳过密钥。"
+
+#~ msgid ""
+#~ "Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. <0>Why it's called Duct</0> is on the about page."
+#~ msgstr ""
+#~ "模型密钥保留在你的操作系统的钥匙串中，并且只在作业运行时随请求传输。连接器授权由托管 API 加密存储。桌面应用是该 API 的一个轻量级外壳；自托管版本则在你的机器上运行所有内容。<0>Duct 的命名由来</0>在关于页面。"
+
+#~ msgid ""
+#~ "Model keys stay in your operating system's keychain and travel with a request only while a job runs. Connector authorisations are stored encrypted by the hosted API. The desktop app is a thin shell over that API; a self-host build runs everything on your own machine. Why it's called Duct is on the about page."
+#~ msgstr ""
+#~ "模型密钥保留在你的操作系统的钥匙串中，并且只在作业运行时随请求传输。连接器授权由托管 API 加密存储。桌面应用是该 API 的一个轻量级外壳；自托管版本则在你的机器上运行所有内容。Duct 的命名由来在关于页面。"
+
+#~ msgid "Mon"
+#~ msgstr "周一"
+
+#. button aria-label
+#~ msgid "Next screen"
+#~ msgstr "下一个屏幕"
+
+#~ msgid ""
+#~ "No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. <0>The doctrine page</0> links the file that enforces it."
+#~ msgstr ""
+#~ "不。报告功能仅限只读访问。变更会连同其影响范围一起提出，并且只有在你按下“应用”后才会应用。模型可调用的列表中没有批准工具，因此它无法被说服应用任何内容。破坏性变更会被标记；任何超出安全限制的都会在你查看之前被阻止。<0>Doctrine 页面</0>链接了强制执行此规则的文件。"
+
+#~ msgid ""
+#~ "No. Reporting works with read-only access. A change is proposed with what it touches, and applied only when you press Apply. There is no approve tool in the list the model can call, so it cannot be talked into applying anything. Destructive changes are flagged; anything over a guardrail is blocked until you look. The doctrine page links the file that enforces it."
+#~ msgstr ""
+#~ "不。报告功能仅限只读访问。变更会连同其影响范围一起提出，并且只有在你按下“应用”后才会应用。模型可调用的列表中没有批准工具，因此它无法被说服应用任何内容。破坏性变更会被标记；任何超出安全限制的都会在你查看之前被阻止。Doctrine 页面链接了强制执行此规则的文件。"
+
+#~ msgid "One Monday, in 30 seconds"
+#~ msgstr "一个周一，30 秒内"
+
+#~ msgid "Open-source AI marketing agent for product and growth teams."
+#~ msgstr "适用于产品和增长团队的开源 AI 营销智能体。"
+
+#. meta description
+#~ msgid ""
+#~ "Open-source AI marketing agent: a growth analyst with every login. Duct reads Google Ads, GA4, Stripe and nine more tools together and fixes what you approve."
+#~ msgstr ""
+#~ "开源 AI 营销智能体：拥有全部登录权限的增长分析师。Duct 协同读取 Google Ads、GA4、Stripe 等 12 款工具，并修复你批准的内容。"
+
+#~ msgid "PMs & growth teams"
+#~ msgstr "产品经理和增长团队"
+
+#~ msgid "Paste a URL. No account. The fixes come back in priority order."
+#~ msgstr "粘贴 URL。无需账户。修复方案按优先级顺序返回。"
+
+#~ msgid "Performance marketers"
+#~ msgstr "效果营销人员"
+
+#~ msgid ""
+#~ "Plan on a board, generate, publish to nine networks. The numbers come back to the card."
+#~ msgstr "在看板上规划，生成，发布到九个网络。数据会返回到卡片。"
+
+#. button aria-label
+#~ msgid "Play the film"
+#~ msgstr "播放视频"
+
+#. button aria-label
+#~ msgid "Previous screen"
+#~ msgstr "上一个屏幕"
+
+#~ msgid "SEO & content teams"
+#~ msgstr "SEO 和内容团队"
+
+#~ msgid "SaaS benchmarks, paid-spend models, UTM links. No signup."
+#~ msgstr "SaaS 基准、付费支出模型、UTM 链接。无需注册。"
+
+#~ msgid "Sales & RevOps"
+#~ msgstr "销售和 RevOps"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "See the whole picture, fix it in the same moment. An AI marketing agent that reads ads, analytics and revenue together. Open source, your own keys."
+#~ msgstr "查看全局视图，即时修复。一个同时读取广告、分析和收入数据的 AI 营销智能体。开源，使用你自己的密钥。"
+
+#~ msgid "See the whole picture.<0/><1>Fix it in the same moment.</1>"
+#~ msgstr "查看全局视图。<0/><1>即时修复。</1>"
+
+#~ msgid "Someone asks why signups dropped this week."
+#~ msgstr "有人问本周注册量为何下降。"
+
+#~ msgid "Sound off"
+#~ msgstr "发声"
+
+#~ msgid "Test one"
+#~ msgstr "测试一"
+
+#~ msgid "Test three"
+#~ msgstr "测试三"
+
+#~ msgid "Test two"
+#~ msgstr "测试二"
+
+#. img alt
+#~ msgid ""
+#~ "The OpenAI provider card in the desktop app, signed in with a ChatGPT Plus plan"
+#~ msgstr "桌面应用中的 OpenAI 提供商卡片，已使用 ChatGPT Plus 套餐登录"
+
+#~ msgid ""
+#~ "The change arrives as a preview with what it touches. Nothing is applied until you press Apply, and there is no approve tool in the model's list, so it cannot talk itself into one."
+#~ msgstr "变更会以预览形式显示，并附带其影响范围。在你按下“应用”之前，不会应用任何内容，并且模型的列表中没有批准工具，因此它无法自行应用。"
+
+#. meta og:description
+#~ msgid ""
+#~ "The open-source AI marketing agent. Duct reads every tool you run together, finds what needs to change, and changes it when you press Apply."
+#~ msgstr "开源 AI 营销智能体。Duct 读取你一起运行的所有工具，发现需要更改的地方，并在你按下“应用”时进行更改。"
+
+#~ msgid "The week's posts are due."
+#~ msgstr "本周的帖子该发布了。"
+
+#~ msgid "Three agents, <0>three jobs.</0>"
+#~ msgstr "三个智能体，<0>三项工作。</0>"
+
+#~ msgid ""
+#~ "Weighing the alternatives? <0>Compare Duct with Claude Cowork and n8n <1/></0>"
+#~ msgstr "正在权衡替代方案？<0>将 Duct 与 Claude Cowork 和 n8n 进行比较 <1/></0>"
+
+#~ msgid "What it's for"
+#~ msgstr "它的用途"
+
+#~ msgid "Which tools does it connect to?"
+#~ msgstr "它连接哪些工具？"
+
+#~ msgid ""
+#~ "Yes. The core is open source under the AGPL and stays that way. You pay your model provider directly, or sign in with the ChatGPT plan you already have. A hosted team plan comes later; the core stays open."
+#~ msgstr ""
+#~ "是的。核心代码采用 AGPL 许可，并将保持不变。你直接向模型提供商付费，或者使用你已有的 ChatGPT 计划登录。托管团队计划稍后推出；核心代码保持开源。"
+
+#~ msgid "Your keys, or your ChatGPT plan"
+#~ msgstr "你的密钥，或你的 ChatGPT 计划"
+
+#~ msgid "agent"
+#~ msgstr "智能体"
+
+#~ msgid "you"
+#~ msgstr "你"
+
+#~ msgid "Organic Growth"
+#~ msgstr "自然增长"
+
+#~ msgid "Paid Ads Intelligence"
+#~ msgstr "付费广告智能"
+
+#~ msgid "Product Intelligence"
+#~ msgstr "产品智能"
+
+#~ msgid "Use Cases"
+#~ msgstr "用例"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Customer Success</3><4>Early churn & health score signals</4></2> <5>Soon</5>"
+#~ msgstr "<0><1/></0> <2><3>客户成功</3><4>早期流失和健康评分信号</4></2> <5>即将推出</5>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>E-commerce / DTC</3><4>ROAS, LTV & retention synthesis</4></2> <5>Soon</5>"
+#~ msgstr "<0><1/></0> <2><3>电商 / DTC</3><4>ROAS、LTV 和留存率综合分析</4></2> <5>即将推出</5>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>PMs & growth teams</3><4>Why did signups drop? Read across analytics, ads and revenue</4></2>"
+#~ msgstr "<0><1/></0> <2><3>PMs 和增长团队</3><4>为什么注册量下降了？跨分析、广告和收入进行解读</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Performance marketers</3><4>Spend against retention and revenue, not ROAS alone</4></2>"
+#~ msgstr "<0><1/></0> <2><3>效果营销人员</3><4>根据留存和收入而非仅 ROAS 来衡量支出</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>SEO & content teams</3><4>Search Console, GA4 and the audit, in one place</4></2>"
+#~ msgstr "<0><1/></0> <2><3>SEO 和内容团队</3><4>Search Console、GA4 和审计，一站式搞定</4></2>"
+
+#~ msgid ""
+#~ "<0><1/></0> <2><3>Sales / RevOps</3><4>Pipeline & revenue intelligence</4></2> <5>Soon</5>"
+#~ msgstr "<0><1/></0> <2><3>销售 / RevOps</3><4>销售渠道和收入智能</4></2> <5>即将推出</5>"
+
+#~ msgid "Solutions"
+#~ msgstr "解决方案"
+
+#~ msgid "Use cases"
+#~ msgstr "用例"
+
+#~ msgid "CPM Calculator <0>for media planning</0>"
+#~ msgstr "CPM 计算器 <0>面向媒体规划</0>"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CPM Calculator — Free Tool by Duct"
+#~ msgstr "CPM 计算器——Duct 提供的免费工具"
+
+#. meta description
+#~ msgid ""
+#~ "Free CPM calculator for advertisers and growth teams. Calculate cost per 1,000 impressions, projected spend, and target CPM scenarios instantly."
+#~ msgstr "广告主和增长团队的免费 CPM 计算器。即时计算每千次展示费用、预估支出和目标 CPM 情景。"
+
+#~ msgid ""
+#~ "Your reach economics are only as clean as your impression costs. Calculate CPM with clear budget scenarios and efficiency thresholds, no spreadsheet cleanup."
+#~ msgstr "你的触达经济效益取决于你的展示费用。计算 CPM 时，使用清晰的预算情景和效率阈值，无需清理电子表格。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "CTR Calculator — Free Tool by Duct"
+#~ msgstr "CTR 计算器——Duct 免费工具"
+
+#. meta description
+#~ msgid ""
+#~ "Free CTR calculator for marketers and growth teams. Enter impressions and clicks to get click-through rate, projected clicks and the lift you need."
+#~ msgstr "营销人员和增长团队的免费 CTR 计算器。输入展示次数和点击次数，即可获得点击率、预估点击次数以及你所需的提升。"
+
+#. meta description
+#~ msgid ""
+#~ "Free UTM builder with live URL preview and GA4 compliance validation. Build and copy UTM campaign links in seconds. No signup required."
+#~ msgstr "免费 UTM 构建器，带实时 URL 预览和 GA4 合规性验证。在几秒内构建并复制 UTM 广告系列链接。无需注册。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "UTM Builder — Free Tool by Duct"
+#~ msgstr "UTM 构建器——Duct 免费工具"
+
+#~ msgid "How Duct works"
+#~ msgstr "Duct 如何工作"
+
+#~ msgid "<0/> No account, no card"
+#~ msgstr "<0/> 无需账户，无需银行卡"
+
+#~ msgid "<0/> Open source, AGPL"
+#~ msgstr "<0/> 开源，AGPL 许可"
+
+#~ msgid "<0/> The same agent as in the app"
+#~ msgstr "<0/> 与应用中使用的智能体相同"
+
+#~ msgid "<0></0> Free · Open source"
+#~ msgstr "<0></0> 免费 · 开源"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "A real SEO audit of your site in minutes: score, issues on their pages, fixes in order. Free, no account, open source."
+#~ msgstr "在几分钟内对你的网站进行真实的 SEO 审计：分数、页面上的问题、按顺序排列的修复方案。免费、无需账户、开源。"
+
+#~ msgid ""
+#~ "A sample report for a fictional site. Click to read all of it; yours will look like this."
+#~ msgstr "这是一个虚构网站的示例报告。点击阅读完整报告；你的报告将与此类似。"
+
+#. img alt
+#~ msgid ""
+#~ "An SEO audit report from Duct for solobudget.app: a score ring at 68 out of 100, the sources it read, three signals as big numbers, and six keyword clusters on a position map from page one to page three"
+#~ msgstr ""
+#~ "Duct 为 solobudget.app 生成的 SEO 审计报告：一个 68 分（满分 100）的得分环，它读取的来源，三个大数字表示的信号，以及六个关键词集群在从第一页到第三页的位置图上"
+
+#. button aria-label
+#~ msgid "Audit my site"
+#~ msgstr "审计我的网站"
+
+#~ msgid "Audit my site <0/>"
+#~ msgstr "审计我的网站 <0/>"
+
+#. div aria-label
+#~ msgid "Browser preview with scan animation"
+#~ msgstr "带扫描动画的浏览器预览"
+
+#~ msgid "Checking…"
+#~ msgstr "正在检查…"
+
+#~ msgid "Crawl health, on-page, content, structured data, Core Web Vitals."
+#~ msgstr "抓取健康度、页面优化、内容、结构化数据、Core Web Vitals。"
+
+#~ msgid "Each finding names the URL it lives on."
+#~ msgstr "每个发现都标明了它所在的 URL。"
+
+#. div aria-label
+#~ msgid "Email to unlock the report"
+#~ msgstr "通过电子邮件解锁报告"
+
+#~ msgid "Errors first, then warnings, then the opportunities."
+#~ msgstr "先是错误，然后是警告，最后是机会。"
+
+#~ msgid "Every issue, on its page"
+#~ msgstr "每个问题，都在其页面上"
+
+#~ msgid "Every page in your sitemap, not just the one you typed."
+#~ msgstr "你站点地图中的每个页面，而不仅仅是你输入的那个。"
+
+#~ msgid "Fixes in order"
+#~ msgstr "按顺序修复"
+
+#~ msgid "Four <0>questions</0>"
+#~ msgstr "四个<0>问题</0>"
+
+#~ msgid "Free SEO Audit by Duct"
+#~ msgstr "Duct 提供的免费 SEO 审计"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings"
+#~ msgstr "免费 SEO 审计——准确了解是什么影响了你的排名"
+
+#~ msgid "Free SEO Audit — See exactly what's hurting your rankings | Duct"
+#~ msgstr "免费 SEO 审计——准确了解是什么影响了你的排名 | Duct"
+
+#~ msgid "Free SEO audit"
+#~ msgstr "免费 SEO 审计"
+
+#~ msgid "Free · No credit card · Two to four minutes"
+#~ msgstr "免费 · 无需信用卡 · 两到四分钟"
+
+#~ msgid "How long does it take?"
+#~ msgstr "需要多长时间？"
+
+#~ msgid "Is it really free?"
+#~ msgstr "它真的是免费的吗？"
+
+#~ msgid "Is it the same audit as in the app?"
+#~ msgstr "它和应用中的审计一样吗？"
+
+#~ msgid "Mapping site structure"
+#~ msgstr "映射站点结构"
+
+#~ msgid "No spam. Unsubscribe any time."
+#~ msgstr "无垃圾邮件。随时取消订阅。"
+
+#~ msgid "Not a score. <0>A list of fixes.</0>"
+#~ msgstr "不是分数。<0>而是修复列表。</0>"
+
+#. meta description
+#~ msgid ""
+#~ "Paste a URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, open source."
+#~ msgstr "粘贴 URL，几分钟内即可获得真实的 SEO 审计：分数、页面上的每个问题以及按顺序排列的修复方案。免费、无需账户、开源。"
+
+#~ msgid ""
+#~ "Paste your URL and get a real SEO audit in minutes: a score, every issue on the page it lives on, and the fixes in order. Free, no account, from the open-source Duct audit agent."
+#~ msgstr ""
+#~ "粘贴你的 URL，几分钟内即可获得真实的 SEO 审计：分数、页面上的每个问题以及按顺序排列的修复方案。免费、无需账户，由开源的 Duct 审计智能体提供。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Paste your URL, watch the crawl, get the report: a score, every issue on its page, the fixes in order. Free and open source, no account needed."
+#~ msgstr "粘贴你的 URL，观看抓取过程，获取报告：分数、页面上的每个问题以及按顺序排列的修复方案。免费开源，无需账户。"
+
+#~ msgid ""
+#~ "Paste your URL. Duct crawls every page, scores it, and hands you the fixes in order."
+#~ msgstr "粘贴你的 URL。Duct 会抓取每个页面，对其评分，并按顺序提供修复方案。"
+
+#~ msgid "Reading pages and signals"
+#~ msgstr "读取页面和信号"
+
+#. div aria-label
+#~ msgid "Scan progress"
+#~ msgstr "扫描进度"
+
+#~ msgid "Scanning"
+#~ msgstr "正在扫描"
+
+#. section aria-label
+#~ msgid "Scanning your site"
+#~ msgstr "正在扫描你的网站"
+
+#~ msgid "Scored by category"
+#~ msgstr "按类别评分"
+
+#~ msgid "Scoring and building report"
+#~ msgstr "评分并生成报告"
+
+#. div aria-label
+#~ msgid "Security verification"
+#~ msgstr "安全验证"
+
+#~ msgid "See exactly what’s hurting your <0>rankings.</0>"
+#~ msgstr "查看究竟是什么影响了你的<0>排名。</0>"
+
+#~ msgid ""
+#~ "The same open-source agent. In the app it runs on your own keys and keeps your reports."
+#~ msgstr "相同的开源智能体。在应用中，它使用你自己的密钥运行并保存你的报告。"
+
+#~ msgid "The whole site"
+#~ msgstr "整个网站"
+
+#~ msgid "Two to four minutes, depending on how many pages your sitemap lists."
+#~ msgstr "两到四分钟，具体取决于你的站点地图列出的页面数量。"
+
+#. div aria-label
+#~ msgid "URL bar"
+#~ msgstr "URL 栏"
+
+#~ msgid "Unlock report →"
+#~ msgstr "解锁报告 →"
+
+#. section aria-label
+#~ msgid "Unlock your SEO report"
+#~ msgstr "解锁你的 SEO 报告"
+
+#~ msgid "We send the report summary. Unsubscribe any time. Never sold, never shared."
+#~ msgstr "我们会发送报告摘要。你可以随时取消订阅。绝不出售，绝不分享。"
+
+#. div aria-label
+#~ msgid "Website URL"
+#~ msgstr "网站 URL"
+
+#~ msgid "What do you do with my email?"
+#~ msgstr "你会如何处理我的电子邮件？"
+
+#~ msgid "What is Duct going to find <0>on yours?</0>"
+#~ msgstr "Duct 会在你的网站上发现什么<0>？</0>"
+
+#. div aria-label
+#~ msgid "What to know before you paste"
+#~ msgstr "粘贴前须知"
+
+#~ msgid ""
+#~ "Yes. It runs on our keys. Your email gets you the report, and that is the whole trade."
+#~ msgstr "是的。它使用我们的密钥运行。你的电子邮件用于获取报告，仅此而已。"
+
+#~ msgid "Your email opens it here and gets you a copy."
+#~ msgstr "你的电子邮件可以在此处打开报告并获取副本。"
+
+#~ msgid "Your report is ready"
+#~ msgstr "你的报告已准备就绪"
+
+#. input aria-label
+#~ msgid "Your website URL"
+#~ msgstr "你的网站 URL"
+
+#. input placeholder
+#~ msgid "you@company.com"
+#~ msgstr "you@company.com"
 
 #~ msgid ""
 #~ "<0>Nothing is written automatically.</0> Duct proposes a change set, shows you the exact before-and-after for every individual change, and applies nothing until you explicitly approve it in the app."

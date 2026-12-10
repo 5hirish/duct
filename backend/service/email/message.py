@@ -40,8 +40,7 @@ class Attachment:
 class EmailMessage:
     """A rendered message, ready to hand to a provider.
 
-    ``sender`` overrides the configured default address. Lead mail and project
-    mail deliberately go out from different addresses, and carrying that on the
+    ``sender`` overrides the configured default address. Carrying that on the
     message keeps the provider free of any idea of *why* a message exists.
     """
 
