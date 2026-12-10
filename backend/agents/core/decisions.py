@@ -17,6 +17,11 @@ marks the session, and :func:`read_decisions` reads the log when the model is
 about to look. The signal can therefore be lost (a restart, a session on
 another instance) at the cost of hearing it at the next message instead.
 
+What they have **not** clicked is handed over too (:func:`waiting_changes`),
+with each message and each answered question. "Go ahead" in the chat reads like
+an approval and is not one: an agent that asked for a yes, got it, and found
+no news of a click told the person their ads had changed when nothing had.
+
 Only an apply wakes an idle agent: there may be a next step waiting on it, or
 a failure to explain. A reject or a rollback is the person saying stop, and
 stop is not a request for a reply.
@@ -34,8 +39,11 @@ from agents.core.prompts import xml_block
 from agents.core.session import latest_session_for, touch_session
 from db.session import get_session as db_session
 from service.activity import user_decisions_since
+from service.execution.service import unapplied_change_sets
 
 logger = logging.getLogger(__name__)
+
+_WAITING_FOR = {"proposed": "waiting for the user's click", "approved": "approved, not applied yet"}
 
 #: ``session.decision_news``: a decision the agent has not read yet.
 NEWS_NOTE = "note"  # worth reading if the agent is working anyway
@@ -106,6 +114,33 @@ def _render(rows: list, plans: list) -> str:
     return out
 
 
+def waiting_changes(session: Any) -> str:
+    """This thread's change sets that nobody has applied, or "" for none.
+
+    State, not news: it moves no cursor and is said again for as long as it is
+    true, because the thing it prevents is said at any turn.
+    """
+    conversation_id = getattr(session, "conversation_id", None)
+    if not conversation_id:
+        return ""
+    try:
+        with next(db_session()) as db:
+            rows = unapplied_change_sets(db, conversation_id)
+            lines = "\n".join(f'- "{r.title}" ({r.connector_type}): {_WAITING_FOR[r.status]}' for r in rows)
+    except Exception:  # noqa: BLE001 — a missing reminder must never block a turn
+        logger.warning("decisions: waiting sets unavailable for %s", conversation_id, exc_info=True)
+        return ""
+    if not lines:
+        return ""
+    return xml_block(
+        "change_sets_waiting",
+        "Nothing in these change sets has happened yet. Only the button on the review card "
+        "approves one: a yes in the chat, or picked in a question you asked, does not. If the "
+        "user just said yes to one, tell them it is ready and that the button on its card makes "
+        "it happen. Never say or remember that it was done.\n" + lines,
+    ) + "\n\n"
+
+
 def read_decision_notice(session: Any) -> str:
     """The same news as a turn of its own, or "" when there is none unread."""
     news = read_decisions(session)
@@ -131,8 +166,14 @@ async def signal_decision(conversation_id: UUID | None, user_id: UUID | None, *,
 
 
 async def take_decisions(session: Any) -> str:
-    """:func:`read_decisions` off the event loop: every open stream shares it."""
-    return await asyncio.to_thread(read_decisions, session)
+    """What a message should arrive with: the clicks since the last one, and
+    the cards still waiting for theirs. Off the event loop: every open stream
+    shares it."""
+    return await asyncio.to_thread(lambda: read_decisions(session) + waiting_changes(session))
+
+
+async def take_waiting_changes(session: Any) -> str:
+    return await asyncio.to_thread(waiting_changes, session)
 
 
 async def take_decision_notice(session: Any) -> str:
@@ -148,4 +189,6 @@ __all__ = [
     "signal_decision",
     "take_decision_notice",
     "take_decisions",
+    "take_waiting_changes",
+    "waiting_changes",
 ]
