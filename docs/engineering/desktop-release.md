@@ -71,6 +71,13 @@ public key. **The private key is not recoverable.**
 | Windows signature file renamed | Tauri now signs the installer directly, not a zip. v0.4.0 uploaded only the zip's signature, and the upload's missing-file check passed because the installer matched | An explicit signature check in the Windows job; the manifest script accepts both names |
 | Updater archives in a dev build | `createUpdaterArtifacts` covers the app bundle too. With no signing key a dev build failed after writing the app; the archive alone costs about 85 s | The dev config turns it off |
 
+## The video editor comes inside every installer
+
+Its three programs (the engine, ffmpeg and ffprobe) are compiled by the
+`editor-programs` action before any signing key is on the machine, then signed
+with the app. [`engine/ffmpeg/README.md`](../../engine/ffmpeg/README.md) says
+how, and how to move to a new ffmpeg.
+
 ## Installer names are a contract with the site
 
 GitHub's "latest release" download links need a name that never changes, and

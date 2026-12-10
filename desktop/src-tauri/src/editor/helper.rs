@@ -1,43 +1,37 @@
-//! Which file is the render helper, and where ffmpeg is.
+//! Where the render helper and its ffmpeg are.
 //!
-//! The helper is the engine (`engine/helper.mjs`) compiled to one file. It is
-//! not in the app bundle: it is about 110 MB and most people never edit a
-//! video, so it is fetched on first use and kept in the data directory.
+//! Both come inside the app (`tauri.editor.conf.json`): three programs beside
+//! this one, signed and notarized with it on a Mac. They used to be a separate
+//! download kept in the data directory, which needed a list of hashes to be
+//! safe and left a person waiting the first time they opened the editor. A
+//! program that arrives with the app is as trusted as the app.
 //!
-//! A file is not trusted for being in that directory. This build carries the
-//! SHA-256 of every helper it will run (`PINNED`), and a file whose hash is
-//! not on that list is not started: a download that was cut short, swapped on
-//! the way or made for another version of the shell stays unrun. The list is
-//! empty until the first helper is published, so a release build answers
-//! `not_published` and Editor Studio stays switched off there.
+//! | File | What it is |
+//! |---|---|
+//! | `duct-engine` | The engine (`engine/helper.mjs`), compiled to one file |
+//! | `duct-ffmpeg`, `duct-ffprobe` | ffmpeg from its own source (`engine/ffmpeg/build.sh`) |
 //!
-//! ffmpeg is the person's own for now (the PATH, then where Homebrew and the
-//! system put it), run as they would run it themselves. Nothing in the data
-//! directory is looked at for it: a program there would need a pin like the
-//! helper's, and none is published yet.
+//! The names carry `duct-` because the Linux package puts them in `/usr/bin`,
+//! where a distribution's own `ffmpeg` lives.
 //!
-//! A debug build also takes `DUCT_ENGINE_BIN`, the path of a helper built
-//! from the working tree (`npm --prefix engine run build`), with no hash
-//! check: that is how the engine is developed against the shell. A release
-//! build never reads it.
+//! A build without them (`cargo run`, a plain `tauri build`) answers
+//! `not_published`, the word the web app already has for "this version of
+//! Duct does not include the editor yet". A debug build also takes
+//! `DUCT_ENGINE_BIN`, the path of a helper built from the working tree
+//! (`npm --prefix engine run build`), and then uses the ffmpeg on the machine:
+//! that is how the engine is developed against the shell. A release build
+//! reads neither.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::Mutex;
-use std::time::SystemTime;
 
 use serde::Deserialize;
-use sha2::{Digest, Sha256};
 
 /// The request and answer shapes this shell speaks (`PROTOCOL` in
 /// `engine/helper.mjs`). A helper that speaks another is not started.
 pub const PROTOCOL: u64 = 1;
 
-/// SHA-256 (lowercase hex) of each helper build this shell will run.
-const PINNED: &[&str] = &[];
-
 const DEV_OVERRIDE: &str = "DUCT_ENGINE_BIN";
-const DIR: &str = "editor";
 #[cfg(windows)]
 const EXE: &str = ".exe";
 #[cfg(not(windows))]
@@ -61,34 +55,23 @@ pub struct Info {
     pub ffmpeg: bool,
 }
 
-fn data_dir() -> Option<PathBuf> {
-    crate::telemetry::default_data_dir().map(|d| d.join(DIR))
+/// The helper this build runs, or `not_published` when it came without one.
+pub fn locate() -> Result<Found, &'static str> {
+    if let Some(helper) = dev_override() {
+        let dirs = search_dirs();
+        return Ok(Found { helper, ffmpeg: find_program("ffmpeg", &dirs), ffprobe: find_program("ffprobe", &dirs) });
+    }
+    let program = std::env::current_exe().map_err(|_| "failed")?;
+    bundled(program.parent().ok_or("failed")?).ok_or("not_published")
 }
 
-/// The helper this build may run, or the reason there is none:
-/// `not_published` (this build pins no helper), `not_installed` (it pins one
-/// and the file is not here yet), `changed` (the file is not the one pinned).
-pub fn locate() -> Result<Found, &'static str> {
-    let helper = if let Some(dev) = dev_override() {
-        dev
-    } else {
-        if PINNED.is_empty() {
-            return Err("not_published");
-        }
-        let file = data_dir().ok_or("failed")?.join(format!("duct-engine{EXE}"));
-        if !file.is_file() {
-            return Err("not_installed");
-        }
-        if !is_pinned(&file, PINNED) {
-            return Err("changed");
-        }
-        file
-    };
-    Ok(Found {
-        ffmpeg: find_program("ffmpeg", &search_dirs()),
-        ffprobe: find_program("ffprobe", &search_dirs()),
-        helper,
-    })
+/// The three programs beside this one. ffmpeg is named even when its file is
+/// missing: the helper then says it has none, where a blank would send it to
+/// whatever `ffmpeg` the PATH finds first.
+fn bundled(dir: &Path) -> Option<Found> {
+    let beside = |name: &str| dir.join(format!("{name}{EXE}"));
+    let helper = beside("duct-engine");
+    helper.is_file().then(|| Found { helper, ffmpeg: Some(beside("duct-ffmpeg")), ffprobe: Some(beside("duct-ffprobe")) })
 }
 
 fn dev_override() -> Option<PathBuf> {
@@ -99,52 +82,9 @@ fn dev_override() -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
-/// The last file hashed, and what it looked like then.
-#[derive(PartialEq)]
-struct Stamp {
-    path: PathBuf,
-    len: u64,
-    modified: Option<SystemTime>,
-}
-
-/// One hash per file version: hashing 110 MB before every job would be felt.
-static HASHED: Mutex<Option<(Stamp, String)>> = Mutex::new(None);
-
-fn is_pinned(file: &Path, pinned: &[&str]) -> bool {
-    let Ok(meta) = std::fs::metadata(file) else {
-        return false;
-    };
-    let stamp = Stamp { path: file.to_path_buf(), len: meta.len(), modified: meta.modified().ok() };
-    let mut cache = HASHED.lock().unwrap_or_else(|p| p.into_inner());
-    if let Some((_, hex)) = cache.as_ref().filter(|(seen, _)| *seen == stamp) {
-        return pinned.contains(&hex.as_str());
-    }
-    let Some(hex) = sha256_hex(file) else {
-        return false;
-    };
-    let ok = pinned.contains(&hex.as_str());
-    *cache = Some((stamp, hex));
-    ok
-}
-
-pub fn sha256_hex(file: &Path) -> Option<String> {
-    use std::io::Read;
-    let mut reader = std::fs::File::open(file).ok()?;
-    let mut hasher = Sha256::new();
-    let mut buffer = vec![0u8; 1 << 20];
-    loop {
-        let n = reader.read(&mut buffer).ok()?;
-        if n == 0 {
-            break;
-        }
-        hasher.update(&buffer[..n]);
-    }
-    Some(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
-}
-
-/// Where to look for a program: the PATH, then where package managers put it.
-/// A Mac app started from the Dock gets a PATH without `/opt/homebrew/bin`,
-/// which is exactly where ffmpeg usually is.
+/// Where a developer's own ffmpeg is: the PATH, then where package managers
+/// put it, because an app started from the Dock gets a PATH without
+/// `/opt/homebrew/bin`.
 fn search_dirs() -> Vec<PathBuf> {
     let on_path = std::env::var_os("PATH").map(|path| std::env::split_paths(&path).collect::<Vec<_>>()).unwrap_or_default();
     let usual: &[&str] = if cfg!(unix) { &["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"] } else { &[] };
@@ -217,27 +157,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_file_is_run_only_when_its_hash_is_pinned() {
+    fn the_helper_is_the_one_beside_the_app_and_brings_its_own_ffmpeg() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("duct-engine");
-        std::fs::write(&file, b"abc").unwrap();
-        let hash = sha256_hex(&file).unwrap();
-        // The published test vector for "abc", so the hex is known to be SHA-256 and not merely stable.
-        assert_eq!(hash, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-        assert!(is_pinned(&file, &[hash.as_str()]));
-        assert!(!is_pinned(&file, &["00"]));
-        assert!(!is_pinned(&file, &[]));
-        // The same path with other bytes is another file: the remembered hash must not answer for it.
-        std::fs::write(&file, b"helper v2, swapped in").unwrap();
-        assert!(!is_pinned(&file, &[hash.as_str()]));
-        assert!(!is_pinned(&dir.path().join("missing"), &[hash.as_str()]));
+        assert!(bundled(dir.path()).is_none());
+        // Somebody else's ffmpeg beside the app is not the editor.
+        std::fs::write(dir.path().join(format!("ffmpeg{EXE}")), b"").unwrap();
+        assert!(bundled(dir.path()).is_none());
+
+        std::fs::write(dir.path().join(format!("duct-engine{EXE}")), b"").unwrap();
+        let found = bundled(dir.path()).unwrap();
+        assert_eq!(found.helper, dir.path().join(format!("duct-engine{EXE}")));
+        // Named though the file is missing, so the PATH is never searched for one.
+        assert_eq!(found.ffmpeg, Some(dir.path().join(format!("duct-ffmpeg{EXE}"))));
+        assert_eq!(found.ffprobe, Some(dir.path().join(format!("duct-ffprobe{EXE}"))));
     }
 
     #[test]
-    fn no_helper_is_pinned_yet_so_a_release_build_has_none() {
-        // When the first helper is published its hash goes in PINNED and this
-        // test goes with it; until then nothing in the data directory is run.
-        assert!(PINNED.is_empty());
+    fn a_build_that_came_without_the_helper_says_so() {
+        // What `cargo test` is: nothing was bundled beside it.
         if dev_override().is_none() {
             assert_eq!(locate().unwrap_err(), "not_published");
         }
@@ -255,9 +192,5 @@ mod tests {
         std::fs::write(&sooner, b"").unwrap();
         assert_eq!(find_program("ffmpeg", &dirs), Some(sooner));
         assert_eq!(find_program("no-such-program-anywhere", &dirs), None);
-        // The data directory is not searched: nothing there is run without a pin.
-        if let Some(data) = data_dir() {
-            assert!(!search_dirs().contains(&data));
-        }
     }
 }
