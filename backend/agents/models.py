@@ -1013,6 +1013,13 @@ def model_sees_images(model: "ModelName | str | None") -> bool:
     return MODEL_SEES_IMAGES.get(name, False)
 
 
+def model_is_blind(model: "ModelName | str | None") -> bool:
+    """True when Duct knows this model reads no images. Not the opposite of
+    ``model_sees_images``: an id the table does not hold is neither."""
+    name = current_model_id(str(getattr(model, "value", model) or ""))
+    return MODEL_SEES_IMAGES.get(name) is False
+
+
 # The name a person would say out loud, keyed by model id.
 #
 # The picker used to render the id itself, so the answer to "which model am I

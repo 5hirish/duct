@@ -1,0 +1,48 @@
+{
+ "name": "sky-card",
+ "description": "Ep 0004's look: the whole screen as a rounded card with a soft shadow on a drifting, blurred blue sky; the webcam a rounded square with its own shadow; lofi beds; a VHS fast-forward over waits.",
+ "fps": 60,
+ "canvas": [2560, 1440],
+ "crossfadeMs": 30,
+ "background": {
+  "video": "public/library/backgrounds/sky-drift.mp4",
+  "from": "public/library/backgrounds/sky.jpg"
+ },
+ "screen": {
+  "states": { "main": { "rect": [230, 62, 2034, 1320], "radius": 30, "shadow": true } },
+  "initial": "main"
+ },
+ "camera": {
+  "mirror": true,
+  "filter": "eq=gamma=1.15:saturation=1.05",
+  "states": {
+   "talk": { "rect": [1960, 836, 560, 560], "shape": "rounded", "radius": 120, "shadow": true },
+   "hero": { "rect": [1520, 300, 900, 900], "shape": "rounded", "radius": 190, "shadow": true },
+   "gag": { "rect": [850, 340, 860, 860], "shape": "rounded", "radius": 180, "shadow": true }
+  },
+  "initial": "hero"
+ },
+ "loudness": { "i": -14, "tp": -1.5 },
+ "music": {
+  "playlist": [
+   { "file": "public/library/music/holizna-windows-down.mp3", "dur": 165.78 },
+   { "file": "public/library/music/holizna-glad-to-be-stuck-inside.mp3", "dur": 160.9 },
+   { "file": "public/library/music/holizna-morning-coffee.mp3", "dur": 191.96 }
+  ],
+  "gainDb": -16,
+  "crossfade": 3,
+  "fadeIn": 1.5
+ },
+ "sfx": {
+  "fastForward": [
+   { "file": "public/library/sfx/tape-ff.wav", "gainDb": -6 },
+   { "file": "public/library/sfx/snap.wav", "gainDb": -8 }
+  ],
+  "join": { "file": "public/library/sfx/whoosh.wav", "gainDb": -10, "lead": 0.25 },
+  "sting": { "file": "public/library/sfx/sad-trombone.wav", "gainDb": -8, "delay": 0.25 }
+ },
+ "cues": {
+  "fastForward": { "composition": "fast-forward", "seconds": 4 },
+  "wordCount": { "composition": "word-count", "seconds": 14.2 }
+ }
+}
