@@ -1681,6 +1681,14 @@ msgstr "需要一个连接才能继续。"
 msgid "a fallback model"
 msgstr "一个备用模型"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Claude."
+msgstr "使用 Claude，每次审计几美分。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Grok."
+msgstr "使用 Grok，每次审计几美分。"
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "A few things are holding this site back in search."
 msgstr "有几个问题影响了该网站在搜索中的表现。"
@@ -1866,6 +1874,10 @@ msgstr "删减约 {0} 的讲话，外加长停顿"
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
 msgstr "约 {0} 的讲话，外加长停顿。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "About a cent an audit with OpenAI."
+msgstr "使用 OpenAI，每次审计约一美分。"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "About ten seconds."
@@ -3353,6 +3365,10 @@ msgstr "ChatGPT 订阅计划"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "此账户暂时无法登录 ChatGPT"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+msgstr "ChatGPT 登录可在免费的桌面应用中使用，支持 Mac、Windows 和 Linux。无需 API 密钥，无额外费用。"
+
 #: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Check"
@@ -3506,8 +3522,8 @@ msgid "Clarity Data Export API docs"
 msgstr "Clarity 数据导出 API 文档"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Claude · a few cents per audit"
-msgstr "Claude · 每次审计几美分"
+#~ msgid "Claude · a few cents per audit"
+#~ msgstr "Claude · 每次审计几美分"
 
 #: src/components/connections/ProjectEntitySelect.jsx
 msgid "Clear"
@@ -3749,8 +3765,8 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "连接一个 GitHub 仓库，这样才有可监视的版本发布。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Connect a model"
-msgstr "连接模型"
+#~ msgid "Connect a model"
+#~ msgstr "连接模型"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Connect a model to go deeper"
@@ -5112,8 +5128,8 @@ msgid "Duct role-plays the personas in your Brand settings. Advice, not a measur
 msgstr "Duct 会模拟你品牌设置中的受众画像。仅供参考，并非测量指标。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
-msgstr "Duct 在你的账户上运行，因此一次审计只需你几美分——而且 Duct 绝不会两次看到你的数据。"
+#~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
+#~ msgstr "Duct 在你的账户上运行，因此一次审计只需你几美分——而且 Duct 绝不会两次看到你的数据。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
@@ -5735,6 +5751,10 @@ msgstr "查找故事"
 msgid "Find the searches I could win"
 msgstr "找出我能赢下的搜索词"
 
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches you could win"
+msgstr "找出你能赢下的搜索词"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Find what's working on TikTok right now"
 msgstr "查找目前在 TikTok 上有效的内容"
@@ -6053,8 +6073,12 @@ msgid "Funnel stage"
 msgstr "漏斗阶段"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Gemini · a free tier covers a first audit"
-msgstr "Gemini · 免费套餐包含首次审计"
+#~ msgid "Gemini · a free tier covers a first audit"
+#~ msgstr "Gemini · 免费套餐包含首次审计"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Gemini's free tier covers a first audit."
+msgstr "Gemini 的免费套餐可完成首次审计。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Generate an EC P-256 key pair, upload the PUBLIC half at ads.apple.com → Account Settings → API, then paste the private key here. Apple has no browser sign-in for this — key material is the official method."
@@ -6114,6 +6138,10 @@ msgstr "获取 Duct 桌面应用"
 #: src/lib/breadcrumbs.js
 msgid "Get started"
 msgstr "开始使用"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Get the desktop app"
+msgstr "获取桌面应用"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Get the desktop app →"
@@ -6335,12 +6363,12 @@ msgid "Got the point"
 msgstr "看懂了"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "GPT · about a cent per audit"
-msgstr "GPT · 每次审计约一美分"
+#~ msgid "GPT · about a cent per audit"
+#~ msgstr "GPT · 每次审计约一美分"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Grok · a few cents per audit"
-msgstr "Grok · 每次审计几美分"
+#~ msgid "Grok · a few cents per audit"
+#~ msgstr "Grok · 每次审计几美分"
 
 #: src/components/ChatSidebar.jsx
 msgid "Grounded in the data from {accountName}"
@@ -8213,6 +8241,10 @@ msgstr "暂无分析数据"
 msgid "No API key needed"
 msgstr "无需 API 密钥"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "No bill from Duct."
+msgstr "Duct 不收取任何费用。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
 msgstr "没有浏览器？使用令牌"
@@ -8659,6 +8691,10 @@ msgstr "不是我的风格"
 #: src/components/StarAsk.jsx
 msgid "Not now"
 msgstr "暂不"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not now, keep my answer"
+msgstr "暂时不用，保留我的答案"
 
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
@@ -9134,8 +9170,12 @@ msgid "One Google sign-in does both: it saves this project to an account and let
 msgstr "一次 Google 登录即可完成两项操作：将此项目保存到账户，并允许 Duct 读取 Search Console 和 Analytics 数据。只读，你可以在 Google 端取消勾选其中任何一项。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "One key, hundreds of models"
-msgstr "一个密钥，数百个模型"
+msgid "One key for hundreds of models."
+msgstr "一个密钥，可用数百个模型。"
+
+#: src/components/onboarding/ProviderStep.jsx
+#~ msgid "One key, hundreds of models"
+#~ msgstr "一个密钥，数百个模型"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "One line, with its number or date if it has one."
@@ -9566,6 +9606,10 @@ msgstr "或者使用"
 msgid "Or use your ChatGPT plan"
 msgstr "或使用你的 ChatGPT 计划"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "or, here in your browser"
+msgstr "或者，就在浏览器里"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Organic"
 msgstr "自然"
@@ -9729,6 +9773,10 @@ msgstr "粘贴一篇成功的帖子。Duct 会分析其成功原因，然后根�
 #: src/components/content/WritingSamples.jsx
 msgid "Paste a post you wrote and liked, exactly as it went out."
 msgstr "粘贴一篇你写过并喜欢的帖子，内容与发布时完全一致。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Paste an API key"
+msgstr "粘贴 API 密钥"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Paste an API key to connect with one."
@@ -10734,8 +10782,8 @@ msgid "Recipes the drafting agent follows. Each one says which media and channel
 msgstr "起草智能体遵循的配方。每个配方都说明了它适用于哪些媒体和渠道；内置项可以自定义。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Recommended"
-msgstr "推荐"
+#~ msgid "Recommended"
+#~ msgstr "推荐"
 
 #: src/components/insight-blocks/ActionListBlock.jsx
 msgid "Recommended actions"
@@ -10907,8 +10955,12 @@ msgid "Remember"
 msgstr "记住"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
-msgstr "在 Duct 上加密记住它，以便刷新后仍保留，并可用于定期检查。"
+#~ msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+#~ msgstr "在 Duct 上加密记住它，以便刷新后仍保留，并可用于定期检查。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
+msgstr "在 Duct 上加密保存，下次审计无需再次输入。"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remember selection"
@@ -12922,6 +12974,10 @@ msgstr "在你设置 Ollama 的机器上启动它（<0>下载</0>）。"
 msgid "Start over"
 msgstr "重新开始"
 
+#: src/app/(start)/start/page.jsx
+msgid "Start the full audit"
+msgstr "开始完整审计"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Start with a report"
 msgstr "从报告开始"
@@ -12981,8 +13037,12 @@ msgstr "第 I 步，共 III 步 · 你的答案"
 #~ msgstr "第 I 步，共 III 步 · 你的网站"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step II of III · Your model"
-msgstr "第 II 步，共 III 步 · 你的模型"
+msgid "Step II of III · Your AI"
+msgstr "第 II 步，共 III 步 · 你的 AI"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "Step II of III · Your model"
+#~ msgstr "第 II 步，共 III 步 · 你的模型"
 
 #: src/hooks/useAgentSession.js
 msgid "Still connecting to the session — try again in a moment."
@@ -13598,6 +13658,10 @@ msgstr "完整审计"
 #: src/components/audit/QuickAnswer.jsx
 msgid "The full audit finds the searches you could win, and the page to write for each."
 msgstr "完整审计会找出你有机会赢下的搜索词，以及每个词该写的页面。"
+
+#: src/app/(start)/start/page.jsx
+msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
+msgstr "完整审计会检查 Duct 在 {host} 上读取的每个页面，大约需要三分钟。选择运行方式。"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
@@ -14741,6 +14805,10 @@ msgstr "使用此版本"
 #: src/components/content/PostViewport.jsx
 msgid "Use this version"
 msgstr "使用此版本"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Use your ChatGPT plan"
+msgstr "使用你的 ChatGPT 套餐"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Used {tool}"

@@ -186,6 +186,7 @@ import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
 import QuickAnswer from "@/components/audit/QuickAnswer";
+import ProviderStep from "@/components/onboarding/ProviderStep";
 import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
@@ -6657,6 +6658,36 @@ export const SCENES = [
     render: () => <QuickCheckGroups checks={SOLO_QUICK_CHECK_WAITING.checks} />,
   },
   {
+    id: "provider-step",
+    state: "in a browser, where the ChatGPT plan lives in the desktop app",
+    group: "ProviderStep",
+    title: "Step II on /start: how the full audit runs",
+    note: "Two ways, one card each, sharing a left edge. A browser cannot run the ChatGPT sign-in, so the first card says where it works and links the download; it shows only when the backend allows the plan at all. The second is the key: providers as chips, the line under the title changing with the chip. One filled button on the stage, and the way out keeps her answer.",
+    render: () => (
+      <div style={{ maxWidth: 520, padding: 24 }}>
+        <ProviderStep
+          onVerified={() => {}}
+          onSkip={() => {}}
+          startLabel="Start the full audit"
+          skipLabel="Not now, keep my answer"
+          loadProviders={async () => ({ providers: [], chatgptAuthEnabled: true })}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "provider-step-key-only",
+    state: "the backend's ChatGPT switch is off",
+    group: "ProviderStep",
+    title: "Step II, a key only",
+    note: "With the plan switched off there is nothing to point at, so no first card and no divider: the key card alone, under the default labels the SEO page's card uses.",
+    render: () => (
+      <div style={{ maxWidth: 520, padding: 24 }}>
+        <ProviderStep onVerified={() => {}} onSkip={() => {}} loadProviders={async () => ({ providers: [], chatgptAuthEnabled: false })} />
+      </div>
+    ),
+  },
+  {
     id: "quick-answer",
     state: "no description, and a sentence on the share card",
     group: "QuickAnswer",
@@ -6737,7 +6768,7 @@ export const SCENES = [
     group: "Audit",
     title: "The way on, no model yet",
     state: "no model — the provider list opened in the card",
-    note: "The key is asked for here, after the score, not before anything was shown. The list is /start's ProviderStep; in the desktop app it leads with Continue with ChatGPT.",
+    note: "The key is asked for here, after the score, not before anything was shown. The two cards are /start's ProviderStep; in the desktop app the first is Continue with ChatGPT.",
     render: () => <DeepAuditCard pages={48} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
   },
   {

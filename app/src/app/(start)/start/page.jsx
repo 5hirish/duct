@@ -677,11 +677,11 @@ function StartPageContent() {
             <div className="relative grid gap-5">
               {verified && !verified.skipped && <TesseraBurst />}
               <div>
-                <Eyebrow><Trans>Step II of III · Your model</Trans></Eyebrow>
-                <h1 className="start-title"><Trans>Connect a model</Trans></h1>
+                <Eyebrow><Trans>Step II of III · Your AI</Trans></Eyebrow>
+                <h1 className="start-title"><Trans>Find the searches you could win</Trans></h1>
                 <p className="start-sub">
                   <Trans>
-                    Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice.
+                    The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs.
                   </Trans>
                 </p>
                 {pagesLine && (
@@ -695,7 +695,12 @@ function StartPageContent() {
                   </p>
                 )}
               </div>
-              <ProviderStep onVerified={onVerified} onSkip={onSkip} />
+              <ProviderStep
+                onVerified={onVerified}
+                onSkip={onSkip}
+                startLabel={<Trans>Start the full audit</Trans>}
+                skipLabel={<Trans>Not now, keep my answer</Trans>}
+              />
               {/* Documents ride on this step: beside the button that starts
                   the audit they feed, and after the answer, not before it. */}
               <DocumentPicker documents={documents} onAdd={addDocuments} onRemove={removeDocument} />

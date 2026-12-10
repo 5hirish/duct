@@ -1869,6 +1869,14 @@ msgstr "A connection is needed before it can continue."
 msgid "a fallback model"
 msgstr "a fallback model"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Claude."
+msgstr "A few cents an audit with Claude."
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Grok."
+msgstr "A few cents an audit with Grok."
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "A few things are holding this site back in search."
 msgstr "A few things are holding this site back in search."
@@ -2074,6 +2082,10 @@ msgstr "About {0} of talking cut, plus the long pauses"
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
 msgstr "About {0} of talking, plus the long pauses."
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "About a cent an audit with OpenAI."
+msgstr "About a cent an audit with OpenAI."
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "About ten seconds."
@@ -3719,6 +3731,10 @@ msgstr "ChatGPT plan"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "ChatGPT sign-in isn't available for this account right now"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+msgstr "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+
 #: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Check"
@@ -3884,8 +3900,8 @@ msgid "Clarity Data Export API docs"
 msgstr "Clarity Data Export API docs"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Claude · a few cents per audit"
-msgstr "Claude · a few cents per audit"
+#~ msgid "Claude · a few cents per audit"
+#~ msgstr "Claude · a few cents per audit"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Claude Code on my laptop"
@@ -4151,8 +4167,8 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "Connect a GitHub repository so there are releases to watch."
 
 #: src/app/(start)/start/page.jsx
-msgid "Connect a model"
-msgstr "Connect a model"
+#~ msgid "Connect a model"
+#~ msgstr "Connect a model"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Connect a model to go deeper"
@@ -5700,8 +5716,8 @@ msgid "Duct role-plays the personas in your Brand settings. Advice, not a measur
 msgstr "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
-msgstr "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
+#~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
+#~ msgstr "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
@@ -6392,6 +6408,10 @@ msgstr "Find stories"
 msgid "Find the searches I could win"
 msgstr "Find the searches I could win"
 
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches you could win"
+msgstr "Find the searches you could win"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Find what's working on TikTok right now"
 msgstr "Find what's working on TikTok right now"
@@ -6726,8 +6746,12 @@ msgid "Funnel stage"
 msgstr "Funnel stage"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Gemini · a free tier covers a first audit"
-msgstr "Gemini · a free tier covers a first audit"
+#~ msgid "Gemini · a free tier covers a first audit"
+#~ msgstr "Gemini · a free tier covers a first audit"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Gemini's free tier covers a first audit."
+msgstr "Gemini's free tier covers a first audit."
 
 #: src/app/(app)/connections/page.jsx
 msgid "Generate an EC P-256 key pair, upload the PUBLIC half at ads.apple.com → Account Settings → API, then paste the private key here. Apple has no browser sign-in for this — key material is the official method."
@@ -6804,6 +6828,10 @@ msgstr "Get Duct for desktop"
 #: src/lib/breadcrumbs.js
 msgid "Get started"
 msgstr "Get started"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Get the desktop app"
+msgstr "Get the desktop app"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Get the desktop app →"
@@ -7037,16 +7065,16 @@ msgid "Got the point"
 msgstr "Got the point"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "GPT · about a cent per audit"
-msgstr "GPT · about a cent per audit"
+#~ msgid "GPT · about a cent per audit"
+#~ msgstr "GPT · about a cent per audit"
 
 #: src/components/onboarding/ProviderStep.jsx
 #~ msgid "GPT-5.6 · about a cent per audit"
 #~ msgstr "GPT-5.6 · about a cent per audit"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Grok · a few cents per audit"
-msgstr "Grok · a few cents per audit"
+#~ msgid "Grok · a few cents per audit"
+#~ msgstr "Grok · a few cents per audit"
 
 #: src/components/ChatSidebar.jsx
 msgid "Grounded in the data from {accountName}"
@@ -9105,6 +9133,10 @@ msgstr "No API key needed"
 #~ msgid "No base styles available."
 #~ msgstr "No base styles available."
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "No bill from Duct."
+msgstr "No bill from Duct."
+
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
 msgstr "No browser? Use a token"
@@ -9583,6 +9615,10 @@ msgstr "Not my voice"
 #: src/components/StarAsk.jsx
 msgid "Not now"
 msgstr "Not now"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not now, keep my answer"
+msgstr "Not now, keep my answer"
 
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
@@ -10126,8 +10162,12 @@ msgid "One Google sign-in does both: it saves this project to an account and let
 msgstr "One Google sign-in does both: it saves this project to an account and lets Duct read Search Console and Analytics. Read-only, and you can untick either at Google."
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "One key, hundreds of models"
-msgstr "One key, hundreds of models"
+msgid "One key for hundreds of models."
+msgstr "One key for hundreds of models."
+
+#: src/components/onboarding/ProviderStep.jsx
+#~ msgid "One key, hundreds of models"
+#~ msgstr "One key, hundreds of models"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "One line, with its number or date if it has one."
@@ -10619,6 +10659,10 @@ msgstr "Or use"
 msgid "Or use your ChatGPT plan"
 msgstr "Or use your ChatGPT plan"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "or, here in your browser"
+msgstr "or, here in your browser"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Organic"
 msgstr "Organic"
@@ -10790,6 +10834,10 @@ msgstr "Paste a post that worked. Duct reads why it worked, then drafts a carous
 #: src/components/content/WritingSamples.jsx
 msgid "Paste a post you wrote and liked, exactly as it went out."
 msgstr "Paste a post you wrote and liked, exactly as it went out."
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Paste an API key"
+msgstr "Paste an API key"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Paste an API key to connect with one."
@@ -11869,8 +11917,8 @@ msgid "Recipes the drafting agent follows. Each one says which media and channel
 msgstr "Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised."
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Recommended"
-msgstr "Recommended"
+#~ msgid "Recommended"
+#~ msgstr "Recommended"
 
 #: src/components/insight-blocks/ActionListBlock.jsx
 msgid "Recommended actions"
@@ -12058,8 +12106,12 @@ msgstr "Remember"
 #~ msgstr "Remember it"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
-msgstr "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+#~ msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+#~ msgstr "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
+msgstr "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remember selection"
@@ -14238,6 +14290,10 @@ msgstr "Start Ollama on the machine it was set up on (<0>download it</0>)."
 msgid "Start over"
 msgstr "Start over"
 
+#: src/app/(start)/start/page.jsx
+msgid "Start the full audit"
+msgstr "Start the full audit"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Start with a question"
 #~ msgstr "Start with a question"
@@ -14301,8 +14357,12 @@ msgstr "Step I of III · Your answer"
 #~ msgstr "Step I of III · Your site"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step II of III · Your model"
-msgstr "Step II of III · Your model"
+msgid "Step II of III · Your AI"
+msgstr "Step II of III · Your AI"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "Step II of III · Your model"
+#~ msgstr "Step II of III · Your model"
 
 #: src/hooks/useAgentSession.js
 msgid "Still connecting to the session — try again in a moment."
@@ -14966,6 +15026,10 @@ msgstr "The full audit"
 #: src/components/audit/QuickAnswer.jsx
 msgid "The full audit finds the searches you could win, and the page to write for each."
 msgstr "The full audit finds the searches you could win, and the page to write for each."
+
+#: src/app/(start)/start/page.jsx
+msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
+msgstr "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
 
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
@@ -16185,6 +16249,10 @@ msgstr "Use this take"
 #: src/components/content/PostViewport.jsx
 msgid "Use this version"
 msgstr "Use this version"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Use your ChatGPT plan"
+msgstr "Use your ChatGPT plan"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Used {tool}"

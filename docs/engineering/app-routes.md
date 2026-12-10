@@ -32,9 +32,13 @@ point: an answer before an ask (#750).
    make first and the count of the rest. No model runs here, so every word in
    that picture is the person's own. The rules are `topFixes` and `linkFacts`
    in `lib/quickCheck.js`.
-2. **A model.** An API key verified by spending it, "Continue with ChatGPT"
-   on desktop, or skipped. `ProviderStep.jsx` is a radio-card list, OpenAI
-   first.
+2. **The AI, as what it buys.** The heading is the next answer ("Find the
+   searches you could win"), and `ProviderStep.jsx` offers two ways to run
+   it, one card each. The ChatGPT plan: "Continue with ChatGPT" in the
+   desktop app; in a browser, where that sign-in cannot run, a card that
+   says so and links the download, shown only when the backend allows the
+   plan. And an API key, verified by spending it: the providers as chips,
+   OpenAI first. The way out is "Not now, keep my answer".
 3. **The session** at `/audit/seo/[sessionId]`, with `crawl_id` and
    `draft_project` set. Skipped, it lands on the SEO page's free score of the
    same crawl instead (`seoCheckPath` in `lib/auditSession.js`), with the

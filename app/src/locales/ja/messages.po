@@ -1869,6 +1869,14 @@ msgstr "続行するには接続が必要です。"
 msgid "a fallback model"
 msgstr "フォールバックモデル"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Claude."
+msgstr "Claudeなら1回の監査あたり数セント。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "A few cents an audit with Grok."
+msgstr "Grokなら1回の監査あたり数セント。"
+
 #: src/components/artifacts/blocks/Overview.jsx
 msgid "A few things are holding this site back in search."
 msgstr "いくつかの問題が検索でのパフォーマンスを妨げています。"
@@ -2074,6 +2082,10 @@ msgstr "発話 約 {0} をカット、長い間（ま）も短縮"
 #: src/components/editor/CutPanel.jsx
 msgid "About {0} of talking, plus the long pauses."
 msgstr "発話 約 {0} と、長い間（ま）。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "About a cent an audit with OpenAI."
+msgstr "OpenAIなら1回の監査あたり約1セント。"
 
 #: src/components/onboarding/FrontDoor.jsx
 msgid "About ten seconds."
@@ -3719,6 +3731,10 @@ msgstr "ChatGPTプラン"
 msgid "ChatGPT sign-in isn't available for this account right now"
 msgstr "このアカウントでは現在ChatGPTへのサインインは利用できません"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+msgstr "ChatGPTでのサインインは、Mac、Windows、Linux向けの無料デスクトップアプリで使えます。APIキー不要、追加料金なし。"
+
 #: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Check"
@@ -3884,8 +3900,8 @@ msgid "Clarity Data Export API docs"
 msgstr "ClarityデータエクスポートAPIドキュメント"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Claude · a few cents per audit"
-msgstr "Claude · 監査あたり数セント"
+#~ msgid "Claude · a few cents per audit"
+#~ msgstr "Claude · 監査あたり数セント"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Claude Code on my laptop"
@@ -4151,8 +4167,8 @@ msgid "Connect a GitHub repository so there are releases to watch."
 msgstr "監視するリリースがあるように、GitHub リポジトリを接続してください。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Connect a model"
-msgstr "モデルを接続"
+#~ msgid "Connect a model"
+#~ msgstr "モデルを接続"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Connect a model to go deeper"
@@ -5700,8 +5716,8 @@ msgid "Duct role-plays the personas in your Brand settings. Advice, not a measur
 msgstr "Ductはブランド設定のペルソナをロールプレイします。計測値ではなくアドバイスです。"
 
 #: src/app/(start)/start/page.jsx
-msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
-msgstr "Ductはお客様自身のアカウントで実行されるため、監査にかかる費用はわずかです。また、Ductがお客様のデータを二度見ることはありません。"
+#~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
+#~ msgstr "Ductはお客様自身のアカウントで実行されるため、監査にかかる費用はわずかです。また、Ductがお客様のデータを二度見ることはありません。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
@@ -6392,6 +6408,10 @@ msgstr "ストーリーを探す"
 msgid "Find the searches I could win"
 msgstr "上位を狙える検索を探す"
 
+#: src/app/(start)/start/page.jsx
+msgid "Find the searches you could win"
+msgstr "上位を狙える検索を見つけましょう"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "Find what's working on TikTok right now"
 msgstr "いま TikTok で伸びている投稿を見つける"
@@ -6726,8 +6746,12 @@ msgid "Funnel stage"
 msgstr "ファネルステージ"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Gemini · a free tier covers a first audit"
-msgstr "Gemini · 無料枠で最初の監査をカバー"
+#~ msgid "Gemini · a free tier covers a first audit"
+#~ msgstr "Gemini · 無料枠で最初の監査をカバー"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Gemini's free tier covers a first audit."
+msgstr "Geminiの無料枠で最初の監査をまかなえます。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Generate an EC P-256 key pair, upload the PUBLIC half at ads.apple.com → Account Settings → API, then paste the private key here. Apple has no browser sign-in for this — key material is the official method."
@@ -6804,6 +6828,10 @@ msgstr "デスクトップ版Ductを入手"
 #: src/lib/breadcrumbs.js
 msgid "Get started"
 msgstr "開始する"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Get the desktop app"
+msgstr "デスクトップアプリを入手"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Get the desktop app →"
@@ -7037,16 +7065,16 @@ msgid "Got the point"
 msgstr "要点が伝わった"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "GPT · about a cent per audit"
-msgstr "GPT · 監査あたり約1セント"
+#~ msgid "GPT · about a cent per audit"
+#~ msgstr "GPT · 監査あたり約1セント"
 
 #: src/components/onboarding/ProviderStep.jsx
 #~ msgid "GPT-5.6 · about a cent per audit"
 #~ msgstr "GPT-5.6 · 監査あたり約1セント"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Grok · a few cents per audit"
-msgstr "Grok · 監査あたり数セント"
+#~ msgid "Grok · a few cents per audit"
+#~ msgstr "Grok · 監査あたり数セント"
 
 #: src/components/ChatSidebar.jsx
 msgid "Grounded in the data from {accountName}"
@@ -9105,6 +9133,10 @@ msgstr "APIキーは不要です"
 #~ msgid "No base styles available."
 #~ msgstr "利用可能な基本スタイルはありません。"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "No bill from Duct."
+msgstr "Ductからの請求はありません。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "No browser? Use a token"
 msgstr "ブラウザがない場合：トークンを使用"
@@ -9583,6 +9615,10 @@ msgstr "私の声ではない"
 #: src/components/StarAsk.jsx
 msgid "Not now"
 msgstr "今はしない"
+
+#: src/app/(start)/start/page.jsx
+msgid "Not now, keep my answer"
+msgstr "今はやめて、回答だけ残す"
 
 #: src/components/models/ModelPicker.jsx
 msgid "not on {engine}"
@@ -10126,8 +10162,12 @@ msgid "One Google sign-in does both: it saves this project to an account and let
 msgstr "1回のGoogleサインインで両方が行われます。このプロジェクトをアカウントに保存し、DuctがSearch ConsoleとAnalyticsを読み取れるようになります。読み取り専用であり、Googleでどちらか一方のチェックを外すことができます。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "One key, hundreds of models"
-msgstr "1つのキーで、数百のモデル"
+msgid "One key for hundreds of models."
+msgstr "1つのキーで数百のモデル。"
+
+#: src/components/onboarding/ProviderStep.jsx
+#~ msgid "One key, hundreds of models"
+#~ msgstr "1つのキーで、数百のモデル"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "One line, with its number or date if it has one."
@@ -10619,6 +10659,10 @@ msgstr "ほかの候補"
 msgid "Or use your ChatGPT plan"
 msgstr "またはChatGPTプランを使用する"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "or, here in your browser"
+msgstr "または、このブラウザで"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Organic"
 msgstr "オーガニック"
@@ -10790,6 +10834,10 @@ msgstr "成功した投稿を貼り付けてください。Ductがその成功�
 #: src/components/content/WritingSamples.jsx
 msgid "Paste a post you wrote and liked, exactly as it went out."
 msgstr "あなたが書いて気に入った投稿を、公開された通りに貼り付けてください。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Paste an API key"
+msgstr "APIキーを貼り付ける"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Paste an API key to connect with one."
@@ -11869,8 +11917,8 @@ msgid "Recipes the drafting agent follows. Each one says which media and channel
 msgstr "ドラフトエージェントが従うレシピ。それぞれがどのメディアとチャネル向けかを示し、組み込みはカスタマイズ可能です。"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Recommended"
-msgstr "おすすめ"
+#~ msgid "Recommended"
+#~ msgstr "おすすめ"
 
 #: src/components/insight-blocks/ActionListBlock.jsx
 msgid "Recommended actions"
@@ -12058,8 +12106,12 @@ msgstr "記憶する"
 #~ msgstr "記憶する"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
-msgstr "Ductに暗号化して記憶します。これにより、更新後も保持され、スケジュールされたチェックに利用できます。"
+#~ msgid "Remember it on Duct, encrypted, so it survives a refresh and can fund scheduled checks."
+#~ msgstr "Ductに暗号化して記憶します。これにより、更新後も保持され、スケジュールされたチェックに利用できます。"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
+msgstr "暗号化してDuctに保存し、次回の監査で再入力を不要にします。"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remember selection"
@@ -14238,6 +14290,10 @@ msgstr "Ollamaを設定したマシンで起動してください（<0>ダウン
 msgid "Start over"
 msgstr "やり直す"
 
+#: src/app/(start)/start/page.jsx
+msgid "Start the full audit"
+msgstr "フル監査を開始"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Start with a question"
 #~ msgstr "質問から始める"
@@ -14301,8 +14357,12 @@ msgstr "ステップ I/III · 回答"
 #~ msgstr "ステップ I/III · あなたのサイト"
 
 #: src/app/(start)/start/page.jsx
-msgid "Step II of III · Your model"
-msgstr "ステップ II/III · あなたのモデル"
+msgid "Step II of III · Your AI"
+msgstr "ステップ II/III · AI"
+
+#: src/app/(start)/start/page.jsx
+#~ msgid "Step II of III · Your model"
+#~ msgstr "ステップ II/III · あなたのモデル"
 
 #: src/hooks/useAgentSession.js
 msgid "Still connecting to the session — try again in a moment."
@@ -14966,6 +15026,10 @@ msgstr "フル監査"
 #: src/components/audit/QuickAnswer.jsx
 msgid "The full audit finds the searches you could win, and the page to write for each."
 msgstr "フル監査では、上位を狙える検索と、それぞれに書くべきページを見つけます。"
+
+#: src/app/(start)/start/page.jsx
+msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
+msgstr "フル監査では、Ductが{host}で読み取ったすべてのページを確認します。所要時間は約3分です。実行方法を選んでください。"
 
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
@@ -16185,6 +16249,10 @@ msgstr "このテイクを使用する"
 #: src/components/content/PostViewport.jsx
 msgid "Use this version"
 msgstr "このバージョンを使用"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Use your ChatGPT plan"
+msgstr "ChatGPTプランを使う"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Used {tool}"
