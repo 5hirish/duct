@@ -71,6 +71,8 @@ export async function liveApi() {
     // A dev build mounts a page twice, so a chat is opened twice and the first
     // is cancelled at once.
     chat: (agent) => all("select id from agent_conversations where agent_type = ? and run_status <> 'cancelled' order by created_at desc limit 1", agent)[0]?.id,
+    /** Is the agent itself still at work, whatever the window shows? */
+    working: (chat) => all("select run_status s from agent_conversations where id = ?", chat)[0].s === "running",
     /** Where a chat is now, to ask later what happened after it. */
     mark: (chat) => ({
       seq: all("select coalesce(max(seq), 0) n from agent_events where conversation_id = ?", chat)[0].n,

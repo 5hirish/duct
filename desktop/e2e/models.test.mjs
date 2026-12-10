@@ -110,7 +110,7 @@ async function turn(chat, act) {
   const answered = async () => {
     now = api.since(chat, from);
     return now.events.some((e) => e.kind === "failure")
-      || (now.billed.length > 0 && now.events.some((e) => e.kind === "assistant"));
+      || (now.billed.length > 0 && now.events.some((e) => e.kind === "assistant") && !api.working(chat));
   };
   await app.browser.waitUntil(answered, { ...ANSWER, timeoutMsg: "no answer came" });
   return {
@@ -161,7 +161,8 @@ for (const [agent, { label, moves, start, first }] of Object.entries(AGENTS)) {
         await moveTo(model, harder ? Key.ArrowRight : "");
         const began = Date.now();
         const { billed, events, said, failure } = await turn(chat, () => say(app.browser, REMIND));
-        // The stream once sat on the end of an answer for 15 s in this window.
+        // The agent is done, so the window should be too: the stream once sat
+        // on the end of an answer for 15 s in here.
         await rested(app.browser, 4_000);
         if (failure?.code === "auth") {
           refused.add(model.company);
