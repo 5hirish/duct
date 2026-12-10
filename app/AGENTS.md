@@ -406,7 +406,7 @@ Three agents (content, audit, insights) share one session protocol, in
 effects). A workspace composes that hook with `workspace/AgentChat` and
 `workspace/SplitWorkspace` and keeps only its right pane, its own events in
 `onEvent`, and its copy; `components/content/ContentWorkspace.jsx` is the
-reference. How the transcript, composer, status row and document pane work,
+reference. How the transcript, composer, working line and document pane work,
 and why: [`docs/engineering/app-agent-workspace.md`](../docs/engineering/app-agent-workspace.md).
 Read it before changing any of them.
 
@@ -414,7 +414,18 @@ Read it before changing any of them.
   workspace file of ~150 lines, not a new `*Chat.jsx`. Two forks of the chat
   had drifted 600 lines apart while rendering the same thing; a third had
   none of the fixes.
-- **A new pause is one entry in `workspace/PauseCard.jsx`.** The reducer, the
+- **A row or a card in the transcript is built from the kit**
+  (`workspace/Transcript.jsx`): `TranscriptLine` for what the agent did,
+  `TranscriptCard` for what asks or records a decision, each in a
+  `TranscriptBlock`. The kit owns the text edge, the gap, the 28rem measure
+  and the two sizes (14 and 12); a row never sets its own. A burst of calls
+  folds to one line once settled (`lib/transcript.js`, `workspace/WorkBurst`),
+  so a new activity kind needs words for its row, not a layout. `/preview`
+  scene `chat-reply` is the whole thing to judge; the rules are in
+  [`app-chat-transcript.md`](../docs/engineering/app-chat-transcript.md).
+- **A new pause is one entry in `workspace/PauseCard.jsx`, drawn in both
+  states**: waiting, and answered (`answer`), which the transcript keeps as a
+  row where it was asked, live and on a reopened thread. The reducer, the
   hook and the backend route already carry any pause event that arrives with
   an `interrupt_id`.
 - **A new protocol event goes in the reducer, with a fixture.**

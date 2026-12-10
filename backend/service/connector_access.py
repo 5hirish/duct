@@ -507,6 +507,7 @@ def attach_account(
     connector_type: str,
     account_id: str,
     account_name: str = "",
+    login_customer_id: str = "",
 ) -> ConnectorCredential | None:
     """Record a chosen account for an already-authorized connector, then bind it.
 
@@ -516,6 +517,11 @@ def attach_account(
     carrying the same secret, exactly as saving from the Connections page does,
     and points the project at it. The state left behind is indistinguishable
     from the user having done it by hand.
+
+    ``login_customer_id`` is the Google Ads manager a client account is reached
+    through (the listing says which). It is kept on this account's own row,
+    because a read of that client is refused unless it signs in as the
+    manager, and the row is what every read and write resolves from.
 
     Returns None when there is no authorized row to copy from — the caller
     should be asking for a connection, not an account.
@@ -539,10 +545,19 @@ def attach_account(
     if not rows:
         return None
 
+    login_customer_id = login_customer_id.strip()
     exact = next((r for r in rows if r.account_id == account_id), None)
     if exact is not None:
+        changed = False
         if account_name and not exact.account_name:
             exact.account_name = account_name
+            changed = True
+        if login_customer_id:
+            blob = decrypt_row(exact)
+            if blob and blob.get("login_customer_id") != login_customer_id:
+                exact.credentials_enc = encrypt_credentials({**blob, "login_customer_id": login_customer_id})
+                changed = True
+        if changed:
             session.add(exact)
             session.commit()
         return bind_project_account(
@@ -556,6 +571,8 @@ def attach_account(
     blob = decrypt_row(donor)
     if not blob:
         return None
+    if login_customer_id:
+        blob = {**blob, "login_customer_id": login_customer_id}
 
     row = ConnectorCredential(
         user_id=user_id,

@@ -2,7 +2,9 @@
 
 Two-phase commit over connector mutations:
   POST /api/execute            propose a change set (each change previewed +
-                               guardrail-checked; violations arrive blocked)
+                               guardrail-checked; violations arrive blocked,
+                               and a set with nothing approvable is a 422
+                               that stores nothing)
   POST /api/execute/{id}/approve   human approval (all or a subset)
   POST /api/execute/{id}/apply     perform approved changes, record results +
                                    rollback handles
@@ -21,7 +23,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlmodel import Session
@@ -32,6 +34,7 @@ import service.execution.ga4_exec  # noqa: F401
 import service.execution.google_ads_exec  # noqa: F401
 import service.execution.gtm_exec  # noqa: F401
 import service.execution.mixpanel_exec  # noqa: F401
+from agents.core.decisions import signal_decision
 from db.session import get_session
 from models.auth import User
 from models.execution import ExecutionChangeSet, ExecutionGuardrail
@@ -42,6 +45,7 @@ from service.execution.service import (
     StateError,
     apply_change_set as apply_core,
     claim_transition,
+    is_approvable,
     log_change_set_transition,
     propose_change_set as propose_core,
     rollback_change_set as rollback_core,
@@ -97,6 +101,16 @@ def _project_scope(session: Session, user: User, row: ExecutionChangeSet) -> UUI
     if row.project_id is None:
         return None
     return row.project_id if member_role(row.project_id, user.id, session) else None
+
+
+def _tell_the_agent(background: BackgroundTasks, row: ExecutionChangeSet, *, wake: bool) -> None:
+    """Let the chat that proposed this set hear the click (agents/core/decisions.py).
+
+    After the response, on the event loop: these handlers run in a worker
+    thread, where a session's queues must not be touched. Plain values, because
+    the row's database session is closed by then.
+    """
+    background.add_task(signal_decision, row.conversation_id, row.user_id, wake=wake)
 
 
 def _get_owned(session: Session, user: User, change_set_id: UUID) -> ExecutionChangeSet:
@@ -292,10 +306,8 @@ def approve_change_set(
     updated = []
     for change in row.changes:
         change = dict(change)
-        if change["status"] in ("proposed", "approved") and (wanted is None or change["id"] in wanted):
-            if change.get("preview", {}).get("error"):
-                updated.append(change)
-                continue  # a change whose preview failed cannot be approved
+        # A change held back, or whose preview failed, cannot be approved.
+        if is_approvable(change) and (wanted is None or change["id"] in wanted):
             change["status"] = "approved"
             approved_any = True
         updated.append(change)
@@ -330,6 +342,7 @@ def approve_change_set(
 @router.post("/{change_set_id}/reject")
 def reject_change_set(
     change_set_id: UUID,
+    background: BackgroundTasks,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -348,12 +361,14 @@ def reject_change_set(
         summary=f"Rejected “{row.title}”",
     )
     capture_event("change_set_rejected", {"connector_type": row.connector_type})
+    _tell_the_agent(background, row, wake=False)
     return _serialize(row)
 
 
 @router.post("/{change_set_id}/apply")
 def apply_change_set(
     change_set_id: UUID,
+    background: BackgroundTasks,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -370,12 +385,14 @@ def apply_change_set(
     except StateError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     capture_event("change_set_applied", {"connector_type": row.connector_type})
+    _tell_the_agent(background, row, wake=True)
     return _serialize(row)
 
 
 @router.post("/{change_set_id}/rollback")
 def rollback_change_set(
     change_set_id: UUID,
+    background: BackgroundTasks,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -391,4 +408,6 @@ def rollback_change_set(
         row = rollback_core(session, row, creds)
     except StateError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    # A rollback that left something live is a problem to explain, not a stop.
+    _tell_the_agent(background, row, wake=row.status != "rolled_back")
     return _serialize(row)

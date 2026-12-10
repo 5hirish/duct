@@ -55,6 +55,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any, Callable
 from uuid import UUID
 
@@ -64,6 +65,7 @@ from agents.core.errors import ErrorCode, classify_error, safe_excerpt
 from agents.core.events import AgentEvent
 from agents.core.session import BaseAgentSession, PauseFn, make_future_pause
 from agents.core.telemetry import tool_span
+from service.google.constants import LOGIN_CUSTOMER_ID_KEY
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +74,8 @@ logger = logging.getLogger(__name__)
 CONNECT_TIMEOUT = 600.0
 # Picking from a list already on screen.
 SELECT_TIMEOUT = 300.0
+# An account id written in digits, however it is grouped: "313-502-0397".
+_DIGIT_ID = re.compile(r"[\d\s-]*\d[\d\s-]*")
 
 LIST_DESCRIPTION = (
     "List the data sources this project can reach, with the account each is pointed "
@@ -174,6 +178,7 @@ def _bind_sync(
     *,
     user_id: UUID,
     project_id: UUID,
+    login_customer_id: str = "",
 ) -> dict:
     from db.session import get_session as db_session
     from service.connector_access import attach_account
@@ -186,6 +191,7 @@ def _bind_sync(
             connector_type=connector_id,
             account_id=account_id,
             account_name=account_name,
+            login_customer_id=login_customer_id,
         )
         if row is None:
             return {"status": "error", "message": (
@@ -292,6 +298,7 @@ def build_connector_tools_lc(
     emit: Callable | None = None,
     log_prefix: str = "agent",
     pause: PauseFn | None = None,
+    describe_sources: Callable[[list[dict]], dict] | None = None,
 ) -> list:
     """ListDataSources / SelectAccount / RequestConnection as LangChain tools.
 
@@ -303,6 +310,12 @@ def build_connector_tools_lc(
     Future bridge over ``session`` + ``emit``; a runner with durable threads
     passes ``interrupt_pause`` and the session is then only needed for the
     read-only tool's scoping.
+
+    ``describe_sources`` lets an agent add to what ListDataSources returns,
+    from the rows it lists: insights adds the catalog of what those sources
+    hold, which its opening turn carries and a source connected mid-chat
+    would otherwise never get. The keys it returns join the result; it cannot
+    replace ``sources``.
     """
     from langchain_core.tools import StructuredTool
 
@@ -316,10 +329,13 @@ def build_connector_tools_lc(
 
     async def list_data_sources_tool() -> str:
         with tool_span(tool_name="ListDataSources", agent_name=log_prefix):
-            return json.dumps(
-                await _run(_sources_sync, user_id=user_id, project_id=project_id),
-                indent=2,
-            )
+            listed = await _run(_sources_sync, user_id=user_id, project_id=project_id)
+            if describe_sources is not None:
+                try:
+                    listed = {**describe_sources(list(listed.get("sources") or [])), **listed}
+                except Exception:  # noqa: BLE001 — the list itself is the answer
+                    logger.warning("%s: could not describe the data sources", log_prefix, exc_info=True)
+            return json.dumps(listed, indent=2)
 
     async def select_account(connector_id: str, account_id: str = "") -> str:
         with tool_span(tool_name="SelectAccount", agent_name=log_prefix):
@@ -377,12 +393,17 @@ class _NoArgs(BaseModel):
 
 def _account_key(value: str) -> str:
     """A name or id reduced to what a person would type: no scheme, no
-    ``sc-domain:``, no ``www.``, no trailing slash, any case."""
+    ``sc-domain:``, no ``www.``, no trailing slash, any case. An id of digits
+    loses its dashes and spaces: Google Ads prints ``313-502-0397`` for the
+    customer its API calls ``3135020397``."""
     key = value.strip().lower()
     for prefix in ("sc-domain:", "https://", "http://", "www."):
         if key.startswith(prefix):
             key = key[len(prefix):]
-    return key.rstrip("/")
+    key = key.rstrip("/")
+    if key and _DIGIT_ID.fullmatch(key):
+        key = re.sub(r"[\s-]", "", key)
+    return key
 
 
 def _match_account(wanted: str, candidates: list[dict]) -> dict | None:
@@ -407,6 +428,30 @@ def _match_account(wanted: str, candidates: list[dict]) -> dict | None:
         return same[0] if len(same) == 1 else None
     within = [c for c in candidates if key in _account_key(str(c.get("account_name") or ""))]
     return within[0] if len(within) == 1 else None
+
+
+async def choose_only_account(
+    connector_id: str, *, user_id: UUID, project_id: UUID | None
+) -> dict | None:
+    """Choose a connector's account when it can only mean one, without a
+    question and without a model round trip. ``None`` when there is nothing
+    to choose, several to choose from, or the choice could not be saved.
+
+    SelectAccount already chose a lone candidate silently, but only once the
+    model had read ``needs_account`` and called it: two model calls to make a
+    choice with one possible answer. FetchData calls this instead and reads
+    on (``agents/insights/data_tools.py``).
+    """
+    if project_id is None:
+        return None
+    try:
+        chosen = await _select_account(
+            connector_id, "", user_id=user_id, project_id=project_id, pause=None,
+        )
+    except Exception:  # noqa: BLE001 — the fetch still answers needs_account
+        logger.warning("connectors: could not choose the only %s account", connector_id, exc_info=True)
+        return None
+    return chosen if chosen.get("status") == "selected" else None
 
 
 async def _select_account(
@@ -445,17 +490,28 @@ async def _select_account(
         }
 
     candidates = [c for c in source.get("stored_accounts", []) if c.get("account_id")]
+    # A Google Ads client reached through a manager is read as that manager;
+    # the listing says which, and binding keeps it with the account.
+    via: dict[str, str] = {}
     if not candidates or (wanted and _match_account(wanted, candidates) is None):
         # Authorized but no account chosen, or one named that is not stored
         # yet: ask the provider what exists. The lookup the wizard's dropdown did.
+        listed = [
+            a for a in await _run(_live_accounts_sync, connector_id, user_id=user_id, project_id=project_id)
+            if isinstance(a, dict)
+        ]
         live = [
             {
                 "account_id": str(a.get("id") or a.get("account_id") or ""),
                 "account_name": str(a.get("name") or a.get("account_name") or ""),
             }
-            for a in await _run(_live_accounts_sync, connector_id, user_id=user_id, project_id=project_id)
-            if isinstance(a, dict)
+            for a in listed
         ]
+        via = {
+            c["account_id"]: str(a[LOGIN_CUSTOMER_ID_KEY])
+            for a, c in zip(listed, live)
+            if a.get(LOGIN_CUSTOMER_ID_KEY)
+        }
         known = {c["account_id"] for c in candidates}
         candidates += [c for c in live if c["account_id"] and c["account_id"] not in known]
 
@@ -468,7 +524,7 @@ async def _select_account(
         if match is not None:
             return await _run(
                 _bind_sync, connector_id, match["account_id"], match.get("account_name", ""),
-                user_id=user_id, project_id=project_id,
+                user_id=user_id, project_id=project_id, login_customer_id=via.get(match["account_id"], ""),
             )
         if not candidates:
             return {
@@ -492,7 +548,7 @@ async def _select_account(
         only = candidates[0]
         return await _run(
             _bind_sync, connector_id, only["account_id"], only.get("account_name", ""),
-            user_id=user_id, project_id=project_id,
+            user_id=user_id, project_id=project_id, login_customer_id=via.get(only["account_id"], ""),
         )
     if not candidates:
         return {
@@ -527,7 +583,7 @@ async def _select_account(
         }
     return await _run(
         _bind_sync, connector_id, chosen, str(answer.get("account_name") or ""),
-        user_id=user_id, project_id=project_id,
+        user_id=user_id, project_id=project_id, login_customer_id=via.get(chosen, ""),
     )
 
 

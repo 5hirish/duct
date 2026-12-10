@@ -81,6 +81,10 @@ ADAPTERS: dict[str, str] = {
     "agents/core/artifact_tools.py":        "binder: build_artifact_tools_lc (the SDK half is agents/audit/tools.py)",
     "agents/core/web_tools.py":             "LangChain binder: WebFetch + the provider's native web search spec",
     "agents/core/mcp_tools.py":             "LangChain binder: ListConnectedTools / CallConnectedTool over service/mcp",
+    # -- LoadTools and the middleware that hides a tool set from the model
+    #    until a thread asks for it. A tool plus a model-call hook, so it is
+    #    framework-shaped end to end; runners hand it plain data.
+    "agents/core/deferred_tools.py":        "LangChain binder + middleware: LoadTools (tool sets loaded on request)",
     "agents/audit/v1/tools.py":             "LangChain tool binder",
     "agents/content/tools.py":              "LangChain tool binder (content tools)",
     "agents/insights/data_tools.py":        "LangChain binder: FetchData + connector notes",
