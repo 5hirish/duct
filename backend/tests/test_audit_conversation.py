@@ -102,18 +102,13 @@ def test_resume_reuses_conversation(patched_db, project, engine):
         close_session(sid2)
 
 
-def test_lead_magnet_and_anonymous_stay_ephemeral(patched_db, project):
-    sid1, s1 = _create({
-        "url": "https://example.com",
-        "project_id": str(project.id),
-        "lead_magnet": True,
-    })
-    sid2, s2 = _create({"url": "https://example.com"})
-    sid3, s3 = _create({"url": "https://example.com", "project_id": "local-abc123"})
+def test_an_audit_with_no_project_stays_ephemeral(patched_db, project):
+    sid1, s1 = _create({"url": "https://example.com"})
+    sid2, s2 = _create({"url": "https://example.com", "project_id": "local-abc123"})
     try:
-        for s in (s1, s2, s3):
+        for s in (s1, s2):
             assert getattr(s, "conversation_id", None) is None
             assert getattr(s, "recorder", None) is None
     finally:
-        for sid in (sid1, sid2, sid3):
+        for sid in (sid1, sid2):
             close_session(sid)

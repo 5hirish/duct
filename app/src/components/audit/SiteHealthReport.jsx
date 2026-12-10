@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import ArtifactView from "@/components/artifacts/host/ArtifactView";
 import { trackEvent } from "@/lib/analytics";
 import { runFromAudit } from "@/lib/siteHealth";
 import { AREAS, COPY } from "@/lib/siteHealthCopy";
-import { computeExecutionServices, ExecutionClosingLine, ExecutionOfferBlock, ExecutionRequestModal } from "./ExecutionOffer";
 
 const ARTIFACT = ARTIFACTS["duct/artifacts/site-health"];
 
@@ -24,10 +23,8 @@ const NAMES = { areas: AREAS };
  *                  fix to the audit agent. Without it the cards have no
  *                  button, which is right for a place with no agent to ask.
  * @param busy      The agent is working, so the buttons wait.
- * @param leadToken On the free-audit page, the offer to have the fixes done
- *                  sits under the report, as it did under the old one.
  */
-export default function SiteHealthReport({ data, leadToken = null, email = null, onFix, busy = false, pinnable = false }) {
+export default function SiteHealthReport({ data, onFix, busy = false, pinnable = false }) {
   const run = useMemo(() => runFromAudit(data), [data]);
   const stamp = `${run.site}|${run.run.at}|${run.score.value}`;
   useEffect(() => {
@@ -46,20 +43,9 @@ export default function SiteHealthReport({ data, leadToken = null, email = null,
   }, [onFix]);
   const onFailure = useCallback((code) => trackEvent("artifact_failed", { artifact: "site-health", code }), []);
 
-  const offer = Boolean(leadToken) && Boolean(data);
-  const services = useMemo(() => (offer ? computeExecutionServices(data) : []), [offer, data]);
-  const [asking, setAsking] = useState(false);
-
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4 @md:p-6">
       <ArtifactView artifact={ARTIFACT} run={run} copy={COPY} names={NAMES} onAction={onAction} busy={busy} onFailure={onFailure} pinnable={pinnable} />
-      {offer && (
-        <>
-          <ExecutionOfferBlock services={services} onOpen={() => setAsking(true)} />
-          <ExecutionClosingLine onOpen={() => setAsking(true)} />
-          <ExecutionRequestModal open={asking} onClose={() => setAsking(false)} services={services} leadToken={leadToken} email={email} />
-        </>
-      )}
     </div>
   );
 }

@@ -63,7 +63,7 @@ def test_the_five_tool_names_match_the_sdk_originals():
 
 
 def test_no_project_means_no_tools():
-    """An ephemeral or lead-magnet run has no library to reach into."""
+    """An ephemeral run has no library to reach into."""
     assert build_artifact_tools_lc(None) == []
 
 

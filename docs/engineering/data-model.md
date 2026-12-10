@@ -100,10 +100,3 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 | Table | Holds |
 |---|---|
 | `editor_videos` | one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, and where the render went. Who pressed Apply is an `activity_logs` row (category `editor`), never a column here |
-
-### Growth experiments
-
-| Table | Holds |
-|---|---|
-| `lead_magnets` | an email captured by a free audit, with its report once the audit finishes |
-| `execution_interest` | which done-for-you services a lead asked about |

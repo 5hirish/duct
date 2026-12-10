@@ -2,9 +2,9 @@
 
 Lives apart from `test_project_invitations.py` because none of this is about
 invitations — invitations are just the flow that happened to need mail first.
-The lead-magnet templates moved into `service/email/templates/lead.py` from a
-vendor-named module that had no tests at all; these cover the parts that were
-silently wrong there (an empty CC list, a missing PDF).
+The seam still carries a CC list and attachments, which the retired
+lead-report mail used (#123); these hold what was silently wrong there (an
+empty recipient list, one attachment in two wire formats).
 
 No test here touches a network. `clean_env` is not decoration: `Configs` reads
 `backend/.env.local` on purpose, so without it a developer holding real
@@ -21,18 +21,6 @@ import pytest
 
 from config import Configs
 from service.email import EmailMessage, active_backend, send_email
-from service.email.templates import execution_interest, lead_report
-
-REPORT = {
-    "structured_data": {
-        "overall_score": 62,
-        "top_priorities": [{"rank": 1, "title": "No <title> on /pricing", "severity": "fail"}],
-        "wins": ["Sitemap is clean"],
-        "key_signals": ["11 pages indexed"],
-    }
-}
-
-
 
 @contextmanager
 def _captured(logger_name: str, level: int = logging.WARNING):
@@ -129,8 +117,8 @@ async def test_a_named_provider_without_credentials_refuses_rather_than_pretendi
 
 @pytest.mark.asyncio
 async def test_an_empty_recipient_list_is_refused_before_it_reaches_a_provider(clean_env):
-    """LEAD_EMAIL_CC parses to nothing more often than you would like, and a
-    provider answers that with an opaque 400."""
+    """A recipient list built from config parses to nothing more often than
+    you would like, and a provider answers that with an opaque 400."""
     result = await send_email(
         EmailMessage(to=["", "  "], subject="s", html="<p>h</p>", text="t"),
         Configs(email_provider="console"),
@@ -296,52 +284,3 @@ async def test_a_line_break_in_a_header_is_refused_not_sent(clean_env, monkeypat
     assert result.delivered is False
     assert result.error == "invalid header"
     assert fake.sessions == []
-
-
-# ---------------------------------------------------------------------------
-# Lead-magnet templates
-# ---------------------------------------------------------------------------
-
-
-def test_lead_report_carries_the_score_and_attaches_the_pdf():
-    message = lead_report(
-        recipient_email="lead@acme.com",
-        site_url="https://acme.com/pricing",
-        report_json=REPORT,
-        pdf=b"%PDF-1.4",
-        cc=("team@getduct.ai",),
-        sender="hello@getduct.ai",
-    )
-    assert message.to == ("lead@acme.com",)
-    assert message.cc == ("team@getduct.ai",)
-    assert message.sender == "hello@getduct.ai"
-    # The subject is the whole open-rate argument: domain, not URL, and a score.
-    assert "acme.com" in message.subject and "62/100" in message.subject
-    assert message.attachments[0].filename == "seo-audit-acme.com.pdf"
-    assert message.attachments[0].content_type == "application/pdf"
-    assert "No &lt;title&gt; on /pricing" in message.html
-
-
-def test_lead_report_still_sends_when_the_pdf_could_not_be_built():
-    """The body carries the findings, so a failed render costs the attachment,
-    not the email."""
-    message = lead_report(
-        recipient_email="lead@acme.com", site_url="https://acme.com", report_json=REPORT
-    )
-    assert message.attachments == ()
-    assert "62" in message.html
-
-
-def test_execution_interest_names_the_services_a_lead_asked_for():
-    message = execution_interest(
-        team=("team@getduct.ai",),
-        lead_email="lead@acme.com",
-        site_url="https://acme.com",
-        services=["ai_ready_fixes", "translation"],
-        note="Wants Spanish first",
-    )
-    assert message.to == ("team@getduct.ai",)
-    assert "AI-ready fixes" in message.html
-    assert "Translation / localization" in message.html
-    assert "Wants Spanish first" in message.html
-    assert "lead@acme.com" in message.subject

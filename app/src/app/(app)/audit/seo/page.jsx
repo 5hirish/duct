@@ -344,7 +344,7 @@ export default function SeoAuditPage() {
       adaptive_thinking: context.adaptiveThinking,
       remember: context.remember,
       user_preferences: loadPreferences(),
-      // Structured template report (matches the lead-magnet flow): the agent
+      // Structured template report: the agent
       // calls SubmitAuditReport instead of streaming freeform HTML.
       report_mode: ReportMode.TEMPLATE,
       template_id: DEFAULT_AUDIT_TEMPLATE_ID,

@@ -1,3 +1,25 @@
 /blog /blog/ 308
 /changelog /changelog/ 308
 /docs /docs/ 308
+
+# The three audience pages, retired 2026-12 (#708): they answered who Duct is for,
+# and nobody searched for who. Two go to the homepage; the SEO and content one goes
+# to the free SEO check, which is the job that page was for.
+/for-paid-ads / 301
+/for-product-intelligence / 301
+/for-organic-growth /seo-audit 301
+/es/for-paid-ads /es/ 301
+/es/for-product-intelligence /es/ 301
+/es/for-organic-growth /es/seo-audit 301
+/pt-br/for-paid-ads /pt-br/ 301
+/pt-br/for-product-intelligence /pt-br/ 301
+/pt-br/for-organic-growth /pt-br/seo-audit 301
+/de/for-paid-ads /de/ 301
+/de/for-product-intelligence /de/ 301
+/de/for-organic-growth /de/seo-audit 301
+/ja/for-paid-ads /ja/ 301
+/ja/for-product-intelligence /ja/ 301
+/ja/for-organic-growth /ja/seo-audit 301
+/zh-cn/for-paid-ads /zh-cn/ 301
+/zh-cn/for-product-intelligence /zh-cn/ 301
+/zh-cn/for-organic-growth /zh-cn/seo-audit 301

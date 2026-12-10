@@ -466,18 +466,13 @@ if (navEl) {
     var menu = drop.querySelector('.dropdown-menu-inner');
     if (!menu) return;
     var links = menu.querySelectorAll('a.dm-item[href]');
-    var isSolutionsMenu = false;
     var isToolsMenu = false;
     for (var j = 0; j < links.length; j++) {
       var mp = normalizePath(links[j].getAttribute('href'));
-      if (mp.indexOf('/for-') === 0) isSolutionsMenu = true;
       if (mp.indexOf('/tools/') === 0) isToolsMenu = true;
     }
     var trigger = drop.querySelector(':scope > a.nav-link');
     if (!trigger) return;
-    if (isSolutionsMenu && currentPath.indexOf('/for-') === 0) {
-      trigger.classList.add('nav-link--active-section');
-    }
     if (isToolsMenu && (currentPath.indexOf('/tools/') === 0 || currentPath === '/tools')) {
       trigger.classList.add('nav-link--active-section');
     }

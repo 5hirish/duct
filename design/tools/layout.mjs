@@ -54,7 +54,7 @@ const SHIPPED = "🟢";
 const PAGES = [
   { id: "front-door", name: "Front door", group: "Front door", rows: [
     ["Sign in, invitations and agent consent", ["front-door", "invite", "authorize", "desktop-auth"]],
-    ["Start: audit a site, the free audit by email", ["start", "start-found", "lead-audit"]],
+    ["Start: audit a site", ["start", "start-found"]],
   ] },
   { id: "home", name: "Home & Insights", group: "Work", rows: [
     ["The desk, and the command palette", ["home", "palette", "nav-sheet"]],

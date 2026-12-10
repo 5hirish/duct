@@ -19,7 +19,7 @@ body:
       label: Type
       options:
         - Blog post (site/blog)
-        - Landing page for a specific audience (site/for-*.html)
+        - Page for a job people search for (the new-page skill)
         - Changelog entry
         - Copy fix on an existing page
         - Not sure

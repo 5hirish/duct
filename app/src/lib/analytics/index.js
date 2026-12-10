@@ -148,9 +148,6 @@ export const AnalyticsEvent = {
   ExecutionApproved: "execution_approved",
   TeamMemberInvited: "team_member_invited",
 
-  // Demand for the paid thing.
-  ExecutionInterestSubmitted: "execution_interest_submitted",
-
   // Onboarding: the steps between first launch and the first finding, so a
   // drop-off has a place. `code` on a failed verify is the one to read first —
   // if `no_billing` dominates, the provider step's copy leads with it.
@@ -203,7 +200,6 @@ export const AnalyticsParam = {
   Provider: "provider",   // connector id: "ga4" | "google_ads" | "meta_ads" | ...
   Agent: "agent",         // agent_type that produced an artifact
   Kind: "kind",           // artifact kind, or change-set kind
-  Services: "services",   // execution services someone asked for
   Os: "os",               // marketing-site download target
   Reason: "reason",       // why a site could not be read: invalid_url | unreachable
   Code: "code",           // why a key failed to verify: invalid_key | no_billing | …

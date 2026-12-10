@@ -10,7 +10,7 @@
 // paste into YouTube.
 
 import { useEffect, useState } from "react";
-import { Check, Circle, Copy, Film, Sparkles } from "lucide-react";
+import { Check, Circle, Copy, Film, PenLine, RotateCw } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase } from "@/hooks/useEditorVideo";
 import { clock, cutTotals, proposalsKept, renderIsCurrent } from "@/lib/editor";
@@ -198,7 +198,7 @@ export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
         </p>
         <div>
           <Button size="sm" variant="outline" disabled={disabled || writing} onClick={onWrite}>
-            {writing ? <Spinner /> : <Sparkles aria-hidden="true" />} <Trans>Write the kit</Trans>
+            {writing ? <Spinner /> : <PenLine aria-hidden="true" />} <Trans>Write the kit</Trans>
           </Button>
         </div>
       </Card>
@@ -213,7 +213,7 @@ export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
           <p className="text-xs text-muted-foreground"><Trans>Written by Duct from the cut. Edit anything.</Trans></p>
         </div>
         <Button size="sm" variant="ghost" disabled={disabled || writing} onClick={onWrite}>
-          {writing ? <Spinner /> : <Sparkles aria-hidden="true" />} <Trans>Write again</Trans>
+          {writing ? <Spinner /> : <RotateCw aria-hidden="true" />} <Trans>Write again</Trans>
         </Button>
       </div>
 

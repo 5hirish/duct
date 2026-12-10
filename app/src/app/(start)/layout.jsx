@@ -7,8 +7,7 @@ import LanguageMenu from "../../components/LanguageMenu.jsx";
 
 // The threshold. No AuthGuard — `/start` is where someone arrives before they
 // have an account — and none of the app shell, which needs a project to mean
-// anything. Its own route group rather than `(public)` because that layout
-// is the lead magnet's, with the lead magnet's header.
+// anything.
 //
 // It does need `LocalBackendGate`, though. `/start` mints a guest
 // (`lib/guest.js`) and stores its token under the same key the desktop

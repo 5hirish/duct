@@ -16,17 +16,19 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from agents.content.persistence import append_event, last_user_turn_at
 from agents.core import decisions
 from agents.core.events import AgentEvent
+from agents.core.lc import build_ask_user_tool
 from agents.core.session import close_session
 from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from models.activity import ActivityLog
 from models.auth import User
 from models.content.conversation import AgentConversation
+from models.execution import ExecutionChangeSet
 from models.project import Project
 from routes import execution as execution_routes
 from tests.conftest import make_sqlite_engine
@@ -264,3 +266,50 @@ def test_each_button_tells_the_chat(monkeypatch, path, status, wake):
     )
     assert TestClient(app).post(f"/execute/{row.id}/{path}").status_code == 200
     assert told == [(row.conversation_id, user.id, wake)]
+
+
+# --- still waiting ------------------------------------------------------------
+
+@pytest.fixture
+def propose(engine, conversation):
+    def add(title, status="proposed", conversation_id=conversation.id):
+        with Session(engine) as db:
+            user = db.exec(select(User)).first()
+            db.add(ExecutionChangeSet(
+                user_id=user.id, conversation_id=conversation_id, connector_type="google_ads",
+                title=title, status=status, tool_call_id=title,
+            ))
+            db.commit()
+    return add
+
+
+async def test_a_message_arrives_with_what_is_still_waiting(conversation, propose):
+    propose("Exclude brand terms")
+    propose("Lower the budget", status="applied")
+    propose("Somebody else's", conversation_id=uuid.uuid4())
+
+    said = await decisions.take_decisions(SimpleNamespace(conversation_id=conversation.id))
+    assert "Exclude brand terms" in said and "Nothing in these change sets has happened" in said
+    assert "Lower the budget" not in said and "Somebody else's" not in said
+
+
+async def test_it_is_said_for_as_long_as_it_is_true(conversation, propose):
+    propose("Exclude brand terms")
+    session = SimpleNamespace(conversation_id=conversation.id)
+    assert await decisions.take_decisions(session) == await decisions.take_decisions(session) != ""
+
+
+async def test_a_yes_to_a_question_comes_back_beside_what_it_did_not_do(conversation, propose, emitted):
+    """Asked "shall I apply it?", the person said yes, and the agent told them
+    it was live. The only thing that applies a set is the button on its card."""
+    async def yes(_event, _payload, *, timeout=None):
+        return {"Apply the exclusions?": "Yes, apply them"}
+
+    tool = build_ask_user_tool(SimpleNamespace(conversation_id=conversation.id), "s", emitted, pause=yes)
+    ask = {"questions": [{"question": "Apply the exclusions?", "header": "Apply"}]}
+    assert await tool.ainvoke(ask) == "Apply the exclusions?: Yes, apply them"  # nothing is waiting
+
+    propose("Exclude brand terms")
+    answer = await tool.ainvoke(ask)
+    assert answer.startswith("Apply the exclusions?: Yes, apply them\n\n<change_sets_waiting>")
+    assert "Exclude brand terms" in answer
