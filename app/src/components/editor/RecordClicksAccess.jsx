@@ -44,7 +44,7 @@ export default function RecordClicksAccess({ onAllow, onBack }) {
     <>
       <DialogHeader>
         <DialogTitle><Trans>Let Duct see where you click</Trans></DialogTitle>
-        <DialogDescription><Trans>Duct zooms in where you clicked. You turn this on once, in System Settings.</Trans></DialogDescription>
+        <DialogDescription><Trans>Clicks are for zooms, and Duct doesn’t add zooms yet. Leave this off, or turn it on once in System Settings so this recording is ready for them.</Trans></DialogDescription>
       </DialogHeader>
 
       <div className="flex flex-col gap-3">

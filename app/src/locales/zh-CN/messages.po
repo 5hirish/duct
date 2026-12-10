@@ -3616,6 +3616,10 @@ msgstr "点击"
 #~ msgid "Clicks and typing"
 #~ msgstr "点击和输入"
 
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Clicks are for zooms, and Duct doesn’t add zooms yet. Leave this off, or turn it on once in System Settings so this recording is ready for them."
+msgstr "记录点击是为了缩放，而 Duct 目前还不会添加缩放。可以保持关闭，也可以在系统设置中开启一次，让这段录制为缩放做好准备。"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
 msgstr "按日划分的点击量、变化背后的查询与页面，以及修复建议。"
@@ -5277,8 +5281,8 @@ msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct 不会保存使用该功能的 X 或 LinkedIn 草稿，并会指出是哪个。"
 
 #: src/components/editor/RecordClicksAccess.jsx
-msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
-msgstr "Duct 会放大你点击的位置。只需在系统设置中开启一次。"
+#~ msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
+#~ msgstr "Duct 会放大你点击的位置。只需在系统设置中开启一次。"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Duct's agent stops using its tools straight away, in every project. Connecting it again means signing in again."

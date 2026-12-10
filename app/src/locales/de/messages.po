@@ -3998,6 +3998,10 @@ msgstr "Klicks"
 #~ msgid "Clicks and typing"
 #~ msgstr "Klicks und Tippen"
 
+#: src/components/editor/RecordClicksAccess.jsx
+msgid "Clicks are for zooms, and Duct doesn’t add zooms yet. Leave this off, or turn it on once in System Settings so this recording is ready for them."
+msgstr "Klicks sind für Zooms gedacht, und Duct fügt noch keine Zooms ein. Lass das aus, oder schalte es einmal in den Systemeinstellungen ein, damit diese Aufnahme dafür bereit ist."
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Clicks by day, the queries and pages behind the change, and what to fix."
 msgstr "Klicks nach Tag, die Suchanfragen und Seiten hinter der Änderung und was zu beheben ist."
@@ -5865,8 +5869,8 @@ msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct speichert keinen X- oder LinkedIn-Entwurf, der einen verwendet, und sagt, welchen."
 
 #: src/components/editor/RecordClicksAccess.jsx
-msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
-msgstr "Duct zoomt dorthin, wo du geklickt hast. Das schaltest du einmal in den Systemeinstellungen ein."
+#~ msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
+#~ msgstr "Duct zoomt dorthin, wo du geklickt hast. Das schaltest du einmal in den Systemeinstellungen ein."
 
 #: src/components/connections/McpServers.jsx
 #~ msgid "Duct's agent stops using its tools straight away, in every project you own. Connecting it again means signing in again."
