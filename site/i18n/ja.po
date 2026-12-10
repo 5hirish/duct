@@ -53,7 +53,7 @@ msgid "About"
 msgstr "について"
 
 #. section aria-label
-#: about.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "About Duct"
 msgstr "Ductについて"
 
@@ -132,7 +132,7 @@ msgid ""
 msgstr ""
 "ご自身のキー、または既にご契約中のChatGPTプランがあれば無料で使用できます。役立ったらリポジトリにスターを、問題があればIssueを作成してください。"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "ホーム"
 
@@ -206,7 +206,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Ductのメンテナー、Shirish Kadam"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "コンテンツへスキップ"
 
@@ -259,6 +259,11 @@ msgstr ""
 msgctxt "js"
 msgid "Accept"
 msgstr "同意する"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Break-Even ROAS Calculator"
+msgstr "損益分岐ROAS計算ツール"
 
 #: assets/*.js
 msgctxt "js"
@@ -347,6 +352,11 @@ msgstr "数値例です。任意のフィールドを変更して、ご自身の
 
 #: assets/*.js
 msgctxt "js"
+msgid "Facebook Ads Cost Calculator"
+msgstr "Facebook広告費計算ツール"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Fit to screen"
 msgstr "画面に合わせる"
 
@@ -354,6 +364,11 @@ msgstr "画面に合わせる"
 msgctxt "js"
 msgid "Free Tools"
 msgstr "無料ツール"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Google Ads Budget Calculator"
+msgstr "Google Ads予算計算ツール"
 
 #: assets/*.js
 msgctxt "js"
@@ -652,7 +667,7 @@ msgstr "基準"
 msgid "Docs, email and the web"
 msgstr "ドキュメント、メール、ウェブ"
 
-#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Ductをダウンロード ↓"
 
@@ -2661,7 +2676,7 @@ msgstr ""
 "スタック全体で約10分です。Google Ads、GA4、Search ConsoleはワンクリックのOAuthで接続します。Meta、Apple Search Ads、OpenAI Ads、Stripe、RevenueCatは、読み取り専用キーを一度貼り付けるだけです。あとは最初の質問をしてください。レポートを待つ必要はありません。"
 
 #. img alt
-#: for-paid-ads.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+#: for-paid-ads.html tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
 msgid ""
 "An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
 msgstr ""
@@ -3303,7 +3318,7 @@ msgid ""
 "Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
 msgstr "14種類のコネクタ。広告、アナリティクス、収益、セッションリプレイをまとめて読み取り、1つの疑問に答えます。<0>各コネクタの読み取り内容</0>"
 
-#: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: index.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "無料ツール"
 
@@ -10106,6 +10121,243 @@ msgid ""
 "Your use remains subject to that provider's own terms, including its acceptable use policy"
 msgstr "お客様のご利用は、そのプロバイダー自身の利用規約（許容される利用方針を含む）に引き続き従います"
 
+#: tools/break-even-roas-calculator.html
+msgid "0.28 kept per 1.00"
+msgstr "1.00あたり0.28が手元に残る"
+
+#: tools/break-even-roas-calculator.html
+msgid "2.50× to break even"
+msgstr "損益分岐は2.50×"
+
+#: tools/break-even-roas-calculator.html
+msgid "32.00 most per sale"
+msgstr "販売1件あたり上限32.00"
+
+#: tools/break-even-roas-calculator.html
+msgid "420 a month"
+msgstr "月420"
+
+#: tools/break-even-roas-calculator.html
+msgid "<0>Sale</0><1>Sale − its costs</1>"
+msgstr "<0>売上</0><1>売上 − そのコスト</1>"
+
+#: tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "Also free"
+msgstr "その他無料"
+
+#: tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+msgid ""
+"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and waits for your yes."
+msgstr ""
+"予算の漏洩箇所を特定します。DuctはすべてのキャンペーンをCPA目標に対して評価し、一時停止、ネガティブキーワード、予算の変更を提案し、あなたの承認を待ちます。"
+
+#: tools/break-even-roas-calculator.html tools/index.html
+msgid "Break-Even ROAS Calculator"
+msgstr "損益分岐ROAS計算ツール"
+
+#: tools/break-even-roas-calculator.html
+msgid "Break-Even ROAS Calculator: Free, No Signup"
+msgstr "損益分岐ROAS計算ツール：無料、登録不要"
+
+#. meta og:title
+#. meta twitter:title
+#: tools/break-even-roas-calculator.html
+msgid "Break-Even ROAS Calculator: Where Your Ads Stop Losing Money"
+msgstr "損益分岐ROAS計算ツール：広告が赤字でなくなる境目"
+
+#: tools/break-even-roas-calculator.html
+msgid "Break-even ROAS"
+msgstr "損益分岐ROAS"
+
+#. div aria-label
+#: tools/break-even-roas-calculator.html
+msgid "Break-even ROAS calculator"
+msgstr "損益分岐ROAS計算ツール"
+
+#: tools/break-even-roas-calculator.html
+msgid "Break-even ROAS calculator. <0>Where your ads stop losing money.</0>"
+msgstr "損益分岐ROAS計算ツール。<0>広告が赤字でなくなる境目。</0>"
+
+#. p aria-label
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Break-even ROAS equals what a sale brings in, divided by what it brings in minus what it costs"
+msgstr "損益分岐ROASは、売上額を「売上額からコストを引いた額」で割った値に等しくなります"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Break-even is the floor: the ROAS where ads stop costing you money. Target ROAS is the number you aim for, which has to sit above the floor to leave a profit."
+msgstr "損益分岐点は下限、つまり広告で損をしなくなるROASです。目標ROASは目指す数値で、利益を残すには下限より上に設定する必要があります。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Break-even tells you where the line is. It doesn't tell you which ad is under it."
+msgstr "損益分岐点はラインの位置を教えてくれます。どの広告がそのラインを下回っているかまでは教えてくれません。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Check the ROAS you have against this line, then see what a click and a customer cost you."
+msgstr "今のROASをこのラインと比べてから、クリック単価と顧客1人あたりのコストを確認しましょう。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Divide what a sale brings in by what is left after its costs. A sale of 80 that costs you 48 leaves 32, and 80 ÷ 32 is 2.50. It is the same as 1 divided by your margin: 1 ÷ 0.40."
+msgstr ""
+"売上額を、コストを差し引いた後に残る額で割ります。80の売上でコストが48なら残りは32で、80 ÷ 32 は 2.50 です。これは「1 ÷ 利益率」と同じで、1 ÷ 0.40 になります。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Duct reads each campaign's spend beside what it brought in, costs it against your target, and proposes the pause or the budget shift. Nothing changes until you approve it."
+msgstr ""
+"Ductはキャンペーンごとの広告費と、それがもたらした売上を並べて読み取り、目標と照らしてコストを評価し、停止や予算の移動を提案します。あなたが承認するまで何も変わりません。"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid ""
+"Duct reads your ads, analytics and revenue tools, answers that question, and proposes the change. You approve it."
+msgstr "Ductは広告、分析、収益ツールを読み込み、その質問に答え、変更セットを提案します。あなたはそれを承認します。"
+
+#. meta og:description
+#. meta twitter:description
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Enter what one sale brings in and what it costs you. Get the ROAS you need to break even, and the most you can pay in ads for one sale."
+msgstr "販売1件の売上額と、そのためにかかるコストを入力してください。損益分岐に必要なROASと、販売1件に払える広告費の上限がわかります。"
+
+#: tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "Explore related <0>tools</0>"
+msgstr "関連<0>ツール</0>を見る"
+
+#: tools/break-even-roas-calculator.html
+msgid "Find my break-even →"
+msgstr "損益分岐点を計算 →"
+
+#. meta description
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Free break-even ROAS calculator. Enter what a sale brings in and what it costs you to see the ROAS where ads stop losing money, and the most to pay per sale."
+msgstr ""
+"無料の損益分岐ROAS計算ツール。販売1件の売上額とそのコストを入力すると、広告が赤字でなくなるROASと、販売1件あたりに払える広告費の上限がわかります。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Free calculator that finds the ROAS at which ads break even from what a sale brings in and what it costs, and the most to pay in ads for one sale."
+msgstr "販売1件の売上額とそのコストから、広告が損益分岐するROASと、販売1件に払える広告費の上限を求める無料の計算ツールです。"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "How Duct works →"
+msgstr "Ductの仕組み →"
+
+#: tools/break-even-roas-calculator.html
+msgid "How break-even ROAS is calculated"
+msgstr "損益分岐ROASの計算方法"
+
+#: tools/break-even-roas-calculator.html
+msgid "How do you calculate break-even ROAS?"
+msgstr "損益分岐ROASはどう計算しますか？"
+
+#: tools/break-even-roas-calculator.html
+msgid "Is a ROAS of 2 good?"
+msgstr "ROASが2なら良いほうですか？"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+msgid "Is my data sent anywhere?"
+msgstr "データがどこかに送信されることはありますか？"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"It depends on your margin. If you keep 40 of every 100 you sell, break-even is 2.50 and a ROAS of 2 loses money. If you keep 60, break-even is 1.67 and a ROAS of 2 makes a little."
+msgstr ""
+"利益率によります。売上100につき40が手元に残るなら、損益分岐は2.50で、ROAS 2では赤字です。60が残るなら損益分岐は1.67で、ROAS 2なら少し利益が出ます。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"It is the return on ad spend at which your ads pay for themselves and nothing more. Above it, each sale from ads leaves money. Below it, each sale loses money, even though revenue is coming in."
+msgstr ""
+"広告費をちょうど回収でき、それ以上は何も残らない広告費用対効果のことです。これを上回れば、広告経由の販売ごとにお金が残ります。下回れば、売上が入っていても販売ごとに損をしています。"
+
+#: tools/break-even-roas-calculator.html
+msgid "Monthly ad spend (optional)"
+msgstr "月間広告費（任意）"
+
+#: tools/break-even-roas-calculator.html
+msgid "Most to pay for a sale"
+msgstr "販売1件に払える上限"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+msgid "No. The math runs in your browser. Nothing is sent or stored."
+msgstr "いいえ。計算はお使いのブラウザ上で実行されます。送信や保存が行われることはありません。"
+
+#: tools/break-even-roas-calculator.html
+msgid "One break-even, for the whole account. The question is which ad is under it."
+msgstr "損益分岐点はアカウント全体で1つです。問題は、どの広告がそれを下回っているかです。"
+
+#: tools/break-even-roas-calculator.html
+msgid "One order, or one month of a subscription, in your currency"
+msgstr "注文1件、またはサブスクリプション1か月分。お使いの通貨で"
+
+#: tools/break-even-roas-calculator.html
+msgid "Product, shipping and payment fees. Leave the ads out"
+msgstr "商品原価、送料、決済手数料。広告費は含めないでください"
+
+#: tools/break-even-roas-calculator.html
+msgid "Questions about break-even ROAS"
+msgstr "損益分岐ROASに関するよくある質問"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"ROAS counts money coming in, not money kept. That is why a ROAS of 2 can still lose money: at these numbers you keep 40 of every 100, so you need 2.50 back to cover 1.00 of ads."
+msgstr ""
+"ROASは入ってくるお金を数えるもので、手元に残るお金ではありません。だからROASが2でも赤字になりえます。この数値では100につき40しか残らないため、広告費1.00をまかなうには2.50の売上が必要です。"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html
+msgid "Reset"
+msgstr "リセット"
+
+#: tools/break-even-roas-calculator.html
+msgid "Revenue from ads ÷ ad spend. 3.2 means 3.20 back per 1.00 spent"
+msgstr "広告経由の売上 ÷ 広告費。3.2なら、広告費1.00につき3.20が返ってくるということです"
+
+#: tools/break-even-roas-calculator.html
+msgid "Sale − its costs"
+msgstr "売上 − そのコスト"
+
+#. p aria-label
+#: tools/break-even-roas-calculator.html
+msgid "The most to pay for a sale equals what it brings in minus what it costs"
+msgstr "販売1件に払える上限は、売上額からコストを引いた額に等しくなります"
+
+#: tools/break-even-roas-calculator.html
+msgid "To see what the ads make or lose in a month"
+msgstr "広告による月ごとの損益を確認するため"
+
+#: tools/break-even-roas-calculator.html
+msgid "What is break-even ROAS?"
+msgstr "損益分岐ROASとは何ですか？"
+
+#: tools/break-even-roas-calculator.html
+msgid "What is the difference between break-even ROAS and target ROAS?"
+msgstr "損益分岐ROASと目標ROASの違いは何ですか？"
+
+#: tools/break-even-roas-calculator.html
+msgid "What one sale brings in"
+msgstr "販売1件の売上額"
+
+#: tools/break-even-roas-calculator.html
+msgid "What that sale costs you"
+msgstr "その販売にかかるコスト"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html
+msgid "What this means"
+msgstr "これが意味すること"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+msgid "With the example numbers"
+msgstr "例の数値を使用した場合"
+
+#: tools/break-even-roas-calculator.html
+msgid "Your ROAS today (optional)"
+msgstr "現在のROAS（任意）"
+
 #: tools/cac-ltv-calculator.html
 msgid "4,320 LTV"
 msgstr "4,320 LTV"
@@ -10230,11 +10482,6 @@ msgstr "計算する →"
 msgid "Can I work out LTV from churn?"
 msgstr "解約率（チャーン）から LTV を計算できますか？"
 
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid ""
-"Duct reads your ads, analytics and revenue tools, answers that question, and proposes the change. You approve it."
-msgstr "Ductは広告、分析、収益ツールを読み込み、その質問に答え、変更セットを提案します。あなたはそれを承認します。"
-
 #: tools/cac-ltv-calculator.html
 msgid ""
 "Everything you spent to win those customers in the same period: ad spend, tools, agency fees, and the salaries of the people doing sales and marketing."
@@ -10271,17 +10518,9 @@ msgstr "粗利益率 % <0>（オプション）</0>"
 msgid "How CAC and LTV are calculated"
 msgstr "CAC と LTV の計算方法"
 
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "How Duct works →"
-msgstr "Ductの仕組み →"
-
 #: tools/cac-ltv-calculator.html
 msgid "How long a typical customer stays — use 1 ÷ churn rate if unsure"
 msgstr "一般的な顧客の滞在期間 — 不明な場合は1 ÷チャーン率を使用"
-
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
-msgid "Is my data sent anywhere?"
-msgstr "データがどこかに送信されることはありますか？"
 
 #. p aria-label
 #: tools/cac-ltv-calculator.html
@@ -10314,10 +10553,6 @@ msgstr "月間新規顧客数"
 msgid "More free calculators"
 msgstr "その他の無料計算ツール"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
-msgid "No. The math runs in your browser. Nothing is sent or stored."
-msgstr "いいえ。計算はお使いのブラウザ上で実行されます。送信や保存が行われることはありません。"
-
 #: tools/cac-ltv-calculator.html
 msgid "Number of new customers acquired this month"
 msgstr "今月獲得した新規顧客数"
@@ -10335,10 +10570,6 @@ msgstr "月単位の回収期間は、CAC を月額顧客単価と粗利益率�
 #: tools/cac-ltv-calculator.html
 msgid "Questions about CAC and LTV"
 msgstr "CAC および LTV に関するよくある質問"
-
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html
-msgid "Reset"
-msgstr "リセット"
 
 #: tools/cac-ltv-calculator.html
 msgid ""
@@ -10379,17 +10610,9 @@ msgstr "CACに含まれるものは？"
 msgid "What good looks like"
 msgstr "目安となる基準"
 
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html
-msgid "What this means"
-msgstr "これが意味すること"
-
 #: tools/cac-ltv-calculator.html
 msgid "Why does payback ask for gross margin?"
 msgstr "ペイバック期間の計算で売上総利益率が必要な理由は？"
-
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
-msgid "With the example numbers"
-msgstr "例の数値を使用した場合"
 
 #: tools/cac-ltv-calculator.html
 msgid ""
@@ -10404,16 +10627,6 @@ msgstr "結果"
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "<0></0> Free tool · No signup required"
 msgstr "<0></0> 無料ツール · サインアップ不要"
-
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "Also free"
-msgstr "その他無料"
-
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
-msgid ""
-"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and waits for your yes."
-msgstr ""
-"予算の漏洩箇所を特定します。DuctはすべてのキャンペーンをCPA目標に対して評価し、一時停止、ネガティブキーワード、予算の変更を提案し、あなたの承認を待ちます。"
 
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html
 msgid "Budget Cap (optional)"
@@ -10463,10 +10676,6 @@ msgid ""
 "Duct reads CPA beside click quality, close rate and revenue by campaign, says which campaigns to cut and which to scale, and waits for your yes."
 msgstr ""
 "DuctはキャンペーンごとのCPAをクリックス品質、クローズ率、収益とともに読み取り、どのキャンペーンを停止し、どのキャンペーンを拡大すべきかを提案し、あなたの承認を待ちます。"
-
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "Explore related <0>tools</0>"
-msgstr "関連<0>ツール</0>を見る"
 
 #. meta description
 #: tools/cpa-calculator.html
@@ -11027,6 +11236,396 @@ msgstr "何がエンゲージメントとしてカウントされますか？"
 msgid "What is a good engagement rate?"
 msgstr "良いエンゲージメント率とは？"
 
+#: tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html
+msgid "1,000 clicks"
+msgstr "1,000クリック"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "1.00 a click"
+msgstr "1クリックあたり1.00"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "20 customers"
+msgstr "顧客20人"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "50.00 a customer"
+msgstr "顧客1人あたり50.00"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "83,333 views"
+msgstr "83,333回の表示"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "<0><1>Budget</1><2>CPM</2></0><3>×</3>1,000"
+msgstr "<0><1>予算</1><2>CPM</2></0><3>×</3>1,000"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "<0>Budget</0><1>Views × click rate × conversion rate</1>"
+msgstr "<0>予算</0><1>表示回数 × クリック率 × コンバージョン率</1>"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Because most clicks do not buy. At 1.00 a click and 2 customers in every 100 clicks, each customer costs 50.00. A small change in that 2% moves the cost more than a cheaper click does."
+msgstr ""
+"ほとんどのクリックは購入につながらないからです。1クリック1.00で、100クリックにつき顧客が2人なら、顧客1人あたり50.00かかります。この2%が少し変わるだけで、クリック単価が安くなるよりも大きくコストが動きます。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Check the same budget in CPM and CPC terms, then the ROAS where it pays for itself."
+msgstr "同じ予算をCPMとCPCの観点で確認し、その予算が元を取れるROASを見てみましょう。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Clicks that become customers, % (optional)"
+msgstr "顧客になるクリックの割合、%（任意）"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Cost per 1,000 views (CPM)"
+msgstr "1,000回表示あたりのコスト（CPM）"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Cost per customer"
+msgstr "顧客1人あたりのコスト"
+
+#. p aria-label
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Cost per customer equals budget divided by views times click rate times conversion rate"
+msgstr "顧客1人あたりのコストは、予算を「表示回数 × クリック率 × コンバージョン率」で割った値に等しくなります"
+
+#: tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html
+msgid "Customers ÷ clicks × 100. Not sure? Try 1, then 2, then 5"
+msgstr "顧客数 ÷ クリック数 × 100。わからない場合は、1、2、5の順に試してください"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Does this work for Instagram ads?"
+msgstr "Instagram広告にも使えますか？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Duct reads Meta Ads beside your analytics and revenue, recounts the purchases, and proposes where the budget is worth spending. You approve it."
+msgstr "DuctはMeta Adsを分析データや売上と並べて読み取り、購入を数え直し、予算をかける価値がある場所を提案します。承認するのはあなたです。"
+
+#: tools/facebook-ads-cost-calculator.html tools/index.html
+msgid "Facebook Ads Cost Calculator"
+msgstr "Facebook広告費計算ツール"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook Ads Cost Calculator: Cost per Customer"
+msgstr "Facebook広告費計算ツール：顧客1人あたりのコスト"
+
+#. meta og:title
+#. meta twitter:title
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook Ads Cost Calculator: What a Customer Will Cost You"
+msgstr "Facebook広告費計算ツール：顧客1人の獲得にかかる費用"
+
+#. div aria-label
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook ads cost calculator"
+msgstr "Facebook広告費計算ツール"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook ads cost calculator. <0>What a customer will cost you.</0>"
+msgstr "Facebook広告費計算ツール。<0>顧客1人の獲得にかかる費用がわかります。</0>"
+
+#. meta description
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Free Facebook ads cost calculator. From a monthly budget, your CPM and click rate, see the views, clicks and customers it buys and what each costs."
+msgstr ""
+"無料のFacebook広告費計算ツール。月間予算、CPM、クリック率から、その予算で得られる表示回数、クリック数、顧客数と、それぞれのコストがわかります。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Free calculator that carries your own budget, CPM, click rate and conversion rate through to the views, clicks and customers Facebook ads buy."
+msgstr ""
+"予算、CPM、クリック率、コンバージョン率の実際の数値をもとに、Facebook広告で得られる表示回数、クリック数、顧客数まで計算する無料の計算ツールです。"
+
+#. meta og:description
+#. meta twitter:description
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"From a monthly budget, your CPM and click rate, see the views, clicks and customers your Facebook ads buy and what each one costs."
+msgstr "月間予算、CPM、クリック率から、Facebook広告で得られる表示回数、クリック数、顧客数と、それぞれのコストがわかります。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"From a monthly budget, your CPM and your click rate: the views, clicks and customers it buys, and what each one costs. Works for Instagram too."
+msgstr "月間予算、CPM、クリック率から、その予算で得られる表示回数、クリック数、顧客数と、それぞれのコストを計算します。Instagramにも使えます。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "How Facebook ad cost is calculated"
+msgstr "Facebook広告費の計算方法"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "How is Facebook ad cost calculated?"
+msgstr "Facebook広告費はどう計算しますか？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "How much do Facebook ads cost?"
+msgstr "Facebook広告の費用はいくらですか？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Link clicks ÷ impressions × 100"
+msgstr "リンクのクリック数 ÷ インプレッション数 × 100"
+
+#: tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html
+msgid "Monthly budget"
+msgstr "月間予算"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "One cost per customer, on paper. The question is whether Stripe agrees."
+msgstr "顧客1人あたりのコストは、計算上は1つ。問題は、Stripeの数字と合うかどうかです。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Questions about Facebook ad costs"
+msgstr "Facebook広告費に関するよくある質問"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "See what it buys →"
+msgstr "得られる成果を見る →"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Start from the budget. Divide it by your CPM and multiply by 1,000 for views. Multiply views by your click rate for clicks, and clicks by your conversion rate for customers. Budget divided by customers is what each one costs."
+msgstr ""
+"予算から始めます。予算をCPMで割って1,000を掛けると表示回数になります。表示回数にクリック率を掛けるとクリック数、クリック数にコンバージョン率を掛けると顧客数です。予算を顧客数で割ると、顧客1人あたりのコストになります。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Take CPM and click rate from the same campaigns and the same dates. Ads Manager counts a view each time an ad is shown, so 83,333 views is fewer than 83,333 people."
+msgstr ""
+"CPMとクリック率は、同じキャンペーン・同じ期間のものを使ってください。広告マネージャは広告が表示されるたびに1回の表示として数えるため、83,333回の表示は83,333人より少ない人数になります。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "The CPM column in Ads Manager"
+msgstr "広告マネージャのCPM列"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"There is no fixed price. Meta runs an auction, so you pay what it takes to be shown to the audience you chose, and that changes with the audience, the season and how well the ad does. Your own CPM in Ads Manager is the number to plan with."
+msgstr ""
+"決まった価格はありません。Metaはオークション方式なので、選んだオーディエンスに表示されるために必要な額を支払います。その額はオーディエンス、季節、広告の成果によって変わります。計画に使うべき数字は、広告マネージャにあるご自身のCPMです。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"This is what the ads should cost. It doesn't tell you what they did cost, per customer who paid."
+msgstr "これは広告に「かかるはず」の費用です。実際に支払いをした顧客1人あたりに「いくらかかったか」はわかりません。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Viewers who click, % (CTR)"
+msgstr "クリックする閲覧者の割合、%（CTR）"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Views"
+msgstr "表示回数"
+
+#. p aria-label
+#: tools/facebook-ads-cost-calculator.html
+msgid "Views equals budget divided by CPM, times 1,000"
+msgstr "表示回数は、予算をCPMで割って1,000を掛けた値に等しくなります"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "What you plan to spend on Facebook and Instagram ads, in your currency"
+msgstr "FacebookとInstagramの広告に使う予定の金額。お使いの通貨で"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Why is my cost per customer so much higher than my cost per click?"
+msgstr "クリック単価に比べて、顧客1人あたりのコストがずっと高いのはなぜですか？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Yes. Instagram and Facebook ads are bought in the same Ads Manager and report the same CPM and CTR columns, so the same math applies to either, or to both together."
+msgstr ""
+"はい。InstagramとFacebookの広告は同じ広告マネージャで購入し、同じCPMとCTRの列で報告されるため、どちらにも、また両方を合わせた場合にも同じ計算が使えます。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "125.00 a customer"
+msgstr "顧客1人あたり125.00"
+
+#: tools/google-ads-budget-calculator.html
+msgid "2,500 a month"
+msgstr "月2,500"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"30.4 is the average number of days in a month, and it is Google's own number: Google Ads will not bill a campaign more than 30.4 times its daily budget in a month. On a busy day it can spend up to twice the daily budget. Both rules are in Google's help page <0>About spending limits</0>."
+msgstr ""
+"30.4は1か月の平均日数で、Google自身が使っている数字です。Google Adsは、1か月にキャンペーンの1日の予算の30.4倍を超えて請求することはありません。混み合う日には、1日の予算の最大2倍まで費用が発生することがあります。どちらのルールもGoogleのヘルプページ「<0>費用の上限について</0>」に記載されています。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "82.24 a day"
+msgstr "1日82.24"
+
+#: tools/google-ads-budget-calculator.html
+msgid "<0><1>Customers</1><2>Conversion rate</2></0><3>×</3>Cost per click"
+msgstr "<0><1>顧客数</1><2>コンバージョン率</2></0><3>×</3>クリック単価"
+
+#: tools/google-ads-budget-calculator.html
+msgid "<0>Monthly budget</0><1>30.4</1>"
+msgstr "<0>月間予算</0><1>30.4</1>"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"A budget tells you what to spend. It doesn't tell you which ad is spending it on nobody."
+msgstr "予算は使う額を教えてくれます。どの広告が誰にも届かないところにお金を使っているかまでは教えてくれません。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "A budget, once. The question is which ads earn their share of it."
+msgstr "予算は一度決めるもの。問題は、どの広告がその取り分に見合う成果を出しているかです。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "A first order, or the months a subscriber usually stays"
+msgstr "初回の注文額、またはサブスクリプション会員が通常継続する月数分"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Check what a click and a customer cost you today, then the ROAS where the budget pays for itself."
+msgstr "今のクリック単価と顧客1人あたりのコストを確認し、予算が元を取れるROASを見てみましょう。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Clicks that become customers, %"
+msgstr "顧客になるクリックの割合、%"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Cost per click"
+msgstr "クリック単価"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Daily budget"
+msgstr "1日の予算"
+
+#. p aria-label
+#: tools/google-ads-budget-calculator.html
+msgid "Daily budget equals monthly budget divided by 30.4"
+msgstr "1日の予算は、月間予算を30.4で割った値に等しくなります"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Divide by 30.4. Google Ads asks for an average daily budget and bills at most 30.4 times it in a month, so 2,500 a month is 82.24 a day."
+msgstr ""
+"30.4で割ります。Google Adsでは1日の平均予算を設定し、1か月の請求額はその30.4倍が上限なので、月2,500なら1日82.24になります。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Duct reads your Google Ads beside your analytics and revenue, costs every campaign against what it brought, and proposes the pause or the budget shift. You approve it."
+msgstr ""
+"DuctはGoogle Adsを分析データや売上と並べて読み取り、各キャンペーンのコストをそれがもたらした成果と照らして評価し、停止や予算の移動を提案します。承認するのはあなたです。"
+
+#. meta description
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Free Google Ads budget calculator. Work back from the customers you want to the monthly and daily budget that gets them, and what each customer costs you."
+msgstr "無料のGoogle Ads予算計算ツール。獲得したい顧客数から逆算して、必要な月間予算と1日の予算、そして顧客1人あたりのコストがわかります。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Free calculator that turns a monthly customer goal into a Google Ads monthly and daily budget, using Google's own rules on daily spend."
+msgstr "毎月の顧客獲得目標を、Googleが定める1日の費用ルールに沿ってGoogle Adsの月間予算と1日の予算に換算する無料の計算ツールです。"
+
+#: tools/google-ads-budget-calculator.html tools/index.html
+msgid "Google Ads Budget Calculator"
+msgstr "Google Ads予算計算ツール"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads Budget Calculator: Monthly and Daily"
+msgstr "Google Ads予算計算ツール：月間と1日"
+
+#. meta og:title
+#. meta twitter:title
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads Budget Calculator: What Your Goal Will Cost"
+msgstr "Google Ads予算計算ツール：目標達成にかかる費用"
+
+#. div aria-label
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads budget calculator"
+msgstr "Google Ads予算計算ツール"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads budget calculator. <0>What your goal will cost.</0>"
+msgstr "Google Ads予算計算ツール。<0>目標達成にかかる費用がわかります。</0>"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Google Ads can spend up to twice your daily budget on a day with more searches and less on a quiet day. Over the month it will not bill more than 30.4 times the daily budget."
+msgstr ""
+"Google Adsは、検索の多い日には1日の予算の最大2倍まで、閑散とした日にはそれより少なく費用を使うことがあります。1か月を通しては、1日の予算の30.4倍を超えて請求することはありません。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "How do I turn a monthly budget into a daily budget?"
+msgstr "月間予算を1日の予算に換算するには？"
+
+#: tools/google-ads-budget-calculator.html
+msgid "How much should I spend on Google Ads?"
+msgstr "Google Adsにはいくら使うべきですか？"
+
+#: tools/google-ads-budget-calculator.html
+msgid "How the budget is calculated"
+msgstr "予算の計算方法"
+
+#. p aria-label
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Monthly budget equals customers divided by conversion rate, times cost per click"
+msgstr "月間予算は、顧客数をコンバージョン率で割り、クリック単価を掛けた値に等しくなります"
+
+#: tools/google-ads-budget-calculator.html
+msgid "New customers you want a month"
+msgstr "1か月に獲得したい新規顧客数"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Questions about a Google Ads budget"
+msgstr "Google Adsの予算に関するよくある質問"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Run the numbers three times, at 1%, 2% and 5%. The spread between them is your risk. Once the ads have run for a month, replace the guess with customers divided by clicks."
+msgstr "1%、2%、5%の3通りで計算してみてください。その幅がリスクです。広告を1か月運用したら、推測値を「顧客数 ÷ クリック数」の実績に置き換えましょう。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Sales, sign-ups or bookings: whatever you count as a win"
+msgstr "販売、登録、予約など、成果として数えるものなら何でも"
+
+#: tools/google-ads-budget-calculator.html
+msgid "What if I don't know my conversion rate?"
+msgstr "コンバージョン率がわからない場合は？"
+
+#: tools/google-ads-budget-calculator.html
+msgid "What one customer is worth (optional)"
+msgstr "顧客1人の価値（任意）"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Why did Google spend more than my daily budget?"
+msgstr "Googleが1日の予算より多く費用を使ったのはなぜですか？"
+
+#. meta og:description
+#. meta twitter:description
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Work back from the customers you want to the monthly and daily Google Ads budget that gets them, and what each customer costs you."
+msgstr "獲得したい顧客数から逆算して、必要なGoogle Adsの月間予算と1日の予算、そして顧客1人あたりのコストがわかります。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Work back from the customers you want to the monthly and daily budget that gets them, and what each customer costs."
+msgstr "獲得したい顧客数から逆算して、必要な月間予算と1日の予算、そして顧客1人あたりのコストを求めます。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Work back from the result. Decide how many customers you want, divide by the share of clicks that become customers, and multiply by your cost per click. 20 customers at a 2% rate and 2.50 a click is 2,500 a month."
+msgstr ""
+"成果から逆算します。獲得したい顧客数を決め、顧客になるクリックの割合で割り、クリック単価を掛けます。顧客20人、割合2%、クリック単価2.50なら、月2,500です。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Work out my budget →"
+msgstr "予算を計算 →"
+
+#: tools/google-ads-budget-calculator.html
+msgid "“Avg. CPC” in Google Ads. No account yet? Keyword Planner estimates it"
+msgstr "Google Adsの「平均クリック単価」（Avg. CPC）。アカウントがまだない場合は、キーワードプランナーで見積もれます"
+
 #: tools/index.html
 msgid "A weekly report structure for your role and your stack, one slot per tool."
 msgstr "あなたの役割とスタックに合わせた週次レポート構造。ツールごとに1つのスロットです。"
@@ -11200,6 +11799,11 @@ msgid ""
 msgstr "同じ作者です。ツールは入力された数値で一つの質問に答えます。Ductは、ツール内の数値を使って、質問されるたびに答え、変更すべき点を提案します。"
 
 #: tools/index.html
+msgid ""
+"The ROAS where your ads stop losing money, and the most you can pay in ads for one sale."
+msgstr "広告が赤字でなくなるROASと、販売1件に払える広告費の上限。"
+
+#: tools/index.html
 msgid "Tracking, social & reporting"
 msgstr "トラッキング、ソーシャル、レポート"
 
@@ -11215,6 +11819,16 @@ msgstr "週次マーケティングブリーフジェネレーター"
 #: tools/index.html
 msgid "Will you store my inputs?"
 msgstr "入力は保存されますか？"
+
+#: tools/index.html
+msgid ""
+"Work back from the customers you want to the monthly and daily Google Ads budget."
+msgstr "獲得したい顧客数から逆算して、Google Adsの月間予算と1日の予算を求めます。"
+
+#: tools/index.html
+msgid ""
+"Your budget, CPM and click rate carried through to clicks, customers and what each costs."
+msgstr "予算、CPM、クリック率から、クリック数、顧客数、それぞれのコストまでを計算します。"
 
 #: tools/marketing-roi-calculator.html tools/roas-calculator.html
 msgid "Attributed Revenue"

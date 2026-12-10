@@ -53,7 +53,7 @@ msgid "About"
 msgstr "关于"
 
 #. section aria-label
-#: about.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "About Duct"
 msgstr "关于 Duct"
 
@@ -127,7 +127,7 @@ msgid ""
 "Free with your own keys or the ChatGPT plan you already pay for. Star the repo if it helps, open an issue if it does not."
 msgstr "支持使用你自己的密钥或已订阅的 ChatGPT 计划免费使用。如果有所帮助，欢迎给仓库点个 Star；若有不便，欢迎提交 issue。"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "主页"
 
@@ -200,7 +200,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam，Duct 的维护者"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html doctrine.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -251,6 +251,11 @@ msgstr "将广告和收入交由个人开发的工具处理需要很大信任。
 msgctxt "js"
 msgid "Accept"
 msgstr "接受"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Break-Even ROAS Calculator"
+msgstr "盈亏平衡 ROAS 计算器"
 
 #: assets/*.js
 msgctxt "js"
@@ -339,6 +344,11 @@ msgstr "示例数字。修改任意字段，重新计算你的结果。"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Facebook Ads Cost Calculator"
+msgstr "Facebook 广告费用计算器"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Fit to screen"
 msgstr "适应屏幕"
 
@@ -346,6 +356,11 @@ msgstr "适应屏幕"
 msgctxt "js"
 msgid "Free Tools"
 msgstr "免费工具"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Google Ads Budget Calculator"
+msgstr "Google Ads 预算计算器"
 
 #: assets/*.js
 msgctxt "js"
@@ -643,7 +658,7 @@ msgstr "标准"
 msgid "Docs, email and the web"
 msgstr "文档、电子邮件和网络"
 
-#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html for-organic-growth.html for-paid-ads.html for-product-intelligence.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "下载 Duct ↓"
 
@@ -2623,7 +2638,7 @@ msgstr ""
 "整个堆栈大约需要十分钟。Google Ads、GA4 和 Search Console 通过 OAuth 一键连接。Meta、Apple Search Ads、OpenAI Ads、Stripe 和 RevenueCat 只需粘贴一次只读密钥。然后提出你的第一个问题；无需等待任何报告。"
 
 #. img alt
-#: for-paid-ads.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+#: for-paid-ads.html tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
 msgid ""
 "An insights session: asked where the ads budget is leaking, the agent costs every campaign against the CPA target, proposes a pause, two negatives and a budget raise, and writes the spend brief on the right"
 msgstr "一次洞察会话：询问广告预算在哪里流失，智能体会根据 CPA 目标评估每个广告系列，提出暂停、两个否定关键词和增加预算的建议，并在右侧撰写支出简报。"
@@ -3249,7 +3264,7 @@ msgid ""
 "Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question. <0>What each one reads</0>"
 msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。<0>了解每个连接器读取的内容</0>"
 
-#: index.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: index.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Free tools"
 msgstr "免费工具"
 
@@ -9889,6 +9904,239 @@ msgid ""
 "Your use remains subject to that provider's own terms, including its acceptable use policy"
 msgstr "你的使用仍受该提供商自身条款的约束，包括其可接受使用政策"
 
+#: tools/break-even-roas-calculator.html
+msgid "0.28 kept per 1.00"
+msgstr "每 1.00 净赚 0.28"
+
+#: tools/break-even-roas-calculator.html
+msgid "2.50× to break even"
+msgstr "2.50× 才能保本"
+
+#: tools/break-even-roas-calculator.html
+msgid "32.00 most per sale"
+msgstr "每单最多 32.00"
+
+#: tools/break-even-roas-calculator.html
+msgid "420 a month"
+msgstr "每月 420"
+
+#: tools/break-even-roas-calculator.html
+msgid "<0>Sale</0><1>Sale − its costs</1>"
+msgstr "<0>单笔收入</0><1>单笔收入 − 成本</1>"
+
+#: tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "Also free"
+msgstr "也是免费的"
+
+#: tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
+msgid ""
+"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and waits for your yes."
+msgstr "找出预算流失的地方。Duct 会根据你的 CPA 目标评估每个广告系列成本，建议暂停、排除负面因素和调整预算，并等待你的批准。"
+
+#: tools/break-even-roas-calculator.html tools/index.html
+msgid "Break-Even ROAS Calculator"
+msgstr "盈亏平衡 ROAS 计算器"
+
+#: tools/break-even-roas-calculator.html
+msgid "Break-Even ROAS Calculator: Free, No Signup"
+msgstr "盈亏平衡 ROAS 计算器：免费，无需注册"
+
+#. meta og:title
+#. meta twitter:title
+#: tools/break-even-roas-calculator.html
+msgid "Break-Even ROAS Calculator: Where Your Ads Stop Losing Money"
+msgstr "盈亏平衡 ROAS 计算器：广告从哪里开始不再亏钱"
+
+#: tools/break-even-roas-calculator.html
+msgid "Break-even ROAS"
+msgstr "盈亏平衡 ROAS"
+
+#. div aria-label
+#: tools/break-even-roas-calculator.html
+msgid "Break-even ROAS calculator"
+msgstr "盈亏平衡 ROAS 计算器"
+
+#: tools/break-even-roas-calculator.html
+msgid "Break-even ROAS calculator. <0>Where your ads stop losing money.</0>"
+msgstr "盈亏平衡 ROAS 计算器。<0>广告从哪里开始不再亏钱。</0>"
+
+#. p aria-label
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Break-even ROAS equals what a sale brings in, divided by what it brings in minus what it costs"
+msgstr "盈亏平衡 ROAS 等于单笔收入，除以单笔收入减去成本后的金额"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Break-even is the floor: the ROAS where ads stop costing you money. Target ROAS is the number you aim for, which has to sit above the floor to leave a profit."
+msgstr "盈亏平衡是底线：到了这个 ROAS，广告不再让你亏钱。目标 ROAS 是你争取达到的数字，它必须高于这条底线，才能留下利润。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Break-even tells you where the line is. It doesn't tell you which ad is under it."
+msgstr "盈亏平衡告诉你这条线在哪里。它不会告诉你哪条广告在线下。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Check the ROAS you have against this line, then see what a click and a customer cost you."
+msgstr "拿你现在的 ROAS 和这条线对比一下，再看看一次点击和一位客户分别要花你多少钱。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Divide what a sale brings in by what is left after its costs. A sale of 80 that costs you 48 leaves 32, and 80 ÷ 32 is 2.50. It is the same as 1 divided by your margin: 1 ÷ 0.40."
+msgstr ""
+"用单笔收入除以扣掉成本后剩下的钱。一单收入 80，成本 48，剩下 32，80 ÷ 32 就是 2.50。这和 1 除以你的利润率是一回事：1 ÷ 0.40。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Duct reads each campaign's spend beside what it brought in, costs it against your target, and proposes the pause or the budget shift. Nothing changes until you approve it."
+msgstr "Duct 把每个广告系列的花费和它带来的收入放在一起看，对照你的目标核算成本，并提出暂停或调整预算的建议。在你批准之前，什么都不会改动。"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid ""
+"Duct reads your ads, analytics and revenue tools, answers that question, and proposes the change. You approve it."
+msgstr "Duct 读取你的广告、分析和收入工具数据，回答这个问题，并提出变更建议。你批准即可。"
+
+#. meta og:description
+#. meta twitter:description
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Enter what one sale brings in and what it costs you. Get the ROAS you need to break even, and the most you can pay in ads for one sale."
+msgstr "输入一单的收入和成本，算出保本所需的 ROAS，以及每单最多能花多少广告费。"
+
+#: tools/break-even-roas-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "Explore related <0>tools</0>"
+msgstr "探索相关 <0>工具</0>"
+
+#: tools/break-even-roas-calculator.html
+msgid "Find my break-even →"
+msgstr "算出我的盈亏平衡点 →"
+
+#. meta description
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Free break-even ROAS calculator. Enter what a sale brings in and what it costs you to see the ROAS where ads stop losing money, and the most to pay per sale."
+msgstr "免费的盈亏平衡 ROAS 计算器。输入一单的收入和成本，看看广告在多高的 ROAS 下不再亏钱，以及每单最多能付多少广告费。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"Free calculator that finds the ROAS at which ads break even from what a sale brings in and what it costs, and the most to pay in ads for one sale."
+msgstr "免费计算器：根据一单的收入和成本，算出广告保本的 ROAS，以及每单最多能付多少广告费。"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+msgid "How Duct works →"
+msgstr "Duct 工作原理 →"
+
+#: tools/break-even-roas-calculator.html
+msgid "How break-even ROAS is calculated"
+msgstr "盈亏平衡 ROAS 怎么算"
+
+#: tools/break-even-roas-calculator.html
+msgid "How do you calculate break-even ROAS?"
+msgstr "盈亏平衡 ROAS 怎么计算？"
+
+#: tools/break-even-roas-calculator.html
+msgid "Is a ROAS of 2 good?"
+msgstr "ROAS 为 2 算好吗？"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+msgid "Is my data sent anywhere?"
+msgstr "我的数据会被发送到别处吗？"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"It depends on your margin. If you keep 40 of every 100 you sell, break-even is 2.50 and a ROAS of 2 loses money. If you keep 60, break-even is 1.67 and a ROAS of 2 makes a little."
+msgstr ""
+"这取决于你的利润率。如果每卖 100 能留下 40，盈亏平衡点是 2.50，ROAS 为 2 就会亏钱。如果能留下 60，盈亏平衡点是 1.67，ROAS 为 2 就能赚一点。"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"It is the return on ad spend at which your ads pay for themselves and nothing more. Above it, each sale from ads leaves money. Below it, each sale loses money, even though revenue is coming in."
+msgstr "它是广告支出回报率的临界点：到了这里，广告刚好赚回自己的成本，没有多余。高于它，广告带来的每一单都有钱赚。低于它，即使有收入进账，每一单也在亏钱。"
+
+#: tools/break-even-roas-calculator.html
+msgid "Monthly ad spend (optional)"
+msgstr "每月广告花费(可选)"
+
+#: tools/break-even-roas-calculator.html
+msgid "Most to pay for a sale"
+msgstr "每单最多可付"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+msgid "No. The math runs in your browser. Nothing is sent or stored."
+msgstr "不会。计算直接在你的浏览器中运行。不会发送或存储任何数据。"
+
+#: tools/break-even-roas-calculator.html
+msgid "One break-even, for the whole account. The question is which ad is under it."
+msgstr "整个账户只有一个盈亏平衡点。问题是哪条广告在它之下。"
+
+#: tools/break-even-roas-calculator.html
+msgid "One order, or one month of a subscription, in your currency"
+msgstr "一笔订单，或一个月的订阅费，以你的货币计"
+
+#: tools/break-even-roas-calculator.html
+msgid "Product, shipping and payment fees. Leave the ads out"
+msgstr "产品、运费和支付手续费。不要算上广告"
+
+#: tools/break-even-roas-calculator.html
+msgid "Questions about break-even ROAS"
+msgstr "关于盈亏平衡 ROAS 的常见问题"
+
+#: tools/break-even-roas-calculator.html
+msgid ""
+"ROAS counts money coming in, not money kept. That is why a ROAS of 2 can still lose money: at these numbers you keep 40 of every 100, so you need 2.50 back to cover 1.00 of ads."
+msgstr ""
+"ROAS 算的是进账的钱，不是留下的钱。所以 ROAS 为 2 也可能亏钱：按这些数字，每 100 你只留下 40，因此每 1.00 广告费要收回 2.50 才能打平。"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html
+msgid "Reset"
+msgstr "重置"
+
+#: tools/break-even-roas-calculator.html
+msgid "Revenue from ads ÷ ad spend. 3.2 means 3.20 back per 1.00 spent"
+msgstr "广告带来的收入 ÷ 广告花费。3.2 表示每花 1.00 收回 3.20"
+
+#: tools/break-even-roas-calculator.html
+msgid "Sale − its costs"
+msgstr "单笔收入 − 成本"
+
+#. p aria-label
+#: tools/break-even-roas-calculator.html
+msgid "The most to pay for a sale equals what it brings in minus what it costs"
+msgstr "每单最多可付的广告费等于单笔收入减去成本"
+
+#: tools/break-even-roas-calculator.html
+msgid "To see what the ads make or lose in a month"
+msgstr "用来看广告每月赚多少或亏多少"
+
+#: tools/break-even-roas-calculator.html
+msgid "What is break-even ROAS?"
+msgstr "什么是盈亏平衡 ROAS？"
+
+#: tools/break-even-roas-calculator.html
+msgid "What is the difference between break-even ROAS and target ROAS?"
+msgstr "盈亏平衡 ROAS 和目标 ROAS 有什么区别？"
+
+#: tools/break-even-roas-calculator.html
+msgid "What one sale brings in"
+msgstr "一单的收入"
+
+#: tools/break-even-roas-calculator.html
+msgid "What that sale costs you"
+msgstr "这一单的成本"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html
+msgid "What this means"
+msgstr "这意味着什么"
+
+#: tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
+msgid "With the example numbers"
+msgstr "使用示例数值"
+
+#: tools/break-even-roas-calculator.html
+msgid "Your ROAS today (optional)"
+msgstr "你目前的 ROAS(可选)"
+
 #: tools/cac-ltv-calculator.html
 msgid "4,320 LTV"
 msgstr "4,320 LTV"
@@ -10012,11 +10260,6 @@ msgstr "计算 →"
 msgid "Can I work out LTV from churn?"
 msgstr "我能根据流失率计算 LTV 吗？"
 
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid ""
-"Duct reads your ads, analytics and revenue tools, answers that question, and proposes the change. You approve it."
-msgstr "Duct 读取你的广告、分析和收入工具数据，回答这个问题，并提出变更建议。你批准即可。"
-
 #: tools/cac-ltv-calculator.html
 msgid ""
 "Everything you spent to win those customers in the same period: ad spend, tools, agency fees, and the salaries of the people doing sales and marketing."
@@ -10052,17 +10295,9 @@ msgstr "毛利率 % <0>(可选)</0>"
 msgid "How CAC and LTV are calculated"
 msgstr "如何计算 CAC 和 LTV"
 
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "How Duct works →"
-msgstr "Duct 工作原理 →"
-
 #: tools/cac-ltv-calculator.html
 msgid "How long a typical customer stays — use 1 ÷ churn rate if unsure"
 msgstr "典型客户的留存时长——如果不确定，请使用 1 ÷ 流失率"
-
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
-msgid "Is my data sent anywhere?"
-msgstr "我的数据会被发送到别处吗？"
 
 #. p aria-label
 #: tools/cac-ltv-calculator.html
@@ -10094,10 +10329,6 @@ msgstr "每月新客户数"
 msgid "More free calculators"
 msgstr "更多免费计算器"
 
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
-msgid "No. The math runs in your browser. Nothing is sent or stored."
-msgstr "不会。计算直接在你的浏览器中运行。不会发送或存储任何数据。"
-
 #: tools/cac-ltv-calculator.html
 msgid "Number of new customers acquired this month"
 msgstr "本月获取的新客户数量"
@@ -10115,10 +10346,6 @@ msgstr "按月计算的回报周期等于 CAC 除以（每客户每月收入乘�
 #: tools/cac-ltv-calculator.html
 msgid "Questions about CAC and LTV"
 msgstr "关于 CAC 和 LTV 的常见问题"
-
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html
-msgid "Reset"
-msgstr "重置"
 
 #: tools/cac-ltv-calculator.html
 msgid ""
@@ -10158,17 +10385,9 @@ msgstr "CAC 包含哪些内容？"
 msgid "What good looks like"
 msgstr "优秀标准"
 
-#: tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html
-msgid "What this means"
-msgstr "这意味着什么"
-
 #: tools/cac-ltv-calculator.html
 msgid "Why does payback ask for gross margin?"
 msgstr "为什么计算回收期需要毛利率？"
-
-#: tools/cac-ltv-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/mrr-growth-calculator.html tools/saas-metrics-calculator.html
-msgid "With the example numbers"
-msgstr "使用示例数值"
 
 #: tools/cac-ltv-calculator.html
 msgid ""
@@ -10183,15 +10402,6 @@ msgstr "你的结果"
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "<0></0> Free tool · No signup required"
 msgstr "<0></0> 免费工具 · 无需注册"
-
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "Also free"
-msgstr "也是免费的"
-
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html
-msgid ""
-"Ask where the budget leaks. Duct costs every campaign against your CPA target, proposes the pause, the negatives and the budget shift, and waits for your yes."
-msgstr "找出预算流失的地方。Duct 会根据你的 CPA 目标评估每个广告系列成本，建议暂停、排除负面因素和调整预算，并等待你的批准。"
 
 #: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html
 msgid "Budget Cap (optional)"
@@ -10240,10 +10450,6 @@ msgstr "转化次数"
 msgid ""
 "Duct reads CPA beside click quality, close rate and revenue by campaign, says which campaigns to cut and which to scale, and waits for your yes."
 msgstr "Duct 会读取 CPA 以及广告系列的点击质量、成交率和收入，告诉你哪些广告系列该削减，哪些该扩大，并等待你的确认。"
-
-#: tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/marketing-roi-calculator.html tools/roas-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
-msgid "Explore related <0>tools</0>"
-msgstr "探索相关 <0>工具</0>"
 
 #. meta description
 #: tools/cpa-calculator.html
@@ -10801,6 +11007,391 @@ msgstr "什么算作一次互动？"
 msgid "What is a good engagement rate?"
 msgstr "什么是好的互动率？"
 
+#: tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html
+msgid "1,000 clicks"
+msgstr "1,000 次点击"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "1.00 a click"
+msgstr "每次点击 1.00"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "20 customers"
+msgstr "20 位客户"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "50.00 a customer"
+msgstr "每位客户 50.00"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "83,333 views"
+msgstr "83,333 次展示"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "<0><1>Budget</1><2>CPM</2></0><3>×</3>1,000"
+msgstr "<0><1>预算</1><2>CPM</2></0><3>×</3>1,000"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "<0>Budget</0><1>Views × click rate × conversion rate</1>"
+msgstr "<0>预算</0><1>展示次数 × 点击率 × 转化率</1>"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Because most clicks do not buy. At 1.00 a click and 2 customers in every 100 clicks, each customer costs 50.00. A small change in that 2% moves the cost more than a cheaper click does."
+msgstr ""
+"因为大多数点击不会下单。每次点击 1.00，每 100 次点击带来 2 位客户，每位客户的成本就是 50.00。这个 2% 稍有变化，对成本的影响比点击便宜一点要大。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Check the same budget in CPM and CPC terms, then the ROAS where it pays for itself."
+msgstr "用 CPM 和 CPC 再核对一遍同一笔预算，然后看看它在多高的 ROAS 下能回本。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Clicks that become customers, % (optional)"
+msgstr "点击转化为客户的比例，%(可选)"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Cost per 1,000 views (CPM)"
+msgstr "每 1,000 次展示费用（CPM）"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Cost per customer"
+msgstr "每位客户成本"
+
+#. p aria-label
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Cost per customer equals budget divided by views times click rate times conversion rate"
+msgstr "每位客户成本等于预算除以展示次数、点击率和转化率的乘积"
+
+#: tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html
+msgid "Customers ÷ clicks × 100. Not sure? Try 1, then 2, then 5"
+msgstr "客户数 ÷ 点击次数 × 100。不确定？依次试试 1、2、5"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Does this work for Instagram ads?"
+msgstr "这也适用于 Instagram 广告吗？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Duct reads Meta Ads beside your analytics and revenue, recounts the purchases, and proposes where the budget is worth spending. You approve it."
+msgstr "Duct 把 Meta Ads 和你的分析数据、收入放在一起看，重新核对购买数，并建议预算花在哪里才值得。由你批准。"
+
+#: tools/facebook-ads-cost-calculator.html tools/index.html
+msgid "Facebook Ads Cost Calculator"
+msgstr "Facebook 广告费用计算器"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook Ads Cost Calculator: Cost per Customer"
+msgstr "Facebook 广告费用计算器：每位客户成本"
+
+#. meta og:title
+#. meta twitter:title
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook Ads Cost Calculator: What a Customer Will Cost You"
+msgstr "Facebook 广告费用计算器：获得一位客户要花多少钱"
+
+#. div aria-label
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook ads cost calculator"
+msgstr "Facebook 广告费用计算器"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Facebook ads cost calculator. <0>What a customer will cost you.</0>"
+msgstr "Facebook 广告费用计算器。<0>获得一位客户要花多少钱。</0>"
+
+#. meta description
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Free Facebook ads cost calculator. From a monthly budget, your CPM and click rate, see the views, clicks and customers it buys and what each costs."
+msgstr "免费的 Facebook 广告费用计算器。根据每月预算、你的 CPM 和点击率，看看这笔钱能买到多少展示、点击和客户，以及每一项的成本。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Free calculator that carries your own budget, CPM, click rate and conversion rate through to the views, clicks and customers Facebook ads buy."
+msgstr "免费计算器：用你自己的预算、CPM、点击率和转化率，一步步推算出 Facebook 广告能买到的展示、点击和客户。"
+
+#. meta og:description
+#. meta twitter:description
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"From a monthly budget, your CPM and click rate, see the views, clicks and customers your Facebook ads buy and what each one costs."
+msgstr "根据每月预算、你的 CPM 和点击率，看看你的 Facebook 广告能买到多少展示、点击和客户，以及每一项的成本。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"From a monthly budget, your CPM and your click rate: the views, clicks and customers it buys, and what each one costs. Works for Instagram too."
+msgstr "根据每月预算、你的 CPM 和点击率，算出它能买到的展示、点击和客户，以及每一项的成本。也适用于 Instagram。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "How Facebook ad cost is calculated"
+msgstr "Facebook 广告费用怎么算"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "How is Facebook ad cost calculated?"
+msgstr "Facebook 广告费用是怎么计算的？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "How much do Facebook ads cost?"
+msgstr "Facebook 广告要花多少钱？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Link clicks ÷ impressions × 100"
+msgstr "链接点击次数 ÷ 展示次数 × 100"
+
+#: tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html
+msgid "Monthly budget"
+msgstr "每月预算"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "One cost per customer, on paper. The question is whether Stripe agrees."
+msgstr "纸面上算出了每位客户成本。问题是 Stripe 里的数字能否对得上。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Questions about Facebook ad costs"
+msgstr "关于 Facebook 广告费用的常见问题"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "See what it buys →"
+msgstr "看看能买到什么 →"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Start from the budget. Divide it by your CPM and multiply by 1,000 for views. Multiply views by your click rate for clicks, and clicks by your conversion rate for customers. Budget divided by customers is what each one costs."
+msgstr ""
+"从预算开始。用预算除以你的 CPM，再乘以 1,000，得到展示次数。展示次数乘以点击率得到点击次数，点击次数乘以转化率得到客户数。预算除以客户数，就是每位客户的成本。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Take CPM and click rate from the same campaigns and the same dates. Ads Manager counts a view each time an ad is shown, so 83,333 views is fewer than 83,333 people."
+msgstr "CPM 和点击率要取自同一批广告系列、同一段日期。广告管理工具每展示一次广告就记一次展示，所以 83,333 次展示覆盖的人数不到 83,333 人。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "The CPM column in Ads Manager"
+msgstr "广告管理工具中的 CPM 列"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"There is no fixed price. Meta runs an auction, so you pay what it takes to be shown to the audience you chose, and that changes with the audience, the season and how well the ad does. Your own CPM in Ads Manager is the number to plan with."
+msgstr ""
+"没有固定价格。Meta 采用竞价机制，你要出到足够的价，广告才能展示给你选定的受众，而这个价格会随受众、季节和广告效果而变化。做规划时，要用你自己在广告管理工具里的 CPM。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"This is what the ads should cost. It doesn't tell you what they did cost, per customer who paid."
+msgstr "这是广告理应花费的成本。它不会告诉你，按每位真正付款的客户算，广告实际花了多少。"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Viewers who click, % (CTR)"
+msgstr "看到广告后点击的比例，%（CTR）"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Views"
+msgstr "展示次数"
+
+#. p aria-label
+#: tools/facebook-ads-cost-calculator.html
+msgid "Views equals budget divided by CPM, times 1,000"
+msgstr "展示次数等于预算除以 CPM，再乘以 1,000"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "What you plan to spend on Facebook and Instagram ads, in your currency"
+msgstr "你计划在 Facebook 和 Instagram 广告上花的钱，以你的货币计"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid "Why is my cost per customer so much higher than my cost per click?"
+msgstr "为什么我的每位客户成本比每次点击成本高这么多？"
+
+#: tools/facebook-ads-cost-calculator.html
+msgid ""
+"Yes. Instagram and Facebook ads are bought in the same Ads Manager and report the same CPM and CTR columns, so the same math applies to either, or to both together."
+msgstr ""
+"适用。Instagram 和 Facebook 广告在同一个广告管理工具里购买，报告的 CPM 和 CTR 列也一样，所以同样的算法适用于其中任何一个，也适用于两者合计。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "125.00 a customer"
+msgstr "每位客户 125.00"
+
+#: tools/google-ads-budget-calculator.html
+msgid "2,500 a month"
+msgstr "每月 2,500"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"30.4 is the average number of days in a month, and it is Google's own number: Google Ads will not bill a campaign more than 30.4 times its daily budget in a month. On a busy day it can spend up to twice the daily budget. Both rules are in Google's help page <0>About spending limits</0>."
+msgstr ""
+"30.4 是一个月的平均天数，也是 Google 自己用的数字：Google Ads 在一个月内向一个广告系列收取的费用，不会超过其每日预算的 30.4 倍。在流量多的日子，它最多可以花到每日预算的两倍。这两条规则都写在 Google 的帮助页面“<0>关于支出限额</0>”中。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "82.24 a day"
+msgstr "每天 82.24"
+
+#: tools/google-ads-budget-calculator.html
+msgid "<0><1>Customers</1><2>Conversion rate</2></0><3>×</3>Cost per click"
+msgstr "<0><1>客户数</1><2>转化率</2></0><3>×</3>每次点击成本"
+
+#: tools/google-ads-budget-calculator.html
+msgid "<0>Monthly budget</0><1>30.4</1>"
+msgstr "<0>每月预算</0><1>30.4</1>"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"A budget tells you what to spend. It doesn't tell you which ad is spending it on nobody."
+msgstr "预算告诉你该花多少。它不会告诉你哪条广告在白白烧钱。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "A budget, once. The question is which ads earn their share of it."
+msgstr "预算定一次就好。问题是哪些广告配得上分到的那一份。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "A first order, or the months a subscriber usually stays"
+msgstr "首单金额，或一位订阅用户在通常的留存月数里付的钱"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Check what a click and a customer cost you today, then the ROAS where the budget pays for itself."
+msgstr "看看你现在一次点击和一位客户的成本，再看看这笔预算在多高的 ROAS 下能回本。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Clicks that become customers, %"
+msgstr "点击转化为客户的比例，%"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Cost per click"
+msgstr "每次点击成本"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Daily budget"
+msgstr "每日预算"
+
+#. p aria-label
+#: tools/google-ads-budget-calculator.html
+msgid "Daily budget equals monthly budget divided by 30.4"
+msgstr "每日预算等于每月预算除以 30.4"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Divide by 30.4. Google Ads asks for an average daily budget and bills at most 30.4 times it in a month, so 2,500 a month is 82.24 a day."
+msgstr "除以 30.4。Google Ads 要你设置平均每日预算，一个月最多收取它的 30.4 倍，所以每月 2,500 就是每天 82.24。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Duct reads your Google Ads beside your analytics and revenue, costs every campaign against what it brought, and proposes the pause or the budget shift. You approve it."
+msgstr "Duct 把你的 Google Ads 和分析数据、收入放在一起看，对照每个广告系列带来的收入核算成本，并提出暂停或调整预算的建议。由你批准。"
+
+#. meta description
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Free Google Ads budget calculator. Work back from the customers you want to the monthly and daily budget that gets them, and what each customer costs you."
+msgstr "免费的 Google Ads 预算计算器。从你想要的客户数倒推，算出所需的每月和每日预算，以及每位客户的成本。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Free calculator that turns a monthly customer goal into a Google Ads monthly and daily budget, using Google's own rules on daily spend."
+msgstr "免费计算器：按照 Google 自己的每日支出规则，把每月客户目标换算成 Google Ads 的每月和每日预算。"
+
+#: tools/google-ads-budget-calculator.html tools/index.html
+msgid "Google Ads Budget Calculator"
+msgstr "Google Ads 预算计算器"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads Budget Calculator: Monthly and Daily"
+msgstr "Google Ads 预算计算器：每月与每日"
+
+#. meta og:title
+#. meta twitter:title
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads Budget Calculator: What Your Goal Will Cost"
+msgstr "Google Ads 预算计算器：实现目标要花多少钱"
+
+#. div aria-label
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads budget calculator"
+msgstr "Google Ads 预算计算器"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Google Ads budget calculator. <0>What your goal will cost.</0>"
+msgstr "Google Ads 预算计算器。<0>实现目标要花多少钱。</0>"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Google Ads can spend up to twice your daily budget on a day with more searches and less on a quiet day. Over the month it will not bill more than 30.4 times the daily budget."
+msgstr ""
+"在搜索量多的日子，Google Ads 最多可以花到你每日预算的两倍；在冷清的日子则花得少一些。整个月下来，它收取的费用不会超过每日预算的 30.4 倍。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "How do I turn a monthly budget into a daily budget?"
+msgstr "如何把每月预算换算成每日预算？"
+
+#: tools/google-ads-budget-calculator.html
+msgid "How much should I spend on Google Ads?"
+msgstr "我应该在 Google Ads 上花多少钱？"
+
+#: tools/google-ads-budget-calculator.html
+msgid "How the budget is calculated"
+msgstr "预算怎么算"
+
+#. p aria-label
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Monthly budget equals customers divided by conversion rate, times cost per click"
+msgstr "每月预算等于客户数除以转化率，再乘以每次点击成本"
+
+#: tools/google-ads-budget-calculator.html
+msgid "New customers you want a month"
+msgstr "你每月想要的新客户数"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Questions about a Google Ads budget"
+msgstr "关于 Google Ads 预算的常见问题"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Run the numbers three times, at 1%, 2% and 5%. The spread between them is your risk. Once the ads have run for a month, replace the guess with customers divided by clicks."
+msgstr "分别按 1%、2% 和 5% 算三次。三者之间的差距就是你的风险。广告跑满一个月后，用客户数除以点击次数，替换掉这个估计值。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Sales, sign-ups or bookings: whatever you count as a win"
+msgstr "销售、注册或预约：任何你算作成果的行动"
+
+#: tools/google-ads-budget-calculator.html
+msgid "What if I don't know my conversion rate?"
+msgstr "如果我不知道自己的转化率怎么办？"
+
+#: tools/google-ads-budget-calculator.html
+msgid "What one customer is worth (optional)"
+msgstr "一位客户的价值(可选)"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Why did Google spend more than my daily budget?"
+msgstr "为什么 Google 花的钱超过了我的每日预算？"
+
+#. meta og:description
+#. meta twitter:description
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Work back from the customers you want to the monthly and daily Google Ads budget that gets them, and what each customer costs you."
+msgstr "从你想要的客户数倒推，算出实现目标所需的 Google Ads 每月和每日预算，以及每位客户的成本。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Work back from the customers you want to the monthly and daily budget that gets them, and what each customer costs."
+msgstr "从你想要的客户数倒推，算出所需的每月和每日预算，以及每位客户的成本。"
+
+#: tools/google-ads-budget-calculator.html
+msgid ""
+"Work back from the result. Decide how many customers you want, divide by the share of clicks that become customers, and multiply by your cost per click. 20 customers at a 2% rate and 2.50 a click is 2,500 a month."
+msgstr ""
+"从结果倒推。先定下你想要多少客户，除以点击转化为客户的比例，再乘以你的每次点击成本。按 2% 的转化率、每次点击 2.50 计算，20 位客户需要每月 2,500。"
+
+#: tools/google-ads-budget-calculator.html
+msgid "Work out my budget →"
+msgstr "算出我的预算 →"
+
+#: tools/google-ads-budget-calculator.html
+msgid "“Avg. CPC” in Google Ads. No account yet? Keyword Planner estimates it"
+msgstr "Google Ads 中的“平均每次点击费用”（Avg. CPC）。还没有账户？可以用关键字规划师估算"
+
 #: tools/index.html
 msgid "A weekly report structure for your role and your stack, one slot per tool."
 msgstr "针对你的角色和技术栈的每周报告结构，每个工具一个位置。"
@@ -10970,6 +11561,11 @@ msgid ""
 msgstr "同一开发者。一个工具用你输入的数字回答一个问题。Duct 则每次都用你工具中的数字回答问题，并提出要更改的内容。"
 
 #: tools/index.html
+msgid ""
+"The ROAS where your ads stop losing money, and the most you can pay in ads for one sale."
+msgstr "广告不再亏钱的 ROAS，以及每单最多能付多少广告费。"
+
+#: tools/index.html
 msgid "Tracking, social & reporting"
 msgstr "追踪、社交与报告"
 
@@ -10985,6 +11581,16 @@ msgstr "每周营销简报生成器"
 #: tools/index.html
 msgid "Will you store my inputs?"
 msgstr "你会存储我的输入吗？"
+
+#: tools/index.html
+msgid ""
+"Work back from the customers you want to the monthly and daily Google Ads budget."
+msgstr "从你想要的客户数倒推出 Google Ads 每月和每日预算。"
+
+#: tools/index.html
+msgid ""
+"Your budget, CPM and click rate carried through to clicks, customers and what each costs."
+msgstr "用你的预算、CPM 和点击率推算出点击、客户，以及每一项的成本。"
 
 #: tools/marketing-roi-calculator.html tools/roas-calculator.html
 msgid "Attributed Revenue"
