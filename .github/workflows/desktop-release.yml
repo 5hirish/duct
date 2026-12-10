@@ -141,10 +141,20 @@ jobs:
   # the public changelog sat two releases behind the installer the download page
   # was handing out. Asking here costs ten seconds and happens before three
   # platforms build, so the fix is to write the section and push again.
+  #
+  # The second question is whether there is anything to release. A change under
+  # desktop/ that keeps the version (a test, a dependency bump) is normal: it
+  # ships with the next version. It used to build all three platforms and then
+  # fail at the end, and Railway waits on every check of a commit, so the red
+  # run also skipped the backend deploy: #731 and #735 both merged and neither
+  # reached production until a later push (2026-12-10). Now the builds are
+  # skipped, the run stays green, and a warning on it names the version to bump.
   preflight:
     name: release notes exist
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      build: ${{ steps.published.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -154,12 +164,34 @@ jobs:
           VERSION="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
           python3 scripts/check_changelog_sync.py --version "$VERSION"
 
+      # Only a finished release counts. A draft is what a publish that died
+      # halfway leaves behind: that builds, and the publish job refuses it.
+      - name: Skip the builds when this version is already out
+        id: published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OVERWRITE: ${{ inputs.allow_overwrite }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          TAG="desktop-v$VERSION"
+          DRAFT="$(gh release view "$TAG" --json isDraft --jq .isDraft || echo none)"
+          if [ "$DRAFT" = false ] && [ "$OVERWRITE" != true ]; then
+            NOTE="$TAG is already out, so nothing was built. To ship this change, bump the version in tauri.conf.json and Cargo.toml."
+            echo "::warning title=No desktop release::$NOTE"
+            echo "$NOTE" >> "$GITHUB_STEP_SUMMARY"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # ---------------------------------------------------------------------------
   # macOS — Developer ID, notarized, DMG
   # ---------------------------------------------------------------------------
   macos:
     name: macOS (Developer ID DMG)
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -313,6 +345,7 @@ jobs:
   linux:
     name: Linux ${{ matrix.arch }} (deb + AppImage)
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     strategy:
       matrix:
         include:
@@ -399,6 +432,7 @@ jobs:
   windows:
     name: Windows (NSIS)
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -499,10 +533,11 @@ jobs:
       # binary, and no installed copy updates because the version string never
       # moved. Two people who both "downloaded 0.4.0" would have different apps.
       #
-      # Failing loudly is the point — the fix is a version bump, and skipping
-      # quietly would train everyone to ignore a green run that published
-      # nothing. The escape hatch is a `workflow_dispatch` input rather than an
-      # env flag, so overwriting a public release is a deliberate click.
+      # Preflight already skips a version that is out, so reaching this means the
+      # release appeared while the platforms built, or a draft was left behind.
+      # Both need a person, so it fails. The escape hatch is a
+      # `workflow_dispatch` input rather than an env flag, so overwriting a
+      # public release is a deliberate click.
       - name: Refuse to overwrite a published version
         if: inputs.allow_overwrite != true
         env:
