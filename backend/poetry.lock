@@ -389,18 +389,18 @@ lxml = ["lxml"]
 
 [[package]]
 name = "boto3"
-version = "1.44.19"
+version = "1.44.20"
 description = "The AWS SDK for Python (Boto3)"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "boto3-1.44.19-py3-none-any.whl", hash = "sha256:44a0df026f03730a3b075c0aa21262d2d8361d1457d6d9c86a038548f7e4b537"},
-    {file = "boto3-1.44.19.tar.gz", hash = "sha256:34e1d0fd923c25435c95131e9c2da4bef1c937d2fe2655d59f200601ab53f3fd"},
+    {file = "boto3-1.44.20-py3-none-any.whl", hash = "sha256:265f2d884f19486b4f809183a9d8a495b4f0559b4274bbc05b34466acea50274"},
+    {file = "boto3-1.44.20.tar.gz", hash = "sha256:9260343800506e8b75026cc2f247f1197bbb47784733eb95f08d1a9bd640c0c2"},
 ]
 
 [package.dependencies]
-botocore = ">=1.44.19,<1.45.0"
+botocore = ">=1.44.20,<1.45.0"
 jmespath = ">=0.7.1,<2.0.0"
 s3transfer = ">=0.19.0,<0.20.0"
 
@@ -4163,14 +4163,14 @@ testing = ["coverage", "pytest", "pytest-benchmark"]
 
 [[package]]
 name = "posthog"
-version = "8.14.0"
+version = "8.14.1"
 description = "Integrate PostHog into any python application."
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "posthog-8.14.0-py3-none-any.whl", hash = "sha256:f018383e1810975921b01d1dc2d92c659f59dd5e4b7bc0fdc9076be317ad3e73"},
-    {file = "posthog-8.14.0.tar.gz", hash = "sha256:ce0b5913a5a6b5a60ee1f9e17f7f2f3d26d846268e611280cd09410817d3865f"},
+    {file = "posthog-8.14.1-py3-none-any.whl", hash = "sha256:5a5476a6c942c30f468e6f88b661e9519de1b6457642523159bcbb5a9250be01"},
+    {file = "posthog-8.14.1.tar.gz", hash = "sha256:1f6e9a5e1797af2959b9e78f5d7bcb6014109e83e23eb0bb7b47764e8f1fecce"},
 ]
 
 [package.dependencies]
@@ -6340,14 +6340,14 @@ files = [
 
 [[package]]
 name = "uvicorn"
-version = "0.55.0"
+version = "0.56.0"
 description = "The lightning-fast ASGI server."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d"},
-    {file = "uvicorn-0.55.0.tar.gz", hash = "sha256:b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c"},
+    {file = "uvicorn-0.56.0-py3-none-any.whl", hash = "sha256:978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d"},
+    {file = "uvicorn-0.56.0.tar.gz", hash = "sha256:060a22a20146effda0dc29a84b500504a5645f357b796f2e53c075b39c3ca440"},
 ]
 
 [package.dependencies]
@@ -7130,4 +7130,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "a8fdc20b694e9902564882a835d88cc21aa22e5e6a69894c4223842eeed2f3ff"
+content-hash = "f87409e697d485c82763d965e2d2c678424ebf486ba3aff07671e55cbf5ce489"

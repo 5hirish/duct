@@ -20,7 +20,7 @@ packages = [
 
 [tool.poetry.dependencies]
 fastapi = "^0.165"
-uvicorn = {version = "^0.55", extras = ["standard"]}
+uvicorn = {version = "^0.56", extras = ["standard"]}
 # Starlette's form parser. FastAPI needs it at *import* time for any route
 # declaring Form()/File() — routes/content.py:/content/uploads does — so an
 # app missing it does not degrade, it fails to boot. It was only ever present
@@ -69,7 +69,7 @@ sqlmodel = "^0.0.50"
 alembic = "^1.20"
 psycopg = {version = "^3.3", extras = ["binary"]}
 # Server analytics, request context, and automatic exception capture for FastAPI.
-posthog = ">=8.14.0"
+posthog = ">=8.14.1"
 dlt = "^1.33.0"
 selectolax = ">=1.0.2"
 extruct = ">=0.16"
