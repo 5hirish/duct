@@ -254,6 +254,35 @@ def coverage(available_entities: set[str] | list[str]) -> Coverage:
     return Coverage(runnable=runnable, skipped=skipped)
 
 
+def coverage_block(available_entities: set[str] | list[str]) -> str:
+    """The ``<coverage>`` block a verifier's task carries: which checks this
+    project's sources can answer, and the gap line for each one they cannot.
+
+    The verifier used to find this out by fetching: twelve checks, most of
+    them against sources the project never connected, each a tool call that
+    came back ``not_connected``. On a project with GA4 and Search Console that
+    was 70 seconds to learn what the connections table already said. Per
+    project, so it goes in the task (the verifier's user turn), never in its
+    system prompt.
+    """
+    split = coverage(available_entities)
+    lines = [
+        "<coverage>",
+        "Worked out by Duct from this project's connections before you started.",
+        "",
+        "Checks its sources can answer. Fetch for these only, and only those that bear on the question:",
+        *(f"- {c.title} (reads {', '.join(c.requires)})" for c in split.runnable),
+        *([] if split.runnable else ["- none"]),
+        "",
+        "Checks no connected source can answer. Do not fetch for them. Where one bears on "
+        "the question, report its line as written:",
+        *(f'- {c.title}: "{c.if_skipped}"' for c in split.skipped),
+        *([] if split.skipped else ["- none"]),
+        "</coverage>",
+    ]
+    return "\n".join(lines)
+
+
 def all_checks_block() -> str:
     """The whole library, rendered for a system prompt.
 

@@ -183,6 +183,28 @@ def test_a_proposal_waits_for_the_person_even_on_an_assisted_project(env, fake_e
     assert (row.project_id, row.status) == (acme.id, "proposed")
 
 
+def test_a_proposal_nobody_could_approve_goes_back_to_the_agent_and_stores_nothing(env, fake_executor, monkeypatch):
+    spec, _applied = fake_executor
+    broken = ExecutorSpec(
+        op_type=spec.op_type, connector_type=spec.connector_type, label="fake",
+        preview=lambda change, creds: {"error": "customer_id is required"},
+        apply=spec.apply, rollback=spec.rollback,
+    )
+    monkeypatch.setitem(EXECUTOR_REGISTRY, spec.op_type, broken)
+    ana = env.user("ana@acme.example")
+    acme = env.project(ana)
+    message = _error(env.call(env.token(ana), "propose_change_set", {
+        "project_id": str(acme.id), "connector_type": spec.connector_type, "account_id": "1",
+        "title": "Add one", "context": "Because", "changes": [_change(spec)],
+    }))
+    # The outside agent has only words to go on: which change, why, what next.
+    assert "Add one" in message and "customer_id is required" in message and "propose again" in message
+    stored = env.session.execute(
+        select(ExecutionChangeSet).where(ExecutionChangeSet.project_id == acme.id)
+    ).scalars().all()
+    assert stored == [], "a set no click could approve is never a row waiting on the person"
+
+
 def test_a_strangers_change_set_reads_like_a_made_up_one(env):
     ana, bo = env.user("ana@acme.example"), env.user("bo@else.example")
     theirs = ExecutionChangeSet(

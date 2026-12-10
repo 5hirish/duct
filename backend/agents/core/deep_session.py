@@ -68,6 +68,8 @@ from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
 from agents.core.checkpoint import get_checkpointer
+from agents.core.decisions import NEWS_WAKE, WAKE_FOR_DECISION, take_decision_notice
+from agents.core.deferred_tools import LOAD_TOOLS
 from agents.core.device import FOLDERS_ROOT
 from agents.core.errors import ErrorCode, classify_error, error_payload, is_retryable, safe_excerpt
 from agents.core.events import AgentEvent, AgentStep, StepStatus
@@ -137,7 +139,10 @@ RECURSION_SLACK = 20
 # Tools whose results the context pruner must never clear. A cleared
 # AskUserQuestion answer reads as the user never having replied, and the
 # agent asks again.
-NEVER_PRUNED = ("AskUserQuestion",)
+# And LoadTools' result is the guidance for a tool set the chat is still
+# holding (agents/core/deferred_tools.py): cleared, the tools stay and the
+# rules for using them go.
+NEVER_PRUNED = ("AskUserQuestion", LOAD_TOOLS)
 
 
 @dataclass(frozen=True)
@@ -318,6 +323,7 @@ def build_deep_session_agent(
     identity: str = "",
     provider: Provider | None = None,
     device: Any = None,
+    middleware: list[Any] | None = None,
 ) -> Any:
     """One deep agent, assembled the way every Duct session needs it.
 
@@ -339,6 +345,11 @@ def build_deep_session_agent(
     run resolves to a tier that can actually serve. A runner that injected its
     own model passes neither: there is no credential of ours to attribute the
     limit to.
+
+    ``middleware`` is what one runner adds for itself, built by this layer's
+    factories (``task_brief_middleware``, ``deferred_tools``): a runner names
+    what it wants and never imports the framework. It goes outermost, so what
+    it changes about a model call holds for every retry and fallback inside.
     """
     # One backend for the whole agent. `create_deep_agent` defaults to its
     # own StateBackend when none is passed, which left the first runner with
@@ -361,6 +372,7 @@ def build_deep_session_agent(
         middleware=[
             # Planning is opt-in since deepagents 0.7, and per runner here —
             # see the docstring for which agent wants it and why.
+            *(middleware or []),
             *([TodoListMiddleware()] if planning else []),
             # Explicit rather than default, to drop the shell tool — see
             # FILESYSTEM_TOOLS.
@@ -472,6 +484,55 @@ class ToolCallBinder(AgentMiddleware):
     async def awrap_tool_call(self, request, handler):
         with executing_tool_call(_tool_call_id(request)):
             return await handler(request)
+
+
+class _TaskBrief(AgentMiddleware):
+    """Adds to the task one named sub-agent is handed (``task_brief_middleware``)."""
+
+    def __init__(self, subagent: str, brief: Callable[[], Awaitable[str]]) -> None:
+        super().__init__()
+        self._subagent = subagent
+        self._brief = brief
+
+    def wrap_tool_call(self, request, handler):
+        # The brief is read off the event loop's database path; a graph driven
+        # synchronously (nothing in Duct is) dispatches the task as written.
+        return handler(request)
+
+    async def awrap_tool_call(self, request, handler):
+        return await handler(await self._briefed(request))
+
+    async def _briefed(self, request: Any) -> Any:
+        try:
+            call = request.tool_call
+            args = dict(call.get("args") or {})
+            if call.get("name") != TASK_TOOL or args.get(TASK_SUBAGENT_ARG) != self._subagent:
+                return request
+            extra = (await self._brief()).strip()
+            if not extra:
+                return request
+            args[TASK_DESCRIPTION_ARG] = f"{args.get(TASK_DESCRIPTION_ARG) or ''}\n\n{extra}".strip()
+            return request.override(tool_call={**call, "args": args})
+        except Exception:  # noqa: BLE001 — the task still runs as the model wrote it
+            logger.warning("deep_session: could not brief the %s sub-agent", self._subagent, exc_info=True)
+            return request
+
+
+def task_brief_middleware(subagent: str, brief: Callable[[], Awaitable[str]]) -> Any:
+    """Append what ``brief()`` returns to every task dispatched to ``subagent``.
+
+    A sub-agent's system prompt is one cached string for every customer, and
+    its user turn is whatever the lead model wrote. Per-project facts the
+    server already holds (which sources a project has, for the verifier) had
+    no way in but the lead model's memory of them, so the sub-agent spent tool
+    calls rediscovering them. This is the same rule the lead's turn follows:
+    per-project text rides in the user turn, and code writes it.
+
+    The addition reaches the sub-agent only: the thread keeps the call as the
+    model made it. ``brief`` runs at dispatch, so it reads the project as it
+    is then; empty or failing, the task goes as written.
+    """
+    return _TaskBrief(subagent, brief)
 
 
 def _tool_call_id(request: Any) -> str:
@@ -636,6 +697,7 @@ def recorder_tool_hooks(recorder: Any) -> tuple[Callable, Callable]:
 # deepagents' sub-agent dispatch tool and the argument naming which one.
 TASK_TOOL = "task"
 TASK_SUBAGENT_ARG = "subagent_type"
+TASK_DESCRIPTION_ARG = "description"
 _DISPATCH_SUMMARY_CHARS = 160
 _DISPATCH_RESULT_CHARS = 240
 
@@ -838,17 +900,21 @@ class DeepSession:
     async def _leftover_steers(self, pauses: Pauses) -> Pauses:
         """A message that arrived after the turn's last model call never met
         the steer middleware. It becomes the next turn now, not a surprise at
-        the top of whatever the user asks next."""
+        the top of whatever the user asks next. So does an approval: people
+        click a card while the agent is still writing the sentence under it."""
         while not pauses and self.session is not None:
             items = drain_steers(self.session.steer_queue)
-            if not items:
+            wake = self.session.decision_news == NEWS_WAKE
+            news = await take_decision_notice(self.session) if wake else ""
+            if not items and not news:
                 return pauses
             for _, client_id in items:
                 if client_id:
                     await self.emit({"event": AgentEvent.USER_INPUT_CONSUMED, "client_message_id": client_id})
-            content = merge_chat_contents([chat_message_content(item) for item, _ in items])
+            content = merge_chat_contents([news, *(chat_message_content(item) for item, _ in items)])
             if not content:
                 return pauses
+            await self.emit({"event": AgentEvent.TURN_STARTED})
             pauses = await self.turn(content)
         return pauses
 
@@ -904,7 +970,8 @@ class DeepSession:
         """Stay open for follow-ups until idle or closed.
 
         An answer to a parked card arrives as ``{"resume": {id: answer}}`` and
-        becomes a ``Command``; anything else is the next user turn. One bad
+        becomes a ``Command``; a card approved while idle arrives as
+        ``WAKE_FOR_DECISION``; anything else is the next user turn. One bad
         turn must not end the session — the user can rephrase — so a failure
         is a STEP_FAILED with its code, never an exception out of here.
         """
@@ -932,6 +999,12 @@ class DeepSession:
             try:
                 if isinstance(chat_msg, dict) and "resume" in chat_msg:
                     pauses = await self.turn(Command(resume=chat_msg["resume"]))
+                elif chat_msg == WAKE_FOR_DECISION:
+                    news = await take_decision_notice(session)
+                    if not news:  # a message sent just after the click already said it
+                        continue
+                    await self.emit({"event": AgentEvent.TURN_STARTED})
+                    pauses = await self.turn(news)
                 else:
                     pauses = await self.turn(chat_message_content(chat_msg))
                 await self._finish_opening(pauses)

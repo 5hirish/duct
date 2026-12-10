@@ -33,6 +33,11 @@ from service.google.gtm import build_gtm_service
 # hand — which is a genuinely useful posture, not a broken one.
 _GTM_EDIT = frozenset({"https://www.googleapis.com/auth/tagmanager.edit.containers"})
 _GTM_PUBLISH = frozenset({"https://www.googleapis.com/auth/tagmanager.publish"})
+# A publish is two calls with two scopes: save the workspace as a version
+# (edit.containerversions), then publish that version (publish). Republishing a
+# version that already exists skips the first call, so a rollback needs only
+# `publish` — which is why this is its own set and not folded into the one above.
+_GTM_VERSION = frozenset({"https://www.googleapis.com/auth/tagmanager.edit.containerversions"})
 
 # Serialize all GTM API work — quota protection (see module docstring).
 _GTM_LOCK = threading.Lock()
@@ -437,7 +442,7 @@ register_executor(
     ExecutorSpec(
         op_type="gtm.publish_version",
         connector_type="gtm",
-        required_scopes=_GTM_PUBLISH,
+        required_scopes=_GTM_PUBLISH | _GTM_VERSION,
         label="Publish GTM container version",
         preview=_publish_preview,
         apply=_publish_apply,

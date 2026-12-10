@@ -25,6 +25,10 @@ const TOOL_RESULT = "tool_result";
 // A sub-agent's answer, as much of it as belongs in a transcript row. The
 // backend caps its own copy at the same length (agents/core/activity.py).
 const SUMMARY_CHARS = 140;
+// The verifier's report rides whole: its row counts the figures in it and
+// opens to the list (backend `REPORT_CHARS`, `VERIFY_SUBAGENT`).
+const REPORT_CHARS = 4000;
+const VERIFY_SUBAGENT = "verify";
 
 /**
  * Tool name → kind, the client's copy of the backend allowlist.
@@ -356,6 +360,10 @@ function replayRow({ tool, id, args, env, raw, isError }) {
     };
     const rows = rowCount(env?.data);
     if (rows !== null) meta.rows = rows;
+    // The account FetchData chose on the way (backend `_data_finish`).
+    const chosen = ok && env?.account_chosen && typeof env.account_chosen === "object" ? env.account_chosen : null;
+    const account = String(chosen?.account_name || chosen?.account_id || "").trim();
+    if (account) meta.account = account.slice(0, SUMMARY_CHARS);
     return {
       ...base,
       title: env?.entity_id || args.entity_id || "",
@@ -422,14 +430,10 @@ function replayRow({ tool, id, args, env, raw, isError }) {
   }
   // Sub-agent: what comes back is the agent's own answer, in prose — there is
   // no envelope to parse, and the answer is the whole point of the row.
-  return {
-    ...base,
-    title: args.subagent_type || "agent",
-    meta: {
-      brief: args.description || "",
-      summary: typeof raw === "string" ? raw.trim().slice(0, SUMMARY_CHARS) : "",
-    },
-  };
+  const answer = typeof raw === "string" ? raw.trim() : "";
+  const meta = { brief: args.description || "", summary: answer.slice(0, SUMMARY_CHARS) };
+  if (args.subagent_type === VERIFY_SUBAGENT && answer && !isError) meta.report = answer.slice(0, REPORT_CHARS);
+  return { ...base, title: args.subagent_type || "agent", meta };
 }
 
 /**
@@ -504,26 +508,4 @@ export function dataSourceRollup(activities) {
     groups.set(key, group);
   }
   return [...groups.values()];
-}
-
-/**
- * Consecutive activity rows, collapsed into one block for rendering.
- *
- * A grouping pass rather than a reducer change: the transcript is a list of
- * rows and must stay one (hydration, replay and the streaming tail all index
- * into it), while "four pulls in a row are one action" is a question about
- * how it looks, which is the renderer's.
- */
-export function groupActivityRows(messages, activityRole) {
-  const out = [];
-  for (const msg of messages || []) {
-    const last = out[out.length - 1];
-    if (msg?.role !== activityRole) {
-      out.push(msg);
-      continue;
-    }
-    if (last?.group) last.activities.push(msg.activity);
-    else out.push({ group: true, role: activityRole, activities: [msg.activity] });
-  }
-  return out;
 }
