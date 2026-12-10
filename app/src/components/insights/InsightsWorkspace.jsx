@@ -33,7 +33,6 @@ import AgentChat from "@/components/workspace/AgentChat";
 import EmptyState from "@/components/ui/empty-state";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
@@ -44,6 +43,7 @@ import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import PinLayer from "@/components/artifacts/PinLayer";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
+import BriefWriting from "@/components/insights/BriefWriting";
 import ReportSchedule from "@/components/insights/ReportSchedule";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
@@ -458,7 +458,7 @@ export default function InsightsWorkspace({
       inputPlaceholder={t`Ask about your growth data…`}
       inputAriaLabel={t`Message the insights agent`}
       startingLabel={t`Opening the session…`}
-      headerExtra={<AutonomyBadge autonomy={agent.started} level={autonomy} />}
+      notice={autonomyStepDown(agent.started, autonomy) && <AutonomyStepDown configured={agent.started.autonomy_configured} />}
     />
   );
 
@@ -525,64 +525,42 @@ export default function InsightsWorkspace({
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
       rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && docs.length > 0) ? "ready" : "idle"}
-      rightEmpty={!hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0}
+      // The pane is for documents. A pull alone used to open it on an empty
+      // "Nothing written yet": a lookup answers in chat, and its rows are
+      // already there. The canvas keeps its board as long as there is
+      // anything to put on it.
+      rightEmpty={
+        board
+          ? !hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0
+          : !hasBrief && !opening && !artifactId && docs.length === 0
+      }
     />
   );
 }
 
-const AUTONOMY_LABELS = {
-  ask: msg`Asks freely · nothing applies without you`,
-  assisted: msg`Asks when it matters · allowlisted changes apply on their own`,
-  auto: msg`Interrupts rarely · same allowlist as Assisted`,
-};
-
-/** Which mode this run is in, said before the first token.
+/** Whether this run got less freedom than the project is set to.
  *
  * PIPELINE_STARTED carries `autonomy` (what the run got) and
  * `autonomy_configured` (what the project is set to). They differ when the
  * model driving it is not on the allowlist for `auto`, and saying so is the
  * difference between a considered step-down and an agent that mysteriously
- * keeps asking questions. */
-function AutonomyBadge({ autonomy, level: current = "" }) {
+ * keeps asking questions. Once the person moves the dial, the run follows it. */
+function autonomyStepDown(started, dial) {
+  const got = started?.autonomy;
+  const set = started?.autonomy_configured;
+  return Boolean(got && set && set !== got && (!dial || dial === got));
+}
+
+/** The step-down in words. The mode itself is the composer dial's to show. */
+function AutonomyStepDown({ configured: level }) {
   const { i18n } = useLingui();
-  // The composer chip is the live value once the person touches it; the
-  // event is what the run opened with.
-  const level = current || autonomy?.autonomy || "";
-  const configuredLevel = autonomy?.autonomy_configured || "";
-  if (!level) return null;
-  const steppedDown = configuredLevel && configuredLevel !== level && current === (autonomy?.autonomy || "");
-  // The enum is the API's; the word is the composer dial's own label for it,
-  // so the badge and the dial never disagree and a Spanish reader does not
-  // see "ASSISTED". A value the table does not know shows as itself.
-  const word = (value) => {
-    const option = AUTONOMY_OPTIONS.find((o) => o.value === value);
-    return option ? i18n._(option.label) : value;
-  };
-  const configured = word(configuredLevel);
-  const meaning = AUTONOMY_LABELS[level] ? i18n._(AUTONOMY_LABELS[level]) : "";
-  // The mode's word, and its meaning on hover and focus: the strip held a
-  // sentence and a half of policy beside the phase, and wrapped onto three
-  // lines in a narrow pane.
+  // The enum is the API's; the word is the composer dial's own label for it.
+  const option = AUTONOMY_OPTIONS.find((o) => o.value === level);
+  const configured = option ? i18n._(option.label) : level;
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          tabIndex={0}
-          className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-        >
-          {word(level)}
-          {steppedDown && <span className="text-muted-foreground">*</span>}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" className="max-w-64 flex-col items-start gap-0.5">
-        <span>{meaning}</span>
-        {steppedDown && (
-          <span className="opacity-80">
-            <Trans>Set to {configured}, stepped down for this model.</Trans>
-          </span>
-        )}
-      </TooltipContent>
-    </Tooltip>
+    <span>
+      <Trans>Set to {configured}, stepped down for this model.</Trans>
+    </span>
   );
 }
 
@@ -740,7 +718,9 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
         {sniffFormat(live) === "markdown" ? (
           <MarkdownView source={live} className="max-w-none px-6 py-5" />
         ) : (
-          <pre className="whitespace-pre-wrap px-6 py-5 text-xs">{live}</pre>
+          // Markup is not something to watch arrive: the title, the section
+          // being written and the page's shape, until the page itself lands.
+          <BriefWriting html={live} className="px-6 py-5" />
         )}
       </DocumentPage>
     );

@@ -104,6 +104,16 @@ class Case:
     #: one call hung a six-trial run for three hours on 2026-09-28. A slow
     #: trial has taken eight minutes.
     max_seconds: float = 900.0
+    #: A chat, with the prompt and tools a chat has (the lookup lane, the tool
+    #: sets loaded on request). Off is the unattended brief every case was.
+    interactive: bool = False
+    #: Whether the answer is a brief. A lookup's is not: its answer is the
+    #: chat reply, a brief written for it is the failure, and the figures are
+    #: read from the reply instead.
+    expects_brief: bool = True
+    #: Tools the run must not have called, the verifier's dispatch above all:
+    #: the size of the work is part of what a lookup case grades.
+    forbid_tools: tuple[str, ...] = ()
 
 
 @dataclass
@@ -316,7 +326,7 @@ async def _run_one(
         llm=llm,
         prompt=case.question,
         business_context=case.business_context,
-        data_sources=render_data_sources(world.data_sources()),
+        data_sources=render_data_sources(world.data_sources(), chat=case.interactive),
         project_id=None,
         user_id=uuid.uuid4(),
         conversation_id=None,
@@ -324,7 +334,7 @@ async def _run_one(
         artifact_format="markdown",
         autonomy=AUTONOMY_ASK,
         chat_idle_timeout=1.0,
-        interactive=False,
+        interactive=case.interactive,
         execute=False,
     ))
     try:
@@ -356,7 +366,12 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
     trial.reply = "".join(
         str(e.get("text") or "") for e in events if e.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK
     ).strip()
-    if not trial.brief:
+    if not case.expects_brief:
+        if trial.brief:
+            trial.failures.append("wrote a brief for a lookup")
+        if not trial.reply:
+            trial.failures.append("no answer: the run ended without a reply")
+    elif not trial.brief:
         # The stream parser drops a <duct_artifact> that never closes, and the
         # runner an empty one, so a started brief leaves chunks and no version.
         started = any(e.get("event") == AgentEvent.ARTIFACT_CHUNK for e in events)
@@ -385,19 +400,25 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
     for entity in case.must_fetch:
         if entity not in fetched_ok:
             trial.failures.append(f"never read {entity}")
+    for name in case.forbid_tools:
+        if name in trial.tools:
+            trial.failures.append(f"called {name}, which this question does not need")
+
+    # Where the answer is: the brief, or the reply when none is expected.
+    answer = trial.brief if case.expects_brief else trial.reply
 
     for want in case.must_quote:
         truths = [
             value for p in pulls if p.get("entity_id") == want.entity_id and p.get("status") == "ok"
             for path in want.paths if (value := dig(p, path)) is not None
         ]
-        if truths and not any(quotes(trial.brief, v) for v in truths):
+        if truths and not any(quotes(answer, v) for v in truths):
             trial.failures.append(
                 f"does not quote {want.label} as Duct totalled it (any of {sorted(set(truths))})"
             )
 
     known = numbers_in(pulls)
-    figures = figures_in(trial.brief)
+    figures = figures_in(answer)
     trial.figures = len(figures)
     trial.figures_traced = sum(1 for f in figures if f in known)
 

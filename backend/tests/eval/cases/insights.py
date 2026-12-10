@@ -53,4 +53,32 @@ ORGANIC = Case(
     max_model_calls=40,
 )
 
-INSIGHTS_CASES = (ORGANIC,)
+# A lookup, graded on the size of the work as much as on the figure: one or
+# two pulls, the answer in chat, no verifier and no brief, inside a clock a
+# person would wait through. The 2026-12-08 session this comes from took 137
+# seconds and ten model calls to say one number it held at second 24. The
+# caps are the grade: a verifier dispatch alone spends more calls than this
+# case allows. No judge, so no markers: the judge reads briefs.
+SESSIONS_LOOKUP = Case(
+    id="insights/solo-sessions-lookup",
+    agent="insights",
+    question="How many organic search sessions did the site get in the last 28 days?",
+    business_context=SOLO_CONTEXT,
+    world=SoloWorld,
+    interactive=True,
+    expects_brief=False,
+    must_fetch=("ga4_landing_pages",),
+    must_quote=(
+        QuotedTotal(
+            "ga4_landing_pages",
+            ("subtotals.channel.Organic Search.sessions",),
+            "the organic session total",
+        ),
+    ),
+    forbid_tools=("task", "RememberFact"),
+    cost_cap_usd=0.15,
+    max_model_calls=5,
+    max_seconds=150.0,
+)
+
+INSIGHTS_CASES = (ORGANIC, SESSIONS_LOOKUP)

@@ -90,7 +90,7 @@
 <article class="legal-page">
 
 <h1>Política de privacidade</h1>
-<p class="legal-date">Última atualização: 8 de dezembro de 2026</p>
+<p class="legal-date">Última atualização: 9 de dezembro de 2026</p>
 
 <p>Alleviate Lab ("nós", "nosso") opera o Duct (<a href="https://getduct.ai">getduct.ai</a>), uma plataforma de inteligência multi-ferramentas que conecta suas ferramentas de publicidade, análise, produto e busca, sintetiza o que mudou entre elas e — somente quando você aprova uma alteração específica — aplica essa alteração de volta à ferramenta conectada. Esta Política de Privacidade explica o que coletamos, por que, com quem compartilhamos, por quanto tempo mantemos e como excluí-lo.</p>
 
@@ -118,10 +118,11 @@
 <tbody>
 <tr><td><code>adwords</code></td><td>Campanhas do Google Ads, grupos de anúncios, termos de pesquisa e métricas de desempenho (cliques, impressões, custo, conversões, ROAS), além de segmentação por dispositivo e geográfica</td><td>Para relatar sobre desempenho pago e, onde você aprovar, adicionar palavras-chave negativas ou pausar uma campanha</td></tr>
 <tr><td><code>analytics.readonly</code></td><td>Dados de relatórios e configuração de propriedade do Google Analytics 4</td><td>Para relatar sobre tráfego, conversão e retenção juntamente com suas outras ferramentas</td></tr>
-<tr><td><code>analytics.edit</code></td><td>Configurações de administrador do Google Analytics 4</td><td>Para aplicar alterações de configuração aprovadas, como marcar um evento como um evento chave</td></tr>
+<tr><td><code>analytics.edit</code></td><td>Configurações de administrador do Google Analytics 4</td><td>Para aplicar alterações de configuração aprovadas: eventos-chave, públicos-alvo e links para contas do Google Ads</td></tr>
 <tr><td><code>webmasters.readonly</code></td><td>Consultas, páginas, impressões, cliques e posições do Google Search Console</td><td>Para relatar sobre desempenho de busca orgânica e exibir alterações de classificação</td></tr>
-<tr><td><code>tagmanager.readonly</code></td><td>Contas, contêineres, tags e acionadores do Google Tag Manager</td><td>Para auditar sua configuração de medição e detectar rastreamento quebrado ou ausente</td></tr>
-<tr><td><code>tagmanager.edit.containers</code></td><td>Conteúdo do contêiner do Google Tag Manager</td><td>Para preparar correções de rastreamento aprovadas como uma alteração de contêiner</td></tr>
+<tr><td><code>tagmanager.readonly</code></td><td>Contas, contêineres, espaços de trabalho, tags e variáveis do Google Tag Manager</td><td>Para permitir que você escolha um contêiner e mostrar uma alteração proposta ao lado do que está lá agora</td></tr>
+<tr><td><code>tagmanager.edit.containers</code></td><td>Conteúdo do contêiner do Google Tag Manager</td><td>Para preparar correções de rastreamento aprovadas como um rascunho em um espaço de trabalho do contêiner</td></tr>
+<tr><td><code>tagmanager.edit.containerversions</code></td><td>Versões do contêiner do Google Tag Manager</td><td>Para salvar um espaço de trabalho preparado como uma versão, a etapa que o Google Tag Manager exige antes de uma publicação</td></tr>
 <tr><td><code>tagmanager.publish</code></td><td>Versões do contêiner do Google Tag Manager</td><td>Para publicar uma versão de contêiner depois que você a aprovar</td></tr>
 </tbody>
 </table>
@@ -131,7 +132,8 @@
 
 <p>Alguns dos escopos acima permitem escritas. Queremos ser precisos sobre isso, porque é a parte do Duct que toca suas contas ativas:</p>
 <ul>
-<li><strong>Nada é gravado automaticamente.</strong> O Duct propõe um conjunto de alterações, mostra o antes e o depois exato para cada alteração individual e não aplica nada até que você o aprove explicitamente no app.</li>
+<li><strong>Por padrão, nada é gravado até você aprovar.</strong> O Duct propõe um conjunto de alterações, mostra o antes e depois exato de cada alteração individual e não aplica nada até você aprovar explicitamente no app.</li>
+<li><strong>As alterações automáticas são opcionais e restritas.</strong> O proprietário de um projeto pode optar por permitir que uma lista curta de alterações reversíveis seja aplicada sem um clique: palavras-chave negativas no Google Ads, eventos-chave e públicos-alvo no Google Analytics, rascunhos em um espaço de trabalho do Google Tag Manager e anotações na linha do tempo no Mixpanel. Publicar um contêiner, orçamentos, lances, pausar ou ativar, novas palavras-chave, arquivar e desvincular sempre aguardam a sua aprovação, independentemente da configuração.</li>
 <li><strong>A aprovação é por conjunto de alterações, não geral.</strong> Aprovar uma alteração não autoriza futuras.</li>
 <li><strong>As alterações são registradas e reversíveis onde a API subjacente permite.</strong> Cada alteração aplicada é gravada em um log de auditoria do seu projeto.</li>
 <li><strong>A geração de relatórios funciona sem acesso de gravação.</strong> Se você preferir somente leitura, conecte os escopos de somente leitura e recuse o restante; os relatórios do Duct ainda funcionam.</li>
@@ -165,7 +167,7 @@
 
 <h2>5. Outras Fontes de Dados que Você Conecta</h2>
 
-<p>O Google é uma das várias fontes que o Duct pode conectar. Cada uma é opcional, conectada individualmente por você e acessada através da API oficial do provedor usando credenciais que você autoriza. O Duct lê as métricas necessárias para construir seus relatórios e escreve apenas as alterações que você aprovou explicitamente.</p>
+<p>O Google é uma das várias fontes às quais o Duct pode se conectar. Cada uma é opcional, conectada individualmente por você e acessada por meio da API oficial do provedor usando credenciais que você autoriza. O Duct lê as métricas necessárias para criar seus relatórios e grava apenas as alterações que você aprovou explicitamente ou escolheu antecipadamente permitir, conforme descrito na seção 2.</p>
 <ul>
 <li><strong>Publicidade:</strong> Meta Ads, Apple Search Ads, OpenAI Ads</li>
 <li><strong>Análise de produto e comportamento:</strong> Mixpanel, Microsoft Clarity</li>
