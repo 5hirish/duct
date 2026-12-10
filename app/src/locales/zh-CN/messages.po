@@ -85,6 +85,16 @@ msgstr "{0, plural, other {# 次调用}}"
 msgid "{0, plural, one {# change to approve} other {# changes to approve}}"
 msgstr "{0, plural, other {# 项变更待批准}}"
 
+#. placeholder {0}: approvable.length
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{0, plural, one {# change} other {# changes}}"
+msgstr "{0, plural, other {# 项变更}}"
+
+#. placeholder {0}: tally.unchecked
+#: src/components/workspace/ActivityRow.jsx
+msgid "{0, plural, one {# could not be checked} other {# could not be checked}}"
+msgstr "{0, plural, one {# 个无法核对} other {# 个无法核对}}"
+
 #. placeholder {0}: notice.count
 #: src/components/content/DailyDraftsReminder.jsx
 msgid "{0, plural, one {# draft ready} other {# drafts ready}}"
@@ -95,10 +105,25 @@ msgstr "{0, plural, other {# 份草稿已就绪}}"
 msgid "{0, plural, one {# draft waiting for you} other {# drafts waiting for you}}"
 msgstr "{0, plural, other {# 份草稿正等你处理}}"
 
+#. placeholder {0}: facts.failed
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {# failed} other {# failed}}"
+msgstr "{0, plural, one {# 个失败} other {# 个失败}}"
+
 #. placeholder {0}: -row.change
 #: src/components/content/PlanStrategy.jsx
 msgid "{0, plural, one {# fewer than last plan} other {# fewer than last plan}}"
 msgstr "{0, plural, other {比上个计划少 #}}"
+
+#. placeholder {0}: tally.matched
+#: src/components/workspace/ActivityRow.jsx
+msgid "{0, plural, one {# figure matches its source} other {# figures match their sources}}"
+msgstr "{0, plural, one {# 个数值与数据源一致} other {# 个数值与数据源一致}}"
+
+#. placeholder {0}: tally.matched
+#: src/components/workspace/ActivityRow.jsx
+msgid "{0, plural, one {# figure matches its source} other {All # figures match their sources}}"
+msgstr "{0, plural, one {# 个数值与数据源一致} other {全部 # 个数值均与数据源一致}}"
 
 #. placeholder {0}: audit.findings
 #: src/components/insights/desk/DeskReports.jsx
@@ -140,6 +165,11 @@ msgstr "{0, plural, other {# 次拉取}}"
 msgid "{0, plural, one {# source} other {# sources}}"
 msgstr "{0, plural, other {# 个来源}}"
 
+#. placeholder {0}: facts.steps
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {# step} other {# steps}}"
+msgstr "{0, plural, one {# 个步骤} other {# 个步骤}}"
+
 #. placeholder {0}: wins.length
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{0, plural, one {# thing to leave alone} other {# things to leave alone}}"
@@ -175,6 +205,11 @@ msgstr "{0, plural, other {Duct 已记录此项 # 次}}"
 msgid "{0, plural, one {Ran once} other {Ran # times that day}}"
 msgstr "{0, plural, one {运行过 1 次} other {当天运行了 # 次}}"
 
+#. placeholder {0}: facts.sources.length
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {Read # source} other {Read # sources}}"
+msgstr "{0, plural, one {读取了 # 个数据源} other {读取了 # 个数据源}}"
+
 #. placeholder {0}: catalog.total
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "{0, plural, one {Search # source} other {Search # sources}}"
@@ -187,8 +222,8 @@ msgstr "{0, plural, other {显示其他发布者的 # 个更多内容}}"
 
 #. placeholder {0}: more.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Show # more} other {Show # more}}"
-msgstr "{0, plural, other {显示 # 个更多}}"
+#~ msgid "{0, plural, one {Show # more} other {Show # more}}"
+#~ msgstr "{0, plural, other {显示 # 个更多}}"
 
 #. placeholder {0}: group.items.length
 #: src/components/content/PlanList.jsx
@@ -202,8 +237,8 @@ msgstr "{0, plural, one {幻灯片已准备好发布。} other {所有 # 张幻�
 
 #. placeholder {0}: items.length
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
-msgstr "{0, plural, other {正在处理 # 项内容}}"
+#~ msgid "{0, plural, one {Working on # thing} other {Working on # things}}"
+#~ msgstr "{0, plural, other {正在处理 # 项内容}}"
 
 #. placeholder {0}: res.tools
 #: src/components/connections/McpConnectDialog.jsx
@@ -313,9 +348,29 @@ msgstr "{agent} 已连接"
 msgid "{agent} wasn't connected"
 msgstr "{agent} 未连接"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{amount} a day"
+msgstr "每天 {amount}"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "{applied} applied, {failed} didn't"
 msgstr "{applied} 个已应用，{failed} 个未成功"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{appliedCount, plural, one {# change applied automatically} other {# changes applied automatically}}"
+msgstr "{appliedCount, plural, one {已自动应用 # 项变更} other {已自动应用 # 项变更}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{appliedCount, plural, one {# change applied} other {# changes applied}}"
+msgstr "{appliedCount, plural, one {已应用 # 项变更} other {已应用 # 项变更}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{appliedCount} of {total} changes applied"
+msgstr "已应用 {total} 项变更中的 {appliedCount} 项"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
+msgstr "已应用 {appliedCount} / {total} 项变更。未应用的原因见下方。"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
@@ -340,6 +395,10 @@ msgstr "{changed, plural, one {仅接受这一天的变更；你的计划其余�
 #: src/components/content/PlanViewport.jsx
 msgid "{changed, plural, one {Duct proposes a change to # day.} other {Duct proposes changes to # days.}}"
 msgstr "{changed, plural, one {Duct 建议变更 # 天。} other {Duct 建议变更 # 天。}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{chosenCount, plural, one {Approve # change} other {Approve # changes}}"
+msgstr "{chosenCount, plural, other {批准 # 项变更}}"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
@@ -405,6 +464,10 @@ msgstr "{count, plural, other {# 个你选择的项目}}"
 #: src/app/(app)/editor/page.jsx
 msgid "{count, plural, one {# video} other {# videos}}"
 msgstr "{count, plural, other {# 个视频}}"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "{count, plural, one {Apply # change} other {Apply # changes}}"
+msgstr "{count, plural, other {应用 # 项变更}}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{count, plural, one {GitHub connected: # repository.} other {GitHub connected: # repositories.}}"
@@ -526,6 +589,14 @@ msgstr "{found, plural, one {跨 {areaCount} 个区域共有 # 项发现} other 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding} other {# findings}}"
 msgstr "{found, plural, one {# 项发现} other {# 项发现}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{goingCount, plural, one {Apply # change} other {Apply # changes}}"
+msgstr "{goingCount, plural, one {应用 # 项变更} other {应用 # 项变更}}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{goingCount, plural, one {Approve # change} other {Approve # changes}}"
+msgstr "{goingCount, plural, one {批准 # 项变更} other {批准 # 项变更}}"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{got} of {total} could say what it told them."
@@ -701,6 +772,14 @@ msgstr "{linkedHere, plural, other {# 个账户}} 通过 {primaryLabel}"
 msgid "{llmsLines} lines"
 msgstr "{llmsLines} 行"
 
+#: src/components/workspace/WorkBurst.jsx
+msgid "{matched, plural, one {the figure matches} other {all # figures match}}"
+msgstr "{matched, plural, one {数值一致} other {全部 # 个数值一致}}"
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "{matched} of {total} figures checked"
+msgstr "已核对 {total} 个数值中的 {matched} 个"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{maxDays, plural, one {Up to # post} other {Up to # posts}}"
 msgstr "{maxDays, plural, one {最多 # 个帖子} other {最多 # 个帖子}}"
@@ -740,6 +819,10 @@ msgstr "{more, plural, one {以及另外 # 个页面} other {以及另外 # 个�
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
 msgstr "首字节用时 {ms} ms"
+
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "{n, plural, one {# more waiting} other {# more waiting}}"
+msgstr "{n, plural, other {还有 # 项等待中}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -1000,8 +1083,8 @@ msgid "{ready} of {total} slides ready · slide {nextN} needs a picture"
 msgstr "{ready} / {total} 张幻灯片已就绪 · 幻灯片 {nextN} 需要图片"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "{ready} of {total} will apply · {blocked, plural, one {# needs a person} other {# need a person}}"
-msgstr "{total} 个中，{ready} 个将应用 · {blocked, plural, other {# 个需要人工处理}}"
+#~ msgid "{ready} of {total} will apply · {blocked, plural, one {# needs a person} other {# need a person}}"
+#~ msgstr "{total} 个中，{ready} 个将应用 · {blocked, plural, other {# 个需要人工处理}}"
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "{recalledCount, plural, one {Recalled # memory} other {Recalled # memories}}"
@@ -1280,6 +1363,10 @@ msgstr "{waiting} 项等你处理"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {另有 1 项值得看看。} other {另有 # 项值得看看。}}"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "{where} · Approved, not applied yet"
+msgstr "{where} · 已批准，尚未应用"
+
 #: src/components/GoogleAdsReport.js
 msgid "{windowCurrent} vs {windowPrevious}"
 msgstr "{windowCurrent} 对比 {windowPrevious}"
@@ -1327,6 +1414,10 @@ msgstr "↺ 再试一次"
 #: src/components/ProjectSwitcher.jsx
 msgid "+ New project"
 msgstr "+ 新项目"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "+{more} more"
+msgstr "+{more} 项"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "×{n}"
@@ -1446,12 +1537,12 @@ msgid "<0>When:</0> {occurredAt}"
 msgstr "<0>时间：</0>{occurredAt}"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
-msgstr "⛔ 在你批准后，账户中发生了变更，因此未应用。请请求新的提案。"
+#~ msgid "⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
+#~ msgstr "⛔ 在你批准后，账户中发生了变更，因此未应用。请请求新的提案。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "⛔ Guardrail: {rule}"
-msgstr "⛔ 护栏：{rule}"
+#~ msgid "⛔ Guardrail: {rule}"
+#~ msgstr "⛔ 护栏：{rule}"
 
 #: src/components/workspace/CodeBlock.jsx
 msgid "✓ copied"
@@ -1648,6 +1739,10 @@ msgstr "一个项目从一个网站开始。Duct 会读取它并起草其余部�
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "起草智能体遵循的配方。说明它适用于什么，然后编写规范。"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A report"
+msgstr "一份报告"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "A reusable recipe — structure, hook rules, image prompt rules — that the drafting agent follows for the media and channels you pick."
 msgstr "一个可复用的配方——结构、钩子规则、图片提示规则——起草智能体根据你选择的媒体和渠道遵循的。"
@@ -1667,6 +1762,10 @@ msgstr "保存的帖子会保留其幻灯片和数字，以便你在规划时使
 #: src/app/(app)/scheduled/page.jsx
 msgid "A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes."
 msgstr "计划会在设定的时间运行一个智能体，并把结果留给你来接受。它在创建它的后端上运行：Duct 云端，或在应用打开时的这台电脑。休眠过的笔记本电脑会在唤醒时补跑一次。"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "A scheduled run"
+msgstr "一次计划运行"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "A scheduled run failed"
@@ -1839,7 +1938,6 @@ msgstr "活跃"
 
 #: src/app/(app)/activity/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/insights/desk/DeskActivity.jsx
 #: src/lib/navigation.js
 msgid "Activity"
 msgstr "活动"
@@ -2112,6 +2210,10 @@ msgstr "所有 {0} 项检查均已通过"
 msgid "all accounts"
 msgstr "所有账户"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "All activity"
+msgstr "所有活动"
+
 #: src/app/(app)/execute/page.jsx
 msgid "All changes"
 msgstr "所有变更"
@@ -2129,8 +2231,8 @@ msgid "All documents in this thread"
 msgstr "此线程中的所有文档"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "All notes"
-msgstr "所有笔记"
+#~ msgid "All notes"
+#~ msgstr "所有笔记"
 
 #: src/components/models/UsagePanel.jsx
 msgid "all on your ChatGPT plan, no key charged"
@@ -2217,6 +2319,10 @@ msgstr "还会读取你连接的工具，记住重要事项，并以 Duct 的方
 #: src/components/audit/AuditStepProgress.jsx
 msgid "alt ×{missingAlt}"
 msgstr "alt ×{missingAlt}"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "always asks you"
+msgstr "总是询问你"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Always say"
@@ -2362,14 +2468,21 @@ msgstr "Apple 的 API 访问指南"
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/editor/CutPanel.jsx
-#: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applied"
 msgstr "已应用"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied {decidedAt}."
+msgstr "已于 {decidedAt} 应用。"
+
 #: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
 msgid "Applied automatically"
 msgstr "已自动应用"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Applied automatically {decidedAt}."
+msgstr "已于 {decidedAt} 自动应用。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Applied in part"
@@ -2412,14 +2525,18 @@ msgid "Apply cuts"
 msgstr "应用删减"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Apply failed: {applyError}"
-msgstr "应用失败：{applyError}"
+#~ msgid "Apply failed: {applyError}"
+#~ msgstr "应用失败：{applyError}"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr "立即应用"
 
-#: src/app/(app)/execute/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Applying"
+msgstr "正在应用"
+
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Applying changes…"
 msgstr "正在应用变更…"
 
@@ -2435,12 +2552,12 @@ msgid "Approve"
 msgstr "批准"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Approve {selectedCount} selected"
-msgstr "批准 {selectedCount} 个已选择项"
+#~ msgid "Approve {selectedCount} selected"
+#~ msgstr "批准 {selectedCount} 个已选择项"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "Approve & apply"
-msgstr "批准并应用"
+#~ msgid "Approve & apply"
+#~ msgstr "批准并应用"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Approve a draft and it goes out at its best time. No copying and pasting."
@@ -2466,6 +2583,10 @@ msgstr "已批准"
 #: src/app/(app)/execute/page.jsx
 msgid "Approved — ready to apply"
 msgstr "已批准——准备应用"
+
+#: src/components/execution/ChangeSetCard.jsx
+#~ msgid "Approved, not applied yet"
+#~ msgstr "已批准，尚未应用"
 
 #: src/components/audit/PreviousAudits.jsx
 msgid "Archive"
@@ -2598,12 +2719,12 @@ msgid "Asking whether search engines are welcome…"
 msgstr "正在确认搜索引擎是否受欢迎…"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks freely · nothing applies without you"
-msgstr "自由提问 · 未经你同意不应用任何内容"
+#~ msgid "Asks freely · nothing applies without you"
+#~ msgstr "自由提问 · 未经你同意不应用任何内容"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Asks when it matters · allowlisted changes apply on their own"
-msgstr "在重要时提问 · 允许列表中的变更会自动应用"
+#~ msgid "Asks when it matters · allowlisted changes apply on their own"
+#~ msgstr "在重要时提问 · 允许列表中的变更会自动应用"
 
 #: src/lib/projectsApi.js
 msgid "Assisted"
@@ -2910,6 +3031,10 @@ msgstr "正在生成分享预览…"
 msgid "Building your plan"
 msgstr "正在制定你的计划"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Built"
+msgstr "已构建"
+
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Built by"
 #~ msgstr "由…构建"
@@ -3014,6 +3139,14 @@ msgstr "Google 能找到它吗？"
 msgid "Can read"
 msgstr "可读取"
 
+#: src/app/(app)/execute/page.jsx
+msgid "Can’t be applied"
+msgstr "无法应用"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Can’t be applied: none of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+msgstr "无法应用：这些变更均无法继续，因此无可批准内容。请要求 Duct 重试。"
+
 #: src/components/ConnectionBanner.jsx
 msgid "Can't reach Duct"
 msgstr "无法连接到 Duct"
@@ -3116,12 +3249,13 @@ msgstr "修改 robots.txt，不要再屏蔽整个网站。"
 msgid "change set {id}"
 msgstr "变更集 {id}"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "在你批准后，账户中发生了更改，因此未应用。请请求新的提案。"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Changes"
@@ -3303,6 +3437,10 @@ msgstr "选择一个"
 msgid "Choose repositories on GitHub"
 msgstr "在 GitHub 上选择仓库"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Choose the account in the Toolbox →"
+msgstr "在工具箱中选择账号 →"
+
 #: src/app/(app)/connections/page.jsx
 msgid "Choose the repositories on GitHub. Duct gets read-only access to those and nothing else."
 msgstr "在 GitHub 上选择仓库。Duct 仅对这些仓库拥有只读访问权限，别无其他。"
@@ -3318,6 +3456,14 @@ msgstr "正在选择话题标签…"
 #: src/lib/contentFeedLabels.js
 msgid "Chores, CI and tests"
 msgstr "维护、CI 和测试"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "chose {account}, then pulled {entity}"
+msgstr "已选择 {account}，随后拉取了 {entity}"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "chose your account, then pulled {entity}"
+msgstr "已选择你的账号，随后拉取了 {entity}"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Clarity Data Export API docs"
@@ -3970,6 +4116,15 @@ msgstr "无法设置更新，请重试。"
 msgid "Could only read the front page — the audit will use that"
 msgstr "只能读取首页——审计将使用该信息"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t apply this one. Technical details has the error."
+msgstr "无法应用此变更。错误信息见技术细节。"
+
+#: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t be applied. Nothing was changed."
+msgstr "无法应用。未作任何变更。"
+
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
 msgstr "无法检查。请稍后重试。"
@@ -4033,6 +4188,10 @@ msgstr "这项没能读取；完整审计会再试一次"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
 msgstr "无法读取你的 Google 账号"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Couldn’t roll this one back. Technical details has the error."
+msgstr "无法回滚此变更。错误信息见技术细节。"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Couldn't save the plan. Try again."
@@ -4136,8 +4295,8 @@ msgid "Current growth stage (milestone-based)"
 msgstr "当前增长阶段 (基于里程碑)"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Current state (snapshot before change)"
-msgstr "当前状态 (变更前的快照)"
+#~ msgid "Current state (snapshot before change)"
+#~ msgstr "当前状态 (变更前的快照)"
 
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Currently mapped to {foreignName} — a teammate's connector."
@@ -4367,8 +4526,8 @@ msgid "Description"
 msgstr "描述"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
-msgstr "取消全选 ({selectedCount}/{approvableCount} 已选)"
+#~ msgid "Deselect all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "取消全选 ({selectedCount}/{approvableCount} 已选)"
 
 #: src/lib/connectorCatalog.js
 msgid "Design"
@@ -4376,8 +4535,8 @@ msgstr "设计"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
-msgid "destructive"
-msgstr "破坏性"
+#~ msgid "destructive"
+#~ msgstr "破坏性"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Destructive operations change what is live for every visitor."
@@ -4496,6 +4655,8 @@ msgid "Discover what's working"
 msgstr "发现有效内容"
 
 #: src/components/connections/FirstSourceCelebration.jsx
+#: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Dismiss"
 msgstr "忽略"
@@ -4743,6 +4904,10 @@ msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
 msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
 msgstr "Duct 无法连接调度器来发送视频。请检查网络连接，然后重新发布。"
 
+#: src/lib/changeSets.js
+msgid "Duct couldn’t check this change against your account."
+msgstr "Duct 无法针对你的账号检查此变更。"
+
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
 msgstr "Duct 无法打开你的浏览器以完成登录。请检查你是否设置了默认浏览器，然后重试。"
@@ -4806,8 +4971,8 @@ msgstr "Duct 忘记了你的 Apify 令牌，并停止通过你的账户搜索。
 #~ msgstr "Duct 没有找到读者会注意到的内容，因此没有调用模型，也没有做任何改动。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct found nothing worth your time. Enjoy the quiet."
-msgstr "Duct 没有发现任何值得你关注的内容。享受这份宁静。"
+#~ msgid "Duct found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct 没有发现任何值得你关注的内容。享受这份宁静。"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -4842,8 +5007,8 @@ msgstr "Duct 正在等待你的回答"
 #~ msgstr "Duct 只保留读者会注意到的内容，并问你要讲哪些故事。你接受之前，计划不会改变。"
 
 #: src/components/insights/desk/DeskCards.jsx
-msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
-msgstr "Duct 上次查看时间为 {lastChecked}，没有发现任何值得你关注的内容。享受这份宁静。"
+#~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
+#~ msgstr "Duct 上次查看时间为 {lastChecked}，没有发现任何值得你关注的内容。享受这份宁静。"
 
 #: src/components/insights/Desk.jsx
 msgid "Duct last looked {since}."
@@ -4856,6 +5021,10 @@ msgstr "Duct 上次查看时间为 {since}。"
 #: src/components/ConnectionBanner.jsx
 msgid "Duct needs a connection. Your work is saved and will still be here."
 msgstr "Duct 需要一个连接。你的工作已保存，仍会在这里。"
+
+#: src/lib/changeSets.js
+msgid "Duct needs more access to this account before it can make this change."
+msgstr "Duct 需要获取此账号的更多权限才能进行此变更。"
 
 #: src/components/AppSidebar.jsx
 msgid "Duct posts through the OS — open System Settings to turn them on or off"
@@ -5441,7 +5610,6 @@ msgstr "失败"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/audit/PreviousAudits.jsx
-#: src/components/execution/ChangeSetCard.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/schedules/ScheduleCard.jsx
 #: src/components/workspace/ActivityRow.jsx
@@ -5696,8 +5864,12 @@ msgid "Forget \"{title}\"?"
 msgstr "忘记“{title}”？"
 
 #: src/components/workspace/MemoryRows.jsx
-msgid "Forgotten."
-msgstr "已忘记。"
+msgid "Forgotten"
+msgstr "已遗忘"
+
+#: src/components/workspace/MemoryRows.jsx
+#~ msgid "Forgotten."
+#~ msgstr "已忘记。"
 
 #: src/components/content/PlanChanges.jsx
 #: src/components/content/SynthesisPanel.jsx
@@ -6284,10 +6456,11 @@ msgid "Hide {rightText}"
 msgstr "隐藏 {rightText}"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Hide activity"
-msgstr "隐藏活动"
+#~ msgid "Hide activity"
+#~ msgstr "隐藏活动"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Hide changes"
 msgstr "隐藏变更"
 
@@ -6574,16 +6747,16 @@ msgid "in your second color"
 msgstr "使用你的辅色"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Include {name}"
-msgstr "包含 {name}"
+#~ msgid "Include {name}"
+#~ msgstr "包含 {name}"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Included"
 msgstr "已包含"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "Includes a change that always waits for you. It can be rolled back from here."
-msgstr "包含一个始终等待你的更改。可以从这里回滚。"
+#~ msgid "Includes a change that always waits for you. It can be rolled back from here."
+#~ msgstr "包含一个始终等待你的更改。可以从这里回滚。"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 #: src/components/content/BrandContextForm.jsx
@@ -6635,8 +6808,8 @@ msgid "Interrupted"
 msgstr "已中断"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Interrupts rarely · same allowlist as Assisted"
-msgstr "很少中断 · 与 Assisted 使用相同的允许列表"
+#~ msgid "Interrupts rarely · same allowlist as Assisted"
+#~ msgstr "很少中断 · 与 Assisted 使用相同的允许列表"
 
 #: src/app/(public)/lead/seo-audit/page.jsx
 msgid "Invalid or expired link"
@@ -6885,6 +7058,10 @@ msgstr "仅在你关闭应用前保留，且在你不在场时运行的报告无
 msgid "Kept:"
 msgstr "已保留："
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Key event"
+msgstr "关键事件"
+
 #: src/lib/growthReportCopy.js
 msgid "Key events over the period"
 msgstr "期间关键事件"
@@ -7017,6 +7194,10 @@ msgstr "离开此项目"
 #: src/components/ProjectMembers.jsx
 msgid "Leave this project?"
 msgstr "离开此项目？"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Left out:"
+msgstr "未包含："
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Let Duct decide"
@@ -7807,6 +7988,7 @@ msgstr "需要处理"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskQueue.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Needs you"
 msgstr "需要你"
@@ -7952,6 +8134,10 @@ msgstr "没有 {many} 匹配“{query}”。"
 #: src/components/connections/ProjectEntitySelect.jsx
 msgid "No {many} reachable with this connection."
 msgstr "此连接无法访问 {many}。"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "no account chosen yet"
+msgstr "尚未选择账号"
 
 #: src/app/(start)/start/page.jsx
 msgid "No account needed. Nothing is sent anywhere but your own model provider."
@@ -8300,6 +8486,10 @@ msgstr "其 {total} 篇帖子均未发布。如果你需要，想法仍在下方
 msgid "None of these — start a new one"
 msgstr "都不是——另起一个"
 
+#: src/components/execution/ChangeSetCard.jsx
+#~ msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
+#~ msgstr "这些变更均无法进行，因此没有可批准的内容。请让 Duct 重试。"
+
 #: src/components/editor/PublishCard.jsx
 #~ msgid "None of this project's linked accounts can take a long video."
 #~ msgstr "此项目关联的账号都无法接收长视频。"
@@ -8332,6 +8522,10 @@ msgstr "暂无。Duct 会询问你希望以何种形象示人。"
 msgid "North Star metric"
 msgstr "北极星指标"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not a key event"
+msgstr "非关键事件"
+
 #: src/components/connections/ProviderCard.jsx
 msgid "Not a key we can use"
 msgstr "无法使用的密钥"
@@ -8350,8 +8544,8 @@ msgid "Not available right now."
 msgstr "暂不可用。"
 
 #: src/components/insights/desk/DeskQueue.jsx
-msgid "Not confirmed yet"
-msgstr "尚未确认"
+#~ msgid "Not confirmed yet"
+#~ msgstr "尚未确认"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -8381,6 +8575,10 @@ msgstr "未找到"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Not granted"
 msgstr "未授予"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Not included"
+msgstr "未包含"
 
 #: src/lib/contentEnums.js
 msgid "Not interesting"
@@ -8500,7 +8698,6 @@ msgstr "不真实"
 #~ msgstr "备注"
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/insights/desk/DeskQueue.jsx
 msgid "Notes"
 msgstr "备注"
 
@@ -8584,6 +8781,10 @@ msgstr "目前未连接任何内容。"
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected yet."
 msgstr "尚未连接任何内容。"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
+msgstr "没有计划中的任务。每周一在你打开任何内容之前，都会收到一份每周简报。"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Nothing is waiting for you."
@@ -8698,8 +8899,8 @@ msgid "Nothing yet today"
 msgstr "今天暂无动态"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
-msgstr "暂无内容。每次同步、检查和变更都会在此处显示——包括发现的内容以及如何撤销。"
+#~ msgid "Nothing yet. Every sync, check and change lands here — with what it found and how to undo it."
+#~ msgstr "暂无内容。每次同步、检查和变更都会在此处显示——包括发现的内容以及如何撤销。"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Nothing yet. Fill in project settings, run an audit or ask the agent a question: what it learns lands here for you to keep or dismiss."
@@ -8726,6 +8927,11 @@ msgid "now"
 msgstr "现在"
 
 #: src/components/schedules/ScheduleCard.jsx
+msgid "Now"
+msgstr "现在"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgctxt "happening at this moment"
 msgid "Now"
 msgstr "现在"
 
@@ -8973,6 +9179,10 @@ msgstr "仅在 {projectName}"
 #: src/components/content/FeedPlanDialog.jsx
 msgid "Only on days with no draft yet."
 msgstr "仅限尚无草稿的日期。"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Only one account fits, so Duct used {account} and saved it to this project."
+msgstr "仅有一个账号匹配，因此 Duct 使用了 {account} 并将其保存至此项目。"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Only the ones I pick"
@@ -9451,7 +9661,7 @@ msgstr "第 {piece} 段，共 {pieces} 段"
 msgid "Partially applied"
 msgstr "部分应用"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Partly applied"
 msgstr "部分应用"
 
@@ -9528,6 +9738,7 @@ msgstr "暂停"
 msgid "Pause remembering"
 msgstr "暂停记忆"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Paused"
 msgstr "已暂停"
@@ -9891,8 +10102,7 @@ msgstr "偏好设置"
 msgid "Preview"
 msgstr "预览"
 
-#: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
+#: src/lib/changeSets.js
 msgid "Preview failed: {previewError}"
 msgstr "预览失败：{previewError}"
 
@@ -10105,8 +10315,8 @@ msgid "Proposed changes to the plan"
 msgstr "对计划的变更建议"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Proposed target + payload"
-msgstr "提议的目标 + 有效负载"
+#~ msgid "Proposed target + payload"
+#~ msgstr "提议的目标 + 有效负载"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Protect the edge"
@@ -10268,8 +10478,8 @@ msgid "Rage clicks, dead clicks, quick-backs and script errors, per page."
 msgstr "每页的狂点、无效点击、快速返回和脚本错误。"
 
 #: src/components/insights/desk/DeskActivity.jsx
-msgid "ran on its own"
-msgstr "独立运行"
+#~ msgid "ran on its own"
+#~ msgstr "独立运行"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Ran, proposed nothing"
@@ -10497,7 +10707,7 @@ msgstr "就绪：{readyModel} 在 {readySeconds} 秒内调用了一个工具。"
 msgid "Real signups: 118, not 164."
 msgstr "实际注册人数：118，而不是 164。"
 
-#: src/components/workspace/AgentChat.jsx
+#: src/components/workspace/Reasoning.jsx
 msgid "Reasoning"
 msgstr "推理"
 
@@ -10548,8 +10758,8 @@ msgid "Reconnect this source →"
 msgstr "重新连接此来源 →"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Reconnecting to the model"
-msgstr "正在重新连接模型"
+#~ msgid "Reconnecting to the model"
+#~ msgstr "正在重新连接模型"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Reconnecting to the model ({attempt}/{attempts})"
@@ -10640,14 +10850,13 @@ msgstr "正在刷新…"
 msgid "Region"
 msgstr "区域"
 
-#: src/app/(app)/execute/page.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Reject"
 msgstr "拒绝"
 
 #: src/app/(app)/execute/page.jsx
-#: src/components/execution/ChangeSetCard.jsx
 msgid "Rejected"
 msgstr "已拒绝"
 
@@ -10711,13 +10920,17 @@ msgstr "在 Duct 上记住此端点，以便计划运行可以使用它。"
 msgid "Remember this key on Duct"
 msgstr "在 Duct 上记住此密钥"
 
+#: src/components/workspace/MemoryRows.jsx
+msgid "Remembered"
+msgstr "已记住"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Remembered ✓"
 msgstr "已记住 ✓"
 
 #: src/components/workspace/MemoryRows.jsx
-msgid "Remembered:"
-msgstr "已记住："
+#~ msgid "Remembered:"
+#~ msgstr "已记住："
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Remembering is paused. Nothing new is saved; everything below stays readable and still reaches the agents."
@@ -10800,8 +11013,9 @@ msgid "removed"
 msgstr "已移除"
 
 #: src/components/editor/CutPanel.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Removed"
-msgstr "删去"
+msgstr "已移除"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Render"
@@ -11031,7 +11245,7 @@ msgstr "已恢复幻灯片的较早版本"
 msgid "Restricted API key"
 msgstr "受限 API 密钥"
 
-#: src/app/(app)/execute/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/growthReportCopy.js
 msgid "Result"
 msgstr "结果"
@@ -11213,6 +11427,7 @@ msgstr "robots.txt 把所有爬虫都挡在了门外"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/execution/ChangeSetCard.jsx
+#: src/components/execution/ChangeSetSheet.jsx
 msgid "Roll back"
 msgstr "回滚"
 
@@ -11225,22 +11440,33 @@ msgid "Rollback asked for"
 msgstr "已请求回滚"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback failed: {rollbackError}"
-msgstr "回滚失败：{rollbackError}"
+#~ msgid "Rollback failed: {rollbackError}"
+#~ msgstr "回滚失败：{rollbackError}"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Rollback result"
-msgstr "回滚结果"
+#~ msgid "Rollback result"
+#~ msgstr "回滚结果"
 
 #: src/app/(app)/execute/page.jsx
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/execution/ChangeSetCard.jsx
 msgid "Rolled back"
 msgstr "已回滚"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolled back {decidedAt}. Your account is as it was before."
+msgstr "已于 {decidedAt} 回滚。你的账号已恢复至之前状态。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "Rolled back {decidedWhen}"
+msgstr "已于 {decidedWhen} 回滚"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Rolled back in part"
 msgstr "已部分回滚"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Rolling back puts these back the way they were."
+msgstr "回滚会将这些内容恢复至之前状态。"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Rolling back…"
@@ -11295,6 +11521,7 @@ msgstr "在你的终端中运行这些命令。第二个会打开你的浏览器
 msgid "Run this in your terminal."
 msgstr "在你的终端中运行此命令。"
 
+#: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Running"
 msgstr "运行中"
@@ -11586,6 +11813,10 @@ msgstr "正在扫描热门声音和钩子…"
 msgid "Scatter"
 msgstr "散点图"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Schedule a brief"
+msgstr "安排简报"
+
 #: src/components/content/PublishModal.jsx
 msgid "Schedule for"
 msgstr "定时发布于"
@@ -11603,6 +11834,7 @@ msgid "scheduled"
 msgstr "已安排"
 
 #: src/app/(app)/scheduled/page.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/contentEnums.js
 #: src/lib/contentSchedule.js
@@ -11827,6 +12059,10 @@ msgstr "安全检查加载失败。请刷新并重试。"
 msgid "Security verification"
 msgstr "安全验证"
 
+#: src/components/insights/desk/DeskQueue.jsx
+msgid "See all {total}"
+msgstr "查看全部 {total}"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "查看每篇帖子表现如何"
@@ -11860,8 +12096,8 @@ msgid "Select a project in the sidebar to view its plan."
 msgstr "在侧边栏中选择一个项目以查看其计划。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Select all ({selectedCount}/{approvableCount} selected)"
-msgstr "全选（已选择 {selectedCount}/{approvableCount} 个）"
+#~ msgid "Select all ({selectedCount}/{approvableCount} selected)"
+#~ msgstr "全选（已选择 {selectedCount}/{approvableCount} 个）"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Select business model..."
@@ -12165,6 +12401,7 @@ msgid "Show all {count}"
 msgstr "显示全部 {count}"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/execution/ChangeSetCard.jsx
 msgid "Show changes"
 msgstr "显示变更"
 
@@ -12722,8 +12959,8 @@ msgid "Still connecting to the session — try again in a moment."
 msgstr "仍在连接会话——请稍后重试。"
 
 #: src/components/insights/Desk.jsx
-msgid "Still open"
-msgstr "仍开放"
+#~ msgid "Still open"
+#~ msgstr "仍开放"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Still reading…"
@@ -12753,6 +12990,10 @@ msgstr "已停止"
 #: src/components/schedules/ScheduleCard.jsx
 msgid "stopped by a restart"
 msgstr "因重启而停止"
+
+#: src/lib/changeSets.js
+msgid "Stopped by your guardrail: “{rule}”"
+msgstr "已被你的护栏拦截：“{rule}”"
 
 #: src/lib/agentHistory.js
 msgid "Stopped here — the turn was interrupted."
@@ -12992,6 +13233,10 @@ msgstr "teammate@company.com"
 msgid "Technical"
 msgstr "技术"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Technical details"
+msgstr "技术细节"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Tell us who you are and what you do. This anchors every audit and report we generate."
 msgstr "告诉我们你是谁，做什么。这将作为我们生成的所有审计和报告的基础。"
@@ -13071,6 +13316,10 @@ msgstr "未连接成功。请稍后重试。"
 #: src/app/(app)/connections/page.jsx
 msgid "That didn't disconnect. Try again."
 msgstr "未断开连接。请重试。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "That didn’t go through. Check your connection and try again."
+msgstr "操作未成功。请检查你的连接并重试。"
 
 #: src/app/(app)/settings/agents/page.jsx
 #: src/app/authorize/page.jsx
@@ -13684,10 +13933,15 @@ msgid "Thinking"
 msgstr "思考中"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Thinking · {seconds}s"
-msgstr "思考中 · {seconds}秒"
+#~ msgid "Thinking · {seconds}s"
+#~ msgstr "思考中 · {seconds}秒"
+
+#: src/components/workspace/Reasoning.jsx
+msgid "Thinking · {took}s"
+msgstr "思考中 · {took} 秒"
 
 #: src/components/workspace/AgentChat.jsx
+#: src/components/workspace/Reasoning.jsx
 msgid "Thinking…"
 msgstr "思考中…"
 
@@ -13714,6 +13968,10 @@ msgstr "此浏览器无法保存视频。请在 Chrome 或桌面应用中打开 
 #: src/components/content/PublishModal.jsx
 msgid "This can take a minute."
 msgstr "这可能需要一分钟。"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
+msgstr "无法应用：其中的变更均无法执行。请在对话中让 Duct 重新建议。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "This computer"
@@ -13998,6 +14256,10 @@ msgstr "此视频超过了该账号的调度器可传送的时长。"
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "此视频的文字不符合其模板要求的格式，因此未显示。"
 
+#: src/components/execution/ChangeSetCard.jsx
+msgid "This was already decided somewhere else. The card now shows where it stands."
+msgstr "此项已在其他地方做出决定。卡片现已显示最新状态。"
+
 #: src/components/content/PlanList.jsx
 msgid "This week"
 msgstr "本周"
@@ -14011,8 +14273,12 @@ msgid "Those numbers didn’t save. Check them and try again."
 msgstr "这些数字未保存。请检查并重试。"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Thought for {seconds}s"
-msgstr "思考了 {seconds} 秒"
+#~ msgid "Thought for {seconds}s"
+#~ msgstr "思考了 {seconds} 秒"
+
+#: src/components/workspace/Reasoning.jsx
+msgid "Thought for {took}s"
+msgstr "已思考 {took} 秒"
 
 #: src/components/connections/BringAnyTool.jsx
 msgid "Thousands of tools have an MCP server, and Duct’s chat can use any of them. Find yours by name, or paste its address."
@@ -14212,6 +14478,7 @@ msgstr "信任信号"
 #: src/components/content/PostViewport.jsx
 #: src/components/editor/EditorProblemNotice.jsx
 #: src/components/editor/PublishControls.jsx
+#: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "重试"
@@ -14340,9 +14607,14 @@ msgstr "未经证实的说法"
 msgid "Untitled"
 msgstr "无标题"
 
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
 msgstr "无标题变更集"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Untitled document"
+msgstr "无标题文档"
 
 #: src/components/content/PostCard.jsx
 #: src/components/content/PostViewport.jsx
@@ -14359,11 +14631,12 @@ msgid "Untitled session"
 msgstr "未命名会话"
 
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled thread"
 msgstr "无标题话题"
 
-#: src/components/insights/Desk.jsx
+#: src/components/insights/desk/DeskNextDone.jsx
 msgid "Up next"
 msgstr "接下来"
 
@@ -14718,7 +14991,6 @@ msgid "Waiting for agent…"
 msgstr "等待智能体…"
 
 #: src/components/activity/ActivityEntry.jsx
-#: src/components/execution/ChangeSetCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
 msgstr "等待你"
@@ -14777,6 +15049,10 @@ msgstr "观看"
 #: src/components/content/PostMetricsForm.jsx
 msgid "Watched to the end (%)"
 msgstr "观看至结束 (%)"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Watching"
+msgstr "正在关注"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Ways to start"
@@ -14860,6 +15136,10 @@ msgstr "你正在推动什么增长？"
 msgid "What autonomy allows"
 msgstr "自主性带来的可能"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What changed"
+msgstr "变更内容"
+
 #: src/app/(app)/activity/page.jsx
 #~ msgid "What changed on {projectName}, and who did it"
 #~ msgstr "{projectName} 上发生了什么变化，以及是谁做的"
@@ -14940,9 +15220,21 @@ msgstr "它能做什么"
 msgid "What it is for"
 msgstr "用途"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it tried to change"
+msgstr "尝试变更的内容"
+
 #: src/components/insights/ToolApproval.jsx
 msgid "What it will send"
 msgstr "将发送什么"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would change"
+msgstr "预计变更的内容"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What it would have changed"
+msgstr "原本预计变更的内容"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "What kind of memory"
@@ -15037,6 +15329,10 @@ msgstr "要读取的内容"
 msgid "What to remember"
 msgstr "记住什么"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "What was rolled back"
+msgstr "已回滚的内容"
+
 #: src/lib/growthReportCopy.js
 msgid "What worked"
 msgstr "有效的举措"
@@ -15053,9 +15349,17 @@ msgstr "你发布的内容：博客、Substack、更新日志页面、YouTube �
 msgid "What you uniquely offer."
 msgstr "你的独特之处。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "What you were shown"
+msgstr "向你展示的内容"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "What your agent does with Duct"
 msgstr "你的智能体在 Duct 中做什么"
+
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "What’s done"
+msgstr "已完成"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "What’s Going Right"
@@ -15226,6 +15530,10 @@ msgstr "你的帖子面向的受众。发布前审查会模拟每个用户角色
 msgid "Why did my search clicks change this month?"
 msgstr "为什么本月我的搜索点击量发生了变化？"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "Why Duct suggests it"
+msgstr "Duct 的建议原因"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr "重要性"
@@ -15318,6 +15626,7 @@ msgstr "在文件夹中工作"
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/canvas/CanvasTabs.jsx
 #: src/components/workspace/ActivityRow.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Working"
 msgstr "正在工作"
 
@@ -15398,6 +15707,10 @@ msgstr "用以下语言给我写信"
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "以 Duct 的方法撰写简报并保存"
 
+#: src/components/insights/desk/DeskNextDone.jsx
+msgid "Writing"
+msgstr "正在撰写"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Writing it now…"
 msgstr "正在撰写…"
@@ -15413,6 +15726,14 @@ msgstr "写作样本"
 #: src/lib/contentEvents.js
 msgid "Writing slide copy"
 msgstr "正在撰写幻灯片文案"
+
+#: src/components/insights/BriefWriting.jsx
+msgid "Writing the brief"
+msgstr "正在撰写简报"
+
+#: src/components/insights/BriefWriting.jsx
+msgid "Writing the brief · {section}"
+msgstr "正在撰写简报 · {section}"
 
 #: src/components/content/PostViewport.jsx
 msgid "Writing the caption…"
@@ -15498,6 +15819,10 @@ msgstr "你"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "你通过地址添加了 {serverName}，因此 Duct 在每次调用前都会询问。跳过，智能体会继续运行，但不使用它。"
 
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You answered this"
+msgstr "你已回答"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You applied {thing}"
 msgstr "你应用了 {thing}"
@@ -15506,9 +15831,17 @@ msgstr "你应用了 {thing}"
 msgid "You approved {thing}"
 msgstr "你批准了 {thing}"
 
-#: src/components/execution/ChangeSetCard.jsx
+#: src/components/insights/ToolApproval.jsx
 msgid "You approved this"
 msgstr "你批准了此项"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "You approved this {appliedWhen}"
+msgstr "你已于 {appliedWhen} 批准此项"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You approved this. It hasn’t been applied yet."
+msgstr "你已批准此变更。尚未应用。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
@@ -15526,9 +15859,21 @@ msgstr "你可以关闭此标签页并返回你的智能体。"
 msgid "You can close this tab."
 msgstr "你可以关闭此标签页。"
 
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You can roll these back afterwards."
+msgstr "你可以事后回滚这些变更。"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "You choose what it can do. Change it any time in Settings."
 msgstr "由你选择它的权限。可随时在“设置”中修改。"
+
+#: src/components/insights/AccountSelect.jsx
+msgid "You chose {chosenName}. It’s saved to this project."
+msgstr "你选择了 {chosenName}。已保存至此项目。"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You connected {label}"
+msgstr "你已连接 {label}"
 
 #: src/app/(start)/start/page.jsx
 msgid "You have more than one project for this site. Which should this audit update?"
@@ -15541,6 +15886,10 @@ msgstr "此站点你有多个项目。此审计应更新哪个项目？"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "You have no projects yet. Choose All, and it can set up your first one."
 msgstr "你目前尚无项目。选择“全部”，它可以协助设置你的第一个项目。"
+
+#: src/components/workspace/QuestionsCard.jsx
+msgid "You left this to Duct"
+msgstr "你已交由 Duct 处理"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to <0>{entity}</0>"
@@ -15559,8 +15908,20 @@ msgid "You put back the project's {restored}"
 msgstr "你恢复了项目的 {restored}"
 
 #: src/components/execution/ChangeSetCard.jsx
-msgid "You rejected this"
-msgstr "你拒绝了此项"
+#~ msgid "You rejected this"
+#~ msgstr "你拒绝了此项"
+
+#: src/components/execution/ChangeSetSheet.jsx
+msgid "You rejected this {decidedAt}. Nothing was changed."
+msgstr "你已于 {decidedAt} 拒绝此变更。未发生任何更改。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "You rejected this {decidedWhen}. Nothing was changed."
+msgstr "你已于 {decidedWhen} 拒绝此项。未作任何变更。"
+
+#: src/components/execution/ChangeSetCard.jsx
+msgid "You rejected this. Nothing was changed."
+msgstr "你已拒绝此项。未作任何变更。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
@@ -15569,6 +15930,15 @@ msgstr "你回滚了 {thing}"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "你已退出登录 ChatGPT 或从中移除了 Duct。请再次登录，Duct 会从上次中断的地方继续。"
+
+#: src/components/insights/AccountSelect.jsx
+#: src/components/insights/ToolApproval.jsx
+msgid "You skipped this"
+msgstr "你已跳过"
+
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You skipped this. Duct carried on without it."
+msgstr "你已跳过。Duct 已在没有它的情况下继续进行。"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You turned down {thing}"

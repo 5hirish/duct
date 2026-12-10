@@ -15,8 +15,11 @@ describe("mapEventsToMessages", () => {
     expect(rows).toEqual([
       { role: "user", text: "why did CPA jump?" },
       { role: "assistant", text: "One campaign.", thinking: "check ads" },
-      { role: "assistant", text: "**Quick question:** Which goal?" },
-      { role: "user", text: "Signups" },
+      {
+        role: "pause_answer",
+        pause: { event: "questions_required", questions: [{ question: "Which goal?" }] },
+        answers: { "Which goal?": "Signups" },
+      },
       { role: "user", text: "and this?", attachments: [{ name: "image", mediaType: "image/png", kind: "image", preview: "" }] },
     ]);
   });
@@ -30,6 +33,65 @@ describe("mapEventsToMessages", () => {
     expect(rows[0].at).toBe(Date.parse("2026-09-20T10:00:00Z"));
     expect(rows[1]).toEqual({ role: "notice", kind: "compacted", before: null, after: null, summary: "Sessions fell after the pricing change." });
     expect(rows[2].at).toBe(Date.parse("2026-09-20T10:00:05Z"));
+  });
+});
+
+describe("an answered card comes back answered on a reopened thread", () => {
+  it("draws a connection request from the call it interrupted and the stored answer", () => {
+    const rows = mapEventsToMessages([
+      { kind: "tool_use", data: { name: "RequestConnection", tool_use_id: "t1", input: { connector_id: "gsc", reason: "to see which queries bring signups" } } },
+      { kind: "answer", data: { answers: { skipped: true } }, created_at: "2026-12-01T09:00:00Z" },
+      { kind: "tool_result", data: { name: "RequestConnection", tool_use_id: "t1", result: { status: "skipped" } } },
+    ]);
+    expect(rows).toEqual([
+      {
+        role: "pause_answer",
+        pause: { event: "connection_required", connector_id: "gsc", reason: "to see which queries bring signups" },
+        answers: { skipped: true },
+        at: Date.parse("2026-12-01T09:00:00Z"),
+      },
+    ]);
+  });
+
+  it("draws an account pick with the account that was chosen", () => {
+    const rows = mapEventsToMessages([
+      { kind: "tool_use", data: { name: "SelectAccount", tool_use_id: "t2", input: { connector_id: "ga4" } } },
+      { kind: "answer", data: { answers: { account_id: "528408137", account_name: "getduct.ai" } } },
+    ]);
+    expect(rows).toEqual([
+      {
+        role: "pause_answer",
+        pause: { event: "account_selection_required", connector_id: "ga4", candidates: [{ account_id: "528408137", account_name: "getduct.ai" }] },
+        answers: { account_id: "528408137", account_name: "getduct.ai" },
+      },
+    ]);
+  });
+
+  it("never draws a yes or a no as something the person typed", () => {
+    // An approval's card is not stored; the tool's own row says whether it ran.
+    expect(mapEventsToMessages([{ kind: "answer", data: { answers: { approved: true, fingerprint: "abc123" } } }])).toEqual([]);
+    // A call that already returned is not what a later answer belongs to.
+    expect(
+      mapEventsToMessages([
+        { kind: "tool_use", data: { name: "RequestConnection", tool_use_id: "t1", input: { connector_id: "gsc" } } },
+        { kind: "tool_result", data: { name: "RequestConnection", tool_use_id: "t1", result: { status: "already_connected" } } },
+        { kind: "answer", data: { answers: { approved: false } } },
+      ]),
+    ).toEqual([]);
+  });
+
+  it("keeps a question nobody answered as the line it was", () => {
+    const rows = mapEventsToMessages([{ kind: "question", data: { questions: [{ question: "Which goal?" }] } }]);
+    expect(rows).toEqual([{ role: "assistant", text: "**Quick question:** Which goal?" }]);
+  });
+
+  it("does not hang a later answer on a question the person typed past", () => {
+    const rows = mapEventsToMessages([
+      { kind: "question", data: { questions: [{ question: "Which goal?" }] } },
+      { kind: "user", data: { content: "never mind, look at paid instead" } },
+      { kind: "answer", data: { answers: { approved: true } } },
+    ]);
+    expect(rows.map((r) => r.role)).toEqual(["assistant", "user"]);
   });
 });
 

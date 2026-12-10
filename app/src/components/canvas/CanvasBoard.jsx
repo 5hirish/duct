@@ -30,6 +30,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import BriefWriting from "@/components/insights/BriefWriting";
 import EmptyState from "@/components/ui/empty-state";
 import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
 import { useNearViewport } from "@/hooks/useNearViewport";
@@ -168,7 +169,7 @@ function WritingFrame({ writing }) {
         {sniffFormat(live) === "markdown" ? (
           <MarkdownView source={live} className="max-w-none px-4 py-4 @md:px-6" />
         ) : (
-          <pre className="whitespace-pre-wrap px-4 py-4 text-xs @md:px-6">{live}</pre>
+          <BriefWriting html={live} className="px-4 py-4 @md:px-6" />
         )}
       </div>
     </FrameShell>

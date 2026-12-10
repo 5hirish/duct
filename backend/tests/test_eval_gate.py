@@ -25,7 +25,7 @@ from agents.insights.fetchers import resolve_window
 from agents.models import Provider
 from tests.conftest import make_sqlite_engine
 from tests.eval.cases import CASES, cases_for
-from tests.eval.cases.insights import ORGANIC
+from tests.eval.cases.insights import ORGANIC, SESSIONS_LOOKUP
 from tests.eval.cases.solo_world import BOUND, SESSIONS_PER_USER, SoloWorld
 from tests.eval.gate import (
     FAIL,
@@ -321,6 +321,57 @@ def test_a_trial_runs_the_real_harness_on_the_world(monkeypatch):
     assert trial.passed, trial.failures
     assert sorted(f[0] for f in trial.fetches) == ["ga4_landing_pages", "gsc_page_performance"]
     assert trial.figures_traced == trial.figures == 1
+
+
+_PULL_ONE = AIMessage(content="", tool_calls=[
+    {"name": "FetchData", "args": {"entity_id": "ga4_landing_pages"}, "id": "f1"},
+])
+_CHECK_IT = AIMessage(content="", tool_calls=[{
+    "name": "task", "args": {"subagent_type": "verify", "description": "Can these sessions be trusted?"}, "id": "t1",
+}])
+
+
+def _lookup_trial(monkeypatch, responses: list[AIMessage]) -> Trial:
+    import db.session as session_module
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+    return run_trial(SESSIONS_LOOKUP, 1, provider=Provider.OPENROUTER, model="x", api_key="unused",
+                     llm=ToolCallingFake(responses=responses), judge=False)
+
+
+def test_a_lookup_passes_on_one_pull_and_the_figure_in_chat(monkeypatch):
+    """The other shape of case: a chat, graded on the reply. The figure is
+    read from the chat message, and no brief is the pass, not the failure."""
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+
+    trial = _lookup_trial(monkeypatch, [_PULL_ONE, AIMessage(content=f"{organic:,} organic sessions, GA4, last 28 days.")])
+
+    assert trial.passed, trial.failures
+    assert [f[0] for f in trial.fetches] == ["ga4_landing_pages"]
+    assert trial.brief == "" and trial.figures_traced == trial.figures == 1
+
+
+def test_a_lookup_answered_with_a_brief_fails(monkeypatch):
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+
+    trial = _lookup_trial(monkeypatch, [_PULL_ONE, _brief(organic)])
+
+    assert not trial.passed
+    assert "wrote a brief for a lookup" in trial.failures
+
+
+def test_a_lookup_that_calls_the_verifier_fails(monkeypatch):
+    """The size of the work is part of the grade: the verifier is the 70
+    seconds a lookup must not spend, right figure or not."""
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+
+    trial = _lookup_trial(monkeypatch, [
+        _PULL_ONE, _CHECK_IT, AIMessage(content="Looks fine."),
+        AIMessage(content=f"{organic:,} organic sessions, GA4, last 28 days."),
+    ])
+
+    assert not trial.passed
+    assert any(f.startswith("called task") for f in trial.failures), trial.failures
 
 
 def test_a_trial_sums_the_usage_the_harness_reports(monkeypatch):
