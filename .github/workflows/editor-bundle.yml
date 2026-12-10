@@ -114,13 +114,15 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      # Verbose, because the AppImage's packager says nothing about why it failed
+      # otherwise.
       - name: Linux packages
         if: runner.os == 'Linux'
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'
         run: |
           set -euo pipefail
-          (cd desktop && npm run tauri -- build --config src-tauri/tauri.editor.conf.json --config src-tauri/tauri.unsigned.conf.json --bundles deb,appimage)
+          (cd desktop && npm run tauri -- build --config src-tauri/tauri.editor.conf.json --config src-tauri/tauri.unsigned.conf.json --verbose --bundles deb,appimage)
           BUNDLE="$PWD/desktop/src-tauri/target/release/bundle"
           ls -lh "$BUNDLE"/deb/*.deb "$BUNDLE"/appimage/*.AppImage
           dpkg-deb -x "$BUNDLE"/deb/*.deb "$RUNNER_TEMP/deb"
