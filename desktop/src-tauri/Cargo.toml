@@ -105,7 +105,8 @@ tauri-plugin-wdio-webdriver = { version = "1", optional = true }
 
 [target.'cfg(unix)'.dependencies]
 # `killpg`, to stop a render: the helper and the ffmpeg it started share one
-# process group (src/editor/jobs.rs). Already in the tree through tauri.
+# process group (src/editor/jobs.rs). `sysctlbyname`, for which macOS this is
+# (src/macos.rs). Already in the tree through tauri.
 libc = "0.2"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]

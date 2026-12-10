@@ -184,7 +184,10 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   feature, driven by `check_for_update` / `install_update` from Rust: the
   remote origin cannot import the plugin's JS, so no `updater:*` permission
   exists. Without the feature both commands stay as stubs, so capability files
-  never differ.
+  never differ. A release that raises `minimumSystemVersion` is not offered
+  where it would not open: the manifest carries the minimum and `src/macos.rs`
+  checks it. Shells before 0.9.0 do not, so raising it again also adds a row to
+  `MACOS_MINIMUMS` in `app/src/lib/updater.js`.
 
 ## Commands and capabilities
 
