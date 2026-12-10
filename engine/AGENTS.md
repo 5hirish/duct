@@ -22,7 +22,7 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 | `cli.mjs` | The commands: `timeline`, `render`, `cut`, `align`, `retime`, `gaps`, `cursor`, `blur-bg`, `drift`, `sheet` |
 | `helper.mjs` | The render helper: `version`, `probe`, `thumbnail`, `audio`, `transcribe`, `cut`, `render`, as JSON in and JSON lines out. This is the file that is compiled and shipped |
 | `lib/guard.mjs` | What a plan from outside may say: every key, every number's range, every path |
-| `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `take`, `recordly`, `ffmpeg` |
+| `lib/` | One module per job: `cut` (words to ranges), `timeline` (anchors to a timeline), `render` (batches, cache, loudness), `layout`, `cursor`, `matte`, `speech`, `style`, `take`, `ffmpeg` |
 | `styles/` | A look as data: background, camera shapes, music and sound roles |
 | `formats/` | How one kind of video is put together from a style |
 | `transcribe/` | Speech to text on the user's own OpenRouter key |

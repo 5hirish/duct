@@ -135,7 +135,7 @@ test.skipIf(!hasFfmpeg())(
 );
 
 test.skipIf(!hasFfmpeg())(
-  "a camera recorded as its own file (Recordly) is composited in sync, mirrored, and a muted range is silent",
+  "a camera recorded as its own file is composited in sync, mirrored, and a muted range is silent",
   () => {
     const dir = mkdtempSync(path.join(tmpdir(), "edit-camfile-"));
     try {

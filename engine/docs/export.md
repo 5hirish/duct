@@ -9,7 +9,7 @@ The upload master, clips for social, and rendering on a small machine. Back to t
 | Setting | Why |
 |---|---|
 | x264 High, CRF 14 | looks the same as the source |
-| The canvas size (1440p for Recordly captures) | YouTube gives 1440p uploads its better VP9/AV1 encode, so screen text stays sharp |
+| The canvas size (1440p for screen recordings) | YouTube gives 1440p uploads its better VP9/AV1 encode, so screen text stays sharp |
 | A keyframe every 0.5 s, BT.709 tags | what YouTube recommends |
 | AAC 384k, mastered to -14 LUFS | YouTube's loudness target |
 

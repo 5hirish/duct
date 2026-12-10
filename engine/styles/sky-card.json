@@ -1,6 +1,6 @@
 {
  "name": "sky-card",
- "description": "Recordly look (Ep 0004): the whole screen as a rounded card with a soft shadow on a drifting, blurred blue sky; the webcam a rounded square with its own shadow; lofi beds; a VHS fast-forward over waits.",
+ "description": "Ep 0004's look: the whole screen as a rounded card with a soft shadow on a drifting, blurred blue sky; the webcam a rounded square with its own shadow; lofi beds; a VHS fast-forward over waits.",
  "fps": 60,
  "canvas": [2560, 1440],
  "crossfadeMs": 30,
