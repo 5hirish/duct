@@ -9,8 +9,8 @@ Ownership rather than membership, because a session is in-memory and not always
 project-scoped. The three cases that exist are covered here: a session stamped
 with its creator (the normal path), a legacy `/api/content/*/stream` session
 that only knows its project, and a session with neither. The teaser audit made
-those and is gone (#123), so no route creates one any more; the branch is held
-as it was until the tests that build ownerless sessions stop doing so.
+those and is gone (#123), so no route creates one any more, and one that turns
+up is refused like any session that is not the caller's.
 """
 
 from __future__ import annotations
@@ -190,11 +190,22 @@ def test_a_project_scoped_session_falls_back_to_membership(db, session, project,
 # A session nobody owns
 # ---------------------------------------------------------------------------
 
-def test_a_session_with_no_owner_and_no_project_is_let_through(db, session):
-    """No user and no project. Nothing in it belongs to anyone and there is no
-    identity to compare against; no route creates one since the teaser went."""
+@pytest.mark.parametrize("signed_in", [True, False])
+def test_a_session_with_no_owner_and_no_project_is_refused(db, session, stranger, signed_in):
+    """No user and no project, so nobody can be shown to own it. No route has
+    made one since the teaser went; one that appears is a route that forgot to
+    stamp its session, and it fails closed for everyone, signed in or not."""
     sid = session(user_id=None, project_id=None)
-    assert client(db).get(_base(sid)).status_code == 200
+    c = client(db, stranger if signed_in else None)
+
+    assert c.get(_base(sid)).status_code == 404
+    assert c.post(f"{_base(sid)}/messages", json={"type": "chat", "content": "hi"}).status_code == 404
+    # Headers only: a stream that opened would hang here, not fail (see above).
+    with c.stream("GET", f"{_base(sid)}/stream") as res:
+        assert res.status_code == 404
+    # Close answers ok either way, and closes nothing that is not the caller's.
+    assert c.delete(_base(sid)).status_code == 200
+    assert get_session(sid) is not None
 
 
 def test_the_wrong_agent_type_is_not_found(db, session, owner):
