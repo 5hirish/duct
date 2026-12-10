@@ -87,6 +87,9 @@ function SliderDemo() {
       <Row label="Continuous">
         <Slider className="w-64" defaultValue={[40]} aria-label="Volume" />
       </Row>
+      <Row label="Neutral">
+        <Slider tone="neutral" className="w-64" defaultValue={[40]} aria-label="Seek" />
+      </Row>
       <Row label="Disabled">
         <Slider className="w-64" defaultValue={[60]} disabled aria-label="Locked" />
       </Row>
@@ -443,8 +446,8 @@ export const PRIMITIVES = [
     id: "ui-slider",
     group: "Primitives",
     title: "Slider",
-    state: "stepped · continuous · disabled",
-    note: "A stepped slider takes `marks`: a dot per step on a thicker track, the covered ones in the range's ink, so the thumb is seen to land on a stop without a row of words under it. Name the current stop somewhere — beside its title, as the composer does. The thumb is the focusable part and has no text, so every slider takes an aria-label or aria-labelledby. Check that arrows move one step, Home/End reach the ends, that the thumb centres on each dot, and that the focus ring is the ring token, not an outline.",
+    state: "stepped · continuous · neutral · disabled",
+    note: "A stepped slider takes `marks`: a dot per step on a thicker track, the covered ones in the range's ink, so the thumb is seen to land on a stop without a row of words under it. Name the current stop somewhere — beside its title, as the composer does. The thumb is the focusable part and has no text, so every slider takes an aria-label or aria-labelledby. `tone=\"neutral\"` is for a control moved all day that is never the next step, such as a player's seek bar. Check that arrows move one step, Home/End reach the ends, that the thumb centres on each dot, and that the focus ring is the ring token, not an outline.",
     render: () => <SliderDemo />,
   },
   {

@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useVideoName } from "@/hooks/useVideoName";
 import { clock, topReasons } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,7 +35,7 @@ const REASON_NAME = Object.fromEntries(REASON_ROWS);
  */
 export default function VideoHero({ video, thumb = false, glance }) {
   const { i18n, t } = useLingui();
-  const title = video.title || video.path;
+  const title = useVideoName()(video);
   const source = Number(video.probe?.seconds) || 0;
   const spoken = Number(video.cuts?.spoken_seconds) || 0;
   const kept = source > 0 ? Math.max(0, Math.min(100, Math.round((1 - spoken / source) * 100))) : 100;

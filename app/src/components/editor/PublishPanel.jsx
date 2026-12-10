@@ -13,7 +13,7 @@
 // is a sentence the person reads instead of looking at it.
 
 import { useEffect, useState } from "react";
-import { Check, ChevronsUpDown, Circle, Copy, PenLine, RotateCw } from "lucide-react";
+import { Check, ChevronsUpDown, Copy, PenLine, RotateCw } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { cutTotals } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import RecordingThumb from "./RecordingThumb";
+import StepList from "./StepList";
 
 /** Copies `text`. An icon alone, named by `label`: three of them sit on this tab. */
 function CopyButton({ text, label }) {
@@ -64,22 +65,14 @@ function CopyButton({ text, label }) {
  */
 export function RenderSteps({ video }) {
   const cuts = cutTotals(video.applied?.cut).on;
-  const row = "flex items-start gap-2";
   return (
-    <ul className="flex flex-col gap-1.5 text-xs">
-      <li className={row}>
-        <Check className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden="true" />
-        <span><Plural value={cuts} one="# cut applied" other="# cuts applied" /></span>
-      </li>
-      <li className={`${row} font-medium`}>
-        <Spinner className="mt-0.5 size-3.5 shrink-0 text-info" />
-        <span><Trans>Writing the video and its audio</Trans></span>
-      </li>
-      <li className={`${row} text-muted-foreground`}>
-        <Circle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        <span><Trans>Saved beside your recording</Trans></span>
-      </li>
-    </ul>
+    <StepList
+      steps={[
+        { key: "cuts", label: cuts ? <Plural value={cuts} one="# cut applied" other="# cuts applied" /> : <Trans>Long pauses shortened</Trans>, state: "done" },
+        { key: "write", label: <Trans>Writing the video and its audio</Trans>, state: "now" },
+        { key: "save", label: <Trans>Saved beside your recording</Trans>, state: "next" },
+      ]}
+    />
   );
 }
 

@@ -1,30 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
-  isAudioPath,
-  newTake,
-  notEditedYet,
-  sameDay,
-  proposalsKept,
-  topReasons,
-  waitingVideo,
   addCut,
   appliedIsCurrent,
+  chaptersOf,
   clock,
   compiledBody,
   cutTotals,
+  destinationProblem,
   editBody,
+  isAudioPath,
+  newTake,
+  notEditedYet,
   paragraphs,
   percent,
-  destinationProblem,
+  proposalsKept,
   publishCard,
   publishIsCurrent,
+  recordedAt,
   renderIsCurrent,
   renderOut,
   renderRequest,
+  sameDay,
   sameList,
+  sameWords,
   setReason,
+  splitWord,
   titleFromPath,
   toggleCut,
+  topReasons,
+  waitingVideo,
+  wordFixes,
 } from "../editor.js";
 
 // Ten words, half a second each, with a two-second silence after the fifth.
@@ -85,6 +90,11 @@ describe("the list of videos", () => {
   it("lists the recordings that are not a video yet, latest name first, without Duct's own renders", () => {
     const files = ["takes/2026-12-01.mov", "takes/2026-12-08.mov", "takes/b.mov", "takes/b.edited.mp4", "takes/b.edited-2.mp4", "takes/a.mov"];
     expect(notEditedYet(files, rows, "g")).toEqual(["takes/a.mov", "takes/2026-12-08.mov", "takes/2026-12-01.mov"]);
+  });
+
+  it("leaves out the voice and the camera Duct's recorder saves beside a take, which are part of that take", () => {
+    const files = ["recordings/2026-12-09 at 20.31.07.mp4", "recordings/2026-12-09 at 20.31.07.voice.mp4", "recordings/2026-12-09 at 20.31.07.camera.mov", "takes/voice.mp4", "takes/camera.mov"];
+    expect(notEditedYet(files, rows, "g")).toEqual(["takes/voice.mp4", "takes/camera.mov", "recordings/2026-12-09 at 20.31.07.mp4"]);
   });
 
   it("puts the newest recording first where the shell says when each was made", () => {
@@ -259,5 +269,51 @@ describe("the take that landed since the person last looked", () => {
     expect(newTake(shelf, undefined)).toBeNull();
     expect(newTake([{ path: "a.mov" }], 0)).toBeNull();
     expect(newTake(null, 0)).toBeNull();
+  });
+});
+
+describe("recordedAt", () => {
+  const at = (...args) => new Date(...args).getTime();
+
+  it("reads the name Duct's recorder and the one in macOS give a file", () => {
+    expect(recordedAt("2026-12-09 at 23.18.57").getTime()).toBe(at(2026, 11, 9, 23, 18, 57));
+    expect(recordedAt("Screen Recording 2026-12-08 at 14.02.11").getTime()).toBe(at(2026, 11, 8, 14, 2, 11));
+    // macOS puts a narrow space before the half of the day.
+    expect(recordedAt("Screen Recording 2026-12-08 at 2.02.11\u202fPM").getTime()).toBe(at(2026, 11, 8, 14, 2, 11));
+    expect(recordedAt("Screen Recording 2026-12-08 at 12.02.11\u202fAM").getTime()).toBe(at(2026, 11, 8, 0, 2, 11));
+  });
+
+  it("reads it from the file's own path, as a title is made", () => {
+    expect(recordedAt(titleFromPath("takes/2026-12-09 at 23.18.57.mp4")).getTime()).toBe(at(2026, 11, 9, 23, 18, 57));
+  });
+
+  it("leaves a name somebody chose, and a date that does not exist, alone", () => {
+    for (const title of ["Tax pot walkthrough", "Launch 2026-12-09 at 23.18.57", "2026-02-31 at 10.00.00", "2026-12-09 at 25.00.00", "", null]) {
+      expect(recordedAt(title)).toBe(null);
+    }
+  });
+});
+
+describe("a word spelled right", () => {
+  const said = ["Open", "\u201CTact,", "then", "tact.", "Tactful", "It\u2019s"].map((text) => ({ text, startMs: 0, endMs: 1 }));
+
+  it("keeps the punctuation where it was, in one place or all of them", () => {
+    expect(splitWord("\u201CTact,")).toEqual(["\u201C", "Tact", ","]);
+    expect(splitWord("It\u2019s")).toEqual(["", "It\u2019s", ""]);
+    expect(splitWord("\u2026")).toEqual(["\u2026", "", ""]);
+    expect(sameWords(said, 1)).toEqual([1, 3]);
+    expect(wordFixes(said, 1, " Duct ", false)).toEqual([{ at: 1, text: "\u201CDuct," }]);
+    expect(wordFixes(said, 1, "Duct", true)).toEqual([{ at: 1, text: "\u201CDuct," }, { at: 3, text: "Duct." }]);
+  });
+
+  it("changes nothing for an empty spelling or the same one", () => {
+    expect(wordFixes(said, 1, "  ", true)).toEqual([]);
+    expect(wordFixes(said, 0, "Open", false)).toEqual([]);
+  });
+
+  it("shows chapters only where YouTube would", () => {
+    const cut = { chapters: [{ word: 0, title: "One" }] };
+    expect(chaptersOf({ probe: { seconds: 11 }, cut })).toEqual([]);
+    expect(chaptersOf({ probe: { seconds: 70 }, cut })).toHaveLength(1);
   });
 });

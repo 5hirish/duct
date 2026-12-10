@@ -216,14 +216,14 @@ codes in `lib/schedules.js`.
 A recording stays on the person's computer. The page is the go-between: the
 desktop shell's render helper does everything that touches the file
 (`lib/editorShell.js`), the backend holds the words and the cut list and
-writes the two things a model writes (`lib/editorApi.js`), and
+writes the three things a model writes (`lib/editorApi.js`), and
 `hooks/useEditorVideo.js` is the steps in order.
 
 | Step | Who does it | What the page sends on |
 |---|---|---|
-| Transcribe | The helper, on the person's OpenRouter key | The words, to the backend |
+| Transcribe | The helper takes the voice out; the backend asks the person's speech model (`lib/editorSpeech.js`, `backend/service/speech.py`) | Five minutes of voice at a time, then the words |
 | Propose cuts | One model call in the backend, on the person's key | Nothing: the list comes back |
-| Review | The person, on the transcript | Each edit, saved a moment later |
+| Review | The person, on the transcript | Each edit, saved a moment later; a corrected word at once |
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
@@ -233,11 +233,22 @@ What each screen leads with:
 
 | Screen | Leads with | Then |
 |---|---|---|
+| The list, with nothing in it | What the editor does and the ways in (`FirstVideo`): Record where this computer can, then a folder | An example transcript with its cuts |
 | The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
-| New video | The recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
-| Cut | The transcript with the cuts marked | Apply |
+| New video | Record a new one, then the recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
+| A recording with no cuts yet | The recording, ready to play (`RecordingPlayer`) | How hard to cut and one button beside it (`CutItDown`) |
+| Cut | The recording with the cuts on its bar, and the transcript beside it | Apply |
 | Publish | A frame of the rendered video (`VideoFrame`) with its title under it (`VideoTitle`) | Who can see it and one button (`PublishControls`); the description, chapters and tags beside it (`KitDetails`) |
 
+- **Any key that can do it transcribes**: OpenRouter, Google Gemini or xAI, on
+  this computer or saved to the account (`GET /editor/speech` says which). The
+  voice passes through the backend and is not kept; the video never leaves.
+- **A corrected word moves nothing** (`WordMenu`, `correct_words` in
+  `service/editor.py`): it keeps its place and its time, so what was applied
+  and rendered still stands. A spelling that is gone from the transcript is
+  also corrected in the chapters and the kit.
+- **With no cut on, the one button is Render the video**, which applies and
+  renders: there is nothing to approve.
 - **The list's title is the sentence that matters**: "11 cuts are ready to
   review" while a list waits, the plain name otherwise. The hero's button is
   then the one filled button and New video steps down to an outline.
@@ -277,6 +288,25 @@ What each screen leads with:
   struck in a dashed box is Duct's suggestion, struck in a solid box is the
   person's own cut, a dotted underline is a suggestion switched off. Struck
   text goes and plain text stays, so colour never carries it alone.
+- **The recording plays on the page, and never leaves the computer** (#701).
+  The shell answers `recording_open` with addresses only its own window can
+  play (`lib/recordingPlayer.js`, the `playRecordings` capability, on a Mac
+  from 0.10.0). Anywhere else the answer is null and the screens are laid out
+  without a player, never with an empty one.
+- **A take of Duct's own is three files played as one.** The screen leads and
+  the voice and camera follow it, and whichever is ahead waits (`keepStep`).
+  The voice is never moved while it plays: each seek costs it up to half a
+  second of silence. WebKit's clock cannot be believed for about a second
+  after a start or a seek, so nothing is corrected before that (`SETTLE_MS`).
+- **"Skip the cuts" is the edit, heard before anything is cut.** It jumps by
+  the words' own times, with a short wait at each cut, so it is close to the
+  render and not equal to it.
+- **Each kind of cut has one colour** (`styles/editor.css`): on the player's
+  bar, beside its name and around the struck words. The six were picked with
+  a colour-blindness checker; change one and check all six again.
+- **A recording nobody named is called by when it was made** (`useVideoName`):
+  "Recorded Dec 9 at 11:18 PM", not the file's timestamp. The stored title is
+  not changed.
 - **A job outlives the page.** The shell runs it, so its id is kept for the
   tab (`rememberJob`) with what its answer is for. Leaving a render and
   coming back picks it up; quitting the app stops it, and the card says to
@@ -296,6 +326,26 @@ What each screen leads with:
   asks which app made it: the helper reads any file with ffmpeg. The folder is
   read again when the window comes to the front, never on a timer, and a
   project with no video yet watches the folder attached last.
+- **Record is there only when the shell can record** (#701, `lib/recorder.js`).
+  The shell's `recorder` capability shows Record beside New video; no shell
+  has it yet, so the screens are walked in `/preview` on a stand-in that keeps
+  the same contract. The page names a pick's id, track switches and a folder
+  grant, never a path, and the shell draws the stop bar a page cannot hide.
+  While it records, Record becomes Stop with a clock; saved, the dialog opens
+  on the file with Edit in Editor Studio, and the file is not offered again
+  as a new take.
+- **What to record is chosen in Apple's own picker, and nothing gates the
+  set-up.** One button opens the picker; there the choice is the permission,
+  so Duct never asks for Screen Recording and never lists a person's windows
+  (a test on a real Mac decided it: #701). The rest is asked where it is
+  used: macOS asks for the mic and the camera in place as the set-up opens,
+  and a pill shows what will really record (`liveTracks`). Clicks need a
+  switch in System Settings and may restart Duct, so they are never asked
+  unprompted: the Clicks pill leads to a screen that shows the way. The click
+  track is clicks only, never the keyboard, and that screen says so.
+- **A window or an app carries only its own sound; a screen carries all of
+  it.** That is how Apple's capture works, so there is no setting for it: one
+  line under the pills says so when it applies (`soundIsNarrow`).
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
 - **Publishing goes computer to scheduler, never through Duct.** The page

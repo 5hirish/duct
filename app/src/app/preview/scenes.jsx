@@ -42,7 +42,7 @@ import { DropHint } from "@/components/workspace/Attachments";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { CornerNotice } from "@/components/ui/corner-notice";
 import { UpdateNotice } from "@/components/UpdateToast";
-import { CalendarPlus, FolderOpen, Plus, RefreshCw } from "lucide-react";
+import { CalendarPlus, Circle, FolderOpen, Plus, RefreshCw, Square } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { StarAskNotice, StarAskView } from "@/components/StarAsk";
 import LoadError from "@/components/LoadError";
@@ -52,6 +52,7 @@ import { DEFAULT_FEED } from "@/lib/contentFeed";
 import FeedSummary from "@/components/content/FeedSummary";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
 import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import FirstVideo from "@/components/editor/FirstVideo";
 import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
 import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import JobProgress from "@/components/editor/JobProgress";
@@ -60,6 +61,13 @@ import PublishControls from "@/components/editor/PublishControls";
 import RecordingShelf from "@/components/editor/RecordingShelf";
 import RecordingThumb from "@/components/editor/RecordingThumb";
 import NewTakeNotice from "@/components/editor/NewTakeNotice";
+import RecordClicksAccess from "@/components/editor/RecordClicksAccess";
+import RecordDialog from "@/components/editor/RecordDialog";
+import RecordSetup from "@/components/editor/RecordSetup";
+import { useRecorder } from "@/hooks/useRecorder";
+import { clock } from "@/lib/editor";
+import { RecordCode, RecordPhase, SourceKind, Track } from "@/lib/recorder";
+import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDED_PATH, RECORDER_PICKS, standInRecorder } from "@/lib/__fixtures__/recorder.mjs";
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { notEditedYet } from "@/lib/editor";
@@ -68,7 +76,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -190,6 +198,7 @@ import VoiceSample from "@/components/profile/VoiceSample";
 import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
 import QuickAnswer from "@/components/audit/QuickAnswer";
 import ProviderStep from "@/components/onboarding/ProviderStep";
@@ -2979,14 +2988,25 @@ function StageStills({ artifact, run, values }) {
 // Editor Studio (#599). The workspace takes its video and its steps as props,
 // so a scene can hold a video in state and let the cut list be edited with no
 // backend and no shell: a click on a cut really toggles it here.
-const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
+const EDITOR_NOOP = { edit() {}, correct() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
 
-function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null }) {
+// What the shell would answer when asked to play the recording: the drawn
+// take, no player at all (a browser, an older app), or a file that went.
+const editorPlays = async () => ({ media: EDITOR_TAKE_MEDIA });
+const editorNoPlayer = async () => null;
+const editorLost = async () => ({ code: JobCode.NOT_FOUND });
+const editorUnplayable = async () => ({ code: JobCode.FAILED });
+const SPEECH_WORKS_WITH = ["OpenRouter", "Google Gemini", "xAI"];
+const editorHasKey = async () => ({ provider: "google_genai", label: "Google Gemini", works_with: SPEECH_WORKS_WITH });
+const editorNoKey = async () => ({ provider: null, label: null, works_with: SPEECH_WORKS_WITH });
+
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
   const [video, setVideo] = useState(initial);
-  const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
+  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -3007,7 +3027,6 @@ function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLE
 const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
 const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
 const editorProbe = async () => ({ seconds: 70.3 });
-const editorHasKey = async () => true;
 // The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
 const editorGlanceAll = (_grantId, items) =>
   new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
@@ -3016,14 +3035,14 @@ const editorCanGlance = () => true;
 const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
 const editorCannotGlance = () => false;
 
-function NewVideoScene({ pictures = true }) {
+function NewVideoScene({ pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true }) {
   const [open, setOpen] = useState(true);
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
-      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={EDITOR_FOLDERS} onCreated={() => setOpen(false)}
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={folders} onCreated={() => setOpen(false)} onRecord={record ? () => setOpen(false) : undefined}
         listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
-        probe={editorProbe} hasSpeechKey={editorHasKey} />
+        probe={editorProbe} askSpeech={speech} />
     </>
   );
 }
@@ -3042,7 +3061,7 @@ function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
   return (
     <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
       <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
-      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} onRecord={() => {}} />
       <div className="flex flex-col gap-3">
         {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
       </div>
@@ -3051,6 +3070,99 @@ function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
 }
 
 const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
+const EDITOR_NO_FOLDERS = { ...EDITOR_FOLDERS, grants: [] };
+
+// The recorder's screens (#701) on the stand-in shell. The saved recording's
+// picture is the tax pot's, where the helper would take a frame from the file.
+const RECORDED = { grantId: EDITOR_FOLDER.grant_id, path: RECORDED_PATH, seconds: 768, tracks: [Track.SCREEN, Track.CAMERA, Track.MIC, Track.SOUND], modified: Date.now() };
+const RECORDED_GLANCE = {
+  glance: async (_grantId, items) => Object.fromEntries(items.map((item) => [item.path, { seconds: 768, image: editorFrame("takes/tax-pot-walkthrough.mov") }])),
+  can: () => true,
+};
+const noop = () => {};
+
+// One step of the dialog, held still: `recording` is what useRecorder would say.
+function RecordStepScene({ access = ALL_ALLOWED, folder = EDITOR_FOLDER, recording = { phase: RecordPhase.IDLE } }) {
+  const recorder = useMemo(() => standInRecorder({ access }), [access]);
+  const [open, setOpen] = useState(true);
+  const held = { start: async () => true, stop: noop, reset: noop, ...recording };
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open Record</Button>
+      <RecordDialog open={open} onOpenChange={setOpen} recorder={recorder} recording={held} folder={folder} onAttach={noop} onEdit={noop} glanceWith={RECORDED_GLANCE} />
+    </>
+  );
+}
+
+// The set-up with something already picked, held still. The dialog keeps the
+// pick itself, so a still of it mounts the screen on its own, with the
+// stand-in answering for macOS the way the dialog would read it.
+function RecordSetupScene({ pick = RECORDER_PICKS[SourceKind.WINDOW], access = ALL_ALLOWED, folder = EDITOR_FOLDER }) {
+  const recorder = useMemo(() => standInRecorder({ access, pick }), [access, pick]);
+  const [open, setOpen] = useState(true);
+  const [source, setSource] = useState(pick);
+  const [granted, setGranted] = useState(access);
+  const allow = useCallback(async (kind) => {
+    await recorder.allow(kind);
+    setGranted(await recorder.access());
+  }, [recorder]);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open Record</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl gap-5">
+          <RecordSetup recorder={recorder} access={granted} onAllow={allow} onClicks={noop} source={source} onSource={setSource} folder={folder}
+            starting={false} onStart={noop} onAttach={noop} onCancel={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// The way to switch clicks on, held still: in the app it opens from the Clicks pill.
+function RecordClicksScene() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open the clicks screen</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl gap-5">
+          <RecordClicksAccess onAllow={async () => {}} onBack={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// The whole walk, as /editor draws it: Record, the set-up with its picker,
+// Stop with its clock while it records, and the saved recording.
+function RecordFlowScene() {
+  const recorder = useMemo(() => standInRecorder({ access: FIRST_TIME }), []);
+  const recording = useRecorder(recorder);
+  const [open, setOpen] = useState(false);
+  const busy = recording.phase === RecordPhase.RECORDING || recording.phase === RecordPhase.SAVING;
+  useEffect(() => {
+    if (recording.phase === RecordPhase.SAVED || recording.phase === RecordPhase.FAILED) setOpen(true);
+  }, [recording.phase]);
+  return (
+    <div className="app-main flex w-full flex-col gap-4 bg-background p-6">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {busy ? (
+          <Button variant="destructive" onClick={recording.stop} disabled={recording.phase === RecordPhase.SAVING}>
+            <Square className="fill-current" aria-hidden="true" /> Stop <span className="tabular-nums">{clock(recording.seconds)}</span>
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={() => setOpen(true)}>
+            <Circle className="fill-current text-destructive" aria-hidden="true" /> Record
+          </Button>
+        )}
+        <Button variant={busy ? "outline" : "default"}>New video</Button>
+      </div>
+      <RecordDialog open={open} onOpenChange={setOpen} recorder={recorder} recording={recording} folder={EDITOR_FOLDER} onAttach={noop}
+        onEdit={() => setOpen(false)} glanceWith={RECORDED_GLANCE} />
+    </div>
+  );
+}
 
 const FOLDER_IMPORTS = activitiesFromEvents([
   use("import_from_folder", "f1", { path: "/folders/Launch shoot/kettle-hero.jpg", slide_id: "s1" }),
@@ -6270,8 +6382,16 @@ export const SCENES = [
     state: "cuts proposed, one switched off, nothing applied",
     group: "Editor Studio",
     title: "Reviewing a cut list on the transcript",
-    note: "The screen /editor/:id opens on once Duct has proposed cuts. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a cut to keep it, click two kept words to cut between them, flip a reason's switch to keep all of that kind. What to check: the one primary button is Apply cuts; the summary's counts follow every click; below 56rem the summary sits above the transcript, not beside it.",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it with Skip the cuts on to hear the edit before anything is cut. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
     render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-review-no-player",
+    state: "cuts proposed, in an app from before the player",
+    group: "Editor Studio",
+    title: "Reviewing a cut list with no player",
+    note: "The same screen where the shell cannot play a recording: the desktop app on Windows and Linux, and a Mac app from before 0.10.0. What to check: the words are wide and the list narrow beside them; no time is a button; nothing mentions a player.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} plays={editorNoPlayer} />,
   },
   {
     id: "editor-publish",
@@ -6323,8 +6443,53 @@ export const SCENES = [
     state: "added, not transcribed",
     group: "Editor Studio",
     title: "A video before anything is heard",
-    note: "What a video shows when its transcription was cancelled or never started. One card, the level, one button. What to check: it says nothing is cut until Apply.",
-    render: () => <EditorScene video={EDITOR_NEW} />,
+    note: "What opens from a recording nobody has transcribed: the recording, ready to play, and one card that says what Duct does next. A take with no name of its own is called by when it was made. What to check: it plays, seeks and mutes before anything is asked of the person; the one filled button is the card's; the card says nothing is cut until Apply.",
+    render: () => <EditorScene video={EDITOR_TAKE} />,
+  },
+  {
+    id: "editor-start-key",
+    state: "added, and this computer has no key to transcribe with",
+    group: "Editor Studio",
+    title: "A video before anything is heard, with no key",
+    note: "Transcribing runs on the person's own OpenRouter key. Where there is none the card says so before anything is pressed, and its button is the way to add one. What to check: the recording still plays; the need is said once, with no banner over the page.",
+    render: () => <EditorScene video={EDITOR_TAKE} hasKey={editorNoKey} problem={{ step: "transcribe", code: JobCode.NO_KEY }} />,
+  },
+  {
+    id: "editor-start-waits",
+    state: "getting the audio, writing the words, reading them for cuts",
+    group: "Editor Studio",
+    title: "A video while Duct works on it",
+    note: "The three waits between pressing the button and seeing the cuts, beside the recording. What to check, at the desktop app's own width too: the card keeps one width and one height through all three, the title is never squeezed by the line about time, and the recording does not move.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 0, total: 1 }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.PROPOSING} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-nothing-to-cut",
+    state: "a clean, short recording: no cuts, no chapters",
+    group: "Editor Studio",
+    title: "A recording with nothing to cut",
+    note: "Good news, so it reads like it. There is nothing to approve, so the button asks for the video and does both steps. What to check: no zero is counted anywhere; the button is Render the video, never Apply cuts; chapters are left out under thirty seconds, because YouTube would take none. Click a word: it can be cut or its spelling fixed.",
+    render: () => <EditorScene video={{ ...EDITOR_PROPOSED, probe: { ...EDITOR_PROPOSED.probe, seconds: 11 }, cut: { ...EDITOR_PROPOSED.cut, cuts: [] } }} />,
+  },
+  {
+    id: "editor-start-states",
+    state: "transcribing, the file gone, a file that will not play, no player",
+    group: "Editor Studio",
+    title: "A video before its cuts, when something is different",
+    note: "Four pages, top to bottom. What to check: while it transcribes the card gives way to the progress and the recording still plays; a recording that was moved says so where the picture would be, with nothing to show in Finder; one that will not play can still be cut; with no player the card stands alone.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} />
+        <EditorScene video={EDITOR_NEW} plays={editorLost} />
+        <EditorScene video={EDITOR_NEW} plays={editorUnplayable} />
+        <EditorScene video={EDITOR_NEW} plays={editorNoPlayer} />
+      </div>
+    ),
   },
   {
     id: "editor-browser",
@@ -6428,6 +6593,94 @@ export const SCENES = [
     },
   },
   {
+    id: "editor-record-flow",
+    state: "interactive: Record, choose what to record, clicks, recording with Stop, saved",
+    group: "Editor Studio",
+    title: "Record in Duct, the whole walk",
+    note: "The stand-in shell answers like the desktop app will, on a Mac where Duct has never recorded: the mic and then the camera come on a moment after the set-up opens (as if macOS asked and the person said yes), Choose what to record hands back a Safari window half a second later (as if picked in Apple's picker), the Clicks pill leads to its screen and Turn on there allows at once, Start closes the dialog and the header's Record becomes Stop with a clock, and Stop saves after a moment and opens the saved recording. Nothing records. What to check: one filled button at every step; the pick survives the trip to the clicks screen and back; the clock never jumps width as it counts; the dialog comes back on its own when the recording is saved.",
+    render: () => <RecordFlowScene />,
+  },
+  {
+    id: "editor-record-setup",
+    state: "just opened: nothing picked yet, every permission allowed",
+    group: "Editor Studio",
+    title: "Record · set up, before choosing",
+    note: "What to record is chosen in Apple's own picker, so the set-up shows the three things a person can record and one filled button that opens it. Start recording is there but off and outlined, so the filled button is the only one. What to check: Choose is focused, so Record then Enter opens the picker; a press shows a spinner on it while the picker is up; the four pills sit on one row from 36rem and wrap below.",
+    render: () => <RecordStepScene />,
+  },
+  {
+    id: "editor-record-picked",
+    state: "a Safari window picked: its picture, Just the page, and whose sound",
+    group: "Editor Studio",
+    title: "Record · set up, ready to start",
+    note: "The pick as the shell names it, with Change beside it, and Start recording now the filled button and focused. A browser window offers Just the page. A window or an app carries only its own sound, which is how Apple's capture works, so one line says so while Computer sound is on; a screen carries everything and shows no line. Each pill turns its track on or off; Camera and Mic have a caret for the device, Mic a live level. What to check: a pill that is on carries a tick (the mic its level) and one switched off a crossed-out icon, so neither state is said by colour alone; the tracks are remembered when the dialog opens again; the sound line goes when Computer sound is switched off.",
+    render: () => <RecordSetupScene />,
+  },
+  {
+    id: "editor-record-picked-edges",
+    state: "edge: a long window title with no picture; the mic refused once; clicks never switched on",
+    group: "Editor Studio",
+    title: "Record · set up, with a mic macOS blocks",
+    note: "A pill shows what will really record, so a mic the person once refused reads as off however it was left, and so do clicks nobody has switched on. A take with no voice is the mistake found too late, so a line under the pills says the voice will not be recorded, and why. Pressing Mic allows it here (in the app it opens the pane in System Settings, since macOS will not ask twice). A pick with no picture shows its kind's mark, small, and a long title is cut to one line and never pushes Change off the row. What to check: Start recording is still on, since nothing here stops a recording; the voice line goes the moment Mic is on.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS.long} access={MIC_DENIED} />,
+  },
+  {
+    id: "editor-record-screen",
+    state: "a whole screen picked: every sound the Mac plays, so no line about sound",
+    group: "Editor Studio",
+    title: "Record · set up, a whole screen",
+    note: "A screen has no tabs to hide and carries all the sound, so neither Just the page nor the sound line shows. What to check: the dialog is the same height class as with a window picked, less those two lines.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS[SourceKind.SCREEN]} />,
+  },
+  {
+    id: "editor-record-screen-unnamed",
+    state: "edge: a screen as the desktop app hands it back, with no name and no picture",
+    group: "Editor Studio",
+    title: "Record · set up, a screen with no name",
+    note: "The desktop app holds no words of its own, so a screen arrives with its size and no name. The card says Screen in the reader's language, with the size under it, and never an empty line.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS.unnamed} />,
+  },
+  {
+    id: "editor-record-clicks",
+    state: "from the Clicks pill: the way to the switch in System Settings",
+    group: "Editor Studio",
+    title: "Record · let Duct see where you click",
+    note: "Clicks are the one permission macOS will not give from a prompt: the switch is in System Settings, under a name that mentions the keyboard, and macOS may restart Duct once it is on. So this is never shown unasked. The drawing is the pane the person lands in, with every other app's row blank; the last line says what Duct listens to. What to check: Turn on is the one filled button and focused; Record without clicks goes back to the set-up with the pick kept.",
+    render: () => <RecordClicksScene />,
+  },
+  {
+    id: "editor-record-no-folder",
+    state: "edge: something picked, no folder attached yet",
+    group: "Editor Studio",
+    title: "Record · set up with nowhere to save",
+    note: "A recording goes into a folder the person attached, never anywhere else. With none, Start recording waits and the dialog offers to attach one. What to check: the reason sits above the footer, and Start is off, not hidden.",
+    render: () => <RecordSetupScene folder={null} />,
+  },
+  {
+    id: "editor-record-saved",
+    state: "stopped: four tracks saved, with its picture and length",
+    group: "Editor Studio",
+    title: "Record · recording saved",
+    note: "Where the recording went, and the one thing to do next: Edit in Editor Studio, which opens it with its cuts on the way. What to check: the picture is the screen's own frame at 16:9; a long name is cut to one line and never pushes Show in Finder; Record again sits apart, on the left.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.SAVED, file: RECORDED }} />,
+  },
+  {
+    id: "editor-record-failed",
+    state: "edge: the Mac ran out of space before Start",
+    group: "Editor Studio",
+    title: "Record · when it does not start",
+    note: "A recording that could not start says why and what to do, in one line, in Duct's words: no code or English from the shell reaches the screen. What to check: Record again leads back to the set-up, with nothing picked.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.NO_SPACE }} />,
+  },
+  {
+    id: "editor-record-stopped-early",
+    state: "edge: the window closed mid-recording, and the part before was saved",
+    group: "Editor Studio",
+    title: "Record · stopped early, part saved",
+    note: "A recording that stopped early but saved what it had shows that part, with the reason above it, and is as editable as any other. What to check: the description names only the tracks that were saved.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.SOURCE_GONE, file: { ...RECORDED, seconds: 192, tracks: [Track.SCREEN, Track.MIC] } }} />,
+  },
+  {
     id: "editor-desk-measuring",
     state: "a recording being measured, and one that could not be",
     group: "Editor Studio",
@@ -6451,6 +6704,27 @@ export const SCENES = [
         </div>
       </div>
     ),
+  },
+  {
+    id: "editor-first",
+    state: "a Mac that can record, over a computer that cannot",
+    group: "Editor Studio",
+    title: "Editor Studio with nothing in it yet",
+    note: "The first visit: what it does, the ways in, and the transcript with its cuts as an example. Where Duct can record, Record leads and the folder is second; on Windows, Linux or an older macOS the folder is the one way in and is filled. The header has no buttons of its own here, because it would only repeat these. What to check: one filled button in each; the example sits beside the words from 56rem and under them below.",
+    render: () => (
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-6">
+        <FirstVideo onRecord={() => {}} onAdd={() => {}} />
+        <FirstVideo onAdd={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-video-first",
+    state: "no folder yet, and no key that can transcribe",
+    group: "Editor Studio",
+    title: "New video before anything is attached",
+    note: "Two ways in and nothing to pick. The line about the key names every provider that would do, from the backend, so it never sends somebody to open an account they do not need.",
+    render: () => <NewVideoScene folders={EDITOR_NO_FOLDERS} speech={editorNoKey} />,
   },
   {
     id: "editor-new-video",
