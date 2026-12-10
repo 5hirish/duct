@@ -4,8 +4,8 @@
 //! one place the shell starts one for a web page, so it is kept as narrow as
 //! the keychain commands. Five things hold whatever the page sends:
 //!
-//! - **The program is the helper and nothing else.** Which file that is comes
-//!   from this build (`helper::locate`), never from the page.
+//! - **The program is the helper and nothing else.** It comes inside the app
+//!   and is found beside it (`helper::locate`), never named by the page.
 //! - **The folder is a grant.** The page names a grant id; the directory comes
 //!   from the store the system's own folder dialog wrote (`folders::grants`).
 //! - **The job is one of seven names** (`probe`, `thumbnail`, `audio`,
@@ -166,8 +166,8 @@ pub fn editor_cancel(job_id: String) -> bool {
     jobs::REGISTRY.cancel(&job_id)
 }
 
-/// Stop every job still running. Called when the app quits, so no ffmpeg is
-/// left encoding for a window that is gone.
+/// Stop every job still running. Called when the app quits or is replaced by an
+/// update, so no ffmpeg is left encoding for a window that is gone.
 pub fn shutdown() {
     jobs::REGISTRY.cancel_all();
 }

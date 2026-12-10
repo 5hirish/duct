@@ -74,6 +74,9 @@ you, and you can point at any part of a report to have it fixed.
   kind off. Nothing is cut until you press Apply, and your recording is never
   changed. You need the desktop app, an OpenRouter key for the transcript and
   a model for the cuts. It works best on recordings in English.
+- **The editor comes with Duct.** Everything it needs is inside the app, so
+  there is nothing else to install. That makes the download several times
+  bigger than 0.8.1's.
 - **Your computer renders the video.** The finished file is saved beside the
   recording, with its sound evened out. The video never goes to Duct. To
   transcribe, its audio goes to the speech model on your own key, and the

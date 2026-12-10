@@ -22,6 +22,7 @@ compile_error!("`e2e` lets any local program drive a signed-in window; it is for
 mod chatgpt;
 mod editor;
 mod folders;
+mod macos;
 mod media;
 mod recorder;
 mod sidecar;
@@ -383,12 +384,18 @@ async fn check_for_update(app: AppHandle) -> Result<Option<serde_json::Value>, S
 
     let updater = app.updater().map_err(|e| e.to_string())?;
     let update = updater.check().await.map_err(|e| e.to_string())?;
+    // A release this Mac cannot open is no update (src/macos.rs).
+    let update = update.filter(|u| macos::opens_here(&u.raw_json));
     Ok(update.map(|u| {
         serde_json::json!({
             "version": u.version,
             "currentVersion": u.current_version,
             "notes": u.body,
             "date": u.date.map(|d| d.to_string()),
+            // Tells the page there is nothing left to ask about macOS. A shell
+            // from before this answers without it (`unverifiedMacos` in
+            // app/src/lib/updater.js).
+            "checked_macos": true,
         })
     }))
 }
@@ -403,11 +410,23 @@ async fn check_for_update(app: AppHandle) -> Result<Option<serde_json::Value>, S
 async fn install_update(app: AppHandle) -> Result<(), String> {
     use tauri_plugin_updater::UpdaterExt;
 
-    let updater = app.updater().map_err(|e| e.to_string())?;
+    // On Windows the installer replaces the files of this app, and this process
+    // ends without `RunEvent::Exit`. A render still going holds `duct-ffmpeg.exe`
+    // open, which would leave the old one behind under the new app.
+    let handle = app.clone();
+    let updater = app
+        .updater_builder()
+        .on_before_exit(move || {
+            editor::shutdown();
+            handle.cleanup_before_exit();
+        })
+        .build()
+        .map_err(|e| e.to_string())?;
     let update = updater
         .check()
         .await
         .map_err(|e| e.to_string())?
+        .filter(|u| macos::opens_here(&u.raw_json))
         .ok_or_else(|| "no update available".to_string())?;
 
     update

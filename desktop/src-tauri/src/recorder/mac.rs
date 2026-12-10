@@ -176,21 +176,7 @@ fn stop_shortcut() -> Shortcut {
 }
 
 pub fn supported() -> bool {
-    os_major().is_some_and(|major| major >= FIRST_MACOS)
-}
-
-/// macOS's major version, from the kernel: `15` for 15.2.
-fn os_major() -> Option<u32> {
-    let mut buffer = [0u8; 32];
-    let mut len = buffer.len();
-    // SAFETY: the name is a C string, and the kernel writes at most `len`
-    // bytes into `buffer`, setting `len` to what it wrote.
-    let read = unsafe { libc::sysctlbyname(c"kern.osproductversion".as_ptr(), buffer.as_mut_ptr().cast(), &mut len, std::ptr::null_mut(), 0) };
-    if read != 0 {
-        return None;
-    }
-    let text = std::str::from_utf8(&buffer[..len.min(buffer.len())]).ok()?;
-    text.trim_end_matches('\0').split('.').next()?.parse().ok()
+    crate::macos::version().is_some_and(|(major, _)| major >= FIRST_MACOS)
 }
 
 fn new_id() -> Option<String> {
@@ -786,12 +772,6 @@ pub fn settle(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn this_mac_is_new_enough_to_ask() {
-        // Whatever the answer, the kernel gave one that reads as a number.
-        assert!(os_major().is_some_and(|major| major >= 12));
-    }
 
     /// The whole capture path against the real screen: two seconds of the
     /// first display into a file, stopped, and the file is there. Ignored by

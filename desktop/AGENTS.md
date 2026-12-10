@@ -184,7 +184,10 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   feature, driven by `check_for_update` / `install_update` from Rust: the
   remote origin cannot import the plugin's JS, so no `updater:*` permission
   exists. Without the feature both commands stay as stubs, so capability files
-  never differ.
+  never differ. A release that raises `minimumSystemVersion` is not offered
+  where it would not open: the manifest carries the minimum and `src/macos.rs`
+  checks it. Shells before 0.9.0 do not, so raising it again also adds a row to
+  `MACOS_MINIMUMS` in `app/src/lib/updater.js`.
 
 ## Commands and capabilities
 
@@ -225,11 +228,14 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   program for a web page: `editor_status`, `editor_start`, `editor_job`,
   `editor_cancel`. `folders/` still runs nothing. Seven rules, each tested in
   the module:
-  - **The program is the helper, chosen by this build.** A release build runs
-    only a file whose SHA-256 is in `PINNED` (`helper.rs`); the list is empty
-    until a helper is published, so `editor_status` answers `not_published`.
+  - **The program is the helper inside the app.** It and its ffmpeg ship
+    inside every installer (`tauri.editor.conf.json` and its Linux twin,
+    overlays, so a plain build and `cargo check` need neither). `helper.rs`
+    looks nowhere else in a release build, and one that came without them
+    answers `not_published`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
-    `npm --prefix engine run build`), which a release build never reads.
+    `npm --prefix engine run build`) and then the ffmpeg on the machine.
+    How they are built: `engine/ffmpeg/README.md`.
   - **The folder is a grant id, the job is one of seven names** (`probe`,
     `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`), and
     everything else is a JSON plan on the helper's stdin, never an argument.
@@ -246,8 +252,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     person clicked will not start.
   - **A job can always be stopped.** The helper leads its own process group;
     `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
-    and quitting the app stops every job. Nothing is signalled once the helper
-    has ended (`alive`), because a process id is reused.
+    and quitting the app or updating it stops every job. Nothing is signalled
+    once the helper has ended (`alive`), because a process id is reused.
   - **A folder sends a video only where its person said it may.** `upload`
     PUTs one finished video to the address a scheduler gave for it, and is the
     one job whose plan the shell reads: it takes the host and, the first time
@@ -264,8 +270,7 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
 
   Progress is asked for (`editor_job`), not pushed, so the capabilities gain no
   event permission. The consent dialog has never been pressed by a test: it
-  needs a window. Not built yet: fetching the helper, a pinned ffmpeg (it
-  uses the one on the machine), and stopping jobs when the app is killed rather
+  needs a window. Not built yet: stopping jobs when the app is killed rather
   than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
   built helper and is ignored by default.
 - **Duct's own recorder** (`src-tauri/src/recorder/`, `capabilities.recorder`,

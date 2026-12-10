@@ -27,12 +27,13 @@ It was written for one YouTube channel and moved here as it was, so the code is 
 | `formats/` | How one kind of video is put together from a style |
 | `transcribe/` | Speech to text on the user's own OpenRouter key |
 | `align/`, `matte/`, `cursor/` | The Python steps: word alignment (ONNX), background removal (MediaPipe), cursor sprites |
+| `ffmpeg/` | The script that compiles the ffmpeg inside Duct from its official source, and the notice that ships with it |
 | `docs/` | Cutting, framing and export, for a person |
 | `test/` | `bun:test`; the render tests drive a real ffmpeg |
 
 ## Rules
 
-- **No runtime dependencies.** `node:` built-ins and ffmpeg only. The plan is to ship this as one compiled file (`bun build --compile`), and a dependency is one more thing to audit in a binary that runs on someone's computer.
+- **No runtime dependencies.** `node:` built-ins and ffmpeg only. It ships as one compiled file (`bun build --compile`), and a dependency is one more thing to audit in a binary that runs on someone's computer.
 - **Cuts are exact to the frame.** A range snaps to the output frame grid and the output has exactly the sum of the ranges' frames. `test/edit-engine.test.js` counts them; a change that makes it flaky is wrong.
 - **The source transcript is never rewritten.** Cues point at word indices in it. Fix a caption in `retime` or the edit's `fixes`, never in the transcript.
 - **`cut` writes everything or nothing.** A cut whose expected `text` no longer matches the words fails the run instead of cutting the wrong ones.
@@ -71,6 +72,8 @@ make check-engine
 It needs `bun` and `ffmpeg` on the path and fails without them, because the render tests skip themselves when ffmpeg is missing and a green run that rendered nothing proves nothing. `.github/workflows/engine.yml` runs the same thing. The Python steps (`align`, `matte`) have no tests yet.
 
 `npm run build` (in `engine/`) compiles the helper to `dist/duct-engine`, about 110 MB on Linux, nearly all of it Bun's runtime.
+
+**The ffmpeg people get is not the one on your machine.** `ffmpeg/build.sh` compiles it with x264, LAME and dav1d and nothing else, so a filter or codec that comes from another library (`drawtext`, `libwebp`) works here and fails in Duct. `.github/workflows/editor-bundle.yml` runs these tests with that build and renders from inside each installer.
 
 ## What still falls short
 

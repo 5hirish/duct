@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
+import { countFrames, FFMPEG, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
 import { atempoChain, audioGraph, fitCrop, planBatches, render, voiceGroupGraph, voiceGroups, zoomCap, zoomExpressions } from "../lib/render.mjs";
 import { analyse } from "../lib/speech.mjs";
 import { buildTimeline, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "../lib/timeline.mjs";
@@ -159,7 +159,7 @@ test.skipIf(!hasFfmpeg())(
 
       // The moved overlay is drawn at 4.2 s: the yellow box from the alpha clip lands on the cut.
       const px = (x, y) =>
-        [...execFileSync("ffmpeg", ["-v", "error", "-ss", "4.2", "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
+        [...execFileSync(FFMPEG, ["-v", "error", "-ss", "4.2", "-i", out, "-vf", `crop=1:1:${x}:${y},format=rgb24`, "-frames:v", "1", "-f", "rawvideo", "-"])];
       const [r, g, b] = px(80, 60);
       expect(r).toBeGreaterThan(200);
       expect(g).toBeGreaterThan(200);
