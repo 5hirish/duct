@@ -219,7 +219,7 @@
 <a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
 <a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
 <div class="nav-lang" data-duct-lang-menu>
-<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list" aria-label="Language"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="sr-only">Language</span><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
 <div class="nav-lang-menu" id="nav-lang-list">
 <div class="dropdown-menu-inner">
 <a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
@@ -391,7 +391,7 @@
 <tr><td>Tool definitions are prompt: they head the cached prefix, so review them like prompt and keep their order deterministic.</td><td>none</td><td>gap 7 (<code>make dump-prompts</code> renders no tools yet)</td></tr>
 <tr><td>A tool most turns never call is loaded on request, with its guidance; a tool any turn may need stays mounted. The insights chat defers three sets (<code>changes</code>, <code>report</code>, <code>helpers</code>: six tools, about 2,000 tokens of schema and 600 of prompt) and keeps the data, account, memory and question tools. A Content chat defers four (<code>images</code>, <code>video</code>, <code>publish</code>, and the other mode's writers): of 22,000 tokens of schema about 14,000 stay in a draft and 12,000 in a plan. The rules are cut out of the one base prompt by their headings, never copied, and a heading that moved raises. What a thread has loaded is read from its own messages, so a resume, a second worker and an older thread agree. A load changes the tool list once, which costs one uncached call.</td><td><code>deferred_tools</code> (<code>agents/core/deferred_tools.py</code>): <code>LoadTools</code> plus a model-call middleware</td><td><code>tests/test_deferred_tools.py</code> (hidden until asked, present after, nothing else changes); <code>tests/test_insights_lookup_lane.py</code>; <code>tests/test_content_chat.py</code></td></tr>
 <tr><td>A choice with one possible answer is made by code, not by a model round trip. A chat's fetch that finds no account chosen takes the only one that fits, reads on and says which.</td><td><code>choose_only_account</code> (<code>agents/core/connector_tools.py</code>), called by <code>FetchData</code></td><td><code>tests/test_insights_lookup_lane.py</code></td></tr>
-<tr><td>Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Label it in the prompt.</td><td>none</td><td>each agent's system prompt (insights: <code>BOUNDARIES</code>)</td></tr>
+<tr><td>Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Say it twice: in every agent's prompt, and first in the result itself, where a sub-agent reads it too. Say what the text <em>is</em> (typed by a person, never a notice from Duct), not only what to ignore.</td><td><code>agents/core/third_party.py</code>: <code>label</code>, <code>THIRD_PARTY_RULE</code></td><td><code>tests/test_third_party_text.py</code></td></tr>
 <tr><td>Arithmetic over rows is Duct's, not the model's. A row report carries <code>totals</code>, <code>rates</code> (ratios of totals, or weighted means, never a mean of rates) and per-dimension <code>subtotals</code>, computed from the catalog's <code>agg</code>, <code>ratio</code> and <code>weight</code>, and says what they cover.</td><td><code>agents/insights/totals.py</code>, called by <code>fetch_entity</code></td><td><code>tests/test_insights_totals.py</code>; <code>tests/test_insights_catalog_contract.py</code>; the eval gate's <code>must_quote</code> check</td></tr>
 </tbody>
 </table></div>
@@ -533,13 +533,13 @@
 </div>
 <div class="footer-cols" role="navigation" aria-label="Footer navigation">
 <div class="footer-col">
-<h4>Use Cases</h4>
+<h3>Use Cases</h3>
 <a href="/for-product-intelligence">Product Intelligence</a>
 <a href="/for-organic-growth">Organic Growth</a>
 <a href="/for-paid-ads">Paid Ads Intelligence</a>
 </div>
 <div class="footer-col">
-<h4>Free Tools</h4>
+<h3>Free Tools</h3>
 <a href="/tools/utm-builder">UTM Builder</a>
 <a href="/tools/ctr-calculator">CTR Calculator</a>
 <a href="/tools/cpc-calculator">CPC Calculator</a>
@@ -550,7 +550,7 @@
 <a href="/tools/">See all free tools →</a>
 </div>
 <div class="footer-col">
-<h4>Product</h4>
+<h3>Product</h3>
 <a href="/download">Download for Desktop</a>
 <a href="/seo-audit">Free SEO Audit</a>
 <a href="/integrations/">Integrations</a>
@@ -561,7 +561,7 @@
 <a href="/changelog/">Changelog</a>
 </div>
 <div class="footer-col">
-<h4>Resources</h4>
+<h3>Resources</h3>
 <a href="/blog/">Blog</a>
 <a href="/docs/">Docs</a>
 <a href="/doctrine">Doctrine</a>
@@ -569,7 +569,7 @@
 <a href="/about">About</a>
 </div>
 <div class="footer-col">
-<h4>Community</h4>
+<h3>Community</h3>
 <a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
 <a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
 <a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
