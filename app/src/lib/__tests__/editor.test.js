@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isAudioPath,
+  newTake,
   notEditedYet,
   sameDay,
   proposalsKept,
@@ -239,5 +240,24 @@ describe("what goes out with the file", () => {
     expect(publishIsCurrent({ applied, render, publish: { list_id: "b".repeat(16) } })).toBe(false);
     expect(publishIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) }, publish: { list_id: "c".repeat(16) } })).toBe(false);
     expect(publishIsCurrent({ applied, render })).toBe(false);
+  });
+});
+
+describe("the take that landed since the person last looked", () => {
+  const shelf = [
+    { path: "old.mov", modified: 900 },
+    { path: "phone/IMG_0042.MOV", modified: 3000 },
+    { path: "screen.mp4", modified: 2000 },
+  ];
+
+  it("is the newest written after then, whatever made it", () => {
+    expect(newTake(shelf, 1000)?.path).toBe("phone/IMG_0042.MOV");
+    expect(newTake(shelf, 3000)).toBeNull();
+  });
+
+  it("is never guessed: no time to go by, or no dates from the shell", () => {
+    expect(newTake(shelf, undefined)).toBeNull();
+    expect(newTake([{ path: "a.mov" }], 0)).toBeNull();
+    expect(newTake(null, 0)).toBeNull();
   });
 });

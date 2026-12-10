@@ -5915,6 +5915,10 @@ msgstr "フォーマットを編集"
 msgid "Edit in chat"
 msgstr "チャットで編集"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Edit it"
+msgstr "編集する"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Edit project context"
 msgstr "プロジェクトコンテキストを編集"
@@ -8970,6 +8974,10 @@ msgstr "新規プロジェクト"
 msgid "New project — audit a site"
 msgstr "新規プロジェクト — サイトを監査"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "New recording"
+msgstr "新しい録画"
+
 #: src/components/canvas/CanvasTabs.jsx
 msgid "New session"
 msgstr "新しいセッション"
@@ -9551,6 +9559,7 @@ msgstr "リストにありませんか？任意のリモートMCPサーバーは
 msgid "Not my voice"
 msgstr "私の声ではない"
 
+#: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -17822,6 +17831,10 @@ msgstr "メモリ"
 #: src/app/(start)/start/page.jsx
 msgid "Your model"
 msgstr "モデル"
+
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Your new recording is here"
+msgstr "新しい録画が届きました"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your new token"

@@ -5915,6 +5915,10 @@ msgstr "Editar formato"
 msgid "Edit in chat"
 msgstr "Editar no chat"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Edit it"
+msgstr "Editar"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Edit project context"
 msgstr "Editar contexto do projeto"
@@ -8970,6 +8974,10 @@ msgstr "Novo projeto"
 msgid "New project — audit a site"
 msgstr "Novo projeto — auditar um site"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "New recording"
+msgstr "Nova gravação"
+
 #: src/components/canvas/CanvasTabs.jsx
 msgid "New session"
 msgstr "Nova sessão"
@@ -9551,6 +9559,7 @@ msgstr "Não listado? Qualquer servidor MCP remoto se conecta pelo seu endereço
 msgid "Not my voice"
 msgstr "Não é minha voz"
 
+#: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -17822,6 +17831,10 @@ msgstr "Sua memória"
 #: src/app/(start)/start/page.jsx
 msgid "Your model"
 msgstr "Seu modelo"
+
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Your new recording is here"
+msgstr "Sua nova gravação chegou"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your new token"

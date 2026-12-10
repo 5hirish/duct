@@ -5307,6 +5307,10 @@ msgstr "编辑格式"
 msgid "Edit in chat"
 msgstr "在聊天中编辑"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Edit it"
+msgstr "编辑"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Edit project context"
 msgstr "编辑项目上下文"
@@ -8090,6 +8094,10 @@ msgstr "新项目"
 msgid "New project — audit a site"
 msgstr "新项目——审计网站"
 
+#: src/components/editor/NewTakeNotice.jsx
+msgid "New recording"
+msgstr "新录制"
+
 #: src/components/canvas/CanvasTabs.jsx
 msgid "New session"
 msgstr "新会话"
@@ -8627,6 +8635,7 @@ msgstr "未列出？任何远程 MCP 服务器都可以通过其地址连接。"
 msgid "Not my voice"
 msgstr "不是我的风格"
 
+#: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 #: src/components/StarAsk.jsx
@@ -16266,6 +16275,10 @@ msgstr "你的记忆"
 #: src/app/(start)/start/page.jsx
 msgid "Your model"
 msgstr "你的模型"
+
+#: src/components/editor/NewTakeNotice.jsx
+msgid "Your new recording is here"
+msgstr "你的新录制已就绪"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your new token"

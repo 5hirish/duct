@@ -278,6 +278,12 @@ What each screen leads with:
   frame's caption, the lengths are in the page header, and the one sentence
   that stays says where the file goes and that Duct never holds it. It was
   five boxes of text until the 2026-12-09 review.
+- **A new take is offered, whatever recorded it** (#701). A file written to
+  a watched folder after the person last looked at the project is the card
+  above the list (`NewTakeNotice`), one press from a proposed cut. Duct never
+  asks which app made it: the helper reads any file with ffmpeg. The folder is
+  read again when the window comes to the front, never on a timer, and a
+  project with no video yet watches the folder attached last.
 - **Every failure is a code with a sentence** (`components/editor/copy.js`).
   The helper's own words (a local path, an OS error) never reach the page.
 - **Publishing goes computer to scheduler, never through Duct.** The page

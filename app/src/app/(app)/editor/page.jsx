@@ -4,16 +4,20 @@
 // here is a recording on this computer with a cut list a person approves;
 // the list lives in the backend, the recording never does.
 //
+// A recording that lands in a watched folder while the person is away (any
+// recorder, a phone, a camera's card) is offered the moment they come back.
+//
 // Where there is no editor (a browser, or a desktop app from before it) the
 // page says what the desktop app does and still lists the project's videos,
 // read-only: the words and the cut list are the backend's, so they can be
 // read anywhere.
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Clapperboard, Plus } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import NewTakeNotice from "@/components/editor/NewTakeNotice";
 import NewVideoDialog, { probeRecording } from "@/components/editor/NewVideoDialog";
 import RecordingShelf, { SHELF_TILES } from "@/components/editor/RecordingShelf";
 import VideoCard from "@/components/editor/VideoCard";
@@ -27,7 +31,8 @@ import { Page, PageHeader, Section } from "@/components/ui/page";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useFolderGrants } from "@/hooks/useFolderGrants";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
-import { notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
+import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
+import { newTake, notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
 import { addVideo, deleteVideo, listVideos } from "@/lib/editorApi";
 import { CutLevel } from "@/lib/editorEnums";
 import { HelperState, JobError, helperState, listRecordings } from "@/lib/editorShell";
@@ -41,20 +46,45 @@ const SHELF_FOLDERS = 2;
 const GLANCED_VIDEOS = 20;
 const NO_PICTURE = Object.freeze({ image: null });
 
+// When the person last looked at this project's recordings: a take written
+// after it is new. Kept per project on this computer, where the files are.
+const SEEN_KEY = "duct:editor-seen:";
+
+function seenSince(projectId) {
+  try {
+    const at = Number(window.localStorage.getItem(SEEN_KEY + projectId));
+    return Number.isFinite(at) && at > 0 ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+function markSeen(projectId, at) {
+  try {
+    window.localStorage.setItem(SEEN_KEY + projectId, String(at));
+  } catch {
+    /* storage unavailable: a take is offered again next time, which is harmless */
+  }
+}
+
 /**
  * The recordings in this project's folders that are not a video yet, as
  * `[{ grant, path, modified? }]`, newest first where the shell gives a date.
  * Empty until the shell has answered, and where it cannot (a folder since
  * revoked): the shelf is a shortcut, never the only way in, so a folder that
  * does not answer is left out without a word.
+ *
+ * A project with no video yet reads the folder attached most recently, so the
+ * first take can be offered too. `tick` reads the folders again.
  */
-function useNotEditedYet(rows, grants, enabled) {
+function useNotEditedYet(rows, grants, enabled, tick = 0) {
   const [found, setFound] = useState([]);
   // The folders as a string, so a list read again with the same videos asks nothing.
   const wanted = useMemo(() => {
-    if (!enabled || !rows?.length || !grants?.length) return "";
-    const ids = [...new Set(rows.map((row) => row.folder?.grant_id))];
-    return ids.filter((id) => grants.some((g) => g.grant_id === id && g.available)).slice(0, SHELF_FOLDERS).join(",");
+    if (!enabled || !rows || !grants?.length) return "";
+    const usable = grants.filter((g) => g.available).map((g) => g.grant_id);
+    const ids = rows.length ? [...new Set(rows.map((row) => row.folder?.grant_id))] : usable.slice(0, 1);
+    return ids.filter((id) => usable.includes(id)).slice(0, SHELF_FOLDERS).join(",");
   }, [enabled, rows, grants]);
   const taken = useMemo(() => (rows || []).map((row) => `${row.folder?.grant_id}/${row.path}`).join("\n"), [rows]);
 
@@ -75,7 +105,7 @@ function useNotEditedYet(rows, grants, enabled) {
       alive = false;
     };
     // `taken` stands for `rows` and `wanted` for `grants`: both are new arrays on every read.
-  }, [wanted, taken]);
+  }, [wanted, taken, tick]);
 
   return found;
 }
@@ -92,6 +122,9 @@ export default function EditorPage() {
   const [adding, setAdding] = useState(false);
   const [measuring, setMeasuring] = useState(null);
   const [shelfProblem, setShelfProblem] = useState(null);
+  // A take written after this is new; null until the page knows the project.
+  const [since, setSince] = useState(null);
+  const [tick, setTick] = useState(0);
 
   const load = useCallback(async (id) => {
     try {
@@ -105,6 +138,12 @@ export default function EditorPage() {
   useEffect(() => {
     const id = getActiveProjectId();
     setProjectId(id);
+    if (id) {
+      // The first visit has nothing new by definition; every later one offers what landed since.
+      const now = Date.now();
+      setSince(seenSince(id) ?? now);
+      markSeen(id, now);
+    }
     if (id) load(id);
     else setRows([]);
     helperState().then((state) => {
@@ -135,15 +174,19 @@ export default function EditorPage() {
   const count = Array.isArray(rows) ? rows.length : 0;
   // In a browser the screen's hero is the desktop app; the cuts wait there.
   const waiting = noEditor ? null : waitingVideo(rows);
-  const recordings = useNotEditedYet(rows, folders?.grants, ready);
+  const shelf = useNotEditedYet(rows, folders?.grants, ready, tick);
+  const take = newTake(shelf, since);
+  // The take the card offers is not offered twice.
+  const recordings = take ? shelf.filter((r) => r !== take) : shelf;
   const others = (rows || []).filter((video) => video.id !== waiting?.id);
   // One look for everything the page shows: the shelf's tiles, then the videos.
   const looked = useMemo(
     () => [
+      ...(take ? [{ grantId: take.grant.grant_id, path: take.path, modified: take.modified }] : []),
       ...recordings.slice(0, SHELF_TILES).map((r) => ({ grantId: r.grant.grant_id, path: r.path, modified: r.modified })),
       ...(rows || []).slice(0, GLANCED_VIDEOS).map((video) => ({ grantId: video.folder?.grant_id, path: video.path })),
     ],
-    [recordings, rows],
+    [take, recordings, rows],
   );
   const glances = useRecordingGlances(looked, { enabled: ready });
   const thumbs = Boolean(glances);
@@ -158,6 +201,36 @@ export default function EditorPage() {
       {others.map((video) => <VideoCard key={video.id} video={video} thumb={thumbs} glance={glanceOf(video)} onDelete={() => remove(video)} />)}
     </div>
   );
+
+  // The person comes back from recording: read the folders again when this
+  // window is in front, not on a timer.
+  useEffect(() => {
+    if (!ready) return undefined;
+    const again = () => {
+      if (document.visibilityState !== "hidden") setTick((n) => n + 1);
+    };
+    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [ready]);
+
+  // Counted once a take, however often the page is drawn.
+  const offered = useRef("");
+  const takeKey = take ? `${take.grant.grant_id}/${take.path}/${take.modified}` : "";
+  useEffect(() => {
+    if (!takeKey || offered.current === takeKey) return;
+    offered.current = takeKey;
+    trackEvent(AnalyticsEvent.EditorNewTake, { [AnalyticsParam.Method]: "offered" });
+  }, [takeKey]);
+
+  // Not this one: it stays on the shelf, and the next take is offered.
+  function passOver(seen) {
+    setSince(seen.modified);
+    if (projectId) markSeen(projectId, Math.max(seen.modified, seenSince(projectId) || 0));
+  }
 
   // Edit on the shelf: measure the recording, then open it at the usual level.
   async function edit(recording) {
@@ -174,6 +247,7 @@ export default function EditorPage() {
         path: recording.path,
         probe: probeBody(measured),
       });
+      if (recording === take) trackEvent(AnalyticsEvent.EditorNewTake, { [AnalyticsParam.Method]: "opened" });
       router.push(`/editor/${video.id}?start=${CutLevel.MEDIUM}`);
     } catch (e) {
       setShelfProblem(e instanceof JobError ? { step: "probe", code: e.code } : { step: "probe", code: "save_failed", message: e?.message || "" });
@@ -205,6 +279,15 @@ export default function EditorPage() {
           {i18n._(HELPER_SAYS[helper] || HELPER_SAYS[HelperState.FAILED])}
         </p>
       )}
+      {ready && (
+        <NewTakeNotice
+          take={take}
+          glance={take ? glances?.[glanceId(take.grant.grant_id, take.path)] : undefined}
+          adding={Boolean(measuring)}
+          onEdit={edit}
+          onDismiss={() => passOver(take)}
+        />
+      )}
       {error && <LoadError what={t`your videos`} detail={error} onRetry={() => { setError(""); if (projectId) load(projectId); }} />}
 
       {rows === null || helper === null ? (
@@ -233,6 +316,17 @@ export default function EditorPage() {
           )}
           {list && (waiting || recordings.length > 0 ? <Section title={waiting ? t`Other videos` : t`Videos`}>{list}</Section> : list)}
         </>
+      ) : ready && recordings.length > 0 ? (
+        // No video yet, and the folder attached last has recordings in it.
+        <RecordingShelf
+          recordings={recordings}
+          total={recordings.length}
+          glances={glances}
+          adding={measuring}
+          problem={shelfProblem}
+          onEdit={edit}
+          onBrowse={() => setAdding(true)}
+        />
       ) : (
         <EmptyState
           icon={Clapperboard}
