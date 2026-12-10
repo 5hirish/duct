@@ -284,8 +284,8 @@ msgstr "此线程中有 {0}"
 
 #. placeholder {0}: clock(video.render.seconds)
 #: src/components/editor/PublishPanel.jsx
-msgid "{0} long, saved beside your recording. The original is untouched."
-msgstr "时长 {0}，已保存在录制文件旁边。原文件未改动。"
+#~ msgid "{0} long, saved beside your recording. The original is untouched."
+#~ msgstr "时长 {0}，已保存在录制文件旁边。原文件未改动。"
 
 #. placeholder {0}: meta.count
 #: src/components/workspace/ActivityRow.jsx
@@ -511,8 +511,8 @@ msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, other {# 处删减}}"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
-msgstr "{cuts, plural, other {已应用的删减}}"
+#~ msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
+#~ msgstr "{cuts, plural, other {已应用的删减}}"
 
 #: src/components/content/PlanViewport.jsx
 msgid "{dayCount, plural, one {# day} other {# days}}"
@@ -1018,6 +1018,10 @@ msgstr "{planName} · 仅限 {planModelName}"
 msgid "{platform} · via {scheduler}"
 msgstr "{platform} · 通过 {scheduler}"
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} is taking it in. This page checks by itself."
+msgstr "{platform} 正在处理。此页面会自动检查。"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "{postCount} posts · {avgViewsText} avg views"
 msgstr "{postCount} 篇帖子 · {avgViewsText} 平均浏览量"
@@ -1118,6 +1122,14 @@ msgstr "{robotsLines} 行"
 msgid "{scheduler} can take a minute."
 msgstr "{scheduler} 可能需要一分钟。"
 
+#: src/components/editor/PublishControls.jsx
+msgid "{scheduler} could not publish it."
+msgstr "{scheduler} 未能发布。"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "{scheduler} has the file and {platform} is taking it in. A long video takes a few minutes; this page checks by itself."
+#~ msgstr "{scheduler} 已收到文件，{platform} 正在处理。长视频需要几分钟；此页面会自动检查。"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "{scheduler} hasn’t reported a post for {names} and {more} more yet."
 msgstr "{scheduler} 尚未报告 {names} 和 {more} 个其他帖子的发布情况。"
@@ -1125,6 +1137,10 @@ msgstr "{scheduler} 尚未报告 {names} 和 {more} 个其他帖子的发布情�
 #: src/components/content/AnalyticsView.jsx
 msgid "{scheduler} hasn’t reported a post for {names} yet."
 msgstr "{scheduler} 尚未报告 {names} 的帖子发布情况。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "{scheduler} said: {reason}"
+msgstr "{scheduler} 的回复：{reason}"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{score} out of 100"
@@ -2413,6 +2429,10 @@ msgstr "随时"
 msgid "Anyone scrolling"
 msgstr "任何划到的人"
 
+#: src/components/editor/copy.js
+msgid "Anyone with the link can watch."
+msgstr "知道链接的人都可以观看。"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Anything else Duct should know"
 msgstr "Duct 还需要知道什么"
@@ -2701,6 +2721,10 @@ msgstr "已请求"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Asked for by {agent}"
 msgstr "由 {agent} 请求"
+
+#: src/components/editor/JobProgress.jsx
+msgid "Asking for the post"
+msgstr "正在请求发布"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Asking whether search engines are welcome…"
@@ -3317,6 +3341,7 @@ msgstr "检查"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/InstanceProviderCard.jsx
+#: src/components/editor/PublishControls.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Check again"
 msgstr "再次检查"
@@ -3715,9 +3740,9 @@ msgstr "连接模型，深入分析"
 msgid "Connect a repository"
 msgstr "连接仓库"
 
-#: src/components/content/AnalyticsReport.jsx
-#~ msgid "Connect a scheduler"
-#~ msgstr "连接调度器"
+#: src/components/editor/PublishControls.jsx
+msgid "Connect a scheduler"
+msgstr "连接调度器"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Connect a scheduler and Duct publishes for you: link several accounts, schedule each post for its best time, and see how it did."
@@ -4011,7 +4036,6 @@ msgstr "复制"
 
 #: src/components/audit/ShareReport.jsx
 #: src/components/content/TextPostEditor.jsx
-#: src/components/editor/PublishPanel.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Copy"
 msgstr "复制"
@@ -4019,6 +4043,14 @@ msgstr "复制"
 #: src/components/AppErrorPanel.jsx
 msgid "Copy debug info"
 msgstr "复制调试信息"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Copy description"
+msgstr "复制描述"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Copy description with chapters"
+msgstr "复制描述和章节"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Copy details"
@@ -4040,6 +4072,10 @@ msgstr "立即复制。Duct 只显示一次令牌。"
 msgid "Copy response"
 msgstr "复制响应"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Copy tags"
+msgstr "复制标签"
+
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "复制文案"
@@ -4053,8 +4089,12 @@ msgid "Copy this part"
 msgstr "复制这部分"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Copy with chapters"
-msgstr "连同章节复制"
+msgid "Copy title"
+msgstr "复制标题"
+
+#: src/components/editor/PublishPanel.jsx
+#~ msgid "Copy with chapters"
+#~ msgstr "连同章节复制"
 
 #: src/lib/memoryApi.js
 msgid "Corrections"
@@ -4867,6 +4907,10 @@ msgstr "Duct 在信任一个数字之前会进行检查。"
 msgid "Duct cloud"
 msgstr "Duct 云端"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Duct could not check where this video can go."
+msgstr "Duct 无法确认此视频可以发布到哪里。"
+
 #: src/components/editor/copy.js
 msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct 在此文件夹中找不到可用的渲染文件名。"
@@ -4874,6 +4918,10 @@ msgstr "Duct 在此文件夹中找不到可用的渲染文件名。"
 #: src/components/editor/copy.js
 msgid "Duct could not reach OpenRouter. Check your connection, then try again."
 msgstr "Duct 无法连接 OpenRouter。请检查网络连接后重试。"
+
+#: src/components/editor/copy.js
+msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
+msgstr "Duct 无法连接调度器来发送视频。请检查网络连接，然后重新发布。"
 
 #: src/lib/changeSets.js
 msgid "Duct couldn’t check this change against your account."
@@ -5921,8 +5969,8 @@ msgid "From"
 msgstr "从"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "from {source}"
-msgstr "原长 {source}"
+#~ msgid "from {source}"
+#~ msgstr "原长 {source}"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
@@ -6149,6 +6197,10 @@ msgstr "目标："
 #: src/lib/memoryApi.js
 msgid "Goals"
 msgstr "目标"
+
+#: src/components/editor/copy.js
+msgid "Going up"
+msgstr "上传中"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -6988,6 +7040,10 @@ msgid "Keep client names out"
 msgstr "不包含客户名称"
 
 #: src/components/editor/JobProgress.jsx
+msgid "Keep Duct open until it finishes. If it stops part way, publishing again starts the file from the beginning."
+msgstr "完成前请保持 Duct 打开。如果中途停止，重新发布时文件会从头开始发送。"
+
+#: src/components/editor/JobProgress.jsx
 msgid "Keep Duct open until it finishes. You can use other screens meanwhile, and your recording stays in its folder."
 msgstr "完成前请保持 Duct 打开。期间你可以使用其他页面，录制文件仍留在原文件夹中。"
 
@@ -7269,6 +7325,10 @@ msgstr "列出了此话题的文档"
 #: src/components/LocalInsightDetail.jsx
 msgid "Live data as of {refreshedAt}"
 msgstr "实时数据，更新于 {refreshedAt}"
+
+#: src/components/editor/copy.js
+msgid "Live for everyone once it is processed."
+msgstr "处理完成后对所有人可见。"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "Live performance from your schedulers, across your linked accounts."
@@ -8276,6 +8336,18 @@ msgstr "未设置密钥"
 msgid "No key set for these models yet."
 msgstr "这些模型尚未设置密钥。"
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "No kit yet, so it goes out under the video's name with no description. Write the kit first to send a title, a description and tags."
+#~ msgstr "还没有素材包，因此会以视频名称发布，且没有描述。请先撰写素材包，以便发送标题、描述和标签。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "No linked account can take a long video."
+msgstr "没有已关联的账号可以接收长视频。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "No linked account can take a long video. Link a channel through {carriers}."
+msgstr "没有已关联的账号可以接收长视频。请通过 {carriers} 关联一个频道。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "No main heading"
 msgstr "没有主标题"
@@ -8449,6 +8521,14 @@ msgstr "都不是——另起一个"
 #~ msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
 #~ msgstr "这些变更均无法进行，因此没有可批准的内容。请让 Duct 重试。"
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "None of this project's linked accounts can take a long video."
+#~ msgstr "此项目关联的账号都无法接收长视频。"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "None of this project's linked accounts can take a long video. Link a channel through {carriers}, then come back."
+#~ msgstr "此项目关联的账号都无法接收长视频。请通过 {carriers} 关联一个频道，然后再回来。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "进入时没有跳转"
@@ -8566,6 +8646,7 @@ msgid "Not on this engine"
 msgstr "不在此引擎上"
 
 #: src/components/content/PostCard.jsx
+#: src/components/editor/copy.js
 msgid "Not published"
 msgstr "未发布"
 
@@ -8580,6 +8661,10 @@ msgstr "未记录"
 #: src/components/workspace/AgentChat.jsx
 msgid "Not remembering"
 msgstr "未记忆"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Not rendered yet. The file is saved beside your recording."
+msgstr "尚未渲染。文件会保存在你的录制文件旁边。"
 
 #: src/components/content/PostViewport.jsx
 msgid "Not reviewed yet"
@@ -8832,6 +8917,10 @@ msgstr "不会上传任何内容"
 msgid "Nothing urgent. This site is in good shape for search."
 msgstr "没有紧急问题。该网站在搜索表现方面状态良好。"
 
+#: src/components/editor/copy.js
+msgid "Nothing was sent: you chose not to send the video when your computer asked."
+msgstr "未发送任何内容：电脑询问时，你选择了不发送视频。"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Nothing written yet"
 msgstr "尚未撰写任何内容"
@@ -8910,8 +8999,8 @@ msgid "Objective"
 msgstr "目标"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "of Duct's cuts kept"
-msgstr "的 Duct 删减被保留"
+#~ msgid "of Duct's cuts kept"
+#~ msgstr "的 Duct 删减被保留"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Off"
@@ -9090,6 +9179,10 @@ msgstr "首次响应中只有 {words} 个词"
 msgid "Only allow this if you just added Duct to {agent}."
 msgstr "仅当你刚将 Duct 添加到 {agent} 时才允许。"
 
+#: src/components/editor/copy.js
+msgid "Only an MP4 or MOV file can be published from here."
+msgstr "这里只能发布 MP4 或 MOV 文件。"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Only days with no draft yet."
 #~ msgstr "仅限还没有草稿的日子。"
@@ -9146,6 +9239,10 @@ msgstr "仅在你手动运行时"
 msgid "Only you"
 msgstr "仅你可见"
 
+#: src/components/editor/copy.js
+msgid "Only you can see it."
+msgstr "只有你能看到。"
+
 #: src/components/connections/McpConnectDialog.jsx
 #~ msgid "Only your own insights chats use it, in any project. Scheduled briefs don’t call MCP connectors yet."
 #~ msgstr "仅你自己的洞察聊天在任何项目中使用它。计划的简报尚未调用 MCP 连接器。"
@@ -9174,6 +9271,10 @@ msgstr "打开 {vendor}"
 #: src/components/connections/ProviderCard.jsx
 msgid "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
 msgstr "打开 <0>设置 → 模型与提供商 → OpenAI</0> 并选择 <1>继续使用 ChatGPT</1>。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Open accounts"
+msgstr "打开账号"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Open and retry"
@@ -9211,6 +9312,10 @@ msgstr "打开模型设置"
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings →"
 msgstr "打开模型设置 →"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Open on {platform}"
+msgstr "在 {platform} 上打开"
 
 #: src/app/(app)/content/page.jsx
 msgid "Open plan board →"
@@ -9448,8 +9553,8 @@ msgid "Or pick one up"
 msgstr "或继续之前的会话"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Or use"
-msgstr "或者使用"
+#~ msgid "Or use"
+#~ msgstr "或者使用"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
@@ -9484,6 +9589,10 @@ msgstr "组织设置 → 服务账户 → 添加。授予它 Duct 应读取的�
 msgid "Other"
 msgstr "其他"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Other titles"
+msgstr "其他标题"
+
 #: src/app/(app)/editor/page.jsx
 msgid "Other videos"
 msgstr "其他视频"
@@ -9516,6 +9625,10 @@ msgstr "过去 {windowDays} 天"
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Over 10 MB"
 msgstr "超过 10 MB"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Over 15 minutes: {platform} takes it only from a channel that has verified a phone number."
+msgstr "超过 15 分钟：{platform} 只接受已验证手机号的频道上传。"
 
 #: src/lib/contentFeedLabels.js
 msgid "Over the limit"
@@ -10089,9 +10202,18 @@ msgstr "主要 SEO 目标"
 msgid "Print report"
 msgstr "打印报告"
 
+#: src/components/editor/copy.js
+msgctxt "who can see a video"
+msgid "Private"
+msgstr "私享"
+
 #: src/components/memory/MemoryPage.jsx
 msgid "Private to you. Agents use it only when they work for you."
 msgstr "仅你可见。智能体只在你为其工作时使用它。"
+
+#: src/components/editor/copy.js
+#~ msgid "Private: only you can see it, until you change that on the platform."
+#~ msgstr "私享：只有你能看到，直到你在平台上更改。"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Problem"
@@ -10239,9 +10361,18 @@ msgstr "保护边缘"
 msgid "Providers"
 msgstr "提供商"
 
+#: src/components/editor/copy.js
+msgctxt "who can see a video"
+msgid "Public"
+msgstr "公开"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Public sector"
 msgstr "公共部门"
+
+#: src/components/editor/copy.js
+#~ msgid "Public: live for everyone as soon as it is processed."
+#~ msgstr "公开：处理完成后立即对所有人可见。"
 
 #: src/components/content/PostViewport.jsx
 #: src/components/editor/EditorWorkspace.jsx
@@ -10256,6 +10387,10 @@ msgstr "以你的名义发布帖子或发送任何内容"
 msgid "Publish a sitemap.xml and name it in robots.txt."
 msgstr "发布 sitemap.xml，并在 robots.txt 中写明它的位置。"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Publish again"
+msgstr "重新发布"
+
 #: src/components/content/PublishModal.jsx
 msgid "Publish post"
 msgstr "发布帖子"
@@ -10264,6 +10399,11 @@ msgstr "发布帖子"
 msgid "Publish this post through {serverName}?"
 msgstr "通过 {serverName} 发布此帖子？"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Publish to {platform}"
+msgstr "发布到 {platform}"
+
+#: src/components/editor/copy.js
 #: src/lib/contentSchedule.js
 msgid "Published"
 msgstr "已发布"
@@ -10291,6 +10431,14 @@ msgstr "作为帖子的第一个回复发布。"
 #: src/lib/connectorCatalog.js
 msgid "Publishing"
 msgstr "发布"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Publishing goes through a scheduler on your own account, and none is connected yet. {carriers} can carry a video this long. Until then, copy the kit into the platform yourself."
+#~ msgstr "发布需要通过你自己账号下的调度器，但目前还没有连接。{carriers} 可以传送这么长的视频。在此之前，请自行将素材包复制到平台。"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Publishing goes through a scheduler on your own account, and none is connected yet. Until then, copy the kit into the platform yourself."
+#~ msgstr "发布需要通过你自己账号下的调度器，但目前还没有连接。在此之前，请自行将素材包复制到平台。"
 
 #: src/lib/agentSession.js
 msgid "Publishing isn't connected. Ask your admin to set it up."
@@ -10909,7 +11057,6 @@ msgid "Removed"
 msgstr "已移除"
 
 #: src/components/editor/EditorWorkspace.jsx
-#: src/components/editor/PublishPanel.jsx
 msgid "Render"
 msgstr "渲染"
 
@@ -10918,7 +11065,6 @@ msgid "Render again"
 msgstr "重新渲染"
 
 #: src/components/editor/copy.js
-#: src/components/editor/PublishPanel.jsx
 msgid "Rendered"
 msgstr "已渲染"
 
@@ -10927,8 +11073,8 @@ msgid "Rendered a slide"
 msgstr "渲染了幻灯片"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Rendered on this computer and saved beside your recording. The original is untouched."
-msgstr "在此电脑上渲染，并保存在录制文件旁边。原文件不会改动。"
+#~ msgid "Rendered on this computer and saved beside your recording. The original is untouched."
+#~ msgstr "在此电脑上渲染，并保存在录制文件旁边。原文件不会改动。"
 
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Rendering diagram…"
@@ -12065,6 +12211,14 @@ msgstr "发送邀请"
 msgid "Send to Duct"
 msgstr "发送给 Duct"
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Sending a video from Duct needs a newer version of the desktop app. Update Duct, or copy the kit into the platform yourself."
+#~ msgstr "从 Duct 发送视频需要更新版本的桌面应用。请更新 Duct，或自行将素材包复制到平台。"
+
+#: src/components/editor/JobProgress.jsx
+msgid "Sending from this computer"
+msgstr "正在从这台电脑发送"
+
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
 msgstr "正在发送帖子。"
@@ -12084,6 +12238,10 @@ msgstr "每次请求都发送一个密钥。"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Sends no key."
 msgstr "不发送密钥。"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Sent from this computer to {scheduler}, which posts it to {platform}. Duct never holds the file."
+#~ msgstr "从这台电脑发送到 {scheduler}，再由它发布到 {platform}。Duct 从不保存该文件。"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Sent while the agent was busy; it reads this at its next step."
@@ -12117,8 +12275,8 @@ msgid "SEO Report"
 msgstr "SEO 报告"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Separated by commas."
-msgstr "用逗号分隔。"
+#~ msgid "Separated by commas."
+#~ msgstr "用逗号分隔。"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Sequencing the posting cadence…"
@@ -12874,6 +13032,10 @@ msgstr "3 秒时仍在观看 (%)"
 msgid "Stop"
 msgstr "停止"
 
+#: src/components/editor/JobProgress.jsx
+msgid "Stop sending"
+msgstr "停止发送"
+
 #: src/components/audit/AuditReport.jsx
 msgid "stopped"
 msgstr "已停止"
@@ -13185,6 +13347,10 @@ msgstr "谢谢"
 #~ msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
 #~ msgstr "谢谢！我们将通过 <0>{contact}</0> 与你联系，以确定范围。"
 
+#: src/components/editor/copy.js
+msgid "That account is no longer linked to this project. Pick another, or link it again."
+msgstr "该账号已不再与此项目关联。请选择其他账号，或重新关联。"
+
 #: src/app/(app)/connections/page.jsx
 msgid "That connection didn't finish. The link lasts two minutes and works only for the account that started it. Please connect again."
 msgstr "该连接未完成。链接有效期为两分钟，且仅适用于发起连接的账户。请重新连接。"
@@ -13400,16 +13566,24 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "删减清单在应用后有改动。这里的内容对应之前应用的清单；重新应用即可更新。"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render. Render again to get a file that matches it."
-msgstr "删减清单在上次渲染后有改动。重新渲染即可得到与之一致的文件。"
+msgid "The cut list changed since the last render."
+msgstr "上次渲染后剪辑列表发生了变化。"
+
+#: src/components/editor/PublishPanel.jsx
+#~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
+#~ msgstr "删减清单在上次渲染后有改动。重新渲染即可得到与之一致的文件。"
+
+#: src/components/editor/copy.js
+msgid "The cut list changed since this file was rendered. Render again, then publish."
+msgstr "此文件渲染后剪辑列表发生了变化。请重新渲染，然后再发布。"
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
 msgstr "删减清单在应用过程中发生了变化。请审阅后重新应用。"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The edited video"
-msgstr "剪辑后的视频"
+#~ msgid "The edited video"
+#~ msgstr "剪辑后的视频"
 
 #: src/components/editor/copy.js
 msgid "The editor could not start on this computer."
@@ -13438,6 +13612,10 @@ msgstr "执行队列"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "第一行是钩子。"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "The first time, your computer asks whether this folder may send to the upload address."
+#~ msgstr "第一次发送时，电脑会询问是否允许此文件夹向上传地址发送。"
 
 #: src/components/workspace/Folders.jsx
 msgid "The folder picker did not open. Try again."
@@ -13616,6 +13794,18 @@ msgstr "运行停止了，但没有说明原因。请重试。"
 msgid "The same personas as in project setup: an edit here shows there too."
 msgstr "与项目设置中的受众画像相同：在此处的修改也会显示在那里。"
 
+#: src/components/editor/copy.js
+msgid "The scheduler did not publish the video. It said:"
+msgstr "调度器没有发布视频。它的回复："
+
+#: src/components/editor/copy.js
+msgid "The scheduler did not take the file. Publish again to get a fresh upload address."
+msgstr "调度器没有接收文件。请重新发布以获取新的上传地址。"
+
+#: src/app/(app)/editor/[videoId]/page.jsx
+msgid "The scheduler has it and is posting it."
+msgstr "调度器已收到，正在发布。"
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "The SEO audit"
 msgstr "SEO 审计"
@@ -13723,6 +13913,14 @@ msgstr "模型读取的轮次是由这些内容在你消息的基础上组成的
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."
 msgstr "无法保存视频。请重试。"
+
+#: src/components/editor/copy.js
+msgid "The video did not finish sending. Publish again to send it."
+msgstr "视频没有发送完成。请重新发布以发送。"
+
+#: src/components/editor/copy.js
+msgid "The video was not published. Check your connection, then publish again."
+msgstr "视频未发布。请检查网络连接，然后重新发布。"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
@@ -13897,6 +14095,10 @@ msgstr "此引擎仅运行 Anthropic 模型，因此 {tierNameLower} 任务将�
 #: src/app/(app)/settings/models/page.jsx
 msgid "this engine’s default"
 msgstr "此引擎的默认设置"
+
+#: src/components/editor/copy.js
+msgid "This file is larger than that account's scheduler can carry."
+msgstr "此文件超过了该账号的调度器可传送的大小。"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "This folder is large, so not everything is listed. Attach the folder the recording is in."
@@ -14113,6 +14315,14 @@ msgstr "此视频"
 msgid "This video already has a cut list."
 msgstr "此视频已有删减清单。"
 
+#: src/components/editor/PublishControls.jsx
+msgid "This video is {length} long. {scheduler} carries up to {limit} to {platform}."
+msgstr "此视频长 {length}。{scheduler} 最多可向 {platform} 传送 {limit}。"
+
+#: src/components/editor/copy.js
+msgid "This video is longer than that account's scheduler can carry."
+msgstr "此视频超过了该账号的调度器可传送的时长。"
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "此视频的文字不符合其模板要求的格式，因此未显示。"
@@ -14182,8 +14392,8 @@ msgid "Time window"
 msgstr "时间窗口"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Timed on the cut video. They go under the description when you copy it."
-msgstr "时间按删减后的视频计算。复制描述时会附在其下方。"
+#~ msgid "Timed on the cut video. They go under the description when you copy it."
+#~ msgstr "时间按删减后的视频计算。复制描述时会附在其下方。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
@@ -14198,9 +14408,21 @@ msgstr "标题"
 msgid "to"
 msgstr "至"
 
+#: src/components/editor/PublishControls.jsx
+msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
+msgstr "从这台电脑经 {scheduler} 发送到 {account}。Duct 从不保存该文件。"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "To date"
 msgstr "迄今为止"
+
+#: src/components/editor/PublishControls.jsx
+msgid "To publish from here, connect {carriers}."
+msgstr "要从这里发布，请连接 {carriers}。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "To publish from here, connect a scheduler."
+msgstr "要从这里发布，请连接一个调度器。"
 
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
@@ -14326,6 +14548,7 @@ msgstr "信任信号"
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/editor/EditorProblemNotice.jsx
+#: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
@@ -14421,6 +14644,15 @@ msgstr "未知连接器"
 msgid "unknown job"
 msgstr "未知任务"
 
+#: src/components/editor/copy.js
+msgctxt "who can see a video"
+msgid "Unlisted"
+msgstr "不公开列出"
+
+#: src/components/editor/copy.js
+#~ msgid "Unlisted: anyone with the link can watch. It is not in search or on your channel."
+#~ msgstr "不公开列出：知道链接的人都可以观看。不会出现在搜索结果或你的频道中。"
+
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Unnamed account"
 msgstr "未命名账户"
@@ -14490,6 +14722,10 @@ msgstr "即将推出"
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Update Duct for desktop"
 msgstr "更新 Duct 桌面应用"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Update Duct for desktop to publish from here."
+msgstr "要从这里发布，请更新 Duct 桌面应用。"
 
 #: src/components/UpdateToast.jsx
 msgid "Update failed: {error}"
@@ -15221,6 +15457,10 @@ msgstr "在 GitHub 上发布版本时"
 msgid "When to post"
 msgstr "发布时间"
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Where"
+#~ msgstr "发布到"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where do competitors beat me?"
 msgstr "竞争对手在哪里胜过我？"
@@ -15236,6 +15476,10 @@ msgstr "数据来源？"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Where it applies"
 msgstr "适用范围"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Where it goes"
+msgstr "发布到哪里"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
@@ -15328,6 +15572,10 @@ msgstr "哪些搜索带来了用户，哪些搜索停止了。"
 #: src/app/(app)/connections/page.jsx
 msgid "Which tests are live, whether they still bucket, per-metric results."
 msgstr "哪些测试正在运行，它们是否仍在分组，以及每项指标的结果。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Who can see it"
+msgstr "谁可以看到"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Who do customers compare you against most often?"
@@ -15429,6 +15677,10 @@ msgstr "下面还有一行"
 #: src/components/editor/EditorWorkspace.jsx
 msgid "With every cut switched off, applying still shortens the long pauses."
 msgstr "即使关闭所有删减，应用后仍会缩短长停顿。"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "With the description, chapters and tags from the kit above."
+#~ msgstr "附带上方素材包中的描述、章节和标签。"
 
 #: src/lib/navigation.js
 msgid "Work"
@@ -15605,8 +15857,8 @@ msgstr "正在撰写…"
 #~ msgstr "已撰写于 {when}，已超过 {ttl} 小时。数据可能已发生变化；刷新会再次撰写。"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Written by Duct from the cut. Edit anything."
-msgstr "由 Duct 根据删减后的内容撰写。可随意修改。"
+#~ msgid "Written by Duct from the cut. Edit anything."
+#~ msgstr "由 Duct 根据删减后的内容撰写。可随意修改。"
 
 #: src/components/connections/logos.jsx
 msgid "xAI"
@@ -16068,8 +16320,8 @@ msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "你的 Railway 项目：服务、部署、日志和变量。"
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Your recording stays in its folder. The render runs on this computer."
-msgstr "录制文件留在原文件夹中。渲染在此电脑上进行。"
+#~ msgid "Your recording stays in its folder. The render runs on this computer."
+#~ msgstr "录制文件留在原文件夹中。渲染在此电脑上进行。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your repo"
@@ -16126,6 +16378,10 @@ msgstr "你的令牌"
 #: src/components/models/UsagePanel.jsx
 msgid "your usage"
 msgstr "你的用量"
+
+#: src/app/(app)/editor/[videoId]/page.jsx
+msgid "Your video is on its way"
+msgstr "你的视频已发出"
 
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "Your video is rendered"

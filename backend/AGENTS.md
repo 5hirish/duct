@@ -280,7 +280,12 @@ Each is a one-line rule; the module named carries the detail.
   row is text: never the file, never a path outside the attached folder. A
   cut list is a proposal until a member's `POST .../apply`, which names the
   list their computer compiled and is refused when the list on record is
-  another (`service/editor.py`, `tests/test_editor.py`).
+  another (`service/editor.py`, `tests/test_editor.py`). A finished video
+  goes to a scheduler from that computer: Duct asks where the file goes
+  (`Publisher.upload_ticket`), keeps the scheduler's name for it on the row
+  and never takes it back from the page, and posts on a member's click.
+  Which scheduler carries which video is `PublisherSpec.video`; the editor
+  names none (`service/editor_publish.py`, `tests/test_editor_publish.py`).
 - **Connectors:** a new reporting connector is an `Endpoint` plus an
   `ApiError` subclass over `service/rest.py`, registered in
   `service/connectors.py`; no Google token reaches a client.

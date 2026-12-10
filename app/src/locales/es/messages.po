@@ -305,8 +305,8 @@ msgstr "{0} en este hilo"
 
 #. placeholder {0}: clock(video.render.seconds)
 #: src/components/editor/PublishPanel.jsx
-msgid "{0} long, saved beside your recording. The original is untouched."
-msgstr "Dura {0} y está guardado junto a tu grabación. El original queda intacto."
+#~ msgid "{0} long, saved beside your recording. The original is untouched."
+#~ msgstr "Dura {0} y está guardado junto a tu grabación. El original queda intacto."
 
 #. placeholder {0}: meta.count
 #: src/components/workspace/ActivityRow.jsx
@@ -558,8 +558,8 @@ msgid "{cuts, plural, one {# cut} other {# cuts}}"
 msgstr "{cuts, plural, one {# corte} other {# cortes}}"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
-msgstr "{cuts, plural, one {corte aplicado} other {cortes aplicados}}"
+#~ msgid "{cuts, plural, one {cut applied} other {cuts applied}}"
+#~ msgstr "{cuts, plural, one {corte aplicado} other {cortes aplicados}}"
 
 #: src/components/content/PlanViewport.jsx
 msgid "{dayCount, plural, one {# day} other {# days}}"
@@ -1117,6 +1117,10 @@ msgstr "{planName} · solo {planModelName}"
 msgid "{platform} · via {scheduler}"
 msgstr "{platform} · vía {scheduler}"
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} is taking it in. This page checks by itself."
+msgstr "{platform} lo está procesando. Esta página lo comprueba sola."
+
 #: src/components/content/PlanBoard.jsx
 #~ msgid "{postCount, plural, one {# post} other {# posts}}"
 #~ msgstr "{postCount, plural, one {# publicación} other {# publicaciones}}"
@@ -1233,6 +1237,14 @@ msgstr "{robotsLines} líneas"
 msgid "{scheduler} can take a minute."
 msgstr "{scheduler} puede tardar un minuto."
 
+#: src/components/editor/PublishControls.jsx
+msgid "{scheduler} could not publish it."
+msgstr "{scheduler} no pudo publicarlo."
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "{scheduler} has the file and {platform} is taking it in. A long video takes a few minutes; this page checks by itself."
+#~ msgstr "{scheduler} tiene el archivo y {platform} lo está procesando. Un vídeo largo tarda unos minutos; esta página lo comprueba sola."
+
 #: src/components/content/AnalyticsView.jsx
 msgid "{scheduler} hasn’t reported a post for {names} and {more} more yet."
 msgstr "{scheduler} no ha informado una publicación para {names} y {more} más aún."
@@ -1240,6 +1252,10 @@ msgstr "{scheduler} no ha informado una publicación para {names} y {more} más 
 #: src/components/content/AnalyticsView.jsx
 msgid "{scheduler} hasn’t reported a post for {names} yet."
 msgstr "{scheduler} no ha informado una publicación para {names} aún."
+
+#: src/components/editor/PublishControls.jsx
+msgid "{scheduler} said: {reason}"
+msgstr "{scheduler} dijo: {reason}"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{score} out of 100"
@@ -2694,6 +2710,10 @@ msgstr "En cualquier momento"
 msgid "Anyone scrolling"
 msgstr "Cualquiera haciendo scroll"
 
+#: src/components/editor/copy.js
+msgid "Anyone with the link can watch."
+msgstr "Cualquiera con el enlace puede verlo."
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Anything else Duct should know"
 msgstr "Cualquier otra cosa que Duct deba saber"
@@ -3010,6 +3030,10 @@ msgstr "Solicitado"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Asked for by {agent}"
 msgstr "Solicitado por {agent}"
+
+#: src/components/editor/JobProgress.jsx
+msgid "Asking for the post"
+msgstr "Solicitando la publicación"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Asking whether search engines are welcome…"
@@ -3683,6 +3707,7 @@ msgstr "Comprobar"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/InstanceProviderCard.jsx
+#: src/components/editor/PublishControls.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Check again"
 msgstr "Comprobar de nuevo"
@@ -4117,9 +4142,9 @@ msgstr "Conecta un modelo para profundizar"
 msgid "Connect a repository"
 msgstr "Conecta un repositorio"
 
-#: src/components/content/AnalyticsReport.jsx
-#~ msgid "Connect a scheduler"
-#~ msgstr "Conectar un programador"
+#: src/components/editor/PublishControls.jsx
+msgid "Connect a scheduler"
+msgstr "Conectar un programador"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Connect a scheduler and Duct publishes for you: link several accounts, schedule each post for its best time, and see how it did."
@@ -4483,7 +4508,6 @@ msgstr "copiar"
 
 #: src/components/audit/ShareReport.jsx
 #: src/components/content/TextPostEditor.jsx
-#: src/components/editor/PublishPanel.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Copy"
 msgstr "Copiar"
@@ -4491,6 +4515,14 @@ msgstr "Copiar"
 #: src/components/AppErrorPanel.jsx
 msgid "Copy debug info"
 msgstr "Copiar información de depuración"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Copy description"
+msgstr "Copiar descripción"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Copy description with chapters"
+msgstr "Copiar descripción con capítulos"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Copy details"
@@ -4512,6 +4544,10 @@ msgstr "Cópialo ahora. Duct muestra un token una sola vez."
 msgid "Copy response"
 msgstr "Copiar respuesta"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Copy tags"
+msgstr "Copiar etiquetas"
+
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "Copiar el texto"
@@ -4525,8 +4561,12 @@ msgid "Copy this part"
 msgstr "Copiar esta parte"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Copy with chapters"
-msgstr "Copiar con capítulos"
+msgid "Copy title"
+msgstr "Copiar título"
+
+#: src/components/editor/PublishPanel.jsx
+#~ msgid "Copy with chapters"
+#~ msgstr "Copiar con capítulos"
 
 #: src/lib/memoryApi.js
 msgid "Corrections"
@@ -5427,6 +5467,10 @@ msgstr "Duct verifica un número antes de confiar en él."
 msgid "Duct cloud"
 msgstr "Nube de Duct"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Duct could not check where this video can go."
+msgstr "Duct no pudo comprobar adónde puede ir este vídeo."
+
 #: src/components/editor/copy.js
 msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct no encontró un nombre libre para el renderizado en esta carpeta."
@@ -5434,6 +5478,10 @@ msgstr "Duct no encontró un nombre libre para el renderizado en esta carpeta."
 #: src/components/editor/copy.js
 msgid "Duct could not reach OpenRouter. Check your connection, then try again."
 msgstr "Duct no pudo conectar con OpenRouter. Revisa tu conexión y vuelve a intentarlo."
+
+#: src/components/editor/copy.js
+msgid "Duct could not reach the scheduler to send the video. Check your connection, then publish again."
+msgstr "Duct no pudo conectar con el programador para enviar el vídeo. Revisa tu conexión y vuelve a publicar."
 
 #: src/lib/changeSets.js
 msgid "Duct couldn’t check this change against your account."
@@ -6594,8 +6642,8 @@ msgid "From"
 msgstr "Desde"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "from {source}"
-msgstr "de {source}"
+#~ msgid "from {source}"
+#~ msgstr "de {source}"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "From a private repository, talk about"
@@ -6847,6 +6895,10 @@ msgstr "Objetivo:"
 #: src/lib/memoryApi.js
 msgid "Goals"
 msgstr "Objetivos"
+
+#: src/components/editor/copy.js
+msgid "Going up"
+msgstr "Subiendo"
 
 #: src/components/artifacts/blocks/Overview.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -7754,6 +7806,10 @@ msgid "Keep client names out"
 msgstr "Mantén los nombres de los clientes fuera"
 
 #: src/components/editor/JobProgress.jsx
+msgid "Keep Duct open until it finishes. If it stops part way, publishing again starts the file from the beginning."
+msgstr "Mantén Duct abierto hasta que termine. Si se detiene a medias, al publicar de nuevo el archivo empieza desde el principio."
+
+#: src/components/editor/JobProgress.jsx
 msgid "Keep Duct open until it finishes. You can use other screens meanwhile, and your recording stays in its folder."
 msgstr "Mantén Duct abierto hasta que termine. Mientras tanto puedes usar otras pantallas, y tu grabación se queda en su carpeta."
 
@@ -8071,6 +8127,10 @@ msgstr "Listó los documentos de este hilo"
 #: src/components/LocalInsightDetail.jsx
 msgid "Live data as of {refreshedAt}"
 msgstr "Datos en vivo a partir de {refreshedAt}"
+
+#: src/components/editor/copy.js
+msgid "Live for everyone once it is processed."
+msgstr "Visible para todos en cuanto se procese."
 
 #: src/components/content/AnalyticsView.jsx
 #~ msgid "Live performance from PostBridge across your linked accounts."
@@ -9168,6 +9228,18 @@ msgstr "Ninguna clave configurada"
 msgid "No key set for these models yet."
 msgstr "Ninguna clave configurada para estos modelos todavía."
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "No kit yet, so it goes out under the video's name with no description. Write the kit first to send a title, a description and tags."
+#~ msgstr "Aún no hay kit, así que sale con el nombre del vídeo y sin descripción. Escribe primero el kit para enviar título, descripción y etiquetas."
+
+#: src/components/editor/PublishControls.jsx
+msgid "No linked account can take a long video."
+msgstr "Ninguna cuenta vinculada admite un vídeo largo."
+
+#: src/components/editor/PublishControls.jsx
+msgid "No linked account can take a long video. Link a channel through {carriers}."
+msgstr "Ninguna cuenta vinculada admite un vídeo largo. Vincula un canal mediante {carriers}."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "No main heading"
 msgstr "Sin encabezado principal"
@@ -9368,6 +9440,14 @@ msgstr "Ninguno de estos — empieza uno nuevo"
 #~ msgid "None of these changes can go ahead, so there’s nothing to approve. Ask Duct to try again."
 #~ msgstr "Ninguno de estos cambios puede realizarse, así que no hay nada que aprobar. Pídele a Duct que lo intente de nuevo."
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "None of this project's linked accounts can take a long video."
+#~ msgstr "Ninguna de las cuentas vinculadas a este proyecto admite un vídeo largo."
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "None of this project's linked accounts can take a long video. Link a channel through {carriers}, then come back."
+#~ msgstr "Ninguna de las cuentas vinculadas a este proyecto admite un vídeo largo. Vincula un canal mediante {carriers} y vuelve."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "None on the way in"
 msgstr "Ninguno al entrar"
@@ -9489,6 +9569,7 @@ msgid "Not on this engine"
 msgstr "No en este motor"
 
 #: src/components/content/PostCard.jsx
+#: src/components/editor/copy.js
 msgid "Not published"
 msgstr "No publicado"
 
@@ -9511,6 +9592,10 @@ msgstr "No registrado"
 #: src/components/workspace/AgentChat.jsx
 msgid "Not remembering"
 msgstr "No recordando"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Not rendered yet. The file is saved beside your recording."
+msgstr "Aún sin renderizar. El archivo se guarda junto a tu grabación."
 
 #: src/components/content/PostViewport.jsx
 msgid "Not reviewed yet"
@@ -9803,6 +9888,10 @@ msgstr "No se sube nada"
 msgid "Nothing urgent. This site is in good shape for search."
 msgstr "Nada urgente. Este sitio está en buen estado para las búsquedas."
 
+#: src/components/editor/copy.js
+msgid "Nothing was sent: you chose not to send the video when your computer asked."
+msgstr "No se envió nada: elegiste no enviar el vídeo cuando tu ordenador lo preguntó."
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Nothing written yet"
 msgstr "Nada escrito aún"
@@ -9897,8 +9986,8 @@ msgid "Objective"
 msgstr "Objetivo"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "of Duct's cuts kept"
-msgstr "de los cortes de Duct conservados"
+#~ msgid "of Duct's cuts kept"
+#~ msgstr "de los cortes de Duct conservados"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Off"
@@ -10102,6 +10191,10 @@ msgstr "Solo {words} palabras en la primera respuesta"
 msgid "Only allow this if you just added Duct to {agent}."
 msgstr "Permite esto solo si acabas de añadir Duct a {agent}."
 
+#: src/components/editor/copy.js
+msgid "Only an MP4 or MOV file can be published from here."
+msgstr "Desde aquí solo se puede publicar un archivo MP4 o MOV."
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Only days with no draft yet."
 #~ msgstr "Solo días sin borrador."
@@ -10162,6 +10255,10 @@ msgstr "Solo cuando la ejecutes"
 msgid "Only you"
 msgstr "Solo tú"
 
+#: src/components/editor/copy.js
+msgid "Only you can see it."
+msgstr "Solo tú puedes verlo."
+
 #: src/components/connections/McpServers.jsx
 #~ msgid "Only your own chats use your servers, in any project. People you share a project with connect their own."
 #~ msgstr "Solo tus propios chats usan tus servidores, en cualquier proyecto. Las personas con las que compartes un proyecto conectan los suyos."
@@ -10198,6 +10295,10 @@ msgstr "Abrir {vendor}"
 #: src/components/connections/ProviderCard.jsx
 msgid "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
 msgstr "Abre <0>Ajustes → Modelos y proveedores → OpenAI</0> y elige <1>Continuar con ChatGPT</1>."
+
+#: src/components/editor/PublishControls.jsx
+msgid "Open accounts"
+msgstr "Abrir cuentas"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Open and retry"
@@ -10243,6 +10344,10 @@ msgstr "Abrir configuración del modelo"
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings →"
 msgstr "Abrir configuración del modelo →"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Open on {platform}"
+msgstr "Abrir en {platform}"
 
 #: src/app/(app)/content/page.jsx
 msgid "Open plan board →"
@@ -10500,8 +10605,8 @@ msgid "Or pick one up"
 msgstr "O retoma una"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Or use"
-msgstr "O usa"
+#~ msgid "Or use"
+#~ msgstr "O usa"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Or use your ChatGPT plan"
@@ -10536,6 +10641,10 @@ msgstr "Configuración de la organización → Cuentas de servicio → Añadir. 
 msgid "Other"
 msgstr "Otro"
 
+#: src/components/editor/PublishPanel.jsx
+msgid "Other titles"
+msgstr "Otros títulos"
+
 #: src/app/(app)/editor/page.jsx
 msgid "Other videos"
 msgstr "Otros vídeos"
@@ -10568,6 +10677,10 @@ msgstr "durante {windowDays} días"
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Over 10 MB"
 msgstr "Más de 10 MB"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Over 15 minutes: {platform} takes it only from a channel that has verified a phone number."
+msgstr "Más de 15 minutos: {platform} solo lo acepta de un canal que haya verificado un número de teléfono."
 
 #: src/lib/contentFeedLabels.js
 msgid "Over the limit"
@@ -11181,9 +11294,18 @@ msgstr "Objetivo SEO principal"
 msgid "Print report"
 msgstr "Imprimir informe"
 
+#: src/components/editor/copy.js
+msgctxt "who can see a video"
+msgid "Private"
+msgstr "Privado"
+
 #: src/components/memory/MemoryPage.jsx
 msgid "Private to you. Agents use it only when they work for you."
 msgstr "Privado para ti. Los agentes lo usan solo cuando trabajan para ti."
+
+#: src/components/editor/copy.js
+#~ msgid "Private: only you can see it, until you change that on the platform."
+#~ msgstr "Privado: solo tú puedes verlo, hasta que lo cambies en la plataforma."
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Problem"
@@ -11347,9 +11469,18 @@ msgstr "Protege el límite"
 msgid "Providers"
 msgstr "Proveedores"
 
+#: src/components/editor/copy.js
+msgctxt "who can see a video"
+msgid "Public"
+msgstr "Público"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Public sector"
 msgstr "Sector público"
+
+#: src/components/editor/copy.js
+#~ msgid "Public: live for everyone as soon as it is processed."
+#~ msgstr "Público: visible para todos en cuanto se procese."
 
 #: src/components/content/PostViewport.jsx
 #: src/components/editor/EditorWorkspace.jsx
@@ -11364,6 +11495,10 @@ msgstr "Publicar una publicación o enviar cualquier cosa en tu nombre"
 msgid "Publish a sitemap.xml and name it in robots.txt."
 msgstr "Publica un sitemap.xml e indícalo en robots.txt."
 
+#: src/components/editor/PublishControls.jsx
+msgid "Publish again"
+msgstr "Publicar de nuevo"
+
 #: src/components/content/PublishModal.jsx
 msgid "Publish post"
 msgstr "Publicar publicación"
@@ -11372,6 +11507,11 @@ msgstr "Publicar publicación"
 msgid "Publish this post through {serverName}?"
 msgstr "¿Publicar esta publicación a través de {serverName}?"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Publish to {platform}"
+msgstr "Publicar en {platform}"
+
+#: src/components/editor/copy.js
 #: src/lib/contentSchedule.js
 msgid "Published"
 msgstr "Publicado"
@@ -11399,6 +11539,14 @@ msgstr "Se publica como la primera respuesta de la publicación."
 #: src/lib/connectorCatalog.js
 msgid "Publishing"
 msgstr "Publicación"
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Publishing goes through a scheduler on your own account, and none is connected yet. {carriers} can carry a video this long. Until then, copy the kit into the platform yourself."
+#~ msgstr "La publicación pasa por un programador con tu propia cuenta, y aún no hay ninguno conectado. {carriers} puede llevar un vídeo de esta duración. Hasta entonces, copia el kit en la plataforma tú mismo."
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Publishing goes through a scheduler on your own account, and none is connected yet. Until then, copy the kit into the platform yourself."
+#~ msgstr "La publicación pasa por un programador con tu propia cuenta, y aún no hay ninguno conectado. Hasta entonces, copia el kit en la plataforma tú mismo."
 
 #: src/lib/agentSession.js
 msgid "Publishing isn't connected. Ask your admin to set it up."
@@ -12068,7 +12216,6 @@ msgid "Removed"
 msgstr "Eliminado"
 
 #: src/components/editor/EditorWorkspace.jsx
-#: src/components/editor/PublishPanel.jsx
 msgid "Render"
 msgstr "Renderizar"
 
@@ -12077,7 +12224,6 @@ msgid "Render again"
 msgstr "Renderizar de nuevo"
 
 #: src/components/editor/copy.js
-#: src/components/editor/PublishPanel.jsx
 msgid "Rendered"
 msgstr "Renderizado"
 
@@ -12086,8 +12232,8 @@ msgid "Rendered a slide"
 msgstr "Renderizó una diapositiva"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Rendered on this computer and saved beside your recording. The original is untouched."
-msgstr "Se renderiza en este equipo y se guarda junto a tu grabación. El original queda intacto."
+#~ msgid "Rendered on this computer and saved beside your recording. The original is untouched."
+#~ msgstr "Se renderiza en este equipo y se guarda junto a tu grabación. El original queda intacto."
 
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Rendering diagram…"
@@ -13280,6 +13426,14 @@ msgstr "Enviar invitación"
 msgid "Send to Duct"
 msgstr "Enviar a Duct"
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Sending a video from Duct needs a newer version of the desktop app. Update Duct, or copy the kit into the platform yourself."
+#~ msgstr "Para enviar un vídeo desde Duct hace falta una versión más reciente de la app de escritorio. Actualiza Duct o copia el kit en la plataforma tú mismo."
+
+#: src/components/editor/JobProgress.jsx
+msgid "Sending from this computer"
+msgstr "Enviando desde este ordenador"
+
 #: src/components/content/PublishModal.jsx
 msgid "Sending the post."
 msgstr "Enviando la publicación."
@@ -13299,6 +13453,10 @@ msgstr "Envía una clave en cada solicitud."
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Sends no key."
 msgstr "No envía clave."
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Sent from this computer to {scheduler}, which posts it to {platform}. Duct never holds the file."
+#~ msgstr "Se envía desde este ordenador a {scheduler}, que lo publica en {platform}. Duct nunca guarda el archivo."
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Sent while the agent was busy; it reads this at its next step."
@@ -13336,8 +13494,8 @@ msgid "SEO Report"
 msgstr "Informe SEO"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Separated by commas."
-msgstr "Separadas por comas."
+#~ msgid "Separated by commas."
+#~ msgstr "Separadas por comas."
 
 #: src/components/content/PlanViewport.jsx
 msgid "Sequencing the posting cadence…"
@@ -14193,6 +14351,10 @@ msgstr "Siguen viendo a los 3 s (%)"
 msgid "Stop"
 msgstr "Detener"
 
+#: src/components/editor/JobProgress.jsx
+msgid "Stop sending"
+msgstr "Detener el envío"
+
 #: src/components/audit/AuditReport.jsx
 msgid "stopped"
 msgstr "detenido"
@@ -14532,6 +14694,10 @@ msgstr "Gracias"
 #~ msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
 #~ msgstr "Gracias. Nos pondremos en contacto contigo en <0>{contact}</0> para definir el alcance."
 
+#: src/components/editor/copy.js
+msgid "That account is no longer linked to this project. Pick another, or link it again."
+msgstr "Esa cuenta ya no está vinculada a este proyecto. Elige otra o vuelve a vincularla."
+
 #: src/app/(app)/connections/page.jsx
 #~ msgid "That connection came back incomplete — please try again."
 #~ msgstr "Esa conexión volvió incompleta — por favor, inténtalo de nuevo."
@@ -14763,16 +14929,24 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "La lista de cortes cambió desde que se aplicó. Lo que ves aquí corresponde a la lista aplicada antes; aplícala de nuevo para ponerlo al día."
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render. Render again to get a file that matches it."
-msgstr "La lista de cortes cambió desde el último renderizado. Renderiza de nuevo para obtener un archivo que coincida."
+msgid "The cut list changed since the last render."
+msgstr "La lista de cortes cambió desde el último renderizado."
+
+#: src/components/editor/PublishPanel.jsx
+#~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
+#~ msgstr "La lista de cortes cambió desde el último renderizado. Renderiza de nuevo para obtener un archivo que coincida."
+
+#: src/components/editor/copy.js
+msgid "The cut list changed since this file was rendered. Render again, then publish."
+msgstr "La lista de cortes cambió desde que se renderizó este archivo. Renderiza de nuevo y luego publica."
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
 msgstr "La lista de cortes cambió mientras se aplicaba. Revísala y aplícala de nuevo."
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The edited video"
-msgstr "El video editado"
+#~ msgid "The edited video"
+#~ msgstr "El video editado"
 
 #: src/components/editor/copy.js
 msgid "The editor could not start on this computer."
@@ -14805,6 +14979,10 @@ msgstr "la cola de ejecución"
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
 msgstr "La primera línea es el gancho."
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "The first time, your computer asks whether this folder may send to the upload address."
+#~ msgstr "La primera vez, tu ordenador pregunta si esta carpeta puede enviar a la dirección de subida."
 
 #: src/components/workspace/Folders.jsx
 msgid "The folder picker did not open. Try again."
@@ -14991,6 +15169,18 @@ msgstr "La ejecución se detuvo sin decir por qué. Inténtalo de nuevo."
 msgid "The same personas as in project setup: an edit here shows there too."
 msgstr "Las mismas personas que en la configuración del proyecto: una edición aquí también se muestra allí."
 
+#: src/components/editor/copy.js
+msgid "The scheduler did not publish the video. It said:"
+msgstr "El programador no publicó el vídeo. Dijo:"
+
+#: src/components/editor/copy.js
+msgid "The scheduler did not take the file. Publish again to get a fresh upload address."
+msgstr "El programador no aceptó el archivo. Publica de nuevo para obtener una dirección de subida nueva."
+
+#: src/app/(app)/editor/[videoId]/page.jsx
+msgid "The scheduler has it and is posting it."
+msgstr "El programador lo tiene y lo está publicando."
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "The SEO audit"
 msgstr "La auditoría SEO"
@@ -15098,6 +15288,14 @@ msgstr "El turno que leyó el modelo se compuso de estos, además de tu mensaje,
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."
 msgstr "No se pudo guardar el vídeo. Inténtalo de nuevo."
+
+#: src/components/editor/copy.js
+msgid "The video did not finish sending. Publish again to send it."
+msgstr "El vídeo no terminó de enviarse. Publica de nuevo para enviarlo."
+
+#: src/components/editor/copy.js
+msgid "The video was not published. Check your connection, then publish again."
+msgstr "El vídeo no se publicó. Revisa tu conexión y vuelve a publicar."
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
@@ -15284,6 +15482,10 @@ msgstr "Este motor ejecuta solo modelos de Anthropic, por lo que los trabajos de
 #: src/app/(app)/settings/models/page.jsx
 msgid "this engine’s default"
 msgstr "el predeterminado de este motor"
+
+#: src/components/editor/copy.js
+msgid "This file is larger than that account's scheduler can carry."
+msgstr "Este archivo es más grande de lo que puede llevar el programador de esa cuenta."
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "This folder is large, so not everything is listed. Attach the folder the recording is in."
@@ -15512,6 +15714,14 @@ msgstr "este video"
 msgid "This video already has a cut list."
 msgstr "Este video ya tiene una lista de cortes."
 
+#: src/components/editor/PublishControls.jsx
+msgid "This video is {length} long. {scheduler} carries up to {limit} to {platform}."
+msgstr "Este vídeo dura {length}. {scheduler} lleva hasta {limit} a {platform}."
+
+#: src/components/editor/copy.js
+msgid "This video is longer than that account's scheduler can carry."
+msgstr "Este vídeo es más largo de lo que puede llevar el programador de esa cuenta."
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This video's words are not in the shape their template expects, so they are not shown."
 msgstr "El texto de este vídeo no tiene la forma que espera su plantilla, así que no se muestra."
@@ -15585,8 +15795,8 @@ msgid "Time window"
 msgstr "Ventana de tiempo"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Timed on the cut video. They go under the description when you copy it."
-msgstr "Con los tiempos del vídeo ya cortado. Van debajo de la descripción al copiarla."
+#~ msgid "Timed on the cut video. They go under the description when you copy it."
+#~ msgstr "Con los tiempos del vídeo ya cortado. Van debajo de la descripción al copiarla."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
@@ -15601,9 +15811,21 @@ msgstr "Título"
 msgid "to"
 msgstr "a"
 
+#: src/components/editor/PublishControls.jsx
+msgid "To {account} from this computer, through {scheduler}. Duct never holds the file."
+msgstr "A {account} desde este ordenador, a través de {scheduler}. Duct nunca guarda el archivo."
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "To date"
 msgstr "Hasta la fecha"
+
+#: src/components/editor/PublishControls.jsx
+msgid "To publish from here, connect {carriers}."
+msgstr "Para publicar desde aquí, conecta {carriers}."
+
+#: src/components/editor/PublishControls.jsx
+msgid "To publish from here, connect a scheduler."
+msgstr "Para publicar desde aquí, conecta un programador."
 
 #: src/components/activity/ActivityDays.jsx
 msgid "Today"
@@ -15737,6 +15959,7 @@ msgstr "Señales de confianza"
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/editor/EditorProblemNotice.jsx
+#: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
@@ -15848,6 +16071,15 @@ msgstr "tarea desconocida"
 #~ msgid "Unlink all"
 #~ msgstr "Desvincular todo"
 
+#: src/components/editor/copy.js
+msgctxt "who can see a video"
+msgid "Unlisted"
+msgstr "No listado"
+
+#: src/components/editor/copy.js
+#~ msgid "Unlisted: anyone with the link can watch. It is not in search or on your channel."
+#~ msgstr "No listado: cualquiera con el enlace puede verlo. No aparece en las búsquedas ni en tu canal."
+
 #: src/components/connections/ProjectAccountSelect.jsx
 msgid "Unnamed account"
 msgstr "Cuenta sin nombre"
@@ -15921,6 +16153,10 @@ msgstr "Próximos"
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Update Duct for desktop"
 msgstr "Actualizar Duct para escritorio"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Update Duct for desktop to publish from here."
+msgstr "Actualiza Duct para escritorio para publicar desde aquí."
 
 #: src/components/UpdateToast.jsx
 msgid "Update failed: {error}"
@@ -16720,6 +16956,10 @@ msgstr "Cuándo publicar"
 #~ msgid "When you’re ready, Duct connects Google Ads, GA4, Search Console and Meta Ads — read-only, and only the ones you pick."
 #~ msgstr "Cuando estés listo, Duct conecta Google Ads, GA4, Search Console y Meta Ads —solo lectura, y solo los que elijas."
 
+#: src/components/editor/PublishCard.jsx
+#~ msgid "Where"
+#~ msgstr "Dónde"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Where do competitors beat me?"
 msgstr "¿Dónde me superan los competidores?"
@@ -16735,6 +16975,10 @@ msgstr "¿De dónde provienen los datos?"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Where it applies"
 msgstr "Dónde aplica"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Where it goes"
+msgstr "Adónde va"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
@@ -16827,6 +17071,10 @@ msgstr "Qué búsquedas atraen a la gente y cuáles se detuvieron."
 #: src/app/(app)/connections/page.jsx
 msgid "Which tests are live, whether they still bucket, per-metric results."
 msgstr "Qué pruebas están activas, si aún segmentan, resultados por métrica."
+
+#: src/components/editor/PublishControls.jsx
+msgid "Who can see it"
+msgstr "Quién puede verlo"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Who do customers compare you against most often?"
@@ -16948,6 +17196,10 @@ msgstr "con una línea debajo"
 #: src/components/editor/EditorWorkspace.jsx
 msgid "With every cut switched off, applying still shortens the long pauses."
 msgstr "Aunque desactives todos los cortes, al aplicar se acortan igualmente las pausas largas."
+
+#: src/components/editor/PublishCard.jsx
+#~ msgid "With the description, chapters and tags from the kit above."
+#~ msgstr "Con la descripción, los capítulos y las etiquetas del kit de arriba."
 
 #: src/lib/navigation.js
 msgid "Work"
@@ -17128,8 +17380,8 @@ msgstr "Escribiendo…"
 #~ msgstr "Escrito {when}, hace más de {ttl} horas. Los números pueden haber cambiado; Actualizar lo escribe de nuevo."
 
 #: src/components/editor/PublishPanel.jsx
-msgid "Written by Duct from the cut. Edit anything."
-msgstr "Escrito por Duct a partir del corte. Edita lo que quieras."
+#~ msgid "Written by Duct from the cut. Edit anything."
+#~ msgstr "Escrito por Duct a partir del corte. Edita lo que quieras."
 
 #: src/components/connections/logos.jsx
 msgid "xAI"
@@ -17631,8 +17883,8 @@ msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "Tus proyectos de Railway: servicios, despliegues, registros y variables."
 
 #: src/components/editor/EditorWorkspace.jsx
-msgid "Your recording stays in its folder. The render runs on this computer."
-msgstr "Tu grabación se queda en su carpeta. El render se hace en este equipo."
+#~ msgid "Your recording stays in its folder. The render runs on this computer."
+#~ msgstr "Tu grabación se queda en su carpeta. El render se hace en este equipo."
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your repo"
@@ -17697,6 +17949,10 @@ msgstr "Tus tokens"
 #: src/components/models/UsagePanel.jsx
 msgid "your usage"
 msgstr "tu uso"
+
+#: src/app/(app)/editor/[videoId]/page.jsx
+msgid "Your video is on its way"
+msgstr "Tu vídeo está en camino"
 
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "Your video is rendered"

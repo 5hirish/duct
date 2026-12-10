@@ -7,7 +7,7 @@
 
 import { msg } from "@lingui/core/macro";
 import { EditorProblem } from "@/hooks/useEditorVideo";
-import { CutLevel, CutReason, EditorRefusal, EditorStatus } from "@/lib/editorEnums";
+import { CutLevel, CutReason, EditorRefusal, EditorStatus, PublishState } from "@/lib/editorEnums";
 import { HelperState, JobCode } from "@/lib/editorShell";
 
 /** One cut, named for why it goes. */
@@ -40,6 +40,19 @@ export const LEVELS = [
   { value: CutLevel.MEDIUM, label: msg({ message: "Medium", context: "how hard to cut" }), says: msg`Medium: fillers, long pauses, retakes and false starts` },
   { value: CutLevel.HEAVY, label: msg({ message: "Heavy", context: "how hard to cut" }), says: msg`Heavy: all of that, plus asides and points made twice` },
 ];
+
+/** Who can see a published video. The values are the backend's `Visibility`. */
+export const VISIBILITIES = [
+  { value: "private", label: msg({ message: "Private", context: "who can see a video" }), says: msg`Only you can see it.` },
+  { value: "unlisted", label: msg({ message: "Unlisted", context: "who can see a video" }), says: msg`Anyone with the link can watch.` },
+  { value: "public", label: msg({ message: "Public", context: "who can see a video" }), says: msg`Live for everyone once it is processed.` },
+];
+
+export const PUBLISH_STATE_LABEL = {
+  [PublishState.PUBLISHING]: msg`Going up`,
+  [PublishState.PUBLISHED]: msg`Published`,
+  [PublishState.FAILED]: msg`Not published`,
+};
 
 export const STATUS_LABEL = {
   [EditorStatus.NEW]: msg`Not transcribed`,
@@ -78,6 +91,17 @@ export const PROBLEM_SAYS = {
   [EditorRefusal.NO_TRANSCRIPT]: msg`Transcribe the video first.`,
   [EditorRefusal.NO_CUT]: msg`There is no cut list to apply yet.`,
   [EditorRefusal.NOT_APPLIED]: msg`Apply a cut list first.`,
+  [EditorRefusal.NOT_RENDERED]: msg`The cut list changed since this file was rendered. Render again, then publish.`,
+  [EditorRefusal.NO_DESTINATION]: msg`That account is no longer linked to this project. Pick another, or link it again.`,
+  [EditorRefusal.TOO_LONG]: msg`This video is longer than that account's scheduler can carry.`,
+  [EditorRefusal.TOO_LARGE]: msg`This file is larger than that account's scheduler can carry.`,
+  [EditorRefusal.UNSUPPORTED]: msg`Only an MP4 or MOV file can be published from here.`,
+  [EditorRefusal.NOT_UPLOADED]: msg`The video did not finish sending. Publish again to send it.`,
+  [JobCode.DECLINED]: msg`Nothing was sent: you chose not to send the video when your computer asked.`,
+  [JobCode.UPLOAD_REFUSED]: msg`The scheduler did not take the file. Publish again to get a fresh upload address.`,
+  [EditorProblem.UPLOAD_OFFLINE]: msg`Duct could not reach the scheduler to send the video. Check your connection, then publish again.`,
+  [EditorProblem.SCHEDULER_REFUSED]: msg`The scheduler did not publish the video. It said:`,
+  [EditorProblem.PUBLISH_FAILED]: msg`The video was not published. Check your connection, then publish again.`,
   [EditorProblem.NO_MODEL_KEY]: msg`This runs on your own model key, and none is set.`,
   [EditorProblem.MODEL_FAILED]: msg`The model did not answer. Try again.`,
   [EditorProblem.SAVE_FAILED]: msg`Your last change was not saved. Check your connection.`,
@@ -87,3 +111,5 @@ export const PROBLEM_SAYS = {
 export const NEEDS_KEY = [JobCode.NO_KEY, JobCode.BAD_KEY, EditorProblem.NO_MODEL_KEY];
 
 export const PROVIDERS_HREF = "/settings/models?tab=providers";
+/** Where a scheduler is connected and a project's accounts are linked. */
+export const ACCOUNTS_HREF = "/content?tab=accounts";

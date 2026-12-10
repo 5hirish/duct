@@ -15,6 +15,12 @@
  * result, so a list that changed in another tab is refused (`stale`), never
  * applied unseen. Nothing in this hook calls it on its own.
  *
+ * **Publish is the same kind of click.** `publish` asks the backend where the
+ * finished file goes, has this computer send it there, and only then asks for
+ * the post, with the words that were on the card when the button was pressed.
+ * The file never passes through Duct's servers, and the scheduler's name for
+ * it never passes through this page.
+ *
  * A job outlives the page that started it (the shell runs it), so each one
  * is remembered for the tab with what its answer is for. Coming back to the
  * video picks the job up where it is, and its answer is still sent on.
@@ -25,14 +31,17 @@ import {
   applyCut,
   getVideo,
   proposeCut,
+  publishOptions,
+  publishVideo,
   putCut,
   putKit,
   putTranscript,
   recordRender,
+  uploadTicket,
   writeKit as requestKit,
 } from "../lib/editorApi";
-import { compiledBody, cutRequest, editBody, renderOut, renderRequest } from "../lib/editor";
-import { EditorRefusal } from "../lib/editorEnums";
+import { compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
+import { EditorRefusal, PublishState } from "../lib/editorEnums";
 import {
   EditorJob,
   JobCode,
@@ -41,11 +50,13 @@ import {
   forgetJob,
   recallJob,
   rememberJob,
+  runJob,
   startJob,
   watchJob,
 } from "../lib/editorShell";
 import { notifyIfAway } from "../lib/notify";
 import { getProviderKey } from "../lib/providerKeys";
+import { pollWhileVisible } from "../lib/visibility";
 
 /** What the page is doing for the video right now. */
 export const EditorPhase = Object.freeze({
@@ -54,6 +65,8 @@ export const EditorPhase = Object.freeze({
   APPLYING: "applying",
   RENDERING: "rendering",
   WRITING_KIT: "writing_kit",
+  UPLOADING: "uploading",
+  PUBLISHING: "publishing",
 });
 
 /** Problems the page names itself, beside the helper's `JobCode`s and the backend's refusals. */
@@ -61,12 +74,17 @@ export const EditorProblem = Object.freeze({
   NO_MODEL_KEY: "no_model_key",
   MODEL_FAILED: "model_failed",
   SAVE_FAILED: "save_failed",
+  // The scheduler said no to the post; its own words ride beside the code.
+  SCHEDULER_REFUSED: "scheduler_refused",
+  UPLOAD_OFFLINE: "upload_offline",
+  PUBLISH_FAILED: "publish_failed",
 });
 
 const PHASE_OF_JOB = {
   [EditorJob.TRANSCRIBE]: EditorPhase.TRANSCRIBING,
   [EditorJob.CUT]: EditorPhase.APPLYING,
   [EditorJob.RENDER]: EditorPhase.RENDERING,
+  [EditorJob.UPLOAD]: EditorPhase.UPLOADING,
 };
 
 // A cut switched off is saved once the person stops clicking for this long.
@@ -74,23 +92,38 @@ const SAVE_AFTER_MS = 600;
 // How many names a render tries before giving up on a folder full of them.
 const RENDER_NAMES = 20;
 const SPEECH_PROVIDER = "openrouter";
+// A platform takes a minute or more to take in a video once the scheduler has it.
+const LANDED_POLL_MS = 15000;
+const PUBLISH_STEP = "publish";
 
 // Only two steps wait on a model; anything else the backend refuses without a
 // name for it is a save that did not land.
 const MODEL_STEPS = ["propose", "kit"];
 
 function apiProblem(step, error) {
-  if (error?.status === 402) return { step, code: EditorProblem.NO_MODEL_KEY };
+  if (error?.reason === EditorProblem.SCHEDULER_REFUSED) return { step, code: EditorProblem.SCHEDULER_REFUSED, message: error.message || "" };
+  if (error?.status === 402 && step !== PUBLISH_STEP) return { step, code: EditorProblem.NO_MODEL_KEY };
   if (Object.values(EditorRefusal).includes(error?.reason)) return { step, code: error.reason };
+  if (step === PUBLISH_STEP) return { step, code: EditorProblem.PUBLISH_FAILED };
   const code = MODEL_STEPS.includes(step) ? EditorProblem.MODEL_FAILED : EditorProblem.SAVE_FAILED;
   return { step, code, message: error?.message || "" };
 }
 
+// The helper says `offline` for both of its network jobs; which service was
+// out of reach is the step's to say.
+function jobProblem(step, error) {
+  if (step === PUBLISH_STEP && error.code === JobCode.OFFLINE) return { step, code: EditorProblem.UPLOAD_OFFLINE };
+  return { step, code: error.code };
+}
+
+const stepOf = (job) => (job === EditorJob.UPLOAD ? PUBLISH_STEP : job);
+
 /**
  * @param videoId  The video's id.
- * @param options  `notices`: `{ rendered: { title, body } }`, the words of
- *                 the system notice shown when a render ends while the
- *                 person is elsewhere (the hook holds no copy of its own).
+ * @param options  `notices`: `{ rendered: { title, body }, published }`, the
+ *                 words of the system notice shown when a render or a publish
+ *                 ends while the person is elsewhere (the hook holds no copy
+ *                 of its own).
  */
 export function useEditorVideo(videoId, { notices } = {}) {
   const [video, setVideo] = useState(null);
@@ -100,6 +133,9 @@ export function useEditorVideo(videoId, { notices } = {}) {
   const [startedAt, setStartedAt] = useState(null);
   const [problem, setProblem] = useState(null);
   const [saving, setSaving] = useState(false);
+  // Where the finished video can go: `{ destinations, carriers, connected }`,
+  // null until asked, `failed` when the question did not get an answer.
+  const [outlets, setOutlets] = useState(null);
 
   const videoRef = useRef(null);
   const jobRef = useRef(null);
@@ -174,11 +210,19 @@ export function useEditorVideo(videoId, { notices } = {}) {
     } else if (record.job === EditorJob.RENDER) {
       keep(await recordRender(videoId, result.out, result.seconds));
       if (noticesRef.current?.rendered) notifyIfAway({ ...noticesRef.current.rendered, tag: `editor-render-${videoId}` });
+    } else if (record.job === EditorJob.UPLOAD) {
+      // The file is at the scheduler. The post is made with the words that
+      // were on the card when Publish was pressed, kept with the job.
+      setPhase(EditorPhase.PUBLISHING);
+      setProgress(null);
+      const held = keep(await publishVideo(videoId, record.card));
+      // A post the scheduler failed at once is on the card; it is not news to send to a person elsewhere.
+      if (held.publish?.state !== PublishState.FAILED && noticesRef.current?.published) notifyIfAway({ ...noticesRef.current.published, tag: `editor-publish-${videoId}` });
     }
   }, [videoId, keep]);
 
   const follow = useCallback(async (record) => {
-    const step = record.job;
+    const step = stepOf(record.job);
     try {
       const result = await watchJob(record.jobId, { onProgress: setProgress, signal: leaving.current?.signal });
       forgetJob(videoId);
@@ -191,10 +235,10 @@ export function useEditorVideo(videoId, { notices } = {}) {
       if (error instanceof JobError) {
         // A job the shell no longer knows was lost to a restart: the step is
         // simply offered again. One the person stopped needs no explaining.
-        if (error.code !== JobCode.CANCELLED && error.code !== JobCode.LOST) setProblem({ step, code: error.code });
+        if (error.code !== JobCode.CANCELLED && error.code !== JobCode.LOST) setProblem(jobProblem(step, error));
         return;
       }
-      if (error?.reason === EditorRefusal.STALE || error?.reason === EditorRefusal.HAS_CUTS) keep(await getVideo(videoId).catch(() => videoRef.current));
+      if (step === PUBLISH_STEP || error?.reason === EditorRefusal.STALE || error?.reason === EditorRefusal.HAS_CUTS) keep(await getVideo(videoId).catch(() => videoRef.current));
       setProblem(apiProblem(step === EditorJob.TRANSCRIBE ? "propose" : step, error));
     }
   }, [videoId, finish, idle, keep]);
@@ -214,7 +258,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
 
   const refuse = useCallback((step, error) => {
     idle();
-    setProblem(error instanceof JobError ? { step, code: error.code } : apiProblem(step, error));
+    setProblem(error instanceof JobError ? jobProblem(step, error) : apiProblem(step, error));
   }, [idle]);
 
   /** Transcribe on this computer with the person's speech key, then ask for a cut list. */
@@ -313,6 +357,52 @@ export function useEditorVideo(videoId, { notices } = {}) {
     }
   }, [videoId, keep]);
 
+  // ---- publishing ---------------------------------------------------------
+
+  /** Ask where the video can go. Also learns whether a post still going up has landed. */
+  const loadOutlets = useCallback(async () => {
+    try {
+      const { publish: held, ...rest } = await publishOptions(videoId);
+      setOutlets(rest);
+      if (videoRef.current) keep({ ...videoRef.current, publish: held });
+    } catch {
+      setOutlets((prev) => prev || { destinations: [], carriers: [], connected: [], failed: true });
+    }
+  }, [videoId, keep]);
+
+  /**
+   * The person pressed Publish: measure the file, ask where it goes, send it
+   * from this computer, then ask for the post. `account` is a destination's
+   * `link_id`; the words come from the kit as the card showed them.
+   */
+  const publish = useCallback(async ({ account, visibility }) => {
+    const current = videoRef.current;
+    if (!current?.render?.out || jobRef.current || phase) return;
+    setProblem(null);
+    setPhase(EditorPhase.UPLOADING);
+    setProgress(null);
+    try {
+      const { title, description, tags } = publishCard(current);
+      const path = current.render.out;
+      const measured = await runJob({ job: EditorJob.PROBE, grantId: current.folder.grant_id, request: { path } }, { signal: leaving.current?.signal });
+      const { ticket, video: held } = await uploadTicket(videoId, account, measured.bytes);
+      keep(held);
+      // The address goes to the shell once and is not remembered with the job.
+      await follow(await begin(EditorJob.UPLOAD, { path, url: ticket.url, headers: ticket.headers }, { card: { title, description, tags, visibility } }));
+    } catch (error) {
+      if (error instanceof JobError && error.code === JobCode.DETACHED) return;
+      refuse(PUBLISH_STEP, error);
+    }
+  }, [videoId, phase, keep, begin, follow, refuse]);
+
+  // A post that is still going up at the platform is asked about now and
+  // then, while the page is being looked at.
+  const goingUp = video?.publish?.state === PublishState.PUBLISHING;
+  useEffect(() => {
+    if (!goingUp) return undefined;
+    return pollWhileVisible(loadOutlets, LANDED_POLL_MS);
+  }, [goingUp, loadOutlets]);
+
   // ---- load, and pick up a job this tab left running ---------------------
 
   const load = useCallback(async () => {
@@ -344,9 +434,9 @@ export function useEditorVideo(videoId, { notices } = {}) {
   }, [load, flush]);
 
   return {
-    video, loadError, phase, progress, startedAt, problem, saving,
+    video, loadError, phase, progress, startedAt, problem, saving, outlets,
     reload: load, dismissProblem: () => setProblem(null),
-    edit, transcribe, propose, apply, render, cancel, writeKit, saveKit,
+    edit, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish,
   };
 }
 

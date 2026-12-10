@@ -56,6 +56,7 @@ import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
 import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import JobProgress from "@/components/editor/JobProgress";
 import NewVideoDialog from "@/components/editor/NewVideoDialog";
+import PublishControls from "@/components/editor/PublishControls";
 import RecordingShelf from "@/components/editor/RecordingShelf";
 import RecordingThumb from "@/components/editor/RecordingThumb";
 import VideoCard from "@/components/editor/VideoCard";
@@ -64,7 +65,10 @@ import { notEditedYet } from "@/lib/editor";
 import { glanceId } from "@/hooks/useRecordingGlances";
 import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
-import { EDITOR_FOLDER, EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary } from "@/lib/__fixtures__/editorStory.mjs";
+import {
+  EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TALL_FRAME, editorGlance, editorStats, editorSummary,
+} from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
@@ -2972,14 +2976,25 @@ function StageStills({ artifact, run, values }) {
 // Editor Studio (#599). The workspace takes its video and its steps as props,
 // so a scene can hold a video in state and let the cut list be edited with no
 // backend and no shell: a click on a cut really toggles it here.
-const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, dismissProblem() {} };
+const EDITOR_NOOP = { edit() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
 
-function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null }) {
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null }) {
   const [video, setVideo] = useState(initial);
   const actions = { ...EDITOR_NOOP, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} actions={actions} initialTab={tab} />
+    </div>
+  );
+}
+
+// One state of the publish controls, named, as they sit under the video's picture and title.
+function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLETS, canUpload = true, phase = null, progress = null }) {
+  return (
+    <div className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0">
+      <p className="text-xs font-medium text-muted-foreground">{name}</p>
+      <PublishControls video={video} outlets={outlets} phase={phase} progress={progress} startedAt={0} canPublish canUpload={canUpload}
+        onLoad={EDITOR_NOOP.loadOutlets} onPublish={() => {}} onCancel={() => {}} />
     </div>
   );
 }
@@ -2994,6 +3009,8 @@ const editorHasKey = async () => true;
 const editorGlanceAll = (_grantId, items) =>
   new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
 const editorCanGlance = () => true;
+// The Publish tab's picture, from the story, where the app would ask the helper.
+const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
 const editorCannotGlance = () => false;
 
 function NewVideoScene({ pictures = true }) {
@@ -6258,8 +6275,45 @@ export const SCENES = [
     state: "applied and rendered, kit written",
     group: "Editor Studio",
     title: "The render and the publishing kit",
-    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: no primary button is left once the render matches the list; Or use swaps a title in without losing the others.",
-    render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" />,
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise.",
+    render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" outlets={EDITOR_OUTLETS} />,
+  },
+  {
+    id: "editor-publish-card",
+    state: "one channel, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published, refused",
+    group: "Editor Studio",
+    title: "Sending the finished video out",
+    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link.",
+    render: () => (
+      <div className="@container flex w-full max-w-xl flex-col divide-y bg-background p-4">
+        <PublishStateRow name="One channel" />
+        <PublishStateRow name="Two accounts" outlets={EDITOR_OUTLETS_TWO} />
+        <PublishStateRow name="Too long for the account" outlets={EDITOR_OUTLETS_SHORT} />
+        <PublishStateRow name="No scheduler connected" outlets={EDITOR_NO_SCHEDULER} />
+        <PublishStateRow name="No channel that takes a long video" outlets={EDITOR_NO_CHANNEL} />
+        <PublishStateRow name="An older desktop app" canUpload={false} />
+        <PublishStateRow name="Sending" phase={EditorPhase.UPLOADING} progress={{ stage: "upload", done: 25_174_000, total: 61_400_000 }} />
+        <PublishStateRow name="Going up" video={EDITOR_GOING_UP} />
+        <PublishStateRow name="Published" video={EDITOR_PUBLISHED} />
+        <PublishStateRow name="Refused by the scheduler" video={EDITOR_PUBLISH_FAILED} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-publish-tab",
+    state: "applied and not rendered, rendering at 62%, rendered with no kit, published, a browser",
+    group: "Editor Studio",
+    title: "The Publish tab, step by step",
+    note: "The whole tab at each step, top to bottom. It leads with a frame of the video and never with a paragraph. What to check: exactly one filled button at every step (Render in the header, then Write the kit, then Publish, then Open on YouTube); before a render the picture is the recording's with the length the cut will have; with no kit the page's heading is the only title; a browser has no frame (it never leaves the computer) and no button.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={{ ...EDITOR_RENDERED, render: null, kit: null }} tab="publish" />
+        <EditorScene video={{ ...EDITOR_RENDERED, render: null }} tab="publish" phase={EditorPhase.RENDERING} progress={{ stage: "video", done: 1302, total: 2100 }} />
+        <EditorScene video={{ ...EDITOR_RENDERED, kit: null }} tab="publish" outlets={EDITOR_OUTLETS} />
+        <EditorScene video={EDITOR_PUBLISHED} tab="publish" outlets={EDITOR_OUTLETS} />
+        <EditorScene video={EDITOR_RENDERED} tab="publish" canEdit={false} />
+      </div>
+    ),
   },
   {
     id: "editor-start",
@@ -6295,7 +6349,7 @@ export const SCENES = [
   },
   {
     id: "editor-problems",
-    state: "no key, out of credit, recording moved, list changed, model failed",
+    state: "no key, out of credit, recording moved, list changed, model failed, a send declined, the scheduler out of reach, a post refused",
     group: "Editor Studio",
     title: "A step that did not finish",
     note: "The helper and the backend answer with a code; these are the sentences. A problem a key fixes links to the keys; one that trying again can fix offers that; the model's own words, when there are any, sit under ours in mono. What to check: every sentence says what to do next.",
@@ -6306,6 +6360,9 @@ export const SCENES = [
         <EditorProblemNotice problem={{ step: "cut", code: JobCode.NOT_FOUND }} onRetry={() => {}} />
         <EditorProblemNotice problem={{ step: "cut", code: "stale" }} onRetry={() => {}} />
         <EditorProblemNotice problem={{ step: "propose", code: EditorProblem.MODEL_FAILED, message: "The provider is busy. Try again in a moment." }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "publish", code: JobCode.DECLINED }} />
+        <EditorProblemNotice problem={{ step: "publish", code: EditorProblem.UPLOAD_OFFLINE }} />
+        <EditorProblemNotice problem={{ step: "publish", code: EditorProblem.SCHEDULER_REFUSED, message: "Daily upload limit reached for this channel." }} />
       </div>
     ),
   },

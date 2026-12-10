@@ -3,7 +3,10 @@
 The recording stays on the person's computer, so nothing here takes or serves
 a file. The page reports what the desktop shell's render helper did (probe,
 transcript, compiled cut, render) and asks for the two things a model writes
-(the cut list and the publishing kit), each on the caller's own provider key.
+(the cut list and the publishing kit), each on the caller's own provider key. Publishing follows the same split: the
+computer sends the finished file to the scheduler itself, and these routes
+only ask the scheduler where it goes and, on a member's click, create the post
+(``service/editor_publish.py``).
 
 Every route is membership-checked (``service/membership``): a project named in
 the request, or a video read through its own ``project_id``. A non-member
@@ -31,13 +34,16 @@ from agents.engines import JobRun, ProviderKeyRequired, resolve_job_run
 from agents.tiers import Job
 from db.session import get_session
 from models.auth import User
-from models.editor import EditorVideo
+from models.editor import EditorVideo, PublishState
+from models.project import Project
 from service import editor as videos
+from service import editor_publish as publishing
 from service.analytics import capture_event
 from service.auth import get_current_user, get_user_provider_keys
 from service.membership import get_project_for_user, get_project_row_for_user
 from service.model_settings import get_model_settings
 from service.provider_keys import stored_keys_for
+from service.publishers.base import PublisherError, Visibility
 from service.ratelimit import RateLimit
 
 router = APIRouter(prefix="/editor", tags=["editor"], dependencies=[Depends(get_current_user)])
@@ -47,12 +53,19 @@ router = APIRouter(prefix="/editor", tags=["editor"], dependencies=[Depends(get_
 _MODEL_CALLS_PER_USER = RateLimit(limit=20, window_seconds=600.0)
 _MODEL_CALLS_DETAIL = "That is a lot of cut lists in a row. Try again in a few minutes."
 
+# A ticket is one call to the scheduler on the project owner's key. A person
+# sends a video or two; a page stuck in a loop asks for hundreds.
+_TICKETS_PER_USER = RateLimit(limit=12, window_seconds=600.0)
+_TICKETS_DETAIL = "That is a lot of uploads in a row. Try again in a few minutes."
+
 # What a compile or a transcript may carry. The helper holds the same lines
 # for its own input (engine/lib/guard.mjs); these stop a page sending more.
 MAX_CUTS = 20_000
 MAX_RANGES = 40_000
 MAX_CHAPTERS = 100
 MAX_SECONDS = 1_000_000
+# Far above any scheduler's own cap, which is checked per destination.
+MAX_UPLOAD_BYTES = 64 * 1024**3
 
 _DRIVE = re.compile(r"^[A-Za-z]:")
 
@@ -191,6 +204,23 @@ class Rendered(_Body):
     seconds: Seconds
 
 
+class UploadAsk(_Body):
+    """Which linked account the video goes to, and how large the file the
+    computer measured is."""
+
+    account: UUID
+    bytes: Annotated[int, Field(gt=0, le=MAX_UPLOAD_BYTES)]
+
+
+class PublishAsk(_Body):
+    """What the person saw on the card when they pressed Publish."""
+
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    description: Annotated[str, StringConstraints(max_length=5000)] = ""
+    tags: Annotated[list[Annotated[str, StringConstraints(max_length=100)]], Field(max_length=30)] = []
+    visibility: Visibility = Visibility.PRIVATE
+
+
 # ---------------------------------------------------------------------------
 # What a video looks like on the wire
 # ---------------------------------------------------------------------------
@@ -234,6 +264,7 @@ def _summary(video: EditorVideo) -> dict:
         "cuts": _cut_counts(video),
         "kept_seconds": _kept_seconds(video),
         "render": video.render,
+        "publish": publishing.wire(video.publish),
         "created_at": video.created_at.isoformat(),
         "updated_at": video.updated_at.isoformat(),
     }
@@ -270,6 +301,12 @@ _CONFLICTS = {
     "no_cut": "There is no cut list to apply yet.",
     "stale": "The cut list changed. Review it and apply again.",
     "not_applied": "Apply a cut list first.",
+    "not_rendered": "Render the applied cut first.",
+    "no_destination": "That account cannot take this video. Pick another, or link one in Content → Accounts.",
+    "too_long": "The video is longer than this scheduler carries to that platform.",
+    "too_large": "The file is larger than this scheduler carries to that platform.",
+    "unsupported": "The scheduler does not take this kind of file. Render it as MP4.",
+    "not_uploaded": "The file has not been sent yet. Publish again from Duct for desktop.",
 }
 
 
@@ -551,4 +588,118 @@ def edit_kit(
         video = videos.set_kit(session, video, kit_writer.tidy(body.model_dump()))
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
+    return _full(video)
+
+
+# ---------------------------------------------------------------------------
+# Publishing: the computer sends the file, a member's click creates the post
+# ---------------------------------------------------------------------------
+
+
+def _project(session: Session, video: EditorVideo) -> Project:
+    return session.get(Project, video.project_id)
+
+
+def _refused(exc: PublisherError) -> HTTPException:
+    """A scheduler's refusal, in its own words: they are written for the
+    person whose account it is."""
+    return HTTPException(HTTP_502_BAD_GATEWAY, detail={"reason": "scheduler_refused", "message": exc.message})
+
+
+@router.get("/videos/{video_id}/publish")
+async def publish_options(
+    video_id: UUID,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Where the finished video can go, and what became of it if it went. A
+    post still going up is asked about here, so opening the tab is what
+    learns that it landed."""
+    video = _video(session, user, video_id)
+    held = video.publish or {}
+    if held.get("state") == PublishState.PUBLISHING.value and held.get("post_id"):
+        try:
+            pub = publishing.open_held(session, _project(session, video), held)
+        except videos.EditorConflict:
+            pub = None
+        if pub is not None:
+            _release(session)
+            remote = await publishing.ask_status(pub, held["post_id"])
+            video = _video(session, user, video_id)
+            if remote is not None:
+                video = publishing.settle(session, video, remote)
+    return {**publishing.options(session, _project(session, video)), "publish": publishing.wire(video.publish)}
+
+
+@router.post("/videos/{video_id}/publish/ticket")
+async def upload_ticket(
+    video_id: UUID,
+    body: UploadAsk,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Ask the account's scheduler where the person's computer should send
+    the file. Nothing is sent from here, and nothing is published: the answer
+    is an address the desktop shell PUTs the file to."""
+    video = _video(session, user, video_id)
+    project = _project(session, video)
+    try:
+        destination, name, mime = publishing.prepare(session, project, video, link_id=str(body.account), size=body.bytes)
+        pub = publishing.open_for(session, project, destination)
+    except videos.EditorConflict as exc:
+        raise _conflict(exc) from exc
+    _TICKETS_PER_USER.enforce(str(user.id), _TICKETS_DETAIL)
+    _release(session)
+    try:
+        ticket, ref = await publishing.ask_ticket(pub, name=name, mime=mime, size=body.bytes)
+    except PublisherError as exc:
+        raise _refused(exc) from exc
+    try:
+        video = videos.start_upload(
+            session, _video(session, user, video_id),
+            {
+                "link_id": destination.link_id, "platform": destination.platform,
+                "platform_label": destination.platform_label, "username": destination.username,
+                "publisher": destination.publisher, "publisher_label": destination.publisher_label,
+            },
+            media={"id": ref.id, "mime_type": ref.mime_type}, size=body.bytes,
+        )
+    except videos.EditorConflict as exc:
+        raise _conflict(exc) from exc
+    return {"ticket": {"url": ticket.url, "headers": ticket.headers, "host": ticket.host}, "video": _full(video)}
+
+
+@router.post("/videos/{video_id}/publish")
+async def publish_video(
+    video_id: UUID,
+    body: PublishAsk,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """The person pressed Publish on the card. The post is created for the
+    file their computer sent, with the words they saw, and only by this
+    route: no agent and no MCP tool publishes."""
+    video = _video(session, user, video_id)
+    try:
+        held = videos.uploading_of(video)
+        target = publishing.target_of(session, held)
+        pub = publishing.open_held(session, _project(session, video), held)
+    except videos.EditorConflict as exc:
+        raise _conflict(exc) from exc
+    _release(session)
+    try:
+        remote = await publishing.send(
+            pub, held, target,
+            title=body.title, description=body.description, tags=body.tags, visibility=body.visibility,
+        )
+    except PublisherError as exc:
+        raise _refused(exc) from exc
+    try:
+        video = publishing.record(
+            session, _video(session, user, video_id), user, remote, title=body.title, visibility=body.visibility,
+        )
+    except videos.EditorConflict as exc:
+        raise _conflict(exc) from exc
+    state = video.publish["state"]
+    capture_event("editor_published", {"platform": held.get("platform"), "state": state})
     return _full(video)

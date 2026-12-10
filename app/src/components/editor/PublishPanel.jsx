@@ -1,42 +1,49 @@
 "use client";
 
-// After Apply: the file, and what goes beside it when it is published.
+// After Apply: the video as it will go out, and the words that go with it.
 //
-// The render is made on this computer from the list that was applied, saved
-// next to the recording under a name of its own. The kit (titles, a
-// description, tags) is written by one model call from the words that are
-// left, so a title never promises a part that was cut; every field is the
-// person's to change, and each has a Copy because for now publishing is a
-// paste into YouTube.
+// The tab leads with a picture: a frame of the rendered file, taken on this
+// computer, with the title under it, the way a platform shows a video. The
+// description, the chapters and the tags are one quiet card beside it. The
+// kit is written by one model call from the words that are left, so a title
+// never promises a part that was cut; every field is the person's to change,
+// and each has a Copy for a platform Duct cannot post to.
+//
+// Nothing here explains the screen. A sentence that is not about this video
+// is a sentence the person reads instead of looking at it.
 
 import { useEffect, useState } from "react";
-import { Check, Circle, Copy, Film, PenLine, RotateCw } from "lucide-react";
+import { Check, ChevronsUpDown, Circle, Copy, PenLine, RotateCw } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { EditorPhase } from "@/hooks/useEditorVideo";
-import { clock, cutTotals, proposalsKept, renderIsCurrent } from "@/lib/editor";
-import { Badge } from "@/components/ui/badge";
+import { cutTotals } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import JobProgress from "./JobProgress";
-import { Stat } from "./VideoHero";
+import RecordingThumb from "./RecordingThumb";
 
+/** Copies `text`. An icon alone, named by `label`: three of them sit on this tab. */
 function CopyButton({ text, label }) {
+  const { t } = useLingui();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
     const timer = setTimeout(() => setCopied(false), 1500);
     return () => clearTimeout(timer);
   }, [copied]);
+  const says = copied ? t`Copied` : label;
   return (
     <Button
       type="button"
-      size="xs"
+      size="icon-sm"
       variant="ghost"
+      className="shrink-0 text-muted-foreground"
       disabled={!text}
+      aria-label={says}
+      title={says}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -47,7 +54,6 @@ function CopyButton({ text, label }) {
       }}
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-      {copied ? <Trans>Copied</Trans> : label}
     </Button>
   );
 }
@@ -56,7 +62,7 @@ function CopyButton({ text, label }) {
  * What a render is made of, as it goes: the list that was applied, the file
  * being written, and where it lands. Only steps this version runs.
  */
-function RenderSteps({ video }) {
+export function RenderSteps({ video }) {
   const cuts = cutTotals(video.applied?.cut).on;
   const row = "flex items-start gap-2";
   return (
@@ -78,71 +84,39 @@ function RenderSteps({ video }) {
 }
 
 /**
- * The applied cut in three figures: how long it is now, how many cuts went
- * in, and how much of what Duct proposed the person kept. One card, because
- * three boxes side by side in a narrow column are mostly border.
- */
-export function CutStats({ video }) {
-  const applied = video.applied;
-  if (!applied) return null;
-  const cuts = cutTotals(applied.cut).on;
-  const kept = proposalsKept(applied.cut);
-  const source = clock(video.probe?.seconds);
-  return (
-    <Card size="sm" className="grid grid-cols-3 gap-2 text-center">
-      <Stat value={clock(applied.compiled.seconds.cut)} label={<Trans>from {source}</Trans>} />
-      <Stat value={cuts} label={<Plural value={cuts} one="cut applied" other="cuts applied" />} />
-      {kept != null && <Stat value={`${kept}%`} label={<Trans>of Duct's cuts kept</Trans>} />}
-    </Card>
-  );
-}
-
-/**
- * The render: start it, watch it, or see where the file is.
+ * The video's picture and the file it is of.
  *
  * @param video      The video, with a list applied.
- * @param phase, progress, startedAt  From `useEditorVideo`.
- * @param canRender  False where there is no editor (a browser).
+ * @param glance     A frame from `glanceRecordings`: undefined while the helper
+ *                   looks, null where it cannot (a browser), so no box is drawn.
+ * @param current    Whether the rendered file matches the applied list.
+ * @param canRender  False where there is no editor.
  */
-export function RenderCard({ video, phase, progress, startedAt, canRender, onRender, onCancel }) {
-  const current = renderIsCurrent(video);
-  if (phase === EditorPhase.RENDERING) {
-    return (
-      <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={onCancel}>
-        <RenderSteps video={video} />
-      </JobProgress>
-    );
-  }
+export function VideoFrame({ video, glance, current, canRender, disabled, onRender }) {
+  const out = video.render?.out;
+  // Before a render the picture is the recording's, with the length the cut will have.
+  const path = current ? out : video.path;
+  const seconds = current ? video.render.seconds : video.applied?.compiled?.seconds?.cut;
+  // A browser has neither the picture nor the render: a file name alone says nothing there.
+  if (glance === null && !canRender) return null;
   return (
-    <Card size="sm">
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-semibold"><Trans>The edited video</Trans></p>
-        {current && <Badge variant="success"><Trans>Rendered</Trans></Badge>}
-      </div>
-      {current ? (
-        <>
-          <p className="font-mono text-xs [overflow-wrap:anywhere]">{video.folder?.name}/{video.render.out}</p>
-          <p className="text-xs text-muted-foreground">
-            <Trans>{clock(video.render.seconds)} long, saved beside your recording. The original is untouched.</Trans>
-          </p>
-        </>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          {video.render?.out ? (
-            <Trans>The cut list changed since the last render. Render again to get a file that matches it.</Trans>
-          ) : (
-            <Trans>Rendered on this computer and saved beside your recording. The original is untouched.</Trans>
-          )}
-        </p>
-      )}
-      {canRender && (
-        <div>
-          <Button size="sm" variant={current ? "outline" : "default"} disabled={Boolean(phase)} onClick={onRender}>
-            <Film aria-hidden="true" /> {video.render?.out ? <Trans>Render again</Trans> : <Trans>Render</Trans>}
+    <figure className="flex flex-col gap-2">
+      {glance !== null && <RecordingThumb path={path} glance={glance} seconds={seconds} className="rounded-xl" />}
+      <figcaption className="flex min-h-6 items-center justify-between gap-3 text-xs text-muted-foreground">
+        {current ? (
+          <span className="min-w-0 truncate font-mono" title={`${video.folder?.name}/${out}`}>{out.split("/").pop()}</span>
+        ) : out ? (
+          <span><Trans>The cut list changed since the last render.</Trans></span>
+        ) : (
+          <span><Trans>Not rendered yet. The file is saved beside your recording.</Trans></span>
+        )}
+        {canRender && current && (
+          <Button size="xs" variant="ghost" className="shrink-0" disabled={disabled} onClick={onRender}>
+            <RotateCw aria-hidden="true" /> <Trans>Render again</Trans>
           </Button>
-        </div>
-      )}
-    </Card>
+        )}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -160,15 +134,12 @@ const toKit = (form) => ({
 });
 
 /**
- * The publishing kit.
+ * The kit as the person is editing it. One form for the tab: the title sits
+ * under the picture and the rest in the card beside it.
  *
- * @param video    The video, with a list applied.
- * @param writing  While the model is writing it.
- * @param onWrite  Asks for a kit (again); replaces what is there.
- * @param onSave   (kit) => void, when a field is left changed.
+ * @param onSave  (kit) => void, when a field is left changed.
  */
-export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
-  const { t } = useLingui();
+export function useKitForm(video, onSave) {
   const [form, setForm] = useState(() => toForm(video.kit));
   // Reset only when the kit itself changed, not each time the video is read
   // again (a render finishing would otherwise wipe a sentence being typed).
@@ -178,17 +149,71 @@ export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
   }, [stored]);
 
   const chapters = video.applied?.compiled?.chapters || [];
-  const withChapters = chapters.length ? `${form.description}\n\n${chapters.join("\n")}` : form.description;
-  const set = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
   const save = (next = form) => {
     if (JSON.stringify(toKit(next)) !== JSON.stringify(toKit(toForm(video.kit)))) onSave(toKit(next));
   };
-  const promote = (other) => {
-    const next = { ...form, title: other, others: [form.title, ...form.others.filter((o) => o !== other)].filter(Boolean) };
-    setForm(next);
-    save(next);
+  return {
+    form,
+    chapters,
+    withChapters: chapters.length ? `${form.description}\n\n${chapters.join("\n")}` : form.description,
+    set: (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value })),
+    save,
+    // Another of the kit's titles becomes the one that goes out.
+    promote: (other) => {
+      const next = { ...form, title: other, others: [form.title, ...form.others.filter((o) => o !== other)].filter(Boolean) };
+      setForm(next);
+      save(next);
+    },
   };
+}
 
+/** The title that goes out, under the picture, with the kit's other titles one click away. */
+export function VideoTitle({ video, kit, disabled }) {
+  const { t } = useLingui();
+  // Before a kit the page's own heading is the only title there is.
+  if (!video.kit) return null;
+  const { form } = kit;
+  return (
+    <div className="flex items-start gap-1">
+      {/* Grows to show the whole title, the way it will be read; a title has no line breaks. */}
+      <Textarea
+        aria-label={t`Title`}
+        rows={1}
+        className="min-h-10 resize-none text-base! leading-snug font-semibold"
+        value={form.title}
+        onChange={(event) => kit.set("title")({ target: { value: event.target.value.replace(/\s*\n\s*/g, " ") } })}
+        onBlur={() => kit.save()}
+        disabled={disabled}
+      />
+      {form.others.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" size="icon-sm" variant="ghost" className="shrink-0 text-muted-foreground" disabled={disabled} aria-label={t`Other titles`} title={t`Other titles`}>
+              <ChevronsUpDown aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="max-w-sm">
+            {form.others.map((other) => (
+              <DropdownMenuItem key={other} className="whitespace-normal" onSelect={() => kit.promote(other)}>{other}</DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <CopyButton text={form.title} label={t`Copy title`} />
+    </div>
+  );
+}
+
+/**
+ * The words beside the video: its description, its chapters and its tags.
+ *
+ * @param kit      From `useKitForm`.
+ * @param writing  While the model is writing it.
+ * @param first    Writing the kit is the next step, so its button is the filled one.
+ * @param onWrite  Asks for a kit (again); replaces what is there.
+ */
+export function KitDetails({ video, kit, writing, disabled, first, onWrite }) {
+  const { t } = useLingui();
   if (!video.kit) {
     return (
       <Card size="sm">
@@ -197,7 +222,7 @@ export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
           <Trans>Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key.</Trans>
         </p>
         <div>
-          <Button size="sm" variant="outline" disabled={disabled || writing} onClick={onWrite}>
+          <Button size="sm" variant={first ? "default" : "outline"} disabled={disabled || writing} onClick={onWrite}>
             {writing ? <Spinner /> : <PenLine aria-hidden="true" />} <Trans>Write the kit</Trans>
           </Button>
         </div>
@@ -205,64 +230,38 @@ export function KitPanel({ video, writing, disabled, onWrite, onSave }) {
     );
   }
 
+  const { form, chapters } = kit;
   return (
     <Card size="sm">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="font-semibold"><Trans>Publishing kit</Trans></p>
-          <p className="text-xs text-muted-foreground"><Trans>Written by Duct from the cut. Edit anything.</Trans></p>
-        </div>
-        <Button size="sm" variant="ghost" disabled={disabled || writing} onClick={onWrite}>
-          {writing ? <Spinner /> : <RotateCw aria-hidden="true" />} <Trans>Write again</Trans>
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="kit-title"><Trans>Title</Trans></Label>
-          <CopyButton text={form.title} label={<Trans>Copy</Trans>} />
+          <Label htmlFor="kit-description"><Trans>Description</Trans></Label>
+          <CopyButton text={kit.withChapters} label={chapters.length ? t`Copy description with chapters` : t`Copy description`} />
         </div>
-        <Input id="kit-title" value={form.title} onChange={set("title")} onBlur={() => save()} disabled={disabled} />
-        {form.others.length > 0 && (
-          <div className="flex flex-col items-start gap-1">
-            <p className="text-xs text-muted-foreground"><Trans>Or use</Trans></p>
-            {form.others.map((other) => (
-              <Button key={other} type="button" size="sm" variant="ghost" className="h-auto justify-start py-1 text-left whitespace-normal" disabled={disabled} onClick={() => promote(other)}>
-                {other}
-              </Button>
-            ))}
+        <Textarea id="kit-description" rows={8} value={form.description} onChange={kit.set("description")} onBlur={() => kit.save()} disabled={disabled} />
+        {/* Straight under the description, because that is where they go when it is sent or copied. */}
+        {chapters.length > 0 && (
+          <div className="flex flex-col gap-0.5 px-3 pt-1 text-muted-foreground">
+            <p className="text-xs"><Trans>Chapters</Trans></p>
+            <ul className="flex flex-col gap-0.5 text-sm tabular-nums">
+              {chapters.map((line) => <li key={line}>{line}</li>)}
+            </ul>
           </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="kit-description"><Trans>Description</Trans></Label>
-          <CopyButton text={withChapters} label={chapters.length ? <Trans>Copy with chapters</Trans> : <Trans>Copy</Trans>} />
-        </div>
-        <Textarea id="kit-description" rows={7} value={form.description} onChange={set("description")} onBlur={() => save()} disabled={disabled} />
-      </div>
-
-      {chapters.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium"><Trans>Chapters</Trans></p>
-          <ul className="flex flex-col gap-0.5 text-sm tabular-nums">
-            {chapters.map((line) => <li key={line}>{line}</li>)}
-          </ul>
-          <p className="flex items-start gap-1.5 text-xs text-success">
-            <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            <Trans>Timed on the cut video. They go under the description when you copy it.</Trans>
-          </p>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="kit-tags"><Trans>Tags</Trans></Label>
-          <CopyButton text={form.tags} label={<Trans>Copy</Trans>} />
+          <CopyButton text={form.tags} label={t`Copy tags`} />
         </div>
-        <Input id="kit-tags" value={form.tags} onChange={set("tags")} onBlur={() => save()} disabled={disabled} aria-describedby="kit-tags-help" />
-        <p id="kit-tags-help" className="text-xs text-muted-foreground">{t`Separated by commas.`}</p>
+        <Input id="kit-tags" value={form.tags} onChange={kit.set("tags")} onBlur={() => kit.save()} disabled={disabled} />
+      </div>
+
+      <div>
+        <Button size="xs" variant="ghost" className="-ml-2 text-muted-foreground" disabled={disabled || writing} onClick={onWrite}>
+          {writing ? <Spinner /> : <RotateCw aria-hidden="true" />} <Trans>Write again</Trans>
+        </Button>
       </div>
     </Card>
   );

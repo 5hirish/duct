@@ -27,7 +27,7 @@ from sqlmodel import Session
 
 from agents.editor.cuts import helper_spec
 from models.auth import User
-from models.editor import EditorStatus, EditorVideo
+from models.editor import EditorStatus, EditorVideo, PublishState
 from service.activity import log_activity
 from utils.dates import utcnow
 
@@ -174,6 +174,71 @@ def record_render(session: Session, video: EditorVideo, user: User, *, out: str,
     video = _save(session, video)
     _log(session, video, user, "rendered", f"Rendered {video.title or video.path}", {"out": out, "seconds": seconds})
     return video
+
+
+def rendered_of(video: EditorVideo) -> dict:
+    """The finished file's record. Only the render of the list that is
+    applied counts: an edit since takes the status back, and the file in the
+    folder is then an older cut."""
+    if video.status != EditorStatus.RENDERED.value or not video.render:
+        raise EditorConflict("not_rendered", "the applied cut list has not been rendered yet")
+    return video.render
+
+
+def start_upload(session: Session, video: EditorVideo, destination: dict, *, media: dict, size: int) -> EditorVideo:
+    """A scheduler agreed to take the file and the computer is about to send
+    it. ``media`` is the scheduler's name for the file; it stays on the row,
+    so the post that follows cannot be made to name another."""
+    render = rendered_of(video)
+    video.publish = {
+        **destination,
+        "state": PublishState.UPLOADING.value,
+        "media": media,
+        "bytes": size,
+        "list_id": render.get("list_id"),
+        "at": utcnow().isoformat(),
+    }
+    return _save(session, video)
+
+
+def uploading_of(video: EditorVideo) -> dict:
+    publish = video.publish or {}
+    if publish.get("state") != PublishState.UPLOADING.value or not publish.get("media"):
+        raise EditorConflict("not_uploaded", "no file has been sent for this video")
+    if publish.get("list_id") != rendered_of(video).get("list_id"):
+        raise EditorConflict("stale", "the file that was sent is an older cut")
+    return publish
+
+
+def record_publish(
+    session: Session, video: EditorVideo, user: User, *,
+    state: PublishState, post_id: str, url: str, reason: str, title: str, visibility: str,
+) -> EditorVideo:
+    """The scheduler answered the post a member asked for. Publishing is
+    their click (``POST .../publish``), and this is the record of it."""
+    publish = uploading_of(video)
+    video.publish = {
+        **publish,
+        "state": state.value, "post_id": post_id, "url": url, "reason": reason,
+        "title": title, "visibility": visibility, "at": utcnow().isoformat(),
+    }
+    video = _save(session, video)
+    if state != PublishState.FAILED:
+        where = f"{publish.get('platform', '')} ({publish.get('username', '')})"
+        _log(
+            session, video, user, "published", f"Published {video.title or video.path} to {where}",
+            {"platform": publish.get("platform"), "publisher": publish.get("publisher"), "visibility": visibility},
+        )
+    return video
+
+
+def settle_publish(session: Session, video: EditorVideo, *, state: PublishState, url: str, reason: str) -> EditorVideo:
+    """What the scheduler says became of a post that was still going up."""
+    publish = video.publish or {}
+    if publish.get("state") != PublishState.PUBLISHING.value:
+        return video
+    video.publish = {**publish, "state": state.value, "url": url or publish.get("url", ""), "reason": reason}
+    return _save(session, video)
 
 
 def delete_video(session: Session, video: EditorVideo, user: User) -> None:
