@@ -134,6 +134,12 @@ there is one session hook, one chat and one set of events.
   LinkedIn or X is a frame too. Same agent type and thread, so a canvas
   session still opens on the insights page, as an insights chat. Its
   notifications say "Canvas".
+- **It says what the job is for first.** On anything larger than a lookup the
+  chat opens with the goal and what the person will have at the end, while the
+  first data loads, so a wrong reading is corrected before the wait.
+- **It reads the open web**: competitors, news, the person's own pages. It
+  cannot open an address that would carry their figures out
+  (`backend/agents/core/web_reach.py`).
 - **A post draft is a brief by another title.** Words only, held to
   Content's channel guides; pictures, the persona review and publishing stay
   in Content Studio until a session can hand a job over to it.

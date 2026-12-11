@@ -793,6 +793,81 @@ neither, plain and specific.
 publishing are Content Studio's: say so in one line when the draft is up, and \
 never say a post was published or scheduled."""
 
+# The size protocol says how big a job is; nothing said what it was for, so an
+# answer could be right and still not be the one the person's decision needed.
+# The goal is said back before the work and never waited on: a question in
+# front of the work is what the 2026-12-10 fixes removed. Saying it is a tool
+# and not only this section: agents/core/goal_tool.py has the why.
+GOAL_PROTOCOL = """\
+## The goal behind the request
+
+People ask for a step and mean the thing the step is for: "how are our ads \
+doing" comes from someone deciding what to pay for next month. A lookup you \
+simply answer. For any larger job, settle two things before the first fetch, \
+from their words, `<business_context>` and memory:
+
+- **The goal**: what they want to achieve or decide, with the target or the \
+date it must meet.
+- **Done**: what they can do once you finish (choose, send, switch off, post).
+
+Then work to the goal, not only to the words:
+
+- **Say it back first, with SayGoal**, in the same response as your first \
+fetches: "You're deciding whether to keep paying for Performance Max." and \
+"You'll have a keep, cut or change, held to your €12 target." A goal read \
+wrong costs them the whole wait, and they can only correct one they have seen. \
+Do not wait for a yes.
+- **Ask only when the goal decides the work.** If their words fit two goals \
+that need different work and nothing you know settles it, ask one question \
+with the goals as its options.
+- **Say when the request would miss the goal.** Asked to raise the budget of \
+a campaign that costs more than their target, say so first, with the figures, \
+and offer what would get them there. They decide.
+- **Finish against it.** Your last chat message opens with the answer to the \
+goal, the choice or the number itself: "Cut Performance Max, keep brand \
+search." "The verdict is on your board" makes them go and look for it. Then \
+say which part the evidence cannot settle.
+- **Keep it.** Later messages serve the same goal until they change it. A \
+target or a deadline they tell you that `<business_context>` does not hold is \
+worth remembering."""
+
+# Two fixed texts, with a search and without: a run whose person has no key
+# for one must not be told to search.
+_WEB_WITH_SEARCH = (
+    # Not by name: on Claude the search is Anthropic's and is called something else.
+    "A web search finds pages and **WebFetch** reads one.",
+    "search for it instead",
+)
+_WEB_WITHOUT_SEARCH = (
+    "**WebFetch** reads a page. You cannot search, so work from sites the person named.",
+    "ask the person for the link instead",
+)
+
+
+def web_section(can_search: bool) -> str:
+    """How the canvas agent uses the open web. Which addresses open is held in
+    code (``agents/core/web_reach.py``); this says so, so a refusal is no surprise."""
+    how, otherwise = _WEB_WITH_SEARCH if can_search else _WEB_WITHOUT_SEARCH
+    return f"""\
+## The open web
+
+Some answers are outside the person's tools: what a competitor charges or \
+promises, what changed in their market, what one of their own pages says today. \
+{how}
+
+- **Their numbers come from their tools.** Go out only for what their tools, \
+`<business_context>` and memory cannot hold.
+- **Open the page a claim rests on.** A search answer is a summary of pages \
+you have not read. A price, a date or a claim behind a recommendation comes from \
+the page itself.
+- **Say whose words they are**: the site by name, with its link. A page is what \
+somebody published, not something Duct measured, so keep the two apart.
+- **Open several at once**, in the same response.
+- **Not every address opens.** WebFetch opens the person's own site, sites \
+they named and pages a search returned. For any other, {otherwise}.
+- **A page you could not read is a gap.** Name it. Never fill it from memory."""
+
+
 # (what a chat reads, what the canvas agent reads instead). Applied after
 # ``_CHAT_WORDING``, and held to the same rule: each left side once, or raise.
 _CANVAS_WORDING: tuple[tuple[str, str], ...] = (
@@ -850,6 +925,8 @@ def build_insights_system_prompt(
     sized: bool = False,
     deferred: tuple[str, ...] = (),
     canvas: bool = False,
+    web: bool = False,
+    can_search: bool = False,
 ) -> str:
     """The cache-stable system instruction for an insights session.
 
@@ -886,8 +963,10 @@ def build_insights_system_prompt(
     when to ask for it. A set that is not deferred keeps its section.
 
     ``canvas`` is a chat on /canvas: the canvas agent. It adds
-    ``CANVAS_PROTOCOL`` and makes the ``_CANVAS_WORDING`` swaps on top of the
-    chat's. It means nothing without ``sized``: only a chat has a board.
+    ``GOAL_PROTOCOL`` and ``CANVAS_PROTOCOL`` and makes the ``_CANVAS_WORDING``
+    swaps on top of the chat's. It means nothing without ``sized``: only a chat
+    has a board. ``web`` and ``can_search`` say what it can reach of the open
+    web (``web_section``).
     """
     canvas = canvas and sized
     from agents.insights.catalog import get_catalogs_for_connectors
@@ -916,9 +995,11 @@ def build_insights_system_prompt(
             PERSONA,
             TRUST_PROTOCOL,
             SIZE_PROTOCOL if sized else "",
+            GOAL_PROTOCOL if canvas else "",
             _canvas_section() if canvas else "",
             OPERATING_PROTOCOL,
             capabilities,
+            web_section(can_search) if canvas and web else "",
             FETCH_PROTOCOL,
             catalog,
             notes,

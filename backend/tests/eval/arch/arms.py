@@ -59,6 +59,7 @@ from agents.insights.prompts import autonomous as prompts
 from agents.insights.subagents.verify import VERIFY_SUBAGENT_NAME
 from agents.insights.v1 import runner as runner_module
 from agents.insights.v1.runner import AutonomousInsightsRunner
+from tests.eval.cases import solo_web
 
 ONE_AGENT = "one-agent"
 ONE_AGENT_SELF_CHECK = "one-agent-self-check"
@@ -417,14 +418,15 @@ ARMS: dict[str, Callable[..., AutonomousInsightsRunner]] = {
 
 @contextmanager
 def sealed() -> Iterator[None]:
-    """No fallback model for any arm while the test runs (a trial whose
+    """The invented web, no fallback model for any arm while the test runs (a trial whose
     provider fails is a failed trial, not a trial on another model), and no
     verifier for the arm that checks itself."""
     real, build = runner_module.fallback_chain, runner_module.build_deep_session_agent
     runner_module.fallback_chain = lambda *_args, **_kwargs: []
     runner_module.build_deep_session_agent = _without_verifier(build)
     try:
-        yield
+        with solo_web.installed():
+            yield
     finally:
         runner_module.fallback_chain = real
         runner_module.build_deep_session_agent = build

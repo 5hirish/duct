@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 
+import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
 from agents.insights.prompts.autonomous import (
@@ -106,3 +108,47 @@ async def test_the_report_tool_is_mounted_from_the_start_only_on_the_canvas(emit
 def test_the_screen_rides_on_the_request_and_defaults_to_the_workspace():
     assert InsightsRequest(screen=SCREEN_CANVAS).screen == "canvas"
     assert InsightsRequest().screen == ""
+
+
+@pytest.mark.parametrize("screen, site, key", [(SCREEN_CANVAS, "Website: https://solo.example", "k"), ("", "", "")])
+async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(monkeypatch, emitted, screen, site, key):
+    from agents.insights import setup
+    from agents.insights.v1 import runner as runner_module
+    from routes import agents as route
+
+    ran: dict = {}
+
+    class Runner:
+        def __init__(self, **kw):
+            ran.update(kw)
+
+        async def run_session(self, _session_id, _emit, **kw):
+            ran.update(kw)
+
+    async def _nothing(*_a, **_kw):
+        return ""
+
+    run = setup.InsightsRun(
+        provider=Provider.GOOGLE_GENAI, model=ModelName.GEMINI_3_8_FLASH, api_key="x", summary_key="", project_id=None,
+        configured_autonomy="ask", autonomy="ask", website="https://solo.example",
+    )
+    monkeypatch.setattr(runner_module, "AutonomousInsightsRunner", Runner)
+    for name, fake in {
+        "resolve_insights_run": lambda **_kw: run,
+        "insights_memory_blocks": _nothing,
+        "insights_data_sources": lambda *_a, **_kw: "",
+        "web_search_key": lambda *_a, **_kw: "k",
+        "stored_keys_for": lambda _owner: {},
+        "resolve_profile": lambda *_a: None,
+        "user_context_block": lambda _profile: "",
+    }.items():
+        monkeypatch.setattr(route, name, fake)
+
+    before = asyncio.all_tasks()
+    await route._start_insights(
+        "s-canvas", {"prompt": "q", "screen": screen, "business_context": {"business_name": "Solo"}}, emitted)
+    await asyncio.gather(*(asyncio.all_tasks() - before))
+
+    assert ran["canvas"] is bool(screen) and ran["gemini_api_key"] == key
+    assert bool(ran["website"]) is bool(site)
+    assert ("Website:" in ran["business_context"]) is bool(site) and site in ran["business_context"]

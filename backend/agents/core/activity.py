@@ -672,7 +672,8 @@ def _context_fields(record: dict[str, Any], *_rest: Any) -> dict[str, Any]:
 # (MEMORY_WRITTEN draws the "Remembered" note, with undo), RequestConnection /
 # SelectAccount / AskUserQuestion (the pause cards), CreateArtifact /
 # UpdateArtifact / RewriteArtifact (the artifact card), write_todos (the todo
-# strip), the execution proposal (the change-set card), and the audit's
+# strip), SayGoal (its words are in the chat), the execution proposal (the
+# change-set card), and the audit's
 # report builders — Start / Add / Finalize / SubmitAuditReport — whose
 # progress is the audit's own step ladder. And LoadTools
 # (agents/core/deferred_tools.py): it reads nothing of the person's and does
