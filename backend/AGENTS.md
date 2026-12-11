@@ -228,6 +228,11 @@ Each is a one-line rule; the module named carries the detail.
   A Content chat does the same (`agents/content/chat.py`,
   `tests/test_content_chat.py`): a change is one call, and pictures, video,
   publishing and the other mode's writers load on request.
+- **An audit finding is held to the crawl.** The model names the `Check` a
+  problem rests on; code reads the answer off the whole page or file, gives it
+  in the turn, and takes out what it contradicts before publishing. A new rule
+  about something a crawl can settle is a `Check`, not a prompt line
+  (`agents/audit/evidence.py`, `tests/test_audit_evidence.py`).
 - **A connection card waits for the answer**, in every agent. The first
   `RequestConnection` for a connector after each message comes back
   `not_shown`, unless the message named that source, asked to connect, or

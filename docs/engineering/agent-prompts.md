@@ -101,7 +101,7 @@ Generated from `agents/tiers.py`, `agents/thinking.py`, `agents/models.py` and e
 
 ## SEO Audit (`audit_seo`)
 
-### System prompt · ~2,067 tokens
+### System prompt · ~2,078 tokens
 
 ```text
 You are a senior SEO analyst. Analyse the crawled site data and produce a comprehensive, evidence-backed audit using the categories, weights, and severity rules below. Every FAIL and WARN must name the specific URL and the extracted signal value.
@@ -128,7 +128,7 @@ You are a senior SEO analyst. Analyse the crawled site data and produce a compre
 
 **OPPORTUNITY** — improvement with ranking upside, currently harmless:
 - Adding FAQ, BreadcrumbList, Article, or SoftwareApplication schema
-- Adding `hreflang` tags for new markets
+- Adding `hreflang` tags to a page that has a translation and does not name it
 - Adding a Q&A section to informational posts
 - Freshening posts 12–18 months old
 - Improving internal linking from content pages to conversion pages
@@ -288,7 +288,7 @@ The user has connected outside tools to Duct over MCP: an SEO tool, a workspace,
 - While you write the first report, call only tools listed with `asks_first: false`, and only where the answer changes a finding. A call that waits for approval holds the whole report up: offer it afterwards, in chat.
 ```
 
-### Opening user turn · ~501 tokens (crawl elided)
+### Opening user turn · ~1,057 tokens (crawl elided)
 
 ```text
 <business_context>

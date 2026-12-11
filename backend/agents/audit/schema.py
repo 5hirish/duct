@@ -26,6 +26,39 @@ class Severity(StrEnum):
     opportunity = "opportunity"
 
 
+class Check(StrEnum):
+    """What a problem finding rests on: one thing the crawl can settle
+    (``agents/audit/evidence.py`` holds each question and its answer)."""
+
+    NOINDEX               = "noindex"
+    TITLE_MISSING         = "title_missing"
+    TITLE_LENGTH          = "title_length"
+    TITLE_DUPLICATE       = "title_duplicate"
+    DESCRIPTION_MISSING   = "description_missing"
+    H1_MISSING            = "h1_missing"
+    CANONICAL_ELSEWHERE   = "canonical_elsewhere"
+    ALT_MISSING           = "alt_missing"
+    THIN_POST             = "thin_post"
+    AUTHOR_MISSING        = "author_missing"
+    QA_SECTION_MISSING    = "qa_section_missing"
+    SCHEMA_MISSING        = "schema_missing"
+    FAQ_MARKUP            = "faq_markup"
+    HREFLANG_MISSING      = "hreflang_missing"
+    SHARE_IMAGE_MISSING   = "share_image_missing"
+    SLOW_RESPONSE         = "slow_response"
+    REDIRECT_CHAIN        = "redirect_chain"
+    NEEDS_SCRIPT          = "needs_script"
+    EMPTY_ANCHOR          = "empty_anchor"
+    PAGE_UNLINKED         = "page_unlinked"
+    SITEMAP_MISSING       = "sitemap_missing"
+    LLMS_TXT_MISSING      = "llms_txt_missing"
+    LLMS_TXT_SHORT        = "llms_txt_short"
+    LLMS_TXT_NO_QUESTIONS = "llms_txt_no_questions"
+    AI_CRAWLERS_BLOCKED   = "ai_crawlers_blocked"
+    AI_CRAWLERS_UNNAMED   = "ai_crawlers_unnamed"
+    OTHER                 = "other"
+
+
 class ImpactLevel(StrEnum):
     critical = "critical"
     high     = "high"
@@ -94,10 +127,15 @@ class PageSignals(BaseModel):
     # Heading structure
     h1s: list[str] = Field(default_factory=list)
     h2s: list[str] = Field(default_factory=list)
+    has_qa_section: bool = False                               # read over every heading, not the h2s kept above
+
+    # Author
+    author_name: str = ""                                      # from JSON-LD or the meta tags
+    author_visible: bool = False                               # a reader can see who wrote it
 
     # Images
     image_count: int = 0
-    images_missing_alt: int = 0
+    images_missing_alt: int = 0                                # alt="" is decoration, not a miss
 
     # Structured data
     has_schema_org: bool = False
@@ -168,6 +206,9 @@ class CrawlResult(BaseModel):
     robots_txt: str = ""
     llms_txt: str = ""
     pages: list[PageSignals] = Field(default_factory=list)
+    # Read later, when a chat asked for them (FetchPages). Apart from ``pages``,
+    # which is what the report says was crawled.
+    fetched: list[PageSignals] = Field(default_factory=list)
     sitemap_errors: list[str] = Field(default_factory=list)
     crawl_errors: list[str] = Field(default_factory=list)
 
@@ -264,6 +305,14 @@ class AuditFinding(BaseModel):
 
     id: str                                                    # slug, e.g. "title-too-short"
     severity: Severity
+    # Defaults, so a report stored before it existed still reads.
+    check: Check = Field(
+        default=Check.OTHER,
+        description=(
+            "For a problem or an opportunity: the line of <measured> it rests on. Duct takes out a "
+            "finding its own measurement contradicts. 'other' only when nothing there measures it."
+        ),
+    )
     title: str
     description: Annotated[str, Field(max_length=250)]         # 1 sentence — what's happening and why it matters
     tooltip: str                                               # 1 sentence for non-SEO users (hover text)
@@ -408,6 +457,14 @@ class AuditReportFinalize(BaseModel):
     wins: list[str] = Field(default_factory=list)         # 3–5 noun phrases of what's working
     roadmap: list[RoadmapPhase] = Field(default_factory=list)
     strategic_narrative: str = ""
+    # Said once in StartAuditReport, before any finding was held to the crawl.
+    headline: str = Field(
+        default="", description="Only when a finding was taken out since StartAuditReport: the headline again, without it.",
+    )
+    key_signals: list[str] = Field(
+        default_factory=list,
+        description="Only when a finding was taken out since StartAuditReport: the 3 signals again, without it.",
+    )
 
 
 # ---------------------------------------------------------------------------

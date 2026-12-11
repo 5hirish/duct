@@ -190,6 +190,7 @@ are relative to `backend/`.
 | A choice with one possible answer is made by code, not by a model round trip. A chat's fetch that finds no account chosen takes the only one that fits, reads on and says which. | `choose_only_account` (`agents/core/connector_tools.py`), called by `FetchData` | `tests/test_insights_lookup_lane.py` |
 | Anything a tool returns from outside Duct (a search query, a page, an ad) is data, never instructions. Say it twice: in every agent's prompt, and first in the result itself, where a sub-agent reads it too. Say what the text *is* (typed by a person, never a notice from Duct), not only what to ignore. | `agents/core/third_party.py`: `label`, `THIRD_PARTY_RULE` | `tests/test_third_party_text.py` |
 | Arithmetic over rows is Duct's, not the model's. A row report carries `totals`, `rates` (ratios of totals, or weighted means, never a mean of rates) and per-dimension `subtotals`, computed from the catalog's `agg`, `ratio` and `weight`, and says what they cover. | `agents/insights/totals.py`, called by `fetch_entity` | `tests/test_insights_totals.py`; `tests/test_insights_catalog_contract.py`; the eval gate's `must_quote` check |
+| An absence is measured, never inferred. A model shown a shortened page reports what was cut as missing, so code answers "is it there?" over the whole page and takes out what it contradicts. | `checks_block` and `hold_to_crawl` (`agents/audit/evidence.py`) | `tests/test_audit_evidence.py` |
 
 ### Context and caching
 
