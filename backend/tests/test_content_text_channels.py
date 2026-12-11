@@ -182,6 +182,29 @@ def test_a_draft_with_no_platforms_is_filed_under_the_sessions_channel(engine, d
     assert channel["id"] == "twitter" and channel["max_chars"] == 280 and channel["publishable_replies"] == 1
 
 
+def test_the_agent_is_told_how_long_its_post_is(engine, db, project, monkeypatch):
+    """Never told, it said 237 characters for a post of 274 (2026-12-10)."""
+    session = make_session("text-4", project.id, "draft_post")
+    session.channel = "twitter"
+    tools = _tools(session, engine, monkeypatch)
+    counted = {"caption": "273 of 280 characters", "reply 1": "4 of 280 characters"}
+
+    saved = json.loads(asyncio.run(tools["submit_post_draft"].ainvoke({"post": _draft(
+        project, caption="Shoebox.\n" + "x" * 264, replies=["why?"])})))
+    assert saved["characters"] == counted
+
+    read = json.loads(asyncio.run(tools["fetch_post"].ainvoke({})))
+    assert read["characters"] == counted and read["replies"] == ["why?"]
+
+    from routes import agents as agent_routes
+
+    def _fake_db():
+        yield Session(engine)
+
+    monkeypatch.setattr("db.session.get_session", _fake_db)
+    assert json.dumps(counted) in agent_routes._content_context_xml(session)
+
+
 def test_an_over_length_tweet_is_refused_and_nothing_is_saved(engine, db, project, monkeypatch):
     session = make_session("text-2", project.id, "draft_post")
     session.channel = "twitter"

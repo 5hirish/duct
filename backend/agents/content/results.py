@@ -89,6 +89,7 @@ class SubmitPostResult(BaseModel):
     post_dir_slug: str
     slide_count: int
     images_generated: int
+    characters: dict[str, str] = {}  # how long each part is, counted (channels.lengths)
     # Saved all the same: figures nobody gave, for the person to confirm.
     unsourced: list[str] = []
 

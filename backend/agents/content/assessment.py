@@ -45,7 +45,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from agents.content.channels import primary_channel, resolve as resolve_channel
+from agents.content.channels import characters, primary_channel, resolve as resolve_channel
 from agents.content.schema import (
     CheckSeverity,
     ContentMarker,
@@ -181,11 +181,11 @@ def compute_sanity(
             placeholder.append(sid)
     if _has_placeholder(caption):
         placeholder.append("caption")
-    too_long = ["caption"] if len(caption) > limit else []
+    too_long = ["caption"] if characters(caption) > limit else []
     for i, reply in enumerate(replies, start=1):
         if _has_placeholder(reply):
             placeholder.append(reply_id(i))
-        if len(reply) > limit:
+        if characters(reply) > limit:
             too_long.append(reply_id(i))
 
     tags = [t.strip().lower().lstrip("#") for t in (hashtags or []) if isinstance(t, str) and t.strip()]

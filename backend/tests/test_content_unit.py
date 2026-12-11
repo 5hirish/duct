@@ -807,6 +807,9 @@ def test_copy_problems_counts_against_the_platform_limit():
     ]
     # The same words are fine where the ceiling is higher.
     assert copy_problems("linkedin", "x" * 281) == []
+    # An emoji is two, to X and to the counter beside the post in the app.
+    assert copy_problems("twitter", "x" * 278 + "🧾") == []
+    assert copy_problems("twitter", "x" * 279 + "🧾") == ["The post is 281 characters; Twitter / X allows 280."]
 
 
 def test_the_writer_schemas_carry_nothing_gemini_refuses():
