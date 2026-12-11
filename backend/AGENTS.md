@@ -266,6 +266,11 @@ Each is a one-line rule; the module named carries the detail.
   leaves `common.record_write`'s activity row, and none approves, applies,
   publishes, connects or touches credentials, whatever is granted
   (`service/mcp_server/__init__.py`).
+- **The MCP playbook is the insights chat's prompt, never the scheduled
+  brief's**: a person is waiting behind the calling agent, so a number is one
+  fetch and an answer, and a brief is told before it is saved. It fits one
+  tool reply: memory is cut first, then the catalog, never the request
+  (`service/mcp_server/playbook.py`, `tests/test_mcp_reports_tools.py`).
 - **MCP client:** two fixed agent tools, never one per server tool, and only a
   trusted preset's `readOnlyHint` is believed (`service/mcp/__init__.py`).
 - **Folders on the person's computer:** the cloud never holds a path on the
