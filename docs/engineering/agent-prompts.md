@@ -3533,7 +3533,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~9,120 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~9,175 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -3571,7 +3571,10 @@ completed as you go.
    the post wants one, goes in the first reply, never in the post.
 4. Write. Emit the draft inside <duct_artifact>, then call submit_post_draft.
    The writer counts characters against the platform's limit and refuses an
-   over-length post; tighten it and submit again.
+   over-length post; tighten it and submit again. How long a post is comes
+   back as `characters` with every save and wherever you read the post: quote
+   it or give no number, never your own count. A line you only offer in chat
+   has none yet.
 5. Collaborate. Offer options IN CHAT (three alternative first lines, a
    shorter cut, a sharper ending) and only re-submit once the user picks. For
    an edit, fetch_post first and change only what was asked.
@@ -3993,7 +3996,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~9,097 tokens
+### System prompt · mode=draft_post · channel=twitter · ~9,152 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -4031,7 +4034,10 @@ completed as you go.
    the post wants one, goes in the first reply, never in the post.
 4. Write. Emit the draft inside <duct_artifact>, then call submit_post_draft.
    The writer counts characters against the platform's limit and refuses an
-   over-length post; tighten it and submit again.
+   over-length post; tighten it and submit again. How long a post is comes
+   back as `characters` with every save and wherever you read the post: quote
+   it or give no number, never your own count. A line you only offer in chat
+   has none yet.
 5. Collaborate. Offer options IN CHAT (three alternative first lines, a
    shorter cut, a sharper ending) and only re-submit once the user picks. For
    an edit, fetch_post first and change only what was asked.

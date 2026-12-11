@@ -84,6 +84,7 @@ from agents.content.channels import (
     Platform,
     channel_payload,
     copy_problems,
+    lengths,
     primary_channel,
     resolve as resolve_channel,
 )
@@ -1728,6 +1729,7 @@ def build_content_tools_lc(
                         1 for s in (row.slides or [])
                         if isinstance(s, dict) and s.get("image_url")
                     ),
+                    characters=lengths(ch.id, row.caption, row.replies),
                     unsourced=made_up,
                 ))
         except Exception as exc:
@@ -3170,6 +3172,8 @@ def build_content_tools_lc(
                     "visual_brief":  row.visual_brief,
                     "strategic_note": row.strategic_note,
                     "caption":       row.caption,
+                    "replies":       row.replies or [],
+                    "characters":    lengths(primary_channel(row.platforms), row.caption, row.replies),
                     "hashtags":      row.hashtags,
                     "slides":        slides_out,
                     # The literal rendered markup, so you can see exactly how your

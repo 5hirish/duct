@@ -47,6 +47,7 @@ from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
 from agents.core.session import Asked, close_session, get_session, live_session_count
+from agents.content.channels import lengths, primary_channel
 from agents.content.persistence import (
     SEGMENT_FIELD,
     ConversationRecorder,
@@ -1179,7 +1180,9 @@ def _content_context_xml(session: Any) -> str:
                 post = db.get(ContentPost, post_id)
                 if post is None or post.project_id != project_id:
                     return ""
-                payload = post.model_dump(exclude={"slides_html"})
+                payload = post.model_dump(exclude={"slides_html"}) | {
+                    "characters": lengths(primary_channel(post.platforms), post.caption, post.replies),
+                }
                 return (
                     f"<working_post id='{post.id}'>\n"
                     f"{json.dumps(payload, default=str)}\n"

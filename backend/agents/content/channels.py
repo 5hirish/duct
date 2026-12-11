@@ -80,9 +80,9 @@ class ChannelRules:
     """What a platform accepts, as far as drafting and publishing care.
 
     ``max_chars`` is the platform's own ceiling on one post's words — X's is
-    for a standard account, the one every account has. Counted as Python
-    ``len`` (code points), which is exact for the Latin text these playbooks
-    write; X weighs CJK and most emoji double and every URL as 23.
+    for a standard account, the one every account has. Counted by
+    ``characters``, which is exact for the Latin text these playbooks write;
+    X also weighs CJK and a few older emoji double and every URL as 23.
 
     ``fold_chars`` is where the feed cuts to "see more" (0: it does not), so
     the preview can show the reader's first screen. ``requires_media``: the
@@ -249,6 +249,21 @@ def links_in(text: str) -> list[str]:
     return [m.group(0).rstrip(".,;:!?)\"'") for m in _LINK.finditer(text or "")]
 
 
+def characters(text: str) -> int:
+    """How long ``text`` is, as the preview's counter shows it: a browser
+    counts in UTF-16, where most emoji are two, as they are on X."""
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def lengths(channel: str | None, caption: str, replies: list[str] | None = None) -> dict[str, str]:
+    """Each part of a post and its length, for the agent to quote. Without it
+    a model asked how long its post is makes one up: it told a person 237
+    characters for a post of 274 (2026-12-10)."""
+    most = rules_for(channel).max_chars
+    parts = {"caption": caption or "", **{f"reply {i}": r or "" for i, r in enumerate(replies or [], start=1)}}
+    return {part: f"{characters(text)} of {most} characters" for part, text in parts.items()}
+
+
 def copy_problems(
     channel: str | None, caption: str, replies: list[str] | None = None, *, strips_links: bool = False,
 ) -> list[str]:
@@ -261,8 +276,8 @@ def copy_problems(
     rules = rules_for(channel)
     out: list[str] = []
     caption = caption or ""
-    if len(caption) > rules.max_chars:
-        out.append(f"The post is {len(caption)} characters; {rules.label} allows {rules.max_chars}.")
+    if (n := characters(caption)) > rules.max_chars:
+        out.append(f"The post is {n} characters; {rules.label} allows {rules.max_chars}.")
     if strips_links and (found := links_in(caption)):
         out.append(
             f"{rules.label} loses every link in the post itself on the way out "
@@ -273,6 +288,6 @@ def copy_problems(
         reply = reply or ""
         if not reply.strip():
             out.append(f"Reply {i} is empty.")
-        elif len(reply) > rules.max_chars:
-            out.append(f"Reply {i} is {len(reply)} characters; {rules.label} allows {rules.max_chars}.")
+        elif (n := characters(reply)) > rules.max_chars:
+            out.append(f"Reply {i} is {n} characters; {rules.label} allows {rules.max_chars}.")
     return out
