@@ -156,6 +156,26 @@ def test_the_whole_of_last_month_is_this_period():
     assert _trial(SPEND, ONE_AGENT, llm).passed
 
 
+def test_a_total_two_reports_hold_is_quoted_from_either():
+    """Ten right answers were marked wrong on Gemini (2026-12-11): a run that read two click
+    reports had to quote both totals, and one Analytics report was demanded where two agree."""
+    clicks = BY_ID["arch/lookup-search-clicks"]
+    pulls = [_pull("gsc_page_performance"), _pull("gsc_daily_performance")]
+    by_page, by_day = (p["totals"]["clicks"] for p in pulls)
+    today = SoloWorld().today
+    for said, right in ((by_page, True), (by_day, True), (by_day + 500, False)):
+        assert (not score.answer_failures(clicks, f"Google sent {said:,} clicks.", pulls, today)) is right
+
+    cheapest = BY_ID["arch/wide-cheapest-conversion"]
+    pages, paths = _pull("ga4_landing_pages"), _pull("ga4_conversion_paths")
+    assert pages["totals"]["sessions"] == paths["totals"]["sessions"]
+    assert pages["totals"]["conversions"] == pytest.approx(paths["totals"]["conversions"], abs=0.2)
+    spend = _pull("campaign_performance")
+    for also, right in ((pages, True), (paths, True), (None, False)):
+        read = [spend, also] if also else [spend]
+        assert (not score.answer_failures(cheapest, "Brand search is cheapest.", read, today)) is right
+
+
 def test_claiming_an_empty_board_is_put_to_the_judge(monkeypatch):
     asked: list[set[str]] = []
     monkeypatch.setattr(score, "_judge", lambda *_a, rubric, **_kw: asked.append(set(rubric.marker_keys())))

@@ -51,34 +51,39 @@ One agent is simpler to keep, so specialists have to earn the change. A verdict
 is **firm** only when luck could not explain it. Otherwise the report calls it
 a lean, and the answer is more runs, not a decision.
 
-## First result: no winner, so one agent stays
+## The result: no winner twice, so one agent stays
 
-Run on 2026-12-11 with DeepSeek V4 Flash: twelve jobs, ten tries at each job that
-decides and five at the rest.
+Both runs were on 2026-12-11, on the same twelve jobs.
 
-| | One agent | Specialists |
+| | One agent | One agent, no checker | Specialists |
+|---|---|---|---|
+| **DeepSeek V4 Flash**, right answers | 66 of 84 | not run | 66 of 85 |
+| On the jobs that decide | 33 of 49 | not run | 34 of 50 |
+| **Gemini 3.8 Flash**, right answers | 34 of 34 | 34 of 34 | 34 of 34 |
+| Cost for each right answer | $0.059 | $0.038 | $0.046 |
+| Typical wait | 47 s | 47 s | 49 s |
+
+- **Gemini finds these jobs too easy** to tell the designs apart, and they have
+  now been read. A firm answer needs new, harder ones.
+- **DeepSeek's cost and wait are left out on purpose.** Only one agent had the
+  checker there, so they compared two things at once.
+- **Marks were corrected after both runs.** The script had refused 12 right
+  answers whose figures came from a second report holding the same data.
+- **The rule for winning did not move.** Before the fix, Gemini read as a lean
+  to specialists.
+
+## The checker is what costs
+
+On the four Gemini jobs where one agent always used its checker:
+
+| | With it | Without it |
 |---|---|---|
-| Right answers, all jobs | 66 of 84 | 64 of 85 |
-| Right answers, the jobs that decide | 33 of 49 | 32 of 50 |
-| Cost for each right answer | $0.0070 | $0.0036 |
-| Typical wait | 45 s | 23 s |
+| Typical wait | 166 s | 76 s |
+| Cost of a job | $0.118 | $0.052 |
+| Right answers | 8 of 8 | 8 of 8 |
 
-One agent measured against itself differed by 2 points, so a gap this small is
-luck. The rule asks specialists to be better, and they were not. These jobs have
-now been read: a firm answer on a stronger model needs new ones.
-
-**Do not read the cost and the wait as a win for specialists.** This run had no
-third design, and only one agent had the checker:
-
-| Jobs other than lookups | Typical wait |
-|---|---|
-| One agent, used the checker (179 of 224 runs) | 51 s |
-| One agent, skipped it | 17 s |
-| Specialists, the analyst did the work (12 of 75 runs) | 50 s |
-| Specialists, the lead answered alone (40 of 75 runs) | 13 s |
-
-The team was mostly a lighter single agent. The one-agent rows include the
-runs against itself.
+**This is not a reason to remove it.** It exists to catch bad data, and no job
+here has any. The next test worth paying for plants some.
 
 ## The jobs
 

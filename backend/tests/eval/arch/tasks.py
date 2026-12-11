@@ -248,7 +248,8 @@ TASKS: tuple[Task, ...] = (
         "cheapest-conversion", WIDE,
         "For each of our ad campaigns, and organic search as one more row, show last month's "
         "spend or sessions and conversions. Which paid campaign converts cheapest?",
-        must_fetch=("campaign_performance", "ga4_landing_pages"),
+        # Two reports hold organic search's sessions and conversions, and agree.
+        must_fetch=("campaign_performance",), must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
         must_say=(("brand",),),
         markers=(Marker(
             "names_brand_as_cheapest",

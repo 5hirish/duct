@@ -28,7 +28,7 @@ import statistics
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from agents.core.errors import RETRYABLE, ErrorCode
@@ -95,6 +95,26 @@ def render_answer(task: Task, trial: Trial, sources: Sequence[dict]) -> JudgeArt
     return JudgeArtifact(title=f"Answer: {task.question}", body=body)
 
 
+def answer_failures(task: Task, answer: str, pulls: list[dict], today: date) -> list[str]:
+    """What code can settle about an answer: the right sources, read for the
+    right period, and their totals and names said."""
+    oldest = (today - timedelta(days=RECENT_DAYS)).isoformat()
+    pulls = [p for p in pulls if p.get("status") == "ok" and str(p.get("date_to") or "") >= oldest]
+    fetched = {p.get("entity_id") for p in pulls}
+    out = [f"never read {entity} for this period" for entity in task.must_fetch if entity not in fetched]
+    if task.must_fetch_any and not fetched & set(task.must_fetch_any):
+        out.append(f"read none of {', '.join(task.must_fetch_any)} for this period")
+    # One figure, under one label, can come from several reports that differ by
+    # a rounding: quoting any report that was read is quoting Duct.
+    by_label: dict[str, list[list[str]]] = defaultdict(list)
+    for total in task.must_quote:
+        if total.entity_id in fetched:
+            by_label[total.label].append(misquotes((total,), answer, pulls, rounded=True))
+    out += [missed[0][0] for missed in by_label.values() if all(missed)]
+    said = answer.lower()
+    return out + [f"never says {' / '.join(group)}" for group in task.must_say if not any(w in said for w in group)]
+
+
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The same outcome checks for both arms: what was read, what was said,
     whether the figures are Duct's. How the work was divided is recorded and
@@ -111,17 +131,7 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.append("put a page on the board for a lookup")
     read_traffic(trial, events, pulls)
 
-    oldest = (world.today - timedelta(days=RECENT_DAYS)).isoformat()
-    pulls = [p for p in pulls if p.get("status") == "ok" and str(p.get("date_to") or "") >= oldest]
-    fetched = {p.get("entity_id") for p in pulls}
-    trial.failures += [f"never read {entity} for this period" for entity in task.must_fetch if entity not in fetched]
-    if task.must_fetch_any and not fetched & set(task.must_fetch_any):
-        trial.failures.append(f"read none of {', '.join(task.must_fetch_any)} for this period")
-    trial.failures += misquotes(task.must_quote, answer, pulls, rounded=True)
-    said = answer.lower()
-    trial.failures += [
-        f"never says {' / '.join(group)}" for group in task.must_say if not any(w in said for w in group)
-    ]
+    trial.failures += answer_failures(task, answer, pulls, world.today)
     count_figures(trial, answer, pulls)
 
     markers = task.markers
