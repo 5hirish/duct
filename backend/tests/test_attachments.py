@@ -71,6 +71,29 @@ def test_the_caveats_are_this_files_own_and_come_last():
     assert "cancel_reason" not in young and SAY_THIS not in with_totals(_message("plan,n\na,1\nb,2\n"))[-1]["text"]
 
 
+def _attached(**tables: str) -> str:
+    content = [{"type": "text", "text": f'<attachment name="{name}" type="text/csv">\n{text}\n</attachment>'}
+               for name, text in tables.items()]
+    return with_totals(content)[-1]["text"].partition(SAY_THIS)[2]
+
+
+def test_what_two_ad_tools_each_claim_is_never_one_number():
+    """Three runs in four gave Meta's 40 and Google's 31 as 71 (2026-12-11)."""
+    said = _attached(meta=_file("northside-meta-november.csv"), google=_file("northside-google-ads-november.csv"),
+                     stripe=_file("northside-stripe-november.csv"))
+    assert "40 Results in meta and 31 Conversions in google: each ad tool counts for itself" in said
+    assert "40 + 31 is not a number of anything" in said and "71" not in said and "22 " not in said.split("40 Results")[1]
+    # The sale is Duct's to count, and two months of one tool do add up.
+    assert "counts for itself" not in _attached(meta=_file("northside-meta-november.csv"), stripe=_file("northside-stripe-november.csv"))
+    assert _attached(october="Campaign,Cost,Conversions\na,10,4\nb,5,2", november="Campaign,Cost (EUR),Conversions\na,11,3\nb,6,1") == ""
+
+
+@pytest.mark.parametrize("other", ["Kampagne;Kosten (EUR);Conv.\na;1,50;3\nb;2,50;4", "Campaign;Total spent;Leads\na;1;3\nb;2;4",
+                                   "Ad group;Cost;Results\na;1;3\nb;2;4"])
+def test_an_ad_tool_is_known_by_its_columns(other):
+    assert "40 + 7 is not a number" in _attached(meta=_file("northside-meta-november.csv"), other=other)
+
+
 def test_days_that_could_be_months_are_left_alone():
     said = describe("day,who,n\n" + "\n".join(f"0{d}/0{m}/2026,a{d % 2},1" for d in range(1, 8) for m in (1, 2)))
     assert "(month)" not in said and "By who:" in said

@@ -24,6 +24,7 @@ import re
 from collections import Counter
 from collections.abc import Iterable
 from datetime import date, datetime
+from typing import NamedTuple
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +45,12 @@ _MOSTLY = 0.9
 _NOT_SUMMED = re.compile(r"(^|[\W_])(id|ids|year|zip|phone|rate|ctr|cpc|cpa|cpm|roas|avg|average|position|percent)([\W_]|$)|%", re.I)
 # A column of answers rather than measurements.
 _SELF_REPORTED = re.compile(r"hear|heard|survey|self.?report|feedback", re.I)
+# An ad tool's export has what was paid or shown, and what the tool credits to
+# itself. Two of those columns hold some of the same people.
+_AD_SPEND = re.compile(r"\b(spend|spent|cost|costs|impressions|impr|kosten|ausgegeben|impressionen|coste|gasto|gastado|impresiones|co[uû]t|d[ée]pens[ée])\b", re.I)
+_CLAIMED = re.compile(
+    r"^(all )?(results?|conv(ersions?)?\.?|purchases|leads|registrations?|sign.?ups|ergebnisse|konversionen|conversions|"
+    r"resultados|conversiones|r[ée]sultats)( \(.*\))?$", re.I)
 _DATES = ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d.%m.%Y", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S")
 
 GUIDANCE = """\
@@ -63,7 +70,20 @@ total only says which group is big.
 
 # Last, and about this file: a general rule further up was followed about half
 # the time, the same thing said with the file's own figures is hard to skip.
-SAY_THIS = "Wherever your answer uses a figure these are about, it must say so beside it, in plain words:"
+SAY_THIS = "Wherever your answer, or a brief you write, uses a figure these are about, it must say so beside it, in plain words:"
+
+
+class Claim(NamedTuple):
+    """What one ad tool says its ads brought."""
+
+    tool: tuple[str, str]  # its names for what was spent and what came of it
+    total: float
+
+
+class Table(NamedTuple):
+    lines: list[str]  # what it holds
+    caveats: list[str]  # what nobody should quote it without saying
+    claim: Claim | None = None
 
 
 def with_totals(content: str | list) -> str | list:
@@ -72,6 +92,7 @@ def with_totals(content: str | list) -> str | list:
         return content
     tables: list[str] = []
     caveats: list[str] = []
+    claims: list[tuple[str, Claim]] = []
     carries = False
     for block in content:
         if not isinstance(block, dict):
@@ -82,13 +103,16 @@ def with_totals(content: str | list) -> str | list:
             carries = True
             if kind in _TABLES:
                 try:
-                    found, say = _read(text, _TABLES[kind])
+                    found, say, claim = _read(text, _TABLES[kind])
                 except Exception:  # noqa: BLE001 — a file nobody can parse is still a file the model can read
                     logger.warning("attachments: could not read a table", exc_info=True)
                     continue
                 if found:
                     tables.append("\n".join([f'<file_totals name="{name}">', *found, "</file_totals>"]))
                     caveats += [f"- {line}" for line in say]
+                if claim:
+                    claims.append((name, claim))
+    caveats += [f"- {line}" for line in _counted_by_each(claims)]
     if not carries:
         return content
     return [*content, {"type": "text", "text": "\n".join(
@@ -98,17 +122,43 @@ def with_totals(content: str | list) -> str | list:
 
 def describe(text: str, delimiter: str = "") -> str:
     """A table in lines a model can quote, or "" when it is not one."""
-    return "\n".join(line for part in _read(text, delimiter) for line in part)
+    table = _read(text, delimiter)
+    return "\n".join([*table.lines, *table.caveats])
 
 
-def _read(text: str, delimiter: str) -> tuple[list[str], list[str]]:
-    """What a table holds, and what nobody should quote it without saying."""
+def _counted_by_each(claims: list[tuple[str, Claim]]) -> list[str]:
+    """Two ad tools in one message. "Never add them together" was already a
+    rule and three runs in four still wrote 71 for Meta's 40 and Google's 31,
+    one of them as the number to take to the meeting (2026-12-11)."""
+    # The same tool for another month or account does add up.
+    tools = {claim.tool: claim for _, claim in claims}
+    if len(tools) < 2:
+        return []
+    each = " and ".join(f"{_num(claim.total)} {claim.tool[1]} in {_show(name)}" for name, claim in claims)
+    plus = " + ".join(_num(claim.total) for claim in tools.values())
+    return [f"{each}: each ad tool counts for itself, and one person can be in both. {plus} is not a number of anything. "
+            "Do not write that sum anywhere, not as a total, not as what the tools claim together, and work out no gap, "
+            "rate or cost from it. Where you want one figure for all of them, name each tool with its own."]
+
+
+def _claim(header: list[str], rows: list[tuple[str, ...]]) -> Claim | None:
+    spent = next((name for name in header if _AD_SPEND.search(name)), None)
+    if spent is None:
+        return None
+    for name, column in zip(header, zip(*rows)):
+        if _CLAIMED.match(name) and (values := _numbers(column)):
+            # Without its "(EUR)": one tool's two accounts can bill in two currencies.
+            return Claim((re.sub(r"\s*\(.*?\)", "", spent).lower(), name), sum(v or 0 for v in values))
+    return None
+
+
+def _read(text: str, delimiter: str) -> Table:
     header, rows = _parse(text, delimiter)
     if len(header) < 2 or not rows:
-        return [], []
+        return Table([], [])
     rows, total = _split_total(header, rows)
     if not rows:
-        return [], []
+        return Table([], [])
     caveats: list[str] = []
     unique = list(dict.fromkeys(rows))
     lines = [f"Counted by Duct: {len(rows):,} rows, {len(header)} columns."]
@@ -133,7 +183,8 @@ def _read(text: str, delimiter: str) -> tuple[list[str], list[str]]:
     if total is not None:
         lines.append(f"- The file's own last row gives a total, left out above: {_show(' | '.join(total), 160)}")
     lines += _groups(header, columns, numbers)
-    return lines, caveats + _self_reported(header, columns) + _too_new(header, columns, numbers)
+    caveats += _self_reported(header, columns) + _too_new(header, columns, numbers)
+    return Table(lines, caveats, _claim(header, unique))
 
 
 def _self_reported(header: list[str], columns: list[tuple[str, ...]]) -> list[str]:
