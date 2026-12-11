@@ -504,6 +504,12 @@ class _TaskBrief(AgentMiddleware):
         self._subagent = subagent
         self._brief = brief
 
+    @property
+    def name(self) -> str:
+        # LangChain refuses two middlewares of one name, and an agent may
+        # brief more than one of its sub-agents.
+        return f"{type(self).__name__}[{self._subagent}]"
+
     def wrap_tool_call(self, request, handler):
         # The brief is read off the event loop's database path; a graph driven
         # synchronously (nothing in Duct is) dispatches the task as written.
