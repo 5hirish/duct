@@ -107,9 +107,13 @@ on:
         type: boolean
         default: false
 
+# One release at a time, and a release that has started finishes. The next merge
+# waits: cancelling instead stopped 0.10.0 halfway when another desktop change
+# landed behind it (2026-12-10). Only the newest merge waits, which is right,
+# since it contains the ones before it.
 concurrency:
   group: desktop-release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
