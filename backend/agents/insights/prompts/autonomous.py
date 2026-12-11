@@ -26,6 +26,7 @@ from datetime import date
 from typing import Any
 
 from agents.artifacts import artifact, skill_for, skill_index_block
+from agents.artifacts.runtime import MEDIA_BLOCK
 from agents.core.persona import with_confidentiality
 from agents.core.prompts import (
     DUCT_ARTIFACT_CLOSE,
@@ -37,7 +38,7 @@ from agents.core.prompts import (
 )
 from agents.core.turn import TurnContext, build_turn, current_date_block, spec_for
 from agents.registry import AgentType
-from agents.skills import skills_index
+from agents.skills import POST_WRITER, skills_index
 
 PERSONA = """\
 You are Duct's growth analyst — a senior paid-media and organic-growth operator \
@@ -752,10 +753,8 @@ def _reword_for_chat(prompt: str) -> str:
 # board exists describes in chat what the person is already looking at.
 #
 # Fixed strings, so the canvas is one more cached prefix and never one per
-# project. A frame is a brief or a report, and a report takes comment pins. A
-# post draft is a brief by another title: words for LinkedIn or X, held to
-# Content's own channel guides, with pictures, review and publishing left to
-# Content Studio until a session can hand a job over to it.
+# project. A frame is a brief or a report, and a report takes comment pins; a
+# content plan and a post are frames too, and the skill that makes one says so.
 CANVAS_PROTOCOL = """\
 ## The canvas
 
@@ -774,8 +773,11 @@ the frame draws is not drawn a second time in chat.
 - **One frame per subject, changed in place.** A change they ask for, in chat \
 or by a comment pinned to part of a frame, goes into that frame: the brief \
 written again as its next version, the report revised under its own id. A \
-new frame is for a new subject.
+new frame is for a new subject."""
 
+# A post where no post writer can be loaded (a chat with no project to save one
+# in): a brief by another title. With the skill, the skill says it all.
+CANVAS_POST_PROTOCOL = """\
 ## A post on the board
 
 A post draft is a frame too, for the two channels that are words alone: \
@@ -898,12 +900,15 @@ _CANVAS_WORDING: tuple[tuple[str, str], ...] = (
 CANVAS_POST_CHANNELS = ("linkedin", "twitter")
 
 
-def _canvas_section() -> str:
-    """``CANVAS_PROTOCOL`` with the guides its post drafts are held to. Content's
-    own (agents/content/platform_guides.py), so a limit changes in one place."""
+def _canvas_section(skills: tuple[str, ...] = ()) -> str:
+    """The board, and how a post gets on it when no skill writes one: held to
+    Content's own guides (agents/content/platform_guides.py), so a limit
+    changes in one place."""
+    if POST_WRITER in skills:
+        return CANVAS_PROTOCOL
     from agents.content.platform_guides import render_channel_guides
 
-    return f"{CANVAS_PROTOCOL}\n\n{render_channel_guides(list(CANVAS_POST_CHANNELS))}"
+    return f"{CANVAS_PROTOCOL}\n\n{CANVAS_POST_PROTOCOL}\n\n{render_channel_guides(list(CANVAS_POST_CHANNELS))}"
 
 
 def _reword_for_canvas(prompt: str) -> str:
@@ -999,7 +1004,7 @@ def build_insights_system_prompt(
             TRUST_PROTOCOL,
             SIZE_PROTOCOL if sized else "",
             GOAL_PROTOCOL if canvas else "",
-            _canvas_section() if canvas else "",
+            _canvas_section(skills) if canvas else "",
             OPERATING_PROTOCOL,
             capabilities,
             web_section(can_search) if canvas and web else "",
@@ -1209,6 +1214,8 @@ def designed_plan_block(
             line += ". Columns: " + ", ".join(
                 str(c.get("field")) + (f" against {c['against']}" if c.get("against") else "") for c in columns
             )
+        if s.get("block") == MEDIA_BLOCK:
+            line += ". Leave it null: Duct keeps its pictures"
         lines.append(line)
     if isinstance(previous, dict):
         window = previous.get("window") if isinstance(previous.get("window"), dict) else {}

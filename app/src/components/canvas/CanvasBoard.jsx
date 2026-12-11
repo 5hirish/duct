@@ -21,29 +21,38 @@
  *  - a Markdown brief: clipped to the same height with a way to read on;
  *  - a content plan: Content Studio's own plan pane, its Accept, Modify and
  *    Reject included. One per session and always first, because until it is
- *    answered it is the one thing here that waits on the person.
+ *    answered it is the one thing here that waits on the person;
+ *  - a post: Content Studio's own post pane, so it is edited, reviewed and
+ *    published here the way it is there. Newest first, under the plan;
+ *  - a picture or a clip that is for no post: itself, with its name. Two side
+ *    by side where there is room, because the usual question is which one.
  *
  * `loadFrame` fetches one document's bytes and is a prop so /preview can hand
  * in a fixture. Frames below the fold wait until someone scrolls near them.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, LayoutPanelTop, Maximize2 } from "lucide-react";
+import { Download, FileText, LayoutPanelTop, Maximize2 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import PlanViewport from "@/components/content/PlanViewport";
+import PostViewport from "@/components/content/PostViewport";
+import PublishModal from "@/components/content/PublishModal";
 import BriefWriting from "@/components/insights/BriefWriting";
+import AssetMedia from "@/components/media/AssetMedia";
 import EmptyState from "@/components/ui/empty-state";
 import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { getArtifact, getArtifactContent } from "@/lib/artifactsApi";
 import { frontMatterTitle, sniffFormat, stripFrontMatter } from "@/lib/brief";
 import { FrameFormat, frameFormat, liveCovered } from "@/lib/canvasFrames";
-import { PlanStatus } from "@/lib/contentEnums";
+import { PlanStatus, PostStatus } from "@/lib/contentEnums";
 import { relativeTime } from "@/lib/format";
 import { withFramePolicy } from "@/lib/framePolicy";
+import { mediaUrl } from "@/lib/contentApi";
+import { isClip, mediaTitle } from "@/lib/mediaAssets";
 
 // One height for every document that is not drawn at its own: tall enough to
 // read a screen of, short enough that the next frame is a scroll away.
@@ -53,6 +62,21 @@ const CLIP = "max-h-[32rem]";
 // and a week of days, and scrolls inside for the rest of the month.
 const PLAN_WINDOW = "h-[40rem]";
 const PLAN_FRAME = "plan";
+// A slide at 9:16 with its caption under it.
+const POST_WINDOW = "h-[44rem]";
+
+// The row of frame names stays on top of whatever is scrolled to.
+const NAMES_HEIGHT = 48;
+
+/** Bring a frame to the top of the board, and move nothing else. The
+ *  browser's scrollIntoView also scrolls every box around the board, the app's
+ *  own shell included, when the board has no room left to give: a post near
+ *  the end of it pushed the header off the screen. */
+function reveal(board, frame, behavior = "auto") {
+  if (!board || !frame) return;
+  const top = board.scrollTop + frame.getBoundingClientRect().top - board.getBoundingClientRect().top - NAMES_HEIGHT;
+  board.scrollTo({ top, behavior });
+}
 
 /** One stored document, ready to draw: a run's row, or a brief's bytes. */
 export async function loadStoredFrame(doc) {
@@ -82,17 +106,38 @@ export default function CanvasBoard({
   plan = null,
   sessionId = "",
   onSendMessage,
+  // The posts this session wrote or opened (POST_DRAFT_UPDATED), newest
+  // first; `onPostChanged` is one the person published from here. `idle` and
+  // `failed` are the session's, for the post pane's own buttons.
+  posts = [],
+  onPostChanged,
+  // The pictures and clips it made for no post (MEDIA_ADDED), newest first.
+  media = [],
+  idle = false,
+  failed = false,
 }) {
   const { t } = useLingui();
+  const board = useRef(null);
   const frames = useRef(new Map());
   const fresh = !writing && live?.content && !liveCovered(docs, live) ? live : null;
-  const count = docs.length + (writing || fresh ? 1 : 0) + (plan ? 1 : 0);
+  const count = docs.length + (writing || fresh ? 1 : 0) + (plan ? 1 : 0) + posts.length + media.length;
 
   // A plan that just arrived is why the person is looking: bring it into view.
   const proposal = plan?.proposal_id || "";
   useEffect(() => {
-    if (proposal) frames.current.get(PLAN_FRAME)?.scrollIntoView({ block: "start" });
+    if (proposal) reveal(board.current, frames.current.get(PLAN_FRAME));
   }, [proposal]);
+
+  // Likewise a post that just appeared.
+  const newestPost = posts[0]?.id || "";
+  useEffect(() => {
+    if (newestPost) reveal(board.current, frames.current.get(newestPost));
+  }, [newestPost]);
+
+  const newestMedia = media[0]?.id || "";
+  useEffect(() => {
+    if (newestMedia) reveal(board.current, frames.current.get(newestMedia));
+  }, [newestMedia]);
 
   if (count === 0) {
     return (
@@ -107,7 +152,7 @@ export default function CanvasBoard({
           // for it is already on screen beside this.
           <EmptyState icon={LayoutPanelTop} title={t`Nothing on the canvas yet`}>
             <Trans>
-              Every report, brief and plan this session makes lands here. Click any part of a report
+              Every report, brief, plan, post and picture this session makes lands here. Click any part of a report
               to comment on it, and Duct answers on that spot.
             </Trans>
           </EmptyState>
@@ -116,10 +161,14 @@ export default function CanvasBoard({
     );
   }
 
-  const goTo = (key) => frames.current.get(key)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const anchorFor = (key) => (el) => {
+    if (el) frames.current.set(key, el);
+    else frames.current.delete(key);
+  };
+  const goTo = (key) => reveal(board.current, frames.current.get(key), "smooth");
 
   return (
-    <div className="h-full overflow-y-auto bg-muted/30">
+    <div ref={board} className="h-full overflow-y-auto bg-muted/30">
       {count > 1 && (
         // Where everything is, when there is more than one thing: a frame
         // three scrolls down is otherwise a rumour.
@@ -130,6 +179,12 @@ export default function CanvasBoard({
           {plan && (
             <FrameChip title={plan.name || t`Content plan`} onClick={() => goTo(PLAN_FRAME)} />
           )}
+          {posts.map((post) => (
+            <FrameChip key={post.id} title={post.topic || t`Post`} onClick={() => goTo(post.id)} />
+          ))}
+          {media.map((made) => (
+            <FrameChip key={made.id} title={mediaTitle(made) || t`Picture`} onClick={() => goTo(made.id)} />
+          ))}
           {docs.map((doc) => {
             const title = doc.title || t`Untitled`;
             return (
@@ -144,11 +199,25 @@ export default function CanvasBoard({
             plan={plan}
             sessionId={sessionId}
             onSendMessage={onSendMessage}
-            anchor={(el) => {
-              if (el) frames.current.set(PLAN_FRAME, el);
-              else frames.current.delete(PLAN_FRAME);
-            }}
+            anchor={anchorFor(PLAN_FRAME)}
           />
+        )}
+        {posts.map((post) => (
+          <PostFrame
+            key={post.id}
+            post={post}
+            named={posts.length > 1}
+            onSendMessage={onSendMessage}
+            onChanged={onPostChanged}
+            idle={idle}
+            failed={failed}
+            anchor={anchorFor(post.id)}
+          />
+        ))}
+        {media.length > 0 && (
+          <div className={`grid items-start gap-4 ${media.length > 1 ? "@2xl:grid-cols-2" : ""}`}>
+            {media.map((made) => <MediaFrame key={made.id} media={made} anchor={anchorFor(made.id)} />)}
+          </div>
         )}
         {writing && <WritingFrame writing={writing} />}
         {fresh && <LiveFrame live={fresh} onOpen={onOpenLive} />}
@@ -159,10 +228,7 @@ export default function CanvasBoard({
             pins={pins}
             onOpen={onOpen}
             loadFrame={loadFrame}
-            anchor={(el) => {
-              if (el) frames.current.set(doc.group_id || doc.id, el);
-              else frames.current.delete(doc.group_id || doc.id);
-            }}
+            anchor={anchorFor(doc.group_id || doc.id)}
           />
         ))}
       </div>
@@ -183,6 +249,20 @@ function FrameChip({ title, onClick }) {
   );
 }
 
+/** A frame that is one of Content Studio's own panes, which brings its header
+ *  and scrolls inside. */
+function PaneFrame({ anchor, label, height, children }) {
+  return (
+    <section
+      ref={anchor}
+      aria-label={label}
+      className={`overflow-hidden rounded-xl border border-border bg-card shadow-sm ${height}`}
+    >
+      {children}
+    </section>
+  );
+}
+
 /** The plan, in the pane Content Studio shows it in. It brings its own header
  *  (the plan's name and dates), so the frame adds none. A plan turned down has
  *  no days left to scroll, so then the frame is only as tall as its note. */
@@ -190,13 +270,64 @@ function PlanFrame({ plan, sessionId, onSendMessage, anchor }) {
   const { t } = useLingui();
   const bare = plan.status === PlanStatus.REJECTED && !plan.days?.length;
   return (
-    <section
-      ref={anchor}
-      aria-label={plan.name || t`Content plan`}
-      className={`scroll-mt-12 overflow-hidden rounded-xl border border-border bg-card shadow-sm ${bare ? "" : PLAN_WINDOW}`}
-    >
+    <PaneFrame anchor={anchor} label={plan.name || t`Content plan`} height={bare ? "" : PLAN_WINDOW}>
       <PlanViewport payload={plan} sessionId={sessionId} onSendMessage={onSendMessage} />
-    </section>
+    </PaneFrame>
+  );
+}
+
+/** One post, in the pane Content Studio shows it in, its header included. What
+ *  the pane says to the agent ("Feedback on slide 2: …") names the post when
+ *  the board holds more than one, because the agent may have another open. */
+function PostFrame({ post, named, onSendMessage, onChanged, idle, failed, anchor }) {
+  const { t } = useLingui();
+  const [publishing, setPublishing] = useState(null);
+  const topic = post.topic || "";
+  return (
+    <PaneFrame anchor={anchor} label={topic || t`Post`} height={POST_WINDOW}>
+      <PostViewport
+        payload={post}
+        onSendMessage={onSendMessage && ((text) => onSendMessage(named && topic ? `About the post "${topic}": ${text}` : text))}
+        idle={idle}
+        failed={failed}
+        canPublish={post.status !== PostStatus.POSTED}
+        onPublish={setPublishing}
+      />
+      {publishing && (
+        <PublishModal open onClose={() => setPublishing(null)} post={publishing} onPublished={onChanged} />
+      )}
+    </PaneFrame>
+  );
+}
+
+/** A picture or a clip by itself. Changing one is said in the chat; what is
+ *  here is looking at it and taking it away. */
+function MediaFrame({ media, anchor }) {
+  const { t } = useLingui();
+  const clip = isClip(media);
+  const title = mediaTitle(media) || (clip ? t`Clip` : t`Picture`);
+  const seconds = media.params?.duration_seconds;
+  return (
+    <FrameShell
+      anchor={anchor}
+      title={title}
+      meta={clip && seconds ? t`${seconds} s` : null}
+      action={
+        <a
+          href={mediaUrl(media.url)}
+          download
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t`Download ${title}`}
+          title={t`Download`}
+          className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Download className="size-3.5" aria-hidden="true" />
+        </a>
+      }
+    >
+      <div className="p-3"><AssetMedia asset={media} zoom /></div>
+    </FrameShell>
   );
 }
 
@@ -204,7 +335,7 @@ function PlanFrame({ plan, sessionId, onSendMessage, anchor }) {
  *  `overflow-hidden` on the card, because a pin's popover hangs over its edge. */
 function FrameShell({ title, meta = null, action = null, anchor, children }) {
   return (
-    <section ref={anchor} className="scroll-mt-12 rounded-xl border border-border bg-card shadow-sm">
+    <section ref={anchor} className="rounded-xl border border-border bg-card shadow-sm">
       <header className="flex min-h-10 items-center gap-2 border-b border-border/60 px-3 py-1.5">
         <h3 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h3>
         {meta && <span className="shrink-0 text-2xs text-muted-foreground">{meta}</span>}

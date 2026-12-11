@@ -253,6 +253,9 @@ class InsightsSession(BaseAgentSession):
     # a ContentSession of its own holding the period and the proposal the
     # person is looking at. None until the chat can load that skill.
     planner: Any = None
+    # The post writer, likewise (agents/content/v1/writer.py): the post open in
+    # this chat, and what the run may spend on pictures and clips.
+    writer: Any = None
 
 
 def create_insights_session(session_id: str, agent_type: str = "insights") -> InsightsSession:

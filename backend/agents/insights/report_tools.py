@@ -32,7 +32,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from agents.artifacts.runtime import CATALOGUE, MAX_SECTIONS, build_report, catalogue_lines
+from agents.artifacts.runtime import CATALOGUE, MAX_SECTIONS, build_report, catalogue_lines, media_assets
 from agents.core.errors import safe_excerpt
 from agents.core.telemetry import tool_span
 from agents.core.tool_calls import current_tool_call_id
@@ -64,6 +64,22 @@ class BuildReportArgs(BaseModel):
     report: str = Field("", description="artifact_id of a report built earlier, to store this as its next version. Empty for a new one.")
 
 
+def _missing_assets(project_id: UUID, ids: list[str]) -> list[str]:
+    """The pictures and clips a report names that this project does not have."""
+    from sqlmodel import select
+
+    from db.session import get_session as db_session
+    from models.content import ContentAsset
+
+    if not ids:
+        return []
+    with next(db_session()) as db:
+        known = db.exec(
+            select(ContentAsset.id).where(ContentAsset.project_id == project_id, ContentAsset.id.in_([UUID(i) for i in ids]))
+        ).all()
+    return sorted(set(ids) - {str(i) for i in known})
+
+
 def build_report_tools_lc(
     project_id: UUID | None,
     *,
@@ -91,6 +107,9 @@ def build_report_tools_lc(
         with tool_span(tool_name=BUILD_REPORT_TOOL, agent_name=log_prefix):
             attempts["n"] += 1
             built, problems = build_report(title, sections, run)
+            if built is not None:
+                missing = await asyncio.to_thread(_missing_assets, project_id, media_assets(sections, built["run"]))
+                problems = [f"no picture or clip {a} in this project: use an id a tool gave back" for a in missing]
             if problems:
                 return "The report was not stored. Fix each of these and call BuildReport again with the whole report:\n" + "\n".join(
                     f"- {p}" for p in problems

@@ -45,6 +45,8 @@ export const AgentEvent = Object.freeze({
   ARTIFACT_VERSION:    "artifact_version",
   PLAN_GENERATED:      "plan_generated",
   POST_DRAFT_UPDATED:  "post_draft_updated",
+  // A picture or clip that is for no post: it stands on the canvas's board.
+  MEDIA_ADDED:         "media_added",
   ARTIFACT_UPDATED:    "artifact_updated",
   PROJECT_DRAFT:       "project_draft",
   EXECUTION_PROPOSED:  "execution_proposed",

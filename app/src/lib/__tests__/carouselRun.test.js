@@ -71,6 +71,7 @@ describe("a post's slides as a run of its carousel template", () => {
 
   it("reads a line break a model typed as two characters as one, as the old engine does", () => {
     expect(carouselRun(SLIDES).slides[2].headline).toBe("the 3 things\nnobody tells you");
+    expect(slideToRun({ kind: "text", headline: "Trap 1:<br>spending the peak.<br/>Stop" }).headline).toBe("Trap 1:\nspending the peak.\nStop");
   });
 
   it("draws a collage or a before and after with no cells as a photo, as the old engine does", () => {

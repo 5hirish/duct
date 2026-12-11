@@ -251,10 +251,8 @@ PLAYBOOKS: dict[str, str] = {
 }
 
 
-TEXT_POSTDRAFT_SHAPE = """\
-MODE: draft_post — your deliverable this turn is ONE text post as a PostDraft
-wrapped in <duct_artifact>, then submit_post_draft once.
-
+# What a text post is, for anyone who writes one; the mode line is Content's own.
+TEXT_POST_SHAPE = """\
 EXACT PostDraft JSON shape for a text post — these field names EXACTLY (extra
 fields are rejected):
 
@@ -276,12 +274,18 @@ FIELD RULES:
   "linkedin" for LinkedIn).
 - Leave out slides, layout, images, hashtags and every visual field.
 """
+TEXT_POSTDRAFT_SHAPE = f"""\
+MODE: draft_post — your deliverable this turn is ONE text post as a PostDraft
+wrapped in <duct_artifact>, then submit_post_draft once.
+
+{TEXT_POST_SHAPE}"""
 
 
 def text_system_prompt(playbook: str, *, base: str = TEXT_ORCHESTRATOR_BASE_PROMPT) -> str:
-    """The base, then the channel's playbook, then the draft shape. ``base``
-    is the shared one unless a live chat reworded it (``agents/content/chat.py``)."""
-    return f"{base}\n\n{PLAYBOOKS[playbook]}\n\n{TEXT_POSTDRAFT_SHAPE}"
+    """The base, then the channel's playbook (its rules, whole), then the draft
+    shape. ``base`` is the shared one unless a live chat reworded it
+    (``agents/content/chat.py``)."""
+    return f"{base}\n\n{playbook}\n\n{TEXT_POSTDRAFT_SHAPE}"
 
 
 def text_post_user_prompt(
@@ -331,6 +335,7 @@ __all__ = [
     "PLAYBOOKS",
     "TEXT_ORCHESTRATOR_BASE_PROMPT",
     "TEXT_POSTDRAFT_SHAPE",
+    "TEXT_POST_SHAPE",
     "text_post_user_prompt",
     "text_system_prompt",
 ]

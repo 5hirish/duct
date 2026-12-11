@@ -771,6 +771,12 @@ export async function listAssets(projectId, { assetType, postId } = {}) {
   return jsonOrThrow(res);
 }
 
+/** One picture or clip, by its id (lib/mediaAssets.js is who asks). */
+export async function getAsset(assetId) {
+  const res = await fetch(`${BASE}/api/content/assets/${encodeURIComponent(assetId)}`, { headers: backendAuthedHeaders() });
+  return jsonOrThrow(res);
+}
+
 export async function uploadAsset(projectId, assetType, file) {
   const form = new FormData();
   form.append("project_id", projectId);

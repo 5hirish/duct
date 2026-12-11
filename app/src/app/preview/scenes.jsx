@@ -85,6 +85,7 @@ import FirstSourceCelebration from "@/components/connections/FirstSourceCelebrat
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
+import { AssetLoader } from "@/components/media/AssetMedia";
 import CanvasStart from "@/components/canvas/CanvasStart";
 import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
@@ -435,12 +436,61 @@ const CANVAS_TABS = {
   active: "t1",
 };
 
+// Pictures and clips by id, and one nobody can load any more.
+const canvasMedia = (n, url, mime_type, params) => ({ id: `0b7e6c1a-1111-4222-8333-44445555666${n}`, url, mime_type, params });
+const CANVAS_MEDIA = [
+  canvasMedia(1, "/art/mosaic/otium.webp", "image/webp", { title: "The studio on a slow morning", aspect_ratio: "1:1" }),
+  canvasMedia(2, "/art/preview-clip.mp4", "video/mp4", { title: "Kettle coming to the boil", aspect_ratio: "9:16", duration_seconds: 3 }),
+];
+const loadCanvasAsset = async (id) => {
+  const found = CANVAS_MEDIA.find((m) => m.id === id);
+  if (!found) throw new Error("not found");
+  return fromHere(found);
+};
+// A stored address is relative to the API; the preview's files are the app's.
+const fromHere = (made) => ({ ...made, url: `${window.location.origin}${made.url}` });
+const MEDIA_SECTION = { type: ["object", "null"], required: ["items"], additionalProperties: false, properties: { items: { type: "array" }, note: { type: "string" } } };
+const MEDIA_ROW = {
+  ...DESIGNED_ROW,
+  id: "canvas-media-report",
+  structured_json: {
+    ...DESIGNED_FIXTURE.run,
+    look: { items: [{ asset: CANVAS_MEDIA[0].id, caption: "What the ad shows now" }, { asset: CANVAS_MEDIA[1].id, caption: "The clip to try next" }], note: "Both were generated." },
+  },
+  meta: {
+    ...DESIGNED_FIXTURE.meta,
+    schema: { ...DESIGNED_FIXTURE.meta.schema, properties: { ...DESIGNED_FIXTURE.meta.schema.properties, look: MEDIA_SECTION } },
+    layout: {
+      ...DESIGNED_FIXTURE.meta.layout,
+      components: [
+        { id: "root", component: "Column", children: ["summary", "look"] },
+        ...DESIGNED_FIXTURE.meta.layout.components.filter((c) => c.id === "summary"),
+        { id: "look", component: "Media", title: "What people see", items: { "@path": "/look/items" }, note: { "@path": "/look/note" } },
+      ],
+    },
+  },
+};
+const MEDIA_BRIEF = `# A picture in a brief
+
+The shot we agreed on, for the top of the landing page.
+
+![The studio on a slow morning](duct://assets/${CANVAS_MEDIA[0].id})
+
+One that was deleted since, and one at an address Duct does not hold:
+
+![Gone](duct://assets/0b7e6c1a-1111-4222-8333-444455556669)
+
+![A chart on another site](https://example.com/chart.png)
+`;
+
 async function loadCanvasFrame(doc) {
   if (doc.id === DESIGNED_ROW.id) return { format: "run", row: DESIGNED_ROW };
+  if (doc.id === MEDIA_ROW.id) return { format: "run", row: MEDIA_ROW };
+  if (doc.id === "canvas-media-brief") return { format: "markdown", content: MEDIA_BRIEF };
   return { format: "markdown", content: BRIEF_MARKDOWN };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, planStatus = "" }) {
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, planStatus = "", posts = [], media = [] }) {
   const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
@@ -461,8 +511,28 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, p
         plan={plan}
         sessionId="preview"
         onSendMessage={() => {}}
+        posts={posts}
+        media={media}
+        idle
       />
     </div>
+  );
+}
+
+function CanvasMediaScene() {
+  // After mount: the frame is rendered on the server first, with no origin.
+  const [media, setMedia] = useState([]);
+  useEffect(() => setMedia(CANVAS_MEDIA.map(fromHere)), []);
+  return (
+    <AssetLoader.Provider value={loadCanvasAsset}>
+      <CanvasBoardScene
+        media={media}
+        docs={[
+          { ...CANVAS_DOCS[0], id: MEDIA_ROW.id, group_id: "canvas-media-report-g" },
+          { ...CANVAS_DOCS[1], id: "canvas-media-brief", group_id: "canvas-media-brief-g", title: "A picture in a brief" },
+        ]}
+      />
+    </AssetLoader.Provider>
   );
 }
 
@@ -5213,6 +5283,27 @@ export const SCENES = [
     title: "The canvas with a content plan on it",
     note: "The content planner skill's plan, in Content Studio's own plan pane: Accept, Modify and Reject sit under its name, and nothing is saved until Accept. It is first whatever else the session wrote, because it waits on the person, and the board scrolls to it when it lands. Accept and Reject fail here (no backend), which shows the error line. Check: the bar is whole at 390px, the days scroll inside the frame, and the next frame is reachable under it.",
     render: () => <CanvasBoardScene planStatus="proposed" />,
+  },
+  {
+    id: "canvas-board-posts",
+    state: "a LinkedIn post and a carousel mid-build, above a report",
+    group: "Canvas",
+    title: "The canvas with posts on it",
+    note: "What the post writer and visuals skills put up, in Content Studio's own post pane: Save keeps the draft, Publish opens the same dialog, and the words are edited in place. Newest first, under a plan when there is one. Check: the header's buttons are whole at 390px, the post scrolls inside its frame, and the next frame is reachable under it.",
+    render: () => (
+      <CanvasBoardScene
+        docs={CANVAS_DOCS.slice(0, 1)}
+        posts={[{ ...LINKEDIN_POST, status: "pending" }, { ...previewPost([...DESIGN_SLIDES, OWED_SLIDE]), id: "canvas-carousel", status: "pending" }]}
+      />
+    ),
+  },
+  {
+    id: "canvas-board-media",
+    state: "a picture and a clip, then both inside a report, then one in a brief",
+    group: "Canvas",
+    title: "The canvas with pictures and clips on it",
+    note: "What the visuals skill makes for no post: each stands on the board under its name, two side by side where there is room. Below, the same two in a report (the Media section) and one in a Markdown brief. Everything names a picture by its id, so a deleted one says so and a picture at an outside address is a link, never drawn. Check: a tall clip stops at a screen's height, the download control is reachable at 390px, and a picture opens full screen from the board and the report.",
+    render: () => <CanvasMediaScene />,
   },
   {
     id: "canvas-board-empty",

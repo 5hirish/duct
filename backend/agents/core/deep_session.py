@@ -562,6 +562,12 @@ class _ToolSources(AgentMiddleware):
         self._tools = tools
         self._receive = receive
 
+    @property
+    def name(self) -> str:
+        """One per set of tools: a chat may hold pages to what it read and a
+        post to what it was told."""
+        return f"{type(self).__name__}[{','.join(sorted(self._tools))}]"
+
     def wrap_tool_call(self, request, handler):
         self._hand_over(request)
         return handler(request)

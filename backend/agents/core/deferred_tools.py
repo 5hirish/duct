@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 from typing import Annotated, Any
 
 from langchain.agents.middleware import AgentMiddleware
@@ -71,7 +72,9 @@ def loaded_sets(messages: Any, members: dict[str, tuple[str, ...]]) -> set[str]:
     its tools (a thread older than this module, or a model that named a tool
     it had seen in an earlier turn).
     """
-    by_tool = {tool: name for name, tools in members.items() for tool in tools}
+    # A tool two sets share says nothing about which one was loaded.
+    shared = Counter(tool for tools in members.values() for tool in tools)
+    by_tool = {tool: name for name, tools in members.items() for tool in tools if shared[tool] == 1}
     loaded: set[str] = set()
     for message in messages or ():
         for call in getattr(message, "tool_calls", None) or ():
@@ -111,7 +114,7 @@ class _DeferredTools(AgentMiddleware):
             loaded = loaded_sets(request.messages, self._members)
             hidden = {
                 tool for name, tools in self._members.items() if name not in loaded for tool in tools
-            }
+            } - {tool for name in loaded for tool in self._members[name]}
             if not hidden:
                 return request
             kept = [tool for tool in request.tools if _tool_name(tool) not in hidden]

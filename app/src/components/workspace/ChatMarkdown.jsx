@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks"; // honor single newlines as line breaks (LLMs use them)
 import { CodeBlock, resolveCode } from "./CodeBlock";
 import { healTail, splitSettled } from "../../lib/markdownStream";
+import { MarkdownMedia, mediaUrlTransform } from "@/components/media/markdownMedia";
 import { MEASURE } from "./Transcript";
 
 // Explicit per-element styling rather than `prose`. Written when the app had
@@ -25,6 +26,7 @@ import { MEASURE } from "./Transcript";
 // in a sentence the loudest thing in the reply.
 
 const ASSISTANT_COMPONENTS = {
+  img: MarkdownMedia,
   h1: ({ children }) => <h1 className={`${MEASURE} text-lg font-bold text-foreground mt-4 mb-2 first:mt-0`}>{children}</h1>,
   h2: ({ children }) => <h2 className={`${MEASURE} text-base font-bold text-foreground mt-4 mb-1.5 first:mt-0`}>{children}</h2>,
   h3: ({ children }) => <h3 className={`${MEASURE} text-sm font-semibold text-foreground mt-3 mb-1 first:mt-0`}>{children}</h3>,
@@ -57,6 +59,7 @@ const ASSISTANT_COMPONENTS = {
 };
 
 const THINKING_COMPONENTS = {
+  img: MarkdownMedia,
   h1: ({ children }) => <p className="text-xs font-bold text-foreground/80 mt-3 mb-1">{children}</p>,
   h2: ({ children }) => <p className="text-xs font-semibold text-foreground/75 mt-2.5 mb-1">{children}</p>,
   h3: ({ children }) => <p className="text-xs font-semibold text-foreground/70 mt-2 mb-0.5">{children}</p>,
@@ -86,7 +89,7 @@ const PLUGINS = [remarkGfm, remarkBreaks];
 // once per closed block, not once per token.
 const Settled = memo(function Settled({ source }) {
   return (
-    <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS}>
+    <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={mediaUrlTransform}>
       {source}
     </ReactMarkdown>
   );
@@ -106,7 +109,7 @@ export function AssistantMarkdown({ source, streaming = false }) {
   const parts = useMemo(() => (streaming ? splitSettled(source) : null), [source, streaming]);
   if (!parts) {
     return (
-      <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS}>
+      <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={mediaUrlTransform}>
         {source}
       </ReactMarkdown>
     );
@@ -115,7 +118,7 @@ export function AssistantMarkdown({ source, streaming = false }) {
     <>
       {parts.settled && <Settled source={parts.settled} />}
       {parts.tail && (
-        <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS}>
+        <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={mediaUrlTransform}>
           {healTail(parts.tail)}
         </ReactMarkdown>
       )}
@@ -126,7 +129,7 @@ export function AssistantMarkdown({ source, streaming = false }) {
 /** The quiet register, at 12px: reasoning, and what a transcript line opens. */
 export function ThinkingMarkdown({ source }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={THINKING_COMPONENTS}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={THINKING_COMPONENTS} urlTransform={mediaUrlTransform}>
       {source}
     </ReactMarkdown>
   );

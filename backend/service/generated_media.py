@@ -30,6 +30,21 @@ EXTENSIONS: dict[str, str] = {
 }
 
 
+#: What a picture or clip was made with, as a screen shows it. The rest of
+#: ``params`` (reference ids, seeds) is the tools' own.
+_SHOWN_PARAMS = ("title", "aspect_ratio", "duration_seconds", "cost_usd", "first_frame_url")
+
+
+def media_card(asset_id: UUID, url: str, mime_type: str, *, prompt: str, model: str, params: dict) -> dict:
+    """A picture or clip as the board draws it: the fields of the asset route
+    (``GET /api/content/assets/{id}``) a frame needs, so one just made and one
+    read back on a reopened chat are the same thing to the app."""
+    return {
+        "id": str(asset_id), "url": url, "mime_type": mime_type, "prompt": prompt, "model": model,
+        "params": {k: params[k] for k in _SHOWN_PARAMS if params.get(k) not in (None, "")},
+    }
+
+
 def persist_generated_media(
     project_id: UUID,
     data: bytes,

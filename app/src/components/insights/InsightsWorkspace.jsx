@@ -51,6 +51,11 @@ import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } 
 import { AgentEvent } from "../../lib/agentEvents";
 import { PlanStatus } from "../../lib/contentEnums";
 import { pinPayload, pinThreads } from "../../lib/pins";
+import { answerOpeningStills, answerSlideRender, changePost, drawPostEvent, focusSlide } from "../../lib/postStream";
+import { boardMediaIds, boardPostIds, heldPlan } from "../../lib/canvasFrames";
+import { addMedia, loadAsset } from "../../lib/mediaAssets";
+import { getPost } from "../../lib/contentApi";
+import { Phase } from "../../lib/agentPhase";
 import { InsightsEvent } from "../../lib/insightsEvents";
 import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
 import { Row } from "../../lib/agentSession";
@@ -91,6 +96,10 @@ export default function InsightsWorkspace({
   // On the canvas: the content plan the planner skill put up (a proposal, or
   // the plan once accepted). Not a document: it is answered, not versioned.
   const [plan, setPlan] = useState(null);
+  // And the posts the post writer put up, newest first, each changed in place.
+  const [posts, setPosts] = useState([]);
+  // And the pictures and clips that are for no post, newest first.
+  const [media, setMedia] = useState([]);
   const [pane, setPane] = useState("brief");      // brief | data
   // The document alone, over the whole window.
   const [focused, setFocused] = useState(false);
@@ -147,7 +156,7 @@ export default function InsightsWorkspace({
     [projectId, initialPrompt, conversationId, board],
   );
 
-  const onEvent = useCallback((event) => {
+  const onEvent = useCallback((event, { sessionId } = {}) => {
     switch (event.event) {
       case InsightsEvent.ARTIFACT_CHUNK:
         // The brief, arriving. Show it being written rather than waiting for
@@ -197,6 +206,30 @@ export default function InsightsWorkspace({
           setPane("brief");
         }
         break;
+      case AgentEvent.POST_DRAFT_UPDATED:
+        if (!boardRef.current) break;
+        drawPostEvent(event, (draw) => setPosts((prev) => changePost(prev, event.post_id, draw)));
+        if (!event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
+      case AgentEvent.MEDIA_ADDED:
+        if (!boardRef.current) break;
+        setMedia((prev) => addMedia(prev, event));
+        if (!event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
+      case AgentEvent.SLIDE_RENDER_REQUESTED:
+        // The agent is looking at this slide composed; so should the person.
+        setPosts((prev) => changePost(prev, event.post_id, (post) => post && focusSlide(post, event.slide_id)));
+        answerSlideRender(event, sessionId);
+        break;
+      case AgentEvent.OPENING_STILLS_REQUESTED:
+        answerOpeningStills(event, sessionId);
+        break;
       case AgentEvent.ARTIFACT_UPDATED: {
         // A report the agent built (BuildReport): open it, as a brief opens.
         const card = event.artifact || {};
@@ -220,6 +253,21 @@ export default function InsightsWorkspace({
   const seedFolders = useRef(null);
   const onHydrate = useCallback((_events, conversation) => {
     seedFolders.current?.(conversation?.meta);
+    if (!boardRef.current) return;
+    // A plan and a post are rows, not lines of the transcript, so a reopened
+    // or reloaded canvas reads them back: the plan still waiting for an
+    // answer, and the posts this chat put up. What is already here is newer.
+    const held = heldPlan(conversation?.meta);
+    if (held) setPlan((prev) => prev || held);
+    // One deleted since is simply not there.
+    Promise.allSettled(boardPostIds(conversation?.meta).map((id) => getPost(id))).then((read) => {
+      const stored = read.filter((r) => r.status === "fulfilled").map((r) => ({ type: "post", ...r.value }));
+      setPosts((prev) => [...prev, ...stored.filter((post) => !prev.some((shown) => shown.id === post.id))]);
+    });
+    Promise.allSettled(boardMediaIds(conversation?.meta).map(loadAsset)).then((read) => {
+      const stored = read.filter((r) => r.status === "fulfilled").map((r) => r.value);
+      setMedia((prev) => [...prev, ...stored.filter((made) => !prev.some((shown) => shown.id === made.id))]);
+    });
   }, []);
   const agent = useAgentSession({
     agentType: AGENT_TYPE,
@@ -516,6 +564,11 @@ export default function InsightsWorkspace({
             plan={plan}
             sessionId={agentSessionId}
             onSendMessage={sendMessage}
+            posts={posts}
+            media={media}
+            onPostChanged={(post) => setPosts((prev) => changePost(prev, post.id, () => ({ type: "post", ...post })))}
+            idle={agent.phase === Phase.READY && !agent.reconnecting}
+            failed={agent.phase === Phase.FAILED}
           />
         ) : gallery ? (
           <div className="h-full overflow-y-auto bg-muted/30">
@@ -545,14 +598,14 @@ export default function InsightsWorkspace({
       storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
-      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan)) ? "ready" : "idle"}
+      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan || posts.length > 0 || media.length > 0)) ? "ready" : "idle"}
       // The pane is for documents. A pull alone used to open it on an empty
       // "Nothing written yet": a lookup answers in chat, and its rows are
       // already there. The canvas keeps its board as long as there is
       // anything to put on it.
       rightEmpty={
         board
-          ? !hasBrief && !loadingBrief && !plan && docs.length === 0 && sources.length === 0
+          ? !hasBrief && !loadingBrief && !plan && posts.length === 0 && media.length === 0 && docs.length === 0 && sources.length === 0
           : !hasBrief && !opening && !artifactId && docs.length === 0
       }
     />
