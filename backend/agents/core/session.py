@@ -59,6 +59,28 @@ class PauseFn(Protocol):
     ) -> dict: ...
 
 
+@dataclass
+class Asked:
+    """The message a turn is answering, kept until the next one arrives."""
+
+    words: str = ""
+    has_file: bool = False
+    # The connectors whose card was held back for this message, each once.
+    held: set[str] = field(default_factory=set)
+    # The connectors whose card was then shown for it (a second call).
+    shown: set[str] = field(default_factory=set)
+    # The connectors offered in words for an earlier message and never shown:
+    # the person has heard the offer, so a few words from them may be its yes.
+    offered: frozenset[str] = frozenset()
+    # A run whose deliverable is the answer (an audit's report): a connection
+    # is offered in a sentence, and the card waits for a yes.
+    offer_in_words: bool = False
+
+    def after(self, words: str = "", *, has_file: bool = False) -> Asked:
+        """The next message, remembering what this one was offered."""
+        return Asked(words=words, has_file=has_file, offered=(self.offered | frozenset(self.held)) - self.shown)
+
+
 @dataclass(kw_only=True)
 class BaseAgentSession:
     """Fields every streaming-agent session needs. Subclass to add agent extras.
@@ -111,9 +133,9 @@ class BaseAgentSession:
     # The folders the agent was last told about, so a turn announces a change
     # once rather than on every message.
     folders_announced: tuple = ()
-    # The latest message carried a file nobody has answered from yet, so a
-    # connection card is held back once (agents/core/connector_tools.py).
-    file_to_answer: bool = False
+    # What the person last asked, which a connection card waits behind
+    # (agents/core/connector_tools.py). None on a run nobody typed into.
+    asked: Asked | None = None
     # A decision made on one of this chat's cards that the agent has not read,
     # and the time of the last one it has (agents/core/decisions.py).
     decision_news: str = ""

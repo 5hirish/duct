@@ -56,6 +56,15 @@ comment pins. Tabs are this browser's, a blank tab creates nothing, and
 closing a tab never stops a run. How it works:
 [app-routes.md](app-routes.md#the-canvas-canvas).
 
+Since 2026-12-10 the session on it is the **canvas agent**: no new agent
+type, on purpose. A different screen is a section and a tool set on the same
+agent; a second type is for a different authority, such as Content's
+publishing ([the rule](agent-engineering.md#shape)). The chat is told it works
+beside a board. An analysis ends in
+a frame, the report tool is mounted from the start, a frame is changed in
+place, and a post draft for LinkedIn or X is a frame of words. Pictures, the
+persona review and publishing are still Content Studio's.
+
 Three things from the table above are not on it yet:
 
 - **Posts.** A session cannot draft or publish, so the board holds reports

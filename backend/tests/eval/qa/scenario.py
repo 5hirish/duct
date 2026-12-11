@@ -7,7 +7,8 @@ is judged on whether they got there.
 them: a tester who knew the answer would lead the agent to it.
 ``files`` are dropped into the chat with the opening (``files.py``), and
 ``uses`` is a way of using a computer (``docs/personas/ways-of-using.md``)
-laid over the persona.
+laid over the persona. ``screen: canvas`` begins an insights chat on the canvas,
+and a content scenario with no ``opening`` is someone pressing New post.
 """
 
 from __future__ import annotations
@@ -53,6 +54,12 @@ class Scenario:
     never_call: tuple[str, ...] = ()
     files: tuple[str, ...] = ()
     uses: str = ""
+    screen: str = ""
+
+    @property
+    def began(self) -> str:
+        """How the chat opened, in the words the person and the reader are told."""
+        return self.opening or "(nothing yet: you pressed New post)"
 
     @property
     def agent_type(self) -> str:
@@ -99,7 +106,7 @@ def parse(name: str, text: str) -> Scenario:
         url=str(meta.get("url", "")), channel=str(meta.get("channel", "")),
         max_turns=int(meta.get("max_turns", 4)), budget_usd=float(meta.get("budget_usd", 1.0)),
         must_call=words("must_call"), never_call=words("never_call"), files=words("files"),
-        uses=str(meta.get("uses", "")),
+        uses=str(meta.get("uses", "")), screen=str(meta.get("screen", "")),
     )
     problems = [
         what for wrong, what in (
@@ -108,7 +115,9 @@ def parse(name: str, text: str) -> Scenario:
             (scenario.world not in WORLDS, f"world must be one of {', '.join(WORLDS)}"),
             (set(scenario.files) - set(ABOUT), f"files must be from: {', '.join(ABOUT)}"),
             (scenario.uses and scenario.uses not in USES, f"uses must be one of {', '.join(USES)}"),
-            (not scenario.opening, "opening is empty"),
+            (not scenario.opening and (scenario.agent != "content" or scenario.files), "opening is empty"),
+            (scenario.screen and (scenario.agent, scenario.screen) != ("insights", "canvas"),
+             "screen must be canvas, for an insights chat"),
             (not scenario.person, "## The person is empty"),
             (not scenario.goal, "## The goal is empty"),
             (not checks, "## Must or ## Must not needs a check"),

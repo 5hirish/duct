@@ -250,6 +250,51 @@ async def test_a_checked_draft_is_not_asked_again(draft_session, emitted):
     assert _kinds(emitted).count(AgentEvent.MESSAGE_STOP) == 1
 
 
+async def _opening_turn(session, emitted, monkeypatch, **named) -> str:
+    """The opening turn run_draft would send, without running it."""
+    from agents.content.schema import ContentBrandContext
+    from agents.content.v1 import runner as runner_module
+
+    turns: list[str] = []
+
+    async def _run_mode(self, _session, _emit, *, opening, **_kw):
+        turns.append(await opening(ContentBrandContext(project_id=PROJECT, project_name="Kestrel")))
+
+    monkeypatch.setattr(ContentRunner, "_run_mode", _run_mode)
+    monkeypatch.setattr(runner_module, "_recent_posts", lambda *_a: [])
+    await RUNNER.run_draft(session.session_id, PROJECT, emitted, channel="linkedin", **named)
+    return turns[0]
+
+
+async def test_a_new_post_nobody_named_opens_by_asking_what_it_is_about(draft_session, emitted, monkeypatch):
+    """"New post" names a channel only. The draft it used to write on a topic
+    of its own took four minutes nobody asked for (2026-12-10)."""
+    from agents.content.channels import resolve
+    from agents.content.prompts import build_post_topic_prompt
+    from agents.content.schema import ContentBrandContext
+
+    asking = build_post_topic_prompt(
+        ContentBrandContext(project_id=PROJECT, project_name="Kestrel"), recent_posts=[], channel=resolve("linkedin"),
+    )
+    assert await _opening_turn(draft_session, emitted, monkeypatch) == asking and draft_session.awaiting_topic
+
+    draft_session.awaiting_topic = False
+    assert await _opening_turn(draft_session, emitted, monkeypatch, topic="why we built receipt scanning") != asking
+    assert await _opening_turn(draft_session, emitted, monkeypatch, pillar="build in public") != asking
+    # A run nobody watches has no one to ask, so it still writes.
+    draft_session.unattended = True
+    assert await _opening_turn(draft_session, emitted, monkeypatch) != asking
+    assert not draft_session.awaiting_topic
+
+
+async def test_a_turn_that_asked_for_the_topic_is_not_nudged_to_draft(draft_session, emitted):
+    draft_session.awaiting_topic = True
+    await _drive(draft_session, emitted, fake_llm("Which of these three is it?", "never sent"))
+
+    assert _kinds(emitted).count(AgentEvent.MESSAGE_STOP) == 1
+    assert not draft_session.awaiting_topic
+
+
 async def test_a_persisted_plan_is_not_nudged_and_rides_on_the_finish_event(plan_session, emitted):
     plan_session.plan_id = uuid.uuid4()  # what submit_plan stashes
     await _drive(plan_session, emitted, fake_llm("Done.", "never sent"))

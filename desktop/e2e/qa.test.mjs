@@ -39,7 +39,8 @@ after(async () => {
 
 assert(!scenario.otherProjects, `${name} needs projects this window has no way to fill in. Use make qa.`);
 const files = scenario.files.length > 0;
-const canvas = process.env.SCREEN === "canvas";
+assert(scenario.opening, `${name} begins with no words, which this window cannot do yet. Use make qa.`);
+const canvas = (process.env.SCREEN || scenario.screen) === "canvas";
 assert(!canvas || (scenario.agent === "insights" && !files), "The canvas begins an insights chat, and takes no files.");
 
 // True when the person speaks only once the agent has shown its work.

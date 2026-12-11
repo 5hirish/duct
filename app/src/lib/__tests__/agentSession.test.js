@@ -5,7 +5,9 @@ import {
   Action,
   ErrorAction,
   Notice,
+  PASSED_ON,
   Row,
+  cardsPassedOn,
   errorAction,
   friendlyErrorMessage,
   initialAgentState,
@@ -96,6 +98,24 @@ describe("an insights run that pauses on a question", () => {
   it("merges thinking onto the turn it belongs to", () => {
     const turn = state.messages.find((m) => m.role === Row.ASSISTANT && m.thinking);
     expect(turn.thinking).toBe("The user asked about CPA; I should confirm the goal first.");
+  });
+});
+
+describe("a message typed while a card offers a connection", () => {
+  const card = { event: AgentEvent.CONNECTION_REQUIRED, interrupt_id: "card", connector_id: "gsc" };
+  const pick = { event: AgentEvent.ACCOUNT_SELECTION_REQUIRED, interrupt_id: "pick", connector_id: "ga4" };
+
+  it("passes on the offer and leaves what the run needs", () => {
+    expect(cardsPassedOn([card, pick], { skipped: ["card"] })).toEqual([card]);
+    expect(cardsPassedOn([card, pick], { status: "queued" })).toEqual([]);
+    expect(cardsPassedOn(undefined, { skipped: ["card"] })).toEqual([]);
+  });
+
+  it("settles the card in the transcript, where it was asked", () => {
+    const parked = [card, pick].reduce((state, event) => reduceAgentSession(state, { type: Action.EVENT, event }), initialAgentState);
+    const after = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause: card, answers: PASSED_ON, at: 1 });
+    expect(after.pauses).toEqual([pick]);
+    expect(after.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, pause: card, answers: { skipped: true } });
   });
 });
 

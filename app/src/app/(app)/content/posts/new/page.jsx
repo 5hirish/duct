@@ -6,6 +6,7 @@ import { Trans } from "@lingui/react/macro";
 import ContentWorkspace from "@/components/content/ContentWorkspace";
 import PostViewport from "@/components/content/PostViewport";
 import PublishModal from "@/components/content/PublishModal";
+import { Phase } from "@/lib/agentPhase";
 import { getPlan } from "@/lib/contentApi";
 import { getActiveProjectId } from "@/lib/projects";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
@@ -90,7 +91,7 @@ export default function NewPostDraftPage() {
           channel,
           cloneUrl,
         }}
-        renderViewport={({ payload, idle, failed, onSendMessage }) => (
+        renderViewport={({ payload, idle, failed, phase, onSendMessage }) => (
           <>
           <PostAddress postId={payload?.id} />
           <PostViewport
@@ -98,6 +99,7 @@ export default function NewPostDraftPage() {
             onSendMessage={onSendMessage}
             channel={channel}
             idle={idle}
+            asking={phase === Phase.QUESTIONS}
             failed={failed}
             canPublish={Boolean(payload?.id)}
             onPublish={(post) => setPublishing(post || payload)}

@@ -79,7 +79,7 @@ before changing a route's flow, layout or copy.
 | `(start)/start` | Onboarding: the audit is the onboarding. Mints a guest; shows the free answer first; writes nothing until the site card is confirmed |
 | `(auth)/` | The front door, on `/start`'s two columns: the free check first on the stage, the sign-in card under it; `desktop-auth/` relays OAuth codes to the shell |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
-| `(app)/canvas` | The canvas: the insights session with its documents as frames on one board, sessions in tabs kept by the browser |
+| `(app)/canvas` | The canvas: the insights session, as the canvas agent, with its documents as frames on one board, sessions in tabs kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |

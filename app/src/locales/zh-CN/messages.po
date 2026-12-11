@@ -10367,6 +10367,10 @@ msgstr "选择你电脑上的一个录制文件。Duct 会提议删减语气词�
 msgid "Pick accounts at one scheduler at a time."
 msgstr "一次只能选择一个调度器下的账户。"
 
+#: src/components/content/PostViewport.jsx
+msgid "Pick an angle in the chat, or say what this post is about. The draft appears here once Duct starts writing."
+msgstr "在对话中选择一个切入点，或说明这篇帖子关于什么。Duct 开始撰写后，草稿会出现在这里。"
+
 #: src/components/content/PublishModal.jsx
 msgid "Pick at least one account."
 msgstr "至少选择一个账户。"
@@ -15882,6 +15886,10 @@ msgstr "等待智能体…"
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
 msgstr "等待你"
+
+#: src/components/content/PostViewport.jsx
+msgid "Waiting for your answer"
+msgstr "等待你的回答"
 
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx

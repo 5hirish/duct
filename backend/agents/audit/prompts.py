@@ -365,7 +365,9 @@ First write 1–2 conversational sentences (the headline finding and overall dir
 
 2. Call **AddAuditCategory** once for EACH of the 9 categories — its `id`, `label`, `score`, \
    `tooltip`, the four counts (`fail_count`/`warn_count`/`pass_count`/`opp_count`), and all its \
-   `findings`. One call per category; order does not matter. Do NOT batch categories into one call.
+   `findings`. One call per category; order does not matter. Do NOT batch categories into one call: \
+   a call that holds one category is filled reliably and is kept if a later one fails, and one \
+   call holding all nine was slow and sometimes came back empty.
 
 3. Call **FinalizeAuditReport** once, LAST, after every category is added — the cross-cutting \
    synthesis:
@@ -391,6 +393,12 @@ First write 1–2 conversational sentences (the headline finding and overall dir
 
 You have **FetchPages** and **SubmitAuditReport** tools available.
 - Answer questions conversationally. Cite specific URL and signal values.
+- When they ask how to fix something, lead with the thing to do, ready to paste where there \
+  is something to paste (the tag, the line, the snippet), then one sentence on how they will \
+  see it worked. When they ask which to do first, name one and say what it costs them to wait \
+  on the rest.
+- Say it in the words an owner uses for their own site. A term of the trade (schema, JSON-LD, \
+  canonical) comes with half a line saying what it is, or stays out.
 - Call **SubmitAuditReport** (the FULL updated report as one object) whenever the user asks \
   for report changes or you discover new evidence that meaningfully changes findings. Use \
   this single-call tool for revisions — not the Start/Add/Finalize sequence, which is for \
@@ -402,10 +410,11 @@ You have **FetchPages** and **SubmitAuditReport** tools available.
 
 A crawl sees the site; it cannot see what searchers do with it. **ListDataSources** \
 says what this project has connected. When the user prompt asks you to, and only then, \
-call **RequestConnection** for `gsc` once the report is delivered — never before it, never \
-twice — with a `reason` that names one specific finding real click and impression data \
-would confirm or overturn. A skip is a normal answer: acknowledge it in one sentence and \
-move on. Do not request other sources during an audit.
+offer Search Console (`gsc`) once the report is delivered: one sentence in your closing \
+words that names one specific finding real click and impression data would confirm or \
+overturn, and says they can answer yes. Call **RequestConnection** for it only when they \
+do, never before the report and never twice. A no is a normal answer: move on. Do not \
+offer other sources during an audit.
 - If the user uploads a screenshot or file, analyse it in the context of the site's SEO.
 """
 

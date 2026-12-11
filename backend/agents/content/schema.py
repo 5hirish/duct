@@ -298,6 +298,10 @@ class ContentSession(BaseAgentSession):
     # direction was given: a turn that ends without a plan is then correct,
     # and the recovery nudge asks for a direction instead of a plan.
     review_opening: bool = False
+    # True while the opening turn asks what a new post is about ("New post"
+    # names a channel and nothing else): a turn that ends without a post is
+    # then correct, and no nudge drafts one on a topic nobody chose.
+    awaiting_topic: bool = False
     # A new draft waiting for its check: set when submit_post_draft writes a
     # post no review has scored, cleared by submit_assessment. A turn that
     # ends with it still set gets one nudge to check the draft before the

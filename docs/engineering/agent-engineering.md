@@ -1,6 +1,6 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-10
+**Author:** Shirish Kadam · **Updated:** 2026-12-11
 
 Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 46 rules,
 each naming its primitive and its enforcing test, plus 12 ranked open gaps.
@@ -95,7 +95,7 @@ shared route. The last three are for its review.
 | A live agent | | How |
 |---|---|---|
 | knows today's date | Free | `build_turn`, and `DeepSession` on the first message of a new day. Switch it off with `ContextSpec(current_date=False)` |
-| gets an attached table counted, and is told to read a file before asking for an account | Free | `with_totals` in the messages route (`agents/core/attachments.py`); the transcript keeps the message as it was sent |
+| gets an attached table counted, and answers what was asked before it offers a connection | Free | `with_totals` in the messages route (`agents/core/attachments.py`); the route records what was asked, and `RequestConnection` holds its card back once for it (`agents/core/connector_tools.py`). The transcript keeps the message as it was sent |
 | can ask, remember and search memory | Yours | the question and memory binders in `agents/core/` |
 | answers on the composer's tier and effort, changed mid-chat too | Yours | open on `UserPreferences`, `arm` the session in the route, and give `DeepSession` a `rebuild`. The app sends Medium until the person moves the dial |
 | reaches the tools the person connected | Yours | `agents/core/mcp_tools.py`; mounted, and named in the prompt, only when they connected a server |
@@ -153,6 +153,7 @@ stable: `models.py` cites gap 3.
 Runners-up:
 
 - **Eval tier 2.** Nightly, a weekly provider matrix, audit and content cases.
+- **One prompt for every tier.** The gate measures DeepSeek V4 Flash, so nothing says which rules the Heavy tier still needs, and audit and Content wording has no gate at all (a QA run is its only measure). First measurement: the brief with and without the required verifier (a median 76-second wait, 2026-12-10) on a Heavy model.
 - **A cache key for content.** Audit got one 2026-09-27.
 - **Tool spans at one choke point.** Five binders span today.
 - **Checkpoint deletion** when a project is deleted.
@@ -173,6 +174,7 @@ are relative to `backend/`.
 |---|---|---|
 | Lowest rung that works: one structured call, then a fixed workflow, then `create_agent`, then `deepagents` only for what it adds (sub-agents, scratch filesystem, planning). Say in the runner docstring which of those the agent spends, and re-justify when one is switched off. | `init_chat_model`, `create_agent` (1.x, semver-stable), `create_deep_agent` (0.x, pinned exactly) | review; each runner's docstring; [`backend/AGENTS.md`](../../backend/AGENTS.md), "Agent ports" |
 | **Build every session graph in one place.** The rung is chosen; the middleware is not. | `build_session_agent` / `build_deep_session_agent` | `tests/test_agent_assembly.py` (a graph built elsewhere fails; the audit ran a bare `create_agent` from 2026-08-16 to 09-27 with its `RunLimits` unenforced and no prompt caching, all tests green) |
+| Delegation is offered, never required, and an agent type is not a job title. The prompt says when a helper pays and leaves the call to the model: a forced hand-off makes two agents read the same source. A second agent type is for a different authority (tools that spend or publish, a gate held in code); a different screen or skill is a section and a tool set on the same agent. The one required delegation left is the insights verifier, kept until it is measured (runners-up, below). | `SPAWN_CAPABILITY`; `LoadTools` tool sets; the canvas flag (`CANVAS_PROTOCOL`) | `tests/test_spawn.py`, `tests/test_canvas_agent.py`; review, for the Home orchestrator's design |
 | A sub-agent exists to isolate context for a bounded side job. Name its tools; never let `deepagents` default them. The auto-added `general-purpose` sub-agent gets **every** parent tool unless one by that name is supplied. | `SubAgent` dicts with explicit `tools` | `test_agent_assembly.py::test_no_sub_agent_of_either_runner_carries_a_writer`; content: `test_sub_agents_never_get_the_writer_tools` |
 
 ### Tools
@@ -258,7 +260,7 @@ are relative to `backend/`.
 | A model that leaves the catalogue leaves a row behind. `RETIRED_MODELS` maps a replaced id to its successor, never a step up in price, and keeps the old model's own price and window, so a thread it served still reads what it cost; `resolve_engine_model` would otherwise send an unknown id to the provider default (a Heavy pick of Opus 5 would have run on Sonnet without a word). An OpenRouter slug whose only successor costs more gets none and keeps running as picked. | `tests/test_model_transport.py`; `tests/test_stream_translation.py` |
 | A model's request contract is data, not a check at a call site. `CLAUDE_BOUND_THINKING`: a forced `tool_choice` is a 400, so a typed answer after a tool loop goes through `agents/core/research.research_answer`, never a bare `ToolStrategy`; a thinking block replayed after an earlier turn changed is a 400 for newer accounts, so `resolve_chat_model` asks the API to drop it. `takes_temperature` drops the temperature the Claude 5 family and GPT-6 refuse while they reason. Classify a new model in both tables when it joins. | `tests/test_research_answer.py`; review |
 | A new model is a table migration: `PRICING`, `CONTEXT_WINDOW`, `MODEL_FALLBACK`, tiers, thinking, and a check of the LangChain profile and `deepagents` harness profiles for that id. | `tests/test_stream_translation.py` (`PRICING` and `CONTEXT_WINDOW` cover the same ids) |
-| Every harness component names the failure it compensates for, and is re-measured when the model changes. `planning=False` on insights is the worked example: two of five turns were checklist rewrites. | [`STYLE.md`](../../STYLE.md) (comments carry reasoning) |
+| Every harness component names the failure it compensates for, and is re-measured when the model changes. `planning=False` on insights is the worked example: two of five turns were checklist rewrites. A rule in a prompt does the same in its own sentence: when it applies and why. Capitals are emphasis, not a reason, and a model that reads the reason can tell when the rule does not apply. | [`STYLE.md`](../../STYLE.md) (comments carry reasoning); the prose diff of `make dump-prompts` |
 
 ### Middleware: what we mount and why
 
@@ -287,7 +289,7 @@ are relative to `backend/`.
 
 | Change | Do |
 |---|---|
-| Prompt | `make dump-prompts` and read the diff as prose (`prompts.yml`). Nothing volatile above the stable blocks. Replay the bundles that motivated it (`make session-replay`) on two providers, and run `make agent-eval` (`agent-eval.yml` runs it on the PR): FAIL does not merge; INCONCLUSIVE needs a line in the PR saying why it is acceptable |
+| Prompt | `make dump-prompts` and read the diff as prose (`prompts.yml`). Nothing volatile above the stable blocks. Replay the bundles that motivated it (`make session-replay`) on two providers, and run `make agent-eval` (`agent-eval.yml` runs it on the PR): FAIL does not merge; INCONCLUSIVE needs a line in the PR saying why it is acceptable. Taking a rule out is the same measured change as putting one in: run with and without it and compare pass rate and cost. The gate's baseline is one model, so on another tier (`make agent-eval ARGS="--provider … --model …"`) every verdict reads INCONCLUSIVE and the two runs are compared by hand |
 | Tool | Bound its output; errors carry a code and a next step; decide its activity card; keep writers off every sub-agent list; batch tool changes, since each one invalidates the cache |
 | Model or tier default | Update `PRICING`, `CONTEXT_WINDOW`, `MODEL_FALLBACK` and the tier map together, and add a `RETIRED_MODELS` row for any id the new one replaces. Classify it in `CLAUDE_BOUND_THINKING` and `takes_temperature`. Check the LangChain profile exists for that id, not just its window (langchain-anthropic 1.7.4 had none for `claude-sonnet-5-5`, which meant `max_tokens=4096` with thinking inside it), and any `deepagents` harness profile. Run the live web-search matrix. For an OpenRouter slug, price it at the model vendor's own endpoint (`/api/v1/models/<slug>/endpoints`), not the one price `/api/v1/models` shows, and read the vendor's changelog: a slug pins a build the vendor may already have retired |
 | Middleware | Change `session_middleware`, nowhere else. Re-measure `SUPERSTEPS_PER_MODEL_CALL` (`tests/test_deep_session.py`). Comment the failure it prevents |

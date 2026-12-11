@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import functools
 import json
 import logging
 import time
@@ -61,6 +62,7 @@ from agents.content.results import (
     SubmitPlanResult,
     SubmitPostResult,
 )
+from sqlalchemy.exc import OperationalError
 from sqlmodel import Session, select
 
 from agents.models import (
@@ -72,6 +74,7 @@ from agents.models import (
     image_model_for,
     video_model_for,
 )
+from agents.core.errors import safe_excerpt
 from agents.core.events import AgentEvent
 from agents.core.mcp_tools import APPROVAL_TIMEOUT
 from agents.core.memory_tools import build_memory_tools_lc
@@ -295,6 +298,56 @@ def _err(message: str) -> str:
     agents.
     """
     return json.dumps({"status": "error", "message": message})
+
+
+# A write that met a locked database is run again here, not by the model. The
+# desktop app's SQLite turns a second writer away at once, and each refusal
+# used to reach the model whole, statement and parameters, for it to call the
+# tool again: four saves in three sessions, a model round trip each
+# (2026-12-10).
+BUSY_RETRIES = 2
+BUSY_WAIT = 0.2
+# Only what can run twice for nothing: a read, or a writer that upserts one row
+# of Duct's own. Never a tool that spends (a picture, a clip) or that reaches a
+# scheduler: a second run there is a second bill or a second post.
+_RUNS_AGAIN = frozenset({"submit_post_draft", "submit_assessment"})
+
+# The last thing the agent reads before it replies. The prompt says the same
+# 200 lines up, and a QA run answered "new post" with the whole post again, its
+# score and six ways to change it (2026-12-11).
+_REPLY_AFTER_REVIEW = (
+    "Now reply in four lines at most, no headings. The post and this review are on the screen "
+    "beside the chat, so repeat neither, and offer one change at most."
+)
+
+
+class _DatabaseBusy(Exception):
+    """A tool's database work was turned away; ``_again_when_busy`` reruns it."""
+
+
+def _failed(tool: str, exc: Exception) -> str:
+    """A tool's last-resort error, as the model may read it: what failed and a
+    short, scrubbed reason, never the exception whole (the log has that)."""
+    busy = isinstance(exc, OperationalError) and "locked" in str(exc).lower()
+    if busy and (tool in _RUNS_AGAIN or tool.startswith("fetch_")):
+        raise _DatabaseBusy(tool) from exc
+    if busy:
+        return _err(f"{tool} could not save because the database was busy. Call it again as it was.")
+    return _err(f"{tool} failed: {safe_excerpt(exc)}")
+
+
+def _again_when_busy(fn):
+    """``fn``, run again when its database work was turned away."""
+    @functools.wraps(fn)
+    async def run(*args, **kwargs):
+        for attempt in range(BUSY_RETRIES + 1):
+            try:
+                return await fn(*args, **kwargs)
+            except _DatabaseBusy as busy:
+                if attempt == BUSY_RETRIES:
+                    return _err(f"{busy} could not save because the database was busy. Call it again as it was.")
+                await asyncio.sleep(BUSY_WAIT * (attempt + 1))
+    return run
 
 
 def _figures_nobody_gave(session: ContentSession, words: str, before: str) -> tuple[list[str], str | None]:
@@ -1292,7 +1345,7 @@ def build_content_tools_lc(
             ))
         except Exception as exc:
             logger.exception("submit_plan failed")
-            return _err(f"submit_plan failed: {exc}")
+            return _failed("submit_plan", exc)
 
     # Why a day keeps what it has, in words the agent relays.
     _REFUSED = {
@@ -1424,7 +1477,7 @@ def build_content_tools_lc(
             })
         except Exception as exc:
             logger.exception("revise_plan_days failed")
-            return _err(f"revise_plan_days failed: {exc}")
+            return _failed("revise_plan_days", exc)
 
     async def _push_queued_edit(db: Session, post: ContentPost) -> str | None:
         """A rewrite of a post a scheduler is holding reaches the scheduler
@@ -1679,7 +1732,7 @@ def build_content_tools_lc(
                 ))
         except Exception as exc:
             logger.exception("submit_post_draft failed")
-            return _err(f"submit_post_draft failed: {exc}")
+            return _failed("submit_post_draft", exc)
 
     async def edit_slide(slide_id: str, patch: dict) -> str:
         try:
@@ -1754,7 +1807,7 @@ def build_content_tools_lc(
                 ))
         except Exception as exc:
             logger.exception("edit_slide failed")
-            return _err(f"edit_slide failed: {exc}")
+            return _failed("edit_slide", exc)
 
     async def restore_slide(slide_id: str, back: int = 1) -> str:
         try:
@@ -1790,7 +1843,7 @@ def build_content_tools_lc(
                 ))
         except Exception as exc:
             logger.exception("restore_slide failed")
-            return _err(f"restore_slide failed: {exc}")
+            return _failed("restore_slide", exc)
 
     # ----------------------- Readers -----------------------
 
@@ -1824,7 +1877,7 @@ def build_content_tools_lc(
                 return _ok(payload)
         except Exception as exc:
             logger.exception("fetch_brand_context failed")
-            return _err(f"fetch_brand_context failed: {exc}")
+            return _failed("fetch_brand_context", exc)
 
     async def fetch_topic_bank() -> str:
         try:
@@ -1851,7 +1904,7 @@ def build_content_tools_lc(
                 return _ok({"by_pillar": bank})
         except Exception as exc:
             logger.exception("fetch_topic_bank failed")
-            return _err(f"fetch_topic_bank failed: {exc}")
+            return _failed("fetch_topic_bank", exc)
 
     async def fetch_format_library(media: str = "", channel: str = "") -> str:
         # Built-ins from disk plus the project's own rows, one shape, filtered
@@ -1887,7 +1940,7 @@ def build_content_tools_lc(
             })
         except Exception as exc:
             logger.exception("fetch_format_library failed")
-            return _err(f"fetch_format_library failed: {exc}")
+            return _failed("fetch_format_library", exc)
 
     async def fetch_avatar_library() -> str:
         try:
@@ -1907,7 +1960,7 @@ def build_content_tools_lc(
                 })
         except Exception as exc:
             logger.exception("fetch_avatar_library failed")
-            return _err(f"fetch_avatar_library failed: {exc}")
+            return _failed("fetch_avatar_library", exc)
 
     async def fetch_content_history(limit: int = 30) -> str:
         try:
@@ -1939,7 +1992,7 @@ def build_content_tools_lc(
                 })
         except Exception as exc:
             logger.exception("fetch_content_history failed")
-            return _err(f"fetch_content_history failed: {exc}")
+            return _failed("fetch_content_history", exc)
 
     async def fetch_content_analytics(days: int = 30) -> str:
         """Published posts' numbers for the whole project, split the way a
@@ -2007,7 +2060,7 @@ def build_content_tools_lc(
             })
         except Exception as exc:
             logger.exception("fetch_content_analytics failed")
-            return _err(f"fetch_content_analytics failed: {exc}")
+            return _failed("fetch_content_analytics", exc)
 
     async def fetch_discovered_references(min_play_count: int = 10000, limit: int = 30) -> str:
         try:
@@ -2048,7 +2101,7 @@ def build_content_tools_lc(
                 return _ok({"references": items, "count": len(items)})
         except Exception as exc:
             logger.exception("fetch_discovered_references failed")
-            return _err(f"fetch_discovered_references failed: {exc}")
+            return _failed("fetch_discovered_references", exc)
 
     async def fetch_content_assets(asset_type: str = "", axis: str = "", subtype: str = "", limit: int = 50) -> str:
         try:
@@ -2091,7 +2144,7 @@ def build_content_tools_lc(
             return _ok({"assets": assets, "truncated": truncated, "limit": limit})
         except Exception as exc:
             logger.exception("fetch_content_assets failed")
-            return _err(f"fetch_content_assets failed: {exc}")
+            return _failed("fetch_content_assets", exc)
 
     # ----------------------- Image generation (Phase 4b) -----------------------
 
@@ -2719,7 +2772,7 @@ def build_content_tools_lc(
             raise
         except Exception as exc:
             logger.exception("publish_post failed")
-            return _err(f"publish_post failed: {exc}")
+            return _failed("publish_post", exc)
 
     async def mark_posted(post_id: str, url: str | None = None) -> str:
         try:
@@ -2751,7 +2804,7 @@ def build_content_tools_lc(
                 return _ok_model(MarkPostedResult(post_id=str(post.id), status=post.status))
         except Exception as exc:
             logger.exception("mark_posted failed")
-            return _err(f"mark_posted failed: {exc}")
+            return _failed("mark_posted", exc)
 
     async def log_metrics(post_id: str) -> str:
         try:
@@ -2798,7 +2851,7 @@ def build_content_tools_lc(
                 ))
         except Exception as exc:
             logger.exception("log_metrics failed")
-            return _err(f"log_metrics failed: {exc}")
+            return _failed("log_metrics", exc)
 
     async def submit_assessment(
         markers: list,
@@ -2858,6 +2911,7 @@ def build_content_tools_lc(
                     "payload":    _build_post_payload(row, db),
                 })
                 weakest = sorted(result.markers, key=lambda m: m.score)[:2]
+                verdict = draft_verdict(result) if checking else None
                 return _ok({
                     "status":        "ok",
                     "post_id":       str(row.id),
@@ -2879,13 +2933,14 @@ def build_content_tools_lc(
                     "panel_check":   result.panel_check.model_dump(mode="json") if result.panel_check else None,
                     # What a draft check does next: revise once when this says
                     # so, putting better_opening on slide 1 if there is one.
-                    **({"draft_check": draft_verdict(result)} if checking else {}),
+                    **({"draft_check": verdict} if verdict else {}),
+                    **({} if verdict and verdict["revise"] else {"reply": _REPLY_AFTER_REVIEW}),
                 })
         except ValidationError as exc:
             return _err(f"markers are invalid — fix and call again:\n{exc}")
         except Exception as exc:
             logger.exception("submit_assessment failed")
-            return _err(f"submit_assessment failed: {exc}")
+            return _failed("submit_assessment", exc)
 
     async def render_slide(slide_id: str) -> str | list[dict]:
         try:
@@ -2959,7 +3014,7 @@ def build_content_tools_lc(
             )
         except Exception as exc:
             logger.exception("render_slide failed")
-            return _err(f"render_slide failed: {exc}")
+            return _failed("render_slide", exc)
 
     async def see_opening() -> str | list[dict]:
         """The current video post's first two seconds as stills, sampled by the
@@ -3005,7 +3060,7 @@ def build_content_tools_lc(
             )
         except Exception as exc:
             logger.exception("see_opening failed")
-            return _err(f"see_opening failed: {exc}")
+            return _failed("see_opening", exc)
 
     async def _sample_opening(post_id: UUID) -> list[str] | str:
         """The browser's stills of the post's cut, or the error to return."""
@@ -3067,7 +3122,7 @@ def build_content_tools_lc(
             })
         except Exception as exc:
             logger.exception("fetch_panel_posts failed")
-            return _err(f"fetch_panel_posts failed: {exc}")
+            return _failed("fetch_panel_posts", exc)
 
     async def fetch_post(post_dir_slug: str = "", post_id: str = "") -> str:
         try:
@@ -3124,7 +3179,7 @@ def build_content_tools_lc(
                 })
         except Exception as exc:
             logger.exception("fetch_post failed")
-            return _err(f"fetch_post failed: {exc}")
+            return _failed("fetch_post", exc)
 
     async def fetch_slide_context(slide_id: str) -> str:
         try:
@@ -3177,7 +3232,7 @@ def build_content_tools_lc(
                 })
         except Exception as exc:
             logger.exception("fetch_slide_context failed")
-            return _err(f"fetch_slide_context failed: {exc}")
+            return _failed("fetch_slide_context", exc)
 
     # Memory is cross-agent: the content agent remembers the same project the
     # audit agent does, through the same tools in agents/core.
@@ -3194,7 +3249,7 @@ def build_content_tools_lc(
 
     def _bind(fn, name: ContentTool, description: str, args_schema=None) -> StructuredTool:
         return StructuredTool.from_function(
-            coroutine=fn,
+            coroutine=_again_when_busy(fn),
             name=name.value,
             description=description,
             args_schema=args_schema,

@@ -5110,6 +5110,19 @@ export const SCENES = [
     render: () => <DesignSlideScene />,
   },
   {
+    id: "post-before-the-draft",
+    state: "waiting on the topic question · drafting",
+    group: "PostViewport",
+    title: "The pane before any draft",
+    note: "A new post nobody named opens on one question in the chat. Until it is answered nothing is being written, so the pane says what it waits on; once the writing starts the same box shows the spinner and its hints, and nothing moves.",
+    render: () => (
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="h-96 overflow-hidden rounded-xl border border-border"><PostViewport payload={null} channel="linkedin" asking /></div>
+        <div className="h-96 overflow-hidden rounded-xl border border-border"><PostViewport payload={null} channel="linkedin" /></div>
+      </div>
+    ),
+  },
+  {
     id: "post-progress",
     state: "mid-build, an earlier cover version · every slide ready",
     group: "PostViewport",

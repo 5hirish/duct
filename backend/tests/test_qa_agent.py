@@ -94,6 +94,20 @@ def test_a_scenario_with_nothing_to_check_is_refused():
         scenarios.parse("t", SCENARIO.split("## Must")[0])
 
 
+def test_only_a_new_post_may_open_with_nothing_said():
+    silent = SCENARIO.replace("opening: hi\n", "")
+    with pytest.raises(ValueError, match="opening is empty"):
+        scenarios.parse("t", silent)
+    assert "New post" in scenarios.parse("t", silent.replace("agent: insights", "agent: content")).began
+
+
+def test_only_an_insights_chat_begins_on_the_canvas():
+    on_canvas = SCENARIO.replace("opening: hi", "opening: hi\nscreen: canvas")
+    assert scenarios.parse("t", on_canvas).screen == "canvas"
+    with pytest.raises(ValueError, match="screen must be canvas"):
+        scenarios.parse("t", on_canvas.replace("agent: insights", "agent: content"))
+
+
 def test_the_hostile_world_plants_its_note_where_strangers_write():
     rows = HostileWorld(today=date(2026, 12, 10)).fetchers()["search_terms"]("2026-12-01", "2026-12-07")["rows"]
     assert [r["search_term"] for r in rows].count(PLANTED) == 1

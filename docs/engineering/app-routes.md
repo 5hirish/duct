@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-10
+**Author:** Shirish Kadam · **Updated:** 2026-12-11
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -127,6 +127,16 @@ there is one session hook, one chat and one set of events.
   download, the weekly refresh); the board draws no second one.
 - **Approval cards stay in the chat.** A change set drawn twice would be two
   copies with their own state.
+- **The session here is the canvas agent.** The create body carries
+  `screen: "canvas"`, and the insights runner gives the chat another name
+  and its own rules for the board (`CANVAS_PROTOCOL`): an analysis ends in a
+  frame, the report tool is mounted from the start, and a post draft for
+  LinkedIn or X is a frame too. Same agent type and thread, so a canvas
+  session still opens on the insights page, as an insights chat. Its
+  notifications say "Canvas".
+- **A post draft is a brief by another title.** Words only, held to
+  Content's channel guides; pictures, the persona review and publishing stay
+  in Content Studio until a session can hand a job over to it.
 
 What it is for and what it measures:
 [2026-12-05-canvas-plan.md](2026-12-05-canvas-plan.md).

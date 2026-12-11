@@ -213,7 +213,11 @@ class AutonomousInsightsRunner:
         verify_provider: Provider | None = None,
         verify_model: ModelName | str | None = None,
         verify_api_key: str = "",
+        canvas: bool = False,
     ) -> None:
+        # A chat on /canvas: the canvas agent, in its prompt only
+        # (``CANVAS_PROTOCOL``). Same tools, same events, same thread.
+        self._canvas = canvas
         self.provider = provider
         self.model = model
         self._api_key = api_key
@@ -499,6 +503,10 @@ class AutonomousInsightsRunner:
         deferred: tuple[str, ...] = ()
         own_middleware: list[Any] = []
         if chat:
+            # On the canvas a report is the common turn, not a rare one: a
+            # frame is where an analysis ends, so BuildReport stays mounted.
+            if self._canvas:
+                toolsets.pop(TOOLSET_REPORT)
             load_tools, hide_unloaded = deferred_tools(
                 {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()},
                 log_prefix="insights-v1",
@@ -561,6 +569,7 @@ class AutonomousInsightsRunner:
             deliverable=deliverable,
             sized=chat,
             deferred=deferred,
+            canvas=self._canvas,
         )
         if on_system_prompt is not None:
             on_system_prompt(prompt_text)
@@ -742,6 +751,7 @@ class AutonomousInsightsRunner:
             data_sources=data_sources,
             artifact_format=artifact_format,
             autonomy=autonomy,
+            chat=True,
         )
         # A reopened chat comes back with its folders (#603). An opening with
         # no words is no turn at all, so then the first message says it.

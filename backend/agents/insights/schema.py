@@ -166,6 +166,10 @@ class SynthesisSchema(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+# The value of ``InsightsRequest.screen`` the app sends from /canvas.
+SCREEN_CANVAS = "canvas"
+
+
 class InsightsRequest(BaseModel):
     """Body of ``POST /api/agents/insights/sessions``.
 
@@ -200,6 +204,12 @@ class InsightsRequest(BaseModel):
     # False = "don't remember this session": no memory digest is injected, the
     # memory tools are not mounted, and nothing is consolidated on close.
     remember: bool = True
+
+    # Where the session is on screen. "canvas" makes it the canvas agent
+    # (prompts/autonomous.CANVAS_PROTOCOL); anything else is the insights
+    # workspace. Per request and never stored: a thread started on the canvas
+    # and reopened on the insights page is an insights chat there.
+    screen: str = Field(default="", max_length=32)
 
 
 @dataclass(kw_only=True)

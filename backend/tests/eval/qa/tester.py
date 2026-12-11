@@ -124,7 +124,7 @@ def next_turn(
 
     _, events = chat_state(conversation)
     dropped = f" and dropped in {', '.join(scenario.files)}" if scenario.files else ""
-    screen = [f"You opened with: {scenario.opening}{dropped}", *_screen(events, notes), *_work(conversation)]
+    screen = [f"You opened with: {scenario.began}{dropped}", *_screen(events, notes), *_work(conversation)]
     if cards:
         screen.append("CARDS WAITING FOR YOU:\n" + "\n".join(c.shown() for c in cards))
     ask = "You have to go now. Did you get what you came for? (stop)" if last else "What do you do next?"

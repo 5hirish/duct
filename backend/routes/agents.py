@@ -46,7 +46,7 @@ from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
-from agents.core.session import close_session, get_session, live_session_count
+from agents.core.session import Asked, close_session, get_session, live_session_count
 from agents.content.persistence import (
     SEGMENT_FIELD,
     ConversationRecorder,
@@ -59,7 +59,7 @@ from agents.content.persistence import (
 )
 from agents.content.schema import DraftPostRequest, PlanRequest
 from agents.content.v1.runner import create_draft_session, create_plan_session
-from agents.insights.schema import InsightsRequest, create_insights_session
+from agents.insights.schema import SCREEN_CANVAS, InsightsRequest, create_insights_session
 from agents.insights.setup import (
     InsightsSetupError,
     data_sources_block as insights_data_sources,
@@ -109,8 +109,9 @@ logger = logging.getLogger(__name__)
 _ONBOARDING_SOURCES_NOTE = (
     "<onboarding>\nThis is the user's first audit and the project was just drafted "
     "from the crawl. After FinalizeAuditReport, call ListDataSources; if Search Console "
-    "(`gsc`) is not connected, call RequestConnection for it with a reason tied to one "
-    "finding in this report that click and impression data would confirm.\n</onboarding>"
+    "(`gsc`) is not connected, offer it in one sentence of your closing words, tied to one "
+    "finding in this report that click and impression data would confirm, and say they can "
+    "answer yes. Call RequestConnection only when they do.\n</onboarding>"
 )
 
 router = APIRouter(tags=["agents"])
@@ -729,7 +730,7 @@ async def send_message(
     # What Duct counts in a file they attached, for the model and not the
     # transcript. Off the event loop: a large table is a second of work.
     content = await asyncio.to_thread(with_totals, msg.content)
-    session.file_to_answer = content is not msg.content
+    session.asked = (session.asked or Asked()).after(_message_text(msg.content), has_file=content is not msg.content)
 
     # Ground each follow-up in the session's current artifact so edits act on the
     # persisted state, not just the SDK process's (prunable) memory.
@@ -770,10 +771,48 @@ async def send_message(
     busy = bool(pending) or getattr(session, "turn_active", False)
     steer_queue = getattr(session, "steer_queue", None)
     if busy and steer_queue is not None:
+        # The message first: the skip below resumes the run, and its next
+        # model call then reads the tool's "skipped" with this beside it.
         await steer_queue.put(item)
-        return {"status": "queued", "type": "chat", "delivery": "steer"}
+        skipped = await _skip_connection_cards(session, pending, recorder)
+        return {"status": "queued", "type": "chat", "delivery": "steer", **skipped}
+    # No steering: the parked turn ends on the skip, and this starts the next.
+    skipped = await _skip_connection_cards(session, pending, recorder)
     await session.chat_queue.put(item)  # type: ignore[attr-defined]
-    return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn"}
+    return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn", **skipped}
+
+
+# What the client sends when a person passes on a card (app/src/lib/insightsEvents.js).
+_SKIPPED = {"skipped": True}
+
+
+async def _skip_connection_cards(session: Any, pending: dict, recorder: Any) -> dict:
+    """Pass on every connection card a session is parked on, for a person who
+    typed instead of clicking. ``{"skipped": [...]}`` when any was, else ``{}``.
+
+    A card waits ten minutes for its click (``CONNECT_TIMEOUT``), and a message
+    typed meanwhile used to wait with it: a founder asked which fix came first
+    and her question sat behind an offer to connect Search Console
+    (2026-12-10). Typing is an answer to the offer. Only this card: a
+    question or an account pick is what the run needs, and stays.
+    """
+    cards: list[str] = []
+    for interrupt_id, pause in list(pending.items()):
+        if str(pause.get("event")) != AgentEvent.CONNECTION_REQUIRED:
+            continue
+        pending.pop(interrupt_id, None)
+        await session.chat_queue.put({"resume": {interrupt_id: dict(_SKIPPED)}})
+        cards.append(interrupt_id)
+    # The in-process bridge (the audit): one card at a time, resolved in place.
+    parked = getattr(session, "parked_on", None) or {}
+    waiting = getattr(session, "answer_future", None)
+    if str(parked.get("event")) == AgentEvent.CONNECTION_REQUIRED and waiting is not None and not waiting.done():
+        waiting.set_result(dict(_SKIPPED))
+        cards.append(str(parked.get("connector_id") or ""))
+    if recorder is not None:
+        for _ in cards:
+            await recorder.record_answer(dict(_SKIPPED))
+    return {"skipped": cards} if cards else {}
 
 
 def _refresh_folders(session: Any, content: str | list) -> str | list:
@@ -929,7 +968,7 @@ def _refresh_autonomy(session: Any, content: str | list) -> str | list:
     if project_id is None or not current:
         return content
     try:
-        from agents.insights.prompts.autonomous import AUTONOMY_POSTURE
+        from agents.insights.prompts.autonomous import autonomy_posture
         from service.execution.policy import effective_autonomy
 
         level = effective_autonomy(
@@ -942,7 +981,7 @@ def _refresh_autonomy(session: Any, content: str | list) -> str | list:
         return content
     session.autonomy = level
     logger.info("agents: session %s autonomy %s → %s", session.session_id, current, level)
-    posture = AUTONOMY_POSTURE.get(level, "")
+    posture = autonomy_posture(level, chat=True)
     return _prepend_context(content, xml_block("autonomy", posture)) if posture else content
 
 
@@ -1502,6 +1541,10 @@ def _create_audit_session_with_conversation(agent_type: str, session_id: str, bo
     artifacts, and the linkage lives on artifacts.conversation_id instead.
     Best-effort throughout: a DB failure means the audit runs without history."""
     session = create_audit_session(session_id, agent_type)
+    # The report is what an audit is asked for, so a connection is offered in
+    # a sentence under it and the card waits for a yes
+    # (agents/core/connector_tools.py).
+    session.asked = Asked(offer_in_words=True)
     try:
         project_id = _as_uuid(body.get("project_id"))
     except Exception:
@@ -1550,6 +1593,10 @@ def _create_insights_session_with_conversation(agent_type: str, session_id: str,
     ``artifacts.conversation_id``.
     """
     session = create_insights_session(session_id, agent_type)
+    # An opening prompt is a question like any message, so a connection card
+    # waits behind its answer too (agents/core/connector_tools.py).
+    if prompt := str(body.get("prompt") or "").strip():
+        session.asked = Asked(words=prompt)
     try:
         project_id = _as_uuid(body.get("project_id"))
     except Exception:
@@ -2139,6 +2186,7 @@ async def _start_insights(
         verify_provider=run.verify_provider,
         verify_model=run.verify_model,
         verify_api_key=run.verify_api_key,
+        canvas=req.screen == SCREEN_CANVAS,
     )
 
     async def pipeline() -> None:

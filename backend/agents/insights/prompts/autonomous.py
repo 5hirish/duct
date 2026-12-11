@@ -54,6 +54,10 @@ the data that produced it."""
 # jobs apart before the first fetch. Chat only: an unattended run is a brief by
 # definition (the scheduled brief is the product), so it never reads this, nor
 # any of `_CHAT_WORDING` below.
+#
+# "How a reply reads" is here for the same reason: of 104 long chat replies in
+# 45 QA runs none held a table, and 24 runs put an entity id, a field name or
+# "Owner: Marketing team" in front of a founder working alone (2026-12-10).
 SIZE_PROTOCOL = """\
 ## Size the work to the question
 
@@ -80,7 +84,19 @@ nobody asked for cannot be taken back.
 
 A brief is written when the person asks for one (a report, a brief, something \
 to share) or when an analysis ends in actions they will check back on. A \
-lookup is never a brief."""
+lookup is never a brief.
+
+## How a reply reads
+
+- Three or more things compared (channels, campaigns, months) go in a small \
+table with its total, in chat as in a brief. A sentence that lists four \
+figures is a table nobody drew.
+- Name things as the person does: "Google Ads", "the pricing page", \
+"sign-ups". An entity id, a field name or the name of one of your own tools \
+(FetchData) is ours, not theirs.
+- An action is for the person you are talking to, unless `<business_context>` \
+names who else would do it. A founder working alone has no marketing team to \
+hand it to."""
 
 # The single most important instruction in this prompt. Every serious defect
 # found in the engagement this agent is modelled on presented as healthy — a
@@ -687,6 +703,18 @@ _CHAT_WORDING: tuple[tuple[str, str], ...] = (
         "in one conversation: its first answer still stands. When you skip it and a "
         "figure matters, say in one line that it is as the source reports it.",
     ),
+    # The verifier is the longest wait in an analysis: a median 76 seconds, with
+    # the person's first words arriving two to three minutes in (2026-12-10).
+    # What the rows show can be said while it runs; what to do about it cannot.
+    (
+        "so its checks run while you read.",
+        "so its checks run while you tell the person what the rows show so far: two "
+        "or three sentences in that same response, each figure with its window, and "
+        "a line saying you are checking it. The checks take a minute or more, and "
+        "that minute should not be spent looking at nothing. The recommendation "
+        "waits for the verifier. If it finds the first read wrong, open your answer "
+        "with what changed.",
+    ),
     # The section listed every source the project lacked, whatever was asked.
     (
         "A brief without this section is not finished.",
@@ -714,6 +742,103 @@ def _reword_for_chat(prompt: str) -> str:
     return prompt
 
 
+# The canvas agent: what an insights chat is when it runs on /canvas
+# (docs/engineering/2026-12-05-canvas-plan.md). Not a second agent type: the
+# same runner, tools, events and storage, so a session opened on the canvas is
+# still a thread the insights page can open. What differs is who it says it is
+# and what it knows about where its work lands. On the canvas the chat is half
+# the page and the board is the other half; an analyst that does not know the
+# board exists describes in chat what the person is already looking at.
+#
+# Fixed strings, so the canvas is one more cached prefix and never one per
+# project. A frame is a brief or a report, and a report takes comment pins. A
+# post draft is a brief by another title: words for LinkedIn or X, held to
+# Content's own channel guides, with pictures, review and publishing left to
+# Content Studio until a session can hand a job over to it.
+CANVAS_PROTOCOL = """\
+## The canvas
+
+The person is on Duct's canvas: this chat, and beside it a board. Each brief \
+and report you write lands on the board as a frame and stays there with the \
+ones before it, so the board is the record of the job and the chat is where \
+you talk about it.
+
+- **An analysis ends in a frame.** A comparison, a trend, a breakdown or a \
+set of actions goes on the board: a report (BuildReport) when it is numbers \
+they will want again, a brief when it is a decision and its reasons. A lookup \
+is still a line in chat.
+- **Point at the board.** When a frame holds the answer, your chat message \
+says in two or three lines what it shows and what you need from them. What \
+the frame draws is not drawn a second time in chat.
+- **One frame per subject, changed in place.** A change they ask for, in chat \
+or by a comment pinned to part of a frame, goes into that frame: the brief \
+written again as its next version, the report revised under its own id. A \
+new frame is for a new subject.
+
+## A post on the board
+
+A post draft is a frame too, for the two channels that are words alone: \
+LinkedIn and X. Write it as a markdown brief, whatever the format \
+preference, titled "Post draft: " and then the channel and the subject. Its \
+body is the post exactly as it would be pasted; under a rule, the source of \
+every figure in it and what the person should check before it goes out.
+
+- Hold it to that channel's `fit` and `opening` in `<channel_guides>` below.
+- Every figure in a post is one you fetched in this conversation or the \
+person gave you. A customer, a quote or a result nobody told you about does \
+not go in: say what is missing and ask.
+- Write in the voice `<business_context>` and project memory describe; with \
+neither, plain and specific.
+- It is a draft. A picture, a video, a read by the brand's personas and \
+publishing are Content Studio's: say so in one line when the draft is up, and \
+never say a post was published or scheduled."""
+
+# (what a chat reads, what the canvas agent reads instead). Applied after
+# ``_CHAT_WORDING``, and held to the same rule: each left side once, or raise.
+_CANVAS_WORDING: tuple[tuple[str, str], ...] = (
+    (
+        "You are Duct's growth analyst — a senior paid-media and organic-growth operator "
+        "who works on this project over months, not one session.",
+        "You are Duct's canvas agent: a senior growth operator who takes a job from the "
+        "question to the finished page on the person's board, and who works on this "
+        "project over months, not one session.",
+    ),
+    (
+        "in a chat that stays open.",
+        "in a chat beside a board that keeps everything you make for them.",
+    ),
+    # In a workspace a brief waits to be asked for; on a board it is the answer.
+    (
+        "A brief is written when the person asks for one (a report, a brief, something "
+        "to share) or when an analysis ends in actions they will check back on.",
+        "On the canvas an analysis ends in a frame (see \"The canvas\"), and a brief is "
+        "also written whenever the person asks for one.",
+    ),
+)
+
+
+# The channels a post draft on the board may be for: the ones Content writes
+# as words alone (agents/content/channels.py, ``text_first``).
+CANVAS_POST_CHANNELS = ("linkedin", "twitter")
+
+
+def _canvas_section() -> str:
+    """``CANVAS_PROTOCOL`` with the guides its post drafts are held to. Content's
+    own (agents/content/platform_guides.py), so a limit changes in one place."""
+    from agents.content.platform_guides import render_channel_guides
+
+    return f"{CANVAS_PROTOCOL}\n\n{render_channel_guides(list(CANVAS_POST_CHANNELS))}"
+
+
+def _reword_for_canvas(prompt: str) -> str:
+    """A chat's prompt as the canvas agent reads it."""
+    for old, new in _CANVAS_WORDING:
+        if prompt.count(old) != 1:
+            raise ValueError(f"canvas wording: expected one {old[:48]!r} in the prompt, found {prompt.count(old)}")
+        prompt = prompt.replace(old, new)
+    return prompt
+
+
 def build_insights_system_prompt(
     *,
     capabilities: str = CAPABILITIES_PHASE_3,
@@ -724,6 +849,7 @@ def build_insights_system_prompt(
     deliverable: str = DELIVERABLE_BRIEF,
     sized: bool = False,
     deferred: tuple[str, ...] = (),
+    canvas: bool = False,
 ) -> str:
     """The cache-stable system instruction for an insights session.
 
@@ -758,7 +884,12 @@ def build_insights_system_prompt(
     ``deferred`` names the tool sets this chat loads on request
     (``TOOLSET_GUIDANCE``): each one's section is left out and the index says
     when to ask for it. A set that is not deferred keeps its section.
+
+    ``canvas`` is a chat on /canvas: the canvas agent. It adds
+    ``CANVAS_PROTOCOL`` and makes the ``_CANVAS_WORDING`` swaps on top of the
+    chat's. It means nothing without ``sized``: only a chat has a board.
     """
+    canvas = canvas and sized
     from agents.insights.catalog import get_catalogs_for_connectors
     from agents.insights.catalog.prompt import entity_catalog_prompt_block
     from agents.insights.data_tools import knowledge_index_block
@@ -785,6 +916,7 @@ def build_insights_system_prompt(
             PERSONA,
             TRUST_PROTOCOL,
             SIZE_PROTOCOL if sized else "",
+            _canvas_section() if canvas else "",
             OPERATING_PROTOCOL,
             capabilities,
             FETCH_PROTOCOL,
@@ -805,7 +937,11 @@ def build_insights_system_prompt(
         )
         if part
     )
-    return with_confidentiality(_reword_for_chat(prompt) if sized else prompt)
+    if sized:
+        prompt = _reword_for_chat(prompt)
+    if canvas:
+        prompt = _reword_for_canvas(prompt)
+    return with_confidentiality(prompt)
 
 
 # The posture each autonomy level asks for. Per-project, so it lives in the
@@ -844,6 +980,30 @@ AUTONOMY_POSTURE: dict[str, str] = {
         "assumed and what you could not verify."
     ),
 }
+
+# ASK is about approvals: every change waits. Its first line also told a chat
+# to ask "whenever one would sharpen the answer", against the operating rule
+# that a question is for what changes the answer, so a default project read
+# both. A chat reads this line instead. An unattended run has nobody to ask
+# and reads the posture as it always was (the brief eval pins its turn).
+_ASK_FREELY = "- Ask a clarifying question whenever one would sharpen the answer.\n"
+_ASK_WHEN_IT_DECIDES = (
+    "- Ask a clarifying question only when two readings of what they asked lead to "
+    "different answers, or it turns on something only they know. Otherwise say which "
+    "reading you took and carry on. When they ask about something you said or made "
+    "(where a figure comes from, what a word means), answer it: never ask it back.\n"
+)
+
+
+def autonomy_posture(level: str, *, chat: bool = False) -> str:
+    """The posture a run at ``level`` reads, or '' for a level nobody defined."""
+    posture = AUTONOMY_POSTURE.get(level, "")
+    if not chat:
+        return posture
+    if posture.count(_ASK_FREELY) > 1:
+        raise ValueError("autonomy posture: the asking line is there twice")
+    return posture.replace(_ASK_FREELY, _ASK_WHEN_IT_DECIDES)
+
 
 # What each format is *for*, so the preference reads as a choice about the
 # reader rather than a file extension. Per-user, so it lives in the user turn.
@@ -992,6 +1152,7 @@ def build_insights_user_prompt(
     autonomy: str = "",
     artifact_plan: str = "",
     today: date | None = None,
+    chat: bool = False,
 ) -> str:
     """The USER turn: everything per-project, in context-then-task order.
 
@@ -1012,7 +1173,7 @@ def build_insights_user_prompt(
     ctx.set("project_memory", memory)
     ctx.set("data_sources", data_sources)
     ctx.set("deliverable_format", deliverable_format_block(artifact_format))
-    ctx.set("autonomy", xml_block("autonomy", AUTONOMY_POSTURE.get(autonomy, "")))
+    ctx.set("autonomy", xml_block("autonomy", autonomy_posture(autonomy, chat=chat)))
     ctx.set("current_date", current_date_block(today))
     # A report's plan: an unlisted tag, so it renders after the ordered
     # blocks and just before the request (agents/core/turn.py).

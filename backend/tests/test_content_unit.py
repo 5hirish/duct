@@ -100,6 +100,39 @@ def test_content_tools_bind_and_expose_writer_tools():
     assert names == {t.value for t in ContentTool}
 
 
+async def test_a_locked_database_is_tried_again_and_never_quoted(monkeypatch):
+    """The desktop's SQLite turns a second writer away. The model used to be
+    handed the statement with its parameters and left to call again."""
+    import json
+
+    from sqlalchemy.exc import OperationalError
+
+    from agents.content import tools as content_tools
+
+    locked = OperationalError("INSERT INTO content_posts (caption) VALUES (?)", ("their words",), Exception("database is locked"))
+    opened: list[int] = []
+
+    def turned_away():
+        opened.append(1)
+        raise locked
+
+    monkeypatch.setattr(content_tools, "BUSY_WAIT", 0)
+    monkeypatch.setattr(content_tools, "_open_db", turned_away)
+    session = make_session("t", uuid4(), "draft_post")
+    history = {t.name: t for t in build_content_tools_lc(session.project_id, _noop, session)}["fetch_content_history"]
+
+    said = json.loads(await history.ainvoke({}))
+
+    assert len(opened) == content_tools.BUSY_RETRIES + 1
+    assert said["status"] == "error" and "busy" in said["message"]
+    assert "INSERT" not in said["message"] and "their words" not in said["message"]
+    # A tool that spends or posts is never run twice for the person: it says so and stops.
+    assert "busy" in json.loads(content_tools._failed("publish_post", locked))["message"]
+    # Anything else keeps a short reason, without the address it came from.
+    other = json.loads(content_tools._failed("fetch_post", RuntimeError("refused by https://example.com/v1?key=abc")))
+    assert other["message"] == "fetch_post failed: refused by <url>"
+
+
 def test_unremembered_session_binds_no_memory_tools():
     """"Don't remember this" is enforced by absence, not by instruction."""
     session = make_session("t", uuid4(), "plan_month")
