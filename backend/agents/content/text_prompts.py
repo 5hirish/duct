@@ -317,9 +317,10 @@ Now:
    choose from: the strongest leads, the other two go to the check. Emit it
    inside <duct_artifact>{{ "type": "post", "post_type": "text", ... }}</duct_artifact>,
    then call submit_post_draft, then run the DRAFT CHECK.
-5. In chat, briefly: the angle you chose and why, the source you anchored it
-   on (with its link), the score and the first line the audience picked. Then
-   ask what to change.
+5. In chat, four lines at most and no headings: the angle you chose and why,
+   the source you anchored it on (with its link), and the first line the
+   audience picked with its score. The post and its review are on the right;
+   repeat neither. Then ask what to change.
 """
 
 

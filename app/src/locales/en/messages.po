@@ -11428,6 +11428,10 @@ msgstr "Pick a recording on your computer. Duct proposes the fillers, retakes an
 msgid "Pick accounts at one scheduler at a time."
 msgstr "Pick accounts at one scheduler at a time."
 
+#: src/components/content/PostViewport.jsx
+msgid "Pick an angle in the chat, or say what this post is about. The draft appears here once Duct starts writing."
+msgstr "Pick an angle in the chat, or say what this post is about. The draft appears here once Duct starts writing."
+
 #: src/components/content/PublishModal.jsx
 msgid "Pick at least one account."
 msgstr "Pick at least one account."
@@ -17334,6 +17338,10 @@ msgstr "Waiting for agent…"
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
 msgstr "Waiting for you"
+
+#: src/components/content/PostViewport.jsx
+msgid "Waiting for your answer"
+msgstr "Waiting for your answer"
 
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx

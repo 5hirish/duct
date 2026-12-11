@@ -142,13 +142,27 @@ def _files(indent: int) -> str:
         "when an <attached_folders> block names them: read and",
         "search them under /folders/, save what they ask for there",
         "as new files, and bring a picture or a clip they name",
-        "into the post with import_from_folder",
+        "into the post with import_from_folder. None of Duct's own",
+        "files are there: what a tool takes is in its description",
     )
     return ("\n" + " " * indent).join(lines)
 
 
+# A to-do update sent as a response of its own is a model round trip spent
+# ticking a box: four of them in one draft, up to fourteen seconds each
+# (2026-12-10). What a chat reads instead says where the update rides.
+_TICK_WITH_THE_WORK = (
+    "An update rides in the response that does the next step or gives your reply,\n"
+    "never in a response of its own."
+)
+
 # (the sentence the base has, what a chat reads instead). Visual, then text.
 _VISUAL_WORDING: tuple[tuple[str, str], ...] = (
+    (
+        "mark each in_progress / completed as you go. Use the real steps you're doing.",
+        f"mark each in_progress / completed as you go. {_TICK_WITH_THE_WORK}\n"
+        "Use the real steps you're doing.",
+    ),
     (
         "commit. Call fetch_post first to ground the edit on the live slides.",
         "commit. <working_post> in the message is the live post; call\n"
@@ -157,6 +171,11 @@ _VISUAL_WORDING: tuple[tuple[str, str], ...] = (
     (f"and drafts; {_NO_FILES}", f"and drafts, {_files(19)}"),
 )
 _TEXT_WORDING: tuple[tuple[str, str], ...] = (
+    (
+        "source\", \"write the hook\", \"write the post\" — and mark each in_progress /\ncompleted as you go.",
+        "source\", \"write the hook\", \"write the post\" — and mark each in_progress /\ncompleted as you go. "
+        f"{_TICK_WITH_THE_WORK}",
+    ),
     (
         "an edit, fetch_post first and change only what was asked.",
         "an edit, change only what was asked, starting from <working_post> in\n"

@@ -11422,6 +11422,10 @@ msgstr ""
 msgid "Pick accounts at one scheduler at a time."
 msgstr ""
 
+#: src/components/content/PostViewport.jsx
+msgid "Pick an angle in the chat, or say what this post is about. The draft appears here once Duct starts writing."
+msgstr ""
+
 #: src/components/content/PublishModal.jsx
 msgid "Pick at least one account."
 msgstr ""
@@ -17327,6 +17331,10 @@ msgstr ""
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
+msgstr ""
+
+#: src/components/content/PostViewport.jsx
+msgid "Waiting for your answer"
 msgstr ""
 
 #: src/components/connections/McpConnectDialog.jsx

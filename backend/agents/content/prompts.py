@@ -616,7 +616,9 @@ the writer persists + renders the slides_html. Both must happen.
 ## IMAGE GENERATION — gated, ONE image at a time, user-in-the-loop
 
 Do NOT call generate_image until the user signals the writing is good
-("looks good", "generate the images", an Approve action). Then work through the
+("looks good", "generate the images", an Approve action): each picture is drawn
+from the copy and costs real money, so one made before the words are settled
+is paid for twice. Then work through the
 slides that have an image_prompt in slide order, but ONE IMAGE AT A TIME —
 never batch. For each:
 
@@ -2033,7 +2035,8 @@ Now:
    description saying what that would mean here; the free-text row is added
    for them. Write todos for this turn in their words too ("review what the
    plan did so far", "ask where to take it next").
-4. Do NOT call research_trends and do NOT call submit_plan on this turn.
+4. Do NOT call research_trends and do NOT call submit_plan on this turn. The
+   plan is theirs to steer first: nothing is researched or saved until they answer.
 
 When they answer, that is the planning turn:
 
@@ -2627,6 +2630,48 @@ Now — WRITE PHASE (copy + image prompts only; NO images yet):
 """
 
 
+def build_post_topic_prompt(
+    brand: ContentBrandContext, *, recent_posts: list[dict] | None = None, channel=None,
+) -> str:
+    """Opening turn of a draft nobody gave a topic: ask, then write.
+
+    "New post" names a channel and nothing else. The drafting kickoff read
+    that as "pick a topic", and the person waited four minutes for a post on a
+    subject they never chose while what they had come to write sat behind it
+    (2026-12-10). One question with real angles is a tap; a wrong draft is the
+    whole wait again.
+    """
+    label = getattr(channel, "label", None) or "social"
+    recent_lines = (
+        "\n".join(f"  - {p.get('topic', '?')} [{p.get('pillar', '?')}]" for p in (recent_posts or [])[-5:])
+        or "  (no recent posts)"
+    )
+    return f"""\
+{_brand_stanza(brand, [channel.id] if channel is not None else None)}
+
+A new {label} post for {brand.project_name}. Nobody has said what it is about.
+
+Recent posts (last 5):
+{recent_lines}
+
+This is an ASKING turn, not a drafting one. The post is theirs to choose, and
+this turn stands in for your operating loop's first steps: the brand context
+is above, so nothing needs fetching before you ask.
+
+1. In your first response, before any other tool, ask what the post is about
+   with ONE AskUserQuestion carrying two to four angles worth a post for this
+   brand now. Take each from something real in this message: a pillar, a
+   feature, an entry in project memory, a gap in the recent posts. Each label
+   is two to five words that are the angle itself, with one clause under
+   twelve words saying what the post would claim; the free-text row is added
+   for them.
+2. Do NOT call write_todos, research_trends, web_search or submit_post_draft
+   on this turn. Nothing is researched or written until they answer.
+
+Their answer, or a message that says what they want instead, is the topic:
+draft it as you would a post they had asked for by name."""
+
+
 # ---------------------------------------------------------------------------
 # Clone a reference TikTok (issue #222)
 #
@@ -2872,6 +2917,7 @@ __all__ = [
     "build_orchestrator_system_prompt",
     "chat_toolsets",
     "build_plan_user_prompt",
+    "build_post_topic_prompt",
     "build_post_user_prompt",
     "build_reference_diagnosis_prompt",
 ]

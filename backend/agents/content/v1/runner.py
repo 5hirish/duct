@@ -84,6 +84,7 @@ from agents.content.prompts import (
     build_plan_review_prompt,
     build_plan_user_prompt,
     build_post_revise_prompt,
+    build_post_topic_prompt,
     build_post_user_prompt,
     build_reference_diagnosis_prompt,
     chat_toolsets,
@@ -1170,6 +1171,11 @@ class ContentRunner:
             if revising:
                 return build_post_revise_prompt(brand, day, channel=ch)
             recent = await asyncio.to_thread(_recent_posts, project_id)
+            # No day, topic or pillar: only the person knows what this post is
+            # about, so the turn asks. A run nobody watches has no one to ask.
+            if day is None and not (topic or pillar) and not getattr(session, "unattended", False):
+                session.awaiting_topic = True
+                return build_post_topic_prompt(brand, recent_posts=recent, channel=ch)
             return build_post_user_prompt(
                 brand, day,
                 topic=topic, pillar=pillar, format_slug=format_slug,
@@ -1684,6 +1690,12 @@ class ContentRunner:
             if reviewing:
                 session.review_opening = False
             phase = "review" if reviewing else "deliverable"
+            # A turn that asked what the post is about ends with nothing
+            # saved, on a card or in words: the nudge would draft the post
+            # nobody named. The turn after their answer is held as usual.
+            if getattr(session, "awaiting_topic", False):
+                session.awaiting_topic = False
+                return pauses
             if pauses or phase in nudged or resume or (not reviewing and _artifact_produced()):
                 return pauses
             nudged.add(phase)

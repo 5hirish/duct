@@ -11428,6 +11428,10 @@ msgstr "コンピュータ上の録画を選んでください。Duct がカッ�
 msgid "Pick accounts at one scheduler at a time."
 msgstr "一度に選べるのは 1 つのスケジューラーのアカウントだけです。"
 
+#: src/components/content/PostViewport.jsx
+msgid "Pick an angle in the chat, or say what this post is about. The draft appears here once Duct starts writing."
+msgstr "チャットで切り口を選択するか、この投稿のテーマを入力してください。Ductが執筆を開始すると、ここに下書きが表示されます。"
+
 #: src/components/content/PublishModal.jsx
 msgid "Pick at least one account."
 msgstr "少なくとも1つのアカウントを選択してください。"
@@ -17334,6 +17338,10 @@ msgstr "エージェントを待機中…"
 #: src/components/workspace/AgentChat.jsx
 msgid "Waiting for you"
 msgstr "あなたを待機中"
+
+#: src/components/content/PostViewport.jsx
+msgid "Waiting for your answer"
+msgstr "回答を待っています"
 
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
