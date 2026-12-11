@@ -351,6 +351,12 @@ def _again_when_busy(fn):
     return run
 
 
+_CHECK_IT_NEXT = (
+    "This draft has not been checked. Before you describe it, send it to review_post and give what comes "
+    "back to submit_assessment."
+)
+
+
 def _figures_nobody_gave(session: ContentSession, words: str, before: str) -> tuple[list[str], str | None]:
     """The figures in ``words`` with no source, and the answer that sends the
     draft back when one of them is new. ``before`` is the post on record: its
@@ -1019,6 +1025,48 @@ def build_content_tools_lc(
             None, description="What to keep out of the clip (Gemini Omni only), e.g. 'text, warped hands'.",
         )
 
+    if session.as_skill:
+        # In another agent's chat a picture need not belong to a post: it can
+        # stand on the board, or go in a report. There it needs a name.
+        named = Field(
+            "", max_length=80,
+            description="What it shows, in a few words: its name on the board when it is for no post.",
+        )
+
+        class GenerateImageInput(GenerateImageInput):  # noqa: F811 — the same tool, one field more
+            title: str = named
+
+        class EditImageInput(EditImageInput):  # noqa: F811
+            title: str = named
+
+        class GenerateVideoInput(GenerateVideoInput):  # noqa: F811
+            title: str = named
+            on_its_own: bool = Field(
+                False,
+                description=(
+                    "True for a clip that is not the open post's: it stands on the board and the post is left "
+                    "as it is. With no post open every clip is."
+                ),
+            )
+
+    async def _to_board(made: list[Any], title: str, replaces: str = "") -> None:
+        """Put what belongs to no post on the board, in place of the one it
+        was made from (``replaces``). Only where there is a board."""
+        from service.generated_media import media_card
+
+        for asset in made:
+            params = {**(asset.params or {}), "title": title}
+            await emit({
+                "event": ContentEvent.MEDIA_ADDED,
+                "session_id": session.session_id,
+                "media": media_card(
+                    getattr(asset, "asset_id", None) or asset.id, asset.url, asset.mime_type,
+                    prompt=asset.prompt, model=asset.model, params=params,
+                ),
+                "replaces": replaces,
+            })
+            replaces = ""
+
     def _image_result(image_blocks: list[dict], m: BaseModel) -> str | list[dict]:
         """Success result for an image tool: the pictures plus the typed
         payload where the provider can look, the payload alone where it
@@ -1518,7 +1566,14 @@ def build_content_tools_lc(
             )
         return None
 
+    _NO_POST_OPEN = (
+        "No post is open yet. Call open_post first: it says which channel the post is for, and what "
+        "that channel's posts are held to."
+    )
+
     async def submit_post_draft(post: PostDraft | dict) -> str:
+        if session.as_skill and not session.channel:
+            return _err(_NO_POST_OPEN)
         try:
             payload = post if isinstance(post, dict) else post.model_dump(mode="json")
             try:
@@ -1702,7 +1757,9 @@ def build_content_tools_lc(
                         db.add(plan_row)
                 db.commit()
                 db.refresh(row)
-                if session.post_id != row.id and session.conversation_id is not None:
+                # A chat the writer is a skill in holds more than one post, so
+                # it is no post's own chat (agents/content/v1/writer.py).
+                if session.post_id != row.id and session.conversation_id is not None and not session.as_skill:
                     # "Open the draft → its chat" finds the conversation by
                     # this link. It too used to wait for the chat to end, so
                     # a draft whose chat was cut off reopened on a new one.
@@ -1727,7 +1784,7 @@ def build_content_tools_lc(
                     "post_id": str(row.id),
                     "payload": _build_post_payload(row, db),
                 })
-                return _ok_model(SubmitPostResult(
+                saved = SubmitPostResult(
                     post_id=str(row.id),
                     post_dir_slug=row.post_dir_slug,
                     slide_count=row.slide_count,
@@ -1737,7 +1794,12 @@ def build_content_tools_lc(
                     ),
                     characters=lengths(ch.id, row.caption, row.replies),
                     unsourced=made_up,
-                ))
+                )
+                if session.as_skill and session.draft_check_due:
+                    # Content's runner nudges a turn that ends on an unchecked
+                    # draft; another agent's turn is told here instead.
+                    return _ok({**saved.model_dump(mode="json"), "next": _CHECK_IT_NEXT})
+                return _ok_model(saved)
         except Exception as exc:
             logger.exception("submit_post_draft failed")
             return _failed("submit_post_draft", exc)
@@ -2179,6 +2241,8 @@ def build_content_tools_lc(
             target_slide_id = str(payload.pop("slide_id", "") or "").strip()
             _ti = payload.pop("item_index", None)
             target_item_index = int(_ti) if _ti not in (None, "") else None
+            title = str(payload.pop("title", "") or "").strip()
+            on_board = session.as_skill and not target_slide_id
 
             # Validate the attach target against the live post BEFORE paying for an
             # image call — a bad slide_id/cell is a hard error (with the valid
@@ -2300,11 +2364,15 @@ def build_content_tools_lc(
                             "negative_prompt":   request.negative_prompt,
                             "input_asset_ids":   uuid_refs,
                             "input_global_refs": global_refs,
+                            **({"title": title} if title else {}),
                         },
-                        post_id=session.post_id,
+                        post_id=None if on_board else session.post_id,
                         source=asset_source_for(image_provider),
                     )
                     assets.append(asset)
+
+            if on_board:
+                await _to_board(assets, title)
 
             # Attach the first image to the target slide so the preview updates
             # live (one slide at a time) without a separate submit_post_draft.
@@ -2419,6 +2487,10 @@ def build_content_tools_lc(
             if last_id and not first_id:
                 return _err("A last frame needs a first frame: pass first_frame_asset_id too, or drop the last frame.")
 
+            title = str(args.get("title") or "").strip()
+            on_board = session.as_skill and (bool(args.get("on_its_own")) or session.post_id is None)
+            post_id = None if on_board else session.post_id
+
             model = video_model_for(provider, args.get("model") or session.video_model or None)
             try:
                 request = GenerateVideoRequest(
@@ -2436,9 +2508,10 @@ def build_content_tools_lc(
             # A short session: check the post and read the frames, then let it
             # go. The wait below runs to minutes and must not hold a connection.
             with _open_db() as db:
-                _post, err = _require_post(db, project_id, session.post_id)
-                if err:
-                    return err
+                if not on_board:
+                    _post, err = _require_post(db, project_id, post_id)
+                    if err:
+                        return err
                 first_frame, err = _load_frame(db, first_id, "first")
                 if err:
                     return err
@@ -2469,15 +2542,16 @@ def build_content_tools_lc(
                 "first_frame_url": first_url,
                 "cost_usd": cost,
                 "provider": provider.value,
+                **({"title": title} if title else {}),
             }
-            async with _post_lock(str(session.post_id)):
+            async with _post_lock(str(post_id or session.session_id)):
                 with _open_db() as db2:
                     asset = persist_generated_media(
                         project_id, clip.data, clip.mime_type,
                         db=db2, prompt=request.prompt, model=request.model.value, params=params,
-                        post_id=session.post_id, source=asset_source_for(provider),
+                        post_id=post_id, source=asset_source_for(provider),
                     )
-                    row = db2.get(ContentPost, session.post_id)
+                    row = db2.get(ContentPost, post_id) if post_id else None
                     attached = row is not None and row.project_id == project_id
                     if attached:
                         # Making a clip makes this a video post: the viewport,
@@ -2494,6 +2568,8 @@ def build_content_tools_lc(
                             "post_id": str(row.id),
                             "payload": _build_post_payload(row, db2),
                         })
+                    if on_board:
+                        await _to_board([asset], title)
 
             if cost is not None:
                 # Billed like a model call so the conversation's spend includes
@@ -2514,7 +2590,7 @@ def build_content_tools_lc(
 
             logger.info(
                 "content: %s s clip on %s for post %s (%s)",
-                request.duration_seconds, request.model.value, session.post_id,
+                request.duration_seconds, request.model.value, post_id,
                 f"${cost:.2f}" if cost is not None else "unpriced",
             )
             return _ok_model(GenerateVideoResult(
@@ -2525,7 +2601,7 @@ def build_content_tools_lc(
                 aspect_ratio=request.aspect_ratio.value,
                 resolution=request.resolution.value,
                 cost_usd=cost,
-                attached_to_post=str(session.post_id) if attached else None,
+                attached_to_post=str(post_id) if attached else None,
                 notes=notes,
             ))
         except Exception:
@@ -2549,6 +2625,7 @@ def build_content_tools_lc(
             payload = {k: v for k, v in args.items() if v not in (None, "")}
             payload.setdefault("number_of_images", min(int(payload.get("number_of_images", 1) or 1), 4))
             payload["model"] = image_model_for(image_provider, payload.get("model"))
+            title = str(payload.pop("title", "") or "").strip()
             try:
                 request = EditImageRequest.model_validate(payload)
             except ValidationError as exc:
@@ -2558,6 +2635,10 @@ def build_content_tools_lc(
                 base_asset = db.get(ContentAsset, request.input_asset_id)
                 if base_asset is None or base_asset.project_id != project_id:
                     return _err(f"input_asset_id {request.input_asset_id} not found for this project.")
+                # A post's picture, changed, is still that post's; one for no
+                # post takes its own place on the board.
+                on_board = session.as_skill and base_asset.post_id is None
+                title = title or str((base_asset.params or {}).get("title") or "")
                 base_bytes = _load_asset_bytes(base_asset)
                 if not base_bytes:
                     return _err("The image you're editing couldn't be loaded — try regenerating it.")
@@ -2602,11 +2683,14 @@ def build_content_tools_lc(
                             "subject_asset_id":  str(request.subject_asset_id) if request.subject_asset_id else None,
                             "seed":              request.seed,
                             "negative_prompt":   request.negative_prompt,
+                            **({"title": title} if title else {}),
                         },
-                        post_id=session.post_id,
+                        post_id=None if on_board else session.post_id,
                         source=asset_source_for(image_provider),
                     )
                     assets.append(asset)
+            if on_board:
+                await _to_board(assets, title, replaces=str(request.input_asset_id))
 
             image_blocks: list[dict] = []
             for img in images:
@@ -3298,8 +3382,12 @@ def build_content_tools_lc(
             submit_post_draft, ContentTool.SUBMIT_POST_DRAFT,
             "Persist a single post draft. The argument schema is the contract; the tool "
             "upserts a content_posts row keyed by (project_id, post_dir_slug), "
-            "and emits POST_DRAFT_UPDATED. Call AFTER emitting "
-            "<duct_artifact>{\"type\":\"post\",...}</duct_artifact>.",
+            "and emits POST_DRAFT_UPDATED. " + (
+                "It puts the post on the board: never write it in <duct_artifact> as well."
+                if session.as_skill else
+                "Call AFTER emitting "
+                "<duct_artifact>{\"type\":\"post\",...}</duct_artifact>."
+            ),
             SubmitPostDraftArgs,
         ),
         _bind(
@@ -3458,15 +3546,25 @@ def build_content_tools_lc(
             "Generate one or more images from a text prompt. "
             "Returns inline image data (so you can see the result) PLUS a stable "
             "asset_url. Defaults: 9:16 portrait, 1 image. Generated images are "
-            "saved to the project's media library.",
+            "saved to the project's media library." + (
+                " With slide_id it goes on that slide of the open post; without one it stands on the "
+                "board by itself, so give it a title, and the aspect ratio of what it is for."
+                if session.as_skill else ""
+            ),
             GenerateImageInput,
         ),
         _bind(
             generate_video, ContentTool.GENERATE_VIDEO,
-            "Make a video clip for the current post and make it the post's clip. From the prompt "
+            (
+                "Make a video clip. With a video post open it becomes that post's clip; with none open, or "
+                "with on_its_own, it stands on the board by itself. From the prompt "
+                if session.as_skill else
+                "Make a video clip for the current post and make it the post's clip. From the prompt "
+            ) +
             "alone, or animated from a first frame (an image asset), optionally ending on a last "
             "frame. Waits until the clip is ready — ten seconds to several minutes — then saves "
-            "the mp4 as the post's cut (earlier clips stay as takes the user can switch back to) "
+            "the mp4" + ("" if session.as_skill else " as the post's cut") +
+            " (earlier clips stay" + ("" if session.as_skill else " as takes the user can switch back to") + ") "
             "and returns its URL, its cost, and any change made to fit the model (length, ratio, "
             "resolution). Every second of video costs money: make one clip at a time.",
             GenerateVideoInput,
@@ -3476,7 +3574,10 @@ def build_content_tools_lc(
             "Edit an existing content asset (inpaint, outpaint, bgswap, style transfer, "
             "or free-form Gemini edit). Returns the edited image inline + a stable "
             "asset_url. The original asset is preserved — every edit creates a new "
-            "content_assets row.",
+            "content_assets row." + (
+                " A picture standing on the board is replaced there by its new version."
+                if session.as_skill else ""
+            ),
             EditImageInput,
         ),
         _bind(

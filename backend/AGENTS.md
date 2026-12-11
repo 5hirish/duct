@@ -249,8 +249,7 @@ Each is a one-line rule; the module named carries the detail.
 - **The canvas agent is an insights chat with a flag, not an agent
   type.** A session created with `screen: "canvas"` reads `CANVAS_PROTOCOL`
   and the `_CANVAS_WORDING` swaps on top of the chat's: an analysis ends in
-  a frame, `BuildReport` is mounted from the start, and a post draft for
-  LinkedIn or X is a frame held to Content's own channel guides. It also
+  a frame, and `BuildReport` is mounted from the start. It also
   says what a job is for before doing it (`GOAL_PROTOCOL` and the `SayGoal`
   tool, `agents/core/goal_tool.py`) and reads the open web. Its
   events, storage and thread are the insights chat's, and the flag does
@@ -262,11 +261,19 @@ Each is a one-line rule; the module named carries the detail.
 - **A kind of job is a skill on the canvas agent** (`agents/skills`): one
   folder with its steps, whose tools are built by the runner and hidden until
   the agent loads it. A skill carries words, never authority: Accept, spending
-  and publishing stay in the tools. The content planner is Content's own
-  planner in another chat (`agents/content/v1/planner.py`), never a second one:
-  it keeps a `ContentSession` on the chat, and the accept route writes the plan.
-  Before writing one, read "Skills" in `docs/engineering/agent-engineering.md`
-  (`tests/test_skills.py`; `scripts/canvas_eval.py --kind skill`, paid).
+  and publishing stay in the tools. The content planner, the post writer and
+  visuals are Content's own planner and writer in another chat
+  (`agents/content/v1/planner.py`, `writer.py`, put together in `skills.py`),
+  never second ones: each keeps a `ContentSession` on the chat, the agent opens
+  the dates or the post first, the accept route writes the plan and the post's
+  own button publishes it. Before writing one, read "Skills" in `docs/engineering/agent-engineering.md`
+  (`tests/test_skills.py`, `tests/test_canvas_posts.py`; `scripts/canvas_eval.py --kind skill`, paid).
+- **A picture or clip belongs to whatever names its id**: a slide, a frame on
+  the board, a report's Media section, a Markdown brief
+  (`duct://assets/<id>`). The tools make them on the person's own key, whatever
+  model the chat runs on, and a run or a brief never holds an address: the app
+  asks `GET /api/content/assets/{id}`, as a member
+  (`app/src/lib/mediaAssets.js`, `tests/test_canvas_media.py`).
 - **An agent that holds private numbers opens only addresses that can carry
   none out**: one a search returned or the person pasted, any page of their own
   site, and a plain page of a site they named. Code decides, helpers included;
@@ -420,7 +427,7 @@ Every agent's session lifecycle runs through `routes/agents.py`
 bridge; `plan/stream` and `post/stream` drive the same runner). Agent types do
 not call each other; a cross-agent hand-off is the app's. Two binders cross over:
 content mounts insights' `FetchData` (`agents/insights/data_tools.py`), and the
-canvas agent mounts content's planner as a skill (`agents/content/v1/planner.py`).
+canvas agent mounts content's planner and writer as skills (`agents/content/v1/skills.py`).
 
 ## Agent ports: the harness boundary
 

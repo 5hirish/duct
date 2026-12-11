@@ -284,6 +284,13 @@ def _session_owner(session_id: str):
 def _attach_image_run(
     session_id: str, user_keys: dict | None = None, owner_id=None
 ) -> None:
+    from agents.core.session import get_session as _get_agent_session
+
+    if (sess := _get_agent_session(session_id)) is not None:
+        attach_image_run(sess, user_keys, owner_id)
+
+
+def attach_image_run(sess: Any, user_keys: dict | None = None, owner_id=None) -> None:
     """Resolve what the run may spend on images and stash it on the session.
 
     Images are a second provider inside a content run: the conversation is on
@@ -297,11 +304,6 @@ def _attach_image_run(
     Resolved once here rather than per tool call so a run cannot start on the
     user's key and finish on ours if the store changes underneath it.
     """
-    from agents.core.session import get_session as _get_agent_session
-
-    sess = _get_agent_session(session_id)
-    if sess is None:
-        return
     if owner_id is None:
         owner_id = getattr(sess, "user_id", None)
     # The user's saved pick, when they made one. Read here rather than passed
@@ -351,14 +353,16 @@ def _attach_search_key(session_id: str, run: JobRun, user_keys: dict | None = No
 def _attach_video_run(
     session_id: str, user_keys: dict | None = None, owner_id=None
 ) -> None:
-    """``_attach_image_run`` for clips: resolved once per runner, on the same
-    credential rules, and absent-able — no key means the video tool declines
-    with a sentence naming the keys that would unblock it."""
     from agents.core.session import get_session as _get_agent_session
 
-    sess = _get_agent_session(session_id)
-    if sess is None:
-        return
+    if (sess := _get_agent_session(session_id)) is not None:
+        attach_video_run(sess, user_keys, owner_id)
+
+
+def attach_video_run(sess: Any, user_keys: dict | None = None, owner_id=None) -> None:
+    """``attach_image_run`` for clips: resolved once per runner, on the same
+    credential rules, and absent-able — no key means the video tool declines
+    with a sentence naming the keys that would unblock it."""
     if owner_id is None:
         owner_id = getattr(sess, "user_id", None)
     run = resolve_video_run(
@@ -431,6 +435,16 @@ def _session_for_user(db: Session, user: User, session_id: str):
 # ---------------------------------------------------------------------------
 # SSE: plan_month
 # ---------------------------------------------------------------------------
+
+
+def _drawing_session(db: Session, user: User, session_id: str):
+    """The session waiting on this browser for a slide or a clip's stills: a
+    drafting session, or the post writer working in a canvas chat. Or 404."""
+    writer = getattr(get_session(session_id), "writer", None)
+    if writer is None:
+        return _session_for_user(db, user, session_id)
+    get_project_for_user(writer.project_id, user, db)
+    return writer
 
 
 def _link_conversation_artifact(session_id: str, kind: str) -> None:
@@ -764,14 +778,11 @@ async def submit_slide_render(
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> dict:
-    _session_for_user(db, user, session_id)
     """Resolve a pending render_slide request — the browser rasterized the slide
     and POSTs the PNG back here; we hand the bytes to the waiting agent tool.
     An empty image_base64 signals a browser-side failure (resolves to a clean
     tool error rather than hanging the agent for the full timeout)."""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(404, "Session not found or expired")
+    session = _drawing_session(db, user, session_id)
     fut = session.render_futures.get(req.render_id)
     if not fut or getattr(fut, "done", lambda: True)():
         raise HTTPException(400, "No pending render for this id (it may have timed out)")
@@ -804,10 +815,7 @@ async def submit_opening_stills(
     """Resolve a pending see_opening request with the stills the browser took
     from the clip. Empty frames resolve it as a failure, so the tool says the
     opening went unseen rather than waiting out its timeout."""
-    _session_for_user(db, user, session_id)
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(404, "Session not found or expired")
+    session = _drawing_session(db, user, session_id)
     fut = session.render_futures.get(req.render_id)
     if not fut or fut.done():
         raise HTTPException(400, "No pending request for this id (it may have timed out)")
@@ -828,7 +836,7 @@ def get_session_clip(
     through here it is a blob the page owns. The same two gates as slide-doc."""
     from agents.content.video import publish_asset
 
-    session = _session_for_user(db, user, session_id)
+    session = _drawing_session(db, user, session_id)
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
@@ -902,7 +910,7 @@ def get_slide_render_doc(
     # the post must belong to that same session — so a member of project A
     # cannot rasterize project B's slides, and cannot use their own session to
     # reach a post outside it either.
-    session = _session_for_user(db, user, session_id)
+    session = _drawing_session(db, user, session_id)
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
@@ -977,7 +985,7 @@ def get_slide_run(
     Gated as the slide-doc is: the caller's session, and a post of its project."""
     from agents.content.publishing import drawn_by_template
 
-    session = _session_for_user(db, user, session_id)
+    session = _drawing_session(db, user, session_id)
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
@@ -2814,6 +2822,18 @@ def list_assets(
     stmt = stmt.order_by(ContentAsset.created_at.desc())
     rows = db.execute(stmt).scalars().all()
     return [_asset_out(r) for r in rows]
+
+
+@router.get("/content/assets/{asset_id}")
+def get_asset(
+    asset_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> ContentAssetOut:
+    """One picture or clip, for whatever names it by id: the canvas's board, a
+    report's Media section, a picture in a Markdown brief. They hold the id and
+    never an address, so nothing a model writes can point the app elsewhere."""
+    return _asset_out(_row_for_user(db, user, ContentAsset, asset_id, "Asset"))
 
 
 @router.delete("/content/assets/{asset_id}")

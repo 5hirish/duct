@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ListChecks } from "lucide-react";
+import { CalendarDays, Images, ListChecks, PenLine } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
@@ -15,7 +15,7 @@ import { SKILLS } from "@/lib/skills";
 import ConnectorDialog from "./ConnectorDialog";
 import ConnectorTile from "./ConnectorTile";
 
-const ICONS = { "content-planner": CalendarDays };
+const ICONS = { "content-planner": CalendarDays, "post-writer": PenLine, visuals: Images };
 
 /** One tile per skill, for `ConnectorBrowser`'s `skills`. */
 export function skillTiles(skills = SKILLS) {

@@ -1313,6 +1313,7 @@ msgstr "{score} de 100"
 msgid "{score}<0> out of 100</0>"
 msgstr "{score}<0> de 100</0>"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "{seconds} s"
@@ -4126,6 +4127,10 @@ msgstr "ID do Cliente"
 #~ msgid "Client-rendered pages — Google Wave 1 may see empty content."
 #~ msgstr "Páginas renderizadas pelo cliente — o Google Wave 1 pode ver conteúdo vazio."
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Clip"
+msgstr "Clipe"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Clips"
 msgstr "Clipes"
@@ -5565,8 +5570,13 @@ msgstr "Concluído"
 #~ msgstr "Focando em"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
 msgid "Download"
 msgstr "Baixar"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Download {title}"
+msgstr "Baixar {title}"
 
 #: src/components/audit/AuditReport.jsx
 msgid "Download HTML report"
@@ -6428,8 +6438,16 @@ msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Todo relatório que Duct escreve chega aqui, com cada versão mantida."
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "Todo relatório, resumo e plano que esta sessão fizer aparece aqui. Clique em qualquer parte de um relatório para comentar, e o Duct responde naquele ponto."
+#~ msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "Todo relatório, resumo e plano que esta sessão fizer aparece aqui. Clique em qualquer parte de um relatório para comentar, e o Duct responde naquele ponto."
+
+#: src/components/canvas/CanvasBoard.jsx
+#~ msgid "Every report, brief, plan and post this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "Todo relatório, resumo, plano e post que esta sessão fizer aparece aqui. Clique em qualquer parte de um relatório para comentar, e o Duct responde naquele ponto."
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief, plan, post and picture this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "Todo relatório, resumo, plano, post e imagem desta sessão aparece aqui. Clique em qualquer parte de um relatório para comentar, e o Duct responde ali mesmo."
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -8673,6 +8691,10 @@ msgstr "Carregando o resumo"
 msgid "Loading the canvas"
 msgstr "Carregando o canvas"
 
+#: src/components/media/AssetMedia.jsx
+msgid "Loading the picture"
+msgstr "Carregando a imagem"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
 msgstr "Carregando o projeto"
@@ -8852,6 +8874,10 @@ msgstr "Feitas com qualquer gravador ou com seu celular. O vídeo fica neste com
 msgid "Make"
 msgstr "Fazer"
 
+#: src/lib/skills.js
+msgid "Make a picture for the top of this report."
+msgstr "Faça uma imagem para o topo deste relatório."
+
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Criar imagens com as chaves de IA salvas no Duct, cobradas pelo seu provedor"
@@ -8860,9 +8886,21 @@ msgstr "Criar imagens com as chaves de IA salvas no Duct, cobradas pelo seu prov
 msgid "Make the change"
 msgstr "Fazer a alteração"
 
+#: src/lib/skills.js
+#~ msgid "Make the pictures for this post."
+#~ msgstr "Faça as imagens deste post."
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "Cria imagens com as chaves que você salvou. Seu provedor cobra você"
+
+#: src/lib/skills.js
+msgid "Makes pictures and short clips for a post, a report or your canvas, one at a time, and fixes the ones that are off."
+msgstr "Cria imagens e clipes curtos para um post, um relatório ou o seu canvas, um de cada vez, e corrige os que não ficaram bons."
+
+#: src/lib/skills.js
+#~ msgid "Makes the pictures for a carousel or the clip for a video post, one at a time, and fixes the ones that are off."
+#~ msgstr "Faz as imagens de um carrossel ou o clipe de um post de vídeo, uma de cada vez, e corrige as que não ficaram boas."
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
@@ -11519,6 +11557,11 @@ msgstr "Escolhendo o ângulo…"
 msgid "Picking the hook…"
 msgstr "Escolhendo o gancho…"
 
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/media/AssetMedia.jsx
+msgid "Picture"
+msgstr "Imagem"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Pictures have no description"
 msgstr "As imagens estão sem descrição"
@@ -11673,6 +11716,7 @@ msgstr "Posição"
 msgid "Position in the video"
 msgstr "Posição no vídeo"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/content/TextPostEditor.jsx
@@ -11714,6 +11758,10 @@ msgstr "prévia do post"
 #: src/components/content/AccountsTab.jsx
 msgid "Post to all your accounts from one place"
 msgstr "Publique em todas as suas contas de um só lugar"
+
+#: src/lib/skills.js
+msgid "Post writer"
+msgstr "Redator de posts"
 
 #: src/components/connections/logos.jsx
 msgid "PostBridge"
@@ -15885,6 +15933,10 @@ msgstr "O post e a primeira resposta saem juntos."
 msgid "The post appears here as soon as the draft is ready, with its character count."
 msgstr "O post aparece aqui assim que o rascunho estiver pronto, com a contagem de caracteres."
 
+#: src/lib/skills.js
+msgid "The post appears on your canvas as a draft you can edit. It goes out only when you press Publish."
+msgstr "O post aparece no seu canvas como um rascunho que você pode editar. Ele só sai quando você clica em Publicar."
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "The post changed after this score."
 msgstr "O post mudou após esta pontuação."
@@ -16350,6 +16402,10 @@ msgstr "Não foi possível carregar. Abra para tentar de novo."
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "Esta página parou de funcionar"
+
+#: src/components/media/AssetMedia.jsx
+msgid "This picture could not be loaded."
+msgstr "Não foi possível carregar esta imagem."
 
 #: src/components/content/PlanBoard.jsx
 msgid "This plan ended on {ended}."
@@ -17286,6 +17342,7 @@ msgstr "Vídeos"
 msgid "View →"
 msgstr "Ver →"
 
+#: src/components/media/AssetMedia.jsx
 #: src/components/workspace/ActivityRow.jsx
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/Attachments.jsx
@@ -17350,6 +17407,7 @@ msgid "Visual identity"
 msgstr "Identidade visual"
 
 #: src/lib/contentReview.js
+#: src/lib/skills.js
 msgid "Visuals"
 msgstr "Visuais"
 
@@ -18175,6 +18233,10 @@ msgstr "Passaria direto: {0}"
 msgid "Would win them:"
 msgstr "Os conquistaria:"
 
+#: src/lib/skills.js
+msgid "Write a LinkedIn post about what we learned this month."
+msgstr "Escreva um post no LinkedIn sobre o que aprendemos neste mês."
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
 msgstr "Escreva um título de 30 a 60 caracteres que diga o que você oferece."
@@ -18198,6 +18260,10 @@ msgstr "Escrever o kit"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
 msgstr "Escreva para mim em"
+
+#: src/lib/skills.js
+msgid "Writes a post for any channel you post on, then has your audience personas read it before you do."
+msgstr "Escreve um post para qualquer canal em que você publica e faz suas personas de público lerem antes de você."
 
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
@@ -18439,6 +18505,14 @@ msgstr "Você rejeitou isso. Nada foi alterado."
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
 msgstr "Você reverteu {thing}"
+
+#: src/lib/skills.js
+#~ msgid "You see each picture before the next is made. They are paid for on your own image key."
+#~ msgstr "Você vê cada imagem antes de a próxima ser feita. Elas são pagas na sua própria chave de imagens."
+
+#: src/lib/skills.js
+msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
+msgstr "Você vê cada imagem antes de a próxima ser feita. Elas são pagas com suas próprias chaves de imagem e vídeo."
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."

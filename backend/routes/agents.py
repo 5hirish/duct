@@ -2221,6 +2221,15 @@ async def _start_insights(
             user_keys, stored_keys_for(owner_id), billed_to_duct=run.billed_to_duct,
         ) if canvas else "",
     )
+    if canvas and project_uuid is not None and session is not None:
+        # Pictures and clips are a provider of their own, on the caller's keys,
+        # so the post writer is told here what it may spend (routes/content.py).
+        from agents.content.v1.writer import writer_session
+        from routes.content import attach_image_run, attach_video_run
+
+        writer = writer_session(session, project_uuid)
+        attach_image_run(writer, user_keys, owner_id)
+        attach_video_run(writer, user_keys, owner_id)
 
     async def pipeline() -> None:
         try:

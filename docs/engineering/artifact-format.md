@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-10
+**Author:** Shirish Kadam · **Updated:** 2026-12-11
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -134,6 +134,9 @@ model never writes either.
 |---|---|
 | Sections: an id, a block, a title (a table's columns) | The layout |
 | The data, one key per section | The data schema, from each block's shape |
+
+A Media section holds pictures and clips by id, never by address: Duct checks
+each belongs to the project, and a weekly refresh keeps the ones it had.
 
 The data goes through the same two validators as a shipped report's run.
 Wrong data comes back as the tool's answer, and the agent calls again; a

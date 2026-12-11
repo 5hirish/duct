@@ -717,6 +717,8 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "read_shipped_work": (_read_start, _read_finish),
     # A plan's dates opened on the canvas, with what it is planned from.
     "open_plan": (_read_start, _read_finish),
+    # A post opened there, with what it is held to (agents/content/v1/writer.py).
+    "open_post": (_read_start, _read_finish),
     # … and what it does on the person's behalf.
     "submit_plan": (_action_start, _action_finish),
     "revise_plan_days": (_action_start, _action_finish),

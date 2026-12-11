@@ -54,9 +54,10 @@ export function slidePictureUrls(slide) {
   return [...new Set(urls)];
 }
 
-// "\n" typed as two characters by a model is a line break it meant, as the
-// old engine reads it (schema.literal_line_breaks).
-const said = (text, max) => String(text || "").replace(/(?:\\r)?\\n/g, "\n").slice(0, max);
+// "\n" typed as two characters by a model is a line break it meant, and so is
+// a <br>, as the old engine reads them (schema.literal_line_breaks,
+// templates.py). Drawn as it stands, the tag was on the slide.
+const said = (text, max) => String(text || "").replace(/(?:\\r)?\\n|<br\s*\/?>/gi, "\n").slice(0, max);
 
 function mimeOf(url) {
   const data = /^data:(image\/[a-z0-9.+-]+)[;,]/i.exec(url);

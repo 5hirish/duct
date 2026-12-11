@@ -28,4 +28,4 @@ A plan is one post a day for a stretch of days, on the channels the brand posts 
 
 **Done when:** the proposal is on the board, and your last message says how it serves the goal they came with, what it tests, and that it is theirs to accept.
 
-After they accept, the plan is in Content Studio's calendar, and each day's post is written there from the plan's own button. A day for LinkedIn or X you can also draft here, as a post on the board. After they turn it down, ask in one line what they would plan instead, and never propose the same plan twice.
+After they accept, the plan is in Content Studio's calendar, and any day's post can be written from there, or here with the post-writer skill: offer the first one. After they turn it down, ask in one line what they would plan instead, and never propose the same plan twice.

@@ -1198,6 +1198,7 @@ msgstr "{score} / 100"
 msgid "{score}<0> out of 100</0>"
 msgstr "{score}<0> / 100</0>"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "{seconds} s"
@@ -3744,6 +3745,10 @@ msgstr "客户端 ID"
 #~ msgid "Client-rendered pages — Google Wave 1 may see empty content."
 #~ msgstr "客户端渲染页面——Google Wave 1 可能会看到空内容。"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Clip"
+msgstr "片段"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Clips"
 msgstr "剪辑"
@@ -5013,8 +5018,13 @@ msgstr "完成"
 #~ msgstr "为你完成"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
 msgid "Download"
 msgstr "下载"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Download {title}"
+msgstr "下载 {title}"
 
 #: src/components/audit/AuditReport.jsx
 msgid "Download HTML report"
@@ -5808,8 +5818,16 @@ msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct 编写的每份报告都会在此处显示，并保留每个版本。"
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "此会话生成的每份报告、简报和计划都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
+#~ msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "此会话生成的每份报告、简报和计划都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
+
+#: src/components/canvas/CanvasBoard.jsx
+#~ msgid "Every report, brief, plan and post this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "此会话生成的每份报告、简报、计划和帖子都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief, plan, post and picture this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "本次会话生成的每份报告、简报、计划、帖子和图片都会出现在这里。点击报告的任意部分即可评论，Duct 会在原处回复。"
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -7855,6 +7873,10 @@ msgstr "加载简报"
 msgid "Loading the canvas"
 msgstr "正在加载画布"
 
+#: src/components/media/AssetMedia.jsx
+msgid "Loading the picture"
+msgstr "正在加载图片"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
 msgstr "加载项目"
@@ -8026,6 +8048,10 @@ msgstr "可用任何录制工具或手机录制。视频留在此电脑上。"
 msgid "Make"
 msgstr "制作"
 
+#: src/lib/skills.js
+msgid "Make a picture for the top of this report."
+msgstr "为这份报告的开头做一张图片。"
+
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "使用你在 Duct 中保存的 AI 密钥生成图片（提供商将据此向你收费）"
@@ -8034,9 +8060,21 @@ msgstr "使用你在 Duct 中保存的 AI 密钥生成图片（提供商将据�
 msgid "Make the change"
 msgstr "进行修改"
 
+#: src/lib/skills.js
+#~ msgid "Make the pictures for this post."
+#~ msgstr "为这篇帖子制作图片。"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "使用你保存的密钥生成图像。提供商将向你收费"
+
+#: src/lib/skills.js
+msgid "Makes pictures and short clips for a post, a report or your canvas, one at a time, and fixes the ones that are off."
+msgstr "为帖子、报告或你的画布制作图片和短片，一次做一个，不理想的会修改。"
+
+#: src/lib/skills.js
+#~ msgid "Makes the pictures for a carousel or the clip for a video post, one at a time, and fixes the ones that are off."
+#~ msgstr "为轮播帖制作图片，或为视频帖制作短片，一次一个，并修正不理想的部分。"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
@@ -10450,6 +10488,11 @@ msgstr "正在选择角度…"
 msgid "Picking the hook…"
 msgstr "正在选择钩子…"
 
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/media/AssetMedia.jsx
+msgid "Picture"
+msgstr "图片"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Pictures have no description"
 msgstr "图片没有描述"
@@ -10600,6 +10643,7 @@ msgstr "排名"
 msgid "Position in the video"
 msgstr "视频中的位置"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/content/TextPostEditor.jsx
@@ -10641,6 +10685,10 @@ msgstr "帖子预览"
 #: src/components/content/AccountsTab.jsx
 msgid "Post to all your accounts from one place"
 msgstr "从一处发布到所有账户"
+
+#: src/lib/skills.js
+msgid "Post writer"
+msgstr "帖子撰写器"
 
 #: src/components/connections/logos.jsx
 msgid "PostBridge"
@@ -14509,6 +14557,10 @@ msgstr "帖子及其第一条回复将一起发布。"
 msgid "The post appears here as soon as the draft is ready, with its character count."
 msgstr "草稿准备好后，帖子将立即显示在此处，并附带字符数。"
 
+#: src/lib/skills.js
+msgid "The post appears on your canvas as a draft you can edit. It goes out only when you press Publish."
+msgstr "帖子会以可编辑的草稿形式显示在你的画布上。只有当你点击“发布”时才会发出。"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "The post changed after this score."
 msgstr "帖子在此评分后已更改。"
@@ -14958,6 +15010,10 @@ msgstr "无法加载。打开它重试。"
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "此页面停止工作"
+
+#: src/components/media/AssetMedia.jsx
+msgid "This picture could not be loaded."
+msgstr "无法加载这张图片。"
 
 #: src/components/content/PlanBoard.jsx
 msgid "This plan ended on {ended}."
@@ -15834,6 +15890,7 @@ msgstr "视频"
 msgid "View →"
 msgstr "查看 →"
 
+#: src/components/media/AssetMedia.jsx
 #: src/components/workspace/ActivityRow.jsx
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/Attachments.jsx
@@ -15898,6 +15955,7 @@ msgid "Visual identity"
 msgstr "视觉识别"
 
 #: src/lib/contentReview.js
+#: src/lib/skills.js
 msgid "Visuals"
 msgstr "视觉元素"
 
@@ -16651,6 +16709,10 @@ msgstr "会直接划过：{0}"
 msgid "Would win them:"
 msgstr "能打动他们的点："
 
+#: src/lib/skills.js
+msgid "Write a LinkedIn post about what we learned this month."
+msgstr "写一篇 LinkedIn 帖子，讲讲我们这个月学到了什么。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
 msgstr "写一个 30 到 60 个字符的标题，写明你提供什么。"
@@ -16674,6 +16736,10 @@ msgstr "撰写素材包"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
 msgstr "用以下语言给我写信"
+
+#: src/lib/skills.js
+msgid "Writes a post for any channel you post on, then has your audience personas read it before you do."
+msgstr "为你发帖的任意渠道撰写帖子，并在你看到之前先让你的受众画像读一遍。"
 
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
@@ -16907,6 +16973,14 @@ msgstr "你已拒绝此项。未作任何变更。"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
 msgstr "你回滚了 {thing}"
+
+#: src/lib/skills.js
+#~ msgid "You see each picture before the next is made. They are paid for on your own image key."
+#~ msgstr "每张图片你都会先看到，然后才制作下一张。费用由你自己的图片密钥承担。"
+
+#: src/lib/skills.js
+msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
+msgstr "每张图片完成后你先看过，才会做下一张。费用由你自己的图片和视频密钥支付。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
