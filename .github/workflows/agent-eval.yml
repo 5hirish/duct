@@ -42,6 +42,7 @@ on:
       - 'backend/tests/eval/**'
       # Run by hand (make qa); the gate reads none of it.
       - '!backend/tests/eval/qa/**'
+      - '!backend/tests/eval/arch/**'
       - 'backend/scripts/agent_eval.py'
       - '.github/workflows/agent-eval.yml'
   push:

@@ -149,6 +149,7 @@ stable: `models.py` cites gap 3.
 | 10 | ~~The memory digest says "present" for any open state, however old~~ | Done 2026-09-28: `seen · Nd · verify`, re-read before asserting, refresh on re-remember | S |
 | 11 | ~~No gate runs a harness change against real models~~ | Done 2026-09-28: tier 0 offline, tier 1 in shadow (`agent-eval.yml`) | M |
 | 12 | No dollar ceiling per run | A cost guard on `RunLimits` | M |
+| 13 | A sub-agent's model calls are missing from the bill: LangGraph leaves a nested graph's messages out of the stream unless `subgraphs` is asked for, so `TOKEN_USAGE` counts the lead alone. The person's cost figure, usage totals and the eval baselines all read low when the verifier runs | Count at the model call, as `tests/eval/meter.py` does, or stream subgraphs and drop their tool traffic; then measure the eval baselines again | M |
 
 Runners-up:
 

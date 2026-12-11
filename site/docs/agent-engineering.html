@@ -325,6 +325,7 @@
 <tr><td>10</td><td>~~The memory digest says "present" for any open state, however old~~</td><td>Done 2026-09-28: <code>seen · Nd · verify</code>, re-read before asserting, refresh on re-remember</td><td>S</td></tr>
 <tr><td>11</td><td>~~No gate runs a harness change against real models~~</td><td>Done 2026-09-28: tier 0 offline, tier 1 in shadow (<code>agent-eval.yml</code>)</td><td>M</td></tr>
 <tr><td>12</td><td>No dollar ceiling per run</td><td>A cost guard on <code>RunLimits</code></td><td>M</td></tr>
+<tr><td>13</td><td>A sub-agent's model calls are missing from the bill: LangGraph leaves a nested graph's messages out of the stream unless <code>subgraphs</code> is asked for, so <code>TOKEN_USAGE</code> counts the lead alone. The person's cost figure, usage totals and the eval baselines all read low when the verifier runs</td><td>Count at the model call, as <code>tests/eval/meter.py</code> does, or stream subgraphs and drop their tool traffic; then measure the eval baselines again</td><td>M</td></tr>
 </tbody>
 </table></div>
 <p>Runners-up:</p>
