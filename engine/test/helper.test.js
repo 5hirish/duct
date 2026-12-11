@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
 import { existingFile } from "../lib/guard.mjs";
-import { JOBS, PROTOCOL, THUMBNAIL_MAX, runJob } from "../helper.mjs";
+import { JOBS, PROTOCOL, STILLS_MAX, THUMBNAIL_MAX, runJob } from "../helper.mjs";
 
 const ffmpeg = hasFfmpeg();
 let root;
@@ -70,6 +70,76 @@ test.skipIf(!ffmpeg)("probe reads a recording in the folder and names it the way
   expect(result.bytes).toBeGreaterThan(1000);
   expect((await job("probe", { path: "../private.mp4" })).error).toMatchObject({ code: "outside_folder", where: "path" });
   expect((await job("probe", { path: "raw/screen.mp4", extra: 1 })).error).toMatchObject({ where: "request.extra" });
+});
+
+test.skipIf(!ffmpeg)("stills shows one video at the moments asked for, and leaves nothing behind", async () => {
+  const { code, result } = await job("stills", { path: "raw/screen.mp4", at: [0, 1.5, 99] });
+  expect(code).toBe(0);
+  expect(result.seconds).toBeCloseTo(4, 1);
+  // Past the end is the last picture there is, and the answer says where it came from.
+  expect(result.stills.map((s) => s.sec)).toEqual([0, 1.5, expect.any(Number)]);
+  expect(result.stills[2].sec).toBeGreaterThan(3.5);
+  for (const { image } of result.stills) {
+    const picture = Buffer.from(image, "base64url");
+    expect([picture[0], picture[1]]).toEqual([0xff, 0xd8]);
+    expect(picture.length).toBeLessThanOrEqual(96 * 1024);
+  }
+  expect(new Set(result.stills.map((s) => s.image)).size).toBe(3);
+  expect(readdirSync(path.join(root, ".duct", "stills"))).toEqual([]);
+
+  run(["-f", "lavfi", "-i", "sine=f=440:d=2", "-c:a", "aac", path.join(root, "raw", "only-voice.mp4")]);
+  expect((await job("stills", { path: "raw/only-voice.mp4", at: [0] })).error).toMatchObject({ code: "bad_type" });
+  for (const at of [[], [-1], ["1"], Array(STILLS_MAX + 1).fill(1)]) {
+    expect((await job("stills", { path: "raw/screen.mp4", at })).error).toMatchObject({ where: "at" });
+  }
+  expect((await job("stills", { path: "../private.mp4", at: [0] })).error).toMatchObject({ code: "outside_folder" });
+});
+
+test.skipIf(!ffmpeg)("a phone's portrait clip, stored on its side, is measured and rendered upright", async () => {
+  // Copied, not decoded again, so the turn stays what it is in a phone's file: a note beside the picture.
+  run(["-display_rotation", "90", "-i", path.join(root, "raw", "screen.mp4"), "-c", "copy", path.join(root, "raw", "phone.mp4")]);
+  expect((await job("probe", { path: "raw/phone.mp4" })).result).toMatchObject({ width: 360, height: 640 });
+  const { code } = await job("render", {
+    edit: { fps: 30, sources: { a: { path: "raw/phone.mp4" } }, ranges: [{ source: "a", start: 0, end: 1 }] },
+    out: "phone-cut.mp4", encoder: "x264",
+  });
+  expect(code).toBe(0);
+  expect(probe(path.join(root, "phone-cut.mp4"))).toMatchObject({ width: 360, height: 640 });
+  rmSync(path.join(root, "phone-cut.mp4"));
+});
+
+test.skipIf(!ffmpeg)("a video with no sound at all renders", async () => {
+  run(["-f", "lavfi", "-i", "testsrc2=d=2:s=320x180:r=30", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path.join(root, "raw", "silent.mp4")]);
+  const { code, result } = await job("render", {
+    edit: { fps: 30, sources: { a: { path: "raw/silent.mp4" } }, ranges: [{ source: "a", start: 0, end: 1 }] },
+    out: "silent-cut.mp4", encoder: "x264",
+  });
+  expect(code).toBe(0);
+  expect(result.seconds).toBe(1);
+  expect(countFrames(path.join(root, "silent-cut.mp4"))).toBe(30);
+  rmSync(path.join(root, "silent-cut.mp4"));
+});
+
+test.skipIf(!ffmpeg)("a picture laid over a video is there for as long as the plan says", async () => {
+  run(["-f", "lavfi", "-i", "color=black:d=3:s=320x180:r=30", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path.join(root, "raw", "black.mp4")]);
+  run(["-f", "lavfi", "-i", "color=white:s=80x40", "-frames:v", "1", path.join(root, "raw", "logo.png")]);
+  const out = path.join(root, "with-logo.mp4");
+  const { code } = await job("render", {
+    edit: {
+      fps: 30, sources: { a: { path: "raw/black.mp4" } }, ranges: [{ source: "a", start: 0, end: 3 }],
+      overlays: [{ file: "raw/logo.png", at: { sec: 0.5 }, dur: 1.5, x: 10, y: 10 }],
+    },
+    out: "with-logo.mp4", encoder: "x264",
+  });
+  expect(code).toBe(0);
+  // The brightness of one pixel under the picture, before it, as it starts, as it ends, and after.
+  const lit = [0.2, 0.6, 1.8, 2.5].map((at) => {
+    const dot = path.join(root, "dot.gray");
+    run(["-ss", String(at), "-i", out, "-frames:v", "1", "-vf", "crop=2:2:40:30,format=gray", "-f", "rawvideo", dot]);
+    return readFileSync(dot)[0] > 128;
+  });
+  expect(lit).toEqual([false, true, true, false]);
+  for (const file of [out, path.join(root, "dot.gray")]) rmSync(file);
 });
 
 test.skipIf(!ffmpeg)("thumbnail answers for each recording it can read, and a bad one does not sink the rest", async () => {

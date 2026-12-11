@@ -1,4 +1,4 @@
-//! The seven things an agent may do in an attached folder, and nothing else.
+//! The eight things an agent may do in an attached folder, and nothing else.
 //!
 //! Each returns the JSON the backend's `DeviceBackend` reads
 //! (`backend/agents/core/device_backend.py`): `{"ok": true, ...}`, or
@@ -14,6 +14,11 @@
 //! `bytes` is for the files `read` refuses: a picture or a clip the person asked
 //! Duct to use. It hands over one piece at a time, as base64, because an answer
 //! travels as JSON and the backend takes no answer over 1 MB.
+//!
+//! `save` is the other way: a picture or a clip Duct made, put in the folder as a
+//! new file so it can be cut together with what is there. Only a media file, only
+//! under a name that is free, and the pieces after the first only onto the end of
+//! the file Duct itself began.
 //!
 //! Every walk is bounded, because a folder can be someone's whole home
 //! directory: entries listed, files visited, bytes read and matches returned
@@ -194,6 +199,52 @@ pub fn write(root: &Path, rel: &str, content: &str) -> Result<String, Value> {
         .map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { fail(Code::Exists) } else { fail(Code::Failed) })?;
     file.write_all(content.as_bytes()).map_err(|_| fail(Code::Failed))?;
     Ok(guard::relative_to(root, &path))
+}
+
+/// The kinds of file `save` makes. A page names the file, so this is what keeps
+/// "put my clip in the folder" from being a way to leave a program there.
+const SAVED_EXT: [&str; 10] = ["mp4", "mov", "m4v", "webm", "mp3", "wav", "m4a", "png", "jpg", "webp"];
+
+/// One piece of a media file Duct made. The first (`offset` 0) makes the file;
+/// each later one goes on the end of it, and only while the file is one Duct
+/// began here (`made`) and is exactly as long as the pieces before it.
+pub fn save(root: &Path, rel: &str, made: &std::collections::BTreeSet<String>, data: &str, offset: u64) -> Result<String, Value> {
+    use std::io::Write;
+    let known = Path::new(rel)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| SAVED_EXT.contains(&e.to_ascii_lowercase().as_str()));
+    if !known {
+        return Err(fail(Code::Failed));
+    }
+    let piece = STANDARD.decode(data).map_err(|_| fail(Code::Failed))?;
+    if piece.is_empty() || piece.len() > MAX_READ_BYTES || offset + piece.len() as u64 > MAX_FILE_BYTES {
+        return Err(fail(Code::TooLarge));
+    }
+    if offset == 0 {
+        let path = guard::new_file(root, rel).map_err(fail)?;
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { fail(Code::Exists) } else { fail(Code::Failed) })?;
+        file.write_all(&piece).map_err(|_| fail(Code::Failed))?;
+        return Ok(guard::relative_to(root, &path));
+    }
+    let path = guard::existing(root, rel).map_err(fail)?;
+    let name = guard::relative_to(root, &path);
+    if !made.contains(&name) {
+        return Err(fail(Code::NotYours));
+    }
+    if std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0) != offset {
+        return Err(fail(Code::Failed));
+    }
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(&path)
+        .and_then(|mut f| f.write_all(&piece))
+        .map_err(|_| fail(Code::Failed))?;
+    Ok(name)
 }
 
 /// Replace text in a file. `made` is the grant's list of files Duct made;

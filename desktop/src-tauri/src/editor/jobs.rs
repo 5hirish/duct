@@ -23,13 +23,14 @@ use serde_json::{json, Value};
 use super::helper::{self, Found};
 
 /// The jobs a page may start. `version` is the shell's own question.
-pub const JOBS: [&str; 7] = ["probe", "thumbnail", "audio", "transcribe", "cut", "render", "upload"];
+pub const JOBS: [&str; 8] = ["probe", "thumbnail", "stills", "audio", "transcribe", "cut", "render", "upload"];
 /// A render uses every core; two at once only make both slower.
 const MAX_RUNNING: usize = 2;
 /// A look at a folder's recordings: a second or two, started by opening a page
 /// and never by a click. It is counted on its own, one at a time, so it can
-/// neither wait behind a render nor be the reason one will not start.
-const GLANCE: &str = "thumbnail";
+/// neither wait behind a render nor be the reason one will not start. An agent
+/// looking at moments of one video is the same size of work.
+const GLANCES: [&str; 2] = ["thumbnail", "stills"];
 /// Finished jobs kept so a page that asks late still gets its answer.
 const MAX_FINISHED: usize = 32;
 /// An hour's transcript with its cut list is about half a megabyte; a plan is far less.
@@ -111,8 +112,8 @@ impl Registry {
             return Err("too_large");
         }
         let mut jobs = lock(self.jobs());
-        let glance = kind == GLANCE;
-        let running = jobs.values().map(|j| lock(j)).filter(|j| j.state == State::Running && (j.kind == GLANCE) == glance).count();
+        let glance = GLANCES.contains(&kind);
+        let running = jobs.values().map(|j| lock(j)).filter(|j| j.state == State::Running && GLANCES.contains(&j.kind.as_str()) == glance).count();
         if running >= if glance { 1 } else { MAX_RUNNING } {
             return Err("busy");
         }

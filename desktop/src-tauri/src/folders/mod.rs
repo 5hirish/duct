@@ -98,6 +98,13 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
             }
             Err(failure) => failure,
         },
+        "save" => match ops::save(&root, &request.path, &grant.made, text("data"), number("offset", 0) as u64) {
+            Ok(rel) => {
+                made = Some(rel);
+                json!({ "ok": true })
+            }
+            Err(failure) => failure,
+        },
         "edit" => ops::edit(
             &root,
             &request.path,
@@ -119,7 +126,7 @@ pub fn run(store: &grants::Store, request: &DeviceRequest) -> Value {
         _ => fail(Code::Failed),
     };
     // Every piece of one file after its first is the same use of the folder.
-    if request.op != "bytes" || number("offset", 0) == 0 {
+    if !matches!(request.op.as_str(), "bytes" | "save") || number("offset", 0) == 0 {
         let _ = store.touch(&grant.id, grants::now(), made);
     }
     result
@@ -255,6 +262,30 @@ mod tests {
         assert_eq!(run(&store, &request("read", "made-up", "a.csv", json!({})))["code"], "revoked");
         assert_eq!(run(&store, &request("rm", &grant.id, "a.csv", json!({})))["code"], "failed");
         assert!(folder.path().join("a.csv").exists());
+    }
+
+    #[test]
+    fn a_clip_is_saved_in_pieces_and_only_onto_the_file_duct_began() {
+        let data = tempfile::tempdir().unwrap();
+        let folder = tempfile::tempdir().unwrap();
+        std::fs::write(folder.path().join("theirs.mp4"), "ab").unwrap();
+        let store = grants::Store::in_dir(data.path());
+        let grant = store.grant(folder.path(), 1).unwrap();
+        let save = |path: &str, piece: &str, offset: u64| run(&store, &request("save", &grant.id, path, json!({"data": piece, "offset": offset})));
+        // "eHk=" is "xy", "eg==" is "z".
+        assert_eq!(save("Duct clips/intro.mp4", "eHk=", 0)["ok"], true);
+        assert_eq!(save("Duct clips/intro.mp4", "eg==", 2)["ok"], true);
+        assert_eq!(std::fs::read(folder.path().join("Duct clips/intro.mp4")).unwrap(), b"xyz");
+        // A piece out of turn, a name that is taken, somebody else's file, a way out, and a program.
+        assert_eq!(save("Duct clips/intro.mp4", "eg==", 2)["code"], "failed");
+        assert_eq!(save("theirs.mp4", "eg==", 0)["code"], "exists");
+        assert_eq!(save("theirs.mp4", "eg==", 2)["code"], "not_yours");
+        assert_eq!(save("../out.mp4", "eg==", 0)["code"], "outside_folder");
+        for name in ["run.sh", "run.command", "run", "page.html"] {
+            assert_eq!(save(name, "eg==", 0)["code"], "failed");
+            assert!(!folder.path().join(name).exists());
+        }
+        assert_eq!(std::fs::read(folder.path().join("theirs.mp4")).unwrap(), b"ab");
     }
 
     #[test]
