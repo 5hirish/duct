@@ -32,6 +32,7 @@ from urllib.parse import urlparse
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 
+from agents.audit.evidence import hold_to_crawl, measured_subject, page_key
 from agents.audit.schema import (
     AuditCategory,
     AuditReportFinalize,
@@ -80,6 +81,9 @@ def _compact(s: PageSignals) -> dict:
         "h2s":                s.h2s[:10],
         "word_count":         s.word_count_approx,
         "body_text":          s.body_text_snippet,
+        "has_qa_section":     s.has_qa_section,
+        "author_name":        s.author_name,
+        "author_visible":     s.author_visible,
         "has_schema":         s.has_schema_org,
         "schema_types":       s.schema_types,
         "schema_json_ld":     s.schema_json_ld,
@@ -97,6 +101,11 @@ def _compact(s: PageSignals) -> dict:
     }
     # omit empty/zero values to reduce token use
     return {k: v for k, v in d.items() if v not in (None, "", [], {}, 0, 0.0, False)}
+
+
+def _finding_ids(priorities: Any) -> list[str]:
+    """The finding each priority points at, from models or plain dicts."""
+    return [str((p.get("finding_id") if isinstance(p, dict) else getattr(p, "finding_id", "")) or "") for p in priorities or []]
 
 
 def _ok(payload: dict) -> str:
@@ -125,6 +134,7 @@ def build_audit_tools(
     FetchPages.
     """
     root_host = urlparse(crawl_result.plan.root_url).netloc.lower().removeprefix("www.")
+    page_types = {page_key(p.url): p.page_type for p in crawl_result.pages}
 
     async def fetch_pages(urls: list[str]) -> str:
         capped = urls[:_MAX_URLS_PER_CALL]
@@ -145,13 +155,15 @@ def build_audit_tools(
         async def _fetch_one(url: str) -> PageSignals:
             async with make_client() as client:
                 result = await fetch(client, url)
+            # The readable text, not the first 5,000 characters of the file:
+            # those are the <head>, so a check for a byline read none of the page.
             signals = extract_signals(
-                result.text, url, "landing_page", response_headers=result.headers
+                result.text, url, page_types.get(page_key(url), "landing_page"),
+                response_headers=result.headers, snippet_chars=_FULL_BODY_CHARS,
             )
             signals.http_status = result.status
             signals.ttfb_ms = result.ttfb_ms
             signals.redirect_chain = result.redirect_chain
-            signals.body_text_snippet = result.text[:_FULL_BODY_CHARS]
             return signals
 
         fetched = await asyncio.gather(
@@ -164,6 +176,7 @@ def build_audit_tools(
                 logger.warning("FetchPages: failed to fetch %s: %s", url, result)
                 errors.append(f"{url}: {result}")
             else:
+                crawl_result.fetched.append(result)
                 pages.append(_compact(result))
 
         payload: dict = label({"pages": pages})
@@ -194,11 +207,17 @@ def build_audit_tools(
     # Incremental build accumulator, shared across the Start/Add/Finalize calls
     # for this session. Partial progress survives a mid-build failure.
     draft: dict = {"categories": []}
+    # What the crawl contradicted since StartAuditReport, id to reason.
+    taken_out: dict[str, str] = {}
+    # Findings sent back once for naming no check; a second time they stand.
+    asked_again: set[str] = set()
 
     async def start_audit_report(**args: Any) -> str:
         draft.clear()
         draft.update(args)
         draft["categories"] = []
+        taken_out.clear()
+        asked_again.clear()
         logger.info(
             "audit tool: StartAuditReport — score=%s band=%s",
             args.get("overall_score"), args.get("score_band"),
@@ -209,7 +228,21 @@ def build_audit_tools(
         })
 
     async def add_audit_category(**args: Any) -> str:
-        draft.setdefault("categories", []).append(args)
+        category = AuditCategory.model_validate(args)
+        unchecked = {
+            f.id: checks for f in category.findings
+            if f.id not in asked_again and (checks := measured_subject(f))
+        }
+        asked_again.update(unchecked)
+        category.findings = [f for f in category.findings if f.id not in unchecked]
+        removed = hold_to_crawl([category], crawl_result)
+        for finding in category.findings:
+            taken_out.pop(finding.id, None)  # corrected and sent again
+        taken_out.update(removed)
+        args = category.model_dump(mode="json")
+        # A category sent again (a finding corrected) replaces the first one.
+        categories = [c for c in draft.get("categories") or [] if c.get("id") != category.id]
+        draft["categories"] = [*categories, args]
         n = len(draft["categories"])
         logger.info(
             "audit tool: AddAuditCategory '%s' (%d findings) — %d/9 categories",
@@ -221,11 +254,24 @@ def build_audit_tools(
                 await on_category_added(n, args)
             except Exception:  # noqa: BLE001 — streaming is best-effort, never fail the tool
                 logger.warning("audit tool: on_category_added emit failed", exc_info=True)
-        return _ok({
+        reply: dict = {
             "status": "category_added",
             "category": args.get("label") or args.get("id") or "",
             "categories_so_far": n,
-        })
+        }
+        if removed:
+            logger.info("audit tool: taken out of '%s', the crawl says otherwise: %s", category.id, removed)
+            reply["taken_out"] = removed
+            reply["then"] = (
+                "Those findings are not in the report, because they are not true of this site. "
+                "Keep them out of the priorities, roadmap, wins, signals and narrative."
+            )
+        if unchecked:
+            reply["not_added"] = {
+                fid: f"Duct measured this. Set `check` to {checks} and send the category again if <measured> lists a page for it"
+                for fid, checks in unchecked.items()
+            }
+        return _ok(reply)
 
     async def finalize_audit_report(**args: Any) -> str:
         if not draft.get("categories"):
@@ -233,9 +279,28 @@ def build_audit_tools(
                 "No categories recorded. Call StartAuditReport, then AddAuditCategory "
                 "for each category, before FinalizeAuditReport."
             )
+        # Sent back for its check and never returned: not in the report either.
+        added = {f["id"] for c in draft["categories"] for f in c.get("findings") or []}
+        for fid in asked_again - added:
+            taken_out.setdefault(fid, "it was sent back for its `check` and did not return")
+        # The header was written before any finding was held to the crawl, and a
+        # priority may name one that came out. Only the model can reword them.
+        gone = [p for p in _finding_ids(args.get("top_priorities")) if p in taken_out]
+        if taken_out and (gone or not args.get("key_signals")) and not draft.get("asked_to_reword"):
+            draft["asked_to_reword"] = True
+            return _err(
+                "Not published yet. These findings are not in the report: "
+                f"{json.dumps(taken_out)}. Call FinalizeAuditReport again with nothing about them in the "
+                "priorities, roadmap, wins or narrative, and send headline and key_signals again without them."
+            )
+        header = {k: v for k, v in draft.items() if k != "asked_to_reword"}
+        rewritten = {k: v for k, v in args.items() if v or k not in ("headline", "key_signals")}
+        rewritten["top_priorities"] = [
+            p for p in args.get("top_priorities") or [] if not {*_finding_ids([p])} & set(taken_out)
+        ]
         merged = {
-            **draft,
-            **args,
+            **header,
+            **rewritten,
             "url": crawl_result.plan.root_url,
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }

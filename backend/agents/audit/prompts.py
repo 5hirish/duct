@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 from datetime import date
 
+from agents.audit.evidence import checks_block
 from agents.audit.schema import AuditBusinessContext, AuditResearchContext, CrawlResult, PageSignals
 from agents.audit.scoring import scoring_rules_block
 from agents.core.prompts import MEMORY_DISCIPLINE, connected_tools_section, xml_block
@@ -101,7 +102,7 @@ signal value.
 
 **OPPORTUNITY** — improvement with ranking upside, currently harmless:
 - Adding FAQ, BreadcrumbList, Article, or SoftwareApplication schema
-- Adding `hreflang` tags for new markets
+- Adding `hreflang` tags to a page that has a translation and does not name it
 - Adding a Q&A section to informational posts
 - Freshening posts 12–18 months old
 - Improving internal linking from content pages to conversion pages
@@ -474,6 +475,15 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 
 ---
 
+## What counts as a finding
+
+The turn ends with `<measured>`: what Duct read over each whole page and file. The signals \
+before it are shortened, so something you cannot see there is not evidence that it is missing. \
+Every problem and opportunity names its `check` from that list, and only for the pages listed \
+under it; a check that says "none" is a strength, not a finding. Use `other` for a judgement \
+nothing there measures, and say what you read that supports it. A category with no problems is \
+a good result: give it a PASS finding, never a filler problem.
+
 ## Severity rules
 
 **FAIL** — directly blocks indexing or ranking:
@@ -495,9 +505,10 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 - `lastmod` older than 18 months on a blog post
 
 **OPPORTUNITY** — improvement with ranking upside, currently harmless:
-- Adding FAQ, BreadcrumbList, Article, or SoftwareApplication schema
+- Adding Article, BreadcrumbList or SoftwareApplication markup where the page has none. Never \
+FAQPage: Google stopped showing FAQ results in May 2026
 - Adding `hreflang` tags for new markets
-- Adding a Q&A section to informational posts
+- Adding a questions section to an informational post that has none
 - Freshening posts 12–18 months old
 - Improving internal linking from content to conversion pages
 - Adding or improving `og:description`, `twitter:card`
@@ -519,7 +530,7 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 ### 1. on_page_seo [25%]
 - H1 present on every page; text clearly describes the topic
 - H2s address supporting questions
-- `imgs_no_alt` > 0 = WARN
+- `alt_missing` = WARN (`alt=""` on an icon or decoration is correct)
 - `body_snippet`: first 200 chars should answer "what is this page about?"
 - Informational blog content <400 words = WARN; landing pages exempt
 - URL descriptive, lowercase, hyphen-separated
@@ -544,30 +555,30 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 - `lastmod`: <6 months = PASS; 6–18 months = WARN; >18 months = OPPORTUNITY
 - `words` <400 on informational post = WARN
 - Post `int_links` includes at least one link back to a landing page = PASS
-- Q&A intent posts = OPPORTUNITY for FAQ schema
+- `qa_section_missing` on a post that answers questions = OPPORTUNITY
 
 ### 4. internal_linking [15%]
-- Pages with zero inbound links (orphans) = WARN
+- `page_unlinked` = WARN. The crawl reads part of a large site, and says when it cannot tell
 - Generic anchor text = WARN; anchor should describe destination topic
 - Key conversion pages should receive links from content pages
 
 ### 5. eeat_signals [12%]
-- Blog posts: no author signal in h2s or body_snippet = WARN
-- Landing pages: no trust/privacy language and no external links to known partners = WARN
+- `author_missing` = WARN
+- Landing pages: trust or privacy language, or links to known partners = positive credibility \
+signal. `body_snippet` is the opening only: never report either as missing from it
 - External links to well-known domains = positive credibility signal
 
 ### 6. geo_aio [7%]
-- `llms_txt` absent = WARN; present but <200 chars = WARN
+- `llms_txt_missing` or `llms_txt_short` = WARN
 - robots.txt Disallow for GPTBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
 - `body_snippet` opens with a direct answer = PASS
-- `llms_txt` present but no Q&A block = OPPORTUNITY
+- `llms_txt_no_questions` = OPPORTUNITY
 
 ### 7. structured_data [4%]
-- Any JSON-LD present = PASS; absent = OPPORTUNITY (never WARN)
+- Any JSON-LD present = PASS; `schema_missing` = OPPORTUNITY (never WARN)
 - `@type` mismatches page intent = WARN
-- FAQPage on Q&A content = OPPORTUNITY
-- SoftwareApplication on SaaS home = OPPORTUNITY
-- `schema_json_ld` objects — check for missing required fields per Google's guidelines:
+- A SaaS home page whose `schema` has no SoftwareApplication = OPPORTUNITY
+- `schema_json_ld` objects (long text in them is cut with "…") — check for missing required fields per Google's guidelines:
   - `Article` missing `datePublished` or `author` = WARN
   - `Product` missing `offers` (price) or `name` = WARN
   - `LocalBusiness` missing `address` or `telephone` = WARN
@@ -792,7 +803,9 @@ def build_audit_user_prompt(
             f"\n  <crawl_errors>{'; '.join(crawl_result.crawl_errors[:5])}</crawl_errors>"
         )
 
-    parts.append("</crawl_data>")
+    parts.append("</crawl_data>\n")
+    # Last, after the shortened signals it corrects.
+    parts.append(checks_block(crawl_result))
     if report_mode == "template":
         parts.append(
             "\nRun the full 9-category SEO audit. When finished, deliver it via StartAuditReport, "
@@ -829,6 +842,20 @@ def build_chat_seed_message(root_url: str, report_json: str) -> str:
 # Signal serialisation
 # ---------------------------------------------------------------------------
 
+_JSON_LD_TEXT_CHARS = 100
+
+
+def _clipped(value: object) -> object:
+    """JSON-LD with its long strings cut, so every object fits."""
+    if isinstance(value, dict):
+        return {k: _clipped(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clipped(v) for v in value]
+    if isinstance(value, str) and len(value) > _JSON_LD_TEXT_CHARS:
+        return value[:_JSON_LD_TEXT_CHARS] + "…"
+    return value
+
+
 def _compact_signals(page: PageSignals) -> str:
     """Compact JSON of per-page signals. None values are dropped to save tokens."""
     int_links = [
@@ -845,7 +872,8 @@ def _compact_signals(page: PageSignals) -> str:
         "noindex": page.is_noindex or None,
         "hreflang": page.hreflang_langs or None,
         "h1s": page.h1s[:3] or None,
-        "h2s": page.h2s[:5] or None,
+        "h2s": page.h2s or None,
+        "author": page.author_name or None,
         "images": page.image_count,
         "imgs_no_alt": page.images_missing_alt or None,
         "schema": page.schema_types or None,
@@ -868,8 +896,9 @@ def _compact_signals(page: PageSignals) -> str:
         "spa_framework": page.spa_framework or None,
         "spa_suspected": page.is_spa_suspected or None,
         "noscript":      page.noscript_content[:100] if page.noscript_content else None,
-        # Structured data (full objects, capped to 3 for token economy)
-        "schema_json_ld": page.schema_json_ld[:3] if page.schema_json_ld else None,
+        # Structured data: every object, its long text cut. The first three
+        # whole hid the fourth, and spent the room on answers already on the page.
+        "schema_json_ld": _clipped(page.schema_json_ld) or None,
         "microdata":     page.microdata_types or None,
         # Supplemental
         "amp":           bool(page.amp_url) or None,

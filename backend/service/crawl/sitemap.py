@@ -14,10 +14,15 @@ from service.crawl.fetcher import SSRFError, fetch_text, validate_public_url
 
 logger = logging.getLogger(__name__)
 
+# Something has to follow the segment: /blog/ itself is the list of posts, and
+# read as one it was told it has no author.
 _BLOG_PATH_PATTERNS = re.compile(
-    r"/(blog|posts?|articles?|news|insights?|resources?)/",
+    r"/(blog|posts?|articles?|news|insights?|resources?)/[^/?#]",
     re.IGNORECASE,
 )
+
+# A path that opens with a language: /es/pricing, /pt-br/, /zh-cn/blog/x.
+_LANGUAGE_SEGMENT = re.compile(r"^/([a-z]{2}(?:[-_][a-z]{2,4})?)(?=/|$)", re.IGNORECASE)
 
 _NS = {
     "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
@@ -36,6 +41,29 @@ def _normalize_url(url: str) -> str:
 
 def _is_blog(url: str) -> bool:
     return bool(_BLOG_PATH_PATTERNS.search(url))
+
+
+def _originals_first(entries: list[dict]) -> list[dict]:
+    """The same entries with every translation after the pages it translates.
+
+    The crawl reads the first pages of this list. A site in six languages
+    lists each page six times, so 30 pages read were five pages and their
+    translations, and the audit spoke for a site it had mostly not seen. A
+    page counts as a translation only when its path without the language is in
+    the list too, so a section that happens to be named /it/ stays put.
+    """
+    def key(url: str) -> str:
+        parsed = urlparse(url)
+        return _bare_host(parsed.netloc) + parsed.path.rstrip("/")
+
+    listed = {key(e["loc"]) for e in entries}
+
+    def is_translation(entry: dict) -> bool:
+        parsed = urlparse(entry["loc"])
+        found = _LANGUAGE_SEGMENT.match(parsed.path)
+        return bool(found) and _bare_host(parsed.netloc) + parsed.path[found.end():].rstrip("/") in listed
+
+    return sorted(entries, key=is_translation)
 
 
 def _parse_urlset(xml_text: str) -> list[dict]:
@@ -208,6 +236,8 @@ async def fetch_crawl_plan(
 
     # Sort blog posts by lastmod desc, take top N
     blog_entries.sort(key=lambda e: e.get("lastmod", ""), reverse=True)
+    blog_entries = _originals_first(blog_entries)
+    landing_entries = _originals_first(landing_entries)
 
     if light:
         # Light pass: top 5 pages or 20% of total entries, whichever is smaller, max 15.

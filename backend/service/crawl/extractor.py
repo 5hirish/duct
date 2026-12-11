@@ -27,7 +27,9 @@ from agents.audit.schema import PageSignals
 logger = logging.getLogger(__name__)
 
 _BODY_SNIPPET_LEN = 500
-_MAX_INTERNAL_LINKS = 50
+# High enough to hold a page's menu, body and footer: which pages link to which
+# is counted from these, and at 50 a big menu pushed the body's links out.
+_MAX_INTERNAL_LINKS = 300
 _MAX_EXTERNAL_LINKS = 20
 _MAX_JSON_LD_OBJECTS = 10   # cap to avoid bloating the prompt
 
@@ -56,6 +58,75 @@ def _attr(node, name: str, default: str = "") -> str:
     if node is None:
         return default
     return (node.attributes.get(name) or default).strip()
+
+
+# A heading that opens a questions section, in the languages the app speaks and
+# a few neighbours. Two question headings say the same without the word.
+_FAQ_HEADING = re.compile(
+    r"\bfaqs?\b|frequently asked|preguntas frecuentes|perguntas frequentes|foire aux questions"
+    r"|questions fréquentes|domande frequenti|häufig(e|\s)|よくある質問|常见问题|常見問題",
+    re.IGNORECASE,
+)
+_QUESTION_END = ("?", "？")
+
+# "By Ana Ruiz" in running text, for a page that names its author nowhere else.
+_BYLINE = re.compile(r"\b(?:[Bb]y|BY|[Pp]or|[Vv]on|[Pp]ar|[Dd]i)\s+[A-ZÀ-Þ][\w.'’-]+\s+[A-ZÀ-Þ]")
+# Only near the top: "by Google Ads" deep in an article is not a byline.
+_BYLINE_WITHIN = 1_500
+
+
+def has_questions(headings: list[str]) -> bool:
+    """Whether these headings make a questions-and-answers section."""
+    return any(_FAQ_HEADING.search(h) for h in headings) or (
+        sum(1 for h in headings if h.rstrip(" *").endswith(_QUESTION_END)) >= 2
+    )
+
+
+def _is_missing_alt(img) -> bool:
+    """Whether an image lacks the text it needs.
+
+    ``alt=""`` is how HTML says "decoration, skip me", so it is the right
+    answer for an icon beside its label, not a fault. It is one only where the
+    image is all a link or button holds, and the link then has no name.
+    """
+    attrs = img.attributes
+    if (attrs.get("alt") or "").strip() or attrs.get("aria-hidden") == "true" or attrs.get("role") in ("presentation", "none"):
+        return False
+    if "alt" not in attrs:
+        return True
+    parent = img.parent
+    while parent is not None and parent.tag not in ("a", "button", "body", "html"):
+        parent = parent.parent
+    if parent is None or parent.tag not in ("a", "button"):
+        return False
+    return not (_get_text(parent) or _attr(parent, "aria-label") or _attr(parent, "title") or _named_image(parent))
+
+
+def _named_image(node) -> bool:
+    return any((i.attributes.get("alt") or "").strip() for i in node.css("img"))
+
+
+def _author_in(obj: object) -> str:
+    """The first author a page's JSON-LD names."""
+    if isinstance(obj, list):
+        return next((name for name in map(_author_in, obj) if name), "")
+    if not isinstance(obj, dict):
+        return ""
+    author = obj.get("author")
+    for one in author if isinstance(author, list) else [author]:
+        name = one.get("name") if isinstance(one, dict) else one
+        if isinstance(name, str) and name.strip() and not name.startswith("http"):
+            return name.strip()
+    return next((name for name in map(_author_in, obj.values()) if name), "")
+
+
+def _visible_text(html: str) -> str:
+    """Everything a reader sees, menus included, on a tree of its own."""
+    from selectolax.lexbor import LexborHTMLParser
+
+    tree = LexborHTMLParser(html)
+    tree.strip_tags(["script", "style", "template", "noscript"])
+    return re.sub(r"\s+", " ", tree.body.text(deep=True, separator=" ", strip=True)) if tree.body else ""
 
 
 def _detect_spa(html: str) -> tuple[bool, str]:
@@ -88,7 +159,7 @@ def _extract_microdata_types(html: str) -> list[str]:
     return list(dict.fromkeys(types))
 
 
-def _extract_body_text(tree, html: str) -> tuple[int, str]:
+def _extract_body_text(tree, html: str, snippet_chars: int = _BODY_SNIPPET_LEN) -> tuple[int, str]:
     """Extract main body text using trafilatura for boilerplate removal.
 
     trafilatura uses ML-based content extraction (similar to what Google's
@@ -109,7 +180,7 @@ def _extract_body_text(tree, html: str) -> tuple[int, str]:
         )
         if extracted and len(extracted.split()) > 10:
             word_count = len(extracted.split())
-            snippet = extracted[:_BODY_SNIPPET_LEN]
+            snippet = extracted[:snippet_chars]
             return word_count, snippet
     except Exception as exc:
         logger.debug("trafilatura extraction failed: %s", exc)
@@ -123,7 +194,7 @@ def _extract_body_text(tree, html: str) -> tuple[int, str]:
         for node in tree.css(noise_sel):
             node.decompose()
     full_text = re.sub(r"\s+", " ", body.text(deep=True, separator=" ", strip=True)).strip()
-    return len(full_text.split()), full_text[:_BODY_SNIPPET_LEN]
+    return len(full_text.split()), full_text[:snippet_chars]
 
 
 def extract_signals(
@@ -131,11 +202,13 @@ def extract_signals(
     url: str,
     page_type: str = "other",
     response_headers: dict[str, str] | None = None,
+    snippet_chars: int = _BODY_SNIPPET_LEN,
 ) -> PageSignals:
     """Parse *html* and return a PageSignals instance for *url*.
 
     *response_headers* should be the lowercased HTTP response headers dict
     from FetchResult.headers — used to extract X-Robots-Tag, Vary, etc.
+    *snippet_chars* is how much of the readable text comes back.
     """
     # Lexbor, not selectolax's default Modest backend: upstream no longer
     # maintains Modest and lands parser fixes only in Lexbor, and this parses
@@ -235,6 +308,9 @@ def extract_signals(
 
     h1s = [_get_text(n) for n in tree.css("h1") if _get_text(n)][:5]
     h2s = [_get_text(n) for n in tree.css("h2") if _get_text(n)][:8]
+    # Over every heading on the page, not the few kept above: a questions
+    # section sits at the end.
+    has_qa_section = has_questions([_get_text(n) for n in tree.css("h2, h3, h4, summary, dt")])
 
     # ------------------------------------------------------------------
     # Images
@@ -242,10 +318,7 @@ def extract_signals(
 
     images = tree.css("img")
     image_count = len(images)
-    images_missing_alt = sum(
-        1 for img in images
-        if not (img.attributes.get("alt") or "").strip()
-    )
+    images_missing_alt = sum(1 for img in images if _is_missing_alt(img))
 
     # ------------------------------------------------------------------
     # JSON-LD structured data — full objects + type list
@@ -264,6 +337,20 @@ def extract_signals(
             _collect_schema_types(obj, schema_types)
         except (json.JSONDecodeError, ValueError):
             pass
+
+    # ------------------------------------------------------------------
+    # Author: who the page names, and whether a reader can see it
+    # ------------------------------------------------------------------
+    author_name = _author_in(schema_json_ld) or _attr(tree.css_first('meta[name="author" i]'), "content")
+    if not author_name:
+        tagged = _attr(tree.css_first('meta[property="article:author" i]'), "content")
+        author_name = "" if tagged.startswith("http") else tagged
+    visible = _visible_text(html)
+    author_visible = bool(
+        (author_name and author_name.casefold() in visible.casefold())
+        or any(_get_text(n) for n in tree.css('[rel~="author"], [itemprop="author"], [class*="byline" i], [class*="author" i]'))
+        or _BYLINE.search(visible[:_BYLINE_WITHIN])
+    )
 
     # ------------------------------------------------------------------
     # Microdata types (extruct / regex)
@@ -321,7 +408,7 @@ def extract_signals(
     # ------------------------------------------------------------------
     # Body text: word count + snippet via trafilatura
     # ------------------------------------------------------------------
-    word_count_approx, body_text_snippet = _extract_body_text(tree, html)
+    word_count_approx, body_text_snippet = _extract_body_text(tree, html, snippet_chars)
 
     return PageSignals(
         url=url,
@@ -335,6 +422,9 @@ def extract_signals(
         preload_hints=preload_hints,
         h1s=h1s,
         h2s=h2s,
+        has_qa_section=has_qa_section,
+        author_name=author_name,
+        author_visible=author_visible,
         image_count=image_count,
         images_missing_alt=images_missing_alt,
         has_schema_org=bool(schema_types) or bool(microdata_types),
@@ -481,14 +571,14 @@ def _extract_signals_stdlib(
                 self._in_h2 = True
             elif tag == "img":
                 self.image_count += 1
-                if not (attr.get("alt") or "").strip():
+                if "alt" not in attr:
                     self.images_missing_alt += 1
             elif tag == "a":
                 href = attr.get("href") or ""
                 if href and not href.startswith(("#", "mailto:", "tel:", "javascript:")):
                     full = urljoin(url, href)
                     netloc = urlparse(full).netloc
-                    if netloc == base_netloc and len(self.internal_links) < 50:
+                    if netloc == base_netloc and len(self.internal_links) < _MAX_INTERNAL_LINKS:
                         self.internal_links.append(full)
                     elif netloc and len(self.external_links) < 20:
                         self.external_links.append(full)
@@ -545,6 +635,9 @@ def _extract_signals_stdlib(
         is_noindex=is_noindex_combined,
         h1s=[h for h in p.h1s if h][:5],
         h2s=[h for h in p.h2s if h][:8],
+        has_qa_section=has_questions(p.h2s),
+        author_name=_author_in(p.schema_json_ld),
+        author_visible=bool(_BYLINE.search(full_text)),
         image_count=p.image_count, images_missing_alt=p.images_missing_alt,
         has_schema_org=bool(p.schema_types) or bool(microdata_types),
         schema_types=list(dict.fromkeys(p.schema_types)),
@@ -554,7 +647,7 @@ def _extract_signals_stdlib(
         og_image=p.og_image, og_type=p.og_type, twitter_card=p.twitter_card,
         word_count_approx=len(full_text.split()),
         body_text_snippet=full_text[:_BODY_SNIPPET_LEN],
-        internal_links=list(dict.fromkeys(p.internal_links))[:50],
+        internal_links=list(dict.fromkeys(p.internal_links))[:_MAX_INTERNAL_LINKS],
         external_links=list(dict.fromkeys(p.external_links))[:20],
         amp_url=amp_url,
         preload_hints=preload_hints,

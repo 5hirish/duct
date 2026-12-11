@@ -34,6 +34,7 @@ from typing import Any, Callable
 from uuid import UUID
 
 from agents.audit.schema import CrawlResult
+from agents.audit.evidence import hold_to_crawl
 from agents.audit.scoring import calibrate
 from agents.audit.v1.tools import build_audit_tools
 from agents.core.artifact_tools import build_artifact_tools_lc
@@ -200,6 +201,9 @@ def report_publisher(
                 "status": "validation_error",
                 "message": f"Report validation failed — fix these issues and resubmit: {exc}",
             }
+        # Nothing the crawl contradicts is published, whichever tool sent it.
+        taken_out = hold_to_crawl(structured.categories, crawl_result)
+        structured.top_priorities = [p for p in structured.top_priorities if p.finding_id not in taken_out]
         # Scores, counts and crawl figures follow from the findings and the
         # crawl, never from the model's own tally (agents/audit/scoring.py).
         calibrate(structured, crawl_result)
@@ -227,7 +231,12 @@ def report_publisher(
             "label": label,
             "payload": report.model_dump(),
         })
-        return {"status": "received", "version_id": version_id}
+        published: dict = {"status": "received", "version_id": version_id}
+        if taken_out:
+            logger.info("audit-v1: taken out before publishing, the crawl says otherwise: %s", taken_out)
+            published["taken_out"] = taken_out
+            published["then"] = "Those findings are not in the published report: the crawl shows otherwise. Do not repeat them in chat."
+        return published
 
     async def on_artifact_close(raw: str, turn_text: str) -> None:
         """Freehand mode delivers the report inline rather than via tools."""
