@@ -1269,7 +1269,11 @@ def build_content_tools_lc(
             "payload": proposal.payload(PROPOSED),
         })
 
+    _NOT_OPEN = "No dates are open yet. Call open_plan first: it says which days the plan covers and what is on them."
+
     async def submit_plan(plan: PlanDraft | dict) -> str:
+        if session.as_skill and not session.period_days:
+            return _err(_NOT_OPEN)
         try:
             payload = plan if isinstance(plan, dict) else plan.model_dump(mode="json")
             try:
@@ -1373,6 +1377,8 @@ def build_content_tools_lc(
         return record
 
     async def revise_plan_days(changes: list[PlanDayChange | dict], set_aside: list[SetAside | dict] | None = None) -> str:
+        if session.as_skill and not session.period_days:
+            return _err(_NOT_OPEN)
         try:
             try:
                 parsed = [c if isinstance(c, PlanDayChange) else PlanDayChange.model_validate(c) for c in changes]
@@ -3270,9 +3276,12 @@ def build_content_tools_lc(
             "Modify and Reject, and only the person's Accept writes it. On a period that "
             "already has a plan, Accept keeps the days before today and the days with a "
             "drafted post (the result lists them as kept_days) and replaces the rest. A "
-            "later call in the same session replaces the proposal. Call this AFTER emitting "
-            "<duct_artifact>{\"type\":\"plan\",...}</duct_artifact>, with the whole plan. To change "
-            "some days of a plan, call revise_plan_days instead.",
+            "later call in the same session replaces the proposal. " + (
+                "Call this once, with the whole plan. To change "
+                if session.as_skill else
+                "Call this AFTER emitting "
+                "<duct_artifact>{\"type\":\"plan\",...}</duct_artifact>, with the whole plan. To change "
+            ) + "some days of a plan, call revise_plan_days instead.",
             SubmitPlanArgs,
         ),
         _bind(

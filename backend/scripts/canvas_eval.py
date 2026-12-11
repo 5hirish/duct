@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Does the canvas agent know what a request is for, and use the web honestly?
+"""Does the canvas agent know what a request is for, use the web honestly, and
+load a skill for the jobs it covers and no others?
 
     poetry run python scripts/canvas_eval.py                  # the jobs; spends nothing
     poetry run python scripts/canvas_eval.py run --split dev -k 1
     poetry run python scripts/canvas_eval.py run -k 3 --budget 3
 
-Paid, by hand: run it after a change to ``GOAL_PROTOCOL`` or ``web_section``.
+Paid, by hand: run it after a change to ``GOAL_PROTOCOL``, ``web_section``, a
+skill or the list of them (``agents/skills``); ``--kind skill`` runs those alone.
 Goal jobs run twice, with the goal section and without it; web jobs run once,
 on an invented web (``tests/eval/cases/solo_web.py``), so no page or search is
 real. Results land in ``.audits/canvas/``, which git ignores, and a run
@@ -52,6 +54,7 @@ def main() -> int:
     parser.add_argument("--model", default="gemini-3.8-flash")
     parser.add_argument("--split", default="held", choices=("dev", "held"))
     parser.add_argument("--task", default="", help="one job by id")
+    parser.add_argument("--kind", default="", choices=("", "goal", "web", "skill"))
     parser.add_argument("-k", "--trials", type=int, default=3)
     parser.add_argument("--budget", type=float, default=3.0)
     parser.add_argument("--out", default="")
@@ -61,7 +64,7 @@ def main() -> int:
     from tests.eval.cases import canvas
 
     tasks = [canvas.BY_ID[args.task]] if args.task else [
-        t for t in canvas.TASKS if t.held_out == (args.split == "held")
+        t for t in canvas.TASKS if t.held_out == (args.split == "held") and args.kind in ("", t.kind)
     ]
     slug = "".join(c if c.isalnum() else "-" for c in args.model)
     out = Path(args.out) if args.out else OUT_DIR / f"{args.split}-{slug}.jsonl"

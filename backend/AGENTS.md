@@ -129,7 +129,8 @@ pipe) is in `desktop/AGENTS.md`; the contract itself is the
 - **A file read from beside a module** (`agents/knowledge/*.md`) reaches the
   freeze only through `datas` in `duct_sidecar.spec`, which otherwise carries
   modules alone; the hosted image holds the whole folder and never shows the
-  gap (`tests/test_sidecar_spec.py`). A new `datas` folder also joins
+  gap (`tests/test_sidecar_spec.py`). `agents/skills/library` is carried the
+  same way. A new `datas` folder also joins
   `DATA_DIRS` in `desktop/scripts/ensure-sidecar-fresh.mjs`, or an edit to it
   never refreezes.
 
@@ -258,6 +259,14 @@ Each is a one-line rule; the module named carries the detail.
   one; a new agent type is for a different authority (tools that spend or
   publish, a gate held in code), and delegation is offered, never required
   (`docs/engineering/agent-engineering.md`, "Shape").
+- **A kind of job is a skill on the canvas agent** (`agents/skills`): one
+  folder with its steps, whose tools are built by the runner and hidden until
+  the agent loads it. A skill carries words, never authority: Accept, spending
+  and publishing stay in the tools. The content planner is Content's own
+  planner in another chat (`agents/content/v1/planner.py`), never a second one:
+  it keeps a `ContentSession` on the chat, and the accept route writes the plan.
+  Before writing one, read "Skills" in `docs/engineering/agent-engineering.md`
+  (`tests/test_skills.py`; `scripts/canvas_eval.py --kind skill`, paid).
 - **An agent that holds private numbers opens only addresses that can carry
   none out**: one a search returned or the person pasted, any page of their own
   site, and a plain page of a site they named. Code decides, helpers included;
@@ -397,6 +406,7 @@ agents/
 ├── content/   — Content Studio: plans, posts, images, video, publishing; v1/ runner
 ├── editor/    — Editor Studio: the cut list for a recording and its publishing kit;
 │                one structured call each, no loop, every cut held to its words
+├── skills/    — the jobs the canvas agent loads: library/<name>/SKILL.md
 └── tools/     — the staged-execution tools (propose, inspect, roll back)
 ```
 
@@ -408,8 +418,9 @@ Every agent's session lifecycle runs through `routes/agents.py`
 `POST /api/insights/generate` (the unattended brief), `POST
 /api/audit/run/stream`, and `/api/content/*` (CRUD, brand, the slide-render
 bridge; `plan/stream` and `post/stream` drive the same runner). Agent types do
-not call each other; a cross-agent hand-off is the app's (content does mount
-insights' `FetchData` binder, `agents/insights/data_tools.py`).
+not call each other; a cross-agent hand-off is the app's. Two binders cross over:
+content mounts insights' `FetchData` (`agents/insights/data_tools.py`), and the
+canvas agent mounts content's planner as a skill (`agents/content/v1/planner.py`).
 
 ## Agent ports: the harness boundary
 

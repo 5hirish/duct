@@ -111,6 +111,8 @@ import { NATIVE_SOURCE, mcpSource } from "@/lib/connectorSource";
 import BringAnyTool from "@/components/connections/BringAnyTool";
 import ConnectorBrowser, { NO_FILTERS } from "@/components/connections/ConnectorBrowser";
 import { FolderTile, folderTiles } from "@/components/connections/FolderTiles";
+import { SkillTile, skillTiles } from "@/components/connections/SkillTiles";
+import { SKILLS } from "@/lib/skills";
 import ToolboxHero from "@/components/connections/ToolboxHero";
 import { CATALOG_SCENARIOS, STARTERS as CATALOG_STARTERS, catalogScenario } from "@/lib/__fixtures__/connectorCatalogs.mjs";
 import { FIGMA_LISTINGS, GATEWAY_ONLY_LISTINGS, STRIPE_LISTINGS } from "@/lib/__fixtures__/mcpRegistry.mjs";
@@ -438,7 +440,8 @@ async function loadCanvasFrame(doc) {
   return { format: "markdown", content: BRIEF_MARKDOWN };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false }) {
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, planStatus = "" }) {
+  const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
   const onSend = useCallback((text, pin) => {
@@ -455,6 +458,9 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false })
         pins={{ threads, onSend, onResolve, disabled: false }}
         loadFrame={loadCanvasFrame}
         onOpen={() => {}}
+        plan={plan}
+        sessionId="preview"
+        onSendMessage={() => {}}
       />
     </div>
   );
@@ -1538,6 +1544,7 @@ function CatalogScenario({ id, initialFilters, folders = null, desktop = false }
           />
         )}
         extras={folderTiles(folders)}
+        skills={skillTiles()}
         trailing={
           <ConnectorTile
             key="add"
@@ -1708,14 +1715,11 @@ function PlanScenario({ id, view = PlanView.LIST, channel = null }) {
  * The same plan data the board scenes use, with the proposal fields the
  * backend adds on top.
  */
-function PlanViewportScene({ scenario, status, replaces = false, change = null }) {
-  const today = useMemo(() => startOfDay(new Date()), []);
-  const { plan } = useMemo(
-    () => (change ? { plan: planChangeScenario(change, today) } : planScenario(scenario, today)),
-    [scenario, change, today]
-  );
+function planPayload({ scenario, status, replaces = false, change = null }) {
+  const today = startOfDay(new Date());
+  const { plan } = change ? { plan: planChangeScenario(change, today) } : planScenario(scenario, today);
   const proposed = status === "proposed";
-  const payload = {
+  return {
     type: "plan",
     ...plan,
     id: proposed ? null : plan.id,
@@ -1723,6 +1727,13 @@ function PlanViewportScene({ scenario, status, replaces = false, change = null }
     proposal_id: proposed ? "proposal-preview" : null,
     replaces_plan_id: replaces ? "plan-live" : null,
   };
+}
+
+function PlanViewportScene({ scenario, status, replaces = false, change = null }) {
+  const payload = useMemo(
+    () => planPayload({ scenario, status, replaces, change }),
+    [scenario, status, replaces, change]
+  );
   return (
     <div style={{ height: 720, display: "flex" }} className="bg-background">
       <div className="flex-1 min-w-0">
@@ -5196,6 +5207,14 @@ export const SCENES = [
     render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
   },
   {
+    id: "canvas-board-plan",
+    state: "a plan waiting for an answer, above a report and a brief",
+    group: "Canvas",
+    title: "The canvas with a content plan on it",
+    note: "The content planner skill's plan, in Content Studio's own plan pane: Accept, Modify and Reject sit under its name, and nothing is saved until Accept. It is first whatever else the session wrote, because it waits on the person, and the board scrolls to it when it lands. Accept and Reject fail here (no backend), which shows the error line. Check: the bar is whole at 390px, the days scroll inside the frame, and the next frame is reachable under it.",
+    render: () => <CanvasBoardScene planStatus="proposed" />,
+  },
+  {
     id: "canvas-board-empty",
     state: "nothing written yet",
     group: "Canvas",
@@ -5635,6 +5654,18 @@ export const SCENES = [
         <FolderTile grant={SCENE_FOLDERS.grants[0]} onRevoke={async () => true} />
         <FolderTile grant={{ grant_id: "g4", name: "Campaign images", available: true, last_used: 0 }} onRevoke={async () => true} />
         <FolderTile grant={SCENE_FOLDERS.grants[2]} onRevoke={async () => true} />
+      </div>
+    ),
+  },
+  {
+    id: "skill-tiles",
+    state: "the skills Duct ships",
+    group: "Toolbox catalogue",
+    title: "Skill tiles",
+    note: "A skill is a job Duct knows how to do, so there is nothing to connect: the tile is the quiet one, its kind line says Skill and who publishes it, and the panel holds one sentence to ask for and what waits for the person. The only button that does anything opens the canvas.",
+    render: () => (
+      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(22rem, 100%), 1fr))" }}>
+        {SKILLS.map((skill) => <SkillTile key={skill.name} skill={skill} />)}
       </div>
     ),
   },

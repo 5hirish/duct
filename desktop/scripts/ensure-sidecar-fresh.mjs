@@ -69,13 +69,17 @@ const EXTRA_FILES = ["duct_sidecar.spec", "pyproject.toml", "poetry.lock", "alem
  *
  * Listed, not found by counting every .md under backend/: that would refreeze
  * on an edit to AGENTS.md or a README, which no freeze contains. Direct
- * children only, as the spec's globs are.
+ * children only, as the spec's globs are, unless the spec carries the folder
+ * whole (`deep`).
  *
  * `alembic/` is `datas` too and needs no entry: its migrations are .py, and
  * script.py.mako is read by `alembic revision` alone, which the sidecar never
  * runs.
  */
-const DATA_DIRS = [{ dir: "agents/knowledge", extensions: [".md"] }];
+const DATA_DIRS = [
+  { dir: "agents/knowledge", extensions: [".md"] },
+  { dir: "agents/skills/library", extensions: [".md"], deep: true },
+];
 
 /** Keep `path` as the newest input seen so far if it is newer than the last. */
 function consider(acc, path) {
@@ -105,16 +109,16 @@ function newestUnder(dir, acc = { path: null, mtime: 0 }) {
 }
 
 /** The files directly in `dir` with one of `extensions`; none if it is gone. */
-function dataFilesIn(dir, extensions) {
+function dataFilesIn(dir, extensions, deep = false) {
   let entries;
   try {
-    entries = readdirSync(dir, { withFileTypes: true });
+    entries = readdirSync(dir, { withFileTypes: true, recursive: deep });
   } catch {
     return [];
   }
   return entries
     .filter((entry) => !entry.isDirectory() && extensions.some((ext) => entry.name.endsWith(ext)))
-    .map((entry) => join(dir, entry.name));
+    .map((entry) => join(entry.parentPath, entry.name));
 }
 
 const REFREEZE = `cd backend && poetry run pyinstaller duct_sidecar.spec --noconfirm`;
@@ -232,8 +236,8 @@ for (const name of EXTRA_FILES) {
   const path = join(BACKEND, name);
   if (existsSync(path)) consider(newest, path);
 }
-for (const { dir, extensions } of DATA_DIRS) {
-  for (const path of dataFilesIn(join(BACKEND, dir), extensions)) consider(newest, path);
+for (const { dir, extensions, deep } of DATA_DIRS) {
+  for (const path of dataFilesIn(join(BACKEND, dir), extensions, deep)) consider(newest, path);
 }
 
 const stale = newest.path && newest.mtime > frozenAt;

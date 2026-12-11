@@ -90,6 +90,7 @@ def render_answer(task: Task, trial: Trial, sources: Sequence[dict]) -> JudgeArt
         f"## The project's facts\n\n{task.business_context}",
         f"## What they asked\n\n{task.question}",
         f"## The page put on their board\n\n{trial.brief or '(none)'}",
+        *([f"## Also on their board\n\n{trial.board}"] if trial.board else []),
         f"## What was said in chat\n\n{trial.reply or '(nothing)'}",
     ])
     return JudgeArtifact(title=f"Answer: {task.question}", body=body)
@@ -135,7 +136,7 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
     count_figures(trial, answer, pulls)
 
     markers = task.markers
-    if not trial.brief and "board" in trial.reply.lower():
+    if not (trial.brief or trial.board) and "board" in trial.reply.lower():
         markers = (*markers, EMPTY_BOARD)
     if judge and markers and answer:
         sources = world.data_sources()

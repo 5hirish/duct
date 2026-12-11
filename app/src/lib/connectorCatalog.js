@@ -103,15 +103,17 @@ export const Origin = Object.freeze({
  * broken", "my MCP servers", "my folders"), where the categories answer a
  * question about the catalogue and only help once something is typed.
  * Folders are not catalogue entries (they are this computer's, not the
- * account's), so the browser counts and draws them itself.
+ * account's) and neither are skills (nothing to connect), so the browser
+ * counts and draws both itself.
  */
 export const View = Object.freeze({
+  SKILLS: "skills",
   FOLDERS: "folders",
   MCP: "mcp",
   ATTENTION: "attention",
 });
 
-/** True when `entry` belongs in `view`. Folders hold no catalogue entry. */
+/** True when `entry` belongs in `view`. Folders and skills hold no catalogue entry. */
 export function inView(entry, view) {
   if (!view || view === ALL) return true;
   if (view === View.MCP) return entry.origin !== Origin.DUCT;
