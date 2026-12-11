@@ -49,6 +49,7 @@ import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
 import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
 import { AgentEvent } from "../../lib/agentEvents";
+import { PlanStatus } from "../../lib/contentEnums";
 import { pinPayload, pinThreads } from "../../lib/pins";
 import { InsightsEvent } from "../../lib/insightsEvents";
 import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
@@ -87,6 +88,9 @@ export default function InsightsWorkspace({
   const [versions, setVersions] = useState([]);
   const [selected, setSelected] = useState(-1);   // -1 = follow the latest
   const [writing, setWriting] = useState("");
+  // On the canvas: the content plan the planner skill put up (a proposal, or
+  // the plan once accepted). Not a document: it is answered, not versioned.
+  const [plan, setPlan] = useState(null);
   const [pane, setPane] = useState("brief");      // brief | data
   // The document alone, over the whole window.
   const [focused, setFocused] = useState(false);
@@ -183,6 +187,16 @@ export default function InsightsWorkspace({
         setPane("brief");
         break;
       }
+      case AgentEvent.PLAN_GENERATED:
+        if (!boardRef.current) break;
+        setPlan({ type: "plan", ...event.payload });
+        // A new proposal is the next thing to answer, so back to the board
+        // from whatever document was open. A reopened one was there already.
+        if (event.payload?.status === PlanStatus.PROPOSED && !event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
       case AgentEvent.ARTIFACT_UPDATED: {
         // A report the agent built (BuildReport): open it, as a brief opens.
         const card = event.artifact || {};
@@ -410,7 +424,7 @@ export default function InsightsWorkspace({
   const onSessionRef = useRef(onSession);
   onSessionRef.current = onSession;
   const sessionConversation = agent.conversationId || conversationId;
-  const sessionNeedsYou = Boolean(agent.pending) || Boolean(agent.error);
+  const sessionNeedsYou = Boolean(agent.pending) || Boolean(agent.error) || plan?.status === PlanStatus.PROPOSED;
   const sessionWorking = agent.isRunning || agent.isAgentTyping;
   useEffect(() => {
     onSessionRef.current?.({
@@ -419,6 +433,9 @@ export default function InsightsWorkspace({
       working: sessionWorking,
     });
   }, [sessionConversation, sessionNeedsYou, sessionWorking]);
+
+  const sendMessage = (content) =>
+    agent.send(content, { artifact_format: loadPreferences().preferred_artifact_format });
 
   const chat = (
     <AgentChat
@@ -446,9 +463,7 @@ export default function InsightsWorkspace({
       // The brief format rides on every message, so a dial change reaches
       // the agent now rather than at the next session; the backend restates
       // it to the thread only when it differs from what the thread has read.
-      onSendMessage={(content) =>
-        agent.send(content, { artifact_format: loadPreferences().preferred_artifact_format })
-      }
+      onSendMessage={sendMessage}
       onRetrySend={agent.send}
       onRetry={handleRetry}
       onStop={() => agent.stop({ keepReady: agent.opened })}
@@ -498,6 +513,9 @@ export default function InsightsWorkspace({
             onOpen={(doc) => openGroup(doc.id)}
             live={shown}
             onOpenLive={() => setOpenedGroup(LIVE_GROUP)}
+            plan={plan}
+            sessionId={agentSessionId}
+            onSendMessage={sendMessage}
           />
         ) : gallery ? (
           <div className="h-full overflow-y-auto bg-muted/30">
@@ -527,14 +545,14 @@ export default function InsightsWorkspace({
       storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
-      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && docs.length > 0) ? "ready" : "idle"}
+      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan)) ? "ready" : "idle"}
       // The pane is for documents. A pull alone used to open it on an empty
       // "Nothing written yet": a lookup answers in chat, and its rows are
       // already there. The canvas keeps its board as long as there is
       // anything to put on it.
       rightEmpty={
         board
-          ? !hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0
+          ? !hasBrief && !loadingBrief && !plan && docs.length === 0 && sources.length === 0
           : !hasBrief && !opening && !artifactId && docs.length === 0
       }
     />

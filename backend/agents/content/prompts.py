@@ -1670,9 +1670,7 @@ def _mode_tail(mode: RunMode) -> str:
             "a plan reworked as a whole is submit_plan again, replacing the proposal. An opening "
             "message that carries a <plan_review> block is the review turn: opinion "
             "and a direction question first, no plan until they answer.\n\n"
-            + _EXPLORE_EXPLOIT_BRIEF
-            + "\n"
-            + _PLANDRAFT_SHAPE
+            + planning_rules()
         ),
         "draft_post": (
             "MODE: draft_post — your deliverable this turn is ONE PostDraft "
@@ -1865,9 +1863,68 @@ def _series_example(brand: ContentBrandContext) -> str:
     return "\n".join(lines)
 
 
-def _plan_steps(brand: ContentBrandContext, *, has_direction: bool) -> str:
-    """The composing steps, shared by the planning turn and the review turn's
-    "when they answer" section, so the two never drift."""
+# How a plan is handed over: in Content's own session, and as a skill inside
+# another agent's chat (agents/skills/content-planner.md), where the tag is
+# that agent's briefs and these sub-agents do not exist.
+_THIN_PILLARS = (
+    "Dispatch research_pillar sub-agents in parallel for pillars whose\n"
+    "   topics are thin or that the direction names."
+)
+_THIN_PILLARS_SKILL = (
+    "For a pillar whose topics are\n"
+    "   still thin, search the web once or twice yourself."
+)
+_HAND_OVER = """\
+4. Emit the plan inside <duct_artifact>{ "type": "plan", ... }</duct_artifact>
+   then call submit_plan with the same payload. It is a proposal: the
+   person accepts, modifies or rejects it in the viewport.
+5. Brief summary in chat, in their words: what the plan bets on and why,
+   what it tests, what changed since the last period, and that it is
+   theirs to accept. No schedule table in chat; the viewport has it."""
+_HAND_OVER_SKILL = """\
+4. Call submit_plan with the plan, once. It is a proposal: the person
+   accepts, modifies or rejects it on the board.
+5. Say in chat, in their words and in at most six lines: what the plan
+   bets on and the figure behind it, what it tests, what changed since the
+   last period, and that it is theirs to accept. The days are on the board."""
+
+
+def planning_rules() -> str:
+    """What every plan is held to, the same for every brand: how the days are
+    shared out, and the shape of a plan. Content reads it in its system prompt
+    (``_mode_tail``); another agent's chat when it loads the planner skill."""
+    return f"{_EXPLORE_EXPLOIT_BRIEF}\n{_PLANDRAFT_SHAPE}"
+
+
+def build_plan_brief(
+    brand: ContentBrandContext,
+    *,
+    review: str,
+    performance: "ChannelMix | None",
+    period: "PlanPeriod | None",
+    voice: str = "",
+    current_days: list[dict] | None = None,
+) -> str:
+    """What the planner skill reads for one period: the blocks Content's own
+    opening turns carry and the same composing steps, without their
+    instructions on when to ask. The business context is left out, because the
+    chat that loaded the skill opened with it."""
+    current = (
+        f'<current_plan period="{period.start.isoformat()} to {period.end.isoformat()}">\n'
+        f"{_current_plan_lines(current_days, period)}\n</current_plan>"
+        if current_days and period else ""
+    )
+    return "\n\n".join(block for block in (
+        _brand_stanza(brand), voice, review, current, _channel_mix_stanza(performance),
+        _period_line(period, brand.project_name), "The steps:",
+        _plan_steps(brand, has_direction=True, skill=True),
+    ) if block)
+
+
+def _plan_steps(brand: ContentBrandContext, *, has_direction: bool, skill: bool = False) -> str:
+    """The composing steps, shared by the planning turn, the review turn's
+    "when they answer" section and the planner skill (``skill``), so the three
+    never drift."""
     research_step = (
         "Call research_trends once, with the direction in one sentence, before\n"
         "   composing. Fold what it returns in directly: sounds, hashtags and\n"
@@ -1877,9 +1934,9 @@ def _plan_steps(brand: ContentBrandContext, *, has_direction: bool) -> str:
         "   account's own numbers; never quote a trend it did not return. When\n"
         "   ListConnectedTools is in your tools, read it once and use a tool that\n"
         "   answers a question the plan has; ask the person when two could.\n"
-        "   Dispatch research_pillar sub-agents in parallel for pillars whose\n"
-        "   topics are thin or that the direction names."
+        f"   {_THIN_PILLARS_SKILL if skill else _THIN_PILLARS}"
     )
+    hand_over = _HAND_OVER_SKILL if skill else _HAND_OVER
     return f"""\
 1. If brand voice / audience / value_prop / content_goal is empty above,
    ask up to 3 AskUserQuestion items to fill the gaps before planning.
@@ -1907,12 +1964,7 @@ def _plan_steps(brand: ContentBrandContext, *, has_direction: bool) -> str:
    for one series a week; a pillar can carry two series with different
    angles.
 
-4. Emit the plan inside <duct_artifact>{{ "type": "plan", ... }}</duct_artifact>
-   then call submit_plan with the same payload. It is a proposal: the
-   person accepts, modifies or rejects it in the viewport.
-5. Brief summary in chat, in their words: what the plan bets on and why,
-   what it tests, what changed since the last period, and that it is
-   theirs to accept. No schedule table in chat; the viewport has it.
+{hand_over}
 """
 
 

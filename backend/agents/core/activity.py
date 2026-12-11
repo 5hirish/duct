@@ -715,6 +715,8 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "fetch_slide_context": (_read_start, _read_finish),
     # One item of a plan's shipped-work list, opened whole (agents/content/feed_read.py).
     "read_shipped_work": (_read_start, _read_finish),
+    # A plan's dates opened on the canvas, with what it is planned from.
+    "open_plan": (_read_start, _read_finish),
     # … and what it does on the person's behalf.
     "submit_plan": (_action_start, _action_finish),
     "revise_plan_days": (_action_start, _action_finish),

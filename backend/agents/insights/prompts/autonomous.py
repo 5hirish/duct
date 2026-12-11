@@ -37,6 +37,7 @@ from agents.core.prompts import (
 )
 from agents.core.turn import TurnContext, build_turn, current_date_block, spec_for
 from agents.registry import AgentType
+from agents.skills import skills_index
 
 PERSONA = """\
 You are Duct's growth analyst — a senior paid-media and organic-growth operator \
@@ -927,6 +928,7 @@ def build_insights_system_prompt(
     canvas: bool = False,
     web: bool = False,
     can_search: bool = False,
+    skills: tuple[str, ...] = (),
 ) -> str:
     """The cache-stable system instruction for an insights session.
 
@@ -965,7 +967,8 @@ def build_insights_system_prompt(
     ``canvas`` is a chat on /canvas: the canvas agent. It adds
     ``GOAL_PROTOCOL`` and ``CANVAS_PROTOCOL`` and makes the ``_CANVAS_WORDING``
     swaps on top of the chat's. It means nothing without ``sized``: only a chat
-    has a board. ``web`` and ``can_search`` say what it can reach of the open
+    has a board. ``skills`` names the ones it can load (``agents/skills``), each
+    a line here until it does. ``web`` and ``can_search`` say what it can reach of the open
     web (``web_section``).
     """
     canvas = canvas and sized
@@ -1013,6 +1016,7 @@ def build_insights_system_prompt(
                 if mounted and toolset not in deferred
             ),
             deferred_toolsets_block(deferred),
+            skills_index(skills) if canvas else "",
             MEMORY_DISCIPLINE,
             BOUNDARIES,
         )

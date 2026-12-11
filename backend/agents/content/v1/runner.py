@@ -1454,10 +1454,14 @@ class ContentRunner:
             context_blocks=context_blocks,
         )
 
-    def _build_research_tool(self, session: ContentSession, emit: EmitFn, llm: Any) -> Any:
+    def _build_research_tool(
+        self, session: ContentSession, emit: EmitFn, llm: Any, *, web_tools: list[Any] | None = None,
+    ) -> Any:
         """``research_trends``: the research pass as a tool the agent calls
         once it knows the direction, instead of a pre-flight step that ran
-        before the first word and could not know what the person wanted."""
+        before the first word and could not know what the person wanted.
+        ``web_tools`` is for an agent that decides what may be opened
+        (``enrich_content_context``)."""
         from pydantic import BaseModel, Field
 
         class ResearchArgs(BaseModel):
@@ -1465,7 +1469,7 @@ class ContentRunner:
 
         async def research_trends(focus: str = "") -> str:
             brand = await asyncio.to_thread(_load_brand_context, session.project_id)
-            research = await self._enrich_step(brand, emit, llm, session, focus=focus)
+            research = await self._enrich_step(brand, emit, llm, session, focus=focus, web_tools=web_tools)
             block = _research_stanza(research)
             return block or (
                 "No trend research came back this run. Work from the account's own numbers and say so."
@@ -1480,6 +1484,7 @@ class ContentRunner:
         session: ContentSession | None = None,
         *,
         focus: str = "",
+        web_tools: list[Any] | None = None,
     ) -> Any:
         """The research pass, as a visible step, called by the ``research_trends``
         tool once the person has given a direction (a plan, or a post's new concept)."""
@@ -1509,6 +1514,7 @@ class ContentRunner:
             focus=focus,
             period=period,
             competitors=competitors,
+            web_tools=web_tools,
         )
         await emit({
             "event": ContentEvent.STEP_FINISHED,

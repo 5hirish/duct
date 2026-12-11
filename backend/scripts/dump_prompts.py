@@ -189,7 +189,9 @@ def render_insights() -> str:
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
+    from agents.content.prompts import planning_rules
     from agents.insights.setup import render_data_sources
+    from agents.skills import CONTENT_PLANNER, builtin_skills, skill_guidance
 
     out = []
     # The chat: the lookup lane, and the three rare tool sets behind
@@ -210,16 +212,24 @@ def render_insights() -> str:
     canvas = build_insights_system_prompt(
         can_execute=True, can_build_reports=True, can_spawn=True,
         sized=True, deferred=(TOOLSET_CHANGES, TOOLSET_HELPERS), canvas=True,
-        web=True, can_search=True,
+        web=True, can_search=True, skills=tuple(builtin_skills()),
     )
     out.append(section(
         f"System prompt, the canvas agent · ~{approx_tokens(canvas):,} tokens",
         "The same chat opened on `/canvas`, on the same thread. What differs: who it says "
         "it is, that an analysis ends in a frame on the board, the report tools mounted "
-        "from the start, and a post draft for LinkedIn or X as a frame.\n\n"
+        "from the start, a post draft for LinkedIn or X as a frame, and the skills it can load.\n\n"
         + fenced("\n".join(unified_diff(
             system.splitlines(), canvas.splitlines(), "a chat", "the canvas agent", lineterm="", n=1,
         ))),
+    ))
+    planner = skill_guidance(builtin_skills()[CONTENT_PLANNER], planning_rules())
+    out.append(section(
+        f"Skill, the content planner · ~{approx_tokens(planner):,} tokens",
+        "What LoadTools answers when the canvas agent loads it. The steps are its own file "
+        "(`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. "
+        "The brand, the last plan and the numbers come from its first tool, open_plan.\n\n"
+        + fenced(planner),
     ))
     # The unattended brief: the prompt as it was before the lookup lane, to
     # the byte. Nobody to ask, every connector's catalog, and every tool

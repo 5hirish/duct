@@ -47,7 +47,7 @@ from agents.content.schema import (
     PillarHistorySignal,
     TrendSignal,
 )
-from agents.core.web_tools import build_web_tools_lc, web_search_available
+from agents.core.web_tools import WEB_SEARCH_TOOL, build_web_tools_lc, web_search_available
 from agents.models import ModelName, Provider
 from db.session import get_engine
 from models.content import ContentPost
@@ -344,6 +344,7 @@ async def enrich_content_context(
     focus: str = "",
     period: str = "",
     competitors: list[str] | None = None,
+    web_tools: list[Any] | None = None,
 ) -> ContentResearchContext:
     """Run the research pass, layered on top of the local scan.
 
@@ -355,6 +356,11 @@ async def enrich_content_context(
     ``gemini_api_key`` is what backs Duct's own WebSearch on a non-Anthropic
     provider; without it that provider researches from local signals only,
     the same way it would with no key for the model itself.
+
+    ``web_tools`` are the caller's own search and fetch, for a caller that also
+    holds private numbers and so decides which addresses may be opened
+    (``agents/core/web_reach.py``). Without a search among them there is no
+    research to do.
     """
     base = base_context or _local_content_signals(brand.project_id)
 
@@ -362,14 +368,19 @@ async def enrich_content_context(
         logger.info("enrichment: no api_key; returning local signals only")
         return base
 
-    if not web_search_available(provider, model, gemini_api_key):
+    can_search = (
+        web_search_available(provider, model, gemini_api_key) if web_tools is None
+        else any(getattr(t, "name", "") == WEB_SEARCH_TOOL for t in web_tools)
+    )
+    if not can_search:
         logger.info(
             "enrichment: no web search available on %s; returning local signals only",
             getattr(provider, "value", provider),
         )
         return _degraded(base, "no web search available for this provider", cause="no_search")
 
-    web_tools = build_web_tools_lc(provider, model, gemini_api_key)
+    if web_tools is None:
+        web_tools = build_web_tools_lc(provider, model, gemini_api_key)
 
     if llm is None:
         from agents.core.lc import resolve_chat_model

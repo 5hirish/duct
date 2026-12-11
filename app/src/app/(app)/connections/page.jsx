@@ -33,6 +33,7 @@ import { Label } from "@/components/ui/label";
 import { Page, PageHeader } from "@/components/ui/page";
 import ConnectorBrowser, { NO_FILTERS } from "../../../components/connections/ConnectorBrowser";
 import { folderTiles } from "../../../components/connections/FolderTiles";
+import { skillTiles } from "../../../components/connections/SkillTiles";
 import ToolboxHero from "../../../components/connections/ToolboxHero";
 import { useFolderGrants } from "../../../hooks/useFolderGrants";
 import ManualConnectorCard from "../../../components/connections/ManualConnectorCard";
@@ -67,6 +68,8 @@ const STARTERS = [
 ];
 const STARTER_IDS = STARTERS.map((s) => s.type);
 const STARTER_BENEFIT = Object.fromEntries(STARTERS.map((s) => [s.type, s.benefit]));
+
+const SKILL_TILES = skillTiles();
 
 export default function ConnectionsPage() {
   const { t, i18n } = useLingui();
@@ -1020,6 +1023,12 @@ export default function ConnectionsPage() {
                 </a>
               </Trans>
             </p>
+            <p>
+              <Trans>
+                A skill is a job Duct knows how to do with those sources. Nothing to connect or turn
+                on: ask for it on the canvas.
+              </Trans>
+            </p>
           </div>
         }
       />
@@ -1061,6 +1070,7 @@ export default function ConnectionsPage() {
             : null
         }
         extras={folderTiles(folders)}
+        skills={SKILL_TILES}
         trailing={mcp.phase === McpPhase.READY ? mcp.addTile() : mcp.placeholder}
         moreResults={mcp.registry}
         searchPlaceholder={registryAsked && mcp.registryAvailable ? t`Search any tool or MCP server` : ""}

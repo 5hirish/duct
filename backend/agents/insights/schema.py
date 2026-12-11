@@ -249,6 +249,11 @@ class InsightsSession(BaseAgentSession):
     artifact_format: str = ""
     artifact_format_stated: str = ""
 
+    # The content planner working in this chat (agents/content/v1/planner.py):
+    # a ContentSession of its own holding the period and the proposal the
+    # person is looking at. None until the chat can load that skill.
+    planner: Any = None
+
 
 def create_insights_session(session_id: str, agent_type: str = "insights") -> InsightsSession:
     """Create and register an insights session with both queues.

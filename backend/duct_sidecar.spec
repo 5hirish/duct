@@ -98,6 +98,8 @@ datas += [("alembic", "alembic"), ("alembic.ini", ".")]
 # package's own path because that is where `__file__` points in the bundle.
 # tests/test_sidecar_spec.py fails for any other file added beside the code.
 datas += [("agents/knowledge/*.md", "agents/knowledge")]
+# The skills Duct ships (agents/skills), read the same way.
+datas += [("agents/skills/library", "agents/skills/library")]
 
 
 a = Analysis(

@@ -192,6 +192,27 @@ are relative to `backend/`.
 | Arithmetic over rows is Duct's, not the model's. A row report carries `totals`, `rates` (ratios of totals, or weighted means, never a mean of rates) and per-dimension `subtotals`, computed from the catalog's `agg`, `ratio` and `weight`, and says what they cover. | `agents/insights/totals.py`, called by `fetch_entity` | `tests/test_insights_totals.py`; `tests/test_insights_catalog_contract.py`; the eval gate's `must_quote` check |
 | An absence is measured, never inferred. A model shown a shortened page reports what was cut as missing, so code answers "is it there?" over the whole page and takes out what it contradicts. | `checks_block` and `hold_to_crawl` (`agents/audit/evidence.py`) | `tests/test_audit_evidence.py` |
 
+### Skills
+
+A skill is how to do one kind of job, loaded when the job comes up
+(`agents/skills`). The canvas agent has them; the first is the content planner.
+
+| Rule | Why | Enforced by |
+|---|---|---|
+| The agent settles the goal, then looks for a skill. | Vercel's agents never opened an available skill in 56% of runs. Telling them to fixed that, and "look at the job first, then load" beat "you must load it first". | `skills_index`; `scripts/canvas_eval.py --kind skill` (three jobs it is for, three it must leave alone) |
+| One job a skill, at most two or three loaded for a job. | SkillsBench (87 tasks, 18 set-ups): one to three skills added 18 to 19 points, four or more only 10. | review |
+| Short. Under 5,000 tokens with its rules. | Same study: compact skills added 19 to 22 points, exhaustive ones 0.7. | `tests/test_skills.py` |
+| Two skills that sound alike each say what they are not for. | Picking goes wrong on similar skills, not on many: 20 distinct ones were picked right every time. | `tests/test_skills.py` |
+| A fast path for the small version of the job, and what to do when a step fails. | Skills made 13 of 87 tasks worse, mostly by forcing a heavy recipe on a light job. | review |
+| "Done when" points back at the person's goal, and the skill ends with the job. | A recipe read last is easily taken for the job itself. | `skill_guidance`; `tests/test_skills.py` |
+| Its tools arrive with its words, and not before. | An agent should have read how to use a tool before it can call it. Deep Agents came to the same design in October 2026. | `deferred_tools`; `tests/test_skills.py` |
+| Loaded rules are never pruned, never repeated, and come back if a compaction took them. | Lost rules fail silently: the tools stay and the way to use them goes. | `NEVER_PRUNED`; `tests/test_deferred_tools.py` |
+| A skill carries words, never authority. Accept, spend and publish stay in the tools' code. | It is what makes a skill from a person or a store safe to load. | `agents/skills/__init__.py`; `tests/test_skills.py` |
+| A person writes or edits it. | Skills a model wrote for itself scored below having none. | review |
+
+Open: a person cannot yet name a skill and have it loaded before the first
+model call, which saves a round trip and removes the guess.
+
 ### Context and caching
 
 | Rule | Primitive | Enforced by |
@@ -303,6 +324,7 @@ are relative to `backend/`.
 - **LangChain source.** The 1.x and `deepagents` docs and the installed packages.
 - **LangChain posts.** "The Anatomy of an Agent Harness", "How Middleware Lets You Customize Your Agent Harness", "Organizing Context in a Multi-Agent Harness", "Agent Evaluation Readiness Checklist".
 - **Anthropic.** "Building Effective Agents", "Writing Effective Tools for Agents", "Effective Context Engineering", "Harness Design for Long-Running Application Development", "An Update on Recent Claude Code Quality Reports", "Demystifying Evals".
+- **Skills, read 2026-12-11.** [Adding skills support to an agent](https://agentskills.io/client-implementation/adding-skills-support), [SkillsBench](https://arxiv.org/abs/2602.12670), [Vercel's skill evals](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals), [Revamping skills in Deep Agents](https://www.langchain.com/blog/revamping-skills-in-deep-agents), [When single-agent with skills replace multi-agent systems](https://arxiv.org/abs/2601.04748), [Anthropic's authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 - **Others.** OpenAI "A Practical Guide to Building Agents"; Böckeler, "Harness engineering"; Willison, "The lethal trifecta"; OWASP Top 10 for Agentic Applications 2026.
 - **Duct's own records, 2026-09-27.** [Eval gating](2026-09-27-agent-eval-gating-design.md), [insights code execution](2026-09-27-insights-code-execution-design.md), [execution approvals](2026-09-27-execution-approval-ux-research.md) and [memory freshness](2026-09-27-memory-freshness-design.md) hold the research behind the larger rules, with full source lists and URLs.
 
