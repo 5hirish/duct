@@ -263,6 +263,13 @@ def is_memory_paused(db, *, project_id: UUID | None = None, user_id: UUID | None
     return False
 
 
+def attribute_key(attribute: str) -> str:
+    """One spelling per property. Models write "search ranking", "Search-Ranking"
+    and "search_ranking" for the same thing, and three spellings are three states
+    that never replace each other."""
+    return re.sub(r"[\s\-_]+", "_", (attribute or "").strip().lower()).strip("_")
+
+
 def state_key(kind: str, entity_key: str, attribute: str = "", period: str = "") -> str:
     """The supersession key, or ``""`` when this entry does not supersede anything.
 
@@ -404,7 +411,8 @@ def remember(
         observed_at = observed_at or now
         valid_from = valid_from or observed_at
         entity_key = _clean(entity_key, 200)
-        attribute = _clean(attribute, 100)
+        written_as = _clean(attribute, 100)
+        attribute = attribute_key(written_as)
         period = _clean(period, 100)
 
         bound = project_id if scope == SCOPE_USER and private_to_project else None
@@ -433,6 +441,8 @@ def remember(
             # in the project's id space: key it to its person so it can never
             # collide with a shared row or with a teammate's private one.
             key = f"user:{user_id}|{key}"
+        # A row stored before attributes had one spelling still gives way.
+        keys = {key, key.replace(f"|{attribute}|", f"|{written_as}|")}
         row = ProjectMemory(
             scope=scope,
             project_id=project_id if scope != SCOPE_USER else bound,
@@ -462,7 +472,7 @@ def remember(
 
         if key:
             _supersede(
-                db, row, scope=scope, project_id=project_id, user_id=user_id, key=key, private_project=bound
+                db, row, scope=scope, project_id=project_id, user_id=user_id, keys=keys, private_project=bound
             )
 
         db.add(row)
@@ -528,9 +538,10 @@ def _ref_key(ref: dict) -> str:
 
 
 def _supersede(
-    db, incoming: ProjectMemory, *, scope, project_id, user_id, key: str, private_project=None
+    db, incoming: ProjectMemory, *, scope, project_id, user_id, keys: set[str], private_project=None
 ) -> None:
-    """Close every active row sharing the incoming entry's state key.
+    """Close every active row sharing the incoming entry's state key (``keys``:
+    it, and how an older row may have spelled it).
 
     Ordered before the insert on purpose: the partial unique index allows only
     one active row per state key, so the close has to land first.
@@ -539,7 +550,7 @@ def _supersede(
         select(ProjectMemory), scope=scope, project_id=project_id, user_id=user_id,
         private_project=private_project,
     ).where(
-        ProjectMemory.state_key == key,
+        ProjectMemory.state_key.in_(keys),
         ProjectMemory.superseded_by.is_(None),
         ProjectMemory.status.in_(ACTIVE_STATUSES),
     )
@@ -1259,6 +1270,12 @@ _ROLLING_PERIOD = re.compile(
 )
 
 
+def names_fixed_dates(period: str) -> bool:
+    """Whether a period stays the same period tomorrow: "2026-W33", never "last 28 days"."""
+    period = (period or "").strip()
+    return bool(period) and not _ROLLING_PERIOD.search(period)
+
+
 def volatility(row: ProjectMemory) -> str:
     """Which freshness policy an entry lives under. Pure; see the table in the design."""
     kind = row.kind or ""
@@ -1269,8 +1286,7 @@ def volatility(row: ProjectMemory) -> str:
     if kind == "conclusion":
         return VOLATILITY_BELIEF
     if kind == "metric":
-        rolling = not row.period or bool(_ROLLING_PERIOD.search(row.period.strip()))
-        return VOLATILITY_EXTERNAL if rolling else VOLATILITY_EVENT
+        return VOLATILITY_EVENT if names_fixed_dates(row.period) else VOLATILITY_EXTERNAL
     if kind == "entity" and row.source_type == SOURCE_USER:
         return VOLATILITY_DECLARED
     if kind in ("status", "entity"):
