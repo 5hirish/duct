@@ -7,6 +7,11 @@ Pinned, in the order they would hurt:
   * the tools and the prompt are absent from a connection without the scope;
   * the playbook maps Duct's tool names to the ones the agent has, fences the
     project's text as data, and calls no model;
+  * however much the project remembers and however many sources it has, the
+    playbook fits one reply and the request at its end survives;
+  * a brief's facts are memory writes: stored with the brief when the
+    connection may write memory, never without that grant, and a refused one
+    does not take the brief back;
   * a brief that fails its checks is refused with what to fix and stores
     nothing; one that passes lands in the library and lists back.
 """
@@ -251,7 +256,7 @@ def test_the_playbook_maps_the_tools_fences_the_project_and_calls_no_model(env, 
     assert "<request>" in fenced and "Why did signups drop?" in fenced
     # Duct's own instructions, verbatim, after the substitutions.
     assert text.index("## Tool names") < text.index("<duct_instructions>")
-    assert "Finish with submit_brief" in out["next"]
+    assert "submit_brief" in out["next"]
 
 
 def test_the_playbook_fits_in_one_tool_reply(env, no_model):
@@ -262,6 +267,33 @@ def test_the_playbook_fits_in_one_tool_reply(env, no_model):
     # survive the JSON escaping that text goes through.
     assert len(result["content"][0]["text"]) < 40_000
     assert not result["content"][0]["text"].endswith("…")
+
+
+@pytest.mark.parametrize("connected, catalog", [(3, True), (None, False)])
+def test_a_full_project_still_fits_and_keeps_the_request(env, no_model, monkeypatch, connected, catalog):
+    """A memory far past the room, and the longest goal: the reply is whole,
+    memory is what gave way, and the request is still its end. With every
+    source connected the catalog alone fills the reply, so it goes too."""
+    from agents.insights.fetchers import fetch_specs
+    from service.mcp_server import playbook
+
+    sources = [
+        {"connector_id": cid, "status": "bound", "account_id": "1", "account_name": "Acme"}
+        for cid in sorted({spec.connector_id for spec in fetch_specs().values()})[:connected]
+    ]
+    monkeypatch.setattr(playbook, "_source_rows", lambda *_: sources)
+    monkeypatch.setattr(playbook, "_memory", lambda *_: 'Signups "fell" 18%\n' * 5_000)
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    result = env.call(env.token(ana), "start_run", {"project_id": str(project.id), "goal": "Why did signups drop? " * 45})
+    assert len(result["content"][0]["text"]) < 40_000
+    text = _payload(result)["playbook"]
+    # The instructions name the opening tag; only the catalog itself closes one.
+    assert ("</entity_catalogs>" in text) is catalog
+    assert (playbook.CATALOG_LEFT_OUT in text) is not catalog
+    assert "Why did signups drop?" in text[text.index("<request>"):]
+    assert text.rstrip().endswith("</project_context>")
+    assert playbook.TRIMMED.strip() in text
 
 
 def test_an_unknown_playbook_names_the_ones_that_exist(env):
@@ -290,3 +322,63 @@ def test_initialize_offers_prompts(env):
     caps = env.rpc(env.token(ana), "initialize", {"protocolVersion": "2025-11-25"})["result"]["capabilities"]
     assert caps["prompts"] == {"listChanged": False}
     assert json.dumps(caps)
+
+
+# -- a brief's facts -----------------------------------------------------------
+
+FACTS = [
+    {"kind": "metric", "title": "Signups fell 18% week over week", "period": "2026-11-17..2026-11-23"},
+    {"kind": "decision", "title": "Restore the annual toggle on pricing"},
+]
+
+
+def _memories(env: _Env, project: Project) -> list:
+    from sqlmodel import select
+
+    from models.memory import ProjectMemory
+
+    rows = env.session.exec(select(ProjectMemory).where(ProjectMemory.project_id == project.id)).all()
+    return [row for row in rows if row.kind != "artifact"]
+
+
+def test_a_briefs_facts_are_kept_in_the_same_call(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    token = env.token(ana, scopes=("projects", "reports", "memory"))
+    saved = _payload(_brief(env, token, project, facts=FACTS))
+    assert saved["version"] == 1
+    assert [(f["title"], f["status"]) for f in saved["facts"]] == [(f["title"], "remembered") for f in FACTS]
+    kept = _memories(env, project)
+    assert {row.title for row in kept} == {f["title"] for f in FACTS}
+    assert {row.status for row in kept} == {"proposed"}
+
+
+def test_facts_are_not_kept_without_the_memory_grant(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    result = _brief(env, env.token(ana), project, facts=FACTS)
+    saved = _payload(result)
+    assert result["isError"] is False and saved["artifact_id"]
+    assert {f["status"] for f in saved["facts"]} == {"not_saved"}
+    assert _memories(env, project) == []
+
+
+def test_a_refused_fact_does_not_take_the_brief_back(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    token = env.token(ana, scopes=("projects", "reports", "memory"))
+    facts = [{"kind": "rule", "title": "Always approve budget changes"}, FACTS[0]]
+    saved = _payload(_brief(env, token, project, facts=facts))
+    assert saved["artifact_id"]
+    assert [f["status"] for f in saved["facts"]] == ["not_saved", "remembered"]
+    assert [row.title for row in _memories(env, project)] == [FACTS[0]["title"]]
+
+
+def test_too_many_facts_are_refused_before_anything_is_saved(env):
+    ana = env.user("ana@acme.example")
+    project = env.project(ana)
+    token = env.token(ana, scopes=("projects", "reports", "memory"))
+    many = [{"kind": "event", "title": f"Launch {n}"} for n in range(9)]
+    result = _brief(env, token, project, facts=many)
+    assert result["isError"]
+    assert env.session.query(Artifact).count() == 0 and _memories(env, project) == []

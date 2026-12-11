@@ -298,9 +298,12 @@ def search_memory(args: SearchArgs, caller: Caller) -> dict[str, Any]:
 
 # -- remember ------------------------------------------------------------------
 
-class RememberArgs(BaseModel):
+class Fact(BaseModel):
+    """One thing worth keeping. ``remember`` takes one with its project;
+    ``submit_brief`` takes a brief's own beside the brief, so what a brief
+    established is one call and not one round trip a fact."""
+
     model_config = ConfigDict(extra="forbid")
-    project_id: UUID = Field(description="A project_id from list_projects.")
     kind: str = Field(
         description=(
             "What this is: status, entity, metric, event, incident, decision, action, outcome, "
@@ -315,11 +318,22 @@ class RememberArgs(BaseModel):
     private: bool = Field(default=False, description="True for something only this person should see, in this project.")
 
 
+class RememberArgs(Fact):
+    project_id: UUID = Field(description="A project_id from list_projects.")
+
+
 def remember(args: RememberArgs, caller: Caller) -> dict[str, Any]:
+    return propose_memory(args, caller, member_project(args.project_id, caller))
+
+
+def propose_memory(args: Fact, caller: Caller, project) -> dict[str, Any]:
+    """Store one fact as a proposal on a project the caller was already
+    checked against. Every MCP memory write comes through here, so a fact
+    sent with a brief is held to what ``remember`` is held to: no rule or
+    goal, the same rate limit, the same activity row."""
     from models.memory import MEMORY_KINDS, SCOPE_PROJECT, SCOPE_USER, SOURCE_AGENT, canonical_kind
     from service.memory import remember as store, short_id
 
-    project = member_project(args.project_id, caller)
     kind = canonical_kind(args.kind.strip().lower())
     if kind in PERSON_ONLY_KINDS:
         raise ToolError(
