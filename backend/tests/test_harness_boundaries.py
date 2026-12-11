@@ -79,6 +79,7 @@ ADAPTERS: dict[str, str] = {
     "agents/core/connector_tools.py":       "LangChain binder: connector discovery tools",
     "agents/core/memory_tools.py":          "binder pair: build_memory_tools_lc / _sdk",
     "agents/core/artifact_tools.py":        "binder: build_artifact_tools_lc (the SDK half is agents/audit/tools.py)",
+    "agents/core/goal_tool.py":             "LangChain binder: SayGoal (the canvas agent says what the job is for)",
     "agents/core/web_tools.py":             "LangChain binder: WebFetch + the provider's native web search spec",
     "agents/core/mcp_tools.py":             "LangChain binder: ListConnectedTools / CallConnectedTool over service/mcp",
     # -- LoadTools and the middleware that hides a tool set from the model

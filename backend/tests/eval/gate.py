@@ -132,6 +132,8 @@ class Trial:
     cache_read_tokens: int = 0
     tool_calls: int = 0
     seconds: float = 0.0
+    #: How long the person looked at nothing but progress rows.
+    first_words_s: float = 0.0
     fetches: list[list[str]] = field(default_factory=list)
     duplicate_pulls: int = 0
     unknown_entities: list[str] = field(default_factory=list)
@@ -346,6 +348,8 @@ async def _run_one(
 
     async def emit(event: dict) -> None:
         events.append(event)
+        if event.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK and not trial.first_words_s:
+            trial.first_words_s = round(time.monotonic() - started, 1)
         # The baselines were recorded when Duct's own count left sub-agents out,
         # so the gate compares the lead alone until they are recorded again.
         if event.get("event") == AgentEvent.TOKEN_USAGE and event.get("scope") != "subagent" and not meter_all:

@@ -45,6 +45,7 @@ the client can drop the "queued" mark. There is no 409 for a busy session.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import time
 from collections.abc import Awaitable, Callable, Iterable
@@ -97,6 +98,7 @@ from agents.core.lc import (
 )
 from agents.core.session import BaseAgentSession, take_client_id
 from agents.core.turn import current_date_block, states_date
+from agents.core.web_tools import PROVIDER_SEARCH
 from agents.engines import Engine, resolve_fallback_models
 from agents.models import ModelName, Provider, run_model_fields
 
@@ -580,6 +582,8 @@ def tool_sources_middleware(tools: Iterable[str], receive: Callable[[list[tuple[
     """Before one of ``tools`` runs, give ``receive`` everything the thread was
     told: ``(who, words)`` for each thing the person said and each tool result,
     ``who`` being "person", the tool's name, or the sub-agent's for a task.
+    Claude's own search is heard too, as the addresses it found, and a
+    compacted thread's summary as "summary".
 
     A writer that holds its input to its sources needs them, and the thread is
     the one place they all are. The model's own messages are left out: what it
@@ -596,10 +600,31 @@ def _heard(messages: list[Any]) -> list[tuple[str, str]]:
     heard = []
     for m in messages:
         if isinstance(m, HumanMessage):
-            heard.append(("person", m.text))
+            # A compacted thread opens with the model's own summary, filed as a
+            # human message: nothing in it is the person's word for it.
+            summary = m.additional_kwargs.get("lc_source") == "summarization"
+            heard.append(("summary" if summary else "person", m.text))
         elif isinstance(m, ToolMessage):
             heard.append((subagents.get(m.tool_call_id) or m.name or "", m.text))
+        elif sources := _searched(m):
+            heard.append((PROVIDER_SEARCH, json.dumps({"sources": sources})))
     return heard
+
+
+def _searched(message: Any) -> list[dict[str, str]]:
+    """The pages a provider's own search returned. Claude's comes back inside
+    the model's message and never through the tool node, so read as the
+    model's words it would be a source nobody heard."""
+    content = getattr(message, "content", None)
+    found = []
+    for block in content if isinstance(content, list) else ():
+        if isinstance(block, dict) and block.get("type") == "web_search_tool_result":
+            results = block.get("content")
+            found += [
+                {"title": str(r.get("title") or ""), "url": str(r["url"])}
+                for r in (results if isinstance(results, list) else ()) if isinstance(r, dict) and r.get("url")
+            ]
+    return found
 
 
 def _tool_call_id(request: Any) -> str:

@@ -249,13 +249,20 @@ Each is a one-line rule; the module named carries the detail.
   type.** A session created with `screen: "canvas"` reads `CANVAS_PROTOCOL`
   and the `_CANVAS_WORDING` swaps on top of the chat's: an analysis ends in
   a frame, `BuildReport` is mounted from the start, and a post draft for
-  LinkedIn or X is a frame held to Content's own channel guides. Its
+  LinkedIn or X is a frame held to Content's own channel guides. It also
+  says what a job is for before doing it (`GOAL_PROTOCOL` and the `SayGoal`
+  tool, `agents/core/goal_tool.py`) and reads the open web. Its
   events, storage and thread are the insights chat's, and the flag does
   nothing to an unattended run (`agents/insights/prompts/autonomous.py`,
   `tests/test_canvas_agent.py`). A new screen or skill is a flag like this
   one; a new agent type is for a different authority (tools that spend or
   publish, a gate held in code), and delegation is offered, never required
   (`docs/engineering/agent-engineering.md`, "Shape").
+- **An agent that holds private numbers opens only addresses that can carry
+  none out**: one a search returned or the person pasted, any page of their own
+  site, and a plain page of a site they named. Code decides, helpers included;
+  a new web tool goes through the same `WebReach` (`agents/core/web_reach.py`,
+  `tests/test_web_reach.py`).
 - **A chat asks when the answer turns on it.** The ASK posture's first line
   is reworded for a chat (`autonomy_posture(level, chat=True)`); an
   unattended run reads the posture as it was.

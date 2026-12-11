@@ -30,6 +30,7 @@ OWN_WORDS = frozenset({
     "render_slide", "fetch_post", "fetch_slide_context", "fetch_content_history", "fetch_panel_posts",
     "generate_image", "edit_image", "generate_video", "see_opening", "write_todos", "LoadTools", "RememberFact",
     "review_post", "draft_post",
+    "web_search",  # Claude's own search is heard as addresses alone, and a digit in a link backs nothing
 })
 # The post or plan as it stands rides in the person's turn (routes/agents.py).
 _WORKING = re.compile(r"<(working_post|working_plan)\b[\s\S]*?</\1>")

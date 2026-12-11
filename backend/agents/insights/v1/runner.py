@@ -72,12 +72,15 @@ from agents.core.deep_session import (
     inspect_thread,
     recorder_tool_hooks,
     subagent_step_hooks,
+    TASK_TOOL,
     task_brief_middleware,
+    tool_sources_middleware,
 )
 from agents.core import device
 from agents.core.device_backend import DeviceBackend, build_trash_tool_lc
 from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.events import AgentEvent, StepStatus, run_context
+from agents.core.goal_tool import build_say_goal_tool_lc
 from agents.core.lc import (
     build_ask_user_tool,
     inspection_chat_model,
@@ -90,11 +93,14 @@ from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
+from agents.core.web_reach import WebReach
+from agents.core.web_tools import WEB_FETCH_TOOL, build_web_search_tool_lc, build_web_tools_lc
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.report_tools import build_report_tools_lc
 from agents.insights.scratch_pages import ScratchPages
+from agents.insights.spawn import SPAWN_TOOL
 from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
 from agents.insights.subagents import (
     VERIFY_SUBAGENT_NAME,
@@ -215,10 +221,18 @@ class AutonomousInsightsRunner:
         verify_model: ModelName | str | None = None,
         verify_api_key: str = "",
         canvas: bool = False,
+        gemini_api_key: str = "",
+        website: str = "",
     ) -> None:
-        # A chat on /canvas: the canvas agent, in its prompt only
-        # (``CANVAS_PROTOCOL``). Same tools, same events, same thread.
+        # A chat on /canvas: the canvas agent (``CANVAS_PROTOCOL``). The chat's
+        # tools, events and thread, and the open web besides.
         self._canvas = canvas
+        # Backs Duct's own WebSearch where the model has none (web_tools.py).
+        self._gemini_api_key = gemini_api_key
+        # What the canvas agent may open pages of (agents/core/web_reach.py).
+        self._website = website
+        self._project_facts = ""
+        self._opening = ""
         self.provider = provider
         self.model = model
         self._api_key = api_key
@@ -415,6 +429,28 @@ class AutonomousInsightsRunner:
         if deliverable == DELIVERABLE_RUN:
             tools += build_skill_tools_lc(log_prefix="insights-v1")
 
+        if chat and self._canvas and emit is not None:
+            tools.append(build_say_goal_tool_lc(emit))
+
+        # The open web, for the canvas agent alone: it is the one whose job runs
+        # past the person's own accounts. Because it also holds those accounts,
+        # what it may open is decided in code (agents/core/web_reach.py). A
+        # helper never gets the provider's search, whose results the reach
+        # could not see; it gets Duct's where there is a key.
+        web_tools: list[Any] = []
+        helper_web: list[Any] = []
+        reach = WebReach(site=self._website, facts=self._project_facts, opening=self._opening)
+        if chat and self._canvas and replay is None:
+            web_tools = build_web_tools_lc(
+                self.provider, self.model, self._gemini_api_key,
+                fetch_redirect=reach.refuse, on_sources=reach.found,
+            )
+            helper_web = [t for t in web_tools if not isinstance(t, dict)]
+            if len(helper_web) < len(web_tools) and (
+                search := build_web_search_tool_lc(self._gemini_api_key, on_sources=reach.found)
+            ):
+                helper_web.append(search)
+
         # Acting. The agent proposes; whether a proposal applies without a
         # click is decided in service/execution/policy.py and never here —
         # there is deliberately no approve or apply tool to mount.
@@ -479,7 +515,7 @@ class AutonomousInsightsRunner:
             from agents.insights.spawn_tools import build_spawn_tool_lc
 
             spawn_tools = build_spawn_tool_lc(
-                tools=list(tools),
+                tools=[*tools, *helper_web],
                 llm=verify_llm or llm,
                 model=(self._verify[1] if verify_llm is not None and self._verify else self.model),
                 emit=emit,
@@ -521,6 +557,14 @@ class AutonomousInsightsRunner:
         # the chat's verifier only: the other wording never reads the block.
         async def _verify_coverage() -> str:
             return await asyncio.to_thread(verify_coverage_block, project_id, user_id)
+
+        helper_tools = pick_read_tools([*tools, *helper_web])
+        if web_tools:
+            tools += web_tools
+            # Before a page is opened, by this agent or a helper it sends.
+            own_middleware.append(
+                tool_sources_middleware((WEB_FETCH_TOOL, SPAWN_TOOL, TASK_TOOL), reach.hear)
+            )
 
         if chat:
             own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
@@ -571,6 +615,8 @@ class AutonomousInsightsRunner:
             sized=chat,
             deferred=deferred,
             canvas=self._canvas,
+            web=bool(web_tools),
+            can_search=len(web_tools) > 1,
         )
         if on_system_prompt is not None:
             on_system_prompt(prompt_text)
@@ -588,7 +634,7 @@ class AutonomousInsightsRunner:
             # On the verifier's cheaper model when one was resolved.
             subagents=[
                 build_verify_subagent(data_tools, model=verify_llm, middleware=guards, chat=chat),
-                build_general_purpose_subagent(pick_read_tools(tools), model=verify_llm or llm, middleware=guards),
+                build_general_purpose_subagent(helper_tools, model=verify_llm or llm, middleware=guards),
             ],
             system_prompt=prompt_text,
             limits=LIMITS,
@@ -663,6 +709,7 @@ class AutonomousInsightsRunner:
         ``service/execution/policy.py`` at propose time, not from this string.
         """
         system_prompt_used = {"text": ""}
+        self._project_facts, self._opening = business_context, prompt
 
         def _build() -> Any:
             return self.build_agent(

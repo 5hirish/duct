@@ -69,7 +69,7 @@ from agents.insights.setup import (
 )
 from agents.core import device
 from agents.core import session as _core_session
-from agents.core.context import format_business_context
+from agents.core.context import BusinessContext, format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
 from agents.core.attachments import with_totals
 from agents.core.decisions import take_decisions
@@ -2198,7 +2198,12 @@ async def _start_insights(
             except Exception:
                 logger.debug("agents: insights head event failed", exc_info=True)
 
-    business_context = format_business_context(req.business_context)
+    # The canvas agent opens pages, so it is told which site is theirs. The
+    # address comes from the project, never from the request.
+    canvas = req.screen == SCREEN_CANVAS
+    context = BusinessContext.coerce(req.business_context)
+    context.website = run.website if canvas else ""
+    business_context = format_business_context(context)
 
     runner = AutonomousInsightsRunner(
         api_key=run.api_key,
@@ -2209,7 +2214,12 @@ async def _start_insights(
         verify_provider=run.verify_provider,
         verify_model=run.verify_model,
         verify_api_key=run.verify_api_key,
-        canvas=req.screen == SCREEN_CANVAS,
+        canvas=canvas,
+        website=run.website if canvas else "",
+        # Search on the caller's own Gemini key, as the audit and Content do.
+        gemini_api_key=web_search_key(
+            user_keys, stored_keys_for(owner_id), billed_to_duct=run.billed_to_duct,
+        ) if canvas else "",
     )
 
     async def pipeline() -> None:

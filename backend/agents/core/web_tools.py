@@ -63,6 +63,8 @@ logger = logging.getLogger(__name__)
 
 WEB_FETCH_TOOL = "WebFetch"
 WEB_SEARCH_TOOL = "WebSearch"
+#: Claude's own search, run by Anthropic inside the model's turn.
+PROVIDER_SEARCH = "web_search"
 
 # Enough of a page for research (an article, a trend digest) without letting
 # one fetch fill a meaningful slice of the context window.
@@ -110,7 +112,7 @@ def provider_web_search_tool(
         if model_id in ANTHROPIC_DYNAMIC_SEARCH_MODELS
         else ANTHROPIC_WEB_SEARCH_BASIC
     )
-    return {"type": kind, "name": "web_search", "max_uses": ANTHROPIC_WEB_SEARCH_MAX_USES}
+    return {"type": kind, "name": PROVIDER_SEARCH, "max_uses": ANTHROPIC_WEB_SEARCH_MAX_USES}
 
 
 def _readable_text(html: str) -> str:
@@ -217,11 +219,13 @@ def build_web_search_tool_lc(
     *,
     on_search_start: Callable[[str], Awaitable[None]] | None = None,
     on_search: Callable[[str, bool], Awaitable[None]] | None = None,
+    on_sources: Callable[[list[str]], None] | None = None,
 ) -> Any:
     """``WebSearch`` as a LangChain tool, for providers with no usable built-in.
 
     The hooks mirror ``build_web_fetch_tool_lc``'s so a runner can render each
-    search as a step. Returns ``None`` without a key rather than mounting a
+    search as a step, and ``on_sources`` takes the addresses each search
+    returned (``agents/core/web_reach.py``). Returns ``None`` without a key rather than mounting a
     tool that can only apologise — an agent told it has search and then handed
     an error every time burns turns rediscovering that.
     """
@@ -242,6 +246,8 @@ def build_web_search_tool_lc(
         payload = await search_web(gemini_api_key, query)
         if on_search is not None:
             await on_search(query, payload.get("status") == "ok")
+        if on_sources is not None:
+            on_sources([s.get("url", "") for s in payload.get("sources") or []])
         return json.dumps(label(payload))
 
     return StructuredTool.from_function(
@@ -277,6 +283,7 @@ def build_web_tools_lc(
     fetch_hooks: tuple[Any, Any] = (None, None),
     search_hooks: tuple[Any, Any] = (None, None),
     fetch_redirect: Callable[[str], str | None] | None = None,
+    on_sources: Callable[[list[str]], None] | None = None,
 ) -> list[Any]:
     """Every web tool this run should carry: fetch, plus whichever search fits.
 
@@ -298,7 +305,7 @@ def build_web_tools_lc(
         return tools
     on_search_start, on_search = search_hooks
     search = build_web_search_tool_lc(
-        gemini_api_key, on_search_start=on_search_start, on_search=on_search
+        gemini_api_key, on_search_start=on_search_start, on_search=on_search, on_sources=on_sources
     )
     if search is not None:
         tools.append(search)
@@ -308,6 +315,7 @@ def build_web_tools_lc(
 __all__ = [
     "ANTHROPIC_WEB_SEARCH_BASIC",
     "ANTHROPIC_WEB_SEARCH_DYNAMIC",
+    "PROVIDER_SEARCH",
     "WEB_FETCH_TOOL",
     "WEB_SEARCH_TOOL",
     "build_web_fetch_tool_lc",

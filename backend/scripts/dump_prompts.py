@@ -210,6 +210,7 @@ def render_insights() -> str:
     canvas = build_insights_system_prompt(
         can_execute=True, can_build_reports=True, can_spawn=True,
         sized=True, deferred=(TOOLSET_CHANGES, TOOLSET_HELPERS), canvas=True,
+        web=True, can_search=True,
     )
     out.append(section(
         f"System prompt, the canvas agent · ~{approx_tokens(canvas):,} tokens",
