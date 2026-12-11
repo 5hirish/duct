@@ -94,6 +94,7 @@ from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
 from agents.insights.report_tools import build_report_tools_lc
+from agents.insights.scratch_pages import ScratchPages
 from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
 from agents.insights.subagents import (
     VERIFY_SUBAGENT_NAME,
@@ -715,9 +716,17 @@ class AutonomousInsightsRunner:
         # session (the route mints or resumes the group id); each closing tag
         # is the next version of it.
         version = {"n": start_version}
+        filed = ScratchPages()
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
-            await _publish_brief(raw, emit, version)
+            if await _publish_brief(raw, emit, version) is not None:
+                filed.wrapped(raw)
+
+        async def _publish_filed(pauses: list[dict]) -> list[dict]:
+            # A turn parked on a card is not over: the page may still be wrapped.
+            if not pauses:
+                await _publish_scratch(loop.agent, loop.config, filed, emit, version)
+            return pauses
 
         loop = DeepSession(
             agent,
@@ -730,8 +739,9 @@ class AutonomousInsightsRunner:
             log_prefix="insights-v1",
             summariser=self._summariser_model(llm),
             on_artifact_close=_on_artifact,
-            on_tool_use=on_tool_use,
+            on_tool_use=_noting(filed, on_tool_use),
             on_tool_result=on_tool_result,
+            after_turn=_publish_filed,
             rebuild=_rebuild,
         )
         # A resumed thread takes the raw prompt as a follow-up (or nothing, which
@@ -874,13 +884,19 @@ class AutonomousInsightsRunner:
         )
         written: list[dict] = []
         version = {"n": start_version}
+        filed = ScratchPages()
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
             payload = await _publish_brief(raw, emit, version)
             if payload is not None:
+                filed.wrapped(raw)
                 written.append(payload)
 
         thread_id = str(conversation_id or uuid4())
+        config = {
+            "configurable": {"thread_id": thread_id},
+            "recursion_limit": LIMITS.recursion,
+        }
         await stream_agent(
             agent,
             build_insights_user_prompt(
@@ -894,16 +910,15 @@ class AutonomousInsightsRunner:
             ),
             emit,
             on_artifact_close=_on_artifact,
+            on_tool_use=_noting(filed),
             log_prefix="insights-v1",
-            config={
-                "configurable": {"thread_id": thread_id},
-                "recursion_limit": LIMITS.recursion,
-            },
+            config=config,
             provider=self.provider,
             model=self.model,
             conversation_id=thread_id,
             user_id=str(user_id or ""),
         )
+        written += await _publish_scratch(agent, config, filed, emit, version)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         # A run that reached no conclusion worth keeping is reported as such
         # rather than dressed up as an empty brief.
@@ -1083,6 +1098,35 @@ def _resumed_opening(prompt: str, artifact_format: str, memory: str = "") -> str
     # carried, so the date rides on every resume, after the cached thread.
     parts = [memory.strip(), deliverable_format_block(artifact_format), current_date_block(), prompt]
     return "\n\n".join(p for p in parts if p)
+
+
+def _noting(filed: ScratchPages, then: Callable | None = None) -> Callable:
+    """The tool hook ``then``, with every call shown to ``filed`` first."""
+    async def _on_tool_use(name: str, args: Any, call_id: str) -> None:
+        filed.saw(name, args)
+        if then is not None:
+            await then(name, args, call_id)
+
+    return _on_tool_use
+
+
+async def _publish_scratch(
+    agent: Any, config: dict, filed: ScratchPages, emit: Callable, version: dict,
+) -> list[dict]:
+    """The turn is over: publish the pages it filed and never showed
+    (``scratch_pages``). Read from the thread, so a page edited after it was
+    written is published as it ended up."""
+    if not filed.waiting:
+        return []
+    try:
+        files = ((await agent.aget_state(config)).values or {}).get("files")
+    except Exception:  # noqa: BLE001 — the write's own text is still in hand
+        logger.warning("insights: could not read the scratch files", exc_info=True)
+        files = None
+    published = [await _publish_brief(page, emit, version) for page in filed.take(files)]
+    if published:
+        logger.info("insights: published %d page(s) the agent had only filed", len(published))
+    return [payload for payload in published if payload is not None]
 
 
 async def _publish_brief(raw: str, emit: Callable, version: dict) -> dict | None:
