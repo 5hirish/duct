@@ -268,7 +268,7 @@ def cold_read(model: Model, evidence: Evidence, scenario: Scenario | None, shots
     # With pictures of the work they see it as it looks.
     looks = [picture(s) for s in shots if s.name.startswith("work")]
     read = model.ask(ColdRead, [
-        SystemMessage(content=READER.format(persona=persona, business=business, opening=scenario.opening if scenario else asked)),
+        SystemMessage(content=READER.format(persona=persona, business=business, opening=scenario.began if scenario else asked)),
         HumanMessage(content=looks or the_work(evidence)),
     ])
     evidence.pieces[COLD_READ] = "\n".join((

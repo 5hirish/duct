@@ -100,8 +100,10 @@ class Chat:
             body |= {"mode": "draft_post", "channel": scenario.channel or None} if scenario.agent == "content" else {}
         elif scenario.agent == "insights":
             body["prompt"] = scenario.opening
+            if scenario.screen:
+                body["screen"] = scenario.screen
         elif scenario.agent == "content":
-            body |= {"mode": "draft_post", "topic": scenario.opening, "channel": scenario.channel or None}
+            body |= {"mode": "draft_post", "topic": scenario.opening or None, "channel": scenario.channel or None}
         else:
             # The app never asks for another mode, whatever the API defaults to.
             body |= {"url": scenario.url, "report_mode": "template"}

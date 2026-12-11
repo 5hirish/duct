@@ -1,6 +1,6 @@
 # The QA agent
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-10
+**Author:** Shirish Kadam · **Updated:** 2026-12-11
 
 An agent plays one of our customers with one of Duct's agents, then a panel of
 experts judges the run and says what to change. Use it when no ordinary test can
@@ -117,6 +117,8 @@ verdicts so far came from a check nobody had read twice.
    has one fault planted in it, listed in
    [`files.py`](../../backend/tests/eval/qa/files.py). The reviewers are told, the
    person and Duct are not.
+6. **Where it begins**, if not in a chat: `screen: canvas` starts an insights chat
+   on the canvas, and a content scenario with no `opening` is someone pressing New post.
 
 ## The Editor is scored, not interviewed
 

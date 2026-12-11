@@ -67,7 +67,7 @@ def run(args: argparse.Namespace) -> int:
     scenario, model = load(args.scenario), Model(args.model)
     if args.uses:
         scenario = replace(scenario, uses=args.uses)
-    print(f"{scenario.title}\n\nPERSON: {scenario.opening}", flush=True)
+    print(f"{scenario.title}\n\nPERSON: {scenario.began}", flush=True)
     with serve(scenario.world) as base:
         chat = Chat(base, scenario, tier=args.tier)
         notes: list[dict] = []
@@ -187,7 +187,7 @@ def describe(args: argparse.Namespace) -> int:
     scenario = load(args.scenario)
     print(json.dumps({
         "agent": scenario.agent, "agentType": scenario.agent_type, "opening": scenario.opening, "url": scenario.url,
-        "channel": scenario.channel, "maxTurns": scenario.max_turns, "world": scenario.world,
+        "channel": scenario.channel, "screen": scenario.screen, "maxTurns": scenario.max_turns, "world": scenario.world,
         "files": [carried(name) for name in scenario.files],
         "project": WORLDS[scenario.world].project, "otherProjects": len(WORLDS[scenario.world].others),
     }))
