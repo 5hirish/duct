@@ -38,7 +38,7 @@ def test_only_a_chat_on_the_canvas_is_the_canvas_agent():
 
 def test_a_post_draft_on_the_board_is_held_to_contents_own_channel_guides():
     """One place says what LinkedIn and X take, and Content owns it."""
-    from agents.content.platform_guides import render_channel_guides
+    from agents.brand.platform_guides import render_channel_guides
     from agents.insights.prompts.autonomous import CANVAS_POST_CHANNELS
 
     canvas = build_insights_system_prompt(sized=True, canvas=True)

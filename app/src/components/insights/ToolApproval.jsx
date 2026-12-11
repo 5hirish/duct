@@ -6,7 +6,7 @@
 // until someone says yes or no; `why` says which rule stopped it (backend
 // agents/core/mcp_tools.py). Two content tools park on the same card, each
 // with its own words: the TikTok search, because it spends the project's
-// Apify credits (agents/content/discover.py), and every publish, because a
+// Apify credits (agents/tools/discover.py), and every publish, because a
 // post in front of people is the one thing the agent cannot take back
 // (agents/content/publishing.publish_card). And two decisions about a folder
 // the person attached (#603, agents/core/device_backend.py): moving a file to
@@ -42,7 +42,7 @@ const EMPTY_ARGUMENTS = new Set(["", "{}"]);
 // Backend WHY_ADDED_BY_ADDRESS and WHY_ALWAYS_ASKS (agents/core/mcp_tools.py).
 const WHY_ADDED_BY_ADDRESS = "added_by_address";
 const WHY_ALWAYS_ASKS = "always_asks";
-// Backend WHY_SPENDS_CREDITS (agents/content/discover.py).
+// Backend WHY_SPENDS_CREDITS (agents/tools/discover.py).
 const WHY_SPENDS_CREDITS = "spends_credits";
 // Backend WHY_PUBLISHES (agents/content/publishing.py).
 const WHY_PUBLISHES = "publishes";

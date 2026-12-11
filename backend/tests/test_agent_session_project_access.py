@@ -247,7 +247,7 @@ def test_the_route_refuses_before_building_a_session(db, project, stranger, monk
 # resumed, archived, or (one active conversation per artifact is a database
 # constraint) bound a second time.
 
-from agents.content.persistence import resolve_or_create_conversation  # noqa: E402
+from agents.core.persistence import resolve_or_create_conversation  # noqa: E402
 from models.content.conversation import AgentConversation  # noqa: E402
 
 

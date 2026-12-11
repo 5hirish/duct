@@ -48,7 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlmodel import Session, select  # noqa: E402
 
-from agents.content.persistence import load_events  # noqa: E402
+from agents.core.persistence import load_events  # noqa: E402
 from agents.core.events import EventKind  # noqa: E402
 from db.session import get_engine  # noqa: E402
 from models.artifact import Artifact  # noqa: E402

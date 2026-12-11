@@ -208,7 +208,7 @@ def pauses(conversation: str) -> list[dict]:
 
 def chat_state(conversation: UUID) -> tuple[str, list[Any]]:
     """A chat's run status and its events, from the database."""
-    from agents.content.persistence import load_events
+    from agents.core.persistence import load_events
     from db.session import get_engine
     from models.content.conversation import AgentConversation
 

@@ -68,7 +68,7 @@ class TestRecorderAttribution:
     live on it rather than on any one agent's route."""
 
     def _recorder(self):
-        from agents.content.persistence import ConversationRecorder
+        from agents.core.persistence import ConversationRecorder
 
         return ConversationRecorder(uuid.uuid4())
 

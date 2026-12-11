@@ -33,10 +33,10 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from agents.content.channels import Platform, copy_problems, primary_channel, resolve as resolve_channel
+from agents.brand.channels import Platform, copy_problems, primary_channel, resolve as resolve_channel
 from agents.content.publishing import project_publishing
 from agents.content.schema import TEXT_POST_TYPE, ContentStatus
-from agents.content.voice_rules import banned_words_in, voice_rules_of, writing_samples_of
+from agents.brand.voice_rules import banned_words_in, voice_rules_of, writing_samples_of
 from agents.engines import resolve_image_run
 from agents.models import AspectRatio, image_model_for
 from agents.tools.execution_tools import (

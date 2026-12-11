@@ -267,7 +267,7 @@ def test_a_proposal_is_held_on_its_conversation_until_the_person_decides(engine)
         assert held == session.proposal, "the same proposal, round-tripped"
 
     # The person decides: the conversation lets go of it and says what they chose.
-    from agents.content.persistence import load_events
+    from agents.core.persistence import load_events
     from routes.content import _record_plan_decision
 
     with Session(engine) as db:
@@ -600,7 +600,7 @@ def test_a_drafts_conversation_is_tied_to_the_post_when_the_post_is_born(engine)
     written when the chat ended, so a cut-off chat reopened as a new one."""
     from sqlmodel import Session
 
-    from agents.content.persistence import find_active_conversation
+    from agents.core.persistence import find_active_conversation
     from agents.content.schema import make_session
     from agents.content.tools import build_content_tools_lc
     from models.auth import User

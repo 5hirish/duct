@@ -41,7 +41,7 @@ class PostBridgePlatform(StrEnum):
     """Platforms PostBridge officially supports.
 
     Note: PostBridge uses 'twitter' (not 'x'). This is the vendor's wire
-    contract; Duct's own channel list is agents.content.channels.Platform and
+    contract; Duct's own channel list is agents.brand.channels.Platform and
     the user-facing mirror is app/src/lib/contentEnums.js. All three agree
     today — if PostBridge diverges, this enum is the one that follows them.
     """

@@ -45,7 +45,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from agents.content.channels import characters, primary_channel, resolve as resolve_channel
+from agents.brand.channels import characters, primary_channel, resolve as resolve_channel
 from agents.content.schema import (
     CheckSeverity,
     ContentMarker,
@@ -89,7 +89,7 @@ BANDS: tuple[tuple[int, ReviewBand], ...] = (
 # A visual post's ceiling: the stricter of Instagram (2,200) and TikTok
 # (4,000), so a carousel bound for both is safe on both. A text channel's post
 # goes out on that channel alone and is held to its own limit
-# (agents/content/channels.RULES).
+# (agents/brand/channels.RULES).
 CAPTION_MAX = 2200
 
 _PLACEHOLDER_RE = re.compile(

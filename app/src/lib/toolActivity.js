@@ -212,7 +212,7 @@ function rowCount(data) {
 }
 
 /** A listing's size: its own `count`, else the first list at the top level. */
-/** The content agents' TikTok search (agents/content/discover.py). */
+/** The content agents' TikTok search (agents/tools/discover.py). */
 const TIKTOK_SEARCH_TOOL = "discover_tiktok";
 
 function hashtagTitle(tags) {

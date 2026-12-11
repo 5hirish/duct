@@ -29,8 +29,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from agents.content.channels import Platform
-from agents.content.platform_guides import MEDIA_KINDS
+from agents.brand.channels import Platform
+from agents.brand.platform_guides import MEDIA_KINDS
 from agents.core.frontmatter import parse_frontmatter
 
 BUILTIN_DIR = Path(__file__).resolve().parents[2] / "data" / "formats"

@@ -14,9 +14,9 @@ from types import SimpleNamespace
 import pytest
 from sqlmodel import Session, select
 
-import agents.content.persistence as persistence
+import agents.core.persistence as persistence
 import routes.agents as agents_routes
-from agents.content.persistence import SEGMENT_FIELD, ConversationRecorder
+from agents.core.persistence import SEGMENT_FIELD, ConversationRecorder
 from agents.core.events import AgentEvent, EventKind
 from agents.core.session import BaseAgentSession, close_session, get_session, register_session
 from models.auth import User

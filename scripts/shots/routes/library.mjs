@@ -19,7 +19,7 @@
 //                   service/execution/service.py, routes/execution.py,
 //                   routes/project_connectors.py, service/mcp_server/tools.py
 //   conversations   routes/agents.py _conversation_summary, ordered by
-//                   last_active_at (agents/content/persistence.py)
+//                   last_active_at (agents/core/persistence.py)
 //
 // Not in the feed, because the backend writes no row for them: a memory
 // saved, a post drafted, a thread started. The activity log has categories

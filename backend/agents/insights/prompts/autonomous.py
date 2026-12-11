@@ -896,17 +896,17 @@ _CANVAS_WORDING: tuple[tuple[str, str], ...] = (
 
 
 # The channels a post draft on the board may be for: the ones Content writes
-# as words alone (agents/content/channels.py, ``text_first``).
+# as words alone (agents/brand/channels.py, ``text_first``).
 CANVAS_POST_CHANNELS = ("linkedin", "twitter")
 
 
 def _canvas_section(skills: tuple[str, ...] = ()) -> str:
     """The board, and how a post gets on it when no skill writes one: held to
-    Content's own guides (agents/content/platform_guides.py), so a limit
+    Content's own guides (agents/brand/platform_guides.py), so a limit
     changes in one place."""
     if POST_WRITER in skills:
         return CANVAS_PROTOCOL
-    from agents.content.platform_guides import render_channel_guides
+    from agents.brand.platform_guides import render_channel_guides
 
     return f"{CANVAS_PROTOCOL}\n\n{CANVAS_POST_PROTOCOL}\n\n{render_channel_guides(list(CANVAS_POST_CHANNELS))}"
 

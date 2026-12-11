@@ -596,7 +596,7 @@ def test_jsonable_coerces_db_unsafe_types_and_caps_pathological_payloads():
     non-JSON types (UUID, datetime) so the write can't fail, and truncate a
     runaway blob so one tool call can't bloat the conversation log."""
     from datetime import datetime
-    from agents.content.persistence import _jsonable, _MAX_TOOL_PAYLOAD
+    from agents.core.persistence import _jsonable, _MAX_TOOL_PAYLOAD
 
     coerced = _jsonable({"post_id": uuid4(), "when": datetime(2026, 6, 14), "slides": [{"i": 1}]})
     assert isinstance(coerced["post_id"], str)     # UUID → str, write-safe
@@ -617,7 +617,7 @@ def test_reprime_block_excludes_tool_events():
     """tool_use / tool_result are persisted for forensics + restore, but must
     NOT leak into the re-prime transcript — otherwise stale tool I/O gets
     re-injected into the model's context on resume (token bloat + confusion)."""
-    from agents.content.persistence import build_reprime_block
+    from agents.core.persistence import build_reprime_block
     from models.content import AgentConversation, AgentEvent as AgentEventRow
 
     conv = AgentConversation(agent_type="tiktok_studio", project_id=uuid4(), summary="")
@@ -766,10 +766,10 @@ def test_image_tool_schemas_constrain_model_and_required_params():
 
 
 def test_every_platform_has_rules():
-    from agents.content.channels import RULES, Platform, resolve
+    from agents.brand.channels import RULES, Platform, resolve
 
     assert set(RULES) == set(Platform), (
-        "every Platform needs a row in agents/content/channels.RULES — "
+        "every Platform needs a row in agents/brand/channels.RULES — "
         f"missing: {set(Platform) - set(RULES)}"
     )
     # rules_for() indexes the map with a bare string, which only works because
@@ -785,7 +785,7 @@ def test_every_platform_has_rules():
 
 
 def test_text_channels_have_their_own_playbook():
-    from agents.content.channels import resolve
+    from agents.brand.channels import resolve
 
     for cid in ("twitter", "linkedin"):
         ch = resolve(cid)
@@ -797,7 +797,7 @@ def test_text_channels_have_their_own_playbook():
 
 
 def test_copy_problems_counts_against_the_platform_limit():
-    from agents.content.channels import copy_problems
+    from agents.brand.channels import copy_problems
 
     assert copy_problems("twitter", "x" * 280, ["y" * 280]) == []
     over = copy_problems("twitter", "x" * 281, ["fine", "  "])

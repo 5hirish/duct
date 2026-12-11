@@ -337,7 +337,7 @@ def _supersede(schedule_id, conversation_id) -> None:
         return
     from sqlmodel import select
 
-    from agents.content.persistence import append_event
+    from agents.core.persistence import append_event
     from agents.content.plan_proposal import SUPERSEDED, held_proposal, hold_proposal
     from agents.core.events import EventKind
     from db.session import get_session as db_session

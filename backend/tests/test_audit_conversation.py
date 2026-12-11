@@ -84,7 +84,7 @@ def test_resume_reuses_conversation(patched_db, project, engine):
     conv_id = s1.conversation_id
     close_session(sid1)
     # Simulate prior history so resume reports is_resume=True.
-    from agents.content.persistence import append_event
+    from agents.core.persistence import append_event
 
     with Session(engine) as db:
         append_event(db, conv_id, "user", {"content": "hello"})

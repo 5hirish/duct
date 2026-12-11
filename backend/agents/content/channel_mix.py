@@ -39,7 +39,7 @@ from enum import StrEnum
 from statistics import median
 from uuid import UUID
 
-from agents.content.channels import primary_channel, resolve
+from agents.brand.channels import primary_channel, resolve
 from agents.content.performance import (
     ENGAGEMENT,
     FLAT,
