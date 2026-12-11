@@ -312,6 +312,14 @@ BUSY_WAIT = 0.2
 # scheduler: a second run there is a second bill or a second post.
 _RUNS_AGAIN = frozenset({"submit_post_draft", "submit_assessment"})
 
+# The last thing the agent reads before it replies. The prompt says the same
+# 200 lines up, and a QA run answered "new post" with the whole post again, its
+# score and six ways to change it (2026-12-11).
+_REPLY_AFTER_REVIEW = (
+    "Now reply in four lines at most, no headings. The post and this review are on the screen "
+    "beside the chat, so repeat neither, and offer one change at most."
+)
+
 
 class _DatabaseBusy(Exception):
     """A tool's database work was turned away; ``_again_when_busy`` reruns it."""
@@ -2903,6 +2911,7 @@ def build_content_tools_lc(
                     "payload":    _build_post_payload(row, db),
                 })
                 weakest = sorted(result.markers, key=lambda m: m.score)[:2]
+                verdict = draft_verdict(result) if checking else None
                 return _ok({
                     "status":        "ok",
                     "post_id":       str(row.id),
@@ -2924,7 +2933,8 @@ def build_content_tools_lc(
                     "panel_check":   result.panel_check.model_dump(mode="json") if result.panel_check else None,
                     # What a draft check does next: revise once when this says
                     # so, putting better_opening on slide 1 if there is one.
-                    **({"draft_check": draft_verdict(result)} if checking else {}),
+                    **({"draft_check": verdict} if verdict else {}),
+                    **({} if verdict and verdict["revise"] else {"reply": _REPLY_AFTER_REVIEW}),
                 })
         except ValidationError as exc:
             return _err(f"markers are invalid — fix and call again:\n{exc}")

@@ -990,7 +990,8 @@ _ASK_FREELY = "- Ask a clarifying question whenever one would sharpen the answer
 _ASK_WHEN_IT_DECIDES = (
     "- Ask a clarifying question only when two readings of what they asked lead to "
     "different answers, or it turns on something only they know. Otherwise say which "
-    "reading you took and carry on.\n"
+    "reading you took and carry on. When they ask about something you said or made "
+    "(where a figure comes from, what a word means), answer it: never ask it back.\n"
 )
 
 
