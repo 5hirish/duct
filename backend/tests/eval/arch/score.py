@@ -33,7 +33,7 @@ from typing import Any
 
 from agents.core.errors import RETRYABLE, ErrorCode
 from agents.core.events import AgentEvent
-from tests.eval.arch.arms import ANALYST, ONE_AGENT, SPECIALISTS, WRITER
+from tests.eval.arch.arms import ANALYST, ONE_AGENT, ONE_AGENT_SELF_CHECK, SPECIALISTS, WRITER
 from tests.eval.arch.tasks import DECIDING_KINDS, KINDS, Task
 from tests.eval.gate import (
     Trial, _judge, count_figures, misquotes, read_answer, read_traffic, wilson_interval,
@@ -213,14 +213,17 @@ class Decision:
     saving: float | None = None
 
 
-def decide(rows: Sequence[dict]) -> Decision:
-    """The verdict for one model's rows, by the rule in this module's docstring."""
-    one, team = tally(scored(rows, ONE_AGENT, DECIDING_KINDS)), tally(scored(rows, SPECIALISTS, DECIDING_KINDS))
+def decide(rows: Sequence[dict], *, single: str = ONE_AGENT) -> Decision:
+    """The verdict for one model's rows, by the rule in this module's docstring.
+
+    ``single`` is which one agent stands against the specialists: as it ships,
+    or with no verifier, as the specialists have none."""
+    one, team = tally(scored(rows, single, DECIDING_KINDS)), tally(scored(rows, SPECIALISTS, DECIDING_KINDS))
     if not (one.n and team.n):
         return Decision(NO_DATA, False, "no scored chained or wide trials for both arms")
     gap = team.rate - one.rate
     interval = gap_interval(one, team)
-    one_cost, team_cost = tally(scored(rows, ONE_AGENT)).cost_per_success, tally(scored(rows, SPECIALISTS)).cost_per_success
+    one_cost, team_cost = tally(scored(rows, single)).cost_per_success, tally(scored(rows, SPECIALISTS)).cost_per_success
     saving = None
     if one_cost is not None:
         saving = 1.0 if team_cost is None else (1 - one_cost / team_cost if team_cost else 0.0)
@@ -279,6 +282,11 @@ def report(rows: Sequence[dict], *, split: str = "held") -> str:
             low, high = decision.interval
             lines += [f"The gap could be anywhere from {low:+.0%} to {high:+.0%} (95%), "
                       "specialists minus one agent, on chained and wide tasks."]
+        fair = decide(group, single=ONE_AGENT_SELF_CHECK)
+        if held and fair.interval:
+            low, high = fair.interval
+            lines += ["", f"With no verifier on either side: **{fair.verdict}**: {fair.reason} "
+                      f"({low:+.0%} to {high:+.0%}, 95%)."]
         lines += ["", "| Arm | Tasks | Passed | Pass rate, 95% | Cost per success | Median time | "
                   + " | ".join(KINDS) + " |",
                   "| --- | ---: | :---: | :---: | ---: | ---: | " + " | ".join(":---:" for _ in KINDS) + " |"]

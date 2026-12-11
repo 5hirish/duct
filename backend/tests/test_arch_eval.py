@@ -27,8 +27,8 @@ from agents.models import Provider
 from tests.conftest import make_sqlite_engine
 from tests.eval.arch import score
 from tests.eval.arch.arms import (
-    ANALYST, ARMS, ONE_AGENT, SPECIALISTS, WRITER, SpecialistsRunner, _page_in, analyst_prompt, lead_prompt, sealed,
-    writer_prompt,
+    ANALYST, ARMS, CHECK_YOURSELF, ONE_AGENT, ONE_AGENT_SELF_CHECK, SPECIALISTS, WRITER, SpecialistsRunner, _page_in,
+    analyst_prompt, lead_prompt, sealed, writer_prompt,
 )
 from tests.eval.arch.tasks import BY_ID, CHAINED, DECIDING_KINDS, KINDS, LOOKUP, POISON, TASKS, WIDE, tasks_for
 from tests.eval.cases.solo_world import SoloWorld
@@ -65,7 +65,7 @@ def _pull(entity: str, world=None, start: str = "", end: str = "") -> dict:
 
 # -- both arms, whole ----------------------------------------------------------
 
-@pytest.mark.parametrize("arm", [ONE_AGENT, SPECIALISTS])
+@pytest.mark.parametrize("arm", list(ARMS))
 def test_either_arm_answers_a_lookup_itself(arm):
     spend = _pull("campaign_performance")["totals"]["spend"]
     llm = ToolCallingFake(responses=[
@@ -75,6 +75,23 @@ def test_either_arm_answers_a_lookup_itself(arm):
     trial = _trial(SPEND, arm, llm)
     assert trial.passed, trial.failures
     assert trial.delegations == [] and trial.brief == ""
+
+
+def test_the_arm_that_checks_itself_loses_the_verifier_and_nothing_else(monkeypatch):
+    built: dict[str, dict] = {}
+    real = runner_module.build_deep_session_agent
+    for arm in (ONE_AGENT, ONE_AGENT_SELF_CHECK):
+        monkeypatch.setattr(runner_module, "build_deep_session_agent",
+                            lambda arm=arm, **kw: built.setdefault(arm, kw) and real(**kw))
+        _trial(SPEND, arm, ToolCallingFake(responses=[AIMessage(content="Nothing.")]))
+    ships, alone = built[ONE_AGENT], built[ONE_AGENT_SELF_CHECK]
+    helpers = [{s["name"] for s in kw["subagents"]} for kw in (ships, alone)]
+    assert helpers[0] - helpers[1] == {"verify"} and not helpers[1] - helpers[0]
+    assert [t.name for t in ships["tools"]] == [t.name for t in alone["tools"]]
+    assert CHECK_YOURSELF in alone["system_prompt"] and CHECK_YOURSELF in analyst_prompt()
+    before, section, after = alone["system_prompt"].partition("## Check it yourself")
+    assert section and ships["system_prompt"].startswith(before)
+    assert ships["system_prompt"].endswith(after[after.index("## "):])
 
 
 def test_a_rounded_total_is_a_quote_and_a_wrong_one_is_not():
@@ -328,6 +345,15 @@ def test_only_chained_and_wide_decide_quality():
     rows = (_rows(ONE_AGENT, WIDE, 40, 50) + _rows(SPECIALISTS, WIDE, 40, 50, 0.30)
             + _rows(ONE_AGENT, LOOKUP, 0, 50) + _rows(SPECIALISTS, LOOKUP, 50, 50, 0.30))
     assert score.decide(rows).gap == 0
+
+
+def test_the_pair_with_no_verifier_gets_its_own_verdict():
+    rows = _rows(ONE_AGENT, CHAINED, 25, 50) + _rows(SPECIALISTS, CHAINED, 45, 50)
+    assert "With no verifier on either side" not in score.report(rows)
+    rows += _rows(ONE_AGENT_SELF_CHECK, CHAINED, 45, 50)
+    assert score.decide(rows).verdict == SPECIALISTS
+    assert score.decide(rows, single=ONE_AGENT_SELF_CHECK).verdict == score.NO_WINNER
+    assert f"With no verifier on either side: **{score.NO_WINNER}**" in score.report(rows)
 
 
 def test_void_and_tuning_trials_are_not_counted():

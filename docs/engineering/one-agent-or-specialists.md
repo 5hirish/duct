@@ -8,16 +8,19 @@ tier changes.
 
 ## At a glance
 
-- **Two designs, one difference.** The same rules, data, model and tools; only
-  who does the work changes.
+- **Two designs, same jobs.** The same rules, data and model; who does the work
+  changes.
+- **A third design keeps it fair.** One agent has a separate checker and the
+  team cannot, so `--self-check` adds one agent without it.
 - **The rule came first.** What counts as a win was written before any run, and
   does not move after one.
 - **It spends nothing until you say `run`.** The plan is free.
 
-| | One agent | Specialists |
-|---|---|---|
-| Who answers | One agent holding every skill | A lead that hands work to an analyst and a writer |
-| Status | Duct's canvas agent, as it ships | A prototype for this test only |
+| | One agent | One agent, no checker | Specialists |
+|---|---|---|---|
+| Who answers | One agent holding every skill | The same agent | A lead that hands work to an analyst and a writer |
+| Who checks the numbers | A separate checker | The agent itself | The analyst itself |
+| Status | Duct's canvas agent, as it ships | For this test only | A prototype for this test only |
 
 ## Run it in five steps
 
@@ -26,7 +29,7 @@ tier changes.
 | 1. See the plan | `make arch-eval` | Free: the jobs, how many runs, how small a gap it could see |
 | 2. Tune both | `make arch-eval ARGS="run --split dev -k 1"` | Fix what is broken in either design, on jobs that never count |
 | 3. Measure luck | `make arch-eval ARGS="run --aa"` | One agent against itself: any gap here is chance |
-| 4. Score | `make arch-eval ARGS="run"` | Twelve jobs neither design was tuned on |
+| 4. Score | `make arch-eval ARGS="run --self-check"` | Twelve jobs no design was tuned on, all three designs |
 | 5. Check the judge | `make arch-eval ARGS="pairs"` | Twenty answers to mark by hand, with the designs hidden |
 
 Add `--provider` and `--model` to test another model, and `--budget` to cap it.
@@ -61,8 +64,21 @@ decides and five at the rest.
 | Typical wait | 45 s | 23 s |
 
 One agent measured against itself differed by 2 points, so a gap this small is
-luck. Specialists were cheaper and faster, not better, and the rule asks for
-better. These jobs have now been read: a repeat on a stronger model needs new ones.
+luck. The rule asks specialists to be better, and they were not. These jobs have
+now been read: a firm answer on a stronger model needs new ones.
+
+**Do not read the cost and the wait as a win for specialists.** This run had no
+third design, and only one agent had the checker:
+
+| Jobs other than lookups | Typical wait |
+|---|---|
+| One agent, used the checker (179 of 224 runs) | 51 s |
+| One agent, skipped it | 17 s |
+| Specialists, the analyst did the work (12 of 75 runs) | 50 s |
+| Specialists, the lead answered alone (40 of 75 runs) | 13 s |
+
+The team was mostly a lighter single agent. The one-agent rows include the
+runs against itself.
 
 ## The jobs
 
