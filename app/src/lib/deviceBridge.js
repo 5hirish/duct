@@ -23,6 +23,7 @@
 
 import { AnalyticsEvent, trackEvent } from "./analytics/index.js";
 import { postDeviceCallResult } from "./api.js";
+import { isJobOp, runDeviceJob } from "./deviceJobs.js";
 import { isDesktopShell } from "./shell.js";
 
 // The ops worth counting (#603's metric), as the shell names them. Searches
@@ -70,6 +71,7 @@ function shellInvoke(command, args) {
  */
 export async function runDeviceCall(event, { invoke = shellInvoke, desktop = isDesktopShell } = {}) {
   if (!desktop()) return { ok: false, code: DeviceCode.DESKTOP_REQUIRED };
+  if (isJobOp(event.op)) return runDeviceJob(event, { invoke });
   try {
     const result = await invoke(DEVICE_COMMAND, {
       request: {

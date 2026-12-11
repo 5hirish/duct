@@ -555,6 +555,10 @@ msgstr "{crawledPages, plural, one {# página} other {# páginas}}"
 msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
 msgstr "{cuts, plural, one {# corte aplicado} other {# cortes aplicados}}"
 
+#: src/components/canvas/VideoFrame.jsx
+msgid "{cuts, plural, one {# cut is proposed.} other {# cuts are proposed.}}"
+msgstr "{cuts, plural, one {Se propone # corte.} other {Se proponen # cortes.}}"
+
 #: src/app/(app)/editor/page.jsx
 msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to review}}"
 msgstr "{cuts, plural, one {# corte listo para revisar} other {# cortes listos para revisar}}"
@@ -4898,12 +4902,24 @@ msgstr "No se pudieron cargar tus límites. La cola de arriba no se ve afectada.
 #~ msgstr "No se pudieron cargar tus servidores MCP."
 
 #: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't look at the video"
+msgstr "No se pudo ver el video"
+
+#: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't make a video clip"
 msgstr "No se pudo crear un videoclip"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't make the edit"
+msgstr "No se pudo hacer la edición"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Couldn't open it"
 msgstr "No se pudo abrir"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't propose cuts"
+msgstr "No se pudieron proponer cortes"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't reach {server}"
@@ -4924,6 +4940,10 @@ msgstr "No se pudo leer ese sitio."
 #: src/components/audit/QuickCheck.jsx
 msgid "Couldn't read this one; the full audit tries again"
 msgstr "No se pudo leer esta; la auditoría completa lo vuelve a intentar"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't read what is said"
+msgstr "No se pudo leer lo que se dice"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
@@ -5115,6 +5135,10 @@ msgstr "Cortes aplicados"
 #: src/components/editor/copy.js
 msgid "Cuts ready to review"
 msgstr "Cortes listos para revisar"
+
+#: src/lib/skills.js
+msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
+msgstr "Corta tus propios videos: un short de una grabación larga, una versión vertical, clips unidos con música, eliminación de muletillas."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
@@ -6236,6 +6260,10 @@ msgstr "Editar tu proyecto cuando se lo pidas, y cada cambio se puede deshacer e
 msgid "Edited a slide"
 msgstr "Editó una diapositiva"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Edited a video"
+msgstr "Editó un video"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "edited by you"
 msgstr "editado por ti"
@@ -6243,6 +6271,10 @@ msgstr "editado por ti"
 #: src/app/(app)/editor/page.jsx
 msgid "Edited on your desktop"
 msgstr "Editado en tu escritorio"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Editing a video on your computer"
+msgstr "Editando un video en tu computadora"
 
 #: src/components/editor/copy.js
 msgid "Editing needs ffmpeg, and it is not installed on this computer. Install it, then open Duct again."
@@ -7926,6 +7958,10 @@ msgstr "En sus palabras"
 #~ msgid "in this thread"
 #~ msgstr "en este hilo"
 
+#: src/components/canvas/VideoFrame.jsx
+msgid "In your folder {folder}: {path}"
+msgstr "En tu carpeta {folder}: {path}"
+
 #: src/lib/credentialStorage.js
 msgid "In your keychain"
 msgstr "En tu llavero"
@@ -8147,6 +8183,10 @@ msgstr "Volverá a ejecutarse el mes que viene, o sube el límite."
 #: src/components/settings/AgentGrantPicker.jsx
 #~ msgid "It won't see or set up any other project."
 #~ msgstr "No verá ni configurará ningún otro proyecto."
+
+#: src/lib/skills.js
+msgid "It works in Duct for desktop and always makes a new file, so your recording stays as it was. A cut list waits for your Apply."
+msgstr "Funciona en Duct para escritorio y siempre crea un archivo nuevo, por lo que tu grabación se mantiene como estaba. Una lista de cortes espera a que apliques."
 
 #: src/components/content/PublishModal.jsx
 msgid "It's live on {to}."
@@ -8782,6 +8822,10 @@ msgstr "Consultar lo que Duct recuerda sobre tu negocio y añadir más datos"
 msgid "Look up issues and projects, or file a new issue."
 msgstr "Busca problemas y proyectos, o crea un nuevo problema."
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Looked at a video"
+msgstr "Vio un video"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Looking for structured data…"
 msgstr "Buscando datos estructurados…"
@@ -8873,6 +8917,10 @@ msgstr "Hechas con cualquier grabadora o con tu móvil. El vídeo se queda en es
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
 msgstr "Crear"
+
+#: src/lib/skills.js
+msgid "Make a 30 second vertical short from the recording in my folder."
+msgstr "Haz un short vertical de 30 segundos de la grabación en mi carpeta."
 
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
@@ -10319,6 +10367,10 @@ msgstr "Nada está conectado ahora mismo."
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected yet."
 msgstr "Aún no hay nada conectado."
+
+#: src/components/canvas/VideoFrame.jsx
+msgid "Nothing is cut until you press Apply."
+msgstr "No se corta nada hasta que pulses Aplicar."
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
@@ -12087,6 +12139,10 @@ msgstr "Cambios propuestos"
 msgid "Proposed changes to the plan"
 msgstr "Cambios propuestos al plan"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Proposed cuts to a recording"
+msgstr "Propuso cortes para una grabación"
+
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Proposed target + payload"
 #~ msgstr "Objetivo propuesto + carga útil"
@@ -12362,6 +12418,10 @@ msgstr "Leer las herramientas que conectaste, con los totales que Duct calcula"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read the topic bank"
 msgstr "Leyó el banco de temas"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Read what is said in a recording"
+msgstr "Leyó lo que se dice en una grabación"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read what shipped"
@@ -13198,6 +13258,14 @@ msgstr "Revisar primero"
 #: src/components/editor/VideoHero.jsx
 msgid "Review the cut"
 msgstr "Revisar el corte"
+
+#: src/components/canvas/VideoFrame.jsx
+msgid "Review the cuts"
+msgstr "Revisar los cortes"
+
+#: src/components/canvas/VideoFrame.jsx
+msgid "Review the cuts in Editor Studio"
+msgstr "Revisar los cortes en Editor Studio"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Review the plan"
@@ -16136,6 +16204,10 @@ msgstr "No se pudo guardar el vídeo. Inténtalo de nuevo."
 msgid "The video did not finish sending. Publish again to send it."
 msgstr "El vídeo no terminó de enviarse. Publica de nuevo para enviarlo."
 
+#: src/components/canvas/VideoFrame.jsx
+msgid "The video is on your computer, in the folder {folder}: <0>{path}</0>. Open this canvas in Duct for desktop to play it here."
+msgstr "El video está en tu computadora, en la carpeta {folder}: <0>{path}</0>. Abre este canvas en Duct para escritorio para reproducirlo aquí."
+
 #: src/components/editor/CutPanel.jsx
 msgid "The video keeps every word. Long pauses still get shorter."
 msgstr "El vídeo conserva cada palabra. Las pausas largas se acortan igualmente."
@@ -17317,6 +17389,7 @@ msgstr "vía {scheduler}"
 msgid "via Duct"
 msgstr "vía Duct"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "Video"
@@ -17326,6 +17399,10 @@ msgstr "Video"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Video clip"
 msgstr "Clip de video"
+
+#: src/lib/skills.js
+msgid "Video editor"
+msgstr "Editor de video"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "Video preview"

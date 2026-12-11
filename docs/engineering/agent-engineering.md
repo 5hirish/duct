@@ -195,8 +195,8 @@ are relative to `backend/`.
 ### Skills
 
 A skill is how to do one kind of job, loaded when the job comes up
-(`agents/skills`). The canvas agent has three: the content planner, the post
-writer and visuals.
+(`agents/skills`). The canvas agent has four: the content planner, the post
+writer, the video editor and visuals.
 
 | Rule | Why | Enforced by |
 |---|---|---|

@@ -76,13 +76,3 @@ class CutProposal(BaseModel):
 
     cuts: list[ProposedCut] = Field(default_factory=list)
     chapters: list[ProposedChapter] = Field(default_factory=list)
-
-
-class Kit(BaseModel):
-    """What goes beside the video when it is published."""
-
-    model_config = ConfigDict(extra="ignore")
-
-    titles: list[str] = Field(default_factory=list, description="Three titles, the strongest first")
-    description: str = Field(default="", description="Two or three short paragraphs, no chapter list, no hashtags")
-    tags: list[str] = Field(default_factory=list, description="Up to eight search phrases")

@@ -16,10 +16,12 @@ from agents.content.prompts import planning_rules, post_rules, visual_rules
 from agents.content.schema import ContentTool
 from agents.content.v1.planner import build_planner_tools_lc, restore_planner
 from agents.content.v1.runner import VIDEO_CLIPS_PER_RUN, EmitFn
+from agents.content.v1.video import VIDEO_EDITS_PER_RUN, build_video_tools_lc
 from agents.content.v1.writer import build_writer_tools_lc, restore_writer
 from agents.core.deep_session import RunLimits, tool_sources_middleware
 from agents.models import ModelName, Provider, model_sees_images
-from agents.skills import CONTENT_PLANNER, POST_WRITER, VISUALS, builtin_skills, skill_guidance
+from agents.tools.video.tools import EDIT_VIDEO
+from agents.skills import CONTENT_PLANNER, POST_WRITER, VIDEO_EDITOR, VISUALS, builtin_skills, skill_guidance
 
 
 @dataclass
@@ -37,8 +39,11 @@ class CanvasSkills:
 
     @staticmethod
     def limits(of_chat: RunLimits) -> RunLimits:
-        """The chat's own limits, and Content's on clips: one costs dollars."""
-        return replace(of_chat, per_tool_run_limits=((ContentTool.GENERATE_VIDEO.value, VIDEO_CLIPS_PER_RUN),))
+        """The chat's own limits, and one on each tool that leaves something
+        behind: a clip costs dollars, an edit a file on the person's disk."""
+        return replace(of_chat, per_tool_run_limits=(
+            (ContentTool.GENERATE_VIDEO.value, VIDEO_CLIPS_PER_RUN), (EDIT_VIDEO, VIDEO_EDITS_PER_RUN),
+        ))
 
 
 def build_canvas_skills(
@@ -64,10 +69,12 @@ def build_canvas_skills(
         gemini_api_key=gemini_api_key, web_tools=web_tools, llm=llm if injected_llm else None,
     )
     writer, reviewers = build_writer_tools_lc(chat, project_id, emit, vision=vision, llm=llm, guards=guards)
+    video = build_video_tools_lc(chat, project_id, emit, vision=vision, llm=llm, writer=chat.writer)
     built = {
         CONTENT_PLANNER: (planner, planning_rules()),
         POST_WRITER: (writer, post_rules()),
         VISUALS: (writer, visual_rules(vision=vision)),
+        VIDEO_EDITOR: ({**writer, **video}, ""),
     }
     # One object per name, so a reader two skills share is mounted once.
     shared: dict[str, Any] = {}

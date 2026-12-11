@@ -24,6 +24,7 @@ import { getShellInfo } from "./shell.js";
 export const EditorJob = Object.freeze({
   PROBE: "probe",
   THUMBNAIL: "thumbnail",
+  STILLS: "stills",
   AUDIO: "audio",
   CUT: "cut",
   RENDER: "render",

@@ -76,6 +76,10 @@ export const ACTIVITY_TOOLS = Object.freeze({
   edit_slide: ActivityKind.ACTION,
   restore_slide: ActivityKind.ACTION,
   import_from_folder: ActivityKind.ACTION,
+  look_at_video: ActivityKind.ACTION,
+  read_speech: ActivityKind.ACTION,
+  propose_cuts: ActivityKind.ACTION,
+  edit_video: ActivityKind.ACTION,
   submit_assessment: ActivityKind.ACTION,
   publish_post: ActivityKind.ACTION,
   mark_posted: ActivityKind.ACTION,
@@ -84,6 +88,13 @@ export const ACTIVITY_TOOLS = Object.freeze({
 
 /** A picture or a clip out of an attached folder, into the post. */
 export const FOLDER_IMPORT_TOOL = "import_from_folder";
+
+/** Work on a video in an attached folder (backend agents/tools/video/tools.py). */
+export const VIDEO_TOOLS = Object.freeze({ LOOK: "look_at_video", LISTEN: "read_speech", EDIT: "edit_video", CUTS: "propose_cuts" });
+
+// The tools that say one file by its own name and keep the reason off the row:
+// the sentence they answer with is written for the model.
+const FILE_TOOLS = new Set([FOLDER_IMPORT_TOOL, VIDEO_TOOLS.LOOK, VIDEO_TOOLS.LISTEN, VIDEO_TOOLS.CUTS]);
 
 // The runner's own notice that the turn was enriched, not a tool the model
 // called (agents/core/activity.PROJECT_CONTEXT_TOOL).
@@ -323,7 +334,10 @@ function replayRow({ tool, id, args, env, raw, isError }) {
       error: found ? "" : (typeof raw === "string" && !env ? raw.trim() : String(env?.message || "")),
     };
   }
-  if (tool === FOLDER_IMPORT_TOOL) {
+  if (tool === VIDEO_TOOLS.EDIT) {
+    return { ...base, status: verdictOf(env, isError) ? StepStatus.SUCCESS : StepStatus.ERROR, title: args.title || args.name || "" };
+  }
+  if (FILE_TOOLS.has(tool)) {
     // The backend's `_import_finish`: the file by its own name, never a path,
     // and no reason, because the tool's sentence is written for the model.
     const name = String(args.path || "").replace(/\/+$/, "").split("/").pop();

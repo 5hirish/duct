@@ -25,7 +25,9 @@
  *  - a post: Content Studio's own post pane, so it is edited, reviewed and
  *    published here the way it is there. Newest first, under the plan;
  *  - a picture or a clip that is for no post: itself, with its name. Two side
- *    by side where there is room, because the usual question is which one.
+ *    by side where there is room, because the usual question is which one;
+ *  - a video in a folder on the person's computer: played from there, or the
+ *    way to its cut list (VideoFrame.jsx).
  *
  * `loadFrame` fetches one document's bytes and is a prop so /preview can hand
  * in a fixture. Frames below the fold wait until someone scrolls near them.
@@ -37,6 +39,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import VideoFrameBody, { videoLength } from "@/components/canvas/VideoFrame";
 import PlanViewport from "@/components/content/PlanViewport";
 import PostViewport from "@/components/content/PostViewport";
 import PublishModal from "@/components/content/PublishModal";
@@ -113,6 +116,10 @@ export default function CanvasBoard({
   onPostChanged,
   // The pictures and clips it made for no post (MEDIA_ADDED), newest first.
   media = [],
+  // The videos it cut on this computer, or proposed cuts for (VIDEO_ADDED),
+  // newest first; `openVideo` is how one is played, a prop for /preview.
+  videos = [],
+  openVideo,
   idle = false,
   failed = false,
 }) {
@@ -120,7 +127,7 @@ export default function CanvasBoard({
   const board = useRef(null);
   const frames = useRef(new Map());
   const fresh = !writing && live?.content && !liveCovered(docs, live) ? live : null;
-  const count = docs.length + (writing || fresh ? 1 : 0) + (plan ? 1 : 0) + posts.length + media.length;
+  const count = docs.length + (writing || fresh ? 1 : 0) + (plan ? 1 : 0) + posts.length + media.length + videos.length;
 
   // A plan that just arrived is why the person is looking: bring it into view.
   const proposal = plan?.proposal_id || "";
@@ -138,6 +145,11 @@ export default function CanvasBoard({
   useEffect(() => {
     if (newestMedia) reveal(board.current, frames.current.get(newestMedia));
   }, [newestMedia]);
+
+  const newestVideo = videos[0]?.id || "";
+  useEffect(() => {
+    if (newestVideo) reveal(board.current, frames.current.get(newestVideo));
+  }, [newestVideo]);
 
   if (count === 0) {
     return (
@@ -185,6 +197,9 @@ export default function CanvasBoard({
           {media.map((made) => (
             <FrameChip key={made.id} title={mediaTitle(made) || t`Picture`} onClick={() => goTo(made.id)} />
           ))}
+          {videos.map((video) => (
+            <FrameChip key={video.id} title={video.title || t`Video`} onClick={() => goTo(video.id)} />
+          ))}
           {docs.map((doc) => {
             const title = doc.title || t`Untitled`;
             return (
@@ -219,6 +234,11 @@ export default function CanvasBoard({
             {media.map((made) => <MediaFrame key={made.id} media={made} anchor={anchorFor(made.id)} />)}
           </div>
         )}
+        {videos.map((video) => (
+          <FrameShell key={video.id} anchor={anchorFor(video.id)} title={video.title || t`Video`} meta={videoLength(video)}>
+            <VideoFrameBody video={video} open={openVideo} />
+          </FrameShell>
+        ))}
         {writing && <WritingFrame writing={writing} />}
         {fresh && <LiveFrame live={fresh} onOpen={onOpenLive} />}
         {docs.map((doc) => (

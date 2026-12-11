@@ -152,6 +152,11 @@ there is one session hook, one chat and one set of events.
 - **Pictures and clips need no post.** One made for the board is a frame of its
   own; a report takes it in a Media section and a Markdown brief by its id
   (`components/media/`). A picture at any outside address is drawn as a link.
+- **It edits the person's own videos.** A short it cut is a file in their
+  attached folder, played in its frame from there (`components/canvas/VideoFrame.jsx`);
+  in a browser the frame says where the file is. A cut list it proposed is one
+  line and a button to Editor Studio, where Apply is. The board keeps a card
+  about each video, never the video.
 - **Plans, posts and pictures are rows, not transcript.** A reopened or reloaded canvas
   reads them back from the conversation's `meta` (`lib/canvasFrames.js`).
 

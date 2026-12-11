@@ -268,6 +268,14 @@ Each is a one-line rule; the module named carries the detail.
   the dates or the post first, the accept route writes the plan and the post's
   own button publishes it. Before writing one, read "Skills" in `docs/engineering/agent-engineering.md`
   (`tests/test_skills.py`, `tests/test_canvas_posts.py`; `scripts/canvas_eval.py --kind skill`, paid).
+- **Video is edited before it is generated.** The canvas's `video-editor` skill
+  cuts real footage with the render helper on the person's computer: free, and
+  always a new file beside the old one, so no card. `visuals` makes a shot nobody
+  filmed and is paid by the second; the skill says which job is which. An agent
+  may start five of the helper's jobs (`DeviceJob`), never the two that take a key
+  or send a file out, and a cut list it proposes waits for the person's Apply in
+  Editor Studio (`agents/tools/video`, `agents/content/v1/video.py`,
+  `tests/test_video_tools.py`, whose `live` tests render for real).
 - **A picture or clip belongs to whatever names its id**: a slide, a frame on
   the board, a report's Media section, a Markdown brief
   (`duct://assets/<id>`). The tools make them on the person's own key, whatever

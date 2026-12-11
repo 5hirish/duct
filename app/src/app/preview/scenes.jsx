@@ -490,7 +490,7 @@ async function loadCanvasFrame(doc) {
   return { format: "markdown", content: BRIEF_MARKDOWN };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, planStatus = "", posts = [], media = [] }) {
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, planStatus = "", posts = [], media = [], videos = [], openVideo }) {
   const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
@@ -513,6 +513,8 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, p
         onSendMessage={() => {}}
         posts={posts}
         media={media}
+        videos={videos}
+        openVideo={openVideo}
         idle
       />
     </div>
@@ -535,6 +537,14 @@ function CanvasMediaScene() {
     </AssetLoader.Provider>
   );
 }
+
+// A 9:16 short Duct cut in a folder, and a recording whose cuts wait.
+const CANVAS_VIDEOS = [
+  { kind: "file", id: "grant-launch:launch-short.mp4", title: "Launch short", grant_id: "grant-launch", folder: "Launch", path: "launch-short.mp4", seconds: 28.4, width: 1080, height: 1920 },
+  { kind: "cuts", id: "video-1", title: "Founder interview, take 2", folder: "Launch", path: "Founder interview, take 2.mov", seconds: 1284, cuts: 37, level: "medium" },
+];
+const playHere = async () => ({ media: { video: { url: CLIP } } });
+const noPlayer = async () => null;
 
 function CanvasTabsScene() {
   const [state, setState] = useState(CANVAS_TABS);
@@ -5304,6 +5314,22 @@ export const SCENES = [
     title: "The canvas with pictures and clips on it",
     note: "What the visuals skill makes for no post: each stands on the board under its name, two side by side where there is room. Below, the same two in a report (the Media section) and one in a Markdown brief. Everything names a picture by its id, so a deleted one says so and a picture at an outside address is a link, never drawn. Check: a tall clip stops at a screen's height, the download control is reachable at 390px, and a picture opens full screen from the board and the report.",
     render: () => <CanvasMediaScene />,
+  },
+  {
+    id: "canvas-board-videos",
+    state: "a short cut on this computer, and cuts waiting for a yes",
+    group: "Canvas",
+    title: "The canvas with the person's own videos on it",
+    note: "What the video editor skill made. The first is a file in the attached folder, played from there by Editor Studio's own player; nothing was uploaded. The second is a cut list Duct proposed: one line, and the way to Editor Studio, where Apply is. Check: the tall video stops at a screen's height, the button stays whole at 390px, and the line under the player says which folder the file is in.",
+    render: () => <CanvasBoardScene docs={[]} videos={CANVAS_VIDEOS} openVideo={playHere} />,
+  },
+  {
+    id: "canvas-board-videos-browser",
+    state: "the same, in a browser",
+    group: "Canvas",
+    title: "A video on the canvas where there is no desktop app",
+    note: "A browser cannot open a file in someone's folder, so the frame says where the video is and what plays it. The cut list still has its button.",
+    render: () => <CanvasBoardScene docs={[]} videos={CANVAS_VIDEOS} openVideo={noPlayer} />,
   },
   {
     id: "canvas-board-empty",

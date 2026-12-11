@@ -51,6 +51,7 @@ PUBLISHER_DUCT = "Duct"
 
 CONTENT_PLANNER = "content-planner"
 POST_WRITER = "post-writer"
+VIDEO_EDITOR = "video-editor"
 VISUALS = "visuals"
 
 
@@ -126,6 +127,6 @@ def skills_index(names: tuple[str, ...]) -> str:
 
 
 __all__ = [
-    "CONTENT_PLANNER", "POST_WRITER", "PUBLISHER_DUCT", "VISUALS", "Skill", "builtin_skills", "load_skill",
+    "CONTENT_PLANNER", "POST_WRITER", "PUBLISHER_DUCT", "VIDEO_EDITOR", "VISUALS", "Skill", "builtin_skills", "load_skill",
     "skill_guidance", "skills_index",
 ]

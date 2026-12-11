@@ -104,13 +104,13 @@ def _keep(db: Any, project_id: UUID, data: bytes, mime: str, *, name: str, post_
 
 async def import_file(
     project_id: UUID, session: ContentSession, emit: EmitFn, *,
-    path: str, slide_id: str = "", item_index: int | None = None, vision: bool = True,
+    path: str, slide_id: str = "", item_index: int | None = None, vision: bool = True, folders_of: Any = None,
 ) -> str | list[dict]:
     """Fetch, check, keep, and put it where it was asked for. Every failure is
     a sentence the model can act on."""
     # The name decides only how much is worth fetching; the bytes decide what it is.
     clip = path.strip().lower().endswith(_CLIP_NAMES)
-    got = await fetch_file(session, emit, path, max_bytes=MAX_CLIP_BYTES if clip else MAX_PICTURE_BYTES)
+    got = await fetch_file(folders_of or session, emit, path, max_bytes=MAX_CLIP_BYTES if clip else MAX_PICTURE_BYTES)
     if not got.get("ok"):
         return _error(_WORDS.get(got.get("code", ""), got.get("message", "")))
     data, name = got["data"], got["name"]
@@ -194,14 +194,18 @@ async def _import_clip(project_id: UUID, session: ContentSession, emit: EmitFn, 
 
 def build_folder_import_tool_lc(
     project_id: UUID, session: ContentSession, emit: EmitFn, *, vision: bool, log_prefix: str = "content-v1",
+    folders_of: Any = None,
 ) -> Any:
-    """``import_from_folder`` bound to this project, this chat and its post."""
+    """``import_from_folder`` bound to this project, this chat and its post.
+    ``folders_of`` is the chat the folders are attached to, where the post is a
+    skill's and its session has none of its own."""
 
     async def import_from_folder(path: str, slide_id: str = "", item_index: int | None = None) -> str | list[dict]:
         with tool_span(tool_name=IMPORT_TOOL, agent_name=log_prefix):
             try:
                 return await import_file(
                     project_id, session, emit, path=path, slide_id=slide_id or "", item_index=item_index, vision=vision,
+                    folders_of=folders_of,
                 )
             except Exception:
                 logger.exception("content: import_from_folder failed")
