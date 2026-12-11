@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import date, timedelta
 
 import pytest
 
@@ -29,6 +30,7 @@ from agents.insights.fetchers import (
     fetch_specs,
     known_entities,
     resolve_window,
+    year_check,
 )
 from agents.knowledge import load_knowledge_pack
 
@@ -74,6 +76,47 @@ def test_default_window_ends_yesterday():
 
 def test_reversed_dates_are_ordered_not_rejected():
     assert resolve_window("2026-08-30", "2026-08-01") == ("2026-08-01", "2026-08-30")
+
+
+@pytest.mark.parametrize("window, meant", [
+    (("2025-11-13", "2025-12-10"), "2026-11-13 to 2026-12-10"),   # the slip itself
+    (("2025-12-01", "2025-12-31"), None),                         # its year on ends in the future: a real December
+    (("2026-11-13", "2026-12-10"), None),                         # this year
+    (("2025-11-13", "2026-12-10"), None),                         # a long window that ends now
+    (("2025-06-01", "2025-06-28"), None),                         # last summer, asked for as such
+    (("2024-11-13", "2024-12-10"), "2026-11-13 to 2026-12-10"),   # seen too, 2026-12-11
+    (("2023-11-13", "2023-12-10"), None),
+    (("soon", "2025-12-10"), None),
+])
+def test_a_window_that_is_last_years_version_of_a_recent_one_is_named(window, meant):
+    out = year_check(*window, today=date(2026, 12, 11))
+    assert ("year_check" in out) is (meant is not None)
+    if meant:
+        assert meant in out["year_check"] and window[1][:4] in out["year_check"]
+
+
+def test_the_year_comes_before_the_figures(monkeypatch):
+    """Read off a real pull: a flag under the totals is one the model has
+    already quoted past."""
+    import db.session as session_module
+    from tests.conftest import make_sqlite_engine
+    from tests.eval.cases.solo_world import SoloWorld
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+
+    def pull(start: str = "", end: str = "") -> dict:
+        return fetchers.fetch_entity("campaign_performance", user_id=uuid.uuid4(), project_id=None,
+                                     date_from=start, date_to=end)
+
+    with SoloWorld().install() as world:
+        slipped = pull(*((world.today - timedelta(days=d)).isoformat() for d in (393, 366)))
+        assert slipped["status"] == "ok"
+        assert list(slipped).index("year_check") < list(slipped).index("totals")
+        assert "year_check" not in pull()
+
+
+def test_a_leap_day_has_no_year_on():
+    assert "2025-02-28" in year_check("2024-02-01", "2024-02-29", today=date(2025, 3, 5))["year_check"]
 
 
 def test_a_half_specified_window_falls_back_whole():
