@@ -61,6 +61,7 @@ from service.memory import (
     resolve_short_id,
 )
 from service.provider_keys import stored_keys_for
+from service.usage import recorded
 from utils.dates import parse_iso, utcnow
 
 logger = logging.getLogger(__name__)
@@ -482,9 +483,13 @@ async def consolidate_conversation(
                 digest=pending.digest or "Nothing has been remembered for this project yet.",
                 transcript=pending.transcript,
             )
-            verdict: Consolidation = await asyncio.wait_for(
-                structured.ainvoke(prompt), timeout=CONSOLIDATION_TIMEOUT
-            )
+            with recorded(
+                user_id=owner_id, project_id=project_id, conversation_id=conversation_id,
+                agent_type=pending.agent_type,
+            ):
+                verdict: Consolidation = await asyncio.wait_for(
+                    structured.ainvoke(prompt), timeout=CONSOLIDATION_TIMEOUT
+                )
             result = await asyncio.to_thread(
                 _apply,
                 verdict,

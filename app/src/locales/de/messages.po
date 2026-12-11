@@ -6228,6 +6228,7 @@ msgstr "Zum Schneiden wird ffmpeg benötigt, und es ist auf diesem Computer nich
 #: src/app/(app)/editor/page.jsx
 #: src/components/editor/EditorWorkspace.jsx
 #: src/lib/navigation.js
+#: src/lib/usageApi.js
 msgid "Editor Studio"
 msgstr "Editor Studio"
 

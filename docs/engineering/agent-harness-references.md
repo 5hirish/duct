@@ -1,6 +1,6 @@
 # Agent harnesses we learn from
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-11
 
 Three coding-agent harnesses are built in the open by teams who hit every problem our agent shell hits, a year ahead of us and with more users. Reading them is cheaper than rediscovering their answers.
 
@@ -261,7 +261,7 @@ Paths are relative to `packages/`. The docs site is rendered from `packages/codi
 |---|---|
 | Steer at the next model call as the default | The queued row is released when the model takes it |
 | Retry as a status with a countdown, `Retry-After` honoured | Same |
-| The summariser's calls on the bill | `UsageTracker.feed` runs before the summariser skip in `stream_agent` |
+| The summariser's calls on the bill | `UsageTracker.feed` runs before the summariser skip in `stream_agent`; a sub-agent's, and any other, through `billed` |
 | A failure kept in history and out of the model's context | Our `failure` event kind is their "keep in session, drop from agent state" |
 
 #### What it exposes in ours

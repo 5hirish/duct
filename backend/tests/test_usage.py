@@ -197,3 +197,36 @@ def test_a_scopes_spend_is_one_conversations_and_one_scopes(monkeypatch):
 
     assert usage.scope_spend_usd(chat, "helper") == 0.4
     assert usage.scope_spend_usd(uuid.uuid4(), "helper") == 0.0
+
+
+async def test_a_reopened_chat_shows_what_it_really_cost(monkeypatch):
+    """The thread holds the lead's messages and loses them when compacted, so
+    the figure in the composer fell when a chat was opened again."""
+    from sqlmodel import Session
+
+    from models.usage import ModelUsage
+    from routes.agents import _with_whole_bill
+    from service import usage
+    from tests.conftest import make_sqlite_engine
+
+    engine = make_sqlite_engine()
+
+    def session():
+        with Session(engine) as db:
+            yield db
+
+    monkeypatch.setattr(usage, "db_session", session)
+    chat, before_rows = uuid.uuid4(), uuid.uuid4()
+    with Session(engine) as db:
+        db.add_all([
+            ModelUsage(conversation_id=chat, scope="thread", input_tokens=10, cost_micros=100_000),
+            ModelUsage(conversation_id=chat, scope="subagent", input_tokens=20, cost_micros=300_000),
+        ])
+        db.commit()
+
+    last = {"input_tokens": 10}
+    state = {"status": "idle", "usage": {"last": last, "total": {"calls": 1, "cost_usd": 0.1}}}
+    shown = (await _with_whole_bill(state, chat))["usage"]
+    assert (shown["total"]["calls"], shown["total"]["input_tokens"], shown["total"]["cost_usd"]) == (2, 30, 0.4)
+    assert shown["last"] == last, "the gauge is still the thread's own"
+    assert await _with_whole_bill(state, before_rows) == state, "a chat older than the rows keeps the thread's count"

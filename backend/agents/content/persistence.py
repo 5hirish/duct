@@ -43,11 +43,13 @@ from uuid import UUID
 from sqlalchemy import update
 from sqlmodel import Session, select
 
+from agents.core.codex import is_plan_credential
 from agents.core.errors import DESCRIPTIONS, ErrorCode
 from agents.core.events import AgentEvent, AgentStep, EventKind, RunStatus
 from agents.models import ModelName, Provider
 from db.session import get_session as db_session
 from models.content import AgentConversation, AgentEvent as AgentEventRow, ContentPlan, ContentPost
+from service.usage import recorded
 from utils.dates import utcnow
 
 logger = logging.getLogger(__name__)
@@ -932,9 +934,15 @@ async def build_reprime_context(
                 return ""
             if should_summarize(conv):
                 new_events = load_events(db, conversation_id, after_seq=conv.summary_through_seq)
-                new_summary = await summarize_conversation(
-                    conv, new_events, api_key, provider=provider, model=model
-                )
+                with recorded(
+                    user_id=getattr(session, "user_id", None), project_id=conv.project_id,
+                    conversation_id=conversation_id, agent_type=conv.agent_type,
+                    provider=str(getattr(provider, "value", provider) or ""),
+                    on_plan=provider is not None and is_plan_credential(provider, api_key),
+                ):
+                    new_summary = await summarize_conversation(
+                        conv, new_events, api_key, provider=provider, model=model
+                    )
                 if new_summary and new_summary != conv.summary:
                     save_summary(db, conversation_id, new_summary, conv.last_seq)
                     conv = get_conversation(db, conversation_id)

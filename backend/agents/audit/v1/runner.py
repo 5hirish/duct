@@ -49,7 +49,7 @@ from agents.core.deep_session import (
     recorder_tool_hooks,
 )
 from agents.core.dials import NextRun, Rebuilt, moving
-from agents.core.lc import build_ask_user_tool, resolve_chat_model
+from agents.core.lc import billed, build_ask_user_tool, resolve_chat_model
 from agents.core.mcp_tools import build_mcp_tools_lc
 from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.web_tools import build_web_tools_lc
@@ -576,7 +576,8 @@ class LangChainAuditRunner:
                 "label": STEP_LABELS[AuditStep.READ_DOCUMENTS],
                 "status": StepStatus.RUNNING,
             })
-            from_documents = await document_draft(llm, documents)
+            with billed(emit):
+                from_documents = await document_draft(llm, documents)
             if from_documents and draft_project:
                 await emit({"event": _E.PROJECT_DRAFT, **from_documents})
             business_context = seed_business_context_from_documents(business_context, from_documents)
@@ -606,16 +607,17 @@ class LangChainAuditRunner:
                 "label": STEP_LABELS[AuditStep.ENRICHING],
                 "status": StepStatus.RUNNING,
             })
-            research_context = await enrich_context(
-                root_url=url,
-                business_context=business_context,
-                crawl_result=crawl_result,
-                api_key=self._api_key,
-                provider=self.provider,
-                model=self.model,
-                llm=llm,
-                gemini_api_key=self._gemini_api_key,
-            )
+            with billed(emit):
+                research_context = await enrich_context(
+                    root_url=url,
+                    business_context=business_context,
+                    crawl_result=crawl_result,
+                    api_key=self._api_key,
+                    provider=self.provider,
+                    model=self.model,
+                    llm=llm,
+                    gemini_api_key=self._gemini_api_key,
+                )
             await emit({
                 "event": _E.STEP_FINISHED,
                 "step_id": AuditStep.ENRICHING,
@@ -645,7 +647,8 @@ class LangChainAuditRunner:
             # that fails is a form the user fills later, never a failed audit.
             from agents.audit.draft import infer_project_draft
 
-            inferred = await infer_project_draft(llm, crawl_result, research_context)
+            with billed(emit):
+                inferred = await infer_project_draft(llm, crawl_result, research_context)
             if inferred:
                 await emit({"event": _E.PROJECT_DRAFT, **inferred})
 

@@ -241,8 +241,8 @@ def run_trials(
     and judge with its own. Without them a trial is the insights gate's.
 
     ``meter_all`` bills a trial for every model call it made, its sub-agents'
-    included (``tests/eval/meter.py``). The gate leaves it off: TOKEN_USAGE
-    carries the lead's calls only, and its baselines were measured that way.
+    included (``tests/eval/meter.py``). The gate leaves it off and counts
+    the lead's calls only, because its baselines were measured that way.
     """
     from agents.insights import data_tools
 
@@ -346,7 +346,9 @@ async def _run_one(
 
     async def emit(event: dict) -> None:
         events.append(event)
-        if event.get("event") == AgentEvent.TOKEN_USAGE and not meter_all:
+        # The baselines were recorded when Duct's own count left sub-agents out,
+        # so the gate compares the lead alone until they are recorded again.
+        if event.get("event") == AgentEvent.TOKEN_USAGE and event.get("scope") != "subagent" and not meter_all:
             bill(event)
 
     if meter_all:

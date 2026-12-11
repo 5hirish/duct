@@ -6228,6 +6228,7 @@ msgstr "Para editar hace falta ffmpeg, y no está instalado en este equipo. Inst
 #: src/app/(app)/editor/page.jsx
 #: src/components/editor/EditorWorkspace.jsx
 #: src/lib/navigation.js
+#: src/lib/usageApi.js
 msgid "Editor Studio"
 msgstr "Editor Studio"
 

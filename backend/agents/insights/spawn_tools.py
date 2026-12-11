@@ -151,8 +151,12 @@ def build_spawn_tool_lc(
                 # cleared: see the module docstring.
                 from langchain_core.runnables.config import var_child_runnable_config
 
+                from agents.core.lc import stop_billing
+
                 context = contextvars.copy_context()
                 context.run(var_child_runnable_config.set, None)
+                # This module counts a helper's calls itself, against its budget.
+                context.run(stop_billing)
                 facts: dict = {"capabilities": sorted(set(capabilities)), "tool_calls": 0, "cost_usd": 0.0, "stopped": False, "failed": False}
                 run = _run_helper(graph, task, parent_id=parent_id, emit=emit, model=model, budget=budget, limits=limits, facts=facts)
                 try:

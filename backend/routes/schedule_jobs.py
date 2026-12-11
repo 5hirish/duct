@@ -45,6 +45,7 @@ import asyncio
 import logging
 from uuid import uuid4
 
+from agents.core.codex import is_plan_credential
 from agents.engines import ProviderKeyRequired
 from service.lent_keys import borrowed
 from service.schedules import (
@@ -179,6 +180,7 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         agent_type=str(AgentType.INSIGHTS),
         provider=getattr(run.provider, "value", str(run.provider)),
         tier=str(getattr(run, "tier", "") or ""),
+        on_plan=is_plan_credential(run.provider, run.api_key),
     )
     emit = usage.wrap_emit(collect)
     business = await asyncio.to_thread(_business_context, claim.project_id, business_context_from_project, format_business_context)
