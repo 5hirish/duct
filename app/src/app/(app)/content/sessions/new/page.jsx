@@ -1,23 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trans, useLingui } from "@lingui/react/macro";
 import ContentWorkspace from "@/components/content/ContentWorkspace";
 import PlanViewport from "@/components/content/PlanViewport";
 import PlanQuickActions from "@/components/content/PlanQuickActions";
 import { getPlan, listPlans } from "@/lib/contentApi";
-import { parseDate, planCovering } from "@/lib/contentSchedule";
+import { canvasHref } from "@/lib/canvasLinks";
+import { parseDate, planCovering, planEndOf, planStartOf } from "@/lib/contentSchedule";
 import { PlanStatus } from "@/lib/contentEnums";
 import { getActiveProjectId } from "@/lib/projects";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
+import { formatDateRange } from "@/lib/format";
 import { feedFromParams, feedSessionHref } from "@/lib/contentFeed";
 import { useTrailTitle } from "@/lib/pageTitle";
 import { planDisplayName } from "@/lib/planStrategy";
 
 /**
- * The plan manager: a plan_month session over one period's plan.
+ * A plan for one period. Planning from goals opens on the canvas with the
+ * request typed and waiting (lib/canvasLinks.js). What the canvas cannot do
+ * yet still runs a plan_month session here: a plan from shipped work, a
+ * scheduled run's proposal, and a plan whose own chat is from before.
  *
  *   ?plan=<id>              — revise that plan. Its conversation is reopened
  *                             when it has one, and the pane shows the plan
@@ -48,7 +53,14 @@ export default function NewPlanSessionPage() {
   const [setup, setSetup] = useState(null); // { projectId, plan, start, days }
   // The plan is written into the project the page opened on.
   useLeaveOnProjectSwitch();
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
+  const words = useRef(null);
+  words.current = {
+    change: (range) => t`Change our content plan for ${range}: `,
+    period: (range) => t`Plan our posts for ${range}.`,
+    ahead: () => t`Plan our posts for the next two weeks.`,
+    locale: i18n.locale,
+  };
   // The trail says which plan: its name while revising one, "New" otherwise.
   const shortId = setup?.plan?.id?.slice(0, 8) || "";
   useTrailTitle(setup?.plan ? planDisplayName(setup.plan.name) || t`Plan ${shortId}` : "");
@@ -81,8 +93,17 @@ export default function NewPlanSessionPage() {
         trackEvent(AnalyticsEvent.ContentPlanStarted, { source: "work" });
         return;
       }
-      setSetup({ projectId, plan, start: plan ? null : start, days: plan ? null : days });
-      if (!plan?.active_conversation_id) trackEvent(AnalyticsEvent.ContentPlanStarted, { source: "goals" });
+      if (plan?.active_conversation_id) {
+        setSetup({ projectId, plan, start: null, days: null });
+        return;
+      }
+      trackEvent(AnalyticsEvent.ContentPlanStarted, { source: "goals" });
+      const { change, period, ahead, locale } = words.current;
+      const span = (a, b) => formatDateRange(a, b, { locale });
+      const last = days && new Date(from.getFullYear(), from.getMonth(), from.getDate() + days - 1);
+      router.replace(canvasHref({
+        ask: plan ? change(span(planStartOf(plan), planEndOf(plan))) : last ? period(span(from, last)) : ahead(),
+      }));
     })();
     return () => { cancelled = true; };
   }, [router]);

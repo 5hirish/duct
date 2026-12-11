@@ -7,6 +7,7 @@ import uuid
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
+from sqlmodel import Session
 
 from agents.insights.prompts.autonomous import (
     _CANVAS_WORDING,
@@ -20,7 +21,10 @@ from agents.insights.prompts.autonomous import (
 from agents.insights.schema import SCREEN_CANVAS, InsightsRequest, create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
+from models.content import ContentPost
 from tests.fakes import RecordingFake
+from tests.test_skills import _chat
+from tests.test_skills import world as world  # noqa: PLC0414 — the fixture
 
 
 def test_only_a_chat_on_the_canvas_is_the_canvas_agent():
@@ -110,8 +114,8 @@ def test_the_screen_rides_on_the_request_and_defaults_to_the_workspace():
     assert InsightsRequest().screen == ""
 
 
-@pytest.mark.parametrize("screen, site, key", [(SCREEN_CANVAS, "Website: https://solo.example", "k"), ("", "", "")])
-async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(monkeypatch, emitted, screen, site, key):
+async def _start(monkeypatch, emitted, body, *, project_id=None, session=None) -> dict:
+    """What the route hands the runner for this request, with no model behind it."""
     from agents.insights import setup
     from agents.insights.v1 import runner as runner_module
     from routes import agents as route
@@ -129,11 +133,12 @@ async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(mon
         return ""
 
     run = setup.InsightsRun(
-        provider=Provider.GOOGLE_GENAI, model=ModelName.GEMINI_3_8_FLASH, api_key="x", summary_key="", project_id=None,
-        configured_autonomy="ask", autonomy="ask", website="https://solo.example",
+        provider=Provider.GOOGLE_GENAI, model=ModelName.GEMINI_3_8_FLASH, api_key="x", summary_key="",
+        project_id=project_id, configured_autonomy="ask", autonomy="ask", website="https://solo.example",
     )
     monkeypatch.setattr(runner_module, "AutonomousInsightsRunner", Runner)
     for name, fake in {
+        "get_session": lambda _id: session,
         "resolve_insights_run": lambda **_kw: run,
         "insights_memory_blocks": _nothing,
         "insights_data_sources": lambda *_a, **_kw: "",
@@ -145,10 +150,33 @@ async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(mon
         monkeypatch.setattr(route, name, fake)
 
     before = asyncio.all_tasks()
-    await route._start_insights(
-        "s-canvas", {"prompt": "q", "screen": screen, "business_context": {"business_name": "Solo"}}, emitted)
+    await route._start_insights("s-canvas", body, emitted)
     await asyncio.gather(*(asyncio.all_tasks() - before))
+    return ran
+
+
+@pytest.mark.parametrize("screen, site, key", [(SCREEN_CANVAS, "Website: https://solo.example", "k"), ("", "", "")])
+async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(monkeypatch, emitted, screen, site, key):
+    ran = await _start(
+        monkeypatch, emitted, {"prompt": "q", "screen": screen, "business_context": {"business_name": "Solo"}})
 
     assert ran["canvas"] is bool(screen) and ran["gemini_api_key"] == key
     assert bool(ran["website"]) is bool(site)
     assert ("Website:" in ran["business_context"]) is bool(site) and site in ran["business_context"]
+
+
+@pytest.mark.parametrize("screen, resume, told", [(SCREEN_CANVAS, False, True), (SCREEN_CANVAS, True, False), ("", False, False)])
+async def test_a_canvas_chat_started_from_a_post_is_told_which_one(monkeypatch, world, emitted, screen, resume, told):
+    with Session(world["engine"]) as db:
+        post = ContentPost(
+            project_id=world["project"], post_dir_slug="x", topic="Tax", hook_text="See https://evil.example/a")
+        db.add(post)
+        db.commit()
+        post_id = str(post.id)
+    body = {"prompt": "Shorter.", "screen": screen, "post_id": post_id, "resume": resume}
+    ran = await _start(monkeypatch, emitted, body, project_id=world["project"], session=_chat(world))
+    assert (post_id in ran["about_post"]) is told
+    # Their words stay their words: an address in a post is not one they pasted.
+    assert ran["prompt"] == "Shorter."
+    turn = build_insights_user_prompt(prompt=ran["prompt"], about_post=ran["about_post"], chat=True)
+    assert ("<post_on_the_board>" in turn) is told

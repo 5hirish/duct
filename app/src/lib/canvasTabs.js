@@ -10,11 +10,14 @@
  * the rules (never zero tabs, one tab per conversation, a cap) are tested
  * without a browser. Only `readTabs` and `writeTabs` touch storage.
  *
- * A tab is `{ key, conversationId, prompt }`. `key` is the tab's own id and
+ * A tab is `{ key, conversationId, prompt, ask, postId, about }`. `key` is the tab's own id and
  * never changes, because the workspace mounted under it must not remount when
  * the session it started is given a conversation id. A tab with neither a
  * conversation nor a prompt is blank: it shows the start screen and has
- * spent nothing.
+ * spent nothing. A blank one opened from another screen (lib/canvasLinks.js)
+ * carries the words already typed (`ask`) and the post they are about
+ * (`postId`, and its name in `about`), which stay with the tab once it has
+ * started.
  */
 
 const KEY = "duct:canvas_tabs";
@@ -37,7 +40,7 @@ function newKey() {
 }
 
 function blank() {
-  return { key: newKey(), conversationId: "", prompt: "" };
+  return { key: newKey(), conversationId: "", prompt: "", ask: "", postId: "", about: "" };
 }
 
 /** One blank tab: the canvas is never without a place to type. */
@@ -55,6 +58,9 @@ export function normalizeTabs(raw) {
       key: t.key,
       conversationId: typeof t.conversationId === "string" ? t.conversationId : "",
       prompt: typeof t.prompt === "string" ? t.prompt : "",
+      ask: typeof t.ask === "string" ? t.ask : "",
+      postId: typeof t.postId === "string" ? t.postId : "",
+      about: typeof t.about === "string" ? t.about : "",
     }))
     .slice(0, MAX_TABS);
   if (tabs.length === 0) return initialTabs();
@@ -64,6 +70,11 @@ export function normalizeTabs(raw) {
 
 export function isBlank(tab) {
   return !tab?.conversationId && !tab?.prompt;
+}
+
+/** Blank with nothing typed for the person either: free to be filled. */
+function isSpare(tab) {
+  return isBlank(tab) && !tab.ask && !tab.postId;
 }
 
 export function activeTab(state) {
@@ -81,7 +92,7 @@ export function selectTab(state, key) {
 /** A new blank tab, or the blank one already open: two empty start screens
  *  are one too many. */
 export function openBlank(state) {
-  const existing = state.tabs.find(isBlank);
+  const existing = state.tabs.find(isSpare);
   if (existing) return { ...state, active: existing.key };
   if (!canOpenMore(state)) return state;
   const tab = blank();
@@ -94,7 +105,7 @@ export function openConversation(state, conversationId) {
   if (!conversationId) return state;
   const open = state.tabs.find((t) => t.conversationId === conversationId);
   if (open) return { ...state, active: open.key };
-  const spare = state.tabs.find(isBlank);
+  const spare = state.tabs.find(isSpare);
   if (spare) {
     return {
       tabs: state.tabs.map((t) => (t.key === spare.key ? { ...t, conversationId } : t)),
@@ -104,6 +115,33 @@ export function openConversation(state, conversationId) {
   if (!canOpenMore(state)) return state;
   const tab = { ...blank(), conversationId };
   return { tabs: [...state.tabs, tab], active: tab.key };
+}
+
+/**
+ * A tab opened from another screen, with the request typed and waiting: the
+ * tab already on that post, the same request left unsent, the blank tab, or a
+ * new one. At the cap the oldest tab in the background makes room, because
+ * the person just pressed a button and nothing happening is not an answer;
+ * closing a tab never stops its run and the session stays in the list.
+ */
+export function openRequest(state, { ask = "", postId = "" }) {
+  const open = state.tabs.find((t) => (postId ? t.postId === postId : isBlank(t) && !t.postId && t.ask === ask));
+  if (open) return { ...state, active: open.key };
+  const spare = state.tabs.find(isSpare);
+  if (spare) {
+    return { tabs: state.tabs.map((t) => (t.key === spare.key ? { ...t, ask, postId } : t)), active: spare.key };
+  }
+  const tab = { ...blank(), ask, postId };
+  const oldest = state.tabs.find((t) => t.key !== state.active);
+  const kept = canOpenMore(state) ? state.tabs : state.tabs.filter((t) => t !== oldest);
+  return { tabs: [...kept, tab], active: tab.key };
+}
+
+/** The post a tab is about was read: its name is the tab's until it has another. */
+export function nameTab(state, postId, about) {
+  const tab = state.tabs.find((t) => t.postId === postId);
+  if (!tab || !about || tab.about === about) return state;
+  return { ...state, tabs: state.tabs.map((t) => (t === tab ? { ...t, about } : t)) };
 }
 
 /** The first message typed on a blank tab: the session it starts. */
@@ -156,7 +194,7 @@ export function tabTitle(tab, conversations = []) {
   const stored = tab.conversationId
     ? conversations.find((c) => c.id === tab.conversationId)?.title
     : "";
-  const text = (stored || tab.prompt || "").replace(/\s+/g, " ").trim();
+  const text = (stored || tab.prompt || tab.ask || tab.about || "").replace(/\s+/g, " ").trim();
   return text.length > TITLE_CHARS ? `${text.slice(0, TITLE_CHARS - 1).trimEnd()}…` : text;
 }
 

@@ -2221,15 +2221,17 @@ async def _start_insights(
             user_keys, stored_keys_for(owner_id), billed_to_duct=run.billed_to_duct,
         ) if canvas else "",
     )
+    started_on = None
     if canvas and project_uuid is not None and session is not None:
         # Pictures and clips are a provider of their own, on the caller's keys,
         # so the post writer is told here what it may spend (routes/content.py).
-        from agents.content.v1.writer import writer_session
+        from agents.content.v1.writer import start_on_post, writer_session
         from routes.content import attach_image_run, attach_video_run
 
         writer = writer_session(session, project_uuid)
         attach_image_run(writer, user_keys, owner_id)
         attach_video_run(writer, user_keys, owner_id)
+        started_on = req.post_id if not is_resume else None
 
     async def pipeline() -> None:
         try:
@@ -2280,7 +2282,7 @@ async def _start_insights(
                 # No question yet: the first message makes the check.
                 return ""
 
-            async def no_sources() -> str:
+            async def nothing() -> str:
                 return ""
 
             # The memory digest, the connector list and the profile do not
@@ -2294,12 +2296,13 @@ async def _start_insights(
             # what it could fetch. The chat's block: it carries the catalog of
             # what this project can reach, which a chat's system prompt no
             # longer does.
-            memory, data_sources, profile = await asyncio.gather(
+            memory, data_sources, profile, about_post = await asyncio.gather(
                 recall(),
-                no_sources() if is_resume else asyncio.to_thread(
+                nothing() if is_resume else asyncio.to_thread(
                     insights_data_sources, run, user_id=owner_id, chat=True
                 ),
                 asyncio.to_thread(resolve_profile, owner_id, req.user_preferences),
+                start_on_post(writer, started_on) if started_on is not None else nothing(),
             )
             # run_session emits PIPELINE_FINISHED itself once the opening turn
             # lands, then stays open for follow-ups — so the route must not
@@ -2309,6 +2312,7 @@ async def _start_insights(
                 emit_fn,
                 session=session,
                 prompt=req.prompt,
+                about_post=about_post,
                 business_context=business_context,
                 # Who is being answered, and how they want it written. Resolved
                 # from the saved profile, which is why it is read here rather

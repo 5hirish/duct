@@ -84,6 +84,11 @@ export default function InsightsWorkspace({
   board = false,
   banner = null,
   onSession = null,
+  // Also the canvas's: which tab this is, and the post it was opened on
+  // (lib/canvasLinks.js), on the board before the agent has said a word.
+  sessionKey = "",
+  postId = "",
+  post = null,
 }) {
   const { t } = useLingui();
   // onEvent is created once, so it reads the mode from a ref.
@@ -97,7 +102,7 @@ export default function InsightsWorkspace({
   // the plan once accepted). Not a document: it is answered, not versioned.
   const [plan, setPlan] = useState(null);
   // And the posts the post writer put up, newest first, each changed in place.
-  const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = useState(() => (post ? [{ type: "post", ...post }] : []));
   // And the pictures and clips that are for no post, newest first.
   const [media, setMedia] = useState([]);
   const [pane, setPane] = useState("brief");      // brief | data
@@ -152,8 +157,9 @@ export default function InsightsWorkspace({
       // On the canvas this session is the canvas agent: the same thread and
       // tools, told about the board its briefs and reports land on.
       ...(board ? { screen: "canvas" } : {}),
+      ...(postId && !conversationId ? { post_id: postId } : {}),
     }),
-    [projectId, initialPrompt, conversationId, board],
+    [projectId, initialPrompt, conversationId, board, postId],
   );
 
   const onEvent = useCallback((event, { sessionId } = {}) => {
@@ -246,8 +252,9 @@ export default function InsightsWorkspace({
 
   // A thread by its id, a fresh question by its text: a different question
   // in the same tab is a different run, and a reload of this one is this
-  // one — with the draft it had.
-  const handleKey = `${AGENT_TYPE}:${projectId || ""}:${conversationId || `q:${initialPrompt}`}`;
+  // one — with the draft it had. On the canvas a tab is the run: the same
+  // ready-typed request in a second tab is a second piece of work.
+  const handleKey = `${AGENT_TYPE}:${projectId || ""}:${conversationId || `q:${sessionKey || initialPrompt}`}`;
   // A reopened thread comes back with the folders it was given (#603); the
   // stored conversation names them, and the chips show them from the start.
   const seedFolders = useRef(null);

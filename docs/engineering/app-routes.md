@@ -96,7 +96,7 @@ stay identity-only.
 | `canvas/` | The canvas: the insights session with every document it wrote as frames on one board, several sessions in tabs. Below |
 | `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace. The hub opens on a free, no-model score: one centred field (`Page width="focus"`) reads the homepage through the onboarding prefetch, twelve checks fill in, then the score (`components/audit/QuickCheck.jsx`, the checks in `backend/agents/audit/quick_check.py`). The full audit is offered under it, reuses its `crawl_id`, and with no model connected its card opens `ProviderStep` in place The report in the workspace's right pane is the site-health artifact (#630): one screen that says what to do next, drawn from the stored audit by `SiteHealthReport`, with five fix cards whose "Fix it" sends that one fix to the agent in the same conversation. The same component draws a stored audit on `artifacts/[artifactId]`, where "Fix it" reopens the audit's conversation first. What an artifact is: [artifact-format.md](artifact-format.md). |
 | `content/` | Content Studio hub; `content/plan/` is the planner board on its own full-bleed route |
-| `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
+| `content/posts/[postId]`, `posts/new`, `sessions/new` | A finished post's page. Making a post or a plan goes to the canvas with the request typed. The content agent's own workspace opens here only for what the canvas cannot do yet: cloning a TikTok, a plan from shipped work, a scheduled plan, and a chat that began before this |
 | `execute/` | Change-set review queue: diffs, approve, apply, roll back |
 | `scheduled/` | Runs nobody starts by hand |
 | `editor/` + `[videoId]/` | Editor Studio: a recording on this computer, a cut list a person approves, the render and the publishing kit. Below |
@@ -149,6 +149,11 @@ there is one session hook, one chat and one set of events.
   reviewed and published on the board as it is there; publishing is the
   person's button, never the agent's. The slides the agent asks to see are
   drawn by this browser (`lib/postStream.js`, shared with Content Studio).
+- **Content Studio's buttons open it.** New post, Plan ahead, a planned day and
+  Edit in chat land on a tab with the request typed, and a draft beside it
+  (`lib/canvasLinks.js`). Nothing runs until the person presses Start. The
+  create body then carries `post_id`, and the agent is told which post it is
+  (`start_on_post` in `backend/agents/content/v1/writer.py`).
 - **Pictures and clips need no post.** One made for the board is a frame of its
   own; a report takes it in a Media section and a Markdown brief by its id
   (`components/media/`). A picture at any outside address is drawn as a link.

@@ -6,10 +6,12 @@
  * Nothing is created until the first message is sent. The insights page opens
  * a session the moment it mounts, which is right for a link that carries a
  * question and wrong for an empty tab: a tab opened and closed should cost
- * nothing on the person's key.
+ * nothing on the person's key. Opened from another screen the request is
+ * already typed (`ask`), the cursor at its end, and `about` says it is about
+ * the post beside it.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
@@ -19,9 +21,13 @@ import { TabStatus, tabStatus } from "@/lib/canvasTabs";
 import { relativeTime } from "@/lib/format";
 import { isComposing } from "@/lib/shortcuts";
 
-export default function CanvasStart({ recent = [], onStart, onOpen }) {
+export default function CanvasStart({ recent = [], onStart, onOpen, ask = "", about = false }) {
   const { i18n, t } = useLingui();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(ask);
+  const box = useRef(null);
+  useEffect(() => {
+    box.current?.setSelectionRange(ask.length, ask.length);
+  }, [ask]);
   const ready = Boolean(text.trim());
 
   function submit() {
@@ -33,12 +39,20 @@ export default function CanvasStart({ recent = [], onStart, onOpen }) {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10 @md:py-16">
         <div className="flex flex-col gap-2">
           {/* The page's title is the app header's "Canvas"; this is the tab's question. */}
-          <h2 className="text-xl font-semibold tracking-tight"><Trans>What should this session get done?</Trans></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            {about ? <Trans>What should change in this post?</Trans> : <Trans>What should this session get done?</Trans>}
+          </h2>
           <p className="measure text-sm text-muted-foreground">
+            {about ? (
+              <Trans>Say it in your own words. Duct changes the post, and it goes out only when you publish it.</Trans>
+            ) : ask ? (
+              <Trans>Finish this or change it. Nothing runs until you press Start.</Trans>
+            ) : (
             <Trans>
               One session reads your tools, writes the report and proposes the fix. Everything it
               writes lands on this page, and you correct any part by clicking on it.
             </Trans>
+            )}
           </p>
         </div>
 
@@ -50,6 +64,7 @@ export default function CanvasStart({ recent = [], onStart, onOpen }) {
           }}
         >
           <Textarea
+            ref={box}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -60,8 +75,8 @@ export default function CanvasStart({ recent = [], onStart, onOpen }) {
             }}
             rows={3}
             autoFocus
-            aria-label={t`What should this session get done?`}
-            placeholder={t`Google Ads costs me $1,500 a month. When do I stop?`}
+            aria-label={about ? t`What should change in this post?` : t`What should this session get done?`}
+            placeholder={about ? t`Make the first line shorter.` : t`Google Ads costs me $1,500 a month. When do I stop?`}
             className="md:text-sm"
           />
           <div className="flex justify-end">

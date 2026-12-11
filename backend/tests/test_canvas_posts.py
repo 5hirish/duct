@@ -15,7 +15,7 @@ from langchain_core.messages import AIMessage
 from sqlmodel import Session, select
 
 from agents.content.claims import told_text, unsourced
-from agents.content.v1.writer import BOARD_POSTS_KEY, restore_writer, writer_session
+from agents.content.v1.writer import BOARD_POSTS_KEY, restore_writer, start_on_post, writer_session
 from agents.core.deferred_tools import LOAD_TOOLS, _DeferredTools, loaded_sets
 from agents.insights.prompts.autonomous import build_insights_system_prompt
 from agents.skills import POST_WRITER, VISUALS, builtin_skills
@@ -68,6 +68,29 @@ async def test_a_post_is_written_by_contents_own_writer_and_lands_on_the_board(w
 async def test_nothing_is_written_before_a_post_is_open(world, emitted):
     messages, _ = await _run(world, _chat(world), emitted, LOAD, _call("submit_post_draft", post=_post(world)))
     assert "open_post first" in _answers(messages, "submit_post_draft")[0] and _rows(world) == []
+
+
+@pytest.mark.parametrize("whose", ["mine", "theirs", "gone"])
+async def test_a_chat_started_from_a_post_names_it_and_keeps_it_on_the_board(world, whose):
+    with Session(world["engine"]) as db:
+        other = Project(user_id=world["stranger"].id, name="Other", slug="other")
+        db.add(other)
+        db.commit()
+        row = ContentPost(project_id=world["project"] if whose == "mine" else other.id, post_dir_slug="x",
+                          topic="Tax", hook_text="Split every invoice", platforms=["linkedin"])
+        db.add(row)
+        db.commit()
+        post_id = row.id if whose != "gone" else uuid.uuid4()
+    chat = _chat(world)
+    note = await start_on_post(writer_session(chat, world["project"]), post_id)
+    [conversation] = _rows(world, AgentConversation)
+    if whose == "mine":
+        assert str(post_id) in note and "Split every invoice" in note and "linkedin" in note
+        assert conversation.meta[BOARD_POSTS_KEY] == [str(post_id)]
+    else:
+        assert note == "" and BOARD_POSTS_KEY not in (conversation.meta or {})
+    # Named and not opened: open_post is what brings the rules it is held to.
+    assert chat.writer.post_id is None
 
 
 async def test_a_second_post_never_writes_over_the_first(world, emitted):

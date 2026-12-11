@@ -211,6 +211,11 @@ class InsightsRequest(BaseModel):
     # and reopened on the insights page is an insights chat there.
     screen: str = Field(default="", max_length=32)
 
+    # The post a canvas session was started from, on "Edit in chat" and the
+    # like. Read against the project the caller belongs to, never trusted, and
+    # only where the chat starts: a resumed one has its board already.
+    post_id: UUID | None = None
+
 
 @dataclass(kw_only=True)
 class InsightsSession(BaseAgentSession):

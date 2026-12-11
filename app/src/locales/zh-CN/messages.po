@@ -3362,6 +3362,7 @@ msgstr "取消渲染"
 msgid "Canonical"
 msgstr "规范"
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/navigation.js
 msgid "Canvas"
@@ -3422,6 +3423,10 @@ msgstr "修改 {serverName} 中的 {toolName}？"
 #: src/components/content/PlanViewport.jsx
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "已放弃变更。你的计划保持原样；告诉 Duct 改为修改什么。"
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Change our content plan for {range}: "
+msgstr "修改我们 {range} 的内容计划："
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Change robots.txt so it stops blocking the whole site."
@@ -3488,6 +3493,7 @@ msgstr "费用由你自己的提供商密钥承担。Duct 从不向你收费。"
 msgid "Charts"
 msgstr "图表"
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Chat"
@@ -6119,6 +6125,10 @@ msgstr "在浏览器中完成 Google 登录——此窗口将自动继续。"
 msgid "Finish the security check above, then try again."
 msgstr "完成上方的安全检查，然后重试。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Finish this or change it. Nothing runs until you press Start."
+msgstr "把这句话写完，或者改掉它。按下“开始”之前不会运行任何东西。"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Finished a side task"
 msgstr "完成了一个辅助任务"
@@ -8059,6 +8069,10 @@ msgstr "使用你在 Duct 中保存的 AI 密钥生成图片（提供商将据�
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
 msgstr "进行修改"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make the first line shorter."
+msgstr "把第一行改短一点。"
 
 #: src/lib/skills.js
 #~ msgid "Make the pictures for this post."
@@ -10572,6 +10586,14 @@ msgstr "每周根据你的工作制定计划"
 msgid "Plan my posts for the next two weeks."
 msgstr "为我规划未来两周的帖子。"
 
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for {range}."
+msgstr "规划我们 {range} 的帖子。"
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for the next two weeks."
+msgstr "规划我们接下来两周的帖子。"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "计划策略"
@@ -12521,6 +12543,10 @@ msgstr "正在保存至 {to} 的 TikTok 草稿…"
 #: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
 msgstr "正在保存…"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
+msgstr "用你自己的话说就行。Duct 会修改这篇帖子，只有你发布时它才会发出去。"
 
 #: src/components/audit/AuditReport.jsx
 msgid "Scan couldn't finish"
@@ -16266,6 +16292,10 @@ msgstr "已发布的内容"
 msgid "What should change here?"
 msgstr "这里应该改什么？"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should change in this post?"
+msgstr "这篇帖子要改哪里？"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "幻灯片 {n} 需要修改什么？"
@@ -16709,9 +16739,17 @@ msgstr "会直接划过：{0}"
 msgid "Would win them:"
 msgstr "能打动他们的点："
 
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a {where} post about "
+msgstr "写一篇 {where} 帖子，主题是："
+
 #: src/lib/skills.js
 msgid "Write a LinkedIn post about what we learned this month."
 msgstr "写一篇 LinkedIn 帖子，讲讲我们这个月学到了什么。"
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a post about "
+msgstr "写一篇帖子，主题是："
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
@@ -16728,6 +16766,10 @@ msgstr "写一句 120 到 155 个字符的话，说明它适合谁。"
 #: src/components/editor/PublishPanel.jsx
 msgid "Write the kit"
 msgstr "撰写素材包"
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write the post planned for {date}: {about}"
+msgstr "写计划在 {date} 发布的帖子：{about}"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Write the report"

@@ -695,6 +695,7 @@ class AutonomousInsightsRunner:
         user_context: str = "",
         memory: str = "",
         data_sources: str = "",
+        about_post: str = "",
         project_id: UUID | None = None,
         user_id: UUID | None = None,
         conversation_id: UUID | None = None,
@@ -724,6 +725,11 @@ class AutonomousInsightsRunner:
         so the cached system prefix stays byte-identical across customers.
         ``artifact_format`` is the user's declared preference and rides there
         for the same reason.
+
+        ``about_post`` names the post a canvas chat was started from. A block
+        of its own and never part of ``prompt``: an address in a post's words
+        is not one the person pasted, and only those may be opened
+        (``agents/core/web_reach.py``).
 
         ``start_version`` is the highest brief version already stored for this
         conversation, so a resumed session numbers its next brief v(n+1) rather
@@ -836,6 +842,7 @@ class AutonomousInsightsRunner:
             data_sources=data_sources,
             artifact_format=artifact_format,
             autonomy=autonomy,
+            about_post=about_post,
             chat=True,
         )
         # A reopened chat comes back with its folders (#603). An opening with
