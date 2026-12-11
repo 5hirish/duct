@@ -305,6 +305,14 @@ Each is a one-line rule; the module named carries the detail.
   without the person's click.
 - **Artifacts:** a new agent writes an adapter for `service/artifact_store.py`,
   never a second persistence path.
+- **A page the insights agent files is published.** A brief written with
+  `write_file` sits in scratch space nobody can open, while the reply says it
+  is on the board; the runner publishes it when the turn ends, in a chat and
+  in a scheduled brief (`agents/insights/scratch_pages.py`,
+  `tests/test_scratch_pages.py`).
+- **FetchData names the year when a window is an old version of a recent one**
+  (`year_check` in `agents/insights/fetchers.py`): a model told today's date
+  still types last year's, and the figures look right.
 - **A run of an artifact is held to the artifact's own schema**
   (`agents/artifacts`, `agents/insights/artifact_run.py`): what the layout
   cannot draw is taken out and noted, anything wrong gets one repair turn
