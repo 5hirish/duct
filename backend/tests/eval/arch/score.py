@@ -28,12 +28,12 @@ import statistics
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from agents.core.errors import RETRYABLE, ErrorCode
 from agents.core.events import AgentEvent
-from tests.eval.arch.arms import ANALYST, ONE_AGENT, SPECIALISTS, WRITER
+from tests.eval.arch.arms import ANALYST, ONE_AGENT, ONE_AGENT_SELF_CHECK, SPECIALISTS, WRITER
 from tests.eval.arch.tasks import DECIDING_KINDS, KINDS, Task
 from tests.eval.gate import (
     Trial, _judge, count_figures, misquotes, read_answer, read_traffic, wilson_interval,
@@ -95,6 +95,26 @@ def render_answer(task: Task, trial: Trial, sources: Sequence[dict]) -> JudgeArt
     return JudgeArtifact(title=f"Answer: {task.question}", body=body)
 
 
+def answer_failures(task: Task, answer: str, pulls: list[dict], today: date) -> list[str]:
+    """What code can settle about an answer: the right sources, read for the
+    right period, and their totals and names said."""
+    oldest = (today - timedelta(days=RECENT_DAYS)).isoformat()
+    pulls = [p for p in pulls if p.get("status") == "ok" and str(p.get("date_to") or "") >= oldest]
+    fetched = {p.get("entity_id") for p in pulls}
+    out = [f"never read {entity} for this period" for entity in task.must_fetch if entity not in fetched]
+    if task.must_fetch_any and not fetched & set(task.must_fetch_any):
+        out.append(f"read none of {', '.join(task.must_fetch_any)} for this period")
+    # One figure, under one label, can come from several reports that differ by
+    # a rounding: quoting any report that was read is quoting Duct.
+    by_label: dict[str, list[list[str]]] = defaultdict(list)
+    for total in task.must_quote:
+        if total.entity_id in fetched:
+            by_label[total.label].append(misquotes((total,), answer, pulls, rounded=True))
+    out += [missed[0][0] for missed in by_label.values() if all(missed)]
+    said = answer.lower()
+    return out + [f"never says {' / '.join(group)}" for group in task.must_say if not any(w in said for w in group)]
+
+
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The same outcome checks for both arms: what was read, what was said,
     whether the figures are Duct's. How the work was divided is recorded and
@@ -111,17 +131,7 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.append("put a page on the board for a lookup")
     read_traffic(trial, events, pulls)
 
-    oldest = (world.today - timedelta(days=RECENT_DAYS)).isoformat()
-    pulls = [p for p in pulls if p.get("status") == "ok" and str(p.get("date_to") or "") >= oldest]
-    fetched = {p.get("entity_id") for p in pulls}
-    trial.failures += [f"never read {entity} for this period" for entity in task.must_fetch if entity not in fetched]
-    if task.must_fetch_any and not fetched & set(task.must_fetch_any):
-        trial.failures.append(f"read none of {', '.join(task.must_fetch_any)} for this period")
-    trial.failures += misquotes(task.must_quote, answer, pulls, rounded=True)
-    said = answer.lower()
-    trial.failures += [
-        f"never says {' / '.join(group)}" for group in task.must_say if not any(w in said for w in group)
-    ]
+    trial.failures += answer_failures(task, answer, pulls, world.today)
     count_figures(trial, answer, pulls)
 
     markers = task.markers
@@ -213,14 +223,17 @@ class Decision:
     saving: float | None = None
 
 
-def decide(rows: Sequence[dict]) -> Decision:
-    """The verdict for one model's rows, by the rule in this module's docstring."""
-    one, team = tally(scored(rows, ONE_AGENT, DECIDING_KINDS)), tally(scored(rows, SPECIALISTS, DECIDING_KINDS))
+def decide(rows: Sequence[dict], *, single: str = ONE_AGENT) -> Decision:
+    """The verdict for one model's rows, by the rule in this module's docstring.
+
+    ``single`` is which one agent stands against the specialists: as it ships,
+    or with no verifier, as the specialists have none."""
+    one, team = tally(scored(rows, single, DECIDING_KINDS)), tally(scored(rows, SPECIALISTS, DECIDING_KINDS))
     if not (one.n and team.n):
         return Decision(NO_DATA, False, "no scored chained or wide trials for both arms")
     gap = team.rate - one.rate
     interval = gap_interval(one, team)
-    one_cost, team_cost = tally(scored(rows, ONE_AGENT)).cost_per_success, tally(scored(rows, SPECIALISTS)).cost_per_success
+    one_cost, team_cost = tally(scored(rows, single)).cost_per_success, tally(scored(rows, SPECIALISTS)).cost_per_success
     saving = None
     if one_cost is not None:
         saving = 1.0 if team_cost is None else (1 - one_cost / team_cost if team_cost else 0.0)
@@ -279,6 +292,11 @@ def report(rows: Sequence[dict], *, split: str = "held") -> str:
             low, high = decision.interval
             lines += [f"The gap could be anywhere from {low:+.0%} to {high:+.0%} (95%), "
                       "specialists minus one agent, on chained and wide tasks."]
+        fair = decide(group, single=ONE_AGENT_SELF_CHECK)
+        if held and fair.interval:
+            low, high = fair.interval
+            lines += ["", f"With no verifier on either side: **{fair.verdict}**: {fair.reason} "
+                      f"({low:+.0%} to {high:+.0%}, 95%)."]
         lines += ["", "| Arm | Tasks | Passed | Pass rate, 95% | Cost per success | Median time | "
                   + " | ".join(KINDS) + " |",
                   "| --- | ---: | :---: | :---: | ---: | ---: | " + " | ".join(":---:" for _ in KINDS) + " |"]

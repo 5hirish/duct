@@ -88,12 +88,13 @@ def plan(args) -> int:
     print(f"{args.provider} · {args.model} · {len(tasks)} {args.split} tasks")
     for task in tasks:
         print(f"  {_trials(task, args.trials):>2} x  {task.id}")
-    print(f"{per_arm} trials per arm, {per_arm * 2} in all; {deciding} per arm on the deciding kinds.")
+    arms = 3 if args.self_check and not args.aa else 2
+    print(f"{per_arm} trials per arm, {per_arm * arms} in all; {deciding} per arm on the deciding kinds.")
     if deciding:
         gap = Z_95 * (2 * ASSUMED_PASS_RATE * (1 - ASSUMED_PASS_RATE) / deciding) ** 0.5
         print(f"A gap under about {gap * 100:.0f} points could not be told from chance "
               f"(if both arms pass about {ASSUMED_PASS_RATE:.0%}).")
-    ceiling = 2 * sum(_trials(t, args.trials) * t.cost_cap_usd for t in tasks)
+    ceiling = arms * sum(_trials(t, args.trials) * t.cost_cap_usd for t in tasks)
     print(f"New batches stop at ${args.budget:.2f}; every trial at its own cap would be ${ceiling:.2f}.")
     print(f"Results: {_out_path(args)}")
     return 0
@@ -131,6 +132,9 @@ def run(args) -> int:
     # Against itself, the second arm is one agent under the specialists' name,
     # so the report reads the same and its gap is what chance alone makes.
     makers = {one: arms_module.ARMS[one], team: arms_module.ARMS[one if args.aa else team]}
+    if args.self_check and not args.aa:
+        makers[arms_module.ONE_AGENT_SELF_CHECK] = arms_module.ARMS[arms_module.ONE_AGENT_SELF_CHECK]
+    order = list(makers)
     out = _out_path(args)
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {(r["arm"], r["task"], r["n"]) for r in load([str(out)]) if not r["void"]} if out.exists() else set()
@@ -140,7 +144,8 @@ def run(args) -> int:
     with arms_module.sealed(), open(out, "a", encoding="utf-8") as fh:
         for index, task in enumerate(_selected(args)):
             print(task.id, flush=True)
-            for arm in ((one, team) if index % 2 == 0 else (team, one)):
+            turn = index % len(order)
+            for arm in order[turn:] + order[:turn]:
                 todo = [n for n in range(1, _trials(task, args.trials) + 1) if (arm, task.id, n) not in done]
                 for start in range(0, len(todo), args.at_once):
                     if not stopped and spent >= args.budget:
@@ -226,6 +231,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--at-once", type=int, default=5, help="trials running at the same time")
     parser.add_argument("--budget", type=float, default=DEFAULT_BUDGET_USD)
     parser.add_argument("--aa", action="store_true", help="one agent against itself, to see the noise")
+    parser.add_argument("--self-check", action="store_true",
+                        help="a third arm: one agent with no verifier, as the specialists have none")
     parser.add_argument("--no-judge", action="store_true", help="code checks only")
     parser.add_argument("--count", type=int, default=20, help="answers on the blind sheet")
     parser.add_argument("--seed", type=int, default=7)

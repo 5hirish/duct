@@ -29,7 +29,16 @@ favour the specialists on purpose, so a loss is not the prototype's fault:
 And one handicap it cannot avoid: a sub-agent cannot start a sub-agent, so the
 analyst runs the verifier's checks itself, in its own context.
 
-Both arms run on one model for every role, with the fallback chain off
+That handicap is also a second difference between the two, so their time and
+cost do not compare: on DeepSeek (2026-12-11) one agent ran the verifier on
+four jobs in five that were not lookups, and those runs took three times as
+long as the rest. So there is a third arm, **one agent that checks itself**
+(``ONE_AGENT_SELF_CHECK``): the one agent with the verifier gone and the
+analyst's own sentence in its place. Against the one agent it differs only in
+the verifier; against the specialists, in the division and the lighter lead
+that comes with it (no tools to load, a shorter prompt).
+
+Every arm runs on one model for every role, with the fallback chain off
 (``sealed``): a run that stepped down a model mid-test would be comparing two
 models, not two designs.
 """
@@ -38,6 +47,7 @@ from __future__ import annotations
 
 import re
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any, Callable, Iterator
 from uuid import UUID
 
@@ -46,10 +56,12 @@ from langchain.agents.middleware import AgentMiddleware
 from agents.core.events import AgentEvent
 from agents.core.prompts import DUCT_ARTIFACT_CLOSE, DUCT_ARTIFACT_OPEN
 from agents.insights.prompts import autonomous as prompts
+from agents.insights.subagents.verify import VERIFY_SUBAGENT_NAME
 from agents.insights.v1 import runner as runner_module
 from agents.insights.v1.runner import AutonomousInsightsRunner
 
 ONE_AGENT = "one-agent"
+ONE_AGENT_SELF_CHECK = "one-agent-self-check"
 SPECIALISTS = "specialists"
 
 ANALYST = "analyst"
@@ -95,6 +107,13 @@ write is not on the board.
 asked, or they asked for something the data does not support, say so plainly \
 in chat. Never publish a claim a specialist told you does not hold."""
 
+#: How an agent with no verifier is told to check, word for word the same in
+#: both arms that have none.
+CHECK_YOURSELF = (
+    "there is none: run its checks yourself before a recommendation, and say what you "
+    "verified, what you found wrong and what you could not check"
+)
+
 ANALYST_ADAPTER = f"""\
 # You are the analyst on Duct's team
 
@@ -105,9 +124,7 @@ the person. Follow them, with these differences:
 
 | The instructions say | Here |
 |---|---|
-| the **verify** subagent | there is none: run its checks yourself before a \
-recommendation, and say what you verified, what you found wrong and what you \
-could not check |
+| the **verify** subagent | {CHECK_YOURSELF} |
 | `{DUCT_ARTIFACT_OPEN}` | wrap nothing: your final message is the deliverable \
 itself in markdown, opening with its title as a `#` heading |
 | AskUserQuestion, SelectAccount, RequestConnection | you cannot pause: state \
@@ -332,8 +349,56 @@ class SpecialistsRunner(AutonomousInsightsRunner):
         )
 
 
+SELF_CHECK_SECTION = f"""\
+## Check it yourself
+
+Wherever these instructions say the **verify** subagent or the verifier, \
+{CHECK_YOURSELF}."""
+
+_checks_itself: ContextVar[bool] = ContextVar("arch_checks_itself", default=False)
+
+
+def self_check_prompt(prompt: str) -> str:
+    """The one agent's prompt with the verifier's section swapped for the
+    analyst's sentence, and everything else as it ships."""
+    parts = re.split(r"(?m)^(?=## )", prompt)
+    at = [i for i, part in enumerate(parts) if part.startswith("## Delegate the checking")]
+    if len(at) != 1:
+        raise ValueError("the one agent's prompt has no single verifier section to swap")
+    parts[at[0]] = SELF_CHECK_SECTION + "\n\n"
+    return "".join(parts)
+
+
+class SelfCheckRunner(AutonomousInsightsRunner):
+    """The one agent as it ships, less the verifier. ``sealed`` takes it out."""
+
+    def build_agent(self, **kwargs: Any) -> Any:
+        token = _checks_itself.set(True)
+        try:
+            return super().build_agent(**kwargs)
+        finally:
+            _checks_itself.reset(token)
+
+
+def _without_verifier(build: Callable) -> Callable:
+    def _build(**kwargs: Any) -> Any:
+        if _checks_itself.get():
+            kept = [s for s in kwargs["subagents"] if s["name"] != VERIFY_SUBAGENT_NAME]
+            kwargs |= {"subagents": kept, "system_prompt": self_check_prompt(kwargs["system_prompt"])}
+        return build(**kwargs)
+
+    return _build
+
+
 def _one_agent(*, provider: Any, model: str, api_key: str) -> AutonomousInsightsRunner:
     return AutonomousInsightsRunner(
+        api_key=api_key, provider=provider, model=model, thinking="",
+        verify_provider=provider, verify_model=model, verify_api_key=api_key, canvas=True,
+    )
+
+
+def _self_check(*, provider: Any, model: str, api_key: str) -> SelfCheckRunner:
+    return SelfCheckRunner(
         api_key=api_key, provider=provider, model=model, thinking="",
         verify_provider=provider, verify_model=model, verify_api_key=api_key, canvas=True,
     )
@@ -345,17 +410,21 @@ def _specialists(*, provider: Any, model: str, api_key: str) -> SpecialistsRunne
 
 ARMS: dict[str, Callable[..., AutonomousInsightsRunner]] = {
     ONE_AGENT: _one_agent,
+    ONE_AGENT_SELF_CHECK: _self_check,
     SPECIALISTS: _specialists,
 }
 
 
 @contextmanager
 def sealed() -> Iterator[None]:
-    """No fallback model for either arm while the test runs: a trial whose
-    provider fails is a failed trial, not a trial on another model."""
-    real = runner_module.fallback_chain
+    """No fallback model for any arm while the test runs (a trial whose
+    provider fails is a failed trial, not a trial on another model), and no
+    verifier for the arm that checks itself."""
+    real, build = runner_module.fallback_chain, runner_module.build_deep_session_agent
     runner_module.fallback_chain = lambda *_args, **_kwargs: []
+    runner_module.build_deep_session_agent = _without_verifier(build)
     try:
         yield
     finally:
         runner_module.fallback_chain = real
+        runner_module.build_deep_session_agent = build
