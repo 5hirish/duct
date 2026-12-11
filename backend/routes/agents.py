@@ -1387,12 +1387,32 @@ async def get_agent_conversation_state(
     if agent_type == AgentType.INSIGHTS:
         from agents.insights.v1.runner import AutonomousInsightsRunner
 
-        return {**(await AutonomousInsightsRunner(api_key="").thread_state(conv_id)), **run}
+        state = await AutonomousInsightsRunner(api_key="").thread_state(conv_id)
+        return {**(await _with_whole_bill(state, conv_id)), **run}
     if agent_type == AgentType.TIKTOK_STUDIO:
         from agents.content.v1.runner import ContentRunner
 
-        return {**(await ContentRunner(api_key="").thread_state(conv_id)), **run}
+        state = await ContentRunner(api_key="").thread_state(conv_id)
+        return {**(await _with_whole_bill(state, conv_id)), **run}
     return {"status": "unsupported", "pauses": [], "todos": [], **run}
+
+
+async def _with_whole_bill(state: dict, conversation_id: UUID) -> dict:
+    """The thread's state with what the chat really cost. A reopened chat used
+    to total the messages its thread still holds, so the figure fell on reload.
+    A chat from before usage was stored has fewer rows than messages, and keeps
+    the thread's count."""
+    from service.usage import conversation_total
+
+    usage = state.get("usage") or {}
+    try:
+        stored = await asyncio.to_thread(conversation_total, conversation_id)
+    except Exception:  # noqa: BLE001 — a figure, never the reopened chat
+        logger.warning("agents: could not total usage for conversation %s", conversation_id, exc_info=True)
+        return state
+    if stored["calls"] < int((usage.get("total") or {}).get("calls") or 0):
+        return state
+    return {**state, "usage": {**usage, "total": stored}}
 
 
 class ConversationPatch(BaseModel):

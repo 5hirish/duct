@@ -84,6 +84,7 @@ from agents.core.lc import (
     TOOL_RESULT_IMAGE_PROVIDERS,
     ToolImagesInUserTurnMiddleware,
     SteerMiddleware,
+    billed,
     chat_message_content,
     merge_chat_contents,
     compact_thread,
@@ -948,7 +949,8 @@ class DeepSession:
                 raise
             logger.info("%s: request too long for %s; compacting once and retrying", self.log_prefix, self.thread_id)
             await self.emit({"event": AgentEvent.CONTEXT_COMPACTING})
-            summary = await compact_thread(self.agent, self.config, self._summariser)
+            with billed(self.emit):
+                summary = await compact_thread(self.agent, self.config, self._summariser)
             if summary is None:
                 raise
             await self.emit({"event": AgentEvent.CONTEXT_COMPACTED, "summary": summary})

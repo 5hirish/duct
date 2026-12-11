@@ -40,6 +40,8 @@ Three runners use it now (audit, insights, content). A V1 runner never talks to
   ``EventKind.COMPACTED`` row. deepagents summarises inside the ``model`` node,
   so ``is_summarization_call`` and ``compaction_summary`` read the
   ``lc_source: summarization`` tag rather than a node name.
+* ``billed``: who pays for the calls the stream does not show (a sub-agent's, a
+  one-shot call before or after a turn). ``UsageTracker`` reads the rest.
 * The image middleware. Whether a model reads images is ``MODEL_SEES_IMAGES``
   (``agents/models.py``), per model, never per provider. Anthropic takes image
   blocks inside a tool result; the OpenAI chat API refuses them, so
@@ -58,16 +60,21 @@ import logging
 import random
 import re
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
+from uuid import UUID
 
 from langchain.agents.middleware import AgentMiddleware, SummarizationMiddleware
 from langchain.chat_models import init_chat_model
 from langchain_anthropic import ChatAnthropic
 from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
+from langchain_core.callbacks import AsyncCallbackHandler
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
+from langchain_core.tracers.context import register_configure_hook
 from langgraph.config import get_stream_writer
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
@@ -766,23 +773,117 @@ class UsageTracker:
         if self._pending is None:
             return None
         usage, self._pending = self._pending, None
-        model = usage["model"] or getattr(self.model, "value", self.model) or ""
-        return {
-            "event": AgentEvent.TOKEN_USAGE,
-            **usage,
-            "model": str(model),
-            "total_tokens": usage["input_tokens"] + usage["output_tokens"],
-            "context_window": duct_window(model),
-            # None for a model the price table does not know: the tooltip then
-            # shows tokens without a dollar figure rather than a made-up one.
-            "cost_usd": cost_usd(
-                model,
-                input_tokens=usage["input_tokens"],
-                output_tokens=usage["output_tokens"],
-                cache_read_tokens=usage["cache_read_tokens"],
-                cache_creation_tokens=usage["cache_creation_tokens"],
-            ),
-        }
+        return _usage_event(usage, usage["model"] or getattr(self.model, "value", self.model) or "")
+
+
+def _usage_event(usage: dict, model: Any) -> dict:
+    """One call's TOKEN_USAGE, priced by the model that answered."""
+    return {
+        "event": AgentEvent.TOKEN_USAGE,
+        **usage,
+        "model": str(model),
+        "total_tokens": usage["input_tokens"] + usage["output_tokens"],
+        "context_window": duct_window(model),
+        # None for a model the price table does not know: the tooltip then
+        # shows tokens without a dollar figure rather than a made-up one.
+        "cost_usd": cost_usd(
+            model,
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            cache_read_tokens=usage["cache_read_tokens"],
+            cache_creation_tokens=usage["cache_creation_tokens"],
+        ),
+    }
+
+
+# On the config of a turn ``stream_agent`` drives, so ``_Biller`` can tell the
+# calls that stream shows from the ones it leaves out.
+_STREAMED = "duct_streamed"
+_TRACKED_SCOPES = ("thread", "compaction")
+#: A call outside any graph the person is talking to: a research pass before
+#: the first turn, a report's summary after it.
+SCOPE_BACKGROUND = "background"
+
+
+class _Biller(AsyncCallbackHandler):
+    """Bills every model call that is not the agent's own.
+
+    ``UsageTracker`` reads the agent's calls off the graph's message stream.
+    LangGraph leaves a nested graph's messages out of that stream, so a
+    sub-agent's calls (the verifier's, on every brief) were on nobody's bill,
+    and neither was a one-shot call made beside a turn or still running after
+    it. LangChain reports every finished call here, at whatever depth. The
+    agent's own stay the tracker's: they drive the context gauge.
+    """
+
+    #: On the run's own loop and in order, so a row is written before the turn ends.
+    run_inline = True
+
+    def __init__(self, emit: Callable[[dict], Awaitable[None]]) -> None:
+        self._emit = emit
+        self._calls: dict[UUID, dict] = {}
+
+    async def on_chat_model_start(self, serialized, messages, *, run_id, metadata=None, **kwargs) -> None:  # noqa: ARG002
+        meta = metadata or {}
+        scope = _usage_scope(meta) if meta.get(_STREAMED) else SCOPE_BACKGROUND
+        if scope not in _TRACKED_SCOPES:
+            self._calls[run_id] = {**meta, "scope": scope}
+
+    async def on_llm_error(self, error, *, run_id, **kwargs) -> None:  # noqa: ARG002
+        self._calls.pop(run_id, None)
+
+    async def on_llm_end(self, response, *, run_id, **kwargs) -> None:  # noqa: ARG002
+        meta = self._calls.pop(run_id, None)
+        message = next((getattr(g, "message", None) for gs in response.generations for g in gs), None)
+        used = getattr(message, "usage_metadata", None)
+        if meta is None or not used:
+            return
+        details = used.get("input_token_details") or {}
+        answered = (getattr(message, "response_metadata", None) or {}).get("model_name")
+        await self._emit(_usage_event(
+            {
+                "input_tokens": int(used.get("input_tokens") or 0),
+                "output_tokens": int(used.get("output_tokens") or 0),
+                "cache_read_tokens": int(details.get("cache_read") or 0),
+                "cache_creation_tokens": int(details.get("cache_creation") or 0),
+                "scope": meta["scope"],
+            },
+            _duct_model_id(answered or meta.get("ls_model_name"), meta),
+        ))
+
+
+def _duct_model_id(name: Any, meta: dict) -> str:
+    """The id Duct prices a call by, from what the call says of itself: a
+    server of the person's own names the model without Duct's prefix."""
+    name = str(name or "")
+    if name and meta.get(DUCT_PROVIDER_METADATA) == Provider.OPENAI_COMPATIBLE.value and not is_compatible_model(name):
+        return compatible_model_id(name)
+    if name and meta.get("ls_provider") == Provider.OLLAMA.value and not is_ollama_model(name):
+        return ollama_model_id(name)
+    return name
+
+
+_BILLER: ContextVar[_Biller | None] = ContextVar("duct_biller", default=None)
+register_configure_hook(_BILLER, inheritable=True)
+
+
+@contextmanager
+def billed(emit: Callable[[dict], Awaitable[None]]) -> Iterator[None]:
+    """Every model call made in here, by anything, is billed through ``emit``.
+
+    ``stream_agent`` opens one for its turn. Open one around a call made
+    outside a turn. A task started in here keeps the bill it was started under.
+    """
+    token = _BILLER.set(_Biller(emit))
+    try:
+        yield
+    finally:
+        _BILLER.reset(token)
+
+
+def stop_billing() -> None:
+    """In this context from here on: for a caller that counts its own calls."""
+    _BILLER.set(None)
 
 
 def _usage_scope(meta: dict | None) -> str:
@@ -1707,6 +1808,7 @@ async def stream_agent(
             await on_tool_result(name, result, tool_use_id, is_error)
 
     turn_config = dict(config or {})
+    turn_config["metadata"] = {**(turn_config.get("metadata") or {}), _STREAMED: True}
     if conversation_id:
         from service.analytics import langchain_callback
 
@@ -1717,7 +1819,7 @@ async def stream_agent(
         if callback is not None:
             turn_config["callbacks"] = [*(turn_config.get("callbacks") or []), callback]
 
-    with model_span(
+    with billed(emit), model_span(
         provider=(provider or Provider.ANTHROPIC).value,
         model=getattr(model, "value", model) or "unknown",
         operation=OP_INVOKE_AGENT,
@@ -1776,9 +1878,8 @@ async def stream_agent(
                 # whose update arrives before any reply and announces it.)
                 announced += 1
                 await _compacted("".join(summary_parts).strip())
-            billed = usage.feed(message, meta)
-            if billed is not None:
-                await emit(billed)
+            if scope in _TRACKED_SCOPES and (counted := usage.feed(message, meta)) is not None:
+                await emit(counted)
             if scope == "compaction":
                 # The summariser's output is history, not a reply. It used to
                 # stream into the transcript as if the agent had said it.
@@ -1786,8 +1887,8 @@ async def stream_agent(
                 continue
             if scope == "subagent":
                 # A subagent's tokens are its report to the *agent*, which
-                # relays what matters; they are billed above and nothing
-                # else. Streamed as prose they read as the agent talking —
+                # relays what matters; ``_Biller`` counts them and nothing
+                # else happens. Streamed as prose they read as the agent talking —
                 # and a draft_post subagent's report is a whole PostDraft
                 # in JSON, which is how a raw payload landed in the chat.
                 continue
@@ -1803,9 +1904,8 @@ async def stream_agent(
     # not, which silently truncated every turn by up to 14 characters — visible
     # as a short chat reply vanishing entirely.
     await parser.flush()
-    billed = usage.flush()
-    if billed is not None:
-        await emit(billed)
+    if (counted := usage.flush()) is not None:
+        await emit(counted)
     if on_pause is not None:
         await on_pause(list(pauses))
     for pause in pauses:

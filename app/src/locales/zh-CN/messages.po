@@ -5620,6 +5620,7 @@ msgstr "剪辑需要 ffmpeg，但此电脑尚未安装。安装后请重新打�
 #: src/app/(app)/editor/page.jsx
 #: src/components/editor/EditorWorkspace.jsx
 #: src/lib/navigation.js
+#: src/lib/usageApi.js
 msgid "Editor Studio"
 msgstr "Editor Studio"
 

@@ -16,6 +16,7 @@ reason (``DUCT_API_KEY`` ships to the browser).
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
@@ -30,6 +31,7 @@ from agents.editor import cuts as cut_list
 from agents.editor.kit import tidy
 from agents.editor.schema import CutLevel, CutProposal, Kit, ProposedChapter, ProposedCut
 from agents.editor.transcript import kept_text, norm, numbered
+from agents.models import Provider
 from db.session import get_session as get_session_dep
 from models.activity import ActivityLog
 from models.auth import User
@@ -39,6 +41,9 @@ from models.project import Project
 from service import editor as videos
 from service.membership import ROLE_OWNER
 from tests.conftest import make_sqlite_engine
+
+# The key a call runs on: whose provider and plan its usage is recorded under.
+MODEL_RUN = SimpleNamespace(provider=Provider.ANTHROPIC, api_key="k")
 
 
 def _words(text: str, pauses: dict[int, int] | None = None) -> list[dict]:
@@ -295,7 +300,7 @@ def model(monkeypatch):
     """The route's model, faked at the two seams it has: which key the call
     runs on, and the model built from it."""
     fake = _Model()
-    monkeypatch.setattr(editor_routes, "_model_run", lambda _user, _keys: object())
+    monkeypatch.setattr(editor_routes, "_model_run", lambda _user, _keys: MODEL_RUN)
     monkeypatch.setattr(editor_routes, "_llm", lambda _run: fake)
     return fake
 

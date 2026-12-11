@@ -305,9 +305,11 @@ async def generate_insight(
     )
     from agents.insights.v1.runner import AutonomousInsightsRunner
     from agents.core.context import format_business_context
+    from agents.core.codex import is_plan_credential
     from agents.registry import AgentType
     from agents.tiers import tier_fields
     from service.artifact_store import ArtifactPersister
+    from service.usage import UsagePersister
 
     try:
         req = InsightsRequest.model_validate(body)
@@ -333,7 +335,13 @@ async def generate_insight(
     async def emit(_event: dict) -> None:
         return None
 
-    emit_fn = emit
+    emit_fn = UsagePersister(
+        user_id=user_id,
+        project_id=run.project_id,
+        agent_type=str(AgentType.INSIGHTS),
+        provider=run.provider.value,
+        on_plan=is_plan_credential(run.provider, run.api_key),
+    ).wrap_emit(emit)
     persister = None
     if run.project_id is not None:
         try:
@@ -346,7 +354,7 @@ async def generate_insight(
                 adapt=brief_artifact_version,
                 lent_keys=user_keys,
             )
-            emit_fn = persister.wrap_emit(emit)
+            emit_fn = persister.wrap_emit(emit_fn)
         except Exception:
             logger.warning(
                 "insights: artifact persistence unavailable — brief runs unpersisted",

@@ -49,7 +49,7 @@ from service.publishers.base import PublisherSpec, VideoLimit
 from service.zernio.publisher import ZERNIO
 from tests.conftest import make_sqlite_engine
 from tests.fakes import PostBridgeQueue, ZernioQueue, connect_scheduler
-from tests.test_editor import COMPILED, NEW_VIDEO, _Model, _words
+from tests.test_editor import COMPILED, MODEL_RUN, NEW_VIDEO, _Model, _words
 
 SPOKEN = "So um the hook is what matters. Thanks for watching."
 RENDER = {"out": "ep5/out/episode-5.mp4", "seconds": 540.2}
@@ -91,7 +91,7 @@ def project(db, owner):
 @pytest.fixture
 def api(db, owner, monkeypatch):
     fake = _Model(CutProposal(cuts=[]))
-    monkeypatch.setattr(editor_routes, "_model_run", lambda _user, _keys: object())
+    monkeypatch.setattr(editor_routes, "_model_run", lambda _user, _keys: MODEL_RUN)
     monkeypatch.setattr(editor_routes, "_llm", lambda _run: fake)
     app = FastAPI()
     app.include_router(editor_routes.router, prefix="/api")

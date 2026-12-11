@@ -289,6 +289,9 @@ Each is a one-line rule; the module named carries the detail.
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.
+- **Every model call is billed once.** A call outside a turn runs inside
+  `billed(emit)`, or `recorded(...)` where there is no session
+  (`tests/test_billing.py`).
 - **Duct adds up a pull; the model quotes the sum.** A new averaged catalog
   field declares `ratio` or `weight`, or `tests/test_insights_totals.py`
   fails (`agents/insights/totals.py`). The same for a table a person attaches to
