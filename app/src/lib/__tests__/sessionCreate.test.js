@@ -33,6 +33,15 @@ describe("a backend older than the app", () => {
     expect(bodies(fetch)).toEqual([{ mode: "plan_month", user_preferences: { tier: "heavy" } }, { mode: "plan_month" }]);
   });
 
+  it("opens a canvas session as an insights chat when it does not know the screen", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(reply(422, { detail: "Invalid insights config: 1 validation error for InsightsRequest\nscreen\n  Extra inputs are not permitted" }))
+      .mockResolvedValueOnce(reply(200, { session_id: "s2" }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await createAgentSession("insights", { prompt: "why did sign-ups fall?", screen: "canvas" })).toEqual({ session_id: "s2" });
+    expect(bodies(fetch)).toEqual([{ prompt: "why did sign-ups fall?", screen: "canvas" }, { prompt: "why did sign-ups fall?" }]);
+  });
+
   it("says any other refusal once, as it came", async () => {
     const fetch = vi.fn(async () => reply(422, { detail: "start_date is in the past" }));
     vi.stubGlobal("fetch", fetch);

@@ -103,13 +103,33 @@ CONNECT_DESCRIPTION = (
     "They may decline: a 'skipped' result is a normal answer, not a failure. When they "
     "do, continue with what you have and state in your output which source was missing "
     "and what that leaves unverified. Never ask twice for the same connector in one "
-    "session."
+    "session. The card follows an answer, it never stands in for one: called before "
+    "the person has an answer to what they just asked, it comes back `not_shown`."
 )
 
 ANSWER_THE_FILE_FIRST = (
     "No card was shown and they have not been asked. They gave you a file in this message: answer from it, and say in "
     "one line at the end what connecting this would add. Call this again only if that message asked for the connection."
 )
+
+# The same card with no file in sight: mid-analysis, ahead of the first words
+# of an answer, and in one run twice (2026-12-10, flagged in 11 of 45 QA runs).
+# A pause raised before the answer is the first thing a person meets, whatever
+# the prompt says about offering it "in the same turn as your answer".
+ANSWER_FIRST = (
+    "No card was shown and they have not been asked. They asked something in this message and have no answer yet: "
+    "answer it from what you can reach. To offer this connection, call this again in the response that carries "
+    "that answer, after it. If nothing you can reach answers any part of what they asked, call it again now."
+)
+
+# An audit's offer to connect Search Console came up as a card in the same
+# response as the report, and her next question waited behind it (2026-12-10).
+OFFER_IN_WORDS = (
+    "No card was shown and they have not been asked. What you just delivered is what they came for: say in one "
+    "sentence what connecting this would add, and that they can say yes. Call this again only when they do."
+)
+# A reply this short, after an offer made in words, is an answer to the offer.
+REPLY_WORDS = 4
 
 
 # A chat outside any project has nothing to bind an account to and nothing to
@@ -354,12 +374,9 @@ def build_connector_tools_lc(
 
     async def request_connection(connector_id: str, reason: str) -> str:
         with tool_span(tool_name="RequestConnection", agent_name=log_prefix):
-            # Told twice in words and raised anyway (2026-12-10): the person
-            # handed over a file and met a card asking for an account. Once,
-            # so a connection they asked for is one more call away.
-            if session is not None and session.file_to_answer:
-                session.file_to_answer = False
-                return json.dumps({"status": "not_shown", "connector_id": connector_id, "message": ANSWER_THE_FILE_FIRST})
+            wait = _waits_for_answer(session, connector_id)
+            if wait:
+                return json.dumps({"status": "not_shown", "connector_id": connector_id, "message": wait})
             return json.dumps(
                 await _request_connection(
                     connector_id, reason,
@@ -401,6 +418,42 @@ class _NoArgs(BaseModel):
 # ---------------------------------------------------------------------------
 # Tool bodies — harness-neutral, so a second binder needs no new logic
 # ---------------------------------------------------------------------------
+
+def _waits_for_answer(session: BaseAgentSession | None, connector_id: str) -> str:
+    """What the model is told in place of a connection card, or "" to show it.
+
+    Told twice in words and raised anyway (2026-12-10): the person handed over
+    a file, or asked a question, and met a card asking for an account. So the
+    first call for a connector after each message is held back, in code. Once,
+    so a connection worth interrupting for is one more call away, and not at
+    all when the message itself asked for it, or answers an offer made in
+    words. A run nobody typed into holds nothing, unless its session says the
+    offer is made in words (an audit, whose report is the answer).
+    """
+    asked = getattr(session, "asked", None)
+    if asked is None:
+        return ""
+    if connector_id in asked.held:
+        asked.shown.add(connector_id)
+        return ""
+    asked.held.add(connector_id)
+    if asked.has_file:
+        return ANSWER_THE_FILE_FIRST
+    if asked.offer_in_words:
+        return OFFER_IN_WORDS
+    # They were told what this would add and wrote back in a few words: if
+    # the model asks now, that was a yes.
+    if connector_id in asked.offered and len(asked.words.split()) <= REPLY_WORDS:
+        asked.shown.add(connector_id)
+        return ""
+    words = asked.words.lower()
+    label = _label(connector_id).lower()
+    names = {connector_id.lower(), connector_id.replace("_", " ").lower(), label, label.removeprefix("google ")}
+    if "connect" in words or any(name in words for name in names if name):
+        asked.shown.add(connector_id)
+        return ""
+    return ANSWER_FIRST
+
 
 def _account_key(value: str) -> str:
     """A name or id reduced to what a person would type: no scheme, no

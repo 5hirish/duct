@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import date
+from difflib import unified_diff
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -203,6 +204,21 @@ def render_insights() -> str:
         "Cache-stable: identical for every account, so it is the shared prefix. The entity "
         "catalog is not in it: what a project can reach rides in its opening turn, below.\n\n"
         + fenced(system),
+    ))
+    # The canvas agent (/canvas): the chat's prompt with a name of its own and
+    # what it knows about the board, shown as what changes.
+    canvas = build_insights_system_prompt(
+        can_execute=True, can_build_reports=True, can_spawn=True,
+        sized=True, deferred=(TOOLSET_CHANGES, TOOLSET_HELPERS), canvas=True,
+    )
+    out.append(section(
+        f"System prompt, the canvas agent · ~{approx_tokens(canvas):,} tokens",
+        "The same chat opened on `/canvas`, on the same thread. What differs: who it says "
+        "it is, that an analysis ends in a frame on the board, the report tools mounted "
+        "from the start, and a post draft for LinkedIn or X as a frame.\n\n"
+        + fenced("\n".join(unified_diff(
+            system.splitlines(), canvas.splitlines(), "a chat", "the canvas agent", lineterm="", n=1,
+        ))),
     ))
     # The unattended brief: the prompt as it was before the lookup lane, to
     # the byte. Nobody to ask, every connector's catalog, and every tool
@@ -367,7 +383,6 @@ def content_chat_difference(unattended: str, mode: str) -> str:
     run's. The chat's is cut out of the other by ``agents/content/chat.py``, so
     the difference is everything a reviewer has to read: twice the whole prompt
     would hide it."""
-    from difflib import unified_diff
 
     from agents.content.prompts import build_orchestrator_system_prompt
     from agents.content.schema import ContentBrandContext

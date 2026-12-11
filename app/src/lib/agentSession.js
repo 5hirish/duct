@@ -880,6 +880,20 @@ export function replayEvents(events, state = initialAgentState, at = 0) {
   return events.reduce((s, event) => reduceAgentSession(s, { type: Action.EVENT, event, at }), state);
 }
 
+/** What a person sends to pass on a card. */
+export const PASSED_ON = Object.freeze({ skipped: true });
+
+/**
+ * The connection cards a sent message passed on. A person who types while a
+ * card offers to connect something has answered the offer: the backend skips
+ * the card (`skipped` on the message's reply) and their message is read next,
+ * so the card here settles the same way instead of waiting on a click.
+ */
+export function cardsPassedOn(pauses, sent) {
+  if (!sent?.skipped?.length) return [];
+  return (pauses || []).filter((p) => p.event === AgentEvent.CONNECTION_REQUIRED);
+}
+
 export function isPauseEvent(event) {
   return PAUSE_EVENTS.includes(event?.event);
 }

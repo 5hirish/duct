@@ -136,8 +136,11 @@ export default function InsightsWorkspace({
       // Carries the deliverable format the agent should write in, among the
       // rest of the profile.
       user_preferences: loadPreferences(),
+      // On the canvas this session is the canvas agent: the same thread and
+      // tools, told about the board its briefs and reports land on.
+      ...(board ? { screen: "canvas" } : {}),
     }),
-    [projectId, initialPrompt, conversationId],
+    [projectId, initialPrompt, conversationId, board],
   );
 
   const onEvent = useCallback((event) => {
@@ -206,7 +209,7 @@ export default function InsightsWorkspace({
   }, []);
   const agent = useAgentSession({
     agentType: AGENT_TYPE,
-    notifyAs: t`Insights`,
+    notifyAs: board ? t`Canvas` : t`Insights`,
     screen: board ? "canvas" : "workspace",
     body,
     handleKey,
@@ -419,7 +422,7 @@ export default function InsightsWorkspace({
 
   const chat = (
     <AgentChat
-      title={t`Insights`}
+      title={board ? t`Canvas` : t`Insights`}
       draftKey={handleKey}
       phase={agent.phase}
       steps={agent.steps}

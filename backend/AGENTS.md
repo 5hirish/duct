@@ -228,6 +228,36 @@ Each is a one-line rule; the module named carries the detail.
   A Content chat does the same (`agents/content/chat.py`,
   `tests/test_content_chat.py`): a change is one call, and pictures, video,
   publishing and the other mode's writers load on request.
+- **A connection card waits for the answer**, in every agent. The first
+  `RequestConnection` for a connector after each message comes back
+  `not_shown`, unless the message named that source, asked to connect, or
+  answers an offer made in words. An audit offers in words: its report is
+  the answer, and the card waits for a yes. A message typed while a card
+  waits passes on it (`_skip_connection_cards`), and is read next. The route
+  records what was asked; the binder decides
+  (`agents/core/connector_tools.py`, `tests/test_connection_card.py`).
+- **A post nobody named is asked about, not drafted.** "New post" carries a
+  channel only, so the opening turn is one question with angles, and the
+  recovery nudge stays out of it; an unattended draft still writes
+  (`ContentRunner.run_draft`, `tests/test_content_v1_runner.py`).
+- **The canvas agent is an insights chat with a flag, not an agent
+  type.** A session created with `screen: "canvas"` reads `CANVAS_PROTOCOL`
+  and the `_CANVAS_WORDING` swaps on top of the chat's: an analysis ends in
+  a frame, `BuildReport` is mounted from the start, and a post draft for
+  LinkedIn or X is a frame held to Content's own channel guides. Its
+  events, storage and thread are the insights chat's, and the flag does
+  nothing to an unattended run (`agents/insights/prompts/autonomous.py`,
+  `tests/test_canvas_agent.py`). A new screen or skill is a flag like this
+  one; a new agent type is for a different authority (tools that spend or
+  publish, a gate held in code), and delegation is offered, never required
+  (`docs/engineering/agent-engineering.md`, "Shape").
+- **A chat asks when the answer turns on it.** The ASK posture's first line
+  is reworded for a chat (`autonomy_posture(level, chat=True)`); an
+  unattended run reads the posture as it was.
+- **A content tool's failure reaches the model scrubbed, and a locked
+  database is tried again in code.** `_failed` is every tool's last exit;
+  only a read or a one-row upsert reruns (`_RUNS_AGAIN`), never a tool that
+  spends or posts (`agents/content/tools.py`).
 - **An improvement to one agent is owed to every agent**: the date, the
   composer's effort, the person's connected tools and folders. The list, and
   what a new agent wires for it, is "What every live agent gets" in

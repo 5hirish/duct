@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-11T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Building and changing agents — Duct docs"/>
 <meta name="twitter:description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
@@ -33,7 +33,7 @@
   "headline": "Building and changing agents",
   "description": "How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists.",
   "url": "https://getduct.ai/docs/agent-engineering",
-  "dateModified": "2026-12-10T00:00:00+00:00",
+  "dateModified": "2026-12-11T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Building and changing agents</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-10</span>
+<span>Updated 2026-12-11</span>
 <span>Shirish Kadam</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-engineering.md" rel="noopener">Source: docs/engineering/agent-engineering.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-engineering.md" rel="noopener">Edit on GitHub</a>
@@ -284,7 +284,7 @@
 <thead><tr><th scope="col">A live agent</th><th scope="col"></th><th scope="col">How</th></tr></thead>
 <tbody>
 <tr><td>knows today's date</td><td>Free</td><td><code>build_turn</code>, and <code>DeepSession</code> on the first message of a new day. Switch it off with <code>ContextSpec(current_date=False)</code></td></tr>
-<tr><td>gets an attached table counted, and is told to read a file before asking for an account</td><td>Free</td><td><code>with_totals</code> in the messages route (<code>agents/core/attachments.py</code>); the transcript keeps the message as it was sent</td></tr>
+<tr><td>gets an attached table counted, and answers what was asked before it offers a connection</td><td>Free</td><td><code>with_totals</code> in the messages route (<code>agents/core/attachments.py</code>); the route records what was asked, and <code>RequestConnection</code> holds its card back once for it (<code>agents/core/connector_tools.py</code>). The transcript keeps the message as it was sent</td></tr>
 <tr><td>can ask, remember and search memory</td><td>Yours</td><td>the question and memory binders in <code>agents/core/</code></td></tr>
 <tr><td>answers on the composer's tier and effort, changed mid-chat too</td><td>Yours</td><td>open on <code>UserPreferences</code>, <code>arm</code> the session in the route, and give <code>DeepSession</code> a <code>rebuild</code>. The app sends Medium until the person moves the dial</td></tr>
 <tr><td>reaches the tools the person connected</td><td>Yours</td><td><code>agents/core/mcp_tools.py</code>; mounted, and named in the prompt, only when they connected a server</td></tr>
@@ -330,6 +330,7 @@
 <p>Runners-up:</p>
 <ul>
 <li><strong>Eval tier 2.</strong> Nightly, a weekly provider matrix, audit and content cases.</li>
+<li><strong>One prompt for every tier.</strong> The gate measures DeepSeek V4 Flash, so nothing says which rules the Heavy tier still needs, and audit and Content wording has no gate at all (a QA run is its only measure). First measurement: the brief with and without the required verifier (a median 76-second wait, 2026-12-10) on a Heavy model.</li>
 <li><strong>A cache key for content.</strong> Audit got one 2026-09-27.</li>
 <li><strong>Tool spans at one choke point.</strong> Five binders span today.</li>
 <li><strong>Checkpoint deletion</strong> when a project is deleted.</li>
@@ -344,6 +345,7 @@
 <tbody>
 <tr><td>Lowest rung that works: one structured call, then a fixed workflow, then <code>create_agent</code>, then <code>deepagents</code> only for what it adds (sub-agents, scratch filesystem, planning). Say in the runner docstring which of those the agent spends, and re-justify when one is switched off.</td><td><code>init_chat_model</code>, <code>create_agent</code> (1.x, semver-stable), <code>create_deep_agent</code> (0.x, pinned exactly)</td><td>review; each runner's docstring; <a href="https://github.com/5hirish/duct/blob/main/backend/AGENTS.md"><code>backend/AGENTS.md</code></a>, "Agent ports"</td></tr>
 <tr><td><strong>Build every session graph in one place.</strong> The rung is chosen; the middleware is not.</td><td><code>build_session_agent</code> / <code>build_deep_session_agent</code></td><td><code>tests/test_agent_assembly.py</code> (a graph built elsewhere fails; the audit ran a bare <code>create_agent</code> from 2026-08-16 to 09-27 with its <code>RunLimits</code> unenforced and no prompt caching, all tests green)</td></tr>
+<tr><td>Delegation is offered, never required, and an agent type is not a job title. The prompt says when a helper pays and leaves the call to the model: a forced hand-off makes two agents read the same source. A second agent type is for a different authority (tools that spend or publish, a gate held in code); a different screen or skill is a section and a tool set on the same agent. The one required delegation left is the insights verifier, kept until it is measured (runners-up, below).</td><td><code>SPAWN_CAPABILITY</code>; <code>LoadTools</code> tool sets; the canvas flag (<code>CANVAS_PROTOCOL</code>)</td><td><code>tests/test_spawn.py</code>, <code>tests/test_canvas_agent.py</code>; review, for the Home orchestrator's design</td></tr>
 <tr><td>A sub-agent exists to isolate context for a bounded side job. Name its tools; never let <code>deepagents</code> default them. The auto-added <code>general-purpose</code> sub-agent gets <strong>every</strong> parent tool unless one by that name is supplied.</td><td><code>SubAgent</code> dicts with explicit <code>tools</code></td><td><code>test_agent_assembly.py::test_no_sub_agent_of_either_runner_carries_a_writer</code>; content: <code>test_sub_agents_never_get_the_writer_tools</code></td></tr>
 </tbody>
 </table></div>
@@ -436,7 +438,7 @@
 <tr><td>A model that leaves the catalogue leaves a row behind. <code>RETIRED_MODELS</code> maps a replaced id to its successor, never a step up in price, and keeps the old model's own price and window, so a thread it served still reads what it cost; <code>resolve_engine_model</code> would otherwise send an unknown id to the provider default (a Heavy pick of Opus 5 would have run on Sonnet without a word). An OpenRouter slug whose only successor costs more gets none and keeps running as picked.</td><td><code>tests/test_model_transport.py</code>; <code>tests/test_stream_translation.py</code></td></tr>
 <tr><td>A model's request contract is data, not a check at a call site. <code>CLAUDE_BOUND_THINKING</code>: a forced <code>tool_choice</code> is a 400, so a typed answer after a tool loop goes through <code>agents/core/research.research_answer</code>, never a bare <code>ToolStrategy</code>; a thinking block replayed after an earlier turn changed is a 400 for newer accounts, so <code>resolve_chat_model</code> asks the API to drop it. <code>takes_temperature</code> drops the temperature the Claude 5 family and GPT-6 refuse while they reason. Classify a new model in both tables when it joins.</td><td><code>tests/test_research_answer.py</code>; review</td></tr>
 <tr><td>A new model is a table migration: <code>PRICING</code>, <code>CONTEXT_WINDOW</code>, <code>MODEL_FALLBACK</code>, tiers, thinking, and a check of the LangChain profile and <code>deepagents</code> harness profiles for that id.</td><td><code>tests/test_stream_translation.py</code> (<code>PRICING</code> and <code>CONTEXT_WINDOW</code> cover the same ids)</td></tr>
-<tr><td>Every harness component names the failure it compensates for, and is re-measured when the model changes. <code>planning=False</code> on insights is the worked example: two of five turns were checklist rewrites.</td><td><a href="https://github.com/5hirish/duct/blob/main/STYLE.md"><code>STYLE.md</code></a> (comments carry reasoning)</td></tr>
+<tr><td>Every harness component names the failure it compensates for, and is re-measured when the model changes. <code>planning=False</code> on insights is the worked example: two of five turns were checklist rewrites. A rule in a prompt does the same in its own sentence: when it applies and why. Capitals are emphasis, not a reason, and a model that reads the reason can tell when the rule does not apply.</td><td><a href="https://github.com/5hirish/duct/blob/main/STYLE.md"><code>STYLE.md</code></a> (comments carry reasoning); the prose diff of <code>make dump-prompts</code></td></tr>
 </tbody>
 </table></div>
 <h3 id="middleware-what-we-mount-and-why">Middleware: what we mount and why</h3>
@@ -467,7 +469,7 @@
 <div class="table-wrap" role="region" aria-label="Table: Change, Do" tabindex="0"><table>
 <thead><tr><th scope="col">Change</th><th scope="col">Do</th></tr></thead>
 <tbody>
-<tr><td>Prompt</td><td><code>make dump-prompts</code> and read the diff as prose (<code>prompts.yml</code>). Nothing volatile above the stable blocks. Replay the bundles that motivated it (<code>make session-replay</code>) on two providers, and run <code>make agent-eval</code> (<code>agent-eval.yml</code> runs it on the PR): FAIL does not merge; INCONCLUSIVE needs a line in the PR saying why it is acceptable</td></tr>
+<tr><td>Prompt</td><td><code>make dump-prompts</code> and read the diff as prose (<code>prompts.yml</code>). Nothing volatile above the stable blocks. Replay the bundles that motivated it (<code>make session-replay</code>) on two providers, and run <code>make agent-eval</code> (<code>agent-eval.yml</code> runs it on the PR): FAIL does not merge; INCONCLUSIVE needs a line in the PR saying why it is acceptable. Taking a rule out is the same measured change as putting one in: run with and without it and compare pass rate and cost. The gate's baseline is one model, so on another tier (<code>make agent-eval ARGS="--provider … --model …"</code>) every verdict reads INCONCLUSIVE and the two runs are compared by hand</td></tr>
 <tr><td>Tool</td><td>Bound its output; errors carry a code and a next step; decide its activity card; keep writers off every sub-agent list; batch tool changes, since each one invalidates the cache</td></tr>
 <tr><td>Model or tier default</td><td>Update <code>PRICING</code>, <code>CONTEXT_WINDOW</code>, <code>MODEL_FALLBACK</code> and the tier map together, and add a <code>RETIRED_MODELS</code> row for any id the new one replaces. Classify it in <code>CLAUDE_BOUND_THINKING</code> and <code>takes_temperature</code>. Check the LangChain profile exists for that id, not just its window (langchain-anthropic 1.7.4 had none for <code>claude-sonnet-5-5</code>, which meant <code>max_tokens=4096</code> with thinking inside it), and any <code>deepagents</code> harness profile. Run the live web-search matrix. For an OpenRouter slug, price it at the model vendor's own endpoint (<code>/api/v1/models/&lt;slug&gt;/endpoints</code>), not the one price <code>/api/v1/models</code> shows, and read the vendor's changelog: a slug pins a build the vendor may already have retired</td></tr>
 <tr><td>Middleware</td><td>Change <code>session_middleware</code>, nowhere else. Re-measure <code>SUPERSTEPS_PER_MODEL_CALL</code> (<code>tests/test_deep_session.py</code>). Comment the failure it prevents</td></tr>
