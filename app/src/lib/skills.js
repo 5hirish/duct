@@ -20,4 +20,20 @@ export const SKILLS = [
     ask: msg`Plan my posts for the next two weeks.`,
     waits: msg`The plan appears on your canvas. Nothing is saved until you accept it, and nothing is ever posted from it without you.`,
   },
+  {
+    name: "post-writer",
+    publisher: DUCT_PUBLISHER,
+    title: msg`Post writer`,
+    description: msg`Writes a post for any channel you post on, then has your audience personas read it before you do.`,
+    ask: msg`Write a LinkedIn post about what we learned this month.`,
+    waits: msg`The post appears on your canvas as a draft you can edit. It goes out only when you press Publish.`,
+  },
+  {
+    name: "visuals",
+    publisher: DUCT_PUBLISHER,
+    title: msg`Visuals`,
+    description: msg`Makes pictures and short clips for a post, a report or your canvas, one at a time, and fixes the ones that are off.`,
+    ask: msg`Make a picture for the top of this report.`,
+    waits: msg`You see each picture before the next is made. They are paid for on your own picture and video keys.`,
+  },
 ];

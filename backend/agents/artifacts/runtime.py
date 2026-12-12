@@ -66,6 +66,10 @@ RESERVED = frozenset(
 )
 COLUMN_FORMATS = ("number", "percent", "decimal", "change", "text")
 
+MEDIA_BLOCK = "Media"
+MAX_MEDIA = 6
+_ASSET = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+
 _DATE = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}
 _NOTE = {"type": "string", "maxLength": 640}
 _SOURCE = {"type": "string", "maxLength": 160}
@@ -141,6 +145,18 @@ def _actions(_: dict) -> dict:
     return _section(["items"], {"items": _list({"$ref": "#/$defs/action"}, most=8)})
 
 
+def _media(_: dict) -> dict:
+    item = {
+        "type": "object",
+        "required": ["asset"],
+        "additionalProperties": False,
+        # The id and never an address: the app asks Duct for the file, as a
+        # member, so a report cannot point a person's browser anywhere else.
+        "properties": {"asset": {"type": "string", "pattern": _ASSET}, "caption": {"type": "string", "maxLength": 240}},
+    }
+    return _section(["items"], {"items": _list(item, least=1, most=MAX_MEDIA), "note": _NOTE})
+
+
 def _at(section_id: str, field: str) -> dict:
     return {"@path": f"/{section_id}/{field}"}
 
@@ -194,6 +210,11 @@ def _table_block(s: dict) -> dict:
     }
 
 
+def _media_block(s: dict) -> dict:
+    sid = s["id"]
+    return {"component": MEDIA_BLOCK, "items": _at(sid, "items"), "note": _at(sid, "note"), "when": _at(sid, "items")}
+
+
 def _signal_block(s: dict) -> dict:
     return {"component": "SignalList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
 
@@ -243,6 +264,12 @@ CATALOGUE: dict[str, dict[str, Any]] = {
         "shape": '{"items": [{"title", "detail"?, "size"?, "effort"?, "check"?}]} (up to 8)',
         "schema": _actions,
         "block": _action_block,
+    },
+    MEDIA_BLOCK: {
+        "use": "pictures and clips this project already has, side by side",
+        "shape": '{"items": [{"asset": the id an image or video tool gave back, "caption"?}], "note"?} (1 to 6; only ids you were given)',
+        "schema": _media,
+        "block": _media_block,
     },
 }
 
@@ -365,6 +392,27 @@ def build_layout(sections: list[dict]) -> dict:
     return {"version": "1.0", "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json", "components": components}
 
 
+def media_assets(sections: Any, run: Any) -> list[str]:
+    """Every picture and clip a run names, for the caller to check against the
+    project: this module reads no database."""
+    if not isinstance(sections, list) or not isinstance(run, dict):
+        return []
+    out: list[str] = []
+    for s in sections:
+        held = run.get(s.get("id")) if isinstance(s, dict) and s.get("block") == MEDIA_BLOCK else None
+        for item in (held.get("items") or []) if isinstance(held, dict) else []:
+            if isinstance(item, dict) and isinstance(item.get("asset"), str):
+                out.append(item["asset"])
+    return out
+
+
+def keep_media(sections: list[dict], previous: Any, run: dict) -> dict:
+    """A refresh reads new numbers and no new pictures: each Media section
+    stays what the last run had, whatever this one wrote there."""
+    before = previous if isinstance(previous, dict) else {}
+    return {**run, **{s["id"]: before.get(s["id"]) for s in sections if s.get("block") == MEDIA_BLOCK}}
+
+
 def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list[str]]:
     """The stored shape of a designed report, or the problems that stop it.
 
@@ -400,6 +448,7 @@ def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list
 __all__ = [
     "CATALOGUE",
     "MAX_SECTIONS",
+    "MEDIA_BLOCK",
     "RUNTIME_ARTIFACT_ID",
     "RUNTIME_KIND",
     "RUNTIME_VERSION",
@@ -408,4 +457,6 @@ __all__ = [
     "build_schema",
     "catalogue_lines",
     "check_sections",
+    "keep_media",
+    "media_assets",
 ]

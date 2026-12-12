@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-11T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Data model — Duct docs"/>
 <meta name="twitter:description" content="Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories."/>
@@ -33,7 +33,7 @@
   "headline": "Data model",
   "description": "Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories.",
   "url": "https://getduct.ai/docs/data-model",
-  "dateModified": "2026-12-10T00:00:00+00:00",
+  "dateModified": "2026-12-11T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Data model</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-10</span>
+<span>Updated 2026-12-11</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/data-model.md" rel="noopener">Source: docs/engineering/data-model.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/data-model.md" rel="noopener">Edit on GitHub</a>
@@ -264,7 +264,7 @@
 <div class="table-wrap" role="region" aria-label="Table: Table, Holds" tabindex="0"><table>
 <thead><tr><th scope="col">Table</th><th scope="col">Holds</th></tr></thead>
 <tbody>
-<tr><td><code>agent_conversations</code></td><td>one thread: agent type, project, run status, compaction summary, <code>seq</code> allocator, optional link to the artifact it edits; <code>meta</code> holds the memory watermark and a plan proposal waiting on the person</td></tr>
+<tr><td><code>agent_conversations</code></td><td>one thread: agent type, project, run status, compaction summary, <code>seq</code> allocator, optional link to the artifact it edits; <code>meta</code> holds the memory watermark and a plan proposal waiting on the person and the posts, pictures and clips on a canvas's board</td></tr>
 <tr><td><code>agent_events</code></td><td>the thread's transcript (see above). <code>kind</code> is free text: <code>user</code>, <code>assistant</code>, <code>thinking</code>, <code>tool_use</code>, <code>tool_result</code>, <code>question</code>, <code>answer</code>, <code>context</code>, <code>compacted</code>, <code>memory_*</code>, <code>failure</code>, <code>plan_decision</code>, <code>feed</code> (what a plan from shipped work read)</td></tr>
 <tr><td><code>activity_logs</code></td><td>see above. The project's audit trail: change-set transitions, GTM publishes, artifact versions, a scheduled post its scheduler failed to publish (whose reason the post's card reads back). Not a mirror of tool calls</td></tr>
 <tr><td><code>agent_contexts</code></td><td>per project and agent, a JSON blob of working notes the agent carries between runs</td></tr>

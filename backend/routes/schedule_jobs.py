@@ -209,7 +209,7 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         user_id=claim.user_id,
         connected_tools=await asyncio.to_thread(_read_connected_tools, claim, previous),
         start_version=head.version,
-        parse=lambda raw: parse_designed_run(raw, title=head.title, sections=sections),
+        parse=lambda raw: parse_designed_run(raw, title=head.title, sections=sections, previous=previous),
     )
     row = stored.get("row")
     capture_event("report_refreshed", {

@@ -1,7 +1,7 @@
 """Content's planner, working inside another agent's chat.
 
-The canvas agent loads a skill to plan posts (``agents/skills/
-content-planner.md``). What the skill works with is here, and it is Content
+The canvas agent loads a skill to plan posts (``agents/skills/library/
+content-planner``). What the skill works with is here, and it is Content
 Studio's own planner, not a second one: the same reading of the last plan and
 of what each channel earned, the same research pass, the same ``submit_plan``
 with its checks, and the same proposal, which only a person's Accept writes

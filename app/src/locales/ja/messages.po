@@ -1313,6 +1313,7 @@ msgstr "{score} / 100"
 msgid "{score}<0> out of 100</0>"
 msgstr "{score}<0> / 100</0>"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "{seconds} s"
@@ -4126,6 +4127,10 @@ msgstr "クライアントID"
 #~ msgid "Client-rendered pages — Google Wave 1 may see empty content."
 #~ msgstr "クライアントレンダリングされたページ — Google Wave 1ではコンテンツが空になる場合があります。"
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Clip"
+msgstr "クリップ"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Clips"
 msgstr "クリップ"
@@ -5565,8 +5570,13 @@ msgstr "完了"
 #~ msgstr "注力する"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
 msgid "Download"
 msgstr "ダウンロード"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Download {title}"
+msgstr "{title} をダウンロード"
 
 #: src/components/audit/AuditReport.jsx
 msgid "Download HTML report"
@@ -6428,8 +6438,16 @@ msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct が作成するすべてのレポートはここに保存され、各バージョンが保持されます。"
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "このセッションが作るレポート、ブリーフ、プランはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
+#~ msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "このセッションが作るレポート、ブリーフ、プランはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
+
+#: src/components/canvas/CanvasBoard.jsx
+#~ msgid "Every report, brief, plan and post this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "このセッションが作るレポート、ブリーフ、プラン、投稿はすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief, plan, post and picture this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "このセッションで作ったレポート、ブリーフ、プラン、投稿、画像はすべてここに並びます。レポートの気になる部分をクリックしてコメントすると、Duct がその場で答えます。"
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -8673,6 +8691,10 @@ msgstr "ブリーフを読み込み中"
 msgid "Loading the canvas"
 msgstr "キャンバスを読み込み中"
 
+#: src/components/media/AssetMedia.jsx
+msgid "Loading the picture"
+msgstr "画像を読み込んでいます"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
 msgstr "プロジェクトを読み込み中"
@@ -8852,6 +8874,10 @@ msgstr "どの録画アプリでも、スマートフォンでも構いません
 msgid "Make"
 msgstr "作成"
 
+#: src/lib/skills.js
+msgid "Make a picture for the top of this report."
+msgstr "このレポートの冒頭に入れる画像を作って。"
+
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Ductに保存されたAIキーで画像を生成します（プロバイダーから課金されます）"
@@ -8860,9 +8886,21 @@ msgstr "Ductに保存されたAIキーで画像を生成します（プロバイ
 msgid "Make the change"
 msgstr "変更する"
 
+#: src/lib/skills.js
+#~ msgid "Make the pictures for this post."
+#~ msgstr "この投稿の画像を作って。"
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr "保存されたキーで画像を生成します。プロバイダーから料金が発生します"
+
+#: src/lib/skills.js
+msgid "Makes pictures and short clips for a post, a report or your canvas, one at a time, and fixes the ones that are off."
+msgstr "投稿、レポート、キャンバスに使う画像や短いクリップを一つずつ作り、うまくいかなかったものは直します。"
+
+#: src/lib/skills.js
+#~ msgid "Makes the pictures for a carousel or the clip for a video post, one at a time, and fixes the ones that are off."
+#~ msgstr "カルーセルの画像や動画投稿のクリップを 1 つずつ作り、うまくいかなかったものを直します。"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
@@ -11519,6 +11557,11 @@ msgstr "切り口を選んでいます…"
 msgid "Picking the hook…"
 msgstr "フックを選択中..."
 
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/media/AssetMedia.jsx
+msgid "Picture"
+msgstr "画像"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Pictures have no description"
 msgstr "画像に説明がありません"
@@ -11673,6 +11716,7 @@ msgstr "掲載順位"
 msgid "Position in the video"
 msgstr "動画内の位置"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/content/TextPostEditor.jsx
@@ -11714,6 +11758,10 @@ msgstr "投稿プレビュー"
 #: src/components/content/AccountsTab.jsx
 msgid "Post to all your accounts from one place"
 msgstr "すべてのアカウントに 1 か所から投稿"
+
+#: src/lib/skills.js
+msgid "Post writer"
+msgstr "投稿ライター"
 
 #: src/components/connections/logos.jsx
 msgid "PostBridge"
@@ -15885,6 +15933,10 @@ msgstr "投稿と最初の返信は一緒に公開されます。"
 msgid "The post appears here as soon as the draft is ready, with its character count."
 msgstr "下書きができ次第、文字数とあわせてここに投稿が表示されます。"
 
+#: src/lib/skills.js
+msgid "The post appears on your canvas as a draft you can edit. It goes out only when you press Publish."
+msgstr "投稿は編集できる下書きとしてキャンバスに表示されます。公開されるのは、あなたが「公開」を押したときだけです。"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "The post changed after this score."
 msgstr "このスコアの後、投稿が変更されました。"
@@ -16350,6 +16402,10 @@ msgstr "読み込めませんでした。開いてもう一度お試しくださ
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "このページは動作を停止しました"
+
+#: src/components/media/AssetMedia.jsx
+msgid "This picture could not be loaded."
+msgstr "この画像を読み込めませんでした。"
 
 #: src/components/content/PlanBoard.jsx
 msgid "This plan ended on {ended}."
@@ -17286,6 +17342,7 @@ msgstr "動画"
 msgid "View →"
 msgstr "表示 →"
 
+#: src/components/media/AssetMedia.jsx
 #: src/components/workspace/ActivityRow.jsx
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/Attachments.jsx
@@ -17350,6 +17407,7 @@ msgid "Visual identity"
 msgstr "ビジュアルアイデンティティ"
 
 #: src/lib/contentReview.js
+#: src/lib/skills.js
 msgid "Visuals"
 msgstr "ビジュアル"
 
@@ -18175,6 +18233,10 @@ msgstr "素通りするペルソナ: {0}"
 msgid "Would win them:"
 msgstr "心に響くポイント:"
 
+#: src/lib/skills.js
+msgid "Write a LinkedIn post about what we learned this month."
+msgstr "今月学んだことについて LinkedIn の投稿を書いて。"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
 msgstr "提供内容が伝わる30〜60文字のタイトルを書きましょう。"
@@ -18198,6 +18260,10 @@ msgstr "キットを作成"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
 msgstr "で私に書いてください"
+
+#: src/lib/skills.js
+msgid "Writes a post for any channel you post on, then has your audience personas read it before you do."
+msgstr "あなたが投稿しているどのチャンネル向けにも投稿を書き、あなたが見る前にオーディエンスのペルソナに読ませます。"
 
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
@@ -18439,6 +18505,14 @@ msgstr "拒否しました。変更はありません。"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
 msgstr "{thing} をロールバックしました"
+
+#: src/lib/skills.js
+#~ msgid "You see each picture before the next is made. They are paid for on your own image key."
+#~ msgstr "次の画像を作る前に、1 枚ずつ確認できます。費用はあなた自身の画像用キーにかかります。"
+
+#: src/lib/skills.js
+msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
+msgstr "次を作る前に、一枚ずつ確認できます。費用はあなた自身の画像・動画用キーで支払われます。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."

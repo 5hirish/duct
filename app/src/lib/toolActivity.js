@@ -69,6 +69,7 @@ export const ACTIVITY_TOOLS = Object.freeze({
   fetch_slide_context: ActivityKind.CONTEXT,
   read_shipped_work: ActivityKind.CONTEXT,
   open_plan: ActivityKind.CONTEXT,
+  open_post: ActivityKind.CONTEXT,
   submit_plan: ActivityKind.ACTION,
   revise_plan_days: ActivityKind.ACTION,
   submit_post_draft: ActivityKind.ACTION,

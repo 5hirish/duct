@@ -189,9 +189,9 @@ def render_insights() -> str:
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
-    from agents.content.prompts import planning_rules
+    from agents.content.prompts import planning_rules, post_rules, visual_rules
     from agents.insights.setup import render_data_sources
-    from agents.skills import CONTENT_PLANNER, builtin_skills, skill_guidance
+    from agents.skills import CONTENT_PLANNER, POST_WRITER, VISUALS, builtin_skills, skill_guidance
 
     out = []
     # The chat: the lookup lane, and the three rare tool sets behind
@@ -218,19 +218,24 @@ def render_insights() -> str:
         f"System prompt, the canvas agent · ~{approx_tokens(canvas):,} tokens",
         "The same chat opened on `/canvas`, on the same thread. What differs: who it says "
         "it is, that an analysis ends in a frame on the board, the report tools mounted "
-        "from the start, a post draft for LinkedIn or X as a frame, and the skills it can load.\n\n"
+        "from the start, the open web, and the skills it can load.\n\n"
         + fenced("\n".join(unified_diff(
             system.splitlines(), canvas.splitlines(), "a chat", "the canvas agent", lineterm="", n=1,
         ))),
     ))
-    planner = skill_guidance(builtin_skills()[CONTENT_PLANNER], planning_rules())
-    out.append(section(
-        f"Skill, the content planner · ~{approx_tokens(planner):,} tokens",
-        "What LoadTools answers when the canvas agent loads it. The steps are its own file "
-        "(`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. "
-        "The brand, the last plan and the numbers come from its first tool, open_plan.\n\n"
-        + fenced(planner),
-    ))
+    for name, rules, opens in (
+        (CONTENT_PLANNER, planning_rules(), "The brand, the last plan and the numbers come from its first tool, open_plan."),
+        (POST_WRITER, post_rules(), "The brand, the channel's rules and a post's shape come from its first tool, open_post."),
+        (VISUALS, visual_rules(), "Pictures and clips are made on the person's own key, one at a time."),
+    ):
+        skill = builtin_skills()[name]
+        words = skill_guidance(skill, rules)
+        out.append(section(
+            f"Skill, the {skill.title.lower()} · ~{approx_tokens(words):,} tokens",
+            "What LoadTools answers when the canvas agent loads it. The steps are its own file "
+            f"(`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. {opens}\n\n"
+            + fenced(words),
+        ))
     # The unattended brief: the prompt as it was before the lookup lane, to
     # the byte. Nobody to ask, every connector's catalog, and every tool
     # mounted with its section, since nothing waits on its first answer.

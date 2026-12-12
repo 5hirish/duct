@@ -21,7 +21,9 @@ from agents.insights.prompts.autonomous import build_insights_system_prompt
 from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
-from agents.skills import CONTENT_PLANNER, PUBLISHER_DUCT, builtin_skills, load_skill, skill_guidance, skills_index
+from agents.skills import (
+    CONTENT_PLANNER, POST_WRITER, PUBLISHER_DUCT, VISUALS, builtin_skills, load_skill, skill_guidance, skills_index,
+)
 from models.auth import User
 from models.content import AgentConversation, ContentPlan
 from models.membership import ProjectMember
@@ -50,10 +52,11 @@ def test_every_skill_is_whole_published_by_duct_and_says_what_it_is_not_for():
 def test_a_skill_is_short():
     """Under 5,000 tokens with its rules, the ceiling the convention sets;
     long ones measure no better than none (docs/engineering/agent-engineering.md)."""
-    from agents.content.prompts import planning_rules
+    from agents.content.prompts import planning_rules, post_rules, visual_rules
 
-    for skill in builtin_skills().values():
-        assert len(skill_guidance(skill, planning_rules())) / 4 < 5_000
+    rules = {CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False)}
+    for name, skill in builtin_skills().items():
+        assert len(skill_guidance(skill, rules[name])) / 4 < 5_000
 
 
 def test_a_skill_with_a_hole_in_it_says_which(tmp_path):

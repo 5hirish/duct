@@ -92,19 +92,20 @@ def _read_payload(raw: str) -> tuple[str, dict | None, list[str]]:
     return title, data, []
 
 
-def parse_designed_run(raw: str, *, title: str, sections: list[dict]) -> ParsedRun:
+def parse_designed_run(raw: str, *, title: str, sections: list[dict], previous: dict | None = None) -> ParsedRun:
     """Read one payload as a fresh run of a report the agent designed: the
     same sections, held to the schema they derive. Never raises.
 
     Problems read ``run/path: what``, as BuildReport's do, so the runner's
-    one repair turn reads the same for both kinds of report.
+    one repair turn reads the same for both kinds of report. Its pictures are
+    ``previous``'s: a refresh makes none.
     """
-    from agents.artifacts.runtime import build_report
+    from agents.artifacts.runtime import build_report, keep_media
 
     head, data, problems = _read_payload(raw)
     if data is None:
         return ParsedRun(None, head, problems)
-    built, problems = build_report(title, sections, data)
+    built, problems = build_report(title, sections, keep_media(sections, previous, data))
     if built is None:
         return ParsedRun(None, head, problems)
     return ParsedRun(built["run"], str(built["run"].get("title") or head), [], built["adjusted"])

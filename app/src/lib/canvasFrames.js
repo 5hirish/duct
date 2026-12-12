@@ -1,3 +1,5 @@
+import { PlanStatus } from "./contentEnums";
+
 /**
  * What a frame on the canvas holds (components/canvas/CanvasBoard.jsx).
  *
@@ -36,4 +38,26 @@ export function frameFormat(doc) {
 export function liveCovered(docs, live) {
   if (!live) return true;
   return (docs || []).some((doc) => frameFormat(doc) !== FrameFormat.RUN && (doc.version || 0) >= (live.version || 0));
+}
+
+// What a canvas chat keeps beside its transcript (AgentConversation.meta):
+// backend agents/content/plan_proposal.py and agents/content/v1/writer.py.
+const HELD_PLAN_KEY = "plan_proposal";
+const BOARD_POSTS_KEY = "board_posts";
+const BOARD_MEDIA_KEY = "board_media";
+
+/** The plan still waiting for the person's answer, as the board draws one, or null. */
+export function heldPlan(meta) {
+  const held = meta?.[HELD_PLAN_KEY];
+  return held?.proposal_id ? { type: "plan", id: null, status: PlanStatus.PROPOSED, ...held } : null;
+}
+
+/** The posts this chat put on its board, newest first. */
+export function boardPostIds(meta) {
+  return [...(meta?.[BOARD_POSTS_KEY] || [])].reverse();
+}
+
+/** And its pictures and clips that are for no post, newest first. */
+export function boardMediaIds(meta) {
+  return [...(meta?.[BOARD_MEDIA_KEY] || [])].reverse();
 }

@@ -89,6 +89,7 @@ class AgentEvent(StrEnum):
     ARTIFACT_VERSION = "artifact_version"    # new version of the primary artifact
     PLAN_GENERATED = "plan_generated"        # content: 30-day plan
     POST_DRAFT_UPDATED = "post_draft_updated"  # content: a post draft
+    MEDIA_ADDED = "media_added"              # a picture or clip of its own, for no post (the canvas board)
     ARTIFACT_UPDATED = "artifact_updated"    # generic artifact created/revised (card in chat)
     PROJECT_DRAFT = "project_draft"          # onboarding: fields learned about the site, each with provenance
     # Staged execution: a change-set card for the chat UI. Emitted when the
@@ -369,6 +370,7 @@ AG_UI_EVENT: dict[AgentEvent, str] = {
     AgentEvent.PROJECT_DRAFT:         "Custom",
     AgentEvent.PLAN_GENERATED:        "Custom",
     AgentEvent.POST_DRAFT_UPDATED:    "Custom",
+    AgentEvent.MEDIA_ADDED:           "Custom",
     AgentEvent.EXECUTION_PROPOSED:    "Custom",
     # A tool call the person may watch. AG-UI's ToolCall* events are the
     # model's raw traffic — every call, with its whole input and output; this

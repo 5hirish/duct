@@ -58,7 +58,6 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 from uuid import UUID, uuid4
 
-from agents.skills import CONTENT_PLANNER, builtin_skills, skill_guidance
 from agents.core.connector_tools import build_connector_tools_lc
 from agents.core.deferred_tools import deferred_tools
 from agents.core.activity import activity_hooks, announce_context
@@ -123,7 +122,7 @@ from agents.insights.prompts.autonomous import (
     deliverable_format_block,
 )
 from agents.tools.execution_tools import build_execution_tools_lc
-from agents.models import ModelName, Provider
+from agents.models import ModelName, Provider, model_sees_images
 from agents.registry import AgentType
 from models.execution import AUTONOMY_ASK
 
@@ -532,21 +531,23 @@ class AutonomousInsightsRunner:
         # with is built here and hidden until it is asked for, so a chat that
         # plans no posts pays a line for it. After Spawn, like the sets below:
         # a helper is never handed one.
-        skill_sets: dict[str, tuple[list[Any], str]] = {}
+        skills: Any = None
         if chat and self._canvas and session is not None and project_id is not None and emit is not None and replay is None:
-            from agents.content.prompts import planning_rules
-            from agents.content.v1.planner import build_planner_tools_lc
+            from agents.content.v1.skills import build_canvas_skills
 
-            planner_tools = build_planner_tools_lc(
+            skills = build_canvas_skills(
                 session, project_id, emit,
                 api_key=self._api_key, provider=self.provider, model=self.model, thinking=self._thinking,
-                gemini_api_key=self._gemini_api_key, web_tools=helper_web, llm=llm if injected_llm else None,
+                gemini_api_key=self._gemini_api_key, web_tools=helper_web, llm=llm, injected_llm=injected_llm,
+                guards=subagent_middleware(
+                    LIMITS,
+                    identity="" if injected_llm else credential_identity(self._api_key),
+                    provider=None if injected_llm else self.provider,
+                    sees_images=model_sees_images(self.model),
+                ),
             )
-            planner = builtin_skills()[CONTENT_PLANNER]
-            skill_sets[planner.name] = (
-                [planner_tools[name] for name in planner.tools], skill_guidance(planner, planning_rules()),
-            )
-            tools += [tool for members, _words in skill_sets.values() for tool in members]
+            tools += skills.tools
+        skill_sets = skills.sets if skills else {}
 
         # The sets a chat loads on request (agents/core/deferred_tools.py):
         # changes, the designed report and helpers. Everything a lookup needs
@@ -586,6 +587,9 @@ class AutonomousInsightsRunner:
             own_middleware.append(
                 tool_sources_middleware((WEB_FETCH_TOOL, SPAWN_TOOL, TASK_TOOL), reach.hear)
             )
+
+        if skills:
+            own_middleware += skills.middleware
 
         if chat:
             own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
@@ -657,11 +661,13 @@ class AutonomousInsightsRunner:
             subagents=[
                 build_verify_subagent(data_tools, model=verify_llm, middleware=guards, chat=chat),
                 build_general_purpose_subagent(helper_tools, model=verify_llm or llm, middleware=guards),
+                *(skills.subagents if skills else ()),
             ],
             system_prompt=prompt_text,
-            limits=LIMITS,
+            limits=skills.limits(LIMITS) if skills else LIMITS,
             session=session,
             fallbacks=fallbacks,
+            prune_seen_images=bool(skills and skills.sees_images),
             planning=False,  # see the module docstring
             middleware=own_middleware,
             # Same condition as the fallback chain, for the same reason: a
@@ -870,9 +876,9 @@ class AutonomousInsightsRunner:
             ),
         )
         if is_resume and session is not None and getattr(session, "planner", None) is not None:
-            from agents.content.v1.planner import restore_planner
+            from agents.content.v1.skills import restore_board
 
-            await restore_planner(session, emit)
+            await restore_board(session, emit)
         await loop.run(opening, resume=is_resume, chat_idle_timeout=chat_idle_timeout)
 
     def _summariser_model(self, llm: Any) -> Any:

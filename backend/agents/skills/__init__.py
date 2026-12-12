@@ -29,7 +29,8 @@ when a step fails, and a "Done when" that points back at the person's goal.
 Short beats complete. Two skills a model could confuse each say, in the
 description, what they are not for.
 
-**Adding one:** the folder here, its tools in the runner, its words for people
+**Adding one:** the folder here, its tools and rules where the canvas builds them
+(``agents/content/v1/skills.py``), its words for people
 in ``app/src/lib/skills.js`` (the Toolbox). ``tests/test_skills.py`` holds the
 three together.
 
@@ -49,6 +50,8 @@ SKILL_FILE = "SKILL.md"
 PUBLISHER_DUCT = "Duct"
 
 CONTENT_PLANNER = "content-planner"
+POST_WRITER = "post-writer"
+VISUALS = "visuals"
 
 
 @dataclass(frozen=True)
@@ -122,4 +125,7 @@ def skills_index(names: tuple[str, ...]) -> str:
     ])
 
 
-__all__ = ["CONTENT_PLANNER", "PUBLISHER_DUCT", "Skill", "builtin_skills", "load_skill", "skill_guidance", "skills_index"]
+__all__ = [
+    "CONTENT_PLANNER", "POST_WRITER", "PUBLISHER_DUCT", "VISUALS", "Skill", "builtin_skills", "load_skill",
+    "skill_guidance", "skills_index",
+]

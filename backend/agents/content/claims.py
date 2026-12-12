@@ -32,8 +32,10 @@ OWN_WORDS = frozenset({
     "review_post", "draft_post",
     "web_search",  # Claude's own search is heard as addresses alone, and a digit in a link backs nothing
 })
-# The post or plan as it stands rides in the person's turn (routes/agents.py).
-_WORKING = re.compile(r"<(working_post|working_plan)\b[\s\S]*?</\1>")
+# The post or plan as it stands rides in the person's turn (routes/agents.py),
+# and the rules a post is written to come with it being opened (prompts.build_post_brief):
+# the numbers in either are nobody's facts.
+_WORKING = re.compile(r"<(working_post|working_plan|post_rules)\b[\s\S]*?</\1>")
 
 _ONES = dict(zip(
     "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "

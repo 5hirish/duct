@@ -15,52 +15,10 @@ import {
   archiveContentConversation,
   contentSessionBody,
   getPost,
-  getSessionClip,
-  getSlideRenderDoc,
-  getSlideRun,
-  mediaUrl,
-  postOpeningStills,
-  postSlideRender,
 } from "../../lib/contentApi";
 import { ContentEvent, ContentStep, STEP_LABELS } from "../../lib/contentEvents";
 import { feedFromHistory } from "../../lib/contentFeed";
-import { captureClipStills } from "../../lib/clipCapture";
-import { captureSlideDocToPng } from "../../lib/slideCapture";
-import { carouselRun, templateFor } from "../../lib/carouselRun";
-import { mediaLinks } from "../../lib/artifactFormat";
-import { brandVersion } from "../../lib/carouselBrand";
-
-/**
- * One slide drawn by its post's carousel template, for the agent's
- * render_slide: `{ png, sizes }`, the first of the template's frames as the
- * main render and the rest by size. Null when the old engine draws the post,
- * or this app has no version of its template: the caller then asks for the
- * engine's doc. The template, and the code that draws stills, load only here:
- * most sessions never render a slide.
- */
-async function renderWithTemplate(sessionId, event) {
-  const found = await getSlideRun(sessionId, event.post_id, event.slide_id);
-  if (!found?.drawn_by_template) return null;
-  const [{ ARTIFACTS }, { captureSizes }] = await Promise.all([import("@/artifacts/index.gen"), import("@/lib/stageCapture")]);
-  const artifact = templateFor({ carousel_template: found.template }, ARTIFACTS);
-  if (!artifact) return null;
-  const run = carouselRun([found.slide]);
-  const media = found.pictures || {};
-  // A picture the server could not read would be drawn as "not made yet",
-  // saved, and published that way. Better the render fails: the agent is
-  // told, and the slide keeps no render until it can be drawn whole.
-  const unread = mediaLinks(run).filter((link) => !link.uri.startsWith("data:") && !media[link.uri]);
-  if (unread.length) throw new Error(`${unread.length} picture(s) could not be read`);
-  const [main, ...rest] = await captureSizes({
-    artifact,
-    run,
-    media,
-    // The project's own version of the template, when it keeps one.
-    values: brandVersion(found.brand, artifact).values,
-    sizes: artifact.manifest.stage.sizes,
-  });
-  return { png: main.frames[0].png, sizes: Object.fromEntries(rest.map((set) => [set.stage.size, set.frames[0].png])) };
-}
+import { answerOpeningStills, answerSlideRender, drawPostEvent, focusSlide } from "../../lib/postStream";
 
 /**
  * Universal split-pane workspace for the content agent.
@@ -159,28 +117,9 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
         setPayload({ type: "plan", ...event.payload });
         break;
 
-      case ContentEvent.POST_DRAFT_UPDATED: {
+      case ContentEvent.POST_DRAFT_UPDATED:
         if (mode === "plan_month") break;
-        const ip = event.inline_preview;
-        // A slide that just got its image is where the preview should be:
-        // the person reviews each frame as it lands (`_focus`, PostViewport).
-        const base = { type: "post", ...event.payload, ...(ip?.slide_id ? { _focus: { slide_id: ip.slide_id, at: Date.now() } } : {}) };
-        if (!ip?.data_uri) {
-          setPayload(base);
-          break;
-        }
-        // Instant first paint: render the inline data URI now, then preload the
-        // real CDN image and drop the preview so the iframe shows full-res
-        // (cached) — avoids a visible CDN round-trip on the freshly generated slide.
-        setPayload(applyPreview(base, ip.slide_id, ip.item_index, ip.data_uri));
-        const realUrl = findSlideImage(base, ip.slide_id, ip.item_index);
-        if (realUrl && typeof window !== "undefined") {
-          const pre = new window.Image();
-          const drop = () => setPayload((prev) => applyPreview(prev, ip.slide_id, ip.item_index, null));
-          pre.onload = drop;
-          pre.onerror = drop;
-          pre.src = mediaUrl(realUrl);
-        }
+        drawPostEvent(event, setPayload);
         // No image bubble here any more. `generate_image` is on the shared
         // activity allowlist (agents/core/activity.py), so the picture and
         // the slide it landed on are already a row in the transcript — this
@@ -189,67 +128,19 @@ export default function ContentWorkspace({ mode, context, renderViewport, render
         // exists to replace. The preview above is a different job: it paints
         // the slide in the right-hand pane before the CDN URL resolves.
         break;
-      }
 
       case ContentEvent.SLIDE_RENDER_REQUESTED:
         // The agent is looking at this slide composed; so should the person.
-        setPayload((prev) => (prev?.type === "post" ? { ...prev, _focus: { slide_id: event.slide_id, at: Date.now() } } : prev));
-        handleSlideRender(event, sessionId);
+        setPayload((prev) => (prev?.type === "post" ? focusSlide(prev, event.slide_id) : prev));
+        answerSlideRender(event, sessionId);
         break;
 
       case ContentEvent.OPENING_STILLS_REQUESTED:
-        handleOpeningStills(event, sessionId);
+        answerOpeningStills(event, sessionId);
         break;
 
       default:
         break;
-    }
-  }
-
-  // The agent asked to SEE a composed slide: draw it in the browser and POST
-  // the PNG back. A post drawn by a carousel template is drawn by it at every
-  // frame it has (9:16 for the agent and most platforms, 4:5 for Instagram);
-  // any other post by the old engine's self-contained doc, at 9:16. On any
-  // failure we POST an empty result so the agent's render_slide tool fails fast.
-  async function handleSlideRender(event, sessionId) {
-    if (!sessionId) return;
-    let png = "";
-    let sizes = {};
-    try {
-      const drawn = await renderWithTemplate(sessionId, event);
-      if (drawn) {
-        ({ png, sizes } = drawn);
-      } else {
-        const { html } = await getSlideRenderDoc(sessionId, event.post_id, event.slide_id);
-        png = await captureSlideDocToPng(html);
-      }
-    } catch {
-      png = "";
-      sizes = {};
-    }
-    try {
-      await postSlideRender(sessionId, { render_id: event.render_id, image_base64: png, sizes });
-    } catch {
-      /* the tool will time out and degrade gracefully */
-    }
-  }
-
-  // The agent asked to SEE a video's first two seconds: read the clip through
-  // the API, sample it at the seconds asked for, and POST the stills back. On
-  // any failure we POST none, so see_opening says the opening went unseen.
-  async function handleOpeningStills(event, sessionId) {
-    if (!sessionId) return;
-    let frames = [];
-    try {
-      const blob = await getSessionClip(sessionId, event.post_id);
-      frames = await captureClipStills(blob, event.seconds || []);
-    } catch {
-      frames = [];
-    }
-    try {
-      await postOpeningStills(sessionId, { render_id: event.render_id, frames });
-    } catch {
-      /* the tool will time out and degrade gracefully */
     }
   }
 
@@ -379,31 +270,3 @@ const MODE_LABELS = {
   plan_month: msg`Content plan`,
   draft_post: msg`Drafting post`,
 };
-
-/** The real (CDN) image_url for a slide or one of its cells, from a post payload. */
-function findSlideImage(payload, slideId, itemIndex) {
-  const slide = (payload?.slides || []).find((s) => String(s.slide_id) === String(slideId));
-  if (!slide) return null;
-  if (itemIndex == null) return slide.image_url || null;
-  return slide.items?.[itemIndex]?.image_url || null;
-}
-
-/** Set (or clear, when uri is null) the transient _preview_uri on a slide/cell —
- * the instant-paint inline data URI. Returns a new payload; leaves image_url
- * (the saved value) untouched. */
-function applyPreview(payload, slideId, itemIndex, uri) {
-  if (!payload?.slides) return payload;
-  const apply = (obj) => {
-    const next = { ...obj };
-    if (uri) next._preview_uri = uri;
-    else delete next._preview_uri;
-    return next;
-  };
-  const slides = payload.slides.map((s) => {
-    if (String(s.slide_id) !== String(slideId)) return s;
-    if (itemIndex == null) return apply(s);
-    const items = (s.items || []).map((it, i) => (i === itemIndex ? apply(it) : it));
-    return { ...s, items };
-  });
-  return { ...payload, slides };
-}

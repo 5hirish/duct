@@ -366,11 +366,11 @@
 </tbody>
 </table></div>
 <h3 id="skills">Skills</h3>
-<p>A skill is how to do one kind of job, loaded when the job comes up (<code>agents/skills</code>). The canvas agent has them; the first is the content planner.</p>
+<p>A skill is how to do one kind of job, loaded when the job comes up (<code>agents/skills</code>). The canvas agent has three: the content planner, the post writer and visuals.</p>
 <div class="table-wrap" role="region" aria-label="Table: Rule, Why, Enforced by" tabindex="0"><table>
 <thead><tr><th scope="col">Rule</th><th scope="col">Why</th><th scope="col">Enforced by</th></tr></thead>
 <tbody>
-<tr><td>The agent settles the goal, then looks for a skill.</td><td>Vercel's agents never opened an available skill in 56% of runs. Telling them to fixed that, and "look at the job first, then load" beat "you must load it first".</td><td><code>skills_index</code>; <code>scripts/canvas_eval.py --kind skill</code> (three jobs it is for, three it must leave alone)</td></tr>
+<tr><td>The agent settles the goal, then looks for a skill.</td><td>Vercel's agents never opened an available skill in 56% of runs. Telling them to fixed that, and "look at the job first, then load" beat "you must load it first".</td><td><code>skills_index</code>; <code>scripts/canvas_eval.py --kind skill</code> (jobs each skill is for, and jobs it must leave alone)</td></tr>
 <tr><td>One job a skill, at most two or three loaded for a job.</td><td>SkillsBench (87 tasks, 18 set-ups): one to three skills added 18 to 19 points, four or more only 10.</td><td>review</td></tr>
 <tr><td>Short. Under 5,000 tokens with its rules.</td><td>Same study: compact skills added 19 to 22 points, exhaustive ones 0.7.</td><td><code>tests/test_skills.py</code></td></tr>
 <tr><td>Two skills that sound alike each say what they are not for.</td><td>Picking goes wrong on similar skills, not on many: 20 distinct ones were picked right every time.</td><td><code>tests/test_skills.py</code></td></tr>
@@ -378,6 +378,7 @@
 <tr><td>"Done when" points back at the person's goal, and the skill ends with the job.</td><td>A recipe read last is easily taken for the job itself.</td><td><code>skill_guidance</code>; <code>tests/test_skills.py</code></td></tr>
 <tr><td>Its tools arrive with its words, and not before.</td><td>An agent should have read how to use a tool before it can call it. Deep Agents came to the same design in October 2026.</td><td><code>deferred_tools</code>; <code>tests/test_skills.py</code></td></tr>
 <tr><td>Loaded rules are never pruned, never repeated, and come back if a compaction took them.</td><td>Lost rules fail silently: the tools stay and the way to use them goes.</td><td><code>NEVER_PRUNED</code>; <code>tests/test_deferred_tools.py</code></td></tr>
+<tr><td>Two skills may work with one tool, and calling it loads neither.</td><td>A post is opened to write it or to draw it; only <code>LoadTools</code>, or a tool of one skill alone, says which.</td><td><code>loaded_sets</code>; <code>tests/test_canvas_posts.py</code></td></tr>
 <tr><td>A skill carries words, never authority. Accept, spend and publish stay in the tools' code.</td><td>It is what makes a skill from a person or a store safe to load.</td><td><code>agents/skills/__init__.py</code>; <code>tests/test_skills.py</code></td></tr>
 <tr><td>A person writes or edits it.</td><td>Skills a model wrote for itself scored below having none.</td><td>review</td></tr>
 </tbody>

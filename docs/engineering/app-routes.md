@@ -130,8 +130,7 @@ there is one session hook, one chat and one set of events.
 - **The session here is the canvas agent.** The create body carries
   `screen: "canvas"`, and the insights runner gives the chat another name
   and its own rules for the board (`CANVAS_PROTOCOL`): an analysis ends in a
-  frame, the report tool is mounted from the start, and a post draft for
-  LinkedIn or X is a frame too. Same agent type and thread, so a canvas
+  frame, and the report tool is mounted from the start. Same agent type and thread, so a canvas
   session still opens on the insights page, as an insights chat. Its
   notifications say "Canvas".
 - **It says what the job is for first.** On anything larger than a lookup the
@@ -143,11 +142,18 @@ there is one session hook, one chat and one set of events.
 - **It plans posts with a skill.** Asked what to post, it loads the content
   planner (`backend/agents/skills`) and the plan lands first on the board, in
   Content Studio's own plan pane: Accept, Modify and Reject included, and
-  nothing saved before Accept. A reopened canvas has its plan back. The skills
-  Duct ships are listed on the Toolbox (`lib/skills.js`).
-- **A post draft is a brief by another title.** Words only, held to
-  Content's channel guides; pictures, the persona review and publishing stay
-  in Content Studio until a session can hand a job over to it.
+  nothing saved before Accept. The skills Duct ships are listed on the Toolbox
+  (`lib/skills.js`).
+- **It writes posts and makes their pictures with two more.** Each post is a
+  frame in Content Studio's own post pane, under the plan, so it is edited,
+  reviewed and published on the board as it is there; publishing is the
+  person's button, never the agent's. The slides the agent asks to see are
+  drawn by this browser (`lib/postStream.js`, shared with Content Studio).
+- **Pictures and clips need no post.** One made for the board is a frame of its
+  own; a report takes it in a Media section and a Markdown brief by its id
+  (`components/media/`). A picture at any outside address is drawn as a link.
+- **Plans, posts and pictures are rows, not transcript.** A reopened or reloaded canvas
+  reads them back from the conversation's `meta` (`lib/canvasFrames.js`).
 
 What it is for and what it measures:
 [2026-12-05-canvas-plan.md](2026-12-05-canvas-plan.md).

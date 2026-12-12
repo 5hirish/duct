@@ -328,9 +328,10 @@ class ContentSession(BaseAgentSession):
     # A run the scheduler started (service/schedules.py): nobody is watching,
     # so the agent mounts no question tool and decides what a person would.
     unattended: bool = False
-    # The planner inside another agent's chat (agents/content/v1/planner.py).
-    # No run opened it on a period, so the agent does, and the plan's writers
-    # refuse until it has: without dates a plan could cover any, twice.
+    # The planner or the post writer inside another agent's chat
+    # (agents/content/v1/planner.py, writer.py). No run opened it on a period
+    # or a post, so the agent does, and the writers refuse until it has:
+    # without dates a plan could cover any, twice.
     as_skill: bool = False
     # Persisted-conversation linkage (session resume / chat history). Set by the
     # route layer when a session is created; the runner re-primes from the DB when

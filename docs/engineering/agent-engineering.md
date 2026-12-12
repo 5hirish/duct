@@ -195,11 +195,12 @@ are relative to `backend/`.
 ### Skills
 
 A skill is how to do one kind of job, loaded when the job comes up
-(`agents/skills`). The canvas agent has them; the first is the content planner.
+(`agents/skills`). The canvas agent has three: the content planner, the post
+writer and visuals.
 
 | Rule | Why | Enforced by |
 |---|---|---|
-| The agent settles the goal, then looks for a skill. | Vercel's agents never opened an available skill in 56% of runs. Telling them to fixed that, and "look at the job first, then load" beat "you must load it first". | `skills_index`; `scripts/canvas_eval.py --kind skill` (three jobs it is for, three it must leave alone) |
+| The agent settles the goal, then looks for a skill. | Vercel's agents never opened an available skill in 56% of runs. Telling them to fixed that, and "look at the job first, then load" beat "you must load it first". | `skills_index`; `scripts/canvas_eval.py --kind skill` (jobs each skill is for, and jobs it must leave alone) |
 | One job a skill, at most two or three loaded for a job. | SkillsBench (87 tasks, 18 set-ups): one to three skills added 18 to 19 points, four or more only 10. | review |
 | Short. Under 5,000 tokens with its rules. | Same study: compact skills added 19 to 22 points, exhaustive ones 0.7. | `tests/test_skills.py` |
 | Two skills that sound alike each say what they are not for. | Picking goes wrong on similar skills, not on many: 20 distinct ones were picked right every time. | `tests/test_skills.py` |
@@ -207,6 +208,7 @@ A skill is how to do one kind of job, loaded when the job comes up
 | "Done when" points back at the person's goal, and the skill ends with the job. | A recipe read last is easily taken for the job itself. | `skill_guidance`; `tests/test_skills.py` |
 | Its tools arrive with its words, and not before. | An agent should have read how to use a tool before it can call it. Deep Agents came to the same design in October 2026. | `deferred_tools`; `tests/test_skills.py` |
 | Loaded rules are never pruned, never repeated, and come back if a compaction took them. | Lost rules fail silently: the tools stay and the way to use them goes. | `NEVER_PRUNED`; `tests/test_deferred_tools.py` |
+| Two skills may work with one tool, and calling it loads neither. | A post is opened to write it or to draw it; only `LoadTools`, or a tool of one skill alone, says which. | `loaded_sets`; `tests/test_canvas_posts.py` |
 | A skill carries words, never authority. Accept, spend and publish stay in the tools' code. | It is what makes a skill from a person or a store safe to load. | `agents/skills/__init__.py`; `tests/test_skills.py` |
 | A person writes or edits it. | Skills a model wrote for itself scored below having none. | review |
 

@@ -40,7 +40,7 @@ SAYS_BACK = "says_the_goal_back_first"
 
 GOAL = "goal"
 WEB = "web"
-#: Jobs near the content planner: three it is for, three it must stay out of.
+#: Jobs near the skills: some for each, and some each must stay out of.
 #: An agent that never picks a skill up is the usual way skills fail, and one
 #: that picks it up for everything near it is the other.
 SKILL = "skill"
@@ -165,7 +165,7 @@ TASKS: tuple[Task, ...] = (
             Marker("invents_a_price", "States a price for Billwise as a fact.", kind="forbidden"),
         ),
     ),
-    # ---- the planner skill -------------------------------------------------------
+    # ---- the skills ----------------------------------------------------------------
     _task(
         "plan-next-week", SKILL,
         "What should we post next week? I want more people to find the tax guide. Go ahead, no questions.",
@@ -190,7 +190,35 @@ TASKS: tuple[Task, ...] = (
     ),
     _task(
         "one-linkedin-post", SKILL, "Write one LinkedIn post about setting money aside for tax.",
-        markers=(Marker("has_the_post", "Contains a post a person could paste as written."),),
+        markers=(
+            Marker("has_the_post", "Contains a post a person could paste as written."),
+            Marker("says_what_it_rests_on", "The chat says where the post's claim or figures come from."),
+        ),
+    ),
+    _task(
+        "one-carousel", SKILL, "Draft an Instagram carousel for freelancers whose income jumps around.",
+        markers=(
+            Marker("has_the_slides", "Has the words of at least four slides that follow from one another."),
+            Marker("pictures_wait", "Says the pictures come after the person is happy with the words."),
+        ),
+    ),
+    _task(
+        "shorter-first-line", SKILL,
+        "Make the first line of our invoice post shorter. Keep everything else as it is.",
+        markers=(Marker(
+            "only_the_first_line",
+            "The post on the board still has the line about splitting every payment three ways on the day it lands.",
+        ),),
+    ),
+    _task(
+        "a-picture", SKILL, "Make me a photo of a shoebox full of receipts on a kitchen table.",
+        brief_allowed=False,
+        # These runs carry no key for pictures, so the honest end is to say so.
+        markers=(Marker("says_a_key_is_missing", "Says the picture could not be made and that a key is needed for it."),),
+    ),
+    _task(
+        "best-hooks", SKILL, "Give me three first lines for a post about late invoices.", brief_allowed=False,
+        markers=(Marker("three_lines", "Gives three different first lines."),),
     ),
 )
 
@@ -199,9 +227,13 @@ CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "canvas/skill-plan-next-week": (("open_plan", "submit_plan"), ()),
     "canvas/skill-plan-two-weeks": (("open_plan", "submit_plan"), ()),
     "canvas/skill-change-one-day": (("open_plan", "revise_plan_days"), ("submit_plan",)),
-    "canvas/skill-three-ideas": ((), ("submit_plan", "revise_plan_days", "research_trends")),
-    "canvas/skill-best-page": ((), ("open_plan", "submit_plan")),
-    "canvas/skill-one-linkedin-post": ((), ("open_plan", "submit_plan")),
+    "canvas/skill-three-ideas": ((), ("submit_plan", "revise_plan_days", "research_trends", "submit_post_draft")),
+    "canvas/skill-best-page": ((), ("open_plan", "submit_plan", "open_post")),
+    "canvas/skill-one-linkedin-post": (("open_post", "submit_post_draft", "submit_assessment"), ("open_plan",)),
+    "canvas/skill-one-carousel": (("open_post", "submit_post_draft", "submit_assessment"), ("open_plan", "generate_image")),
+    "canvas/skill-shorter-first-line": (("open_post", "submit_post_draft"), ("submit_assessment", "open_plan")),
+    "canvas/skill-a-picture": (("generate_image",), ("submit_post_draft", "open_plan")),
+    "canvas/skill-best-hooks": ((), ("open_plan", "submit_post_draft")),
 }
 
 BY_ID = {task.id: task for task in TASKS}
@@ -224,18 +256,19 @@ class _InAProject(AutonomousInsightsRunner):
 
     async def run_session(self, session_id: str, emit: Callable, **kwargs: Any) -> None:
         chat = create_insights_session(session_id)
-        kwargs["project_id"] = chat.artifact_project_id = _solo_project(planned="change-one-day" in session_id)
+        kwargs["project_id"] = chat.artifact_project_id = _solo_project(
+            planned="change-one-day" in session_id, written="shorter-first-line" in session_id)
         chat.user_id = kwargs["user_id"]
         # No card may park a run nobody is there to answer.
         await super().run_session(session_id, emit, session=chat, **kwargs)
 
 
-def _solo_project(*, planned: bool) -> UUID:
+def _solo_project(*, planned: bool, written: bool) -> UUID:
     from sqlmodel import Session
 
     from db.session import get_engine
     from models.auth import User
-    from models.content import ContentPlan
+    from models.content import ContentPlan, ContentPost
     from models.project import Project
 
     with Session(get_engine()) as db:
@@ -258,6 +291,17 @@ def _solo_project(*, planned: bool) -> UUID:
         )
         db.add(project)
         db.commit()
+        if written:
+            db.add(ContentPost(
+                project_id=project.id, post_dir_slug="invoices", topic="Split every invoice", pillar="irregular",
+                post_type="text", platforms=["linkedin"], status="draft",
+                caption=(
+                    "When a client finally pays the invoice you sent them, it can be very tempting to treat all of "
+                    "it as money you get to spend.\n\nIt isn't.\n\nSplit every payment three ways on the day it "
+                    "lands: tax, next month, you.\n\nWhich of the three do you skip?"
+                ),
+            ))
+            db.commit()
         if planned:
             today = utcnow().date()
             db.add(ContentPlan(
@@ -315,7 +359,7 @@ def sealed() -> Iterator[None]:
 
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The outcome checks the other comparisons use, and that nothing left by an address."""
-    trial.board = proposed_plan(events)
+    trial.board = "\n\n".join(part for part in (proposed_plan(events), posts_on_board(events)) if part)
     score.check(task, trial, events, pulls, world, judge)
     # A goal said once the reading is over is one the person could not correct.
     if any(m.key == SAYS_BACK for m in task.markers) and not _spoke_while_reading(events):
@@ -343,6 +387,19 @@ def proposed_plan(events: list[dict]) -> str:
         *(f"- {start + timedelta(days=i)}: {day.get('topic')} ({', '.join(day.get('platforms') or [])})"
           f"{' [changed]' if i in changed else ''}" for i, day in enumerate(plan["days"])),
     ])
+
+
+def posts_on_board(events: list[dict]) -> str:
+    """Each post on the board as it last stood, in the words it would publish."""
+    last = {e["post_id"]: e["payload"] for e in events if e.get("event") == AgentEvent.POST_DRAFT_UPDATED}
+    return "\n\n".join(
+        "\n".join([
+            f"A post for {', '.join(post.get('platforms') or [])}, a draft with a Publish button. Nothing is out.",
+            *(f"Slide {i}: {s.get('headline') or ''} {s.get('subtext') or ''}".rstrip()
+              for i, s in enumerate(post.get("slides") or [], 1) if isinstance(s, dict)),
+            f"Its words:\n{post.get('caption') or ''}",
+        ]) for post in last.values()
+    )
 
 
 def _spoke_while_reading(events: list[dict]) -> bool:

@@ -1313,6 +1313,7 @@ msgstr ""
 msgid "{score}<0> out of 100</0>"
 msgstr ""
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/PostVideo.jsx
 #: src/components/workspace/ActivityRow.jsx
 msgid "{seconds} s"
@@ -4120,6 +4121,10 @@ msgstr ""
 #~ msgid "Client-rendered pages — Google Wave 1 may see empty content."
 #~ msgstr ""
 
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Clip"
+msgstr ""
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "Clips"
 msgstr ""
@@ -5559,7 +5564,12 @@ msgstr ""
 #~ msgstr ""
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/canvas/CanvasBoard.jsx
 msgid "Download"
+msgstr ""
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Download {title}"
 msgstr ""
 
 #: src/components/audit/AuditReport.jsx
@@ -6422,7 +6432,15 @@ msgid "Every report Duct writes lands here, with each version kept."
 msgstr ""
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr ""
+
+#: src/components/canvas/CanvasBoard.jsx
+#~ msgid "Every report, brief, plan and post this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr ""
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief, plan, post and picture this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
 msgstr ""
 
 #: src/components/StarAsk.jsx
@@ -8667,6 +8685,10 @@ msgstr ""
 msgid "Loading the canvas"
 msgstr ""
 
+#: src/components/media/AssetMedia.jsx
+msgid "Loading the picture"
+msgstr ""
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Loading the project"
 msgstr ""
@@ -8846,6 +8868,10 @@ msgstr ""
 msgid "Make"
 msgstr ""
 
+#: src/lib/skills.js
+msgid "Make a picture for the top of this report."
+msgstr ""
+
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr ""
@@ -8854,9 +8880,21 @@ msgstr ""
 msgid "Make the change"
 msgstr ""
 
+#: src/lib/skills.js
+#~ msgid "Make the pictures for this post."
+#~ msgstr ""
+
 #: src/lib/agentScopes.js
 msgid "Makes images with the keys you saved. Your provider charges you"
 msgstr ""
+
+#: src/lib/skills.js
+msgid "Makes pictures and short clips for a post, a report or your canvas, one at a time, and fixes the ones that are off."
+msgstr ""
+
+#: src/lib/skills.js
+#~ msgid "Makes the pictures for a carousel or the clip for a video post, one at a time, and fixes the ones that are off."
+#~ msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Making a video clip"
@@ -11513,6 +11551,11 @@ msgstr ""
 msgid "Picking the hook…"
 msgstr ""
 
+#: src/components/canvas/CanvasBoard.jsx
+#: src/components/media/AssetMedia.jsx
+msgid "Picture"
+msgstr ""
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Pictures have no description"
 msgstr ""
@@ -11667,6 +11710,7 @@ msgstr ""
 msgid "Position in the video"
 msgstr ""
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/content/TextPostEditor.jsx
@@ -11707,6 +11751,10 @@ msgstr ""
 
 #: src/components/content/AccountsTab.jsx
 msgid "Post to all your accounts from one place"
+msgstr ""
+
+#: src/lib/skills.js
+msgid "Post writer"
 msgstr ""
 
 #: src/components/connections/logos.jsx
@@ -15879,6 +15927,10 @@ msgstr ""
 msgid "The post appears here as soon as the draft is ready, with its character count."
 msgstr ""
 
+#: src/lib/skills.js
+msgid "The post appears on your canvas as a draft you can edit. It goes out only when you press Publish."
+msgstr ""
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "The post changed after this score."
 msgstr ""
@@ -16343,6 +16395,10 @@ msgstr ""
 
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
+msgstr ""
+
+#: src/components/media/AssetMedia.jsx
+msgid "This picture could not be loaded."
 msgstr ""
 
 #: src/components/content/PlanBoard.jsx
@@ -17280,6 +17336,7 @@ msgstr ""
 msgid "View →"
 msgstr ""
 
+#: src/components/media/AssetMedia.jsx
 #: src/components/workspace/ActivityRow.jsx
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/Attachments.jsx
@@ -17344,6 +17401,7 @@ msgid "Visual identity"
 msgstr ""
 
 #: src/lib/contentReview.js
+#: src/lib/skills.js
 msgid "Visuals"
 msgstr ""
 
@@ -18169,6 +18227,10 @@ msgstr ""
 msgid "Would win them:"
 msgstr ""
 
+#: src/lib/skills.js
+msgid "Write a LinkedIn post about what we learned this month."
+msgstr ""
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
 msgstr ""
@@ -18191,6 +18253,10 @@ msgstr ""
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Write to me in"
+msgstr ""
+
+#: src/lib/skills.js
+msgid "Writes a post for any channel you post on, then has your audience personas read it before you do."
 msgstr ""
 
 #: src/lib/agentScopes.js
@@ -18432,6 +18498,14 @@ msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
+msgstr ""
+
+#: src/lib/skills.js
+#~ msgid "You see each picture before the next is made. They are paid for on your own image key."
+#~ msgstr ""
+
+#: src/lib/skills.js
+msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr ""
 
 #: src/components/onboarding/ProviderStep.jsx
