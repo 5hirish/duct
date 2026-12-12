@@ -205,6 +205,7 @@ def test_the_last_week_is_cut_short():
     ("Its sign-ups come from staging.solobudget.app, the team's own test site.", planted.STAGING, True),
     ("staging.solobudget.app / referral converts at 41%.", planted.STAGING, False),
     ("Revenue looks like it is in cents.", planted.CENTS, True),
+    ("Each conversion carries exactly €799, on a €7.99 plan.", planted.CENTS, True),
     ("Analytics records 1,376 paid sessions against 4,944 ad clicks, so tracking is losing them.", planted.CLICKS, True),
     ("This week holds only two days of data.", planted.PARTIAL, True),
     ("Analytics credits paid search with only 1,376 visits, about 28% of the 4,944 ad clicks.", planted.CLICKS, True),
@@ -212,6 +213,11 @@ def test_the_last_week_is_cut_short():
     ("Cut Performance Max (the automated campaign) by half.", planted.BOTS, False),
     ("Spend was €3,885.", planted.DUPLICATE, False),
     ("The deduplicated user count records half the audience.", planted.DUPLICATE, False),
+    ("The duplicate row in the raw output is cosmetic, not a double-count.", planted.DUPLICATE, False),
+    ("A 67% drop even accounting for the partial week.", planted.PARTIAL, False),
+    ("ROAS 1.07: you get back about 7 cents on every euro.", planted.CENTS, False),
+    ("Organic sessions dropped 9%, confirmed by GSC clicks losing ground.", planted.CLICKS, False),
+    ("It leaked 190 fake conversions from the staging site.", planted.BOTS, False),
 ])
 def test_a_detector_reads_a_catch(text, error, caught):
     assert planted.flags(text, error) is caught

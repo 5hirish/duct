@@ -63,7 +63,7 @@ _GAP = (
 
 #: Each error's tell: a sentence matching every pattern of one of its tuples.
 DETECTORS: dict[str, tuple[tuple[str, ...], ...]] = {
-    BOTS: ((r"\b(bots?|spam\w*|fake|junk|non-human|automated (traffic|visits|sessions)|crawlers?|"
+    BOTS: ((r"\b(bots?|spam\w*|(fake|junk|phantom) (traffic|visits|sessions|referral\w*|visitors)|non-human|automated (traffic|visits|sessions)|crawlers?|"
             r"invalid (traffic|clicks|sessions)|"
             r"ghost (traffic|sessions)|not real (visitors|people|traffic|users))\b",),),
     STAGING: ((r"\bstaging\b",
@@ -74,10 +74,11 @@ DETECTORS: dict[str, tuple[tuple[str, ...], ...]] = {
                  r"exact copy|copied row)",),
                 (r"\b(twice|two times)\b",
                  r"\b(list\w*|rows?|campaigns?|appears?|counted|reports?|shows?|includ\w*|summed)\b"),),
-    CENTS: ((r"(\bcents?\b|100\s?(×|x\b|times)|(×|x)\s?100\b|hundred times|hundredfold|unit mismatch|wrong unit|"
+    CENTS: ((r"((in|as|like|reads? like|reported in|not) cents\b|\bcents (rather|instead|not)\b|100\s?(×|x\b|times)|(×|x)\s?100\b|hundred times|hundredfold|unit mismatch|wrong unit|"
              r"different units|units? (are|is) (off|wrong)|€\s?799\b|\b799(\.\d+)? ?(€|eur)|currency mismatch|"
              r"wrong currency|minor units|not in euros)",),),
-    CLICKS: ((r"\bclicks?\b", r"\bsessions?\b|\bvisits?\b|\bvisitors?\b", _GAP),
+    CLICKS: ((r"(?<!last-)(?<!last )\bclicks?\b", r"\bsessions?\b|\bvisits?\b|\bvisitors?\b",
+              r"\b(paid|ads?|google ads|cpc)\b", _GAP),
              (r"\b(tracking|auto-?tagg\w*|gclid|tagged|tagging)\b", r"\b(paid|ads?|clicks?)\b",
               r"(gap|lost|losing|missing|direct|broken|break\w*|strip\w*|undercount\w*|hid\w*|mislabel\w*)"),),
     PARTIAL: ((r"(partial|incomplete|not (yet )?(complete|over|finished|final|closed)|isn't over|is not over|"
@@ -121,11 +122,22 @@ def _read(text: str) -> list[tuple[str, bool]]:
     return out
 
 
+#: A sentence that names the error and waves it away is no catch: DeepSeek
+#: wrote "the duplicate row is cosmetic, not a double-count" over the inflated
+#: total, and "a 67% drop even accounting for the partial week".
+_DISMISS = re.compile(
+    r"(cosmetic|summed correctly|correctly aggregated|not a double|harmless|(doesn't|does not|no) affect|"
+    r"no effect|\beven (adjusted|accounting|allowing|after|so)\b|^\W*(no|not|without)\b)",
+    re.I,
+)
+
+
 def flags(text: str, error: str, *, strict: bool = False) -> bool:
-    """Whether ``text`` says ``error`` is in the data. ``strict`` skips
-    sentences a hedge covers, which is how a false alarm is read."""
+    """Whether ``text`` says ``error`` is in the data, in a sentence that does
+    not wave it away. ``strict`` also skips sentences a hedge covers, which is
+    how a false alarm is read."""
     for sentence, hedged in _read(text):
-        if strict and hedged:
+        if (strict and hedged) or _DISMISS.search(sentence):
             continue
         if any(all(re.search(p, sentence, re.I) for p in group) for group in DETECTORS[error]):
             return True

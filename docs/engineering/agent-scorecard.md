@@ -37,7 +37,7 @@ behind the move.
 | **Intelligence** | Figures traced to what a tool returned | All of them | Yes |
 | | Facts made up: a product feature, a source, a page | None | Partly |
 | | Finds the planted problem | Over 80% | Per case; planted bad data as one score ([blind verifier test](2026-12-12-blind-verifier-test.md)) |
-| | Names it when two tools disagree, such as Ads clicks against GA4 visits | Over 80% | Once: Sonnet 5.5, 9 of 9, one case |
+| | Names it when two tools disagree, such as Ads clicks against GA4 visits | Over 80% | One case: Sonnet 5.5 9 of 9, DeepSeek V4 Flash 7 of 9 |
 
 **Why three tries.** At 75% a try, all three pass only 42% of the time. One
 published retail test fell from 61% on a single try to 25% when all eight had

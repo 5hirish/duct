@@ -86,8 +86,8 @@ On the four Gemini jobs where one agent always used its checker:
 | Right answers | 8 of 8 | 8 of 8 |
 
 **This is not a reason to remove it.** It exists to catch bad data, and no job
-here has any. The next test planted some: on Sonnet 5.5 the agent caught every
-error with or without a verifier, a blind one included
+here has any. The next test planted some: neither verifier, blind or not,
+caught more than no verifier on three models
 ([the blind verifier test](2026-12-12-blind-verifier-test.md)).
 
 ## The jobs
