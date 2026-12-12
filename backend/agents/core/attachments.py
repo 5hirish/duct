@@ -17,9 +17,13 @@ with the file, so a chat without one reads nothing new.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import csv
+import hashlib
 import io
 import logging
+import mimetypes
 import re
 from collections import Counter
 from collections.abc import Iterable
@@ -118,6 +122,56 @@ def with_totals(content: str | list) -> str | list:
     return [*content, {"type": "text", "text": "\n".join(
         ["<about_the_files>", GUIDANCE, *([TABLE_GUIDANCE, *tables] if tables else []),
          *([SAY_THIS, *caveats] if caveats else []), "</about_the_files>"])}]
+
+
+class AttachedFile(NamedTuple):
+    """One file as the person sent it, for the canvas's board (``service/artifact_store.store_file``)."""
+
+    name: str
+    media_type: str
+    data: bytes
+
+
+# A name the composer made up rather than the person's own: a second paste or
+# picture is a new frame, never the next version of the first.
+_MADE_UP = re.compile(r"^(pasted-\d+\.\w+|image|document)$")
+
+
+def attached_files(content: str | list) -> list[AttachedFile]:
+    """The files a message carries, as bytes: pictures and PDFs from their
+    base64, text files from their ``<attachment>`` wrapper. Nothing is parsed
+    or trusted here; a block that will not decode is skipped."""
+    if not isinstance(content, list):
+        return []
+    found: list[AttachedFile] = []
+    for block in content:
+        if not isinstance(block, dict):
+            continue
+        kind = block.get("type")
+        if kind == "text":
+            for name, media_type, text in _TEXT_FILE.findall(str(block.get("text") or "")):
+                found.append(_named(name, media_type or "text/plain", text.encode("utf-8")))
+        elif kind in ("image", "file"):
+            source = block.get("source") if isinstance(block.get("source"), dict) else {}
+            media_type = str(source.get("media_type") or block.get("mime_type") or "")
+            raw = source.get("data") or block.get("base64") or block.get("data") or ""
+            try:
+                data = base64.b64decode(str(raw), validate=True)
+            except (binascii.Error, ValueError):
+                continue
+            if data:
+                fallback = "application/pdf" if kind == "file" else "image/png"
+                found.append(_named(str(block.get("filename") or ""), media_type or fallback, data))
+    return found
+
+
+def _named(name: str, media_type: str, data: bytes) -> AttachedFile:
+    name = name.strip().replace("/", "_").replace("\\", "_")
+    if not name or _MADE_UP.match(name):
+        stem = name.rsplit(".", 1)[0] if name else ("picture" if media_type.startswith("image/") else "file")
+        ext = name.rsplit(".", 1)[1] if "." in name else (mimetypes.guess_extension(media_type) or ".bin").lstrip(".")
+        name = f"{stem}-{hashlib.sha256(data).hexdigest()[:8]}.{ext}"
+    return AttachedFile(name, media_type, data)
 
 
 def describe(text: str, delimiter: str = "") -> str:
@@ -328,4 +382,4 @@ def _num(value: float) -> str:
     return f"{value:,.2f}".rstrip("0").rstrip(".")
 
 
-__all__ = ["GUIDANCE", "SAY_THIS", "TABLE_GUIDANCE", "describe", "with_totals"]
+__all__ = ["GUIDANCE", "SAY_THIS", "TABLE_GUIDANCE", "AttachedFile", "attached_files", "describe", "with_totals"]

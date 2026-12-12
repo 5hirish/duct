@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from uuid import uuid4
 
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 
 from agents.core.checkpoint import get_checkpointer
@@ -164,3 +164,25 @@ def test_the_model_is_given_the_names_there_are_and_no_other_argument():
     schema = convert_to_openai_tool(tool)["function"]["parameters"]
     assert list(schema["properties"]) == ["sets"]
     assert schema["properties"]["sets"]["items"]["enum"] == ["changes", "report"]
+
+
+async def test_a_set_brings_its_companions_in_the_same_call():
+    """A type of artifact brings the craft its page is held to. Asking the model
+    to load them too was read only after the first load, cost a second round
+    trip and was sometimes skipped (2026-12-12)."""
+    (tool,), (middleware,) = deferred_tools(
+        {"report": ([], "## Report"), "ui-ux": ([], "## Craft"), "accessibility": ([], "## Contrast"), "changes": ([PROPOSE], "## Acting")},
+        words_only=("report", "ui-ux", "accessibility"),
+        companions={"report": ("ui-ux",), "ui-ux": ("accessibility",), "changes": ("missing",)},
+    )
+    said = await tool.ainvoke({"sets": ["report"], "messages": []})
+    assert "Loaded: report, with ui-ux, accessibility." in said
+    assert all(rules in said for rules in ("## Report", "## Craft", "## Contrast")) and "## Acting" not in said
+    # The thread counts all three as loaded, and their rules as already above.
+    thread = [_call(LOAD_TOOLS, {"sets": ["report"]}, "c1"), ToolMessage(content=said, tool_call_id="c1")]
+    again = await tool.ainvoke({"sets": ["ui-ux"], "messages": thread})
+    assert "## Craft" not in again and "are above" in again
+    members = {"report": (), "ui-ux": (), "accessibility": (), "changes": ("Propose",)}
+    assert loaded_sets(thread, members, {"report": ("ui-ux",), "ui-ux": ("accessibility",)}) == {"report", "ui-ux", "accessibility"}
+    # A companion this chat does not have is not loaded with it.
+    assert "missing" not in await tool.ainvoke({"sets": ["changes"], "messages": []})

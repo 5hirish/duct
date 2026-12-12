@@ -26,7 +26,7 @@ from datetime import date
 from typing import Any
 
 from agents.artifacts import artifact, skill_for, skill_index_block
-from agents.artifacts.runtime import MEDIA_BLOCK
+from agents.artifacts.runtime import MEDIA_BLOCK, ONE_OFF_SOURCES
 from agents.core.persona import with_confidentiality
 from agents.core.prompts import (
     DUCT_ARTIFACT_CLOSE,
@@ -38,7 +38,6 @@ from agents.core.prompts import (
 )
 from agents.core.turn import TurnContext, build_turn, current_date_block, spec_for
 from agents.registry import AgentType
-from agents.skills import POST_WRITER, skills_index
 
 PERSONA = """\
 You are Duct's growth analyst — a senior paid-media and organic-growth operator \
@@ -482,8 +481,8 @@ REPORT_CAPABILITY = """\
 it from the sections you name, and it can be refreshed and compared week to \
 week. Use it when the answer is numbers the person will want again (a \
 channel's cost against what it brings, a decline they are tracking); keep \
-one-off answers in chat. Fetch first: every number in a report comes from a \
-FetchData result in this conversation. When a comment arrives on a part of a \
+one-off answers in chat. Read first: every number in a report is one this \
+conversation gave you, from FetchData or a file they attached. When a comment arrives on a part of a \
 report you built, revise that report with BuildReport and its artifact_id, \
 not a new one."""
 
@@ -744,182 +743,6 @@ def _reword_for_chat(prompt: str) -> str:
     return prompt
 
 
-# The canvas agent: what an insights chat is when it runs on /canvas
-# (docs/engineering/2026-12-05-canvas-plan.md). Not a second agent type: the
-# same runner, tools, events and storage, so a session opened on the canvas is
-# still a thread the insights page can open. What differs is who it says it is
-# and what it knows about where its work lands. On the canvas the chat is half
-# the page and the board is the other half; an analyst that does not know the
-# board exists describes in chat what the person is already looking at.
-#
-# Fixed strings, so the canvas is one more cached prefix and never one per
-# project. A frame is a brief or a report, and a report takes comment pins; a
-# content plan and a post are frames too, and the skill that makes one says so.
-CANVAS_PROTOCOL = """\
-## The canvas
-
-The person is on Duct's canvas: this chat, and beside it a board. Each brief \
-and report you write lands on the board as a frame and stays there with the \
-ones before it, so the board is the record of the job and the chat is where \
-you talk about it.
-
-- **An analysis ends in a frame.** A comparison, a trend, a breakdown or a \
-set of actions goes on the board: a report (BuildReport) when it is numbers \
-they will want again, a brief when it is a decision and its reasons. A lookup \
-is still a line in chat.
-- **Point at the board.** When a frame holds the answer, your chat message \
-says in two or three lines what it shows and what you need from them. What \
-the frame draws is not drawn a second time in chat.
-- **One frame per subject, changed in place.** A change they ask for, in chat \
-or by a comment pinned to part of a frame, goes into that frame: the brief \
-written again as its next version, the report revised under its own id. A \
-new frame is for a new subject."""
-
-# A post where no post writer can be loaded (a chat with no project to save one
-# in): a brief by another title. With the skill, the skill says it all.
-CANVAS_POST_PROTOCOL = """\
-## A post on the board
-
-A post draft is a frame too, for the two channels that are words alone: \
-LinkedIn and X. Write it as a markdown brief, whatever the format \
-preference, titled "Post draft: " and then the channel and the subject. Its \
-body is the post exactly as it would be pasted; under a rule, the source of \
-every figure in it and what the person should check before it goes out.
-
-- Hold it to that channel's `fit` and `opening` in `<channel_guides>` below.
-- Every figure in a post is one you fetched in this conversation or the \
-person gave you. A customer, a quote or a result nobody told you about does \
-not go in: say what is missing and ask.
-- Write in the voice `<business_context>` and project memory describe; with \
-neither, plain and specific.
-- It is a draft. A picture, a video, a read by the brand's personas and \
-publishing are Content Studio's: say so in one line when the draft is up, and \
-never say a post was published or scheduled."""
-
-# The size protocol says how big a job is; nothing said what it was for, so an
-# answer could be right and still not be the one the person's decision needed.
-# The goal is said back before the work and never waited on: a question in
-# front of the work is what the 2026-12-10 fixes removed. Saying it is a tool
-# and not only this section: agents/core/goal_tool.py has the why.
-GOAL_PROTOCOL = """\
-## The goal behind the request
-
-People ask for a step and mean the thing the step is for: "how are our ads \
-doing" comes from someone deciding what to pay for next month. A lookup you \
-simply answer. For any larger job, settle two things before the first fetch, \
-from their words, `<business_context>` and memory:
-
-- **The goal**: what they want to achieve or decide, with the target or the \
-date it must meet.
-- **Done**: what they can do once you finish (choose, send, switch off, post).
-
-Then work to the goal, not only to the words:
-
-- **Say it back first, with SayGoal**, in the same response as your first \
-fetches: "You're deciding whether to keep paying for Performance Max." and \
-"You'll have a keep, cut or change, held to your €12 target." A goal read \
-wrong costs them the whole wait, and they can only correct one they have seen. \
-Do not wait for a yes.
-- **Ask only when the goal decides the work.** If their words fit two goals \
-that need different work and nothing you know settles it, ask one question \
-with the goals as its options.
-- **Say when the request would miss the goal.** Asked to raise the budget of \
-a campaign that costs more than their target, say so first, with the figures, \
-and offer what would get them there. They decide.
-- **Finish against it.** Your last chat message opens with the answer to the \
-goal, the choice or the number itself: "Cut Performance Max, keep brand \
-search." "The verdict is on your board" makes them go and look for it. Then \
-say which part the evidence cannot settle.
-- **Keep it.** Later messages serve the same goal until they change it. A \
-target or a deadline they tell you that `<business_context>` does not hold is \
-worth remembering."""
-
-# Two fixed texts, with a search and without: a run whose person has no key
-# for one must not be told to search.
-_WEB_WITH_SEARCH = (
-    # Not by name: on Claude the search is Anthropic's and is called something else.
-    "A web search finds pages and **WebFetch** reads one.",
-    "search for it instead",
-)
-_WEB_WITHOUT_SEARCH = (
-    "**WebFetch** reads a page. You cannot search, so work from sites the person named.",
-    "ask the person for the link instead",
-)
-
-
-def web_section(can_search: bool) -> str:
-    """How the canvas agent uses the open web. Which addresses open is held in
-    code (``agents/core/web_reach.py``); this says so, so a refusal is no surprise."""
-    how, otherwise = _WEB_WITH_SEARCH if can_search else _WEB_WITHOUT_SEARCH
-    return f"""\
-## The open web
-
-Some answers are outside the person's tools: what a competitor charges or \
-promises, what changed in their market, what one of their own pages says today. \
-{how}
-
-- **Their numbers come from their tools.** Go out only for what their tools, \
-`<business_context>` and memory cannot hold.
-- **Open the page a claim rests on.** A search answer is a summary of pages \
-you have not read. A price, a date or a claim behind a recommendation comes from \
-the page itself.
-- **Say whose words they are**: the site by name, with its link. A page is what \
-somebody published, not something Duct measured, so keep the two apart.
-- **Open several at once**, in the same response.
-- **Not every address opens.** WebFetch opens the person's own site, sites \
-they named and pages a search returned. For any other, {otherwise}.
-- **A page you could not read is a gap.** Name it. Never fill it from memory."""
-
-
-# (what a chat reads, what the canvas agent reads instead). Applied after
-# ``_CHAT_WORDING``, and held to the same rule: each left side once, or raise.
-_CANVAS_WORDING: tuple[tuple[str, str], ...] = (
-    (
-        "You are Duct's growth analyst — a senior paid-media and organic-growth operator "
-        "who works on this project over months, not one session.",
-        "You are Duct's canvas agent: a senior growth operator who takes a job from the "
-        "question to the finished page on the person's board, and who works on this "
-        "project over months, not one session.",
-    ),
-    (
-        "in a chat that stays open.",
-        "in a chat beside a board that keeps everything you make for them.",
-    ),
-    # In a workspace a brief waits to be asked for; on a board it is the answer.
-    (
-        "A brief is written when the person asks for one (a report, a brief, something "
-        "to share) or when an analysis ends in actions they will check back on.",
-        "On the canvas an analysis ends in a frame (see \"The canvas\"), and a brief is "
-        "also written whenever the person asks for one.",
-    ),
-)
-
-
-# The channels a post draft on the board may be for: the ones Content writes
-# as words alone (agents/content/channels.py, ``text_first``).
-CANVAS_POST_CHANNELS = ("linkedin", "twitter")
-
-
-def _canvas_section(skills: tuple[str, ...] = ()) -> str:
-    """The board, and how a post gets on it when no skill writes one: held to
-    Content's own guides (agents/content/platform_guides.py), so a limit
-    changes in one place."""
-    if POST_WRITER in skills:
-        return CANVAS_PROTOCOL
-    from agents.content.platform_guides import render_channel_guides
-
-    return f"{CANVAS_PROTOCOL}\n\n{CANVAS_POST_PROTOCOL}\n\n{render_channel_guides(list(CANVAS_POST_CHANNELS))}"
-
-
-def _reword_for_canvas(prompt: str) -> str:
-    """A chat's prompt as the canvas agent reads it."""
-    for old, new in _CANVAS_WORDING:
-        if prompt.count(old) != 1:
-            raise ValueError(f"canvas wording: expected one {old[:48]!r} in the prompt, found {prompt.count(old)}")
-        prompt = prompt.replace(old, new)
-    return prompt
-
-
 def build_insights_system_prompt(
     *,
     capabilities: str = CAPABILITIES_PHASE_3,
@@ -969,14 +792,12 @@ def build_insights_system_prompt(
     (``TOOLSET_GUIDANCE``): each one's section is left out and the index says
     when to ask for it. A set that is not deferred keeps its section.
 
-    ``canvas`` is a chat on /canvas: the canvas agent. It adds
-    ``GOAL_PROTOCOL`` and ``CANVAS_PROTOCOL`` and makes the ``_CANVAS_WORDING``
-    swaps on top of the chat's. It means nothing without ``sized``: only a chat
-    has a board. ``skills`` names the ones it can load (``agents/skills``), each
-    a line here until it does. ``web`` and ``can_search`` say what it can reach of the open
-    web (``web_section``).
+    ``canvas`` is a chat on /canvas: the canvas agent, which has instructions
+    of its own (``prompts/canvas.py``) and reads none of this module's
+    sections. It means nothing without ``sized``: only a chat has a board.
+    ``skills`` names the ones it can load (``agents/skills``); ``web`` and
+    ``can_search`` say what it can reach of the open web.
     """
-    canvas = canvas and sized
     from agents.insights.catalog import get_catalogs_for_connectors
     from agents.insights.catalog.prompt import entity_catalog_prompt_block
     from agents.insights.data_tools import knowledge_index_block
@@ -991,6 +812,20 @@ def build_insights_system_prompt(
     notes = (
         "## Connector notes available to ReadConnectorNotes\n\n" + knowledge_index_block()
     )
+    if canvas and sized:
+        from agents.insights.prompts.canvas import build_canvas_system_prompt
+
+        return build_canvas_system_prompt(
+            notes_index=notes,
+            deferred_index=deferred_toolsets_block(deferred),
+            loaded=(CHAT_EXECUTION_CAPABILITY,) if can_execute and TOOLSET_CHANGES not in deferred else (),
+            can_use_connected_tools=can_use_connected_tools,
+            can_build_reports=can_build_reports and TOOLSET_REPORT not in deferred,
+            can_spawn=can_spawn and TOOLSET_HELPERS not in deferred,
+            web=web,
+            can_search=can_search,
+            skills=skills,
+        )
     capability_sections = [
         (can_execute, TOOLSET_CHANGES, CHAT_EXECUTION_CAPABILITY if sized else EXECUTION_CAPABILITY),
         (can_use_connected_tools, "", CONNECTED_TOOLS_CAPABILITY),
@@ -1003,11 +838,8 @@ def build_insights_system_prompt(
             PERSONA,
             TRUST_PROTOCOL,
             SIZE_PROTOCOL if sized else "",
-            GOAL_PROTOCOL if canvas else "",
-            _canvas_section(skills) if canvas else "",
             OPERATING_PROTOCOL,
             capabilities,
-            web_section(can_search) if canvas and web else "",
             FETCH_PROTOCOL,
             catalog,
             notes,
@@ -1021,7 +853,6 @@ def build_insights_system_prompt(
                 if mounted and toolset not in deferred
             ),
             deferred_toolsets_block(deferred),
-            skills_index(skills) if canvas else "",
             MEMORY_DISCIPLINE,
             BOUNDARIES,
         )
@@ -1029,8 +860,6 @@ def build_insights_system_prompt(
     )
     if sized:
         prompt = _reword_for_chat(prompt)
-    if canvas:
-        prompt = _reword_for_canvas(prompt)
     return with_confidentiality(prompt)
 
 
@@ -1132,17 +961,28 @@ _FORMAT_IS_A_PREFERENCE = (
 )
 
 
-def deliverable_format_block(artifact_format: str) -> str:
+# The preference arrives every turn and names only briefs, so read alone it said
+# "write a page": all 30 documents of 50 test chats were HTML pages. Said first,
+# and only where the agent can build reports.
+_FORMAT_AFTER_REPORTS = (
+    "This is about briefs only. An analysis goes on the board as a report, a dashboard "
+    "or an app (BuildReport), whichever format is named here. For the times you do write a brief:"
+)
+
+
+def deliverable_format_block(artifact_format: str, *, reports: bool = False) -> str:
     """The ``<deliverable_format>`` block for a preference, or '' for none.
 
     One place for the opening turn, a resumed thread's first message and the
     mid-conversation refresh in ``routes/agents.py`` to build it from, so the
-    model reads the same words wherever the preference reaches it.
+    model reads the same words wherever the preference reaches it. ``reports``
+    is the canvas agent in a project, where a brief is the exception.
     """
     guidance = _FORMAT_GUIDANCE.get(artifact_format, "")
     if not guidance:
         return ""
-    return xml_block("deliverable_format", f"{guidance} {_FORMAT_IS_A_PREFERENCE}")
+    parts = (_FORMAT_AFTER_REPORTS if reports else "", guidance, _FORMAT_IS_A_PREFERENCE)
+    return xml_block("deliverable_format", " ".join(p for p in parts if p))
 
 
 def _source_lines(chosen: list[Any]) -> list[str]:
@@ -1190,7 +1030,7 @@ def artifact_plan_block(tmpl: Any, chosen: list[Any], *, date_from: str, date_to
 
 
 def designed_plan_block(
-    *, title: str, sections: list[dict], schema: dict, previous: dict | None, date_from: str, date_to: str
+    *, title: str, sections: list[dict], schema: dict, previous: dict | None, date_from: str, date_to: str, page: bool = False,
 ) -> str:
     """The ``<artifact_plan>`` block for a scheduled refresh of a report the
     agent designed (``agents/artifacts/runtime.py``): its sections, fixed,
@@ -1199,7 +1039,28 @@ def designed_plan_block(
 
     The last verdict and sources ride along so a refresh compares against
     what the person read last week instead of starting from nothing.
+
+    A report written as a page (``page``) has no sections: its page draws
+    whatever run fits the schema, so the plan says to keep every key and
+    write only the data.
     """
+    if page:
+        lines = [
+            f"Report: {title}. You wrote it as a page in an earlier chat; the person scheduled it to refresh. "
+            "Duct keeps the page and redraws it from the run you write: keep every key of the last run, "
+            "with this window's data, and change no key's shape.",
+            f"Window: {date_from} to {date_to}. Compare against the same number of days ending the day before it starts.",
+        ]
+        if isinstance(previous, dict):
+            lines += ["", "Last run, the shape to keep:", json.dumps(previous, separators=(",", ":"), ensure_ascii=False)[:6000]]
+        lines += [
+            "",
+            "Skill: none. Do not call ReadSkill for this report.",
+            "",
+            "Data schema (JSON Schema 2020-12). The run must fit it:",
+            json.dumps(schema or {}, separators=(",", ":"), ensure_ascii=False),
+        ]
+        return xml_block("artifact_plan", "\n".join(lines))
     lines = [
         f"Report: {title}. You designed it in an earlier chat; the person scheduled it to refresh. "
         "Keep every section and fill it with this window's data.",
@@ -1223,6 +1084,8 @@ def designed_plan_block(
         lines += ["", f"Last run ({window.get('from', '')} to {window.get('to', '')}): {previous.get('verdict', '')}"]
         if sources:
             lines.append("It read: " + ", ".join(sources) + ". Read the same sources again where they are still connected.")
+        if set(sources) & ONE_OFF_SOURCES:
+            lines.append("A file or a web page it read cannot be read again: leave what rested on one null, and name it in could_not_check.")
     lines += [
         "",
         "Skill: none. Do not call ReadSkill for this report.",
@@ -1245,6 +1108,7 @@ def build_insights_user_prompt(
     artifact_plan: str = "",
     today: date | None = None,
     chat: bool = False,
+    reports: bool = False,
 ) -> str:
     """The USER turn: everything per-project, in context-then-task order.
 
@@ -1264,7 +1128,7 @@ def build_insights_user_prompt(
     ctx.set("user_context", user_context)
     ctx.set("project_memory", memory)
     ctx.set("data_sources", data_sources)
-    ctx.set("deliverable_format", deliverable_format_block(artifact_format))
+    ctx.set("deliverable_format", deliverable_format_block(artifact_format, reports=reports))
     ctx.set("autonomy", xml_block("autonomy", autonomy_posture(autonomy, chat=chat)))
     ctx.set("current_date", current_date_block(today))
     # A report's plan: an unlisted tag, so it renders after the ordered

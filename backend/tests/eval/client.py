@@ -9,7 +9,9 @@ Two judges, chosen by what the deliverable is:
   harness PR. ``DUCT_JUDGE_PROVIDER`` / ``DUCT_JUDGE_MODEL`` override it.
   It is a different family from the agent (DeepSeek), and only the binary
   markers gate anyway (``tests/eval/gate.py``): self-preference moves a 1–5
-  score, and it is the scores that are logged, not gated.
+  score, and it is the scores that are logged, not gated. When an agent runs
+  on the judge's own family (GLM), ``choose_text_judge`` moves the verdict to
+  another family, and a scorecard says when it could not.
 * **Vision** (the content post's slides) stays on Gemini, below: a slide's
   legibility is graded by looking at it, in one call that returns JSON.
 
@@ -29,6 +31,7 @@ service/google/gemini/client.py (image parts).
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 
 # Default judge model: the v2 engine's Gemini default — multimodal (accepts
 # images) and proven with JSON output in service/google/brief.py. Override per
@@ -122,3 +125,81 @@ def resolve_text_judge() -> tuple[str, str, str]:
 def text_judge_available() -> bool:
     provider, _, key = resolve_text_judge()
     return provider != "gemini" and bool(key)
+
+
+# --- the judge's family -------------------------------------------------------
+
+# Who made a model, read from its name: the host does not change the family,
+# so DeepSeek and GLM on OpenRouter are two families and Claude on OpenRouter
+# is Claude's.
+_FAMILY_WORDS = (
+    ("claude", "anthropic"), ("gemini", "google"), ("gemma", "google"), ("gpt", "openai"),
+    ("grok", "xai"), ("glm", "z-ai"), ("deepseek", "deepseek"), ("kimi", "moonshotai"),
+    ("qwen", "qwen"), ("llama", "meta"), ("mistral", "mistral"),
+)
+
+
+def family(model: str) -> str:
+    """The family a model id belongs to (``anthropic``, ``google``, ``z-ai``,
+    …), or the id's vendor prefix, or "" when it says nothing."""
+    name = str(getattr(model, "value", model) or "").strip().lower()
+    vendor, _, short = name.rpartition("/")
+    for word, found in _FAMILY_WORDS:
+        if word in short:
+            return found
+    return vendor.split("/")[-1] or short.split("-")[0]
+
+
+def same_family(agent_models, judge: str) -> bool:
+    """True when ``judge`` is of the family of any of ``agent_models``."""
+    mine = family(judge)
+    return bool(mine) and any(family(m) == mine for m in agent_models if m)
+
+
+@dataclass(frozen=True)
+class TextJudge:
+    """The text judge for one verdict. ``note`` says when it is the agent's
+    own family, which a record must carry: judges favour their own kind."""
+
+    provider: str
+    model: str
+    key: str
+    note: str = ""
+
+
+def _key_for(provider: str) -> str:
+    if provider == TEXT_JUDGE_PROVIDER:
+        return (os.environ.get("OPENROUTER_API_KEY", "") or _config_cred("openrouter_api_key")).strip()
+    try:
+        from agents.engines import resolve_provider_key
+        from agents.models import Provider
+
+        return resolve_provider_key(Provider(provider)).key
+    except Exception:  # noqa: BLE001 — no key for that family
+        return ""
+
+
+def _other_judges() -> list[tuple[str, str]]:
+    """Where the text judge goes when it shares the agent's family: GLM, then
+    each native provider's Light rung, which is enough for binary markers."""
+    from agents.models import Provider
+    from agents.tiers import PROVIDER_TRIPLES, Tier
+
+    natives = (Provider.ANTHROPIC, Provider.GOOGLE_GENAI, Provider.OPENAI)
+    return [(TEXT_JUDGE_PROVIDER, DEFAULT_TEXT_JUDGE_MODEL),
+            *((p.value, PROVIDER_TRIPLES[p][Tier.LIGHT].value) for p in natives)]
+
+
+def choose_text_judge(agent_model: str = "") -> TextJudge:
+    """The configured text judge, unless it is ``agent_model``'s family: then
+    the first other family with a key. A judge named in ``DUCT_JUDGE_MODEL``
+    is used as asked; either way a same-family verdict carries a note."""
+    provider, model, key = resolve_text_judge()
+    if not agent_model or not same_family([agent_model], model):
+        return TextJudge(provider, model, key)
+    if os.environ.get("DUCT_JUDGE_MODEL"):
+        return TextJudge(provider, model, key, f"{model} judged {agent_model}, its own family, as DUCT_JUDGE_MODEL asked")
+    for other_provider, other_model in _other_judges():
+        if not same_family([agent_model], other_model) and (other_key := _key_for(other_provider)):
+            return TextJudge(other_provider, other_model, other_key)
+    return TextJudge(provider, model, key, f"{model} judged {agent_model}, its own family: no key for another")

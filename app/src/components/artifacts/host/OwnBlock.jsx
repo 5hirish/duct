@@ -2,13 +2,23 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { APPS_PROTOCOL, FAILURE, LOG, META_THEME, PICK, UI, clipLog } from "@/lib/artifactFormat";
-import { readHost } from "@/lib/artifactHost";
+import { frameFont, readHost } from "@/lib/artifactHost";
 import { withFramePolicy } from "@/lib/framePolicy";
+import { kitSources } from "@/lib/reactApp";
 import { cn } from "@/lib/utils";
 
 // How long a block has to say it is ready. A page that has not shaken hands
 // by then is not going to: the host stops waiting and says so.
 const READY_WITHIN_MS = 5000;
+// How long the frame waits for Duct's font before it opens without it. The
+// face is read once per page load, from the browser's cache.
+const FONT_WITHIN_MS = 1500;
+// The watchdog (`watchdog`, an app's frame): a `ping` every PING_EVERY_MS once
+// the page is ready, and a frame that leaves one unanswered for
+// PING_WITHIN_MS is stopped. Long enough for a heavy redraw or a big table
+// to finish, short enough that a frozen app does not sit there for a minute.
+const PING_EVERY_MS = 4000;
+const PING_WITHIN_MS = 10000;
 
 /**
  * One of an artifact's own blocks: a page the artifact brought, in a frame.
@@ -19,18 +29,44 @@ const READY_WITHIN_MS = 5000;
  * being pasted into; it talks to this host in MCP Apps messages
  * (lib/artifactFormat.js `UI`). It asks to initialise and is given the
  * host's context, says it is ready, and is then sent its data as a tool
- * result, again whenever the data or the theme changes. That is the whole
- * conversation here: this host grants no permissions, so any other request
- * is refused by name.
+ * result, again whenever the data or the theme changes. A page that brings
+ * nothing else gets nothing else: any other request is refused by name.
+ *
+ * An app the agent built may call tools (`onCall`, from host/AppView.jsx and
+ * lib/appHost.js): its `tools/call` and `tools/list` requests go to `onCall`,
+ * which answers only for what its manifest declares, and the answer goes
+ * back as the request's reply. The host says so at `ui/initialize`
+ * (`hostCapabilities.serverTools`, MCP Apps' own word). Without `onCall` they
+ * are refused like any request.
+ *
+ * `watchdog` (an app's frame, whose glue answers MCP's `ping`): the host pings
+ * a ready frame and stops one that stops answering (`FAILURE.unresponsive`),
+ * so the holder can put a line in its place. What it cannot do is stop a
+ * loop while it runs: Chromium and WebKit run a sandboxed srcdoc frame on
+ * the page's own thread (measured 2026-12-12: the host's timer ticked once
+ * in two seconds while a frame spun), so the tab freezes until the loop lets
+ * go, and the watchdog then closes the app so it cannot do it again. Only a
+ * frame on another site, in a process of its own, could be stopped mid-loop.
  *
  * Not the spec's sandbox proxy on a second origin: the frame has no origin
  * at all and can request nothing, which is stricter than the proxy asks for.
+ *
+ * `onSize(height)` is told the height a page says it needs
+ * (`ui/notifications/size-changed`), for a holder that lets the page set its
+ * own height (`PageView`); a holder that sizes the frame itself ignores it.
  *
  * `onFailure(code, detail)` is told when the page never says it is ready
  * (`FAILURE.timeout`) or reports an error of its own (`FAILURE.block`).
  * `detail` is the page's own words, clipped: data to record, never to obey.
  */
-export default function OwnBlock({ page, input, label, theme, className, style, onPick, onFailure }) {
+/** `<style>` with the fill colours as variables, from the host's accents. */
+function fillVariables({ primary, onPrimary }) {
+  const safe = (v) => (typeof v === "string" && /^[#a-zA-Z0-9(). ,%/-]+$/.test(v) ? v : "");
+  const vars = [["--duct-primary", safe(primary)], ["--duct-on-primary", safe(onPrimary)]].filter(([, v]) => v);
+  return vars.length ? `<style>:root{${vars.map(([k, v]) => `${k}:${v}`).join(";")}}</style>` : "";
+}
+
+export default function OwnBlock({ page, input, label, theme, className, style, onPick, onFailure, onSize, onCall, watchdog = false }) {
   const frame = useRef(null);
   // Counts handshakes, not a flag: a frame that reloads shakes hands again.
   const [ready, setReady] = useState(0);
@@ -41,10 +77,29 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
     return () => observer.disconnect();
   }, []);
-  const doc = useMemo(() => withFramePolicy(page), [page]);
+  // Duct's type, handed in as a data URL (lib/artifactHost.js `frameFont`):
+  // undefined while it is read, "" when it cannot be.
+  const [font, setFont] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => live && setFont((f) => (f === undefined ? "" : f)), FONT_WITHIN_MS);
+    frameFont().then((css) => live && setFont((f) => (f === undefined ? css : f)));
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, []);
   // A sandboxed frame has an opaque origin, so "*" is the only target that reaches it.
   const post = useCallback((message) => frame.current?.contentWindow?.postMessage({ jsonrpc: "2.0", ...message }, "*"), []);
   const accents = useMemo(() => ({ primary: theme?.primary, secondary: theme?.secondary }), [theme?.primary, theme?.secondary]);
+  // The orange fill and the colour of words on it, the same in light and
+  // dark, as variables any page can use before its first message arrives:
+  // ink on the fill measures 3.5:1 and fails, the on-colour 5.2:1.
+  const [fills, setFills] = useState("");
+  useEffect(() => setFills(fillVariables(readHost(accents).accents)), [accents]);
+  // An app's page links the kit's files on this origin (lib/reactApp.js);
+  // the policy allows exactly those, by address, and nothing else.
+  const doc = useMemo(() => withFramePolicy(page, (font || "") + fills, typeof window === "undefined" ? [] : kitSources(window.location.origin)), [page, font, fills]);
 
   // The page speaks first, the moment it loads, so the host has to be
   // listening before the frame exists. A frame in the server's markup loads
@@ -57,19 +112,46 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
   failed.current = onFailure;
   const picked = useRef(onPick);
   picked.current = onPick;
+  const sized = useRef(onSize);
+  sized.current = onSize;
+  const calls = useRef(onCall);
+  calls.current = onCall;
+  const canCall = Boolean(onCall);
+  // When the frame last answered a ping, or showed it was alive by speaking.
+  const heard = useRef(0);
   useLayoutEffect(() => {
     const onMessage = (e) => {
       if (e.source !== frame.current?.contentWindow) return;
       const m = e.data;
-      if (m?.jsonrpc !== "2.0" || typeof m.method !== "string") return;
+      if (m?.jsonrpc !== "2.0") return;
+      heard.current = Date.now();
+      if (typeof m.method !== "string") return;
       if (m.method === UI.initialize) {
         post({
           id: m.id,
-          result: { protocolVersion: APPS_PROTOCOL, hostInfo: { name: "Duct", version: "1" }, hostCapabilities: { logging: {} }, hostContext: readHost(accents).context },
+          result: {
+            protocolVersion: APPS_PROTOCOL,
+            hostInfo: { name: "Duct", version: "1" },
+            hostCapabilities: { logging: {}, ...(canCall ? { serverTools: {} } : {}) },
+            hostContext: readHost(accents).context,
+          },
         });
+      } else if ((m.method === "tools/call" || m.method === "tools/list") && m.id != null && calls.current) {
+        // An app's call: answered by the caller, which holds it to the
+        // manifest and the limits. Whatever it throws is a JSON-RPC error.
+        const id = m.id;
+        Promise.resolve()
+          .then(() => calls.current(m.method, m.params))
+          .then(
+            (result) => post({ id, result }),
+            (err) => post({ id, error: { code: typeof err?.code === "number" ? err.code : -32603, message: clipLog(err?.message || "The call failed", 120) } }),
+          );
       } else if (m.method === UI.initialized) {
         post({ method: UI.toolInput, params: { arguments: {} } });
         setReady((n) => n + 1);
+      } else if (m.method === UI.sizeChanged) {
+        const height = Number(m.params?.height);
+        if (Number.isFinite(height) && height > 0) sized.current?.(height);
       } else if (m.method === PICK) {
         picked.current?.(typeof m.params?.id === "string" ? m.params.id : null);
       } else if (m.method === LOG) {
@@ -83,7 +165,28 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [post, accents]);
+  }, [post, accents, canCall]);
+
+  // The watchdog: ping a ready frame, stop one that has gone quiet. A reply
+  // (or anything the frame says) counts; the frame is stopped by its holder
+  // unmounting it, which ends its document.
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    if (!watchdog || !ready || stopped) return undefined;
+    heard.current = Date.now();
+    let n = 0;
+    const timer = setInterval(() => {
+      if (Date.now() - heard.current > PING_WITHIN_MS) {
+        clearInterval(timer);
+        setStopped(true);
+        failed.current?.(FAILURE.unresponsive, "");
+        return;
+      }
+      n += 1;
+      post({ id: `ping-${n}`, method: "ping" });
+    }, PING_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [watchdog, ready, stopped, post]);
 
   const json = JSON.stringify(input);
   useEffect(() => {
@@ -93,16 +196,29 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     post({ method: UI.toolResult, params: { content: [], structuredContent: JSON.parse(json), _meta: { [META_THEME]: host.accents } } });
   }, [ready, json, themeTick, post, accents]);
 
+  const open = mounted && font !== undefined;
   useEffect(() => {
-    if (!mounted || ready) return undefined;
+    if (!open || ready) return undefined;
     const timer = setTimeout(() => failed.current?.(FAILURE.timeout, ""), READY_WITHIN_MS);
     return () => clearTimeout(timer);
-  }, [mounted, ready]);
+  }, [open, ready]);
 
   useEffect(() => () => post({ id: "teardown", method: UI.teardown, params: { reason: "unmounted" } }), [post]);
 
-  if (!mounted) return <div className={className} style={style} aria-hidden />;
+  if (!open || stopped) return <div className={className} style={style} aria-hidden />;
   return (
-    <iframe ref={frame} title={label} srcDoc={doc} sandbox="allow-scripts" className={cn("block w-full border-0 bg-transparent", className)} style={style} />
+    <iframe
+      ref={frame}
+      title={label}
+      srcDoc={doc}
+      sandbox="allow-scripts"
+      className={cn("block w-full border-0 bg-transparent", className)}
+      // A frame whose colour scheme differs from its page's gets an opaque
+      // canvas: in dark mode, white under a page that never set its own, and
+      // the page's light text on it (QA run, 2026-12-12). "light" is what a
+      // page that sets nothing has, so such a page stays transparent; one
+      // that follows the theme to dark gets a dark canvas, which also reads.
+      style={{ colorScheme: "light", ...style }}
+    />
   );
 }

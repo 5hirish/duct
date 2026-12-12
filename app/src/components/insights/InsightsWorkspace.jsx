@@ -53,6 +53,8 @@ import { PlanStatus } from "../../lib/contentEnums";
 import { pinPayload, pinThreads } from "../../lib/pins";
 import { answerOpeningStills, answerSlideRender, changePost, drawPostEvent, focusSlide } from "../../lib/postStream";
 import { boardMediaIds, boardPostIds, heldPlan } from "../../lib/canvasFrames";
+import { FILE_KIND } from "../../lib/filePreview";
+import { draftReady } from "../../lib/reportDraft";
 import { addMedia, loadAsset } from "../../lib/mediaAssets";
 import { getPost } from "../../lib/contentApi";
 import { Phase } from "../../lib/agentPhase";
@@ -236,6 +238,9 @@ export default function InsightsWorkspace({
         if (card.content_type === RUN_TYPE && card.artifact_id) {
           if (!boardRef.current || openedGroupRef.current !== null) setToOpen(card.artifact_id);
           setDocsRefresh((n) => n + 1);
+        } else if (card.kind === FILE_KIND && boardRef.current) {
+          // A table or picture the agent wrote: a frame of the board, as itself.
+          setDocsRefresh((n) => n + 1);
         }
         break;
       }
@@ -381,7 +386,8 @@ export default function InsightsWorkspace({
     listArtifacts({ projectId, agentType: AGENT_TYPE, conversationId: threadId })
       .then((rows) => {
         if (cancelled) return;
-        const list = Array.isArray(rows) ? rows : [];
+        // A file is the board's (lib/filePreview.js); the gallery holds briefs.
+        const list = (Array.isArray(rows) ? rows : []).filter((doc) => board || doc.kind !== FILE_KIND);
         setDocs(list);
         if (!board && !artifactId && list.length === 1 && openedGroupRef.current === null) {
           openGroup(list[0].id);
@@ -445,6 +451,8 @@ export default function InsightsWorkspace({
   // The canvas's board stands where the gallery does, and also while a brief
   // is being written and before anything is: it is the pane's home.
   const onBoard = board && openedGroup === null && !opening;
+  // A report being written is on the board from its verdict on.
+  const drafting = board && draftReady(agent.reportDraft);
   // The document's name and state. They belong to the pane header rather than
   // to a strip of its own: the strip under the tabs restated the version the
   // picker beside it already showed, and the document paid for both.
@@ -482,8 +490,14 @@ export default function InsightsWorkspace({
     });
   }, [sessionConversation, sessionNeedsYou, sessionWorking]);
 
+  // On the canvas a file they attach is kept for the board before the send
+  // returns (routes/agents.py, _files_to_board), so the list is read again.
   const sendMessage = (content) =>
-    agent.send(content, { artifact_format: loadPreferences().preferred_artifact_format });
+    agent.send(content, { artifact_format: loadPreferences().preferred_artifact_format }).then(() => {
+      if (board && Array.isArray(content) && content.some((block) => block?.type !== "text" || /^<attachment /.test(block.text || ""))) {
+        setDocsRefresh((n) => n + 1);
+      }
+    });
 
   const chat = (
     <AgentChat
@@ -556,6 +570,7 @@ export default function InsightsWorkspace({
           <CanvasBoard
             docs={docs}
             writing={writing}
+            draft={agent.reportDraft}
             loading={docsPending}
             pins={pins}
             onOpen={(doc) => openGroup(doc.id)}
@@ -563,6 +578,7 @@ export default function InsightsWorkspace({
             onOpenLive={() => setOpenedGroup(LIVE_GROUP)}
             plan={plan}
             sessionId={agentSessionId}
+            conversationId={sessionConversation || ""}
             onSendMessage={sendMessage}
             posts={posts}
             media={media}
@@ -605,7 +621,7 @@ export default function InsightsWorkspace({
       // anything to put on it.
       rightEmpty={
         board
-          ? !hasBrief && !loadingBrief && !plan && posts.length === 0 && media.length === 0 && docs.length === 0 && sources.length === 0
+          ? !hasBrief && !loadingBrief && !plan && !drafting && posts.length === 0 && media.length === 0 && docs.length === 0 && sources.length === 0
           : !hasBrief && !opening && !artifactId && docs.length === 0
       }
     />

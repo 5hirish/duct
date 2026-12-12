@@ -2,14 +2,14 @@
   "_comment": "Written by backend/tests/test_designed_reports.py (test_the_app_fixture_is_what_duct_builds): a report the agent designed, as stored. The app's validator must accept it.",
   "sections": [
     {
+      "id": "cost_per_trial",
+      "block": "Chart",
+      "title": "Cost per trial rose 42% in November"
+    },
+    {
       "id": "spend",
       "block": "KpiStrip",
       "title": "Google Ads, November"
-    },
-    {
-      "id": "cost_per_trial",
-      "block": "Chart",
-      "title": "Cost per trial, by week"
     },
     {
       "id": "campaigns",
@@ -41,7 +41,7 @@
   ],
   "meta": {
     "artifact_id": "duct/artifacts/runtime",
-    "artifact_version": "1.0.0",
+    "artifact_version": "1.1.0",
     "layout": {
       "version": "1.0",
       "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
@@ -51,8 +51,8 @@
           "component": "Column",
           "children": [
             "summary",
-            "spend",
             "cost_per_trial",
+            "spend",
             "campaigns",
             "next",
             "sources"
@@ -75,25 +75,20 @@
           }
         },
         {
-          "id": "spend",
-          "title": "Google Ads, November",
-          "component": "KpiStrip",
-          "items": {
-            "@path": "/spend/items"
-          },
-          "when": {
-            "@path": "/spend/items"
-          }
-        },
-        {
           "id": "cost_per_trial",
-          "title": "Cost per trial, by week",
+          "title": "Cost per trial rose 42% in November",
           "component": "Chart",
           "data": {
             "@path": "/cost_per_trial/points"
           },
           "unit": {
             "@path": "/cost_per_trial/unit"
+          },
+          "highlight": {
+            "@path": "/cost_per_trial/highlight"
+          },
+          "marks": {
+            "@path": "/cost_per_trial/marks"
           },
           "note": {
             "@path": "/cost_per_trial/note"
@@ -116,6 +111,17 @@
           },
           "when": {
             "@path": "/cost_per_trial/points"
+          }
+        },
+        {
+          "id": "spend",
+          "title": "Google Ads, November",
+          "component": "KpiStrip",
+          "items": {
+            "@path": "/spend/items"
+          },
+          "when": {
+            "@path": "/spend/items"
           }
         },
         {
@@ -161,7 +167,8 @@
           },
           "when": {
             "@path": "/next/items"
-          }
+          },
+          "fold": 3
         },
         {
           "id": "sources",
@@ -174,7 +181,8 @@
           },
           "method": {
             "@path": "/method_note"
-          }
+          },
+          "fold": true
         }
       ]
     },
@@ -243,26 +251,6 @@
           "type": "string",
           "maxLength": 1800
         },
-        "spend": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "required": [
-            "items"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "items": {
-              "type": "array",
-              "maxItems": 8,
-              "items": {
-                "$ref": "#/$defs/kpi"
-              },
-              "minItems": 1
-            }
-          }
-        },
         "cost_per_trial": {
           "type": [
             "object",
@@ -301,6 +289,33 @@
               },
               "minItems": 2
             },
+            "highlight": {
+              "type": "string",
+              "pattern": "^(last|\\d{4}-\\d{2}-\\d{2})$"
+            },
+            "marks": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "label"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                }
+              }
+            },
             "note": {
               "type": "string",
               "maxLength": 640
@@ -308,6 +323,26 @@
             "source": {
               "type": "string",
               "maxLength": 160
+            }
+          }
+        },
+        "spend": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/kpi"
+              },
+              "minItems": 1
             }
           }
         },
@@ -566,7 +601,8 @@
           "date": "2026-11-10",
           "value": 131
         }
-      ]
+      ],
+      "highlight": "last"
     },
     "campaigns": {
       "rows": [

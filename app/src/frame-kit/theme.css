@@ -1,0 +1,92 @@
+/* The theme every app frame's Tailwind is compiled against.
+ *
+ * scripts/build-frame-kit.mjs puts this after Tailwind's own theme and
+ * tw-animate-css, so an app's classes and the kit's shadcn components mean
+ * what they mean in Duct: `bg-primary` is the artifact's primary colour,
+ * `text-muted-foreground` the host's secondary text. The values come from the
+ * host at draw time, as the MCP Apps style variables the glue sets on :root
+ * (lib/artifactFormat.js `hostContext`) and Duct's two accents
+ * (`--duct-primary`, `--duct-on-primary`); a frame drawn with none of them
+ * still reads, on the fallbacks.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-control: var(--control);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: var(--color-background-primary, Canvas);
+  --foreground: var(--color-text-primary, CanvasText);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: var(--duct-primary, oklch(0.55 0.18 45));
+  --primary-foreground: var(--duct-on-primary, oklch(1 0 0));
+  --secondary: var(--color-background-secondary, color-mix(in oklch, CanvasText 5%, Canvas));
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: var(--color-text-secondary, color-mix(in oklch, CanvasText 65%, Canvas));
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--color-text-danger, oklch(0.52 0.22 27));
+  --destructive-foreground: oklch(1 0 0);
+  --success: var(--color-text-success, oklch(0.5 0.13 150));
+  --warning: var(--color-text-warning, oklch(0.55 0.13 78));
+  --info: var(--chart-3);
+  --border: var(--color-border-primary, color-mix(in oklch, CanvasText 14%, Canvas));
+  --input: var(--border);
+  /* The edge that says "you can type here": about 3:1, where a border is 1.3. */
+  --control: color-mix(in oklch, var(--foreground) 45%, var(--background));
+  --ring: var(--duct-brand, var(--primary));
+  --brand: var(--duct-brand, var(--primary));
+  /* CHART_COLORS: written by the build from app/src/app/styles (tokens.css, theme.css). */
+}
+
+/* Duct's screens size shadcn's controls for a pointer (a 36px button). In an
+ * app frame every press is a target of at least 44px (WCAG 2.5.8 as the
+ * accessibility skill sets it): a minimum, so a control drawn larger keeps
+ * its size. The first paid run on the kit stored "All" at 43×44 (2026-12-12). */
+@layer components {
+  [data-slot="button"], [data-slot="select-trigger"], [data-slot="tabs-trigger"], [data-slot="toggle"],
+  [data-slot="toggle-group-item"], [data-slot="dropdown-menu-item"], [data-slot="select-item"], [data-slot="accordion-trigger"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}

@@ -1,6 +1,6 @@
 """The judge's structured verdict and the scorecard we compute from it.
 
-``JudgeVerdict`` is what the Claude judge returns (validated structured output).
+``JudgeVerdict`` is what the judge returns (validated structured output).
 ``Scorecard`` is what WE compute from a verdict + the rubric — the weighted
 overall, the pass/fail decision, and the human-readable failure list. Keeping
 scoring deterministic on our side (rather than asking the model for a final
@@ -54,10 +54,16 @@ class Scorecard:
     dimension_scores: dict[str, int]
     failures: list[str]
     verdict: JudgeVerdict
+    #: The model that gave the verdict, and a note when it is the family of
+    #: the model that made the artifact (judges favour their own kind).
+    judged_by: str = ""
+    same_family: str = ""
 
     def as_dict(self) -> dict:
         return {
             "rubric": self.rubric_name,
+            "judged_by": self.judged_by,
+            "same_family": self.same_family,
             "overall": round(self.overall, 2),
             "passed": self.passed,
             "dimension_scores": self.dimension_scores,

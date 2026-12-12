@@ -213,7 +213,7 @@ const RULES = [
     re: /\brounded-(?:lg|xl|2xl|3xl|4xl)\b(?=[^"'`]*\bbg-card\b)(?=[^"'`]*\bborder\b)/g,
     // A burn-down, not an allowlist: the boxes that existed when the rule
     // arrived. Lower it when you replace one; it can never go up.
-    budget: 36,
+    budget: 34,
     allow: new Map(),
   },
   {
@@ -254,6 +254,7 @@ const RULES = [
       ["components/workspace/HighlightedCode.jsx", "lazy() in workspace/CodeBlock"],
       ["components/insight-blocks", "InsightBlock → InsightDashboard → the stored insight page, a chart surface"],
       ["app/preview", "the preview harness, dev only"],
+      ["frame-kit/charts.tsx", "bundled only into the app kit's charts file (scripts/build-frame-kit.mjs), which a frame loads when its app imports it; the app never imports it"],
     ]),
   },
   {

@@ -111,6 +111,7 @@ def test_legacy_create_all_install_is_adopted_and_upgraded(clean_env, tmp_path):
         conn.execute(sa.text("DROP TABLE mcp_tokens"))
         conn.execute(sa.text("DROP TABLE agent_schedules"))
         conn.execute(sa.text("DROP TABLE editor_videos"))
+        conn.execute(sa.text("DROP TABLE app_store_entries"))
         # An indexed column cannot be dropped on SQLite; the index goes first.
         conn.execute(sa.text("DROP INDEX uq_execution_change_sets_tool_call"))
         conn.execute(sa.text("ALTER TABLE execution_change_sets DROP COLUMN tool_call_id"))

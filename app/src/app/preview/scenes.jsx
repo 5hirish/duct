@@ -91,7 +91,10 @@ import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
 import { activitiesFromEvents, contextActivity, dataSourceRollup } from "@/lib/toolActivity";
-import { briefFile } from "@/lib/brief";
+import { briefFile, sniffFormat } from "@/lib/brief";
+import { FrameFormat, frameFormat } from "@/lib/canvasFrames";
+import { fileFrame } from "@/lib/filePreview";
+import { foldDraft } from "@/lib/reportDraft";
 import { saveText } from "@/lib/download";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
@@ -138,6 +141,13 @@ import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
 import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
 import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
+import DESIGNED_STORY from "@/lib/__fixtures__/designed-story.json";
+import PAGE_REPORT from "@/lib/__fixtures__/page-report.json";
+import REPORT_DRAFT from "@/lib/__fixtures__/report-draft.json";
+import REPORT_DRAFT_STORED from "@/lib/__fixtures__/report-draft-stored.json";
+import REACT_APP from "@/lib/__fixtures__/react-app.json";
+import BUDGET_APP from "@/lib/__fixtures__/budget-app.json";
+import { AppHostContext } from "@/components/artifacts/host/AppView";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
@@ -413,6 +423,136 @@ function DesignedReportScene({ schedule = null }) {
   );
 }
 
+// One stored document, as the insights pane draws it, at whatever height it
+// needs. The QA agent's camera (scripts/shots/board.mjs) hands the row in as
+// `window.__qaArtifact` before the page loads and photographs the whole of
+// it; opened by hand, the scene shows the designed-report fixture.
+//
+// The format is read the way the workspace reads a stored row
+// (InsightsWorkspace, "The stored MIME type is authoritative"). A report and
+// a Markdown brief take their own height, so one picture holds all of it. An
+// HTML brief is a sealed frame nothing out here can measure: the camera reads
+// its height through the browser and sets `--qa-height`.
+const QA_FIXTURE_ROW = { ...DESIGNED_ROW, version: 1, content_type: "application/vnd.duct.artifact-run+json", content: "" };
+
+// A designed report drawn whole, as the QA camera draws it, from a fixture
+// row: the story shape in sections, or the same report written as a page.
+const STORY_ROW = {
+  id: "6c1f5d1e-story", group_id: "6c1f5d1e-story-g", title: DESIGNED_STORY.run.title, version: 1, content: "",
+  content_type: "application/vnd.duct.artifact-run+json", meta: DESIGNED_STORY.meta, structured_json: DESIGNED_STORY.run,
+};
+const PAGE_ROW = { ...PAGE_REPORT.row, content: "" };
+const APP_ROW = { ...REACT_APP.row, content: "" };
+const BUDGET_ROW = { ...BUDGET_APP.row, content: "" };
+
+// The host an app calls, faked: this month's spend from `fetch_data`, and a
+// storage that keeps what the app saves while the scene is open, starting
+// with two scenarios. The real one is POST /api/user/apps/{id}/call.
+function useFakeAppHost() {
+  const [kept] = useState(() => new Map([["scenarios", [
+    { name: "Cut Performance Max", budgets: { "Brand search": 600, "Performance Max": 900, "Freelance tax tools": 640 }, total: 2140, expected: 176, saved: "2026-12-10T09:00:00Z" },
+    { name: "As November", budgets: { "Brand search": 312.4, "Performance Max": 1840, "Freelance tax tools": 640 }, total: 2792.4, expected: 167, saved: "2026-12-09T09:00:00Z" },
+  ]]]));
+  return useCallback(async (_artifact, { name, arguments: args }) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const answer = (structuredContent) => ({ content: [], structuredContent, isError: false });
+    if (name === "fetch_data") return answer({ status: "ok", entity_id: args.entity_id, totals: { spend: 1204.1, conversions: 71 } });
+    if (name === "storage" && args.op === "get") return answer({ key: args.key, value: kept.get(args.key) ?? null, found: kept.has(args.key) });
+    if (name === "storage" && args.op === "set") {
+      kept.set(args.key, args.value);
+      return answer({ key: args.key, saved: true });
+    }
+    return { content: [], structuredContent: { error: "not in this scene", code: "not_declared" }, isError: true };
+  }, [kept]);
+}
+
+// An app that reads the person's own OpenSEO (a vetted read-only MCP tool):
+// the first call is refused with needs_consent and AppView asks, outside the
+// frame; on Allow the call goes again and is answered.
+const CONSENT_SOURCE = `import { useTool } from "duct/host";
+export default function App({ data }) {
+  const volume = useTool("mcp/openseo/keyword_volume", { keyword: "budget app" });
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6">
+      <h1 className="text-2xl font-bold leading-tight">{data.verdict}</h1>
+      <p className="rounded-xl bg-muted px-4 py-3">
+        {volume.loading ? "Asking your OpenSEO…" : volume.error ? "Not read: " + volume.error : "People search for budget app " + volume.data.structured.volume + " times a month (from your OpenSEO)."}
+      </p>
+    </main>
+  );
+}
+`;
+const CONSENT_ROW = {
+  ...BUDGET_ROW,
+  id: "5b1f7e2a-consent",
+  meta: {
+    ...BUDGET_ROW.meta,
+    app: { entry: "App.jsx", files: { "App.jsx": CONSENT_SOURCE } },
+    manifest: { ...BUDGET_ROW.meta.manifest, capabilities: { tools: ["mcp/openseo/keyword_volume"] } },
+  },
+};
+
+function AppConsentScene() {
+  const [asked] = useState(() => ({ once: false }));
+  const send = useCallback(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (!asked.once) {
+      asked.once = true;
+      return { content: [], structuredContent: { code: "needs_consent", server: "openseo", error: "asks" }, isError: true };
+    }
+    return { content: [], structuredContent: { structured: { volume: 1300 } }, isError: false };
+  }, [asked]);
+  return (
+    <AppHostContext.Provider value={send}>
+      <StoredReportScene row={CONSENT_ROW} />
+    </AppHostContext.Provider>
+  );
+}
+
+function AppHostScene() {
+  const send = useFakeAppHost();
+  return (
+    <AppHostContext.Provider value={send}>
+      <StoredReportScene row={BUDGET_ROW} />
+    </AppHostContext.Provider>
+  );
+}
+
+function StoredReportScene({ row }) {
+  const brief = { title: row.title, version: row.version, format: "run", content: "", row };
+  return (
+    <div className="@container flex flex-col overflow-hidden rounded-xl border border-border">
+      <ArtifactPaneHeader pane="brief" onPane={() => {}} title={brief.title} status={`v${brief.version}`} />
+      <BriefPane brief={brief} projectId="preview" schedule={null} />
+    </div>
+  );
+}
+
+function qaBrief(row) {
+  const stored = frameFormat(row);
+  const content = row.content || "";
+  const format = stored === FrameFormat.RUN ? "run" : stored === FrameFormat.HTML ? "html" : sniffFormat(content);
+  return { title: row.title || "", version: row.version || 1, format, content: format === "run" ? "" : content, row };
+}
+
+function QaArtifactScene() {
+  // Read after mount: the server renders this frame too, and has no window.
+  const [row, setRow] = useState(null);
+  useEffect(() => setRow(window.__qaArtifact || QA_FIXTURE_ROW), []);
+  if (!row) return null;
+  const brief = qaBrief(row);
+  return (
+    <div data-qa-artifact={brief.format} className="@container flex flex-col overflow-hidden rounded-xl border border-border">
+      <ArtifactPaneHeader pane="brief" onPane={() => {}} title={brief.title} status={`v${brief.version}`} />
+      <div data-qa-document style={brief.format === "html" ? { height: "var(--qa-height, 44rem)" } : undefined}>
+        {/* `schedule={null}` is "none yet", so the bar a designed report
+            carries is drawn and nothing is asked of a server. */}
+        <BriefPane brief={brief} projectId="qa" schedule={null} />
+      </div>
+    </div>
+  );
+}
+
 // The canvas (/canvas): a session's documents as frames, its sessions as tabs.
 // Fixtures stand in for the three fetches: the document list, each frame's
 // bytes and the conversation list.
@@ -420,6 +560,30 @@ const CANVAS_DOCS = [
   { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
   { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
 ];
+// A report on the board while it is written: one canvas job's stream
+// (lib/__fixtures__/report-draft.json), folded as far as `upTo` draft frames,
+// and the row it is stored as once its repair lands.
+const DRAFT_EVENTS = REPORT_DRAFT.filter((e) => e.kind === "draft");
+const DRAFT_STORED_ROW = { ...REPORT_DRAFT_STORED.row, content: "" };
+const DRAFT_STORED_DOC = {
+  id: DRAFT_STORED_ROW.id, group_id: DRAFT_STORED_ROW.group_id, title: DRAFT_STORED_ROW.title, version: 1, has_content: false,
+  content_type: DRAFT_STORED_ROW.content_type, created_at: "2026-12-12T09:20:00Z",
+};
+const draftAt = (upTo) => DRAFT_EVENTS.slice(0, upTo).reduce(foldDraft, null);
+// An app being built: its run's figures have arrived, its files are on their way.
+const APP_DRAFT = foldDraft(null, {
+  activity_id: "app-1", status: "running", meta: { whole: false, draft: {
+    title: "Search terms to explore",
+    run: {
+      verdict: "Eighteen terms on page two: filter by how often they show",
+      window: { from: "2026-11-14", to: "2026-12-11" },
+      page_two: { terms: 18, impressions: 41200, clicks: 96 },
+      queries: Array.from({ length: 23 }, (_, i) => ({ query: `term ${i + 1}`, impressions: 900 + i * 37 })),
+    },
+    app: { entry: "App.jsx", files: { "App.jsx": "import { useState } from \"react\";\nexport default function App({ data }) {\n  const [band" } },
+  } },
+});
+
 const CANVAS_CONVERSATIONS = [
   { id: "cv-1", title: "When to stop Google Ads", status: "active", run_status: "running", last_active_at: "2026-12-05T09:12:00Z" },
   { id: "cv-2", title: "Why trials fell in November", status: "active", run_status: "paused", last_active_at: "2026-12-05T08:41:00Z" },
@@ -485,12 +649,57 @@ One that was deleted since, and one at an address Duct does not hold:
 
 async function loadCanvasFrame(doc) {
   if (doc.id === DESIGNED_ROW.id) return { format: "run", row: DESIGNED_ROW };
+  if (doc.id === DRAFT_STORED_ROW.id) return { format: "run", row: DRAFT_STORED_ROW };
   if (doc.id === MEDIA_ROW.id) return { format: "run", row: MEDIA_ROW };
   if (doc.id === "canvas-media-brief") return { format: "markdown", content: MEDIA_BRIEF };
   return { format: "markdown", content: BRIEF_MARKDOWN };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, planStatus = "", posts = [], media = [] }) {
+// Files on the board (lib/filePreview.js): what a person attached and what
+// the agent wrote, each a row of kind `file` whose bytes come from here.
+const fileDoc = (n, filename, content_type, size_bytes, created_at) => ({
+  id: `canvas-file-${n}`, group_id: `canvas-file-${n}-g`, kind: "file", title: filename, filename, content_type,
+  size_bytes, version: 1, has_content: true, created_at,
+});
+const CHANNELS = ["Google Ads", "Meta", "LinkedIn", "Newsletter", "Organic search"];
+const FILE_CSV = [
+  "date,campaign,channel,spend,clicks,signups",
+  ...Array.from({ length: 2400 }, (_, i) => {
+    const day = new Date(Date.UTC(2026, 10, 1) + (i % 30) * 864e5).toISOString().slice(0, 10);
+    const campaign = i % 7 === 0 ? '"Black Friday, early access"' : `Always-on ${1 + (i % 4)}`;
+    return [day, campaign, CHANNELS[i % 5], (12 + ((i * 37) % 400) + (i % 3) / 4).toFixed(2), 40 + ((i * 13) % 900), i % 11].join(",");
+  }),
+].join("\n");
+const FILE_JSON = JSON.stringify({
+  property: "acme.studio", window: { from: "2026-11-01", to: "2026-11-30" },
+  pages: [
+    { path: "/pricing", sessions: 4120, conversion_rate: 0.062, sources: { organic: 2210, paid: 1410, referral: 500 } },
+    { path: "/blog/launch-checklist", sessions: 2980, conversion_rate: 0.011, sources: { organic: 2770, paid: 0, referral: 210 } },
+    { path: "/", sessions: 8800, conversion_rate: 0.024, sources: { organic: 5100, paid: 2900, referral: 800 } },
+  ],
+  notes: null,
+}, null, 2);
+const FILE_DOCS = [
+  fileDoc(1, "november-spend.csv", "text/csv", FILE_CSV.length, "2026-12-12T09:00:00Z"),
+  fileDoc(2, "Q3 board pack.pdf", "application/pdf", 1337, "2026-12-12T09:01:00Z"),
+  fileDoc(3, "studio-morning.webp", "image/webp", 98304, "2026-12-12T09:02:00Z"),
+  fileDoc(4, "ga4-pages.json", "application/json", FILE_JSON.length, "2026-12-12T09:03:00Z"),
+  fileDoc(5, "Q4 forecast.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 2_457_600, "2026-12-12T09:04:00Z"),
+];
+
+async function loadFileFrame(doc) {
+  if (doc.kind !== "file") return loadCanvasFrame(doc);
+  const fetched = async (path, type) => new Blob([await (await fetch(path)).arrayBuffer()], { type });
+  const blob = {
+    "canvas-file-1": () => new Blob([FILE_CSV], { type: "text/csv" }),
+    "canvas-file-2": () => fetched("/art/preview-board-pack.pdf", "application/pdf"),
+    "canvas-file-3": () => fetched("/art/mosaic/otium.webp", "image/webp"),
+    "canvas-file-4": () => new Blob([FILE_JSON], { type: "application/json" }),
+  }[doc.id];
+  return { format: FrameFormat.FILE, file: await fileFrame(doc, blob ? await blob() : null) };
+}
+
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, loading = false, planStatus = "", posts = [], media = [], conversationId = "", tall = false, loadFrame = loadCanvasFrame }) {
   const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
@@ -500,13 +709,15 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, p
   }, []);
   const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
   return (
-    <div className="@container h-[46rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+    <div className={`@container overflow-hidden rounded-xl border border-border ${tall ? "h-[calc(100dvh-2rem)] min-h-[32rem]" : "h-[46rem]"}`}>
       <CanvasBoard
+        conversationId={conversationId}
         docs={docs}
         writing={writing}
+        draft={draft}
         loading={loading}
         pins={{ threads, onSend, onResolve, disabled: false }}
-        loadFrame={loadCanvasFrame}
+        loadFrame={loadFrame}
         onOpen={() => {}}
         plan={plan}
         sessionId="preview"
@@ -517,6 +728,20 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false, p
       />
     </div>
   );
+}
+
+/** The stream replayed: a frame lands at its verdict, the page grows, it is
+ *  refused and repaired, and the stored report takes its place. Starts again
+ *  a few seconds after it lands. */
+function CanvasDraftStreamScene() {
+  const [step, setStep] = useState(1);
+  const done = step > DRAFT_EVENTS.length;
+  useEffect(() => {
+    const timer = setTimeout(() => setStep((n) => (n > DRAFT_EVENTS.length ? 1 : n + 1)), done ? 4000 : 1400);
+    return () => clearTimeout(timer);
+  }, [step, done]);
+  const draft = draftAt(Math.min(step, DRAFT_EVENTS.length));
+  return <CanvasBoardScene docs={done ? [CANVAS_DOCS[1], DRAFT_STORED_DOC] : [CANVAS_DOCS[1]]} draft={draft} conversationId="preview-draft-stream" tall />;
 }
 
 function CanvasMediaScene() {
@@ -531,6 +756,26 @@ function CanvasMediaScene() {
           { ...CANVAS_DOCS[0], id: MEDIA_ROW.id, group_id: "canvas-media-report-g" },
           { ...CANVAS_DOCS[1], id: "canvas-media-brief", group_id: "canvas-media-brief-g", title: "A picture in a brief" },
         ]}
+      />
+    </AssetLoader.Provider>
+  );
+}
+
+/** The desk with five frames of four kinds: a report, a brief, a plan, a post
+ *  and a picture. Its layout is kept under a preview conversation, so a frame
+ *  moved here is where it was after a reload; "Arrange automatically" in the
+ *  Frames menu puts them back. */
+function CanvasDeskScene() {
+  const [media, setMedia] = useState([]);
+  useEffect(() => setMedia(CANVAS_MEDIA.slice(0, 1).map(fromHere)), []);
+  return (
+    <AssetLoader.Provider value={loadCanvasAsset}>
+      <CanvasBoardScene
+        tall
+        conversationId="preview-desk"
+        planStatus="proposed"
+        posts={[{ ...LINKEDIN_POST, status: "pending" }]}
+        media={media}
       />
     </AssetLoader.Provider>
   );
@@ -5261,11 +5506,67 @@ export const SCENES = [
     render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
   },
   {
+    id: "designed-report-story",
+    state: "a report of sections · story shape",
+    group: "InsightsWorkspace",
+    title: "A designed report in the story shape",
+    note: "The floor a model that cannot write a good page uses (issue 791): the verdict of 12 words set as the headline, a line whose event is marked and whose stretch after it is the one orange part, a ranking with one bar highlighted, findings and steps folded after three behind “See N more”, and what could not be checked folded behind its count. Signal tags are a word, a colour and a shape, the word in ink. Check: the fold button is 44pt tall below 56rem, and the old fixture above still draws every item (no fold in its layout).",
+    render: () => <StoredReportScene row={STORY_ROW} />,
+  },
+  {
+    id: "designed-report-page",
+    state: "a report written as a page",
+    group: "InsightsWorkspace",
+    title: "A report the agent wrote as a page",
+    note: "The default for a report (issue 791): a static artifact the agent wrote with the report and ui-ux skills, drawn in the own-block sandbox at the height the page reports, its colours from the host so it follows light and dark. Every figure on it comes from the run (Data tab), so a weekly refresh redraws the same page. Check: no inner scrollbar, no white canvas in dark, and a page that fails shows its verdict and one line instead of a blank box.",
+    render: () => <StoredReportScene row={PAGE_ROW} />,
+  },
+  {
+    id: "designed-report-app",
+    state: "an app the agent built",
+    group: "InsightsWorkspace",
+    title: "An app the agent built: a keyword explorer",
+    note: "When the person will explore rather than read one answer (issue 795): the agent wrote React source (App.jsx and Bars.jsx) and a run of Solo's 30 search terms; the app compiles it here with Sucrase and runs it in the own-block sandbox with the React runtime written into the page, so it loads nothing. Its state is its own: the band filter, the search box and the sort change the table and the chart together. Every figure is the run's (Data tab), so a weekly refresh redraws the same app. Check: DM Sans in the frame, light and dark from the host, 44pt controls, the table scrolls in its own box at 390, and a build that fails shows the verdict and one line.",
+    render: () => <StoredReportScene row={APP_ROW} />,
+  },
+  {
+    id: "designed-report-app-host",
+    state: "an app that calls its host: live numbers and saved scenarios",
+    group: "InsightsWorkspace",
+    title: "An app that reads live numbers and keeps its scenarios",
+    note: "A budget planner the agent could build: it declares fetch_data (campaign_performance) and storage in its manifest, so the line above it says what it uses, and it asks Duct for both through duct/host (MCP Apps tools/call over postMessage, held to the manifest and the limits by lib/appHost.js). Here the host is faked: this month's spend arrives after a moment, and two saved scenarios load from storage. Change a budget, name it and save: the list keeps it while the scene is open. Check: the Uses line, the live line filling in, Load and Delete with names, 44pt controls, 390 and dark.",
+    render: () => <AppHostScene />,
+  },
+  {
+    id: "designed-report-app-consent",
+    state: "an app asks to use the person's own MCP server",
+    group: "InsightsWorkspace",
+    title: "An app asks to use your own connection",
+    note: "An app that declares mcp/openseo/keyword_volume: its first call is refused with needs_consent, and the host (AppView), not the app, asks beside the frame. Allow sends the call again and the frame fills in; the line under Uses then says the connection is in use, with Stop. The yes is this person's, for this app, recorded and revocable (POST and DELETE /api/user/apps/{id}/grants); here it lives in memory. Check: the prompt is outside the frame, Allow and Not now are 44pt, the frame waits rather than failing.",
+    render: () => <AppConsentScene />,
+  },
+  {
+    id: "qa-artifact",
+    state: "the row the QA agent hands in · the designed-report fixture by hand",
+    group: "InsightsWorkspace",
+    title: "One document from a QA run, whole",
+    note: "What the QA agent photographs after a conversation (make qa, scripts/shots/board.mjs): each report and brief the run left, drawn by the pane's own header and BriefPane, so a report goes through StoredArtifactRun and ArtifactView, an HTML brief through the sealed frame and Markdown through MarkdownView. The camera sets window.__qaArtifact to the stored row and shoots 390, 820 and 1440 wide, and 1440 dark; here it shows the designed-report fixture. Unlike the pane in the app it has no height of its own: the document runs to its end so one picture holds it. No comment pins, which need a live session.",
+    render: () => <QaArtifactScene />,
+  },
+  {
+    id: "canvas-desk",
+    state: "five frames of four kinds, on the desk",
+    group: "Canvas",
+    title: "The canvas desk: pan, zoom and arrange a session's frames",
+    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds the report’s Comment toggle, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
+    render: () => <CanvasDeskScene />,
+  },
+  {
     id: "canvas-board",
-    state: "a report and a brief, one page",
+    state: "a report and a brief",
     group: "Canvas",
     title: "The canvas board: everything a session wrote",
-    note: "The right pane of /canvas. Each document the session wrote is a frame at reading size, newest first, with a row of chips to jump between them once there are two. A report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”. The corner control opens the workspace’s own document view: versions, download, the weekly refresh. Check: no frame scrolls inside the page except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
+    note: "The board with a report and a brief. On the desk a report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”, which opens it alone over the desk. The clock control opens the workspace’s own document view: versions, download, the weekly refresh. At 390 this is the phone's column: newest first, with a row of chips to jump between frames. Check: no frame scrolls inside except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
     render: () => <CanvasBoardScene />,
   },
   {
@@ -5273,15 +5574,47 @@ export const SCENES = [
     state: "a brief arriving",
     group: "Canvas",
     title: "The canvas while a brief is being written",
-    note: "The live brief is the first frame, marked “being written”, above the documents already stored. When its closing tag lands it becomes a stored frame in the same place.",
+    note: "The live brief is a frame marked “being written”, beside the documents already stored (above them in the phone column). When its closing tag lands it becomes a stored frame in the same place.",
     render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
+  },
+  {
+    id: "canvas-board-draft-page",
+    state: "a report being written as a page",
+    group: "Canvas",
+    title: "The canvas while a report is written",
+    note: "BuildReport's arguments as they stream (lib/reportDraft.js): the frame lands once the title and verdict exist, the verdict in the report's headline style, then the page as far as it is written, static (no script runs until it is stored), in a frame that allows none. Check: the frame is a run's width, nothing in it moves while the page grows, and the status line is one line.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(1)} draft={draftAt(4)} conversationId="preview-draft-page" />,
+  },
+  {
+    id: "canvas-board-draft-app",
+    state: "an app being built, its figures arrived",
+    group: "Canvas",
+    title: "The canvas while an app is built",
+    note: "An app's frame shows the figures its run holds so far (a number at the top or one level in, a list's row count) over the shape of its first screen. Its source is compiled once stored, never half-written. Check: the figures wrap to two columns in a narrow frame, and the skeleton keeps the stored app's opening height.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(1)} draft={APP_DRAFT} conversationId="preview-draft-app" />,
+  },
+  {
+    id: "canvas-board-draft-fixing",
+    state: "a report refused, being fixed",
+    group: "Canvas",
+    title: "The canvas while a refused report is fixed",
+    note: "BuildReport refused the page: the frame keeps what it showed and says, in one line, how many lines the agent is fixing. The repair's edits are applied to the same frame once they are whole.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(1)} draft={draftAt(7)} conversationId="preview-draft-fixing" />,
+  },
+  {
+    id: "canvas-board-draft-stream",
+    state: "a report streamed, refused, repaired and stored, on a loop",
+    group: "Canvas",
+    title: "A report forming on the canvas, start to finish",
+    note: "The fixture stream replayed, a frame every 1.4 s: the frame lands at its verdict, the page grows, it is refused (Fixing 2 lines), repaired, and the stored report takes its place on the desk. Check: the stored report lands where the draft stood.",
+    render: () => <CanvasDraftStreamScene />,
   },
   {
     id: "canvas-board-plan",
     state: "a plan waiting for an answer, above a report and a brief",
     group: "Canvas",
     title: "The canvas with a content plan on it",
-    note: "The content planner skill's plan, in Content Studio's own plan pane: Accept, Modify and Reject sit under its name, and nothing is saved until Accept. It is first whatever else the session wrote, because it waits on the person, and the board scrolls to it when it lands. Accept and Reject fail here (no backend), which shows the error line. Check: the bar is whole at 390px, the days scroll inside the frame, and the next frame is reachable under it.",
+    note: "The content planner skill's plan, in Content Studio's own plan pane: Accept, Modify and Reject sit under its name, and nothing is saved until Accept. It is first whatever else the session wrote, because it waits on the person, and the desk brings it into view when it lands. Accept and Reject fail here (no backend), which shows the error line. Check: the bar is whole at 390px, the days scroll inside the frame, and the next frame is reachable under it.",
     render: () => <CanvasBoardScene planStatus="proposed" />,
   },
   {
@@ -5289,7 +5622,7 @@ export const SCENES = [
     state: "a LinkedIn post and a carousel mid-build, above a report",
     group: "Canvas",
     title: "The canvas with posts on it",
-    note: "What the post writer and visuals skills put up, in Content Studio's own post pane: Save keeps the draft, Publish opens the same dialog, and the words are edited in place. Newest first, under a plan when there is one. Check: the header's buttons are whole at 390px, the post scrolls inside its frame, and the next frame is reachable under it.",
+    note: "What the post writer and visuals skills put up, in Content Studio's own post pane: Save keeps the draft, Publish opens the same dialog, and the words are edited in place. On the desk they follow the plan in the order they were written; in the phone column, newest first under it. Check: the header's buttons are whole at 390px, the post scrolls inside its frame, and the next frame is reachable under it.",
     render: () => (
       <CanvasBoardScene
         docs={CANVAS_DOCS.slice(0, 1)}
@@ -5302,15 +5635,23 @@ export const SCENES = [
     state: "a picture and a clip, then both inside a report, then one in a brief",
     group: "Canvas",
     title: "The canvas with pictures and clips on it",
-    note: "What the visuals skill makes for no post: each stands on the board under its name, two side by side where there is room. Below, the same two in a report (the Media section) and one in a Markdown brief. Everything names a picture by its id, so a deleted one says so and a picture at an outside address is a link, never drawn. Check: a tall clip stops at a screen's height, the download control is reachable at 390px, and a picture opens full screen from the board and the report.",
+    note: "What the visuals skill makes for no post: each stands on the desk under its name (two side by side in the phone column). Below, the same two in a report (the Media section) and one in a Markdown brief. Everything names a picture by its id, so a deleted one says so and a picture at an outside address is a link, never drawn. Check: a tall clip stops at a screen's height, the download control is reachable at 390px, and a picture opens full screen from the board and the report.",
     render: () => <CanvasMediaScene />,
+  },
+  {
+    id: "canvas-board-files",
+    state: "a CSV, a PDF, a picture, JSON and a spreadsheet nothing draws",
+    group: "Canvas",
+    title: "The canvas with files on it, each shown as itself",
+    note: "A file the person attaches to a canvas message, or a table or picture the agent writes, is a frame of its own (kind file, lib/filePreview.js), with no report around it. A CSV is a table: the header stays put, a column of numbers is right-aligned and sorts by value, a quoted comma stays in its cell, and the first 1,000 of 2,400 rows are drawn with the count said. A PDF is the browser’s own viewer from a blob (a card where the window has none). A picture is an <img>, JSON folds, and a spreadsheet is a card with its size and a download. Comment pins land on a row of the table or on a file as a whole; the title bar downloads it. Check: the header row stays on top while the table scrolls, numbers line up on the right at 390, and the PDF shows in WebKit.",
+    render: () => <CanvasBoardScene docs={FILE_DOCS} loadFrame={loadFileFrame} conversationId="preview-files" tall />,
   },
   {
     id: "canvas-board-empty",
     state: "nothing written yet",
     group: "Canvas",
     title: "The canvas before the session writes anything",
-    note: "No button, on purpose: what fills the board is the agent writing something, and the composer that asks for it is beside it. The copy says what will land here and the one thing to do with it.",
+    note: "No button, on purpose: what fills the desk is the agent making something, and the composer that asks for it is beside it. The copy, from the desk design, says what to tell Duct, what will land here and the one thing to do with it.",
     render: () => <CanvasBoardScene docs={[]} />,
   },
   {

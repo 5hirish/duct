@@ -144,6 +144,7 @@ log_cli_format = "%(asctime)s  %(name)-35s  %(levelname)-7s  %(message)s"
 log_cli_date_format = "%H:%M:%S"
 markers = [
     "live: live end-to-end tests requiring API keys (ANTHROPIC_API_KEY + DATABASE_URL).",
+    "qa(scenario, target='api', budget=None, behaves='', agent_model=''): a paid QA-agent scenario (tests/eval/qa/pytest_qa.py); implies live, run with -m qa.",
 ]
 # `live` tests spend real money (model calls, image generation) and hit real
 # third-party accounts. Deselect them by default so neither CI nor a developer

@@ -207,21 +207,19 @@ def render_insights() -> str:
         "catalog is not in it: what a project can reach rides in its opening turn, below.\n\n"
         + fenced(system),
     ))
-    # The canvas agent (/canvas): the chat's prompt with a name of its own and
-    # what it knows about the board, shown as what changes.
+    # The canvas agent (/canvas): the same runner and thread, with
+    # instructions of its own (agents/insights/prompts/canvas.py).
     canvas = build_insights_system_prompt(
         can_execute=True, can_build_reports=True, can_spawn=True,
-        sized=True, deferred=(TOOLSET_CHANGES, TOOLSET_HELPERS), canvas=True,
+        sized=True, deferred=(TOOLSET_CHANGES,), canvas=True,
         web=True, can_search=True, skills=tuple(builtin_skills()),
     )
     out.append(section(
         f"System prompt, the canvas agent · ~{approx_tokens(canvas):,} tokens",
-        "The same chat opened on `/canvas`, on the same thread. What differs: who it says "
-        "it is, that an analysis ends in a frame on the board, the report tools mounted "
-        "from the start, the open web, and the skills it can load.\n\n"
-        + fenced("\n".join(unified_diff(
-            system.splitlines(), canvas.splitlines(), "a chat", "the canvas agent", lineterm="", n=1,
-        ))),
+        "The chat's runner, tools and thread on `/canvas`, with instructions of its own: one "
+        "way of working for an answer, a job or a project, and a section only for what is "
+        "mounted. Shown with a project: the report tool, helpers, the open web and every skill.\n\n"
+        + fenced(canvas),
     ))
     for name, rules, opens in (
         (CONTENT_PLANNER, planning_rules(), "The brand, the last plan and the numbers come from its first tool, open_plan."),
@@ -236,6 +234,19 @@ def render_insights() -> str:
             f"(`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. {opens}\n\n"
             + fenced(words),
         ))
+    # A second call, never part of the agent's own prompt: what reads a job
+    # the canvas agent finished, and what the agent is sent when it fails.
+    from agents.core import answer_check
+
+    note = answer_check.revision_note({"traced": "(one line for each criterion that failed)"})
+    out.append(section(
+        f"The answer check, for a job the canvas agent finished · ~{approx_tokens(answer_check.GRADER_PROMPT):,} tokens",
+        "A turn in which the canvas agent stated a goal is read once more before it ends, by a call "
+        "of its own on the verifier's model (`backend/agents/core/answer_check.py`). The grader's "
+        "instructions:\n\n" + fenced(answer_check.GRADER_PROMPT)
+        + "\n\nWhen a criterion fails the agent is sent this once, as Duct's note and never as the "
+        "person's message:\n\n" + fenced(note),
+    ))
     # The unattended brief: the prompt as it was before the lookup lane, to
     # the byte. Nobody to ask, every connector's catalog, and every tool
     # mounted with its section, since nothing waits on its first answer.
@@ -270,12 +281,23 @@ def render_insights() -> str:
     # (agents/insights/spawn_tools.py); each helper gets the prompt below.
     from agents.insights.prompts.autonomous import SPAWN_CAPABILITY
     from agents.insights.spawn import helper_prompt
-    from agents.insights.spawn_tools import SPAWN_DESCRIPTION
+    from agents.insights.spawn_tools import (
+        BACKGROUND_NOTE,
+        SPAWN_DESCRIPTION,
+        STEER_DESCRIPTION,
+        STOP_DESCRIPTION,
+        WAIT_DESCRIPTION,
+    )
 
     out.append(section(
         f"Helpers addition · ~{approx_tokens(SPAWN_CAPABILITY):,} tokens",
         fenced(SPAWN_CAPABILITY)
         + "\n\nThe Spawn tool's description:\n\n" + fenced(SPAWN_DESCRIPTION)
+        # The canvas agent may also start one in the background and manage it.
+        + "\n\nOn the canvas Spawn's description goes on:\n\n" + fenced(BACKGROUND_NOTE.strip())
+        + "\n\nand three tools manage a helper started that way. WaitForHelpers:\n\n" + fenced(WAIT_DESCRIPTION)
+        + "\n\nSteerHelper:\n\n" + fenced(STEER_DESCRIPTION)
+        + "\n\nStopHelper:\n\n" + fenced(STOP_DESCRIPTION)
         + "\n\nA helper's system prompt (read_data, edit_report):\n\n"
         + fenced(helper_prompt(["read_data", "edit_report"], "r-1")),
     ))

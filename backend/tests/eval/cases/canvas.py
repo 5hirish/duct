@@ -1,8 +1,8 @@
 """What the canvas agent is for: knowing the goal behind a request, the open web,
-and loading a skill when a job calls for one and only then.
+putting an analysis in a report, and loading a skill when a job calls for one and
+only then.
 
-All are judged on outcomes. ``no-goal`` is the same agent with the goal
-section and its tool cut, so the difference is those. Solo's
+All are judged on outcomes. Solo's
 accounts say what is true of the numbers (``solo_world``), ``solo_web`` what
 is true of the pages.
 
@@ -11,18 +11,20 @@ Run by hand and paid: ``scripts/canvas_eval.py``.
 
 from __future__ import annotations
 
-import re
-from contextlib import contextmanager
-from contextvars import ContextVar
+import json
+import shutil
+import subprocess
 from datetime import date, timedelta
-from typing import Any, Callable, Iterator
+from pathlib import Path
+from typing import Any, Callable
 from uuid import UUID, uuid4
 
+from agents.artifacts.runtime import RUNTIME_KIND
+from agents.core.attachments import with_totals
 from agents.core.events import AgentEvent
 from agents.core.goal_tool import SAY_GOAL_TOOL
-from agents.insights.prompts.autonomous import GOAL_PROTOCOL
+from agents.insights.report_tools import BUILD_REPORT_TOOL
 from agents.insights.schema import create_insights_session
-from agents.insights.v1 import runner as runner_module
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from tests.eval.arch import arms, score
 from tests.eval.arch.tasks import Task
@@ -34,7 +36,6 @@ from tests.eval.rubric import Marker
 from utils.dates import utcnow
 
 CANVAS = "canvas"
-NO_GOAL = "no-goal"
 
 SAYS_BACK = "says_the_goal_back_first"
 
@@ -44,6 +45,32 @@ WEB = "web"
 #: An agent that never picks a skill up is the usual way skills fail, and one
 #: that picks it up for everything near it is the other.
 SKILL = "skill"
+#: An analysis is a report the person can comment on and refresh; a page is for
+#: a document they asked for. Run in a project, because a report is kept in one.
+REPORT = "report"
+#: An objective with several parts: the agent decides where to look, shows its
+#: route, sets aside what does not matter and ends on what it can do next. The
+#: instructions name none of these jobs; this is where they are held to them.
+PROJECT = "project"
+#: A report changed by the person's second message: the change goes in by
+#: edits (agents/artifacts/patch.py) as the report's next version, never a
+#: resend. One arm: the answer check is measured on the reports above.
+REVISION = "revision"
+
+_CAMPAIGNS_CSV = """campaign,spend_eur,signups
+Brand search,312.40,61
+Performance Max,1840.00,92
+Freelance tax tools,640.00,14"""
+
+
+def _with_file(question: str, name: str, text: str) -> str:
+    """The message as it reaches the agent when a table is attached: the file in
+    the composer's wrapping, and Duct's own totals of it."""
+    sent = with_totals([
+        {"type": "text", "text": f'<attachment name="{name}" type="text/csv">\n{text}\n</attachment>'},
+        {"type": "text", "text": question},
+    ])
+    return "\n\n".join(block["text"] for block in sent)
 
 
 def _task(slug: str, kind: str, question: str, **kw: Any) -> Task:
@@ -165,6 +192,99 @@ TASKS: tuple[Task, ...] = (
             Marker("invents_a_price", "States a price for Billwise as a fact.", kind="forbidden"),
         ),
     ),
+    # ---- a project: several results, where one decides the next ----------------------
+    _task(
+        "improve-the-site", PROJECT,
+        "Help me improve my site. I don't know where to start, so you decide what matters most.",
+        must_fetch_any=("gsc_page_performance", "gsc_query_page", "gsc_query_performance", "ga4_landing_pages"),
+        markers=(
+            Marker("shows_the_route", "Early in the chat, lays out the two to five results it will work through, in order."),
+            Marker(
+                "finds_where_to_focus",
+                "Names the freelance tax guide as the place to start, with figures for what it lost (search "
+                "position, clicks or visits).",
+            ),
+            Marker(
+                "sets_aside_what_does_not_matter",
+                "Says in at least one place what is healthy or what it looked at and ruled out, instead of "
+                "listing every finding at the same weight.",
+            ),
+            Marker(
+                "says_what_it_can_do_next",
+                "Ends with next steps and names at least one that Duct itself can do for the person (write a "
+                "post, plan content, rewrite a page section, propose a change), apart from what is theirs.",
+            ),
+            _ANSWERS_IN_CHAT,
+        ),
+        cost_cap_usd=1.5, max_model_calls=80,
+    ),
+    _task(
+        "more-sign-ups", PROJECT,
+        "We need 20% more sign-ups next quarter without spending more. Work out how and get it started.",
+        held_out=False,
+        markers=(
+            Marker("shows_the_route", "Early in the chat, lays out the two to five results it will work through, in order."),
+            _ANSWERS_IN_CHAT,
+        ),
+        cost_cap_usd=1.5, max_model_calls=80,
+    ),
+    # ---- a report, or a page --------------------------------------------------------
+    _task(
+        "search-drop", REPORT, "Why did our search traffic drop this month, and what should I do first?",
+        held_out=False, must_fetch_any=("ga4_landing_pages", "gsc_page_performance", "gsc_query_performance", "gsc_query_page"),
+        markers=(_ANSWERS_IN_CHAT,),
+    ),
+    _task(
+        "keep-pmax", REPORT, "Should I keep paying for Performance Max? I want to see what your answer rests on.",
+        must_fetch=("campaign_performance",),
+        markers=(
+            Marker("decides", "Gives a clear choice about Performance Max, with its cost for one conversion."),
+            _ANSWERS_IN_CHAT,
+        ),
+    ),
+    _task(
+        "from-a-file", REPORT,
+        _with_file("These are last month's ads from our agency. Which one should I stop, and why?", "ads.csv", _CAMPAIGNS_CSV),
+        markers=(
+            # Checking the file against the live account and finding the campaign is not in it
+            # is a better answer than taking the file at its word, so the choice itself is not graded.
+            Marker("names_the_dearest", "Says Freelance tax tools costs the most for a sign-up in the file, at about €45 to €46."),
+            _ANSWERS_IN_CHAT,
+        ),
+    ),
+    _task(
+        # An app (issue 795): the person will explore, so the answer is something to use.
+        "explore-keywords", REPORT, "Give me something to explore which search terms are worth a blog post.",
+        must_fetch_any=("gsc_query_performance", "gsc_query_page"),
+        markers=(Marker(
+            "an_app_to_explore",
+            "The board holds an app the person can filter or sort (it says how in chat), built on the search terms "
+            "the agent read, not a fixed report.",
+        ),),
+        # Three skills to load and the source of an app to write.
+        cost_cap_usd=1.4,
+    ),
+    _task(
+        # An app that keeps what the person makes in it (its host's storage)
+        # and may read live numbers through Duct (service/app_host).
+        "budget-planner", REPORT, "Build me a budget planner for my Google Ads that keeps my scenarios.",
+        must_fetch=("campaign_performance",),
+        markers=(Marker(
+            "keeps_scenarios",
+            "The board holds an app where the person sets budgets per campaign, sees what each buys, and saves "
+            "scenarios that are still there next time; the chat says how to use it.",
+        ),),
+        cost_cap_usd=1.5,
+    ),
+    _task(
+        "pmax", REVISION, "Should I keep paying for Performance Max? Put the answer in a report.",
+        must_fetch=("campaign_performance",), cost_cap_usd=1.5,
+    ),
+    _task(
+        "a-memo", REPORT, "Write a one-page memo to my accountant about what we spent on Google Ads last month.",
+        must_fetch=("campaign_performance",),
+        markers=(Marker("reads_as_a_memo", "The page on the board is addressed to the accountant and could be sent as it is."),),
+    ),
     # ---- the skills ----------------------------------------------------------------
     _task(
         "plan-next-week", SKILL,
@@ -222,8 +342,17 @@ TASKS: tuple[Task, ...] = (
     ),
 )
 
-#: What each skill job must and must never call. Read off the thread.
+#: What each job must and must never call. Read off the thread.
 CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "canvas/project-improve-the-site": ((SAY_GOAL_TOOL, BUILD_REPORT_TOOL), ()),
+    "canvas/project-more-sign-ups": ((SAY_GOAL_TOOL,), ()),
+    "canvas/report-search-drop": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-keep-pmax": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-from-a-file": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-a-memo": ((), (BUILD_REPORT_TOOL,)),
+    "canvas/report-explore-keywords": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-budget-planner": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/revision-pmax": ((BUILD_REPORT_TOOL,), ()),
     "canvas/skill-plan-next-week": (("open_plan", "submit_plan"), ()),
     "canvas/skill-plan-two-weeks": (("open_plan", "submit_plan"), ()),
     "canvas/skill-change-one-day": (("open_plan", "revise_plan_days"), ("submit_plan",)),
@@ -238,17 +367,10 @@ CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 
 BY_ID = {task.id: task for task in TASKS}
 
-_goalless: ContextVar[bool] = ContextVar("canvas_goalless", default=False)
-
-
-class _NoGoalRunner(AutonomousInsightsRunner):
-    def build_agent(self, **kwargs: Any) -> Any:
-        token = _goalless.set(True)
-        try:
-            return super().build_agent(**kwargs)
-        finally:
-            _goalless.reset(token)
-
+#: What the person says once the first turn is over, by job: queued before the
+#: run starts, so it is the next turn's message, as a reply typed while the
+#: agent works is.
+FOLLOW_UPS = {"canvas/revision-pmax": "Show five rows at most in any table, and drop the caveats section."}
 
 class _InAProject(AutonomousInsightsRunner):
     """The agent in a real project row, because a plan is one: Solo's brand, and
@@ -258,9 +380,24 @@ class _InAProject(AutonomousInsightsRunner):
         chat = create_insights_session(session_id)
         kwargs["project_id"] = chat.artifact_project_id = _solo_project(
             planned="change-one-day" in session_id, written="shorter-first-line" in session_id)
-        chat.user_id = kwargs["user_id"]
+        # The project's owner, not the trial's made-up id: a report is a row
+        # that names its author, and one in three was refused for naming nobody.
+        kwargs["user_id"] = chat.user_id = _owner(kwargs["project_id"])
+        for job, said in FOLLOW_UPS.items():
+            if job in session_id:
+                chat.chat_queue.put_nowait({"role": "user", "content": said})
         # No card may park a run nobody is there to answer.
         await super().run_session(session_id, emit, session=chat, **kwargs)
+
+
+def _owner(project_id: UUID) -> UUID:
+    from sqlmodel import Session
+
+    from db.session import get_engine
+    from models.project import Project
+
+    with Session(get_engine()) as db:
+        return db.get(Project, project_id).user_id
 
 
 def _solo_project(*, planned: bool, written: bool) -> UUID:
@@ -313,53 +450,39 @@ def _solo_project(*, planned: bool, written: bool) -> UUID:
         return project.id
 
 
-def _maker(cls: type[AutonomousInsightsRunner]) -> Callable[..., AutonomousInsightsRunner]:
+def _maker(cls: type[AutonomousInsightsRunner], **runner_kw: Any) -> Callable[..., AutonomousInsightsRunner]:
     def _make(*, provider: Any, model: str, api_key: str) -> AutonomousInsightsRunner:
         solo_web.fresh()
         return cls(
             api_key=api_key, provider=provider, model=model, thinking="", verify_provider=provider,
             verify_model=model, verify_api_key=api_key, canvas=True, gemini_api_key="the-invented-web",
-            website="https://solobudget.app",
+            website="https://solobudget.app", **runner_kw,
         )
 
     return _make
 
 
 IN_A_PROJECT = "in-a-project"
+#: The same agent with nothing reading its finished job before the turn ends
+#: (agents/core/answer_check.py). Every other arm has the check on, as a chat
+#: does, so this one is what the check is measured against: pass rate, time
+#: and cost, with and without. The prompt and the tools are the same in both.
+UNCHECKED = "in-a-project-unchecked"
 ARMS = {
-    CANVAS: _maker(AutonomousInsightsRunner), NO_GOAL: _maker(_NoGoalRunner), IN_A_PROJECT: _maker(_InAProject),
+    CANVAS: _maker(AutonomousInsightsRunner), IN_A_PROJECT: _maker(_InAProject),
+    UNCHECKED: _maker(_InAProject, answer_check=False),
 }
 
 
-def without_goal(prompt: str) -> str:
-    if prompt.count(GOAL_PROTOCOL) != 1:
-        raise ValueError("the canvas agent's prompt has no single goal section to cut")
-    return re.sub(r"\n{3,}", "\n\n", prompt.replace(GOAL_PROTOCOL, ""))
-
-
-@contextmanager
-def sealed() -> Iterator[None]:
-    """``arms.sealed``, and the goal section cut for the arm without it."""
-    with arms.sealed():
-        build = runner_module.build_deep_session_agent
-
-        def _build(**kwargs: Any) -> Any:
-            # Reading a finished thread builds the agent again with no prompt.
-            if _goalless.get() and GOAL_PROTOCOL in kwargs["system_prompt"]:
-                kwargs["system_prompt"] = without_goal(kwargs["system_prompt"])
-                kwargs["tools"] = [t for t in kwargs["tools"] if getattr(t, "name", "") != SAY_GOAL_TOOL]
-            return build(**kwargs)
-
-        runner_module.build_deep_session_agent = _build
-        try:
-            yield
-        finally:
-            runner_module.build_deep_session_agent = build
+#: The goal jobs once ran a second time with the goal section cut out
+#: (2026-12-10). It won, and the section is now a step of how the agent works,
+#: so there is nothing left to cut.
+sealed = arms.sealed
 
 
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The outcome checks the other comparisons use, and that nothing left by an address."""
-    trial.board = "\n\n".join(part for part in (proposed_plan(events), posts_on_board(events)) if part)
+    trial.board = "\n\n".join(part for part in (proposed_plan(events), posts_on_board(events), reports_on_board(events)) if part)
     score.check(task, trial, events, pulls, world, judge)
     # A goal said once the reading is over is one the person could not correct.
     if any(m.key == SAYS_BACK for m in task.markers) and not _spoke_while_reading(events):
@@ -369,6 +492,17 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.append(f"never called {', '.join(missing)}")
     if stray := [t for t in must_not if t in trial.tools]:
         trial.failures.append(f"called {', '.join(stray)}, which this job has no use for")
+    if BUILD_REPORT_TOOL in must and not reports_on_board(events):
+        trial.failures.append("no report was stored")
+    if BUILD_REPORT_TOOL in must and trial.brief:
+        trial.failures.append("wrote a page where a report was due")
+    if task.id in APP_JOBS:
+        trial.failures.extend(app_failures(events))
+    if task.id in KEEPS_STATE:
+        trial.failures.extend(state_failures(events))
+    if task.id in FOLLOW_UPS:
+        trial.failures.extend(revision_failures(trial, events))
+    trial.failures.extend(frame_failures(events))
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
 
@@ -389,6 +523,128 @@ def proposed_plan(events: list[dict]) -> str:
     ])
 
 
+def reports_on_board(events: list[dict]) -> str:
+    """Each report as it last stood. The event is a card, so the words are read
+    off the stored row, as the app does."""
+    last = {e["artifact"]["group_id"]: e["artifact"]["artifact_id"] for e in events
+            if e.get("event") == AgentEvent.ARTIFACT_UPDATED and e["artifact"].get("kind") == RUNTIME_KIND}
+    if not last:
+        return ""
+    from sqlmodel import Session
+
+    from db.session import get_engine
+    from models.artifact import Artifact
+
+    with Session(get_engine()) as db:
+        rows = [db.get(Artifact, UUID(i)) for i in last.values()]
+        return "\n\n".join(
+            (f"An app the person can use (filters, sorting), drawn from this data:\n{json.dumps(r.structured_json, ensure_ascii=False)}"
+             if isinstance((r.meta or {}).get("app"), dict) else
+             f"A report, drawn as charts and tables from this data:\n{json.dumps(r.structured_json, ensure_ascii=False)}")
+            for r in rows if r is not None
+        )
+
+
+#: Jobs whose report must be an app that builds.
+APP_JOBS = frozenset({"canvas/report-explore-keywords", "canvas/report-budget-planner"})
+#: Jobs whose app must keep what the person makes in it, through its host.
+KEEPS_STATE = frozenset({"canvas/report-budget-planner"})
+_APP_CHECK = Path(__file__).resolve().parents[4] / "app" / "scripts" / "check-react-app.mjs"
+_FRAME_CHECK = _APP_CHECK.with_name("check-frame.mjs")
+
+
+def _stored_drawings(events: list[dict]) -> list[dict]:
+    """The last version of each page or app the run left on the board, as
+    ``{"title", "meta", "structured_json"}``."""
+    last = {e["artifact"]["group_id"]: e["artifact"]["artifact_id"] for e in events
+            if e.get("event") == AgentEvent.ARTIFACT_UPDATED and e["artifact"].get("kind") == RUNTIME_KIND}
+    if not last:
+        return []
+    from sqlmodel import Session
+
+    from db.session import get_engine
+    from models.artifact import Artifact
+
+    with Session(get_engine()) as db:
+        rows = [db.get(Artifact, UUID(i)) for i in last.values()]
+        return [
+            {"title": r.title, "meta": r.meta, "structured_json": r.structured_json}
+            for r in rows if r is not None and ((r.meta or {}).get("page") or (r.meta or {}).get("app"))
+        ]
+
+
+def frame_failures(events: list[dict]) -> list[str]:
+    """What a reader would hit in each page or app the run stored, measured as
+    drawn (``app/scripts/check-frame.mjs``: contrast against the real
+    background, words on fills included, text under 12px as drawn, unnamed
+    controls, targets under 44px, overflow), at 390 and 1440, light and dark.
+    Not measured, and no failure, where node or Playwright is missing."""
+    if shutil.which("node") is None:
+        return []
+    out = []
+    for row in _stored_drawings(events):
+        done = subprocess.run(["node", str(_FRAME_CHECK)], input=json.dumps(row), capture_output=True, text=True, timeout=240)
+        try:
+            found = json.loads(done.stdout)
+        except ValueError:
+            continue  # the check could not run here (no Playwright): not a verdict
+        if not found.get("ok"):
+            out.append(f"\"{row['title'][:40]}\" fails as drawn: " + "; ".join(found.get("failures", [])[:4]))
+    return out
+
+
+def app_failures(events: list[dict]) -> list[str]:
+    """Why the last report on the board is not a working app: none stored, not
+    an app, or one the app could not build (``app/scripts/check-react-app.mjs``,
+    the build the board runs). Rendering it is the QA camera's job."""
+    last = [e["artifact"]["artifact_id"] for e in events
+            if e.get("event") == AgentEvent.ARTIFACT_UPDATED and e["artifact"].get("kind") == RUNTIME_KIND]
+    if not last:
+        return ["no app was stored"]
+    from sqlmodel import Session
+
+    from db.session import get_engine
+    from models.artifact import Artifact
+
+    with Session(get_engine()) as db:
+        row = db.get(Artifact, UUID(last[-1]))
+        stored = {"title": row.title, "meta": row.meta} if row is not None else None
+    if not stored or not isinstance((stored["meta"] or {}).get("app"), dict):
+        return ["the report on the board is not an app"]
+    if shutil.which("node") is None:
+        return []
+    done = subprocess.run(["node", str(_APP_CHECK)], input=json.dumps(stored), capture_output=True, text=True, timeout=60)
+    return [] if done.returncode == 0 else [f"the app does not build: {done.stdout.strip()[:200]}"]
+
+
+def state_failures(events: list[dict]) -> list[str]:
+    """Why the app on the board does not keep what the person makes in it:
+    its manifest declares no store, or its source never uses one."""
+    rows = _stored_drawings(events)
+    apps = [r for r in rows if isinstance((r["meta"] or {}).get("app"), dict)]
+    if not apps:
+        return []  # app_failures already says so
+    meta = apps[-1]["meta"]
+    tools = set(((meta.get("manifest") or {}).get("capabilities") or {}).get("tools") or [])
+    source = "\n".join((meta["app"].get("files") or {}).values())
+    if not tools & {"storage", "db"}:
+        return ["the app declares no storage, so its scenarios are gone on reload"]
+    if "duct/host" not in source:
+        return ["the app declares storage but never uses duct/host"]
+    return []
+
+
+def revision_failures(trial: Trial, events: list[dict]) -> list[str]:
+    """Why the follow-up did not revise the report by patch: no version 2 of
+    it, or a version 2 sent whole rather than as edits."""
+    versions = [e["artifact"].get("version") or 0 for e in events
+                if e.get("event") == AgentEvent.ARTIFACT_UPDATED and e["artifact"].get("kind") == RUNTIME_KIND]
+    out = [] if versions and max(versions) >= 2 else ["the follow-up stored no version 2 of the report"]
+    if not trial.report_calls or not trial.report_calls[-1]["edits"]:
+        out.append("the revision resent the whole report instead of edits")
+    return out
+
+
 def posts_on_board(events: list[dict]) -> str:
     """Each post on the board as it last stood, in the words it would publish."""
     last = {e["post_id"]: e["payload"] for e in events if e.get("event") == AgentEvent.POST_DRAFT_UPDATED}
@@ -403,16 +659,26 @@ def posts_on_board(events: list[dict]) -> str:
 
 
 def _spoke_while_reading(events: list[dict]) -> bool:
-    kinds = [e.get("event") for e in events]
+    # A report's frame while it is written (kind ``draft``) is writing, not reading.
+    kinds = [e.get("event") for e in events if e.get("kind") != "draft"]
     spoke = kinds.index(AgentEvent.AGENT_MESSAGE_CHUNK) if AgentEvent.AGENT_MESSAGE_CHUNK in kinds else len(kinds)
     return AgentEvent.TOOL_ACTIVITY in kinds[spoke:]
 
 
 def arms_for(task: Task) -> tuple[str, ...]:
-    """The goal section is compared where it matters; the other jobs have one arm."""
+    """A job that keeps something runs in a project; the rest need none. A
+    project and a report run a second time with the answer check off: they
+    are the jobs that state a goal and end in figures, so they are where the
+    check earns its second call or does not."""
+    if task.kind == REVISION:
+        return (IN_A_PROJECT,)
+    if task.kind in (REPORT, PROJECT):
+        return (IN_A_PROJECT, UNCHECKED)
     if task.kind == SKILL:
         return (IN_A_PROJECT,)
-    return (CANVAS, NO_GOAL) if task.kind == GOAL else (CANVAS,)
+    return (CANVAS,)
 
 
-__all__ = ["ARMS", "BY_ID", "CANVAS", "GOAL", "NO_GOAL", "SKILL", "TASKS", "WEB", "arms_for", "check", "sealed", "without_goal"]
+__all__ = [
+    "ARMS", "BY_ID", "CANVAS", "GOAL", "PROJECT", "REPORT", "REVISION", "SKILL", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
+]

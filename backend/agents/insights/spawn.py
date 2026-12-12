@@ -26,13 +26,21 @@ prompt:
   session first spawns, so it survives an idle timeout, a reload and a
   reopened thread without a second record to drift. The parent keeps its own
   run limits.
+* **A helper in the background is still the lead's to manage.** Started with
+  ``background``, a helper runs while the lead works, and the lead can look
+  (``WaitForHelpers``), redirect (``SteerHelper``) and stop (``StopHelper``).
+  Before 2026-12-11 Spawn only ever blocked: the lead saw nothing until every
+  helper had finished, so it could not drop the rest once one answer settled
+  the question. Nothing outlives its owner: a helper still running when the
+  turn ends, or when the chat closes, is stopped by code (``Roster``).
 
 Framework-free; the LangChain half is ``agents/insights/spawn_tools.py``.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import asyncio
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
@@ -43,7 +51,15 @@ SPAWN_TOOL = "Spawn"
 # stays free of the binder's imports; tests/test_spawn.py holds them equal.
 BUILD_REPORT_TOOL = "BuildReport"
 
+WAIT_TOOL = "WaitForHelpers"
+STEER_TOOL = "SteerHelper"
+STOP_TOOL = "StopHelper"
+
 MAX_PARALLEL = 4
+#: How long one WaitForHelpers call may hold the lead: under the idle limits
+#: a provider puts on a stream, and short enough to look again.
+MAX_WAIT_SECONDS = 240
+DEFAULT_WAIT_SECONDS = 120
 #: The plan's default (docs/engineering/2026-12-05-canvas-plan.md): covers the
 #: estimated 40-cent question with room, and stops a fan-out on a dear model.
 COST_CAP_USD = 1.00
@@ -142,10 +158,94 @@ def helper_prompt(capabilities: list[str], report: str = "") -> str:
     if report:
         lines += [
             "",
-            f"The one report you may revise is {report}. Pass the whole report to BuildReport each "
-            "time; it is stored as that report's next version, and only that report.",
+            f"The one report you may revise is {report}. Revise it with BuildReport, by edits when "
+            "only parts change; it is stored as that report's next version, and only that report.",
         ]
     return "\n".join(lines)
+
+
+class HelperStatus(StrEnum):
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+    STOPPED = "stopped"
+
+
+@dataclass
+class HelperRun:
+    """One helper started in the background, from start to its report."""
+
+    id: str
+    name: str
+    #: The Spawn call that started it: the id of its row in the transcript.
+    call_id: str
+    task: Any = None
+    #: What the lead sent it mid-run (SteerHelper), read at its next step.
+    notes: Any = None
+    #: Filled as it works: steps taken, the last thing it did, what it cost.
+    facts: dict = field(default_factory=dict)
+    status: HelperStatus = HelperStatus.RUNNING
+    report: str = ""
+    #: Whether the lead has been handed the report. It is handed over once.
+    collected: bool = False
+
+    def line(self) -> dict[str, Any]:
+        """What the lead is told about it: never the report, which is long."""
+        return {
+            "helper": self.id, "name": self.name, "status": str(self.status),
+            "steps": int(self.facts.get("tool_calls") or 0), "last": str(self.facts.get("last") or ""),
+        }
+
+
+class Roster:
+    """The helpers one chat has in the background. One per session, so it
+    outlives a rebuilt agent and a helper started in one turn can still be
+    answered for in the next."""
+
+    def __init__(self) -> None:
+        self._runs: dict[str, HelperRun] = {}
+
+    def add(self, name: str, call_id: str) -> HelperRun:
+        run = HelperRun(id=f"h{len(self._runs) + 1}", name=name.strip(), call_id=call_id, notes=asyncio.Queue())
+        self._runs[run.id] = run
+        return run
+
+    def get(self, helper: str) -> HelperRun | None:
+        return self._runs.get((helper or "").strip())
+
+    def running(self) -> list[HelperRun]:
+        return [r for r in self._runs.values() if r.status == HelperStatus.RUNNING]
+
+    def uncollected(self) -> list[HelperRun]:
+        """Running, or finished with a report nobody has read."""
+        return [r for r in self._runs.values() if r.status == HelperStatus.RUNNING or not r.collected]
+
+    def pick(self, helpers: list[str] | None) -> tuple[list[HelperRun], list[str]]:
+        """The runs these ids name (all not yet collected, for none), and the ids that name nothing."""
+        if not helpers:
+            return self.uncollected(), []
+        found = [self._runs[h.strip()] for h in helpers if h.strip() in self._runs]
+        return found, [h for h in helpers if h.strip() not in self._runs]
+
+    async def wait(self, runs: list[HelperRun], *, first: bool, seconds: float) -> None:
+        """Until one (``first``) or all of ``runs`` have finished, or ``seconds`` pass."""
+        pending = [r.task for r in runs if r.status == HelperStatus.RUNNING and r.task is not None and not r.task.done()]
+        seconds = max(0.0, min(float(seconds), MAX_WAIT_SECONDS))
+        if pending and seconds:
+            await asyncio.wait(pending, timeout=seconds, return_when=asyncio.FIRST_COMPLETED if first else asyncio.ALL_COMPLETED)
+
+    def stop(self, run: HelperRun, why: str) -> bool:
+        """Stop a running helper. False when it had already finished."""
+        if run.status != HelperStatus.RUNNING:
+            return False
+        run.status = HelperStatus.STOPPED
+        run.report = f"Stopped before it finished: {why.strip() or 'no longer needed'}."
+        if run.task is not None and not run.task.done():
+            run.task.cancel()
+        return True
+
+    def stop_all(self, why: str) -> list[HelperRun]:
+        return [run for run in self.running() if self.stop(run, why)]
 
 
 @dataclass
@@ -172,12 +272,20 @@ __all__ = [
     "BUILD_REPORT_TOOL",
     "CAPABILITY_TOOLS",
     "COST_CAP_USD",
+    "DEFAULT_WAIT_SECONDS",
     "HELPER_SCOPE",
     "MAX_ANSWER_CHARS",
     "MAX_PARALLEL",
+    "MAX_WAIT_SECONDS",
     "SPAWN_TOOL",
+    "STEER_TOOL",
+    "STOP_TOOL",
+    "WAIT_TOOL",
     "Budget",
     "Capability",
+    "HelperRun",
+    "HelperStatus",
+    "Roster",
     "capability_lines",
     "check_request",
     "helper_prompt",

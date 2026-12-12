@@ -1,6 +1,6 @@
 # Engineering
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-11
+**Author:** Shirish Kadam · **Updated:** 2026-12-12
 
 How Duct is built, by what you want to do. References are kept current;
 dated records are frozen on the day they were written (the rule is in
@@ -13,7 +13,10 @@ dated records are frozen on the day they were written (the rule is in
 | Add an agent, or change a prompt, tool, model default, middleware or pin: each rule, what enforces it, the open gaps | [Building and changing agents](agent-engineering.md) |
 | Understand the harness seam: the six agent ports and the event stream the app reads. The code is the source of truth; this explains the shape | [Agent ports and the event contract](agent-ports-and-events.md) |
 | Test an agent whose output is subjective: the LLM-as-judge harness, the eval gate on agent PRs, judge biases and their mitigations | [Agent output QA](agent-evaluation.md) |
+| Know what we measure an agent by and which public benchmarks we aim for | [The agent scorecard](agent-scorecard.md) |
 | Have an agent play a customer, talk to one of Duct's agents and judge the run: reasoning, facts, looks, safety, cost | [The QA agent](qa-agent.md), by hand |
+| Know how the QA agent's reviewers judge a run, the pictures of the board included, and when to believe them | [How the QA agent judges](qa-agent-review.md) |
+| Wire the QA agent into pytest, a coding agent (MCP) or the web app, and check its judges against a person | [The QA core](qa-core.md) |
 | Decide between one agent with skills and a lead with specialists, on the same jobs and by a rule set in advance | [One agent, or a team of specialists](one-agent-or-specialists.md), by hand and paid |
 | Read what every agent is told: its system prompt and a sample turn | [Agent prompts](agent-prompts.md), **generated** by `make dump-prompts`. CI fails a prompt change that skips it |
 | See which harnesses we read for answers (Codex, OpenCode, pi), the revision last read and the findings pinned to `file:line` | [Agent harnesses we learn from](agent-harness-references.md) |

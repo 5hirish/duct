@@ -15,7 +15,14 @@ elsewhere needs only those three lines:
 
 * ``title``: what a person calls it;
 * ``publisher``: who stands behind it. ``Duct`` for every one here;
-* ``include_tools``: the tools it works with, by name, a space between.
+* ``include_tools``: the tools it works with, by name, a space between;
+* ``loads`` (optional): skills that come with it in the same LoadTools call,
+  a space between. A type of artifact (``report``) brings the craft every
+  page is held to (``ui-ux``, ``readability``, ``accessibility``), because a
+  sentence asking the model to load them too was read only after the first
+  load, cost a second round trip, and was sometimes skipped (2026-12-12);
+* ``listed`` (optional, ``no``): left out of the prompt's list. A craft skill
+  is never the job, only how a job's page is made; it still loads by name.
 
 **A skill carries words, never authority.** ``include_tools`` picks from what
 the runner already built for this chat (``agents/insights/v1/runner.py``); a
@@ -42,6 +49,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from agents.core.frontmatter import parse_frontmatter
 
@@ -52,6 +60,16 @@ PUBLISHER_DUCT = "Duct"
 CONTENT_PLANNER = "content-planner"
 POST_WRITER = "post-writer"
 VISUALS = "visuals"
+#: The page artifacts: a type each, and the craft both load beside it.
+REPORT = "report"
+DASHBOARD = "dashboard"
+DOCUMENT = "document"
+UI_UX = "ui-ux"
+READABILITY = "readability"
+#: An app the person uses (a keyword explorer): React source and its run.
+APP = "app"
+#: WCAG 2.2 AA as checks: contrast, names, keyboard, targets, reflow.
+ACCESSIBILITY = "accessibility"
 
 
 @dataclass(frozen=True)
@@ -62,6 +80,8 @@ class Skill:
     publisher: str
     tools: tuple[str, ...]
     body: str               # the steps, read when it is loaded
+    loads: tuple[str, ...] = ()   # skills that come with it
+    listed: bool = True           # named in the prompt's list
 
 
 def load_skill(path: Path) -> Skill:
@@ -79,13 +99,41 @@ def load_skill(path: Path) -> Skill:
     return Skill(
         name=str(facts["name"]), title=str(facts["title"]), description=str(facts["description"]),
         publisher=str(facts["publisher"]), tools=tuple(str(facts["include_tools"]).split()), body=body.strip(),
+        loads=tuple(str(facts.get("loads") or "").split()),
+        listed=str(facts.get("listed", "yes")).strip().lower() not in ("no", "false"),
     )
+
+
+def with_companions(names: Any, skills: dict[str, Skill] | None = None) -> list[str]:
+    """``names`` and every skill they bring, in order, each once: what one
+    LoadTools call loads. Follows ``loads`` all the way down (``report``
+    brings ``ui-ux``, which brings ``accessibility``); a name that is not a
+    skill is kept as it is, for the caller to answer."""
+    shelf = builtin_skills() if skills is None else skills
+    out: list[str] = []
+    todo = list(names or ())
+    while todo:
+        name = todo.pop(0)
+        if name in out:
+            continue
+        out.append(name)
+        todo.extend(shelf[name].loads if name in shelf else ())
+    return out
 
 
 @lru_cache(maxsize=1)
 def builtin_skills() -> dict[str, Skill]:
     """Every skill Duct ships, by name, in name order."""
     return {skill.name: skill for skill in map(load_skill, sorted(SKILL_DIR.glob(f"*/{SKILL_FILE}")))}
+
+
+def skill_reference(name: str, file: str) -> str:
+    """A reference file beside a skill's ``SKILL.md``, read with it: the app
+    skill's ``kit.md``, which app/scripts/build-frame-kit.mjs writes from the
+    kit's own components. Its generated-file comment is for people, not the
+    model, so it is left out."""
+    text = (SKILL_DIR / name / file).read_text(encoding="utf-8")
+    return "\n".join(line for line in text.splitlines() if not line.startswith("<!--")).strip()
 
 
 def skill_guidance(skill: Skill, *rules: str) -> str:
@@ -107,7 +155,7 @@ def skills_index(names: tuple[str, ...]) -> str:
 
     Fixed strings only, as ``agents.core.prompts.toolset_index``: which skills
     a chat has is a handful of cached prefixes, never one per project."""
-    listed = [skill for name, skill in builtin_skills().items() if name in names]
+    listed = [skill for name, skill in builtin_skills().items() if name in names and skill.listed]
     if not listed:
         return ""
     return "\n".join([
@@ -117,15 +165,14 @@ def skills_index(names: tuple[str, ...]) -> str:
         "tools for it. Settle what the person is after first, then read this list before "
         "the first step of the work. If a line covers the job, load that skill with "
         "**LoadTools**, by its name, and work by it, not from memory; its tools come "
-        "with it. If none does, work as you would: most questions need no skill. Load "
-        "one at a time, for the part of the job it covers. If one you are working by is "
-        "no longer above in the chat, load it again before you go on.",
+        "with it. If none does, work as you would: most questions need no skill. If one "
+        "you are working by is no longer above in the chat, load it again before you go on.",
         "",
         *(f"- `{skill.name}`: {skill.description}" for skill in listed),
     ])
 
 
 __all__ = [
-    "CONTENT_PLANNER", "POST_WRITER", "PUBLISHER_DUCT", "VISUALS", "Skill", "builtin_skills", "load_skill",
-    "skill_guidance", "skills_index",
+    "ACCESSIBILITY", "APP", "CONTENT_PLANNER", "DASHBOARD", "DOCUMENT", "POST_WRITER", "PUBLISHER_DUCT", "READABILITY", "REPORT", "UI_UX", "VISUALS", "Skill", "builtin_skills", "load_skill",
+    "skill_guidance", "skill_reference", "skills_index", "with_companions",
 ]

@@ -70,6 +70,7 @@ from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
+from agents.core.answer_check import is_check_note
 from agents.core.checkpoint import get_checkpointer
 from agents.core.decisions import NEWS_WAKE, WAKE_FOR_DECISION, take_decision_notice
 from agents.core.deferred_tools import LOAD_TOOLS
@@ -79,7 +80,9 @@ from agents.core.errors import ErrorCode, classify_error, error_payload, is_retr
 from agents.core.events import AgentEvent, AgentStep, StepStatus, run_context
 from agents.core.tool_calls import executing_tool_call
 from agents.core.lc import (
+    AnswerCheckMiddleware,
     PortableHistoryMiddleware,
+    RefusalMiddleware,
     ReportedRetryMiddleware,
     SeenImagePruneMiddleware,
     TOOL_RESULT_IMAGE_PROVIDERS,
@@ -463,11 +466,21 @@ def tool_error_message(exc: Exception, request: Any) -> str:
     do not retry the same call. Never `str(exc)` whole: `safe_excerpt` drops
     URLs and key-shaped tokens.
     """
-    name = ""
+    name, args = "", {}
     try:
         name = request.tool_call["name"]
+        args = request.tool_call.get("args") or {}
     except (AttributeError, KeyError, TypeError):
         pass
+    if classify_error(exc) is ErrorCode.REFUSED:
+        # A sub-agent whose model declined (``RefusalMiddleware``). It did no
+        # work, which is not what "failed" says, and sending the same task
+        # again gets the same answer.
+        who = f"The {args.get(TASK_SUBAGENT_ARG)} sub-agent's model" if name == TASK_TOOL else f"The model behind {name or 'the tool'}"
+        return (
+            f"{who} declined this task and did none of it. Do that part yourself or reword the task, "
+            "and if it stays undone say so plainly; do not send the same task again."
+        )
     return (
         f"{name or 'The tool'} failed ({type(exc).__name__}): {safe_excerpt(exc)}. "
         "Say what you could not do and carry on; do not retry the same call."
@@ -598,6 +611,26 @@ def tool_sources_middleware(tools: Iterable[str], receive: Callable[[list[tuple[
     return _ToolSources(frozenset(str(t) for t in tools), receive)
 
 
+def answer_check_middleware(
+    llm: Any,
+    limits: RunLimits,
+    *,
+    on_verdict: Callable[[dict], None] | None = None,
+    log_prefix: str = "agent",
+) -> Any:
+    """Grade a finished job once before its turn ends, on ``llm``, and send the
+    agent back once when something fails (``agents/core/answer_check.py``).
+
+    Inert until a turn states a goal with ``SayGoal``, so the runner that
+    mounts that tool is the one this is for: the canvas agent. Any failure of
+    the grader leaves the answer as it is. ``on_verdict`` hears counts only:
+    how many criteria failed, which, and whether the job went back.
+    """
+    return AnswerCheckMiddleware(
+        llm, run_limit=limits.model_calls_per_run, on_verdict=on_verdict, log_prefix=log_prefix,
+    )
+
+
 def _heard(messages: list[Any]) -> list[tuple[str, str]]:
     subagents = {
         call.get("id"): str((call.get("args") or {}).get(TASK_SUBAGENT_ARG) or TASK_TOOL)
@@ -605,6 +638,10 @@ def _heard(messages: list[Any]) -> list[tuple[str, str]]:
     }
     heard = []
     for m in messages:
+        if is_check_note(m):
+            # Duct's own note on a finished job (agents/core/answer_check.py):
+            # a user message to the provider, and nothing anybody said.
+            continue
         if isinstance(m, HumanMessage):
             # A compacted thread opens with the model's own summary, filed as a
             # human message: nothing in it is the person's word for it.
@@ -648,6 +685,7 @@ def build_helper_agent(
     limits: RunLimits,
     identity: str = "",
     provider: Provider | None = None,
+    steer: Any = None,
 ) -> Any:
     """A helper the model asked for at run time (``Spawn``,
     ``agents/insights/spawn.py``): its own instructions, only the tools its
@@ -658,12 +696,20 @@ def build_helper_agent(
     graph of its own. No thread and no checkpointer: a helper's run is one
     bounded loop inside one tool call, and it never pauses, because no tool
     it can be given pauses (``tests/test_spawn.py``).
+
+    ``steer`` is anything with a ``steer_queue``: what the lead sends a
+    background helper mid-run, handed over before its next model call the way
+    a person's own mid-turn message is.
     """
     return create_agent(
         model=llm,
         tools=tools,
         system_prompt=system_prompt,
-        middleware=subagent_middleware(limits, identity=identity, provider=provider),
+        middleware=[
+            *([SteerMiddleware(steer)] if steer is not None else []),
+            # Spawn reads a helper's refusal off its reply (spawn_tools.py).
+            *subagent_middleware(limits, identity=identity, provider=provider, raise_on_refusal=False),
+        ],
     )
 
 
@@ -684,6 +730,7 @@ def subagent_middleware(
     identity: str = "",
     provider: Provider | None = None,
     sees_images: bool = False,
+    raise_on_refusal: bool = True,
 ) -> list[Any]:
     """What every sub-agent mounts beside deepagents' own stack.
 
@@ -698,6 +745,11 @@ def subagent_middleware(
     review's ``see_opening``) handles them as the loop does. Without it, on a
     vision model outside Anthropic the stills stayed inside a tool message,
     which OpenAI's chat API refuses, and every later call re-sent them.
+
+    ``raise_on_refusal``: a sub-agent whose model declines raises, and the
+    parent's ``task`` call comes back saying so (``tool_error_message``); it
+    used to come back empty. Off for a helper, whose binder reads the refusal
+    off the reply itself.
     """
     return [
         *_image_middleware(sees_images, provider),
@@ -705,6 +757,7 @@ def subagent_middleware(
         tool_error_middleware(),
         ModelCallLimitMiddleware(run_limit=limits.model_calls_per_run, exit_behavior="end"),
         ToolCallLimitMiddleware(run_limit=limits.tool_calls_per_run, exit_behavior="continue"),
+        *([RefusalMiddleware()] if raise_on_refusal else []),
         ReportedRetryMiddleware(identity=identity, provider=provider),
     ]
 
@@ -765,6 +818,10 @@ def session_middleware(
             ToolCallLimitMiddleware(tool_name=name, run_limit=cap, exit_behavior="continue")
             for name, cap in limits.per_tool_run_limits
         ),
+        # A model that declined fails the turn with a code of its own, where
+        # it used to end on an empty bubble. Outside the fallback and the
+        # retry, so neither sends a refused request again.
+        RefusalMiddleware(),
         # Last of the guards, so it sits closest to the model call and the
         # limits above still count a fallback attempt as the call it is.
         *([ClassifiedFallbackMiddleware(*fallbacks)] if fallbacks else []),
@@ -890,6 +947,8 @@ class DeepSession:
       re-primes a conversation that predates the checkpoint.
     * ``rebuild(next_run)`` — the runner's agent built again on another model,
       for a person who moved the composer's dials (``agents/core/dials.py``).
+    * ``drafts`` — a ``ToolDrafts`` (``lc.py``) that sees a tool's arguments
+      while they are written; ``None`` for every run nobody watches.
     """
 
     def __init__(
@@ -912,8 +971,10 @@ class DeepSession:
         after_turn: Callable[[Pauses], Awaitable[Pauses]] | None = None,
         on_resume: Callable[[Any], Awaitable[None]] | None = None,
         rebuild: Callable[[NextRun], Awaitable[Rebuilt]] | None = None,
+        drafts: Any = None,
     ) -> None:
         self.agent = agent
+        self._drafts = drafts
         self._rebuild = rebuild
         self.session = session
         self.emit = emit
@@ -958,6 +1019,7 @@ class DeepSession:
             on_tool_use=self._on_tool_use,
             on_tool_result=self._on_tool_result,
             on_pause=self._on_pause,
+            drafts=self._drafts,
         )
 
     async def _on_pause(self, pauses: Pauses) -> None:
@@ -1242,6 +1304,7 @@ __all__ = [
     "TASK_TOOL",
     "DeepSession",
     "RunLimits",
+    "answer_check_middleware",
     "build_deep_session_agent",
     "build_helper_agent",
     "fallback_chain",

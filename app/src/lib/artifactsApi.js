@@ -65,3 +65,11 @@ export async function downloadArtifact(artifact) {
   const res = await authedFetch(`/api/user/artifacts/${artifact.id}/download`);
   saveBlob(await res.blob(), artifact.filename || "artifact");
 }
+
+/** A stored file's bytes as a Blob of its own type (a file on the canvas's
+ *  board, lib/filePreview.js). The type is the row's, never sniffed. */
+export async function getArtifactBlob(artifact) {
+  const res = await authedFetch(`/api/user/artifacts/${artifact.id}/content`);
+  const bytes = await res.arrayBuffer();
+  return new Blob([bytes], { type: artifact.content_type || "application/octet-stream" });
+}

@@ -1,6 +1,6 @@
 # Data model
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-11
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-12
 
 Every table the backend owns, what it records, and which one answers a given
 question. The models in [`backend/models/`](../../backend/models/) are the
@@ -68,6 +68,7 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 | `activity_logs` | see above. The project's audit trail: change-set transitions, GTM publishes, artifact versions, a scheduled post its scheduler failed to publish (whose reason the post's card reads back). Not a mirror of tool calls |
 | `agent_contexts` | per project and agent, a JSON blob of working notes the agent carries between runs |
 | `artifacts` | every version of every output (brief, report, image): `group_id` is the identity, one immutable row per version; bytes in object storage, never a public URL |
+| `app_store_entries` | what an app the agent built keeps between visits, per app (`app_id` is the artifact's `group_id`, so it survives a refresh and a new version) and project: a key-value pair (`kv`), its SQLite database as bytes (`db`), or the addresses a search returned to it (`web`). Capped and written only through the app's host (`service/app_host`); deleted with the app |
 | `project_memories` | see above. Scopes `user`, `project`, `artifact` in one table |
 | `model_usage` | one row per model call with tokens and cost, so a user can see their own bill |
 

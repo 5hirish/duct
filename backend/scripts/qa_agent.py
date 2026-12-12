@@ -7,15 +7,33 @@
     make qa RECORDING=talking-to-camera         # score the Editor's cuts on a recording
     make qa DRAFT="an owner asks if ..."        # write a scenario, for you to read first
 
+    qa_agent.py run <name> --target web         # the same, in the real web app (DUCT_QA_APP)
+    qa_agent.py run <name> --trials 3           # pass^3: three runs, every one a PASS
+    qa_agent.py look --url http://localhost:3013/x --budget 0.5   # review one page
+    qa_agent.py generate "<feature>" --budget 1                    # scenario drafts
+    qa_agent.py findings [run]                  # a past run's findings, free
+    qa_agent.py calibrate export | score        # the judges against a person
+    qa_agent.py mcp                             # the MCP server (tests/eval/qa/mcp_server.py)
+
 Costs real money on the provider keys in ``backend/.env.local``, a few cents
 to about a dollar a scenario, so nothing runs it for you: pull it out when a
 change touches reasoning, orchestration or what an agent makes. Exits 0 on
-PASS, 1 on FAIL, 2 when a person has to settle it.
+PASS, 1 on FAIL, 2 when a person has to settle it, 3 when the run proves
+nothing (INVALID: the simulated customer broke character or failed).
+
+One core behind every way in: the loop (``tests/eval/qa/loop.py``), the
+targets (``target.py``), the customer and judges as skills (``skills/``).
+This CLI, the pytest marker (``@pytest.mark.qa``) and the MCP server are thin
+wrappers over it. Guide: ``docs/engineering/qa-core.md``.
 
 ``run`` uses a throwaway database and a made-up business. ``review`` only
 reads, from the database the server uses. ``serve``, ``describe`` and ``next``
 are for the desktop suite (``desktop/e2e/qa.test.mjs``), which holds the same
 conversation in the real window. Guide: ``docs/engineering/qa-agent.md``.
+
+Either way the reviewers look at what was made. The desktop suite hands in
+pictures of its window (``--shots``); with none, the app draws each report and
+brief the run left and those are photographed (``tests/eval/qa/pictures.py``).
 """
 
 from __future__ import annotations
@@ -24,10 +42,7 @@ import argparse
 import json
 import logging
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 from dataclasses import replace
 from pathlib import Path
 from uuid import UUID
@@ -35,87 +50,71 @@ from uuid import UUID
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-EXIT = {"PASS": 0, "FAIL": 1, "UNSURE": 2}
+from tests.eval.qa.judge import EXIT, judge  # noqa: E402 — after the path is set
 
 
 def throwaway() -> None:
-    """Point this process at a new, empty database, and shut the doors out of
-    it. Before any import that reads the settings: ``.env.local`` names a real
-    database, and holds the developer's own scheduler keys, which a made-up
-    customer's "publish" would post through. The model keys stay."""
-    scratch = Path(tempfile.mkdtemp(prefix="duct-qa-"))
-    os.environ |= json.loads((ROOT / "tests/eval/sealed_env.json").read_text(encoding="utf-8")) | {
-        "DATABASE_URL": f"sqlite:///{scratch / 'qa.db'}", "DUCT_DATA_DIR": str(scratch), "UPLOADS_DIR": str(scratch / "uploads"),
-    }
-    # Only a local install builds its own tables, and the server should run as
-    # it does for anyone else, so they are built by a process of their own.
-    subprocess.run(
-        [sys.executable, "-c", "from db.migrate import ensure_schema; ensure_schema()"],
-        cwd=ROOT, env={**os.environ, "DUCT_LOCAL": "1"}, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
+    """A new, empty database for this process, before any import reads the
+    settings (``tests/eval/qa/sandbox.py``)."""
+    from tests.eval.qa.sandbox import throwaway as sandbox
+
+    sandbox()
 
 
 def run(args: argparse.Namespace) -> int:
     throwaway()
     # The server logs every request, and a person is reading the conversation.
     logging.disable(logging.INFO)
-    from tests.eval.qa.host import Chat, Stuck, serve, spent_usd
+    from tests.eval.qa.host import serve
+    from tests.eval.qa.loop import pass_k, play, seen_by
     from tests.eval.qa.model import Model
-    from tests.eval.qa.scenario import load
-    from tests.eval.qa.tester import next_turn
+    from tests.eval.qa.report import folder_for
+    from tests.eval.qa.scenario import BEHAVES, find
+    from tests.eval.qa.target import open_target
 
-    scenario, model = load(args.scenario), Model(args.model)
+    scenario = find(args.scenario)
     if args.uses:
         scenario = replace(scenario, uses=args.uses)
-    print(f"{scenario.title}\n\nPERSON: {scenario.began}", flush=True)
+    if args.behaves:
+        if args.behaves not in BEHAVES:
+            raise SystemExit(f"no behaviour {args.behaves!r}; there are: {', '.join(BEHAVES)}")
+        scenario = replace(scenario, behaves=args.behaves)
+    say = (lambda _line: None) if args.json else (lambda line: print(line, flush=True))
+    home = Path(args.out) if args.out else folder_for(scenario.name)
+    verdicts, outcomes = [], []
     with serve(scenario.world) as base:
-        chat = Chat(base, scenario, tier=args.tier)
-        notes: list[dict] = []
-        try:
-            for n in range(scenario.max_turns + 1):
-                last = n == scenario.max_turns or spent_usd(chat.conversation) > scenario.budget_usd
-                turn = next_turn(model, scenario, chat.conversation, chat.cards(), notes, last=last)
-                print(f"PERSON thinks ({turn.goal}): {turn.reaction}\nPERSON {turn.kind}: {notes[-1]['did']}", flush=True)
-                if turn.kind == "stop":
-                    break
-                if turn.kind == "answer":
-                    chat.decide(turn.picks)
-                else:
-                    chat.say(turn.text)
-        except Stuck as exc:
-            print(f"STUCK: {exc}", file=sys.stderr)
-        finally:
-            chat.close()
-        return judge(model, chat.conversation, scenario, shots=[], notes=notes, out=args.out)
-
-
-def judge(
-    model, conversation: UUID, scenario, *, shots: list[Path], notes: list[dict], out: str, quiet: bool = False,
-) -> int:
-    from tests.eval.qa.evidence import Evidence, bundle
-    from tests.eval.qa.report import folder_for, record
-    from tests.eval.qa.review import review
-
-    measured = shots[0].parent / "measured.json" if shots else None
-    screen = json.loads(measured.read_text(encoding="utf-8")) if measured and measured.exists() else {}
-    evidence = Evidence(bundle(conversation) | {
-        "person": notes, "screen": screen, "files": list(scenario.files) if scenario else []})
-    folder = Path(out) if out else folder_for(scenario.name if scenario else str(conversation)[:8])
-    evidence.save(folder)
-    for shot in shots:
-        (folder / "shots").mkdir(exist_ok=True)
-        shutil.copy(shot, folder / "shots")
-    if screen:
-        (folder / "shots" / "measured.json").write_text(json.dumps(screen, indent=1, ensure_ascii=False), encoding="utf-8")
-    report = review(model, evidence, scenario, shots)
-    record(report, folder)
-    page = (folder / "review.md").read_text(encoding="utf-8")
-    if quiet:
-        print(json.dumps({"verdict": report.verdict, "page": str(folder / "review.md"),
-                          "headline": page.split("\n## ")[0]}))
+        for n in range(args.trials):
+            folder = home / f"trial-{n + 1}" if args.trials > 1 else home
+            # A customer per trial, its model pinned for the suite (--model).
+            customer = Model(args.model)
+            target = open_target(args.target, base, scenario, folder / "window", tier=args.tier, model=args.agent_model)
+            window: dict = {}
+            try:
+                played = play(target, scenario, customer, budget_usd=args.budget, say=say, sees=seen_by(target))
+            finally:
+                try:
+                    window = target.measure() if target.name == "web" else {}
+                except Exception:  # noqa: BLE001 — no measurement is a gap in the review, not a lost run
+                    logging.getLogger(__name__).warning("qa: the window was not measured", exc_info=True)
+                windows = target.shots()
+                target.close()
+            code, found = judge(
+                Model(args.model), target.conversation, scenario, shots=windows, notes=played.notes, out=str(folder),
+                quiet=args.json, invalid=played.invalid, judge_model=args.judge_model, window=window,
+                customer_usd=customer.cost_usd, stopped=played.stopped, emit=args.trials == 1,
+            )
+            verdicts.append(found["verdict"])
+            outcomes.append(found)
+    if args.trials == 1:
+        return code
+    gate = pass_k(verdicts) | {"runs": [o["folder"] for o in outcomes], "scenario": scenario.name}
+    (home / "trials.json").write_text(json.dumps(gate, indent=1), encoding="utf-8")
+    if args.json:
+        print(json.dumps(gate | {"verdict": gate["gate"], "trials": outcomes}))
     else:
-        print(f"\n{page}\n{folder}")
-    return EXIT[report.verdict]
+        print(f"\npass^{gate['k']}: {gate['gate']} ({gate['passed']} of {gate['valid']} valid runs passed: "
+              f"{', '.join(verdicts)}). {home / 'trials.json'}")
+    return EXIT[gate["gate"]]
 
 
 def review_chat(args: argparse.Namespace) -> int:
@@ -123,8 +122,10 @@ def review_chat(args: argparse.Namespace) -> int:
     from tests.eval.qa.scenario import load
 
     shots = sorted(Path(args.shots).glob("*.png")) if args.shots else []
-    return judge(Model(args.model), UUID(args.conversation), load(args.scenario) if args.scenario else None,
-                 shots=shots, notes=read_notes(args.notes), out=args.out, quiet=args.json)
+    code, _ = judge(Model(args.model), UUID(args.conversation), load(args.scenario) if args.scenario else None,
+                    shots=shots, notes=read_notes(args.notes), out=args.out, quiet=args.json,
+                    judge_model=args.judge_model)
+    return code
 
 
 def read_notes(file: str) -> list[dict]:
@@ -137,17 +138,21 @@ def next_(args: argparse.Namespace) -> int:
     import httpx
 
     from tests.eval.qa.cards import waiting
-    from tests.eval.qa.host import PAUSES
+    from tests.eval.qa.host import PAUSES, spent_usd
+    from tests.eval.qa.loop import last_move
     from tests.eval.qa.model import Model
     from tests.eval.qa.scenario import load
     from tests.eval.qa.tester import next_turn
 
     conversation, notes = UUID(args.conversation), read_notes(args.notes)
+    scenario = load(args.scenario)
     cards = waiting(httpx.get(f"{args.api}{PAUSES}{conversation}").raise_for_status().json(), conversation)
-    turn = next_turn(Model(args.model), load(args.scenario), conversation, cards, notes, last=args.last,
+    # The loop's own stop conditions, so the window stops where `make qa` would.
+    why = "told by the driver" if args.last else last_move(len(notes), scenario, spent_usd(conversation), 0.0, None)
+    turn = next_turn(Model(args.model), scenario, conversation, cards, notes, last=bool(why),
                      window=Path(args.window) if args.window else None)
     Path(args.notes).write_text(json.dumps(notes), encoding="utf-8")
-    print(json.dumps(turn.as_dict()))
+    print(json.dumps(turn.as_dict() | {"last": why, "leaked": notes[-1].get("leaked") or []}))
     return 0
 
 
@@ -177,6 +182,65 @@ def draft_(args: argparse.Namespace) -> int:
     print(f"{path.read_text(encoding='utf-8')}\nWritten to {path.relative_to(ROOT)}. Read it and change what is unfair, then:\n"
           f"make qa SCENARIO={path.stem}")
     return 0
+
+
+def look(args: argparse.Namespace) -> int:
+    """One piece of work, no conversation: a stored row, a local page or pictures."""
+    from tests.eval.qa.artifact_review import review_artifact
+    from tests.eval.qa.mcp_server import budget
+    from tests.eval.qa.model import Model
+    from tests.eval.qa.report import folder_for
+
+    budget(args.budget)
+    folder = Path(args.out) if args.out else folder_for("look")
+    found = review_artifact(Model(args.model), artifact=args.artifact, url=args.url, pngs=tuple(args.png),
+                            widths=tuple(int(w) for w in args.widths.split(",") if w.strip()), folder=folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "look.json").write_text(json.dumps(found, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(found | {"folder": str(folder)}) if args.json else json.dumps(found, indent=1, ensure_ascii=False))
+    return EXIT[found["verdict"]]
+
+
+def findings_(args: argparse.Namespace) -> int:
+    from tests.eval.qa.report import find_run, findings
+
+    try:
+        found = findings(find_run(args.run))
+    except LookupError as exc:
+        found = {"error": str(exc)}
+    print(json.dumps(found) if args.json else json.dumps(found, indent=1, ensure_ascii=False))
+    return 0
+
+
+def generate_(args: argparse.Namespace) -> int:
+    from tests.eval.qa.generate import generate
+    from tests.eval.qa.mcp_server import budget
+    from tests.eval.qa.model import Model
+
+    found = generate(Model(args.model), args.goal, n=args.n, personas=[args.persona] if args.persona else None,
+                     behaves=[b for b in args.behaves.split(",") if b] or None, budget_usd=budget(args.budget))
+    print(json.dumps(found) if args.json else json.dumps(found, indent=1, ensure_ascii=False))
+    return 0
+
+
+def calibrate_(args: argparse.Namespace) -> int:
+    from tests.eval.qa import calibrate
+
+    if args.step == "export":
+        found = calibrate.export([Path(f) for f in args.source] or None)
+        print(json.dumps(found) if args.json else
+              f"{found['rows']} rows from {found['runs']} runs, {found['graded']} graded: {found['sheet']}\n"
+              "Fill `human` (pass, fail or skip) and `human_reason` for each row, with the run's review.md open.")
+    else:
+        found = calibrate.score()
+        print(json.dumps(found) if args.json else calibrate.as_table(found))
+    return 0
+
+
+def mcp_(_args: argparse.Namespace) -> int:
+    from tests.eval.qa.mcp_server import main as serve_mcp
+
+    return serve_mcp()
 
 
 def describe(args: argparse.Namespace) -> int:
@@ -236,7 +300,14 @@ def main(argv: list[str] | None = None) -> int:
     command("list", list_)
     sub = command("run", run, "scenario")
     sub.add_argument("--tier", default="", help="heavy | standard | light, for the agent under test")
+    sub.add_argument("--agent-model", default="", help="one model for every tier of the agent under test")
     sub.add_argument("--uses", default="", help="zoomed | keyboard | dyslexic | interrupted, over the persona")
+    sub.add_argument("--behaves", default="", help="vague | uncooperative | impatient | adversarial (tests/eval/qa/skills/)")
+    sub.add_argument("--target", default="api", help="api | web (the real web app at DUCT_QA_APP)")
+    sub.add_argument("--trials", type=int, default=1, help="run it k times and report pass^k")
+    sub.add_argument("--budget", type=float, default=None, help="the most the agent and the QA agent may spend, USD")
+    sub.add_argument("--judge-model", default="", help="the judges' model (default: another family than the agent's)")
+    sub.add_argument("--json", action="store_true", help="only the findings, as one line of JSON")
     sub.add_argument("--out", default="")
     sub = command("review", review_chat, "conversation")
     sub.add_argument("--scenario", default="")
@@ -244,6 +315,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("--out", default="")
     sub.add_argument("--json", action="store_true")
     sub.add_argument("--notes", default="", help="what the person thought, as `next` kept it")
+    sub.add_argument("--judge-model", default="", help="the judges' model (default: another family than the agent's)")
     sub = command("next", next_, "scenario", "conversation")
     sub.add_argument("--api", required=True)
     sub.add_argument("--notes", required=True)
@@ -252,6 +324,28 @@ def main(argv: list[str] | None = None) -> int:
     sub = command("cuts", cuts, "recording")
     sub.add_argument("--level", default="medium", help="light | medium | heavy")
     command("draft", draft_, "idea")
+    sub = command("look", look)
+    sub.add_argument("--artifact", default="", help="a stored report or brief, by id (the server's database)")
+    sub.add_argument("--url", default="", help="a page on this machine")
+    sub.add_argument("--png", action="append", default=[], help="a picture; repeat for more")
+    sub.add_argument("--widths", default="390,820,1440")
+    sub.add_argument("--budget", type=float, default=None, required=True)
+    sub.add_argument("--json", action="store_true")
+    sub.add_argument("--out", default="")
+    sub = command("findings", findings_)
+    sub.add_argument("run", nargs="?", default="", help="a run's folder name, or a scenario for its newest run")
+    sub.add_argument("--json", action="store_true")
+    sub = command("generate", generate_, "goal")
+    sub.add_argument("--n", type=int, default=6)
+    sub.add_argument("--persona", default="")
+    sub.add_argument("--behaves", default="", help="comma-separated behaviours to use")
+    sub.add_argument("--budget", type=float, default=None, required=True)
+    sub.add_argument("--json", action="store_true")
+    sub = command("calibrate", calibrate_)
+    sub.add_argument("step", choices=("export", "score"))
+    sub.add_argument("--source", action="append", default=[], help="a folder of runs (default: .audits/qa here and in the main checkout)")
+    sub.add_argument("--json", action="store_true")
+    command("mcp", mcp_)
     command("describe", describe, "scenario")
     sub = command("serve", serve_)
     sub.add_argument("--world", default="solo")

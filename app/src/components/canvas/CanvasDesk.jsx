@@ -1,0 +1,1131 @@
+"use client";
+
+/**
+ * The canvas desk: a session's frames on a board you pan, zoom and arrange,
+ * the way a design canvas works (the "Duct Desk canvas prototype", #794).
+ *
+ * - **Moving around.** Drag the empty desk, or scroll with a trackpad or a
+ *   wheel. Pinch, or hold Ctrl (⌘ on a Mac) and scroll, to zoom about the
+ *   pointer; the toolbar and keys do the same (+, −, 0 for 100%, 1 to fit).
+ *   The hand tool, or a held Space, pans from anywhere, over frames too.
+ * - **Arranging.** A frame moves by its title bar. Where each one sits, and
+ *   the view, are kept per conversation in this browser
+ *   (lib/canvasLayout.js); a frame with no saved place, or a missing or
+ *   broken layout, is placed automatically: packed in the order the session
+ *   made them into a block the shape of the desk, and each new frame in free
+ *   space beside the last.
+ * - **Looking closer.** Double-click a title bar, or pick a frame from the
+ *   toolbar, to zoom to it; its corner button opens it alone over the desk
+ *   with "Back to desk".
+ *
+ * How it is drawn: the view is three CSS variables on the desk (`--desk-x`,
+ * `--desk-y`, `--desk-z`), written straight to the element, so a pan or a
+ * pinch re-renders nothing. Frames are placed with them in layout, not with
+ * a transform on the whole desk, and each frame's content is scaled inside
+ * its own box (CanvasFrames.jsx, `ZoomBox`). That keeps a report's
+ * PinLayer drawn at the size it is laid out, which is what lets a comment
+ * pin land on the part it names at any zoom.
+ *
+ * No library: a transform per frame and pointer events are the whole of it.
+ * The phone gets the column instead (CanvasBoard.jsx says why).
+ */
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Hand, History, LayoutGrid, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, X } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  ZOOM_STEP,
+  bounds,
+  emptyLayout,
+  fitView,
+  frameHeight,
+  inheritPlaces,
+  frameWidth,
+  inView,
+  packFrames,
+  panBy,
+  placeFrame,
+  readLayout,
+  repackLayout,
+  revealView,
+  snap,
+  writeLayout,
+  zoomAt,
+} from "@/lib/canvasLayout";
+import { isTypingTarget } from "@/lib/shortcuts";
+import { cn } from "@/lib/utils";
+import { DownloadLink, FocusFrameProvider, FrameKind, FrameMode, FrameModeProvider, TRANSIENT_FRAMES, frameIcon } from "./CanvasFrames";
+
+const Tool = Object.freeze({ SELECT: "select", HAND: "hand" });
+
+/** The desk's ground: a dot every 20 world pixels, as in the design. */
+export const DESK_DOTS = "radial-gradient(var(--border) 1px, transparent 1px)";
+
+// Room kept clear of the floating toolbar when fitting, and the edge padding.
+const TOOLBAR_SPACE = 72;
+const EDGE = 40;
+// A first look shows everything down to this zoom; below it, the top left.
+const FIRST_LOOK_MIN = 0.4;
+// A frame zoomed to is never drawn smaller than this, however tall it is.
+const FRAME_LOOK_MIN = 0.25;
+const ARROW_STEP = 64;
+// World spacing of the desk's dots, and the closest they are ever drawn.
+const DOT = 20;
+const DOT_MIN = 10;
+const SAVE_VIEW_MS = 400;
+// Heights are taken as settled this long after the last one changed.
+const SETTLE_MS = 200;
+// How long frames glide to a repacked place.
+const GLIDE_MS = 220;
+const TWEEN_MS = 240;
+// How far a pointer moves before a press on a title bar is a drag.
+const DRAG_SLOP = 3;
+// Ctrl+wheel and pinch deltas to a zoom factor, per pixel, and the most one
+// notch of a mouse wheel may move it.
+const WHEEL_ZOOM = 0.01;
+const WHEEL_ZOOM_MAX = 40;
+
+/** Whether a wheel turn over `target` belongs to a box inside the desk that
+ *  can still scroll that way (a plan's days, a post's caption), not to the
+ *  desk. */
+function scrollsInside(target, stop, dx, dy) {
+  for (let el = target; el && el !== stop; el = el.parentElement) {
+    if (!(el instanceof HTMLElement)) continue;
+    const style = getComputedStyle(el);
+    if (dy && /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+      if ((dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) || (dy < 0 && el.scrollTop > 0)) return true;
+    }
+    if (dx && /(auto|scroll)/.test(style.overflowX) && el.scrollWidth > el.clientWidth + 1) {
+      if ((dx > 0 && el.scrollLeft + el.clientWidth < el.scrollWidth - 1) || (dx < 0 && el.scrollLeft > 0)) return true;
+    }
+  }
+  return false;
+}
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** The view, held outside React: it changes on every frame of a gesture. */
+function useViewStore() {
+  const store = useRef(null);
+  if (!store.current) {
+    let view = { x: EDGE, y: EDGE, z: 1 };
+    const listeners = new Set();
+    store.current = {
+      get: () => view,
+      set: (next) => {
+        view = next;
+        listeners.forEach((fn) => fn(view));
+      },
+      subscribe: (fn) => {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      },
+    };
+  }
+  return store.current;
+}
+
+export default function CanvasDesk({ frames, conversationId = "" }) {
+  const { t } = useLingui();
+  const view = useViewStore();
+  const root = useRef(null);
+  const desk = useRef(null);
+  const size = useRef({ w: 0, h: 0 });
+  const sizes = useRef(new Map());
+  const tween = useRef(0);
+  // Where a running animation is headed, so a second key press steps on
+  // from there rather than from wherever the first one had got to.
+  const heading = useRef(null);
+  const [positions, setPositions] = useState(null);
+  const [savedView, setSavedView] = useState(null);
+  const [tool, setTool] = useState(Tool.SELECT);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const [panning, setPanning] = useState(false);
+  const [front, setFront] = useState("");
+  const [focused, setFocused] = useState("");
+  const looked = useRef(false);
+  const arrivals = useRef(null);
+
+  // ── The view on screen ────────────────────────────────────────────────
+  useEffect(() => {
+    const apply = (v) => {
+      const el = desk.current;
+      if (!el) return;
+      let dot = DOT * v.z;
+      while (dot < DOT_MIN) dot *= 2;
+      el.style.setProperty("--desk-x", String(v.x));
+      el.style.setProperty("--desk-y", String(v.y));
+      el.style.setProperty("--desk-z", String(v.z));
+      el.style.backgroundSize = `${dot}px ${dot}px`;
+      el.style.backgroundPosition = `${v.x}px ${v.y}px`;
+    };
+    apply(view.get());
+    return view.subscribe(apply);
+  }, [view]);
+
+  // Measured before the first look is decided, which needs the box's size.
+  useLayoutEffect(() => {
+    const el = desk.current;
+    if (!el) return undefined;
+    const measure = () => {
+      size.current = { w: el.clientWidth, h: el.clientHeight };
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  /** The box frames are fitted into: the desk less the toolbar's strip. */
+  const room = () => ({ w: size.current.w, h: Math.max(1, size.current.h - TOOLBAR_SPACE) });
+
+  const stopTween = () => {
+    if (tween.current) cancelAnimationFrame(tween.current);
+    tween.current = 0;
+    heading.current = null;
+  };
+
+  const goTo = useCallback(
+    (next, animate = true) => {
+      stopTween();
+      const from = view.get();
+      if (!animate || reducedMotion()) {
+        view.set(next);
+        return;
+      }
+      heading.current = next;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / TWEEN_MS);
+        const e = 1 - (1 - p) ** 3;
+        // The last step lands on `next` itself, so a view the desk chose is
+        // still recognised as its own (autoView) once the animation ends.
+        view.set(p >= 1 ? next : { x: from.x + (next.x - from.x) * e, y: from.y + (next.y - from.y) * e, z: from.z + (next.z - from.z) * e });
+        tween.current = p < 1 ? requestAnimationFrame(step) : 0;
+        if (p >= 1) heading.current = null;
+      };
+      tween.current = requestAnimationFrame(step);
+    },
+    [view],
+  );
+
+  // ── Where each frame sits ─────────────────────────────────────────────
+  // Saving: positions as they change, the view a moment after it settles.
+  const persisted = useRef({ frames: {}, view: null });
+  const save = useCallback(
+    (nextPositions) => {
+      persisted.current = { ...persisted.current, frames: dropTransient(nextPositions) };
+      writeLayout(conversationId, persisted.current);
+    },
+    [conversationId],
+  );
+  const positionsRef = useRef(null);
+  positionsRef.current = positions;
+
+  // Read once per conversation, in a layout effect so the first paint is the
+  // saved arrangement rather than a jump to it. A session that has just been
+  // given its id keeps what was arranged before it, and saves it.
+  useLayoutEffect(() => {
+    const saved = readLayout(conversationId);
+    if (saved) {
+      setPositions(saved.frames);
+      setSavedView(saved.view);
+      return;
+    }
+    const held = positionsRef.current;
+    setPositions(held || {});
+    if (held) save(held);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
+
+  const rectOf = useCallback(
+    (frame, at) => ({ x: at.x, y: at.y, w: frameWidth(frame.kind), h: heightOf(frame, sizes.current) }),
+    [],
+  );
+
+  // Whether the frames on screen are the automatic pack of this visit, still
+  // looked at from where the desk put the view. While both hold, a frame that
+  // arrives later (the posts load after the reports) is packed in with the
+  // rest; once someone has moved a frame or the view, nothing moves under
+  // them and a newcomer goes beside the last.
+  const packed = useRef(false);
+  const autoView = useRef(null);
+  const untouched = () =>
+    packed.current && (!looked.current || view.get() === autoView.current || (heading.current && heading.current === autoView.current));
+  const framesRef = useRef(frames);
+  framesRef.current = frames;
+  // While frames glide to a repacked place (CSS on left and top, off under
+  // reduced motion), and the timer that waits for heights to settle.
+  const [gliding, setGliding] = useState(false);
+  const settle = useRef(0);
+  const glide = useRef(0);
+  useEffect(
+    () => () => {
+      clearTimeout(settle.current);
+      clearTimeout(glide.current);
+    },
+    [],
+  );
+
+  // Every frame gets a place: an automatic arrangement when nothing is
+  // saved, and beside the frame before it for each one that is new.
+  useLayoutEffect(() => {
+    if (!positions) return;
+    const shown = new Set(frames.map((f) => f.key));
+    const transient = new Set(frames.filter((f) => f.transient).map((f) => f.key));
+    // A stored frame that succeeds one drawn from memory (a report that was
+    // being written) takes its place, so it lands where it was watched.
+    let next = inheritPlaces(positions, frames);
+    const inherited = Boolean(next);
+    // A frame drawn from memory that has gone (its stored frame replaced it)
+    // gives its place back.
+    for (const key of Object.keys(positions)) {
+      if (!shown.has(key) && TRANSIENT_FRAMES.has(key)) {
+        next = next || { ...positions };
+        delete next[key];
+      }
+    }
+    const placed = next || positions;
+    const missing = frames.filter((f) => !placed[f.key]);
+    if (missing.length === 0 && !next) return;
+    if (missing.length > 0) {
+      next = { ...placed };
+      const repacking = Object.keys(placed).length > 0 && untouched();
+      if (Object.keys(placed).length === 0 || repacking) {
+        if (repacking && looked.current && !reducedMotion()) {
+          setGliding(true);
+          clearTimeout(glide.current);
+          glide.current = setTimeout(() => setGliding(false), GLIDE_MS);
+        }
+        next = packFrames(frames.map((f) => packable(f, sizes.current)), room(), EDGE);
+        packed.current = true;
+      } else {
+        let anchor = null;
+        for (const frame of frames) {
+          if (next[frame.key]) {
+            anchor = rectOf(frame, next[frame.key]);
+            continue;
+          }
+          // Saved places of frames not drawn yet count as taken too.
+          const rects = Object.entries(next).map(([key, at]) => {
+            const known = frames.find((f) => f.key === key);
+            return known ? rectOf(known, at) : { x: at.x, y: at.y, w: frameWidth(FrameKind.DOC), h: frameHeight(FrameKind.DOC) + BAR_ROOM - BAR_WORLD };
+          });
+          next[frame.key] = placeFrame(rects, { w: frameWidth(frame.kind), h: heightOf(frame, sizes.current) }, anchor);
+          anchor = rectOf(frame, next[frame.key]);
+        }
+      }
+    }
+    setPositions(next);
+    if (inherited || missing.some((f) => !transient.has(f.key))) save(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frames, positions]);
+
+  useEffect(() => {
+    let timer = 0;
+    const off = view.subscribe((v) => {
+      if (!looked.current) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        persisted.current = { ...persisted.current, view: v };
+        writeLayout(conversationId, persisted.current);
+      }, SAVE_VIEW_MS);
+    });
+    return () => {
+      clearTimeout(timer);
+      off();
+    };
+  }, [view, conversationId]);
+  useEffect(() => {
+    if (positions) persisted.current = { ...persisted.current, frames: dropTransient(positions) };
+  }, [positions]);
+
+  const placedRects = useCallback(
+    () => frames.filter((f) => positions?.[f.key]).map((f) => rectOf(f, positions[f.key])),
+    [frames, positions, rectOf],
+  );
+
+  const fit = useCallback(
+    (animate = true, minZoom) => goTo(fitView(placedRects(), room(), { padding: EDGE, maxZoom: 1, minZoom }), animate),
+    [goTo, placedRects],
+  );
+
+  const zoomToFrame = useCallback(
+    (key) => {
+      const frame = frames.find((f) => f.key === key);
+      if (!frame || !positions?.[key]) return;
+      goTo(fitView([rectOf(frame, positions[key])], room(), { padding: EDGE, maxZoom: 1, minZoom: FRAME_LOOK_MIN }));
+    },
+    [frames, positions, goTo, rectOf],
+  );
+
+  // The first look: the saved view, else everything fitted.
+  useLayoutEffect(() => {
+    if (looked.current || !positions || frames.length === 0 || !frames.every((f) => positions[f.key])) return;
+    if (!size.current.w) return;
+    looked.current = true;
+    persisted.current = { frames: dropTransient(positions), view: savedView };
+    if (savedView) view.set(savedView);
+    else fit(false, FIRST_LOOK_MIN);
+    autoView.current = view.get();
+    arrivals.current = new Map(frames.map((f) => [f.key, f.arrival || ""]));
+  }, [positions, frames, savedView, view, fit]);
+
+  // Something new on the desk is why the person is looking: bring it into
+  // view at the zoom they chose. A plan's new proposal counts, though its
+  // frame is the same one.
+  useEffect(() => {
+    if (!arrivals.current || !positions) return;
+    let newest = null;
+    for (const frame of frames) {
+      const seen = arrivals.current.get(frame.key);
+      if (seen === undefined || (frame.arrival && seen !== frame.arrival)) newest = frame;
+      arrivals.current.set(frame.key, frame.arrival || "");
+    }
+    if (!newest || !positions[newest.key]) return;
+    const rect = rectOf(newest, positions[newest.key]);
+    if (!inView(view.get(), { ...rect, h: Math.min(rect.h, 200) }, room())) goTo(revealView(view.get(), rect, room(), EDGE));
+  }, [frames, positions, view, goTo, rectOf]);
+
+  // After a repack the zoom stays where it is while everything still fits
+  // in the box; only when something would be cut off is the desk fitted
+  // again, once the frames have finished gliding.
+  useLayoutEffect(() => {
+    if (!looked.current || !untouched()) return;
+    const box = bounds(placedRects());
+    const v = view.get();
+    const r = room();
+    if (!box) return;
+    const fits =
+      box.x * v.z + v.x >= 0 && box.y * v.z + v.y >= 0 && (box.x + box.w) * v.z + v.x <= r.w && (box.y + box.h) * v.z + v.y <= r.h;
+    if (fits) return;
+    const target = fitView(placedRects(), r, { padding: EDGE, maxZoom: 1, minZoom: FIRST_LOOK_MIN });
+    autoView.current = target;
+    const later = gliding ? GLIDE_MS : 0;
+    clearTimeout(glide.current);
+    glide.current = setTimeout(() => {
+      if (autoView.current === target) goTo(target);
+    }, later);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [positions]);
+
+  // Real heights arrive as frames draw (a report's rows, a brief still being
+  // written). While the arrangement is still the desk's own, pack again once
+  // they have stopped changing, never on every pixel, and glide the frames
+  // there rather than jumping them.
+  const measured = useCallback(
+    (key, h) => {
+      const was = sizes.current.get(key);
+      sizes.current.set(key, h);
+      if (was !== undefined && Math.abs(was - h) < 1) return;
+      if (!untouched()) return;
+      clearTimeout(settle.current);
+      settle.current = setTimeout(() => {
+        const current = positionsRef.current;
+        if (!current || !untouched()) return;
+        const next = repackLayout({
+          frames: framesRef.current.map((f) => packable(f, sizes.current)),
+          current,
+          size: room(),
+          auto: true,
+          padding: EDGE,
+        });
+        if (!next) return;
+        if (!reducedMotion()) {
+          setGliding(true);
+          clearTimeout(glide.current);
+          glide.current = setTimeout(() => setGliding(false), GLIDE_MS);
+        }
+        setPositions(next);
+        save(next);
+      }, SETTLE_MS);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [save],
+  );
+
+  const moveFrame = useCallback(
+    (key, at) => {
+      packed.current = false;
+      setPositions((prev) => {
+        const next = { ...prev, [key]: at };
+        save(next);
+        return next;
+      });
+    },
+    [save],
+  );
+
+  const rearrange = () => {
+    const next = packFrames(frames.map((f) => packable(f, sizes.current)), room(), EDGE);
+    setPositions(next);
+    save(next);
+    const rects = frames.map((f) => rectOf(f, next[f.key]));
+    goTo(fitView(rects, room(), { padding: EDGE, maxZoom: 1 }));
+  };
+
+  const zoomBy = useCallback(
+    (factor) => {
+      const v = heading.current || view.get();
+      goTo(zoomAt(v, v.z * factor, { x: size.current.w / 2, y: size.current.h / 2 }));
+    },
+    [view, goTo],
+  );
+  const zoomTo100 = useCallback(() => {
+    const v = view.get();
+    goTo(zoomAt(v, 1, { x: size.current.w / 2, y: size.current.h / 2 }));
+  }, [view, goTo]);
+
+  // ── Gestures ──────────────────────────────────────────────────────────
+  // Wheel and Safari's pinch need listeners that may cancel the page's own
+  // scroll and zoom, which React's are not.
+  useEffect(() => {
+    const el = desk.current;
+    if (!el) return undefined;
+    const onWheel = (e) => {
+      const box = el.getBoundingClientRect();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.height : 1;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        stopTween();
+        const delta = Math.max(-WHEEL_ZOOM_MAX, Math.min(WHEEL_ZOOM_MAX, e.deltaY * unit));
+        const v = view.get();
+        view.set(zoomAt(v, v.z * Math.exp(-delta * WHEEL_ZOOM), { x: e.clientX - box.left, y: e.clientY - box.top }));
+        return;
+      }
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      if (scrollsInside(e.target, el, dx, dy)) return;
+      e.preventDefault();
+      stopTween();
+      view.set(panBy(view.get(), -dx, -dy));
+    };
+    let pinchFrom = 1;
+    const onGestureStart = (e) => {
+      e.preventDefault();
+      pinchFrom = view.get().z;
+    };
+    const onGestureChange = (e) => {
+      e.preventDefault();
+      const box = el.getBoundingClientRect();
+      view.set(zoomAt(view.get(), pinchFrom * e.scale, { x: e.clientX - box.left, y: e.clientY - box.top }));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", onGestureStart);
+    el.addEventListener("gesturechange", onGestureChange);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("gesturestart", onGestureStart);
+      el.removeEventListener("gesturechange", onGestureChange);
+    };
+  }, [view]);
+
+  // Pan by dragging the empty desk (or anywhere with the hand), and on a
+  // touch screen, pinch with two fingers anywhere.
+  const touches = useRef(new Map());
+  const gesture = useRef(null);
+  const onPointerDown = (e) => {
+    const el = desk.current;
+    // React hands the desk events from its portals too (a post's publish
+    // dialog, a picture's lightbox); those are not the desk's to pan.
+    if (!el?.contains(e.target)) return;
+    if (e.pointerType === "touch") touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size === 2) {
+      const [a, b] = [...touches.current.values()];
+      const box = el.getBoundingClientRect();
+      gesture.current = {
+        kind: "pinch",
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        mid: { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top },
+        from: view.get(),
+      };
+      for (const id of touches.current.keys()) el.setPointerCapture?.(id);
+      setPanning(false);
+      return;
+    }
+    const onEmptyDesk = !e.target.closest?.("[data-desk-frame]");
+    if (!(e.button === 1 || (e.button === 0 && onEmptyDesk))) return;
+    e.preventDefault();
+    stopTween();
+    el.focus({ preventScroll: true });
+    el.setPointerCapture?.(e.pointerId);
+    gesture.current = { kind: "pan", id: e.pointerId, x: e.clientX, y: e.clientY };
+    setPanning(true);
+  };
+  const onPointerMove = (e) => {
+    const g = gesture.current;
+    if (!g) return;
+    if (g.kind === "pinch") {
+      if (!touches.current.has(e.pointerId)) return;
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const [a, b] = [...touches.current.values()];
+      const box = desk.current.getBoundingClientRect();
+      const mid = { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top };
+      const zoomed = zoomAt(g.from, g.from.z * (Math.hypot(a.x - b.x, a.y - b.y) / g.dist), g.mid);
+      view.set(panBy(zoomed, mid.x - g.mid.x, mid.y - g.mid.y));
+      return;
+    }
+    if (e.pointerId !== g.id) return;
+    view.set(panBy(view.get(), e.clientX - g.x, e.clientY - g.y));
+    g.x = e.clientX;
+    g.y = e.clientY;
+  };
+  const onPointerEnd = (e) => {
+    touches.current.delete(e.pointerId);
+    const g = gesture.current;
+    if (!g) return;
+    if ((g.kind === "pinch" && touches.current.size < 2) || (g.kind === "pan" && e.pointerId === g.id)) {
+      gesture.current = null;
+      setPanning(false);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (!desk.current?.contains(e.target)) return;
+    if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const onControl = e.target.closest?.("button, a, [role=menuitem]");
+    const v = view.get();
+    const step = e.shiftKey ? ARROW_STEP * 4 : ARROW_STEP;
+    const keys = {
+      "+": () => zoomBy(ZOOM_STEP),
+      "=": () => zoomBy(ZOOM_STEP),
+      "-": () => zoomBy(1 / ZOOM_STEP),
+      _: () => zoomBy(1 / ZOOM_STEP),
+      0: zoomTo100,
+      1: () => fit(),
+      "!": () => fit(),
+      ArrowLeft: () => goTo(panBy(v, step, 0), false),
+      ArrowRight: () => goTo(panBy(v, -step, 0), false),
+      ArrowUp: () => goTo(panBy(v, 0, step), false),
+      ArrowDown: () => goTo(panBy(v, 0, -step), false),
+      h: () => setTool(Tool.HAND),
+      v: () => setTool(Tool.SELECT),
+      Escape: () => setTool(Tool.SELECT),
+    };
+    if (e.key === " " && !onControl) {
+      e.preventDefault();
+      setSpaceHeld(true);
+      return;
+    }
+    // Arrows scroll whatever has focus inside a frame; they pan only the desk.
+    if (e.key.startsWith("Arrow") && e.target !== desk.current) return;
+    const run = keys[e.key];
+    if (!run) return;
+    e.preventDefault();
+    run();
+  };
+  const onKeyUp = (e) => {
+    if (e.key === " ") setSpaceHeld(false);
+  };
+
+  // ── The focused view ──────────────────────────────────────────────────
+  const focusFrame = useCallback((key) => setFocused(key), []);
+  const focusedFrame = frames.find((f) => f.key === focused) || null;
+  const closeFocus = useCallback(() => {
+    const key = focused;
+    setFocused("");
+    requestAnimationFrame(() => {
+      root.current?.querySelector(`[data-desk-frame="${CSS.escape(key)}"] [data-focus-button]`)?.focus();
+    });
+  }, [focused]);
+
+  const handOn = tool === Tool.HAND || spaceHeld;
+  const hint = useMemo(
+    () =>
+      t`Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar.`,
+    [t],
+  );
+
+  return (
+    <FocusFrameProvider value={focusFrame}>
+      <div ref={root} className="relative h-full overflow-hidden">
+        <div
+          ref={desk}
+          role="region"
+          aria-roledescription={t`canvas`}
+          aria-label={t`Desk`}
+          aria-describedby="canvas-desk-hint"
+          tabIndex={0}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onKeyDown={onKeyDown}
+          onKeyUp={onKeyUp}
+          onBlur={() => setSpaceHeld(false)}
+          className={cn(
+            "absolute inset-0 touch-none overflow-hidden bg-muted/30 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            panning && "cursor-grabbing",
+          )}
+          style={{
+            "--desk-x": EDGE,
+            "--desk-y": EDGE,
+            "--desk-z": 1,
+            backgroundImage: DESK_DOTS,
+          }}
+        >
+          <p id="canvas-desk-hint" className="sr-only">
+            {hint}
+          </p>
+          <FrameModeProvider value={FrameMode.DESK}>
+            <div className="absolute" style={{ left: "calc(var(--desk-x) * 1px)", top: "calc(var(--desk-y) * 1px)" }}>
+              {positions &&
+                frames.map((frame, i) =>
+                  positions[frame.key] ? (
+                    <DeskFrame
+                      key={frame.key}
+                      frame={frame}
+                      index={i}
+                      at={positions[frame.key]}
+                      front={front === frame.key}
+                      onFront={setFront}
+                      getZoom={() => view.get().z}
+                      onMoved={moveFrame}
+                      onSize={measured}
+                      gliding={gliding}
+                      onFocus={() => focusFrame(frame.key)}
+                      onZoomTo={() => zoomToFrame(frame.key)}
+                    />
+                  ) : null,
+                )}
+            </div>
+          </FrameModeProvider>
+          {handOn && (
+            // Over everything while panning from anywhere, so a drag across a
+            // frame moves the desk rather than selecting text in it.
+            <div aria-hidden="true" className={cn("absolute inset-0 z-20", panning ? "cursor-grabbing" : "cursor-grab")} />
+          )}
+        </div>
+
+        <DeskToolbar
+          view={view}
+          tool={tool}
+          onTool={setTool}
+          onZoomIn={() => zoomBy(ZOOM_STEP)}
+          onZoomOut={() => zoomBy(1 / ZOOM_STEP)}
+          onZoom100={zoomTo100}
+          onFit={() => fit()}
+          frames={frames}
+          onZoomToFrame={zoomToFrame}
+          onArrange={rearrange}
+        />
+
+        {focusedFrame && <FocusView frame={focusedFrame} onClose={closeFocus} />}
+      </div>
+    </FocusFrameProvider>
+  );
+}
+
+// The title bar is 40 world pixels at 100% but never under 32 screen pixels
+// (BAR), so zoomed out it takes more of the world than that. Frames are
+// spaced for the bar as tall as it gets at the first look's smallest zoom,
+// so the desk's own arrangement never overlaps at any zoom it fits to.
+const BAR_WORLD = 40;
+const BAR_ROOM = 32 / FIRST_LOOK_MIN;
+
+/** A frame's height on the desk for placing: what it holds (measured once
+ *  drawn, else the guess for its kind) and room for its title bar. */
+function heightOf(frame, measured) {
+  const body = measured.get(frame.key) ?? frameHeight(frame.kind) - BAR_WORLD;
+  return body + BAR_ROOM;
+}
+
+// Frames whose height is known only once drawn: a report at its full
+// height, a document of unknown kind, a picture or a file of unknown shape. The pack
+// puts nothing under them (lib/canvasLayout.js, packFrames).
+const GROWS = new Set([FrameKind.RUN, FrameKind.DOC, FrameKind.MEDIA, FrameKind.FILE]);
+
+/** A frame as the packer takes it. Once drawn and measured its height is
+ *  real, and nothing more is guessed about it. */
+function packable(frame, measured) {
+  return {
+    key: frame.key,
+    w: frameWidth(frame.kind),
+    h: heightOf(frame, measured),
+    grows: GROWS.has(frame.kind),
+    measured: measured.has(frame.key),
+  };
+}
+
+function dropTransient(positions) {
+  const keep = {};
+  for (const [key, at] of Object.entries(positions || {})) if (!TRANSIENT_FRAMES.has(key)) keep[key] = at;
+  return keep;
+}
+
+// The title bar follows the zoom, so at 43% it does not tower over what it
+// names, but never below a size that can be read and hit: 12px words in a
+// 32px bar, full size at 100%. Its buttons keep a 44px target whatever they
+// draw at (the `after:` box in BAR_BUTTON).
+const BAR = {
+  "--bar": "max(32px, calc(var(--desk-z) * 40px))",
+  "--bar-text": "max(12px, calc(var(--desk-z) * 14px))",
+  "--bar-meta": "max(11px, calc(var(--desk-z) * 12px))",
+  "--bar-icon": "max(14px, calc(var(--desk-z) * 16px))",
+  "--bar-button": "max(24px, calc(var(--desk-z) * 32px))",
+  "--bar-step": "max(16px, calc(var(--desk-z) * 20px))",
+  "--bar-gap": "max(4px, calc(var(--desk-z) * 8px))",
+  minHeight: "var(--bar)",
+  gap: "var(--bar-gap)",
+  paddingLeft: "max(8px, calc(var(--desk-z) * 10px))",
+  paddingRight: "4px",
+};
+const BAR_ICON = { width: "var(--bar-icon)", height: "var(--bar-icon)" };
+const BAR_BUTTON_SIZE = { width: "var(--bar-button)", height: "var(--bar-button)" };
+const BAR_BUTTON =
+  "relative shrink-0 text-muted-foreground after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2";
+
+// PinLayer's own Comment toggle, which the desk hides (CanvasFrames.jsx) and
+// presses from the title bar.
+const PIN_TOGGLE = "[data-pin-ui] > button[aria-pressed]";
+
+/** One frame on the desk: a title bar that is its handle, then what it holds
+ *  at the desk's zoom. */
+function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
+  const { t } = useLingui();
+  const card = useRef(null);
+  const heading = useRef(null);
+  const [dragging, setDragging] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  const [pin, setPin] = useState({ ready: false, on: false, off: false });
+  const Icon = frameIcon(frame);
+  const title = frame.title;
+  const step = index + 1;
+  const width = frameWidth(frame.kind);
+
+  useEffect(() => {
+    const el = card.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    // What it holds, in world pixels: the title bar is not in proportion
+    // (it has a floor), so it is left out and allowed for by heightOf.
+    const report = () => onSize(frame.key, (el.offsetHeight - (el.firstElementChild?.offsetHeight || 0)) / getZoom());
+    report();
+    const watch = new ResizeObserver(report);
+    watch.observe(el);
+    return () => watch.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frame.key]);
+
+  // Two lines of title, then the whole of it on hover or focus.
+  useEffect(() => {
+    const el = heading.current;
+    if (!el) return undefined;
+    const measure = () => setClipped(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [title]);
+
+  // The report's Comment toggle, mirrored: pressed while PinLayer is waiting
+  // for a click on a part, and off again when a pin lands or Escape is hit.
+  useEffect(() => {
+    const el = card.current;
+    if (!frame.commentable || !el || typeof MutationObserver === "undefined") return undefined;
+    const sync = () => {
+      const toggle = el.querySelector(PIN_TOGGLE);
+      const next = { ready: Boolean(toggle), on: toggle?.getAttribute("aria-pressed") === "true", off: Boolean(toggle?.disabled) };
+      setPin((prev) => (prev.ready === next.ready && prev.on === next.on && prev.off === next.off ? prev : next));
+    };
+    sync();
+    const watch = new MutationObserver(sync);
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
+    return () => watch.disconnect();
+  }, [frame.commentable]);
+
+  const startDrag = (e) => {
+    if (e.button !== 0 || e.target.closest("button, a, input, textarea, select")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const bar = e.currentTarget;
+    const el = card.current;
+    const z = getZoom();
+    const from = { x: e.clientX, y: e.clientY };
+    let to = at;
+    let moved = false;
+    bar.setPointerCapture?.(e.pointerId);
+    const move = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < DRAG_SLOP) return;
+      if (!moved) setDragging(true);
+      moved = true;
+      to = { x: snap(at.x + (ev.clientX - from.x) / z), y: snap(at.y + (ev.clientY - from.y) / z) };
+      el.style.left = `calc(var(--desk-z) * ${to.x}px)`;
+      el.style.top = `calc(var(--desk-z) * ${to.y}px)`;
+    };
+    const end = () => {
+      bar.removeEventListener("pointermove", move);
+      bar.removeEventListener("pointerup", end);
+      bar.removeEventListener("pointercancel", end);
+      setDragging(false);
+      if (moved) onMoved(frame.key, to);
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", end);
+    bar.addEventListener("pointercancel", end);
+  };
+
+  return (
+    <Card
+      ref={card}
+      role="group"
+      aria-label={title}
+      data-desk-frame={frame.key}
+      onPointerDownCapture={() => onFront(frame.key)}
+      className={cn(
+        "absolute gap-0 p-0 shadow-sm",
+        (front || dragging) && "z-10",
+        dragging && "shadow-lg",
+        gliding && "transition-[left,top] duration-200 ease-out motion-reduce:transition-none",
+      )}
+      style={{
+        left: `calc(var(--desk-z) * ${at.x}px)`,
+        top: `calc(var(--desk-z) * ${at.y}px)`,
+        width: `calc(var(--desk-z) * ${width}px)`,
+      }}
+    >
+      <header
+        onPointerDown={startDrag}
+        onDoubleClick={(e) => {
+          if (!e.target.closest("button, a")) onZoomTo();
+        }}
+        style={BAR}
+        className={cn(
+          "group/head @container/head relative flex shrink-0 touch-none select-none items-center border-b border-border/60 py-1",
+          dragging ? "cursor-grabbing" : "cursor-grab",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          style={{ width: "var(--bar-step)", height: "var(--bar-step)", fontSize: "var(--bar-meta)" }}
+          className="hidden shrink-0 place-items-center rounded-full bg-muted font-semibold tabular-nums text-muted-foreground @[12rem]/head:grid"
+        >
+          {step}
+        </span>
+        <Icon style={BAR_ICON} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+        <h3
+          ref={heading}
+          style={{ fontSize: "var(--bar-text)" }}
+          className="line-clamp-2 min-w-0 flex-1 break-words font-medium leading-tight"
+        >
+          {title}
+        </h3>
+        {clipped && (
+          // The whole title, at reading size, under the bar: on hover, and
+          // when a button in the bar has focus.
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1 right-1 top-full z-20 mt-1 hidden rounded-lg border border-border bg-popover px-2.5 py-1.5 text-sm font-medium text-popover-foreground shadow-md group-hover/head:block group-focus-within/head:block"
+          >
+            {title}
+          </span>
+        )}
+        {frame.meta && (
+          <span style={{ fontSize: "var(--bar-meta)" }} className="hidden shrink-0 text-muted-foreground @xs/head:inline">
+            {frame.meta}
+          </span>
+        )}
+        {frame.commentable && pin.ready && (
+          <Button
+            variant={pin.on ? "default" : "ghost"}
+            size="icon-sm"
+            style={BAR_BUTTON_SIZE}
+            className={cn(BAR_BUTTON, pin.on && "text-primary-foreground")}
+            aria-pressed={pin.on}
+            disabled={pin.off}
+            aria-label={t`Comment on a part of ${title}`}
+            title={pin.on ? t`Click a part of the report to comment on it` : t`Comment`}
+            onClick={() => card.current?.querySelector(PIN_TOGGLE)?.click()}
+          >
+            <MessageSquarePlus style={BAR_ICON} />
+          </Button>
+        )}
+        {frame.download || frame.onDownload ? (
+          <DownloadLink href={frame.download} onDownload={frame.onDownload} title={title} style={BAR_BUTTON_SIZE} iconStyle={BAR_ICON} className={cn(BAR_BUTTON, "hidden @3xs/head:flex")} />
+        ) : frame.onOpen ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            style={BAR_BUTTON_SIZE}
+            className={cn(BAR_BUTTON, "hidden @3xs/head:inline-flex")}
+            aria-label={t`Versions and download for ${title}`}
+            title={t`Versions and download`}
+            onClick={frame.onOpen}
+          >
+            <History style={BAR_ICON} />
+          </Button>
+        ) : null}
+        <Button
+          data-focus-button
+          variant="ghost"
+          size="icon-sm"
+          style={BAR_BUTTON_SIZE}
+          className={BAR_BUTTON}
+          aria-label={t`Focus on ${title}`}
+          title={t`Focus on this frame`}
+          onClick={onFocus}
+        >
+          <Maximize2 style={BAR_ICON} />
+        </Button>
+      </header>
+      {frame.body}
+    </Card>
+  );
+}
+
+/** The zoom in words, kept current without re-rendering the desk. */
+function ZoomPercent({ view }) {
+  const pct = useSyncExternalStore(
+    view.subscribe,
+    () => Math.round(view.get().z * 100),
+    () => 100,
+  );
+  return <span className="tabular-nums">{pct}%</span>;
+}
+
+function DeskToolbar({ view, tool, onTool, onZoomIn, onZoomOut, onZoom100, onFit, frames, onZoomToFrame, onArrange }) {
+  const { t } = useLingui();
+  const count = frames.length;
+  const icon = "pointer-coarse:size-11";
+  return (
+    <nav
+      aria-label={t`Desk tools`}
+      className="absolute bottom-4 left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl border border-border bg-popover p-1.5 shadow-md"
+    >
+      <Button
+        variant={tool === Tool.SELECT ? "secondary" : "ghost"}
+        size="icon"
+        className={icon}
+        aria-pressed={tool === Tool.SELECT}
+        aria-label={t`Select`}
+        title={t`Select (V)`}
+        onClick={() => onTool(Tool.SELECT)}
+      >
+        <MousePointer2 />
+      </Button>
+      <Button
+        variant={tool === Tool.HAND ? "secondary" : "ghost"}
+        size="icon"
+        className={icon}
+        aria-pressed={tool === Tool.HAND}
+        aria-label={t`Pan the desk`}
+        title={t`Pan the desk (H, or hold Space)`}
+        onClick={() => onTool(Tool.HAND)}
+      >
+        <Hand />
+      </Button>
+      <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
+      <Button variant="ghost" size="icon" className={icon} aria-label={t`Zoom out`} title={t`Zoom out (−)`} onClick={onZoomOut}>
+        <Minus />
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="min-w-16 pointer-coarse:h-11"
+        aria-label={t`Zoom to 100%`}
+        title={t`Zoom to 100% (0)`}
+        onClick={onZoom100}
+      >
+        <ZoomPercent view={view} />
+      </Button>
+      <Button variant="ghost" size="icon" className={icon} aria-label={t`Zoom in`} title={t`Zoom in (+)`} onClick={onZoomIn}>
+        <Plus />
+      </Button>
+      <Button variant="ghost" size="icon" className={icon} aria-label={t`Zoom to fit`} title={t`Zoom to fit (1)`} onClick={onFit}>
+        <Scan />
+      </Button>
+      <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="pointer-coarse:h-11">
+            <LayoutGrid />
+            <Trans>Frames</Trans>
+            <span className="rounded-full bg-muted px-1.5 text-2xs tabular-nums text-muted-foreground">{count}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" side="top" className="w-64">
+          {frames.map((frame, i) => {
+            const Icon = frameIcon(frame);
+            const step = i + 1;
+            return (
+              <DropdownMenuItem key={frame.key} onSelect={() => onZoomToFrame(frame.key)}>
+                <span className="w-4 shrink-0 text-right text-2xs tabular-nums text-muted-foreground">{step}</span>
+                <Icon aria-hidden="true" />
+                <span className="truncate">{frame.title}</span>
+              </DropdownMenuItem>
+            );
+          })}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={onArrange}>
+            <LayoutGrid aria-hidden="true" />
+            <Trans>Arrange automatically</Trans>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  );
+}
+
+/** One frame alone over the desk, at reading size, until "Back to desk". */
+function FocusView({ frame, onClose }) {
+  const { t } = useLingui();
+  const back = useRef(null);
+  const box = useRef(null);
+  const Icon = frameIcon(frame);
+  const title = frame.title;
+
+  useEffect(() => {
+    back.current?.focus();
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      // A comment being written closes first (PinLayer listens too).
+      if (box.current?.querySelector('[data-pin-ui][role="dialog"]')) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <Card
+      ref={box}
+      role="dialog"
+      aria-label={title}
+      className="absolute inset-2 z-40 gap-0 overflow-hidden rounded-2xl p-0 shadow-lg @md:inset-4"
+    >
+      <header className="flex shrink-0 items-center gap-2 border-b border-border/60 py-2 pl-4 pr-2 @md:gap-3 @md:pl-6 @md:pr-3">
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
+        {frame.meta && <span className="hidden shrink-0 text-xs text-muted-foreground @lg:inline">{frame.meta}</span>}
+        {frame.download || frame.onDownload ? (
+          <DownloadLink href={frame.download} onDownload={frame.onDownload} title={title} />
+        ) : frame.onOpen ? (
+          <Button variant="ghost" size="sm" onClick={frame.onOpen} title={t`Versions, download and the weekly refresh`}>
+            <History />
+            <span className="hidden @md:inline">
+              <Trans>Versions</Trans>
+            </span>
+          </Button>
+        ) : null}
+        <Button ref={back} variant="outline" size="sm" onClick={onClose}>
+          <X />
+          <Trans>Back to desk</Trans>
+        </Button>
+      </header>
+      <div className="@container min-h-0 flex-1 overflow-y-auto">
+        <FrameModeProvider value={FrameMode.FOCUS}>{frame.body}</FrameModeProvider>
+      </div>
+    </Card>
+  );
+}

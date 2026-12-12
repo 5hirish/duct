@@ -47,7 +47,7 @@ from agents.artifacts import artifact, check_run, fit_run
 RUNTIME_ARTIFACT_ID = "duct/artifacts/runtime"
 #: Bumped when the shape this module builds changes, so a stored row says
 #: which rules made it.
-RUNTIME_VERSION = "1.0.0"
+RUNTIME_VERSION = "1.1.0"
 #: ``models.artifact.Artifact.kind`` for one. Its own kind so the growth
 #: reports' route (which lists by template) never picks one up.
 RUNTIME_KIND = "custom-report"
@@ -65,6 +65,11 @@ RESERVED = frozenset(
     {"root", "summary", "title", "window", "verdict", "takeaway", "sources", "could_not_check", "method_note"}
 )
 COLUMN_FORMATS = ("number", "percent", "decimal", "change", "text")
+
+#: Source ids a refresh has nothing to read again for: a file somebody
+#: attached once, a page on the web. The app keeps the same two
+#: (``ONE_OFF_SOURCES`` in ``app/src/lib/designedReport.js``).
+ONE_OFF_SOURCES = frozenset({"file", "web"})
 
 MEDIA_BLOCK = "Media"
 MAX_MEDIA = 6
@@ -92,18 +97,36 @@ def _kpis(_: dict) -> dict:
     return _section(["items"], {"items": _list({"$ref": "#/$defs/kpi"}, least=1, most=8)})
 
 
+#: One point of a line. Not below zero: the Chart block draws one line whose
+#: floor stops at zero, so a negative point would fall out of its box.
+_POINT = {
+    "type": "object",
+    "required": ["date", "value"],
+    "additionalProperties": False,
+    "properties": {"date": _DATE, "value": {"type": "number", "minimum": 0}},
+}
+_UNIT = {"type": "string", "maxLength": 48}
+MAX_MARKS = 3
+
+
 def _chart(_: dict) -> dict:
-    point = {
+    mark = {
         "type": "object",
-        "required": ["date", "value"],
+        "required": ["date", "label"],
         "additionalProperties": False,
-        # Not below zero: the Chart block draws one line whose floor stops
-        # at zero, so a negative point would fall out of its box.
-        "properties": {"date": _DATE, "value": {"type": "number", "minimum": 0}},
+        "properties": {"date": _DATE, "label": {"type": "string", "minLength": 1, "maxLength": 60}},
     }
     return _section(
         ["unit", "points"],
-        {"unit": {"type": "string", "maxLength": 48}, "points": _list(point, least=2, most=120), "note": _NOTE, "source": _SOURCE},
+        {
+            "unit": _UNIT,
+            "points": _list(_POINT, least=2, most=120),
+            # The one point the title names: "last", or one of the dates.
+            "highlight": {"type": "string", "pattern": r"^(last|\d{4}-\d{2}-\d{2})$"},
+            "marks": _list(mark, most=MAX_MARKS),
+            "note": _NOTE,
+            "source": _SOURCE,
+        },
     )
 
 
@@ -118,7 +141,10 @@ def _bars(_: dict) -> dict:
             "sub": {"type": "string", "maxLength": 80},
         },
     }
-    return _section(["items"], {"unit": {"type": "string", "maxLength": 48}, "items": _list(bar, most=12), "note": _NOTE, "source": _SOURCE})
+    return _section(
+        ["items"],
+        {"unit": _UNIT, "items": _list(bar, most=12), "highlight": {"type": "string", "maxLength": 240}, "note": _NOTE, "source": _SOURCE},
+    )
 
 
 def _table(section: dict) -> dict:
@@ -165,14 +191,16 @@ def _kpi_block(s: dict) -> dict:
     return {"component": "KpiStrip", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
 
 
+def _fields(sid: str, *names: str) -> dict:
+    return {name: _at(sid, name) for name in names}
+
+
 def _chart_block(s: dict) -> dict:
     sid = s["id"]
     return {
         "component": "Chart",
         "data": _at(sid, "points"),
-        "unit": _at(sid, "unit"),
-        "note": _at(sid, "note"),
-        "source": _at(sid, "source"),
+        **_fields(sid, "unit", "highlight", "marks", "note", "source"),
         "spec": {
             "mark": "line",
             "encoding": {"x": {"field": "date", "type": "temporal"}, "y": {"field": "value", "type": "quantitative"}},
@@ -185,10 +213,7 @@ def _bar_block(s: dict) -> dict:
     sid = s["id"]
     return {
         "component": "BarList",
-        "items": _at(sid, "items"),
-        "unit": _at(sid, "unit"),
-        "note": _at(sid, "note"),
-        "source": _at(sid, "source"),
+        **_fields(sid, "items", "unit", "highlight", "note", "source"),
         "when": _at(sid, "items"),
         "compare": "total",
     }
@@ -215,12 +240,17 @@ def _media_block(s: dict) -> dict:
     return {"component": MEDIA_BLOCK, "items": _at(sid, "items"), "note": _at(sid, "note"), "when": _at(sid, "items")}
 
 
+#: How many findings or actions a designed report shows before "See N more":
+#: people read about a fifth of the words on a page, so the first three carry it.
+FOLD_AFTER = 3
+
+
 def _signal_block(s: dict) -> dict:
-    return {"component": "SignalList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
+    return {"component": "SignalList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items"), "fold": FOLD_AFTER}
 
 
 def _action_block(s: dict) -> dict:
-    return {"component": "ActionList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
+    return {"component": "ActionList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items"), "fold": FOLD_AFTER}
 
 
 #: The catalogue: what a section may be, what its data looks like, and the
@@ -237,13 +267,13 @@ CATALOGUE: dict[str, dict[str, Any]] = {
     },
     "Chart": {
         "use": "one number over time, as a line",
-        "shape": '{"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}], "note"?, "source"?} (2 to 120 points)',
+        "shape": '{"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}] (2 to 120), "highlight"?: "last" or a date, "marks"?: [{"date", "label"}] (events drawn on the line, up to 3), "note"?, "source"?}',
         "schema": _chart,
         "block": _chart_block,
     },
     "BarList": {
-        "use": "parts of a whole, largest first",
-        "shape": '{"unit"?, "items": [{"label", "value": number >= 0, "sub"?}], "note"?, "source"?} (up to 12)',
+        "use": "a ranking or the parts of a whole, largest first",
+        "shape": '{"unit"?, "items": [{"label", "value": number >= 0, "sub"?}] (up to 12), "highlight"?: one label, "note"?, "source"?}',
         "schema": _bars,
         "block": _bar_block,
     },
@@ -387,6 +417,9 @@ def build_layout(sections: list[dict]) -> dict:
             "sources": {"@path": "/sources"},
             "gaps": {"@path": "/could_not_check"},
             "method": {"@path": "/method_note"},
+            # Folded behind its count: the gaps matter to whoever checks a
+            # figure, and push the sources off the page for everyone else.
+            "fold": True,
         }
     )
     return {"version": "1.0", "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json", "components": components}
@@ -413,7 +446,120 @@ def keep_media(sections: list[dict], previous: Any, run: dict) -> dict:
     return {**run, **{s["id"]: before.get(s["id"]) for s in sections if s.get("block") == MEDIA_BLOCK}}
 
 
-def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list[str]]:
+def can_refresh(run: Any) -> bool:
+    """Whether a weekly refresh could find new numbers for this report. One
+    built from an attached file alone would run, find nothing and fail every
+    Monday. A run that names no source is given the benefit of the doubt."""
+    sources = run.get("sources") if isinstance(run, dict) else None
+    read = {s.get("id") for s in sources or [] if isinstance(s, dict) and s.get("status") == "read"}
+    return not read or bool(read - ONE_OFF_SOURCES)
+
+
+def named_sources(run: Any, names: dict[str, str]) -> Any:
+    """The run with each connector id a person would read ("ga4", "gsc") given
+    as the tool's name ("Google Analytics 4"). A report is for the person, and
+    an id is ours: the QA camera found "gsc" under every chart. A ``source``
+    string that is exactly an id is replaced, and an entry in ``sources`` with
+    no label gets one; anything the run wrote in words stays as it is."""
+
+    def name(value: Any) -> Any:
+        return names.get(value.strip().lower(), value) if isinstance(value, str) else value
+
+    def walk(node: Any) -> Any:
+        if isinstance(node, list):
+            return [walk(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        return {key: (name(value) if key == "source" else walk(value)) for key, value in node.items()}
+
+    if not isinstance(run, dict):
+        return run
+    named = walk(run)
+    for entry in named.get("sources") or []:
+        if isinstance(entry, dict) and not entry.get("label") and isinstance(entry.get("id"), str):
+            label = names.get(entry["id"].strip().lower())
+            if label:
+                entry["label"] = label
+    return named
+
+
+# ---------------------------------------------------------------------------
+# The story shape: what a new report must look like to be read
+# ---------------------------------------------------------------------------
+#
+# People read about a fifth of the words on a page and decide in the first
+# line whether to read on (NN/g). The report the QA camera photographed on
+# 2026-12-12 had a 46-word headline, six equal number cards and fourteen rows
+# of text, and was skimmed and dropped. So a report the agent designs is held
+# to a shape, and a report that breaks it comes back like a schema error.
+# Only a new design is: a weekly refresh fills sections chosen weeks ago with
+# nobody there to repair them, so it is held to the schema alone.
+
+#: The verdict: the answer, its number and what to do, in two lines.
+VERDICT_MAX_WORDS = 12
+#: A finding or an action is read in one glance: its title, and "Do this".
+LINE_MAX_WORDS = 12
+#: The answer's picture, three findings, what to do, what else moved: six.
+STORY_MAX_SECTIONS = 6
+#: First words that say a line is not an instruction. A short list on
+#: purpose: it catches "The blog…" and "Your ads…", and never refuses a verb
+#: it has not heard of.
+_NOT_A_VERB = frozenset(
+    "a an the this that these those it its there we you your our my i they their he she "
+    "blog paid organic google traffic sessions conversions maybe perhaps consider".split()
+)
+_WORD = re.compile(r"\S+")
+
+
+def _words(text: Any) -> int:
+    return len(_WORD.findall(text)) if isinstance(text, str) else 0
+
+
+def _starts_with_verb(text: str) -> bool:
+    first = text.strip().split(maxsplit=1)[0].strip("\"'“‘(").lower() if text.strip() else ""
+    return bool(first) and first[0].isalpha() and first not in _NOT_A_VERB
+
+
+def _verdict_problems(run: dict) -> list[str]:
+    words = _words(run.get("verdict"))
+    if words > VERDICT_MAX_WORDS:
+        return [f"run/verdict: {words} words, at most {VERDICT_MAX_WORDS}: the answer, its number and what to do; the reason goes in summary"]
+    return []
+
+
+def check_story(sections: list[dict], run: dict) -> list[str]:
+    """Every way a new report breaks the story shape, as lines a model can act
+    on. Tolerates a run that also breaks its schema, so both lists come back
+    in one reply."""
+    problems: list[str] = []
+    if len(sections) > STORY_MAX_SECTIONS:
+        problems.append(
+            f"sections: {len(sections)} given, at most {STORY_MAX_SECTIONS}: keep the three findings that matter most, fold the rest into a SignalList"
+        )
+    problems += _verdict_problems(run)
+    for s in sections:
+        block, held = s.get("block"), run.get(s.get("id"))
+        items = held.get("items") if isinstance(held, dict) else None
+        if block not in ("SignalList", "ActionList") or not isinstance(items, list):
+            continue
+        for j, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            at = f"run/{s['id']}/items/{j}"
+            if _words(item.get("title")) > LINE_MAX_WORDS:
+                problems.append(f"{at}/title: {_words(item['title'])} words, at most {LINE_MAX_WORDS}; the numbers go in {'detail' if block == 'ActionList' else 'impact'}")
+            todo = item.get("title") if block == "ActionList" else item.get("action")
+            field = "title" if block == "ActionList" else "action"
+            if not isinstance(todo, str) or not todo.strip():
+                continue
+            if block == "SignalList" and _words(todo) > LINE_MAX_WORDS:
+                problems.append(f"{at}/action: {_words(todo)} words, at most {LINE_MAX_WORDS}")
+            if not _starts_with_verb(todo):
+                problems.append(f"{at}/{field}: start with what to do (\"Point the ads at pricing\"), not {todo.split()[0]!r}")
+    return problems[:12]
+
+
+def build_report(title: str, sections: Any, run: Any, *, story: bool = False) -> tuple[dict | None, list[str]]:
     """The stored shape of a designed report, or the problems that stop it.
 
     Returns ``({"layout", "schema", "run", "adjusted", "sections"}, [])``
@@ -421,6 +567,9 @@ def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list
     the run and noted (``fit_run``), as a shipped report's run is. The
     sections are kept with it so a scheduled refresh can fill the same ones
     again (``routes/schedule_jobs.insights_refresh_report``).
+
+    ``story`` holds a new design to the story shape (``check_story``) as well
+    as its schema: BuildReport sets it, a refresh does not.
     """
     problems = check_sections(sections)
     if problems:
@@ -434,6 +583,8 @@ def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list
     fitted, adjusted = fit_run(schema, data)
     # "/: msg" is the root; anything else is a pointer into the run.
     problems = [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(schema, fitted)]
+    if story:
+        problems += check_story(sections, fitted)
     if problems:
         return None, problems
     return {
@@ -445,18 +596,133 @@ def build_report(title: str, sections: Any, run: Any) -> tuple[dict | None, list
     }, []
 
 
+def build_page_report(
+    title: str, page: Any, run: Any, *, manifest: Any = None, schema: dict | None = None, story: bool = False
+) -> tuple[dict | None, list[str]]:
+    """The stored shape of a report the agent wrote as a page
+    (``agents/artifacts/page.py``), or the problems that stop it.
+
+    A new page has its schema read off its run. A refresh passes the stored
+    ``schema`` and the stored page: the run is held to the schema, and the
+    page, already checked once, is kept as it was. ``story`` holds a new
+    report's verdict to the story shape, as ``build_report`` does.
+    """
+    from agents.artifacts.page import build_manifest, check_manifest, check_page, check_reading, report_schema
+
+    if not isinstance(run, dict):
+        return None, ["run: must be a JSON object"]
+    data = dict(run)
+    if title and not data.get("title"):
+        data["title"] = title.strip()
+    fresh = schema is None
+    problems = check_manifest(manifest) if fresh else []
+    if fresh:
+        problems += check_page(page, data)
+        bad_ids = [k for k in data if k not in RESERVED and not _ID.match(k)]
+        if bad_ids:
+            problems.append(f"run: keys are lowercase letters, digits and _, starting with a letter: {', '.join(map(repr, bad_ids[:4]))}")
+    held = schema if schema is not None else report_schema(data, build_schema([]))
+    fitted, adjusted = fit_run(held, data)
+    problems += [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(held, fitted)]
+    if story:
+        problems += _verdict_problems(fitted)
+        if fresh:
+            problems += check_reading(fitted)
+    if problems:
+        return None, problems[:12]
+    return {
+        "layout": None,
+        "schema": held,
+        "run": fitted,
+        "adjusted": adjusted,
+        "sections": [],
+        "page": page,
+        "manifest": build_manifest(RUNTIME_ARTIFACT_ID, RUNTIME_VERSION, data.get("title") or title, manifest),
+    }, []
+
+
+def build_app_report(
+    title: str, app: Any, run: Any, *, manifest: Any = None, schema: dict | None = None, story: bool = False,
+    mcp_tools: frozenset[str] = frozenset(),
+) -> tuple[dict | None, list[str]]:
+    """The stored shape of an app the agent built (``agents/artifacts/app.py``),
+    or the problems that stop it.
+
+    The same envelope and schema as a page report (``build_page_report``): a
+    new app has its schema read off its run; a refresh passes the stored
+    ``schema`` and the stored app, and only the run is checked and new.
+    ``mcp_tools`` is what the builder may declare from their MCP servers.
+    """
+    from agents.artifacts.app import build_manifest, check_app, check_capabilities, check_manifest, normalize_app
+    from agents.artifacts.page import check_reading, report_schema
+
+    if not isinstance(run, dict):
+        return None, ["run: must be a JSON object"]
+    data = dict(run)
+    if title and not data.get("title"):
+        data["title"] = title.strip()
+    fresh = schema is None
+    if fresh:
+        app = normalize_app(app)
+    problems = (check_manifest(manifest) + check_app(app, data)) if fresh else []
+    if fresh:
+        problems += check_capabilities(manifest, (app or {}).get("files") if isinstance(app, dict) else None, mcp_tools=mcp_tools)
+        bad_ids = [k for k in data if k not in RESERVED and not _ID.match(k)]
+        if bad_ids:
+            problems.append(f"run: keys are lowercase letters, digits and _, starting with a letter: {', '.join(map(repr, bad_ids[:4]))}")
+    held = schema if schema is not None else report_schema(data, build_schema([]))
+    fitted, adjusted = fit_run(held, data)
+    problems += [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(held, fitted)]
+    if story:
+        # The words around an app are held to the page's reading budget.
+        problems += _verdict_problems(fitted) + check_reading(fitted)
+    if problems:
+        return None, problems[:12]
+    kept = {"entry": app["entry"], "files": dict(app["files"])} if isinstance(app, dict) else app
+    return {
+        "layout": None,
+        "schema": held,
+        "run": fitted,
+        "adjusted": adjusted,
+        "sections": [],
+        "app": kept,
+        "manifest": build_manifest(RUNTIME_ARTIFACT_ID, RUNTIME_VERSION, data.get("title") or title, manifest, kept["entry"]),
+    }, []
+
+
+def is_app_report(meta: Any) -> bool:
+    """Whether a stored report is an app the agent built."""
+    return isinstance(meta, dict) and isinstance(meta.get("app"), dict) and bool((meta["app"] or {}).get("files"))
+
+
+def is_page_report(meta: Any) -> bool:
+    """Whether a stored report is a page the agent wrote, not sections."""
+    return isinstance(meta, dict) and isinstance(meta.get("page"), str) and bool(meta["page"])
+
+
 __all__ = [
     "CATALOGUE",
+    "LINE_MAX_WORDS",
     "MAX_SECTIONS",
     "MEDIA_BLOCK",
+    "ONE_OFF_SOURCES",
     "RUNTIME_ARTIFACT_ID",
     "RUNTIME_KIND",
     "RUNTIME_VERSION",
+    "STORY_MAX_SECTIONS",
+    "VERDICT_MAX_WORDS",
     "build_layout",
+    "build_app_report",
+    "build_page_report",
     "build_report",
     "build_schema",
+    "can_refresh",
     "catalogue_lines",
     "check_sections",
+    "check_story",
+    "is_app_report",
+    "is_page_report",
     "keep_media",
     "media_assets",
+    "named_sources",
 ]

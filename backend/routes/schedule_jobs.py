@@ -137,6 +137,7 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
     its one repair turn stores nothing, and the person keeps last week's."""
     from agents.core.context import business_context_from_project, format_business_context
     from agents.core.events import AgentEvent
+    from agents.artifacts.runtime import is_app_report, is_page_report
     from agents.insights.artifact_run import parse_designed_run
     from agents.insights.prompts.autonomous import designed_plan_block
     from agents.insights.setup import InsightsSetupError, data_sources_block, memory_blocks, resolve_run
@@ -159,7 +160,11 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         return JobResult(Outcome.SKIPPED, Reason.NOT_MEMBER)
 
     meta = head.meta or {}
-    sections, schema = meta["sections"], meta.get("schema") or {}
+    # A page report keeps its page: the refresh writes a new run to its schema.
+    page = meta.get("page") if is_page_report(meta) else None
+    # So does an app: the same envelope and schema, source in place of HTML.
+    app = meta.get("app") if is_app_report(meta) else None
+    sections, schema = meta.get("sections") or [], meta.get("schema") or {}
     previous = head.structured_json if isinstance(head.structured_json, dict) else None
     date_from, date_to = last_n_days(_window_days(meta))
     spent = {"cost": 0.0}
@@ -172,7 +177,7 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         elif kind == AgentEvent.ARTIFACT_VERSION:
             # The runner emits only a run that already fit the sections.
             fresh = (event.get("payload") or {}).get("run")
-            stored["row"] = await asyncio.to_thread(_store_refresh, claim, head.group_id, head.title, sections, fresh)
+            stored["row"] = await asyncio.to_thread(_store_refresh, claim, head.group_id, head.title, sections, fresh, page=page, schema=schema, app=app)
 
     usage = UsagePersister(
         user_id=claim.user_id,
@@ -198,6 +203,7 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         prompt=f"Refresh the report \"{head.title}\" for {date_from} to {date_to}.",
         artifact_plan=designed_plan_block(
             title=head.title, sections=sections, schema=schema, previous=previous, date_from=date_from, date_to=date_to,
+            page=page is not None or app is not None,
         ),
         artifact_id=str(meta.get("artifact_id") or ""),
         template="",
@@ -209,13 +215,14 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         user_id=claim.user_id,
         connected_tools=await asyncio.to_thread(_read_connected_tools, claim, previous),
         start_version=head.version,
-        parse=lambda raw: parse_designed_run(raw, title=head.title, sections=sections, previous=previous),
+        parse=lambda raw: parse_designed_run(raw, title=head.title, sections=sections, previous=previous, page=page, schema=schema, app=app),
     )
     row = stored.get("row")
     capture_event("report_refreshed", {
         "ok": row is not None,
         "repaired": result.repaired,
         "sections": len(sections),
+        "kind": "app" if app is not None else "page" if page is not None else "layout",
         "adjusted": len(result.adjusted),
         "provider": getattr(run.provider, "value", str(run.provider)),
     })
@@ -240,14 +247,14 @@ def _window_days(meta: dict) -> int:
 
 def _designed_head(project_id, report) -> object | None:
     """The newest version of the report a refresh names, while it is still a
-    designed report in this project with sections to fill."""
-    from agents.artifacts.runtime import RUNTIME_KIND
+    designed report in this project with sections to fill or a page to redraw."""
+    from agents.artifacts.runtime import RUNTIME_KIND, is_app_report, is_page_report
     from db.session import get_session as db_session
     from service.artifact_store import resolve_reference
 
     with next(db_session()) as db:
         head = resolve_reference(db, project_id, str(report or ""))
-        if head is None or head.kind != RUNTIME_KIND or not (head.meta or {}).get("sections"):
+        if head is None or head.kind != RUNTIME_KIND or not ((head.meta or {}).get("sections") or is_page_report(head.meta) or is_app_report(head.meta)):
             return None
         db.expunge(head)
         return head
@@ -280,18 +287,31 @@ def _read_connected_tools(claim: Claim, previous: dict | None) -> bool:
     return any(s.source.kind == KIND_MCP and s.source.id in read for s in states)
 
 
-def _store_refresh(claim: Claim, group_id, title: str, sections: list[dict], run: dict):
+def _store_refresh(
+    claim: Claim, group_id, title: str, sections: list[dict], run: dict, *, page: str | None = None, schema: dict | None = None,
+    app: dict | None = None,
+):
     """The refreshed run as the report's next version. Built again from the
-    sections so the stored layout and schema are the ones the run fits."""
-    from agents.artifacts.runtime import build_report
+    sections so the stored layout and schema are the ones the run fits; a
+    page report or an app keeps its page or source and its schema, and only
+    the run is new."""
+    from agents.artifacts.runtime import build_app_report, build_page_report, build_report
     from agents.registry import AgentType
     from db.session import get_session as db_session
     from service.artifact_store import latest_of_group, store_designed_report
 
-    built, problems = build_report(title, sections, run)
+    if app is not None:
+        built, problems = build_app_report(title, app, run, schema=schema)
+    elif page is not None:
+        built, problems = build_page_report(title, page, run, schema=schema)
+    else:
+        built, problems = build_report(title, sections, run)
     if built is None:
         raise ValueError("; ".join(problems))
     with next(db_session()) as db:
+        head = latest_of_group(db, group_id)
+        if (page is not None or app is not None) and head is not None and isinstance((head.meta or {}).get("manifest"), dict):
+            built["manifest"] = head.meta["manifest"]
         return store_designed_report(
             db,
             project_id=claim.project_id,
@@ -299,7 +319,7 @@ def _store_refresh(claim: Claim, group_id, title: str, sections: list[dict], run
             agent_type=str(AgentType.INSIGHTS),
             title=title,
             built=built,
-            head=latest_of_group(db, group_id),
+            head=head,
         )
 
 

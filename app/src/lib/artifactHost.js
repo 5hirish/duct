@@ -25,6 +25,7 @@ export function readHost(theme) {
         foreground: token("--foreground"),
         mutedForeground: token("--muted-foreground"),
         success: token("--success"),
+        warning: token("--warning"),
         destructive: token("--destructive"),
         border: token("--border"),
       },
@@ -32,7 +33,85 @@ export function readHost(theme) {
     accents: {
       primary: theme?.primary || token("--primary"),
       onPrimary: token("--primary-foreground"),
+      // Orange as words: the fill is too dark to read as text in dark mode
+      // (DESIGN.md, "The accent rule"), so a page writes orange words in this.
+      brand: token("--brand"),
       secondary: theme?.secondary || token("--chart-5"),
     },
   };
+}
+
+// --- Duct's type in a frame -------------------------------------------------------
+//
+// A sandboxed page loads no font: its frame policy allows `font-src data:`
+// and nothing else, so an agent's page asked for "DM Sans" and got the
+// system font (QA camera, 2026-12-12). The host already has the face: the
+// app loads DM Sans through next/font, a same-origin stylesheet. So it reads
+// the Latin face's file once, and hands each frame an `@font-face` with the
+// file as a data URL. The frame still fetches nothing.
+//
+// The cost: one variable weight (100 to 1000), Latin only, 36,980 bytes of
+// woff2, about 49 KB of text in each frame's document. A page in another
+// script falls back to the system font for the characters it lacks, as it
+// did before.
+
+const FAMILY = "DM Sans";
+const LATIN_A = 0x41;
+let font = null;
+
+/** Whether a `unicode-range` value covers a code point (an empty one covers all). */
+export function coversCodePoint(range, point) {
+  const parts = String(range || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+  if (!parts.length) return true;
+  return parts.some((part) => {
+    const m = /^U\+([0-9A-F?]+)(?:-([0-9A-F]+))?$/.exec(part);
+    if (!m) return false;
+    if (m[1].includes("?")) return point >= parseInt(m[1].replace(/\?/g, "0"), 16) && point <= parseInt(m[1].replace(/\?/g, "F"), 16);
+    const lo = parseInt(m[1], 16);
+    return m[2] ? point >= lo && point <= parseInt(m[2], 16) : point === lo;
+  });
+}
+
+/** The address and weights of the app's own Latin DM Sans face, or null. */
+function latinFace() {
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue; // a stylesheet from another origin cannot be read
+    }
+    for (const rule of Array.from(rules || [])) {
+      if (typeof CSSFontFaceRule === "undefined" || !(rule instanceof CSSFontFaceRule)) continue;
+      const style = rule.style;
+      if (style.getPropertyValue("font-family").replace(/["']/g, "").trim() !== FAMILY) continue;
+      if (!coversCodePoint(style.getPropertyValue("unicode-range"), LATIN_A)) continue;
+      const src = /url\(\s*["']?([^"')]+)["']?\s*\)/.exec(style.getPropertyValue("src"));
+      if (!src) continue;
+      return { url: new URL(src[1], sheet.href || location.href).href, weight: style.getPropertyValue("font-weight") || "400" };
+    }
+  }
+  return null;
+}
+
+async function readFace() {
+  const face = latinFace();
+  if (!face) return "";
+  const res = await fetch(face.url);
+  if (!res.ok) return "";
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  const weight = face.weight.replace(/[^0-9 ]/g, "").trim() || "400";
+  return `<style>@font-face{font-family:"${FAMILY}";font-style:normal;font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${btoa(binary)}) format("woff2")}</style>`;
+}
+
+/**
+ * The `<style>` that gives a frame Duct's type, read once per page load, or
+ * "" when the face cannot be found or read (the frame keeps the system
+ * font). For `withFramePolicy(page, head)`.
+ */
+export function frameFont() {
+  if (!font) font = readFace().catch(() => "");
+  return font;
 }

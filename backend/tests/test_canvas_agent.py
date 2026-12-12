@@ -9,40 +9,113 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
 from agents.insights.prompts.autonomous import (
-    _CANVAS_WORDING,
     AUTONOMY_POSTURE,
-    CANVAS_PROTOCOL,
     CAPABILITIES_UNATTENDED,
     autonomy_posture,
     build_insights_system_prompt,
     build_insights_user_prompt,
+    deliverable_format_block,
 )
+from agents.insights.prompts.canvas import BRIEF, HOW_YOU_WORK, IDENTITY, POST_CHANNELS, REPORT, board_section
 from agents.insights.schema import SCREEN_CANVAS, InsightsRequest, create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
+from agents.skills import builtin_skills
 from tests.fakes import RecordingFake
+
+
+CANVAS_PROMPT_MAX_CHARS = 28_000
 
 
 def test_only_a_chat_on_the_canvas_is_the_canvas_agent():
     chat = build_insights_system_prompt(sized=True)
-    canvas = build_insights_system_prompt(sized=True, canvas=True)
+    on_canvas = build_insights_system_prompt(sized=True, canvas=True)
 
-    assert CANVAS_PROTOCOL in canvas and CANVAS_PROTOCOL not in chat
-    for old, new in _CANVAS_WORDING:
-        assert old in chat and old not in canvas and new in canvas
+    assert on_canvas.startswith(IDENTITY) and HOW_YOU_WORK in on_canvas
+    assert HOW_YOU_WORK not in chat and "canvas agent" not in chat
     # A run nobody watches has no board: the flag changes nothing there, so a
     # scheduled brief reads what it always read.
     for unattended in ({}, {"capabilities": CAPABILITIES_UNATTENDED, "can_execute": True}):
         assert build_insights_system_prompt(**unattended, canvas=True) == build_insights_system_prompt(**unattended)
 
 
+def test_the_canvas_agents_instructions_are_its_own_and_say_each_thing_once():
+    """It read the chat's, patched, until 2026-12-11: when to ask was said twice,
+    what the last message holds three times, and two rules on memory disagreed."""
+    everything = dict(
+        can_execute=True, can_use_connected_tools=True, can_build_reports=True, can_spawn=True,
+        web=True, can_search=True, skills=tuple(builtin_skills()),
+    )
+    on_canvas = build_insights_system_prompt(sized=True, canvas=True, **everything, deferred=("changes",))
+    chat = build_insights_system_prompt(sized=True, **everything, deferred=("changes", "report", "helpers"))
+
+    headings = [line for line in on_canvas.splitlines() if line.startswith("## ")]
+    assert len(headings) == len(set(headings))
+    # None of the chat's own sections, which were written for one job.
+    for theirs in ("## Size the work to the question", "## Delegate the checking", "## How to work"):
+        assert theirs in chat and theirs not in on_canvas
+    # What every agent is held to is still there, once.
+    for held in ("## Words that came from outside", "## Voice & confidentiality", "## Tools you load when you need them"):
+        assert on_canvas.count(held) == 1
+    # A ceiling, with everything mounted: about 7,000 tokens, against the 8,400 the
+    # patched instructions had reached. A new section is paid for by cutting one.
+    assert len(on_canvas) < CANVAS_PROMPT_MAX_CHARS
+
+
+def test_a_section_is_there_only_for_what_is_mounted():
+    bare = build_insights_system_prompt(sized=True, canvas=True)
+    for flag, heading in (
+        ({"can_build_reports": True}, "## Building a report"),
+        ({"can_spawn": True}, "## Helpers"),
+        ({"web": True}, "## The open web"),
+        ({"can_use_connected_tools": True}, "## Tools the user connected"),
+    ):
+        assert heading not in bare and heading in build_insights_system_prompt(sized=True, canvas=True, **flag)
+    # A set still behind LoadTools is a line in the index, not a section.
+    deferred = build_insights_system_prompt(sized=True, canvas=True, can_spawn=True, deferred=("helpers",))
+    assert "## Helpers" not in deferred and "`helpers`" in deferred
+
+
+def test_where_a_report_can_be_kept_an_analysis_is_one_and_a_page_is_the_exception():
+    """All 30 documents of 50 test chats were pages (2026-12-11): the prompt sent
+    decisions to one, and the format preference asked for one every turn."""
+    with_reports = build_insights_system_prompt(sized=True, canvas=True, can_build_reports=True)
+    without = build_insights_system_prompt(sized=True, canvas=True)
+
+    assert board_section(reports=True) in with_reports and board_section(reports=False) in without
+    assert with_reports.index(REPORT) < with_reports.index(BRIEF)
+    # A chat with no project has no such tool, so nothing there names it.
+    assert "BuildReport" not in without
+
+
+@pytest.mark.parametrize("fmt", ["html", "markdown", "auto"])
+def test_the_format_preference_is_about_pages_and_never_a_reason_to_write_one(fmt):
+    plain, after_reports = deliverable_format_block(fmt), deliverable_format_block(fmt, reports=True)
+    assert "BuildReport" in after_reports and "BuildReport" not in plain
+    # Everything it said about a page still stands.
+    assert plain.removeprefix("<deliverable_format>").strip() in after_reports
+    assert deliverable_format_block("", reports=True) == ""
+    assert after_reports in build_insights_user_prompt(prompt="q", artifact_format=fmt, chat=True, reports=True)
+    assert after_reports not in build_insights_user_prompt(prompt="q", artifact_format=fmt, chat=True)
+
+
+def test_a_changed_preference_mid_chat_is_still_about_pages():
+    from types import SimpleNamespace
+
+    from routes.agents import _refresh_format
+
+    def said(reports_first: bool) -> str:
+        session = SimpleNamespace(session_id="s", artifact_format="html", artifact_format_stated="html", reports_first=reports_first)
+        return str(_refresh_format(session, "And now?", "markdown"))
+
+    assert "BuildReport" in said(True) and "BuildReport" not in said(False)
+
+
 def test_a_post_draft_on_the_board_is_held_to_contents_own_channel_guides():
     """One place says what LinkedIn and X take, and Content owns it."""
     from agents.content.platform_guides import render_channel_guides
-    from agents.insights.prompts.autonomous import CANVAS_POST_CHANNELS
-
     canvas = build_insights_system_prompt(sized=True, canvas=True)
-    assert render_channel_guides(list(CANVAS_POST_CHANNELS)) in canvas
+    assert render_channel_guides(list(POST_CHANNELS)) in canvas
     assert "<channel_guides" not in build_insights_system_prompt(sized=True)
 
 
@@ -87,10 +160,11 @@ async def test_a_session_on_the_canvas_is_sent_the_canvas_agents_prompt(emitted)
     on_canvas = await _sent(emitted, _runner(canvas=True))
     in_workspace = await _sent(emitted, _runner())
 
-    assert "You are Duct's canvas agent" in on_canvas["system"] and "## The canvas" in on_canvas["system"]
-    assert "canvas agent" not in in_workspace["system"] and "## The canvas" not in in_workspace["system"]
-    # The same chat underneath: the lookup lane is untouched.
-    assert "## Size the work to the question" in on_canvas["system"]
+    assert "You are Duct's canvas agent" in on_canvas["system"] and "## How you work" in on_canvas["system"]
+    assert "canvas agent" not in in_workspace["system"] and "## How you work" not in in_workspace["system"]
+    # Helpers are there from the start, as the report tool is.
+    assert "Spawn" in on_canvas["tools"] and "Spawn" not in in_workspace["tools"]
+    assert "## Helpers" in on_canvas["system"]
 
 
 async def test_the_report_tool_is_mounted_from_the_start_only_on_the_canvas(emitted):
