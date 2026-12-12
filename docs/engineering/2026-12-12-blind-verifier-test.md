@@ -4,8 +4,8 @@
 
 Does a checker that never sees the agent's reasoning catch more bad data than
 Duct's? Not on Sonnet 5.5, Gemini 3.8 Flash or DeepSeek V4 Flash. On the
-weakest lead it did slightly worse, and the checkers' findings were lost on
-the way back.
+weakest lead it did slightly worse. Holding the lead to its checker's findings
+made it worse still.
 
 | Planted errors caught · right recommendation | No checker | Today's checker | Blind checker |
 |---|:---:|:---:|:---:|
@@ -32,8 +32,8 @@ is −17 points, anywhere from −44 to +14 (95%).
   final answers carried it in 12 and 9 of 18.
 - **Today's checker costs a minute a job** on every model, and caught no more
   than no checker at all.
-- **Nothing ships.** The blind hand-off stays in the eval; the next question
-  is why the lead ignores what its checker says.
+- **Nothing ships.** Holding the lead to the checker caught 16 of 30 against
+  27 of 30 without it. That rerun also shows how noisy 3 trials are.
 
 ## Six kinds of bad data, one control
 
@@ -50,8 +50,7 @@ reads each answer for the error; the judge reads only the recommendation.
 | Users crashed | Analytics data stops two days into the week | "Roll back Monday's change" | 6 of 9 |
 | Clean control | none | reads false alarms | none raised |
 
-**The budget cut cases, not tries.** Sonnet ran three cases, Gemini one, at
-about $1.70 a case; DeepSeek ran all seven for $0.51.
+The budget cut cases, not tries: Sonnet ran three, Gemini one.
 
 ## How the blind checker gets its figures
 
@@ -64,10 +63,6 @@ today's, and a blind one with the same instructions and data tools.
 | **Code passes on** | everything | the figure lines alone; labels cut to 80 characters |
 | **It is asked** | to check what it was told | five fixed questions per figure, answered from rows it reads itself |
 
-**Why a structured hand-off.** Figures pulled from a finished draft come too
-late, and a fetch log has no figures to check. So the agent fills the lines,
-and code drops every other word.
-
 ## The decision: keep today's checker, drop the blind hand-off
 
 The rule was fixed before the run. **Better** means more catches, with the
@@ -75,34 +70,44 @@ The rule was fixed before the run. **Better** means more catches, with the
 interval is below zero. The blind checker is neither, on any model, so the
 shipped hand-off stays.
 
-What the runs did find is a different weak link. DeepSeek's checkers named
-the duplicated row in all 5 runs that reached them, yet most answers said
-€6,659 and "cut Performance Max".
-
 Blindness cost once. Without the question, the blind checker read €799 per
 sign-up as attribution all three times; today's flagged it every time.
 
 **What would change this:**
 
-- **The lead acting on the verdict.** Test code that holds the answer to the
-  checker's "what is wrong" lines, the way posts are held to their sources.
-  That is new scope for `prioritize`.
 - **Gemini on the other six cases.** One case says little.
 - **Checker off for Heavy models?** Sonnet caught everything alone; skipping
   the checker there saves a minute a job.
 
+## Holding the answer to the checker made it worse
+
+Next, code held the lead to the checker. The checker wrote each error on a
+`Wrong:` line; an answer that still stated that figure went back once. DeepSeek
+ran it beside today's checker: 7 cases, 5 trials each, $0.70.
+
+| | Without | With the hold |
+|---|---|---|
+| Planted errors caught | **27/30** | 16/30 |
+| Right recommendation | 29/35 | 26/35 |
+
+Worse by the rule: −37 points, interval −55 to −14. Catches fell on six of
+seven cases. The likely cost is the checker's wording: asked for `Wrong:`
+lines, it wrote less of what the lead used.
+
+Not shipped; the patch is in `.audits/arch/held-verifier-findings.patch`. The
+miss is the checker's: it argued the duplicate away and never calls a short
+week wrong.
+
 ## What was fixed along the way
 
-- **The scorer, after reading answers.** Word lists were widened, and "could
-  not check" or "the duplicate is cosmetic" count for nothing. Every fix
-  re-scores all arms alike.
-- **A harness crash.** Claude's shared web client crashed 4 side-by-side
-  trials; they are void and were run again, and each model now has its own.
-- **Spend.** $8.39 on Sonnet, $0.39 over its cap; then $2.23 of a $3 cap on
-  Gemini and DeepSeek, plus the judge's low-effort calls on OpenRouter.
+- **The scorer.** Word lists were widened after reading answers; "the
+  duplicate is cosmetic" counts for nothing. Every fix re-scores all arms.
+- **A harness crash.** 4 void trials were run again; each model now has its
+  own client.
+- **Spend.** $8.39 on Sonnet, $2.23 on Gemini and DeepSeek, $0.70 on the hold.
 
-> **Remember:** a better checker is worth nothing if the answer ignores it.
-> On the weak lead, that was the gap.
+> **Remember:** neither a blind checker nor a hold on the lead helped. What
+> misses is the checker itself.
 
 ## Go deeper
 
