@@ -1,0 +1,272 @@
+"""An app's storage, behind one interface: key-value pairs and a SQLite database.
+
+``AppStore`` is the seam. Today one implementation keeps both in
+``app_store_entries`` (``TableAppStore``); a paid "Duct storage" or "Duct DB"
+with larger caps, or a database of its own per app, is a second class that
+``store_for`` returns, and nothing that calls it changes.
+
+The caps are the host's, checked here before a write and never trusted to the
+frame:
+
+* key-value: keys of up to 150 characters, a value of up to 256 KB of JSON,
+  500 keys and 1 MB in all per app (per member, for a per-member store);
+* the database: 5 MB per app, held by SQLite itself while it runs
+  (``sqlite.py``: ``max_page_count``) and checked again on the bytes saved.
+
+**Shared or per member.** An app's store is shared by the project's members,
+unless the app calls a member's own MCP tools: then each member gets a store
+of their own (``viewer``), keys under ``~<user_id>/``, so a result one
+person's tools returned can never be read back by another member. The
+member's grants to call their servers live here too (``grant_*``).
+
+Everything here takes the session it is given and commits nothing: the
+caller commits once, with the activity row.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Protocol
+from uuid import UUID
+
+from sqlalchemy import func, select, update
+from sqlmodel import Session
+
+from models.app_store import KIND_DB, KIND_GRANT, KIND_KV, KIND_WEB, AppStoreEntry
+from utils.dates import utcnow
+
+KEY_MAX_CHARS = 150
+#: Where a member's own store sits among the app's keys.
+_MINE = "~"
+KV_VALUE_MAX_BYTES = 256_000
+KV_MAX_KEYS = 500
+KV_MAX_BYTES = 1_000_000
+DB_MAX_BYTES = 5_000_000
+#: Search results an app's `web_fetch` may open later, newest kept.
+WEB_MAX_URLS = 200
+LIST_MAX = 200
+
+
+class StorageRefused(Exception):
+    """A write the caps refuse, as a code and a sentence the app can show."""
+
+    def __init__(self, message: str, *, code: str = "too_large") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class StaleWrite(Exception):
+    """Someone saved the database since it was read: read again and retry."""
+
+
+class AppStore(Protocol):
+    """What an app keeps. One instance per app and project."""
+
+    def kv_get(self, key: str) -> Any: ...
+    def kv_set(self, key: str, value: Any, *, user_id: UUID | None) -> int: ...
+    def kv_delete(self, key: str) -> bool: ...
+    def kv_list(self, prefix: str = "") -> list[dict]: ...
+    def kv_usage(self) -> tuple[int, int]: ...
+    def db_read(self) -> tuple[bytes | None, int]: ...
+    def db_write(self, blob: bytes, *, read_version: int, user_id: UUID | None) -> None: ...
+    def web_found(self) -> list[str]: ...
+    def web_add(self, urls: list[str]) -> None: ...
+    def grant_has(self, user_id: UUID, server: str) -> bool: ...
+    def grant_set(self, user_id: UUID, server: str) -> bool: ...
+    def grant_drop(self, user_id: UUID, server: str) -> bool: ...
+    def grants_of(self, user_id: UUID) -> list[str]: ...
+
+
+def check_key(key: Any) -> str:
+    if not isinstance(key, str) or not key.strip() or len(key) > KEY_MAX_CHARS or key.startswith(_MINE):
+        raise StorageRefused(f"a key is text of 1 to {KEY_MAX_CHARS} characters, not starting with {_MINE}", code="bad_arguments")
+    return key
+
+
+class TableAppStore:
+    """Both stores in ``app_store_entries``, one row a value."""
+
+    def __init__(self, session: Session, project_id: UUID, app_id: UUID, *, viewer: UUID | None = None) -> None:
+        self._db = session
+        self._project = project_id
+        self._app = app_id
+        # A member's own store: every key of theirs under this prefix.
+        self._prefix = f"{_MINE}{viewer}/" if viewer is not None else ""
+
+    def _k(self, key: str) -> str:
+        return self._prefix + key
+
+    def _kv_scope(self):
+        """Rows of this store's key-value pairs: the member's own, or the
+        shared ones (none of which starts with the member prefix)."""
+        base = (AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app, AppStoreEntry.kind == KIND_KV)
+        if self._prefix:
+            return (*base, AppStoreEntry.key.startswith(self._prefix, autoescape=True))
+        return (*base, ~AppStoreEntry.key.startswith(_MINE, autoescape=True))
+
+    def _row(self, kind: str, key: str = "") -> AppStoreEntry | None:
+        return self._db.execute(
+            select(AppStoreEntry).where(
+                AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app,
+                AppStoreEntry.kind == kind, AppStoreEntry.key == key,
+            )
+        ).scalars().first()
+
+    # -- key-value -------------------------------------------------------------
+
+    def kv_get(self, key: str) -> Any:
+        row = self._row(KIND_KV, self._k(check_key(key)))
+        return None if row is None else json.loads(row.value.decode("utf-8"))
+
+    def kv_usage(self) -> tuple[int, int]:
+        """(keys, bytes) this app holds."""
+        count, size = self._db.execute(
+            select(func.count(AppStoreEntry.id), func.coalesce(func.sum(AppStoreEntry.size_bytes), 0)).where(*self._kv_scope())
+        ).one()
+        return int(count), int(size)
+
+    def kv_set(self, key: str, value: Any, *, user_id: UUID | None) -> int:
+        key = check_key(key)
+        try:
+            data = json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        except (TypeError, ValueError):
+            raise StorageRefused("a value is JSON: text, numbers, true or false, null, lists and objects", code="bad_arguments")
+        if len(data) > KV_VALUE_MAX_BYTES:
+            raise StorageRefused(f"one value is at most {KV_VALUE_MAX_BYTES // 1000} KB; this one is {len(data) // 1000} KB")
+        row = self._row(KIND_KV, self._k(key))
+        count, used = self.kv_usage()
+        grows = len(data) - (row.size_bytes if row else 0)
+        if row is None and count >= KV_MAX_KEYS:
+            raise StorageRefused(f"an app keeps at most {KV_MAX_KEYS} keys; delete some first")
+        if used + grows > KV_MAX_BYTES:
+            raise StorageRefused(f"an app keeps at most {KV_MAX_BYTES // 1_000_000} MB of key-value data; delete some first")
+        now = utcnow()
+        if row is None:
+            self._db.add(AppStoreEntry(
+                project_id=self._project, app_id=self._app, kind=KIND_KV, key=self._k(key), value=data,
+                size_bytes=len(data), updated_by=user_id, created_at=now, updated_at=now,
+            ))
+        else:
+            row.value, row.size_bytes, row.updated_by, row.updated_at = data, len(data), user_id, now
+            row.version += 1
+            self._db.add(row)
+        self._db.flush()
+        return len(data)
+
+    def kv_delete(self, key: str) -> bool:
+        row = self._row(KIND_KV, self._k(check_key(key)))
+        if row is None:
+            return False
+        self._db.delete(row)
+        self._db.flush()
+        return True
+
+    def kv_list(self, prefix: str = "") -> list[dict]:
+        stmt = select(AppStoreEntry.key, AppStoreEntry.size_bytes, AppStoreEntry.updated_at).where(*self._kv_scope())
+        if prefix:
+            stmt = stmt.where(AppStoreEntry.key.startswith(self._k(prefix), autoescape=True))
+        rows = self._db.execute(stmt.order_by(AppStoreEntry.key).limit(LIST_MAX)).all()
+        return [{"key": k[len(self._prefix):], "bytes": s, "updated_at": u.isoformat()} for k, s, u in rows]
+
+    # -- the database ------------------------------------------------------------
+
+    def db_read(self) -> tuple[bytes | None, int]:
+        row = self._row(KIND_DB, self._prefix)
+        return (None, 0) if row is None else (bytes(row.value), row.version)
+
+    def db_write(self, blob: bytes, *, read_version: int, user_id: UUID | None) -> None:
+        if len(blob) > DB_MAX_BYTES:
+            raise StorageRefused(f"an app's database is at most {DB_MAX_BYTES // 1_000_000} MB")
+        now = utcnow()
+        if read_version == 0:
+            if self._row(KIND_DB, self._prefix) is not None:
+                raise StaleWrite()
+            self._db.add(AppStoreEntry(
+                project_id=self._project, app_id=self._app, kind=KIND_DB, key=self._prefix, value=blob,
+                size_bytes=len(blob), updated_by=user_id, created_at=now, updated_at=now,
+            ))
+            self._db.flush()
+            return
+        done = self._db.execute(
+            update(AppStoreEntry)
+            .where(
+                AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app,
+                AppStoreEntry.kind == KIND_DB, AppStoreEntry.key == self._prefix, AppStoreEntry.version == read_version,
+            )
+            .values(value=blob, size_bytes=len(blob), version=read_version + 1, updated_by=user_id, updated_at=now)
+        )
+        if done.rowcount != 1:
+            raise StaleWrite()
+
+    # -- what a search returned ----------------------------------------------------
+
+    def web_found(self) -> list[str]:
+        row = self._row(KIND_WEB)
+        return [] if row is None else list(json.loads(row.value.decode("utf-8")))
+
+    def web_add(self, urls: list[str]) -> None:
+        kept = list(dict.fromkeys([*[u for u in urls if u], *self.web_found()]))[:WEB_MAX_URLS]
+        data = json.dumps(kept).encode("utf-8")
+        row = self._row(KIND_WEB)
+        if row is None:
+            self._db.add(AppStoreEntry(project_id=self._project, app_id=self._app, kind=KIND_WEB, key="", value=data, size_bytes=len(data)))
+        else:
+            row.value, row.size_bytes, row.updated_at = data, len(data), utcnow()
+            self._db.add(row)
+        self._db.flush()
+
+
+    # -- a member's grants to call their own MCP servers ---------------------------
+
+    def grant_has(self, user_id: UUID, server: str) -> bool:
+        return self._row(KIND_GRANT, f"{user_id}/{server}") is not None
+
+    def grant_set(self, user_id: UUID, server: str) -> bool:
+        """Allow; False when it already was."""
+        if self.grant_has(user_id, server):
+            return False
+        self._db.add(AppStoreEntry(
+            project_id=self._project, app_id=self._app, kind=KIND_GRANT, key=f"{user_id}/{server}", value=b"{}", size_bytes=0, updated_by=user_id,
+        ))
+        self._db.flush()
+        return True
+
+    def grant_drop(self, user_id: UUID, server: str) -> bool:
+        row = self._row(KIND_GRANT, f"{user_id}/{server}")
+        if row is None:
+            return False
+        self._db.delete(row)
+        self._db.flush()
+        return True
+
+    def grants_of(self, user_id: UUID) -> list[str]:
+        mine = f"{user_id}/"
+        keys = self._db.execute(
+            select(AppStoreEntry.key).where(
+                AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app,
+                AppStoreEntry.kind == KIND_GRANT, AppStoreEntry.key.startswith(mine, autoescape=True),
+            )
+        ).scalars().all()
+        return sorted(k[len(mine):] for k in keys)
+
+
+def store_for(session: Session, project_id: UUID, app_id: UUID, *, viewer: UUID | None = None) -> AppStore:
+    """The store an app's calls use: shared, or ``viewer``'s own. The one
+    place a second backend is chosen."""
+    return TableAppStore(session, project_id, app_id, viewer=viewer)
+
+
+def delete_app_data(session: Session, project_id: UUID, app_id: UUID) -> int:
+    """Everything an app kept, when the app is deleted. Commits nothing."""
+    rows = session.execute(
+        select(AppStoreEntry).where(AppStoreEntry.project_id == project_id, AppStoreEntry.app_id == app_id)
+    ).scalars().all()
+    for row in rows:
+        session.delete(row)
+    return len(rows)
+
+
+__all__ = [
+    "DB_MAX_BYTES", "KEY_MAX_CHARS", "KV_MAX_BYTES", "KV_MAX_KEYS", "KV_VALUE_MAX_BYTES",
+    "AppStore", "StaleWrite", "StorageRefused", "TableAppStore", "delete_app_data", "store_for",
+]

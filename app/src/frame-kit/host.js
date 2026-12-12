@@ -1,0 +1,172 @@
+// `duct/host`: what an app reaches through Duct, and nothing else.
+//
+// An app's frame has no origin and no network (lib/framePolicy.js). It asks
+// its host instead, in MCP Apps' own words: a JSON-RPC `tools/call` over
+// postMessage, answered with a `CallToolResult`. The host (lib/appHost.js,
+// host/OwnBlock.jsx) checks the name against what the app declared at build
+// and forwards it to Duct, which runs it for the member who has the app open
+// (backend/service/app_host). Duct's tools, the app's own storage and the
+// person's MCP servers are all tools here, so one call covers them.
+//
+// A page drawn alone (a check, an export) has no host: every call fails at
+// once with code "no_host", so an app that draws its run first and treats
+// what it fetches or kept as optional still opens.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/** How long a call may wait before the app gives up on its host. The host
+ *  holds each call to Duct to 30 seconds itself (lib/appHost.js); this is
+ *  longer because a call to the person's own server waits for them to answer
+ *  the host's prompt first. */
+const TIMEOUT_MS = 300000;
+/** How long `useStored` waits after the last change before it saves. */
+const SAVE_AFTER_MS = 600;
+
+export class HostError extends Error {
+  constructor(message, code = "refused") {
+    super(message);
+    this.name = "HostError";
+    this.code = code;
+  }
+}
+
+let counter = 0;
+const waiting = new Map();
+let listening = false;
+
+function listen() {
+  if (listening) return;
+  listening = true;
+  addEventListener("message", (event) => {
+    if (event.source !== parent) return;
+    const message = event.data || {};
+    // A reply carries the id of a request this module sent, and no method.
+    if (typeof message.id !== "string" || message.method || !waiting.has(message.id)) return;
+    const { resolve, reject, timer } = waiting.get(message.id);
+    waiting.delete(message.id);
+    clearTimeout(timer);
+    if (message.error) reject(new HostError(String(message.error.message || "Duct refused the call"), message.error.data?.code || "refused"));
+    else resolve(message.result);
+  });
+}
+
+function request(method, params) {
+  if (parent === window) return Promise.reject(new HostError("This app is not open in Duct", "no_host"));
+  listen();
+  counter += 1;
+  const id = `duct-host-${counter}`;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      waiting.delete(id);
+      reject(new HostError("Duct did not answer in time", "timeout"));
+    }, TIMEOUT_MS);
+    waiting.set(id, { resolve, reject, timer });
+    parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+  });
+}
+
+/** Call a tool the app declared; resolves to its structured result, throws a `HostError` with a `code`. */
+export async function callTool(name, args = {}) {
+  const result = await request("tools/call", { name, arguments: args });
+  if (!result || result.isError) {
+    const said = result?.structuredContent || {};
+    throw new HostError(String(said.error || result?.content?.[0]?.text || "The call failed"), said.code || "tool_error");
+  }
+  return result.structuredContent ?? null;
+}
+
+/** The app's key-value store: JSON values, kept for every member of the project. */
+export const storage = {
+  get: async (key) => {
+    const found = await callTool("storage", { op: "get", key });
+    return found?.found ? found.value : null;
+  },
+  set: (key, value) => callTool("storage", { op: "set", key, value }),
+  delete: (key) => callTool("storage", { op: "delete", key }),
+  list: async (prefix = "") => (await callTool("storage", { op: "list", prefix }))?.keys || [],
+};
+
+const asObjects = (result) => (result?.rows || []).map((row) => Object.fromEntries((result.columns || []).map((column, i) => [column, row[i]])));
+
+/** The app's SQLite database. `query` gives rows as objects; `exec` changes and returns `{ changes, last_insert_rowid }`; `batch` runs several in one transaction. */
+export const db = {
+  query: async (sql, params = []) => asObjects((await callTool("db", { sql, params })).results[0]),
+  exec: async (sql, params = []) => (await callTool("db", { sql, params })).results[0],
+  batch: async (statements) => (await callTool("db", { batch: statements.map((s) => (typeof s === "string" ? { sql: s } : s)) })).results.map((r) => (r.columns ? asObjects(r) : r)),
+};
+
+/**
+ * State kept between visits: `useState` that loads its value from the app's
+ * storage when the app opens and saves each change a moment after it.
+ * Returns `[value, setValue, { loaded, saving, error }]`. What the person
+ * changed before the stored value arrived wins over it.
+ */
+export function useStored(key, initial) {
+  const [value, setValue] = useState(initial);
+  const [status, setStatus] = useState({ loaded: false, saving: false, error: null });
+  const touched = useRef(false);
+  const latest = useRef(initial);
+  const timer = useRef(null);
+
+  useEffect(() => {
+    let live = true;
+    storage.get(key).then(
+      (stored) => {
+        if (!live) return;
+        if (stored !== null && !touched.current) {
+          latest.current = stored;
+          setValue(stored);
+        }
+        setStatus((s) => ({ ...s, loaded: true }));
+      },
+      (error) => live && setStatus((s) => ({ ...s, loaded: true, error: error.code === "no_host" ? null : error.message })),
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer.current);
+    };
+  }, [key]);
+
+  const update = useCallback(
+    (next) => {
+      touched.current = true;
+      const resolved = typeof next === "function" ? next(latest.current) : next;
+      latest.current = resolved;
+      setValue(resolved);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        setStatus((s) => ({ ...s, saving: true }));
+        storage.set(key, latest.current).then(
+          () => setStatus((s) => ({ ...s, saving: false, error: null })),
+          (error) => setStatus((s) => ({ ...s, saving: false, error: error.code === "no_host" ? null : error.message })),
+        );
+      }, SAVE_AFTER_MS);
+    },
+    [key],
+  );
+
+  return [value, update, status];
+}
+
+/**
+ * A tool's answer, fetched when the app opens and again when `args` change:
+ * `{ data, error, loading, reload }`. `error` is the call's own sentence.
+ */
+export function useTool(name, args = {}) {
+  const json = JSON.stringify(args);
+  const [state, setState] = useState({ data: null, error: null, loading: true });
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setState((s) => ({ ...s, loading: true }));
+    callTool(name, JSON.parse(json)).then(
+      (data) => live && setState({ data, error: null, loading: false }),
+      (error) => live && setState({ data: null, error: error.message, loading: false }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [name, json, tick]);
+  const reload = useCallback(() => setTick((n) => n + 1), []);
+  return { ...state, reload };
+}

@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-11T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-12T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Data model — Duct docs"/>
 <meta name="twitter:description" content="Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories."/>
@@ -33,7 +33,7 @@
   "headline": "Data model",
   "description": "Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories.",
   "url": "https://getduct.ai/docs/data-model",
-  "dateModified": "2026-12-11T00:00:00+00:00",
+  "dateModified": "2026-12-12T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Data model</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-11</span>
+<span>Updated 2026-12-12</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/data-model.md" rel="noopener">Source: docs/engineering/data-model.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/data-model.md" rel="noopener">Edit on GitHub</a>
@@ -269,6 +269,7 @@
 <tr><td><code>activity_logs</code></td><td>see above. The project's audit trail: change-set transitions, GTM publishes, artifact versions, a scheduled post its scheduler failed to publish (whose reason the post's card reads back). Not a mirror of tool calls</td></tr>
 <tr><td><code>agent_contexts</code></td><td>per project and agent, a JSON blob of working notes the agent carries between runs</td></tr>
 <tr><td><code>artifacts</code></td><td>every version of every output (brief, report, image): <code>group_id</code> is the identity, one immutable row per version; bytes in object storage, never a public URL</td></tr>
+<tr><td><code>app_store_entries</code></td><td>what an app the agent built keeps between visits, per app (<code>app_id</code> is the artifact's <code>group_id</code>, so it survives a refresh and a new version) and project: a key-value pair (<code>kv</code>), its SQLite database as bytes (<code>db</code>), or the addresses a search returned to it (<code>web</code>). Capped and written only through the app's host (<code>service/app_host</code>); deleted with the app</td></tr>
 <tr><td><code>project_memories</code></td><td>see above. Scopes <code>user</code>, <code>project</code>, <code>artifact</code> in one table</td></tr>
 <tr><td><code>model_usage</code></td><td>one row per model call with tokens and cost, so a user can see their own bill</td></tr>
 </tbody>
