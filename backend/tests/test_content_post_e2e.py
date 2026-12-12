@@ -120,6 +120,14 @@ def _live_skip_reason() -> str | None:
     return None
 
 
+def _model_under_test() -> str:
+    """The model the post's words come from, so its scorecard says when the
+    judge was of the same family."""
+    from agents.engines import Engine, resolve_engine_model
+
+    return str(getattr(resolve_engine_model(Engine.V1, _provider_under_test(), None), "value", ""))
+
+
 def _runner_under_test():
     """The runner a route would build for this provider: its V1 engine default
     model, on the provider's key."""
@@ -479,7 +487,7 @@ def test_content_draft_post_with_images_passes_judge(maxaura_project, tmp_path, 
         post, brand_summary=_brand_summary(), images=images, eval_note=eval_note
     )
     try:
-        scorecard = evaluate(content_post_rubric(), artifact)
+        scorecard = evaluate(content_post_rubric(), artifact, agent_model=_model_under_test())
     except Exception as exc:
         reason = _judge_skip_reason(exc)
         if reason:

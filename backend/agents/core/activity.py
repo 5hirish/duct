@@ -79,6 +79,11 @@ class ActivityKind(StrEnum):
     ARTIFACT = "artifact"      # an existing document opened or listed
     ACTION = "action"          # something saved, published or logged on the person's behalf
     CONNECTED_TOOL = "connected_tool"  # a tool on an MCP server the user connected, or the listing of them
+    # A report being written: the call's arguments so far, drawn as a frame on
+    # the canvas, never a transcript row. Emitted by ``ReportDrafts``
+    # (agents/insights/report_tools.py) from the argument stream, not by
+    # ``activity_hooks``: BuildReport's row is its artifact card.
+    DRAFT = "draft"
 
 
 # Tool names. The core ones are PascalCase (the model reads them in its
@@ -405,6 +410,10 @@ def _spawn_start(args: dict[str, Any]) -> dict[str, Any]:
 def _spawn_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
     text = (result if isinstance(result, str) else str(result)).strip()
     refused = text.startswith("No helper was started")
+    # Started in the background, Spawn answers at once with the helper's id:
+    # the row stays open until the helper itself finishes and closes it.
+    if args.get("background") and not refused and not is_error and text.startswith('{"helper"'):
+        return {"kind": ActivityKind.SUBAGENT, "status": StepStatus.RUNNING, "title": _text(args.get("name")) or "helper", "meta": {}}
     return {
         "kind": ActivityKind.SUBAGENT,
         "status": StepStatus.ERROR if is_error or refused else StepStatus.SUCCESS,

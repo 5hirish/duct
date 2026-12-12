@@ -72,7 +72,8 @@ class ModelUsage(SQLModel, table=True):
     # wired into every agent.
     tier: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
     # thread / subagent / compaction — see `_usage_scope` in agents/core/lc.py;
-    # `helper` for a helper the insights chat brought in (agents/insights/spawn.py).
+    # `helper` for a helper the insights chat brought in (agents/insights/spawn.py);
+    # `check` for the grader of a finished job (agents/core/answer_check.py).
     scope: str = Field(default="thread", sa_column=Column(String, nullable=False, server_default="thread"))
     # Served on the person's ChatGPT plan, not on a key. The plan's price is
     # flat, so the call is usage but never spend: `cost_micros` keeps what it
