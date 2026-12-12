@@ -15,7 +15,7 @@ Some readers have low vision, a tremor, a screen reader, a phone in the sun or a
 **Contrast** (1.4.3, 1.4.11)
 - Text 4.5:1 against what is really behind it; 3:1 at 24px and up, or 18.66px bold.
 - Chart marks, input edges and the focus ring 3:1 against their neighbours.
-- **Text on an orange fill is always the host's on-colour**: `_meta["ai.getduct/theme"].onPrimary` in a page, `var(--duct-on-primary)` in an app. Ink on Duct's orange measures 3.9:1 in light and 4.1:1 in dark, and fails; the on-colour measures 4.6:1.
+- **Text on an orange fill is always the host's on-colour**: `_meta["ai.getduct/theme"].onPrimary` in a page, `var(--duct-on-primary)` in an app. Ink on Duct's orange measures 3.5:1 in light and fails; the on-colour measures 5.2:1.
 - A tinted badge's word is in the text colour; its colour goes on a dot beside it.
 
 **Colour is never alone** (1.4.1): a status, a selection or a highlighted row also has a word or a shape (dot, diamond, square, a check). A selected chip says so with `aria-pressed` and its fill.

@@ -94,7 +94,7 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
   const accents = useMemo(() => ({ primary: theme?.primary, secondary: theme?.secondary }), [theme?.primary, theme?.secondary]);
   // The orange fill and the colour of words on it, the same in light and
   // dark, as variables any page can use before its first message arrives:
-  // ink on the fill measures 3.9:1 and fails, the on-colour 4.6:1.
+  // ink on the fill measures 3.5:1 and fails, the on-colour 5.2:1.
   const [fills, setFills] = useState("");
   useEffect(() => setFills(fillVariables(readHost(accents).accents)), [accents]);
   // An app's page links the kit's files on this origin (lib/reactApp.js);

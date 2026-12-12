@@ -220,8 +220,8 @@ behind it, words on an orange fill included, text under 12px as drawn (an SVG
 label shrunk by its viewBox counts), a control with no name, a target under
 44px, and anything wider than the frame. Words on the fill take the host's
 on-colour: every frame gets `--duct-primary` and `--duct-on-primary`, and a
-page reads `onPrimary` from the theme. Ink on Duct's orange measures 3.9:1 in
-light and 4.1:1 in dark; the on-colour, 4.6:1.
+page reads `onPrimary` from the theme. Ink on Duct's orange measures 3.5:1 in
+light; the on-colour, 5.2:1.
 
 **Why the app builds it, not the backend.** The backend runs no JavaScript,
 and a JS engine in the API image and the desktop sidecar would cost more than

@@ -15,13 +15,13 @@ export const FRAME_KIT = {
     "bytes": 698562
   },
   "css": {
-    "path": "/frame-kit/kit-bdb6368d9a06.css",
-    "integrity": "sha384-qm0nbpdhCr6Zobs9k6qZVEfMxuQ2iMShvIQEo+isluKPn+4hVXJjBh9ZB//190yQ",
+    "path": "/frame-kit/kit-c74dec545bcb.css",
+    "integrity": "sha384-5JFSsspyLzdWA3LmevdfqdlRgJimOGCM8VUYWZgzjEcDOAFQdMZVy4GYg2cpy2JN",
     "bytes": 87947
   },
   "tailwind": {
-    "path": "/frame-kit/tailwind-3f5617fc19f0.json",
-    "integrity": "sha384-kmDnnF7+7466ysvn7E1U6+A0fulLN0/NpwAKQbN9oIz8i6qVidLthzYt09rJQcdM",
+    "path": "/frame-kit/tailwind-95e462e9a31e.json",
+    "integrity": "sha384-v7lk6HX6FG266MLg2+SPXAc3SQMc6/ihCiRI4U61cQ5hS/KzyiVmXUCyR6532fET",
     "bytes": 57017
   }
 };
