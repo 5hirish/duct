@@ -208,6 +208,26 @@ def test_the_database_runs_sql_keeps_it_and_refuses_a_way_to_the_disk(env, monke
     assert len(env.ok(ana, app, "db", {"sql": "select name from scenario"})["results"][0]["rows"]) == 1
 
 
+def test_the_database_cannot_fill_the_servers_memory():
+    from service.app_host import sqlite as app_sql
+
+    def code(sql: str) -> str:
+        with pytest.raises(app_sql.SqlRefused) as refused:
+            app_sql.run(None, [(sql, [])])
+        return refused.value.code
+
+    # The temp database sits outside the page cap.
+    assert code("create temp table t (x)") == "refused"
+    assert code("create table temp.t (x)") == "refused"
+    # One value is at most one stored value, and results are counted as read.
+    assert code("select zeroblob(1000000)") == "sql_error"
+    assert code("with recursive n(x) as (select 1 union all select x + 1 from n limit 1000) "
+                "select zeroblob(200000) from n") == "too_large"
+    # One wide row is bounded before it is read.
+    wide = ", ".join(f"zeroblob(200000) as c{i}" for i in range(65))
+    assert code(f"select {wide}") == "sql_error"
+
+
 def test_a_write_past_the_rate_is_refused_as_a_code(env, monkeypatch):
     ana = env.user("ana@solo.example")
     app = env.app(env.project(ana), ["storage"])

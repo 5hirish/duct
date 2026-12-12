@@ -24,6 +24,13 @@ What an app's SQL cannot do, each held by SQLite rather than by reading the SQL:
   read the schema.
 * **Grow past the cap**: ``max_page_count`` is set from the cap before the
   app's SQL runs, so an insert past 5 MB fails as "database or disk is full".
+* **Fill the server's memory**: one value is at most the size of one stored
+  value (``SQLITE_LIMIT_LENGTH``) and a row at most ``MAX_COLUMNS`` of them, rows come back one at a time and a call
+  stops once its results pass ``MAX_RESULT_BYTES``, nothing may be written to
+  the ``temp`` database (which the page cap does not cover), and a sort that
+  outgrows the cache spills to a file rather than the heap. SQLite's own heap
+  limits are process-wide, so they are not used: they would cap the sidecar's
+  database too.
 * **Run forever**: a progress handler stops a statement after
   ``MAX_SECONDS``; statement length, parameters, rows returned and statements
   in a batch are capped.
@@ -39,13 +46,18 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from service.app_host.store import DB_MAX_BYTES
+from service.app_host.store import DB_MAX_BYTES, KV_VALUE_MAX_BYTES
 
 MAX_SQL_CHARS = 16_000
 MAX_PARAMS = 100
 MAX_ROWS = 1_000
 MAX_BATCH = 20
 MAX_SECONDS = 1.5
+#: What one call's results may hold in all, counted as they are read.
+MAX_RESULT_BYTES = 2_000_000
+#: Columns in a table or a result: with the value cap, one row is at most
+#: 64 x 256 KB before it is counted, never SQLite's default of 2,000 columns.
+MAX_COLUMNS = 64
 #: How many virtual machine steps between two looks at the clock.
 _STEPS = 10_000
 #: The pragmas an app may run: they read the schema and nothing else.
@@ -63,6 +75,9 @@ _WRITES = frozenset({
 _REFUSED = frozenset({
     sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_TRANSACTION, sqlite3.SQLITE_SAVEPOINT,
     sqlite3.SQLITE_CREATE_VTABLE, sqlite3.SQLITE_DROP_VTABLE,
+    # The temp database lives in memory outside max_page_count.
+    sqlite3.SQLITE_CREATE_TEMP_INDEX, sqlite3.SQLITE_CREATE_TEMP_TABLE, sqlite3.SQLITE_CREATE_TEMP_TRIGGER,
+    sqlite3.SQLITE_CREATE_TEMP_VIEW,
 })
 
 
@@ -87,6 +102,15 @@ def _value(v: Any) -> Any:
     if isinstance(v, bytes):
         return {"base64": base64.b64encode(v).decode("ascii")}
     return v
+
+
+def _size(v: Any) -> int:
+    """What a value costs in the answer: bytes go out as base64, text as UTF-8 (at most 4 per character)."""
+    if isinstance(v, bytes):
+        return len(v) * 4 // 3 + 4
+    if isinstance(v, str):
+        return len(v) * 4 if not v.isascii() else len(v)
+    return 8
 
 
 def _param(v: Any) -> Any:
@@ -131,11 +155,13 @@ def _connect(blob: bytes | None, max_bytes: int) -> tuple[sqlite3.Connection, di
     conn.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)
     conn.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, MAX_SQL_CHARS)
     conn.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, MAX_PARAMS)
-    conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, max_bytes)
+    conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, min(max_bytes, KV_VALUE_MAX_BYTES))
     conn.setlimit(sqlite3.SQLITE_LIMIT_TRIGGER_DEPTH, 10)
+    conn.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, MAX_COLUMNS)
     page = conn.execute("PRAGMA page_size").fetchone()[0]
     # A PRAGMA takes no parameters; %d holds the value to an integer Duct computed.
     conn.execute("PRAGMA max_page_count = %d" % max(1, max_bytes // page))
+    conn.execute("PRAGMA temp_store = FILE")
     seen: dict[str, Any] = {"wrote": False}
 
     def authorize(action: int, arg1: Any, arg2: Any, _db: Any, _trigger: Any) -> int:
@@ -148,6 +174,8 @@ def _connect(blob: bytes | None, max_bytes: int) -> tuple[sqlite3.Connection, di
         if action == sqlite3.SQLITE_FUNCTION and str(arg2).lower() in ("load_extension", "readfile", "writefile", "fts3_tokenizer"):
             return sqlite3.SQLITE_DENY
         if action in _WRITES:
+            if _db not in (None, "main"):
+                return sqlite3.SQLITE_DENY
             seen["wrote"] = True
         return sqlite3.SQLITE_OK
 
@@ -162,6 +190,7 @@ def run(blob: bytes | None, statements: list[tuple[str, list]], *, max_bytes: in
     deadline = time.monotonic() + MAX_SECONDS
     conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, _STEPS)
     out = SqlResult()
+    size = 0
     try:
         # Duct's own transaction, opened and closed outside the authorizer,
         # which refuses the app's.
@@ -173,12 +202,16 @@ def run(blob: bytes | None, statements: list[tuple[str, list]], *, max_bytes: in
             except sqlite3.Warning:
                 raise SqlRefused("send one statement at a time, or several as batch", code="bad_arguments")
             if cursor.description is not None:
-                rows = cursor.fetchmany(MAX_ROWS + 1)
-                out.results.append({
-                    "columns": [d[0] for d in cursor.description],
-                    "rows": [[_value(v) for v in r] for r in rows[:MAX_ROWS]],
-                    "truncated": len(rows) > MAX_ROWS,
-                })
+                rows, truncated = [], False
+                for row in cursor:
+                    if len(rows) == MAX_ROWS:
+                        truncated = True
+                        break
+                    size += sum(_size(v) for v in row)
+                    if size > MAX_RESULT_BYTES:
+                        raise SqlRefused(f"the results passed {MAX_RESULT_BYTES // 1_000_000} MB; ask for fewer rows or columns", code="too_large")
+                    rows.append([_value(v) for v in row])
+                out.results.append({"columns": [d[0] for d in cursor.description], "rows": rows, "truncated": truncated})
             else:
                 out.results.append({"changes": max(cursor.rowcount, 0), "last_insert_rowid": cursor.lastrowid})
         conn.set_authorizer(None)
@@ -202,4 +235,4 @@ def run(blob: bytes | None, statements: list[tuple[str, list]], *, max_bytes: in
     return out
 
 
-__all__ = ["MAX_BATCH", "MAX_PARAMS", "MAX_ROWS", "MAX_SECONDS", "MAX_SQL_CHARS", "SqlRefused", "SqlResult", "run", "statements_of"]
+__all__ = ["MAX_BATCH", "MAX_PARAMS", "MAX_RESULT_BYTES", "MAX_ROWS", "MAX_SECONDS", "MAX_SQL_CHARS", "SqlRefused", "SqlResult", "run", "statements_of"]
