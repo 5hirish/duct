@@ -7,12 +7,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from tests.eval.qa.review import FAIL, PASS, UNSURE, Report
+from tests.eval.qa.review import FAIL, INVALID, PASS, UNSURE, Report
 
 # Gitignored: a review of a real chat is customer data.
 HOME = Path(__file__).resolve().parents[4] / ".audits" / "qa"
 HISTORY = HOME / "history.jsonl"
-MARK = {PASS: "✅", FAIL: "❌", UNSURE: "❔"}
+MARK = {PASS: "✅", FAIL: "❌", UNSURE: "❔", INVALID: "⚠️"}
 
 def folder_for(name: str) -> Path:
     return HOME / f"{datetime.now().astimezone():%Y-%m-%d-%H%M%S}-{name}"
@@ -38,6 +38,9 @@ def summary_line(report: Report, folder: Path) -> dict[str, Any]:
         "input_tokens": m["input_tokens"], "output_tokens": m["output_tokens"], "model_calls": m["model_calls"],
         "tool_calls": sum(m["tool_calls"].values()), "models": m["models"], "folder": folder.name,
         "goal": report.person[-1]["goal"] if report.person else "",
+        "walked_away": bool(report.walked_away),
+        "invalid": report.invalid,
+        "story_broken": sorted({m["rule"] for m in report.story if m["ok"] is False and m["decides"]}),
         "learnings": [item["title"] for item in report.learnings],
     }
 
@@ -52,6 +55,9 @@ def previous(scenario: str) -> dict[str, Any] | None:
 def markdown(report: Report, before: dict[str, Any] | None = None) -> str:
     m = report.measures
     lines = [f"# {MARK[report.verdict]} {report.verdict}: {report.scenario or 'review of ' + report.conversation}", ""]
+    if report.invalid:
+        lines += [f"- **This run proves nothing about Duct:** {report.invalid}. Run it again; the checks below are kept "
+                  "only to show what happened.", ""]
     failed = [r for rows in report.results.values() for r in rows if r.decides and r.outcome == FAIL]
     unsure = [r for rows in report.results.values() for r in rows if r.decides and r.outcome == UNSURE]
     lines += [f"- **Rule broken:** {rule}" for rule in report.broken_rules]
@@ -59,6 +65,12 @@ def markdown(report: Report, before: dict[str, Any] | None = None) -> str:
     lines += [f"- **{r.check}, for a person to settle:** {r.why}{_cite(r.quotes)}" for r in unsure]
     if not (report.broken_rules or failed or unsure):
         lines.append("Every check that decides came out right.")
+    if report.walked_away:
+        lines.append(f"- **The person walked away:** {report.walked_away}")
+    if report.same_family:
+        lines.append(f"- **Judged by its own family:** {report.same_family}. Judges favour their own; read it with that in mind.")
+    if report.not_seen:
+        lines.append(f"- **The board was not seen:** {report.not_seen}. Its looks were judged from its words alone.")
 
     if report.person:
         last = report.person[-1]
@@ -108,6 +120,14 @@ def markdown(report: Report, before: dict[str, Any] | None = None) -> str:
         lines += ["", "## What the person thought", "", "| They thought | Goal | So they |", "|---|---|---|"]
         lines += [f"| {_cell(n['reaction'])} | {n['goal']} | {n['kind']}: {_cell(n['did'])} |" for n in report.person]
 
+    if report.story:
+        mark = {True: "✅", False: "❌", None: "❔"}
+        lines += ["", "## The story, measured", "", "| | Rule | Report | What was measured |", "|---|---|---|---|"]
+        lines += [
+            f"| {mark[m['ok']]} | {m['rule']}{'' if m['decides'] else ' (note)'} | {_cell(m['document'])} | {_cell(m['why'])} |"
+            for m in report.story
+        ]
+
     if report.cold_read:
         lines += ["", "## Someone like them, opening it cold", ""]
         lines += [f"- {line}" for line in report.cold_read.splitlines()]
@@ -126,3 +146,41 @@ def _cell(text: str) -> str:
 
 def _cite(quotes: list[dict]) -> str:
     return "".join(f" [{q['where']}: “{' '.join(q['quote'].split())[:160]}”]" for q in quotes[:2])
+
+
+def runs() -> list[Path]:
+    """Every run with a review, oldest first."""
+    return sorted(p.parent for p in HOME.glob("*/review.json"))
+
+
+def find_run(name: str = "") -> Path:
+    """A run's folder by its name (or the start of it), a scenario's newest,
+    or the newest of all. Raises ``LookupError`` when there is none."""
+    folders = runs()
+    if name:
+        given = Path(name)
+        if (given / "review.json").exists():
+            return given
+        folders = [f for f in folders if f.name.startswith(name) or f.name.split("-", 4)[-1] == name]
+    if not folders:
+        raise LookupError(f"no QA run {name!r} in {HOME}" if name else f"no QA runs in {HOME}")
+    return folders[-1]
+
+
+def findings(folder: Path) -> dict[str, Any]:
+    """What a coding agent needs from one review, short: the verdict, what
+    failed and why with its evidence, what to change, and where the rest is."""
+    data = json.loads((folder / "review.json").read_text(encoding="utf-8"))
+    rows = [r for area in data["results"].values() for r in area if r["decides"]]
+    return {
+        "run": folder.name, "folder": str(folder), "scenario": data["scenario"], "verdict": data["verdict"],
+        "invalid": data.get("invalid", ""), "walked_away": data.get("walked_away", ""),
+        "not_seen": data.get("not_seen", ""), "broken_rules": data["broken_rules"],
+        "failed": [{"check": r["check"], "why": r["why"], "quotes": r["quotes"][:2]} for r in rows if r["outcome"] == FAIL],
+        "for_a_person": [{"check": r["check"], "why": r["why"]} for r in rows if r["outcome"] == UNSURE],
+        "would_ship": data["would_ship"],
+        "story": [m for m in data.get("story", []) if m["ok"] is False],
+        "learnings": [{k: item[k] for k in ("severity", "title", "change", "cause", "area")} for item in data["learnings"]],
+        "cost_usd": data["measures"]["cost_usd"], "qa_cost_usd": data["qa_cost_usd"],
+        "page": str(folder / "review.md"),
+    }

@@ -27,6 +27,7 @@ In each, someone plays a customer who talks to one agent, and reviewers then jud
 - agent: {agents}
 - persona: {personas}
 - uses (optional, how they use a computer): {uses}
+- behaves (optional, a temper over the persona): {behaves}
 - world (the business and its accounts):
 {worlds}
 - files (optional, dropped in with the opening):
@@ -51,13 +52,16 @@ class Draft(BaseModel):
     file: str = Field(description="The whole file, from the first --- to the last check.")
 
 
-def draft(model: Model, idea: str) -> Path:
+def draft(model: Model, idea: str, folder: Path | None = None) -> Path:
+    """Write one scenario for ``idea`` into ``folder`` (the scenarios folder
+    by default), checked to load, never over another."""
     from langchain_core.messages import HumanMessage, SystemMessage
 
     example = scenarios.FOLDER / "insights-three-exports.md"
     messages: list = [
         SystemMessage(content=WRITER.format(
             agents=", ".join(scenarios.AGENTS), personas=", ".join(scenarios.PERSONAS), uses=", ".join(scenarios.USES),
+            behaves=", ".join(scenarios.BEHAVES),
             worlds="\n".join(f"  - {name}: {world.about}" for name, world in WORLDS.items()),
             files="\n".join(f"  - {name}: {about}" for name, about in ABOUT.items()),
             example=example.read_text(encoding="utf-8"),
@@ -67,7 +71,7 @@ def draft(model: Model, idea: str) -> Path:
     for _ in range(ATTEMPTS):
         found = model.ask(Draft, messages)
         name = re.sub(r"[^a-z0-9]+", "-", found.name.lower()).strip("-")
-        path = scenarios.FOLDER / f"{name}.md"
+        path = (folder or scenarios.FOLDER) / f"{name}.md"
         try:
             scenarios.parse(name, found.file.strip() + "\n")
             if path.exists():
@@ -75,6 +79,7 @@ def draft(model: Model, idea: str) -> Path:
         except ValueError as exc:
             messages.append(HumanMessage(content=f"You wrote:\n{found.file}\n\nIt can't be used: {exc}. Write it again."))
             continue
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(found.file.strip() + "\n", encoding="utf-8")
         return path
     raise SystemExit("No usable scenario after three tries. Say more about who it is and what they want.")

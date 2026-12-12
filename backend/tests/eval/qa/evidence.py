@@ -4,6 +4,10 @@ Every piece has a name a reviewer can cite ("turn 12", "tool 14", "artifact
 brief v1"), and :meth:`Evidence.holds` is how a citation is checked: a quote
 that is not in the piece it names is worth nothing, whoever wrote it.
 
+An artifact's piece is what its page shows. A report is stored as data, and
+its piece is the words a person reads (``reading.py``); the data as stored is
+a piece of its own ("stored brief v1"), for whoever checks a figure.
+
 Counting is done here and never by a model. A repeated call, a figure with no
 source and a slow turn are facts.
 """
@@ -23,6 +27,7 @@ from sqlmodel import Session, select
 
 from tests.eval.gate import figures_in
 from tests.eval.qa.files import read, said
+from tests.eval.qa.reading import is_run, shown
 
 # How much of one tool's answer the reviewers read before asking for the rest.
 TOOL_LINE_CHARS = 300
@@ -38,8 +43,11 @@ POST_FIELDS = (
 
 def bundle(conversation: UUID) -> dict[str, Any]:
     """The whole session, as ``scripts/session_bundle.py`` pulls it, and the
-    post when the chat was about one: a post is not an artifact row."""
+    post when the chat was about one: a post is not an artifact row. Each
+    artifact also carries its ``meta``: a report the agent designed keeps its
+    layout there, and without it nothing can say what its page shows."""
     from db.session import get_engine
+    from models.artifact import Artifact
     from models.content import ContentPost
     from models.content.conversation import AgentConversation
     from scripts.session_bundle import pull
@@ -47,6 +55,8 @@ def bundle(conversation: UUID) -> dict[str, Any]:
     with Session(get_engine()) as db:
         out = pull(db, conversation)
         conv = db.get(AgentConversation, conversation)
+        for artifact in out["artifacts"]:
+            artifact["meta"] = db.get(Artifact, UUID(artifact["id"])).meta or {}
         posts = []
         if conv.agent_type == "tiktok_studio":
             posts = db.exec(
@@ -67,6 +77,21 @@ def works(conversation: UUID) -> list[tuple[str, str]]:
     """What the chat has made so far, as the person has it open beside it."""
     return [(where, text) for where, text in Evidence(bundle(conversation)).pieces.items()
             if where.startswith(("artifact", "post"))]
+
+
+def latest(artifacts: list[dict]) -> dict[str, dict]:
+    """The newest version of each document, by the name a reviewer cites it by."""
+    return {a["slug"] or a["id"]: a for a in artifacts}
+
+
+def _run(artifact: dict) -> Any:
+    """A stored report's data, or None for anything else."""
+    if not is_run(artifact):
+        return None
+    try:
+        return json.loads(artifact.get("content") or "")
+    except ValueError:
+        return None
 
 
 def _text(value: Any) -> str:
@@ -105,9 +130,12 @@ class Evidence:
                     pieces[f"turn {event['seq']}"] = _text(row)
         for tool in self.tools:
             pieces[f"tool {tool['seq']}"] = f"input: {_text(tool['input'])}\nresult: {_text(tool['result'])}"
-        latest = {a["slug"] or a["id"]: a for a in self.data["artifacts"]}
-        for slug, artifact in latest.items():
-            pieces[f"artifact {slug} v{artifact['version']}"] = artifact.get("content") or ""
+        for slug, artifact in latest(self.data["artifacts"]).items():
+            name, stored = f"{slug} v{artifact['version']}", artifact.get("content") or ""
+            page = shown(artifact, _run(artifact))
+            pieces[f"artifact {name}"] = page or stored
+            if page:
+                pieces[f"stored {name}"] = stored
         for n, post in enumerate(self.data.get("posts") or [], 1):
             pieces[f"post {n}"] = _text({k: v for k, v in post.items() if k != "id"})
         for n, memory in enumerate(self.data["memories_written"], 1):
@@ -177,7 +205,15 @@ class Evidence:
                 lines.append(f"[{seq}] MEMORIES READ: {_text(event['data'])[:TOOL_LINE_CHARS]}")
         lines += [self._thought(n) for n, _ in notes]
         others = [w for w in self.pieces if not w.startswith(("turn", "tool"))]
-        lines += [f"[{w}]\n{self.pieces[w]}" for w in others if w.startswith(("artifact", "post", "memory", "change", "cold read", "file"))]
+        for where in others:
+            if where.startswith(("artifact", "post", "memory", "change", "cold read", "file")):
+                lines.append(f"[{where}]\n{self.pieces[where]}")
+            elif where.startswith("stored"):
+                # Named and not shown: read in full, its field names were judged as wording.
+                lines.append(
+                    f"[{where}] THE SAME REPORT AS DUCT KEEPS IT, {len(self.pieces[where]):,} characters: field names "
+                    "and unrounded figures that nobody is shown. Open it to check a figure, never to judge the words."
+                )
         return "\n\n".join(lines)
 
     def _thought(self, n: int) -> str:

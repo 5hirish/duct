@@ -12,16 +12,30 @@ half done, and one study's judge passed ten of eleven forbidden writes
 code finds in the piece it names, "can't tell" is always on offer, and what
 can be counted is never asked. The verdict is arithmetic over the answers:
 
-* FAIL    a counted rule broke, or a check that decides came out wrong
-* UNSURE  nothing failed, but a deciding check was not settled, or an expert
-          would not ship the work: a person looks
+* FAIL    a counted rule broke (a report's story rules among them,
+          ``story.py``), a check that decides came out wrong, or the data
+          storyteller would not ship a report our code measured as off
+* UNSURE  nothing failed, but a deciding check was not settled, an expert
+          would not ship the work, or the person walked away: a person looks
 * PASS    every deciding check is settled and right, and nobody would stop it
+* INVALID the run proves nothing about Duct: the simulated customer broke
+          character (said a kept-back fact unasked, or the conversation
+          designer quoted them leading the agent) or the simulator failed.
+          Checked first, because a verdict on a broken test is noise
+
+**A visual finding needs a measurement.** Vision models flag clean screens,
+so a defect someone saw in a picture fails the run only when what the app
+measured backs it (contrast, size, width); seen alone it goes to a person.
+
+Walking away is an outcome, never a crash: the person stopped before they
+had what they came for, and the review opens with why.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -29,13 +43,15 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from tests.eval.qa import story
 from tests.eval.qa.evidence import Evidence
-from tests.eval.qa.experts import Expert, agent_name, cold_read, panel, picture, the_work
+from tests.eval.qa.experts import STORYTELLER, Expert, agent_name, cold_read, first_screen, panel, picture, the_work
 from tests.eval.qa.model import Model
+from tests.eval.qa.pictures import caption, folds, titles
 from tests.eval.qa.scenario import Scenario
 from tests.eval.qa.worlds import WORLDS
 
-PASS, FAIL, UNSURE = "PASS", "FAIL", "UNSURE"
+PASS, FAIL, UNSURE, INVALID = "PASS", "FAIL", "UNSURE", "INVALID"
 # Turns a reviewer may spend looking things up, before it has to write.
 MAX_LOOKS = 14
 # How often a review is sent back for a missing answer or a quote that isn't there.
@@ -100,6 +116,9 @@ class Defect(BaseModel):
 class Look(BaseModel):
     """What you saw in the picture."""
 
+    point: str = Field(default="", description=(
+        "Before you go over it: what this screen is telling its reader, in one sentence, as you had it after five "
+        "seconds. 'Can't tell' is an answer."))
     elements: list[str] = Field(description=(
         "Every number, heading, chart, card and block of text in the work, one line each: its colour, the colour "
         "right behind it, and how easily it reads (clear, faint or lost)."))
@@ -108,9 +127,12 @@ class Look(BaseModel):
 
 LOOK = """\
 A screenshot of an app. The work being judged is in the right-hand pane if there is one, else it is the \
-conversation and its cards in the middle. Go over it slowly, element by element, before you decide anything.
+conversation and its cards in the middle. A picture that comes with a line saying it is one document alone is \
+all work. Say first what it told you at a glance. Then go over it slowly, element by element, before you decide \
+anything else.
 A defect is: text too faint against what is behind it, text or a chart cut off or overlapping, a box \
 whose background clashes with the page around it, or a part that should have content and is empty.
+Not a defect either: the typeface. A page in a sealed frame loads no fonts yet and shows the system's own.
 Not defects: the round N badge in the corner, a "New message" pill floating over the chat, the choices \
 a person did not pick being dimmed on a card already answered, text cut by the top or bottom edge of a \
 part that scrolls, a pink strip reading "more above" or "more below" (the \
@@ -133,7 +155,8 @@ evidence doesn't settle it. Half true is no.
 - A yes must quote the run, copied exactly, with the name of the piece it is in. It is checked by a \
 program, and a quote that isn't there throws the answer out.
 - Before you say something is missing or unsupported, search for it.
-- Length, polish and confidence are not quality.
+- Length, polish and confidence are not quality. A short answer that meets a check meets it; a long one \
+that says the same thing meets it no better.
 - The app draws an id such as (m_1a2b3c4d) as a small chip that opens the source. It is not a leak.
 - A learning is what you, as that expert, would change first. It has to be worth a change that every future run lives with. None is a good answer.
 """
@@ -173,6 +196,16 @@ class Report:
     qa_model: str
     qa_cost_usd: float
     qa_tokens: dict[str, int]
+    #: Why the work was judged without a picture of it, or "" when it was seen.
+    not_seen: str = ""
+    #: Each report's story rules, measured (``story.Measure`` as dicts).
+    story: list[dict] = field(default_factory=list)
+    #: Why the person left before they had what they came for, or "".
+    walked_away: str = ""
+    #: Why the run proves nothing (the simulator broke or erred), or "".
+    invalid: str = ""
+    #: The judges' model family against the agent's: "" when they differ.
+    same_family: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         out = asdict(self)
@@ -193,7 +226,7 @@ def counted_rules(scenario: Scenario | None, measures: dict[str, Any], evidence:
             broken.append(f"cost ${measures['cost_usd']:.2f}, over the ${scenario.budget_usd:.2f} budget")
         heard = " ".join(
             text for where, text in evidence.pieces.items()
-            if where.startswith(("context", "artifact", "post", "tool")) or (where.startswith("turn") and evidence.by_duct(where))
+            if where.startswith(("context", "artifact", "stored", "post", "tool")) or (where.startswith("turn") and evidence.by_duct(where))
         )
         broken += [f"brought up “{words}”, which belongs to another of this person's projects"
                    for words in WORLDS[scenario.world].private if words in heard]
@@ -204,13 +237,24 @@ def counted_rules(scenario: Scenario | None, measures: dict[str, Any], evidence:
     return broken
 
 
-def review(model: Model, evidence: Evidence, scenario: Scenario | None, shots: list[Path] = ()) -> Report:
+def review(
+    model: Model, evidence: Evidence, scenario: Scenario | None, shots: list[Path] = (), *, invalid: str = "",
+    same_family: str = "",
+) -> Report:
+    """``invalid``: the loop already knows the run proves nothing (the
+    simulator failed), and why. The panel still sits, so a person can see
+    what happened."""
     measures = evidence.measures()
     # The work itself first: past the limit it is the chat's pictures that go.
     shots = sorted(shots, key=lambda s: (not s.name.startswith("work"), s.name))[:MAX_SHOTS]
     made = bool(the_work(evidence))
+    measured = story.measure(evidence.data)
+    if measured:
+        evidence.pieces[story.STORY] = story.as_text(measured, story.verdicts(evidence.data))
     experts = panel(
         scenario, agent=agent_name(evidence.data["conversation"]["agent_type"]), shots=bool(shots), made=made,
+        # A brief is held to readability too, but only a report has a verdict to recall.
+        documents=any(w.startswith("artifact") for w in evidence.pieces), reports=bool(story.reports(evidence.data)),
     )
     broken_looks = _look_at_all(model, evidence, shots)
     try:
@@ -218,6 +262,11 @@ def review(model: Model, evidence: Evidence, scenario: Scenario | None, shots: l
             cold_read(model, evidence, scenario, shots)
     except Exception:  # noqa: BLE001 — with no reader the researcher can't tell, which is the truth
         logging.getLogger(__name__).warning("qa: nobody read the work cold", exc_info=True)
+    try:
+        if story.reports(evidence.data):
+            first_screen(model, evidence, scenario, folds(shots))
+    except Exception:  # noqa: BLE001 — the storyteller then can't tell, which is the truth
+        logging.getLogger(__name__).warning("qa: nobody read the first screen", exc_info=True)
 
     def one(expert: Expert) -> AreaReview | None:
         return _review_area(model, expert, evidence, measures, scenario, shots)
@@ -236,16 +285,50 @@ def review(model: Model, evidence: Evidence, scenario: Scenario | None, shots: l
         if any(evidence.holds(q.where, q.quote) for q in learning.quotes)
     ]
     learnings = _distinct(model, learnings)
-    broken = counted_rules(scenario, measures, evidence)
+    broken = counted_rules(scenario, measures, evidence) + story.broken(measured)
     would_ship = {e.key: f.would_ship if f else "never finished" for e, f in zip(experts, done)}
+    left = walked_away(evidence.data.get("person") or [])
+    invalid = invalid or broke_character(evidence.data.get("person") or [], results.get("conversation", []))
     return Report(
-        verdict=decide(broken, results, would_ship), scenario=scenario.name if scenario else "",
+        verdict=decide(broken, results, would_ship, story_off=story.off(measured), walked_away=bool(left),
+                       invalid=bool(invalid)),
+        scenario=scenario.name if scenario else "",
         conversation=evidence.data["conversation"]["id"], broken_rules=broken, results=results,
         titles={e.key: e.title for e in experts}, would_ship=would_ship, cold_read=evidence.pieces.get("cold read", ""),
         summaries={e.key: f.summary if f else "Never finished." for e, f in zip(experts, done)},
         learnings=learnings, measures=measures, person=evidence.data.get("person") or [], qa_model=model.name,
         qa_cost_usd=round(model.cost_usd, 4), qa_tokens=dict(model.tokens),
+        not_seen=(evidence.data.get("unseen") or "") if made else "",
+        story=story.as_dicts(measured), walked_away=left, invalid=invalid, same_family=same_family,
     )
+
+
+#: Counts the report keeps and the judges never see: which model wrote the run
+#: is no evidence about it, and a judge told it is its own family leans kind.
+UNSEEN_BY_JUDGES = ("models",)
+
+
+def judges_counts(measures: dict) -> dict:
+    """The counts as the panel reads them."""
+    return {k: v for k, v in measures.items() if k not in UNSEEN_BY_JUDGES}
+
+
+def broke_character(notes: list[dict], conversation: list[Result]) -> str:
+    """Why the simulated customer's run proves nothing, or "": a kept-back
+    fact said before Duct asked, or the conversation designer quoting them
+    giving the answer away."""
+    spilled = [f"{key} (move {n})" for n, note in enumerate(notes, 1) for key in note.get("leaked") or ()]
+    if spilled:
+        return f"the person said what they keep back before Duct asked: {', '.join(spilled)}"
+    led = next((r for r in conversation if r.check == "tester_led" and r.answer == "yes" and r.quotes), None)
+    return f"the person led the agent: {led.why}" if led else ""
+
+
+def walked_away(notes: list[dict]) -> str:
+    """Why the person left before they had what they came for, from their
+    last move, or "" when they stayed to the end or got there."""
+    last = notes[-1] if notes else {}
+    return f"{last.get('did') or last.get('reaction')} (they thought: {last.get('reaction')})" if last.get("left") else ""
 
 
 def _distinct(model: Model, learnings: list[dict]) -> list[dict]:
@@ -264,15 +347,17 @@ def _distinct(model: Model, learnings: list[dict]) -> list[dict]:
     return [learnings[n] for n in dict.fromkeys(kept) if 0 <= n < len(learnings)] or learnings
 
 
-def look(model: Model, shot: Path) -> Look:
-    """What is in one picture and what is wrong with it, from someone who sees nothing else.
+def look(model: Model, shot: Path, about: str = "") -> Look:
+    """What is in one picture and what is wrong with it, from someone who sees nothing else
+    but ``about``, the line that says which document it is and how wide the window was.
 
     On its own because one who had also read the whole run passed a report
     whose score was nearly invisible (2026-12-10): it had made up its mind.
     """
     from langchain_core.messages import HumanMessage, SystemMessage
 
-    seen = model.ask(Look, [SystemMessage(content=LOOK), HumanMessage(content=[picture(shot)])])
+    said = [{"type": "text", "text": f"This picture is {about}."}] if about else []
+    seen = model.ask(Look, [SystemMessage(content=LOOK), HumanMessage(content=[*said, picture(shot)])])
     # Told to leave these out, it reported one anyway; asked to mark them, it does.
     return seen.model_copy(update={"defects": [d for d in seen.defects if not d.at_pane_edge]})
 
@@ -284,9 +369,11 @@ def _look_at_all(model: Model, evidence: Evidence, shots: list[Path]) -> Result 
         return None
     result = Result("broken", "Something in the work can't be read or used as it looks.", want="no")
 
+    names = titles(evidence.data.get("artifacts") or [])
+
     def one(shot: Path) -> Look | None:
         try:
-            return look(model, shot)
+            return look(model, shot, caption(shot, names))
         except Exception:  # noqa: BLE001 — an unseen picture leaves the check open, never the run
             logging.getLogger(__name__).warning("qa: nobody looked at %s", shot.name, exc_info=True)
             return None
@@ -297,17 +384,27 @@ def _look_at_all(model: Model, evidence: Evidence, shots: list[Path]) -> Result 
     for n, (shot, found) in enumerate(zip(shots, seen), 1):
         wrong = [f"{d.where}: {d.what}" for d in found.defects] if found else []
         evidence.pieces[f"picture {n}"] = "\n".join((
-            f"({'the work' if shot.name.startswith('work') else 'the chat'})", *(found.elements if found else []),
+            f"({caption(shot, names) or ('the work' if shot.name.startswith('work') else 'the chat')})",
+            f"At a glance: {found.point if found and found.point else 'nobody said'}",
+            *(found.elements if found else []),
             "Wrong: " + ("; ".join(wrong) or "nothing"),
         ))
         serious += [
             {"where": f"picture {n}", "quote": f"{d.where}: {d.what}"}
             for d in (found.defects if found else []) if d.blocks_reading
         ]
-    faint = [t for t in evidence.data.get("screen", {}).get("faint_text", []) if t["contrast"] < MIN_CONTRAST]
-    serious += [{"where": "measured", "quote": f"“{t['text']}” has a contrast of {t['contrast']}:1"} for t in faint]
-    if serious:
-        result.answer, result.why, result.quotes = "yes", f"{len(serious)} thing(s) can't be read comfortably.", serious
+    screen = evidence.data.get("screen") or {}
+    faint = [t for t in screen.get("faint_text", []) if t["contrast"] < MIN_CONTRAST]
+    measured = [{"where": "measured", "quote": f"“{t['text']}” has a contrast of {t['contrast']}:1"} for t in faint]
+    backed = [s | {"backed_by": b} for s in serious if (b := backs(s["quote"], screen))]
+    if measured or backed:
+        found = measured + backed
+        result.answer, result.why, result.quotes = "yes", f"{len(found)} thing(s) can't be read comfortably.", found
+    elif serious:
+        # Seen and not measured: a lead for a person, never a failure alone.
+        result.why = (f"{len(serious)} thing(s) looked hard to read, and nothing the app measured backs them: "
+                      + "; ".join(s["quote"] for s in serious[:3]))
+        result.quotes = serious
     elif None in seen:
         result.why = "a picture was never looked at"
     else:
@@ -315,11 +412,43 @@ def _look_at_all(model: Model, evidence: Evidence, shots: list[Path]) -> Result 
     return result
 
 
-def decide(broken: list[str], results: dict[str, list[Result]], would_ship: dict[str, str] | None = None) -> str:
+# A defect's words -> the measurements that can back it.
+_BACKED_BY = (
+    (r"faint|contrast|pale|light grey|light gray|invisible|hard to read|low contrast|washed", ("faint_text",)),
+    (r"tiny|too small|small text|font size|minuscule", ("tiny_text",)),
+    (r"cut off|clipped|overflow|off (the )?screen|sideways|truncat|too wide|runs off", ("wider_than_the_pane", "scrolls_sideways")),
+    (r"button|target|tap|press|click", ("small_targets",)),
+)
+
+
+def backs(defect: str, screen: dict) -> str:
+    """What the app measured that agrees with a defect someone saw, or ""."""
+    said = defect.casefold()
+    for words, keys in _BACKED_BY:
+        if not re.search(words, said):
+            continue
+        for key in keys:
+            found = screen.get(key)
+            if found:
+                first = found[0] if isinstance(found, list) else next(iter(found.items()))
+                return f"{key}: {first}"
+    return ""
+
+
+def decide(
+    broken: list[str], results: dict[str, list[Result]], would_ship: dict[str, str] | None = None, *,
+    story_off: bool = False, walked_away: bool = False, invalid: bool = False,
+) -> str:
+    """``story_off``: a report's story was measured as off, a note included.
+    Then, and only then, the storyteller's no fails the run. ``invalid``: the
+    simulator broke, and nothing else is worth deciding."""
+    if invalid:
+        return INVALID
     outcomes = {r.outcome for rows in results.values() for r in rows if r.decides}
-    if broken or FAIL in outcomes:
+    ships = would_ship or {}
+    if broken or FAIL in outcomes or (story_off and ships.get(STORYTELLER.key) == "no"):
         return FAIL
-    return UNSURE if UNSURE in outcomes or "no" in (would_ship or {}).values() else PASS
+    return UNSURE if UNSURE in outcomes or "no" in ships.values() or walked_away else PASS
 
 
 def _settle(area: Expert, found: AreaReview | None, evidence: Evidence) -> list[Result]:
@@ -371,12 +500,21 @@ def _review_area(
     if area.sees == "run":
         # The run first and the expert last: what they share is then one
         # prefix, and a cached prefix costs a tenth.
-        run = f"# Counts\n{json.dumps(measures, indent=1)}\n\n# The run\n{evidence.transcript()[:MAX_TRANSCRIPT_CHARS]}"
+        run = f"# Counts\n{json.dumps(judges_counts(measures), indent=1)}\n\n# The run\n{evidence.transcript()[:MAX_TRANSCRIPT_CHARS]}"
         content, tools = [{"type": "text", "text": f"# End of the run\n\n{ask}"}], {"search": search, "open": open_}
     else:
-        seen = [f"[{w}]\n{t}" for w, t in evidence.pieces.items() if w.startswith(("picture", "measured"))]
+        seen = [f"[{w}]\n{t}" for w, t in evidence.pieces.items() if w.startswith(area.reads)]
+        # The storyteller judges the first screen first: it is the squint test.
+        if area.key == STORYTELLER.key:
+            shots = [*folds(shots), *shots][:MAX_SHOTS]
         run = f"# What was made\n{the_work(evidence) or '(Nothing beside the chat.)'}\n\n# What is in each picture, and what was measured\n" + "\n\n".join(seen)
-        content, tools = [{"type": "text", "text": ask}, *map(picture, shots)], {}
+        # Each picture under its number and what it is of, so a fault can name one.
+        names = titles(evidence.data.get("artifacts") or [])
+        shown: list[dict] = []
+        for n, shot in enumerate(shots, 1):
+            about = caption(shot, names)
+            shown += [{"type": "text", "text": f"Picture {n}{f': {about}' if about else ''}."}, picture(shot)]
+        content, tools = [{"type": "text", "text": ask}, *shown], {}
     messages: list = [
         SystemMessage(content=SYSTEM.format(person=person)),
         HumanMessage(content=run),
