@@ -23,9 +23,10 @@
 
 import { markResolved } from "./pins";
 import { msg } from "@lingui/core/macro";
-import { AgentEvent, ErrorCode, PAUSE_EVENTS } from "./agentEvents";
+import { ActivityKind, AgentEvent, ErrorCode, PAUSE_EVENTS } from "./agentEvents";
 import { Phase } from "./agentPhase";
 import { StepStatus } from "./agentSteps";
+import { foldDraft } from "./reportDraft";
 import { activityFromEvent, withChild } from "./toolActivity";
 
 export const Action = Object.freeze({
@@ -97,6 +98,10 @@ export const initialAgentState = Object.freeze({
   model: "",
   // The key of the last plan notice drawn (planNotice), so it is said once.
   planNotice: "",
+  // The report the agent is writing this second, from its streamed
+  // arguments (lib/reportDraft.js): the canvas draws it as a frame. Not a
+  // transcript row; the artifact card is that.
+  reportDraft: null,
   // The run is not on the tier its owner picked, because that tier's provider
   // is out of quota: { ran, requested, detail, until }. Deliberately NOT part
   // of `retrying` and it must not borrow its clearing rules — a retry is "the
@@ -602,6 +607,7 @@ function reduceEvent(state, event, at = 0) {
       };
 
     case AgentEvent.TOOL_ACTIVITY: {
+      if (event.kind === ActivityKind.DRAFT) return { ...state, reportDraft: foldDraft(state.reportDraft, event) };
       const activity = activityFromEvent(event);
       if (!activity?.id) return state;
       if (activity.parentId) {
@@ -618,12 +624,15 @@ function reduceEvent(state, event, at = 0) {
       // card updates in place. The streaming bubble closes first, because a
       // tool runs between sentences: the prose either side of it then stays
       // in the order it was written.
+      // A helper's row keeps the calls drawn under it when its verdict lands.
+      const before = state.messages.find((m) => m.role === Row.ACTIVITY && m.activity?.id === activity.id);
+      const kept = before?.activity?.children;
       return {
         ...state,
         messages: upsertBy(
           closeStreaming(state.messages),
           (m) => m.role === Row.ACTIVITY && m.activity?.id === activity.id,
-          { role: Row.ACTIVITY, activity },
+          { role: Row.ACTIVITY, activity: kept && !activity.children ? { ...activity, children: kept } : activity },
         ),
       };
     }
@@ -932,6 +941,9 @@ const ERROR_COPY = Object.freeze({
   [ErrorCode.AUTH]:                { text: msg`The model provider rejected the API key. Check it under Settings → Models & providers.`, action: ErrorAction.SETTINGS },
   [ErrorCode.PERMISSION]:          { text: msg`This API key isn't allowed to use that model. Pick another under Settings → Models & providers.`, action: ErrorAction.SETTINGS },
   [ErrorCode.MODEL_NOT_FOUND]:     { text: msg`That model isn't available on this provider. Pick another under Settings → Models & providers.`, action: ErrorAction.SETTINGS },
+  // The model answered that it will not. The same words get the same answer,
+  // so the ways on are other words or another model: no Retry button.
+  [ErrorCode.REFUSED]:             { text: msg`The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers.`, action: ErrorAction.SETTINGS },
   [ErrorCode.CONTEXT_WINDOW]:      { text: msg`This conversation no longer fits the model's context, even after summarising it. Start fresh, or pick a model with a bigger window.`, action: ErrorAction.FRESH },
   [ErrorCode.BAD_REQUEST]:         { text: msg`The model provider rejected the request. Try rephrasing.`, action: ErrorAction.NONE },
   [ErrorCode.CONNECTOR_EXPIRED]:   { text: msg`A connected account needs reconnecting before the agent can read it.`, action: ErrorAction.CONNECTIONS },

@@ -394,7 +394,7 @@ describe("drawing a run", () => {
   });
 
   it("names every way an artifact can fail to show", () => {
-    expect(Object.values(FAILURE).sort()).toEqual(["block_failed", "bundle_invalid", "contract_failed", "host_too_old", "permission_refused", "timed_out"]);
+    expect(Object.values(FAILURE).sort()).toEqual(["block_failed", "bundle_invalid", "contract_failed", "host_too_old", "permission_refused", "timed_out", "unresponsive"]);
   });
 });
 

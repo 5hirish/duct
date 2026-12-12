@@ -79,7 +79,7 @@ before changing a route's flow, layout or copy.
 | `(start)/start` | Onboarding: the audit is the onboarding. Mints a guest; shows the free answer first; writes nothing until the site card is confirmed |
 | `(auth)/` | The front door, on `/start`'s two columns: the free check first on the stage, the sign-in card under it; `desktop-auth/` relays OAuth codes to the shell |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
-| `(app)/canvas` | The canvas: the insights session, as the canvas agent, with its documents as frames on one board, sessions in tabs kept by the browser |
+| `(app)/canvas` | The canvas: the insights session, as the canvas agent, with its documents as frames on a desk you pan, zoom and arrange (a column on a phone), sessions in tabs and frame layouts kept by the browser |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
@@ -198,7 +198,50 @@ The rules as code are `lib/artifactFormat.js`, and each artifact's own
   the agent designed (`duct/artifacts/runtime`, `lib/designedReport.js`):
   Duct wrote its layout and schema onto the row from catalogue blocks, and
   `lib/__fixtures__/designed-report.json` holds the two validators to one
-  verdict.
+  verdict. Or the agent wrote it as a page: the row carries a `static`
+  manifest and `meta.page`, checked by `validateManifest` and `checkBundle`
+  before `host/PageView.jsx` draws it in `OwnBlock`'s sandbox at the height
+  the page reports. Or the agent built an app: a `react` manifest and its
+  source in `meta.app`, which `host/AppView.jsx` builds at draw time
+  (`lib/reactApp.js`: Sucrase, Tailwind for the app's own classes
+  (`lib/frameStyles.js`), then one page that links the kit and carries Duct's
+  glue), holds to `checkBundle` with the kit's addresses as its only way out,
+  and hands to `PageView`. The kit (`src/frame-kit/`: `duct/ui`,
+  `duct/charts`, `duct/blocks`, icons, on Preact's compat layer) is built by
+  `scripts/build-frame-kit.mjs` into `public/frame-kit/` (gitignored, on
+  `predev` and `prebuild`), served with CORS from `public/_headers` and
+  `next.config.mjs`. Its manifest `lib/frameKit.gen.js` and the app skill's
+  `kit.md` are checked in and held by `check:parity`: change the kit or bump
+  a package, run `npm run frame-kit:build`, commit both. Every `OwnBlock` frame gets the app's DM Sans face as a
+  data URL (`frameFont` in `lib/artifactHost.js`), never a fetch, and the
+  orange fill with its on-colour as `--duct-primary` and `--duct-on-primary`.
+  An app that declares tools (`manifest.capabilities`) calls them through
+  `duct/host` in the kit, MCP Apps' `tools/call` over postMessage; OwnBlock
+  hands each to `lib/appHost.js`, which refuses an undeclared name, holds the
+  frame's rate and sizes, and forwards to `POST /api/user/apps/{id}/call`.
+  AppView draws "Uses: …" and, outside the frame, the prompt for the
+  person's own MCP server; the frame can raise neither. Its watchdog pings
+  an app and closes one that stops answering (`FAILURE.unresponsive`).
+  `/preview`: `designed-report-app-host`.
+  `scripts/check-frame.mjs` measures a stored page or app as drawn
+  (contrast, text size, names, targets, overflow); the canvas eval runs it.
+  Refresh weekly is offered only when `canRefresh` finds a source to
+  read again: `ONE_OFF_SOURCES` (a file, a web page) mirrors the backend's,
+  which refuses the schedule too.
+- **A report being written is a frame on the canvas** (`lib/reportDraft.js`,
+  `host/DraftView.jsx`): the reducer keeps the latest `tool_activity` of
+  kind `draft` as `reportDraft`, never a transcript row. A page streams
+  static (`staticPage`, a frame with `sandbox=""`), an app shows its run's
+  figures and compiles only once stored, and the stored frame `succeeds` the
+  draft and takes its place (`inheritPlaces`). `/preview`:
+  `canvas-board-draft-*`.
+- **A file on the canvas is drawn as itself** (`components/canvas/FilePreview.jsx`,
+  rules in `lib/filePreview.js`): a row of kind `file`, its bytes fetched as a
+  member and capped (`PREVIEW_MAX_BYTES`, `TEXT_MAX_CHARS`). The content is
+  untrusted: a cell is text, a picture or SVG is an `<img>`, HTML goes in the
+  sealed frame, and a PDF is the browser's viewer from a blob typed
+  `application/pdf`, the one blob the app frames (`blob:` in `FRAME_SOURCES`,
+  held by `check:frame-policy`). `/preview`: `canvas-board-files`.
 - **Every growth report is an artifact** (Search growth, Growth overview,
   Social posts, Product), drawn by `ArtifactView` and nothing else. A report
   stored in the old block shape is read into its template's artifact by
@@ -395,7 +438,9 @@ contributor or a future agent sees what exists. Ship one of:
    in isolation.
 
 A component with none of these is undocumented, whatever comment describes
-it. A component that fetches takes an injectable loader with a real default
+it. One scene is also a camera: the QA agent photographs every report and
+brief a run left through `qa-artifact` (`scripts/shots/board.mjs`), so a change
+to the document pane changes what its reviewers see. A component that fetches takes an injectable loader with a real default
 (`loadEntities` on `ProjectEntitySelect`), so a scene can stub it.
 
 ## Agent workspaces

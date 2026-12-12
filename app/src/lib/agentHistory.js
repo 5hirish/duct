@@ -15,7 +15,7 @@ import { msg } from "@lingui/core/macro";
 import { AgentEvent, ErrorCode } from "./agentEvents";
 import { Notice, Row, TURN_FAILED, friendlyErrorMessage, planNotice } from "./agentSession";
 import { describeContent } from "./attachments";
-import { activityCallIndex, activityFromStored, contextActivity } from "./toolActivity";
+import { activityCallIndex, activityFromStored, contextActivity, placeStoredActivity } from "./toolActivity";
 
 /** A stored failure becomes the row the live client showed: the turn-failed
  *  bubble with its code (so the action under it is the right one), or, for a
@@ -98,6 +98,8 @@ export function hydratedThroughSegment(events, sessionId) {
 
 export function mapEventsToMessages(events) {
   const out = [];
+  // A helper's own calls, held until its row arrives (placeStoredActivity).
+  const helperCalls = new Map();
   const calls = activityCallIndex(events);
   let pendingThinking = "";
   // The model each run started on, from the CONTEXT row the runner writes
@@ -227,7 +229,11 @@ export function mapEventsToMessages(events) {
           break;
         }
         const activity = activityFromStored(e, calls);
-        if (activity) out.push({ role: Row.ACTIVITY, activity });
+        if (activity) {
+          const placed = placeStoredActivity(out, activity, (a) => ({ role: Row.ACTIVITY, activity: a }), (m) => m.role === Row.ACTIVITY, helperCalls);
+          out.length = 0;
+          out.push(...placed);
+        }
         break;
       }
       case "failure":

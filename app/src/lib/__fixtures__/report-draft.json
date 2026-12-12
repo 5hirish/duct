@@ -1,0 +1,317 @@
+[
+  {
+    "event": "pipeline_started",
+    "status": "running"
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c1",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "Search ter",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "title": "Search ter"
+      },
+      "whole": false
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c1",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "Search terms worth a post",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "title": "Search terms worth a post",
+        "run": {
+          "verdict": "Eighteen search terms si"
+        }
+      },
+      "whole": false
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c1",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "Search terms worth a post",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "title": "Search terms worth a post",
+        "run": {
+          "verdict": "Eighteen search terms sit on page two: write one post each",
+          "title": "Search terms worth a post",
+          "window": {
+            "from": "2026-11-14",
+            "to": "2026-12-11"
+          },
+          "summary": "They are shown 41,200 times a month and bring 96 clicks.",
+          "page_two": {
+            "terms": 18,
+            "impressions": 41200,
+            "clicks": 96
+          }
+        }
+      },
+      "whole": false
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c1",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "Search terms worth a post",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "title": "Search terms worth a post",
+        "run": {
+          "verdict": "Eighteen search terms sit on page two: write one post each",
+          "title": "Search terms worth a post",
+          "window": {
+            "from": "2026-11-14",
+            "to": "2026-12-11"
+          },
+          "summary": "They are shown 41,200 times a month and bring 96 clicks.",
+          "page_two": {
+            "terms": 18,
+            "impressions": 41200,
+            "clicks": 96
+          },
+          "queries": [
+            {
+              "query": "invoice checklist",
+              "impressions": 8121,
+              "clicks": 28,
+              "position": 12.4
+            },
+            {
+              "query": "freelance budget template",
+              "impressions": 6420,
+              "clicks": 19,
+              "position": 14.1
+            },
+            {
+              "query": "quarterly tax reminder",
+              "impressions": 5210,
+              "clicks": 11,
+              "position": 11.8
+            },
+            {
+              "query": "late payment email",
+              "impressions": 4870,
+              "clicks": 9,
+              "position": 16.0
+            },
+            {
+              "query": "solo pricing calculator",
+              "impressions": 3990,
+              "clicks": 7,
+              "position": 13.2
+            }
+          ],
+          "sources": [
+            {
+              "id": "gsc",
+              "status": "read"
+            }
+          ]
+        },
+        "page": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n:root{color-scheme:light dark;font-family:var(--duct-font,system-ui)}body{margin:0;padding:24px;color:#1c1917}\nh1{font-size:28px;line-height:1.15;margin:0 0 6px;max-width:24ch}.sub{color:#78716c;margin:0 0 20px}\n.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.kpi{border:1px solid #e7e5e4;border-radius:12px;padding:12px}\n.kpi b{display:block;font-size:24px}.kpi span{color:#78716c;font-size:13px}\ntable{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e7e5e4;text-align:left}\n</style></head><body><main>\n<h1 data-role=\"verdict\" id=\"verdict\"></h1><p class=\"sub\" id=\"summary\"></p>\n<section class=\"kpis\"><div class=\"kpi\"><b id=\"k-terms\"></b><span>terms on page two</span></div><div class=\"kpi\"><b id=\"k-impr\"></b><span>impressions a month</span></div><div class=\"kpi\"><b id=\"k-clicks\"></b><span>clicks they bring now</span></div></section>\n"
+      },
+      "whole": false
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c1",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "Search terms worth a post",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "title": "Search terms worth a post",
+        "run": {
+          "verdict": "Eighteen search terms sit on page two: write one post each",
+          "title": "Search terms worth a post",
+          "window": {
+            "from": "2026-11-14",
+            "to": "2026-12-11"
+          },
+          "summary": "They are shown 41,200 times a month and bring 96 clicks.",
+          "page_two": {
+            "terms": 18,
+            "impressions": 41200,
+            "clicks": 96
+          },
+          "queries": [
+            {
+              "query": "invoice checklist",
+              "impressions": 8121,
+              "clicks": 28,
+              "position": 12.4
+            },
+            {
+              "query": "freelance budget template",
+              "impressions": 6420,
+              "clicks": 19,
+              "position": 14.1
+            },
+            {
+              "query": "quarterly tax reminder",
+              "impressions": 5210,
+              "clicks": 11,
+              "position": 11.8
+            },
+            {
+              "query": "late payment email",
+              "impressions": 4870,
+              "clicks": 9,
+              "position": 16.0
+            },
+            {
+              "query": "solo pricing calculator",
+              "impressions": 3990,
+              "clicks": 7,
+              "position": 13.2
+            }
+          ],
+          "sources": [
+            {
+              "id": "gsc",
+              "status": "read"
+            }
+          ]
+        },
+        "page": "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n:root{color-scheme:light dark;font-family:var(--duct-font,system-ui)}body{margin:0;padding:24px;color:#1c1917}\nh1{font-size:28px;line-height:1.15;margin:0 0 6px;max-width:24ch}.sub{color:#78716c;margin:0 0 20px}\n.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.kpi{border:1px solid #e7e5e4;border-radius:12px;padding:12px}\n.kpi b{display:block;font-size:24px}.kpi span{color:#78716c;font-size:13px}\ntable{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e7e5e4;text-align:left}\n</style></head><body><main>\n<h1 data-role=\"verdict\" id=\"verdict\"></h1><p class=\"sub\" id=\"summary\"></p>\n<section class=\"kpis\"><div class=\"kpi\"><b id=\"k-terms\"></b><span>terms on page two</span></div><div class=\"kpi\"><b id=\"k-impr\"></b><span>impressions a month</span></div><div class=\"kpi\"><b id=\"k-clicks\"></b><span>clicks they bring now</span></div></section>\n<h2>Write these first</h2><table><thead><tr><th>Search term</th><th>Shown</th><th>Position</th></tr></thead><tbody id=\"rows\"></tbody></table>\n</main><script>\nconst send=(m)=>parent.postMessage(Object.assign({jsonrpc:\"2.0\"},m),\"*\");\naddEventListener(\"message\",(e)=>{const m=e.data||{};if(m.method!==\"ui/notifications/tool-result\")return;const d=m.params.structuredContent;\ndocument.getElementById(\"verdict\").textContent=d.verdict;document.getElementById(\"summary\").textContent=d.summary||\"\";\ndocument.getElementById(\"k-terms\").textContent=d.page_two.terms;document.getElementById(\"k-impr\").textContent=d.page_two.impressions.toLocaleString();document.getElementById(\"k-clicks\").textContent=d.page_two.clicks;\ndocument.getElementById(\"rows\").innerHTML=d.queries.slice(0,5).map(q=>`<tr><td>${q.query}</td><td>${q.impressions.toLocaleString()}</td><td>${q.position}</td></tr>`).join(\"\");\nsend({method:\"ui/notifications/size-changed\",params:{height:document.documentElement.scrollHeight}});});\nsend({id:1,method:\"ui/initialize\",params:{}});addEventListener(\"load\",()=>send({method:\"ui/notifications/initialized\"}));\n</script></body></html>"
+      },
+      "whole": true
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c1",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "error",
+    "title": "",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "problems": 2
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c2",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "edits": [
+          {
+            "file": "page.html",
+            "find": "<h2>Write these first</h2>",
+            "replace": "<h2>Write these five first</h2>"
+          }
+        ]
+      },
+      "whole": false
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c2",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "running",
+    "title": "",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "draft": {
+        "edits": [
+          {
+            "file": "page.html",
+            "find": "<h2>Write these first</h2>",
+            "replace": "<h2>Write these five first</h2>"
+          }
+        ],
+        "run": {
+          "summary": "Shown 41,200 times a month, they bring 96 clicks."
+        }
+      },
+      "whole": true
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "tool_activity",
+    "activity_id": "c2",
+    "tool": "BuildReport",
+    "kind": "draft",
+    "status": "success",
+    "title": "",
+    "subtitle": "",
+    "source": "",
+    "meta": {
+      "artifact_id": "5b0f6a52-3c1e-4f7e-9d43-0d2b9a1c7e10",
+      "group_id": "8e2d1c3b-7a6f-4e5d-9c8b-1a2b3c4d5e6f"
+    },
+    "error": "",
+    "reason": ""
+  },
+  {
+    "event": "artifact_updated",
+    "artifact": {
+      "artifact_id": "5b0f6a52-3c1e-4f7e-9d43-0d2b9a1c7e10",
+      "group_id": "8e2d1c3b-7a6f-4e5d-9c8b-1a2b3c4d5e6f",
+      "slug": "search-terms-worth-a-post",
+      "kind": "report",
+      "content_type": "application/vnd.duct.artifact-run+json",
+      "title": "Search terms worth a post",
+      "version": 1,
+      "label": ""
+    }
+  },
+  {
+    "event": "message_stop"
+  }
+]

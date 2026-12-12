@@ -6,3 +6,10 @@
 # matters for a script or a stylesheet; the rest only mean something on a page.
 /*
   X-Content-Type-Options: nosniff
+
+# The app kit (scripts/build-frame-kit.mjs, next.config.mjs FRAME_KIT_HEADERS):
+# each file is named by its hash, and the sandboxed frames that load it have
+# no origin, so their request is cross-origin and needs CORS for its SRI check.
+/frame-kit/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public,max-age=31536000,immutable

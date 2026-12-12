@@ -1,0 +1,443 @@
+{
+  "_comment": "A report the agent wrote as a page (backend agents/artifacts/page.py), as stored: the 'improve my site' sample. backend/tests/test_designed_reports.py checks Duct would store it as it is.",
+  "row": {
+    "id": "story-page-1",
+    "group_id": "story-page",
+    "title": "Where to start improving your site",
+    "version": 1,
+    "content_type": "application/vnd.duct.artifact-run+json",
+    "meta": {
+      "artifact_id": "duct/artifacts/runtime",
+      "artifact_version": "1.1.0",
+      "layout": null,
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct's agent wrote as a page",
+        "type": "object",
+        "required": [
+          "title",
+          "window",
+          "verdict",
+          "proof",
+          "actions",
+          "also"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "window": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "takeaway": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "could_not_check": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "method_note": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "proof": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "title",
+              "left",
+              "right",
+              "highlight",
+              "rows"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "left": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "right": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "highlight": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rows": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "label",
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "left": {
+                      "type": [
+                        "null",
+                        "number"
+                      ]
+                    },
+                    "right": {
+                      "type": [
+                        "null",
+                        "number"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "actions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "title",
+                "worth"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "worth": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "also": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          }
+        },
+        "$defs": {
+          "kpi": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "tone": {
+                "enum": [
+                  "good",
+                  "bad",
+                  "neutral"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "now": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "before": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "win",
+                  "risk",
+                  "watch"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 960
+              },
+              "size": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "effort": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "check": {
+                "type": "string",
+                "maxLength": 320
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "failed",
+                  "skipped",
+                  "empty"
+                ]
+              },
+              "window": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 480
+              }
+            }
+          }
+        }
+      },
+      "sections": [],
+      "page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n  :root { --ink: CanvasText; --soft: GrayText; --line: color-mix(in srgb, var(--soft) 30%, transparent); --fill: #e8590c; --brand: #c2410c; --muted: color-mix(in srgb, var(--soft) 35%, transparent); }\n  * { box-sizing: border-box; }\n  body { margin: 0; font: 400 1rem/1.5 \"DM Sans\", ui-sans-serif, system-ui, sans-serif; color: var(--ink); }\n  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 2.5rem; }\n  h1 { font-size: clamp(1.25rem, 0.5rem + 3.2vw, 2.5rem); line-height: 1.15; font-weight: 700; margin: 0 0 .5rem; letter-spacing: -0.01em; }\n  .so { color: var(--soft); margin: 0 0 2rem; font-size: 1.0625rem; }\n  h2 { font-size: 1.0625rem; font-weight: 700; margin: 0 0 1rem; }\n  .key { display: flex; gap: 1.25rem; font-size: .8125rem; color: var(--soft); margin: 0 0 .75rem; }\n  .key i { display: inline-block; width: .75rem; height: .5rem; border-radius: 2px; margin-right: .375rem; vertical-align: middle; }\n  .row { display: grid; grid-template-columns: 7.5rem 1fr; gap: .25rem .75rem; align-items: center; margin-bottom: .875rem; }\n  .row .name { font-size: .9375rem; }\n  .row.hl .name { font-weight: 700; color: var(--brand); }\n  .pair { display: grid; gap: 3px; }\n  .bar { display: grid; grid-template-columns: 1fr 3rem; align-items: center; gap: .5rem; font-size: .8125rem; font-variant-numeric: tabular-nums; color: var(--soft); }\n  .bar b { display: block; height: .625rem; border-radius: 0 4px 4px 0; background: var(--muted); }\n  .bar.right b { background: color-mix(in srgb, var(--soft) 70%, transparent); }\n  .row.hl .bar b { background: color-mix(in srgb, var(--fill) 40%, transparent); }\n  .row.hl .bar.right b { background: var(--fill); }\n  .row.hl .bar.right { color: var(--brand); font-weight: 700; }\n  section { margin-bottom: 2rem; }\n  ol { list-style: none; padding: 0; margin: 0; counter-reset: step; }\n  ol li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; gap: .125rem .75rem; padding: .75rem 0; border-top: 1px solid var(--line); }\n  ol li::before { content: counter(step); grid-row: span 2; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .875rem; background: color-mix(in srgb, var(--fill) 14%, transparent); color: var(--brand); }\n  ol li:first-child::before { background: var(--fill); color: #fff8f2; }\n  ol strong { font-weight: 700; }\n  ol span { color: var(--soft); font-size: .9375rem; }\n  details { border-top: 1px solid var(--line); }\n  summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; font-weight: 500; list-style: none; }\n  summary::-webkit-details-marker { display: none; }\n  summary::before { content: \"\"; width: .5rem; height: .5rem; border-right: 2px solid var(--soft); border-bottom: 2px solid var(--soft); transform: rotate(-45deg); transition: transform .15s; }\n  details[open] summary::before { transform: rotate(45deg); }\n  details ul { margin: 0 0 1rem; padding-left: 1.125rem; color: var(--soft); }\n  details li { margin-bottom: .375rem; }\n  footer { font-size: .8125rem; color: var(--soft); margin-top: 1.5rem; }\n  @media (max-width: 30rem) { .row { grid-template-columns: 1fr; } }\n  @media (min-width: 48rem) { .row { grid-template-columns: 9rem 1fr; } }\n</style>\n</head>\n<body>\n<main></main>\n<script>\nconst send = (m) => parent.postMessage(Object.assign({ jsonrpc: \"2.0\" }, m), \"*\");\nlet data = null, meta = {}, ctx = {};\nconst esc = (s) => String(s ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" })[c]);\nconst pct = (v) => new Intl.NumberFormat(ctx.locale || \"en\", { style: \"percent\" }).format(v);\nconst fit = () => send({ method: \"ui/notifications/size-changed\", params: { height: document.documentElement.scrollHeight } });\n\nfunction proof(p) {\n  const top = Math.max(...p.rows.flatMap((r) => [r.left, r.right]));\n  const bar = (v, side) => `<div class=\"bar ${side}\"><b style=\"width:${(100 * v / top).toFixed(1)}%\"></b>${pct(v)}</div>`;\n  return `<section data-role=\"finding\"><h2>${esc(p.title)}</h2>` +\n    `<p class=\"key\"><span><i style=\"background:var(--muted)\"></i>${esc(p.left)}</span><span><i style=\"background:color-mix(in srgb, var(--soft) 70%, transparent)\"></i>${esc(p.right)}</span></p>` +\n    p.rows.map((r) => `<div class=\"row${r.label === p.highlight ? \" hl\" : \"\"}\"${r.label === p.highlight ? ` data-highlight=\"${esc(r.label)}\"` : \"\"}>` +\n      `<span class=\"name\">${esc(r.label)}</span><div class=\"pair\">${bar(r.left, \"left\")}${bar(r.right, \"right\")}</div></div>`).join(\"\") +\n    `</section>`;\n}\n\nfunction draw() {\n  if (!data) return;\n  const v = (ctx.styles && ctx.styles.variables) || {}, t = meta[\"ai.getduct/theme\"] || {}, r = document.documentElement.style;\n  if (v[\"--color-text-primary\"]) r.setProperty(\"--ink\", v[\"--color-text-primary\"]);\n  if (v[\"--color-text-secondary\"]) r.setProperty(\"--soft\", v[\"--color-text-secondary\"]);\n  if (v[\"--color-border-primary\"]) r.setProperty(\"--line\", v[\"--color-border-primary\"]);\n  if (t.primary) r.setProperty(\"--fill\", t.primary);\n  if (t.brand || t.primary) r.setProperty(\"--brand\", t.brand || t.primary);\n  r.colorScheme = ctx.theme === \"dark\" ? \"dark\" : \"light\";\n  document.body.style.background = v[\"--color-background-primary\"] || \"Canvas\";\n  const steps = (data.actions || []).slice(0, 3);\n  const sources = (data.sources || []).filter((s) => s.status === \"read\").map((s) => s.label || s.id);\n  document.querySelector(\"main\").innerHTML =\n    `<h1 data-role=\"verdict\">${esc(data.verdict)}</h1>` +\n    (data.summary ? `<p class=\"so\">${esc(data.summary)}</p>` : \"\") +\n    (data.proof ? proof(data.proof) : \"\") +\n    (steps.length ? `<section><h2>Do these, in this order</h2><ol>` +\n      steps.map((a) => `<li data-role=\"action\"><strong>${esc(a.title)}</strong><span>${esc(a.worth)}</span></li>`).join(\"\") + `</ol></section>` : \"\") +\n    ((data.also || []).length || (data.could_not_check || []).length ? `<details><summary>Also worth knowing</summary><ul>` +\n      [...(data.also || []), ...(data.could_not_check || []).map((c) => \"Not checked: \" + c)].map((l) => `<li>${esc(l)}</li>`).join(\"\") + `</ul></details>` : \"\") +\n    (sources.length ? `<footer>From ${sources.map(esc).join(\", \")} · ${esc(data.window.from)} to ${esc(data.window.to)}</footer>` : \"\");\n  fit();\n}\n\naddEventListener(\"message\", (e) => {\n  if (e.source !== parent) return;\n  const m = e.data || {};\n  if (m.id === 1 && m.result) { ctx = m.result.hostContext || {}; send({ method: \"ui/notifications/initialized\" }); }\n  else if (m.method === \"ui/notifications/tool-result\") { data = m.params.structuredContent; meta = m.params._meta || {}; draw(); }\n  else if (m.method === \"ui/notifications/host-context-changed\") { Object.assign(ctx, m.params); draw(); }\n  else if (m.method === \"ui/resource-teardown\") send({ id: m.id, result: {} });\n});\nsend({ id: 1, method: \"ui/initialize\", params: { appCapabilities: { availableDisplayModes: [\"inline\"] } } });\nnew ResizeObserver(fit).observe(document.body);\n</script>\n</body>\n</html>\n",
+      "manifest": {
+        "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+        "id": "duct/artifacts/runtime",
+        "version": "1.1.0",
+        "title": "Where to start improving your site",
+        "description": "Where a solo founder should start improving their site, from GA4, Search Console and Google Ads.",
+        "display": [
+          "page"
+        ],
+        "app": {
+          "kind": "static",
+          "entry": "page.html",
+          "data": "data.schema.json"
+        }
+      }
+    },
+    "structured_json": {
+      "title": "Where to start improving your site",
+      "window": {
+        "from": "2026-11-14",
+        "to": "2026-12-11"
+      },
+      "verdict": "Half your visitors read the blog, and almost none sign up",
+      "summary": "Give your biggest posts a way to sign up before anything else.",
+      "proof": {
+        "title": "The blog brings 55% of visits and 6% of sign-ups",
+        "left": "Visits",
+        "right": "Sign-ups",
+        "highlight": "Blog",
+        "rows": [
+          {
+            "label": "Blog",
+            "left": 0.55,
+            "right": 0.06
+          },
+          {
+            "label": "Homepage",
+            "left": 0.23,
+            "right": 0.13
+          },
+          {
+            "label": "Pricing",
+            "left": 0.12,
+            "right": 0.27
+          },
+          {
+            "label": "Sign-up page",
+            "left": 0.05,
+            "right": 0.49
+          }
+        ]
+      },
+      "actions": [
+        {
+          "title": "Add a sign-up box to your two biggest posts",
+          "worth": "About 88 more sign-ups a month"
+        },
+        {
+          "title": "Point your homepage ads at pricing",
+          "worth": "Up to 30 more a month"
+        },
+        {
+          "title": "Check what your goal of 900 a week counts",
+          "worth": "Analytics sees 105"
+        }
+      ],
+      "also": [
+        "Google clicks fell 9% after your tax guide dropped from third to sixth on 28 November.",
+        "Analytics sees 44% of your ad clicks, so judge the ads after the tracking is fixed."
+      ],
+      "sources": [
+        {
+          "id": "ga4",
+          "label": "Google Analytics 4",
+          "status": "read"
+        },
+        {
+          "id": "gsc",
+          "label": "Google Search Console",
+          "status": "read"
+        },
+        {
+          "id": "google_ads",
+          "label": "Google Ads",
+          "status": "read"
+        }
+      ],
+      "could_not_check": [
+        "Revenue and whether posts already ask for a sign-up: no billing or page source is connected."
+      ]
+    }
+  }
+}
