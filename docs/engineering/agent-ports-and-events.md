@@ -1,6 +1,6 @@
 # Agent ports and the event contract
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-10
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-12
 
 **Status:** implemented. Source of truth is the code: [`ports/__init__.py`](../../backend/agents/core/ports/__init__.py) declares the ports; [`events.py`](../../backend/agents/core/events.py) holds the vocabulary and the AG-UI map.
 
@@ -146,15 +146,33 @@ Tables only; the linked code is the source of truth.
 | `plan_generated` | `Custom` | Content: a plan |
 | `post_draft_updated` | `Custom` | Content: a post draft |
 | `execution_proposed` | `Custom` | Staged-execution change set; upsert by `change_set_id` |
-| `tool_activity` | `Custom` | One allowlisted tool call, emitted as `running` then `success` or `error`; upsert by `activity_id`. Fields `title`, `subtitle`, `source`, `meta`; never the output ([`activity.py`](../../backend/agents/core/activity.py)) |
+| `tool_activity` | `Custom` | One allowlisted tool call, emitted as `running` then `success` or `error`; upsert by `activity_id`. Fields `title`, `subtitle`, `source`, `meta`; never the output ([`activity.py`](../../backend/agents/core/activity.py)). Kind `draft` is a report being written on the canvas, below |
 | `memory_written` | `Custom` | Entries this turn stored, with undo |
 | `memory_recalled` | `Custom` | Entry ids this turn was primed with |
 | `model_retrying` | `Custom` | Status, not failure; the next token clears it. `attempt`, `max_attempts`, `code`, `retry_in` (seconds; a duration the client anchors to its own clock) |
-| `token_usage` | `Custom` | One model call's bill: `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `context_window`, `model`, `scope`, `cost_usd`. Scope is `thread`, `subagent`, `compaction` or `helper` (a helper the insights chat brought in, kept apart so its chat-wide budget can be summed); all are billed, only `thread` drives the gauge. Cost comes from `PRICING`; `null` for an unpriced model, never a guess |
+| `token_usage` | `Custom` | One model call's bill: `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `context_window`, `model`, `scope`, `cost_usd`. Scope is `thread`, `subagent`, `compaction`, `helper` (a helper the insights chat brought in, kept apart so its chat-wide budget can be summed) or `check` (the grader of a finished canvas job); all are billed, only `thread` drives the gauge. Cost comes from `PRICING`; `null` for an unpriced model, never a guess |
 | `context_compacting`, `context_compacted` | `Custom` | The session is summarising old history, then did. The summariser's tokens never reach the transcript. Also emitted around the one emergency compaction: a request the provider rejects as too long is summarised once and retried from its checkpoint; a second rejection is the ordinary `context_window` failure |
 | `user_input_consumed` | `Custom` | A message sent mid-turn reached the model; carries its `client_message_id` |
 | `turn_started` | `Custom` | A turn the person did not type has begun, such as the one that follows an applied change set. No fields; it moves an idle chat back to working |
 | `model_changed` | `Custom` | The person moved the tier or the effort, and the turn about to run is the first on the new choice. The same model fields as `pipeline_started` (`provider`, `model`, `model_label`, and the tier fields when the pick stepped down), plus `autonomy` and `autonomy_configured` for insights |
+
+### A report while it is written (`tool_activity`, kind `draft`)
+
+The same lifecycle, not new event names: the canvas chat streams BuildReport's arguments as they are written, and the app draws a frame from them (`lib/reportDraft.js`), never a transcript row. Only a runner that passes `drafts` to `stream_agent` emits it: the canvas chat. An unattended run and the insights chat emit nothing new.
+
+| Status | `meta` | When |
+|---|---|---|
+| `running` | `draft`: the call's arguments parsed so far (`title`, `run`, `page`, `app`, `sections`, `report`, `edits`; never the manifest), `whole` | At most every 250 ms (1 s past 16 KB) while written, then once whole |
+| `success` | `artifact_id`, `group_id` | Stored |
+| `error` | `problems`: how many lines the refusal listed, never its words | Refused |
+
+| Provider | What arrives |
+|---|---|
+| Anthropic | JSON deltas, but only with `eager_input_streaming` on the tool (set on the canvas's BuildReport): without it each argument is held until its JSON is whole, and a run and an app's source arrived together 40 s after the title (2026-12-12) |
+| OpenAI | JSON deltas |
+| Gemini | The call whole: one frame, already complete |
+
+Deltas are parsed with langchain-core's `parse_partial_json` (MIT, already locked). Code: `ToolArgStream` in [`lc.py`](../../backend/agents/core/lc.py), `ReportDrafts` in [`report_tools.py`](../../backend/agents/insights/report_tools.py).
 
 ### Pause answers
 
@@ -171,7 +189,7 @@ One answer endpoint for every pause. `interrupt_id` is passed back on a checkpoi
 
 | Field | Value |
 |---|---|
-| `code` | `ErrorCode` in [`errors.py`](../../backend/agents/core/errors.py): `rate_limited`, `overloaded`, `upstream_error`, `timeout`, `network` (retryable); `auth`, `permission`, `context_window`, `bad_request`, `model_not_found`, `connector_expired`, `connector_forbidden`, `reference_unavailable`, `cancelled`, `unknown` |
+| `code` | `ErrorCode` in [`errors.py`](../../backend/agents/core/errors.py): `rate_limited`, `overloaded`, `upstream_error`, `timeout`, `network` (retryable); `auth`, `permission`, `context_window`, `bad_request`, `model_not_found`, `refused` (the model declined; never retried or sent down the fallback), `connector_expired`, `connector_forbidden`, `reference_unavailable`, `cancelled`, `unknown` |
 | `retryable` | Whether the same request may succeed if sent again shortly |
 | `error` | One code-specific sentence; never the exception text |
 | Classifier | `classify_error`, also the retry decision in `ReportedRetryMiddleware` ([`lc.py`](../../backend/agents/core/lc.py)) |
@@ -195,8 +213,8 @@ Written only by `ConversationRecorder` ([`persistence.py`](../../backend/agents/
 |---|---|---|
 | `user`, `assistant` | `MessagesSnapshot` | |
 | `thinking` | `ReasoningMessageContent` | |
-| `tool_use` | `ToolCallStart` | Name plus full input |
-| `tool_result` | `ToolCallResult` | Paired by `tool_use_id`; output plus `is_error` |
+| `tool_use` | `ToolCallStart` | Name plus full input. A helper's own call carries `parent_id`, the Spawn call it belongs to, so a reopened thread draws it under that row |
+| `tool_result` | `ToolCallResult` | Paired by `tool_use_id`; output plus `is_error`, and `parent_id` as above |
 | `question`, `answer` | `Custom` | |
 | `failure` | `RunError` | `{code, retryable, error}` where a turn or run died; `code: cancelled` for a stop |
 | `context` | `Custom` | What the model was given: composed turn, blocks, model, system-prompt fingerprint |

@@ -131,7 +131,7 @@
 <div class="wrap">
   <header class="mast">
     <h1>Duct architecture</h1>
-    <span class="meta"><b>Author</b> Shirish Kadam · <b>Updated</b> 2026-11-04</span>
+    <span class="meta"><b>Author</b> Shirish Kadam · <b>Updated</b> 2026-12-12</span>
   </header>
   <p class="lede">
     A map of how Duct is put together. Pick the job you came to do and follow the stops, or start wide and click
@@ -572,8 +572,8 @@ const DATA = {
     lanes: ["Declared", "Run", "Streamed", "Shown", "Kept true by"],
     nodes: [
       { id: "ag-reg", lane: 0, label: "registry.py", sub: "three agents",
-        text: "SEO audit, insights and content studio. Each says what it can do and what context its turn needs.",
-        files: ["backend/agents/registry.py"] },
+        text: "SEO audit, insights and content studio. Each says what it can do and what context its turn needs. The canvas is the insights agent with instructions of its own, and loads a kind of job as a skill.",
+        files: ["backend/agents/registry.py", "backend/agents/insights/prompts/canvas.py", "backend/agents/skills/__init__.py"] },
       { id: "ag-prompts", lane: 0, label: "Prompts", sub: "plain text, plain Python",
         text: "Beside each agent, with shared stanzas in core. Connector know-how lives as markdown packs.",
         files: ["backend/agents/core/prompts.py", "backend/agents/knowledge/"] },
@@ -599,7 +599,7 @@ const DATA = {
         text: "A pure reducer turns events into state; the hook connects, reconnects and answers pauses.",
         files: ["app/src/lib/agentSession.js", "app/src/hooks/useAgentSession.js", "app/src/lib/sse.js"] },
       { id: "ap-ws", lane: 3, label: "Workspaces", sub: "insights, audit, content",
-        text: "All three compose the same chat and split shell. The content one is the shortest and the reference.",
+        text: "All three compose the same chat and split shell. The content one is the shortest and the reference. The canvas is the insights workspace with a board of frames beside the chat.",
         files: ["app/src/components/content/ContentWorkspace.jsx", "app/src/components/audit/AuditWorkspace.jsx"] },
       { id: "bd-tests", lane: 4, label: "Boundary tests", sub: "ports, imports, names",
         text: "Framework imports only where allowed, and the app's event names equal to the backend's.",
