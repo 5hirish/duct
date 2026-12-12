@@ -18,6 +18,7 @@ from sqlmodel import Session
 from agents.content import formats as fl
 from agents.content.channels import Platform
 from agents.content.platform_guides import MEDIA_KINDS
+from agents.core.frontmatter import parse_frontmatter, render_frontmatter
 from db.session import get_session as get_session_dep
 from models.auth import User
 from models.content import ContentFormat
@@ -39,7 +40,7 @@ EXPECTED_BUILTINS = {"ugc-carousel", "educational-carousel", "short-video-script
 
 
 def test_frontmatter_grammar_covers_inline_and_block_lists():
-    meta, body = fl.parse_frontmatter(
+    meta, body = parse_frontmatter(
         "---\n"
         "name: demo\n"
         'title: "A title: with a colon"\n'
@@ -60,14 +61,14 @@ def test_frontmatter_grammar_covers_inline_and_block_lists():
 
 
 def test_a_file_without_a_header_is_body_only():
-    meta, body = fl.parse_frontmatter("# Just a spec\n")
+    meta, body = parse_frontmatter("# Just a spec\n")
     assert meta == {}
     assert body == "# Just a spec\n"
 
 
 def test_render_round_trips_parse():
     meta = {"name": "demo", "title": "Demo: one", "media": ["text"], "channels": []}
-    parsed, _ = fl.parse_frontmatter(fl.render_frontmatter(meta) + "body\n")
+    parsed, _ = parse_frontmatter(render_frontmatter(meta) + "body\n")
     assert parsed == meta
 
 

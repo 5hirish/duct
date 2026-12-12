@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from agents.content.formats import parse_frontmatter
+from agents.core.frontmatter import parse_frontmatter
 from tests.eval.qa.files import ABOUT
 from tests.eval.qa.worlds import WORLDS
 from tests.eval.rubric import Marker

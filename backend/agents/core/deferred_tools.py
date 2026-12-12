@@ -40,11 +40,12 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any
+from typing import Annotated, Any
 
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.tools import StructuredTool
-from pydantic import BaseModel, Field
+from langgraph.prebuilt import InjectedState
+from pydantic import BaseModel, Field, WithJsonSchema
 
 from agents.core.telemetry import tool_span
 
@@ -83,6 +84,19 @@ def loaded_sets(messages: Any, members: dict[str, tuple[str, ...]]) -> set[str]:
             elif name in by_tool:
                 loaded.add(by_tool[name])
     return loaded & set(members)
+
+
+def _in_view(messages: Any) -> set[str]:
+    """The sets whose rules are still in the thread: asked for by a LoadTools
+    call whose answer is there too. A compaction that dropped either leaves
+    the set out, so asking again brings the rules back."""
+    answered = {getattr(m, "tool_call_id", None) for m in messages or ()} - {None}
+    asked = [
+        call for message in messages or () for call in getattr(message, "tool_calls", None) or ()
+        if call.get("name") == LOAD_TOOLS and call.get("id") in answered
+    ]
+    sets = [(call.get("args") or {}).get(LOAD_TOOLS_ARG) or () for call in asked]
+    return {str(s).strip().lower() for one in sets for s in ((one,) if isinstance(one, str) else one)}
 
 
 class _DeferredTools(AgentMiddleware):
@@ -129,16 +143,21 @@ def deferred_tools(
         return [], []
     members = {name: tuple(_tool_name(t) for t in tools) for name, (tools, _g) in live.items()}
 
+    # The names there are, in the schema, so none is made up; one that is made
+    # up anyway is still answered, below, not refused.
+    SetName = Annotated[str, WithJsonSchema({"type": "string", "enum": list(live)})]
+
     class LoadToolsArgs(BaseModel):
-        sets: list[str] = Field(
+        sets: list[SetName] = Field(
             description=f"The tool sets to load. Any of: {', '.join(live)}.",
         )
+        messages: Annotated[list, InjectedState("messages")] = Field(default_factory=list)
 
-    async def load_tools(sets: list[str]) -> str:
+    async def load_tools(sets: list[str], messages: list | None = None) -> str:
         with tool_span(tool_name=LOAD_TOOLS, agent_name=log_prefix):
             asked = [str(s).strip().lower() for s in sets or ()]
             unknown = [s for s in asked if s not in live]
-            known = [s for s in asked if s in live]
+            known = [s for s in dict.fromkeys(asked) if s in live]
             if not known:
                 return json.dumps({"status": "unknown_set", "asked": asked, "available": list(live)})
             parts = [
@@ -149,7 +168,12 @@ def deferred_tools(
             ]
             if unknown:
                 parts.append(f"No such set: {', '.join(unknown)}. Available: {', '.join(live)}.")
-            parts += [live[s][1] for s in known if live[s][1]]
+            # Rules already above are pointed at, not said twice: two copies
+            # cost twice for the rest of the chat and read as two sets of rules.
+            above = _in_view(messages)
+            if again := [s for s in known if s in above]:
+                parts.append(f"The rules for {', '.join(again)} are above, from when you loaded it: they still hold.")
+            parts += [live[s][1] for s in known if live[s][1] and s not in above]
             return "\n\n".join(parts)
 
     tool = StructuredTool.from_function(

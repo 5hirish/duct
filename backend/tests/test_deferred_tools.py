@@ -129,3 +129,38 @@ async def test_the_model_sees_a_set_only_after_the_thread_loads_it():
     # And the tool the model then called ran: hidden is not unregistered.
     results = [m for m in llm.requests[-1]["messages"] if getattr(m, "tool_call_id", "") == "c4"]
     assert results and json.loads(results[0].content)["tool"] == "Propose"
+
+
+async def test_rules_already_in_the_chat_are_not_said_again_until_they_are_gone():
+    """A chat that comes back to a job loads its skill again. Two copies of the
+    rules cost twice on every later call; after a compaction took the first,
+    asking brings them back."""
+    load, hide = deferred_tools({"changes": ([PROPOSE], "## Acting\nNever approve.")})
+    llm = RecordingFake(responses=[
+        _call(LOAD_TOOLS, {"sets": ["changes"]}, "c1"), _call(LOAD_TOOLS, {"sets": ["changes"]}, "c2"),
+        AIMessage(content="Done."),
+    ])
+    agent = build_deep_session_agent(
+        llm=llm, tools=[PROPOSE, *load], system_prompt="You are a test agent.",
+        limits=LIMITS, checkpointer=get_checkpointer(), planning=False, middleware=hide,
+    )
+    out = await agent.ainvoke(
+        {"messages": [HumanMessage(content="Lower the budget.")]},
+        config={"configurable": {"thread_id": f"deferred-{uuid4()}"}},
+    )
+    first, second = [str(m.content) for m in out["messages"] if m.type == "tool"]
+    assert "## Acting" in first
+    assert "## Acting" not in second and "are above" in second and "Propose" in second
+    # The call is in the thread but its answer was compacted away.
+    tool = load[0]
+    again = await tool.ainvoke({"sets": ["changes"], "messages": [_call(LOAD_TOOLS, {"sets": ["changes"]}, "c1")]})
+    assert "## Acting" in again
+
+
+def test_the_model_is_given_the_names_there_are_and_no_other_argument():
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    (tool,), _ = deferred_tools({"changes": ([PROPOSE], ""), "report": ([REPORT], "")})
+    schema = convert_to_openai_tool(tool)["function"]["parameters"]
+    assert list(schema["properties"]) == ["sets"]
+    assert schema["properties"]["sets"]["items"]["enum"] == ["changes", "report"]

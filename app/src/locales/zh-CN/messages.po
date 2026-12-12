@@ -1883,6 +1883,10 @@ msgstr "屏幕、窗口或应用"
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "登录请求有效期为十分钟。请从你的智能体重新开始。"
 
+#: src/app/(app)/connections/page.jsx
+msgid "A skill is a job Duct knows how to do with those sources. Nothing to connect or turn on: ask for it on the canvas."
+msgstr "技能是 Duct 利用这些数据源能完成的一项工作。无需连接或开启，在画布上提出即可。"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "A small bubble only you see"
 #~ msgstr "只有你能看到的小气泡"
@@ -2818,6 +2822,10 @@ msgstr "让 Duct 优化计划或帖子…"
 msgid "Ask for a change to slide {n}"
 msgstr "要求修改幻灯片 {n}"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Ask for it on the canvas, in your own words:"
+msgstr "在画布上用你自己的话提出："
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Ask it to set up your project"
 msgstr "让它设置你的项目"
@@ -3750,6 +3758,7 @@ msgid "Cloning a TikTok"
 msgstr "正在克隆 TikTok"
 
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -4159,10 +4168,15 @@ msgstr "内容语言"
 msgid "Content pillars"
 msgstr "内容支柱"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/ContentWorkspace.jsx
 #: src/components/content/PlanViewport.jsx
 msgid "Content plan"
 msgstr "内容计划"
+
+#: src/lib/skills.js
+msgid "Content planner"
+msgstr "内容规划器"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/content/ContentWorkspace.jsx
@@ -5786,12 +5800,16 @@ msgid "Every post, every account"
 msgstr "每个帖子，每个账户"
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "此会话撰写的每份报告和简报都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
+#~ msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "此会话撰写的每份报告和简报都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct 编写的每份报告都会在此处显示，并保留每个版本。"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "此会话生成的每份报告、简报和计划都会出现在这里。点击报告的任意部分即可评论，Duct 会在该位置回复。"
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -9858,6 +9876,10 @@ msgstr "打开报告"
 msgid "Open sessions"
 msgstr "打开的会话"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Open the canvas"
+msgstr "打开画布"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "打开命令面板"
@@ -10503,6 +10525,10 @@ msgstr "根据你的工作来计划"
 msgid "Plan from your work weekly"
 msgstr "每周根据你的工作制定计划"
 
+#: src/lib/skills.js
+msgid "Plan my posts for the next two weeks."
+msgstr "为我规划未来两周的帖子。"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "计划策略"
@@ -10530,6 +10556,10 @@ msgstr "计划"
 #: src/components/content/AnalyticsView.jsx
 msgid "Plans that learn"
 msgstr "可学习的计划"
+
+#: src/lib/skills.js
+msgid "Plans what to post and when, from what your posts, searches and ads already earned."
+msgstr "根据你的帖子、搜索和广告已取得的成效，规划发什么、何时发。"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Plans, briefs and every post are written in it."
@@ -11184,6 +11214,10 @@ msgstr "读取你的品牌、计划和帖子，并保存帖子草稿供你审核
 #: src/lib/agentScopes.js
 msgid "Read your briefs, write a new one with Duct's method, and save it in Duct"
 msgstr "读取你的简报，使用 Duct 的方法撰写新简报，并保存至 Duct"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Read your posts and what they earned"
+msgstr "阅读了你的帖子及其成效"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Readable without scripts"
@@ -13340,6 +13374,14 @@ msgstr "站点地图"
 msgid "Sketching image prompts…"
 msgstr "正在构思图片提示词…"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Skill · by {publisher}"
+msgstr "技能 · 由 {publisher} 提供"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Skills"
+msgstr "技能"
+
 #: src/components/content/DraftsQueue.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
@@ -14450,6 +14492,10 @@ msgstr "管道意外终止。你的部分报告仍然可用。"
 #: src/components/audit/AuditReport.jsx
 msgid "The pipeline stopped early — your partial results are still visible above."
 msgstr "管道提前停止——你的部分结果仍然在上方可见。"
+
+#: src/lib/skills.js
+msgid "The plan appears on your canvas. Nothing is saved until you accept it, and nothing is ever posted from it without you."
+msgstr "计划会显示在你的画布上。在你接受之前不会保存任何内容，没有你的操作也绝不会据此发布任何内容。"
 
 #: src/components/content/PublishModal.jsx
 msgid "The post and all its replies go out together."

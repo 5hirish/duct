@@ -140,6 +140,11 @@ there is one session hook, one chat and one set of events.
 - **It reads the open web**: competitors, news, the person's own pages. It
   cannot open an address that would carry their figures out
   (`backend/agents/core/web_reach.py`).
+- **It plans posts with a skill.** Asked what to post, it loads the content
+  planner (`backend/agents/skills`) and the plan lands first on the board, in
+  Content Studio's own plan pane: Accept, Modify and Reject included, and
+  nothing saved before Accept. A reopened canvas has its plan back. The skills
+  Duct ships are listed on the Toolbox (`lib/skills.js`).
 - **A post draft is a brief by another title.** Words only, held to
   Content's channel guides; pictures, the persona review and publishing stay
   in Content Studio until a session can hand a job over to it.

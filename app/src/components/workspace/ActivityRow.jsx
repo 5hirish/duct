@@ -98,6 +98,7 @@ const TOOL_WORDS = {
   fetch_panel_posts: msg`Read past posts to test the audience panel`,
   fetch_slide_context: msg`Read the slide`,
   read_shipped_work: msg`Read what shipped`,
+  open_plan: msg`Read your posts and what they earned`,
   submit_plan: msg`Proposed a plan`,
   revise_plan_days: msg`Proposed changes to the plan`,
   submit_post_draft: msg`Saved the draft`,

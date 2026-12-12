@@ -421,7 +421,8 @@ def _session_for_user(db: Session, user: User, session_id: str):
     session knows its project, so that is what gets checked.
     """
     session = get_session(session_id)
-    if not session:
+    # Every agent's sessions share one registry; another agent's has no content.
+    if not session or getattr(session, "project_id", None) is None:
         raise HTTPException(404, "Session not found or expired")
     get_project_for_user(session.project_id, user, db)
     return session
@@ -1306,8 +1307,14 @@ def _proposal_for(db: Session, user: User, body: PlanDecision):
     """The live session and the proposal the person is deciding on, or 404.
 
     The proposal id is checked as well as the session: a card left on screen
-    from an earlier proposal must not accept the one the agent made since."""
-    session = _session_for_user(db, user, body.session_id)
+    from an earlier proposal must not accept the one the agent made since. A
+    plan made on the canvas sits with the planner working in that chat."""
+    chat = get_session(body.session_id)
+    session = getattr(chat, "planner", None)
+    if session is None:
+        session = _session_for_user(db, user, body.session_id)
+    else:
+        get_project_for_user(session.project_id, user, db)
     proposal = getattr(session, "proposal", None)
     if proposal is None or proposal.proposal_id != body.proposal_id:
         raise HTTPException(404, "That plan proposal is no longer open.")
@@ -1354,7 +1361,10 @@ async def accept_plan(
     session.plan_id = row.id
     session.proposal = None
     _record_plan_decision(db, session, proposal, ACCEPTED, plan_id=row.id)
-    _link_conversation_artifact(body.session_id, "plan")
+    if not session.as_skill:
+        # A canvas chat holds more than a plan, so it is not the plan's own
+        # chat; its board finds the plan through the decision just recorded.
+        _link_conversation_artifact(body.session_id, "plan")
     payload = proposal.payload(ACCEPTED)
     # The days as written, which Accept merged against the plan as it stood:
     # a change to some days carries only those, and a day drafted while the

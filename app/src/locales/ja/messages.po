@@ -2083,6 +2083,10 @@ msgstr "画面、ウインドウ、またはアプリ"
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "サインインリクエストは10分間有効です。エージェントからやり直してください。"
 
+#: src/app/(app)/connections/page.jsx
+msgid "A skill is a job Duct knows how to do with those sources. Nothing to connect or turn on: ask for it on the canvas."
+msgstr "スキルとは、それらのソースを使って Duct ができる仕事のことです。接続やオンにする操作は不要で、キャンバスで頼むだけです。"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "A small bubble only you see"
 #~ msgstr "自分にだけ見える小さなバブル"
@@ -3119,6 +3123,10 @@ msgstr "Ductに計画や投稿の改善を依頼する…"
 msgid "Ask for a change to slide {n}"
 msgstr "スライド{n}の変更を依頼"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Ask for it on the canvas, in your own words:"
+msgstr "キャンバスで、自分の言葉で頼んでください:"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Ask it to set up your project"
 msgstr "プロジェクトを設定するよう依頼する"
@@ -4132,6 +4140,7 @@ msgid "Cloning a TikTok"
 msgstr "TikTokをクローン中"
 
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -4599,10 +4608,15 @@ msgstr "コンテンツの言語"
 msgid "Content pillars"
 msgstr "コンテンツピラー"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/ContentWorkspace.jsx
 #: src/components/content/PlanViewport.jsx
 msgid "Content plan"
 msgstr "コンテンツプラン"
+
+#: src/lib/skills.js
+msgid "Content planner"
+msgstr "コンテンツプランナー"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/content/ContentWorkspace.jsx
@@ -6406,12 +6420,16 @@ msgid "Every post, every account"
 msgstr "すべての投稿、すべてのアカウント"
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "このセッションが書くレポートとブリーフはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
+#~ msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "このセッションが書くレポートとブリーフはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Duct が作成するすべてのレポートはここに保存され、各バージョンが保持されます。"
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "このセッションが作るレポート、ブリーフ、プランはすべてここに並びます。レポートの任意の部分をクリックするとコメントでき、Duct がその場所で答えます。"
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -10899,6 +10917,10 @@ msgstr "レポートを開く"
 msgid "Open sessions"
 msgstr "開いているセッション"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Open the canvas"
+msgstr "キャンバスを開く"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "コマンドパレットを開く"
@@ -11576,6 +11598,10 @@ msgstr "作業から計画"
 msgid "Plan from your work weekly"
 msgstr "毎週、作業からプランを作成"
 
+#: src/lib/skills.js
+msgid "Plan my posts for the next two weeks."
+msgstr "今後 2 週間の投稿を計画して。"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "プランの戦略"
@@ -11603,6 +11629,10 @@ msgstr "プラン"
 #: src/components/content/AnalyticsView.jsx
 msgid "Plans that learn"
 msgstr "学習するプラン"
+
+#: src/lib/skills.js
+msgid "Plans what to post and when, from what your posts, searches and ads already earned."
+msgstr "投稿、検索、広告がこれまでに上げた成果をもとに、何をいつ投稿するかを計画します。"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Plans, briefs and every post are written in it."
@@ -12301,6 +12331,10 @@ msgstr "ブランド、計画、投稿を読み取り、確認用の投稿の下
 #: src/lib/agentScopes.js
 msgid "Read your briefs, write a new one with Duct's method, and save it in Duct"
 msgstr "ブリーフを読み取り、Ductの手法で新しいブリーフを作成してDuctに保存します"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Read your posts and what they earned"
+msgstr "投稿とその成果を読み込みました"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Readable without scripts"
@@ -14636,6 +14670,14 @@ msgstr "サイトマップ"
 msgid "Sketching image prompts…"
 msgstr "画像プロンプトをスケッチ中…"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Skill · by {publisher}"
+msgstr "スキル · 提供: {publisher}"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Skills"
+msgstr "スキル"
+
 #: src/components/content/DraftsQueue.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
@@ -15826,6 +15868,10 @@ msgstr "パイプラインが予期せず終了しました。部分的なレポ
 #: src/components/audit/AuditReport.jsx
 msgid "The pipeline stopped early — your partial results are still visible above."
 msgstr "パイプラインが途中で停止しました — 部分的な結果は上記で引き続き表示されます。"
+
+#: src/lib/skills.js
+msgid "The plan appears on your canvas. Nothing is saved until you accept it, and nothing is ever posted from it without you."
+msgstr "プランはキャンバスに表示されます。承認するまで何も保存されず、あなたの操作なしに投稿されることはありません。"
 
 #: src/components/content/PublishModal.jsx
 msgid "The post and all its replies go out together."

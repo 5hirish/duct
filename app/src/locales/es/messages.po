@@ -2083,6 +2083,10 @@ msgstr "Una pantalla, una ventana o una app"
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "Una solicitud de inicio de sesión dura diez minutos. Vuelve a empezar desde tu agente."
 
+#: src/app/(app)/connections/page.jsx
+msgid "A skill is a job Duct knows how to do with those sources. Nothing to connect or turn on: ask for it on the canvas."
+msgstr "Una skill es un trabajo que Duct sabe hacer con esas fuentes. No hay nada que conectar ni activar: pídela en el lienzo."
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "A small bubble only you see"
 #~ msgstr "Una burbuja pequeña que solo ves tú"
@@ -3119,6 +3123,10 @@ msgstr "Pide a Duct que refine el plan o la publicación…"
 msgid "Ask for a change to slide {n}"
 msgstr "Pedir un cambio en la diapositiva {n}"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Ask for it on the canvas, in your own words:"
+msgstr "Pídela en el lienzo, con tus propias palabras:"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Ask it to set up your project"
 msgstr "Pídele que configure tu proyecto"
@@ -4132,6 +4140,7 @@ msgid "Cloning a TikTok"
 msgstr "Clonando un TikTok"
 
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -4599,10 +4608,15 @@ msgstr "Idioma del contenido"
 msgid "Content pillars"
 msgstr "Pilares de contenido"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/ContentWorkspace.jsx
 #: src/components/content/PlanViewport.jsx
 msgid "Content plan"
 msgstr "Plan de contenido"
+
+#: src/lib/skills.js
+msgid "Content planner"
+msgstr "Planificador de contenido"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/content/ContentWorkspace.jsx
@@ -6406,12 +6420,16 @@ msgid "Every post, every account"
 msgstr "Cada publicación, cada cuenta"
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "Cada informe y cada resumen que escriba esta sesión aparece aquí. Haz clic en cualquier parte de un informe para comentarla y Duct responde en ese punto."
+#~ msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "Cada informe y cada resumen que escriba esta sesión aparece aquí. Haz clic en cualquier parte de un informe para comentarla y Duct responde en ese punto."
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Cada informe que Duct escribe llega aquí, manteniendo cada versión."
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "Cada informe, resumen y plan que haga esta sesión aparece aquí. Haz clic en cualquier parte de un informe para comentarla y Duct responde en ese punto."
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -10898,6 +10916,10 @@ msgstr "Abrir informe"
 msgid "Open sessions"
 msgstr "Sesiones abiertas"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Open the canvas"
+msgstr "Abrir el lienzo"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "Abrir la paleta de comandos"
@@ -11575,6 +11597,10 @@ msgstr "Planifica a partir de tu trabajo"
 msgid "Plan from your work weekly"
 msgstr "Planifica cada semana con tu trabajo"
 
+#: src/lib/skills.js
+msgid "Plan my posts for the next two weeks."
+msgstr "Planifica mis publicaciones para las próximas dos semanas."
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "Estrategia del plan"
@@ -11602,6 +11628,10 @@ msgstr "Planes"
 #: src/components/content/AnalyticsView.jsx
 msgid "Plans that learn"
 msgstr "Planes que aprenden"
+
+#: src/lib/skills.js
+msgid "Plans what to post and when, from what your posts, searches and ads already earned."
+msgstr "Planifica qué publicar y cuándo, a partir de lo que ya han conseguido tus publicaciones, búsquedas y anuncios."
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Plans, briefs and every post are written in it."
@@ -12300,6 +12330,10 @@ msgstr "Leer tu marca, planes y publicaciones, y guardar borradores de publicaci
 #: src/lib/agentScopes.js
 msgid "Read your briefs, write a new one with Duct's method, and save it in Duct"
 msgstr "Leer tus informes, escribir uno nuevo con el método de Duct y guardarlo en Duct"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Read your posts and what they earned"
+msgstr "Leyó tus publicaciones y lo que consiguieron"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Readable without scripts"
@@ -14635,6 +14669,14 @@ msgstr "Mapa del sitio"
 msgid "Sketching image prompts…"
 msgstr "Bocetando indicaciones de imagen…"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Skill · by {publisher}"
+msgstr "Skill · de {publisher}"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Skills"
+msgstr "Skills"
+
 #: src/components/content/DraftsQueue.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
@@ -15825,6 +15867,10 @@ msgstr "El pipeline finalizó inesperadamente. Tu informe parcial todavía está
 #: src/components/audit/AuditReport.jsx
 msgid "The pipeline stopped early — your partial results are still visible above."
 msgstr "El pipeline se detuvo antes de tiempo; tus resultados parciales todavía son visibles arriba."
+
+#: src/lib/skills.js
+msgid "The plan appears on your canvas. Nothing is saved until you accept it, and nothing is ever posted from it without you."
+msgstr "El plan aparece en tu lienzo. No se guarda nada hasta que lo aceptas, y nunca se publica nada de él sin ti."
 
 #: src/components/content/PublishModal.jsx
 msgid "The post and all its replies go out together."

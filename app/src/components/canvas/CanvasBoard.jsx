@@ -18,7 +18,10 @@
  *  - an HTML brief: a sandboxed frame under the frame policy, at a fixed
  *    height with its own scroll (a model's page cannot be measured from out
  *    here);
- *  - a Markdown brief: clipped to the same height with a way to read on.
+ *  - a Markdown brief: clipped to the same height with a way to read on;
+ *  - a content plan: Content Studio's own plan pane, its Accept, Modify and
+ *    Reject included. One per session and always first, because until it is
+ *    answered it is the one thing here that waits on the person.
  *
  * `loadFrame` fetches one document's bytes and is a prop so /preview can hand
  * in a fixture. Frames below the fold wait until someone scrolls near them.
@@ -30,6 +33,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import PlanViewport from "@/components/content/PlanViewport";
 import BriefWriting from "@/components/insights/BriefWriting";
 import EmptyState from "@/components/ui/empty-state";
 import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
@@ -37,6 +41,7 @@ import { useNearViewport } from "@/hooks/useNearViewport";
 import { getArtifact, getArtifactContent } from "@/lib/artifactsApi";
 import { frontMatterTitle, sniffFormat, stripFrontMatter } from "@/lib/brief";
 import { FrameFormat, frameFormat, liveCovered } from "@/lib/canvasFrames";
+import { PlanStatus } from "@/lib/contentEnums";
 import { relativeTime } from "@/lib/format";
 import { withFramePolicy } from "@/lib/framePolicy";
 
@@ -44,6 +49,10 @@ import { withFramePolicy } from "@/lib/framePolicy";
 // read a screen of, short enough that the next frame is a scroll away.
 const WINDOW = "h-[32rem]";
 const CLIP = "max-h-[32rem]";
+// A plan is answered from here, so it gets room for its bar, why it was made
+// and a week of days, and scrolls inside for the rest of the month.
+const PLAN_WINDOW = "h-[40rem]";
+const PLAN_FRAME = "plan";
 
 /** One stored document, ready to draw: a run's row, or a brief's bytes. */
 export async function loadStoredFrame(doc) {
@@ -68,11 +77,22 @@ export default function CanvasBoard({
   live = null,
   onOpenLive,
   loadFrame = loadStoredFrame,
+  // The content plan this session proposed or saved (PLAN_GENERATED), the
+  // session it answers to, and how a word about it reaches the agent.
+  plan = null,
+  sessionId = "",
+  onSendMessage,
 }) {
   const { t } = useLingui();
   const frames = useRef(new Map());
   const fresh = !writing && live?.content && !liveCovered(docs, live) ? live : null;
-  const count = docs.length + (writing || fresh ? 1 : 0);
+  const count = docs.length + (writing || fresh ? 1 : 0) + (plan ? 1 : 0);
+
+  // A plan that just arrived is why the person is looking: bring it into view.
+  const proposal = plan?.proposal_id || "";
+  useEffect(() => {
+    if (proposal) frames.current.get(PLAN_FRAME)?.scrollIntoView({ block: "start" });
+  }, [proposal]);
 
   if (count === 0) {
     return (
@@ -87,7 +107,7 @@ export default function CanvasBoard({
           // for it is already on screen beside this.
           <EmptyState icon={LayoutPanelTop} title={t`Nothing on the canvas yet`}>
             <Trans>
-              Every report and brief this session writes lands here. Click any part of a report
+              Every report, brief and plan this session makes lands here. Click any part of a report
               to comment on it, and Duct answers on that spot.
             </Trans>
           </EmptyState>
@@ -95,6 +115,8 @@ export default function CanvasBoard({
       </div>
     );
   }
+
+  const goTo = (key) => frames.current.get(key)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <div className="h-full overflow-y-auto bg-muted/30">
@@ -105,23 +127,29 @@ export default function CanvasBoard({
           aria-label={t`Frames on this canvas`}
           className="sticky top-0 z-10 flex gap-1.5 overflow-x-auto border-b border-border/60 bg-background/95 px-3 py-1.5 backdrop-blur"
         >
+          {plan && (
+            <FrameChip title={plan.name || t`Content plan`} onClick={() => goTo(PLAN_FRAME)} />
+          )}
           {docs.map((doc) => {
             const title = doc.title || t`Untitled`;
             return (
-              <button
-                key={doc.group_id || doc.id}
-                type="button"
-                onClick={() => frames.current.get(doc.group_id || doc.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                className="max-w-[14rem] shrink-0 truncate rounded-full border border-border bg-card px-2.5 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                title={title}
-              >
-                {title}
-              </button>
+              <FrameChip key={doc.group_id || doc.id} title={title} onClick={() => goTo(doc.group_id || doc.id)} />
             );
           })}
         </nav>
       )}
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-3 @md:p-4">
+        {plan && (
+          <PlanFrame
+            plan={plan}
+            sessionId={sessionId}
+            onSendMessage={onSendMessage}
+            anchor={(el) => {
+              if (el) frames.current.set(PLAN_FRAME, el);
+              else frames.current.delete(PLAN_FRAME);
+            }}
+          />
+        )}
         {writing && <WritingFrame writing={writing} />}
         {fresh && <LiveFrame live={fresh} onOpen={onOpenLive} />}
         {docs.map((doc) => (
@@ -139,6 +167,36 @@ export default function CanvasBoard({
         ))}
       </div>
     </div>
+  );
+}
+
+function FrameChip({ title, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="max-w-[14rem] shrink-0 truncate rounded-full border border-border bg-card px-2.5 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+      title={title}
+    >
+      {title}
+    </button>
+  );
+}
+
+/** The plan, in the pane Content Studio shows it in. It brings its own header
+ *  (the plan's name and dates), so the frame adds none. A plan turned down has
+ *  no days left to scroll, so then the frame is only as tall as its note. */
+function PlanFrame({ plan, sessionId, onSendMessage, anchor }) {
+  const { t } = useLingui();
+  const bare = plan.status === PlanStatus.REJECTED && !plan.days?.length;
+  return (
+    <section
+      ref={anchor}
+      aria-label={plan.name || t`Content plan`}
+      className={`scroll-mt-12 overflow-hidden rounded-xl border border-border bg-card shadow-sm ${bare ? "" : PLAN_WINDOW}`}
+    >
+      <PlanViewport payload={plan} sessionId={sessionId} onSendMessage={onSendMessage} />
+    </section>
   );
 }
 

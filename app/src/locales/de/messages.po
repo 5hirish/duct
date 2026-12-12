@@ -2083,6 +2083,10 @@ msgstr "Ein Bildschirm, ein Fenster oder eine App"
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
 msgstr "Eine Anmeldeanfrage ist zehn Minuten gültig. Starte erneut von deinem Agenten."
 
+#: src/app/(app)/connections/page.jsx
+msgid "A skill is a job Duct knows how to do with those sources. Nothing to connect or turn on: ask for it on the canvas."
+msgstr "Ein Skill ist eine Aufgabe, die Duct mit diesen Quellen erledigen kann. Du musst nichts verbinden oder einschalten: Frag einfach auf dem Canvas danach."
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "A small bubble only you see"
 #~ msgstr "Eine kleine Blase, die nur du siehst"
@@ -3119,6 +3123,10 @@ msgstr "Bitte Duct, den Plan oder Beitrag zu verfeinern…"
 msgid "Ask for a change to slide {n}"
 msgstr "Änderung an Folie {n} anfordern"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Ask for it on the canvas, in your own words:"
+msgstr "Frag auf dem Canvas danach, in deinen eigenen Worten:"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Ask it to set up your project"
 msgstr "Bitte ihn, dein Projekt einzurichten"
@@ -4132,6 +4140,7 @@ msgid "Cloning a TikTok"
 msgstr "TikTok klonen"
 
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
@@ -4599,10 +4608,15 @@ msgstr "Sprache der Inhalte"
 msgid "Content pillars"
 msgstr "Content-Säulen"
 
+#: src/components/canvas/CanvasBoard.jsx
 #: src/components/content/ContentWorkspace.jsx
 #: src/components/content/PlanViewport.jsx
 msgid "Content plan"
 msgstr "Content-Plan"
+
+#: src/lib/skills.js
+msgid "Content planner"
+msgstr "Content-Planer"
 
 #: src/app/(app)/content/page.jsx
 #: src/components/content/ContentWorkspace.jsx
@@ -6406,12 +6420,16 @@ msgid "Every post, every account"
 msgstr "Jeder Beitrag, jedes Konto"
 
 #: src/components/canvas/CanvasBoard.jsx
-msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
-msgstr "Jeder Bericht und jedes Briefing dieser Sitzung landet hier. Klicke auf einen beliebigen Teil eines Berichts, um ihn zu kommentieren, und Duct antwortet genau dort."
+#~ msgid "Every report and brief this session writes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+#~ msgstr "Jeder Bericht und jedes Briefing dieser Sitzung landet hier. Klicke auf einen beliebigen Teil eines Berichts, um ihn zu kommentieren, und Duct antwortet genau dort."
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "Every report Duct writes lands here, with each version kept."
 msgstr "Jeder Bericht, den Duct schreibt, landet hier, wobei jede Version aufbewahrt wird."
+
+#: src/components/canvas/CanvasBoard.jsx
+msgid "Every report, brief and plan this session makes lands here. Click any part of a report to comment on it, and Duct answers on that spot."
+msgstr "Jeder Bericht, jedes Briefing und jeder Plan dieser Sitzung landet hier. Klicke auf einen beliebigen Teil eines Berichts, um ihn zu kommentieren, und Duct antwortet genau dort."
 
 #: src/components/StarAsk.jsx
 msgid "Every star helps the next team find Duct."
@@ -10898,6 +10916,10 @@ msgstr "Bericht öffnen"
 msgid "Open sessions"
 msgstr "Offene Sitzungen"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Open the canvas"
+msgstr "Canvas öffnen"
+
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Open the command palette"
 msgstr "Befehlspalette öffnen"
@@ -11575,6 +11597,10 @@ msgstr "Aus deiner Arbeit planen"
 msgid "Plan from your work weekly"
 msgstr "Wöchentlich aus deiner Arbeit planen"
 
+#: src/lib/skills.js
+msgid "Plan my posts for the next two weeks."
+msgstr "Plane meine Beiträge für die nächsten zwei Wochen."
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "Strategie des Plans"
@@ -11602,6 +11628,10 @@ msgstr "Pläne"
 #: src/components/content/AnalyticsView.jsx
 msgid "Plans that learn"
 msgstr "Pläne, die lernen"
+
+#: src/lib/skills.js
+msgid "Plans what to post and when, from what your posts, searches and ads already earned."
+msgstr "Plant, was du wann postest, anhand dessen, was deine Beiträge, Suchanfragen und Anzeigen bereits gebracht haben."
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Plans, briefs and every post are written in it."
@@ -12300,6 +12330,10 @@ msgstr "Deine Marke, Pläne und Beiträge lesen und Beitragsentwürfe zur Überp
 #: src/lib/agentScopes.js
 msgid "Read your briefs, write a new one with Duct's method, and save it in Duct"
 msgstr "Deine Briefings lesen, ein neues mit der Methode von Duct schreiben und in Duct speichern"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Read your posts and what they earned"
+msgstr "Deine Beiträge und ihre Ergebnisse gelesen"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Readable without scripts"
@@ -14635,6 +14669,14 @@ msgstr "Sitemap"
 msgid "Sketching image prompts…"
 msgstr "Bild-Prompts skizzieren…"
 
+#: src/components/connections/SkillTiles.jsx
+msgid "Skill · by {publisher}"
+msgstr "Skill · von {publisher}"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Skills"
+msgstr "Skills"
+
 #: src/components/content/DraftsQueue.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
@@ -15825,6 +15867,10 @@ msgstr "Die Pipeline endete unerwartet. Dein Teilbericht ist weiterhin verfügba
 #: src/components/audit/AuditReport.jsx
 msgid "The pipeline stopped early — your partial results are still visible above."
 msgstr "Die Pipeline wurde frühzeitig gestoppt – deine Teilergebnisse sind oben noch sichtbar."
+
+#: src/lib/skills.js
+msgid "The plan appears on your canvas. Nothing is saved until you accept it, and nothing is ever posted from it without you."
+msgstr "Der Plan erscheint auf deinem Canvas. Nichts wird gespeichert, bis du ihn annimmst, und ohne dich wird daraus nie etwas veröffentlicht."
 
 #: src/components/content/PublishModal.jsx
 msgid "The post and all its replies go out together."

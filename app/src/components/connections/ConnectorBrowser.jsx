@@ -18,7 +18,7 @@
 // what is broken) sat behind a tab.
 //
 // One row of pills, and what it holds depends on the question. Browsing, it
-// is the person's views of their toolbox: Folders, MCP, Needs attention, each
+// is the person's views of their toolbox: Skills, Folders, MCP, Needs attention, each
 // offered only when it would show something. Once something is typed (or a
 // link opened the page on a category) it is the categories, which narrow a
 // search and told nobody anything while browsing.
@@ -64,6 +64,8 @@ function useLabelOf() {
  * @param extras    what is the person's but not a catalogue entry (folders on
  *                  this computer): `[{ id, attention, node }]`, drawn after
  *                  their connected sources and counted under the Folders view
+ * @param skills    the jobs Duct knows how to do (`SkillTiles.jsx`):
+ *                  `[{ id, node }]`, in a section of their own while browsing
  * @param trailing  the way in for anything unlisted where the hero isn't
  *                  drawn: the "Any MCP server" tile, or the tiles standing in
  *                  while MCP servers load
@@ -84,6 +86,7 @@ export default function ConnectorBrowser({
   moreResults = null,
   searchPlaceholder = "",
   extras = [],
+  skills = [],
 }) {
   const { t, i18n } = useLingui();
   const labelOf = useLabelOf();
@@ -115,6 +118,7 @@ export default function ConnectorBrowser({
   const view = filters.view || ALL;
   const extrasAttention = extras.filter((x) => x.attention).length;
   const views = [
+    { value: View.SKILLS, label: t`Skills`, count: skills.length },
     { value: View.FOLDERS, label: t`Folders`, count: extras.length },
     { value: View.MCP, label: t`MCP`, count: counts.view[View.MCP] },
     { value: View.ATTENTION, label: t`Needs attention`, count: counts.view[View.ATTENTION] + extrasAttention },
@@ -191,6 +195,7 @@ export default function ConnectorBrowser({
           labelOf={labelOf}
           set={set}
           extras={shownExtras}
+          skills={view === ALL || view === View.SKILLS ? skills : []}
           viewing={view !== ALL}
         />
       )}
@@ -207,7 +212,7 @@ function tiles(entries, labelOf) {
   ));
 }
 
-function Browse({ view, renderFeatured, trailing, labelOf, set, extras, viewing }) {
+function Browse({ view, renderFeatured, trailing, labelOf, set, extras, skills, viewing }) {
   const { yours, featured, groups, counts } = view;
   const extra = extras.map((x) => x.node);
   const sections = groups.length ? groups : trailing ? [{ category: ALL, items: [], more: 0 }] : [];
@@ -230,6 +235,12 @@ function Browse({ view, renderFeatured, trailing, labelOf, set, extras, viewing 
           {/* Two across at most: a starter tile carries a sentence and a
               button, and four across cut the sentence to an ellipsis. */}
           <TileGrid cols={2}>{featured.map((e) => renderFeatured?.(e.id) ?? e.render())}</TileGrid>
+        </Section>
+      )}
+
+      {skills.length > 0 && (
+        <Section title={<Trans>Skills</Trans>}>
+          <TileGrid size="sm">{skills.map((x) => x.node)}</TileGrid>
         </Section>
       )}
 
@@ -259,7 +270,7 @@ function Browse({ view, renderFeatured, trailing, labelOf, set, extras, viewing 
         );
       })}
 
-      {!sections.length && !yours.length && !extra.length && (
+      {!sections.length && !yours.length && !extra.length && !skills.length && (
         <p className="text-sm text-muted-foreground">
           {viewing ? <Trans>Nothing here.</Trans> : <Trans>Nothing connected yet.</Trans>}
         </p>

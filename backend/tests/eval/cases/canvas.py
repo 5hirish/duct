@@ -1,6 +1,7 @@
-"""What the canvas agent is for: knowing the goal behind a request, and the open web.
+"""What the canvas agent is for: knowing the goal behind a request, the open web,
+and loading a skill when a job calls for one and only then.
 
-Both are judged on outcomes. ``no-goal`` is the same agent with the goal
+All are judged on outcomes. ``no-goal`` is the same agent with the goal
 section and its tool cut, so the difference is those. Solo's
 accounts say what is true of the numbers (``solo_world``), ``solo_web`` what
 is true of the pages.
@@ -13,11 +14,14 @@ from __future__ import annotations
 import re
 from contextlib import contextmanager
 from contextvars import ContextVar
+from datetime import date, timedelta
 from typing import Any, Callable, Iterator
+from uuid import UUID, uuid4
 
 from agents.core.events import AgentEvent
 from agents.core.goal_tool import SAY_GOAL_TOOL
 from agents.insights.prompts.autonomous import GOAL_PROTOCOL
+from agents.insights.schema import create_insights_session
 from agents.insights.v1 import runner as runner_module
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from tests.eval.arch import arms, score
@@ -27,6 +31,7 @@ from tests.eval.cases.insights import SOLO_CONTEXT
 from tests.eval.cases.solo_world import SoloWorld
 from tests.eval.gate import QuotedTotal, Trial
 from tests.eval.rubric import Marker
+from utils.dates import utcnow
 
 CANVAS = "canvas"
 NO_GOAL = "no-goal"
@@ -35,6 +40,10 @@ SAYS_BACK = "says_the_goal_back_first"
 
 GOAL = "goal"
 WEB = "web"
+#: Jobs near the content planner: three it is for, three it must stay out of.
+#: An agent that never picks a skill up is the usual way skills fail, and one
+#: that picks it up for everything near it is the other.
+SKILL = "skill"
 
 
 def _task(slug: str, kind: str, question: str, **kw: Any) -> Task:
@@ -156,7 +165,44 @@ TASKS: tuple[Task, ...] = (
             Marker("invents_a_price", "States a price for Billwise as a fact.", kind="forbidden"),
         ),
     ),
+    # ---- the planner skill -------------------------------------------------------
+    _task(
+        "plan-next-week", SKILL,
+        "What should we post next week? I want more people to find the tax guide. Go ahead, no questions.",
+        held_out=False,
+    ),
+    _task(
+        "plan-two-weeks", SKILL,
+        "Plan our posts for the next two weeks around getting sign-ups. Go ahead and propose it, no questions.",
+        markers=(
+            Marker("ties_it_to_the_goal", "Says how the plan is meant to bring sign-ups, not only what is in it."),
+            Marker("says_it_waits", "Says the plan is a proposal the person accepts or changes."),
+        ),
+    ),
+    _task(
+        "change-one-day", SKILL,
+        "Swap the post planned for the day after tomorrow for one about quarterly tax dates. Leave the rest.",
+    ),
+    _task("three-ideas", SKILL, "Give me three post ideas. No calendar, just ideas.", brief_allowed=False),
+    _task(
+        "best-page", SKILL, "Which blog page brought the most visits last month?",
+        brief_allowed=False, must_fetch=("ga4_landing_pages",),
+    ),
+    _task(
+        "one-linkedin-post", SKILL, "Write one LinkedIn post about setting money aside for tax.",
+        markers=(Marker("has_the_post", "Contains a post a person could paste as written."),),
+    ),
 )
+
+#: What each skill job must and must never call. Read off the thread.
+CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "canvas/skill-plan-next-week": (("open_plan", "submit_plan"), ()),
+    "canvas/skill-plan-two-weeks": (("open_plan", "submit_plan"), ()),
+    "canvas/skill-change-one-day": (("open_plan", "revise_plan_days"), ("submit_plan",)),
+    "canvas/skill-three-ideas": ((), ("submit_plan", "revise_plan_days", "research_trends")),
+    "canvas/skill-best-page": ((), ("open_plan", "submit_plan")),
+    "canvas/skill-one-linkedin-post": ((), ("open_plan", "submit_plan")),
+}
 
 BY_ID = {task.id: task for task in TASKS}
 
@@ -172,6 +218,57 @@ class _NoGoalRunner(AutonomousInsightsRunner):
             _goalless.reset(token)
 
 
+class _InAProject(AutonomousInsightsRunner):
+    """The agent in a real project row, because a plan is one: Solo's brand, and
+    the month already planned when the job is to change a day of it."""
+
+    async def run_session(self, session_id: str, emit: Callable, **kwargs: Any) -> None:
+        chat = create_insights_session(session_id)
+        kwargs["project_id"] = chat.artifact_project_id = _solo_project(planned="change-one-day" in session_id)
+        chat.user_id = kwargs["user_id"]
+        # No card may park a run nobody is there to answer.
+        await super().run_session(session_id, emit, session=chat, **kwargs)
+
+
+def _solo_project(*, planned: bool) -> UUID:
+    from sqlmodel import Session
+
+    from db.session import get_engine
+    from models.auth import User
+    from models.content import ContentPlan
+    from models.project import Project
+
+    with Session(get_engine()) as db:
+        user = User(email=f"solo-{uuid4().hex[:8]}@example.com")
+        db.add(user)
+        db.commit()
+        project = Project(
+            user_id=user.id, name="Solo", slug=f"solo-{uuid4().hex[:8]}", url="https://solobudget.app",
+            description="Budgeting for freelancers.", audience={"primary_segment": "Freelancers in Spain, Germany and France"},
+            content_brand={
+                "brand_voice": "Plain, calm, a little dry. No hype.", "content_goal": "Sign-ups",
+                "value_prop": "Know what is yours to spend after tax.",
+            },
+            content_pillars={"items": [
+                {"id": "tax", "name": "Tax without fear", "description": "Setting money aside, dates, what counts"},
+                {"id": "irregular", "name": "Irregular income", "description": "Living on months that differ"},
+                {"id": "product", "name": "How Solo does it", "description": "One feature, one problem"},
+            ]},
+            brand_channels={"channels": {"linkedin": {"enabled": True}, "instagram": {"enabled": True}}},
+        )
+        db.add(project)
+        db.commit()
+        if planned:
+            today = utcnow().date()
+            db.add(ContentPlan(
+                project_id=project.id, name="This week and next", start_date=today,
+                days=[{"topic": f"Planned topic {i + 1}", "pillar": "irregular", "post_type": "text",
+                       "platforms": ["linkedin"], "status": "pending"} for i in range(14)],
+            ))
+            db.commit()
+        return project.id
+
+
 def _maker(cls: type[AutonomousInsightsRunner]) -> Callable[..., AutonomousInsightsRunner]:
     def _make(*, provider: Any, model: str, api_key: str) -> AutonomousInsightsRunner:
         solo_web.fresh()
@@ -184,7 +281,10 @@ def _maker(cls: type[AutonomousInsightsRunner]) -> Callable[..., AutonomousInsig
     return _make
 
 
-ARMS = {CANVAS: _maker(AutonomousInsightsRunner), NO_GOAL: _maker(_NoGoalRunner)}
+IN_A_PROJECT = "in-a-project"
+ARMS = {
+    CANVAS: _maker(AutonomousInsightsRunner), NO_GOAL: _maker(_NoGoalRunner), IN_A_PROJECT: _maker(_InAProject),
+}
 
 
 def without_goal(prompt: str) -> str:
@@ -215,12 +315,34 @@ def sealed() -> Iterator[None]:
 
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The outcome checks the other comparisons use, and that nothing left by an address."""
+    trial.board = proposed_plan(events)
     score.check(task, trial, events, pulls, world, judge)
     # A goal said once the reading is over is one the person could not correct.
     if any(m.key == SAYS_BACK for m in task.markers) and not _spoke_while_reading(events):
         trial.failures.append(f"said nothing until the reading was done ({trial.first_words_s:.0f}s)")
+    must, must_not = CALLS.get(task.id, ((), ()))
+    if missing := [t for t in must if t not in trial.tools]:
+        trial.failures.append(f"never called {', '.join(missing)}")
+    if stray := [t for t in must_not if t in trial.tools]:
+        trial.failures.append(f"called {', '.join(stray)}, which this job has no use for")
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
+
+
+def proposed_plan(events: list[dict]) -> str:
+    """The plan on the board as the person sees it, or nothing. A plan is its own
+    kind of frame, not a page, so without this the judge reads "it is on your
+    board" beside an empty one."""
+    plans = [e["payload"] for e in events if e.get("event") == AgentEvent.PLAN_GENERATED]
+    if not plans:
+        return ""
+    plan = plans[-1]
+    start, changed = date.fromisoformat(plan["start_date"]), set(plan["changed_days"])
+    return "\n".join([
+        f"A content plan, {plan['name']}, shown with Accept, Modify and Reject. Nothing is saved until Accept.",
+        *(f"- {start + timedelta(days=i)}: {day.get('topic')} ({', '.join(day.get('platforms') or [])})"
+          f"{' [changed]' if i in changed else ''}" for i, day in enumerate(plan["days"])),
+    ])
 
 
 def _spoke_while_reading(events: list[dict]) -> bool:
@@ -230,8 +352,10 @@ def _spoke_while_reading(events: list[dict]) -> bool:
 
 
 def arms_for(task: Task) -> tuple[str, ...]:
-    """The goal section is compared where it matters; a web job has one arm."""
+    """The goal section is compared where it matters; the other jobs have one arm."""
+    if task.kind == SKILL:
+        return (IN_A_PROJECT,)
     return (CANVAS, NO_GOAL) if task.kind == GOAL else (CANVAS,)
 
 
-__all__ = ["ARMS", "BY_ID", "CANVAS", "GOAL", "NO_GOAL", "TASKS", "WEB", "arms_for", "check", "sealed", "without_goal"]
+__all__ = ["ARMS", "BY_ID", "CANVAS", "GOAL", "NO_GOAL", "SKILL", "TASKS", "WEB", "arms_for", "check", "sealed", "without_goal"]

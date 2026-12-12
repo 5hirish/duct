@@ -141,6 +141,8 @@ class Trial:
     figures_traced: int = 0
     judge: dict | None = None
     brief: str = ""
+    #: What else sits on the board beside pages (a proposed plan), in words for the judge.
+    board: str = ""
     reply: str = ""
     tools: list[str] = field(default_factory=list)
     #: Who the lead handed work to, in order: each ``task`` call's sub-agent.

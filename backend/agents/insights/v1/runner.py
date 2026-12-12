@@ -58,6 +58,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 from uuid import UUID, uuid4
 
+from agents.skills import CONTENT_PLANNER, builtin_skills, skill_guidance
 from agents.core.connector_tools import build_connector_tools_lc
 from agents.core.deferred_tools import deferred_tools
 from agents.core.activity import activity_hooks, announce_context
@@ -527,6 +528,26 @@ class AutonomousInsightsRunner:
             )
             tools += spawn_tools
 
+        # The skills the canvas agent can load (agents/skills): what each works
+        # with is built here and hidden until it is asked for, so a chat that
+        # plans no posts pays a line for it. After Spawn, like the sets below:
+        # a helper is never handed one.
+        skill_sets: dict[str, tuple[list[Any], str]] = {}
+        if chat and self._canvas and session is not None and project_id is not None and emit is not None and replay is None:
+            from agents.content.prompts import planning_rules
+            from agents.content.v1.planner import build_planner_tools_lc
+
+            planner_tools = build_planner_tools_lc(
+                session, project_id, emit,
+                api_key=self._api_key, provider=self.provider, model=self.model, thinking=self._thinking,
+                gemini_api_key=self._gemini_api_key, web_tools=helper_web, llm=llm if injected_llm else None,
+            )
+            planner = builtin_skills()[CONTENT_PLANNER]
+            skill_sets[planner.name] = (
+                [planner_tools[name] for name in planner.tools], skill_guidance(planner, planning_rules()),
+            )
+            tools += [tool for members, _words in skill_sets.values() for tool in members]
+
         # The sets a chat loads on request (agents/core/deferred_tools.py):
         # changes, the designed report and helpers. Everything a lookup needs
         # stays mounted. Chats only: an unattended run has no slow first
@@ -545,7 +566,7 @@ class AutonomousInsightsRunner:
             if self._canvas:
                 toolsets.pop(TOOLSET_REPORT)
             load_tools, hide_unloaded = deferred_tools(
-                {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()},
+                {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()} | skill_sets,
                 log_prefix="insights-v1",
             )
             tools += load_tools
@@ -617,6 +638,7 @@ class AutonomousInsightsRunner:
             canvas=self._canvas,
             web=bool(web_tools),
             can_search=len(web_tools) > 1,
+            skills=tuple(skill_sets),
         )
         if on_system_prompt is not None:
             on_system_prompt(prompt_text)
@@ -847,6 +869,10 @@ class AutonomousInsightsRunner:
                 },
             ),
         )
+        if is_resume and session is not None and getattr(session, "planner", None) is not None:
+            from agents.content.v1.planner import restore_planner
+
+            await restore_planner(session, emit)
         await loop.run(opening, resume=is_resume, chat_idle_timeout=chat_idle_timeout)
 
     def _summariser_model(self, llm: Any) -> Any:

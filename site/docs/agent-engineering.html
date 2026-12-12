@@ -365,6 +365,24 @@
 <tr><td>An absence is measured, never inferred. A model shown a shortened page reports what was cut as missing, so code answers "is it there?" over the whole page and takes out what it contradicts.</td><td><code>checks_block</code> and <code>hold_to_crawl</code> (<code>agents/audit/evidence.py</code>)</td><td><code>tests/test_audit_evidence.py</code></td></tr>
 </tbody>
 </table></div>
+<h3 id="skills">Skills</h3>
+<p>A skill is how to do one kind of job, loaded when the job comes up (<code>agents/skills</code>). The canvas agent has them; the first is the content planner.</p>
+<div class="table-wrap" role="region" aria-label="Table: Rule, Why, Enforced by" tabindex="0"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Why</th><th scope="col">Enforced by</th></tr></thead>
+<tbody>
+<tr><td>The agent settles the goal, then looks for a skill.</td><td>Vercel's agents never opened an available skill in 56% of runs. Telling them to fixed that, and "look at the job first, then load" beat "you must load it first".</td><td><code>skills_index</code>; <code>scripts/canvas_eval.py --kind skill</code> (three jobs it is for, three it must leave alone)</td></tr>
+<tr><td>One job a skill, at most two or three loaded for a job.</td><td>SkillsBench (87 tasks, 18 set-ups): one to three skills added 18 to 19 points, four or more only 10.</td><td>review</td></tr>
+<tr><td>Short. Under 5,000 tokens with its rules.</td><td>Same study: compact skills added 19 to 22 points, exhaustive ones 0.7.</td><td><code>tests/test_skills.py</code></td></tr>
+<tr><td>Two skills that sound alike each say what they are not for.</td><td>Picking goes wrong on similar skills, not on many: 20 distinct ones were picked right every time.</td><td><code>tests/test_skills.py</code></td></tr>
+<tr><td>A fast path for the small version of the job, and what to do when a step fails.</td><td>Skills made 13 of 87 tasks worse, mostly by forcing a heavy recipe on a light job.</td><td>review</td></tr>
+<tr><td>"Done when" points back at the person's goal, and the skill ends with the job.</td><td>A recipe read last is easily taken for the job itself.</td><td><code>skill_guidance</code>; <code>tests/test_skills.py</code></td></tr>
+<tr><td>Its tools arrive with its words, and not before.</td><td>An agent should have read how to use a tool before it can call it. Deep Agents came to the same design in October 2026.</td><td><code>deferred_tools</code>; <code>tests/test_skills.py</code></td></tr>
+<tr><td>Loaded rules are never pruned, never repeated, and come back if a compaction took them.</td><td>Lost rules fail silently: the tools stay and the way to use them goes.</td><td><code>NEVER_PRUNED</code>; <code>tests/test_deferred_tools.py</code></td></tr>
+<tr><td>A skill carries words, never authority. Accept, spend and publish stay in the tools' code.</td><td>It is what makes a skill from a person or a store safe to load.</td><td><code>agents/skills/__init__.py</code>; <code>tests/test_skills.py</code></td></tr>
+<tr><td>A person writes or edits it.</td><td>Skills a model wrote for itself scored below having none.</td><td>review</td></tr>
+</tbody>
+</table></div>
+<p>Open: a person cannot yet name a skill and have it loaded before the first model call, which saves a round trip and removes the guess.</p>
 <h3 id="context-and-caching">Context and caching</h3>
 <div class="table-wrap" role="region" aria-label="Table: Rule, Primitive, Enforced by" tabindex="0"><table>
 <thead><tr><th scope="col">Rule</th><th scope="col">Primitive</th><th scope="col">Enforced by</th></tr></thead>
@@ -484,6 +502,7 @@
 <li><strong>LangChain source.</strong> The 1.x and <code>deepagents</code> docs and the installed packages.</li>
 <li><strong>LangChain posts.</strong> "The Anatomy of an Agent Harness", "How Middleware Lets You Customize Your Agent Harness", "Organizing Context in a Multi-Agent Harness", "Agent Evaluation Readiness Checklist".</li>
 <li><strong>Anthropic.</strong> "Building Effective Agents", "Writing Effective Tools for Agents", "Effective Context Engineering", "Harness Design for Long-Running Application Development", "An Update on Recent Claude Code Quality Reports", "Demystifying Evals".</li>
+<li><strong>Skills, read 2026-12-11.</strong> <a href="https://agentskills.io/client-implementation/adding-skills-support">Adding skills support to an agent</a>, <a href="https://arxiv.org/abs/2602.12670">SkillsBench</a>, <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">Vercel's skill evals</a>, <a href="https://www.langchain.com/blog/revamping-skills-in-deep-agents">Revamping skills in Deep Agents</a>, <a href="https://arxiv.org/abs/2601.04748">When single-agent with skills replace multi-agent systems</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices">Anthropic's authoring guide</a>.</li>
 <li><strong>Others.</strong> OpenAI "A Practical Guide to Building Agents"; Böckeler, "Harness engineering"; Willison, "The lethal trifecta"; OWASP Top 10 for Agentic Applications 2026.</li>
 <li><strong>Duct's own records, 2026-09-27.</strong> <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md">Eval gating</a>, <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-insights-code-execution-design.md">insights code execution</a>, <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-execution-approval-ux-research.md">execution approvals</a> and <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-memory-freshness-design.md">memory freshness</a> hold the research behind the larger rules, with full source lists and URLs.</li>
 </ul>
