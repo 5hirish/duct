@@ -573,7 +573,7 @@ def test_the_judge_is_told_what_the_agent_could_read(monkeypatch):
     from tests.eval.cases.solo_world import SoloWorld
 
     seen: list[str] = []
-    monkeypatch.setattr(judge_module, "evaluate", lambda _rubric, artifact: seen.append(artifact.body))
+    monkeypatch.setattr(judge_module, "evaluate", lambda _rubric, artifact, **_kw: seen.append(artifact.body))
     trial = Trial(case_id=ORGANIC.id, n=1, brief="# Google Ads CPA rose to €14")
 
     gate._judge(ORGANIC, trial, SoloWorld().data_sources())
@@ -581,3 +581,33 @@ def test_the_judge_is_told_what_the_agent_could_read(monkeypatch):
     assert "Connected when it was written: ga4, gsc, google_ads." in seen[0]
     assert "Not connected: mixpanel, clarity, growthbook." in seen[0]
     assert seen[0].endswith("# Google Ads CPA rose to €14")
+
+
+async def test_the_trace_keeps_why_each_report_was_refused():
+    """A report's first-try rate is the measure; the record says why each try failed."""
+    from types import SimpleNamespace
+
+    from langchain_core.messages import ToolMessage
+
+    from tests.eval.gate import _thread_trace
+
+    refused = "The report was not stored. Fix each of these and call BuildReport again with the whole report:\n- app: renders its rows with no limit\n- run/verdict: 14 words, at most 12"
+    messages = [
+        AIMessage(content="", tool_calls=[
+            {"name": "BuildReport", "args": {"page": "<html>"}, "id": "c1"}, {"name": "BuildReport", "args": {"edits": []}, "id": "c2"},
+        ]),
+        ToolMessage(content=refused, name="BuildReport", tool_call_id="c1"),
+        ToolMessage(content='{"stored": {}}', name="BuildReport", tool_call_id="c2"),
+        ToolMessage(content="The report was not stored. elsewhere", name="FetchData", tool_call_id="c3"),
+    ]
+
+    class Agent:
+        async def aget_state(self, _config):
+            return SimpleNamespace(values={"messages": messages})
+
+    runner = SimpleNamespace(build_agent=lambda **_kw: Agent())
+    tools, _, _, refusals, sent = await _thread_trace(runner, "t")
+    assert tools == ["BuildReport", "BuildReport"]
+    # What each call sent, so a patch's saving is a number in the record.
+    assert sent == [{"chars": 18, "edits": False}, {"chars": 13, "edits": True}]
+    assert refusals == [["app: renders its rows with no limit", "run/verdict: 14 words, at most 12"]]

@@ -150,6 +150,14 @@ class Trial:
     files: list[str] = field(default_factory=list)
     #: What ended a trial that crashed, as Duct classifies it (``auth``, …).
     crash_code: str = ""
+    #: Why each try at a report was refused, in order: BuildReport's own lines,
+    #: so a report's first-try rate can be diagnosed from the record.
+    refusals: list[list[str]] = field(default_factory=list)
+    #: What each BuildReport call sent, in order: the characters of its
+    #: arguments and whether it was edits, so a patch's saving is a number.
+    report_calls: list[dict] = field(default_factory=list)
+    #: The model the agent ran on, so the judge can be of another family.
+    agent_model: str = ""
 
     @property
     def provenance(self) -> float | None:
@@ -332,6 +340,7 @@ async def _run_one(
     from agents.insights.setup import render_data_sources
     from models.execution import AUTONOMY_ASK
 
+    trial.agent_model = str(getattr(model, "value", model) or "")
     events: list[dict] = []
     pulls: list[dict] = []
     _PULLS.set(pulls)
@@ -393,7 +402,7 @@ async def _run_one(
         trial.failures.append(f"timed out after {case.max_seconds:.0f}s and {trial.model_calls} model calls")
     trial.seconds = round(time.monotonic() - started, 1)
     trial.cost_usd = round(trial.cost_usd, 4)
-    trial.tools, trial.delegations, trial.files = await _thread_trace(runner, session_id)
+    trial.tools, trial.delegations, trial.files, trial.refusals, trial.report_calls = await _thread_trace(runner, session_id)
 
     if check is not None:
         check(case, trial, events, pulls, world, judge)
@@ -428,8 +437,9 @@ def read_traffic(trial: Trial, events: list[dict], pulls: list[dict]) -> None:
 
     # The lead agent's calls; the verifier's run in a sub-graph and are not
     # drawn as activity, though its pulls are counted below with the rest.
+    # A report's frame while it is written (kind ``draft``) is not a call.
     trial.tool_calls = len({
-        e.get("activity_id") for e in events if e.get("event") == AgentEvent.TOOL_ACTIVITY
+        e.get("activity_id") for e in events if e.get("event") == AgentEvent.TOOL_ACTIVITY and e.get("kind") != "draft"
     })
     trial.fetches = [[p.get("entity_id", ""), p.get("date_from", ""), p.get("date_to", "")] for p in pulls]
     # The session cache answers a repeat before fetch_entity runs, so a
@@ -498,9 +508,14 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
     count_figures(trial, answer, pulls)
 
 
-async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[str], list[str]]:
-    """The tools a run called, in order, the sub-agents it handed work to, and
-    the files left in its virtual filesystem, read back from the thread's state.
+#: How BuildReport begins a refusal (``agents/insights/report_tools.py``).
+_REFUSED = "The report was not stored"
+
+
+async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[str], list[str], list[list[str]], list[dict]]:
+    """The tools a run called, in order, the sub-agents it handed work to, the
+    files left in its virtual filesystem, each refused BuildReport's lines and
+    what each BuildReport call sent, read back from the thread's state.
 
     Not from the event stream: the file tools draw no activity row, so a
     brief written to ``/brief.md`` instead of a ``<duct_artifact>`` left no
@@ -514,7 +529,7 @@ async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[st
         values = (await agent.aget_state({"configurable": {"thread_id": thread_id}})).values or {}
     except Exception:  # noqa: BLE001 — a trace is diagnosis, never a verdict
         logger.warning("gate: could not read the thread of %s", thread_id, exc_info=True)
-        return [], [], []
+        return [], [], [], [], []
     calls = [
         call
         for message in values.get("messages") or ()
@@ -525,7 +540,17 @@ async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[st
         str((call.get("args") or {}).get("subagent_type", ""))
         for call in calls if call.get("name") == "task"
     ]
-    return tools, delegations, sorted(values.get("files") or {})
+    refusals = [
+        [line[2:] for line in text.splitlines() if line.startswith("- ")] or [text[:300]]
+        for message in values.get("messages") or ()
+        if getattr(message, "type", "") == "tool" and getattr(message, "name", "") == "BuildReport"
+        and (text := str(getattr(message, "content", ""))).startswith(_REFUSED)
+    ]
+    sent = [
+        {"chars": len(json.dumps(call.get("args") or {}, ensure_ascii=False)), "edits": (call.get("args") or {}).get("edits") is not None}
+        for call in calls if call.get("name") == "BuildReport"
+    ]
+    return tools, delegations, sorted(values.get("files") or {}), refusals, sent
 
 
 def _judge(
@@ -547,6 +572,7 @@ def _judge(
                 outcome["card"] = evaluate(
                     rubric or insights_brief_rubric(case.markers),
                     artifact or render_brief_artifact(trial.brief, question=case.question, sources=sources),
+                    agent_model=trial.agent_model,
                 )
                 if not any(_MISSING in f for f in outcome["card"].failures):
                     return

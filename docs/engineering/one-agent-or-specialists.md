@@ -1,6 +1,6 @@
 # One agent, or a team of specialists
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-11
+**Author:** Shirish Kadam · **Updated:** 2026-12-12
 
 A paid test that gives two designs of Duct's main chat the same jobs and says
 which to keep. Run it before building an orchestrator, and again when a model
@@ -71,6 +71,9 @@ Both runs were on 2026-12-11, on the same twelve jobs.
   answers whose figures came from a second report holding the same data.
 - **The rule for winning did not move.** Before the fix, Gemini read as a lean
   to specialists.
+- **Both runs predate the canvas agent's own instructions.** It then read the
+  insights chat's, with a section for the board; a run now tests the new ones,
+  so these numbers are not their baseline.
 
 ## The checker is what costs
 
@@ -83,7 +86,9 @@ On the four Gemini jobs where one agent always used its checker:
 | Right answers | 8 of 8 | 8 of 8 |
 
 **This is not a reason to remove it.** It exists to catch bad data, and no job
-here has any. The next test worth paying for plants some.
+here has any. The next test planted some: on Sonnet 5.5 the agent caught every
+error with or without a verifier, a blind one included
+([the blind verifier test](2026-12-12-blind-verifier-test.md)).
 
 ## The jobs
 

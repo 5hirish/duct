@@ -1,6 +1,6 @@
 # Agent output QA
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-10
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-12
 
 Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.
 
@@ -9,6 +9,7 @@ Duct's agents write briefs, audits and posts, so no test can assert the one righ
 - **A judge grades, our code decides.** A second model reads each deliverable against a rubric; we turn its answers into pass or fail.
 - **Only yes/no checks gate.** Quoted totals, entities read, binary rubric markers; the judge's 1 to 5 scores are logged, never gated.
 - **Pass means as often as before.** Each case is held to a recorded baseline on the same model.
+- **The judge is another family, blind to who made the work.** Order and length moved our judge no more than asking twice; the family moved a grader 32 points.
 - **Every case is synthetic.** A fictional business with a planted story; customer sessions never enter a public repository.
 
 ## Three tiers, two built
@@ -20,7 +21,8 @@ Duct's agents write briefs, audits and posts, so no test can assert the one righ
 | 2 | Nightly and weekly | Provider matrix, harder capability cases, private replays | Not built; see the [design record](2026-09-27-agent-eval-gating-design.md#design) |
 
 To judge a whole conversation by hand, or find what to improve, use the
-[QA agent](qa-agent.md); it is never a gate.
+[QA agent](qa-agent.md); it is never a gate. The KPIs and public benchmarks
+we aim for: [the agent scorecard](agent-scorecard.md).
 
 ## A case plants a story; a trial must find it
 
@@ -30,7 +32,7 @@ A case is a question, a fictional business and a simulated account that answers 
 
 A trial is one real agent session on the case. It passes when every deterministic check holds (a brief, no error event, the named entities read, a total quoted exactly as Duct computed it) and every binary judge marker does.
 
-The judge's 1 to 5 scores are logged, never gated: a blended score once hid a failure a yes/no rubric exposed, and yes/no answers resist a judge favouring its own kind.
+The judge's 1 to 5 scores are logged, never gated: a blended score once hid a failure a yes/no rubric exposed. Yes/no answers do not stop a judge favouring its own kind, so the judge comes from another family.
 
 ## Verdicts are relative to a baseline
 
@@ -44,18 +46,30 @@ A baseline is a recorded run of the unchanged agent: pass rate, median cost and 
 
 > **Rule:** never raise the trial count, lower a threshold or drop a case to turn a run green. Loosening the gate is its own PR, with the numbers.
 
-## Judge biases we design around
+## Judges: order and length barely move ours; family does
 
-Text (the brief, the audit report) goes to GLM 5.3 Flash on OpenRouter through Duct's own model transport; images (the post's slides) to one Gemini call that reads the pixels. The judge returns scores and rationale; we compute the overall, floors and marker gates, so thresholds stay auditable.
+Text goes to GLM 5.3 Flash on OpenRouter through Duct's own model transport; images (the post's slides) to one Gemini call that reads the pixels. The judge answers; we compute the overall, floors and marker gates.
 
 The text judge also learns which sources the project had connected; "cites a source it never had" cannot be judged otherwise.
 
+On 2026-12-12 we re-judged stored runs with one thing changed at a time ([the record](2026-12-12-judge-hygiene.md)):
+
+| Changed | Eval text judge (60 answers) | Answer check (27 jobs) |
+|---|---|---|
+| Nothing, asked again | 1.8% of markers flip | 6.9% of criteria |
+| Marker order reversed | 1.8% | Not tested |
+| Answer 1.4 times longer, or 0.7 times as long | 2.4%, 7.5% | 7.1%, 9.8% |
+| Judge from the other family | GLM is already another family | 32% differ; Gemini passes its own work 32 points more |
+
+> **Rule:** a judge never shares the agent's family when another key exists and never sees which model or arm made the work; a record that breaks either says so.
+
 | Bias | Our answer |
 |---|---|
-| Verbosity: long, fluent, formatted answers win | The judge prompt forbids rewarding length, formatting or fluency; the rubric scores substance |
-| Self-preference: a model favours its own output | GLM judges DeepSeek text. Gemini judges Gemini-made slides (the copy is Claude-made): humans spot-check images; a second-provider image judge is the later option |
-| Position: order sways a pairwise verdict | We score pointwise. If A/B regression comes, randomise order and average both |
-| Noise: same input, different verdict | Low temperature, structured output, our own threshold math |
+| Self-preference: a model favours its own family | A judge of the agent's family moves to another with a key; the scorecard records who judged, and says when it could not move |
+| Sycophancy: a judge told who made it, or what is hoped for | No prompt names the arm, the model or whether yes passes |
+| Verbosity: long, fluent answers win | Meeting the bar scores, not length; measured within noise |
+| Position: order sways a pairwise verdict | Nothing is judged side by side; an A/B judge would run both orders and need both to agree |
+| Noise: same input, different verdict | Low temperature, structured output, binary markers, our own threshold math |
 | Miscalibration: scores drift from human judgment | Thresholds and weights stay provisional until judge scores correlate with human ratings on a sample |
 
 > **Gotcha:** a persona (the judge "masking as the user", say a sound-off scroller judging a hook) is a cheap proxy: simulated users over-ask, are over-polite and diverge systematically. Catch regressions with it; trust absolute numbers only against real retention, saves and shares.
@@ -90,7 +104,7 @@ Files in `backend/`:
 | [`tests/eval/verdict.py`](../../backend/tests/eval/verdict.py) | `JudgeVerdict`, the judge's structured output; `Scorecard`, what we compute from it |
 | [`tests/eval/judge.py`](../../backend/tests/eval/judge.py) | `evaluate()`: the text judge (Duct's own `resolve_chat_model`, structured output, cheap enough for every agent PR) and the Gemini vision judge (one call: rubric, text and images in, typed JSON out, so legibility and composition are graded on the pixels) |
 | [`tests/eval/prompts.py`](../../backend/tests/eval/prompts.py) | The judge's system prompt and persona framing, in one place |
-| [`tests/eval/client.py`](../../backend/tests/eval/client.py) | Judge credentials, `TEXT_JUDGE_ROUTING`, `TEXT_JUDGE_REASONING` |
+| [`tests/eval/client.py`](../../backend/tests/eval/client.py) | Judge credentials, `TEXT_JUDGE_ROUTING`, `TEXT_JUDGE_REASONING`, `family` and `choose_text_judge` (a judge of another family than the agent) |
 | [`tests/eval/assertions.py`](../../backend/tests/eval/assertions.py) | `assert_scorecard` for pytest |
 | [`tests/eval/rubrics/`](../../backend/tests/eval/rubrics/) | `insights_brief.py` (binary markers gate), `content_post.py`, `audit_report.py`. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks |
 | [`tests/eval/baselines.json`](../../backend/tests/eval/baselines.json) | One entry per case: pass rate, medians, trials, provider, model, date |
@@ -104,6 +118,9 @@ Consumers of the harness:
 | The eval gate (`agent-eval.yml`, `make agent-eval`) | The insights case on Solo's accounts | Text judge | Agent PRs and merges to main; triggers below |
 | [`tests/test_content_post_e2e.py`](../../backend/tests/test_content_post_e2e.py) | The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land | Gemini vision judge | `content-eval.yml`, manual, a Claude leg and a Gemini leg (`DUCT_EVAL_PROVIDER`, Claude by default) |
 | [`tests/test_audit_eval.py`](../../backend/tests/test_audit_eval.py) | A real audit of a site you own, per candidate model | Text judge, or Gemini without an OpenRouter key | By hand, `-m live` |
+| [`scripts/canvas_eval.py`](../../backend/scripts/canvas_eval.py) | The canvas agent's jobs on Solo's accounts and an invented web, by kind (`--kind goal`, `web`, `report`, `project`, `skill`). A report and a project run twice, with the answer check and without (the `in-a-project-unchecked` arm), so what the check buys in passes, time and cost is two rows. Gemini 3.8 Flash by default; `--provider anthropic --model claude-sonnet-5-5` runs it on Claude | Text judge, and code checks | By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report |
+| [`scripts/arch_eval.py`](../../backend/scripts/arch_eval.py) (`make arch-eval`) | One agent against a lead with specialists, on the same jobs | Text judge, and code checks | By hand, paid: [One agent, or a team of specialists](one-agent-or-specialists.md) |
+| `scripts/arch_eval.py --suite planted` | Verifier off, today's verifier and a blind one, on Solo's accounts with bad data planted (a duplicated row, bot traffic, lost ad clicks, a staging site, revenue in cents, a week cut short). Code reads each answer for the planted error and for false alarms; the judge reads only the recommendation | Code checks, and the text judge for the recommendation | By hand, paid: [the blind verifier test](2026-12-12-blind-verifier-test.md) (Sonnet 5.5 caught every planted error with or without a verifier; next, a weaker lead) |
 | [`tests/test_eval_framework.py`](../../backend/tests/test_eval_framework.py) | Scoring logic, rubric rendering, credential resolution | None | Every PR |
 
 Tier 1 triggers (`.github/workflows/agent-eval.yml`):

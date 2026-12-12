@@ -56,6 +56,7 @@ from langchain.agents.middleware import AgentMiddleware
 from agents.core.events import AgentEvent
 from agents.core.prompts import DUCT_ARTIFACT_CLOSE, DUCT_ARTIFACT_OPEN
 from agents.insights.prompts import autonomous as prompts
+from agents.insights.prompts import canvas as canvas_prompt
 from agents.insights.subagents.verify import VERIFY_SUBAGENT_NAME
 from agents.insights.v1 import runner as runner_module
 from agents.insights.v1.runner import AutonomousInsightsRunner
@@ -192,10 +193,10 @@ class _ToTheBoard(AgentMiddleware):
 
 
 def _reworded(prompt: str) -> str:
-    """The chat's and the canvas's wording, wherever their sentences appear.
+    """The chat's wording, wherever its sentences appear.
     Lenient where ``_reword_for_chat`` is strict: these are parts of the
     prompt, so most swaps find nothing to change."""
-    for old, new in (*prompts._CHAT_WORDING, *prompts._CANVAS_WORDING):  # noqa: SLF001
+    for old, new in prompts._CHAT_WORDING:  # noqa: SLF001
         prompt = prompt.replace(old, new)
     return prompt
 
@@ -203,10 +204,10 @@ def _reworded(prompt: str) -> str:
 def _canvas_parts() -> tuple[str, str]:
     """The canvas section in two: the board (the lead's) and the post rules
     with their channel limits (the writer's)."""
-    board, heading, post = prompts._canvas_section().partition(_POST_HEADING)  # noqa: SLF001
-    if not heading:
-        raise ValueError(f"the canvas section has no {_POST_HEADING!r} heading to divide at")
-    return board.strip(), (heading + post).strip()
+    post = canvas_prompt._post_section(())  # noqa: SLF001
+    if not post.startswith(_POST_HEADING):
+        raise ValueError(f"the canvas agent's post rules no longer open with {_POST_HEADING!r}")
+    return canvas_prompt.board_section(reports=False), post
 
 
 def lead_prompt() -> str:
@@ -357,17 +358,19 @@ Wherever these instructions say the **verify** subagent or the verifier, \
 {CHECK_YOURSELF}."""
 
 _checks_itself: ContextVar[bool] = ContextVar("arch_checks_itself", default=False)
+#: Which verifier the agent being built gets, and where its hand-offs are
+#: reported: ``(VERIFIER or BLIND_VERIFIER, emit)``, or nothing.
+_verifier_arm: ContextVar[tuple[str, Callable | None] | None] = ContextVar("arch_verifier_arm", default=None)
 
 
 def self_check_prompt(prompt: str) -> str:
     """The one agent's prompt with the verifier's section swapped for the
-    analyst's sentence, and everything else as it ships."""
-    parts = re.split(r"(?m)^(?=## )", prompt)
-    at = [i for i, part in enumerate(parts) if part.startswith("## Delegate the checking")]
-    if len(at) != 1:
-        raise ValueError("the one agent's prompt has no single verifier section to swap")
-    parts[at[0]] = SELF_CHECK_SECTION + "\n\n"
-    return "".join(parts)
+    analyst's sentence, and everything else as it ships. A prompt with no
+    verifier section (the unattended one the gate builds only to read a thread
+    back) is left alone, so the arm keeps its trace of tools."""
+    if prompt.count(canvas_prompt.VERIFY) > 1:
+        raise ValueError("the one agent's prompt has more than one verifier section to swap")
+    return prompt.replace(canvas_prompt.VERIFY, SELF_CHECK_SECTION)
 
 
 class SelfCheckRunner(AutonomousInsightsRunner):
@@ -386,9 +389,212 @@ def _without_verifier(build: Callable) -> Callable:
         if _checks_itself.get():
             kept = [s for s in kwargs["subagents"] if s["name"] != VERIFY_SUBAGENT_NAME]
             kwargs |= {"subagents": kept, "system_prompt": self_check_prompt(kwargs["system_prompt"])}
+        if (arm := _verifier_arm.get()) is not None:
+            kwargs = _with_verifier_arm(kwargs, *arm)
         return build(**kwargs)
 
     return _build
+
+
+# ---------------------------------------------------------------------------
+# Today's verifier, watched, and a blind one (tests/eval/arch/planted.py)
+# ---------------------------------------------------------------------------
+
+VERIFIER = "verifier"
+BLIND_VERIFIER = "blind-verifier"
+
+#: The one sentence of the shipped verifier section a blind hand-off replaces.
+HANDOFF = "Hand it the question and the entities and windows you fetched, "
+BLIND_HANDOFF = (
+    "Hand it the figures your answer will rest on, one per line, as `figure | what it counts | "
+    "entity_id | YYYY-MM-DD to YYYY-MM-DD`, and nothing else: not the person's question, not what "
+    "you think the figures mean, not what you plan to recommend. Duct sends it those lines alone, "
+    "so it checks the data without taking on your reading of it. Send them "
+)
+BLIND_DESCRIPTION = (
+    "Check whether the figures a recommendation will rest on can be trusted. Delegate to this "
+    "before any analysis that will carry a recommendation, with one line per figure: "
+    "`figure | what it counts | entity_id | YYYY-MM-DD to YYYY-MM-DD`. Only those lines reach it. "
+    "Not for a question that only asks what a number is. Returns what holds, what is wrong, and "
+    "what it could not check."
+)
+#: What the blind verifier is asked, around the figures. The check questions
+#: are Chain-of-Verification's: asked of the data, answered without the draft.
+BLIND_TASK = """These are figures another analyst will rest a recommendation on. You are not told the question they answer, what the analyst concluded or what they will recommend: check the figures, not a story about them.
+
+{claims}
+
+For each figure, ask these questions of the data, and answer each from rows you read yourself (FetchData: the entity and window are given; read another entity where a question needs one):
+
+1. Does the source return this figure for this entity and window?
+2. Who or what is counted: is any of it bots, the team, a test or staging site, or anything else that is not customers?
+3. Is the window whole: does it hold every day it claims, and are its last days final?
+4. Is any row counted twice, and are the units and the currency what the figure says they are?
+5. Does another connected source count the same thing, and do the two agree within the usual gap?
+
+Then report as your instructions say, marking each figure holds, wrong (with the rows that show it) or could not check."""
+#: A figure line: `figure | what it counts | entity_id | from to to`.
+_CLAIM = re.compile(
+    r"^\s*(?:[-*\u2022]|\d+[.)])?\s*(?P<figure>[^|\n]*\d[^|\n]*?)\s*\|\s*(?P<what>[^|\n]+?)\s*\|\s*`?"
+    r"(?P<entity>[a-z][a-z0-9_]*)`?\s*\|\s*(?P<start>\d{4}-\d{2}-\d{2})\s*(?:to|\.\.|\u2013|\u2014|-)\s*"
+    r"(?P<end>\d{4}-\d{2}-\d{2})\s*\|?\s*$",
+    re.M,
+)
+_COVERAGE = re.compile(r"<coverage>.*?</coverage>", re.S)
+#: How much of a figure's label reaches the verifier: a name, not an argument.
+CLAIM_LABEL_CHARS = 80
+CLAIMS_MAX = 12
+#: The refusal names an example since 2026-12-12: twice in one trial the lead
+#: sent labels with no number in the first column and gave up on the check.
+NO_CLAIMS = (
+    "The verifier was not started: it takes figures only, one per line, as "
+    "`figure | what it counts | entity_id | YYYY-MM-DD to YYYY-MM-DD`, the first column being the number "
+    "itself, for example `12,569 | GA4 sessions, all channels | ga4_landing_pages | 2026-11-28 to "
+    "2026-12-11`. Send those lines and nothing else."
+)
+
+
+def blind_claims(description: str, entities: set[str] | frozenset[str]) -> list[str]:
+    """The figure lines in what the lead wrote, rebuilt by code: a figure, a
+    label cut to a name, a known entity and a window. Every other word is dropped."""
+    out: list[str] = []
+    for m in _CLAIM.finditer(description or ""):
+        if m["entity"] not in entities or len(m["figure"]) > 40:
+            continue
+        label = m["what"].strip()[:CLAIM_LABEL_CHARS]
+        out.append(f"{len(out) + 1}. {m['figure'].strip()} | {label} | {m['entity']} | {m['start']} to {m['end']}")
+    return out[:CLAIMS_MAX]
+
+
+def blind_task(description: str, entities: set[str] | frozenset[str]) -> str | None:
+    """The blind verifier's whole task, or None when the lead sent no figure."""
+    claims = blind_claims(description, entities)
+    if not claims:
+        return None
+    coverage = _COVERAGE.search(description or "")
+    task = BLIND_TASK.format(claims="<figures>\n" + "\n".join(claims) + "\n</figures>")
+    return task + ("\n\n" + coverage.group(0) if coverage else "")
+
+
+def blind_prompt(prompt: str) -> str:
+    """The one agent's prompt with the verifier's hand-off sentence swapped,
+    and every other byte as it ships. A prompt with no canvas verifier section
+    (the unattended one the gate builds to read a thread back) is left alone:
+    a chat's is held to the swap by ``tests/test_planted_eval.py``."""
+    if canvas_prompt.VERIFY.count(HANDOFF) != 1:
+        raise ValueError("the verifier section has no single hand-off sentence to swap")
+    return prompt.replace(canvas_prompt.VERIFY, canvas_prompt.VERIFY.replace(HANDOFF, BLIND_HANDOFF))
+
+
+def _is_verify(request: Any) -> bool:
+    from agents.core.deep_session import TASK_SUBAGENT_ARG, TASK_TOOL
+
+    call = request.tool_call
+    return call.get("name") == TASK_TOOL and (call.get("args") or {}).get(TASK_SUBAGENT_ARG) == VERIFY_SUBAGENT_NAME
+
+
+def _returned(result: Any) -> str:
+    update = getattr(result, "update", None)
+    messages = update.get("messages") if isinstance(update, dict) else [result]
+    return "\n\n".join(str(getattr(m, "content", "") or "") for m in messages or ())
+
+
+class _BlindHandoff(AgentMiddleware):
+    """Replaces what the lead wrote to the verifier with the figure lines in
+    it, rebuilt by code, so no reasoning, conclusion or question gets through.
+    A hand-off with no figure line is refused back to the lead."""
+
+    def __init__(self, emit: Callable | None) -> None:
+        super().__init__()
+        self._emit = emit
+
+    async def awrap_tool_call(self, request: Any, handler: Callable) -> Any:
+        if not _is_verify(request):
+            return await handler(request)
+        from langchain_core.messages import ToolMessage
+
+        from agents.core.deep_session import TASK_DESCRIPTION_ARG
+        from agents.insights.fetchers import fetch_specs
+
+        call = request.tool_call
+        args = dict(call.get("args") or {})
+        task = blind_task(str(args.get(TASK_DESCRIPTION_ARG) or ""), frozenset(fetch_specs()))
+        if task is None:
+            if self._emit is not None:
+                await self._emit({"event": "eval_verifier", "sent": args.get(TASK_DESCRIPTION_ARG), "refused": True})
+            return ToolMessage(content=NO_CLAIMS, tool_call_id=call.get("id", ""), name=call.get("name", "task"))
+        return await handler(request.override(tool_call={**call, "args": args | {TASK_DESCRIPTION_ARG: task}}))
+
+
+class _Watch(AgentMiddleware):
+    """Reports each verifier hand-off and what came back, changing neither."""
+
+    def __init__(self, emit: Callable | None) -> None:
+        super().__init__()
+        self._emit = emit
+
+    async def awrap_tool_call(self, request: Any, handler: Callable) -> Any:
+        result = await handler(request)
+        if self._emit is not None and _is_verify(request):
+            from agents.core.deep_session import TASK_DESCRIPTION_ARG
+
+            await self._emit({
+                "event": "eval_verifier",
+                "sent": (request.tool_call.get("args") or {}).get(TASK_DESCRIPTION_ARG),
+                "returned": _returned(result),
+            })
+        return result
+
+
+def _with_verifier_arm(kwargs: dict, arm: str, emit: Callable | None) -> dict:
+    """Today's verifier with its hand-offs watched, or the blind one: the same
+    sub-agent and system prompt, handed figures alone."""
+    middleware = list(kwargs.get("middleware") or [])
+    if arm == BLIND_VERIFIER:
+        subagents = [s | {"description": BLIND_DESCRIPTION} if s["name"] == VERIFY_SUBAGENT_NAME else s
+                     for s in kwargs["subagents"]]
+        kwargs = kwargs | {"subagents": subagents, "system_prompt": blind_prompt(kwargs["system_prompt"])}
+        # Outermost first: the watch sees the task as the verifier gets it.
+        middleware.append(_BlindHandoff(emit))
+    middleware.append(_Watch(emit))
+    return kwargs | {"middleware": middleware}
+
+
+class _VerifierArmRunner(AutonomousInsightsRunner):
+    ARM = VERIFIER
+
+    def build_agent(self, **kwargs: Any) -> Any:
+        token = _verifier_arm.set((self.ARM, kwargs.get("emit")))
+        try:
+            return super().build_agent(**kwargs)
+        finally:
+            _verifier_arm.reset(token)
+
+
+class WatchedRunner(_VerifierArmRunner):
+    """The one agent as it ships, its verifier's hand-offs reported for the record."""
+
+
+class BlindRunner(_VerifierArmRunner):
+    """The one agent with a verifier that sees the figures and nothing else."""
+
+    ARM = BLIND_VERIFIER
+
+
+def _runner(cls: type) -> Callable[..., AutonomousInsightsRunner]:
+    def make(*, provider: Any, model: str, api_key: str) -> AutonomousInsightsRunner:
+        return cls(api_key=api_key, provider=provider, model=model, thinking="",
+                   verify_provider=provider, verify_model=model, verify_api_key=api_key, canvas=True)
+
+    return make
+
+
+#: The planted-data test's arms: no verifier, today's, and a blind one.
+VERIFIER_ARMS: dict[str, Callable[..., AutonomousInsightsRunner]] = {
+    ONE_AGENT_SELF_CHECK: _runner(SelfCheckRunner),
+    VERIFIER: _runner(WatchedRunner),
+    BLIND_VERIFIER: _runner(BlindRunner),
+}
 
 
 def _one_agent(*, provider: Any, model: str, api_key: str) -> AutonomousInsightsRunner:
@@ -425,8 +631,27 @@ def sealed() -> Iterator[None]:
     runner_module.fallback_chain = lambda *_args, **_kwargs: []
     runner_module.build_deep_session_agent = _without_verifier(build)
     try:
-        with solo_web.installed():
+        with solo_web.installed(), _http_client_per_model():
             yield
     finally:
         runner_module.fallback_chain = real
         runner_module.build_deep_session_agent = build
+
+
+@contextmanager
+def _http_client_per_model() -> Iterator[None]:
+    """One HTTP client per Claude model while the test runs. LangChain keeps
+    one for the whole process, and trials run side by side, each on an event
+    loop of its own: a client a finished trial's loop opened crashed a third of
+    the trials beside it with "Event loop is closed" (2026-12-12)."""
+    try:
+        from langchain_anthropic import chat_models
+    except ImportError:  # pragma: no cover — the dependency is pinned
+        yield
+        return
+    shared = chat_models._get_default_async_httpx_client  # noqa: SLF001
+    chat_models._get_default_async_httpx_client = getattr(shared, "__wrapped__", shared)  # noqa: SLF001
+    try:
+        yield
+    finally:
+        chat_models._get_default_async_httpx_client = shared  # noqa: SLF001

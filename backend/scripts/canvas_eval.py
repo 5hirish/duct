@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Does the canvas agent know what a request is for, use the web honestly, and
-load a skill for the jobs it covers and no others?
+"""Does the canvas agent know what a request is for, use the web honestly, put an
+analysis in a report, and load a skill for the jobs it covers and no others?
 
     poetry run python scripts/canvas_eval.py                  # the jobs; spends nothing
     poetry run python scripts/canvas_eval.py run --split dev -k 1
     poetry run python scripts/canvas_eval.py run -k 3 --budget 3
 
-Paid, by hand: run it after a change to ``GOAL_PROTOCOL``, ``web_section``, a
-skill or the list of them (``agents/skills``); ``--kind skill`` runs those alone.
-Goal jobs run twice, with the goal section and without it; web jobs run once,
-on an invented web (``tests/eval/cases/solo_web.py``), so no page or search is
+Paid, by hand: run it after a change to the canvas agent's instructions
+(``agents/insights/prompts/canvas.py``), a
+skill or the list of them (``agents/skills``), or what ends in a report;
+``--kind skill`` or ``--kind report`` runs those alone. A report and a project
+run twice, with the answer check (``agents/core/answer_check.py``) and without,
+so its effect on pass rate, time and cost is two rows of the same table.
+Web jobs run on an invented web (``tests/eval/cases/solo_web.py``), so no page or search is
 real. Results land in ``.audits/canvas/``, which git ignores, and a run
 started again with the same options carries on.
 """
@@ -54,7 +57,7 @@ def main() -> int:
     parser.add_argument("--model", default="gemini-3.8-flash")
     parser.add_argument("--split", default="held", choices=("dev", "held"))
     parser.add_argument("--task", default="", help="one job by id")
-    parser.add_argument("--kind", default="", choices=("", "goal", "web", "skill"))
+    parser.add_argument("--kind", default="", choices=("", "goal", "web", "report", "project", "skill", "revision"))
     parser.add_argument("-k", "--trials", type=int, default=3)
     parser.add_argument("--budget", type=float, default=3.0)
     parser.add_argument("--out", default="")
@@ -111,6 +114,11 @@ def main() -> int:
                     fh.flush()
                     print(f"{arm} {task.id} #{trial.n} {'pass' if trial.passed else 'FAIL'} · "
                           f"${trial.cost_usd:.3f} · {trial.seconds:.0f}s", flush=True)
+                    if trial.report_calls:
+                        print("  BuildReport sent: " + ", ".join(
+                            f"{c['chars']:,} chars{' (edits)' if c['edits'] else ''}" for c in trial.report_calls), flush=True)
+                    for k, lines in enumerate(trial.refusals, 1):
+                        print(f"  BuildReport refused #{k}: " + "; ".join(lines)[:400], flush=True)
 
                 trials = run_trials(
                     task, todo, provider=provider, model=args.model, api_key=api_key, on_done=on_done,

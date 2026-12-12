@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-10T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-12T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent output QA — Duct docs"/>
 <meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
@@ -33,7 +33,7 @@
   "headline": "Agent output QA",
   "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
   "url": "https://getduct.ai/docs/agent-evaluation",
-  "dateModified": "2026-12-10T00:00:00+00:00",
+  "dateModified": "2026-12-12T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Agent output QA</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-10</span>
+<span>Updated 2026-12-12</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
@@ -218,7 +218,7 @@
 <li><a href="#three-tiers-two-built">Three tiers, two built</a></li>
 <li><a href="#a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</a></li>
 <li><a href="#verdicts-are-relative-to-a-baseline">Verdicts are relative to a baseline</a></li>
-<li><a href="#judge-biases-we-design-around">Judge biases we design around</a></li>
+<li><a href="#judges-order-and-length-barely-move-ours-family-does">Judges: order and length barely move ours; family does</a></li>
 <li><a href="#add-a-case">Add a case</a></li>
 <li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
 <li><a href="#reference">Reference</a></li>
@@ -233,6 +233,7 @@
 <li><strong>A judge grades, our code decides.</strong> A second model reads each deliverable against a rubric; we turn its answers into pass or fail.</li>
 <li><strong>Only yes/no checks gate.</strong> Quoted totals, entities read, binary rubric markers; the judge's 1 to 5 scores are logged, never gated.</li>
 <li><strong>Pass means as often as before.</strong> Each case is held to a recorded baseline on the same model.</li>
+<li><strong>The judge is another family, blind to who made the work.</strong> Order and length moved our judge no more than asking twice; the family moved a grader 32 points.</li>
 <li><strong>Every case is synthetic.</strong> A fictional business with a planted story; customer sessions never enter a public repository.</li>
 </ul>
 <h2 id="three-tiers-two-built">Three tiers, two built</h2>
@@ -244,12 +245,12 @@
 <tr><td>2</td><td>Nightly and weekly</td><td>Provider matrix, harder capability cases, private replays</td><td>Not built; see the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md#design">design record</a></td></tr>
 </tbody>
 </table></div>
-<p>To judge a whole conversation by hand, or find what to improve, use the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/qa-agent.md">QA agent</a>; it is never a gate.</p>
+<p>To judge a whole conversation by hand, or find what to improve, use the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/qa-agent.md">QA agent</a>; it is never a gate. The KPIs and public benchmarks we aim for: <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-scorecard.md">the agent scorecard</a>.</p>
 <h2 id="a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</h2>
 <p>A case is a question, a fictional business and a simulated account that answers any date window from daily series, installed under the real data fetch. Solo's world plants one story: the freelance tax guide slipped in Search Console.</p>
 <blockquote><p><strong>Rule:</strong> no customer session becomes a case; this repository is public. A real bug becomes a case once it reproduces on a synthetic account, else it stays a private replay (<a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/cases/__init__.py">the registry</a>).</p></blockquote>
 <p>A trial is one real agent session on the case. It passes when every deterministic check holds (a brief, no error event, the named entities read, a total quoted exactly as Duct computed it) and every binary judge marker does.</p>
-<p>The judge's 1 to 5 scores are logged, never gated: a blended score once hid a failure a yes/no rubric exposed, and yes/no answers resist a judge favouring its own kind.</p>
+<p>The judge's 1 to 5 scores are logged, never gated: a blended score once hid a failure a yes/no rubric exposed. Yes/no answers do not stop a judge favouring its own kind, so the judge comes from another family.</p>
 <h2 id="verdicts-are-relative-to-a-baseline">Verdicts are relative to a baseline</h2>
 <p>A baseline is a recorded run of the unchanged agent: pass rate, median cost and calls, on a named model.</p>
 <div class="table-wrap" role="region" aria-label="Table: Verdict, Means, Then" tabindex="0"><table>
@@ -261,16 +262,28 @@
 </tbody>
 </table></div>
 <blockquote><p><strong>Rule:</strong> never raise the trial count, lower a threshold or drop a case to turn a run green. Loosening the gate is its own PR, with the numbers.</p></blockquote>
-<h2 id="judge-biases-we-design-around">Judge biases we design around</h2>
-<p>Text (the brief, the audit report) goes to GLM 5.3 Flash on OpenRouter through Duct's own model transport; images (the post's slides) to one Gemini call that reads the pixels. The judge returns scores and rationale; we compute the overall, floors and marker gates, so thresholds stay auditable.</p>
+<h2 id="judges-order-and-length-barely-move-ours-family-does">Judges: order and length barely move ours; family does</h2>
+<p>Text goes to GLM 5.3 Flash on OpenRouter through Duct's own model transport; images (the post's slides) to one Gemini call that reads the pixels. The judge answers; we compute the overall, floors and marker gates.</p>
 <p>The text judge also learns which sources the project had connected; "cites a source it never had" cannot be judged otherwise.</p>
+<p>On 2026-12-12 we re-judged stored runs with one thing changed at a time (<a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-12-12-judge-hygiene.md">the record</a>):</p>
+<div class="table-wrap" role="region" aria-label="Table: Changed, Eval text judge (60 answers), Answer check (27 jobs)" tabindex="0"><table>
+<thead><tr><th scope="col">Changed</th><th scope="col">Eval text judge (60 answers)</th><th scope="col">Answer check (27 jobs)</th></tr></thead>
+<tbody>
+<tr><td>Nothing, asked again</td><td>1.8% of markers flip</td><td>6.9% of criteria</td></tr>
+<tr><td>Marker order reversed</td><td>1.8%</td><td>Not tested</td></tr>
+<tr><td>Answer 1.4 times longer, or 0.7 times as long</td><td>2.4%, 7.5%</td><td>7.1%, 9.8%</td></tr>
+<tr><td>Judge from the other family</td><td>GLM is already another family</td><td>32% differ; Gemini passes its own work 32 points more</td></tr>
+</tbody>
+</table></div>
+<blockquote><p><strong>Rule:</strong> a judge never shares the agent's family when another key exists and never sees which model or arm made the work; a record that breaks either says so.</p></blockquote>
 <div class="table-wrap" role="region" aria-label="Table: Bias, Our answer" tabindex="0"><table>
 <thead><tr><th scope="col">Bias</th><th scope="col">Our answer</th></tr></thead>
 <tbody>
-<tr><td>Verbosity: long, fluent, formatted answers win</td><td>The judge prompt forbids rewarding length, formatting or fluency; the rubric scores substance</td></tr>
-<tr><td>Self-preference: a model favours its own output</td><td>GLM judges DeepSeek text. Gemini judges Gemini-made slides (the copy is Claude-made): humans spot-check images; a second-provider image judge is the later option</td></tr>
-<tr><td>Position: order sways a pairwise verdict</td><td>We score pointwise. If A/B regression comes, randomise order and average both</td></tr>
-<tr><td>Noise: same input, different verdict</td><td>Low temperature, structured output, our own threshold math</td></tr>
+<tr><td>Self-preference: a model favours its own family</td><td>A judge of the agent's family moves to another with a key; the scorecard records who judged, and says when it could not move</td></tr>
+<tr><td>Sycophancy: a judge told who made it, or what is hoped for</td><td>No prompt names the arm, the model or whether yes passes</td></tr>
+<tr><td>Verbosity: long, fluent answers win</td><td>Meeting the bar scores, not length; measured within noise</td></tr>
+<tr><td>Position: order sways a pairwise verdict</td><td>Nothing is judged side by side; an A/B judge would run both orders and need both to agree</td></tr>
+<tr><td>Noise: same input, different verdict</td><td>Low temperature, structured output, binary markers, our own threshold math</td></tr>
 <tr><td>Miscalibration: scores drift from human judgment</td><td>Thresholds and weights stay provisional until judge scores correlate with human ratings on a sample</td></tr>
 </tbody>
 </table></div>
@@ -302,7 +315,7 @@
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/verdict.py"><code>tests/eval/verdict.py</code></a></td><td><code>JudgeVerdict</code>, the judge's structured output; <code>Scorecard</code>, what we compute from it</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/judge.py"><code>tests/eval/judge.py</code></a></td><td><code>evaluate()</code>: the text judge (Duct's own <code>resolve_chat_model</code>, structured output, cheap enough for every agent PR) and the Gemini vision judge (one call: rubric, text and images in, typed JSON out, so legibility and composition are graded on the pixels)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/prompts.py"><code>tests/eval/prompts.py</code></a></td><td>The judge's system prompt and persona framing, in one place</td></tr>
-<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/client.py"><code>tests/eval/client.py</code></a></td><td>Judge credentials, <code>TEXT_JUDGE_ROUTING</code>, <code>TEXT_JUDGE_REASONING</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/client.py"><code>tests/eval/client.py</code></a></td><td>Judge credentials, <code>TEXT_JUDGE_ROUTING</code>, <code>TEXT_JUDGE_REASONING</code>, <code>family</code> and <code>choose_text_judge</code> (a judge of another family than the agent)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/assertions.py"><code>tests/eval/assertions.py</code></a></td><td><code>assert_scorecard</code> for pytest</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/tree/main/backend/tests/eval/rubrics/"><code>tests/eval/rubrics/</code></a></td><td><code>insights_brief.py</code> (binary markers gate), <code>content_post.py</code>, <code>audit_report.py</code>. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/baselines.json"><code>tests/eval/baselines.json</code></a></td><td>One entry per case: pass rate, medians, trials, provider, model, date</td></tr>
@@ -317,6 +330,9 @@
 <tr><td>The eval gate (<code>agent-eval.yml</code>, <code>make agent-eval</code>)</td><td>The insights case on Solo's accounts</td><td>Text judge</td><td>Agent PRs and merges to main; triggers below</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_content_post_e2e.py"><code>tests/test_content_post_e2e.py</code></a></td><td>The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land</td><td>Gemini vision judge</td><td><code>content-eval.yml</code>, manual, a Claude leg and a Gemini leg (<code>DUCT_EVAL_PROVIDER</code>, Claude by default)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_audit_eval.py"><code>tests/test_audit_eval.py</code></a></td><td>A real audit of a site you own, per candidate model</td><td>Text judge, or Gemini without an OpenRouter key</td><td>By hand, <code>-m live</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/canvas_eval.py"><code>scripts/canvas_eval.py</code></a></td><td>The canvas agent's jobs on Solo's accounts and an invented web, by kind (<code>--kind goal</code>, <code>web</code>, <code>report</code>, <code>project</code>, <code>skill</code>). A report and a project run twice, with the answer check and without (the <code>in-a-project-unchecked</code> arm), so what the check buys in passes, time and cost is two rows. Gemini 3.8 Flash by default; <code>--provider anthropic --model claude-sonnet-5-5</code> runs it on Claude</td><td>Text judge, and code checks</td><td>By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/arch_eval.py"><code>scripts/arch_eval.py</code></a> (<code>make arch-eval</code>)</td><td>One agent against a lead with specialists, on the same jobs</td><td>Text judge, and code checks</td><td>By hand, paid: <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/one-agent-or-specialists.md">One agent, or a team of specialists</a></td></tr>
+<tr><td><code>scripts/arch_eval.py --suite planted</code></td><td>Verifier off, today's verifier and a blind one, on Solo's accounts with bad data planted (a duplicated row, bot traffic, lost ad clicks, a staging site, revenue in cents, a week cut short). Code reads each answer for the planted error and for false alarms; the judge reads only the recommendation</td><td>Code checks, and the text judge for the recommendation</td><td>By hand, paid: <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-12-12-blind-verifier-test.md">the blind verifier test</a> (Sonnet 5.5 caught every planted error with or without a verifier; next, a weaker lead)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_eval_framework.py"><code>tests/test_eval_framework.py</code></a></td><td>Scoring logic, rubric rendering, credential resolution</td><td>None</td><td>Every PR</td></tr>
 </tbody>
 </table></div>

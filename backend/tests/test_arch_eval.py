@@ -193,7 +193,7 @@ def test_both_leads_are_told_how_a_page_gets_on_the_board():
     from agents.insights.prompts.autonomous import build_insights_system_prompt
 
     for prompt in (lead_prompt(), build_insights_system_prompt(sized=True, canvas=True)):
-        assert "## Writing the brief" in prompt and DUCT_ARTIFACT_OPEN in prompt
+        assert "\n## Writing " in prompt and DUCT_ARTIFACT_OPEN in prompt
 
 
 @pytest.mark.parametrize("reply, page", [
