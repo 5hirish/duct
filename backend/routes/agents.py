@@ -47,8 +47,8 @@ from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
 from agents.core.session import Asked, close_session, get_session, live_session_count
-from agents.content.channels import lengths, primary_channel
-from agents.content.persistence import (
+from agents.brand.channels import lengths, primary_channel
+from agents.core.persistence import (
     SEGMENT_FIELD,
     ConversationRecorder,
     archive_conversation,
@@ -1733,7 +1733,7 @@ async def _start_tiktok_studio(
     config = {k: v for k, v in body.items() if k not in _control_fields}
 
     # Persist the conversation by wrapping the emit callback (the runner already
-    # emits every event — see agents/content/persistence.ConversationRecorder).
+    # emits every event — see agents/core/persistence.ConversationRecorder).
     session = get_session(session_id)
     recorder = getattr(session, "recorder", None) if session else None
     if recorder is not None:

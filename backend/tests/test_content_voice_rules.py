@@ -25,11 +25,11 @@ from sqlmodel import Session
 import agents.content.tools as content_tools
 import routes.content as content_routes
 import service.auth as auth_service
-from agents.content.channels import resolve
+from agents.brand.channels import resolve
 from agents.content.prompts import build_orchestrator_system_prompt, build_post_user_prompt
 from agents.content.schema import ContentBrandContext
 from agents.content.v1.runner import make_session
-from agents.content.voice_rules import (
+from agents.brand.voice_rules import (
     DEFAULT_BANNED_WORDS,
     MAX_SAMPLES,
     RULES_KEY,

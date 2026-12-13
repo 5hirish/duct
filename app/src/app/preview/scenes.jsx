@@ -1521,7 +1521,7 @@ const PUBLISH_APPROVAL = {
   ),
 };
 
-// The content agents' TikTok search (agents/content/discover.py): the same
+// The content agents' TikTok search (agents/tools/discover.py): the same
 // card, with the arguments Discover's policy built and its own words.
 // A folder the person attached (#603): the file is named inside its folder,
 // never by a path on the disk (agents/core/device_backend.py).
@@ -2625,10 +2625,10 @@ const SCHEDULER_ACCOUNTS = [
   { id: "acc_x", publisher: "zernio", publisher_label: "Zernio", platform: "twitter", username: "solomoneyhq", needs_reconnect: true },
 ];
 // The guide the agent is given per channel, as GET /content/channels carries
-// it (backend agents/content/platform_guides.py), shortened to what a scene
+// it (backend agents/brand/platform_guides.py), shortened to what a scene
 // needs to show the shape: a cadence line, limit chips and three lists.
 const GUIDE_CHECKED = "2026-11";
-// The guides as the backend ships them (agents/content/platform_guides.py,
+// The guides as the backend ships them (agents/brand/platform_guides.py,
 // dumped by guide_payload), so the scene shows what the agent is told rather
 // than a paraphrase that drifts. Regenerate when that table changes.
 const CHANNEL_GUIDES = {
@@ -2762,7 +2762,7 @@ const METRICS_SYNCED_POST = {
 const METRICS_MANUAL_POST = { ...STORY_POSTS.post_2, publisher: "", publisher_post_id: "", perf: {} };
 
 // Text posts (X, LinkedIn). `channel` is what the backend sends with every
-// post (agents/content/channels.channel_payload); the editor counts against it.
+// post (agents/brand/channels.channel_payload); the editor counts against it.
 const X_CHANNEL = {
   id: "twitter", supported: true, playbook: "twitter", text_first: true, label: "Twitter / X",
   max_chars: 280, fold_chars: 0, publishable_replies: 1, requires_media: false, hashtags: false, synced_metrics: false,

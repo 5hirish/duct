@@ -634,7 +634,7 @@ def _call_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str,
 
 
 def _tiktok_start(args: dict[str, Any]) -> dict[str, Any]:
-    """A TikTok search (agents/content/discover.py), by its hashtags; the
+    """A TikTok search (agents/tools/discover.py), by its hashtags; the
     trending feed has none, and the app's verb says the rest."""
     tags = args.get("hashtags") if isinstance(args.get("hashtags"), list) else []
     title = " ".join(f"#{_text(t).lstrip('#')}" for t in tags if _text(t).lstrip("#"))

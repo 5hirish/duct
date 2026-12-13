@@ -1,6 +1,6 @@
 # Agent ports and the event contract
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-12
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-13
 
 **Status:** implemented. Source of truth is the code: [`ports/__init__.py`](../../backend/agents/core/ports/__init__.py) declares the ports; [`events.py`](../../backend/agents/core/events.py) holds the vocabulary and the AG-UI map.
 
@@ -197,7 +197,7 @@ One answer endpoint for every pause. `interrupt_id` is passed back on a checkpoi
 
 ### Run status (`RunStatus` on `agent_conversations`)
 
-Written only by `ConversationRecorder` ([`persistence.py`](../../backend/agents/content/persistence.py)), derived from the stream; `run_error` carries `{code, retryable, error}`. Both ride on the conversation list and the state route.
+Written only by `ConversationRecorder` ([`persistence.py`](../../backend/agents/core/persistence.py)), derived from the stream; `run_error` carries `{code, retryable, error}`. Both ride on the conversation list and the state route.
 
 | Value | Meaning |
 |---|---|

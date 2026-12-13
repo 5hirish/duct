@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-12T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-13T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Data model — Duct docs"/>
 <meta name="twitter:description" content="Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories."/>
@@ -33,7 +33,7 @@
   "headline": "Data model",
   "description": "Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories.",
   "url": "https://getduct.ai/docs/data-model",
-  "dateModified": "2026-12-12T00:00:00+00:00",
+  "dateModified": "2026-12-13T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Data model</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-12</span>
+<span>Updated 2026-12-13</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/data-model.md" rel="noopener">Source: docs/engineering/data-model.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/data-model.md" rel="noopener">Edit on GitHub</a>
@@ -294,7 +294,7 @@
 <thead><tr><th scope="col">Table</th><th scope="col">Holds</th></tr></thead>
 <tbody>
 <tr><td><code>content_plans</code></td><td>a content plan and its strategy (<code>strategy.feed</code>: the window a plan from shipped work read, where the next one starts, and <code>set_aside</code>, what it left out and why). A day planned from shipped work carries its <code>sources</code> and the <code>brief</code> its writer drafts from</td></tr>
-<tr><td><code>content_posts</code></td><td>one post, whatever platform it is bound for: type (slideshow, video, image, text), its words (<code>caption</code>), its own follow-ups under it (<code>replies</code>: an X reply, a LinkedIn first comment), slides (none for a text post), a video post's chosen clip (<code>video</code>), status, performance counts (<code>perf</code>: keys per <code>service/content_metrics.py</code>; typed-in ones listed in <code>manual_keys</code>, which no sync overwrites), its last pre-publish review (with each audience persona's reaction, the openings they chose between, and how the panel ranked the brand's past posts against their real numbers), and the TikTok it was cloned from (<code>clone_source</code>), and once sent, the scheduler holding it (<code>publisher</code>) with its ids there. What differs by platform is rules, not columns: <code>agents/content/channels.RULES</code></td></tr>
+<tr><td><code>content_posts</code></td><td>one post, whatever platform it is bound for: type (slideshow, video, image, text), its words (<code>caption</code>), its own follow-ups under it (<code>replies</code>: an X reply, a LinkedIn first comment), slides (none for a text post), a video post's chosen clip (<code>video</code>), status, performance counts (<code>perf</code>: keys per <code>service/content_metrics.py</code>; typed-in ones listed in <code>manual_keys</code>, which no sync overwrites), its last pre-publish review (with each audience persona's reaction, the openings they chose between, and how the panel ranked the brand's past posts against their real numbers), and the TikTok it was cloned from (<code>clone_source</code>), and once sent, the scheduler holding it (<code>publisher</code>) with its ids there. What differs by platform is rules, not columns: <code>agents/brand/channels.RULES</code></td></tr>
 <tr><td><code>content_assets</code></td><td>generated images and video clips (every take), uploads and references</td></tr>
 <tr><td><code>content_formats</code></td><td>a project's library of post formats</td></tr>
 <tr><td><code>content_avatars</code></td><td>a project's library of avatars</td></tr>

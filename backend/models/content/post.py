@@ -93,7 +93,7 @@ class ContentPost(SQLModel, table=True):
     )
     # The post's words on every platform: a TikTok caption, the tweet, the
     # LinkedIn post. A text post (post_type "text") is this, with no slides.
-    # Its limit is the channel's, in agents/content/channels.RULES.
+    # Its limit is the channel's, in agents/brand/channels.RULES.
     caption: str = Field(default="", sa_column=Column(Text, nullable=False, server_default=""))
     # The author's own follow-ups under the post, in order: an X reply or
     # thread, a LinkedIn or Threads first comment. How many publish with the

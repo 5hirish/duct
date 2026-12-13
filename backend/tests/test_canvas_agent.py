@@ -113,7 +113,7 @@ def test_a_changed_preference_mid_chat_is_still_about_pages():
 
 def test_a_post_draft_on_the_board_is_held_to_contents_own_channel_guides():
     """One place says what LinkedIn and X take, and Content owns it."""
-    from agents.content.platform_guides import render_channel_guides
+    from agents.brand.platform_guides import render_channel_guides
     canvas = build_insights_system_prompt(sized=True, canvas=True)
     assert render_channel_guides(list(POST_CHANNELS)) in canvas
     assert "<channel_guides" not in build_insights_system_prompt(sized=True)

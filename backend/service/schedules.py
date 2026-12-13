@@ -304,7 +304,7 @@ def _close_conversation(db: Any, conversation_id: UUID | None) -> None:
     if conversation_id is None:
         return
     try:
-        from agents.content.persistence import CANCELLED_FAILURE, append_event, set_run_status
+        from agents.core.persistence import CANCELLED_FAILURE, append_event, set_run_status
         from agents.core.events import EventKind, RunStatus
 
         set_run_status(db, conversation_id, RunStatus.CANCELLED, CANCELLED_FAILURE)

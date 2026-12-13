@@ -13,8 +13,8 @@ import uuid
 import pytest
 from sqlmodel import Session, select
 
-import agents.content.persistence as persistence
-from agents.content.persistence import ConversationRecorder
+import agents.core.persistence as persistence
+from agents.core.persistence import ConversationRecorder
 from agents.core.events import AgentEvent, EventKind, RunStatus
 from models.content import AgentConversation, AgentEvent as AgentEventRow
 from tests.conftest import make_sqlite_engine

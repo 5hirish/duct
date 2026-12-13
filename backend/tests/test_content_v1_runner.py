@@ -269,7 +269,7 @@ async def _opening_turn(session, emitted, monkeypatch, **named) -> str:
 async def test_a_new_post_nobody_named_opens_by_asking_what_it_is_about(draft_session, emitted, monkeypatch):
     """"New post" names a channel only. The draft it used to write on a topic
     of its own took four minutes nobody asked for (2026-12-10)."""
-    from agents.content.channels import resolve
+    from agents.brand.channels import resolve
     from agents.content.prompts import build_post_topic_prompt
     from agents.content.schema import ContentBrandContext
 
@@ -442,7 +442,7 @@ async def test_resume_of_a_pre_checkpoint_conversation_primes_the_first_message(
     """A conversation recorded before the thread was durable has a transcript
     in the DB and no checkpoint. Its summary rides on the user's first
     message; a thread that already has messages needs no primer."""
-    import agents.content.persistence as persistence
+    import agents.core.persistence as persistence
 
     async def _primer(*_a, **_k):
         return "<resumed_context>earlier</resumed_context>\n\n"

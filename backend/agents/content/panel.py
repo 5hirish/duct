@@ -30,7 +30,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from agents.content.channels import primary_channel
+from agents.brand.channels import primary_channel
 from agents.content.performance import read_metric
 from agents.content.schema import HOOK_MAX, PanelCheck, PanelFit
 

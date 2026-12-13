@@ -22,10 +22,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agents.core.session import BaseAgentSession
 
-from agents.content.channels import Platform
+from agents.brand.channels import Platform
 from agents.content.feed import DayBrief, DaySource, FeedOptions, SetAside
 from agents.content.plan_period import MAX_PLAN_DAYS
-from agents.content.voice_rules import VoiceRules
+from agents.brand.voice_rules import VoiceRules
 from agents.models import AspectRatio, ImageModel, Provider
 from agents.preferences import UserPreferences
 
@@ -203,7 +203,7 @@ class ContentBrandContext(BaseModel):
     # What they said about each channel they switched on: handle, bio, notes,
     # the media they want there (channel_config.ChannelProfile.words()).
     channel_profiles: dict[str, dict] = Field(default_factory=dict)
-    # The project's own voice (agents/content/voice_rules.py): posts it wrote,
+    # The project's own voice (agents/brand/voice_rules.py): posts it wrote,
     # for the writer to match, and the rules a text post keeps.
     writing_samples: list[str] = Field(default_factory=list)
     voice_rules: VoiceRules = Field(default_factory=VoiceRules)
@@ -335,7 +335,7 @@ class ContentSession(BaseAgentSession):
     as_skill: bool = False
     # Persisted-conversation linkage (session resume / chat history). Set by the
     # route layer when a session is created; the runner re-primes from the DB when
-    # resume is True. recorder persists each turn (agents/content/persistence.py).
+    # resume is True. recorder persists each turn (agents/core/persistence.py).
     conversation_id: UUID | None = None
     recorder: Any = None
     resume: bool = False

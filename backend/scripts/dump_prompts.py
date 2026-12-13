@@ -458,7 +458,7 @@ def render_content() -> str:
         ))
         out.append(content_chat_difference(system, mode))
     # A draft for a text channel runs on its own base (agents/content/text_prompts.py).
-    from agents.content.channels import TEXT_PLAYBOOKS, resolve
+    from agents.brand.channels import TEXT_PLAYBOOKS, resolve
     for playbook in sorted(TEXT_PLAYBOOKS):
         system = build_orchestrator_system_prompt(
             ContentBrandContext(project_id="00000000-0000-0000-0000-000000000000"),

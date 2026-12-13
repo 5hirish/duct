@@ -15,14 +15,14 @@ a two-week thing and lives in the research pass; a rule here changes a few
 times a year, which is why it is a table and not a search.
 
 A project's own words about a channel (its handle, bio, notes, the media it
-wants there) ride beside the guide: agents/content/channel_config.py.
+wants there) ride beside the guide: agents/brand/channel_config.py.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
-from agents.content.channels import Platform
+from agents.brand.channels import Platform
 
 CHECKED = "2026-11"
 
@@ -309,7 +309,7 @@ def render_channel_guides(channels: list[str], profiles: dict[str, dict] | None 
         g = guide_for(cid)
         if g is None:
             continue
-        from agents.content.channels import rules_for
+        from agents.brand.channels import rules_for
         label = rules_for(cid).label
         lines = [f"- {label} ({cid})"]
         lines.append("  make: " + "; ".join(g.formats))

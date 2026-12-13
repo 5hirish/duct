@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-12T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-13T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent ports and the event contract — Duct docs"/>
 <meta name="twitter:description" content="The harness boundary of Duct&#x27;s agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each."/>
@@ -33,7 +33,7 @@
   "headline": "Agent ports and the event contract",
   "description": "The harness boundary of Duct's agents: the six ports a runner implements and the server-sent event contract the app renders, and the code that enforces each.",
   "url": "https://getduct.ai/docs/agent-ports-and-events",
-  "dateModified": "2026-12-12T00:00:00+00:00",
+  "dateModified": "2026-12-13T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Agent ports and the event contract</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-12</span>
+<span>Updated 2026-12-13</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-ports-and-events.md" rel="noopener">Source: docs/engineering/agent-ports-and-events.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-ports-and-events.md" rel="noopener">Edit on GitHub</a>
@@ -401,7 +401,7 @@
 </tbody>
 </table></div>
 <h3 id="run-status-runstatus-on-agent-conversations">Run status (<code>RunStatus</code> on <code>agent_conversations</code>)</h3>
-<p>Written only by <code>ConversationRecorder</code> (<a href="https://github.com/5hirish/duct/blob/main/backend/agents/content/persistence.py"><code>persistence.py</code></a>), derived from the stream; <code>run_error</code> carries <code>{code, retryable, error}</code>. Both ride on the conversation list and the state route.</p>
+<p>Written only by <code>ConversationRecorder</code> (<a href="https://github.com/5hirish/duct/blob/main/backend/agents/core/persistence.py"><code>persistence.py</code></a>), derived from the stream; <code>run_error</code> carries <code>{code, retryable, error}</code>. Both ride on the conversation list and the state route.</p>
 <div class="table-wrap" role="region" aria-label="Table: Value, Meaning" tabindex="0"><table>
 <thead><tr><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead>
 <tbody>

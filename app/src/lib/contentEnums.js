@@ -23,7 +23,7 @@ export const Platform = Object.freeze({
   PINTEREST:       "pinterest",
   GOOGLE_BUSINESS: "google_business",
   // The brand's own site: an article, published by hand or through the
-  // site's own tooling (backend agents/content/channels.py).
+  // site's own tooling (backend agents/brand/channels.py).
   BLOG:            "blog",
   WORDPRESS:       "wordpress",
 });
@@ -92,7 +92,7 @@ export const POST_TYPE_LABELS = Object.freeze({
 
 // The channels a draft can be written for, and which of them are words
 // first. Mirrors PLAYBOOKS / TEXT_PLAYBOOKS in
-// backend/agents/content/channels.py, and
+// backend/agents/brand/channels.py, and
 // backend/tests/test_content_text_channels.py holds the two equal. Only the
 // list is mirrored: a channel's limits arrive on each post as `post.channel`,
 // so no character count lives here.

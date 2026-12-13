@@ -16,8 +16,8 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from agents.content import formats as fl
-from agents.content.channels import Platform
-from agents.content.platform_guides import MEDIA_KINDS
+from agents.brand.channels import Platform
+from agents.brand.platform_guides import MEDIA_KINDS
 from agents.core.frontmatter import parse_frontmatter, render_frontmatter
 from db.session import get_session as get_session_dep
 from models.auth import User

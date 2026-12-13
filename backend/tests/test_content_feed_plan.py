@@ -208,7 +208,7 @@ def test_a_release_opens_the_feed_turn_with_its_ref(monkeypatch, engine):
 
 def test_the_read_step_is_stored_on_the_transcript():
     """A reopened thread draws the same card: the recorder keeps the digest."""
-    from agents.content.persistence import ConversationRecorder
+    from agents.core.persistence import ConversationRecorder
 
     appended: list = []
     recorder = ConversationRecorder.__new__(ConversationRecorder)
@@ -235,7 +235,7 @@ def test_the_read_step_is_stored_on_the_transcript():
 def test_the_writer_of_a_feed_day_gets_the_story_the_plan_read(channel):
     """The draft runs days later in its own session and cannot open what the
     plan read; until 2026-11-24 it got only the topic and guessed the story."""
-    from agents.content.channels import resolve
+    from agents.brand.channels import resolve
     from agents.content.prompts import build_post_revise_prompt, build_post_user_prompt
     from agents.content.schema import ContentBrandContext, Day
 

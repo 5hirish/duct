@@ -458,7 +458,7 @@ publishing are Content Studio's: say so in one line when the draft is up, and \
 never say a post was published or scheduled."""
 
 # The channels a post draft on the board may be for: the ones Content writes
-# as words alone (agents/content/channels.py, ``text_first``).
+# as words alone (agents/brand/channels.py, ``text_first``).
 POST_CHANNELS = ("linkedin", "twitter")
 
 BOUNDARIES = """\
@@ -474,7 +474,7 @@ def _post_section(skills: tuple[str, ...]) -> str:
     Content's own guides so a limit changes in one place."""
     if POST_WRITER in skills:
         return ""
-    from agents.content.platform_guides import render_channel_guides
+    from agents.brand.platform_guides import render_channel_guides
 
     return f"{POST_WITHOUT_A_WRITER}\n\n{render_channel_guides(list(POST_CHANNELS))}"
 

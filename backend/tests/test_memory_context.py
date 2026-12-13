@@ -287,7 +287,7 @@ def test_the_recorder_credits_the_memories_a_finished_reply_cites(monkeypatch):
     import asyncio
     from contextlib import nullcontext
 
-    import agents.content.persistence as persistence
+    import agents.core.persistence as persistence
     import service.memory as memory
 
     touched: list[dict] = []

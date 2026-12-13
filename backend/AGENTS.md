@@ -471,7 +471,7 @@ Each is a one-line rule; the module named carries the detail.
   own calls are stored with the Spawn call they belong to (`parent_id`), so a
   reopened thread draws them under it, and a helper whose model declines says
   so to the lead as its result (`agents/core/refusal.py`).
-- **Run status** has one writer, the recorder (`agents/content/persistence.py`);
+- **Run status** has one writer, the recorder (`agents/core/persistence.py`);
   never set it from a runner.
 - **Configuration names are shared across processes.** `POSTHOG_API_KEY` is
   read here and by the desktop sidecar; `GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET`
@@ -489,12 +489,19 @@ agents/
 │                errors, and the memory/artifact/connector/web/MCP tool binders
 ├── insights/  — paid ads and organic growth briefs; v1/ is the deepagents runner
 ├── audit/     — the SEO audit; v1/ is the create_agent-rung runner
-├── content/   — Content Studio: plans, posts, images, video, publishing; v1/ runner
+├── content/   — Content Studio: plans, posts, slides, scoring, publishing; v1/ runner
 ├── editor/    — Editor Studio: the cut list for a recording and its publishing kit;
 │                one structured call each, no loop, every cut held to its words
 ├── skills/    — the jobs the canvas agent loads: library/<name>/SKILL.md
-└── tools/     — the staged-execution tools (propose, inspect, roll back)
+├── brand/     — what a project says about how it shows up: channels, guides, voice
+└── tools/     — tools any agent may mount: pictures and clips, TikTok search,
+                 staged execution
 ```
+
+`core/`, `brand/` and `tools/` never import an agent
+(`tests/test_harness_boundaries.py`). A shared tool that has to know where its
+result goes takes a small port the agent fills in, as `tools/media.py` does
+with `MediaHome`.
 
 Every module in `content/` and `insights/` opens with a docstring saying what
 it owns; read it before changing that module.

@@ -25,8 +25,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 
-from agents.content.channels import OFFERED, Platform, brand_platforms
-from agents.content.platform_guides import MEDIA_KINDS
+from agents.brand.channels import OFFERED, Platform, brand_platforms
+from agents.brand.platform_guides import MEDIA_KINDS
 
 CHANNELS_KEY = "channels"
 PRIMARY_KEY = "primary_publisher"

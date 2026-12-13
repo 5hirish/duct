@@ -32,7 +32,6 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from io import BytesIO
 from typing import Any
 from uuid import UUID
 
@@ -43,18 +42,18 @@ from agents.content.schema import ContentSession
 from agents.content.tools import (
     _attach_image_to_slide,
     _build_post_payload,
-    _downscale_for_vision,
-    _image_block,
     _open_db,
     _post_lock,
     _require_item,
     _require_post,
     _require_slide,
 )
-from agents.content.video import VIDEO_POST_TYPE, cut_of, mp4_facts
+from agents.content.video import VIDEO_POST_TYPE, cut_of
 from agents.core.device import DeviceCode, EmitFn, fetch_file
 from agents.core.lc import bind_tool_lc
 from agents.core.telemetry import tool_span
+from agents.tools.media_files import is_mp4, mp4_facts, redraw_picture
+from agents.tools.results import downscale_for_vision, image_block
 from models.content import ContentAsset
 
 logger = logging.getLogger(__name__)
@@ -63,10 +62,7 @@ IMPORT_TOOL = "import_from_folder"
 
 MAX_PICTURE_BYTES = 20 * 1024 * 1024
 MAX_CLIP_BYTES = 100 * 1024 * 1024
-# The long edge a picture is kept at: twice a slide's, so it can be cropped.
-MAX_PICTURE_EDGE = 4096
 _CLIP_NAMES = (".mp4", ".m4v", ".mov")
-_PICTURE_FORMATS = ("PNG", "JPEG", "WEBP")
 
 DESCRIPTION = (
     "Bring one picture (PNG, JPEG, WebP, up to 20 MB) or one clip (MP4, up to 100 MB) from "
@@ -95,37 +91,6 @@ class ImportArgs(BaseModel):
 
 def _error(message: str) -> str:
     return json.dumps({"status": "error", "message": message})
-
-
-def is_mp4(data: bytes) -> bool:
-    """An MP4 says so in its first box, whatever its name claims. A QuickTime
-    file has the same box and another brand."""
-    return len(data) >= 12 and data[4:8] == b"ftyp" and data[8:12] != b"qt  "
-
-
-def redraw_picture(data: bytes) -> tuple[bytes, str] | None:
-    """The picture drawn again: upright, at most ``MAX_PICTURE_EDGE`` long, and
-    without what the camera wrote into it. None when it is not a picture Duct
-    takes."""
-    from PIL import Image, ImageOps
-
-    try:
-        with Image.open(BytesIO(data), formats=_PICTURE_FORMATS) as opened:
-            image = ImageOps.exif_transpose(opened)
-            image.thumbnail((MAX_PICTURE_EDGE, MAX_PICTURE_EDGE))
-            clear = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
-            # A new image carries pixels and nothing else.
-            drawn = image.convert("RGBA" if clear else "RGB")
-            drawn.info = {}
-            out = BytesIO()
-            if clear:
-                drawn.save(out, format="PNG")
-                return out.getvalue(), "image/png"
-            drawn.save(out, format="JPEG", quality=92)
-            return out.getvalue(), "image/jpeg"
-    except Exception:  # noqa: BLE001 — Pillow raises many kinds for a bad file
-        logger.info("content: an imported file was not a picture", exc_info=True)
-        return None
 
 
 def _keep(db: Any, project_id: UUID, data: bytes, mime: str, *, name: str, post_id: UUID | None, params: dict) -> ContentAsset:
@@ -198,7 +163,7 @@ async def _import_picture(
     text = json.dumps(answer)
     if not vision:
         return text
-    return [_image_block(*await asyncio.to_thread(_downscale_for_vision, data, mime)), {"type": "text", "text": text}]
+    return [image_block(*await asyncio.to_thread(downscale_for_vision, data, mime)), {"type": "text", "text": text}]
 
 
 async def _import_clip(project_id: UUID, session: ContentSession, emit: EmitFn, data: bytes, name: str) -> str:
@@ -245,4 +210,4 @@ def build_folder_import_tool_lc(
     return bind_tool_lc(import_from_folder, name=IMPORT_TOOL, description=DESCRIPTION, args_schema=ImportArgs)
 
 
-__all__ = ["IMPORT_TOOL", "build_folder_import_tool_lc", "import_file", "is_mp4", "redraw_picture"]
+__all__ = ["IMPORT_TOOL", "build_folder_import_tool_lc", "import_file"]

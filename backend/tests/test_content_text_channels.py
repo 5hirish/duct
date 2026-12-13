@@ -1,7 +1,7 @@
 """X and LinkedIn as text-first channels (issue #269).
 
 One post row serves every platform; what differs is the channel's rules
-(agents/content/channels.RULES). These tests hold the three places that read
+(agents/brand/channels.RULES). These tests hold the three places that read
 them to the same answer: the agent's writer, the two publish paths, and the
 pre-publish review. PostBridge runs for real against a faked transport, so the
 request that would have gone over the wire is what gets asserted.
@@ -23,7 +23,7 @@ import agents.content.tools as content_tools
 import routes.content as content_routes
 import service.auth as auth_service
 from agents.content.assessment import compute_sanity
-from agents.content.channels import brand_platforms
+from agents.brand.channels import brand_platforms
 from agents.content.performance import rank_types
 from agents.content.publishing import PUBLISHED_VIA_DUCT, publish_blockers
 from agents.content.schema import SanityCheckId, TEXT_POST_TYPE
@@ -385,7 +385,7 @@ def test_the_apps_draft_channels_are_the_backends_playbooks():
     import re
     from pathlib import Path
 
-    from agents.content.channels import PLAYBOOKS, TEXT_PLAYBOOKS, Platform
+    from agents.brand.channels import PLAYBOOKS, TEXT_PLAYBOOKS, Platform
 
     source = (Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "contentEnums.js").read_text()
     block = source[source.index("export const DRAFT_CHANNELS"):]
