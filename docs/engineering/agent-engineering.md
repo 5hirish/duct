@@ -1,6 +1,6 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-13
 
 Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 71 rules,
 each naming its primitive and its enforcing test, plus 13 ranked gaps, five
