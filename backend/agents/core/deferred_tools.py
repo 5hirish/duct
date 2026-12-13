@@ -64,7 +64,23 @@ def _tool_name(tool: Any) -> str:
     return str(getattr(tool, "name", "") or "")
 
 
-def loaded_sets(messages: Any, members: dict[str, tuple[str, ...]]) -> set[str]:
+def _expand(asked: Any, companions: dict[str, tuple[str, ...]] | None) -> list[str]:
+    """``asked`` and the sets each brings with it, in order, each once.
+    A skill names its companions (``agents/skills``: ``report`` brings
+    ``ui-ux``, ``readability`` and ``accessibility``); every other set has none."""
+    out: list[str] = []
+    todo = [str(a).strip().lower() for a in ((asked,) if isinstance(asked, str) else asked or ())]
+    while todo:
+        name = todo.pop(0)
+        if name not in out:
+            out.append(name)
+            todo.extend((companions or {}).get(name, ()))
+    return out
+
+
+def loaded_sets(
+    messages: Any, members: dict[str, tuple[str, ...]], companions: dict[str, tuple[str, ...]] | None = None
+) -> set[str]:
     """Which of ``members``' sets a thread has loaded, from its own messages.
 
     ``members`` maps a set's name to its tools' names. A set counts as loaded
@@ -80,16 +96,13 @@ def loaded_sets(messages: Any, members: dict[str, tuple[str, ...]]) -> set[str]:
         for call in getattr(message, "tool_calls", None) or ():
             name = str(call.get("name") or "")
             if name == LOAD_TOOLS:
-                asked = (call.get("args") or {}).get(LOAD_TOOLS_ARG) or ()
-                if isinstance(asked, str):
-                    asked = (asked,)
-                loaded.update(str(a).strip().lower() for a in asked)
+                loaded.update(_expand((call.get("args") or {}).get(LOAD_TOOLS_ARG), companions))
             elif name in by_tool:
                 loaded.add(by_tool[name])
     return loaded & set(members)
 
 
-def _in_view(messages: Any) -> set[str]:
+def _in_view(messages: Any, companions: dict[str, tuple[str, ...]] | None = None) -> set[str]:
     """The sets whose rules are still in the thread: asked for by a LoadTools
     call whose answer is there too. A compaction that dropped either leaves
     the set out, so asking again brings the rules back."""
@@ -98,20 +111,20 @@ def _in_view(messages: Any) -> set[str]:
         call for message in messages or () for call in getattr(message, "tool_calls", None) or ()
         if call.get("name") == LOAD_TOOLS and call.get("id") in answered
     ]
-    sets = [(call.get("args") or {}).get(LOAD_TOOLS_ARG) or () for call in asked]
-    return {str(s).strip().lower() for one in sets for s in ((one,) if isinstance(one, str) else one)}
+    return {name for call in asked for name in _expand((call.get("args") or {}).get(LOAD_TOOLS_ARG), companions)}
 
 
 class _DeferredTools(AgentMiddleware):
     """Hides each deferred set's tools from the model until the thread loads it."""
 
-    def __init__(self, members: dict[str, tuple[str, ...]]) -> None:
+    def __init__(self, members: dict[str, tuple[str, ...]], companions: dict[str, tuple[str, ...]] | None = None) -> None:
         super().__init__()
         self._members = members
+        self._companions = companions
 
     def _visible(self, request: Any) -> Any:
         try:
-            loaded = loaded_sets(request.messages, self._members)
+            loaded = loaded_sets(request.messages, self._members, self._companions)
             hidden = {
                 tool for name, tools in self._members.items() if name not in loaded for tool in tools
             } - {tool for name in loaded for tool in self._members[name]}
@@ -131,20 +144,33 @@ class _DeferredTools(AgentMiddleware):
 
 
 def deferred_tools(
-    sets: dict[str, tuple[list[Any], str]], *, log_prefix: str = "agent"
+    sets: dict[str, tuple[list[Any], str]],
+    *,
+    log_prefix: str = "agent",
+    words_only: tuple[str, ...] = (),
+    companions: dict[str, tuple[str, ...]] | None = None,
 ) -> tuple[list[Any], list[Any]]:
     """``(tools, middleware)`` for a session that defers ``sets``.
 
     ``sets`` maps a set's name to its tool objects and the guidance LoadTools
-    returns for it. A set with no tools is dropped; with none left both lists
-    are empty, so a session with nothing to defer mounts nothing. The caller
-    still passes every tool to the graph: this adds LoadTools and the
-    middleware that hides the rest until asked.
+    returns for it. A set with no tools is dropped, unless it is named in
+    ``words_only``: a skill whose tools are already mounted, which loads its
+    words and hides nothing. With none left both lists are empty, so a
+    session with nothing to defer mounts nothing. The caller still passes
+    every tool to the graph: this adds LoadTools and the middleware that
+    hides the rest until asked.
+
+    ``companions`` maps a set to the sets that load with it, in the same call:
+    asking for one loads them all, and the thread counts them all as loaded.
     """
-    live = {name: (tools, guidance) for name, (tools, guidance) in sets.items() if tools}
+    live = {
+        name: (tools, guidance) for name, (tools, guidance) in sets.items() if tools or (name in words_only and guidance)
+    }
     if not live:
         return [], []
     members = {name: tuple(_tool_name(t) for t in tools) for name, (tools, _g) in live.items()}
+    # Only companions that are live here: a skill this chat lacks is not loaded with another.
+    joined = {name: tuple(c for c in (companions or {}).get(name, ()) if c in live) for name in live}
 
     # The names there are, in the schema, so none is made up; one that is made
     # up anyway is still answered, below, not refused.
@@ -160,20 +186,26 @@ def deferred_tools(
         with tool_span(tool_name=LOAD_TOOLS, agent_name=log_prefix):
             asked = [str(s).strip().lower() for s in sets or ()]
             unknown = [s for s in asked if s not in live]
-            known = [s for s in dict.fromkeys(asked) if s in live]
-            if not known:
+            named = [s for s in dict.fromkeys(asked) if s in live]
+            if not named:
                 return json.dumps({"status": "unknown_set", "asked": asked, "available": list(live)})
+            known = _expand(named, joined)
+            brought = [s for s in known if s not in named]
+            label = ", ".join(named) + (f", with {', '.join(brought)}" if brought else "")
+            callable_now = [t for s in known for t in members[s]]
             parts = [
-                f"Loaded: {', '.join(known)}. Yours to call now, in this same turn: "
-                f"{', '.join(t for s in known for t in members[s])}. Loading is not "
+                f"Loaded: {label}. Yours to call now, in this same turn: "
+                f"{', '.join(callable_now)}. Loading is not "
                 "news for the person: if the request needs one of these, call it "
                 "before you reply, never end the turn saying you will."
+                if callable_now
+                else f"Loaded: {label}. Its tools are already yours; work by it now, in this same turn."
             ]
             if unknown:
                 parts.append(f"No such set: {', '.join(unknown)}. Available: {', '.join(live)}.")
             # Rules already above are pointed at, not said twice: two copies
             # cost twice for the rest of the chat and read as two sets of rules.
-            above = _in_view(messages)
+            above = _in_view(messages, joined)
             if again := [s for s in known if s in above]:
                 parts.append(f"The rules for {', '.join(again)} are above, from when you loaded it: they still hold.")
             parts += [live[s][1] for s in known if live[s][1] and s not in above]
@@ -190,7 +222,7 @@ def deferred_tools(
         ),
         args_schema=LoadToolsArgs,
     )
-    return [tool], [_DeferredTools(members)]
+    return [tool], [_DeferredTools(members, joined)]
 
 
 __all__ = ["LOAD_TOOLS", "LOAD_TOOLS_ARG", "deferred_tools", "loaded_sets"]

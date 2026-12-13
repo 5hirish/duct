@@ -5,7 +5,7 @@
 // here, a phrase started twice, a habit word, a goodbye said before the last
 // point. The cut list below is derived from the marks in the take, so the
 // words a cut names are always the words at its place, which is the rule the
-// backend holds a real list to (agents/editor/cuts.py).
+// backend holds a real list to (agents/tools/video/cuts.py).
 //
 // Used by the /preview scenes and by scripts/shots/routes/editor.mjs (the
 // mock backend's answers). Nothing here is real.

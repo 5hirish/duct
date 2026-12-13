@@ -6,7 +6,7 @@ back, so what goes in is what every later reader pays for.
 
 from __future__ import annotations
 
-from agents.content.persistence import _IMAGE_BYTES_PLACEHOLDER, _MAX_TOOL_PAYLOAD, _jsonable
+from agents.core.persistence import _IMAGE_BYTES_PLACEHOLDER, _MAX_TOOL_PAYLOAD, _jsonable
 
 
 def test_an_images_bytes_never_enter_the_transcript():

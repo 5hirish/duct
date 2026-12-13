@@ -225,8 +225,10 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     directory. Search is literal text, never a regex. `glob` adds each file's
     size and date only when asked (`stat`): a page listing recordings asks, an
     agent's search does not. A picture or a clip leaves in pieces (`bytes`:
-    512 KB each, nothing over 200 MB); a shell without that op answers
-    `failed`, so a new op needs a release before the backend can count on it.
+    512 KB each, nothing over 200 MB) and one Duct made arrives the same way
+    (`save`: media files only, a free name, later pieces only onto the file
+    Duct began); a shell without an op answers `failed`, so a new op needs a
+    release before the backend can count on it.
 - **Editor Studio's render helper** (`src-tauri/src/editor/`,
   `capabilities.editorStudio`, #599) is the one place the shell starts a
   program for a web page: `editor_status`, `editor_start`, `editor_job`,
@@ -240,8 +242,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
     `npm --prefix engine run build`) and then the ffmpeg on the machine.
     How they are built: `engine/ffmpeg/README.md`.
-  - **The folder is a grant id, the job is one of seven names** (`probe`,
-    `thumbnail`, `audio`, `transcribe`, `cut`, `render`, `upload`), and
+  - **The folder is a grant id, the job is one of eight names** (`probe`,
+    `thumbnail`, `stills`, `audio`, `transcribe`, `cut`, `render`, `upload`), and
     everything else is a JSON plan on the helper's stdin, never an argument.
     The helper checks the plan ([`engine/AGENTS.md`](../engine/AGENTS.md));
     the shell reads one, an upload's, and only for the host. `transcribe`
@@ -251,7 +253,7 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears
     the rest; the proxy and certificate names stay, for its network calls.
   - **Two jobs at a time, and a glance beside them.** A render uses every
-    core, so a third job answers `busy`. `thumbnail` is counted on its own, one
+    core, so a third job answers `busy`. `thumbnail` and `stills` are counted on their own, one
     at a time: opening a page starts it, and it must never be why a render a
     person clicked will not start.
   - **A job can always be stopped.** The helper leads its own process group;

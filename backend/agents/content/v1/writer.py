@@ -37,7 +37,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from agents.content import channels
+from agents.brand import channels
 from agents.content.events import ContentEvent
 from agents.content.prompts import build_post_brief
 from agents.content.schema import ContentSession, Day, make_session

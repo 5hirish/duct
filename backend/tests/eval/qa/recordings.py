@@ -17,8 +17,8 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from agents.editor.schema import CutLevel
-from agents.editor.transcript import Word, removed_indices
+from agents.tools.video.cut_list import CutLevel
+from agents.tools.video.words import Word, removed_indices
 from tests.eval.qa.files import FOLDER
 
 # A stretch is gone when this much of it is, and kept while no more than the
@@ -67,7 +67,7 @@ def score(stretches: list[Stretch], cuts: list[dict]) -> list[tuple[bool, Stretc
 
 
 async def run(name: str, level: CutLevel, llm: Any) -> tuple[list[tuple[bool, Stretch, float]], dict]:
-    from agents.editor.cuts import propose
+    from agents.tools.video.cuts import propose
 
     words, stretches = load(name)
     cut = await propose(llm, words, level)

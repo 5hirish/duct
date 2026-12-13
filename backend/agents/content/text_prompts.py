@@ -23,7 +23,7 @@ and the publish path enforce, so the prose and the check cannot disagree.
 
 from __future__ import annotations
 
-from agents.content.channels import Playbook, RULES, Platform
+from agents.brand.channels import Playbook, RULES, Platform
 from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT, TRUE_CRAFT
 
 _X = RULES[Platform.TWITTER]

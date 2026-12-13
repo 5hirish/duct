@@ -81,7 +81,7 @@ class PostAlreadyOut(Exception):
 @dataclass(frozen=True)
 class SocialAccount:
     """One account the person connected at their scheduler. ``platform`` is
-    Duct's channel id (``agents.content.channels.Platform``), never the
+    Duct's channel id (``agents.brand.channels.Platform``), never the
     vendor's spelling."""
 
     id: str

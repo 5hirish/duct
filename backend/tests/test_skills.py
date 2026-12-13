@@ -22,7 +22,7 @@ from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
 from agents.skills import (
-    CONTENT_PLANNER, POST_WRITER, PUBLISHER_DUCT, VISUALS, builtin_skills, load_skill, skill_guidance, skills_index,
+    CONTENT_PLANNER, POST_WRITER, PUBLISHER_DUCT, VIDEO_EDITOR, VISUALS, builtin_skills, load_skill, skill_guidance, skills_index,
 )
 from models.auth import User
 from models.content import AgentConversation, ContentPlan
@@ -54,9 +54,9 @@ def test_a_skill_is_short():
     long ones measure no better than none (docs/engineering/agent-engineering.md)."""
     from agents.content.prompts import planning_rules, post_rules, visual_rules
 
-    rules = {CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False)}
+    rules = {CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False), VIDEO_EDITOR: ""}
     for name, skill in builtin_skills().items():
-        assert len(skill_guidance(skill, rules[name])) / 4 < 5_000
+        assert len(skill_guidance(skill, rules.get(name, ""))) / 4 < 5_000
 
 
 def test_a_skill_with_a_hole_in_it_says_which(tmp_path):
@@ -88,6 +88,22 @@ def test_only_the_canvas_agent_is_told_of_its_skills():
     assert "## Skills" not in build_insights_system_prompt(sized=True, canvas=True)
     assert build_insights_system_prompt(sized=True, skills=(CONTENT_PLANNER,)) == build_insights_system_prompt(sized=True)
     assert build_insights_system_prompt(canvas=True, skills=(CONTENT_PLANNER,)) == build_insights_system_prompt()
+
+
+def test_a_type_of_artifact_brings_the_craft_and_the_craft_is_not_a_job():
+    """The craft skills come with report, dashboard, document and app in one
+    load, and stay out of the prompt's list: none is ever the job itself."""
+    from agents.skills import with_companions
+
+    shelf = builtin_skills()
+    craft = {name for name, skill in shelf.items() if not skill.listed}
+    assert craft == {"ui-ux", "readability", "accessibility"}
+    for kind in ("report", "dashboard", "document", "app"):
+        assert set(with_companions([kind])) == {kind, *craft}, kind
+    index = skills_index(tuple(shelf))
+    assert all(f"`{name}`" not in index for name in craft) and "`report`" in index
+    # Every companion named is a skill there is.
+    assert all(c in shelf for skill in shelf.values() for c in skill.loads)
 
 
 # -- the planner at work -----------------------------------------------------

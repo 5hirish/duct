@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from agents.editor.schema import CutLevel, CutReason
+from agents.tools.video.cut_list import CutLevel, CutReason
 from models.editor import EditorStatus, PublishState
 from routes.editor import _CONFLICTS
 

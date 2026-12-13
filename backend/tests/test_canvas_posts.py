@@ -232,7 +232,7 @@ def test_the_skill_replaces_the_post_written_as_a_brief():
 def test_an_article_can_be_drafted():
     """A blog draft raised while its prompt was built: the channel has no
     playbook, and the prompt looked one up (2026-12-11)."""
-    from agents.content.channels import resolve
+    from agents.brand.channels import resolve
     from agents.content.prompts import build_orchestrator_system_prompt
 
     prompt = build_orchestrator_system_prompt(None, "draft_post", channel=resolve("blog"))

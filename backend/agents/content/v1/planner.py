@@ -44,7 +44,7 @@ from agents.content.v1.runner import (
     _restore_proposal,
     _safely,
 )
-from agents.content.voice_rules import render_voice_stanza
+from agents.brand.voice_rules import render_voice_stanza
 from agents.core.lc import bind_tool_lc
 from agents.models import ModelName, Provider
 from utils.dates import utcnow
@@ -162,7 +162,7 @@ def _accepted_plan(conversation_id: UUID, project_id: UUID) -> dict | None:
     draws one, or None. From the record of their click, so it needs no store."""
     from sqlmodel import Session
 
-    from agents.content.persistence import plan_decisions_since
+    from agents.core.persistence import plan_decisions_since
     from db.session import get_engine
     from models.content import ContentPlan
 

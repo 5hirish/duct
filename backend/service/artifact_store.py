@@ -29,6 +29,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import posixpath
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -575,8 +576,9 @@ def store_designed_report(
     """Store a report the agent designed (``agents/artifacts/runtime.py``):
     a new group at v1, or the next version of ``head``'s group.
 
-    ``built`` is ``build_report``'s output, already validated. The run is the
-    row's ``structured_json`` as any run's is; the layout and schema ride in
+    ``built`` is ``build_report``'s, ``build_page_report``'s or ``build_app_report``'s output,
+    already validated. The run is the row's ``structured_json`` as any run's
+    is; the layout (or the page and its manifest) and the schema ride in
     ``meta`` because no build of the app carries them (``StoredArtifactRun``).
     """
     from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID, RUNTIME_KIND, RUNTIME_VERSION
@@ -610,6 +612,8 @@ def store_designed_report(
             "layout": built["layout"],
             "schema": built["schema"],
             "sections": built.get("sections") or [],
+            **({"page": built["page"], "manifest": built["manifest"]} if built.get("page") else {}),
+            **({"app": built["app"], "manifest": built["manifest"]} if built.get("app") else {}),
             "date_from": str(window.get("from") or ""),
             "date_to": str(window.get("to") or ""),
             "adjusted": [str(a) for a in built.get("adjusted") or []],
@@ -691,6 +695,70 @@ def restore_version(db, snapshot: Artifact, *, user_id: UUID | None = None) -> A
     )
 
 
+# ---------------------------------------------------------------------------
+# Files on the canvas's board
+# ---------------------------------------------------------------------------
+
+#: A file shown as itself on the board: one the person attached to a canvas
+#: chat, or a data file or picture the agent wrote (agents/insights/scratch_pages.py).
+FILE_KIND = "file"
+#: Who put it there, in ``meta.source``.
+FILE_ATTACHED, FILE_WRITTEN = "attached", "written"
+#: The composer refuses more than 8 MB (app/src/lib/attachments.js); this is
+#: the backstop for a file written by the agent.
+FILE_MAX_BYTES = 10 * 1024 * 1024
+
+
+def store_file(
+    *,
+    project_id: UUID,
+    user_id: UUID | None,
+    conversation_id: UUID,
+    agent_type: str,
+    name: str,
+    content_type: str,
+    data: bytes,
+    source: str,
+) -> Artifact | None:
+    """Keep one file for the board, as it is, or None when there is nothing new.
+
+    The same name in the same conversation is the next version of one frame,
+    so a CSV the agent rewrites redraws in place; the same bytes again store
+    nothing. Bytes go to private storage and are served only through the
+    membership-checked ``/api/user/artifacts/{id}/content`` like any version.
+    No summary or finding pass: the file is the person's or the agent's own
+    words already, and the transcript carries it.
+    """
+    name = posixpath.basename(str(name or "").strip()) or "file"
+    if not data or len(data) > FILE_MAX_BYTES:
+        return None
+    checksum = hashlib.sha256(data).hexdigest()
+    with next(db_session()) as db:
+        heads = latest_versions([
+            row for row in artifacts_for_conversation(db, conversation_id)
+            if row.kind == FILE_KIND and (row.meta or {}).get("name") == name
+        ])
+    head = heads[0] if heads else None
+    if head is not None and head.checksum == checksum:
+        return None
+    version = head.version + 1 if head else 1
+    return persist_artifact_version(
+        project_id=project_id,
+        user_id=user_id,
+        agent_type=agent_type,
+        kind=FILE_KIND,
+        content_type=content_type or "application/octet-stream",
+        title=name,
+        filename=name,
+        group_id=head.group_id if head else uuid4(),
+        version=version,
+        conversation_id=conversation_id,
+        data=data,
+        meta={"name": name, "source": source, "label": "Initial version" if version == 1 else f"Version {version}"},
+        activity_source="user" if source == FILE_ATTACHED else "agent",
+    )
+
+
 def load_report_as_versioned(artifact: Artifact) -> VersionedReport:
     """Rehydrate a stored report artifact into the session's in-RAM shape."""
     report = AuditReport.model_validate(artifact.structured_json)
@@ -707,8 +775,13 @@ def load_report_as_versioned(artifact: Artifact) -> VersionedReport:
 
 
 def delete_artifact_group(db, group_id: UUID) -> int:
-    """Delete every version of an artifact group (rows + best-effort objects)."""
+    """Delete every version of an artifact group (rows + best-effort objects),
+    and whatever an app kept (``service/app_host/store.py``)."""
+    from service.app_host.store import delete_app_data
+
     rows = list(db.execute(select(Artifact).where(Artifact.group_id == group_id)).scalars())
+    for project_id in {row.project_id for row in rows}:
+        delete_app_data(db, project_id, group_id)
     for row in rows:
         delete_private(row.storage_key)
         db.delete(row)

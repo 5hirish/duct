@@ -14,6 +14,12 @@ saying files are not on the board did not stop it.
 Left where they are: a file in a folder the person attached (it is on their
 computer, which is where it was meant to go), a file with no heading (notes),
 one written before the turn's wrapped page (its draft), and a copy of it.
+
+A table or a picture the agent writes (``FILE_TYPES``: a CSV to download, an
+SVG chart) is something the person can use as it is, so on the canvas it goes
+on the board as itself, as a file (``service/artifact_store.store_file``),
+not a brief. A ``.txt`` is not one of them: like a Markdown file with no
+heading, it is nearly always the agent's own notes.
 """
 
 from __future__ import annotations
@@ -29,6 +35,13 @@ _WRITE, _EDIT = "write_file", "edit_file"
 _PAGE_SUFFIXES = (".md", ".markdown", ".html", ".htm")
 #: Shorter than this is a title and a line, not something to keep.
 PAGE_MIN_CHARS = 120
+#: Files shown on the canvas's board as themselves, by suffix.
+FILE_TYPES = {
+    ".csv": "text/csv",
+    ".tsv": "text/tab-separated-values",
+    ".json": "application/json",
+    ".svg": "image/svg+xml",
+}
 
 
 def _path(args: Mapping[str, Any]) -> str:
@@ -57,15 +70,22 @@ class ScratchPages:
         self._waiting: dict[str, str] = {}  # path -> what the write carried
         self._shown: dict[str, str] = {}    # path -> the text last published
         self._titles: set[str] = set()      # what the turn wrapped itself
+        self._files: dict[str, str] = {}    # path -> what a write of a FILE_TYPES file carried
 
     def saw(self, tool: str, args: Any) -> None:
         """Every tool call the lead agent makes."""
         if tool not in (_WRITE, _EDIT) or not isinstance(args, Mapping):
             return
         path = _path(args)
-        if path.startswith(FOLDERS_ROOT) or not path.lower().endswith(_PAGE_SUFFIXES):
+        if path.startswith(FOLDERS_ROOT):
             return
         written = str(args.get("content") or "") if tool == _WRITE else ""
+        if posixpath.splitext(path.lower())[1] in FILE_TYPES:
+            self._files.pop(path, None)
+            self._files[path] = written
+            return
+        if not path.lower().endswith(_PAGE_SUFFIXES):
+            return
         self._waiting.pop(path, None)  # rewritten: it goes to the back of the line
         self._waiting[path] = written
 
@@ -77,7 +97,7 @@ class ScratchPages:
 
     @property
     def waiting(self) -> bool:
-        return bool(self._waiting)
+        return bool(self._waiting or self._files)
 
     def take(self, files: Mapping[str, Any] | None) -> list[str]:
         """The pages to publish, oldest first, as the files stand now."""
@@ -91,3 +111,16 @@ class ScratchPages:
         self._waiting.clear()
         self._titles.clear()
         return pages
+
+    def take_files(self, files: Mapping[str, Any] | None) -> list[tuple[str, str, str]]:
+        """The files to show as themselves, oldest first, as ``(path,
+        content type, text)``: each as it stands now, and only when it changed
+        since it was last shown."""
+        out: list[tuple[str, str, str]] = []
+        for path, written in self._files.items():
+            text = _content((files or {}).get(path)) or written
+            if text.strip() and self._shown.get(path) != text:
+                self._shown[path] = text
+                out.append((path, FILE_TYPES[posixpath.splitext(path.lower())[1]], text))
+        self._files.clear()
+        return out

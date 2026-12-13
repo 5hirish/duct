@@ -27,10 +27,10 @@ from sqlmodel import Session
 
 import routes.editor as editor_routes
 import service.auth as auth_service
-from agents.editor import cuts as cut_list
-from agents.editor.kit import tidy
-from agents.editor.schema import CutLevel, CutProposal, Kit, ProposedChapter, ProposedCut
-from agents.editor.transcript import kept_text, norm, numbered
+from agents.tools.video import cuts as cut_list
+from agents.editor.kit import Kit, tidy
+from agents.tools.video.cut_list import CutLevel, CutProposal, ProposedChapter, ProposedCut
+from agents.tools.video.words import kept_text, norm, numbered
 from agents.models import Provider
 from db.session import get_session as get_session_dep
 from models.activity import ActivityLog

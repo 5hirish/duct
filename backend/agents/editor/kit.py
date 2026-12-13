@@ -11,9 +11,19 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from agents.editor.schema import Kit
+from pydantic import BaseModel, ConfigDict, Field
 
 logger = logging.getLogger(__name__)
+
+class Kit(BaseModel):
+    """What goes beside the video when it is published."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    titles: list[str] = Field(default_factory=list, description="Three titles, the strongest first")
+    description: str = Field(default="", description="Two or three short paragraphs, no chapter list, no hashtags")
+    tags: list[str] = Field(default_factory=list, description="Up to eight search phrases")
+
 
 # What the model reads of the video. A title and a description come from the
 # argument of the talk, which the first and last stretches carry; a

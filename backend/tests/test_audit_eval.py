@@ -153,6 +153,6 @@ def test_audit_report_passes_rubric():
         f"{[e.get('event') for e in events]}"
     )
 
-    scorecard = evaluate(audit_report_rubric(), render_audit_artifact(report))
+    scorecard = evaluate(audit_report_rubric(), render_audit_artifact(report), agent_model=getattr(model, "value", str(model)))
     _emit_scorecard(scorecard, label)
     assert_scorecard(scorecard)

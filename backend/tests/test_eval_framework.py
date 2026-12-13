@@ -288,3 +288,85 @@ def test_a_judge_that_answers_in_prose_is_asked_again_then_reported(monkeypatch)
     monkeypatch.setattr(judge_mod, "text_judge_model", judge_replying(None, None, None))
     with pytest.raises(NoVerdict):
         _evaluate_text(audit_report_rubric(), JudgeArtifact(title="t", body="b"))
+
+
+# -- judge hygiene: who judges whom --------------------------------------------
+
+
+@pytest.mark.parametrize("model, maker", [
+    ("claude-sonnet-5-5", "anthropic"),
+    ("anthropic/claude-sonnet-5", "anthropic"),  # through OpenRouter, still Claude
+    ("gemini-3.8-flash", "google"),
+    ("z-ai/glm-5.3-flash", "z-ai"),
+    ("deepseek/deepseek-v4-flash", "deepseek"),  # same host as GLM, another family
+    ("gpt-6.1-sol", "openai"),
+])
+def test_a_family_is_who_made_the_model_not_who_serves_it(model, maker):
+    from tests.eval.client import family, same_family
+
+    assert family(model) == maker
+    assert not same_family(["deepseek/deepseek-v4-flash"], "z-ai/glm-5.3-flash")
+    assert same_family(["anthropic/claude-sonnet-5"], "claude-haiku-5-5")
+
+
+def test_the_text_judge_leaves_the_agents_family_when_another_has_a_key(monkeypatch):
+    from tests.eval import client
+
+    monkeypatch.delenv("DUCT_JUDGE_PROVIDER", raising=False)
+    monkeypatch.delenv("DUCT_JUDGE_MODEL", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setattr(client, "_key_for", lambda p: "k" if p == "anthropic" else "")
+
+    # DeepSeek is not GLM's family: the configured judge stays.
+    assert client.choose_text_judge("deepseek/deepseek-v4-flash").model == client.DEFAULT_TEXT_JUDGE_MODEL
+    # A GLM agent is judged by the first other family with a key, and no note.
+    moved = client.choose_text_judge("z-ai/glm-5.3-flash")
+    assert client.family(moved.model) == "anthropic" and moved.note == ""
+    # With no other key it stays, and says so.
+    monkeypatch.setattr(client, "_key_for", lambda p: "")
+    assert "its own family" in client.choose_text_judge("z-ai/glm-5.3-flash").note
+    # Named on purpose, it is used as asked, and says so.
+    monkeypatch.setenv("DUCT_JUDGE_MODEL", client.DEFAULT_TEXT_JUDGE_MODEL)
+    asked = client.choose_text_judge("z-ai/glm-5.3-flash")
+    assert asked.model == client.DEFAULT_TEXT_JUDGE_MODEL and "DUCT_JUDGE_MODEL" in asked.note
+
+
+def test_a_scorecard_says_who_judged_and_when_it_was_the_agents_own_family(monkeypatch):
+    from tests.eval import judge as judge_mod
+    from tests.eval.client import TextJudge
+    from tests.eval.judge import JudgeArtifact, _evaluate_text
+    from tests.eval.rubrics.audit_report import audit_report_rubric
+
+    good = {"dimensions": [{"key": "evidence_grounding", "score": 4, "rationale": "r"}], "markers": [], "summary": "ok"}
+    runnable = SimpleNamespace(invoke=lambda _messages: good)
+    monkeypatch.setattr(judge_mod, "text_judge_model",
+                        lambda _judge=None: SimpleNamespace(with_structured_output=lambda _schema: runnable))
+
+    card = _evaluate_text(audit_report_rubric(), JudgeArtifact(title="t", body="b"),
+                          judge=TextJudge("openrouter", "z-ai/glm-5.3-flash", "k", "glm judged glm"))
+
+    assert card.as_dict()["judged_by"] == "z-ai/glm-5.3-flash"
+    assert card.as_dict()["same_family"] == "glm judged glm"
+
+
+def test_the_gate_tells_the_judge_which_model_made_the_answer(monkeypatch):
+    from tests.eval import gate
+    from tests.eval import judge as judge_mod
+
+    seen = {}
+
+    def fake_evaluate(rubric, artifact, **kw):
+        seen.update(kw)
+        verdict = JudgeVerdict(
+            dimensions=[DimensionScore(key=d.key, score=4, rationale="r") for d in rubric.dimensions],
+            markers=[MarkerVerdict(key=m.key, satisfied=True, evidence="e") for m in rubric.markers], summary="s")
+        return build_scorecard(rubric, verdict)
+
+    monkeypatch.setattr(judge_mod, "evaluate", fake_evaluate)
+    case = SimpleNamespace(id="c", markers=(), question="q")
+    trial = gate.Trial(case_id="c", n=1, brief="b", agent_model="deepseek/deepseek-v4-flash")
+
+    gate._judge(case, trial)
+
+    assert seen["agent_model"] == "deepseek/deepseek-v4-flash"
+    assert trial.judge and "skipped" not in trial.judge

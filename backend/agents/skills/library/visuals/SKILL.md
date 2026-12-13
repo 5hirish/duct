@@ -1,6 +1,6 @@
 ---
 name: visuals
-description: Makes pictures and short video clips, one at a time, and fixes the ones that are off. For the slides of a post, for a video post, for a report or a brief, or to stand on the board by themselves. Use it when someone asks for a picture, a photo, an illustration or a clip, when one would help what is on the board, or when the words of a post are agreed and it needs its pictures. Not for writing words, and not for a chart.
+description: Makes pictures and short video clips, one at a time, and fixes the ones that are off. For the slides of a post, for a video post, for a report or a brief, or to stand on the board by themselves. Use it when someone asks for a picture, a photo, an illustration or a clip, when one would help what is on the board, or when the words of a post are agreed and it needs its pictures. Not for writing words, not for a chart, and not for cutting or reshaping a video there is already, which is video-editor.
 metadata:
   title: Visuals
   publisher: Duct

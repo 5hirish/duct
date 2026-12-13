@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 from sqlmodel import Session, select
 
-from agents.content.persistence import append_event, last_user_turn_at
+from agents.core.persistence import append_event, last_user_turn_at
 from agents.core import decisions
 from agents.core.events import AgentEvent
 from agents.core.lc import build_ask_user_tool

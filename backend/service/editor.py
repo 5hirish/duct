@@ -26,8 +26,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlmodel import Session
 
-from agents.editor.cuts import helper_spec
-from agents.editor.transcript import text_of
+from agents.tools.video.cuts import helper_spec
+from agents.tools.video.words import text_of
 from models.auth import User
 from models.editor import EditorStatus, EditorVideo, PublishState
 from service.activity import log_activity
@@ -55,6 +55,18 @@ def list_videos(session: Session, project_id: UUID) -> list[EditorVideo]:
         session.execute(
             select(EditorVideo).where(EditorVideo.project_id == project_id).order_by(EditorVideo.updated_at.desc())
         ).scalars().all()
+    )
+
+
+def video_of(session: Session, project_id: UUID, grant_id: str, path: str, *, with_words: bool = False) -> EditorVideo | None:
+    """The newest video made from one recording, found by where it is: how an
+    agent that was given a file finds what the person already did with it."""
+    rows = session.execute(
+        select(EditorVideo).where(EditorVideo.project_id == project_id, EditorVideo.path == path)
+        .order_by(EditorVideo.updated_at.desc())
+    ).scalars()
+    return next(
+        (v for v in rows if (v.folder or {}).get("grant_id") == grant_id and (v.transcript or not with_words)), None,
     )
 
 

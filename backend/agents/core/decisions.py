@@ -34,7 +34,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
-from agents.content.persistence import last_user_turn_at, plan_decisions_since
+from agents.core.persistence import last_user_turn_at, plan_decisions_since
 from agents.core.prompts import xml_block
 from agents.core.session import latest_session_for, touch_session
 from db.session import get_session as db_session

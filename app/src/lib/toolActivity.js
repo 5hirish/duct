@@ -76,6 +76,10 @@ export const ACTIVITY_TOOLS = Object.freeze({
   edit_slide: ActivityKind.ACTION,
   restore_slide: ActivityKind.ACTION,
   import_from_folder: ActivityKind.ACTION,
+  look_at_video: ActivityKind.ACTION,
+  read_speech: ActivityKind.ACTION,
+  propose_cuts: ActivityKind.ACTION,
+  edit_video: ActivityKind.ACTION,
   submit_assessment: ActivityKind.ACTION,
   publish_post: ActivityKind.ACTION,
   mark_posted: ActivityKind.ACTION,
@@ -84,6 +88,13 @@ export const ACTIVITY_TOOLS = Object.freeze({
 
 /** A picture or a clip out of an attached folder, into the post. */
 export const FOLDER_IMPORT_TOOL = "import_from_folder";
+
+/** Work on a video in an attached folder (backend agents/tools/video/tools.py). */
+export const VIDEO_TOOLS = Object.freeze({ LOOK: "look_at_video", LISTEN: "read_speech", EDIT: "edit_video", CUTS: "propose_cuts" });
+
+// The tools that say one file by its own name and keep the reason off the row:
+// the sentence they answer with is written for the model.
+const FILE_TOOLS = new Set([FOLDER_IMPORT_TOOL, VIDEO_TOOLS.LOOK, VIDEO_TOOLS.LISTEN, VIDEO_TOOLS.CUTS]);
 
 // The runner's own notice that the turn was enriched, not a tool the model
 // called (agents/core/activity.PROJECT_CONTEXT_TOOL).
@@ -212,7 +223,7 @@ function rowCount(data) {
 }
 
 /** A listing's size: its own `count`, else the first list at the top level. */
-/** The content agents' TikTok search (agents/content/discover.py). */
+/** The content agents' TikTok search (agents/tools/discover.py). */
 const TIKTOK_SEARCH_TOOL = "discover_tiktok";
 
 function hashtagTitle(tags) {
@@ -323,7 +334,10 @@ function replayRow({ tool, id, args, env, raw, isError }) {
       error: found ? "" : (typeof raw === "string" && !env ? raw.trim() : String(env?.message || "")),
     };
   }
-  if (tool === FOLDER_IMPORT_TOOL) {
+  if (tool === VIDEO_TOOLS.EDIT) {
+    return { ...base, status: verdictOf(env, isError) ? StepStatus.SUCCESS : StepStatus.ERROR, title: args.title || args.name || "" };
+  }
+  if (FILE_TOOLS.has(tool)) {
     // The backend's `_import_finish`: the file by its own name, never a path,
     // and no reason, because the tool's sentence is written for the model.
     const name = String(args.path || "").replace(/\/+$/, "").split("/").pop();
@@ -442,10 +456,13 @@ function replayRow({ tool, id, args, env, raw, isError }) {
   }
   // Sub-agent: what comes back is the agent's own answer, in prose — there is
   // no envelope to parse, and the answer is the whole point of the row.
-  const answer = typeof raw === "string" ? raw.trim() : "";
-  const meta = { brief: args.description || "", summary: answer.slice(0, SUMMARY_CHARS) };
+  // A helper started in the background answers at once with its id; its
+  // report is the second answer to the same call, which takes this row's place.
+  const started = tool === "Spawn" && args.background && env?.helper;
+  const answer = typeof raw === "string" && !started ? raw.trim() : "";
+  const meta = { brief: args.description || args.task || "", summary: answer.slice(0, SUMMARY_CHARS) };
   if (args.subagent_type === VERIFY_SUBAGENT && answer && !isError) meta.report = answer.slice(0, REPORT_CHARS);
-  return { ...base, title: args.subagent_type || "agent", meta };
+  return { ...base, title: args.subagent_type || args.name || "agent", meta };
 }
 
 /**
@@ -476,7 +493,7 @@ export function activityFromStored(ev, calls) {
   const tool = ev.data?.name || "";
   if (!ACTIVITY_TOOLS[tool]) return null;
   const id = ev.data.tool_use_id || "";
-  return replayRow({
+  const row = replayRow({
     tool,
     id: id || `${tool}-${calls?.size ?? 0}`,
     args: calls?.get(id) || {},
@@ -484,17 +501,52 @@ export function activityFromStored(ev, calls) {
     raw: ev.data.result,
     isError: Boolean(ev.data.is_error),
   });
+  // A helper's own call, stored with the Spawn call it belongs to (backend
+  // agents/insights/spawn_tools.py): drawn under that helper, as it was live.
+  return row && ev.data.parent_id ? { ...row, parentId: ev.data.parent_id } : row;
+}
+
+/**
+ * `rows` with one stored activity placed as it was live: under its helper
+ * when it is a helper's call, in place of the row with the same id when the
+ * call answered twice (a helper started in the background answers once with
+ * its id and again with its report), and at the end otherwise.
+ *
+ * A helper that was waited for answers after its own calls, so those are
+ * stored first: `waiting` (a Map the caller keeps for the whole pass) holds
+ * them until their helper's row arrives. One whose helper never does is not
+ * drawn, as the live transcript does not draw it.
+ */
+export function placeStoredActivity(rows, activity, toRow, isRow, waiting) {
+  const at = rows.findIndex((m) => isRow(m) && m.activity?.id === (activity.parentId || activity.id));
+  if (activity.parentId) {
+    if (at < 0) {
+      waiting.set(activity.parentId, [...(waiting.get(activity.parentId) || []), activity]);
+      return rows;
+    }
+    const next = rows.slice();
+    next[at] = { ...next[at], activity: withChild(next[at].activity, activity) };
+    return next;
+  }
+  const children = [...(at < 0 ? [] : rows[at].activity?.children || []), ...(waiting.get(activity.id) || [])];
+  waiting.delete(activity.id);
+  const row = toRow(children.length ? { ...activity, children } : activity);
+  if (at < 0) return [...rows, row];
+  const next = rows.slice();
+  next[at] = row;
+  return next;
 }
 
 /** Stored conversation rows (`{ kind, data }`) → activity rows, in order. */
 export function activitiesFromEvents(events) {
   const calls = activityCallIndex(events);
-  const out = [];
+  const waiting = new Map();
+  let out = [];
   for (const ev of events || []) {
     const row = activityFromStored(ev, calls);
-    if (row) out.push(row);
+    if (row) out = placeStoredActivity(out, row, (activity) => ({ activity }), () => true, waiting);
   }
-  return out;
+  return out.map((m) => m.activity);
 }
 
 /**

@@ -37,7 +37,6 @@ from __future__ import annotations
 import asyncio
 import base64
 import functools
-import json
 import logging
 import time
 from collections.abc import Awaitable, Callable
@@ -47,14 +46,11 @@ from uuid import UUID, uuid4
 
 from langchain_core.tools import StructuredTool
 from langgraph.errors import GraphBubbleUp
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from agents.content.results import (
-    EditImageResult,
     EditSlideResult,
     RestoreSlideResult,
-    GenerateImageResult,
-    GenerateVideoResult,
     LogMetricsResult,
     MarkPostedResult,
     RenderSlideResult,
@@ -65,22 +61,16 @@ from agents.content.results import (
 from sqlalchemy.exc import OperationalError
 from sqlmodel import Session, select
 
-from agents.models import (
-    DEFAULT_IMAGE_MODEL,
-    AspectRatio,
-    ImageModel,
-    Provider,
-    VideoModel,
-    image_model_for,
-    video_model_for,
-)
 from agents.core.errors import safe_excerpt
 from agents.core.events import AgentEvent
 from agents.core.mcp_tools import APPROVAL_TIMEOUT
 from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.session import PauseFn
+from agents.tools.media import EDIT_IMAGE, GENERATE_IMAGE, GENERATE_VIDEO, Placed, build_media_tools
+from agents.tools.results import downscale_for_vision, err as _err, image_block as _image_block, ok as _ok
+from agents.tools.results import ok_model as _ok_model, with_pictures
 from agents.content.assessment import assess, draft_verdict, opening_kept_fresh, reassess_post
-from agents.content.channels import (
+from agents.brand.channels import (
     Platform,
     channel_payload,
     copy_problems,
@@ -98,10 +88,10 @@ from agents.content.feed import (
     source_problems,
     story_moved,
 )
-from agents.content.channel_config import linked_pairs, load_channel_config
+from agents.brand.channel_config import linked_pairs, load_channel_config
 from agents.content.plan_period import MAX_PLAN_DAYS, PlanPeriod, link_post_to_day, plan_end
 from agents.content.panel import PanelPost, panel_check, panel_posts, shuffled
-from agents.content.persistence import link_artifact
+from agents.core.persistence import link_artifact
 from agents.content.plan_proposal import (
     DRAFTED,
     OUTSIDE,
@@ -144,7 +134,7 @@ from agents.content.publishing import (
     words_changed,
 )
 from agents.content.claims import post_words, sent_back, unsourced
-from agents.content.voice_rules import banned_words_in, voice_rules_of
+from agents.brand.voice_rules import banned_words_in, voice_rules_of
 from agents.content.events import ContentEvent
 from agents.content.schema import (
     ContentSession,
@@ -208,21 +198,6 @@ EmitFn = Callable[[dict[str, Any]], Awaitable[None]]
 _POST_LOCKS: dict[str, asyncio.Lock] = {}
 
 
-# The image tools' one refusal. Names every provider that would unblock the
-# user, because "get a Gemini key" was the old answer and it sent people on an
-# OpenAI key to Google for something their own key already does.
-_NO_IMAGE_KEY = (
-    "Image {verb} needs an API key from a provider with an image model \u2014 "
-    "Google Gemini, OpenAI, xAI or OpenRouter. Add one in Settings \u2192 Providers, "
-    "then try again."
-)
-
-# The video tool's refusal, on the same principle: every key that would work.
-_NO_VIDEO_KEY = (
-    "Video needs an API key from a provider with a video model \u2014 Google Gemini "
-    "(Omni) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
-)
-
 # see_opening with no browser to sample the clip. After one 45-second wait
 # goes unanswered, calls in the next five minutes return this at once.
 UNSEEN_OPENING = (
@@ -242,40 +217,6 @@ def _is_jpeg_b64(frame: object) -> bool:
         return False
 
 
-_PROVIDER_NAMES = {Provider.GOOGLE_GENAI: "Gemini", Provider.OPENROUTER: "OpenRouter"}
-
-
-def _video_failure(exc: Any, provider: Provider) -> str:
-    """The sentence the agent gets for a failed clip, by error code — each one
-    asks for something different, and "try again" fits only two of them."""
-    from service.videos import VideoErrorCode
-
-    name = _PROVIDER_NAMES.get(provider, provider.value)
-    detail = str(getattr(exc, "detail", "") or "")[:300]
-    code = getattr(exc, "code", VideoErrorCode.PROVIDER)
-    if code is VideoErrorCode.SAFETY:
-        return (
-            "The video service's safety filter refused this clip"
-            + (f" ({detail})" if detail else "")
-            + ". Change what the prompt or the frame shows rather than retrying it as it is."
-        )
-    if code is VideoErrorCode.PERSON:
-        return (
-            "This model won't animate a first frame that shows a realistic person. Use a frame "
-            "without a realistic face (the product, hands, a stylised character) or make the clip "
-            "from the prompt alone; a Gemini key's Omni model does take such frames."
-        )
-    if code is VideoErrorCode.TIMEOUT:
-        return "The clip wasn't ready after ten minutes, so it was abandoned. Try again, or a shorter clip."
-    if code is VideoErrorCode.AUTH:
-        return f"The {name} key was refused for video. Check it in Settings \u2192 Providers."
-    if code is VideoErrorCode.BILLING:
-        return f"The {name} account behind this key is out of credit for video. Top it up, then try again."
-    if code is VideoErrorCode.INVALID:
-        return f"The video service rejected the request: {detail or 'no reason given'}."
-    return "The video service had a problem making this clip. Try again in a moment."
-
-
 def _post_lock(key: str) -> asyncio.Lock:
     """Get-or-create the lock for a post key. Safe under single-threaded asyncio
     (no await between the get and the set)."""
@@ -284,21 +225,6 @@ def _post_lock(key: str) -> asyncio.Lock:
         lock = asyncio.Lock()
         _POST_LOCKS[key] = lock
     return lock
-
-
-def _ok(payload: dict | list | str) -> str:
-    return payload if isinstance(payload, str) else json.dumps(payload, default=str)
-
-
-def _err(message: str) -> str:
-    """Error result the model can react to.
-
-    Returned, not raised: an exception propagates out of the tool node and
-    ends the run, whereas a payload lets the model read the problem and retry.
-    The shape matches the audit tools' so a transcript reads the same across
-    agents.
-    """
-    return json.dumps({"status": "error", "message": message})
 
 
 # A write that met a locked database is run again here, not by the model. The
@@ -375,22 +301,6 @@ def _open_db() -> Session:
     if engine is None:
         raise RuntimeError("DATABASE_URL is not configured.")
     return Session(engine)
-
-
-# --- Typed result serializers -------------------------------------------------
-# Tool results the model reads back are modeled (see results.py) instead of
-# hand-built dicts, so field names like `attached_to` / `asset_ids` are typed.
-
-def _ok_model(m: BaseModel) -> str:
-    """Success result from a typed model (text-only)."""
-    return _ok(m.model_dump(mode="json"))
-
-
-def _image_block(b64: str, mime: str) -> dict:
-    """One image as a LangChain standard content block. ChatAnthropic turns it
-    into a base64 image source inside the tool_result; that is how the model
-    gets to *see* what it generated."""
-    return {"type": "image", "base64": b64, "mime_type": mime}
 
 
 # --- Relational precondition guards -------------------------------------------
@@ -781,33 +691,6 @@ def _downscale_png_b64(png: bytes, max_w: int = 600) -> str:
         return base64.b64encode(png).decode("ascii")
 
 
-def _downscale_for_vision(data: bytes, mime: str, max_edge: int = 1536) -> tuple[str, str]:
-    """Prepare a generated image for the agent's critique view: cap the long edge
-    at ~max_edge and re-encode (JPEG for opaque photos). Claude resizes to
-    ≤1568px on the long edge server-side anyway, so this only trims the
-    backend→model upload with no fidelity loss. The full-res original is what we
-    persist to storage and reference in the slide. Returns (base64, mimeType);
-    falls back to the original bytes on any error."""
-    try:
-        from io import BytesIO
-
-        from PIL import Image
-
-        img = Image.open(BytesIO(data))
-        long_edge = max(img.width, img.height)
-        if long_edge > max_edge:
-            scale = max_edge / long_edge
-            img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))))
-        buf = BytesIO()
-        if img.mode in ("RGBA", "LA", "P"):
-            img.save(buf, format="PNG")
-            return base64.b64encode(buf.getvalue()).decode("ascii"), "image/png"
-        img.convert("RGB").save(buf, format="JPEG", quality=85)
-        return base64.b64encode(buf.getvalue()).decode("ascii"), "image/jpeg"
-    except Exception:
-        return base64.b64encode(data).decode("ascii"), mime
-
-
 def _persist_slide_render(
     project_id: UUID, post_id: UUID, slide_id: str, png: bytes, size: str = RENDER_SIZES[0], render_id: str = "",
 ) -> str:
@@ -861,17 +744,121 @@ def _other_renders(sizes: object) -> list[tuple[str, bytes]]:
     return out
 
 
-def _load_asset_bytes(asset: ContentAsset) -> bytes | None:
-    """Resolve a ContentAsset to its raw bytes from the configured object store.
+#: Where a picture goes on a post: the slide, and the cell of a slide with several.
+_SLIDE_TARGET: dict[str, tuple] = {
+    "slide_id": (str | None, Field(
+        None,
+        description=(
+            "The slide this image is for (e.g. 'slide-01'). When set, the result is "
+            "attached to that slide of the current post: image_url is filled, the preview "
+            "re-renders, and POST_DRAFT_UPDATED fires — no separate submit_post_draft "
+            "needed. Always pass this during the image phase."
+        ),
+    )),
+    "item_index": (int | None, Field(
+        None, ge=0,
+        description=(
+            "For multi-image slides (collage / before-after), the 0-based cell to attach "
+            "this image to. Omit for single-image slides."
+        ),
+    )),
+}
 
-    Delegates to service.storage.get_bytes, which handles every URL family we
-    emit: absolute R2/CDN URLs (HTTP GET), local '/uploads/...' (disk), and
-    repo-bundled '/static/references/...'. Returns None when unavailable —
-    callers surface a friendly error.
-    """
-    return storage.get_bytes(asset.url)
 
+class _PostHome:
+    """The open post, as a place for pictures and clips (``MediaHome`` in
+    ``agents/tools/media.py``). In another agent's chat (``as_skill``) there is
+    a board as well, for what is for no post."""
 
+    image_target = _SLIDE_TARGET
+
+    def __init__(self, project_id: UUID, session: ContentSession, emit: EmitFn) -> None:
+        self._project_id, self._session, self._emit = project_id, session, emit
+        self.session_id = session.session_id
+        self.has_board = session.as_skill
+
+    @property
+    def post_id(self) -> UUID | None:
+        return self._session.post_id
+
+    def open_db(self) -> Session:
+        return _open_db()
+
+    def refuse_image(self, target: dict) -> str | None:
+        with _open_db() as db:
+            post, err = _require_post(db, self._project_id, self.post_id)
+            if err:
+                return err
+            slide, _at, err = _require_slide(post, str(target["slide_id"]).strip())
+            return err or _require_item(slide, target.get("item_index"))
+
+    def refuse_clip(self, db: Session) -> str | None:
+        return _require_post(db, self._project_id, self.post_id)[1]
+
+    async def place_image(self, asset: Any, picture: Any, target: dict, prompt: str) -> Placed:
+        """On its slide, so the preview changes one slide at a time without a
+        separate submit_post_draft."""
+        slide_id, cell = str(target["slide_id"]).strip(), target.get("item_index")
+
+        def kind(row: ContentPost) -> str | None:
+            return next(
+                (s.get("kind") for s in (row.slides or []) if isinstance(s, dict) and str(s.get("slide_id")) == slide_id),
+                None,
+            )
+
+        async with _post_lock(str(self.post_id)):
+            with _open_db() as db:
+                row = db.get(ContentPost, self.post_id)
+                if row is None or row.project_id != self._project_id:
+                    return Placed()
+                was = kind(row)
+                if not _attach_image_to_slide(
+                    db, row, slide_id, asset_id=str(asset.asset_id), url=asset.url, item_index=cell, prompt_used=prompt,
+                ):
+                    return Placed()
+                became_photo = was == TEXT_SLIDE_KIND and kind(row) == PHOTO_SLIDE_KIND
+                db.commit()
+                db.refresh(row)
+                logger.info("content: image attached to %s%s on post %s", slide_id, f"#{cell}" if cell is not None else "", row.id)
+                # Instant first paint: a small copy of the picture rides with
+                # the event, so the viewport draws it with no round trip to the
+                # CDN and swaps to the full one once that has loaded.
+                preview, mime = downscale_for_vision(picture.data, picture.mime_type, max_edge=800)
+                await self._emit({
+                    "event": ContentEvent.POST_DRAFT_UPDATED,
+                    "session_id": self.session_id,
+                    "post_id": str(row.id),
+                    "payload": _build_post_payload(row, db),
+                    "inline_preview": {
+                        "slide_id": slide_id, "item_index": cell, "data_uri": f"data:{mime};base64,{preview}",
+                    },
+                })
+        return Placed(at=slide_id, note=(
+            f"{slide_id} was a text card, so it is now a photo slide with its words over "
+            "the image; the preview shows the whole frame. Say so in one line."
+        ) if became_photo else None)
+
+    async def place_clip(self, asset_id: UUID) -> bool:
+        async with _post_lock(str(self.post_id)):
+            with _open_db() as db:
+                row, asset = db.get(ContentPost, self.post_id), db.get(ContentAsset, asset_id)
+                if row is None or asset is None or row.project_id != self._project_id:
+                    return False
+                # Making a clip makes this a video post: the viewport, the
+                # review and publishing all key off post_type.
+                row.video = cut_of(asset)
+                row.post_type = VIDEO_POST_TYPE
+                row.updated_at = datetime.now(timezone.utc)
+                db.add(row)
+                db.commit()
+                db.refresh(row)
+                await self._emit({
+                    "event": ContentEvent.POST_DRAFT_UPDATED,
+                    "session_id": self.session_id,
+                    "post_id": str(row.id),
+                    "payload": _build_post_payload(row, db),
+                })
+        return True
 
 
 # ---------------------------------------------------------------------------
@@ -908,172 +895,11 @@ def build_content_tools_lc(
     out. Without one there is nobody to ask, and publishing answers
     ``needs_approval`` instead of sending.
     """
-    # Typed input models for the image tools — the tool's argument schema and
-    # the field constraints the model sees in one place (enums from StrEnum so
-    # an invalid id can't be passed; ranges via Field). Defined here, not at
-    # module top, to keep the image package off the import path of every
-    # other tool; service.images is imported lazily at session-build time.
-    from service.images.schema import EditMode, MaskMode, SubjectType
+    media = build_media_tools(
+        project_id, emit, session, _PostHome(project_id, session, emit), vision=vision,
+    )
 
-    class GenerateImageInput(BaseModel):
-        model_config = ConfigDict(extra="forbid")
-        prompt: str = Field(description="Image prompt — the scene description for this slide.")
-        slide_id: str | None = Field(
-            None,
-            description=(
-                "The slide this image is for (e.g. 'slide-01'). When set, the result is "
-                "attached to that slide of the current post: image_url is filled, the preview "
-                "re-renders, and POST_DRAFT_UPDATED fires — no separate submit_post_draft "
-                "needed. Always pass this during the image phase."
-            ),
-        )
-        item_index: int | None = Field(
-            None, ge=0,
-            description=(
-                "For multi-image slides (collage / before-after), the 0-based cell to attach "
-                "this image to. Omit for single-image slides."
-            ),
-        )
-        model: ImageModel = Field(
-            DEFAULT_IMAGE_MODEL,
-            description=(
-                "Optional image model id. The run uses its own provider's image "
-                "model when this names one it cannot reach, so leaving the default "
-                "is always safe."
-            ),
-        )
-        aspect_ratio: AspectRatio = Field(
-            AspectRatio.PORTRAIT_9_16, description="Optional aspect ratio. Defaults to 9:16 portrait.",
-        )
-        number_of_images: int = Field(1, ge=1, le=4, description="How many images to generate. Default 1, max 4.")
-        negative_prompt: str | None = Field(None, description="Accepted but inert — no current image model supports negative prompting. Put the constraint in the prompt instead.")
-        input_asset_id: str | None = Field(
-            None, description="Single reference asset UUID (legacy; prefer input_asset_ids).",
-        )
-        input_asset_ids: list[str] = Field(
-            default_factory=list,
-            description=(
-                "Multiple reference assets. Up to 3 UUIDs in role-order (xAI uses the first only): "
-                "[character_ref, camera_or_style_ref, optional_third]. For slides 2-5 the common "
-                "pattern is [slide-01 character image, cameraRef from the reference library] — "
-                "first image locks face/skin/hair, second imitates TikTok framing. A role-explanation "
-                "prefix is auto-prepended to your prompt when 2+ ids are passed."
-            ),
-        )
-
-    class EditImageInput(BaseModel):
-        model_config = ConfigDict(extra="forbid")
-        prompt: str = Field(description="Edit instruction.")
-        input_asset_id: str = Field(description="UUID of the source asset to edit.")
-        model: ImageModel | None = Field(None, description="Optional image model id.")
-        edit_mode: EditMode | None = Field(None, description="Accepted but inert — masked/mode-based editing retired with Imagen.")
-        mask_asset_id: str | None = Field(None, description="Optional mask asset UUID.")
-        mask_mode: MaskMode | None = Field(None, description="Optional mask mode.")
-        style_asset_id: str | None = Field(None, description="Optional style reference asset UUID.")
-        subject_asset_id: str | None = Field(None, description="Optional subject reference asset UUID.")
-        subject_type: SubjectType | None = Field(None, description="Optional subject type.")
-        aspect_ratio: AspectRatio | None = Field(None, description="Optional aspect ratio override.")
-        number_of_images: int = Field(1, ge=1, le=4, description="How many images to generate (1-4).")
-        negative_prompt: str | None = Field(None, description="Accepted but inert — see generate_image.")
-
-    from service.videos.schema import VideoAspectRatio, VideoResolution
-
-    class GenerateVideoInput(BaseModel):
-        model_config = ConfigDict(extra="forbid")
-        prompt: str = Field(
-            description=(
-                "What happens in the clip, as one continuous shot: the subject and its action, the "
-                "camera (shot size, angle, movement), the setting and light, the look, and the sound. "
-                "Spoken lines go in double quotes. Sent to the video model as written."
-            ),
-        )
-        duration_seconds: int = Field(
-            8, ge=3, le=30,
-            description=(
-                "Clip length. Gemini Omni makes 3-15 s (3-10 s from a first to a last frame); "
-                "Seedance 2.0 Mini 4-15 s; Seedance 2.5 4-30 s. "
-                "Anything else is fitted to the nearest length the model makes, and the result says so."
-            ),
-        )
-        aspect_ratio: VideoAspectRatio = Field(
-            VideoAspectRatio.PORTRAIT_9_16, description="Default 9:16 portrait (TikTok, Reels, Shorts).",
-        )
-        resolution: VideoResolution = Field(
-            VideoResolution.P720,
-            description="720p by default. 1080p only on Gemini Omni (upscaled, about half again the price).",
-        )
-        first_frame_asset_id: str | None = Field(
-            None,
-            description=(
-                "An image asset the clip opens on (image-to-video): one generate_image returned, or an "
-                "upload from fetch_content_assets. The best way to keep the brand's look, product or "
-                "character exact. Omit to make the clip from the prompt alone."
-            ),
-        )
-        last_frame_asset_id: str | None = Field(
-            None,
-            description="An image the clip ends on — a before-to-after. Needs first_frame_asset_id.",
-        )
-        model: VideoModel | None = Field(
-            None,
-            description=(
-                "Leave empty: the run's video model follows the user's keys and settings. Name one "
-                "only when the user asked for it by name."
-            ),
-        )
-        negative_prompt: str | None = Field(
-            None, description="What to keep out of the clip (Gemini Omni only), e.g. 'text, warped hands'.",
-        )
-
-    if session.as_skill:
-        # In another agent's chat a picture need not belong to a post: it can
-        # stand on the board, or go in a report. There it needs a name.
-        named = Field(
-            "", max_length=80,
-            description="What it shows, in a few words: its name on the board when it is for no post.",
-        )
-
-        class GenerateImageInput(GenerateImageInput):  # noqa: F811 — the same tool, one field more
-            title: str = named
-
-        class EditImageInput(EditImageInput):  # noqa: F811
-            title: str = named
-
-        class GenerateVideoInput(GenerateVideoInput):  # noqa: F811
-            title: str = named
-            on_its_own: bool = Field(
-                False,
-                description=(
-                    "True for a clip that is not the open post's: it stands on the board and the post is left "
-                    "as it is. With no post open every clip is."
-                ),
-            )
-
-    async def _to_board(made: list[Any], title: str, replaces: str = "") -> None:
-        """Put what belongs to no post on the board, in place of the one it
-        was made from (``replaces``). Only where there is a board."""
-        from service.generated_media import media_card
-
-        for asset in made:
-            params = {**(asset.params or {}), "title": title}
-            await emit({
-                "event": ContentEvent.MEDIA_ADDED,
-                "session_id": session.session_id,
-                "media": media_card(
-                    getattr(asset, "asset_id", None) or asset.id, asset.url, asset.mime_type,
-                    prompt=asset.prompt, model=asset.model, params=params,
-                ),
-                "replaces": replaces,
-            })
-            replaces = ""
-
-    def _image_result(image_blocks: list[dict], m: BaseModel) -> str | list[dict]:
-        """Success result for an image tool: the pictures plus the typed
-        payload where the provider can look, the payload alone where it
-        cannot."""
-        if not vision:
-            return _ok({**m.model_dump(mode="json"), "preview": "not shown — this model cannot view images in tool results"})
-        return [*image_blocks, {"type": "text", "text": m.model_dump_json()}]
+    _image_result = functools.partial(with_pictures, vision=vision)
 
     # ----------------------- Argument schemas -----------------------
     # What the model sees. Descriptions live here rather than beside the
@@ -2216,495 +2042,6 @@ def build_content_tools_lc(
             logger.exception("fetch_content_assets failed")
             return _failed("fetch_content_assets", exc)
 
-    # ----------------------- Image generation (Phase 4b) -----------------------
-
-    async def generate_image(**args: Any) -> str | list[dict]:
-        try:
-            from service.images import (
-                GenerateImageRequest,
-                ImageAPIError,
-                asset_source_for,
-                image_client_for,
-                persist_generated_image,
-            )
-            from service.google.gemini.client import build_multi_reference_prefix
-
-            image_provider, image_key = session.image_provider, session.image_api_key
-            if image_provider is None or not image_key:
-                return _err(_NO_IMAGE_KEY.format(verb="generation"))
-
-            payload = {k: v for k, v in args.items() if v not in (None, "")}
-            payload.setdefault("number_of_images", min(int(payload.get("number_of_images", 1) or 1), 4))
-            payload["model"] = image_model_for(image_provider, payload.get("model"))
-            # slide_id / item_index steer where the result is attached; they're
-            # not image params, so pull them out before building the request.
-            target_slide_id = str(payload.pop("slide_id", "") or "").strip()
-            _ti = payload.pop("item_index", None)
-            target_item_index = int(_ti) if _ti not in (None, "") else None
-            title = str(payload.pop("title", "") or "").strip()
-            on_board = session.as_skill and not target_slide_id
-
-            # Validate the attach target against the live post BEFORE paying for an
-            # image call — a bad slide_id/cell is a hard error (with the valid
-            # ids), not a silent attached_to:null. Shared guards; see _require_*.
-            if target_slide_id:
-                with _open_db() as db0:
-                    post0, err = _require_post(db0, project_id, session.post_id)
-                    if err:
-                        return err
-                    slide0, _idx, err = _require_slide(post0, target_slide_id)
-                    if err:
-                        return err
-                    if (err := _require_item(slide0, target_item_index)):
-                        return err
-
-            # Normalise single-ref legacy → list. The model may pass
-            # input_asset_id, input_asset_ids, or both; merge in order.
-            # Order encodes role: [character_ref, camera/style_ref].
-            ref_ids_raw: list = []
-            if payload.get("input_asset_id"):
-                ref_ids_raw.append(payload["input_asset_id"])
-            for extra in (payload.get("input_asset_ids") or []):
-                if extra and extra not in ref_ids_raw:
-                    ref_ids_raw.append(extra)
-            if len(ref_ids_raw) > 3:
-                return _err(
-                    "Too many reference images — max 3 (character + style + one supplementary). "
-                    "Drop the least useful and call again."
-                )
-
-            # A reference id is EITHER a per-project ContentAsset UUID
-            # (resolved from the DB + Railway Volume) OR a repo-bundled
-            # global library URL ('/static/references/...', resolved from
-            # disk — no DB row, no project scope). Classify in order so the
-            # [character, camera] role ordering is preserved.
-            from service.content_references import disk_path_for_public_url
-
-            ref_plan: list[tuple[str, str]] = []   # (kind, value); kind: 'global'|'uuid'
-            uuid_refs: list[str] = []
-            for raw in ref_ids_raw:
-                raw_s = str(raw).strip()
-                if disk_path_for_public_url(raw_s) is not None:
-                    ref_plan.append(("global", raw_s))
-                    continue
-                try:
-                    parsed = UUID(raw_s)
-                except ValueError:
-                    return _err(
-                        f"invalid reference asset id {raw_s!r} — expected a content "
-                        "asset UUID or a /static/references/... library URL."
-                    )
-                ref_plan.append(("uuid", str(parsed)))
-                uuid_refs.append(str(parsed))
-
-            # The Pydantic request carries UUIDs only (input_asset_ids is
-            # typed list[UUID]); global library refs reach the client as
-            # bytes via input_bytes_list below.
-            payload["input_asset_ids"] = uuid_refs
-            payload.pop("input_asset_id", None)
-            try:
-                request = GenerateImageRequest.model_validate(payload)
-            except ValidationError as exc:
-                return _err(f"The image request was invalid: {exc}")
-            # The descriptive prompt the agent passed — captured BEFORE the
-            # multi-reference prefix is prepended below, so image_prompt_used
-            # stays comparable to the slide's stored image_prompt for staleness.
-            generating_prompt = request.prompt
-
-            input_bytes_list: list[bytes] = []
-            global_refs: list[str] = []
-            with _open_db() as db:
-                for kind, value in ref_plan:
-                    if kind == "global":
-                        gp = disk_path_for_public_url(value)
-                        if gp is None or not gp.exists():
-                            return _err(f"reference library file missing on disk: {value}")
-                        input_bytes_list.append(gp.read_bytes())
-                        global_refs.append(value)
-                        continue
-                    ref_uuid = UUID(value)
-                    asset = db.get(ContentAsset, ref_uuid)
-                    if asset is None or asset.project_id != project_id:
-                        return _err(f"reference asset {ref_uuid} not found for this project.")
-                    ref_bytes = _load_asset_bytes(asset)
-                    if not ref_bytes:
-                        logger.warning("content: reference asset bytes unavailable: %s", asset.url)
-                        return _err("One of the reference images couldn't be loaded — try regenerating it.")
-                    input_bytes_list.append(ref_bytes)
-
-                # Auto-prepend the role-explanation prefix when 2+ refs.
-                if len(input_bytes_list) >= 2:
-                    prefix = build_multi_reference_prefix(len(input_bytes_list))
-                    if prefix and not request.prompt.startswith(prefix[:60]):
-                        request = request.model_copy(
-                            update={"prompt": f"{prefix}\n\n{request.prompt}"}
-                        )
-
-                client = image_client_for(image_provider, image_key)
-                try:
-                    images = await client.generate_image(
-                        request,
-                        input_bytes_list=input_bytes_list or None,
-                    )
-                except ImageAPIError as exc:
-                    logger.warning("content: image generation failed: %s", exc, exc_info=True)
-                    return _err("Image generation failed — please try again in a moment.")
-
-                assets = []
-                for img in images:
-                    asset = persist_generated_image(
-                        project_id, img,
-                        db=db,
-                        prompt=request.prompt,
-                        model=request.model.value,
-                        params={
-                            "aspect_ratio":      request.aspect_ratio.value,
-                            "image_size":        request.image_size.value,
-                            "seed":              request.seed,
-                            "negative_prompt":   request.negative_prompt,
-                            "input_asset_ids":   uuid_refs,
-                            "input_global_refs": global_refs,
-                            **({"title": title} if title else {}),
-                        },
-                        post_id=None if on_board else session.post_id,
-                        source=asset_source_for(image_provider),
-                    )
-                    assets.append(asset)
-
-            if on_board:
-                await _to_board(assets, title)
-
-            # Attach the first image to the target slide so the preview updates
-            # live (one slide at a time) without a separate submit_post_draft.
-            attached = False
-            became_photo = False
-            if target_slide_id and assets and session.post_id is not None:
-                try:
-                    async with _post_lock(str(session.post_id)):
-                      with _open_db() as db2:
-                        row = db2.get(ContentPost, session.post_id)
-                        if row is not None and row.project_id == project_id:
-                            was = next(
-                                (s.get("kind") for s in (row.slides or [])
-                                 if isinstance(s, dict) and str(s.get("slide_id")) == target_slide_id),
-                                None,
-                            )
-                            attached = _attach_image_to_slide(
-                                db2, row, target_slide_id,
-                                asset_id=str(assets[0].asset_id),
-                                url=assets[0].url,
-                                item_index=target_item_index,
-                                prompt_used=generating_prompt,
-                            )
-                            if attached:
-                                now = next(
-                                    (s.get("kind") for s in (row.slides or [])
-                                     if isinstance(s, dict) and str(s.get("slide_id")) == target_slide_id),
-                                    None,
-                                )
-                                became_photo = was == TEXT_SLIDE_KIND and now == PHOTO_SLIDE_KIND
-                                db2.commit()
-                                db2.refresh(row)
-                                logger.info(
-                                    "content: image attached to %s%s on post %s",
-                                    target_slide_id,
-                                    f"#{target_item_index}" if target_item_index is not None else "",
-                                    row.id,
-                                )
-                                # Instant first paint: ship a small inline data
-                                # URI of the just-generated image so the viewport
-                                # renders it immediately, with no CDN round-trip;
-                                # the client swaps to the full-res CDN url once it
-                                # preloads.
-                                _pv_b64, _pv_mime = _downscale_for_vision(
-                                    images[0].data, images[0].mime_type, max_edge=800
-                                )
-                                await emit({
-                                    "event": ContentEvent.POST_DRAFT_UPDATED,
-                                    "session_id": session.session_id,
-                                    "post_id": str(row.id),
-                                    "payload": _build_post_payload(row, db2),
-                                    "inline_preview": {
-                                        "slide_id":   target_slide_id,
-                                        "item_index": target_item_index,
-                                        "data_uri":   f"data:{_pv_mime};base64,{_pv_b64}",
-                                    },
-                                })
-                except Exception:
-                    logger.exception("content: failed to attach image to slide %s", target_slide_id)
-
-            image_blocks: list[dict] = []
-            for img in images:
-                b64, vmime = _downscale_for_vision(img.data, img.mime_type)
-                image_blocks.append(_image_block(b64, vmime))
-            return _image_result(image_blocks, GenerateImageResult(
-                asset_ids=[str(a.asset_id) for a in assets],
-                asset_urls=[a.url for a in assets],
-                model=request.model.value,
-                attached_to=target_slide_id if attached else None,
-                note=(
-                    f"{target_slide_id} was a text card, so it is now a photo slide with its words over "
-                    "the image; the preview shows the whole frame. Say so in one line."
-                    if became_photo else None
-                ),
-            ))
-        except Exception:
-            logger.exception("generate_image failed")
-            return _err("Image generation hit a snag — please try again.")
-
-    def _load_frame(db: Session, raw_id: str | None, which: str) -> tuple[Any, str | None]:
-        """A frame for the clip from one of this project's image assets."""
-        from service.videos import VideoFrame
-
-        if not raw_id:
-            return None, None
-        try:
-            asset = db.get(ContentAsset, UUID(str(raw_id).strip()))
-        except ValueError:
-            return None, _err(f"{which}_frame_asset_id {raw_id!r} is not an asset id.")
-        if asset is None or asset.project_id != project_id:
-            return None, _err(f"{which} frame asset {raw_id} not found for this project.")
-        mime = str(asset.mime_type or "image/png")
-        if not mime.startswith("image/"):
-            return None, _err(f"The {which} frame has to be an image; {raw_id} is {mime}.")
-        data = _load_asset_bytes(asset)
-        if not data:
-            return None, _err(f"The {which} frame couldn't be loaded — regenerate the image and try again.")
-        url = asset.url if str(asset.url).startswith("https://") else ""
-        return VideoFrame(data=data, mime_type=mime, url=url), None
-
-    async def generate_video(**args: Any) -> str:
-        try:
-            from service.generated_media import persist_generated_media
-            from service.images import asset_source_for
-            from service.videos import GenerateVideoRequest, VideoAPIError, fit_request, video_client_for
-
-            provider, key = session.video_provider, session.video_api_key
-            if provider is None or not key:
-                return _err(_NO_VIDEO_KEY)
-            first_id = args.get("first_frame_asset_id")
-            last_id = args.get("last_frame_asset_id")
-            if last_id and not first_id:
-                return _err("A last frame needs a first frame: pass first_frame_asset_id too, or drop the last frame.")
-
-            title = str(args.get("title") or "").strip()
-            on_board = session.as_skill and (bool(args.get("on_its_own")) or session.post_id is None)
-            post_id = None if on_board else session.post_id
-
-            model = video_model_for(provider, args.get("model") or session.video_model or None)
-            try:
-                request = GenerateVideoRequest(
-                    prompt=str(args.get("prompt") or "").strip(),
-                    model=model,
-                    duration_seconds=int(args.get("duration_seconds") or 8),
-                    aspect_ratio=args.get("aspect_ratio") or VideoAspectRatio.PORTRAIT_9_16,
-                    resolution=args.get("resolution") or VideoResolution.P720,
-                    negative_prompt=args.get("negative_prompt") or None,
-                )
-            except ValidationError as exc:
-                return _err(f"The video request was invalid: {exc}")
-            request, notes = fit_request(request, has_last_frame=bool(last_id))
-
-            # A short session: check the post and read the frames, then let it
-            # go. The wait below runs to minutes and must not hold a connection.
-            with _open_db() as db:
-                if not on_board:
-                    _post, err = _require_post(db, project_id, post_id)
-                    if err:
-                        return err
-                first_frame, err = _load_frame(db, first_id, "first")
-                if err:
-                    return err
-                last_frame, err = _load_frame(db, last_id, "last")
-                if err:
-                    return err
-                first_url = ""
-                if first_id:
-                    first_url = db.get(ContentAsset, UUID(str(first_id).strip())).url
-
-            try:
-                clip = await video_client_for(provider, key).generate_video(
-                    request, first_frame=first_frame, last_frame=last_frame,
-                )
-            except VideoAPIError as exc:
-                logger.warning("content: video generation failed: %s", exc)
-                return _err(_video_failure(exc, provider))
-
-            # Both backends price the clip from what the provider reported.
-            cost = clip.cost_usd
-            params = {
-                "duration_seconds": request.duration_seconds,
-                "aspect_ratio": request.aspect_ratio.value,
-                "resolution": request.resolution.value,
-                "negative_prompt": request.negative_prompt,
-                "first_frame_asset_id": str(first_id or ""),
-                "last_frame_asset_id": str(last_id or ""),
-                "first_frame_url": first_url,
-                "cost_usd": cost,
-                "provider": provider.value,
-                **({"title": title} if title else {}),
-            }
-            async with _post_lock(str(post_id or session.session_id)):
-                with _open_db() as db2:
-                    asset = persist_generated_media(
-                        project_id, clip.data, clip.mime_type,
-                        db=db2, prompt=request.prompt, model=request.model.value, params=params,
-                        post_id=post_id, source=asset_source_for(provider),
-                    )
-                    row = db2.get(ContentPost, post_id) if post_id else None
-                    attached = row is not None and row.project_id == project_id
-                    if attached:
-                        # Making a clip makes this a video post: the viewport,
-                        # the review and publishing all key off post_type.
-                        row.video = cut_of(asset)
-                        row.post_type = VIDEO_POST_TYPE
-                        row.updated_at = datetime.now(timezone.utc)
-                        db2.add(row)
-                        db2.commit()
-                        db2.refresh(row)
-                        await emit({
-                            "event": ContentEvent.POST_DRAFT_UPDATED,
-                            "session_id": session.session_id,
-                            "post_id": str(row.id),
-                            "payload": _build_post_payload(row, db2),
-                        })
-                    if on_board:
-                        await _to_board([asset], title)
-
-            if cost is not None:
-                # Billed like a model call so the conversation's spend includes
-                # it; `media` scope counts toward the total and never moves the
-                # context gauge (see agents/core/lc._usage_scope).
-                await emit({
-                    "event": AgentEvent.TOKEN_USAGE,
-                    "model": request.model.value,
-                    "scope": "media",
-                    "input_tokens": 0,
-                    "output_tokens": 0,
-                    "cache_read_tokens": 0,
-                    "cache_creation_tokens": 0,
-                    "total_tokens": 0,
-                    "context_window": 0,
-                    "cost_usd": cost,
-                })
-
-            logger.info(
-                "content: %s s clip on %s for post %s (%s)",
-                request.duration_seconds, request.model.value, post_id,
-                f"${cost:.2f}" if cost is not None else "unpriced",
-            )
-            return _ok_model(GenerateVideoResult(
-                asset_id=str(asset.id),
-                url=asset.url,
-                model=request.model.value,
-                duration_seconds=request.duration_seconds,
-                aspect_ratio=request.aspect_ratio.value,
-                resolution=request.resolution.value,
-                cost_usd=cost,
-                attached_to_post=str(post_id) if attached else None,
-                notes=notes,
-            ))
-        except Exception:
-            logger.exception("generate_video failed")
-            return _err("Video generation hit a snag — please try again.")
-
-    async def edit_image(**args: Any) -> str | list[dict]:
-        try:
-            from service.images import (
-                EditImageRequest,
-                ImageAPIError,
-                asset_source_for,
-                image_client_for,
-                persist_generated_image,
-            )
-
-            image_provider, image_key = session.image_provider, session.image_api_key
-            if image_provider is None or not image_key:
-                return _err(_NO_IMAGE_KEY.format(verb="editing"))
-
-            payload = {k: v for k, v in args.items() if v not in (None, "")}
-            payload.setdefault("number_of_images", min(int(payload.get("number_of_images", 1) or 1), 4))
-            payload["model"] = image_model_for(image_provider, payload.get("model"))
-            title = str(payload.pop("title", "") or "").strip()
-            try:
-                request = EditImageRequest.model_validate(payload)
-            except ValidationError as exc:
-                return _err(f"The image edit request was invalid: {exc}")
-
-            with _open_db() as db:
-                base_asset = db.get(ContentAsset, request.input_asset_id)
-                if base_asset is None or base_asset.project_id != project_id:
-                    return _err(f"input_asset_id {request.input_asset_id} not found for this project.")
-                # A post's picture, changed, is still that post's; one for no
-                # post takes its own place on the board.
-                on_board = session.as_skill and base_asset.post_id is None
-                title = title or str((base_asset.params or {}).get("title") or "")
-                base_bytes = _load_asset_bytes(base_asset)
-                if not base_bytes:
-                    return _err("The image you're editing couldn't be loaded — try regenerating it.")
-
-                def _load(ref_id: UUID | None) -> bytes | None:
-                    if ref_id is None:
-                        return None
-                    a = db.get(ContentAsset, ref_id)
-                    if a is None or a.project_id != project_id:
-                        return None
-                    return _load_asset_bytes(a)
-
-                mask_bytes    = _load(request.mask_asset_id)
-                style_bytes   = _load(request.style_asset_id)
-                subject_bytes = _load(request.subject_asset_id)
-
-                client = image_client_for(image_provider, image_key)
-                try:
-                    images = await client.edit_image(
-                        request,
-                        base_bytes=base_bytes,
-                        mask_bytes=mask_bytes,
-                        style_bytes=style_bytes,
-                        subject_bytes=subject_bytes,
-                    )
-                except ImageAPIError as exc:
-                    logger.warning("content: image edit failed: %s", exc, exc_info=True)
-                    return _err("Image editing failed — please try again in a moment.")
-
-                assets = []
-                for img in images:
-                    asset = persist_generated_image(
-                        project_id, img,
-                        db=db,
-                        prompt=request.prompt,
-                        model=request.model.value,
-                        params={
-                            "edit_mode":         request.edit_mode.value if request.edit_mode else None,
-                            "input_asset_id":    str(request.input_asset_id),
-                            "mask_asset_id":     str(request.mask_asset_id)    if request.mask_asset_id    else None,
-                            "style_asset_id":    str(request.style_asset_id)   if request.style_asset_id   else None,
-                            "subject_asset_id":  str(request.subject_asset_id) if request.subject_asset_id else None,
-                            "seed":              request.seed,
-                            "negative_prompt":   request.negative_prompt,
-                            **({"title": title} if title else {}),
-                        },
-                        post_id=None if on_board else session.post_id,
-                        source=asset_source_for(image_provider),
-                    )
-                    assets.append(asset)
-            if on_board:
-                await _to_board(assets, title, replaces=str(request.input_asset_id))
-
-            image_blocks: list[dict] = []
-            for img in images:
-                b64, vmime = _downscale_for_vision(img.data, img.mime_type)
-                image_blocks.append(_image_block(b64, vmime))
-            return _image_result(image_blocks, EditImageResult(
-                asset_ids=[str(a.asset_id) for a in assets],
-                asset_urls=[a.url for a in assets],
-                model=request.model.value,
-            ))
-        except Exception:
-            logger.exception("edit_image failed")
-            return _err("Image editing hit a snag — please try again.")
-
     # ----------------------- Publishing (service/publishers) -----------------------
 
     def _channel_spec(db: Session, channel: str):
@@ -3542,7 +2879,7 @@ def build_content_tools_lc(
             "times out, and the opening goes unseen.",
         ),
         _bind(
-            generate_image, ContentTool.GENERATE_IMAGE,
+            media[GENERATE_IMAGE].fn, ContentTool.GENERATE_IMAGE,
             "Generate one or more images from a text prompt. "
             "Returns inline image data (so you can see the result) PLUS a stable "
             "asset_url. Defaults: 9:16 portrait, 1 image. Generated images are "
@@ -3551,10 +2888,10 @@ def build_content_tools_lc(
                 "board by itself, so give it a title, and the aspect ratio of what it is for."
                 if session.as_skill else ""
             ),
-            GenerateImageInput,
+            media[GENERATE_IMAGE].args,
         ),
         _bind(
-            generate_video, ContentTool.GENERATE_VIDEO,
+            media[GENERATE_VIDEO].fn, ContentTool.GENERATE_VIDEO,
             (
                 "Make a video clip. With a video post open it becomes that post's clip; with none open, or "
                 "with on_its_own, it stands on the board by itself. From the prompt "
@@ -3567,10 +2904,10 @@ def build_content_tools_lc(
             " (earlier clips stay" + ("" if session.as_skill else " as takes the user can switch back to") + ") "
             "and returns its URL, its cost, and any change made to fit the model (length, ratio, "
             "resolution). Every second of video costs money: make one clip at a time.",
-            GenerateVideoInput,
+            media[GENERATE_VIDEO].args,
         ),
         _bind(
-            edit_image, ContentTool.EDIT_IMAGE,
+            media[EDIT_IMAGE].fn, ContentTool.EDIT_IMAGE,
             "Edit an existing content asset (inpaint, outpaint, bgswap, style transfer, "
             "or free-form Gemini edit). Returns the edited image inline + a stable "
             "asset_url. The original asset is preserved — every edit creates a new "
@@ -3578,7 +2915,7 @@ def build_content_tools_lc(
                 " A picture standing on the board is replaced there by its new version."
                 if session.as_skill else ""
             ),
-            EditImageInput,
+            media[EDIT_IMAGE].args,
         ),
         _bind(
             submit_assessment, ContentTool.SUBMIT_ASSESSMENT,

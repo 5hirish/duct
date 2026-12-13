@@ -663,3 +663,17 @@ def test_every_catalogue_model_says_whether_it_reads_images():
     from agents.models import MODEL_SEES_IMAGES
 
     assert {m.value for m in ModelName} == set(MODEL_SEES_IMAGES)
+
+
+@pytest.mark.parametrize("model", ["claude-sonnet-5-5", "claude-haiku-5-5"])
+def test_a_claude_reply_limit_leaves_the_window_to_the_thread(model):
+    """The integration's default reply limit is the model's whole output limit,
+    and the harness takes it out of the window: 62,000 tokens were left of
+    200,000, and a canvas job on Sonnet died there (2026-12-11)."""
+    from agents.core.lc import OPENROUTER_REPLY_TOKENS, Provider as P, resolve_chat_model
+
+    llm = resolve_chat_model(P.ANTHROPIC, model, "sk-ant-test")
+    assert llm.max_tokens == OPENROUTER_REPLY_TOKENS
+    window = llm.profile["max_input_tokens"]
+    # deepagents' own sum: 95% of the window, less the reply.
+    assert int(window * 0.95) - llm.max_tokens > 0.75 * window

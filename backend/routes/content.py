@@ -54,10 +54,10 @@ from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT
 
 from agents.content.assessment import reassess_post
-from agents.content.channels import channel_payload, primary_channel, resolve as resolve_channel
+from agents.brand.channels import channel_payload, primary_channel, resolve as resolve_channel
 from agents.content.plan_period import PlanPeriod, requested_period
 from agents.content.carousel_brand import carousel_problems, look_for_new_post, post_look
-from agents.content.voice_rules import VoiceRules, voice_problems, voice_rules_of
+from agents.brand.voice_rules import VoiceRules, voice_problems, voice_rules_of
 from agents.content.publishing import (
     MediaUnreadable,
     PostAlreadyOut,
@@ -116,10 +116,10 @@ from agents.engines import (
 )
 from agents.preferences import UserPreferences
 from agents.tiers import Job
-from agents.content.channels import Platform
-from agents.content.channels import OFFERED
-from agents.content.channel_config import ChannelConfig, ChannelProfile, linked_pairs, load_channel_config, save_channel_config
-from agents.content.platform_guides import MEDIA_KINDS, guide_payload
+from agents.brand.channels import Platform
+from agents.brand.channels import OFFERED
+from agents.brand.channel_config import ChannelConfig, ChannelProfile, linked_pairs, load_channel_config, save_channel_config
+from agents.brand.platform_guides import MEDIA_KINDS, guide_payload
 from config import get_configs
 from db.session import get_session as db_session
 from service.model_settings import get_model_settings
@@ -458,7 +458,7 @@ def _link_conversation_artifact(session_id: str, kind: str) -> None:
     if not conv_id or not artifact_id:
         return
     try:
-        from agents.content.persistence import link_artifact
+        from agents.core.persistence import link_artifact
         with next(db_session()) as db:
             link_artifact(db, conv_id, kind, artifact_id)
     except Exception:
@@ -615,7 +615,7 @@ async def _run_draft_worker(
             if sess is not None:
                 sess.plan_id, sess.day_index = req.plan_id, req.day_index
         # Primary channel: explicit request → the day's first platform → default.
-        from agents.content.channels import primary_channel
+        from agents.brand.channels import primary_channel
         channel = req.channel or (primary_channel(day_obj.platforms) if day_obj else None)
         if req.clone_url:
             # A draft modelled on a TikTok post; the plan link-back below is
@@ -1294,7 +1294,7 @@ def get_plan(
     out = _plan_out(plan, posts=list(posts))
     # Best-effort, as for a post: viewing a plan must not fail on the lookup.
     try:
-        from agents.content.persistence import find_active_conversation
+        from agents.core.persistence import find_active_conversation
         conv = find_active_conversation(db, artifact_type="plan", artifact_id=plan.id)
         out.active_conversation_id = conv.id if conv else None
     except Exception:
@@ -1333,7 +1333,7 @@ def _record_plan_decision(db: Session, session, proposal, decision: str, *, plan
     """Release the proposal its conversation held and say in the transcript
     what the person decided. Memory reads that transcript: without the line,
     a plan the agent only proposed was remembered as a pivot made."""
-    from agents.content.persistence import append_event
+    from agents.core.persistence import append_event
     from agents.content.plan_proposal import hold_proposal
     from agents.core.events import EventKind
 
@@ -1595,7 +1595,7 @@ class PostOut(BaseModel):
     emotional_arc: str
     camera_ref_pool: str
     platforms:     list
-    # The primary channel's rules (agents/content/channels.channel_payload):
+    # The primary channel's rules (agents/brand/channels.channel_payload):
     # the limit the preview counts against, where the feed folds, how many
     # replies publish. Sent so the app never keeps its own copy of a number.
     channel:       dict = Field(default_factory=dict)
@@ -1943,7 +1943,7 @@ def get_post(
     # break viewing a post — degrade to "no conversation" instead.
     active_conversation_id = None
     try:
-        from agents.content.persistence import find_active_conversation
+        from agents.core.persistence import find_active_conversation
         conv = find_active_conversation(
             db, artifact_type="post", artifact_id=post.id, project_id=post.project_id
         )
@@ -3165,7 +3165,7 @@ def save_linked_accounts(
 
 # ---------------------------------------------------------------------------
 # Channels — which platforms the project posts on, through which scheduler,
-# and what the person says about each (agents/content/channel_config.py).
+# and what the person says about each (agents/brand/channel_config.py).
 # A channel with no scheduler account behind it is still a channel: the
 # person posts there by hand and the plan covers it.
 # ---------------------------------------------------------------------------

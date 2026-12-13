@@ -55,7 +55,7 @@ from uuid import UUID
 
 from sqlmodel import Session, select
 
-from agents.content.channels import copy_problems, primary_channel, resolve
+from agents.brand.channels import copy_problems, primary_channel, resolve
 from agents.content.schema import ContentStatus, TEXT_POST_TYPE
 from agents.content.video import VIDEO_POST_TYPE, made_by_model, publish_asset
 from models.content import ContentAsset, ContentSocialLink

@@ -37,7 +37,7 @@ from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT, OPENING_MECHANIS
 from agents.content.design import DESIGN_FONT_NAMES
 from agents.content.plan_period import MAX_PLAN_DAYS
 from agents.content.schema import MAX_PERSONA_REACTIONS
-from agents.content.platform_guides import render_channel_guides
+from agents.brand.platform_guides import render_channel_guides
 from agents.content.text_prompts import (
     PLAYBOOKS,
     TEXT_ORCHESTRATOR_BASE_PROMPT,
@@ -45,7 +45,7 @@ from agents.content.text_prompts import (
     text_post_user_prompt,
     text_system_prompt,
 )
-from agents.content.voice_rules import render_voice_stanza
+from agents.brand.voice_rules import render_voice_stanza
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
