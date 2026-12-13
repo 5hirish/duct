@@ -22,7 +22,7 @@
 import { useContext } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
-import { Card, CardFooter, cardLinkClass } from "@/components/ui/card";
+import { Card, cardLinkClass } from "@/components/ui/card";
 import { ConnectorKind } from "@/lib/connectorSource";
 import { cn } from "@/lib/utils";
 import ConnectorDot from "./ConnectorDot";
@@ -86,24 +86,27 @@ export default function ConnectorTile({
   );
 
   if (featured) {
+    // The connected card's shape, with Connect where a problem would sit: on
+    // day one the action is the point of the tile, and a footer of its own
+    // left the button stranded under a gap.
     return (
-      <Card variant={disabled ? "quiet" : "interactive"} className={cn(disabled && "opacity-60")}>
-        <div className="flex items-start gap-3">
-          <Mark logo={logo} size="lg" />
+      <Card variant={disabled ? "quiet" : "interactive"} size="sm" className={cn("shadow-xs", disabled && "opacity-60")}>
+        <div className="flex min-w-0 items-center gap-3">
+          <Mark logo={logo} size="md" />
           <div className="min-w-0 flex-1">
             {name}
-            <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">{benefit || description}</p>
+            {kindLine && <p className="truncate text-xs text-muted-foreground">{kindLine}</p>}
           </div>
-        </div>
-        <CardFooter className="min-h-6 text-xs text-muted-foreground">
-          <span className="truncate">{kindLine}</span>
           {!disabled && !connected && (
             // Above the stretched title link, so it is its own target.
-            <Button size="sm" className="relative z-10 ml-auto" onClick={onClick} tabIndex={-1}>
+            // Outline, not orange: four starters side by side were four
+            // primary buttons, and the page's one orange action is the hero's.
+            <Button size="xs" variant="outline" className="relative z-10 shrink-0" onClick={onClick} tabIndex={-1}>
               <Trans>Connect</Trans>
             </Button>
           )}
-        </CardFooter>
+        </div>
+        <p className="line-clamp-2 min-h-[2.6em] text-sm leading-snug text-muted-foreground">{benefit || description}</p>
       </Card>
     );
   }

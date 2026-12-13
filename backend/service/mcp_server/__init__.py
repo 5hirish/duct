@@ -39,8 +39,9 @@ for the project tools). Adding a tool is a scope decision, not a refactor.
   and ``goal``, which an injected instruction would otherwise persist into
   every later run.
 * ``reports`` lists and saves briefs; ``start_run`` (and the ``insights_brief``
-  prompt) hands the agent Duct's insights prompt with a tool-name map and the
-  project's context fenced as data (``playbook.py``).
+  prompt) hands the agent the insights chat's prompt with a tool-name map and
+  the project's context fenced as data (``playbook.py``). ``submit_brief``
+  takes the brief's facts too, stored only where ``memory`` was also granted.
 * ``changes`` proposes with ``source="mcp"``, which policy never auto-applies;
   a rollback is a request the person clicks.
 * ``content`` saves text drafts held to the channel's rules and banned words;
