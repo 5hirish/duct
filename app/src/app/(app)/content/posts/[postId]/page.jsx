@@ -12,15 +12,16 @@ import { PostStatus } from "@/lib/contentEnums";
 import { getActiveProjectId } from "@/lib/projects";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 import LoadError from "@/components/LoadError";
+import { canvasHref } from "@/lib/canvasLinks";
 import { useTrailTitle } from "@/lib/pageTitle";
 
 /**
  * One post, in one of two places:
  *
- *   the workspace — chat on the left, the post on the right, bound to this
- *     post. A draft (or an unsaved one) always opens here: it is still being
- *     made, and its own chat resumes when it has one. Anything else opens
- *     here with ?revise=1.
+ *   being made — a draft (or an unsaved one), and anything else with
+ *     ?revise=1, opens on the canvas with the post on the board
+ *     (lib/canvasLinks.js). One with a chat of its own from before the canvas
+ *     still opens in that chat, here, so nothing said in it is lost.
  *
  *   the read-only view — a scheduled, posted or failed post, with Publish
  *     and "Revise with Duct". No session starts until that button.
@@ -68,6 +69,12 @@ export default function PostDetailPage() {
     return () => { cancelled = true; };
   }, [postId, reloadKey]);
 
+  const making = Boolean(post) && (revise || IN_THE_MAKING.has(post.status));
+  const onCanvas = making && !post.active_conversation_id;
+  useEffect(() => {
+    if (onCanvas) router.replace(canvasHref({ postId: post.id }));
+  }, [onCanvas, post, router]);
+
   if (err) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4">
@@ -75,7 +82,7 @@ export default function PostDetailPage() {
       </div>
     );
   }
-  if (!post) {
+  if (!post || onCanvas) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-sm text-muted-foreground"><Trans>Loading post…</Trans></p>
@@ -93,8 +100,8 @@ export default function PostDetailPage() {
     />
   );
 
-  // A post still being made opens in the workspace, bound to this post.
-  if (revise || IN_THE_MAKING.has(post.status)) {
+  // Its own chat from before the canvas, resumed.
+  if (making) {
     const projectId = post.project_id || getActiveProjectId();
     return (
       <div className="h-full">
@@ -107,15 +114,12 @@ export default function PostDetailPage() {
             topic:    post.topic   || undefined,
             pillar:   post.pillar  || undefined,
             channel:  (Array.isArray(post.platforms) && post.platforms[0]) || undefined,
-            // Resume this post's prior conversation when one exists (set by the
-            // backend on GET /content/posts/{id}); otherwise open fresh. Pass the
-            // artifact so that even a stale conversation id falls back to (or
+            // The artifact too, so a stale conversation id falls back to (or
             // rebinds) this post's active conversation rather than orphaning one.
             artifactType: "post",
             artifactId:   post.id,
-            ...(post.active_conversation_id
-              ? { conversationId: post.active_conversation_id, resume: true }
-              : {}),
+            conversationId: post.active_conversation_id,
+            resume: true,
           }}
           renderViewport={({ payload, idle, failed, onSendMessage }) => (
             <PostViewport

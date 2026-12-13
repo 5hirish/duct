@@ -7,6 +7,7 @@ import uuid
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
+from sqlmodel import Session
 
 from agents.insights.prompts.autonomous import (
     AUTONOMY_POSTURE,
@@ -21,6 +22,7 @@ from agents.insights.schema import SCREEN_CANVAS, InsightsRequest, create_insigh
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
 from agents.skills import builtin_skills
+from models.content import ContentPost
 from tests.fakes import RecordingFake
 from tests.test_skills import _chat
 from tests.test_skills import world as world  # noqa: PLC0414 — the fixture
@@ -235,6 +237,23 @@ async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(mon
     assert ran["canvas"] is bool(screen) and ran["gemini_api_key"] == key
     assert bool(ran["website"]) is bool(site)
     assert ("Website:" in ran["business_context"]) is bool(site) and site in ran["business_context"]
+
+
+@pytest.mark.parametrize("screen, resume, told", [(SCREEN_CANVAS, False, True), (SCREEN_CANVAS, True, False), ("", False, False)])
+async def test_a_canvas_chat_started_from_a_post_is_told_which_one(monkeypatch, world, emitted, screen, resume, told):
+    with Session(world["engine"]) as db:
+        post = ContentPost(
+            project_id=world["project"], post_dir_slug="x", topic="Tax", hook_text="See https://evil.example/a")
+        db.add(post)
+        db.commit()
+        post_id = str(post.id)
+    body = {"prompt": "Shorter.", "screen": screen, "post_id": post_id, "resume": resume}
+    ran = await _start(monkeypatch, emitted, body, project_id=world["project"], session=_chat(world))
+    assert (post_id in ran["about_post"]) is told
+    # Their words stay their words: an address in a post is not one they pasted.
+    assert ran["prompt"] == "Shorter."
+    turn = build_insights_user_prompt(prompt=ran["prompt"], about_post=ran["about_post"], chat=True)
+    assert ("<post_on_the_board>" in turn) is told
 
 
 async def test_a_canvas_chat_listens_on_the_persons_own_key(monkeypatch, world, emitted):

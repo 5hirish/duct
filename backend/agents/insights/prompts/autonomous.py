@@ -1106,6 +1106,7 @@ def build_insights_user_prompt(
     artifact_format: str = "",
     autonomy: str = "",
     artifact_plan: str = "",
+    about_post: str = "",
     today: date | None = None,
     chat: bool = False,
     reports: bool = False,
@@ -1135,6 +1136,9 @@ def build_insights_user_prompt(
     # blocks and just before the request (agents/core/turn.py).
     if artifact_plan:
         ctx.set("artifact_plan", artifact_plan)
+    # The post a canvas chat was started from, placed the same way.
+    if about_post:
+        ctx.set("post_on_the_board", about_post)
     return build_turn(
         spec=spec_for(AgentType.INSIGHTS),
         context=ctx,

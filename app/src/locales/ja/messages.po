@@ -3816,6 +3816,7 @@ msgstr "カノニカル"
 msgid "canvas"
 msgstr "キャンバス"
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/navigation.js
 msgid "Canvas"
@@ -3884,6 +3885,10 @@ msgstr "{serverName} の {toolName} を変更しますか？"
 #: src/components/content/PlanViewport.jsx
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "変更を破棄しました。プランは元のままです。代わりにDuctに変更内容を指示してください。"
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Change our content plan for {range}: "
+msgstr "{range} のコンテンツプランを変更して："
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Change robots.txt so it stops blocking the whole site."
@@ -3954,6 +3959,7 @@ msgstr "ご自身のプロバイダーキーで課金されます。Duct が請�
 msgid "Charts"
 msgstr "チャート"
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Chat"
@@ -6967,6 +6973,10 @@ msgstr "ブラウザでGoogleへのサインインを完了してください �
 msgid "Finish the security check above, then try again."
 msgstr "上記のセキュリティチェックを完了してから、もう一度お試しください。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Finish this or change it. Nothing runs until you press Start."
+msgstr "続きを書くか、書き換えてください。「開始」を押すまで何も実行されません。"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Finished a side task"
 msgstr "サイドタスクを完了しました"
@@ -9132,6 +9142,10 @@ msgstr "Ductに保存されたAIキーで画像を生成します（プロバイ
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
 msgstr "変更する"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make the first line shorter."
+msgstr "最初の一行を短くして。"
 
 #: src/lib/skills.js
 #~ msgid "Make the pictures for this post."
@@ -11917,6 +11931,14 @@ msgstr "毎週、作業からプランを作成"
 msgid "Plan my posts for the next two weeks."
 msgstr "今後 2 週間の投稿を計画して。"
 
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for {range}."
+msgstr "{range} の投稿を計画して。"
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for the next two weeks."
+msgstr "これから2週間の投稿を計画して。"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "プランの戦略"
@@ -14019,6 +14041,10 @@ msgstr "{to}のTikTok下書きに保存中…"
 #: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
 msgstr "保存中…"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
+msgstr "自分の言葉で伝えてください。Duct がこの投稿を直します。あなたが公開するまで外には出ません。"
 
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Scaling"
@@ -18208,6 +18234,10 @@ msgstr "リリースした内容"
 msgid "What should change here?"
 msgstr "ここで何を変えるべきですか？"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should change in this post?"
+msgstr "この投稿のどこを変えますか？"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "スライド {n} のどこを変更しますか？"
@@ -18691,6 +18721,10 @@ msgstr "素通りするペルソナ: {0}"
 msgid "Would win them:"
 msgstr "心に響くポイント:"
 
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a {where} post about "
+msgstr "{where} の投稿を書いて。テーマ："
+
 #: src/lib/skills.js
 msgid "Write a LinkedIn post about what we learned this month."
 msgstr "今月学んだことについて LinkedIn の投稿を書いて。"
@@ -18698,6 +18732,10 @@ msgstr "今月学んだことについて LinkedIn の投稿を書いて。"
 #: src/lib/skills.js
 msgid "Write a one-page memo to my accountant about last month's ad spend."
 msgstr "先月の広告費について、会計士向けの1ページのメモを作成してください。"
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a post about "
+msgstr "投稿を書いて。テーマ："
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
@@ -18714,6 +18752,10 @@ msgstr "誰向けかが伝わる120〜155文字の説明文を1文で書きま�
 #: src/components/editor/PublishPanel.jsx
 msgid "Write the kit"
 msgstr "キットを作成"
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write the post planned for {date}: {about}"
+msgstr "{date} に予定している投稿を書いて：{about}"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Write the report"

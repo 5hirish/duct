@@ -3810,6 +3810,7 @@ msgstr ""
 msgid "canvas"
 msgstr ""
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/navigation.js
 msgid "Canvas"
@@ -3877,6 +3878,10 @@ msgstr ""
 
 #: src/components/content/PlanViewport.jsx
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
+msgstr ""
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Change our content plan for {range}: "
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
@@ -3948,6 +3953,7 @@ msgstr ""
 msgid "Charts"
 msgstr ""
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Chat"
@@ -6961,6 +6967,10 @@ msgstr ""
 msgid "Finish the security check above, then try again."
 msgstr ""
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Finish this or change it. Nothing runs until you press Start."
+msgstr ""
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Finished a side task"
 msgstr ""
@@ -9125,6 +9135,10 @@ msgstr ""
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
+msgstr ""
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make the first line shorter."
 msgstr ""
 
 #: src/lib/skills.js
@@ -11911,6 +11925,14 @@ msgstr ""
 msgid "Plan my posts for the next two weeks."
 msgstr ""
 
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for {range}."
+msgstr ""
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for the next two weeks."
+msgstr ""
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr ""
@@ -14012,6 +14034,10 @@ msgstr ""
 #: src/components/content/PostViewport.jsx
 #: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
+msgstr ""
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
 msgstr ""
 
 #: src/components/content/PlanStrategy.jsx
@@ -18202,6 +18228,10 @@ msgstr ""
 msgid "What should change here?"
 msgstr ""
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should change in this post?"
+msgstr ""
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr ""
@@ -18685,12 +18715,20 @@ msgstr ""
 msgid "Would win them:"
 msgstr ""
 
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a {where} post about "
+msgstr ""
+
 #: src/lib/skills.js
 msgid "Write a LinkedIn post about what we learned this month."
 msgstr ""
 
 #: src/lib/skills.js
 msgid "Write a one-page memo to my accountant about last month's ad spend."
+msgstr ""
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a post about "
 msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
@@ -18707,6 +18745,10 @@ msgstr ""
 
 #: src/components/editor/PublishPanel.jsx
 msgid "Write the kit"
+msgstr ""
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write the post planned for {date}: {about}"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx

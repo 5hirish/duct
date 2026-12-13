@@ -87,6 +87,7 @@ import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/compon
 import CanvasBoard from "@/components/canvas/CanvasBoard";
 import { AssetLoader } from "@/components/media/AssetMedia";
 import CanvasStart from "@/components/canvas/CanvasStart";
+import CanvasWorkspace from "@/components/canvas/CanvasWorkspace";
 import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
@@ -763,6 +764,8 @@ function CanvasMediaScene() {
   );
 }
 
+const noConversations = async () => [];
+const loadPreviewPost = async () => LINKEDIN_POST;
 // A 9:16 short Duct cut in a folder, and a recording whose cuts wait.
 const CANVAS_VIDEOS = [
   { kind: "file", id: "grant-launch:launch-short.mp4", title: "Launch short", grant_id: "grant-launch", folder: "Launch", path: "launch-short.mp4", seconds: 28.4, width: 1080, height: 1920 },
@@ -5697,6 +5700,23 @@ export const SCENES = [
     render: () => (
       <div className="@container h-[40rem] max-w-3xl overflow-hidden rounded-xl border border-border">
         <CanvasStart recent={CANVAS_CONVERSATIONS} onStart={() => {}} onOpen={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "canvas-from-content-studio",
+    state: "New post pressed · a draft opened",
+    group: "Canvas",
+    title: "The canvas, opened from Content Studio",
+    note: "New plan, New post, a day of the plan and a draft all open here (lib/canvasLinks.js). The request is typed with the cursor at its end and nothing runs until Start. A draft is on the board before anything is asked, so it can be read, edited by hand and published without a session. Check: the post's buttons are whole, and on a phone the two panes are one tap apart.",
+    render: () => (
+      <div className="flex flex-col gap-6">
+        <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
+          <CanvasWorkspace projectId="preview-new" loadConversations={noConversations} request={{ ask: "Write a LinkedIn post about " }} />
+        </div>
+        <div className="h-[44rem] overflow-hidden rounded-xl border border-border">
+          <CanvasWorkspace projectId="preview-post" loadConversations={noConversations} loadPost={loadPreviewPost} request={{ postId: LINKEDIN_POST.id }} />
+        </div>
       </div>
     ),
   },

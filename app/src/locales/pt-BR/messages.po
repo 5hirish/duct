@@ -3816,6 +3816,7 @@ msgstr "Canônico"
 msgid "canvas"
 msgstr "canvas"
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/navigation.js
 msgid "Canvas"
@@ -3884,6 +3885,10 @@ msgstr "Alterar {toolName} em {serverName}?"
 #: src/components/content/PlanViewport.jsx
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "Alteração descartada. Seu plano permanece como estava; diga ao Duct o que mudar em vez disso."
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Change our content plan for {range}: "
+msgstr "Mude nosso plano de conteúdo para {range}: "
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Change robots.txt so it stops blocking the whole site."
@@ -3954,6 +3959,7 @@ msgstr "Cobranças na sua própria chave de provedor. Duct nunca as cobra."
 msgid "Charts"
 msgstr "Gráficos"
 
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Chat"
@@ -6967,6 +6973,10 @@ msgstr "Finalize o login com o Google no seu navegador — esta janela continuar
 msgid "Finish the security check above, then try again."
 msgstr "Conclua a verificação de segurança acima e tente novamente."
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Finish this or change it. Nothing runs until you press Start."
+msgstr "Termine isto ou mude. Nada roda até você clicar em Começar."
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Finished a side task"
 msgstr "Concluiu uma tarefa secundária"
@@ -9132,6 +9142,10 @@ msgstr "Criar imagens com as chaves de IA salvas no Duct, cobradas pelo seu prov
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
 msgstr "Fazer a alteração"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make the first line shorter."
+msgstr "Deixe a primeira linha mais curta."
 
 #: src/lib/skills.js
 #~ msgid "Make the pictures for this post."
@@ -11917,6 +11931,14 @@ msgstr "Planeje toda semana a partir do seu trabalho"
 msgid "Plan my posts for the next two weeks."
 msgstr "Planeje meus posts para as próximas duas semanas."
 
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for {range}."
+msgstr "Planeje nossos posts para {range}."
+
+#: src/app/(app)/content/sessions/new/page.jsx
+msgid "Plan our posts for the next two weeks."
+msgstr "Planeje nossos posts para as próximas duas semanas."
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "Estratégia do plano"
@@ -14019,6 +14041,10 @@ msgstr "Salvando nos rascunhos do TikTok de {to}…"
 #: src/components/content/WordsOnScreen.jsx
 msgid "Saving…"
 msgstr "Salvando…"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
+msgstr "Diga com suas palavras. O Duct muda o post, e ele só sai quando você publicar."
 
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Scaling"
@@ -18208,6 +18234,10 @@ msgstr "O que foi lançado"
 msgid "What should change here?"
 msgstr "O que deveria mudar aqui?"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should change in this post?"
+msgstr "O que deve mudar neste post?"
+
 #: src/components/content/PostViewport.jsx
 #~ msgid "What should change on slide {n}?"
 #~ msgstr "O que deve mudar no slide {n}?"
@@ -18691,6 +18721,10 @@ msgstr "Passaria direto: {0}"
 msgid "Would win them:"
 msgstr "Os conquistaria:"
 
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a {where} post about "
+msgstr "Escreva um post para {where} sobre "
+
 #: src/lib/skills.js
 msgid "Write a LinkedIn post about what we learned this month."
 msgstr "Escreva um post no LinkedIn sobre o que aprendemos neste mês."
@@ -18698,6 +18732,10 @@ msgstr "Escreva um post no LinkedIn sobre o que aprendemos neste mês."
 #: src/lib/skills.js
 msgid "Write a one-page memo to my accountant about last month's ad spend."
 msgstr "Escreva um memorando de uma página para meu contador sobre os gastos com anúncios do mês passado."
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write a post about "
+msgstr "Escreva um post sobre "
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Write a title of 30 to 60 characters that names what you offer."
@@ -18714,6 +18752,10 @@ msgstr "Escreva uma frase de 120 a 155 caracteres que diga para quem é."
 #: src/components/editor/PublishPanel.jsx
 msgid "Write the kit"
 msgstr "Escrever o kit"
+
+#: src/app/(app)/content/posts/new/page.jsx
+msgid "Write the post planned for {date}: {about}"
+msgstr "Escreva o post planejado para {date}: {about}"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Write the report"

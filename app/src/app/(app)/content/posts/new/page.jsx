@@ -2,17 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import ContentWorkspace from "@/components/content/ContentWorkspace";
 import PostViewport from "@/components/content/PostViewport";
 import PublishModal from "@/components/content/PublishModal";
 import { Phase } from "@/lib/agentPhase";
 import { getPlan } from "@/lib/contentApi";
+import { platformMeta } from "@/components/content/platformGlyphs";
+import { canvasHref } from "@/lib/canvasLinks";
+import { planStartOf } from "@/lib/contentSchedule";
+import { formatDate } from "@/lib/format";
 import { getActiveProjectId } from "@/lib/projects";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 
 /**
- * Start a new draft_post session.
+ * Start a new post: on the canvas, with the request typed and waiting
+ * (lib/canvasLinks.js). A clone of a TikTok still starts a draft_post session
+ * here, because the canvas cannot clone yet.
  *
  * Query params:
  *   - plan_id      (optional)  — anchor the draft to a specific plan
@@ -32,11 +38,10 @@ import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
  * right, while the conversation the person was in sat unresumed (2026-11-27).
  */
 export default function NewPostDraftPage() {
+  const { i18n, t } = useLingui();
   const router = useRouter();
   const search = useSearchParams();
   const [projectId, setProjectId] = useState(null);
-  // A plan day is checked for a post before any session starts.
-  const [checked, setChecked] = useState(false);
   // The post to publish, set from the viewport: a draft made here is
   // published from here, not after a trip to its own page.
   const [publishing, setPublishing] = useState(null);
@@ -57,20 +62,30 @@ export default function NewPostDraftPage() {
   }, [router]);
 
   useEffect(() => {
-    if (!planId || dayIndex === null) { setChecked(true); return; }
+    if (cloneUrl || !projectId) return undefined;
+    const where = channel ? platformMeta(channel).label : "";
+    const open = (ask) => router.replace(canvasHref({ ask }));
+    const blank = where ? t`Write a ${where} post about ` : t`Write a post about `;
+    if (!planId || dayIndex === null) {
+      open(topic ? `${blank}${topic}` : blank);
+      return undefined;
+    }
     let cancelled = false;
     getPlan(planId)
       .then((plan) => {
         if (cancelled) return;
-        const postId = plan?.days?.[Number(dayIndex)]?.post_id;
-        if (postId) router.replace(`/content/posts/${postId}`);
-        else setChecked(true);
+        const day = plan?.days?.[Number(dayIndex)];
+        if (day?.post_id) { router.replace(`/content/posts/${day.post_id}`); return; }
+        const start = planStartOf(plan);
+        const date = start && formatDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + Number(dayIndex)), { locale: i18n.locale });
+        const about = day?.topic || "";
+        open(date ? t`Write the post planned for ${date}: ${about}` : `${blank}${about}`);
       })
-      .catch(() => { if (!cancelled) setChecked(true); });
+      .catch(() => { if (!cancelled) open(blank); });
     return () => { cancelled = true; };
-  }, [planId, dayIndex, router]);
+  }, [planId, dayIndex, cloneUrl, projectId, channel, topic, router, t, i18n.locale]);
 
-  if (!projectId || !checked) {
+  if (!projectId || !cloneUrl) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-sm text-muted-foreground"><Trans>Loading session…</Trans></p>

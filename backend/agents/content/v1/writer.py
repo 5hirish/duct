@@ -45,6 +45,7 @@ from agents.content.subagents import REVIEW_POST_TOOLS, build_review_post_subage
 from agents.content.tools import _build_post_payload, build_content_tools_lc
 from agents.content.v1.runner import EmitFn, _day_story, _load_brand_context, _recent_posts
 from agents.core.lc import bind_tool_lc
+from agents.skills import POST_WRITER, VISUALS
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +62,8 @@ BOARD_POSTS_KEY = "board_posts"
 #: And the pictures and clips that are for no post, oldest first.
 BOARD_MEDIA_KEY = "board_media"
 MAX_ON_BOARD = 20
+#: As much of a post's first line as names it.
+_NAMED_CHARS = 160
 
 
 class OpenPostArgs(BaseModel):
@@ -183,6 +186,33 @@ def _saved_post(project_id: UUID, post_id: UUID) -> dict | None:
         return _build_post_payload(row, db) if row is not None and row.project_id == project_id else None
 
 
+async def start_on_post(writer: ContentSession, post_id: UUID) -> str:
+    """The chat was started from a post in Content Studio: keep that post on
+    its board, and say in the agent's turn which one the person means.
+
+    It is named, not opened: ``open_post`` is what reads the agent the brand
+    and the channel's rules, and an edit made without them is the edit this
+    would invite. ``""`` for a post that is gone or another project's, and the
+    chat is then an ordinary one."""
+    try:
+        post = await asyncio.to_thread(_saved_post, writer.project_id, post_id)
+        if post is None:
+            return ""
+        await asyncio.to_thread(_keep_on_board, writer.conversation_id, BOARD_POSTS_KEY, str(post_id))
+    except Exception:  # noqa: BLE001 — the person's question still runs without it
+        logger.warning("writer: chat not started on post %s", post_id, exc_info=True)
+        return ""
+    about = " ".join((post.get("hook_text") or post.get("topic") or "untitled").split())[:_NAMED_CHARS]
+    return (
+        "<post_on_the_board>\n"
+        f"They started this chat from one of their posts, for {channels.primary_channel(post['platforms'])}, and it is "
+        f"on the board beside it: \"{about}\" (id {post_id}). What they ask is about this post unless they say "
+        f"otherwise. You have not read it: load {POST_WRITER} for its words or {VISUALS} for its pictures, and call "
+        f"{OPEN_POST_TOOL} with that id before anything else about it.\n"
+        "</post_on_the_board>"
+    )
+
+
 async def _open(
     writer: ContentSession, emit: EmitFn, *, channel: str | None, topic: str, plan_date: date | None, post_id: UUID | None,
 ) -> str:
@@ -263,4 +293,4 @@ def build_writer_tools_lc(
     return by_name, [reviewer]
 
 
-__all__ = ["OPEN_POST_TOOL", "build_writer_tools_lc", "restore_writer", "writer_session"]
+__all__ = ["OPEN_POST_TOOL", "build_writer_tools_lc", "restore_writer", "start_on_post", "writer_session"]

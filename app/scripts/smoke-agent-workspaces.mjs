@@ -125,7 +125,9 @@ console.log("canvas: second tab and back, answered, brief on the board; status:"
 await shot("canvas-2-board");
 
 // ---------------------------------------------------------------- content
-await page.goto(`${APP}/content/sessions/new`);
+// A plan from goals opens on the canvas now (lib/canvasLinks.js); a plan from
+// shipped work is still Content's own agent, so that is the run driven here.
+await page.goto(`${APP}/content/sessions/new?source=work`);
 await page.getByText("Here is your plan.").waitFor({ timeout: 30000 });
 await page.waitForTimeout(600);
 console.log("content: plan ready; status:", await status());
