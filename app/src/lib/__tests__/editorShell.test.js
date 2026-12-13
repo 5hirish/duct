@@ -12,7 +12,9 @@ import {
   helperHas,
   helperState,
   listRecordings,
+  listenTo,
   runJob,
+  runQuietly,
   startJob,
   watchJob,
 } from "../editorShell.js";
@@ -88,6 +90,86 @@ describe("a job", () => {
   });
 });
 
+describe("a job nobody pressed a button for", () => {
+  // A shell with room for two jobs, each running until it is cancelled or `finish`ed.
+  const shell = () => {
+    const jobs = new Map();
+    const invoke = vi.fn(async (command, args) => {
+      if (command === "editor_start") {
+        if ([...jobs.values()].filter((state) => state === "running").length >= 2) return { ok: false, code: "busy" };
+        const id = `j${jobs.size + 1}`;
+        jobs.set(id, "running");
+        return { ok: true, job_id: id };
+      }
+      if (command === "editor_cancel") return jobs.set(args.jobId, "cancelled") && true;
+      return { state: jobs.get(args.jobId), result: args.jobId };
+    });
+    return { invoke, jobs, finish: (id) => jobs.set(id, "done") };
+  };
+  const spec = { job: "cut", grantId: "g1", request: {} };
+  const started = (jobs, n) => vi.waitFor(() => expect(jobs.size).toBeGreaterThanOrEqual(n));
+
+  it("makes way for one somebody did, and is done again after", async () => {
+    const { invoke, jobs, finish } = shell();
+    const quiet = [runQuietly(spec, { invoke, pollMs: 0, againMs: 5 }), runQuietly(spec, { invoke, pollMs: 0, againMs: 5 })];
+    await started(jobs, 2);
+    const theirs = runJob(spec, { invoke, pollMs: 0 });
+    await started(jobs, 3);
+    expect([jobs.get("j1"), jobs.get("j2"), jobs.get("j3")]).toEqual(["cancelled", "cancelled", "running"]);
+    finish("j3");
+    expect(await theirs).toBe("j3");
+    await started(jobs, 5);
+    finish("j4");
+    finish("j5");
+    expect((await Promise.all(quiet)).sort()).toEqual(["j4", "j5"]);
+  });
+
+  it("does not stop a job somebody else started", async () => {
+    const { invoke, jobs, finish } = shell();
+    const theirs = [runJob(spec, { invoke, pollMs: 0 }), runJob(spec, { invoke, pollMs: 0 })];
+    await started(jobs, 2);
+    await expect(runJob(spec, { invoke, pollMs: 0 })).rejects.toMatchObject({ code: JobCode.BUSY });
+    finish("j1");
+    finish("j2");
+    expect(await Promise.all(theirs)).toEqual(["j1", "j2"]);
+  });
+
+  it("is stopped when nobody waits for it any more", async () => {
+    const { invoke, jobs } = shell();
+    const leaving = new AbortController();
+    const asked = runQuietly(spec, { invoke, pollMs: 0, signal: leaving.signal });
+    await started(jobs, 1);
+    leaving.abort();
+    await expect(asked).rejects.toMatchObject({ code: JobCode.DETACHED });
+    expect(jobs.get("j1")).toBe("cancelled");
+  });
+});
+
+describe("a recording's sound", () => {
+  const has = () => true;
+  const made = { file: ".duct/listen/ab.pcm", rate: 24000, seconds: 2 };
+  const shell = (view) => vi.fn(async (command) => {
+    if (command === "editor_start") return { ok: true, job_id: "j1" };
+    if (command === "device_call") return { ok: true, data: btoa("\x01\x00\x02\x00") };
+    return view;
+  });
+
+  it("is read a part at a time, from the file the helper wrote", async () => {
+    const invoke = shell({ state: "done", result: made });
+    const { source } = await listenTo("g1", "a.mov", { invoke, has });
+    expect(source.rate).toBe(24000);
+    expect([...(await source.read(8, 4))]).toEqual([1, 0, 2, 0]);
+    expect(invoke).toHaveBeenLastCalledWith("device_call", { request: { op: "bytes", grant_id: "g1", path: made.file, args: { offset: 8, limit: 4 } } });
+  });
+
+  it("is nothing to play for a silent recording, and not asked for in an app from before it", async () => {
+    expect(await listenTo("g1", "a.mov", { invoke: shell({ state: "error", code: "no_audio" }), has })).toEqual({ source: null });
+    const invoke = shell();
+    expect(await listenTo("g1", "a.mov", { invoke, has: () => false })).toBe(null);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+});
+
 describe("the recordings in a folder", () => {
   it("finds video and audio at any depth and in any case, without the helper's working files", async () => {
     const tree = ["takes/Demo.MOV", "b-roll/city.mp4", ".duct/audio/abc/piece-000.mp3", "notes.md", "voice.m4a", "takes"];
@@ -116,6 +198,12 @@ describe("the recordings in a folder", () => {
     // A shell from before dates answers with names only.
     const names = async (_command, { request }) => ({ ok: true, matches: request.args.pattern.includes("[mM][pP]4") ? [{ path: "b.mp4", is_dir: false }] : [], truncated: false });
     expect(await listRecordings("g1", { invoke: names })).toMatchObject({ files: ["b.mp4"], stats: {} });
+  });
+
+  it("knows the recordings Duct made by the take file beside each", async () => {
+    const matches = { "*.take.json": ["a/one.take.json", "gone.take.json"], "*.[mM][pP]4": ["a/one.mp4", "one.mp4", "two.mp4"] };
+    const invoke = async (_command, { request }) => ({ ok: true, matches: (matches[request.args.pattern] || []).map((path) => ({ path, is_dir: false })) });
+    expect((await listRecordings("g1", { invoke })).recorded).toEqual(["a/one.mp4"]);
   });
 
   it("says when the folder is no longer granted", async () => {

@@ -44,6 +44,15 @@ export default function RecordingThumb({ path, glance, seconds, bare = false, cl
   );
 }
 
+/**
+ * The line under a recording's name: when it was made, and where it is. One
+ * Duct recorded says that instead of its file name, which is only its date.
+ */
+export function RecordingFacts({ modified, recorded, where, locale }) {
+  const from = recorded ? <Trans>Recorded in Duct</Trans> : where;
+  return modified ? <><RecordedWhen modified={modified} locale={locale} /> · {from}</> : from;
+}
+
 /** When a recording was made: the time if that was today, the date if not. */
 export function RecordedWhen({ modified, locale }) {
   if (!modified) return null;

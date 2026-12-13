@@ -106,6 +106,7 @@ export const PROBLEM_SAYS = {
   [EditorProblem.UPLOAD_OFFLINE]: msg`Duct could not reach the scheduler to send the video. Check your connection, then publish again.`,
   [EditorProblem.SCHEDULER_REFUSED]: msg`The scheduler did not publish the video. It said:`,
   [EditorProblem.PUBLISH_FAILED]: msg`The video was not published. Check your connection, then publish again.`,
+  [EditorProblem.NOT_ADDED]: msg`Duct could not add that file. It takes a video or a sound: mp4, mov, m4v, mkv, webm, mp3, m4a or wav.`,
   [EditorProblem.NO_MODEL_KEY]: msg`This runs on your own model key, and none is set.`,
   [EditorProblem.MODEL_FAILED]: msg`The model did not answer. Try again.`,
   [EditorProblem.SAVE_FAILED]: msg`Your last change was not saved. Check your connection.`,

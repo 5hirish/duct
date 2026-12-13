@@ -57,6 +57,7 @@ fn main() {
             "device_call",
             "folder_pick",
             "folder_home",
+            "recording_add",
             "folder_grants",
             "folder_revoke",
             "editor_status",

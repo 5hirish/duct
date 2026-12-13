@@ -263,6 +263,13 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // with (src/media.rs): the web app may show a player for a
                     // recording in an attached folder. A Mac's does.
                     "playRecordings": media::available(),
+                    // `recording_add` exists (src/folders/add.rs): the web app may
+                    // offer to add one file, chosen in the system's dialog.
+                    "addRecording": true,
+                    // …and a file dropped on the window can be added the same way.
+                    // The system has to keep what was dragged where an app can read
+                    // it afterwards, which only a Mac does.
+                    "dropRecording": folders::add::can_drop(),
                     // `open_notification_settings` exists *and* this OS has a page for
                     // it to open. False on Linux, where it does not — the web app then
                     // offers no "open settings" affordance rather than one that errors.
@@ -1470,6 +1477,7 @@ pub fn run() {
             folders::device_call,
             folders::folder_pick,
             folders::folder_home,
+            folders::add::recording_add,
             folders::folder_grants,
             folders::folder_revoke,
             editor::editor_status,

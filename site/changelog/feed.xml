@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 11 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Hear the edit, arrange the canvas</title>
+      <link>https://getduct.ai/changelog/#2026-12-13</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-13</guid>
+      <pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.11.0 lets you hear the finished video before Duct makes it: switch a cut on or off in Editor Studio and the player plays the change at once, with the new length shown as you go. You can add one recording from anywhere on your computer, and Duct says what the work will cost first. The canvas is now a board you pan, zoom and arrange, where the agent's short reports, small apps and files land as frames, and the agent can trim, join and reshape videos you already have, on your own computer. A quick question from Claude or Codex, connected to Duct, now gets a quick answer instead of the whole weekly brief.</description>
+    </item>
     <item>
       <title>Sound to the last second</title>
       <link>https://getduct.ai/changelog/#2026-12-11</link>

@@ -13,6 +13,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Lock } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { EditorProblem } from "@/hooks/useEditorVideo";
+import { useExpectedCost } from "@/hooks/useExpectedCost";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { addVideo, speechReady } from "@/lib/editorApi";
 import { probeBody, titleFromPath } from "@/lib/editor";
@@ -27,9 +29,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import EditorProblemNotice from "./EditorProblemNotice";
 import LevelPicker from "./LevelPicker";
-import RecordingThumb, { RecordedWhen } from "./RecordingThumb";
+import RecordingThumb, { RecordingFacts } from "./RecordingThumb";
 import SpeechKeys from "./SpeechKeys";
-import { FolderTile, RecordTile } from "./StartTile";
+import { FileTile, FolderTile, RecordTile } from "./StartTile";
 import { PROVIDERS_HREF } from "./copy";
 
 // Past this many recordings a list is searched, not scanned.
@@ -49,6 +51,8 @@ export async function probeRecording(grantId, path) {
  * @param projectId           The project the video is added to.
  * @param folders             `useFolderGrants()`: the grants and `add`.
  * @param onCreated           (video, level) => void, once the video exists.
+ * @param chosen              `{ grant, path }` to open with picked: a recording that was just added.
+ * @param adder               `useAddRecording()`: one file by itself, where the shell can add one.
  * @param onRecord            Opens Record instead; omit where this computer cannot.
  * @param listFiles, glance, canGlance, probe, askSpeech  The shell's side and the backend's,
  *                            replaceable so the preview can draw every state without a shell.
@@ -60,6 +64,8 @@ export default function NewVideoDialog({
   folders,
   onCreated,
   onRecord,
+  chosen,
+  adder,
   listFiles = listRecordings,
   glance,
   canGlance,
@@ -71,6 +77,7 @@ export default function NewVideoDialog({
   const [grantId, setGrantId] = useState("");
   const [files, setFiles] = useState(null);
   const [stats, setStats] = useState({});
+  const [recorded, setRecorded] = useState(() => new Set());
   const [truncated, setTruncated] = useState(false);
   const [filter, setFilter] = useState("");
   const [path, setPath] = useState("");
@@ -84,6 +91,9 @@ export default function NewVideoDialog({
   useEffect(() => {
     if (open && !grants.some((g) => g.grant_id === grantId)) setGrantId(grants[0]?.grant_id || "");
   }, [open, grants, grantId]);
+  useEffect(() => {
+    if (chosen) setGrantId(chosen.grant.grant_id);
+  }, [chosen]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,6 +114,8 @@ export default function NewVideoDialog({
         const changed = (file) => found.stats?.[file]?.modified || 0;
         setFiles([...found.files].sort((a, b) => changed(b) - changed(a)));
         setStats(found.stats || {});
+        setRecorded(new Set(found.recorded));
+        if (chosen?.grant.grant_id === grantId && found.files.includes(chosen.path)) setPath(chosen.path);
         setTruncated(found.truncated);
       },
       (error) => {
@@ -115,7 +127,7 @@ export default function NewVideoDialog({
     return () => {
       alive = false;
     };
-  }, [open, grantId, listFiles]);
+  }, [open, grantId, listFiles, chosen]);
 
   const shown = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -132,6 +144,9 @@ export default function NewVideoDialog({
     [shown, grantId, stats],
   );
   const glances = useRecordingGlances(looked, { enabled: open && Boolean(grantId), ...(glance && { glance }), ...(canGlance && { can: canGlance }) });
+
+  // Said once a recording is picked: its length is known by then, and with it the price.
+  const cost = useExpectedCost()(speech, glances?.[glanceId(grantId, path)]?.seconds);
 
   async function addFolder() {
     const folder = await folders.add();
@@ -188,6 +203,7 @@ export default function NewVideoDialog({
             {/* Padded so a tile's focus ring is not clipped by the scroll box. */}
             <div role="radiogroup" aria-label={t`Recordings in this folder`} className={cn("-m-1 grid auto-rows-max grid-cols-1 gap-2 overflow-y-auto p-1 @md:grid-cols-2 @xl:grid-cols-3", glances ? "max-h-104" : "max-h-64")}>
               {onRecord && !filter && <RecordTile onClick={onRecord} disabled={busy} className="rounded-lg" />}
+              {adder?.canChoose && !filter && <FileTile onClick={adder.choose} drop={adder.canDrop} disabled={busy || adder.busy} className="rounded-lg" />}
               {shown.map((file, index) => (
                 <button
                   key={file}
@@ -205,11 +221,11 @@ export default function NewVideoDialog({
                   {glances && index < GLANCED && <RecordingThumb path={file} glance={glances[glanceId(grantId, file)]} className="mb-1" />}
                   <span className="line-clamp-2 text-sm font-medium break-words">{titleFromPath(file)}</span>
                   <span className="w-full truncate text-xs text-muted-foreground">
-                    {stats[file]?.modified ? <><RecordedWhen modified={stats[file].modified} locale={i18n.locale} /> · {file}</> : file}
+                    <RecordingFacts modified={stats[file]?.modified} recorded={recorded.has(file)} where={file} locale={i18n.locale} />
                   </span>
                 </button>
               ))}
-              <FolderTile onClick={addFolder} disabled={busy} className="rounded-lg" />
+              <FolderTile onClick={addFolder} disabled={busy} className="rounded-lg" {...(adder?.canChoose && { title: <Trans>Add a folder</Trans>, says: <Trans>For many recordings</Trans> })} />
             </div>
 
             {grants.length === 0 ? (
@@ -244,7 +260,7 @@ export default function NewVideoDialog({
               <Link href={PROVIDERS_HREF} className="font-medium underline underline-offset-2"><Trans>Add a key</Trans></Link>
             </p>
           )}
-          <EditorProblemNotice problem={problem} />
+          <EditorProblemNotice problem={adder?.failed ? { step: "add", code: EditorProblem.NOT_ADDED } : problem} />
         </div>
 
         {/* What leaves the computer is said where the button is. Its auto
@@ -252,7 +268,11 @@ export default function NewVideoDialog({
         <DialogFooter>
           <p className="mr-auto flex max-w-80 items-start gap-2 self-center text-xs text-muted-foreground">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            <Trans>On your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
+            {cost ? (
+              <Trans>{cost} on your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
+            ) : (
+              <Trans>On your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
+            )}
           </p>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}><Trans>Cancel</Trans></Button>
           <Button onClick={submit} disabled={!path || busy || keyless}>

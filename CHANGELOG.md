@@ -24,8 +24,28 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-13
+
+Press Play and hear the finished video before Duct has made it: keep a phrase
+or cut a word and the player plays the change straight away. The canvas is now
+a board you arrange, where the agent's reports, apps and files land, and it can
+cut and reshape your own videos.
+
 ### Added
 
+- **Hear the edit before it is made** (#604). The player in Editor Studio
+  plays your cuts as the finished video will have them, with your camera in
+  its corner. Switch a cut off and you hear it come back, with nothing applied
+  and nothing rendered. Original plays your recording from the same moment, so
+  you can compare. Zooms and captions are not part of it yet.
+- **The new length as you edit.** The page says how long the video will be
+  after every click, pauses included, and when each chapter starts.
+- **Add one recording, from anywhere** (#599). Choose a file, or on a Mac drop
+  it on the page. Duct works on a copy in your project's own folder: your file
+  stays as it is, and Duct never sees the rest of the folder it came from.
+- **What it will cost, before you start.** Duct shows about what transcribing
+  and proposing cuts will come to on your own key, from the recording's length.
+- **Recordings made in Duct say so** in the list.
 - **The canvas is a board you pan, zoom and arrange** (#794). Every report,
   app, picture and file the agent makes lands on it as a frame, packed so
   nothing overlaps, and a report fills in on the board while it is written.
@@ -39,11 +59,26 @@ published without one. The same script, with no arguments, holds
   Home. It runs in a sandbox and reaches only what it declared.
 - **Files show as themselves on the canvas.** A CSV as a table, a PDF you can
   page through, images, video and audio.
+- **The agent edits your own videos** (#799). On the canvas it trims, joins,
+  turns vertical, speeds up, or lays music or a picture over a recording you
+  already have, on your computer and at no cost, and says when a job needs a
+  generated shot instead. It never writes over a file.
 
 ### Changed
 
 - **Duct's orange is a shade darker**, so orange words stay readable on
   tinted backgrounds.
+- **A quick question from your own agent gets a quick answer** (#777). Ask
+  Claude or Codex, connected to Duct, for one number and it reads that source
+  and answers, instead of running the weekly brief. A brief says what it found
+  before it is saved.
+
+### Fixed
+
+- **No more gap at each cut while you listen.** The player paused for over half
+  a second at every cut and lost the first words after it.
+- **Phone clips filmed upright, videos with no sound and a picture laid over
+  a video** all render right, in Editor Studio too.
 
 ## [0.10.1] — 2026-12-11
 

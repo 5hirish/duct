@@ -4,6 +4,8 @@ vi.mock("../shell.js", () => ({ getShellInfo: vi.fn() }));
 
 import {
   MAX_FOLDERS,
+  addRecording,
+  addingSupported,
   folderBody,
   folderReachable,
   foldersFromMeta,
@@ -101,5 +103,28 @@ describe("what the paperclip offers and what a chip warns about", () => {
     expect(folderReachable({ grant_id: "g1" }, [grant("g1")])).toBe(true);
     expect(folderReachable({ grant_id: "g1" }, [grant("g1", { available: false })])).toBe(false);
     expect(folderReachable({ grant_id: "g9" }, [grant("g1")])).toBe(false);
+  });
+});
+
+describe("one recording added by itself", () => {
+  const file = { name: "Zoom call.mp4", size: 2048, lastModified: 1_765_000_000_000, path: "/Users/maya/Downloads/Zoom call.mp4" };
+
+  it("is offered by what the shell says it can do, and a drop only where one can be looked up", async () => {
+    const says = (capabilities) => addingSupported(async () => ({ capabilities }));
+    expect(await says({ addRecording: true, dropRecording: true })).toEqual({ choose: true, drop: true });
+    expect(await says({ addRecording: true })).toEqual({ choose: true, drop: false });
+    expect(await says({ attachedFolders: true })).toEqual({ choose: false, drop: false });
+    expect(await addingSupported(async () => null)).toEqual({ choose: false, drop: false });
+  });
+
+  it("tells the shell only what a page knows of a dropped file", async () => {
+    const call = vi.fn(async () => ({ ok: true, grant: grant("g1"), path: "Zoom call.mp4" }));
+    expect(await addRecording("Solo", file, call)).toEqual({ grant: grant("g1"), path: "Zoom call.mp4" });
+    expect(call).toHaveBeenCalledWith("recording_add", { project: "Solo", dropped: { name: "Zoom call.mp4", size: 2048, modified: 1_765_000_000_000 } });
+  });
+
+  it("is nothing when the dialog is closed, and an error when it was not added", async () => {
+    expect(await addRecording("Solo", undefined, async () => null)).toBe(null);
+    await expect(addRecording("Solo", file, async () => ({ ok: false, code: "not_found" }))).rejects.toThrow("not_found");
   });
 });
