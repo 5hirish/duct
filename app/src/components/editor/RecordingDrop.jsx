@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Film } from "lucide-react";
 import { Trans } from "@lingui/react/macro";
+import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 
 const holdsFiles = (event) => Array.from(event.dataTransfer?.types || []).includes("Files");
@@ -68,13 +69,13 @@ export default function RecordingDrop({ enabled, busy, onDrop, over: shown = fal
   return createPortal(
     // Over everything, the New video dialog included, and never in the way of the drop itself.
     <div role="status" className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center bg-background/80 p-6">
-      <p className="flex items-center gap-3 rounded-xl border-2 border-dashed border-primary bg-card px-6 py-5 font-medium shadow-lg">
+      <Card variant="hero" className="flex-row items-center gap-3 border-2 border-dashed border-primary bg-card px-6 py-5 text-base font-medium shadow-lg">
         {busy ? (
           <><Spinner /> <Trans>Adding your recording</Trans></>
         ) : (
           <><Film className="size-5 text-muted-foreground" aria-hidden="true" /> <Trans>Drop it to edit it</Trans></>
         )}
-      </p>
+      </Card>
     </div>,
     document.body,
   );
