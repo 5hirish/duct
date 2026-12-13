@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import { Card } from "@/components/ui/card";
 import { TileGrid } from "@/components/ui/page";
 import { formatDelta } from "@/lib/format";
+import { sharedSource } from "@/lib/reportStory";
 
 /** "+34%" from the two figures, or nothing when either is missing or there was nothing before. */
 function change(kpi, locale) {
@@ -26,11 +27,16 @@ const TONE = { good: "text-success", bad: "text-destructive", neutral: "text-mut
  * report wrote beside it ("3,140 in September"), because a percentage is a
  * sum and a run quotes what a source returned. With neither, the words stand
  * alone: a rate or a position, where a percentage of the change would mislead.
+ *
+ * Where every number came from the same tool, that is said once under the
+ * row rather than on each card: six cards each saying "Google Analytics 4"
+ * is one line read six times.
  */
 export default function KpiStrip({ block }) {
   const { i18n } = useLingui();
   const items = block.items || [];
   if (items.length === 0) return null;
+  const shared = sharedSource(items);
   return (
     <section className="flex flex-col gap-3">
       {block.title && <h2 className="text-sm font-semibold">{block.title}</h2>}
@@ -47,10 +53,11 @@ export default function KpiStrip({ block }) {
                 {[change(kpi, i18n.locale), kpi.delta].filter(Boolean).join(" · ")}
               </p>
             )}
-            {kpi.source && <p className="text-2xs text-muted-foreground">{kpi.source}</p>}
+            {kpi.source && !shared && <p className="text-xs text-muted-foreground">{kpi.source}</p>}
           </Card>
         ))}
       </TileGrid>
+      {shared && <p className="text-xs text-muted-foreground">{shared}</p>}
     </section>
   );
 }

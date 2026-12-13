@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-10
+**Author:** Shirish Kadam · **Updated:** 2026-12-12
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
@@ -199,7 +199,9 @@ artifact card, change-set card, memory note, image, notice.
   (`TOOL_ACTIVITY`), land through the reducer (`Row.ACTIVITY`, upserted by
   `activity_id`) and come back on a reopened thread from stored tool traffic
   (`lib/toolActivity.js`). `test_app_event_contract.py` holds the app's
-  allowlist to the backend's.
+  allowlist to the backend's. A helper's own calls are stored with the Spawn
+  call they belong to (`parent_id`), and `placeStoredActivity` puts them back
+  under its row.
 - **A new visible tool is two lines and a scene**: a mapper in
   `backend/agents/core/activity.py`, an entry in `ACTIVITY_TOOLS`
   (`lib/toolActivity.js`), and a `/preview` scene. Never a per-agent pane,

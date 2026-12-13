@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from routes import (
-    activity, agents, artifacts, audit, audit_prefetch, auth, chat, connectors, content, content_reports, editor,
+    activity, agents, app_host, artifacts, audit, audit_prefetch, auth, chat, connectors, content, content_reports, editor,
     engines, execution,
     generate, health, mcp_oauth, mcp_server, mcp_servers, mcp_tokens, memory, model_settings,
     profile,
@@ -123,6 +123,9 @@ router.include_router(
 # User-scoped endpoints — authenticated via Bearer JWT
 router.include_router(execution.router, prefix="/api/execute")
 router.include_router(artifacts.router, prefix="/api/user/artifacts")
+# An app the agent built calls a tool through its host: a member, on the
+# app's own project, only what it declared (routes/app_host.py).
+router.include_router(app_host.router, prefix="/api/user/apps", dependencies=APP_AND_USER)
 router.include_router(activity.router, prefix="/api/user/activity")
 router.include_router(usage.router, prefix="/api/user/usage")
 router.include_router(model_settings.router, prefix="/api/user/model-settings")

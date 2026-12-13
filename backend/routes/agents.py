@@ -71,7 +71,7 @@ from agents.core import device
 from agents.core import session as _core_session
 from agents.core.context import BusinessContext, format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
-from agents.core.attachments import with_totals
+from agents.core.attachments import attached_files, with_totals
 from agents.core.decisions import take_decisions
 from agents.core.dials import arm, redial
 from agents.models import Provider, run_model_fields
@@ -85,9 +85,11 @@ from agents.core.prompts import xml_block
 from models.auth import User
 from models.project import Project
 from service.artifact_store import (
+    FILE_ATTACHED,
     ArtifactPersister,
     artifacts_for_conversation,
     load_report_as_versioned,
+    store_file,
 )
 from service.auth import get_current_user, get_current_user_optional, get_user_provider_keys
 from service.crawl.fetcher import SSRFError, validate_public_url
@@ -721,6 +723,10 @@ async def send_message(
         else:
             await recorder.record_user(msg.content)
 
+    # On the canvas a file they attach is a frame on the board, as itself.
+    # Stored before this returns, so the app's next list of the board has it.
+    await _files_to_board(session, msg.content, getattr(user, "id", None))
+
     # After the user's row, so a refresh's "Recalled" chips land under the
     # message they were read for, not above it.
     memory = await _refresh_memory(
@@ -781,6 +787,28 @@ async def send_message(
     skipped = await _skip_connection_cards(session, pending, recorder)
     await session.chat_queue.put(item)  # type: ignore[attr-defined]
     return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn", **skipped}
+
+
+async def _files_to_board(session: Any, content: Any, user_id: UUID | None) -> None:
+    """Keep each file a canvas message carries as a frame of its board
+    (``store_file``, kind ``file``). Only the canvas has a board, and only a
+    chat with a project and a stored conversation has a place to keep one.
+    Best-effort: the message is delivered whether or not a file is kept."""
+    project_id = getattr(session, "artifact_project_id", None)
+    conversation_id = getattr(session, "conversation_id", None)
+    if not getattr(session, "reports_first", False) or project_id is None or conversation_id is None:
+        return
+    files = attached_files(content)
+    for file in files:
+        try:
+            await asyncio.to_thread(
+                store_file,
+                project_id=project_id, user_id=user_id, conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS), name=file.name, content_type=file.media_type,
+                data=file.data, source=FILE_ATTACHED,
+            )
+        except Exception:  # noqa: BLE001 — the file still reached the agent in the message
+            logger.warning("agents: could not keep an attached file for the board", exc_info=True)
 
 
 # What the client sends when a person passes on a card (app/src/lib/insightsEvents.js).
@@ -1003,7 +1031,7 @@ def _refresh_format(session: Any, content: str | list, requested: str | None) ->
         return content
     from agents.insights.prompts.autonomous import deliverable_format_block
 
-    block = deliverable_format_block(wanted)
+    block = deliverable_format_block(wanted, reports=getattr(session, "reports_first", False))
     if not block:
         return content
     session.artifact_format = wanted
@@ -2222,6 +2250,7 @@ async def _start_insights(
         ) if canvas else "",
     )
     if canvas and project_uuid is not None and session is not None:
+        session.reports_first = True
         # Pictures and clips are a provider of their own, on the caller's keys,
         # so the post writer is told here what it may spend (routes/content.py).
         from agents.content.v1.writer import writer_session

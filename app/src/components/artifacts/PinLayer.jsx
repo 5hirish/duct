@@ -37,7 +37,9 @@ function placePopover(pinLeft, width) {
   return { left: Math.max(EDGE_PX, Math.min(want, width - EDGE_PX - w)), width: w };
 }
 
-/** Where a pin sits inside the layer, from its block's box. */
+/** Where a pin sits inside the layer, from its block's box, or null while
+ *  its block is scrolled out of a box inside the layer (a row of a long
+ *  table on the canvas), so a pin never hangs over the next frame. */
 function spotFor(root, pin, index) {
   const fallback = { left: 24, top: 24 + index * 36 };
   if (!root) return fallback;
@@ -46,10 +48,13 @@ function spotFor(root, pin, index) {
   if (!el) return fallback;
   const box = root.getBoundingClientRect();
   const r = el.getBoundingClientRect();
-  return {
-    left: r.left - box.left + (pin.x ?? 0.04) * r.width,
-    top: r.top - box.top + (pin.y ?? 0.1) * r.height,
-  };
+  const at = { x: r.left + (pin.x ?? 0.04) * r.width, y: r.top + (pin.y ?? 0.1) * r.height };
+  for (let up = el.parentElement; up && up !== root; up = up.parentElement) {
+    if (!/(auto|scroll)/.test(getComputedStyle(up).overflowY)) continue;
+    const view = up.getBoundingClientRect();
+    if (at.y < view.top || at.y > view.bottom || at.x < view.left || at.x > view.right) return null;
+  }
+  return { left: at.x - box.left, top: at.y - box.top };
 }
 
 export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, screen = "workspace" }) {
@@ -79,6 +84,22 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
   }, [pins]);
 
   useLayoutEffect(layout, [layout]);
+  // A box inside the layer that scrolls (a table on the canvas) moves its
+  // blocks without resizing anything: the pins follow, once a frame.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return undefined;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layout);
+    };
+    el.addEventListener("scroll", onScroll, true);
+    return () => {
+      el.removeEventListener("scroll", onScroll, true);
+      cancelAnimationFrame(frame);
+    };
+  }, [layout]);
   useEffect(() => {
     const el = root.current;
     if (!el || typeof ResizeObserver === "undefined") return undefined;
