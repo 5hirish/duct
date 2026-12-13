@@ -6,12 +6,21 @@ the loop; this module brings the other two, built by the same functions the
 insights runner uses, so the prompt an outside agent follows and the one
 Duct's own agent follows cannot drift apart:
 
-* the system prompt is ``build_insights_system_prompt`` verbatim, with an
-  adapter in front that maps its tool names to Duct's MCP tools;
+* the system prompt is the chat's ``build_insights_system_prompt``
+  (``sized``) verbatim, with an adapter in front that maps its tool names to
+  Duct's MCP tools. The chat's, not the scheduled brief's: a person is
+  waiting on the other side of the calling agent, and the brief's prompt ran
+  its whole routine for a question that wanted one number;
 * the project's context is ``build_insights_user_prompt`` over the same
   blocks (business context from the project row, the operator profile, the
-  memory digest with prior reports, the data sources), all inside one
-  ``<project_context>`` fence that says it is data.
+  memory digest with prior reports, the data sources with the catalog of
+  what this project can reach), all inside one ``<project_context>`` fence
+  that says it is data.
+
+The whole text fits one tool reply. Memory gives way first, because
+``search_memory`` returns the rest; a project with so many sources that their
+catalog alone fills the reply loses the catalog next. The request at the end
+is never what is cut.
 
 No model is called here. Everything is a read, and the text is deterministic
 for a given project, goal and day.
@@ -19,6 +28,7 @@ for a given project, goal and day.
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 from uuid import UUID
@@ -40,19 +50,27 @@ DEFAULT_GOAL = (
 )
 
 # Tool text reaches the model as JSON (protocol._TEXT_MAX_CHARS, 40,000), and
-# escaping grows it. The instructions above the project lead, so a cut can
-# only ever fall in the context, and this budget keeps it from falling at all.
-MAX_CONTEXT_CHARS = 9_000
+# escaping grows it. The reply's other fields (the goal again, the ids) take
+# up to 1,400 of that; the playbook, escaped, stays under what is left. A
+# fixed budget for the context alone let the reply pass the cap as the
+# instructions grew, and the cut fell on the request, the last thing in it.
+PLAYBOOK_MAX_CHARS = 38_000
+# The tags and blank lines the turn puts round a memory block that is not empty.
+MEMORY_WRAPPER_CHARS = 80
 TRIMMED = "\n…(trimmed to fit; call search_memory and list_data_sources for the rest)"
+CATALOG_LEFT_OUT = (
+    "The entity catalog was left out to fit this reply. Call fetch_data with any entity_id "
+    "for the list of entities, and read_connector_notes for a source before you read its figures."
+)
 
 ADAPTER = """\
-# Duct playbook: an insights brief
+# Duct playbook: insights
 
 You are running Duct's insights playbook on your own model. Duct supplies the \
 project's data, memory and history, computes every total, and keeps the brief \
 it is given; you do the reading, the reasoning and the writing. Below are Duct's \
-own instructions for this job, written for Duct's built-in agent. Follow them, \
-with these substitutions:
+own instructions for this job, written for Duct's built-in agent in a chat. \
+Follow them, with these substitutions:
 
 ## Tool names
 
@@ -68,6 +86,8 @@ with these substitutions:
 | SelectAccount, RequestConnection | tell the person what to pick or connect in Duct, with this link: {connections_url} |
 | the `<duct_artifact>` wrapper | call `submit_brief` with the title and the body, instead of printing it |
 | the **verify** subagent | there is none: run its checks yourself (or in a sub-agent of your own) before you submit |
+| FetchData choosing a lone account (`account_chosen`) | not here: `fetch_data` answers `needs_account`, and the person picks it in Duct at the same link |
+| Duct filing what was established after the turn | it does not for you: what should be kept goes in `facts` on `submit_brief`, or in one `remember` call when there is no brief |
 
 A tool these instructions mention that is missing from your list is one this \
 connection was not allowed; say what it would have added and carry on.
@@ -84,16 +104,24 @@ is a proposal the person approves in Duct.
 
 ## Finish
 
-1. Call `submit_brief` with `project_id`, a specific `title`, the brief as \
-`markdown`, the window it covers and the sources you read. If it returns \
-problems, fix them and submit again.
-2. Call `remember` for each durable fact the person would want next time (a \
-decision, a measured result, a launch, a finding). Duct's own agent has a \
-memory pass after every session; yours does not, so this is the only way it \
-is kept. A goal or a standing rule is the person's to set: suggest they add \
-it on Duct's Memory page rather than saving it yourself.
-3. Tell the person the headline in two sentences and give them the link \
-`submit_brief` returns.
+The ending is sized to what was asked, as the instructions below size the work.
+
+**A number or a quick question:** answer in this chat and stop. No brief, \
+nothing saved.
+
+**A brief, or an analysis the person will come back to:**
+
+1. Tell the person the headline first, in two sentences, before you save \
+anything. They asked a question; saving is housekeeping they should not wait \
+behind.
+2. Call `submit_brief` once, with `project_id`, a specific `title`, the brief \
+as `markdown`, the window it covers, the sources you read, and in `facts` \
+each durable fact the person would want next time (a decision, a measured \
+result, a launch, a finding). Duct's own agent has a memory pass after every \
+session; yours does not, so `facts` is how it is kept. A goal or a standing \
+rule is the person's to set: suggest they add it on Duct's Memory page. If \
+the call returns problems, fix them and submit again.
+3. Give them the link `submit_brief` returns.
 """
 
 CONTEXT_FENCE_NOTE = (
@@ -138,26 +166,46 @@ def _memory(caller: Caller, project_id: UUID, goal: str) -> str:
         return ""
 
 
-def _data_sources(caller: Caller, project_id: UUID) -> str:
+def _source_rows(caller: Caller, project_id: UUID) -> list[dict]:
     try:
-        from agents.insights.setup import _publishers_source, render_data_sources
+        from agents.insights.setup import _publishers_source
         from service.connector_access import list_data_sources
 
         rows = [s.as_dict() for s in list_data_sources(caller.session, user_id=caller.user.id, project_id=project_id)]
         rows.append(_publishers_source(caller.session, project_id))
-        return render_data_sources(rows)
+        return rows
     except Exception:  # noqa: BLE001
         logger.warning("mcp playbook: data sources unavailable", exc_info=True)
-        return ""
+        return []
 
 
-def _fit(memory: str, others: list[str]) -> str:
+def _data_sources(rows: list[dict], *, catalog: bool = True) -> str:
+    """The chat's block: it ends with the catalog of what this project's
+    sources hold, which the chat's instructions leave out of themselves.
+    Without ``catalog`` it is the list alone, and says how to get the rest."""
+    from agents.insights.setup import render_data_sources
+
+    if catalog:
+        return render_data_sources(rows, chat=True)
+    listed = render_data_sources(rows)
+    return f"{listed}\n\n{CATALOG_LEFT_OUT}" if listed else ""
+
+
+def _escaped(text: str) -> int:
+    """How long ``text`` is once the protocol has written it as JSON."""
+    return len(json.dumps(text, ensure_ascii=False))
+
+
+def _fit(memory: str, room: int) -> str:
     """Memory is the one block that grows without bound, so it is the one
-    trimmed to keep the whole context under ``MAX_CONTEXT_CHARS``."""
-    room = MAX_CONTEXT_CHARS - sum(len(o) for o in others)
-    if len(memory) <= room:
+    cut to the ``room`` (escaped characters) the rest of the playbook left."""
+    if not memory or _escaped(memory) <= room:
         return memory
-    return memory[: max(0, room - len(TRIMMED))] + TRIMMED if room > len(TRIMMED) else ""
+    keep = room - _escaped(TRIMMED)
+    cut = memory[: max(0, keep)]
+    while cut and _escaped(cut) > keep:
+        cut = cut[: max(0, len(cut) - (_escaped(cut) - keep))]
+    return cut + TRIMMED
 
 
 def build_playbook(caller: Caller, project_id: UUID, goal: str = "", agent: str = "insights") -> dict[str, Any]:
@@ -173,28 +221,39 @@ def build_playbook(caller: Caller, project_id: UUID, goal: str = "", agent: str 
 
     business = _business_context(project)
     user = _user_context(caller.user.id)
-    sources = _data_sources(caller, project.id)
-    memory = _fit(_memory(caller, project.id, goal), [business, user, sources])
-    turn = build_insights_user_prompt(
-        prompt=goal, business_context=business, user_context=user, memory=memory, data_sources=sources,
-    )
-    context = xml_block(
-        "project_context",
-        f"{CONTEXT_FENCE_NOTE}\n\n{turn}",
-        {"project_id": str(project.id), "project": project.name or ""},
-    )
+    rows = _source_rows(caller, project.id)
     adapter = ADAPTER.format(project_id=project.id, connections_url=app_link("/connections"))
-    # The adapter first: if a client cuts the text, it cuts Duct's long
-    # instructions or the context, never the substitutions that make them work.
-    text = "\n\n".join([
-        adapter,
-        "## Duct's instructions\n\n" + xml_block("duct_instructions", build_insights_system_prompt()),
-        "## This project\n\n" + context,
-    ])
+    instructions = xml_block("duct_instructions", build_insights_system_prompt(sized=True))
+
+    def _text(memory: str, sources: str) -> str:
+        turn = build_insights_user_prompt(
+            prompt=goal, business_context=business, user_context=user, memory=memory, data_sources=sources,
+        )
+        context = xml_block(
+            "project_context",
+            f"{CONTEXT_FENCE_NOTE}\n\n{turn}",
+            {"project_id": str(project.id), "project": project.name or ""},
+        )
+        # The adapter first: if a client cuts the text, it cuts Duct's long
+        # instructions or the context, never the substitutions that make them work.
+        return "\n\n".join([adapter, "## Duct's instructions\n\n" + instructions, "## This project\n\n" + context])
+
+    # What is left for memory once everything else is in. A project whose
+    # catalog leaves no room even for the note that memory was cut gets the
+    # list of its sources without the catalog.
+    floor = _escaped(TRIMMED) + MEMORY_WRAPPER_CHARS
+    sources = _data_sources(rows)
+    if PLAYBOOK_MAX_CHARS - _escaped(_text("", sources)) < floor:
+        sources = _data_sources(rows, catalog=False)
+    room = PLAYBOOK_MAX_CHARS - _escaped(_text("", sources)) - MEMORY_WRAPPER_CHARS
+    memory = _fit(_memory(caller, project.id, goal), room)
     return {
         "agent": agent,
         "project_id": str(project.id),
         "goal": goal,
-        "playbook": text,
-        "next": "Follow the playbook. Finish with submit_brief, then remember.",
+        "playbook": _text(memory, sources),
+        "next": (
+            "Follow the playbook. A number is answered in chat. A brief is told to the person "
+            "first, then saved with submit_brief, its facts in the same call."
+        ),
     }

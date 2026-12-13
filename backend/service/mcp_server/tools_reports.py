@@ -6,6 +6,11 @@ in the same library as briefs its own agent writes (``kind="brief"``,
 ``service/artifact_store``), so it is versioned, listed on the desk, and
 recorded in memory and the activity feed like any other.
 
+What the brief established rides with it (``facts``), because an outside
+agent has no memory pass after its session and a ``remember`` call a fact was
+a round trip a fact. A fact is a memory write, so it needs the ``memory``
+scope beside ``reports``: without it the brief is saved and the facts are not.
+
 An artifact addressed by its own id is checked through its row's project,
 never a project id from the arguments: a caller must not vouch for itself.
 """
@@ -26,6 +31,7 @@ from service.mcp_server import scopes as mcp_scopes
 from service.mcp_server.common import app_link, member_project, record_write
 from service.mcp_server.playbook import AGENTS, build_playbook
 from service.mcp_server.protocol import Caller, Tool, ToolError
+from service.mcp_server.tools_data import Fact, propose_memory
 from service.ratelimit import RateLimit
 
 # What get_artifact returns of one version. A brief is a few thousand
@@ -38,6 +44,13 @@ TITLE_MAX_CHARS = 140
 BODY_MIN_CHARS = 200
 BODY_MAX_CHARS = 60_000
 MAX_SOURCES = 20
+# What one brief establishes. Past this it is a transcript, not what to keep.
+MAX_FACTS = 8
+
+FACTS_NOT_ALLOWED = (
+    "This connection was not allowed to add to Duct's memory, so the brief was saved without "
+    "its facts. The person can allow it where they connected this agent."
+)
 
 # A brief is a deliberate act; dozens an hour is a loop.
 _SUBMIT_LIMIT = RateLimit(limit=20, window_seconds=3600.0)
@@ -138,7 +151,11 @@ class StartRunArgs(BaseModel):
     goal: str = Field(
         default="",
         max_length=1000,
-        description="What the person wants from the brief, in their words. Empty for a weekly growth brief.",
+        description=(
+            "What the person asked for, in their words. If they named nothing, ask them what they "
+            "want to know before calling this. Leave it empty only when they asked for the weekly "
+            "growth brief."
+        ),
     )
     agent: str = Field(default="insights", description=f"Which playbook. One of: {', '.join(AGENTS)}.")
 
@@ -159,6 +176,14 @@ class SubmitBriefArgs(BaseModel):
     sources: list[str] = Field(
         default_factory=list,
         description="The connectors or entities the numbers came from, e.g. ga4, gsc, stripe.",
+    )
+    facts: list[Fact] = Field(
+        default_factory=list,
+        description=(
+            f"Up to {MAX_FACTS} durable facts the brief established, for Duct's memory: a measured "
+            "result, a decision, a launch, a finding. Each is stored as a proposal the person can "
+            "confirm or remove. Send them here, not as remember calls after the brief."
+        ),
     )
 
     @field_validator("title", "markdown", "period_start", "period_end")
@@ -192,7 +217,24 @@ def _problems(args: SubmitBriefArgs) -> list[str]:
         problems.append("period_start is after period_end")
     if len(args.sources) > MAX_SOURCES:
         problems.append(f"name at most {MAX_SOURCES} sources")
+    if len(args.facts) > MAX_FACTS:
+        problems.append(f"send at most {MAX_FACTS} facts: the ones the person would want next time")
     return problems
+
+
+def _keep_facts(args: SubmitBriefArgs, caller: Caller, project) -> list[dict[str, Any]]:
+    """Store the brief's facts, one result each. The brief is already saved:
+    a fact that is refused (a rule, an unknown kind, the rate limit) is
+    reported beside the others and never takes the brief back."""
+    if mcp_scopes.MEMORY not in caller.scopes:
+        return [{"title": fact.title, "status": "not_saved", "message": FACTS_NOT_ALLOWED} for fact in args.facts]
+    kept: list[dict[str, Any]] = []
+    for fact in args.facts:
+        try:
+            kept.append({"title": fact.title, "status": propose_memory(fact, caller, project)["status"]})
+        except ToolError as exc:
+            kept.append({"title": fact.title, "status": "not_saved", "message": str(exc)})
+    return kept
 
 
 def _existing_brief(caller: Caller, project_id: UUID, title: str, content_type: str) -> Artifact | None:
@@ -262,13 +304,16 @@ def submit_brief(args: SubmitBriefArgs, caller: Caller) -> dict[str, Any]:
             "sources": [s.strip()[:60] for s in args.sources if s.strip()],
         },
     )
-    return {
+    out = {
         "artifact_id": str(row.id),
         "version": row.version,
         "title": row.title,
         "url": _artifact_url(row),
         "saved_as": "a new version of an earlier brief" if row.version > 1 else "a new brief",
     }
+    if args.facts:
+        out["facts"] = _keep_facts(args, caller, project)
+    return out
 
 
 TOOLS: tuple[Tool, ...] = (
@@ -301,7 +346,9 @@ TOOLS: tuple[Tool, ...] = (
             "Duct's playbook for an insights brief on this project: Duct's own instructions for the "
             "job, adapted to the tools you have here, and the project's context (business, profile, "
             "memory, connected sources). Call it first when the person asks for a brief or an "
-            "analysis, then follow it. Duct runs no model for this; you do the reasoning."
+            "analysis (why, whether, what to do), then follow it. Not for a question that asks what "
+            "a number is: that is one fetch_data call and the figure, with no playbook. Duct runs "
+            "no model for this; you do the reasoning."
         ),
         args=StartRunArgs,
         run=start_run,
@@ -313,8 +360,10 @@ TOOLS: tuple[Tool, ...] = (
         title="Save a brief to Duct",
         description=(
             "Save the brief you wrote to the project's library in Duct, where the person reads, "
-            "shares and compares it. A brief with the same title adds a version. If it comes back "
-            "with problems, fix them and submit again. Returns the link to give the person."
+            "shares and compares it. Tell the person the headline before you call this. Send what "
+            "the brief established as `facts` in the same call. A brief with the same title adds a "
+            "version. If it comes back with problems, fix them and submit again. Returns the link "
+            "to give the person."
         ),
         args=SubmitBriefArgs,
         run=submit_brief,
